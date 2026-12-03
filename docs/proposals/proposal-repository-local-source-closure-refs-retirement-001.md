@@ -6,7 +6,7 @@ Eliminate the repository-local `refs/` tree only after every live build,
 configuration, include, tool, probe and test input has an owned in-repository
 location. External repositories remain import-time and audit-time comparison
 sources only. Retained reports move only to the owner-approved
-`artifacts/research/` archive with source, role, hash, size and disposition
+`docs/etc/evidence/historical-audits/research/` archive with source, role, hash, size and disposition
 metadata.
 
 ## Required outcome
@@ -30,7 +30,7 @@ metadata.
 | S1 | Inventory every consumer and snapshot root; produce the migration/disposal ledger and order. | Every live consumer and each snapshot root has an owner/disposition and no ambiguous source input. |
 | S2 | Move or rewrite live Bochs formal build/config/include consumers to `bochs-core`/`adapter-bochs`; update current fixtures. | Formal Ninja and current Bochs boundary tests resolve no `refs/bochs` path. |
 | S3 | Move or rewrite reached OpenNT source/tool/probe consumers to named OpenNT roots; classify any missing owned original as a source import requirement. | Current provider/governance tools and guest staging resolve no `refs/opennt` path. |
-| S4 | Retire or re-root historical-only build/probe scripts and tests; archive approved reports with manifests. | No tracked executable tool/probe/test has a `refs/` dependency; reports are under `artifacts/research/`. |
+| S4 | Retire or re-root historical-only build/probe scripts and tests; archive approved reports with manifests. | No tracked executable tool/probe/test has a `refs/` dependency; reports are under `docs/etc/evidence/historical-audits/research/`. |
 | S5 | Remove the `refs/` tree, remove its ignore/configuration treatment, and run zero-reference plus repository-local formal Ninja/test closure. | `refs/` is absent and all declared live scans/builds pass without it. |
 
 ## Non-goals

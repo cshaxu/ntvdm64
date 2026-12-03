@@ -27,6 +27,6 @@ message-construction40 regression. The full-build inputs did not change after
 PID18580; only the standalone runner's result metadata changed.
 Existing publication verified, not republished.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-reverse-construction/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-reverse-construction/result.json)
 contains validation/cache/projection and current markers. Raw evidence:
 build/t484-s3-reverse-construction. S3, B0166/B0169 and S4/S5 remain open.

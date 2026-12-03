@@ -39,5 +39,5 @@ stamp copy is removed. PID17020 cached full build exits0,11 raw host hashes
 and22 published hashes unchanged; no republication required. This is the
 version-negative gate only, not a newly completed Full suite.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-version-runtime/result.json).
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-version-runtime/result.json).
 S3 continues at B0232; final S4/S5 acceptance remains outstanding.

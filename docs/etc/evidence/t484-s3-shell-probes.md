@@ -20,8 +20,8 @@ map and source are build dependencies. The runner still rejects an image whose
 input hash differs from the selected package. It does not replace that check
 with a path or filename assumption.
 
-[Verification](../../../artifacts/build-migration/t484/s3-shell/verification.json)
-and [PE comparisons](../../../artifacts/build-migration/t484/s3-shell/comparison.json)
+[Verification](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-shell/verification.json)
+and [PE comparisons](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-shell/comparison.json)
 record the actual runs. Repeated builds preserve outputs; missing provider and
 x64 selection reject with2. The final script parses. Cached full host build,
 11 raw host hashes,22 publication hashes and governance are separate evidence.

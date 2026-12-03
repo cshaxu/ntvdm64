@@ -24,7 +24,7 @@ those bodies is retained. No token-count metric substitutes for raw differences.
 
 The complete decode/fetch/store chain was rechecked against the fixed XP file,
 not inferred from the existence of the adaptation. Earlier complete-chain
-[evidence](../../../../artifacts/mvdm-audit/t483-remaining-reaudit/r0399-r0408-operand-review.json)
+[evidence](../../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0399-r0408-operand-review.json)
 remains applicable: the same faulty original expressions exist in XP.
 Older inconclusive standalone guest experiments are not runtime proof.
 

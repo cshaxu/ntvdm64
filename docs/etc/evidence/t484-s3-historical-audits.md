@@ -22,7 +22,7 @@ vector slots. PID9048 repeated it with the current native worker ntvdm.exe.map
 and passed actual GDP, original VGA setup and effective-address provider
 checks. Neither is a Full or runtime test.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-historical-audits/result.json).
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-historical-audits/result.json).
 No product source, build graph, guest or publication changed; no rebuild or
 republication is claimed. Three dispositions complete:265 of355,90 remaining.
 S3 continues at B0237; unresolved earlier test cases remain open.

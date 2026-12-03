@@ -14,5 +14,5 @@ dual11 publication and targeted real RPC/COMMAND tests. P4 7b2c0437a completed
 ownership evidence and native service-loss/carrier cleanup verification.
 Package: 80616b98-933d-4375-bdb8-f742686d4ae6.
 
-[Final audit and limitations](../../../artifacts/mvdm-audit/t483-d-layer-dependencies/final-closure.json)
-[Per-file ledger](../../../artifacts/mvdm-audit/t483-d-layer-dependencies/initial-file-inventory.json)
+[Final audit and limitations](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-d-layer-dependencies/final-closure.json)
+[Per-file ledger](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-d-layer-dependencies/initial-file-inventory.json)

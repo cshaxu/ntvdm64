@@ -16,7 +16,7 @@ NT4 implementation was imported merely to remove a diff.
 D2233 was misclassified as diagnostic restoration in S1: it covers four whole
 unconnected message-name handlers. Current production uses MessageBufferSend,
 not these handlers. Their bodies remain omitted; the correction and caller
-search evidence are in the [P2 review](../../../artifacts/mvdm-audit/t483-s2/batch2-review.json).
+search evidence are in the [P2 review](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s2/batch2-review.json).
 No other S2 entries remain unresolved. S6 pending-evidence entries are untouched.
 
 Across S2, production mirror lines are +459/-200 (net +259), mostly restored
@@ -24,7 +24,7 @@ original multiline declaration/source form. Autonomous production is +1/-92
 (net -91); tests +119/-11 (net +108). These are literal source-line counts,
 excluding release binaries, documents, evidence and generated build outputs;
 they are not a claim of reduced binary size or faster runtime. See
-[footprint](../../../artifacts/mvdm-audit/t483-s2/source-footprint.json).
+[footprint](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s2/source-footprint.json).
 
 ## Verification and delivery
 
@@ -43,9 +43,9 @@ Full's DOS4GW/NESticle external fixture was absent and explicitly skipped.
 
 All three coherent 11-image packages were published and hash-verified at
 assets/release and O:/winnt/system32. The current package is `fd1f2722-a425-4881-97f6-174be44d6b6f`.
-See [final batch receipt](../../../artifacts/mvdm-audit/t483-s2/batch3-delivery.json),
-[Full receipt](../../../artifacts/mvdm-audit/t483-s2/batch3-full-timings.json) and
-[execution ledger](../../../artifacts/mvdm-audit/t483-s2/execution.json).
+See [final batch receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s2/batch3-delivery.json),
+[Full receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s2/batch3-full-timings.json) and
+[execution ledger](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s2/execution.json).
 Original guest and assets/winnt.zip are unchanged. Governance, link and Git
 checks accompany P3. Parallel QUEUE edits and the win203 proposal are excluded.
 

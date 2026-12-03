@@ -3,41 +3,41 @@
 OPENNT-HOST-177: anchor excluded local profiles and selected continuations in
 `time.c`, `basesrv.h` and `usercli.h` to original statement or EOF positions.
 Only `#line` directives change. Evidence:
-`../../artifacts/mvdm-audit/s13-r1333-line-batch.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r1333-line-batch.json`.
 
 OPENNT-HOST-176: anchor excluded local profiles in `packstr.c` and
 `dlgbegin.c` to their original statements and correct their original
 continuations. Only `#line` directives change. Evidence:
-`../../artifacts/mvdm-audit/s13-r1332-line-batch.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r1332-line-batch.json`.
 
 OPENNT-HOST-175: correct original diagnostic anchors in five SDK and USER
 sources after matching original statements and context; only `#line` values
-change. Evidence: `../../artifacts/mvdm-audit/s13-r1330-line-batch.json`.
+change. Evidence: `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r1330-line-batch.json`.
 
 OPENNT-HOST-174: correct original diagnostic anchors in three condition-bearing
 USER files; statement and surrounding context were checked and only `#line`
-values change. Evidence: `../../artifacts/mvdm-audit/s13-r1326-line-batch.json`.
+values change. Evidence: `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r1326-line-batch.json`.
 
 OPENNT-HOST-173: restore original matching code positions in three
 condition-free USER source files; only `#line` was added. Evidence:
-`../../artifacts/mvdm-audit/s13-r1322-line-batch.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r1322-line-batch.json`.
 
 OPENNT-HOST-172: restore original diagnostic positions for matching code in
 five condition-free NTDLL, NetAPI and USER sources; only `#line` was added.
-Evidence: `../../artifacts/mvdm-audit/s13-r1321-line-batch.json`.
+Evidence: `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r1321-line-batch.json`.
 
 OPENNT-HOST-171: restore original diagnostic positions in five condition-free
 USER source files using only `#line` directives. Evidence:
-`../../artifacts/mvdm-audit/s13-r1320-line-batch.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r1320-line-batch.json`.
 
 OPENNT-HOST-170: restore original diagnostic positions in condition-free
 `srvvdm.h` and `ptypes32.h`; only `#line` was added. Evidence:
-`../../artifacts/mvdm-audit/s13-r1319-line-batch.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r1319-line-batch.json`.
 
 OPENNT-HOST-169: reject the unobserved C++ linkage alternatives in the NT4
 RTL subset `public/sdk/inc/ntrtl.h`; current host inclusion is C, while
 other C++ components remain unchanged. See
-`../../artifacts/mvdm-audit/s13-r1314-final-audit.md` for context evidence
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r1314-final-audit.md.txt` for context evidence
 and limits.
 OPENNT-HOST-243: public/sdk/inc/ntpsapi.h retains original conditional frames; IA64 and DBG excluded bodies reject. CLIENT_ID64 and ordinary architecture declarations restored, with the SDK duplicate exception registration structure omitted. NtAlertThread now uses its original imported declaration; the local forwarding provider and selector were removed. T483 R2051-R2056 records the residual boundaries.
 binding declaration from its shared `common/base_srv` owner. This is an include
@@ -47,206 +47,206 @@ OPENNT-HOST-168 splits the local state-drawing selector around the two original
 literal-disabled `mngrayc.c` conditions, restoring their first-depth
 positions and logical continuations. Their excluded bodies remain `#error`;
 selected drawing code is unchanged. Evidence:
-`../../artifacts/mvdm-audit/s13-mngrayc-original-outer-guards.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-mngrayc-original-outer-guards.json`.
 
 OPENNT-HOST-167 restores the excluded original `server.c` FE_IME global
 condition to file scope, outside the local message-table selector. FE_IME is
 unsupported here and now rejects even when that local selector is absent.
 Selected preprocessing, line anchors and build controls are recorded in
-`../../artifacts/mvdm-audit/s13-server-feime-outer.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-server-feime-outer.json`.
 
 OPENNT-HOST-166 restores the original literal-disabled `handtabl.c` handle
 check boundary and rejects its omitted body. The selected ownership table is
-unchanged; see `../../artifacts/mvdm-audit/s13-handtabl-original-disabled.json`.
+unchanged; see `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-handtabl-original-disabled.json`.
 
 OPENNT-HOST-165 restores the original `clmenu.c` outer Memphis menu-conversion
 and watermark conditions as excluded branches. The selected original menu
 loading subset remains unchanged. Evidence:
-`../../artifacts/mvdm-audit/s13-clmenu-original-guards.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-clmenu-original-guards.json`.
 
 OPENNT-HOST-164 restores the original `clglobal.c` DBG and WX86 outer
 conditions while rejecting both unsupported global-variable bodies. The
 selected original wheel state and message table are unchanged. Actual WOW
 macro observation, forced-profile rejection and logical-line checks are in
-`../../artifacts/mvdm-audit/s13-clglobal-original-guards.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-clglobal-original-guards.json`.
 
 S13 clarifies the OPENNT-HOST-063/093/105 USER declaration cohorts: simply
 wrapping the existing subsets in the original `_USER_` whole-header guard
 suppresses later selected dialog and button types in an actual WOW translation
 unit. The independent subset guards remain pending any independently proven
-equivalent redesign. Evidence: `../../artifacts/mvdm-audit/s13-user-multicohort-guard.json`.
+equivalent redesign. Evidence: `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-user-multicohort-guard.json`.
 
 S13 restores the original `_USERK_` outer include guard around the registered
 OPENNT-HOST-049/063 subset. Existing flags-only and full-header consumers were
 checked separately. A hypothetical flags-only then full inclusion in one
 translation unit is not observed and would be affected by the original guard;
-see `../../artifacts/mvdm-audit/s13-userk-original-guard.json`.
+see `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-userk-original-guard.json`.
 
 S13 restores `_GLOBALS_` and `_USERRTL_` as the original include guards for
 the OPENNT-HOST-075 and OPENNT-HOST-104 subsets. Five selected WOW source
 contexts produced byte-identical preprocessing; the subset registrations
-remain in force. Evidence: `../../artifacts/mvdm-audit/s13-user-original-guards.json`.
+remain in force. Evidence: `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-user-original-guards.json`.
 
 S13 restores the original `_NTRTL_` include guard for the OPENNT-HOST-003
 subset and updates its WOW class-binding consumer. Six actual x86 source
 contexts had byte-identical preprocessing; see
-`../../artifacts/mvdm-audit/s13-ntrtl-original-guard.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-ntrtl-original-guard.json`.
 
 S13 restores the original `_NTURTL_` include guard for the OPENNT-HOST-007
 subset. Five actual x86 source contexts produced identical preprocessing with
 the old and restored guards. The declaration subset remains registered; see
-`../../artifacts/mvdm-audit/s13-nturtl-original-guard.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-nturtl-original-guard.json`.
 
 S13 restores the original `_NTREGAPI_` include guard in the OPENNT-HOST-056
 subset. Four selected WOW compilation entries have identical preprocessing
 before and after the guard change. The retained declaration subset is otherwise
-unchanged; see `../../artifacts/mvdm-audit/s13-ntregapi-original-guard.json`.
+unchanged; see `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-ntregapi-original-guard.json`.
 
 S13 restores the original `_NTEXAPI_` include guard in the OPENNT-HOST-001
 subset. Actual `nt_eoi`, `nt_timer` and WOW `wkman` preprocessing was compared
 with the prior private guard; the selected output was byte-identical for each
 captured x86 context. The subset remains registered; only its non-original
-guard was removed. See `../../artifacts/mvdm-audit/s13-ntexapi-original-guard.json`.
+guard was removed. See `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-ntexapi-original-guard.json`.
 
 OPENNT-HOST-156: retain the two original Unicode selectors inside the ANSI-only
 class-client subset and reject those unreachable arms. The entry selector already
 rejects UNICODE; the selected ANSI bodies remain unchanged and their original
-diagnostic line positions are restored. See `../../artifacts/mvdm-audit/s13-bfs-depth1-class-unicode.json`.
+diagnostic line positions are restored. See `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-class-unicode.json`.
 
 OPENNT-HOST-155: correct the original continuation position in
 `windows/core/ntuser/client/lboxctl3.c`, retaining the selected code unchanged.
 Both WOW32 and call-boundary compiler contexts are documented in
-`../../artifacts/mvdm-audit/s13-bfs-depth1-lbox-original-line.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-lbox-original-line.json`.
 
 OPENNT-HOST-154: correct original diagnostic continuations in two first-depth
 source spans without changing selected preprocessing. Evidence:
-`../../artifacts/mvdm-audit/s13-bfs-depth1-line-first-depth-batch.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-line-first-depth-batch.json`.
 
 OPENNT-HOST-153: correct original diagnostic continuation mappings in two
 unconditional source spans without changing selected preprocessing. Evidence:
-`../../artifacts/mvdm-audit/s13-bfs-depth1-line-unconditional-batch.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-line-unconditional-batch.json`.
 
 OPENNT-HOST-152: restore original diagnostic positions after two excluded
 first-depth branches, preserving their selected continuations. See
-`../../artifacts/mvdm-audit/s13-bfs-depth1-original-line-batch.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-original-line-batch.json`.
 
 OPENNT-HOST-150: preserve original first-depth selectors in retained source for
 unsupported historical WX86 and DOS3 profiles, rejecting their bodies. Source and
 SDK macro scans and x86/x64 controls are recorded in
-`../../artifacts/mvdm-audit/s13-bfs-depth1-nonmvdm-legacy-batch.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-nonmvdm-legacy-batch.json`.
 
 OPENNT-HOST-148: reject audited first-depth RTL/client alternatives while
 retaining the original selector and selected-path logical lines. Evidence:
-`../../artifacts/mvdm-audit/s13-bfs-depth1-finalists-batch.json` and
-`../../artifacts/mvdm-audit/s13-bfs-depth1-devl-batch.json`; the kernel-runtime
-RTL arm is in `../../artifacts/mvdm-audit/s13-bfs-depth1-rtl-batch.json`;
-the standalone time-unit alternative is in `../../artifacts/mvdm-audit/s13-bfs-depth1-rtl-time-batch.json`,
-packstr copy-only alternatives are in `../../artifacts/mvdm-audit/s13-bfs-depth1-packstr-batch.json`,
-dialog-owner alternatives are in `../../artifacts/mvdm-audit/s13-bfs-depth1-dialog-profile-batch.json`,
-and the BaseSrv profile arm is in `../../artifacts/mvdm-audit/s13-bfs-depth1-basesrv-header-batch.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-finalists-batch.json` and
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-devl-batch.json`; the kernel-runtime
+RTL arm is in `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-rtl-batch.json`;
+the standalone time-unit alternative is in `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-rtl-time-batch.json`,
+packstr copy-only alternatives are in `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-packstr-batch.json`,
+dialog-owner alternatives are in `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-dialog-profile-batch.json`,
+and the BaseSrv profile arm is in `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-basesrv-header-batch.json`.
 
 OPENNT-HOST-149: reject both non-WIN32 alternatives of the original
 `memalloc.c` conditional group, preserving its WIN32 arm and one group-end
 logical-line control. Evidence:
-`../../artifacts/mvdm-audit/s13-bfs-depth1-memalloc-batch.json`; two other
-non-WIN32 groups are in `../../artifacts/mvdm-audit/s13-bfs-depth1-memalloc-extra-batch.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-memalloc-batch.json`; two other
+non-WIN32 groups are in `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-memalloc-extra-batch.json`.
 
 OPENNT-HOST-147: restore the original `clmsg.c` first-depth `DEBUG` selector
 and reject its unsupported body. Preserve the existing selected client slice
 and its logical line mapping. Evidence:
-`../../artifacts/mvdm-audit/s13-bfs-depth1-clmsg-debug-restore-preflight.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-clmsg-debug-restore-preflight.json`.
 
 OPENNT-HOST-146: replace eight first-depth DEBUG USER bodies with #error,
 retaining original conditions, selected alternatives and measured diagnostic
-lines. Evidence: `../../artifacts/mvdm-audit/s13-bfs-depth1-user-debug.json`.
+lines. Evidence: `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-user-debug.json`.
 
 OPENNT-HOST-145: restore the original first-depth _USERK_ selector in
 `windows/core/ntuser/rtl/chartran.c`, rejecting the unsupported kernel USER
 arm while retaining the OPENNT-HOST-119 user-mode codepage adapter. Evidence:
-`../../artifacts/mvdm-audit/s13-bfs-depth1-original-chartran.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-original-chartran.json`.
 
 OPENNT-HOST-144: restore the original first-depth ALLOC_PRAGMA condition in
 `base/ntos/ex/probe.c`, rejecting its unsupported kernel allocation profile;
 preserve the existing user-mode binding and original diagnostic line anchors
 at the guard and retained body. Evidence:
-`../../artifacts/mvdm-audit/s13-bfs-depth1-original-probe.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-bfs-depth1-original-probe.json`.
 
 OPENNT-HOST-143: restore the original `!MIDL_PASS` condition around the
 retained `RtlConvertLongToLuid` inline in the `ntrtl.h` subset. Other SDK
 declarations and the subset include guard are unchanged. Evidence:
-`../../artifacts/mvdm-audit/s13-mirror-conditional-reconciliation.md`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-mirror-conditional-reconciliation.md.txt`.
 
 OPENNT-HOST-142: restore the original `!MSDWP` condition around
 `EnterWowCritSect` and `ExitWowCritSect` in the reordered `userk.h` subset.
 The intervening pseudo-event declarations originate outside that original
 condition; preserve their existing ownership and placement. Source evidence:
-`../../artifacts/mvdm-audit/s13-mirror-conditional-reconciliation.md`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-mirror-conditional-reconciliation.md.txt`.
 
 OPENNT-HOST-141: replace seven original `#if 0` code bodies with `#error`,
 retaining their original outer conditions and line positions. Original and
 removed-body hashes are in
-`../../artifacts/mvdm-audit/s13-rejected-legacy-branches.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-rejected-legacy-branches.json`.
 
 OPENNT-HOST-140: restore the original `UNICODE` selection for the three
 retained text-capture aliases in `ntsend.h`, including their original Unicode
 capture and cleanup dependencies. The same header serves Unicode control
 clients and the ANSI class client; neither profile is rejected. Evidence:
-`../../artifacts/mvdm-audit/s13-mirror-conditional-reconciliation.md`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-mirror-conditional-reconciliation.md.txt`.
 
 OPENNT-HOST-139: restore the original ANSI/Unicode selection around
 `ntcftxt.h`'s class-client subset. The Unicode arm is excluded, while the
 original ANSI definitions own `IS_ANSI`; the caller's duplicate definition is
 removed. The retained product and class-registration fixture use the ANSI
-profile. Evidence: `../../artifacts/mvdm-audit/s13-mirror-conditional-reconciliation.md`.
+profile. Evidence: `../../docs/etc/evidence/historical-audits/mvdm-audit/s13-mirror-conditional-reconciliation.md.txt`.
 
 OPENNT-HOST-138: remove the divergence comment attached to the retained
 `clres.c` line directive; preserve its number and excluded-branch guards.
-Evidence: `../../artifacts/mvdm-audit/excluded-branch-annotation-cleanup.md`.
+Evidence: `../../docs/etc/evidence/historical-audits/mvdm-audit/excluded-branch-annotation-cleanup.md.txt`.
 OPENNT-HOST-137: replace the previously registered excluded-branch
 placeholders with `#error` directives under their existing conditions. Their
 original divergence identifiers and reasons remain in the diagnostics; the
-per-file hashes are in `../../artifacts/mvdm-audit/s12-excluded-branch-errors.jsonl`.
+per-file hashes are in `../../docs/etc/evidence/historical-audits/mvdm-audit/s12-excluded-branch-errors.jsonl`.
 
 OPENNT-HOST-136: replace unselected kernel-USER and historical architecture
 branches with markers, retaining conditionals and selected user-mode paths.
 Labels, original ranges and hashes are in
-`../../artifacts/mvdm-audit/s12-nonmvdm-kernel.jsonl`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s12-nonmvdm-kernel.jsonl`.
 
 OPENNT-HOST-135: retain the selected native RECT path in USER `_GetClientRect`
 and replace its unselected 16-bit WOW-layout branch bodies with markers.
 The separate Win16 thunk still converts RECT to RECT16. Ranges and hashes:
-`../../artifacts/mvdm-audit/s12-native-control-rect.jsonl`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s12-native-control-rect.jsonl`.
 
 OPENNT-HOST-134: replace the unselected INCLUDE_IO_BUFFER_SIZE_TABLE body
 from the OpenNT 4.5 `private/inc/dlcio.h` with a marker, retaining its
 conditional and the selected external declaration. Source range and body
-hash are in `../../artifacts/mvdm-audit/s12-dlcio.jsonl`.
+hash are in `../../docs/etc/evidence/historical-audits/mvdm-audit/s12-dlcio.jsonl`.
 
 OPENNT-HOST-133: replace unselected CDEBUG, SYSMODALWINDOWS,
 MEMPHIS_MENU_WATERMARKS and UNDO_CLEANUP branches with
 markers, retaining conditionals. Their source ranges and hashes are in
-`../../artifacts/mvdm-audit/s12-nonmvdm-features.jsonl`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s12-nonmvdm-features.jsonl`.
 
 OPENNT-HOST-132: replace unselected SUPPORT_LPK, FE_IME, DBCS, FE_SB,
 KANJI, KOREA, WASWIN31 and MEMPHIS_MENUS branches with markers, preserving
 conditionals. The recorded product profiles do not select these labels;
 locations and body hashes are in
-`../../artifacts/mvdm-audit/s12-nonmvdm-locale.jsonl`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s12-nonmvdm-locale.jsonl`.
 
 OPENNT-HOST-131: replace unselected LATER, NEVER, NOT_NEEDED and BOGUS
 branches with markers while retaining conditionals. Original locations,
 body hashes and the separately reviewed adapted branch are in
-`../../artifacts/mvdm-audit/s12-nonmvdm-placeholders.jsonl`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s12-nonmvdm-placeholders.jsonl`.
 
 OPENNT-HOST-130: retain original `#if DBG` conditions and selected
 alternatives while replacing current-product-disabled debug bodies with
 numbered markers. Original body hashes and locations:
-`../../artifacts/mvdm-audit/s12-dbg-subsets.jsonl`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s12-dbg-subsets.jsonl`.
 
 OPENNT-HOST-129: replace the original literal-zero body in the selected
 `public/internal/base/inc/vdm.h` with the numbered exclusion marker; retain
 all conditional directives. Provenance and body hash:
-`../../artifacts/mvdm-audit/s12-if0-header-host-subsets.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s12-if0-header-host-subsets.json`.
 
 OPENNT-HOST-128: retain the original conditional directives and active
 alternatives while replacing verified original literal-zero branch bodies
@@ -254,7 +254,7 @@ with numbered exclusion markers. The owner requires this format. These
 branches are disabled by their original #if 0 in every profile; details
 `clres.c` also retains its original diagnostic line number via `#line 689`;
 and original body hashes are recorded in
-`../../artifacts/mvdm-audit/s12-if0-original-subsets.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s12-if0-original-subsets.json`.
 
 
 OPENNT-HOST-127: restore the original `ds/netapi/rap` paths for seven
@@ -1264,7 +1264,7 @@ S13 boundary clarification for OPENNT-HOST-072/074: the selected subset uses
 two independent inclusion guards because a declarations-only inclusion can
 precede the EDIT-state inclusion. A naive restoration of the original single
 `_USERCLI_` guard suppresses the latter; the MSVC preprocessor positive and
-negative controls are in `artifacts/mvdm-audit/s13-depth1-usercli-guard-positive-negative.json`.
+negative controls are in `docs/etc/evidence/historical-audits/mvdm-audit/s13-depth1-usercli-guard-positive-negative.json`.
 This records the present adaptation, not proof that no simpler design exists.
 
 T447 S3 registers OPENNT-HOST-071: original GetEditDS/ReleaseEditDS from
@@ -1671,7 +1671,7 @@ from the native window gateway and Win16 acceptance remain incomplete.
 
 Original diagnostic line mappings are restored for the retained GetClassInfo,
 StringDuplicate and UnregisterClass bodies; see
-`artifacts/mvdm-audit/s13-ntcftxt-original-function-lines.json`.
+`docs/etc/evidence/historical-audits/mvdm-audit/s13-ntcftxt-original-function-lines.json`.
 
 ### S40 USER class client recovery in progress
 
@@ -2140,7 +2140,7 @@ Fourteen further single-arm scaffolds across eight USER files were withdrawn
 after original function-scope review; their original groups remain pending.
 See ../../artifacts/mvdm-audit/s13-r294-withdraw-misplaced.json.
 Three non-MVDM original continuation #line corrections are registered in
-../../artifacts/mvdm-audit/s13-r299-original-continuation-lines.json; their
+../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r299-original-continuation-lines.json; their
 short original continuation matches require full-context build validation.
 The apimsg.c anchor was subsequently corrected to count actual LF physical
 lines rather than an original form-feed; see
@@ -2154,7 +2154,7 @@ The original `ntuser/kernel/ntstubs.c` class-registration alignment condition
 and its selected x86 macro lifetime are retained in original order. The
 unsupported non-x86 alternative is rejected. The original enclosing function
 remains outside the current subset. See
-`../../artifacts/mvdm-audit/s13-ntstubs-class-alignment-original-guard.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-ntstubs-class-alignment-original-guard.json`.
 
 # OPENNT-HOST-193
 
@@ -2162,11 +2162,11 @@ The `ntuser/rtl/chartran.c` original first-depth wide-message `FE_SB`
 condition is restored before the retained conversion subset. The unsupported
 branch is rejected; the original `NWCH 2` retail macro is retained and is not
 used by the selected subset. See
-`../../artifacts/mvdm-audit/s13-chartran-fe-sb-original-guard.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-chartran-fe-sb-original-guard.json`.
 The condition was subsequently withdrawn because its original function was
 omitted, making its restored file-scope position incorrect. The selected macro
 remains; the original condition's placement is pending. See
-`../../artifacts/mvdm-audit/s13-r322-withdraw-chartran-misplaced.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r322-withdraw-chartran-misplaced.json`.
 
 # OPENNT-HOST-192
 
@@ -2174,7 +2174,7 @@ Two original `ntuser/kernel/input.c` first-depth `MARKPATH` conditions are
 restored in original sequence. Their unsupported instrumentation bodies are
 rejected and the original retail no-op macros are retained. The selected input
 subset does not invoke those macros. See
-`../../artifacts/mvdm-audit/s13-input-markpath-original-guards.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-input-markpath-original-guards.json`.
 
 # OPENNT-HOST-191
 
@@ -2182,7 +2182,7 @@ The original `ntuser/kernel/queue.c` first-depth `DEBUG` boundaries for DDE
 tracing and queue validation are restored before the retained subset. Their
 unsupported debug bodies are rejected and their original retail no-op macros
 are retained. See
-`../../artifacts/mvdm-audit/s13-queue-debug-original-guards.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-queue-debug-original-guards.json`.
 
 # OPENNT-HOST-190
 
@@ -2190,7 +2190,7 @@ The `ntuser/kernel/ntstubs.c` original `DBG` handler condition is restored
 before the retained subset. Its unsupported debug body is rejected and the
 original retail handler macro is retained. The selected x86 control-FNID
 translation unit does not invoke that macro. See
-`../../artifacts/mvdm-audit/s13-ntstubs-dbg-original-guard.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-ntstubs-dbg-original-guard.json`.
 
 # OPENNT-HOST-189
 
@@ -2199,7 +2199,7 @@ original order before the retained `GetFullUserHandle`. The unsupported test
 body is rejected, while its original selected empty `CheckHandleTable` macro is
 retained. The only current inclusion is in `wow_user_object_bindings.c`, which
 does not use that macro. See
-`../../artifacts/mvdm-audit/s13-handles-testing-original-guard.json`.
+`../../docs/etc/evidence/historical-audits/mvdm-audit/s13-handles-testing-original-guard.json`.
 
 # OPENNT-HOST-188
 
@@ -2214,24 +2214,24 @@ diagnostic line as recorded in `s13-depth1-unique-anchor-batch5.json`.
 The original `base/win32/client/vdm.c` OLD_CFG_BASED boundary is restored as
 an unsupported legacy configuration profile; the selected service-owned
 configuration implementation remains unchanged. See
-`artifacts/mvdm-audit/s13-old-config-boundary.json`.
+`docs/etc/evidence/historical-audits/mvdm-audit/s13-old-config-boundary.json`.
 The original `ntuser/kernel/input.c` SYSMODALWINDOWS stub boundary is
 restored as an unsupported profile; see
-`artifacts/mvdm-audit/s13-input-sysmodal-boundary.json`.
+`docs/etc/evidence/historical-audits/mvdm-audit/s13-input-sysmodal-boundary.json`.
 The original `ntuser/kernel/handtabl.c` debug allocation counters and
 `ntuser/rtl/wow.c` debug-only handle-validation guard are restored as
 unsupported outer conditions; see
-`artifacts/mvdm-audit/s13-user-debug-compound-guards.json`.
+`docs/etc/evidence/historical-audits/mvdm-audit/s13-user-debug-compound-guards.json`.
 The original `ntuser/kernel/class.c` DBG class-brush diagnostic boundary is
 restored as an unsupported profile; unlike `#if DBG`, `#ifdef DBG` selects
 even when DBG is defined as zero. See
-`artifacts/mvdm-audit/s13-class-dbg-boundary.json`.
+`docs/etc/evidence/historical-audits/mvdm-audit/s13-class-dbg-boundary.json`.
 The original `ntuser/kernel/input.c` recent-key-state compile-time invariant
 is retained at its original diagnostic line; see
-`artifacts/mvdm-audit/s13-input-key-state-assertion.json`.
+`docs/etc/evidence/historical-audits/mvdm-audit/s13-input-key-state-assertion.json`.
 The original `ntuser/inc/ntcftxt.h` Unicode keyboard-layout branch is restored
 as an unsupported boundary; the retained ANSI class-client subset is
-unchanged. See `artifacts/mvdm-audit/s13-ntcftxt-keyboard-unicode-guard.json`.
+unchanged. See `docs/etc/evidence/historical-audits/mvdm-audit/s13-ntcftxt-keyboard-unicode-guard.json`.
 
 
 OPENNT-HOST-195: withdrawn. The two clres.c literal-false conditions belong
@@ -2279,7 +2279,7 @@ exitwin.c, handtabl.c, draw.c, chartran.c and drawtext.c; unsupported debug,
 LATER, WINDOWS_ME and _USERK_ arms are #error. Five file-scope scaffolds for
 conditions originally inside omitted functions were subsequently withdrawn;
 those original conditions remain pending. The two original global conditions
-remain under review. Evidence: ../../artifacts/mvdm-audit/s13-r265-batch-guards.json
+remain under review. Evidence: ../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r265-batch-guards.json
 and ../../artifacts/mvdm-audit/s13-r286-withdraw-misplaced.json.
 
 OPENNT-HOST-204: restore ten original first-depth WOW conditions in the
@@ -2288,7 +2288,7 @@ these host-selected files. Seven client conditions originally inside omitted
 functions were subsequently withdrawn from incorrect file-scope placement;
 their original structure remains pending. The other placements remain under
 review. Guest sources and images are unchanged. Evidence:
-../../artifacts/mvdm-audit/s13-r266-wow-batch.json and
+../../docs/etc/evidence/historical-audits/mvdm-audit/s13-r266-wow-batch.json and
 ../../artifacts/mvdm-audit/s13-r279-wow-misplaced.json.
 
 OPENNT-HOST-205: restore two original single-arm client wow.c first-depth
@@ -2368,19 +2368,19 @@ one selected else body remain omitted. Evidence:
 OPENNT-HOST-219: restore seven original first-depth FE_SB / FE_IME
 excluded frames after the retained source subsets; original C owners remain
 omitted. Product and call-boundary macro contexts are recorded in
-artifacts/mvdm-audit/s13-r441-macro-contexts.json; diagnostic guard evidence
+docs/etc/evidence/historical-audits/mvdm-audit/s13-r441-macro-contexts.json; diagnostic guard evidence
 is recorded in artifacts/mvdm-audit/s13-r442-single-frames.json.
 
 OPENNT-HOST-220: restore seven original FE_SB / FE_IME first-depth
 paired guard frames after retained source subsets; the selected else bodies
 and their original C owners remain omitted and pending review. Context and
-guard evidence: artifacts/mvdm-audit/s13-r441-macro-contexts.json and
+guard evidence: docs/etc/evidence/historical-audits/mvdm-audit/s13-r441-macro-contexts.json and
 artifacts/mvdm-audit/s13-r444-paired-frames.json.
 
 OPENNT-HOST-221: restore fourteen original DEBUG / DBG first-depth
 excluded frames after retained source subsets; original C owners remain
 omitted. Product and call-boundary macro contexts and guard evidence:
-artifacts/mvdm-audit/s13-r446-macro-contexts.json and
+docs/etc/evidence/historical-audits/mvdm-audit/s13-r446-macro-contexts.json and
 artifacts/mvdm-audit/s13-r447-single-frames.json.
 
 OPENNT-HOST-222: restore ten original DEBUG / FE_IME first-depth
@@ -2392,18 +2392,18 @@ artifacts/mvdm-audit/s13-r450-frames.json.
 OPENNT-HOST-223: restore three original FE_SB / LATER / DEBUG first-depth
 paired frames after retained source subsets; original C owners and selected
 arm bodies remain omitted and pending. Context and guard evidence:
-artifacts/mvdm-audit/s13-r452-macro-contexts.json and
+docs/etc/evidence/historical-audits/mvdm-audit/s13-r452-macro-contexts.json and
 artifacts/mvdm-audit/s13-r453-frames.json.
 
 OPENNT-HOST-224: restore two original DEBUG compound / _USERK_
 first-depth frames after retained source subsets; original C owners and
 the selected else body remain omitted and pending. Context and guard
-evidence: artifacts/mvdm-audit/s13-r455-macro-contexts.json,
+evidence: docs/etc/evidence/historical-audits/mvdm-audit/s13-r455-macro-contexts.json,
 s13-r456-macro-contexts.json and s13-r457-frames.json.
 
 OPENNT-HOST-225: restore two original FE_SB first-depth header frames
 after the retained ntcftxt.h subset; original GetMessage owner remains
-omitted. Context and guard evidence: artifacts/mvdm-audit/
+omitted. Context and guard evidence: docs/etc/evidence/historical-audits/mvdm-audit/
 s13-r459-macro-contexts.json and s13-r461-header-frames.json.
 
 OPENNT-HOST-226: restore three original first-depth ANSI / Unicode
@@ -2515,21 +2515,21 @@ OPENNT-HOST-254: restore an original dialog diagnostic continuation anchor; sele
 
 OPENNT-HOST-255: reject the original non-WINNT PIF fallback in supported product and addon configurations, retaining its guard and diagnostic mapping. Evidence: artifacts/mvdm-audit/s13-r1302-condition-batch.json.
 
-OPENNT-HOST-256: restore original logical source positions for matching code in four host mirror files while preserving local adaptations. Evidence: artifacts/mvdm-audit/s13-r1337-line-batch.json and s13-r1337-tree-recheck.json.
+OPENNT-HOST-256: restore original logical source positions for matching code in four host mirror files while preserving local adaptations. Evidence: docs/etc/evidence/historical-audits/mvdm-audit/s13-r1337-line-batch.json and s13-r1337-tree-recheck.json.
 
-OPENNT-HOST-257: restore original logical source positions in the S13 host-mirror line batch, preserving selected tokens and local adaptations. Evidence: artifacts/mvdm-audit/s13-r1341-pending-line-batch.json and s13-r1341-pending-tree-recheck.json. Cached x86/x64 builds and complete package publication passed.
+OPENNT-HOST-257: restore original logical source positions in the S13 host-mirror line batch, preserving selected tokens and local adaptations. Evidence: docs/etc/evidence/historical-audits/mvdm-audit/s13-r1341-pending-line-batch.json and s13-r1341-pending-tree-recheck.json. Cached x86/x64 builds and complete package publication passed.
 
-OPENNT-HOST-258: restore original logical source positions for matching code on observed selected paths, retaining conditions and local adaptations. Evidence: artifacts/mvdm-audit/s13-r1346-batch.json and s13-r1346-context-recheck.json; other contexts remain under review.
+OPENNT-HOST-258: restore original logical source positions for matching code on observed selected paths, retaining conditions and local adaptations. Evidence: docs/etc/evidence/historical-audits/mvdm-audit/s13-r1346-batch.json and s13-r1346-context-recheck.json; other contexts remain under review.
 
-OPENNT-HOST-259: restore original logical source positions for matching code on observed selected paths, retaining conditions and local adaptations. Evidence: artifacts/mvdm-audit/s13-r1351-batch.json and s13-r1351-context-recheck.json; other contexts remain under review.
+OPENNT-HOST-259: restore original logical source positions for matching code on observed selected paths, retaining conditions and local adaptations. Evidence: docs/etc/evidence/historical-audits/mvdm-audit/s13-r1351-batch.json and s13-r1351-context-recheck.json; other contexts remain under review.
 
-OPENNT-HOST-260: restore original logical source positions for matching code on observed selected paths in the pending S13 batch, retaining conditions and local adaptations. Evidence: artifacts/mvdm-audit/s13-r1352-batch.json and s13-r1352-context-recheck.json; other contexts remain under review.
+OPENNT-HOST-260: restore original logical source positions for matching code on observed selected paths in the pending S13 batch, retaining conditions and local adaptations. Evidence: docs/etc/evidence/historical-audits/mvdm-audit/s13-r1352-batch.json and s13-r1352-context-recheck.json; other contexts remain under review.
 
-OPENNT-HOST-261: restore original logical source positions for matching code on observed selected paths with local conditional groups. Evidence: artifacts/mvdm-audit/s13-r1369-batch.json and s13-r1369-extra-group-recheck.json. Other contexts remain under review.
+OPENNT-HOST-261: restore original logical source positions for matching code on observed selected paths with local conditional groups. Evidence: docs/etc/evidence/historical-audits/mvdm-audit/s13-r1369-batch.json and s13-r1369-extra-group-recheck.json. Other contexts remain under review.
 
-OPENNT-HOST-262: restore original logical source positions for matching code on observed selected paths in the pending S13 USER mirror batch with local condition groups. Evidence: artifacts/mvdm-audit/s13-r1371-batch.json and s13-r1371-extra-group-recheck.json. Pending build.
+OPENNT-HOST-262: restore original logical source positions for matching code on observed selected paths in the pending S13 USER mirror batch with local condition groups. Evidence: docs/etc/evidence/historical-audits/mvdm-audit/s13-r1371-batch.json and s13-r1371-extra-group-recheck.json. Pending build.
 
-OPENNT-HOST-263: restore original logical source lines in the selected vdm.c projection, retaining its existing startup adaptation and excluding a false match between unrelated declaration terminators. Evidence: artifacts/mvdm-audit/s13-r1375-vdm.json, s13-r1375-vdm-recheck.json and s13-r1375-vdm-token-proof.json. Cached batch build and ten-image publication passed.
+OPENNT-HOST-263: restore original logical source lines in the selected vdm.c projection, retaining its existing startup adaptation and excluding a false match between unrelated declaration terminators. Evidence: docs/etc/evidence/historical-audits/mvdm-audit/s13-r1375-vdm.json, s13-r1375-vdm-recheck.json and s13-r1375-vdm-token-proof.json. Cached batch build and ten-image publication passed.
 
 OPENNT-HOST-264: restore original logical line positions for matching declarations on observed selected paths. Evidence: artifacts/mvdm-audit/s13-r1377-multihit-line-batch.json. Cached x86/x64 build passed; ten images published, eight identical and two timestamp-only.
 
@@ -2558,7 +2558,7 @@ OPENNT-HOST-279: restore original logical line anchors for retained client subse
 
 OPENNT-HOST-280: restore original branch and retained call diagnostic lines in windows/core/ntuser/client/dlgmgr2.c; selected dialog keyboard behavior and tokens remain unchanged. Evidence: artifacts/mvdm-audit/t476-s2-dlgmgr2-review.json. Final grouped build and context reconciliation remain pending.
 
-OPENNT-HOST-281: restore original conditional directive and closing diagnostic lines in windows/core/ntuser/rtl/chartran.c after source-hash-bound branch comparison. Existing selected tokens remain unchanged. Evidence: artifacts/mvdm-audit/t476-s2-rebound-four-line-repair.json; unresolved mapping leads, grouped build and context reconciliation remain open.
+OPENNT-HOST-281: restore original conditional directive and closing diagnostic lines in windows/core/ntuser/rtl/chartran.c after source-hash-bound branch comparison. Existing selected tokens remain unchanged. Evidence: docs/etc/evidence/historical-audits/mvdm-audit/t476-s2-rebound-four-line-repair.json; unresolved mapping leads, grouped build and context reconciliation remain open.
 
 OPENNT-HOST-282: restore original conditional directive and closing source positions in windows/core/ntuser/kernel/ntstubs.c without changing selected code. Evidence: artifacts/mvdm-audit/t476-s2-four-more-line-repair.json. Final grouped build and context reconciliation remain pending.
 
@@ -2584,7 +2584,7 @@ OPENNT-HOST-292: restore original conditional and selected WOW scheduler inline 
 
 OPENNT-HOST-293: restore sampled original source positions for retained declarations in windows/core/ntuser/inc/user.h. Evidence: artifacts/mvdm-audit/t476-s2-user-review.json. Supported-context and compiler validation remain pending.
 
-OPENNT-HOST-294: correct and restore original diagnostic positions in base/win32/client/vdm.c and windows/core/ntuser/client/usercli.h; retained code and approved adapters are preserved. Evidence: artifacts/mvdm-audit/t476-s2-vdm-worker.json and t476-s2-usercli-worker.json. Compiler and complete context validation remain pending.
+OPENNT-HOST-294: correct and restore original diagnostic positions in base/win32/client/vdm.c and windows/core/ntuser/client/usercli.h; retained code and approved adapters are preserved. Evidence: docs/etc/evidence/historical-audits/mvdm-audit/t476-s2-vdm-worker.json and t476-s2-usercli-worker.json. Compiler and complete context validation remain pending.
 
 OPENNT-HOST-295: public/sdk/inc/callconv.inc is imported byte-exact from pinned OpenNT for mvdm-host/wow32/i386/callpr32.asm. It supplies assembly calling-convention macros only, with no runtime dependency or further includes. S2 evidence records provenance and validation.
 
@@ -2676,7 +2676,7 @@ ordinary declarations, NLS size macros, LUID inlines and NTSYSAPI tokens are res
 Only147 native-SDK/private-layout boundary lines and10 mandated rejected bodies
 remain omitted. Original critical-section declarations and RtlProcessHeap macro
 return to `nturtl.h`;copied autonomous declarations and forwarding are removed.
-See [P213 evidence](../../artifacts/mvdm-audit/t483-remaining-reaudit/batch-p213-checkpoint.json).
+See [P213 evidence](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/batch-p213-checkpoint.json).
 
 T483 S5 P214 supersedes the historical bulk `nturtl.h` subset rationale:
 all ordinary declarations, macros and types return to the original header,
@@ -2684,7 +2684,7 @@ except three definitions already owned by the modern Windows SDK. Restoring
 those definitions fails the actual x86/x64 compilation controls. The remaining
 29 deleted original lines and their diagnostic mappings await owner review;
 the common and WOW copies of the restored declarations are removed.
-See [P214 evidence](../../artifacts/mvdm-audit/t483-remaining-reaudit/batch-p214-checkpoint.json).
+See [P214 evidence](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/batch-p214-checkpoint.json).
 
 T483 S6 P21 supersedes the client/wow.c subset admission above: owner-approved
 extraction retired this mirror. S20 returns the extracted _GetDlgItem body

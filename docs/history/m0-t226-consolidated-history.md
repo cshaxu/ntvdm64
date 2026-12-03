@@ -10,7 +10,7 @@ Consolidated task record. Raw contemporaneous records are retained in the extern
 
 T226 closes its 203-row local code-complete objective. S1 binds the complete
 population; S2 through S7 close all owner packages; S8 records the full formal
-reconciliation in [the S8 result](../../artifacts/documentation-archive/20260910/etc/evidence/t226-s8-all-package-code-complete-formal-result-001.md).
+reconciliation in [the S8 result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t226-s8-all-package-code-complete-formal-result-001.md.txt).
 
 ## Delivered boundary
 
@@ -66,7 +66,7 @@ trace remains prohibited as a leaf-work selector.
 
 S2 closes the DEM `50:00..48` owner package at T226's local code-complete
 standard. Its formal result is recorded in
-[the DEM package result](../../artifacts/documentation-archive/20260910/etc/evidence/t226-s2-dem-code-complete-formal-result-001.md).
+[the DEM package result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t226-s2-dem-code-complete-formal-result-001.md.txt).
 
 ## Handoff
 
@@ -82,7 +82,7 @@ it may not use native trace order to select individual service work.
 
 S3 closes the COMMAND `54:00..10` owner package at the T226 local
 code-complete standard. The formal result is recorded in
-[the COMMAND package result](../../artifacts/documentation-archive/20260910/etc/evidence/t226-s3-command-code-complete-formal-result-001.md).
+[the COMMAND package result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t226-s3-command-code-complete-formal-result-001.md.txt).
 
 ## Handoff
 
@@ -98,7 +98,7 @@ Direct/Readonly conformance standard without selecting leaf work from trace.
 
 S4 closes the XMS `52:00..0B` owner package at the T226 local code-complete
 standard. The formal result is recorded in
-[the XMS package result](../../artifacts/documentation-archive/20260910/etc/evidence/t226-s4-xms-code-complete-formal-result-001.md).
+[the XMS package result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t226-s4-xms-code-complete-formal-result-001.md.txt).
 
 ## Handoff
 
@@ -115,7 +115,7 @@ Direct/Readonly regression; native guest trace remains outside T226.
 
 S5 closes the DPMI `53:00..18` owner package at the T226 local code-complete
 standard. The formal result is recorded in
-[the DPMI package result](../../artifacts/documentation-archive/20260910/etc/evidence/t226-s5-dpmi-code-complete-formal-result-001.md).
+[the DPMI package result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t226-s5-dpmi-code-complete-formal-result-001.md.txt).
 
 ## Handoff
 
@@ -131,7 +131,7 @@ family regression; network or IPC enablement is outside T226.
 
 S6 closes the Redirector `57:00..31` owner package at the T226 local
 code-complete standard. The formal result is recorded in
-[the Redirector package result](../../artifacts/documentation-archive/20260910/etc/evidence/t226-s6-redir-code-complete-formal-result-001.md).
+[the Redirector package result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t226-s6-redir-code-complete-formal-result-001.md.txt).
 
 ## Handoff
 
@@ -148,7 +148,7 @@ no-op, unavailable and machine-owner boundaries before the final T226 S8
 
 S7 closes the remaining 26 BOP identities at the T226 local code-complete
 standard. The formal result is recorded in
-[the S7 package result](../../artifacts/documentation-archive/20260910/etc/evidence/t226-s7-system-code-complete-formal-result-001.md).
+[the S7 package result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t226-s7-system-code-complete-formal-result-001.md.txt).
 
 ## Handoff
 

@@ -28,7 +28,7 @@ failed rollback/unbind retention, cleanup order and real cross-DLL binding.
 
 ## Evidence and limitations
 
-[P17 evidence](../../../artifacts/mvdm-audit/t483-c-layer-dependencies/s13-p17-mapping-implementation.json)
+[P17 evidence](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-c-layer-dependencies/s13-p17-mapping-implementation.json)
 records source identities, failed attempts, final receipts and22 published
 hashes. Package92f469bf-1555-4ff0-b16d-ef2d9292934a is published to both
 assets/release and O:/WINNT/system32. Cached x86/x64/reference builds,8 A/B

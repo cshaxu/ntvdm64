@@ -26,9 +26,9 @@ Redirector, DPMI, WOW, interactive COMMAND/VDD, a historical VDM broker, or
 continuous native guest execution.  Those remain distinct owner-package or
 engine capabilities with their explicit dispositions.
 
-Evidence: [S4 closure](../../artifacts/documentation-archive/20260910/strict-topology/history/raw/m0-t202-s4-closure-20260815.md),
-[S6 closure](../../artifacts/documentation-archive/20260910/strict-topology/history/raw/m0-t202-s6-closure-20260815.md), and
-[S7 closure](../../artifacts/documentation-archive/20260910/strict-topology/history/raw/m0-t202-s7-closure-20260815.md).
+Evidence: [S4 closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/history/raw/m0-t202-s4-closure-20260815.md.txt),
+[S6 closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/history/raw/m0-t202-s6-closure-20260815.md.txt), and
+[S7 closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/history/raw/m0-t202-s7-closure-20260815.md.txt).
 
 
 ## m0-t202-s1-closure-20260814.md
@@ -40,7 +40,7 @@ It proves four-mode package resolution, owner/class rejection, one-shot copied
 installation into the actual DEM session, and a successful full composition
 source closure under MSVC x64 `/MT`.
 
-Evidence: [T202 S1 DEM consumer composition](../../artifacts/documentation-archive/20260910/etc/research/t202-s1-dem-profile-consumer-composition-001.md).
+Evidence: [T202 S1 DEM consumer composition](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t202-s1-dem-profile-consumer-composition-001.md.txt).
 
 No DEM BOP service, host filesystem operation, CWD operation or virtual volume
 backend is recovered by this S. S2 owns the complete DEM direct-host
@@ -67,7 +67,7 @@ The remaining limitations are intentionally not hidden by S4: OpenNT hard
 errors need the historical guest INT 24 packet owner; overlay and virtual
 profiles need separately admitted backends; and neither Redirector nor full
 DEM/native guest execution is claimed complete. Evidence:
-[S4 session and integration record](../../artifacts/documentation-archive/20260910/etc/research/t202-s4-dem-whole-provider-session-001.md).
+[S4 session and integration record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t202-s4-dem-whole-provider-session-001.md.txt).
 
 S5 stays within T202 but starts the next owner package with a source/ABI/
 mutation-capability audit for all callable COMMAND services before any
@@ -88,8 +88,8 @@ raw-handle transport, CCPU/SAS guest-pointer access, VDD/KEYB coupling and the
 NT4 child-VDM broker/return lifecycle. The package regression design makes
 these boundaries explicit and prohibits endpoint or trace-led work.
 
-Evidence: [source/ABI/mutation map](../../artifacts/documentation-archive/20260910/etc/research/t202-s5-command-host-capability-source-abi-map-001.md)
-and [whole-provider regression design](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/t202-s5-command-whole-provider-regression-plan-001.md).
+Evidence: [source/ABI/mutation map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t202-s5-command-host-capability-source-abi-map-001.md.txt)
+and [whole-provider regression design](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/t202-s5-command-whole-provider-regression-plan-001.md.txt).
 
 S6 owns the complete source-derived COMMAND provider recovery. It starts with
 a session-private capability record and package regression substrate; no raw
@@ -118,9 +118,9 @@ transport, or host-child→DOS re-entry queue.  The first is an opt-in console
 capability, the second belongs to Redirector, and the third becomes S7's
 complete lifecycle-contract admission rather than a trace-selected endpoint.
 
-Evidence: [package ledger](../../artifacts/documentation-archive/20260910/etc/research/t202-s6-command-package-closure-ledger-001.md),
-[typed child lifecycle](../../artifacts/documentation-archive/20260910/etc/research/t202-s6-command-typed-child-lifecycle-001.md),
-and [native observation](../../artifacts/documentation-archive/20260910/etc/research/t202-s6-command-native-integration-observation-001.md).
+Evidence: [package ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t202-s6-command-package-closure-ledger-001.md.txt),
+[typed child lifecycle](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t202-s6-command-typed-child-lifecycle-001.md.txt),
+and [native observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t202-s6-command-native-integration-observation-001.md.txt).
 
 
 ## m0-t202-s7-closure-20260815.md
@@ -139,7 +139,7 @@ byte) without passing a host handle, pointer, callback, guest address or
 Bochs state across the boundary.  The immutable declared DOS launch plan is
 not repurposed as a child-completion queue.
 
-Evidence: [S7 admission decision](../../artifacts/documentation-archive/20260910/etc/research/t202-s7-command-reentry-admission-decision-001.md).
+Evidence: [S7 admission decision](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t202-s7-command-reentry-admission-decision-001.md.txt).
 
 This closure does not claim interactive COMMAND, a BaseSrv replacement,
 Redirector pipe completion, VDD console support, or native guest closure.

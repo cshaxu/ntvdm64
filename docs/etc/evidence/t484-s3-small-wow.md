@@ -31,7 +31,7 @@ not a new link failure or product verdict. Its current BOOLEAN/loader contract
 must be reconciled without growing an indiscriminate mock registry. It remains
 explicitly incomplete, as does P101's actual foreground-idle chain.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-small-wow/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-small-wow/result.json)
 contains markers, identities, cache hashes and the25 missing provider names.
 Raw logs remain build/t484-s3-small-wow. Inventory203 complete/152 remaining
 of355. Retrospective review/S3 remain active; S4/S5 pending. P61-P100 rows move

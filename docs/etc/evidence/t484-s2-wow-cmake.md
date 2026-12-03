@@ -30,7 +30,7 @@ an actual NTVDM producer dependency. No mirror or original guest is changed.
   replies, posts, string copyback, native peer directions and normal retirement;
   structured MINMAXINFO, WINDOWPOS and COPYDATA checks passed.
 
-[Compact evidence](../../../artifacts/build-migration/t484/s2-wow-cmake/migration-review.json)
+[Compact evidence](../../../docs/etc/evidence/historical-audits/build-migration/t484/s2-wow-cmake/migration-review.json)
 includes carrier identities and the retained pre-migration graph. The graph
 is audit evidence only, never a build input. Reproduce the comparison with
 `test/build/test-wow32-build-migration.py --tree <current-WOW-tree>

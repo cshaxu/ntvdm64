@@ -20,9 +20,9 @@ CPU feature, or host provider.
 
 ## Evidence
 
-- [T250 S1 source/image map](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t250-s1-source-built-low-memory-control-flow-map-001.md)
-- [T249 physical-write provenance](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t249-s3-physical-write-provenance-closure-001.md)
-- [T248 final-position attribution](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t248-s4-post-exec-final-position-attribution-001.md)
+- [T250 S1 source/image map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t250-s1-source-built-low-memory-control-flow-map-001.md.txt)
+- [T249 physical-write provenance](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t249-s3-physical-write-provenance-closure-001.md.txt)
+- [T248 final-position attribution](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t248-s4-post-exec-final-position-attribution-001.md.txt)
 
 ## Disposition
 

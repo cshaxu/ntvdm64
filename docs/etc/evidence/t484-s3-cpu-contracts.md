@@ -27,7 +27,7 @@ Final runtime evidence:
 - Notifications: 4096 rounds,8192 raises,4096 single-winner/later-raise cases.
 - Host x86 INT-prefix reference: five expected exception codes and IP offsets.
 
-The [receipt](../../../artifacts/build-migration/t484/s3-cpu-contracts/result.json)
+The [receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-cpu-contracts/result.json)
 records seven build/test subprocesses and expected failures separately.
 These are native/helper tests, not a new guest CPU acceptance run.
 Cached full build and separate 11 raw/22 published identity checks are

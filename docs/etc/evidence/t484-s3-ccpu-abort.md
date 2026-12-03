@@ -25,7 +25,7 @@ Final PID18212 exited0: cached full host build, stable image hash/mtime,
 x64 rejection2,11 raw host hashes and22 published-copy hashes pass.
 Product bytes unchanged; existing publication was verified.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-ccpu-abort/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-ccpu-abort/result.json)
 record current P97 identities. The run initially reused the old diagnostic
 directory name; only the current PID results are accepted and copied to
 build/t484-s3-ccpu-abort. The earlier diagnostic delivery remains separate.

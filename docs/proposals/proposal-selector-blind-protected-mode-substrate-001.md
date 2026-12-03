@@ -21,7 +21,7 @@ provider, selector/service, or host-policy semantics.
 
 ## Evidence basis
 
-`BOP-DEPENDENCY-117` and the [T254 S1 admission map](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t254-s1-dpmi-profile-source-abi-admission-map-001.md)
+`BOP-DEPENDENCY-117` and the [T254 S1 admission map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t254-s1-dpmi-profile-source-abi-admission-map-001.md.txt)
 prove that all original `53:00..18` services share these prerequisites:
 
 1. bounded protected selector:offset read/write actions which resolve through

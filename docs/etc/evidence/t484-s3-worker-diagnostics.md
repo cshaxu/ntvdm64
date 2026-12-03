@@ -22,7 +22,7 @@ address assumptions remain diagnostic scope, not new product guarantees.
 
 test/build/test-worker-diagnostics.py verifies every map contains the expected
 wrapper object (two for XMEM), and records image hashes. It performs no build.
-The [link evidence](../../../artifacts/build-migration/t484/s3-worker-diagnostics/link-selection.json)
+The [link evidence](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-worker-diagnostics/link-selection.json)
 covers 11 variants, explicitly runtime_tested=false. No guest diagnostic or
 failure-injection acceptance is claimed from this build migration.
 

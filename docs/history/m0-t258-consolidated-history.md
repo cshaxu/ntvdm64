@@ -45,7 +45,7 @@ session data together.
 - Documentation governance and `git diff --check` pass.
 
 Detailed source/ABI evidence is in
-[the T258 S1 map](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t258-s1-pointer-manager-source-abi-map-001.md).
+[the T258 S1 map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t258-s1-pointer-manager-source-abi-map-001.md.txt).
 
 ## Transfer
 

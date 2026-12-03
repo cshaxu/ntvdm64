@@ -257,7 +257,7 @@ and owner-approved disposition; final WOW16/release verification cannot absorb
 unassigned restoration work by default.
 
 Historical queue/proposal material is indexed in
-[the pre-package-roadmap archive](../../../artifacts/documentation-archive/20260910/etc/archive/2026-08-27-pre-package-roadmap/README.md).
+[the pre-package-roadmap archive](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/archive/2026-08-27-pre-package-roadmap/README.md.txt).
 
 The owner has now admitted the former Console-root worker-tree head in
 [CURRENT](../../states/CURRENT.md), after the preceding closure delivery. It is absent

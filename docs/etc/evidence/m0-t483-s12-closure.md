@@ -3,7 +3,7 @@
 S12 closes its authorized in-place cleanup scope and hands remaining ownership
 work to S13 and S14. It does not claim the C layer is dependency-clean.
 
-The [complete handoff](../../../artifacts/mvdm-audit/t483-c-layer-dependencies/s12-p108-closure-handoff.json)
+The [complete handoff](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-c-layer-dependencies/s12-p108-closure-handoff.json)
 records all472 remaining IDs in173 provider/declaration groups, with evidence
 references and current source hashes. The stable ledger contains618 IDs:
 96 eliminated,472 open,44 supporting witnesses,5 eliminated transitive witnesses
@@ -28,7 +28,7 @@ and claims no new runtime test.
 S12 cumulative mirror reduction is2 points/10 lines. The most recent delivery
 removed three C-to-F breakpoint-provider dependencies without changing any
 mirror file. All detailed deliveries remain in the
-[C dependency tracker](../../../artifacts/mvdm-audit/t483-c-layer-dependencies/README.md).
+[C dependency tracker](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-c-layer-dependencies/README.md.txt).
 
 S13 is admitted under the owner's prior sequential authorization. S14 remains
 unadmitted. The parent goal remains active until both scopes are implemented

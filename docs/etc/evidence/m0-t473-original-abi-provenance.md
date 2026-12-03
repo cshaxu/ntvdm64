@@ -22,20 +22,20 @@ cohorts are intentionally preserved. Registered source differences remain.
 
 - `public/...` and `private/...` preserve only logical upstream
   topology; neither source-tree nor edition names appear in product paths.
-- [T283 S1 selection ledger](../../../artifacts/documentation-archive/20260910/etc/operations/ledgers/m0-t283-s1-platform-abi-selection-ledger-001.tsv)
+- [T283 S1 selection ledger](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers/m0-t283-s1-platform-abi-selection-ledger-001.tsv)
   records the exact selected source/hash, rejected corresponding candidate and
-  basis for every header. The companion [canonical import manifest](../../../artifacts/documentation-archive/20260910/etc/operations/ledgers/m0-t283-s2-platform-abi-canonical-import-manifest-001.tsv)
+  basis for every header. The companion [canonical import manifest](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers/m0-t283-s2-platform-abi-canonical-import-manifest-001.tsv)
   records each selected logical product path.
-- [T274 S2 import manifest](../../../artifacts/documentation-archive/20260910/etc/operations/ledgers/m0-t274-s2-platform-abi-import-manifest.tsv)
+- [T274 S2 import manifest](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers/m0-t274-s2-platform-abi-import-manifest.tsv)
   is retained as the historical initial-import record; T283's canonical
   manifest is the current selection authority.
-- [T274 S2 direct-include ledger](../../../artifacts/documentation-archive/20260910/etc/operations/ledgers/m0-t274-s2-platform-abi-direct-include-ledger.tsv)
+- [T274 S2 direct-include ledger](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers/m0-t274-s2-platform-abi-direct-include-ledger.tsv)
   records every scanned direct declaration need and its disposition.
 
 The component presently contains the 24 resolved direct platform
 headers plus three package-led DEM declaration carriers (`ntdddisk.h`,
 `ntddstor.h`, and `ntioapi.h`) recorded by
-[T280 S8](../../../artifacts/documentation-archive/20260910/etc/operations/ledgers/m0-t280-s8-platform-declaration-import-manifest.tsv).
+[T280 S8](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers/m0-t280-s8-platform-declaration-import-manifest.tsv).
 CRT and public SDK headers remain toolchain inputs; ambiguous, generated, and
 unresolved include forms remain explicit ledger rows for their owning MVDM
 package rather than speculative copies.
@@ -91,9 +91,9 @@ T290 S5 selected the complete byte-exact OpenNT
 cohort required by the original Redirector NetAPI source without importing a
 Lanman implementation, server, RPC service, or Redirector route. The
 package-selection record and per-file source/hash manifest are
-[here](../../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t290-s5-ds-declaration-package-selection-001.md)
+[here](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t290-s5-ds-declaration-package-selection-001.md.txt)
 and
-[here](../../../artifacts/documentation-archive/20260910/etc/operations/ledgers/m0-t290-s5-ds-declaration-package-manifest-001.tsv).
+[here](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers/m0-t290-s5-ds-declaration-package-manifest-001.tsv).
 
 T325 S2 selected byte-identical `apiworke.h` under
 `source/private/ds/netapi/rpcxlate` for the original `vrremote.c` local
@@ -105,9 +105,9 @@ The same S5 compilation closure selected exact OpenNT
 They supply the original `smbgtpt.h` and `tstring.h` dependencies of the DS
 headers only; neither package activates its historical host services. Their
 selection and per-file hashes are recorded
-[here](../../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t290-s5-public-internal-declaration-cohort-selection-001.md)
+[here](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t290-s5-public-internal-declaration-cohort-selection-001.md.txt)
 and
-[here](../../../artifacts/documentation-archive/20260910/etc/operations/ledgers/m0-t290-s5-public-internal-declaration-cohort-manifest-001.tsv).
+[here](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers/m0-t290-s5-public-internal-declaration-cohort-manifest-001.tsv).
 
 T290 S5 selected the complete byte-exact OpenNT
 `public/internal/ds/inc` declaration package under
@@ -115,9 +115,9 @@ T290 S5 selected the complete byte-exact OpenNT
 cohort required by the original Redirector NetAPI source without importing a
 Lanman implementation, server, RPC service, or Redirector route. The
 package-selection record and per-file source/hash manifest are
-[here](../../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t290-s5-ds-declaration-package-selection-001.md)
+[here](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t290-s5-ds-declaration-package-selection-001.md.txt)
 and
-[here](../../../artifacts/documentation-archive/20260910/etc/operations/ledgers/m0-t290-s5-ds-declaration-package-manifest-001.tsv).
+[here](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers/m0-t290-s5-ds-declaration-package-manifest-001.tsv).
 
 ## Divergence register
 

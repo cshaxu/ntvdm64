@@ -19,11 +19,11 @@ All four final fixtures pass, including the six direct return cases, actual
 history wrap/selection and device-origin/BIOS join contracts. Controlled device
 and Console providers mean this is not real guest keyboard acceptance.
 
-- [Initial failure](../../../artifacts/build-migration/t484/s3-keyboard-contracts/initial-result.json).
-- [Final runtime result](../../../artifacts/build-migration/t484/s3-keyboard-contracts/runtime-result.json).
-- [Projection comparison](../../../artifacts/build-migration/t484/s3-keyboard-contracts/projection-comparison.json).
+- [Initial failure](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-keyboard-contracts/initial-result.json).
+- [Final runtime result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-keyboard-contracts/runtime-result.json).
+- [Projection comparison](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-keyboard-contracts/projection-comparison.json).
 
-[Cached full host build](../../../artifacts/build-migration/t484/s3-keyboard-contracts/build-result.json)
-and [11 raw/22 published identity checks](../../../artifacts/build-migration/t484/s3-keyboard-contracts/publication.json)
+[Cached full host build](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-keyboard-contracts/build-result.json)
+and [11 raw/22 published identity checks](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-keyboard-contracts/publication.json)
 passed. Unchanged images require no new publication copy.
 S3 remains active; S4/S5 are not complete.

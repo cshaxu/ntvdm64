@@ -3,7 +3,7 @@
 ## Question and source inputs
 
 Finding 26 asked whether unavailable remote RAP was missing original host
-wiring. The [prior audit](../../../artifacts/mvdm-audit/shard-3/remote-rap-role-review.md)
+wiring. The [prior audit](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/remote-rap-role-review.md.txt)
 correctly identified RxpTransactSmb, but the historical exclusion also included
 XsNetServerEnum2 as though every branch required private transport. Current
 original VrNetServerEnum sets ClientTransportName to NULL. In original apisrv.c,

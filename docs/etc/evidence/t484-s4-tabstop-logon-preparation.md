@@ -2,7 +2,7 @@
 
 P18 completes two supplemental chains. The tab-stop runner previously required
 an externally prepared historical TABTEST.EXE. Register the existing independent
-artifacts/mvdm-audit/shard-2/tabstop-guest-snapshot.asm in the shared guest-api
+test/observation/tabstop-guest-snapshot.asm in the shared guest-api
 NASM producer; do not copy or rewrite its source. The runner defaults to that
 cached output, retains optional supplied probe input, and uses CMD alias copying
 and physical TestFiles staging. No original guest is rebuilt.

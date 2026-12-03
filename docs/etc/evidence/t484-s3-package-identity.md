@@ -26,7 +26,7 @@ resources reject. PID21732 checks empty/missing/locked writer failures with
 unchanged input hashes, then passes cached full x86/x64 and11 raw/22 published
 hash checks. Host product images remain unchanged; no republication claimed.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-package-identity/result.json).
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-package-identity/result.json).
 These are unit/provider checks, not a real-package RPC isolation run or Full.
 No product scope algorithm, original guest or assets changed. One disposition
 completed:286 of355,69 remain; S3 and S4/S5 remain open.

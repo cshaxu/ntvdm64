@@ -18,7 +18,7 @@ It delegates all binary production to `tools/build-fixtures.cmd`, runs five
 lifecycle instances,14 capacity assertions and24 provider assertions. All
 pass; the provider MAP verifies nine actual original entrypoints. COMMAND
 redirection retains real thread/pipe completion under a15-second timeout.
-[Runtime result](../../../artifacts/build-migration/t484/s3-redirector-lifecycle/result.json)
+[Runtime result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-redirector-lifecycle/result.json)
 records executable identities and outcomes.
 
 Initial candidates exposed a missing NTVDM compilation define and unresolved

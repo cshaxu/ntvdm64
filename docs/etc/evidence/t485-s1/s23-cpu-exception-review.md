@@ -39,7 +39,7 @@ callers. Five brace pairs are the minimal correction without changing original
 statements. No second exception engine, callback, queue, dispatcher or global
 DPMI bypass is introduced. Benign_exception already has correct original scope.
 
-The [whole-file prior review](../../../../artifacts/mvdm-audit/t483-remaining-reaudit/r0418-r0429-exception-review.json)
+The [whole-file prior review](../../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0418-r0429-exception-review.json)
 records27 actual-source boundary cases,101 original-negative assertion failures
 and null/valid diagnostic-stream controls. These are retained historical evidence,
 not described as freshly rerun here; that old builder is not used as a new XP

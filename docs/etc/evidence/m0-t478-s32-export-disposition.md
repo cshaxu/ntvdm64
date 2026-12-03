@@ -96,7 +96,7 @@ The final runner/helper identities, source and live manifests are retained.
 All ten files and the manifest were published to worktree assets/release with
 exact tested hashes. Previous release is retained at build/t478-s32/release-before.
 No O:/winnt write or push occurred. The
-[durable receipt](../../../artifacts/mvdm-audit/shard-1/export-s32-results.json)
+[durable receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-1/export-s32-results.json)
 contains declaration/ordinal comparison, source/binary inputs, native/live
 outputs, identity accounting, Full timings and publication evidence.
 

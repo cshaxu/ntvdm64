@@ -19,7 +19,7 @@ The shared archive must contain exactly the existing RTL source provider;
 VDMREDIR cannot reach the private worker archives. The tool reads the graph
 and compiler dependencies; it does not build products.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-redir-retirement/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-redir-retirement/result.json).
 No production source, graph, guest or package changed. No build, runtime Full
 or new publication is claimed. S3 continues; two more inventory dispositions
 are complete, for262 of355, with93 remaining across the task inventory.

@@ -34,7 +34,7 @@ captures both resulting frames. `check-nesticle-frames.py` requires the exact
 CPU/View/Settings/Misc glyph mask before and after, with that mask area cleared
 between the key presses. The reference comes from the independently verified
 P102/repair-candidate screenshot in
-[the regression evidence](../../artifacts/mvdm-audit/dos4gw-pif-sti-20261115/verified-repair.json).
+[the regression evidence](../../docs/etc/evidence/historical-audits/mvdm-audit/dos4gw-pif-sti-20261115/verified-repair.json).
 Cursor animation is outside the sampled region. RGB captures, PNGs, input
 receipt, logs, fixture identities and package manifest are retained.
 

@@ -71,7 +71,7 @@ reconciliation.
 
 ## Closure and limits
 
-The durable [receipt](../../../artifacts/mvdm-audit/shard-3/diagnostic-s30-results.json)
+The durable [receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/diagnostic-s30-results.json)
 records current source hashes/calls, object/image binding, outputs and ten
 release hashes. No product edit requires new Full/publication: exact S29 package
 7434fc0b-10e5-4081-a37f-b33031436b9e remains in assets/release, with its 16-gate

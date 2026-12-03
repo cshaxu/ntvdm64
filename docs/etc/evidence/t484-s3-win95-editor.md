@@ -35,6 +35,6 @@ Final receipts record cached full host compilation,11 raw image identities,
 for identical images. B0025 remains pending for per-installation binary fields
 and the transitive runtime/staging producers; this is not whole-chain closure.
 
-[Final matrix and adjacent receipts](../../../artifacts/build-migration/t484/s3-win95-editor/verification.json)
+[Final matrix and adjacent receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-win95-editor/verification.json)
 record the exact owned runs and results. The containing commit delivers P39.
 S3 remains active; S4 publication and S5 clean acceptance remain incomplete.

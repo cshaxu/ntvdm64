@@ -59,7 +59,7 @@ controls and disappears with the one API substitution.
 ## Delivery
 
 Coherent x86/x64 builds and all 16 Full gates passed.
-[Receipt](../../../artifacts/mvdm-audit/shard-3/dib-registration-s20-results.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/dib-registration-s20-results.json)
 records original identities, focused baseline/current results, Full timings and
 all ten release hashes. Package e6000fef-d461-4e0f-b17c-decb791bd449
 is published only to this worktree assets/release. DOS4GW/NESticle remain

@@ -21,12 +21,12 @@ O:/winnt/system32,37 focused cases/task-order and all20 Full gates passed.
 The Full suite includes actual DOS4GW/NESticle menu rendering and Escape
 hide/restore. The published package is87c73097-d004-454e-925b-fea9a16f9552.
 Final governance and Git delivery accompany the
-[P255 receipt](../../../artifacts/mvdm-audit/t483-remaining-reaudit/batch-p255-checkpoint.json).
-The [file review](../../../artifacts/mvdm-audit/t483-remaining-reaudit/p255-fragmentation-batch.json)
-and [counts](../../../artifacts/mvdm-audit/t483-remaining-reaudit/p255-global-diff-count.json)
+[P255 receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/batch-p255-checkpoint.json).
+The [file review](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/p255-fragmentation-batch.json)
+and [counts](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/p255-global-diff-count.json)
 retain the exact scope and identities.
 
-S6 inherits the [pending decisions](../../../artifacts/mvdm-audit/t483-remaining-reaudit/pending-decisions.csv)
+S6 inherits the [pending decisions](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/pending-decisions.csv)
 and original-first evidence standard. It must reduce blocks without deleting
 harmless original code,changing#error policy,or transferring equal complexity
 to adapters. Completed format restorations are not new full-point restorations.

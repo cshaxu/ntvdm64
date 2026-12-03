@@ -40,4 +40,4 @@ Cached full product build and11 raw/22 published-copy hash checks follow the
 final fixture version. No production/mirror/guest modification, no new Full
 runtime pass, no changed product publication. S3/S4/S5 remain open.
 Raw evidence: build/t484-s3-resource-native (cases4 is the final passing run).
-[Receipt](../../../artifacts/build-migration/t484/s3-resource-native/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-resource-native/result.json).

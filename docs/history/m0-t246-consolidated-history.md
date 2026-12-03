@@ -28,9 +28,9 @@ selector-blind and unchanged.
 
 ## Evidence
 
-- [S1 source/owner map](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t246-s1-softpc-machine-interrupt-owner-map-001.md)
-- [S2 active-ingress closure](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t246-s2-softpc-machine-interrupt-active-ingress-closure-001.md)
-- [S3 formal/native checkpoint](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t246-s3-softpc-machine-interrupt-native-checkpoint-001.md)
+- [S1 source/owner map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t246-s1-softpc-machine-interrupt-owner-map-001.md.txt)
+- [S2 active-ingress closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t246-s2-softpc-machine-interrupt-active-ingress-closure-001.md.txt)
+- [S3 formal/native checkpoint](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t246-s3-softpc-machine-interrupt-native-checkpoint-001.md.txt)
 
 Fresh `formal-r3` MSVC x64 `/MT` Ninja fixtures prove both selectors through
 the actual active generic bridge, `06` saved-IP/BDA effects, `02` PIC/BDA

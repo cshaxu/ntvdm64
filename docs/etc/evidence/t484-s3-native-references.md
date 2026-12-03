@@ -23,7 +23,7 @@ rejection exit2 pass. Eleven raw host and22 published hashes remain identical
 to the current manifest. Existing publication verified, not republished.
 No product, mirror, original guest or asset change.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-native-references/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-native-references/result.json)
 contains process and cache identities. Raw logs and symbol output:
 build/t484-s3-native-references.
 Inventory211 complete/144 remaining of355. Ordered review resumes at B0182

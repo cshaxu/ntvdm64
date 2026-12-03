@@ -30,12 +30,12 @@ groups and takes the SAS declaration from the selected generated header.
 
 ## Evidence and reproducible procedure
 
-The [retained recheck](../../../artifacts/mvdm-audit/shard-3/sas-vector-s6-recheck.py)
+The [retained recheck](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/sas-vector-s6-recheck.py.txt)
 is run from this worktree root with Python and the existing MSVC 14.43.34808
-x86 dumpbin. It reuses the [original PE probe](../../../artifacts/mvdm-audit/shard-3/sas-vector-pe-probe.py)
+x86 dumpbin. It reuses the [original PE probe](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/sas-vector-pe-probe.py.txt)
 with the current executable hash and matching map; it never compiles, executes,
 patches or publishes a product. Output is confined to build/t478-s6. The
-[compact results](../../../artifacts/mvdm-audit/shard-3/sas-vector-s6-results.json)
+[compact results](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/sas-vector-s6-results.json)
 retain inputs, hashes, commands, process timing and observations.
 
 Source searches used `rg -n -i 'sas_touch|virtualiseinstruction|ispageinstancedata'`
@@ -43,7 +43,7 @@ on current host/project sources and on both read-only original SoftPC trees,
 restricting original provider searches to C and assembly. Original roots are
 O:/repos.external/OpenNT/base/mvdm/softpc.new and
 O:/repos.external/OpenNT-4.5/nt/private/mvdm/softpc.new. The upstream anchor and
-historical source identities remain in the [original audit](../../../artifacts/mvdm-audit/shard-3/sas4gen-vector-audit.md).
+historical source identities remain in the [original audit](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/sas4gen-vector-audit.md.txt).
 No guest tree is audited or changed. Current CCPU macros call the two c_* symbols
 directly; non-CCPU PROD macros use the vector, so those routes are distinguished.
 

@@ -20,7 +20,7 @@ all historical compact-layout profiles were wrong.
 
 ## Historical block-copy boundary
 
-The historical record artifacts/mvdm-audit/t483-remaining-reaudit/
+The historical record docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/
 r0642-r0647-vram-copy-review.json reports28/56 odd-target full-copy failures
 and correctly does not treat its passing prefix oracle as full acceptance.
 The current S_2698 VRAM branch still uses compact pointer stepping and the

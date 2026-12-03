@@ -22,9 +22,9 @@ historical NT broker, or normal CLI completion are available.
   exactly one component owner per member and preserves the `54:10` deferred
   boundary.
 
-Evidence: [S1 map](../../artifacts/documentation-archive/20260910/etc/research/t211-s1-command-owner-package-source-abi-disposition-map-001.md),
-[S4 closure](../../artifacts/documentation-archive/20260910/strict-topology/history/raw/m0-t211-s4-closure-20260815.md), and [S5 map and family
-regression](../../artifacts/documentation-archive/20260910/etc/research/t211-s5-command-lifecycle-source-abi-map-001.md).
+Evidence: [S1 map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t211-s1-command-owner-package-source-abi-disposition-map-001.md.txt),
+[S4 closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/history/raw/m0-t211-s4-closure-20260815.md.txt), and [S5 map and family
+regression](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t211-s5-command-lifecycle-source-abi-map-001.md.txt).
 
 The next task, T212, owns modern CLI lifecycle governance.  It may define
 external cancellation, budgets, audit/result presentation and cleanup around
@@ -143,7 +143,7 @@ support.
   MSVC x64 `/MT`; they cover both members, exact `DX=0`, malformed/protected
   context refusal and `54:10` non-membership.
 
-Evidence: [source/ABI map](../../artifacts/documentation-archive/20260910/etc/research/t211-s4-command-console-keyboard-source-abi-map-001.md),
+Evidence: [source/ABI map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t211-s4-command-console-keyboard-source-abi-map-001.md.txt),
 build records `artifacts/build/t211-s4-console-keyboard-r1` and `r3`, and
 delivery commits `2d191f1b` / `e9a0d767`.
 

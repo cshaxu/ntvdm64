@@ -59,7 +59,7 @@ source-validated legacy target reaches the v2 launch-plan seam; the fixture
 now supplies its required paired CONFIG/AUTOEXEC sources.
 
 Detailed source-recovery ledger, format matrix, exact commands, and transfer
-to P2--P9 are in [the S1 result](../../artifacts/documentation-archive/20260910/etc/evidence/t235-s1-cli-target-format-admission-result-001.md).
+to P2--P9 are in [the S1 result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t235-s1-cli-target-format-admission-result-001.md.txt).
 
 
 ## m0-t235-s4-p1-closure-20260821.md
@@ -78,7 +78,7 @@ YAML output record is `ntdos64_startup_selection`.
 Verification used the final source state: the MSVC `/MT` formal graph linked,
 the original OpenNT PIF fixture passed, and the fixed-YAML runner policy and
 format-policy scripts passed. See
-[the S4 result](../../artifacts/documentation-archive/20260910/etc/evidence/t235-s4-yaml-profile-cleanup-result-001.md).
+[the S4 result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t235-s4-yaml-profile-cleanup-result-001.md.txt).
 
 Historical evidence that literally contains a `profile.json` fixture remains
 indexed and non-product; it is neither a product target nor a formal runtime
@@ -100,7 +100,7 @@ OpenNT-4.5 originals, and reproducible original-toolchain builds of
 `HIMEM.SYS` and `REDIR.EXE`. The final bundle verifier, strict runner COM/PIF
 fixture, formal Ninja graph, original PIF fixture, and documentation-governance
 verification all passed. Details are retained in
-[the S5 bundle result](../../artifacts/documentation-archive/20260910/etc/evidence/t235-s5-guest-bundle-result-001.md).
+[the S5 bundle result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t235-s5-guest-bundle-result-001.md.txt).
 
 The package does not claim DOSX/DPMI execution, WOW16 runtime loading, or
 redistribution approval; it only supplies the requested currently available

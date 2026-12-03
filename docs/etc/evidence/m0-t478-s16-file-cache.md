@@ -51,7 +51,7 @@ No real guest crash or naturally occurring handle reuse is claimed.
 ## Delivery
 
 Coherent x86/x64 product build passed; all 16 Full gates passed.
-[Receipt](../../../artifacts/mvdm-audit/shard-3/file-cache-s16-results.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/file-cache-s16-results.json)
 records source/object identities, baseline/current focused checks, Full timings
 and all ten release hashes. Package b4a13bec-806d-48d3-ad50-728178335129
 is published only to this worktree assets/release. DOS4GW/NESticle remain

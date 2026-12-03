@@ -25,7 +25,7 @@ All11 raw host inputs and22 published host hashes remain the same as the
 existing verified package. No changed host image requires republication.
 Addon publication remains S3 P1; this batch changes no addon producer.
 
-Evidence is in the [observation bundle](../../../artifacts/build-migration/t484/s3-observation-cmake/result.json).
+Evidence is in the [observation bundle](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-observation-cmake/result.json).
 The containing commit delivers this batch. This closes all five consumers of
 that generator, not all S3 candidates. Other standalone compilation scripts,
 including guest-memory extraction consumers and historical/manual generators,

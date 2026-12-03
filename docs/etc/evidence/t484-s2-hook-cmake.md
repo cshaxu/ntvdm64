@@ -37,7 +37,7 @@ No product source or original guest changed: mirror code delta0points/0lines.
   containing S2 P3 commit is this batch's delivery identity.
 
 Compact evidence is retained under
-[s2-hook](../../../artifacts/build-migration/t484/s2-hook/post-publication-result.json).
+[s2-hook](../../../docs/etc/evidence/historical-audits/build-migration/t484/s2-hook/post-publication-result.json).
 Runtime Full evidence is reused only for unchanged/timestamp-only product
 inputs under owner authorization; the new build and Hook-specific tests above
 actually ran. This is not a new Full runtime pass or S2 closure.

@@ -51,7 +51,7 @@ SR4 changes the CPU address aperture independently of graphics-controller
 CPU aperture bit can move the displayed pointer despite unchanged scanout.
 Current original providers were checked in gvi.h, egagraph.h, vga_prts.c and
 the V7 FC handler in this file. Concrete negative-control evidence is retained
-in artifacts/mvdm-audit/t483-remaining-reaudit/r0941-r0942-v7-ports-review.json,
+in docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0941-r0942-v7-ports-review.json,
 R0942: extracted actual draw_v7ptr,32 cases, original6 errors/current0;
 disabled-pointer case passes. The independent SoftPC controller comparison
 is supplementary, not this product's runtime acceptance. R0941's unrelated
@@ -90,7 +90,7 @@ extraction and screen-clear flag storage. video.h is_bad_vid_mode masks bit7;
 is_v7vga_mode does not. BL E7 therefore incorrectly rejects legal mode67
 with preservation requested. The original macro definitions remain unchanged.
 Historical exhaustive256-value domain evidence in
-artifacts/mvdm-audit/t483-remaining-reaudit/r0943-r0946-v7-video-review.json
+docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0943-r0946-v7-video-review.json
 records16 incorrectly rejected preservation requests. The one operand mask
 is the minimal existing repair; no extra state or replacement algorithm.
 
@@ -220,7 +220,7 @@ Residual groups, all pending owner disposition:
   BIOS dispatch reads the caller's BDA via SAS, while physical regeneration
   bounds track hardware mode programming. Original cached B0000/B8000 bounds
   can therefore select the wrong caller aperture. Existing11 actual-expression
-  negative controls in artifacts/mvdm-audit/t483-remaining-reaudit/
+  negative controls in docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/
   r0954-r0969-video-review.json fail restored originals for stale caches and
   pass equal-cache cases; current calls use the original vd_mode_table/SAS.
   Current BIOS reads, physical-cache assignments, text dispatch and SAS chain
@@ -275,7 +275,7 @@ realigned point kinds; delete blocks from field relocation are not removed
 fields. All six type bodies retain exactly the same field tokens and ABI.
 
 Actual x86 MSVC /MT /O2 known-byte controls in
-artifacts/mvdm-audit/t483-remaining-reaudit/r0970-r0984-cfpu-review.json
+docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0970-r0984-cfpu-review.json
 independently fail each original FP32/FP64HI/FP80SE/FP64/FPU_I64/FP80 layout.
 fpu.c interprets FPH through FPHOST and consumes the extended and integer
 fields directly. Original field order is not little-endian host ABI; moving

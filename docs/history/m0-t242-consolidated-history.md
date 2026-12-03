@@ -36,7 +36,7 @@ source group.  The bounded source-built observation accepted the recovered
 `15/AH=88h` and `50:42` contracts and reached `5F/AX=BEEF`; it is source
 attribution and owner-transfer evidence, not a claim of continuous guest
 execution.  Detailed evidence is in
-[P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t242-s3-int15-ems-source-mirror-001.md),
-[P2](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t242-s3-fastread-source-recovery-001.md), and
-[P3](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t242-s3-ntio-config-and-keyboard-transfer-001.md).
+[P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t242-s3-int15-ems-source-mirror-001.md.txt),
+[P2](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t242-s3-fastread-source-recovery-001.md.txt), and
+[P3](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t242-s3-ntio-config-and-keyboard-transfer-001.md.txt).
 

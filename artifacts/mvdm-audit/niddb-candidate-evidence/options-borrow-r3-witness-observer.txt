@@ -1,2 +1,0 @@
-pid=25376
-result=running

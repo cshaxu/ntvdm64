@@ -17,7 +17,7 @@ those extra includes compiled but exposed13 missing modern wrapper exports:
 original macros must not enter the lifecycle implementation. Restricting the
 original profile/header to the thunk copy restores the correct two owners.
 The final runner PID9660 builds/links both copies; its
-[diagnostic result](../../../artifacts/build-migration/t484/s3-common-return/diagnostic-result.json)
+[diagnostic result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-common-return/diagnostic-result.json)
 retains the nonpublishable declaration. Raw attempts live in
 build/t484-s3-common-return.
 

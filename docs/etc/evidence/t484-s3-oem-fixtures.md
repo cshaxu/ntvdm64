@@ -38,7 +38,7 @@ d8983d2b-3fe1-4d18-8ea9-64613c84346c at both destinations. No changed product
 requires republication. Original guest and non-error mirror diff changes are0.
 This is targeted runtime validation, not a new Full run.
 
-[Final receipt](../../../artifacts/build-migration/t484/s3-oem/final-result.json)
+[Final receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-oem/final-result.json)
 links by directory to initial runtime results, the two PIF reruns, source
 projection identities, full build and publication checks. The containing
 commit is P12 delivery. S3 remains active; further test producers, S4 release

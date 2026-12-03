@@ -32,7 +32,7 @@ and117 port cases pass. Historical /FORCE duplicate fixture seam warnings
 remain explicitly outside production link behavior. These are native/selected
 CCPU tests, not real guest dispatch acceptance.
 
-[Runtime receipt](../../../artifacts/build-migration/t484/s3-callf/result.json),
+[Runtime receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-callf/result.json),
 first-failure receipt and subsequent cache/publication/governance receipts are
 separate. Raw logs are build/t484-s3-callf. The retained verification scripts
 replay from a fresh build directory after adjusting their explicit result roots.

@@ -29,7 +29,7 @@ Original-modal and real-dialog preparation still serves the remaining terminal,
 callback and hook overlap modes, so that shared old producer is not deleted yet.
 The final runner repeats all three after cleanup; its receipt controls delivery.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-lifecycle-dialog/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-lifecycle-dialog/result.json)
 and build/t484-s3-lifecycle-dialog retain the failed compile and successful runs.
 No production/mirror/original guest changes. All original30 public normal
 entries now have native producers or the one explicit page alias. Six of nine

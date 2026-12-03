@@ -5,7 +5,7 @@ qualification. No production source or original guest bytes changed in S4.
 
 | Area | Evidence and limits |
 | --- | --- |
-| Identity, lifetime, wake | `artifacts/t481-s4/reuse001.json`: two actual VMs, 320 callbacks and actual handle reuse with new generation; stale direct and queued wakes rejected. Ordered wait succeeds. The Win95 VMM 0x400 status bit remains unclassified; it is not used by the driver's wake decisions. |
+| Identity, lifetime, wake | `docs/etc/evidence/historical-audits/t481-s4/reuse001.json`: two actual VMs, 320 callbacks and actual handle reuse with new generation; stale direct and queued wakes rejected. Ordered wait succeeds. The Win95 VMM 0x400 status bit remains unclassified; it is not used by the driver's wake decisions. |
 | Initialization failure | `init002.json`: test-only host injects failure after reservation; actual guest driver rolls back and the same host IRQ and EOI hook can be reacquired. This does not prove every failure point. |
 | Production host commands | `native002.json`: two VMs execute four real native commands through BOP54:08 on the candidate host with a fresh isolated identity; guest checks return codes, registers, flags and stacks. This does not prove physical input or BOP54:0A. |
 | Input and presentation | `editor003.json` and `../operations/m0-t481-multitask-completion-plan.md`: actual two prompt VMs, keyboard, mouse menus, save and command completion with diagnostic host. Exact production-host interactive input is not asserted. |

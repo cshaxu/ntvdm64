@@ -43,7 +43,7 @@ build/t478-s36/guest-shell and guest-hook. Both exit zero.
   destroyed3, explicitly unhooked1 and freed1. This proves real original CBT
   nesting/veto/recovery and explicit removal, not implicit task-exit cleanup.
 
-[Progress receipt](../../../artifacts/mvdm-audit/shard-0/shell-hook-s36-progress.json)
+[Progress receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-0/shell-hook-s36-progress.json)
 freezes input/result hashes and transcripts. Existing production-object
 window-procedure, native-nested and task-lifecycle tests were subsequently
 started serially by supervisor32404, build/t478-s36/lifecycle.ps1; each uses
@@ -80,7 +80,7 @@ complete implicit task-owned hook retirement evidence. S36 stays active.
 No product gap was demonstrated for finding35. Existing original Shell/hook/
 subclass paths are retained; no duplicate replacement implementation was added.
 The new tests restore reproducible coverage rather than adding a product feature.
-[Final receipt](../../../artifacts/mvdm-audit/shard-0/shell-hook-s36-results.json)
+[Final receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-0/shell-hook-s36-results.json)
 freezes the passing results, inputs and all ten unchanged release identities.
 
 The COFF failure was an observer limitation: ThunkMsgFilterHook16 contains

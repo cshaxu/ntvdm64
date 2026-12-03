@@ -45,7 +45,7 @@ nesting, relaunch and frontend-loss flows. DOS4GW/NESticle are owner-excluded,
 skipped rather than counted as passes. Application 0.0.478/protocol 67; package
 3e2e62b9-6d16-442a-9286-e169566a75e7 is published only to worktree assets/release.
 All ten files and manifest match the tested package; raw ntvdm.exe matches its
-input hash. [Compact results](../../../artifacts/mvdm-audit/shard-3/keycode-s13-results.json)
+input hash. [Compact results](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/keycode-s13-results.json)
 retain both object receipts, exact-bound output and Full timings. Documentation
 governance and diff checks pass.
 The broader historical input/NLS matrix is not declared complete by this one

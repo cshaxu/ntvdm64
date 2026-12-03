@@ -20,7 +20,7 @@ All11 raw host images and22 published hashes remain identical to the current
 manifest; no changed product images require republication. No original guest,
 product implementation or mirror code changed.
 
-[Execution receipts](../../../artifacts/build-migration/t484/s3-helper-retirement/result.json)
+[Execution receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-helper-retirement/result.json)
 and the adjacent identity receipt record this bounded verification. The
 containing commit is the P5 delivery identity. Other test producers remain
 S3 work; S4 publication and S5 clean/interpreter-free acceptance are pending.

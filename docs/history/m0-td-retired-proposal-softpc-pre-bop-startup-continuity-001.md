@@ -53,4 +53,4 @@ T326/S1 has now observed the specified crossing in the unchanged fixed x86
 container and paired source graphs link on x86 and x64. The next observed
 null-address exception is post-crossing, so this proposal is closed; it does
 not authorize a BOP repair. See
-[the T326 evidence record](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t326-s1-fixed-softpc-pre-bop-startup-cut-001.md).
+[the T326 evidence record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t326-s1-fixed-softpc-pre-bop-startup-cut-001.md.txt).

@@ -36,9 +36,9 @@ in `bx-vdm`.
 - Physical-owner maps and moves: T197 S1--S5 records under
   `docs/etc/research/`.
 - CPU5 object/link and lifecycle witness:
-  [T197 S6 probe](../../artifacts/documentation-archive/20260910/etc/research/t197-s6-cpu5-minimal-link-probe-001.md).
+  [T197 S6 probe](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t197-s6-cpu5-minimal-link-probe-001.md.txt).
 - Final placement/provenance/exception reconciliation:
-  [T197 S7 reconciliation](../../artifacts/documentation-archive/20260910/etc/research/t197-s7-physical-closure-reconciliation-001.md).
+  [T197 S7 reconciliation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t197-s7-physical-closure-reconciliation-001.md.txt).
 - Closure commits: `477283c`, `2fcbaac`, `651c417`, `960ca6d`, `18b1fcf`,
   `896be57`, `85917d0`, and `132bbc7`.
 

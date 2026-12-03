@@ -28,5 +28,5 @@ The next package must not select a service merely because this observation
 ended at a terminal. It requires an owner-package admission from the global
 BOP/provider ledger and its complete source/ABI/failure disposition.
 
-Evidence: [S3 recovery record](../../artifacts/documentation-archive/20260910/etc/research/t214-s3-opennt-command-environment-recovery-001.md), [S2 retained diagnostic](../../artifacts/documentation-archive/20260910/etc/research/t214-s2-composition-admission-diagnostic-001.md), and commit `56733e9d`.
+Evidence: [S3 recovery record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t214-s3-opennt-command-environment-recovery-001.md.txt), [S2 retained diagnostic](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t214-s2-composition-admission-diagnostic-001.md.txt), and commit `56733e9d`.
 

@@ -7,11 +7,11 @@ the actual host/addon producer chain and a finite caller worklist before
 replacing its interpreters. This is build-system research, not a product
 build or runtime acceptance result. Original guest inputs remain immutable.
 
-The retained [inventory](../../../artifacts/build-migration/t484/inventory.json),
-[DIR-ordered files](../../../artifacts/build-migration/t484/files.csv),
-[literal references](../../../artifacts/build-migration/t484/references.csv),
-[command candidates](../../../artifacts/build-migration/t484/commands.csv) and
-[existing graph observations](../../../artifacts/build-migration/t484/existing-graphs.json)
+The retained [inventory](../../../docs/etc/evidence/historical-audits/build-migration/t484/inventory.json),
+[DIR-ordered files](../../../docs/etc/evidence/historical-audits/build-migration/t484/files.csv),
+[literal references](../../../docs/etc/evidence/historical-audits/build-migration/t484/references.csv),
+[command candidates](../../../docs/etc/evidence/historical-audits/build-migration/t484/commands.csv) and
+[existing graph observations](../../../docs/etc/evidence/historical-audits/build-migration/t484/existing-graphs.json)
 separate lexical discovery from actual generator review. Ordering is full
 repository-relative path, case-insensitive; duplicate basenames are not identities.
 

@@ -42,6 +42,6 @@ NTDOS/NTIO source and image/layout evidence.  It must not become a DEM or
 COMMAND BOP leaf repair, adapter PSP/PDB workaround, or a new Bochs machine
 feature without separately admitted evidence.
 
-Evidence: [S1 seam audit](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t249-s1-low-memory-provenance-seam-audit-001.md)
-and [S3 write attribution](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t249-s3-physical-write-provenance-closure-001.md).
+Evidence: [S1 seam audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t249-s1-low-memory-provenance-seam-audit-001.md.txt)
+and [S3 write attribution](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t249-s3-physical-write-provenance-closure-001.md.txt).
 

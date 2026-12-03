@@ -22,7 +22,7 @@ Final PID33236 exited0: full cached host build,38 stable fixture image
 hashes/mtimes, x64 rejection2,11 raw host hashes and22 publication-copy
 hashes. Product bytes unchanged; existing publication verified.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-control-retention/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-control-retention/result.json)
 record every current case and cache identity; raw logs remain
 build/t484-s3-control-retention. Inventory196 complete/159 remaining of355.
 The removed candidate is outside that inventory and is not an extra completed

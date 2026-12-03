@@ -21,7 +21,7 @@ Consequently, `54:0B` is now a truthful COMMAND fact, but neither a Bochs
 stop nor a CLI result. T207 owns passive proof or disproof of the required
 post-return normal terminal sequence before any public result ABI is admitted.
 
-Evidence: [S1 map](../../artifacts/documentation-archive/20260910/etc/research/t206-s1-one-shot-normal-terminal-source-abi-map-001.md),
-[S2 handoff](../../artifacts/documentation-archive/20260910/etc/research/t206-s2-command-terminal-handoff-001.md), and
-[S3 admission map](../../artifacts/documentation-archive/20260910/etc/research/t206-s3-normal-terminal-engine-cli-admission-map-001.md).
+Evidence: [S1 map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t206-s1-one-shot-normal-terminal-source-abi-map-001.md.txt),
+[S2 handoff](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t206-s2-command-terminal-handoff-001.md.txt), and
+[S3 admission map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t206-s3-normal-terminal-engine-cli-admission-map-001.md.txt).
 

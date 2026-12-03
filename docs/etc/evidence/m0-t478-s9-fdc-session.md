@@ -11,8 +11,8 @@ workers adapted to the session bridge. An explicitly bound child therefore
 still failed the earlier actual-object scalar probe (parent count stayed 1).
 
 Original evidence: nt_rflop.c lines 515, 841, 892, 1043; cmdmisc.c line 600,
-in the pinned read-only OpenNT source. The existing [role review](../../../artifacts/mvdm-audit/shard-3/floppy-lease-failure-role-review.md)
-and [prior probe](../../../artifacts/mvdm-audit/shard-3/fdc-bound-session-scalar-probe.c)
+in the pinned read-only OpenNT source. The existing [role review](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/floppy-lease-failure-role-review.md.txt)
+and [prior probe](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/fdc-bound-session-scalar-probe.c)
 retain the baseline. No external source is a build/runtime dependency.
 
 ## Repair
@@ -62,7 +62,7 @@ recheck passes before staging package-final2. All 16 selected Full gates pass in
 package. DOS4GW/NESticle are owner-excluded and reported skipped, not passed.
 Application 0.0.478 / protocol 67; package 694495a1-285e-4e8c-940f-3f2425de4445.
 All ten published images and manifest match package-final2. Raw ntvdm.exe
-matches the manifest input hash. [Compact results](../../../artifacts/mvdm-audit/shard-3/fdc-session-s9-results.json)
+matches the manifest input hash. [Compact results](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/fdc-session-s9-results.json)
 retain gate timings, hashes and explicit scope. Worktree publication completed;
 no O:/winnt write and no push. Documentation governance and diff checks pass.
 

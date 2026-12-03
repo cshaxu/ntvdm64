@@ -23,7 +23,7 @@ The resumed review preserves a separate earlier fact from the same frozen
 observation: the current product has returned from `54:0F` but has not reached
 the first `54:01`.  That is the distinct original COMMAND/Base VDM startup
 delivery cohort.  T381 consequently transfers to T383; see
-[the startup predecessor record](../../artifacts/documentation-archive/20260910/strict-topology/history/raw/m0-t381-cmdexec32-startup-predecessor-transfer-20260902.md).
+[the startup predecessor record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/history/raw/m0-t381-cmdexec32-startup-predecessor-transfer-20260902.md.txt).
 
 
 ## m0-t381-cmdexec32-startup-predecessor-transfer-20260902.md

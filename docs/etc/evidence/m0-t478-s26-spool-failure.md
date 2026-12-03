@@ -69,7 +69,7 @@ retirement boundary; arbitrary callback failure is not made transactional.
 ## Delivery
 
 Evidence lives in build/t478-s26 and the committed
-artifacts/mvdm-audit/shard-3/spool-s26-results.json receipt. Coherent x86/x64 build passes. Frozen package ID is
+docs/etc/evidence/historical-audits/mvdm-audit/shard-3/spool-s26-results.json receipt. Coherent x86/x64 build passes. Frozen package ID is
 c701c3dd-9acd-4070-b08b-9ef0acd5021b (version 0.0.478, protocol 67). Existing real
 Win16 controls pass: raw OpenJob returns zero without a legacy profile; PrintDlg
 default returns both handles and frees them; hook cancellation returns zero,

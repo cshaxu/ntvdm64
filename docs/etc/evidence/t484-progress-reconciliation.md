@@ -1,11 +1,11 @@
 # T484 original-candidate reconciliation
 
-The [355-row snapshot](../../../artifacts/build-migration/t484/progress.json)
+The [355-row snapshot](../../../docs/etc/evidence/historical-audits/build-migration/t484/progress.json)
 joins the original DIR-ordered inventory to current file bytes, delivery
 commits and their evidence documents. Stable B identifiers follow original
 file order. The snapshot records its HEAD; it is not a timeless count.
 The read-only tools/audit/track-build-migration.py refreshes it, never as a
-build input. [Explicit dispositions](../../../artifacts/build-migration/t484/dispositions.json)
+build input. [Explicit dispositions](../../../docs/etc/evidence/historical-audits/build-migration/t484/dispositions.json)
 separate reviewed decisions from mechanical file status.
 
 The snapshot uses e82c74ff1 plus its explicitly recorded worktree changes:

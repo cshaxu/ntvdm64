@@ -20,7 +20,7 @@ original /force:multiple link policy and its warnings; these are not a new
 product link policy. No new real-DOS IRQ0 interaction pass is claimed: unchanged
 COM bytes reuse earlier runtime coverage under the owner's no-repeat policy.
 
-[Run receipt](../../../artifacts/build-migration/t484/s3-pic-bios/result.json)
+[Run receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-pic-bios/result.json)
 and adjacent receipts retain exact hashes and results. The slave-BIOS entry is
 now migrated; the PIC entry remains pending for shared runtime/staging review.
 Cached full product build, unchanged11 raw images and22 published hashes, and

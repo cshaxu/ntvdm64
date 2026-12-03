@@ -38,7 +38,7 @@ warnings remain visible; no linker duplicate-provider override is used.
 Production/mirror/original-guest bytes are unchanged. Dual publication was
 verified, not republished.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-lifecycle-pages/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-lifecycle-pages/result.json)
 records runs and cache. Raw evidence: build/t484-s3-lifecycle-pages, including
 both failed attempts, procedure-debug and final-cases. B0195 is partial:
 23/30 normal public entries native,7 plus fault variants remain. Completed

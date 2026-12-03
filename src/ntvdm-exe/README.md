@@ -23,7 +23,7 @@ existing windows belong to the validated view, so neither adds a withdrawn
 entry. In a sampled SOL run the allocation was about 1.5 KiB rather than
 256 KiB; this is temporary allocation size, not a working-set guarantee.
 Existing owner, failure rollback and native-window semantics remain in place.
-The candidate [evidence](../../artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/review.md)
+The candidate [evidence](../../docs/etc/evidence/historical-audits/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/retire-capacity/review.md.txt)
 does not establish an end-to-end latency improvement; full package acceptance
 remains open. No mirror or guest bytes change.
 
@@ -35,7 +35,7 @@ intervene between validation and commit. This removes one 256 KiB temporary
 allocation per full projection without adding state authority or changing
 mirror/guest bytes. The integrated candidate's bounded fixture and package
 evidence, including duplicate-generation rejection, is recorded in
-[S11 projection-index review](../../artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/review.md).
+[S11 projection-index review](../../docs/etc/evidence/historical-audits/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/projection-index/review.md.txt).
 Full product acceptance remains open; no SOL latency improvement is claimed.
 
 T473 S11 unpublished lookup candidate supplements ADAPTER-WOW-088/092 with
@@ -48,7 +48,7 @@ No native HWND reuse, graph-refresh boundary or observable state policy changes.
 Each index uses 1024 pointers, plus one link per allocation. The prior entries'
 "no persistent index" descriptions apply to those earlier changes, not this
 candidate. See the measured comparisons, failure/reuse tests and limitations in
-[S11 performance evidence](../../artifacts/mvdm-audit/s11-dialog-performance/investigation.md).
+[S11 performance evidence](../../docs/etc/evidence/historical-audits/mvdm-audit/s11-dialog-performance/investigation.md.txt).
 The repeated graph traversal and intermittent dialog non-pass remain open;
 source lookup speedup does not establish complete functional recovery.
 

@@ -22,7 +22,7 @@ The child was incorrectly classified complete after its S3 producer migration.
 Its optional NetworkDriver Empty/WfwNet branch still modifies system.ini with
 PowerShell. Reopen that entry rather than silently retain a false completion.
 Its behavior is justified by the real network-profile witnesses in
-[the prior consolidation review](../../../artifacts/mvdm-audit/t483-s3/batch9-review.json),
+[the prior consolidation review](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s3/batch9-review.json),
 not obsolete merely because no current suite passes that optional argument.
 The configuration writer remains S4 work. This delivery completes the outer
 runner's default preparation and shared input copying, not that optional path.

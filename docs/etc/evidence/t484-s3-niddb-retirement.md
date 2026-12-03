@@ -36,7 +36,7 @@ consolidated mapping target and exited0 with both original mapping and complete
 alias contract markers. Existing selected-header warnings remain; no product
 header or mirror change was made to silence them.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-niddb/result.json) retain
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-niddb/result.json) retain
 actual outcomes; raw logs remain build/t484-s3-niddb. Final gates separately
 verify cached full build, three native no-op identities, rejected architecture
 selections,11 raw product and22 published hashes, governance and clean diff.

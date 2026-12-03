@@ -66,7 +66,7 @@ ISRs clear, IMR stays FFh and exactly one slave EOI callback occurs per cycle.
 The baseline had 44 checks because each failed first retirement stops that
 line's second cycle; assertions were not weakened between baseline and fix.
 Controls remain unchanged. The frozen comparison is
-`artifacts/mvdm-audit/shard-0/slave-bios-s34-progress.json`.
+`docs/etc/evidence/historical-audits/mvdm-audit/shard-0/slave-bios-s34-progress.json`.
 This checkpoint is not guest IRQ execution, Full acceptance or publication.
 
 ## Candidate guest and composition checkpoint
@@ -113,7 +113,7 @@ whole-file behavior coverage percentage. The candidate set is resolved at
 this contract scope; arbitrary malformed EMS inputs, all optional host
 callbacks and exhaustive device schedules are not claimed newly covered.
 
-`artifacts/mvdm-audit/shard-0/bios-s34-results.json` retains the baseline/fix
+`docs/etc/evidence/historical-audits/mvdm-audit/shard-0/bios-s34-results.json` retains the baseline/fix
 checkpoint, actual image/table results, source/run hashes, related checks,
 16-gate result and published ten-image identity. Worktree assets/release and
 its manifest exactly equal tested package 03d9792b-753e-4407-8a52-883ad9bc83e3;

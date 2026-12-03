@@ -31,7 +31,7 @@ Eleven raw host inputs and22 published hashes match the current manifest.
 Existing publication verified, not republished; mirror, guest and assets
 are unchanged. No clean-build or full guest acceptance is attributed here.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-construction-native/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-construction-native/result.json)
 contains owned process identities, cache hashes, comparisons and scope.
 Raw evidence: build/t484-s3-construction-native.
 Inventory205 complete/150 remaining of355; this is disposition progress,

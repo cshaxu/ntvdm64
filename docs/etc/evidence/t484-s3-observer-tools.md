@@ -22,7 +22,7 @@ the canonical native target and retains the frontend-width requirement.
 Cached full host build PID22680 passes. All11 raw host inputs and22 hashes at
 the two publication locations are unchanged; no new product image needs to be
 copied. Package d8983d2b-3fe1-4d18-8ea9-64613c84346c remains current. Mirror and
-original guest changes are0. [Receipt](../../../artifacts/build-migration/t484/s3-observer-tools/result.json)
+original guest changes are0. [Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-observer-tools/result.json)
 records output identities and actual expected/observed return codes; adjacent
 product-build receipt records the full build. The containing commit is P13's
 delivery identity. Remaining test producers and S4/S5 acceptance are pending.

@@ -18,7 +18,7 @@ hash/mtime, unsupported x64 rejection2,11 raw host input hashes and22
 published-copy hashes passed. Product bytes remain unchanged; existing
 dual publication was verified rather than replaced.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-video7/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-video7/result.json)
 record terminal status, fixture/source identity and cache result. Raw logs
 are under build/t484-s3-video7. Inventory dispositions:191 complete and164
 remaining of355. S3, retrospective retention review and final S4/S5 gates

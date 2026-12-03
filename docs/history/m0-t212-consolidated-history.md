@@ -22,8 +22,8 @@ engine.
 T212 does not prove a guest DOS run or ordinary guest completion.  The first
 queued interactive package is therefore not automatically admitted.
 
-Evidence: [S7 lifecycle ledger](../../artifacts/documentation-archive/20260910/etc/research/t212-s7-lifecycle-convergence-ledger-001.md),
-[S6 orchestration closure](../../artifacts/documentation-archive/20260910/etc/research/t212-s6-cli-cancellation-orchestration-closure-001.md),
+Evidence: [S7 lifecycle ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t212-s7-lifecycle-convergence-ledger-001.md.txt),
+[S6 orchestration closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t212-s6-cli-cancellation-orchestration-closure-001.md.txt),
 and prior S1--S5 closure records.
 
 
@@ -43,7 +43,7 @@ runtime behavior.
 - The relevant ordinary user-mode Win32 APIs are available. The remaining
   boundary is ownership/composition, not a missing API.
 
-Evidence: [T212 S1 lifecycle map](../../artifacts/documentation-archive/20260910/etc/research/t212-s1-cli-lifecycle-governance-source-abi-map-001.md).
+Evidence: [T212 S1 lifecycle map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t212-s1-cli-lifecycle-governance-source-abi-map-001.md.txt).
 
 T212 S2 is admitted to implement only a fixed-width CLI policy/result
 classification and in-memory audit ABI. It does not alter the engine contract,
@@ -63,7 +63,7 @@ S2 closes the first copied CLI lifecycle boundary.
 - Normal completion and in-flight cancellation remain unproduced; no BOP,
   engine, mantle or Bochs behavior was changed.
 
-Evidence: [S2 ABI and fixture record](../../artifacts/documentation-archive/20260910/etc/research/t212-s2-cli-lifecycle-policy-abi-001.md).
+Evidence: [S2 ABI and fixture record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t212-s2-cli-lifecycle-policy-abi-001.md.txt).
 
 T212 S3 is admitted only to integrate the existing native CLI with the
 already-closed copied ABI and a focused full-composition build. It cannot add
@@ -84,7 +84,7 @@ S3 closes native CLI consumption of the copied lifecycle ABI.
   the documented NTDLL user-mode import; no engine, mantle, Bochs or BOP
   behavior changed.
 
-Evidence: [S3 integration record](../../artifacts/documentation-archive/20260910/etc/research/t212-s3-native-cli-lifecycle-integration-001.md).
+Evidence: [S3 integration record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t212-s3-native-cli-lifecycle-integration-001.md.txt).
 
 T212 S4 is a source/ABI/failure map for a possible cooperative cancellation
 seam. It is not implementation authority for the engine or Bochs.
@@ -105,7 +105,7 @@ S4 closes the read-only admission map for in-process cancellation.
 - Wall-time and resource limits remain deferred; no unavailable Win32 API
   blocks future CLI orchestration.
 
-Evidence: [S4 admission map](../../artifacts/documentation-archive/20260910/etc/research/t212-s4-cooperative-cancellation-admission-map-001.md).
+Evidence: [S4 admission map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t212-s4-cooperative-cancellation-admission-map-001.md.txt).
 
 T212 S5 is admitted to implement the mechanical controller only after its
 mantle intrusion exception has been registered. It excludes CLI event/thread
@@ -125,7 +125,7 @@ S5 closes the mechanical half of cooperative cancellation.
 - Engine evidence proves cleanup precedes the existing copied
   `HOST_CANCELLATION` terminal and rejects a late request after cleanup.
 
-Evidence: [S5 mechanical closure](../../artifacts/documentation-archive/20260910/etc/research/t212-s5-mechanical-cancellation-closure-001.md).
+Evidence: [S5 mechanical closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t212-s5-mechanical-cancellation-closure-001.md.txt).
 
 T212 S6 is admitted only for CLI-owned worker/event orchestration over the
 closed typed engine request. It remains outside BOP, OpenNT and Bochs core.
@@ -147,7 +147,7 @@ S6 closes the CLI-owned half of cooperative cancellation.
   retains its expected pre-CPU composition rejection and makes no guest-run or
   normal-completion claim.
 
-Evidence: [S6 orchestration closure](../../artifacts/documentation-archive/20260910/etc/research/t212-s6-cli-cancellation-orchestration-closure-001.md).
+Evidence: [S6 orchestration closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t212-s6-cli-cancellation-orchestration-closure-001.md.txt).
 
 T212 S7 may reconcile the complete lifecycle ledger and explicitly retain its
 wall-time/resource/audit deferrals before task closure.

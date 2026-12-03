@@ -32,9 +32,9 @@ WOW32 provider package.
   immutable DOSX bootstrap crossed `53:01` and executed downstream original
   DPMI services (`00`, `02`, `03`, `04`, `07`, `0A`, `0F`, `11`).
 
-The detailed S records are [S1 admission audit](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t395-s1-dpmi32-runtime-admission-audit-001.md),
-[S2 protected-mode bridge](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t395-s2-cpu40-protected-mode-entry-bridge-001.md),
-and [S3 dispatch/lifecycle audit](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t395-s3-cpu40-dpmi-dispatch-lifecycle-audit-001.md).
+The detailed S records are [S1 admission audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t395-s1-dpmi32-runtime-admission-audit-001.md.txt),
+[S2 protected-mode bridge](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t395-s2-cpu40-protected-mode-entry-bridge-001.md.txt),
+and [S3 dispatch/lifecycle audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t395-s3-cpu40-dpmi-dispatch-lifecycle-audit-001.md.txt).
 
 ## Explicit limitation and successor
 

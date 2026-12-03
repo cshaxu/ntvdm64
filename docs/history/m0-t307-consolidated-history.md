@@ -44,6 +44,6 @@ and WOW rejection.
 
 ## Evidence
 
-See the [S1 plan](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t307-s1-base-vdm-source-shaped-broker-plan-001.md)
-and [P1 contract evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t307-s1-p1-base-vdm-dos-contract-001.md).
+See the [S1 plan](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t307-s1-base-vdm-source-shaped-broker-plan-001.md.txt)
+and [P1 contract evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t307-s1-p1-base-vdm-dos-contract-001.md.txt).
 

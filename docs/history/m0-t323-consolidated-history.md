@@ -21,8 +21,8 @@ claim a protected-mode guest runtime.
 
 ## Evidence
 
-- [S1 original owner/binding baseline](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t323-s1-original-dpmi-owner-binding-baseline-001.md)
-- [S2 guest-span lifetime and recovery ledger](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t323-s2-dpmi-guest-span-lifetime-ledger-001.md)
+- [S1 original owner/binding baseline](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t323-s1-original-dpmi-owner-binding-baseline-001.md.txt)
+- [S2 guest-span lifetime and recovery ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t323-s2-dpmi-guest-span-lifetime-ledger-001.md.txt)
 
 ## Explicit transfers
 

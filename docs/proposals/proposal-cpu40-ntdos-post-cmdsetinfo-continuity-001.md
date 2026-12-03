@@ -13,7 +13,7 @@ activation path.  T351's fixed container observes original `50:11`, `50:3B`,
 `50:0F`, `50:1B`, and `54:05`, then its immutable eight-second watchdog ends
 the child with `0x53504354`.  This neither proves `cmdSetInfo` return nor
 identifies a missing guest loader or failed BOP provider; see [T351 S4 fixed
-observation](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t351-s4-fixed-container-bootstrap-observation-001.md).
+observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t351-s4-fixed-container-bootstrap-observation-001.md.txt).
 
 ## Scope
 

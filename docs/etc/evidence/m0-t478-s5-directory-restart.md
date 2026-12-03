@@ -34,7 +34,7 @@ original fallback or the verified existing hint under the alternative instructio
 to remove a merely fragmentary replacement. No new production code, kernel
 provider, guest modification or original-mirror change is made.
 
-Source references: [original boundary audit](../../../artifacts/mvdm-audit/external-kernel-vdm-boundary.md),
+Source references: [original boundary audit](../../../docs/etc/evidence/historical-audits/mvdm-audit/external-kernel-vdm-boundary.md.txt),
 [T430 historical result](m0-t430-s5-dem-directory-reset.md), and
 [previously approved successor recovery](m0-t448-s11-window-startup.md).
 The unchanged source roles are demsrch.c, dem_restart_hint.h and monitor

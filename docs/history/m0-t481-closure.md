@@ -206,7 +206,7 @@ Owner subsequently directed a project-wide mirror adaptation review: restore
 original code where its behavior was unnecessarily diverted by local seams.
 The first candidate restores the shared zero-length lease contract and removes
 the added `demRead` bypass. A 1,060-file source-pin census is recorded in
-`artifacts/mvdm-audit/t481-s14-mirror-restoration-inventory.json`; its entries
+`docs/etc/evidence/historical-audits/mvdm-audit/t481-s14-mirror-restoration-inventory.json`; its entries
 are pending review, not completed dispositions. The candidate has not yet
 completed the project-wide audit. The zero-length checkpoint passed Full and
 was published as package `4089b369-3dd9-419c-aee6-382052fee85e`.

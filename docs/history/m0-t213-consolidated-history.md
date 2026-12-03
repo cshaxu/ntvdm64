@@ -17,7 +17,7 @@ T213 closed the normal-terminal investigation and its admitted package.
 The next task is current-profile composition admission recovery, not another
 BOP endpoint or trace-led implementation.
 
-Evidence: [S4 native observation](../../artifacts/documentation-archive/20260910/etc/research/t213-s4-native-terminal-observation-001.md) and [S3 package closure](../../artifacts/documentation-archive/20260910/etc/research/t213-s3-command-terminal-package-closure-001.md).
+Evidence: [S4 native observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t213-s4-native-terminal-observation-001.md.txt) and [S3 package closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t213-s3-command-terminal-package-closure-001.md.txt).
 
 
 ## m0-t213-s1-closure-20260815.md
@@ -34,7 +34,7 @@ S1 closes the whole-path source/ABI/failure map without changing execution.
 - `ExitProcess` is available but rejected for the in-process engine; historical
   `ExitVDM`/BaseSrv/CSR is not an admissible modern CLI dependency.
 
-Evidence: [S1 normal-terminal model map](../../artifacts/documentation-archive/20260910/etc/research/t213-s1-one-shot-normal-terminal-model-map-001.md).
+Evidence: [S1 normal-terminal model map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t213-s1-one-shot-normal-terminal-model-map-001.md.txt).
 
 T213 S2 is limited to the complete COMMAND/DEM host-terminal state and copied
 record design; it cannot add a trace-selected terminal handler.
@@ -57,7 +57,7 @@ implementation.
   unavailable modern Win32 API blocks the work; the unavailable dependency is
   the historical `ExitVDM`/BaseSrv/CSR composition.
 
-Evidence: [S2 host-terminal package design](../../artifacts/documentation-archive/20260910/etc/research/t213-s2-one-shot-host-terminal-package-design-001.md).
+Evidence: [S2 host-terminal package design](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t213-s2-one-shot-host-terminal-package-design-001.md.txt).
 
 
 ## m0-t213-s3-closure-20260815.md
@@ -75,5 +75,5 @@ S3 closes the source-built COMMAND terminal handoff.
   evidence passed.  The current guest boot profile has not yet reached this
   terminal and no normal guest-run claim follows.
 
-Evidence: [S3 closure](../../artifacts/documentation-archive/20260910/etc/research/t213-s3-command-terminal-package-closure-001.md).
+Evidence: [S3 closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t213-s3-command-terminal-package-closure-001.md.txt).
 

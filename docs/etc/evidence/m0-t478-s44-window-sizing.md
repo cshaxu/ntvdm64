@@ -109,7 +109,7 @@ result is reused because no production or guest bytes changed; this S does
 not claim a fresh Full run or publish the diagnostic DLL. The existing
 DOS4GW external-fixture exclusion is unchanged. No O:/winnt write or push.
 
-The [receipt](../../../artifacts/mvdm-audit/t478-final/sizing/results.json)
+The [receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/sizing/results.json)
 pins native/diagnostic sources, original USER source identities, restored
 product-source hashes and the unchanged release. Adjacent text files preserve
 both same-run traces, native comparison and final release gameplay/exit.

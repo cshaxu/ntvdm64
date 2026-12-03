@@ -36,8 +36,8 @@ appropriate selector-blind physical-write observation seam; it may not patch
 `50:1E`, synthesize PSP/PDB state, or add machine/firmware behavior based on
 this trace.
 
-Evidence: [S1 owner map](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t248-s1-post-exec-realmode-continuity-owner-map-001.md),
-[S2 interrupt replay](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t248-s2-post-exec-interrupt-replay-001.md),
-[S3 recovery](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t248-s3-terminal-position-lifecycle-recovery-001.md),
-and [S4 attribution](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t248-s4-post-exec-final-position-attribution-001.md).
+Evidence: [S1 owner map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t248-s1-post-exec-realmode-continuity-owner-map-001.md.txt),
+[S2 interrupt replay](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t248-s2-post-exec-interrupt-replay-001.md.txt),
+[S3 recovery](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t248-s3-terminal-position-lifecycle-recovery-001.md.txt),
+and [S4 attribution](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t248-s4-post-exec-final-position-attribution-001.md.txt).
 

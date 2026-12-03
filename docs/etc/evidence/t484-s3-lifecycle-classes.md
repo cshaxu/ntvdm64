@@ -30,7 +30,7 @@ public entries (including P121/P122 regressions), hash/mtime cache identity and
 x64 rejection2. Existing dual publication remains byte-identical; not republished.
 No mirror, original guest or installed package changes.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-lifecycle-classes/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-lifecycle-classes/result.json)
 records final identities. Raw evidence is build/t484-s3-lifecycle-classes,
 including attempt1, thunk-debug, cases and final-cases. B0195 remains partial:
 17/30 ordinary public cases migrated,13 plus fault variants remain. Overall

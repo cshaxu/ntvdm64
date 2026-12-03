@@ -25,6 +25,6 @@ T220 is admitted as the successor whole owner package.  It begins with a
 source/ABI/failure map of the DEM process-resource contract before any
 guest-PDB bridge, `50:3C` cleanup, COMMAND return or native trace work.
 
-Evidence: [T219 S2 reconciliation](../../artifacts/documentation-archive/20260910/etc/research/t219-s2-t200-bound-route-reconciliation-001.md)
-and its [203-row ledger](../../artifacts/documentation-archive/20260910/etc/research/t219-s2-t200-bound-route-reconciliation-001.json).
+Evidence: [T219 S2 reconciliation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t219-s2-t200-bound-route-reconciliation-001.md.txt)
+and its [203-row ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t219-s2-t200-bound-route-reconciliation-001.json).
 

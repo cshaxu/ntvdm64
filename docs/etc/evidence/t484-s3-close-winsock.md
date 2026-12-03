@@ -21,7 +21,7 @@ hash/mtime unchanged on rebuild; x64 rejection2;11 raw host hashes and22 publish
 copies unchanged. Existing dual publication verified, not republished. No
 production code, original guest, mirror or installed package changed.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-close-winsock/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-close-winsock/result.json)
 records owned validation, cache and markers. Raw evidence:
 build/t484-s3-close-winsock. Next work remains B0195's combined lifecycle graph,
 including real CCPU versus explicitly doubled storage cases; do not delete

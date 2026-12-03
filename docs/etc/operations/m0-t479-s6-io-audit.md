@@ -1271,7 +1271,7 @@ width. Full171 is separately started against a freshly staged current package;
 its final outcome must be read from its exit and reports, not inferred from
 these cached checks. No new publication or S6 closure is claimed.
 The exact validated diagnostic source is retained as
-[win31_vm_unread_input_child.c](../../../artifacts/t479-s6-handoff/candidate.patch)
+[win31_vm_unread_input_child.c](../../../docs/etc/evidence/historical-audits/t479-s6-handoff/candidate.patch)
 for repeatable post-fix acceptance. It intentionally creates native Console
 records and must never be cited as proof of physical guest key production.
 The guest acceptance assertion is preservation after child return, not this

@@ -22,7 +22,7 @@ architectures. These cover actual path conversion, resource binding/ownership,
 and independent-thread configuration semantics, not merely successful linking.
 No production, mirror, original guest or package algorithm changed.
 
-[Contract receipts](../../../artifacts/build-migration/t484/s3-base-contracts/contracts-result.json)
+[Contract receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-base-contracts/contracts-result.json)
 retain the six runtime witnesses and input identities. Raw logs and owned
 scripts are under build/t484-s3-classifier. The cached full product build,
 no-op output identities, dual publication hashes and governance are separate

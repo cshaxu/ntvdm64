@@ -15,9 +15,9 @@ The closure covers DEM `50:13/18/1A` and COMMAND `54:02/04/0F` as consumers
 of the same context. It does not claim complete COMMAND ownership, continuous
 native execution or all-BOP completion.
 
-Evidence: [S1 owner map](../../artifacts/documentation-archive/20260910/etc/research/t210-s1-host-context-owner-package-map-001.md),
-[S2 design](../../artifacts/documentation-archive/20260910/etc/research/t210-s2-host-context-provider-design-001.md),
-[P1 provider](../../artifacts/documentation-archive/20260910/etc/research/t210-s3-session-host-context-provider-p1-001.md),
-[P2 migration](../../artifacts/documentation-archive/20260910/etc/research/t210-s3-session-host-context-provider-p2-migration-001.md),
-and [family/native observation](../../artifacts/documentation-archive/20260910/etc/research/t210-s3-host-context-family-and-native-observation-001.md).
+Evidence: [S1 owner map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t210-s1-host-context-owner-package-map-001.md.txt),
+[S2 design](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t210-s2-host-context-provider-design-001.md.txt),
+[P1 provider](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t210-s3-session-host-context-provider-p1-001.md.txt),
+[P2 migration](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t210-s3-session-host-context-provider-p2-migration-001.md.txt),
+and [family/native observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t210-s3-host-context-family-and-native-observation-001.md.txt).
 

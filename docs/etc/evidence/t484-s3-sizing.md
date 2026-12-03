@@ -14,7 +14,7 @@ source and normal WOW32 are never rewritten. The runner keeps fresh output,
 nonpublishable manifest, bounded process ownership and failure propagation.
 
 Validation receipts are retained in
-[the evidence bundle](../../../artifacts/build-migration/t484/s3-sizing/product-build-result.json).
+[the evidence bundle](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-sizing/product-build-result.json).
 The source projections are compared to the prior recipe after LF normalization;
 object count/order, cache hash/mtime, x64 rejection, four existing diagnostic
 targets, callback-frame fixture and11 raw/22 published hashes are checked.

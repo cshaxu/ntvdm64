@@ -27,7 +27,7 @@ additional assertions and no current test/tool callers. Preserve the shared
 QEVNT contract and fixture; its remaining native migration is separately
 tracked as B0153. Historical records remain evidence, not active dependencies.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-planar/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-planar/result.json)
 retain the failed and corrected outcomes. Raw logs remain build/t484-s3-planar.
 This batch resolves two inventory entries:181 complete,174 remaining of355.
 Retrospective retention review, S4 publication migration and S5 clean

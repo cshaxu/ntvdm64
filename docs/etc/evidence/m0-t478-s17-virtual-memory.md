@@ -40,7 +40,7 @@ basis to restore an alternate DPMI allocator or duplicate the existing exports.
 
 ## Verification and test maintenance
 
-[Receipt](../../../artifacts/mvdm-audit/shard-3/virtual-memory-s17-results.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/virtual-memory-s17-results.json).
 The existing original-external-memory-test target initially failed to link:
 worker_lifecycle now references mvdm_standalone_worker_close_frontends, absent
 from its test-owned entry boundary. Add the real header and an asserted-unreached

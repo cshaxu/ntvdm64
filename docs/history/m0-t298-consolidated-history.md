@@ -21,5 +21,5 @@ No MVDM runtime source, adapter, build input or `src.old` dependency was
 introduced.  The next degree audit must consume the canonical external
 interface ledger together with its raw-call resolution ledger.
 
-See the [closure evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t298-s1-zero-degree-canonicalization-closure-001.md).
+See the [closure evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t298-s1-zero-degree-canonicalization-closure-001.md.txt).
 

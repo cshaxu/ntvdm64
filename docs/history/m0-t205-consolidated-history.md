@@ -21,11 +21,11 @@ minimal-machine profile.
   implemented or typed-stop disposition.  It is not a native machine, BIOS,
   device, continuous-guest-execution or complete-XMS-feature claim.
 
-Evidence: [S1 plan](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/t205-xms-whole-package-plan-001.md),
-[S2 closure](../../artifacts/documentation-archive/20260910/strict-topology/history/raw/m0-t205-s2-closure-20260815.md),
-[S3 C3 decision](../../artifacts/documentation-archive/20260910/etc/research/t205-s3-c3-umb-machine-admission-decision-001.md),
-[S5 C5 decision](../../artifacts/documentation-archive/20260910/etc/research/t205-s5-c5-int15-machine-admission-decision-001.md),
-and [S6 convergence](../../artifacts/documentation-archive/20260910/etc/research/t205-s6-xms-whole-package-convergence-001.md).
+Evidence: [S1 plan](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/t205-xms-whole-package-plan-001.md.txt),
+[S2 closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/history/raw/m0-t205-s2-closure-20260815.md.txt),
+[S3 C3 decision](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t205-s3-c3-umb-machine-admission-decision-001.md.txt),
+[S5 C5 decision](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t205-s5-c5-int15-machine-admission-decision-001.md.txt),
+and [S6 convergence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t205-s6-xms-whole-package-convergence-001.md.txt).
 
 
 ## m0-t205-s2-closure-20260815.md

@@ -33,7 +33,7 @@ Do not claim these transitions are universally safe or newly repaired.
 
 [Fixture](../../../test/integration/wow_dib_retirement_test.c),
 [runner](../../../test/integration/verify-wow-dib-contracts.ps1), and
-[receipt](../../../artifacts/mvdm-audit/shard-3/dib-retirement-s21-results.json).
+[receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/dib-retirement-s21-results.json).
 The runner extracts the five complete current bodies and original DIBINFO and
 FindAndReleaseDib argument declarations, compiling x86 with MSVC /W4 /WX.
 Real native DC/file/section/DIB/view ownership is exercised; selector restore

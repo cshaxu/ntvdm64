@@ -373,8 +373,8 @@ restoration scope in delivery evidence, not as a retained mirror exception.
   package-root executables or guest media. `O:\winnt\builds\` is reserved
   only for deliberately retained versioned runtime-package history.
 - Put concise tracked evidence, inventories and manifests in `docs/etc/`.
-  `artifacts/` is reserved for owner-requested reports and formally manifested
-  deliverables.
+  Integrate owner-requested reports into `books/`; publish manifested runtime
+  deliverables through `assets/release/`.
 - Every source/import change records provenance, exact owner, build-selection
   state, focused positive/negative verification and unsupported behavior.
 - Preserve unrelated worktree changes. Use `git mv` for an admitted pure move

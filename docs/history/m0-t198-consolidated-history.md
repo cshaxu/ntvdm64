@@ -33,7 +33,7 @@ next case rejects a changed pending action ID without consuming its state, then
 completes with the original copied action. No `adapter_runtime` input is linked
 or named by the plane/test.
 
-The detailed final evidence is [T198 S10 P4 witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s10-p4-path-next-witness-001.md);
+The detailed final evidence is [T198 S10 P4 witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s10-p4-path-next-witness-001.md.txt);
 earlier action and source-map evidence remains linked from Status. The closure
 does not claim a running #UD composition: mechanical action execution remains
 mantle-owned and is the subject of admitted S11 composition mapping.
@@ -48,7 +48,7 @@ OpenNT uses `AX` high word and `BP` low word, while the current contained
 namespace lifecycle uses the reverse.  S101 is admitted to correct that
 single shared codec and its focused regressions; no guest run was made.
 
-- [S100 handle ABI map](../../artifacts/documentation-archive/20260910/etc/research/t198-s100-dem-handle-abi-map-001.md)
+- [S100 handle ABI map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s100-dem-handle-abi-map-001.md.txt)
 
 
 ## m0-t198-s101-closure-20260813.md
@@ -59,7 +59,7 @@ S101 corrects the contained DEM lifecycle's shared handle codec to original
 OpenNT AX-high/BP-low order.  The current x64 `/MT` composition witness passes
 across open, seek, normal read, fast read and close; FASTWRITE remains closed.
 
-- [S101 handle ABI witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s101-dem-handle-abi-witness-001.md)
+- [S101 handle ABI witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s101-dem-handle-abi-witness-001.md.txt)
 
 
 ## m0-t198-s102-closure-20260813.md
@@ -70,7 +70,7 @@ S102 made exactly one post-codec exact-input observation.  It remains bounded
 at `50:42`; AX changed, but missing BP/flags prevent a sound provider-state
 diagnosis.  S103 is limited to expanded default-off copied-state observation.
 
-- [S102 observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s102-post-handle-abi-native-observation-001.md)
+- [S102 observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s102-post-handle-abi-native-observation-001.md.txt)
 
 
 ## m0-t198-s103-closure-20260813.md
@@ -82,7 +82,7 @@ S103 added only copied `EBP` and `EFLAGS` to the existing default-off DEM
 MSVC x64 `/MT`; no native link or guest run was performed.  S104 owns the
 single exact-input run needed to observe those fields.
 
-- [S103 fixture record](../../artifacts/documentation-archive/20260910/etc/research/t198-s103-fastread-observation-fixture-001.md)
+- [S103 fixture record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s103-fastread-observation-fixture-001.md.txt)
 
 
 ## m0-t198-s104-closure-20260813.md
@@ -94,7 +94,7 @@ has handle token `00004005h`, ZF set and CF clear, but still reaches the
 declined marker and bounded fixture stop.  It is not a DOS-continuity result.
 S105 now owns the necessary holistic OpenNT fast-I/O disposition map.
 
-- [S104 native observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s104-complete-fastread-native-observation-001.md)
+- [S104 native observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s104-complete-fastread-native-observation-001.md.txt)
 
 
 ## m0-t198-s105-closure-20260813.md
@@ -107,7 +107,7 @@ registers and clear CF. The current `50:42` byte-copy route conflicts with
 that source fact. S106 owns one bounded, family-level recovery; it is not a
 per-callsite workaround.
 
-- [S105 fast-I/O disposition map](../../artifacts/documentation-archive/20260910/etc/research/t198-s105-dem-fast-io-disposition-map-001.md)
+- [S105 fast-I/O disposition map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s105-dem-fast-io-disposition-map-001.md.txt)
 
 
 ## m0-t198-s106-closure-20260813.md
@@ -119,7 +119,7 @@ bounded historical no-op plane for `50:42/43`. Both selectors now resume with
 only CF clear; composition re-builds under MSVC x64 `/MT` without guest
 execution. S107 owns the only next guest run.
 
-- [S106 no-op-family witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s106-dem-fast-io-noop-family-001.md)
+- [S106 no-op-family witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s106-dem-fast-io-noop-family-001.md.txt)
 
 
 ## m0-t198-s107-closure-20260813.md
@@ -130,7 +130,7 @@ S107 made exactly one native run. It passed the historical fast-I/O pair and
 advanced to the saved INT10 ROM vector at `C000:014A`; no DOS-continuity claim
 is made. S108 owns the evidence-only machine-owner map.
 
-- [S107 observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s107-fastio-noop-native-observation-001.md)
+- [S107 observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s107-fastio-noop-native-observation-001.md.txt)
 
 
 ## m0-t198-s108-closure-20260813.md
@@ -145,7 +145,7 @@ after S106's fast-I/O no-op, does not reach `5F` and exposes the former target.
 The next active task is S109: recover the original `50:42` fast/slow caller
 contract before any runtime correction.
 
-Evidence: [S108 machine-owner map](../../artifacts/documentation-archive/20260910/etc/research/t198-s108-c000-int10-machine-owner-map-001.md).
+Evidence: [S108 machine-owner map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s108-c000-int10-machine-owner-map-001.md.txt).
 
 
 ## m0-t198-s109-closure-20260813.md
@@ -160,7 +160,7 @@ use the existing source-derived read-side provider for `50:42`, while keeping
 
 S110 owns that bounded adapter-only repair without guest execution.
 
-Evidence: [S109 reconciliation](../../artifacts/documentation-archive/20260910/etc/research/t198-s109-dem-fastread-contract-reconciliation-001.md).
+Evidence: [S109 reconciliation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s109-dem-fastread-contract-reconciliation-001.md.txt).
 
 
 ## m0-t198-s11-closure-20260813.md
@@ -179,7 +179,7 @@ the existing transaction result after a write action. It rejected raw
 callbacks, ambient state, a new CPU hook and service vocabulary in Bochs.
 
 The field/call map and source evidence are retained in
-[T198 S11 P1 map](../../artifacts/documentation-archive/20260910/etc/research/t198-s11-p1-synchronous-composition-map-001.md).
+[T198 S11 P1 map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s11-p1-synchronous-composition-map-001.md.txt).
 S12 is admitted to implement only that adapter composition and result fix.
 
 
@@ -195,7 +195,7 @@ execution.
 
 S111 owns exactly one native post-repair observation.
 
-Evidence: [S110 provider restoration](../../artifacts/documentation-archive/20260910/etc/research/t198-s110-fastread-provider-restoration-001.md).
+Evidence: [S110 provider restoration](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s110-fastread-provider-restoration-001.md.txt).
 
 
 ## m0-t198-s111-closure-20260813.md
@@ -208,7 +208,7 @@ and avoids the S107 `C000:014A` regression. The controlled fixture exit is not
 a DOS completion result. S112 is source-only recorder/result reconciliation;
 no retry is authorized.
 
-Evidence: [S111 native observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s111-fastread-restored-native-observation-001.md).
+Evidence: [S111 native observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s111-fastread-restored-native-observation-001.md.txt).
 
 
 ## m0-t198-s112-closure-20260813.md
@@ -224,7 +224,7 @@ initialization.
 S113 owns a bounded adapter-side post-commit observer; it authorizes no guest
 execution.
 
-Evidence: [S112 telemetry map](../../artifacts/documentation-archive/20260910/etc/research/t198-s112-fastread-telemetry-order-map-001.md).
+Evidence: [S112 telemetry map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s112-fastread-telemetry-order-map-001.md.txt).
 
 
 ## m0-t198-s113-closure-20260813.md
@@ -236,7 +236,7 @@ S113 adds a test-only post-commit marker that differentiates accepted typed
 compilation and the existing x64 composition test pass without guest
 execution. S114 owns one bounded native observation.
 
-Evidence: [S113 observer](../../artifacts/documentation-archive/20260910/etc/research/t198-s113-fastread-postcommit-observer-001.md).
+Evidence: [S113 observer](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s113-fastread-postcommit-observer-001.md.txt).
 
 
 ## m0-t198-s114-closure-20260813.md
@@ -247,7 +247,7 @@ One native run proves a real `50:42` provider commit: resume at `6355`,
 AX=`000D`, CF clear, followed by BOP `5F` stream initialization. A distinct
 fallback `50:42` remains; S115 will source-map it without another run.
 
-Evidence: [S114 observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s114-fastread-postcommit-native-observation-001.md).
+Evidence: [S114 observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s114-fastread-postcommit-native-observation-001.md.txt).
 
 
 ## m0-t198-s115-closure-20260813.md
@@ -259,7 +259,7 @@ remaining fallback has only a first-event snapshot, insufficient to assign it
 to a particular file or defect. S116 will add a bounded test-only attempt
 ledger before any new run.
 
-Evidence: [S115 source map](../../artifacts/documentation-archive/20260910/etc/research/t198-s115-fastread-fallback-source-map-001.md).
+Evidence: [S115 source map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s115-fastread-fallback-source-map-001.md.txt).
 
 
 ## m0-t198-s116-closure-20260813.md
@@ -271,7 +271,7 @@ only by the declared native observation harness. It records no guest data or
 production state. A future task may admit one run to attribute the remaining
 fallback call.
 
-Evidence: [S116 ledger](../../artifacts/documentation-archive/20260910/etc/research/t198-s116-fastread-attempt-ledger-001.md).
+Evidence: [S116 ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s116-fastread-attempt-ledger-001.md.txt).
 
 
 ## m0-t198-s117-invalid-ledger-observation-20260813.md
@@ -297,7 +297,7 @@ COMMAND stream token and one later declined lifecycle token without changing
 provider semantics.  S120 now has the exact source-only question: map the
 open/close lifecycle producing `4E534005` before any implementation action.
 
-Evidence: [S119 native ledger](../../artifacts/documentation-archive/20260910/etc/research/t198-s119-fastread-ledger-native-observation-001.md).
+Evidence: [S119 native ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s119-fastread-ledger-native-observation-001.md.txt).
 
 
 ## m0-t198-s12-closure-20260813.md
@@ -314,7 +314,7 @@ The attempted native CPU5 x86 link proved a hard tooling boundary: the complete
 MinGW provider closure imports a separate CRT/helper and BCrypt universe, so
 it cannot enter the MSVC/x86 Bochs executable. This is not a Bochs or BOP
 semantic defect. The detailed frontier is retained in
-[T198 S12 P3 evidence](../../artifacts/documentation-archive/20260910/etc/research/t198-s12-p3-native-cross-island-link-frontier-001.md).
+[T198 S12 P3 evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s12-p3-native-cross-island-link-frontier-001.md.txt).
 
 The owner selected a new MSVC x64 `/MT` unified modern-runtime route. S13 first
 proves the minimal machine lifecycle on that host architecture; it does not
@@ -331,7 +331,7 @@ namespace-state data needed to select a repair.  S121 is limited to a
 fixture-only lifecycle correlation record; it cannot change provider routing
 or run the guest.
 
-Evidence: [S120 lifecycle map](../../artifacts/documentation-archive/20260910/etc/research/t198-s120-fastread-declined-token-lifecycle-map-001.md).
+Evidence: [S120 lifecycle map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s120-fastread-declined-token-lifecycle-map-001.md.txt).
 
 
 ## m0-t198-s121-closure-20260813.md
@@ -342,7 +342,7 @@ S121 is source/test/compile closed.  It introduces no provider behavior and
 does not run the guest.  A separately admitted S122 may make one exact-input
 run to correlate `4E534005` with the namespace state.
 
-Evidence: [S121 ledger](../../artifacts/documentation-archive/20260910/etc/research/t198-s121-dem-lifecycle-ledger-001.md).
+Evidence: [S121 ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s121-dem-lifecycle-ledger-001.md.txt).
 
 
 ## m0-t198-s123-closure-20260813.md
@@ -359,7 +359,7 @@ covered in the same fixture.
 
 S124 may make one exact-input native lifecycle regression.
 
-Evidence: [S123 transaction fix](../../artifacts/documentation-archive/20260910/etc/research/t198-s123-zero-byte-result-transaction-fix-001.md).
+Evidence: [S123 transaction fix](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s123-zero-byte-result-transaction-fix-001.md.txt).
 
 
 ## m0-t198-s124-closure-20260813.md
@@ -371,7 +371,7 @@ EOF and reaches the next source-owned COMMAND `54:01` boundary.  DEM file
 read/close lifecycle is closed for this bounded boot sequence.  T198 S125
 owns a holistic COMMAND launch-plane audit, not incremental service repair.
 
-Evidence: [S124 native observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s124-zero-byte-eof-native-observation-001.md).
+Evidence: [S124 native observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s124-zero-byte-eof-native-observation-001.md.txt).
 
 
 ## m0-t198-s125-closure-20260813.md
@@ -384,7 +384,7 @@ already exists, but it is absent from both the manifest and the composition
 lifecycle.  S126 owns component-level integration, with no historical NT host
 dispatcher link.
 
-Evidence: [S125 COMMAND composition map](../../artifacts/documentation-archive/20260910/etc/research/t198-s125-command-launch-composition-map-001.md).
+Evidence: [S125 COMMAND composition map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s125-command-launch-composition-map-001.md.txt).
 
 
 ## m0-t198-s126-closure-20260813.md
@@ -395,7 +395,7 @@ S126 closes the detached finite COMMAND provider's composition/test/build
 integration.  The next native observation may now verify actual `54:01`
 delivery, without redesigning the service.
 
-Evidence: [S126 COMMAND composition closure](../../artifacts/documentation-archive/20260910/etc/research/t198-s126-command-launch-composition-closure-001.md).
+Evidence: [S126 COMMAND composition closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s126-command-launch-composition-closure-001.md.txt).
 
 
 ## m0-t198-s127-closure-20260813.md
@@ -406,7 +406,7 @@ One locked native fixture now proves that the assembled `54:01` COMMAND launch
 transaction resumes into real guest control flow.  Its next bounded boundary
 is `54:0E` (`SVC_GETKBDLAYOUT`), not target completion.
 
-Evidence: [S127 native observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s127-command-launch-native-observation-001.md).
+Evidence: [S127 native observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s127-command-launch-native-observation-001.md.txt).
 
 
 ## m0-t198-s128-closure-20260813.md
@@ -420,7 +420,7 @@ finite `DX=0` provider is admitted for globally classified composition reuse,
 with its omitted `cmdInitConsole` effect recorded as a CLI capability
 substitution.
 
-Evidence: [S128 keyboard-layout reuse map](../../artifacts/documentation-archive/20260910/etc/research/t198-s128-command-keyboard-layout-reuse-map-001.md).
+Evidence: [S128 keyboard-layout reuse map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s128-command-keyboard-layout-reuse-map-001.md.txt).
 
 
 ## m0-t198-s129-closure-20260813.md
@@ -433,7 +433,7 @@ Its adapter-only closure proves the fixed CLI no-install result and decline
 discipline; the following native observation may determine the next reached
 guest boundary.
 
-Evidence: [S129 keyboard-layout composition closure](../../artifacts/documentation-archive/20260910/etc/research/t198-s129-command-keyboard-layout-composition-closure-001.md).
+Evidence: [S129 keyboard-layout composition closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s129-command-keyboard-layout-composition-closure-001.md.txt).
 
 
 ## m0-t198-s13-closure-20260813.md
@@ -446,7 +446,7 @@ closure, with the guest CPU independently retained at CPU5/Pentium-MMX.
 
 The lifecycle witness proves the finite initialize/reset/cleanup route and
 records the exact compilation, link and PE architecture evidence in
-[T198 S13 witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s13-msvc-x64-minimal-lifecycle-witness-001.md).
+[T198 S13 witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s13-msvc-x64-minimal-lifecycle-witness-001.md.txt).
 It also resolves the prior x64 host-pointer truncation by projecting the
 adopted configuration with `SIZEOF_INT_P=8`; no adopted Bochs source change
 or new Bochs exception is involved.
@@ -464,7 +464,7 @@ One locked native observation proves the composed `54:0E` no-install response
 resumes real guest control flow to `54:04` (`SVC_CMDGETCURDIR`).  No target or
 console-completion claim follows.
 
-Evidence: [S130 post-keyboard native observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s130-post-keyboard-native-observation-001.md).
+Evidence: [S130 post-keyboard native observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s130-post-keyboard-native-observation-001.md.txt).
 
 
 ## m0-t198-s131-closure-20260813.md
@@ -475,7 +475,7 @@ Evidence: [S130 post-keyboard native observation](../../artifacts/documentation-
 is admissible as a globally classified immutable-drive-snapshot root response;
 the original host drive/environment composition remains excluded.
 
-Evidence: [S131 current-directory reuse map](../../artifacts/documentation-archive/20260910/etc/research/t198-s131-command-current-directory-reuse-map-001.md).
+Evidence: [S131 current-directory reuse map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s131-command-current-directory-reuse-map-001.md.txt).
 
 
 ## m0-t198-s132-closure-20260813.md
@@ -487,7 +487,7 @@ the immutable drive snapshot. Its adapter-only closure proves both its checked
 root write and its zero-write typed failure result; one later native
 observation may determine the next real guest boundary.
 
-Evidence: [S132 current-directory composition closure](../../artifacts/documentation-archive/20260910/etc/research/t198-s132-command-current-directory-composition-closure-001.md).
+Evidence: [S132 current-directory composition closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s132-command-current-directory-composition-closure-001.md.txt).
 
 
 ## m0-t198-s133-withdrawal-20260813.md
@@ -499,7 +499,7 @@ native observation is withdrawn and produces no evidence. T198 now advances
 by complete original component packages; trace endpoints are integration and
 ordering evidence only.
 
-Replacement plan: [T198 component-package replan](../../artifacts/documentation-archive/20260910/etc/research/t198-component-package-replan-001.md).
+Replacement plan: [T198 component-package replan](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-component-package-replan-001.md.txt).
 
 
 ## m0-t198-s14-closure-20260813.md
@@ -514,7 +514,7 @@ adapter, provider, OpenNT, MinGW, GUI, device archive, or product input.
 The bare real-mode fixture produces the original `HLT with IF=0` diagnostic;
 the recorded zero exit confirms that it is a controlled observation rather
 than a host failure. The exact evidence is retained in
-[T198 S14 witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s14-msvc-x64-finite-hlt-witness-001.md).
+[T198 S14 witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s14-msvc-x64-finite-hlt-witness-001.md.txt).
 
 S15 may now repeat the existing selector-blind generic `#UD` mechanical
 bridge on the same x64 closure. It remains prohibited from recognizing BOP or
@@ -529,7 +529,7 @@ The strict r6 neutral-UD2 fixture proves the existing selector-blind generic
 `#UD` bridge under the MSVC x64 CPU5 core/mantle closure. Earlier r1--r5
 observations exposed fixture and cache-coherency defects; none is credited as
 a BOP result. The r6 evidence is retained in
-[the S15 observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s15-msvc-x64-generic-ud2-observation-001.md).
+[the S15 observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s15-msvc-x64-generic-ud2-observation-001.md.txt).
 
 The next step is the MSVC x64 source closure of `bx-vdm`; Bochs remains
 selector-blind and BOP/provider semantics remain in `bx-vdm`.
@@ -549,7 +549,7 @@ The x64 admission exposed only unsafe wide-string copies. They were repaired
 as bounded copies without changing the BOP table or provider semantics. Native
 attachment is intentionally deferred to the next S task.
 
-Primary evidence: [S16 witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s16-msvc-x64-boot-namespace-composition-witness-001.md).
+Primary evidence: [S16 witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s16-msvc-x64-boot-namespace-composition-witness-001.md.txt).
 
 
 ## m0-t198-s17-closure-20260813.md
@@ -567,7 +567,7 @@ runtime. The all-in-one probe's report emission exceeded the outer execution
 limit only after it created the r4 executable; direct run and PE inspection of
 that exact artifact completed successfully.
 
-Primary evidence: [S17 witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s17-msvc-x64-native-bop-composition-witness-001.md).
+Primary evidence: [S17 witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s17-msvc-x64-native-bop-composition-witness-001.md.txt).
 
 
 ## m0-t198-s18-closure-20260813.md
@@ -586,8 +586,8 @@ contract, and reaches `HLT` only after the typed resumes.  No selector is
 recognized by Bochs and no host directory, DOS filesystem, device, or boot
 continuity behavior has been introduced.
 
-Primary evidence: [S18 native matrix](../../artifacts/documentation-archive/20260910/etc/research/t198-s18-boot-namespace-native-matrix-001.md)
-and [S18 DTA/search witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s18-native-dta-search-witness-001.md).
+Primary evidence: [S18 native matrix](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s18-boot-namespace-native-matrix-001.md.txt)
+and [S18 DTA/search witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s18-native-dta-search-witness-001.md.txt).
 
 
 ## m0-t198-s19-closure-20260813.md
@@ -606,7 +606,7 @@ profile bytes, one preflighted ordinary-RAM publication action, typed
 ambient host paths, incremental file reads, a replacement DEM dispatcher, and
 a second legacy adapter session.
 
-Primary evidence: [S19 guest-entry map](../../artifacts/documentation-archive/20260910/etc/research/t198-s19-first-ntdos-guest-entry-map-001.md).
+Primary evidence: [S19 guest-entry map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s19-first-ntdos-guest-entry-map-001.md.txt).
 
 
 ## m0-t198-s20-closure-20260813.md
@@ -622,7 +622,7 @@ The CPU5 fixture reaches HLT only after far-jumping into bytes published by a
 real `C4 C4 50 11` transaction. No old DEM/CCPU/Win32 runtime, second session,
 Bochs change, BIOS response, or DOS startup behavior entered the closure.
 
-Primary evidence: [S20 witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s20-native-dem-load-dos-witness-001.md).
+Primary evidence: [S20 witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s20-native-dem-load-dos-witness-001.md.txt).
 
 
 ## m0-t198-s21-closure-20260813.md
@@ -639,7 +639,7 @@ NTIO addresses and identity stay in `bx-vdm`; the mantle receives no OpenNT,
 BOP, DOS, BIOS or host-path vocabulary.  The first permitted continuation is
 the existing `50:11` provider or a bounded stop before later selectors.
 
-Primary evidence: [S21 pre-entry map](../../artifacts/documentation-archive/20260910/etc/research/t198-s21-ntio-preentry-contract-map-001.md).
+Primary evidence: [S21 pre-entry map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s21-ntio-preentry-contract-map-001.md.txt).
 
 
 ## m0-t198-s22-closure-20260813.md
@@ -655,7 +655,7 @@ The MSVC x64 `/MT` CPU5/Pentium-MMX witness proves both restoration-before-
 entry and pre-mutation out-of-aperture rejection.  No VDM, BOP, OpenNT, DOS,
 BIOS, host-path, callback or provider semantics were admitted to mantle.
 
-Primary evidence: [S22 witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s22-mantle-preentry-witness-001.md).
+Primary evidence: [S22 witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s22-mantle-preentry-witness-001.md.txt).
 
 
 ## m0-t198-s23-closure-20260813.md
@@ -672,9 +672,9 @@ existing documented memory-size result and that the reusable provider's
 separate `15h/AH=88h` form is not accidentally admitted.  The next actual
 unhandled boundary is DEM `50:3B`.  No continuous DOS boot claim is made.
 
-Primary evidence: [S23 P2](../../artifacts/documentation-archive/20260910/etc/research/t198-s23-p2-native-ntio-first-boundary-001.md),
-[S23 P4](../../artifacts/documentation-archive/20260910/etc/research/t198-s23-p4-post-dem-bop12-map-001.md), and
-[S23 P5](../../artifacts/documentation-archive/20260910/etc/research/t198-s23-p5-native-bios12-continuation-001.md).
+Primary evidence: [S23 P2](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s23-p2-native-ntio-first-boundary-001.md.txt),
+[S23 P4](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s23-p4-post-dem-bop12-map-001.md.txt), and
+[S23 P5](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s23-p5-native-bios12-continuation-001.md.txt).
 
 
 ## m0-t198-s24-closure-20260813.md
@@ -691,9 +691,9 @@ is a mock whose first byte is HLT.  It is not a Bochs, firmware, memory or
 OpenNT failure claim.  S25 therefore replaces that mock with the locked
 source-built NTDOS image before further BOP discovery.
 
-Primary evidence: [S24 P1](../../artifacts/documentation-archive/20260910/etc/research/t198-s24-p1-dem-isdebug-native-resume-001.md),
-[P2 correction](../../artifacts/documentation-archive/20260910/etc/research/t198-s24-p2-native-hlt-source-triage-001.md),
-and [P3 terminal snapshot](../../artifacts/documentation-archive/20260910/etc/research/t198-s24-p3-terminal-snapshot-001.md).
+Primary evidence: [S24 P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s24-p1-dem-isdebug-native-resume-001.md.txt),
+[P2 correction](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s24-p2-native-hlt-source-triage-001.md.txt),
+and [P3 terminal snapshot](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s24-p3-terminal-snapshot-001.md.txt).
 
 
 ## m0-t198-s36-closure-20260813.md
@@ -708,7 +708,7 @@ instruction without exposing instruction objects or guest memory.
 At the existing first non-BOP generic `#UD`, the copied history proves the
 immediate predecessor is `0000:0A82`, followed by `0000:0A84` on consecutive
 native instruction counts.  The full evidence and boundary limitation are in
-[the S36 witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s36-chained-step-history-witness-001.md).
+[the S36 witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s36-chained-step-history-witness-001.md.txt).
 
 The follow-up is source-led low-RAM control-flow provenance, not a BOP,
 adapter, device or firmware implementation change.
@@ -724,7 +724,7 @@ an unhandled drive BOP, and rejects any device or firmware inference.
 
 The exact first CS-to-zero transfer and the responsible write remain unproven;
 the next bounded step is selector-blind position-only observation.  See
-[the S37 attribution](../../artifacts/documentation-archive/20260910/etc/research/t198-s37-low-ram-transfer-attribution-001.md).
+[the S37 attribution](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s37-low-ram-transfer-attribution-001.md.txt).
 
 
 ## m0-t198-s38-closure-20260813.md
@@ -737,7 +737,7 @@ frontier to a retained transition `9346:4D53 -> 0000:0000`, before the known
 segment-zero `0A82 -> 0A84` sequence.
 
 It does not identify the transfer instruction or add a machine, BOP or host
-capability.  See [the S38 witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s38-cs-transition-witness-001.md).
+capability.  See [the S38 witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s38-cs-transition-witness-001.md.txt).
 
 
 ## m0-t198-s39-closure-20260813.md
@@ -751,7 +751,7 @@ contaminated, not evidence for a missing Bochs device or BOP service.
 
 The next package must install the complete fixed profile snapshot atomically
 through adapter-to-mantle mechanics.  See
-[the S39 attribution](../../artifacts/documentation-archive/20260910/etc/research/t198-s39-preentry-contract-attribution-001.md).
+[the S39 attribution](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s39-preentry-contract-attribution-001.md.txt).
 
 
 ## m0-t198-s40-closure-20260813.md
@@ -764,7 +764,7 @@ all-`FF` frontier is gone; the new reproducible frontier is `0000:0047`,
 after the still-unexplained `9346:4D53 -> 0000:0000` transfer.
 
 No BOP, device or firmware behavior was added. See
-[the S40 closure evidence](../../artifacts/documentation-archive/20260910/etc/research/t198-s40-preentry-input-closure-001.md).
+[the S40 closure evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s40-preentry-input-closure-001.md.txt).
 
 
 ## m0-t198-s41-closure-20260813.md
@@ -773,7 +773,7 @@ No BOP, device or firmware behavior was added. See
 
 S41 captured copied SS:SP at the selector-blind CS transition. The exact
 transfer frame remains unproven. See
-[S41 evidence](../../artifacts/documentation-archive/20260910/etc/research/t198-s41-stack-position-witness-001.md).
+[S41 evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s41-stack-position-witness-001.md.txt).
 
 
 ## m0-t198-s42-closure-20260813.md
@@ -790,7 +790,7 @@ position: S42 did not directly capture the far-call operand. See S42's
 correction note and the S44 witness.
 
 The detailed record is [S42 control-transfer provenance
-witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s42-control-transfer-provenance-001.md).
+witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s42-control-transfer-provenance-001.md.txt).
 
 
 ## m0-t198-s43-closure-20260813.md
@@ -802,7 +802,7 @@ DOSDATA `CALLDEVAD` scratch slot. The target is upstream guest device-chain
 state, not an omitted BOP or a Bochs facility. The remaining evidence gap is
 the slot's raw terminal value and its immediately preceding source writer.
 
-See [S43 DEVIOCALL2 pointer attribution](../../artifacts/documentation-archive/20260910/etc/research/t198-s43-devio-call-pointer-attribution-001.md).
+See [S43 DEVIOCALL2 pointer attribution](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s43-devio-call-pointer-attribution-001.md.txt).
 
 
 ## m0-t198-s44-closure-20260813.md
@@ -813,7 +813,7 @@ The existing terminal snapshot shows `CALLDEVAD = BF1F:FFFF`, correcting the
 prior null-pointer inference. The active question is now real-mode execution
 continuity at that source-derived target, not host/device construction.
 
-See [S44 terminal witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s44-call-dev-ad-terminal-witness-001.md).
+See [S44 terminal witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s44-call-dev-ad-terminal-witness-001.md.txt).
 
 
 ## m0-t198-s45-closure-20260813.md
@@ -824,7 +824,7 @@ S45 ties the original `BF1F:FFFF` strategy entry to the retained upstream
 Bochs sequential-fetch path and its `EIP=0x10000` diagnostic. A neutral,
 generic reproduction is required before any core repair.
 
-See [S45 real-mode IP-wrap source audit](../../artifacts/documentation-archive/20260910/etc/research/t198-s45-realmode-ip-wrap-source-audit-001.md).
+See [S45 real-mode IP-wrap source audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s45-realmode-ip-wrap-source-audit-001.md.txt).
 
 
 ## m0-t198-s46-closure-20260813.md
@@ -833,7 +833,7 @@ See [S45 real-mode IP-wrap source audit](../../artifacts/documentation-archive/2
 
 S46 isolated the NTIO `CS:FFFF` concern into a neutral CPU fixture. The full MSVC x64 `/MT` CPU5/Pentium-MMX closure reproduces the exact upstream-retained prefetch diagnostic `EIP [00010000] > CS.limit [0000ffff]`; no OpenNT, BOP, adapter, provider, device or CLI input is present.
 
-The finding admits a narrowly generic core repair, not an adapter workaround. See [S46 neutral real-mode IP-wrap witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s46-neutral-realmode-ip-wrap-witness-001.md).
+The finding admits a narrowly generic core repair, not an adapter workaround. See [S46 neutral real-mode IP-wrap witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s46-neutral-realmode-ip-wrap-witness-001.md.txt).
 
 
 ## m0-t198-s47-closure-20260813.md
@@ -846,7 +846,7 @@ code-address-width helper. The neutral `CS:FFFF` fixture now crosses to
 The HLT and generic UD2 STOP regressions also pass after early-stop lifecycle
 cleanup.
 
-See [S47 real-mode IP-width repair](../../artifacts/documentation-archive/20260910/etc/research/t198-s47-realmode-ip-width-repair-001.md).
+See [S47 real-mode IP-width repair](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s47-realmode-ip-width-repair-001.md.txt).
 
 
 ## m0-t198-s78-closure-20260813.md
@@ -882,8 +882,8 @@ device, or synthetic ROM stub.
 
 ## Evidence And Verification
 
-- [S78 closure map](../../artifacts/documentation-archive/20260910/etc/research/t198-s78-minimum-rom-ivt-closure-map-001.md)
-- [S77 C000 provenance audit](../../artifacts/documentation-archive/20260910/etc/research/t198-s77-c000-rom-window-provenance-audit-001.md)
+- [S78 closure map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s78-minimum-rom-ivt-closure-map-001.md.txt)
+- [S77 C000 provenance audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s77-c000-rom-window-provenance-audit-001.md.txt)
 - Documentation inventory export and governance verification passed.
 - `git diff --check` passed.
 
@@ -912,8 +912,8 @@ provider, or Bochs change was added.
 
 ## Evidence
 
-- [S79 producer audit](../../artifacts/documentation-archive/20260910/etc/research/t198-s79-machine-image-producer-audit-001.md)
-- [S78 closure map](../../artifacts/documentation-archive/20260910/etc/research/t198-s78-minimum-rom-ivt-closure-map-001.md)
+- [S79 producer audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s79-machine-image-producer-audit-001.md.txt)
+- [S78 closure map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s78-minimum-rom-ivt-closure-map-001.md.txt)
 
 ## Transfer
 
@@ -943,7 +943,7 @@ without a reverse mantle-to-VDM dependency.
   r2 link manifest excludes product startup, device archives, OpenNT and CLI.
 
 The detailed command, hashes and limitations are in
-[T198 S8 mechanical action boundary witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s8-mechanical-action-boundary-witness-001.md).
+[T198 S8 mechanical action boundary witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s8-mechanical-action-boundary-witness-001.md.txt).
 
 ## Limit
 
@@ -978,8 +978,8 @@ No profile state, BOP provider, ROM, VGA device or guest byte was changed.
 
 ## Evidence
 
-- [S80 display-mode/vector chain audit](../../artifacts/documentation-archive/20260910/etc/research/t198-s80-display-mode-vector-chain-audit-001.md)
-- [S79 image-producer audit](../../artifacts/documentation-archive/20260910/etc/research/t198-s79-machine-image-producer-audit-001.md)
+- [S80 display-mode/vector chain audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s80-display-mode-vector-chain-audit-001.md.txt)
+- [S79 image-producer audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s79-machine-image-producer-audit-001.md.txt)
 
 ## Transfer
 
@@ -1005,8 +1005,8 @@ as runtime acceptance evidence.
 
 ## Evidence
 
-- [S81 passive observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s81-bop5f-passive-observation-001.md)
-- [S80 display-mode chain](../../artifacts/documentation-archive/20260910/etc/research/t198-s80-display-mode-vector-chain-audit-001.md)
+- [S81 passive observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s81-bop5f-passive-observation-001.md.txt)
+- [S80 display-mode chain](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s80-display-mode-vector-chain-audit-001.md.txt)
 - `artifacts/build/t198-s74-dem-pdb-termination-r1/run.log`
 - `artifacts/build/t198-s76-bios-int15-invalid-r1/run.log`
 
@@ -1034,8 +1034,8 @@ historical setup path.
 
 ## Evidence
 
-- [S82 SpcKbd provenance audit](../../artifacts/documentation-archive/20260910/etc/research/t198-s82-spckbd-native-int10-provenance-001.md)
-- [S81 passive BOP-5F observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s81-bop5f-passive-observation-001.md)
+- [S82 SpcKbd provenance audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s82-spckbd-native-int10-provenance-001.md.txt)
+- [S81 passive BOP-5F observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s81-bop5f-passive-observation-001.md.txt)
 - `artifacts/toolchain-runs/ntio-tools16-opennt-v1/.../ntio.map`
 
 ## Transfer
@@ -1058,7 +1058,7 @@ or random Bochs control transfer.
 
 ## Evidence
 
-- [S83 patch lifecycle record](../../artifacts/documentation-archive/20260910/etc/research/t198-s83-spckbd-patch-lifecycle-001.md)
+- [S83 patch lifecycle record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s83-spckbd-patch-lifecycle-001.md.txt)
 - `artifacts/build/t198-s83-spckbd-lifecycle-probe-r6/run.log`
 - `tools/probe/Invoke-T198S83SpcKbdLifecycleProbe.ps1`
 
@@ -1083,8 +1083,8 @@ recorder. The guest then follows original `jc isk_int9` and patches
 
 ## Evidence
 
-- [S84 observer-order audit](../../artifacts/documentation-archive/20260910/etc/research/t198-s84-bop5f-observer-order-001.md)
-- [S83 lifecycle bracket](../../artifacts/documentation-archive/20260910/etc/research/t198-s83-spckbd-patch-lifecycle-001.md)
+- [S84 observer-order audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s84-bop5f-observer-order-001.md.txt)
+- [S83 lifecycle bracket](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s83-spckbd-patch-lifecycle-001.md.txt)
 
 ## Transfer
 
@@ -1107,8 +1107,8 @@ explicit CLI profile; they must not be added as adapter BOP semantics.
 
 ## Evidence
 
-- [S85 host-contract delta map](../../artifacts/documentation-archive/20260910/etc/research/t198-s85-spckbd-host-contract-delta-001.md)
-- [S84 BOP-`5F` observer-order audit](../../artifacts/documentation-archive/20260910/etc/research/t198-s84-bop5f-observer-order-001.md)
+- [S85 host-contract delta map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s85-spckbd-host-contract-delta-001.md.txt)
+- [S84 BOP-`5F` observer-order audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s84-bop5f-observer-order-001.md.txt)
 
 ## Transfer
 
@@ -1131,8 +1131,8 @@ This is a continuity state only, not a stdout/text-output implementation.
 
 ## Evidence
 
-- [S86 CLI stream profile design](../../artifacts/documentation-archive/20260910/etc/research/t198-s86-cli-stream-profile-design-001.md)
-- [S85 host-contract delta](../../artifacts/documentation-archive/20260910/etc/research/t198-s85-spckbd-host-contract-delta-001.md)
+- [S86 CLI stream profile design](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s86-cli-stream-profile-design-001.md.txt)
+- [S85 host-contract delta](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s85-spckbd-host-contract-delta-001.md.txt)
 
 ## Transfer
 
@@ -1154,7 +1154,7 @@ same-segment target, then emits the existing typed ordinary-RAM write of
 
 ## Evidence
 
-- [S87 transaction record](../../artifacts/documentation-archive/20260910/etc/research/t198-s87-spckbd-stream-state-transaction-001.md)
+- [S87 transaction record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s87-spckbd-stream-state-transaction-001.md.txt)
 - `artifacts/build/t198-s87-spckbd-stream-state-r1/run.log`
 - `artifacts/build/t198-s87-spckbd-stream-state-r1/continuation-run.log`
 
@@ -1181,7 +1181,7 @@ than pretending it resumed.
 
 ## Evidence
 
-- [S88 profile/composition record](../../artifacts/documentation-archive/20260910/etc/research/t198-s88-profile-stream-composition-001.md)
+- [S88 profile/composition record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s88-profile-stream-composition-001.md.txt)
 - `artifacts/build/t198-s88-profile-stream-r1/profile-run.log`
 - `artifacts/build/t198-s88-profile-composition-r4/run.log`
 
@@ -1206,7 +1206,7 @@ The only discovered prerequisite is the existing DEM DTA registration input
 for pathname search.  It is a real, explicit composition input and not a
 reason to fabricate guest state.  The full route/object/action matrix, source
 scan, i686 command result and warning limitation are retained in
-[T198 S9 composition closure map](../../artifacts/documentation-archive/20260910/etc/research/t198-s9-boot-namespace-composition-closure-map-001.md).
+[T198 S9 composition closure map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s9-boot-namespace-composition-closure-map-001.md.txt).
 
 T198 S10 is admitted to implement the provider-plane executor over this
 closed family.  It must use common ingress and plane records and preserve the
@@ -1222,7 +1222,7 @@ kio-table word from `CS:SI+34`, write value `2` at `DS:returned-offset`, and
 retain CF/RIP continuation.  The current CPU5 native run bypasses the former
 C000 transfer and reaches `BOP 50:3D`; no display output is claimed.
 
-Evidence: [S89/S90 native handoff record](../../artifacts/documentation-archive/20260910/etc/research/t198-s89-s90-native-spckbd-cs-si-closure-001.md).
+Evidence: [S89/S90 native handoff record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s89-s90-native-spckbd-cs-si-closure-001.md.txt).
 
 
 ## m0-t198-s91-closure-20260813.md
@@ -1323,8 +1323,8 @@ claim.
 
 ## Evidence
 
-- [COMMAND bootstrap component map](../../artifacts/documentation-archive/20260910/etc/research/t198-s95-command-bootstrap-component-map-001.md)
-- [S94 source-built normal-return observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s94-source-built-normal-return-observation-001.md)
+- [COMMAND bootstrap component map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s95-command-bootstrap-component-map-001.md.txt)
+- [S94 source-built normal-return observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s94-source-built-normal-return-observation-001.md.txt)
 
 ## Deferred
 
@@ -1350,8 +1350,8 @@ guest run and no broader COMMAND admission.
 
 ## Evidence
 
-- [S96 composition witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s96-command-bootstrap-composition-witness-001.md)
-- [S95 component map](../../artifacts/documentation-archive/20260910/etc/research/t198-s95-command-bootstrap-component-map-001.md)
+- [S96 composition witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s96-command-bootstrap-composition-witness-001.md.txt)
+- [S95 component map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s95-command-bootstrap-component-map-001.md.txt)
 
 ## Deferred
 
@@ -1372,7 +1372,7 @@ return or process-exit meaning is claimed.
 
 ## Evidence
 
-- [S97 native observation](../../artifacts/documentation-archive/20260910/etc/research/t198-s97-post-bootstrap-native-observation-001.md)
+- [S97 native observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s97-post-bootstrap-native-observation-001.md.txt)
 - retained one-run artifact: `artifacts/build/t198-s97-post-bootstrap-native-r1`
 
 ## Deferred
@@ -1394,7 +1394,7 @@ The next S99 may restore only the prior evidence-backed `42h` namespace
 classification and test reachability/negative `43h` behavior without running
 the guest.
 
-- [S98 component map](../../artifacts/documentation-archive/20260910/etc/research/t198-s98-dem-fastread-component-map-001.md)
+- [S98 component map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s98-dem-fastread-component-map-001.md.txt)
 
 
 ## m0-t198-s99-closure-20260813.md
@@ -1406,7 +1406,7 @@ current DEM plane already routes FASTREAD through the namespace component.
 The source-built composition witness proves `50:42` reaches the existing
 checked provider with valid namespace state, while `50:43` remains unopened.
 
-- [S99 correction and witness](../../artifacts/documentation-archive/20260910/etc/research/t198-s99-fastread-state-correction-001.md)
+- [S99 correction and witness](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t198-s99-fastread-state-correction-001.md.txt)
 
 S100 must map the S97 call's actual handle/token lifecycle; no guest run or
 provider change is admitted yet.

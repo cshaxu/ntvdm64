@@ -25,6 +25,6 @@ hashes were verified at each destination. After restoring six original host
 files to their exact Git-blob line endings, both cached incremental builds
 passed; same-package-identity comparison found four images byte-identical and
 six differing only in PE link timestamps, so the already tested release was
-retained without repeating tests. [Results](../../../artifacts/mvdm-audit/source-layout-rename/).
+retained without repeating tests. [Results (retired output; migration manifest)](historical-audits/migration.csv).
 The DOS4GW known issue remains in TODO and its optional fixture is not silently
 claimed as passing by the normal Full run.

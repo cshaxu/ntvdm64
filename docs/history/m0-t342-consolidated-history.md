@@ -11,8 +11,8 @@ Consolidated task record. Raw contemporaneous records are retained in the extern
 T342 establishes that the one original debugger form required by normal MVDM
 startup is `DBGInit`. Its same-shaped, bounded adapter is selected and links
 in both formal CPU40 build rows. The source/ABI/failure evidence is recorded
-in the [S1 ledger](../../artifacts/documentation-archive/20260910/etc/operations/ledgers/m0-t342-s1-debugger-bde-fax-owner-contract-ledger.tsv)
-and [S2 verification](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t342-s2-debugger-startup-formal-closure-001.md).
+in the [S1 ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers/m0-t342-s1-debugger-bde-fax-owner-contract-ledger.tsv)
+and [S2 verification](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t342-s2-debugger-startup-formal-closure-001.md.txt).
 
 ## Explicit non-runtime dispositions
 

@@ -27,9 +27,9 @@ No such change is made. The original limitation remains explicit.
 
 ## Verification and limits
 
-[Actual-dispatch probe](../../../artifacts/mvdm-audit/shard-3/xms-dispatch-s11-probe.c),
-[runner](../../../artifacts/mvdm-audit/shard-3/xms-dispatch-s11-probe.cmd) and
-[results](../../../artifacts/mvdm-audit/shard-3/xms-dispatch-s11-results.json).
+[Actual-dispatch probe](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/xms-dispatch-s11-probe.c),
+[runner](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/xms-dispatch-s11-probe.cmd.txt) and
+[results](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/xms-dispatch-s11-results.json).
 The current product xmsdisp.obj calls twelve sentinel handlers in the expected
 order, exactly once each, and returns TRUE. This proves routing, not all
 handler semantics. No out-of-range memory access was deliberately executed.

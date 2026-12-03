@@ -21,7 +21,7 @@ include/executable hashes and mtimes, x64 rejection2,11 raw product hashes
 and22 published-copy hashes pass. Product bytes remain unchanged; existing
 dual publication was checked rather than replaced.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-accelerator/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-accelerator/result.json)
 retain the failed comparison and corrected result. Raw logs remain under
 build/t484-s3-accelerator. One inventory entry completes; the two deleted
 helpers were outside the355-entry inventory and do not inflate progress:

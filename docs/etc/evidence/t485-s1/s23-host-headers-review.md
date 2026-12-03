@@ -27,7 +27,7 @@ line slot retained. All declarations and selected original code remain.
 Necessity is not inferred from current adapters. The current original
 base/support/ios.c generic_outw assigns temp.X then outputs byte.low followed
 by byte.high. io_define_outb/io_define_out_routines install that fallback.
-The retained x86 probe in artifacts/mvdm-audit/t483-remaining-reaudit/
+The retained x86 probe in docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/
 r0985-r0993-host-cpu-review.json measured65280/65536 mismatches with original
 big-endian byte layout and0 with the present overlay. Only those two fields
 are reordered; no new I/O algorithm or alternate register implementation.
@@ -67,7 +67,7 @@ lines are identical before/after; no new functional or ABI modification.
 
 X05041 remains the CPU40-aware CpuH selection. Original MONITOR CpuH selects
 the old cpu.h pointer ABI, rather than the current cpu4.h CCPU macros.
-artifacts/mvdm-audit/t483-remaining-reaudit/r0994-r0997-host-def-review.json
+docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0994-r0997-host-def-review.json
 records actual video.c compile failures and, with pinned cpu.h supplied,
 28 missing pointer providers across71 archive indexes. getVM was found and
 explicitly excluded from that count. The current worker graph retains

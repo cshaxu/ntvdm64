@@ -56,11 +56,11 @@ The selected DOS/V86 and WOW16/bin86 carries are now one load-only
 The S9 identity check found no source mismatch across 676 DOS, 44 WOW16 and
 10 bin86 paths; the eight carried Win16 driver products match
 `build/output/wow16`. The guest component remains outside every host link
-input. See the [S9 evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t284-s9-mvdm-guest-root-merge-001.md).
+input. See the [S9 evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t284-s9-mvdm-guest-root-merge-001.md.txt).
 
 ## Evidence
 
-- [S1 inventory](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t284-s1-adapter-convergence-inventory-001.md)
-- [S3 boundary admission](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t284-s3-outgoing-adapter-root-admission-001.md)
-- [S4 Win32 migration](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t284-s4-win32-family-migration-001.md)
+- [S1 inventory](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t284-s1-adapter-convergence-inventory-001.md.txt)
+- [S3 boundary admission](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t284-s3-outgoing-adapter-root-admission-001.md.txt)
+- [S4 Win32 migration](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t284-s4-win32-family-migration-001.md.txt)
 

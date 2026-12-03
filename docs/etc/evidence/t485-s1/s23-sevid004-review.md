@@ -37,7 +37,7 @@ No new branch, state, callback, shim or provider is introduced.
 ## Evidence reuse and validation boundary
 
 Historical per-point controls are recorded in
-`artifacts/mvdm-audit/t483-remaining-reaudit/r0605-r0607-generic-rotation-review.json`.
+`docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0605-r0607-generic-rotation-review.json`.
 Their original SHA256 matches the pinned XP blob. Commit
 9ee8efcf765c1529039fa325c04ef33ab8e666a4 contains the historical current file
 SHA256 b239bbed52f17d86e5a21a86f1cdac71c98363f4495a8c699efa46d421d17da2.

@@ -15,7 +15,7 @@ closing additional windows can take seconds. The owner observed this in SOL
 Options, Notepad Find, Program Manager New Group and Winmine. Current isolated
 SOL probes still show approximately two seconds or more per dialog transition.
 The existing investigation is
-[S11 dialog performance](../../artifacts/mvdm-audit/s11-dialog-performance/investigation.md);
+[S11 dialog performance](../../docs/etc/evidence/historical-audits/mvdm-audit/s11-dialog-performance/investigation.md.txt);
 the exact package identities, timings, negative controls and rejected
 experiments are linked there and in the S11 foundation evidence.
 
@@ -24,7 +24,7 @@ acquisition and publication but do not identify a complete end-to-end cost
 or justify bypassing callbacks, identity checks or synchronization. The
 current reference-scan A/B comparison found no clear end-to-end improvement;
 its reduced scan complexity is separately documented
-[here](../../artifacts/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-record-reference/review.md).
+[here](../../docs/etc/evidence/historical-audits/mvdm-audit/s11-foundation-evidence/atomic-task-retire/execution-check/current-record-reference/review.md.txt).
 Do not conflate this investigation with the queued full Win3.1 desktop input
 and graphics performance task: workloads and ownership chains differ, though
 they may share evidence if measurement establishes a common cause.

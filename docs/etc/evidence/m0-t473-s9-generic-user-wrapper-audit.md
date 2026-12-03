@@ -374,7 +374,7 @@ runtime acceptance or permission to alter guest media.
 
 ### Per-wrapper coverage follow-up
 
-`artifacts/mvdm-audit/s9-mapped-wrapper-index.csv` lists 61 mapped wrappers;
+`docs/etc/evidence/historical-audits/mvdm-audit/s9-mapped-wrapper-index.csv` lists 61 mapped wrappers;
 all 61 have symbols in the selected WOW32 map. Test-source mentions cover all 61
 after this follow-up; a mention is an index, not proof of guest behavior.
 The real-CCPU `wrapper-coverage-r3` window-borrow fixture validates short

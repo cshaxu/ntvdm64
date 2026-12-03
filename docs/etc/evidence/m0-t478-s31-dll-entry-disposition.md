@@ -70,7 +70,7 @@ manifests remain under build/t478-s31.
 The existing image observer uniquely matches the entire 51-byte selected
 bridge in assets/release/WOW32.DLL with its three call relocations masked.
 This is static selection evidence, not an independent execution claim.
-The durable [receipt](../../../artifacts/mvdm-audit/shard-2/dll-entry-s31-results.json)
+The durable [receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-2/dll-entry-s31-results.json)
 contains original source identities, direct and OS-loader results, actual
 provider traces, diagnostic identities and exact unchanged release hashes.
 

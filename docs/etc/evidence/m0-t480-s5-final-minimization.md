@@ -25,7 +25,7 @@ the union. No unaccounted drift or guest change was found.
 | ds/netapi/rap/strucsiz.c | Original `RapStructureSize` closing comment. | No original blank line inserted; diagnostic mapping stays unchanged. |
 
 All paths above are relative to src/non-mvdm. The
-[restoration ledger](../../../artifacts/mvdm-audit/t480-s5-restorations.json)
+[restoration ledger](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s5-restorations.json)
 contains exact line/text, original hash and before/after hashes. The applicator
 checks all inputs before any mutation and preserves every other byte. These
 six fragment restorations were not previously completed by S2/S3.
@@ -53,16 +53,16 @@ native-child setup and corrected device paths. Examples:
 - vga_prts's assignment retains DIV-358's corrected scope; nt_fulsc retains
   selected scope around the explicitly excluded X86GFX body.
 
-The [layout ledger](../../../artifacts/mvdm-audit/t480-s5-layout-dispositions.json.gz)
+The [layout ledger](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s5-layout-dispositions.json.gz)
 retains current/original contexts and conservative decisions; the
-[alignment ledger](../../../artifacts/mvdm-audit/t480-s5-alignment-dispositions.json.gz)
+[alignment ledger](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s5-alignment-dispositions.json.gz)
 records all5 false alignments. Preserving these candidates is not an assertion
 that every whitespace choice is mathematically minimal. This task preserves
 coherent code structure instead of aligning unrelated braces to reduce a metric.
 
 ## Final accounting and proof limits
 
-[Complete final inventory](../../../artifacts/mvdm-audit/t480-s5-final-inventory.json.gz)
+[Complete final inventory](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s5-final-inventory.json.gz)
 uses the same normalized-line SequenceMatcher(autojunk=True) method as S1:
 
 | Measure | S1 | Final |
@@ -120,7 +120,7 @@ architecture builds passed, followed by all16 Full gates and WINMINE interaction
 All11 tested image hashes match this worktree assets/release after publication.
 The final package retains version0.0.480 and protocol67. No O:/winnt write or push.
 
-`artifacts/mvdm-audit/t480-s5-delivery.json` and `t480-s5-verification.zip` retain
+`docs/etc/evidence/historical-audits/mvdm-audit/t480-s5-delivery.json` and `t480-s5-verification.zip` retain
 exact commands, supervisor identities, deadlines, results, package hashes and
 source/consumer evidence. Final documentation governance and staged diff checks
 are required before the local P commit. This closes the bounded T480 program;

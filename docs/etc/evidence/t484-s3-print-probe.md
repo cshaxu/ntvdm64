@@ -15,7 +15,7 @@ the generated command and rebuilds the witness; an identical repeat preserves
 the output timestamp. Missing output directory and x64 selection reject with2.
 The edited runtime script parses.
 
-[Verification](../../../artifacts/build-migration/t484/s3-print/verification.json)
+[Verification](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-print/verification.json)
 records the three path identities and owned run. Cached full host build and
 11 raw /22 published image checks are separate delivery evidence. Unchanged
 images require no recopy. Equivalent probe bytes reuse prior runtime coverage

@@ -1,1 +1,0 @@
-PASS PIF create/show/update and HASH single-file output

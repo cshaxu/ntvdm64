@@ -1,6 +1,6 @@
 # Disposable compiler/linker products.  Configure every local build below this
-# repository root.  artifacts/ is deliberately not ignored: anything retained
-# there is an admitted, reviewable repository artifact.
+# repository root. Reports belong in books, evidence in docs/etc, and
+# published binaries in assets/release.
 /build/
 
 # Disposable output accidentally emitted by legacy local commands.  New build

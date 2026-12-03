@@ -18,8 +18,8 @@ CMD echo, DOS MEM and launcher return passed. Initial test configuration and
 broker-precondition failures remain in delivery evidence, not counted as passes.
 Documentation, links and library/build ownership checks passed.
 
-[File inventory](../../../artifacts/mvdm-audit/t483-f-layer-dependencies/file-inventory.json)
-[Delivery evidence](../../../artifacts/mvdm-audit/t483-f-layer-dependencies/delivery.json)
+[File inventory](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-f-layer-dependencies/file-inventory.json)
+[Delivery evidence](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-f-layer-dependencies/delivery.json)
 
 S18 reconciles A-F closure evidence and repeatable boundary gates. It does not
 reopen the mirror-hunk audit or admit an unrelated queued T task.

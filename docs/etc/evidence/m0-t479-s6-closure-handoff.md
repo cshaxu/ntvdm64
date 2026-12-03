@@ -29,9 +29,9 @@ Detailed sources, failures, hashes and actual limitations remain in the
 ## Exact candidate preservation
 
 All10 owned candidate source/test files are preserved in
-[the replay patch](../../../artifacts/t479-s6-handoff/candidate.patch), with base
+[the replay patch](../../../docs/etc/evidence/historical-audits/t479-s6-handoff/candidate.patch), with base
 cedebcab55ec1da1b15557454985da78dca7ccf8 and per-file byte/hash identities in
-[the manifest](../../../artifacts/t479-s6-handoff/manifest.json). Capture195
+[the manifest](../../../docs/etc/evidence/historical-audits/t479-s6-handoff/manifest.json). Capture195
 checked hashes, reverse-apply safety, restoration of tracked source to HEAD and
 forward replay applicability. The untracked input fixture is included as a new
 file. No candidate implementation is discarded; it is removed from active build
@@ -66,7 +66,7 @@ and coherent publication before claiming the candidate delivered.
 ## Intervening-task-safe transfer
 
 The owner may insert other T tasks before the successor. The tracked
-[resume guide](../../../artifacts/t479-s6-handoff/README.md), full-index patch,
+[resume guide](../../../docs/etc/evidence/historical-audits/t479-s6-handoff/README.md.txt), full-index patch,
 manifest and20 archived runner/source/receipt files make recovery independent
 of this conversation and disposable build roots. Future admission must compare
 the pinned base with the then-current tree, review conflicts and repeat required

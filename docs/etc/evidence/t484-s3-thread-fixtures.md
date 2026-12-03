@@ -19,7 +19,7 @@ is an existing test witness, not proof of full CCPU teardown. Final linking
 after declaring import-library byproducts changed binary identities; both
 architectures were rerun rather than relying on the earlier binaries.
 
-[Results](../../../artifacts/build-migration/t484/s3-thread-fixtures/result.json)
+[Results](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-thread-fixtures/result.json)
 record final identities and marker output. Cached full host build PID10964
 passes. All11 raw host images and22 published hashes remain unchanged under
 package d8983d2b-3fe1-4d18-8ea9-64613c84346c, so no changed product image

@@ -37,8 +37,8 @@ original USER/Win32k/CSRSS server is an explicit source-policy stopping
 boundary. A public `RegisterClassA` wrapper alone cannot retain that contract;
 a new private UI service is outside T396.
 
-The evidence is [S34 first dispatch frontier](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t396-s34-first-dispatch-frontier-002.md)
-and [S35 private USER class-registration audit](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t396-s35-private-user-class-registration-audit-001.md).
+The evidence is [S34 first dispatch frontier](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t396-s34-first-dispatch-frontier-002.md.txt)
+and [S35 private USER class-registration audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t396-s35-private-user-class-registration-audit-001.md.txt).
 
 ## Successor
 

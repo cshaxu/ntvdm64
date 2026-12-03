@@ -28,7 +28,7 @@ by the mirror-register migration in docs/rules/CODING.md. Historical reports
 remain evidence. This retired read-only script was not a build/test prerequisite;
 its deletion after the full build does not change product build inputs.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-shell-callback/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-shell-callback/result.json)
 records owned validation, all four transcripts, ABI profile, cache and retired
 selector evidence. Raw: build/t484-s3-shell-callback. No retrospective all-tools
 completion claim. S3 remains active; B0166/B0169 and S4/S5 remain open.

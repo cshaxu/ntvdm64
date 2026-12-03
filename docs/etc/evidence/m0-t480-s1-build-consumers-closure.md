@@ -152,11 +152,11 @@ modern-host ABI needs must be retained unless concrete counterevidence exists.
 
 ## Reproduction and retained evidence
 
-- [Build summary and run/hash manifest](../../../artifacts/mvdm-audit/t480-s1-build-summary.json).
-- [All file consumers](../../../artifacts/mvdm-audit/t480-s1-consumers.csv).
-- [All block classifications and physical coordinates](../../../artifacts/mvdm-audit/t480-s1-hunk-classification.json).
-- [Full command/object/consumer evidence, gzip JSON](../../../artifacts/mvdm-audit/t480-s1-build-evidence.json.gz).
-- [Raw build/preprocessor/graph/MAP receipts](../../../artifacts/mvdm-audit/t480-s1-build-receipts.zip).
+- [Build summary and run/hash manifest](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s1-build-summary.json).
+- [All file consumers](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s1-consumers.csv).
+- [All block classifications and physical coordinates](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s1-hunk-classification.json).
+- [Full command/object/consumer evidence, gzip JSON](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s1-build-evidence.json.gz).
+- [Raw build/preprocessor/graph/MAP receipts](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s1-build-receipts.zip).
 - Historical collector `tools/audit/collect-host-mirror-build-evidence.py` (retired in [T484 cleanup](t484-s3-retire-census.md)) and
   historical focused preprocessor capture (`capture-host-mirror-preprocessing.py`, retired in T484).
 

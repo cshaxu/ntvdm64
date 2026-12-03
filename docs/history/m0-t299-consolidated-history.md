@@ -16,7 +16,7 @@ located original function identities, 11 explicit no-body boundaries and 481
 uninspected second-degree initial candidates.  No source was imported or
 enabled, and no runtime or build claim was made.
 
-See the [closure evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t299-s1-canonical-first-degree-audit-closure-001.md).
+See the [closure evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t299-s1-canonical-first-degree-audit-closure-001.md.txt).
 
 
 ## m0-t299-s2-closure-20260827.md
@@ -27,7 +27,7 @@ T299 S2 corrects T299 S1's name-only interface grouping. The complete first
 degree now preserves every raw external call and every distinct original
 implementation file location. The 528 second-degree candidates are attached
 only to concrete implementation identities. See the
-[closure evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t299-s2-call-site-identity-normalization-closure-001.md).
+[closure evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t299-s2-call-site-identity-normalization-closure-001.md.txt).
 
 
 ## m0-t299-s3-closure-20260827.md
@@ -38,7 +38,7 @@ T299 is closed after S3 normalized missing definitions per raw call. The
 first-degree audit no longer merges implementation identities by name or uses
 an unlocated boundary as an implementation. Its 528 second-degree candidates
 have concrete original callers. See the
-[closure evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t299-s3-missing-definition-normalization-closure-001.md).
+[closure evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t299-s3-missing-definition-normalization-closure-001.md.txt).
 
 
 ## m0-t299-s4-closure-20260827.md

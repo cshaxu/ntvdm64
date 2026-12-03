@@ -13,5 +13,5 @@ physical variant families, not name-merged. The resulting one-degree ledger
 contains only calls leaving that original MVDM universe.
 
 The authoritative counts, method and limitation are in the
-[closure evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t300-s1-mvdm-local-call-closure-closure-001.md).
+[closure evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t300-s1-mvdm-local-call-closure-closure-001.md.txt).
 

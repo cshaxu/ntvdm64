@@ -53,14 +53,14 @@ test implementation. Admission then passed (PID 30668).
   This modern runner preserves the historical checked-in case assertions while
   replacing its obsolete flat-package runtime setup with the existing isolated
   package helper. No original guest is rebuilt or patched.
-- `python artifacts/mvdm-audit/shard-0/dpmi-s33-image-observer.py`
+- `python docs/etc/evidence/historical-audits/mvdm-audit/shard-0/dpmi-s33-image-observer.py.txt`
   (PID 30432): eleven entire relocation-masked selected bodies, including both
   state functions, buffer owners and INT21 callers, bind uniquely to the current
   released NTVDM. Static binding supplements, rather than replaces, guest tests.
 
 Exact source identities, object/image bindings, guest probe and transcript
 hashes, process IDs and ten-image package identities are retained in
-`artifacts/mvdm-audit/shard-0/dpmi-s33-results.json`. Runtime stages are copies
+`docs/etc/evidence/historical-audits/mvdm-audit/shard-0/dpmi-s33-results.json`. Runtime stages are copies
 resealed with fresh identities; their PE hashes are not asserted identical to
 the original stamped package.
 

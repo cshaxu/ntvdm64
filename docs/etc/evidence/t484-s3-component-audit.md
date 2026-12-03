@@ -17,7 +17,7 @@ Allow an explicit native dumpbin path; this audit does not compile or generate.
 
 The actual worker graph, x64 frontend/worker maps and NTMon image passed in
 PID 25364 on 2026-11-24, exit 0. Receipt is
-[recorded here](../../../artifacts/build-migration/t484/s3-component-audit/result.json).
+[recorded here](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-component-audit/result.json).
 This proves these static contracts only, not Full runtime acceptance.
 No production/build graph/guest output changed; no rebuild or republication
 is claimed for this audit-only batch. S3 and later release/clean gates remain open.

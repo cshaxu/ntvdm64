@@ -36,3 +36,5 @@ of semantic equivalence.
 Read [Method and status](method-and-status.md), then use the smallest relevant
 Part and section. A new finding must be assigned to an existing `x.y` section
 or explicitly excluded; this book intentionally has no `x.y.z` layer.
+
+Related background in the DOS-host book: [OpenNT MVDM source architecture](../ntvdm-dos/part-1/opennt-mvdm-source-architecture-zh.md) and [guest VxD frontend bridging](../ntvdm-dos/part-5/multitask-guest-vxd-bridge-zh.md). These are supplementary historical chapters, not additional WOW32 audit sections.

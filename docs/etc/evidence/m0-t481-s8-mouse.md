@@ -612,7 +612,7 @@ under different names. S9 should classify the actual feature before carrying
 any snapshot code across, rather than importing it as a generic keyboard fix.
 
 S10 prerequisite review: the prior Win95 results in
-`artifacts/t481-s5/unified-name.json` used addon SHA-256 `0E4DA9...`, not the
+`docs/etc/evidence/historical-audits/t481-s5/unified-name.json` used addon SHA-256 `0E4DA9...`, not the
 new `A2D689...` S8 candidate. The older addon passed two-VM production native
 commands and diagnostic-host editor/mouse checks; its observer exit was 1
 and normal shutdown was not proved. Those results cannot be attributed to the

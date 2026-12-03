@@ -36,10 +36,10 @@
 原版/当前范围及文本哈希；接线分类明确保持待核验。大多数差异文件包含既有
 条件排除或诊断定位，不能把原版删除行数当作应恢复代码量。
 
-[逐文件清单](../../../artifacts/mvdm-audit/t480-s1-files.csv)、
-[逐块清单](../../../artifacts/mvdm-audit/t480-s1-hunks.json)、
-[汇总与身份](../../../artifacts/mvdm-audit/t480-s1-summary.json)、
-[新增来源配对](../../../artifacts/mvdm-audit/t480-s1-supplemental-pins.json)。
+[逐文件清单](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s1-files.csv)、
+[逐块清单](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s1-hunks.json)、
+[汇总与身份](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s1-summary.json)、
+[新增来源配对](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s1-supplemental-pins.json)。
 
 ## 初步问题清单与处置
 

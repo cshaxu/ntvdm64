@@ -20,7 +20,7 @@ or a claim that every known product defect has been repaired.
 | S6 | Fragmentation and low-use mirror work | [Evidence](../etc/evidence/m0-t483-s6-closure.md) |
 | S7 | Remaining file review | [Evidence](../etc/evidence/m0-t483-s7-closure.md) |
 | S8 | Final sequential mirror pass | [Evidence](../etc/evidence/m0-t483-s8-closure.md) |
-| S9 | Compat simplification | [Evidence](../../artifacts/t483-s9-non-mirror-audit/sequential.md) |
+| S9 | Compat simplification | [Evidence](../../docs/etc/evidence/historical-audits/t483-s9-non-mirror-audit/sequential.md.txt) |
 | S10 | Frontend-base promotion and Hook rename | [Evidence](../etc/evidence/m0-t483-s10-components.md) |
 | S11 | A/B layer cleanup baseline | [Evidence](../etc/evidence/m0-t483-s11-layer-boundaries.md) |
 | S12 | C dependency inventory and in-place cleanup | [Evidence](../etc/evidence/m0-t483-s12-closure.md) |
@@ -77,12 +77,12 @@ this closure; source and mirror policy remains unchanged.
 
 ## Retained decisions and boundaries
 
-- The [pending mirror ledger](../../artifacts/mvdm-audit/t483-remaining-reaudit/pending-decisions.csv)
+- The [pending mirror ledger](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/pending-decisions.csv)
   has1,583 rows and1,563 distinct ID strings. One grouped userk.h identifier
   has21 distinct subcases; composite ID/path/problem keys are unique. These
   rows include approved adaptations retained for revisit and unapproved
   retention opinions. Rows are not current hunk counts. Closing T483 does not
-  approve all retention opinions. The [main register](../../artifacts/mvdm-audit/t483-remaining-reaudit/review-register.csv)
+  approve all retention opinions. The [main register](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/review-register.csv)
   retains2,657 unique rows; both files remain unchanged by this closure.
 - The known large-environment COMMAND startup boundary remains in
   [TODO](../states/TODO.md). P85's inherited-environment comparison is not a new

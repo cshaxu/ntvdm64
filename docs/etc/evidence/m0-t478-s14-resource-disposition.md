@@ -24,7 +24,7 @@ not a universal claim about arbitrary dynamic callers or future configurations.
 
 ## Disposition and verification
 
-[Receipt](../../../artifacts/mvdm-audit/shard-3/resource-s14-results.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/resource-s14-results.json).
 Keep the inherited unselected non-ROM oversize-file limitation. Reopen only if
 an applicable selected caller is added or demonstrated. Do not add CMOS file
 persistence, new resource support, missing-ROM recovery, or change guest/media.

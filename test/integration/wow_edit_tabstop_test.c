@@ -7,7 +7,7 @@
 typedef WORD HAND16,HWND16,HMENU16,HDC16,HTASK16,HMIDIIN16,HMIDIOUT16,HWAVEIN16,HWAVEOUT16;
 typedef DWORD VPVOID,VPINT16,VPSZ,VPPROC,VPRECT16; typedef VPVOID *PVPVOID; typedef SHORT INT16; typedef WORD *PWORD16;
 typedef struct {DWORD dwStyle;HINSTANCE hInstance;} WW,*PWW;
-#include "../../artifacts/mvdm-audit/shard-2/tabstop-object-types.h"
+#include "fixtures/tabstop-object-types.h"
 extern void __stdcall UnThunkEMMsg16(LPMSGPARAMEX);
 extern DWORD WordBreakProc16;
 extern int seam_free_count;

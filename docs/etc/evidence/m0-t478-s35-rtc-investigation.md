@@ -112,7 +112,7 @@ ROM identities: bios1.rom SHA256
 1CE33544249FEF59865B91308FAF60F354563CF854F80EB196D47C968899A574;
 bios4.rom SHA256
 B09FDFF1A500971D54233378CE9C36F1B6A58BF577E4A544DA03A0D78D7E0D6F.
-`artifacts/mvdm-audit/shard-3/rtc-s35-wait-progress.json` freezes the
+`docs/etc/evidence/historical-audits/mvdm-audit/shard-3/rtc-s35-wait-progress.json` freezes the
 read-only binary observations, successful/unsuccessful guest transcripts,
 probe/run identities and remaining scope. Alarm INT4A and final selected-image
 reconciliation remain open. No product code or publication changed.
@@ -123,7 +123,7 @@ Final background supervisor PID19860 used the recorded modern pwsh host,
 medium token and isolated physical packages. Both final guest probes returned
 zero; their runner context, complete console output, input hashes and selected
 image evidence are frozen in
-[RTC results](../../../artifacts/mvdm-audit/shard-3/rtc-s35-results.json).
+[RTC results](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/rtc-s35-results.json).
 The independent COM programs were assembled, not original guest programs.
 
 Reproduce with `test/integration/verify-ccpu-sign-flags-guest.ps1` using

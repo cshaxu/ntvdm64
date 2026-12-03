@@ -9,9 +9,6 @@ tools/reapply-win95-test-launch.cmd text eol=crlf
 
 # Asset and archive checkout behavior remains unchanged; specific pinned inputs below are byte-preserved.
 assets/** !text !eol
-artifacts/** !text !eol
-# Authored CMD migration ledgers/scripts use LF; raw run evidence stays explicit.
-artifacts/build-migration/** text eol=lf
 
 # Imported historical and third-party trees are preserved byte-for-byte.
 # Their upstream whitespace is not a project-authored formatting violation.
@@ -61,19 +58,6 @@ src/lib-win32/process-hook/detours/** -text
 src/opennt-softpc/bios/** -text -whitespace
 src/opennt-guest/wow16/fonts/** -text -whitespace
 docs/etc/legacy_code/opennt-bop/original/** -text -whitespace
-# Audit ledgers, probes and reports carry exact-byte SHA-256 identities.
-# Preserve their captured bytes instead of applying core.autocrlf on checkout.
-artifacts/mvdm-audit/** -text whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
-# Preserve raw Full-run output, including native messages' terminal spaces.
-artifacts/mvdm-audit/latest-source-release/full.stdout.txt -whitespace
-artifacts/mvdm-audit/latest-source-release/final/run-full.log -whitespace
-# A blank context line's leading space is part of this captured patch format.
-artifacts/mvdm-audit/shard-3/sas-vector-runtime-fixture.patch -whitespace
-# Retain the original Ninja dependency dump's terminal blank line.
-artifacts/mvdm-audit/ccpu-header-macros/preprocess/run/deps.stdout.txt whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
-artifacts/mvdm-audit/ccpu-remaining-header-source/deps.stdout.txt whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
-# Retain the captured PowerShell failure record's terminal blank line verbatim.
-artifacts/mvdm-audit/ccpu-control/initial-narrow-nonpass/failure.txt whitespace=blank-at-eol,space-before-tab,cr-at-eol,-blank-at-eof
 
 # Preserve the exact combined hook redistribution notices from the staged package.
 assets/release/nthook32-LICENSE.txt -text whitespace=cr-at-eol
@@ -90,15 +74,20 @@ tools/historical/msdos6-qb45/** text=auto eol=crlf
 tools/historical/opennt-4.5/** text=auto eol=crlf
 tools/opennt/tools16/** text=auto eol=crlf
 
-# Exact owner-directed candidate handoff; patch context whitespace is evidence.
-artifacts/t479-s6-handoff/candidate.patch -whitespace
-artifacts/t479-s6-handoff/evidence/** -whitespace
-artifacts/t479-s6-handoff/** -text
-
 test/lib-nxvm/lib/** -text
 test/integration/lib-nxvm/** -text
 
-# T481 S2 raw verification receipts retain their recorded byte hashes.
-artifacts/t481-s2/** -text -whitespace
 
-artifacts/t481-s3/** -text -whitespace
+# Relocated frozen audit records preserve original bytes and captured whitespace.
+docs/etc/evidence/historical-audits/** -text -whitespace
+docs/etc/evidence/historical-audits/README.md text eol=lf whitespace
+docs/etc/evidence/historical-audits/migration.csv text eol=lf whitespace
+
+# Relocated selected test inputs retain their original source formatting.
+test/integration/fixtures/tabstop-object-types.h -text -whitespace
+test/integration/fixtures/tabstop-release-seams.c -text -whitespace
+test/integration/fixtures/wordbreak-object-fixture.c -text -whitespace
+test/observation/fixtures/bop9-source-fixture.py -text -whitespace
+test/observation/fixtures/illegal-op-source-fixture.py -text -whitespace
+test/observation/fixtures/int15-source-fixture.py -text -whitespace
+test/observation/tabstop-guest-snapshot.asm -text -whitespace

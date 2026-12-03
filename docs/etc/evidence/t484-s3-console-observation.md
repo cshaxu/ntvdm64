@@ -7,8 +7,8 @@ current frontend closure. No replacement implementation or duplicate target
 is introduced for it.
 
 CMD dos-observation-probes builds six independently authored COM witnesses
-and a native PIF writer. All six COM images are [byte-identical](../../../artifacts/build-migration/t484/s3-console-observation/probe-comparison.json)
-to a fresh run of the retired producer. [PIF checks](../../../artifacts/build-migration/t484/s3-console-observation/pif-result.json)
+and a native PIF writer. All six COM images are [byte-identical](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-console-observation/probe-comparison.json)
+to a fresh run of the retired producer. [PIF checks](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-console-observation/pif-result.json)
 cover successful DOSONLY=0 creation and refusal to overwrite. They do not
 claim DOS observation or guest execution acceptance.
 
@@ -21,13 +21,13 @@ active Console. The fixture now applies its small viewport to the new buffer
 at creation, retaining the no-enlargement assertion and all cell/cursor checks.
 Production code is unchanged.
 
-[Builds](../../../artifacts/build-migration/t484/s3-console-observation/build-result.json)
-and [private-desktop runtime checks](../../../artifacts/build-migration/t484/s3-console-observation/runtime-result.json)
+[Builds](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-console-observation/build-result.json)
+and [private-desktop runtime checks](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-console-observation/runtime-result.json)
 pass:45046 assertions on each architecture. The reusable runtime-only entry
 is test/observation/verify-frame-codepage.ps1; its caller must build the CMD
 frame-codepage targets and existing observation-tools beforehand.
 
-[Cached full host build](../../../artifacts/build-migration/t484/s3-console-observation/product-build-result.json)
-and [11 raw/22 published identities](../../../artifacts/build-migration/t484/s3-console-observation/publication.json)
+[Cached full host build](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-console-observation/product-build-result.json)
+and [11 raw/22 published identities](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-console-observation/publication.json)
 pass unchanged; no publication recopy. No mirror or original guest changes.
 S3 remains active; this is not final clean/full acceptance.

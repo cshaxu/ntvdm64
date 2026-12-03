@@ -19,7 +19,7 @@ proof that every potential consumer is semantically equivalent.
 The current registered subsets stay at their original relative paths,
 including the existing private original-RTL binding. The three unused full
 versions are preserved at commit `dc0d7e8f6` and identified by
-[hash and comparison results](../../../artifacts/mvdm-audit/source-layout-flatten/).
+[hash and comparison results (retired output; migration manifest)](historical-audits/migration.csv).
 No original guest is modified or rebuilt. Runtime acceptance and publication
 remain pending until the final candidate passes the required tests.
 
@@ -41,4 +41,4 @@ gate was skipped because no fixture root was supplied. A PowerShell 5 attempt
 failed in test harness process argument handling and is not counted as product
 evidence. Documentation governance passed. The ten packaged images were
 published and SHA-256 verified in both `assets/release` and `O:\winnt\system32`.
-See the [final build, comparison and gate records](../../../artifacts/mvdm-audit/source-layout-flatten/).
+See the [final build, comparison and gate records (retired output; migration manifest)](historical-audits/migration.csv).

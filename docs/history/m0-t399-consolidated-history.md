@@ -17,6 +17,6 @@ repairs. The sole future exception is a demonstrated architecture-neutral
 mapping-manager correctness defect, which requires its own admission.
 
 The full commands, hashes and residual-helper classification are in the
-[T399 S1 audit](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t399-s1-x86-product-retirement-audit-001.md).
+[T399 S1 audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t399-s1-x86-product-retirement-audit-001.md.txt).
 No numeric M/T/S packet is active after this closure.
 

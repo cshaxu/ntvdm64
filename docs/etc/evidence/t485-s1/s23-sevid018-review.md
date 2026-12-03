@@ -45,7 +45,7 @@ retention is grounded in wrong output or leaked allocation, not line mapping.
 
 Records r0623-r0625-mode2-continuation-review.json and
 r0626-r0631-final-sevid018-review.json under
-`artifacts/mvdm-audit/t483-remaining-reaudit` supply the individual controls.
+`docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit` supply the individual controls.
 Fresh comparison proves their pinned OpenNT original equals XP raw bytes.
 Their pre-LF current hash646eeb973481be2ae7a04d344e83ff62a564d870950df1bb36312702ebcabc49
 was normalized in that historical review; its final source is byte-identical

@@ -66,7 +66,7 @@ Two earlier fixture failures are retained, not counted as passes:
   propagating every other exception. Product behavior is unchanged.
 
 Compact receipts and the comparison-only baseline graph are under
-[worker migration artifacts](../../../artifacts/build-migration/t484/s2-worker-cmake/commands-comparison-final.json).
+[worker migration artifacts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s2-worker-cmake/commands-comparison-final.json).
 Stability PID13472 passed two consecutive configurations: ROM/DEF bytes and
 timestamps stay unchanged, with no product rebuild. Raw input hashes still
 match the published manifest, and all22 destination hashes remain correct.

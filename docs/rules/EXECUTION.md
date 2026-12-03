@@ -180,7 +180,7 @@ link the latest closure/debt disposition; implementation must not proceed in
 that state. T95's legacy r1--r23 labels remain
 run/evidence iterations, not T, S, or P identifiers. Their classification and
 the Td exception are in
-[task-identifier governance](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/task-identifier-governance.md).
+[task-identifier governance](../../docs/etc/operations/task-identifier-governance.md).
 
 An owner-directed parallel-worktree admission may reserve the immediately
 preceding numeric T without declaring it closed. Record `Parallel Task
@@ -650,8 +650,7 @@ unknown/user data to achieve an empty listing. Report retained exceptions.
 The documentation gate checks documents only; safety tests call the real
 cleanup tool in-process. No background cleaner or recovery framework.
 
-Do not emit build products into the repository root, src, test, tools or
-artifacts. These lifecycle rules do not remove the existing explicit runtime
+Do not emit build products into the repository root, src, test, tools or publication directories. These lifecycle rules do not remove the existing explicit runtime
 deployment exceptions below, or authorize product/guest changes during tooling
 work. Build/governance-only Td deliveries need risk-proportionate build and
 safety verification, not an unrelated runtime rebuild or release refresh.
@@ -672,10 +671,12 @@ retained, versioned runtime-package history; it is neither a test-artifact
 location nor a disposable build root. A closed
 diagnosis retains only a concise reviewed excerpt, hash, manifest, or conclusion
 in its admitted evidence record; raw logs stay in `O:\winnt\logs\` until the
-owner's retention decision. `artifacts/` may receive only an owner-requested
-report or `artifacts/build/<task-id>-<version>/`, which is reserved for an
-explicitly approved versioned executable publication and its manifest, not for
-a configure tree, retry root, object cache, probe, or raw observation log.
+owner's retention decision. Owner-requested reports belong in the relevant
+`books/` topic, indexed evidence in `docs/etc/`, and explicitly published runtime
+deliverables and their manifests in `assets/release/`. No configure tree,
+retry root, object cache, probe or raw observation log belongs in those
+publication locations. The owner retired the former root publication directory
+on 2026-12-03; do not recreate it.
 
 ### Product Executable
 

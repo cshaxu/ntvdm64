@@ -253,7 +253,7 @@ remaining outward providers and delivery status separately. A reduced direct
 include count is not completion. Sync the pending mirror decision ledger
 and dependency ledger without losing stable IDs or historical evidence.
 
-The [first-chain inventory](../../../artifacts/mvdm-audit/t483-c-layer-dependencies/s13-implementation-migration-first-chain.json) pins source hashes and all eight operation locations, binding invariants and test gaps. It is source evidence, not a delivered migration.
+The [first-chain inventory](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-c-layer-dependencies/s13-implementation-migration-first-chain.json) pins source hashes and all eight operation locations, binding invariants and test gaps. It is source evidence, not a delivered migration.
 
 [S13 closure](../evidence/m0-t483-s13-implementation-closure.md) records the completed first chain and its limits. Current now admits S14; subsequent rows remain planned.
 

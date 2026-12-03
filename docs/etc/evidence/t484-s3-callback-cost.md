@@ -20,7 +20,7 @@ and overflow behavior, read-only sampling, nine negative states, three negative
 identities, balanced85/85 handles and TLS phase tracking. The parser self-test
 passes15 positive cases, signed negative lag, nesting and10 rejection controls.
 
-[Final verification](../../../artifacts/build-migration/t484/s3-callback-cost/verification.json)
+[Final verification](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-callback-cost/verification.json)
 records projection identity,229-object substitution, a single diagnostic data
 symbol and unchanged cached output. The first projection comparison failed
 because CMake emitted CRLF; explicit LF fixed the generator and final comparison

@@ -49,7 +49,7 @@ adaptation; the local constants/gotos remain the smallest established fixes.
 
 The historical records are r0612-r0613-word-continuation-review.json,
 r0614-r0616-mode1-byte-review.json and r0617-r0622-final-sevid017-review.json
-under `artifacts/mvdm-audit/t483-remaining-reaudit`.
+under `docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit`.
 Their current SHA256178f69b9545bb9ec60797342de49c80fac263b7841a73592be3729d3b8335ce2
 from commit9ee8efcf765c1529039fa325c04ef33ab8e666a4 differs only by CRLF/LF.
 Fresh comparison also proves the OpenNT original at the controls' fixed

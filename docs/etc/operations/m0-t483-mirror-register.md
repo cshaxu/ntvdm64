@@ -8,7 +8,7 @@ and current architecture rules. They do not admit further work or approve
 all remaining mirror decisions.
 
 Current execution follows the owner-approved
-[remaining-diff re-audit](../../../artifacts/mvdm-audit/t483-remaining-reaudit/README.md).
+[remaining-diff re-audit](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/README.md.txt).
 The category execution below is historical after S5 P2. The old D-register
 remains predecessor evidence; it is not a second active audit queue.
 
@@ -34,7 +34,7 @@ existing delete decisions concern local declarations, includes or code blocks.
 
 ## Order and authority
 
-The [file order](../../../artifacts/mvdm-audit/t483-s1/file-order.csv) follows
+The [file order](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/file-order.csv) follows
 actual Windows `dir /s /b /a-d /o:n` output: mvdm-host, then non-mvdm.
 Guest entries are listed separately for preservation, not modification.
 Each file is reviewed fully before advancing; dependencies may be read as
@@ -43,7 +43,7 @@ changes are registered in ascending current line order, with original ranges.
 Pure exclusions/line scaffolding, format differences and non-source records
 remain separately classified and do not inflate semantic review completion.
 
-The [successor register](../../../artifacts/mvdm-audit/t483-s1/diff-register.csv)
+The [successor register](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/diff-register.csv)
 is the working authority for the completed per-file classification and future
 remediation order. Historical README exception lists remain auxiliary provenance,
 not a parallel execution queue. Preserve their rationale, source identity,
@@ -57,7 +57,7 @@ Record source/current hashes, both ranges, old IDs, initial necessity analysis,
 counterargument/review, disposition, evidence and unresolved limits. The same
 agent performs both review roles; this is not an independent second person.
 A file is complete only when all its differences have explicit dispositions.
-The [initial batch](../../../artifacts/mvdm-audit/t483-s1/first-dir-batch.json)
+The [initial batch](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/first-dir-batch.json)
 is provisional evidence, not a ten-file completion claim.
 
 ## Frozen starting evidence
@@ -75,7 +75,7 @@ Each completed-file report also states applied restoration sites and distinct
 files, separately from retained lexical diff blocks and recommended corrections.
 A whole-file newline restoration counts as one site; a contiguous comment/layout
 restoration counts as one site. C/H and other mirror files are distinguished.
-The [restoration evidence](../../../artifacts/mvdm-audit/t483-s1/format-restorations.json)
+The [restoration evidence](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/format-restorations.json)
 is delivery evidence, not a retained mirror exception list.
 
 ## Executable remediation register
@@ -137,8 +137,8 @@ reconciled; no missing alias alone invalidates an independently source-backed
 new finding. Conversely, an alias match does not prove semantic coverage. Do not
 silently discard old rationale or claim unfinished mappings are verified.
 
-The categorized result is in the [classification summary](../../../artifacts/mvdm-audit/t483-s1/classification-summary.md).
-The [integrity check](../../../artifacts/mvdm-audit/t483-s1/register-integrity.json)
+The categorized result is in the [classification summary](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/classification-summary.md.txt).
+The [integrity check](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/register-integrity.json)
 records unique identifiers, ordering and required-field coverage. This is a
 register check, not build/runtime acceptance or functional repair completion.
 
@@ -217,8 +217,8 @@ ledger-only edits do not manufacture a ten-source-file threshold.
 
 Each P delivery must update the successor CSV decisions and implementation
 statuses from the delivered per-S ledgers, then refresh the
-[current classification](../../../artifacts/mvdm-audit/t483-s1/classification-summary.md)
-and [baseline](../../../artifacts/mvdm-audit/t483-s1/current-baseline.json).
+[current classification](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/classification-summary.md.txt)
+and [baseline](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/current-baseline.json).
 Stable completed IDs remain for provenance but are excluded from outstanding
 counts. Frozen S allocations and historical snapshot statistics remain labelled
 historical; they do not override the current decisions or imply live diff counts.

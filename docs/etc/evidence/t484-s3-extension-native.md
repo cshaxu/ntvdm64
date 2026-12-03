@@ -35,7 +35,7 @@ Existing publication verified, not republished. These are supplementary
 native/original-body contracts; real guest and CCPU composition are separate,
 not inferred from the service doubles.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-extension-native/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-extension-native/result.json)
 records failures, final processes, markers and cache identities.
 Raw logs: build/t484-s3-extension-native.
 Inventory209 complete/146 remaining of355. B0181 was handled as B0178's

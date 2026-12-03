@@ -36,8 +36,8 @@ ABI divergence from the original OpenNT NT4 host-handle representation.
 - The full `build/M0-T232-S1/formal-r1` MSVC x64 `/MT` Ninja graph built
   successfully (82 incremental actions).
 - Seven focused manager, DEM, and COMMAND fixtures exited zero; their exact
-  results are recorded in [S3](../../artifacts/documentation-archive/20260910/etc/evidence/t232-s3-command-unified-handle-migration-result-001.md)
-  and [S4](../../artifacts/documentation-archive/20260910/etc/evidence/t232-s4-non-v1-handle-cleanup-result-001.md).
+  results are recorded in [S3](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t232-s3-command-unified-handle-migration-result-001.md.txt)
+  and [S4](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t232-s4-non-v1-handle-cleanup-result-001.md.txt).
 - A source sweep verified that the remaining `HANDLE roots[26]` declarations
   are drive-root projection state, not a guest-token map.
 

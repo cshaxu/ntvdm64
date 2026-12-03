@@ -45,7 +45,7 @@ coverage. S1 remains active: admission and this initial record do not close it.
 
 The source README and old Audit-T276S1MvdmFileIdentity.ps1 refer to removed
 docs/etc/operations ledger paths. Located the retained inputs under
-artifacts/documentation-archive/20260910/etc/operations/ledgers instead:
+docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers instead:
 m0-t274-s5-mvdm-host-topology-manifest.tsv and
 m0-t301-s1-opennt-src-2-mvdm-extra-import-manifest.tsv. No old audit script
 was executed: it writes historical records and assumes a fixed denominator.

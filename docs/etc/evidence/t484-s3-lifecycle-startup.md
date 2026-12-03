@@ -27,7 +27,7 @@ hash checks. After script cleanup, PID32252 repeats both cases and passes native
 cache hash/mtime stability and x64 rejection2. Existing dual publication was
 verified unchanged, not republished. Production/mirror/guest bytes are unchanged.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-lifecycle-startup/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-lifecycle-startup/result.json)
 records the runs and projection. Raw evidence: build/t484-s3-lifecycle-startup.
 B0195 is still incomplete:19/30 normal public entries native,11 plus fault
 variants remain. Completed file dispositions remain225/355,130 open. The

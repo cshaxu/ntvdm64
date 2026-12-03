@@ -32,14 +32,14 @@ explain the defect: a normal native Win32 CP setter already demonstrates it.
 
 ## Evidence boundary and disposition
 
-The [archived isolated witness](../../../artifacts/mvdm-audit/shard-1/standalone-tool-chain-audit.md)
+The [archived isolated witness](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-1/standalone-tool-chain-audit.md.txt)
 recorded a successful native output CP 850 setter while NTCON stayed 437, and
 DOS byte 9B displayed as U+00A2 instead of CP850 U+00F8. This is historical
 runtime evidence; the present stage rechecks current source/linked ownership,
 not a fresh reproduction. It does not assert all DOS country/DBCS semantics.
 
 Register the remaining defect under NTCON/NTVWM Console ownership and NTSRV
-handoff. The [earlier architecture analysis](../../../artifacts/mvdm-audit/shard-1/codepage-concurrency-audit.md)
+handoff. The [earlier architecture analysis](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-1/codepage-concurrency-audit.md.txt)
 explains why transition-only copying is not full shared-Console parity, and
 why shared Console buffers also affect input, CONOUT$ and control events.
 No new hook, polling, CP authority, fallback policy or topology is introduced

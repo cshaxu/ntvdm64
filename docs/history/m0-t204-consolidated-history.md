@@ -36,9 +36,9 @@ no synthetic file bytes; an unbound declaration is empty.
   deliberate success code `47`.
 
 The detailed P records are
-[image/path integration](../../artifacts/documentation-archive/20260910/etc/research/t204-s5-configuration-image-path-integration-001.md),
-[CLI admission](../../artifacts/documentation-archive/20260910/etc/research/t204-s5-cli-paired-source-admission-001.md),
-and [adapter reader](../../artifacts/documentation-archive/20260910/etc/research/t204-s5-adapter-installation-reader-001.md).
+[image/path integration](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t204-s5-configuration-image-path-integration-001.md.txt),
+[CLI admission](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t204-s5-cli-paired-source-admission-001.md.txt),
+and [adapter reader](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t204-s5-adapter-installation-reader-001.md.txt).
 
 ## Limits
 

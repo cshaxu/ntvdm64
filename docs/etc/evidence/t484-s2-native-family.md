@@ -43,7 +43,7 @@ manifest. No mirror or original guest changes are included.
   original configuration source now has the existing original-source path
   classification; no compilation unit was removed.
 
-[Compact receipts](../../../artifacts/build-migration/t484/s2-native-family/profiles.json)
+[Compact receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s2-native-family/profiles.json)
 and adjacent baseline graphs retain the comparison inputs. Those graphs are
 audit evidence only, never build inputs. The initial missing generated-config
 and unreferenced test-target mistakes were corrected before final validation.

@@ -120,7 +120,7 @@ an unsigned-char pointer. The original XP expression therefore has the wrong
 unit for both consumers. gfx_updt.c still calls fwd_word_fill for text scroll
 clearing. Original RTL i386/movemem.asm documents and implements byte length.
 Historical actual x86 negative control in
-artifacts/mvdm-audit/t483-remaining-reaudit/r0998-r1004-host-small-review.json
+docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0998-r1004-host-small-review.json
 shows aligned four-word fill cccc123412341234 versus corrected1234123412341234;
 132-case digests original27e9010d versus corrected91153575, no guard failures.
 The checked-in test/mvdm-host/original_external_memory_test.c retains the

@@ -12,6 +12,6 @@ were removed. The remaining total is 2,050 blocks and 28,996 changed lines.
 The 213 remaining file reviews transfer to S7. The retained dispositions
 for queue.c and exitwin.c carry forward.
 
-- [P32 delivery receipt](../../../artifacts/mvdm-audit/t483-s6-diff-fragmentation/batch-p32-checkpoint.json)
-- [S6 worklist and delivery history](../../../artifacts/mvdm-audit/t483-s6-diff-fragmentation/README.md)
-- [Pending decisions](../../../artifacts/mvdm-audit/t483-remaining-reaudit/pending-decisions.csv)
+- [P32 delivery receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s6-diff-fragmentation/batch-p32-checkpoint.json)
+- [S6 worklist and delivery history](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s6-diff-fragmentation/README.md.txt)
+- [Pending decisions](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/pending-decisions.csv)

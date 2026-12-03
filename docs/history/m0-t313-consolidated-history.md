@@ -39,10 +39,10 @@ run; those belong to S3--S5.
 
 ## Evidence
 
-- [P7](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s2-p7-original-lifecycle-witness-001.md)
-- [P8](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s2-p8-memory-a20-and-umb-boundary-001.md)
-- [P9](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s2-p9-firmware-resource-mirror-cleanup-001.md)
-- [S1 ledger](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s1-softpc-capability-purity-ledger-001.tsv)
+- [P7](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s2-p7-original-lifecycle-witness-001.md.txt)
+- [P8](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s2-p8-memory-a20-and-umb-boundary-001.md.txt)
+- [P9](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s2-p9-firmware-resource-mirror-cleanup-001.md.txt)
+- [S1 ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s1-softpc-capability-purity-ledger-001.tsv)
 
 ## Transfer
 
@@ -95,12 +95,12 @@ not reintroduce a fixture-local timer, controller shim or parallel executor.
 
 ## Evidence
 
-- [S3 P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s3-p1-controller-source-assembly-001.md)
-- [S3 P2](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s3-p2-controller-chain-and-input-binding-001.md)
-- [S3 P3](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s3-p3-original-dma-ios-witness-001.md)
-- [S3 P4](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s3-p4-original-pic-irq-witness-001.md)
-- [S3 P5](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s3-p5-original-timer-package-formal-closure-001.md)
-- [S3 P6](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s3-p6-original-timer-device-boundary-001.md)
+- [S3 P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s3-p1-controller-source-assembly-001.md.txt)
+- [S3 P2](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s3-p2-controller-chain-and-input-binding-001.md.txt)
+- [S3 P3](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s3-p3-original-dma-ios-witness-001.md.txt)
+- [S3 P4](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s3-p4-original-pic-irq-witness-001.md.txt)
+- [S3 P5](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s3-p5-original-timer-package-formal-closure-001.md.txt)
+- [S3 P6](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s3-p6-original-timer-device-boundary-001.md.txt)
 
 
 ## m0-t313-s4-device-lifecycle-closure-20260830.md
@@ -130,10 +130,10 @@ Closed for the selected original Win32/x86 CCPU40 SoftPC profile.
 
 ## Evidence
 
-- [P1 package assembly](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s4-p1-device-package-assembly-001.md)
-- [P2 reset order and mirror cleanup](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s4-p2-device-reset-order-and-mirror-cleanup-001.md)
-- [P3 endpoint reconciliation](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s4-p3-device-endpoint-reconciliation-001.md)
-- [T313 S3 controller closure](../../artifacts/documentation-archive/20260910/strict-topology/history/raw/m0-t313-s3-controller-lifecycle-closure-20260830.md)
+- [P1 package assembly](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s4-p1-device-package-assembly-001.md.txt)
+- [P2 reset order and mirror cleanup](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s4-p2-device-reset-order-and-mirror-cleanup-001.md.txt)
+- [P3 endpoint reconciliation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s4-p3-device-endpoint-reconciliation-001.md.txt)
+- [T313 S3 controller closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/history/raw/m0-t313-s3-controller-lifecycle-closure-20260830.md.txt)
 
 ## Deliberate non-claims
 
@@ -167,14 +167,14 @@ original SoftPC profile.
 
 ## Evidence
 
-- [S1 capability and purity closure](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s1-softpc-capability-purity-closure-001.md)
-- [S2 CPU, memory, firmware and reset closure](../../artifacts/documentation-archive/20260910/strict-topology/history/raw/m0-t313-s2-cpu-memory-firmware-reset-closure-20260830.md)
-- [S3 controller lifecycle closure](../../artifacts/documentation-archive/20260910/strict-topology/history/raw/m0-t313-s3-controller-lifecycle-closure-20260830.md)
-- [S4 device lifecycle closure](../../artifacts/documentation-archive/20260910/strict-topology/history/raw/m0-t313-s4-device-lifecycle-closure-20260830.md)
-- [S5 controlled terminal](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s5-p1-source-shaped-controlled-termination-001.md)
-- [S5 original debugger startup binding](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s5-p3-debugger-startup-binding-001.md)
-- [S5 original EMS writeback](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s5-p4-original-ems-writeback-closure-001.md)
-- [S5 final reread](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t313-s5-p5-bounded-execution-and-purity-reread-001.md)
+- [S1 capability and purity closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s1-softpc-capability-purity-closure-001.md.txt)
+- [S2 CPU, memory, firmware and reset closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/history/raw/m0-t313-s2-cpu-memory-firmware-reset-closure-20260830.md.txt)
+- [S3 controller lifecycle closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/history/raw/m0-t313-s3-controller-lifecycle-closure-20260830.md.txt)
+- [S4 device lifecycle closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/history/raw/m0-t313-s4-device-lifecycle-closure-20260830.md.txt)
+- [S5 controlled terminal](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s5-p1-source-shaped-controlled-termination-001.md.txt)
+- [S5 original debugger startup binding](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s5-p3-debugger-startup-binding-001.md.txt)
+- [S5 original EMS writeback](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s5-p4-original-ems-writeback-closure-001.md.txt)
+- [S5 final reread](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t313-s5-p5-bounded-execution-and-purity-reread-001.md.txt)
 
 ## Explicit limits
 

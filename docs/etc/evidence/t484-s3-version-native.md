@@ -23,7 +23,7 @@ Raw directory: build/t484-s3-version-native. Native five-peer build PID1276
 exited0. Cached full host build PID3632 exited0 and verified11 raw input plus22
 published hashes unchanged. No republication was required. Final graph/runner
 syntax and documentation checks are recorded separately in closure logs.
-[Receipt](../../../artifacts/build-migration/t484/s3-version-native/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-version-native/result.json).
 
 This is a producer checkpoint, not B0231 delivery or S3 closure. The JS runner
 still uses Set-PackageIdentity.ps1 for fixture resources. Replace this remaining

@@ -21,7 +21,7 @@ CCPU_COMPLETED_INSTRUCTION=2 and void ccpu386CompleteInstruction(void).
 c_main and ntthread consume the shared header; DPMI invokes the completion
 provider through its existing declaration. No new provider or state is added.
 
-The [real compiler comparison](../../../../artifacts/mvdm-audit/t483-remaining-reaudit/r0479-ntthread-header-review.json)
+The [real compiler comparison](../../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0479-ntthread-header-review.json)
 shows removing the unwind prototype produces C4013 and inferred int instead of
 the actual void return. Its x86 emitted call remains identical because the
 return is unused: this is explicit type-contract evidence, not a runtime crash
@@ -46,7 +46,7 @@ restores SS:eSP; [the notation](https://pdos.csail.mit.edu/6.828/2018/readings/i
 defines eSP from the stack B bit. AMD's
 [Am486 manual](https://datasheets.chipdb.org/AMD/486_5x86/18497_1.pdf), printed
 page2-226, also uses SS:eSP for both operand widths. The
-[actual RETF original-condition control](../../../../artifacts/mvdm-audit/t483-remaining-reaudit/r0481-ret-review.json)
+[actual RETF original-condition control](../../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0481-ret-review.json)
 fails two mixed-width cases in the36-case CALL/IRET/RETF fixture: operand16/SS32
 retains the stale high half, while operand32/SS16 overwrites it. The current
 condition passes. Those negative runs are reused historical evidence, not

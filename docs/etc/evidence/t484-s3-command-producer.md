@@ -15,7 +15,7 @@ this is not an end-to-end Run16 or guest execution test.
 
 The explicit CMD entry is tools/build-fixtures.cmd x86 command-launch.
 Final test PID33008 returned zero with 74 assertions. The
-[receipt](../../../artifacts/build-migration/t484/s3-command-producer/result.json)
+[receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-command-producer/result.json)
 records executable identity. Production and original guest sources are unchanged.
 
 Cached full compilation and separate 11-raw/22-publication identity checks

@@ -748,7 +748,7 @@ frontend-injected mouse result; it does not explain the preceding Escape or
 End observations, prove physical Raw Input, or exercise two simultaneous
 editor VMs. The observer retired its owned processes after capture.
 The one-off observer source delta is retained as
-[`win95-mouse-menu-probe.patch`](../../../artifacts/t481-s9/win95-mouse-menu-probe.patch)
+[`win95-mouse-menu-probe.patch`](../../../docs/etc/evidence/historical-audits/t481-s9/win95-mouse-menu-probe.patch)
 (SHA-256 `E401DADF3A89FFE2CAE3DDAC3D02FFAC0A9BC93251AF5457D5B0FC74D65791AE`);
 it contains fixed installation paths and screen coordinates and is not a
 general-purpose or physical-input test.
@@ -919,7 +919,7 @@ could not hash the live locked swap; the second reached a frontend but the
 probe's mixed-separator launcher path failed its image-identity check before
 input, and is not a product result. The third used a native Windows path.
 The one-off observer delta is retained as
-[`win95-start-stress.patch`](../../../artifacts/t481-s9/win95-start-stress.patch)
+[`win95-start-stress.patch`](../../../docs/etc/evidence/historical-audits/t481-s9/win95-start-stress.patch)
 (SHA-256 `025140771185A18F5856C1FAEFD2B974C18357B65C0079DE3C47A57B91153FE4`).
 This non-reproduction does not invalidate the owner's captured exception.
 

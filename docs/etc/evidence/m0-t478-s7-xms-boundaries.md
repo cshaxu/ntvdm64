@@ -96,7 +96,7 @@ assets/release and SHA-256 verified. Prior files are backed up under
 build/t478-s7/release-before. No O:/winnt write, push, original guest mutation
 or main-worktree change. Source identities, provider and guest results, Full
 timings, publication identity and unsuccessful attempts are retained in the
-[compact result record](../../../artifacts/mvdm-audit/shard-0/xms-boundary-s7-results.json).
+[compact result record](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-0/xms-boundary-s7-results.json).
 
 Reproducible checked-in entrypoints:
 

@@ -83,7 +83,7 @@ verification identifies the full 260-byte rundown and 152-byte completion
 lookup bodies (relocations masked) in package
 `7434fc0b-10e5-4081-a37f-b33031436b9e`. This is selection evidence, separate
 from execution. The retained observer is
-`artifacts/mvdm-audit/shard-1/winsock-s29-observer.py`.
+`docs/etc/evidence/historical-audits/mvdm-audit/shard-1/winsock-s29-observer.py.txt`.
 
 Sequential real-guest/Full supervisor PID 24820 uses the existing private-
 desktop runner, immutable Winsock guest DLL and independent localhost NE
@@ -105,7 +105,7 @@ assets/release with SHA-256 equality; previous files are preserved in
 build/t478-s29/release-before. Version 0.0.478 / protocol 67 remain unchanged.
 No O:/winnt publication and no push occurred.
 
-The durable [result receipt](../../../artifacts/mvdm-audit/shard-1/winsock-s29-results.json)
+The durable [result receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-1/winsock-s29-results.json)
 contains source/object/image identities, fixture results, real guest records,
 all Full gate timings and the publication result. S29 resolves finding 65's
 project-introduced premature native-buffer release within the stated provider

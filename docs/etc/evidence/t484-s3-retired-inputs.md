@@ -24,7 +24,7 @@ batch: its family-matrix caller still needs separate reconciliation.
 PID29580 passed the native serial worker invocation and cached full host
 build. All11 raw images and22 published hashes remain unchanged. No product,
 mirror, guest or published image changed, so no runtime rerun/republication is
-claimed. [Receipt](../../../artifacts/build-migration/t484/s3-retired-inputs/result.json)
+claimed. [Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-retired-inputs/result.json)
 records the checks; the containing commit is P9's delivery identity.
 
 A remaining-generator literal scan finds43 Ninja generators,9 with missing

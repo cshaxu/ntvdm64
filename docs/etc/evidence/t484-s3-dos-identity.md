@@ -16,7 +16,7 @@ Native diagnostic build PID17696 exited0; no-op/rejection/publication verificati
 PID31932 exited0. Guest producer verification PID23040 exited0: both original
 installation paths and a path with spaces produce byte-identical controller,
 A and B images (9 comparisons). Cached full product build PID19584 exited0.
-[Receipts](../../../artifacts/build-migration/t484/s3-dos-identity/byte-identity.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-dos-identity/byte-identity.json)
 and raw build/t484-s3-dos-identity logs preserve actual observations.
 
 The integration caller now invokes the two CMD producers, copies their outputs,

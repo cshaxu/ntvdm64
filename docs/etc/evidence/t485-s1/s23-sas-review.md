@@ -30,7 +30,7 @@ implements those mappings in compat physical_mapping.c. Ordinary Start_of_M_area
 addition cannot represent external host pages, unaligned DIB storage, or EMS
 aliases. The retained six-line numeric translation/resolution precedes original
 normal backing. No second memory engine is introduced. The
-[prior whole-source controls](../../../../artifacts/mvdm-audit/t483-remaining-reaudit/r0439-r0453-investigation.json)
+[prior whole-source controls](../../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0439-r0453-investigation.json)
 link original SAS/nt_mem: deleting external resolution fails the external+1
 pointer assertion; deleting alias translation fails the mapped alias assertion.
 These are historical negative controls, not freshly rerun tests. The current

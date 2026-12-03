@@ -14,9 +14,9 @@ receiver selection, DDE task loss and synchronous DDE diagnostics. Each of the
 All13 native DLLs match the old CL command except actual PE timestamp fields;
 raw hashes are retained separately, not reported as identical.
 
-[Witness verification](../../../artifacts/build-migration/t484/s3-message/verification.json),
-[PE comparison](../../../artifacts/build-migration/t484/s3-message/comparison.json)
-and [contracts](../../../artifacts/build-migration/t484/s3-message/contracts.json)
+[Witness verification](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-message/verification.json),
+[PE comparison](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-message/comparison.json)
+and [contracts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-message/contracts.json)
 record the completed runs. A repeated selected build leaves output timestamps
 unchanged. Masks8192,-1,01,abc,999999 and the x64 row reject with exit2. The
 integration script parses. Its legacy CompilerDriver/Nasm options remain

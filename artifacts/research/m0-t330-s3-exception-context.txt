@@ -1,5 +1,0 @@
-container=console-owning-nondebug
-pid=22008
-result=exited
-exit=0xc0000005
-timeout-ms=8000

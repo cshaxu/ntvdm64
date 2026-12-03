@@ -28,4 +28,4 @@ No original guest, mirror or production code changes. No new Full result;
 publication is verified unchanged. S3/S4/S5 remain open. Raw evidence is under
 build/t484-s3-user-declarations, including both failed attempts.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-user-declarations/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-user-declarations/result.json).

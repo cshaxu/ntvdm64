@@ -97,7 +97,7 @@ preconditions, without adding fallback buffers or exception recovery.
 
 No demonstrated missing host connection or project defect remains in finding52.
 This closes the original-ownership investigation, not universal layout/device
-certification. [Committed results](../../../artifacts/mvdm-audit/shard-3/keyboard-s39-results.json)
+certification. [Committed results](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/keyboard-s39-results.json)
 retain final guest values, controlled results, native comparison, all11 image
 bindings and ten verified release hashes. No source/binary change is needed.
 S38's exact package and Full16/16 remain the delivery basis; no redundant

@@ -28,7 +28,7 @@ eight with recorded child PID/start/deadline, then proves cache hash/mtime
 stability and x64 rejection2. Existing dual publication is verified unchanged,
 not republished. No product, mirror, original guest or installation changes.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-lifecycle-native/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-lifecycle-native/result.json)
 retains outcomes. Raw logs are under build/t484-s3-lifecycle-native, including
 both failed attempts. B0195's remaining producers, B0166/B0169, retrospective
 review of migrated tools, and S4/S5 remain open. Already-migrated status is not

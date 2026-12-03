@@ -11,10 +11,10 @@ longer represents a big-endian request and must compile. This migration does
 not reinstate a product branch simply to satisfy that outdated assertion.
 No production, mirror or guest code changed.
 
-[x86 result](../../../artifacts/build-migration/t484/s3-endian/x86.txt) and
-[x64 result](../../../artifacts/build-migration/t484/s3-endian/x64.txt) pass.
-The [x86 rejection](../../../artifacts/build-migration/t484/s3-endian/x86-rejection.txt)
-and [x64 rejection](../../../artifacts/build-migration/t484/s3-endian/x64-rejection.txt)
+[x86 result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-endian/x86.txt) and
+[x64 result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-endian/x64.txt) pass.
+The [x86 rejection](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-endian/x86-rejection.txt)
+and [x64 rejection](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-endian/x64-rejection.txt)
 show the actual excluded original branch. Compilation failure is intentional
 for these explicit negative targets, never a dependency of successful builds.
 

@@ -38,4 +38,4 @@ test/adapter-basesrv/verify-original-lifecycle.ps1 -Fixture build/.ninja/msvc-x8
 ```
 
 Raw evidence: build/t484-s3-broker-native.
-[Receipt](../../../artifacts/build-migration/t484/s3-broker-native/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-broker-native/result.json).

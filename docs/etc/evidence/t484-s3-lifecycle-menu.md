@@ -29,7 +29,7 @@ for actual process identities and completion status. Twenty-five earlier fixture
 binaries are raw hash-identical; window-borrow was rebuilt and actually rerun,
 not counted as byte-identical. Existing compiler/import warnings remain visible.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-lifecycle-menu/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-lifecycle-menu/result.json)
 and build/t484-s3-lifecycle-menu retain the failed attempts, observer, original
 comparison and final validation. B0195 has28 native normal entries and one
 consolidated entry out of the original30; dialog-lifecycle and fault variants

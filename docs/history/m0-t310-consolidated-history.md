@@ -16,11 +16,11 @@ Bochs production route.
 
 ## Accepted evidence
 
-- [P1 source closure](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s15-p1-xms-source-closure-001.md)
-- [P2 CCPU40 profile boundary](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s15-p2-x86-profile-boundary-001.md)
-- [P3 original-owner assembly](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s15-p3-xms-original-owner-assembly-001.md)
-- [P4 contract dispositions](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s15-p4-xms-contract-disposition-001.md)
-- [P5 package closure](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s15-p5-xms-package-closure-001.md)
+- [P1 source closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s15-p1-xms-source-closure-001.md.txt)
+- [P2 CCPU40 profile boundary](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s15-p2-x86-profile-boundary-001.md.txt)
+- [P3 original-owner assembly](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s15-p3-xms-original-owner-assembly-001.md.txt)
+- [P4 contract dispositions](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s15-p4-xms-contract-disposition-001.md.txt)
+- [P5 package closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s15-p5-xms-package-closure-001.md.txt)
 
 ## Deferred integration condition
 
@@ -43,13 +43,13 @@ and first-session system-file policy have one recorded disposition.
 
 ## Accepted evidence
 
-- [P1 firmware owner audit](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s16-p1-bios-firmware-owner-audit-001.md)
-- [P2 formal assembly](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s16-p2-bios-firmware-formal-assembly-001.md)
-- [P3 manifest owner ledger](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s16-p3-bios-manifest-owner-ledger-001.tsv)
-- [P3 reset/dispatch boundary](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s16-p3-bios-reset-dispatch-boundary-001.md)
-- [P4 resource-write root](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s16-p4-firmware-resource-write-root-001.md)
-- [P5 startup system-file disposition](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s16-p5-startup-system-file-disposition-001.md)
-- [P6 final disposition](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s16-p6-bios-firmware-final-disposition-001.md)
+- [P1 firmware owner audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s16-p1-bios-firmware-owner-audit-001.md.txt)
+- [P2 formal assembly](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s16-p2-bios-firmware-formal-assembly-001.md.txt)
+- [P3 manifest owner ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s16-p3-bios-manifest-owner-ledger-001.tsv)
+- [P3 reset/dispatch boundary](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s16-p3-bios-reset-dispatch-boundary-001.md.txt)
+- [P4 resource-write root](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s16-p4-firmware-resource-write-root-001.md.txt)
+- [P5 startup system-file disposition](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s16-p5-startup-system-file-disposition-001.md.txt)
+- [P6 final disposition](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s16-p6-bios-firmware-final-disposition-001.md.txt)
 
 ## Deferred integration condition
 
@@ -72,10 +72,10 @@ Every adjacent source has a single S17, later-owner or unselected disposition.
 
 ## Accepted evidence
 
-- [P1 source boundary](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s17-p1-system-controller-source-boundary-001.md)
-- [P1 owner ledger](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s17-p1-system-controller-owner-ledger-001.tsv)
-- [P2 contract dispositions](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s17-p2-system-controller-contract-disposition-001.tsv)
-- [P2 formal assembly](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s17-p2-system-controller-formal-assembly-001.md)
+- [P1 source boundary](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s17-p1-system-controller-source-boundary-001.md.txt)
+- [P1 owner ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s17-p1-system-controller-owner-ledger-001.tsv)
+- [P2 contract dispositions](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s17-p2-system-controller-contract-disposition-001.tsv)
+- [P2 formal assembly](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s17-p2-system-controller-formal-assembly-001.md.txt)
 
 ## Deferred integration condition
 
@@ -94,8 +94,8 @@ heartbeat, public thread/event/wait/timing calls, local CCPU registration and
 the sole same-shaped thread-alert binding have one disposition. Runtime IRQ
 delivery remains S49 integration work.
 
-- [boundary ledger](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s18-p1-host-system-interrupt-boundary-001.tsv)
-- [formal assembly](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s18-p1-host-system-interrupt-formal-assembly-001.md)
+- [boundary ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s18-p1-host-system-interrupt-boundary-001.tsv)
+- [formal assembly](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s18-p1-host-system-interrupt-formal-assembly-001.md.txt)
 
 
 ## m0-t310-s19-input-controller-callbacks-closure-20260830.md
@@ -115,9 +115,9 @@ input is deliberately S20 work and display/fullscreen behavior remains S27.
 Integrated keyboard/mouse delivery is mandatory S49 validation, not claimed
 by this source-boundary closure.
 
-- [boundary audit](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s19-p1-input-controller-contract-boundary-001.md)
-- [x86 assembly](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s19-p2-input-controller-x86-assembly-001.md)
-- [contract disposition](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s19-p3-input-controller-contract-disposition-001.tsv)
+- [boundary audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s19-p1-input-controller-contract-boundary-001.md.txt)
+- [x86 assembly](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s19-p2-input-controller-x86-assembly-001.md.txt)
+- [contract disposition](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s19-p3-input-controller-contract-disposition-001.tsv)
 
 
 ## m0-t310-s20-host-input-bindings-closure-20260830.md
@@ -166,9 +166,9 @@ This is source and formal-assembly closure only. It does not claim that a
 guest disk, floppy or EMS workload has executed. S22 owns host-media binding;
 S49 remains the mandatory integrated machine verification.
 
-Evidence: [source boundary](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s21-p1-storage-controller-source-boundary-001.md),
-[call contract](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s21-p2-storage-controller-call-contract-001.md), and
-[formal assembly](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s21-p3-storage-controller-formal-assembly-001.md).
+Evidence: [source boundary](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s21-p1-storage-controller-source-boundary-001.md.txt),
+[call contract](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s21-p2-storage-controller-call-contract-001.md.txt), and
+[formal assembly](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s21-p3-storage-controller-formal-assembly-001.md.txt).
 
 
 ## m0-t310-s22-host-storage-bindings-closure-20260830.md
@@ -206,9 +206,9 @@ the existing host-local ioctl transport divergence.
 
 ## Evidence and result
 
-- The [source boundary](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s23-p1-comms-controller-source-boundary-001.md)
+- The [source boundary](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s23-p1-comms-controller-source-boundary-001.md.txt)
   records every selected controller and endpoint direction.
-- The [formal assembly evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s23-p2-comms-controller-formal-assembly-001.md)
+- The [formal assembly evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s23-p2-comms-controller-formal-assembly-001.md.txt)
   records a fresh 369-edge x86 CCPU40 graph, all five original communications
   objects in `original-softpc-comms.lib`, and no communications-owner
   unresolved forced-link symbol.
@@ -241,11 +241,11 @@ with exact disposition of WOW and printer/MONITOR adjacent paths.
 
 ## Evidence and result
 
-- The [source boundary](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s24-p1-host-comms-source-boundary-001.md)
+- The [source boundary](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s24-p1-host-comms-source-boundary-001.md.txt)
   proves the original `nt_com` / `nt_ntfun` serial state and public-API
   boundary, private handle ownership, WOW callback ownership and unselected
   LPT conditions.
-- The [formal assembly evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s24-p2-host-comms-formal-assembly-001.md)
+- The [formal assembly evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s24-p2-host-comms-formal-assembly-001.md.txt)
   records a fresh 369-edge x86 CCPU40 build, source archives and no S24-owner
   unresolved forced-link symbol.
 - The tracked impossible-COM fixture proves only the safe public host-open
@@ -274,11 +274,11 @@ the production table owners; no per-slot typed-wrapper implementation remains.
 
 ## Evidence and result
 
-- The [source-boundary record](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s25-p1-cvidc-generated-dispatch-source-boundary-001.md)
+- The [source-boundary record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s25-p1-cvidc-generated-dispatch-source-boundary-001.md.txt)
   identifies all 156 `VideoVector` entries and all 692 entries across the 14
   EVID tables, their original definition/caller headers, and the two minimal
   live declaration corrections.
-- The [formal-assembly record](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s25-p2-cvidc-generated-dispatch-formal-assembly-001.md)
+- The [formal-assembly record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s25-p2-cvidc-generated-dispatch-formal-assembly-001.md.txt)
   records the direct original C-VID archive and complete 369-edge forced-link
   audit, with no selected C-VID table unresolved symbol.
 - The x64-only generated wrapper tool and its obsolete overlay registration
@@ -309,8 +309,8 @@ or effective-address edge.
 
 This is not a host display or guest-video claim.  The unresolved original
 `InvalidateConsoleDIBits` endpoint belongs to S27; end-to-end machine behavior
-remains mandatory S49 work.  Evidence: [S26 P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s26-p1-video-controller-direct-source-boundary-001.md)
-and [S26 P2](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s26-p2-video-controller-formal-assembly-001.md).
+remains mandatory S49 work.  Evidence: [S26 P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s26-p1-video-controller-direct-source-boundary-001.md.txt)
+and [S26 P2](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s26-p2-video-controller-formal-assembly-001.md.txt).
 
 
 ## m0-t310-s27-host-video-bindings-closure-20260830.md
@@ -328,8 +328,8 @@ when one is bound.  It owns neither a video controller nor a UI.  Formal
 forced-link evidence has no S27 unresolved edge, and the focused contract test
 passes.  Guest-visible graphics and display presentation remain S49 work.
 
-Evidence: [S27 P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s27-p1-host-video-source-boundary-001.md)
-and [S27 P2](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s27-p2-host-video-formal-assembly-001.md).
+Evidence: [S27 P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s27-p1-host-video-source-boundary-001.md.txt)
+and [S27 P2](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s27-p2-host-video-formal-assembly-001.md.txt).
 
 
 ## m0-t310-s28-host-platform-bindings-closure-20260830.md
@@ -346,9 +346,9 @@ All remaining forced-link edges have a non-S28 owner.  The closure does not
 claim integrated execution, private Console Server recovery, or an idle-policy
 implementation.
 
-Evidence: [P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s28-p1-host-platform-source-boundary-001.md),
-[P2](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s28-p2-host-platform-trace-and-idle-assembly-001.md),
-and [P3](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s28-p3-host-platform-owner-disposition-001.md).
+Evidence: [P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s28-p1-host-platform-source-boundary-001.md.txt),
+[P2](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s28-p2-host-platform-trace-and-idle-assembly-001.md.txt),
+and [P3](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s28-p3-host-platform-owner-disposition-001.md.txt).
 
 
 ## m0-t310-s29-host-configuration-bindings-closure-20260830.md
@@ -367,7 +367,7 @@ Fresh formal assembly has no remaining selected OEM, PIF configuration,
 shortcut, or console-menu unresolved symbol.  Integrated configuration
 behaviour remains part of later machine validation.
 
-Evidence: [S29 P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s29-p1-host-configuration-source-assembly-001.md).
+Evidence: [S29 P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s29-p1-host-configuration-source-assembly-001.md.txt).
 
 
 ## m0-t310-s30-host-vdd-binding-closure-20260830.md
@@ -388,7 +388,7 @@ edges, and the existing x86 VDD shadow fixture completed successfully.  S30
 does not enable arbitrary VDD products, MONITOR/kernel VDM, Bochs fallback, or
 integrated device behavior.
 
-Evidence: [S30 P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s30-p1-host-vdd-binding-closure-001.md).
+Evidence: [S30 P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s30-p1-host-vdd-binding-closure-001.md.txt).
 
 
 ## m0-t310-s31-host-bop-binding-closure-20260830.md
@@ -409,7 +409,7 @@ The formal selected CCPU40 graph compiles the complete carrier set.  Its
 remaining `DpmiDispatch` and `DBGDispatch` unresolved references are correctly
 owned by S37 and S42, rather than hidden by S31.
 
-Evidence: [S31 P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s31-host-bop-source-boundary-001.md).
+Evidence: [S31 P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s31-host-bop-source-boundary-001.md.txt).
 
 
 ## m0-t310-s32-other-machine-source-closure-20260830.md
@@ -426,7 +426,7 @@ No generic callback wrapper, adapter, overlay, warning suppression or source
 rewrite was added.  The selected x86 CCPU40 formal graph remains the build
 evidence; runtime behavior continues through each owning packet and S49.
 
-Evidence: [S32 P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s32-other-machine-source-boundary-001.md).
+Evidence: [S32 P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s32-other-machine-source-boundary-001.md.txt).
 
 
 ## m0-t310-s33-support-controller-callbacks-closure-20260830.md
@@ -442,7 +442,7 @@ pointers remain private machine state.
 tail is explicitly a later S49 app/session lifecycle proof.  S33 did not hide
 that behavior behind a controller shim or falsely claim a runnable teardown.
 
-Evidence: [S33 P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s33-support-controller-callbacks-closure-001.md).
+Evidence: [S33 P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s33-support-controller-callbacks-closure-001.md.txt).
 
 
 ## m0-t310-s34-mvdm-support-library-closure-20260830.md
@@ -460,7 +460,7 @@ machine-memory and Win32 bindings are reused; no generic support shim or
 second mapping manager is introduced. The fresh 381-edge formal graph and
 forced-link audit expose no S34-owner unresolved symbol.
 
-Evidence: [S34 P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s34-mvdm-support-library-closure-001.md).
+Evidence: [S34 P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s34-mvdm-support-library-closure-001.md.txt).
 
 
 ## m0-t310-s35-mvdm-dos-owner-package-closure-20260830.md
@@ -479,7 +479,7 @@ than replaced. Formal 381-edge composition and the two current source-shaped
 x86 checks pass. Monitor and debugger residuals are explicitly transferred to
 S36 and S42; integrated guest behavior remains S49.
 
-Evidence: [S35 P1](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t310-s35-mvdm-dos-owner-package-closure-001.md).
+Evidence: [S35 P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t310-s35-mvdm-dos-owner-package-closure-001.md.txt).
 
 
 ## m0-t310-s36-mvdm-sim32-owner-package-closure-20260830.md

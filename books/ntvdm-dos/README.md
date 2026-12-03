@@ -29,3 +29,10 @@ this book intentionally does not duplicate its inventories or snapshots.
 
 Start with [Method and status](method-and-status.md), then follow the parts in
 order. The [Glossary](glossary.md) explains the domain language used throughout.
+
+## Supplementary historical chapters
+
+The source/build, EXEC/task-chain and console parts now include the separately
+scoped architecture, software-CPU and guest-VxD reports in their reading order.
+These chapters retain their original research status; they do not expand the
+OpenNT-only seam audit denominator or replace current project authorities.

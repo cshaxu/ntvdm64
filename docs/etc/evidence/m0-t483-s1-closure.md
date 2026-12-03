@@ -8,7 +8,7 @@ next S is admitted. This is not closure of functional remediation.
 
 ## Results
 
-The [classification summary](../../../artifacts/mvdm-audit/t483-s1/classification-summary.md)
+The [classification summary](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/classification-summary.md.txt)
 and [ordered register](../operations/m0-t483-mirror-register.md) are the
 repair handoff. Census: 1060 host C/H files, 491 identical, 259 exclusion-only,
 302 other differences and 8 deletions. All 569 differing files are classified.
@@ -38,9 +38,9 @@ failures were corrected; historical failures are not counted as passes.
 Package 6ace4e9a-48ea-48ac-abd9-94e966b67c78 contains 11 images, published and
 hash-verified at assets/release and O:/winnt/system32. Raw build inputs are not
 claimed equivalent to the previous package. See
-[delivery receipt](../../../artifacts/mvdm-audit/t483-s1/delivery-verification.json),
-[Full results](../../../artifacts/mvdm-audit/t483-s1/full-timings.json), and
-[publication](../../../artifacts/mvdm-audit/t483-s1/publication-result.json).
+[delivery receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/delivery-verification.json),
+[Full results](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/full-timings.json), and
+[publication](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s1/publication-result.json).
 
 ## P delivery and limits
 

@@ -19,9 +19,9 @@ simultaneous gates hold:
    `bx-core`/`bx-mantle`, so the adopted Bochs core/mantle stay selector-,
    DOS-, SoftPC- and CCPU-blind.
 
-The authoritative family map is the [T259 interface catalog](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t259-s1-host-machine-interface-catalog-001.md).
-The final reached-seam reconciliation is in [S4 P4](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t259-s4-p4-final-host-machine-reconciliation-001.md),
-and the final PIF/COMMAND dialog correction is in [S4 P5](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t259-s4-p5-command-pif-dialog-facade-closure-001.md).
+The authoritative family map is the [T259 interface catalog](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t259-s1-host-machine-interface-catalog-001.md.txt).
+The final reached-seam reconciliation is in [S4 P4](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t259-s4-p4-final-host-machine-reconciliation-001.md.txt),
+and the final PIF/COMMAND dialog correction is in [S4 P5](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t259-s4-p5-command-pif-dialog-facade-closure-001.md.txt).
 
 ## Recovered baseline
 

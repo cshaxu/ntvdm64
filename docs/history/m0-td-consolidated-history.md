@@ -206,7 +206,7 @@ build inputs.
 - Pre-compaction `STATUS.md`: 1,132,143 bytes, SHA-256
   `fce40f7d9ea6f57495e806547392840cd20f94a0e7941cef0fc0c86012cb6a0b`.
 - Exact retained snapshot:
-  [status-ledger-snapshot-20260910.md](../../artifacts/documentation-archive/20260910/etc/evidence/status-ledgers/status-ledger-snapshot-20260910.md),
+  [status-ledger-snapshot-20260910.md](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/status-ledgers/status-ledger-snapshot-20260910.md.txt),
   verified with the same SHA-256 before the current control document changed.
 - Current-status facts: the former leading `Current Work` record states that
   no M/T/S packet is active and that M0 T401 is closed.
@@ -294,7 +294,7 @@ diff review, commit, and push.
   root.
 - 236 untracked observation outputs were moved to
   `O:\ntvdm64\logs\m0-t397-s4-archive-20260910`. 23 disposable root-level
-  compiler/capture outputs were removed. The 108 tracked `artifacts/research`
+  compiler/capture outputs were removed. The 108 tracked `docs/etc/evidence/historical-audits/research`
   records accidentally included in the first broad move were restored exactly;
   they are not treated as disposable runtime logs.
 - Existing product source, tests, and tools are preserved without push in local
@@ -318,7 +318,7 @@ support, tool, firmware, and guest definitions are excluded.
 
 This replaces neither original source provenance nor final runtime disposition.
 The detailed decision and the required rebaseline procedure are in
-[the Td record](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/td-mvdm-zero-degree-root-correction-001.md).
+[the Td record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/td-mvdm-zero-degree-root-correction-001.md.txt).
 
 
 ## td-opennt-host-package-root-governance-20260827.md

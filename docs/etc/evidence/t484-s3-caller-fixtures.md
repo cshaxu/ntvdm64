@@ -17,7 +17,7 @@ no changed host images to republish. The native fixture graphs contain no
 forbidden interpreter commands. These results apply to the final profiles,
 not only the earlier candidate run.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-caller-fixtures/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-caller-fixtures/result.json)
 record each executable and its hash. The containing commit is this bounded
 batch's delivery identity; S3 remains active.
 

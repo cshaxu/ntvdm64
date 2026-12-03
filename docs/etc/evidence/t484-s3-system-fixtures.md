@@ -24,7 +24,7 @@ hashes match the current package. No changed image required republication;
 no new product runtime or full regression pass is claimed. The package remains
 d8983d2b-3fe1-4d18-8ea9-64613c84346c at both destinations.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-system-fixtures/final-result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-system-fixtures/final-result.json)
 identify the final fixture outputs; adjacent initial, product-build and finish
 receipts distinguish the failed candidate, host build and publication checks.
 The containing commit is this batch's delivery identity. S3 continues;

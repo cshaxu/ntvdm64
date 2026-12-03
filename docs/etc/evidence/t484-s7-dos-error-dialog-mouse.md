@@ -38,7 +38,7 @@ without agent-specific variables.
 The final Full run passed 20 of 20 gates, including both 17-case shell
 matrices and the real DOS4GW/NESticle menu and Escape checkpoints.
 The reports and the 22 byte-identity checks for publication are in
-[S7 evidence](../../../artifacts/build-migration/t484/s7/acceptance.json).
+[S7 evidence](../../../docs/etc/evidence/historical-audits/build-migration/t484/s7/acceptance.json).
 
 ## Live DOS panel
 

@@ -45,7 +45,7 @@ This retention was rechecked independently of the existing fixture:
 - AMD's [Am486 Software User's Manual](https://datasheets.chipdb.org/AMD/486_5x86/18497_1.pdf),
   printed page2-138, also specifies SS:eSP for outer return. This corroborates
   the historical interpretation; it is not a hardware measurement.
-- The [existing actual-provider negative control](../../../../artifacts/mvdm-audit/t483-remaining-reaudit/r0473-iret-review.json)
+- The [existing actual-provider negative control](../../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0473-iret-review.json)
   uses the original condition in the production IRET object. Two of36 mixed
   operand/stack-width cases fail its historical contract: operand16/SS32
   preserves the stale high half; operand32/SS16 overwrites the high half.

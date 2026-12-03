@@ -69,7 +69,7 @@ the owner's complete-report request or close S1.
 
 ## S42 continuation after S41
 
-The [stable-identity crosswalk](../../../artifacts/mvdm-audit/t478-final/README.md)
+The [stable-identity crosswalk](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/README.md.txt)
 now accounts for308 DOS16/OpenNT,755 WOW32/OpenNT and483 inactive edition
 identities. All seven original ledger pins still match. This is a denominator
 and evidence-mapping checkpoint, not1063 missing features or a new source audit.

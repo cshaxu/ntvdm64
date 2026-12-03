@@ -14,7 +14,7 @@ Complete-file DIR review; original guest remains unchanged.
 
 Original localfm defines Gdp, Cpu, Sas and Video. The selected original C-VID
 CpuH does not define the complete SasVector and VideoVector layouts needed for
-these object definitions. The [real compiler/link controls](../../../../artifacts/mvdm-audit/t483-remaining-reaudit/r0474-r0475-localfm-review.json)
+these object definitions. The [real compiler/link controls](../../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0474-r0475-localfm-review.json)
 show original-only C2079 failures, and the original layout headers supply the
 missing definitions. They also establish the selected628-byte Cpu,324-byte
 Video and232-byte Sas storage shapes and common-symbol link behavior.
@@ -59,7 +59,7 @@ instruction, TF trap and pending IRQ must have the correct boundary. Keeping
 this state globally would lose nested-frame ownership. The reset on entry and
 clear on consumption prevent stale completion from leaking between frames.
 
-The [native unwind controls](../../../../artifacts/mvdm-audit/t483-remaining-reaudit/r0476-r0478-ntthread-review.json)
+The [native unwind controls](../../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0476-r0478-ntthread-review.json)
 record escaped-level failure without original-owner unwind adaptation and
 passing nested/normal-FE/reuse/last-error controls with it. The negative run is
 historical and restores several CPU-owner files; it is not represented as a

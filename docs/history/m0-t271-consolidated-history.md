@@ -35,7 +35,7 @@ every `opennt-bop` residual is a finished mirror implementation.
 - Documentation governance and `git diff --check` passed for P16; the pushed
   GitHub revision is `b03e23d2`.
 - The retained whole-root audit is
-  [S5 P10](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t271-s5-p10-opennt-bop-mirror-reaudit-and-disposition-001.md).
+  [S5 P10](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t271-s5-p10-opennt-bop-mirror-reaudit-and-disposition-001.md.txt).
 
 ## Explicitly deferred residuals
 
@@ -194,8 +194,8 @@ success span has been enabled. Those remain machine/profile integration work.
 
 ## Evidence
 
-- [P1 composition isolation](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t271-s4-p1-xms-composition-overlay-isolation-001.md)
-- [P2 mapping migration](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t271-s4-p2-xms-a20-mapping-manager-migration-001.md)
-- [P3 source-unit audit](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t271-s4-p3-xms-source-unit-admission-audit-001.md)
-- [P4 app lifecycle extraction](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t271-s4-p4-xms-app-session-binding-extraction-001.md)
+- [P1 composition isolation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t271-s4-p1-xms-composition-overlay-isolation-001.md.txt)
+- [P2 mapping migration](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t271-s4-p2-xms-a20-mapping-manager-migration-001.md.txt)
+- [P3 source-unit audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t271-s4-p3-xms-source-unit-admission-audit-001.md.txt)
+- [P4 app lifecycle extraction](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t271-s4-p4-xms-app-session-binding-extraction-001.md.txt)
 

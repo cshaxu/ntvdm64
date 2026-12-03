@@ -26,9 +26,9 @@ translation unit, including declarations; excluded #error branches are not enabl
 There is no effective suballocator-code difference for the selected profile.
 Original trees remain read-only comparison inputs, never product link inputs.
 
-The [recheck runner](../../../artifacts/mvdm-audit/shard-2/suballoc-s8-recheck.ps1)
+The [recheck runner](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-2/suballoc-s8-recheck.ps1.txt)
 records the exact preprocessing, fixture compilation and execution. The
-[compact results](../../../artifacts/mvdm-audit/shard-2/suballoc-s8-results.json)
+[compact results](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-2/suballoc-s8-results.json)
 retain source/archive/map hashes, normalization method, outputs and supervised
 run timing. Normalization can be reproduced with Python by joining the nonempty
 `line.strip()` values from each UTF-8 .i file with newline and hashing UTF-8 bytes.

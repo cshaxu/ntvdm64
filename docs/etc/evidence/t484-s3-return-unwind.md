@@ -23,7 +23,7 @@ plus22 published hashes match the current manifest. Existing publication
 verified, not republished. The initial failed attempt remains evidence and
 is not presented as a product regression or a passing run.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-return-unwind/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-return-unwind/result.json)
 records attempts, projections/cache and scopes. Raw: build/t484-s3-return-unwind.
 Inventory216 complete/139 remaining of355. Next ordered item B0187.
 S3 retrospective review, B0166/B0169 reconciliation and S4/S5 remain open.

@@ -20,9 +20,9 @@ DOS termination or CLI lifecycle closure.
   `54:0B` value has no engine-to-CLI copied result owner.  No result ABI,
   process-exit convention, BOP provider, or Bochs semantic was added.
 
-Evidence: [terminal selector map](../../artifacts/documentation-archive/20260910/etc/research/t203-s1-command-terminal-selector-source-map-001.md),
-[passive observation](../../artifacts/documentation-archive/20260910/etc/research/t203-s1-passive-normal-return-observation-001.md),
-and [engine admission boundary](../../artifacts/documentation-archive/20260910/etc/research/t203-s1-engine-terminal-admission-boundary-001.md).
+Evidence: [terminal selector map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t203-s1-command-terminal-selector-source-map-001.md.txt),
+[passive observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t203-s1-passive-normal-return-observation-001.md.txt),
+and [engine admission boundary](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t203-s1-engine-terminal-admission-boundary-001.md.txt).
 
 The next owner-approved package is the queued contained guest startup
 configuration closure.  It begins with source/ABI/failure mapping for the

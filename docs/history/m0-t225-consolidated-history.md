@@ -49,12 +49,12 @@ service backlog.
 
 Evidence:
 
-- [73-slot route reconciliation](../../artifacts/documentation-archive/20260910/etc/research/t225-s19-dem-full-package-route-reconciliation-001.md)
-- [Direct/Readonly family regression](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s19-dem-direct-readonly-package-regression-result-001.md)
-- [legacy route inventory](../../artifacts/documentation-archive/20260910/etc/research/t225-s19-legacy-runtime-route-inventory-001.md)
-- [PDB lifecycle ordering result](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s19-dem-pdb-lifecycle-ordering-result-001.md)
-- [DPB failure result](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s19-dem-dpb-failure-regression-result-001.md)
-- [bounded native package validation](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s19-dem-native-package-validation-result-001.md)
+- [73-slot route reconciliation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s19-dem-full-package-route-reconciliation-001.md.txt)
+- [Direct/Readonly family regression](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s19-dem-direct-readonly-package-regression-result-001.md.txt)
+- [legacy route inventory](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s19-legacy-runtime-route-inventory-001.md.txt)
+- [PDB lifecycle ordering result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s19-dem-pdb-lifecycle-ordering-result-001.md.txt)
+- [DPB failure result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s19-dem-dpb-failure-regression-result-001.md.txt)
+- [bounded native package validation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s19-dem-native-package-validation-result-001.md.txt)
 
 
 ## m0-t225-s20-closure-20260817.md
@@ -70,20 +70,20 @@ completion, or a generic host-process broker.
 
 ## Closure Evidence
 
-1. [17-slot source/route reconciliation](../../artifacts/documentation-archive/20260910/etc/research/t225-s20-command-full-package-route-reconciliation-001.md)
+1. [17-slot source/route reconciliation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s20-command-full-package-route-reconciliation-001.md.txt)
    assigns every callable `cmddisp.c` entry to an original owner, source
    recovery rung, and Direct/Readonly disposition.
-2. [Sensitive subfamily map](../../artifacts/documentation-archive/20260910/etc/research/t225-s20-command-sensitive-subfamily-source-map-001.md)
+2. [Sensitive subfamily map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s20-command-sensitive-subfamily-source-map-001.md.txt)
    preserves host CWD, opaque handle, child-terminal, console/keyboard and
    dynamic-environment limits without inventing a virtual root or 4023-byte
    environment cap.
-3. [Direct/Readonly package regression](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s20-command-direct-readonly-package-regression-result-001.md)
+3. [Direct/Readonly package regression](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s20-command-direct-readonly-package-regression-result-001.md.txt)
    passes all callable services through the one package session using the
    formal MSVC x64 `/MT` Ninja graph.
-4. [Live-route inventory](../../artifacts/documentation-archive/20260910/etc/research/t225-s20-command-live-route-inventory-001.md)
+4. [Live-route inventory](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s20-command-live-route-inventory-001.md.txt)
    proves the formal CLI graph does not link legacy exact COMMAND branches
    from `adapter_runtime`.
-5. [Bounded native validation](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s20-command-native-package-validation-result-001.md)
+5. [Bounded native validation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s20-command-native-package-validation-result-001.md.txt)
    builds all 302 native graph edges and preserves an identical 33-record
    Direct/Readonly observation sequence with the normal budget terminal.
 
@@ -116,7 +116,7 @@ arena/PSP/JFN/environment construction, child entry, termination and parent
 return remain guest-owned; bx-vdm must not create a DOS process or replace it
 with a nested host NTVDM/child process.
 
-The [source/ABI/current-route map](../../artifacts/documentation-archive/20260910/etc/research/t225-s21-guest-dos-exec-psp-return-source-map-001.md)
+The [source/ABI/current-route map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s21-guest-dos-exec-psp-return-source-map-001.md.txt)
 records the fixed EXEC parameter and PSP layouts, the `50:11` NTDOS
 identity-checked guest-RAM staging seam, and the constrained `50:36`/`50:3C`
 DEM notifications. It confirms that the latter do not own PSP state, ordinary
@@ -142,7 +142,7 @@ or a runnable NTVDM.
   input in Direct and Readonly. Both crossed original NTIO `50:11`, NTDOS
   initialization, `50:36`, and COMMAND `54:02/0D/0F` with identical output.
   The exact observation is retained in
-  [P1](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s22-native-startup-continuity-observation-result-001.md).
+  [P1](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s22-native-startup-continuity-observation-result-001.md.txt).
 - P2 corrected the source-defined COMMAND `54:0F` success return: BX remains
   the required environment paragraph count after publication. The focused
   formal family regression passes; the native boundary remained unchanged.
@@ -173,25 +173,25 @@ execution, parent/child return, or general BOP recovery.
 
 ## Closure Evidence
 
-1. The [source/package map](../../artifacts/documentation-archive/20260910/etc/research/t225-s23-int06-native-pic-source-map-001.md)
+1. The [source/package map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s23-int06-native-pic-source-map-001.md.txt)
    identifies the original `illegal_op_int`/`unexpected_int` pair and assigns
    CPU/memory/PIC mechanics to the Bochs layers.
-2. The [PIC lifecycle audit](../../artifacts/documentation-archive/20260910/etc/research/t225-s23-native-pic-lifecycle-link-closure-001.md)
-   and [native lifecycle result](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s23-native-pic-lifecycle-result-001.md)
+2. The [PIC lifecycle audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s23-native-pic-lifecycle-link-closure-001.md.txt)
+   and [native lifecycle result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s23-native-pic-lifecycle-result-001.md.txt)
    prove the admitted original 8259 port lifecycle under the formal MSVC x64
    `/MT` Ninja graph.
-3. The [x64 rehost decision](../../artifacts/documentation-archive/20260910/etc/research/t225-s23-int06-x64-rehost-admission-001.md)
+3. The [x64 rehost decision](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s23-int06-x64-rehost-admission-001.md.txt)
    records why the historical x86 callback island cannot enter the modern
-   process, and the [provider record](../../artifacts/documentation-archive/20260910/etc/research/t225-s23-opennt-host-int06-provider-admission-001.md)
+   process, and the [provider record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s23-opennt-host-int06-provider-admission-001.md.txt)
    proves the fixed-width source-derived transcript preserves original frame,
    PIC, EOI and BDA ordering.
-4. The [typed native port action](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s23-byte-port-action-result-001.md)
-   and [RAM preflight](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s23-ram-preflight-result-001.md)
+4. The [typed native port action](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s23-byte-port-action-result-001.md.txt)
+   and [RAM preflight](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s23-ram-preflight-result-001.md.txt)
    retain selector-blind mantle mechanics and reject inactive or invalid work.
-5. The [native transaction fixture](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s23-int06-native-transaction-result-001.md)
+5. The [native transaction fixture](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s23-int06-native-transaction-result-001.md.txt)
    executes the complete source-derived operation sequence against a real
    minimal machine and checked resume.
-6. The [bounded Direct/Readonly observation](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s23-direct-readonly-native-int06-observation-001.md)
+6. The [bounded Direct/Readonly observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s23-direct-readonly-native-int06-observation-001.md.txt)
    proves both profiles execute accepted `C4 C4 06` on identical immutable
    NTIO/NTDOS/COMMAND input and retain an identical observed sequence.
 
@@ -233,7 +233,7 @@ or execution of a guest program.
   identities: `02`, `06`, `12`, `15:AH=88`, `17`, `5E`, `5F`, `66`, and `C8`.
   Their original owners, current bound routes, recovery rungs and
   Direct/Readonly disposition are recorded in the
-  [S24 ledger](../../artifacts/documentation-archive/20260910/etc/research/t225-s24-machine-bios-current-route-ledger-001.md).
+  [S24 ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s24-machine-bios-current-route-ledger-001.md.txt).
 - `06` is the sole typed native `non-mvdm` transaction. `02` is reachable
   but currently declines through the formal bridge; the old callback/TLS
   `machine_composition_v2` island is compiled evidence, not a valid live
@@ -279,13 +279,13 @@ selected.
 
 ## Evidence
 
-- [P1 source/ABI/failure map](../../artifacts/documentation-archive/20260910/etc/research/t225-s25-startup-machine-source-abi-failure-map-001.md)
+- [P1 source/ABI/failure map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s25-startup-machine-source-abi-failure-map-001.md.txt)
   records original owners, direct-reuse exclusions, retained ordering and
   failure behavior for every member.
-- [P2 shared interrupt result](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s25-startup-machine-interrupt-result-001.md)
+- [P2 shared interrupt result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s25-startup-machine-interrupt-result-001.md.txt)
   source-builds the 02h/06h shared transcript and proves its focused
   minimal-machine cases.
-- [P3 family/native result](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s25-startup-machine-family-native-validation-result-001.md)
+- [P3 family/native result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s25-startup-machine-family-native-validation-result-001.md.txt)
   records the whole-family positive/negative fixture and byte-identical
   Direct/Readonly native validation.
 
@@ -325,7 +325,7 @@ an ordinary guest child result or declared re-entry after engine cleanup.
 
 ## Evidence
 
-- [S26 source/current-route map](../../artifacts/documentation-archive/20260910/etc/research/t225-s26-guest-exec-current-route-reconciliation-001.md)
+- [S26 source/current-route map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s26-guest-exec-current-route-reconciliation-001.md.txt)
   records the original guest/host ownership, current Direct/Readonly
   disposition, recovery ladder, and the source-defined gap.
 - Original references are `msdisp.asm`, `msproc.asm`, `misc.asm`,
@@ -355,13 +355,13 @@ capability.
 
 ## Delivered Evidence
 
-- [Source/ABI/failure map](../../artifacts/documentation-archive/20260910/etc/research/t225-s28-native-segment-fault-diagnostic-source-abi-map-001.md)
+- [Source/ABI/failure map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s28-native-segment-fault-diagnostic-source-abi-map-001.md.txt)
   rejects reuse of the #UD/BOP bridge and records the limited BX-TRACE-084
   exception.
-- [Focused fixture result](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s28-first-fault-observation-fixture-result-001.md)
+- [Focused fixture result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s28-first-fault-observation-fixture-result-001.md.txt)
   proves default-off decline plus exactly one test-owned non-UD capture and
   finite stop under formal MSVC x64 `/MT`, CPU5/Pentium-MMX.
-- [Native Direct/Readonly result](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s28-native-first-fault-direct-readonly-result-001.md)
+- [Native Direct/Readonly result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s28-native-first-fault-direct-readonly-result-001.md.txt)
   records identical first facts: `#GP(13)`, error `0`, pre-delivery
   `CS:EIP=0C41:2357`, `EAX=0`, `EFLAGS=0x93`, real-mode value `1`, and the
   distinct machine-failure first-fault terminal.
@@ -397,7 +397,7 @@ S29 was a read-only source/layout audit of S28's first native `#GP(13)` at
 
 ## Delivered evidence
 
-- [The source/layout attribution](../../artifacts/documentation-archive/20260910/etc/research/t225-s29-native-first-fault-source-layout-attribution-001.md)
+- [The source/layout attribution](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s29-native-first-fault-source-layout-attribution-001.md.txt)
   recomputes the physical address, revalidates immutable source-built inputs,
   maps initial staging and the formal 50:11 NTDOS load contract, and identifies
   the exact adopted Bochs virtual-word access failure path.
@@ -426,12 +426,12 @@ original `read_virtual_word_32` failure branches. It made no emulation repair.
 
 ## Delivered evidence
 
-- [The source/ABI/failure map](../../artifacts/documentation-archive/20260910/etc/research/t225-s30-segment-access-tuple-source-abi-failure-map-001.md)
+- [The source/ABI/failure map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s30-segment-access-tuple-source-abi-failure-map-001.md.txt)
   retains the original Bochs access predicates and records BX-TRACE-085 before
   code changes.
-- [The focused fixture result](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s30-segment-access-observation-fixture-result-001.md)
+- [The focused fixture result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s30-segment-access-observation-fixture-result-001.md.txt)
   proves disabled and duplicate decline plus a test-owned direct-limit tuple.
-- [The immutable native result](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s30-native-segment-access-direct-readonly-result-001.md)
+- [The immutable native result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s30-native-segment-access-direct-readonly-result-001.md.txt)
   records byte-identical Direct/Readonly `DS=0C41`, offset/limit `FFFF`,
   two-byte direct-limit facts.
 
@@ -456,7 +456,7 @@ change.
 
 ## Delivered evidence
 
-- [The attribution map](../../artifacts/documentation-archive/20260910/etc/research/t225-s31-ds-ffff-source-lifecycle-attribution-001.md)
+- [The attribution map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s31-ds-ffff-source-lifecycle-attribution-001.md.txt)
   establishes that `DEVIOCALL2`'s original `MOV AX,[SI.SDEVSTRAT]` at the
   source-built NTDOS file offset `0x2AF7` is the only identified exact
   source/layout candidate for DS offset `FFFF` with a two-byte read.
@@ -483,7 +483,7 @@ Bochs, or host-capability change.
 
 ## Delivered evidence
 
-- [The lifecycle source/ABI/failure map](../../artifacts/documentation-archive/20260910/etc/research/t225-s32-bootstrap-device-header-lifecycle-source-abi-failure-map-001.md)
+- [The lifecycle source/ABI/failure map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s32-bootstrap-device-header-lifecycle-source-abi-failure-map-001.md.txt)
   covers original resident NTIO initialization, `50:11` NTDOS loading,
   temporary `sysinit` relocation, `DosInit`/DOSDATA transition, device-chain
   initialization, and `charinit`/`DEVIOCALL2` inputs.
@@ -515,7 +515,7 @@ host-capability change.
 
 ## Delivered evidence
 
-- [The observation admission map](../../artifacts/documentation-archive/20260910/etc/research/t225-s33-bootstrap-continuity-observation-admission-map-001.md)
+- [The observation admission map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s33-bootstrap-continuity-observation-admission-map-001.md.txt)
   correlates the retained 33-record source-built BOP sequence to original
   `sysinit`, `DosInit`, and post-`charinit`/device-chain checkpoints.
 
@@ -561,7 +561,7 @@ once each, with the existing BOP-sequence and first-fault observers together.
 Both outputs are byte-identical. The same run reaches the existing `06h`
 startup-machine BOP before the `0C41:2357` DS:FFFF first fault.
 
-[The reviewed result](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s35-paired-bootstrap-first-fault-observation-result-001.md)
+[The reviewed result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s35-paired-bootstrap-first-fault-observation-result-001.md.txt)
 records inputs, hashes, full boundary conclusion and the disposable raw-log
 location. It establishes ordering only. It does not assign causation to `06h`
 or admit a BOP, adapter, guest, CPU, or machine repair.
@@ -579,7 +579,7 @@ change.
 
 ## Result and transfer
 
-[The audit](../../artifacts/documentation-archive/20260910/etc/research/t225-s36-startup-machine-postreturn-component-audit-001.md)
+[The audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s36-startup-machine-postreturn-component-audit-001.md.txt)
 proves that selector `06h` only affects its saved return frame and original
 PIC/BDA transcript; the accepted event is ordered before, but is not proven to
 cause, the later DS:FFFF fault.  It also corrects the prior provisional layout
@@ -605,7 +605,7 @@ provider, guest, Bochs, or trace change.
 
 ## Result and transfer
 
-[The audit](../../artifacts/documentation-archive/20260910/etc/research/t225-s37-command-guest-image-lifecycle-provenance-audit-001.md)
+[The audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s37-command-guest-image-lifecycle-provenance-audit-001.md.txt)
 separates artifact identity, guest image lifecycle, and host-service routing.
 It proves that `$Exec`, not a `54h` provider, owns COMMAND segment/PSP/entry
 state; `0C41` remains only a COMMAND-plane caller-segment candidate.  Exact
@@ -623,7 +623,7 @@ Bochs semantic repair.
 
 S38 establishes that the original `$Exec` transfer registers are already
 available at the generic BOP bridge, while the public sequence record omits
-them.  [The design](../../artifacts/documentation-archive/20260910/etc/research/t225-s38-command-image-continuity-observation-design-001.md)
+them.  [The design](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s38-command-image-continuity-observation-design-001.md.txt)
 admits only a versioned, default-off, selector-blind bx-vdm/CLI snapshot
 record.  It rejects new Bochs hooks, `50:36` special behavior, guest reads and
 all BOP/provider repairs.
@@ -643,7 +643,7 @@ scan are complete.
 
 The required native paired observation did not reach a normal result because
 the existing mantle instruction watchdog did not wake the normal CPU loop
-when it set its kill latch. [The attempt record](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s39-native-observation-attempt-001.md)
+when it set its kill latch. [The attempt record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s39-native-observation-attempt-001.md.txt)
 preserves that limitation. It makes no BOP, COMMAND, guest, provider, profile
 or Bochs semantic claim.
 
@@ -662,8 +662,8 @@ kill latch, but normal CPU execution only services that latch after an
 asynchronous event. S40 makes those callbacks set the existing stop-trace
 async marker as well.
 
-[The source/ABI map](../../artifacts/documentation-archive/20260910/etc/research/t225-s40-mantle-watchdog-async-stop-source-abi-map-001.md)
-and [result](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s40-mantle-watchdog-async-stop-result-001.md)
+[The source/ABI map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s40-mantle-watchdog-async-stop-source-abi-map-001.md.txt)
+and [result](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s40-mantle-watchdog-async-stop-result-001.md.txt)
 prove the mantle-only route, normal-loop budget terminal and paired
 Direct/Readonly CLI budget terminal. No bx-core, BOP, guest, provider,
 profile, OpenNT or CLI semantic change was made.
@@ -696,7 +696,7 @@ original child-entry, initial-stack, PDB, and initial-AX contract.
 
 This closes neither DEM/COMMAND as a whole nor a child program’s execution or
 parent return. No runtime source, BOP/provider route, guest image, profile, or
-native retry changed. The [source-attribution record](../../artifacts/documentation-archive/20260910/etc/research/t225-s43-observed-50-36-source-attribution-001.md)
+native retry changed. The [source-attribution record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s43-observed-50-36-source-attribution-001.md.txt)
 contains the paths, field map, and evidence limits.
 
 
@@ -713,7 +713,7 @@ COMMAND session already exports an opaque ordinary parent-completion fact for
 The first remaining closure is a whole guest-native source-built parent/child/
 return fixture. It must prove original guest execution after `$Exec`'s `retf`,
 termination, parent restoration and the bound COMMAND outcome without a host
-child substitute. The [whole-path reconciliation record](../../artifacts/documentation-archive/20260910/etc/research/t225-s44-guest-exec-transfer-parent-return-current-route-reconciliation-001.md)
+child substitute. The [whole-path reconciliation record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s44-guest-exec-transfer-parent-return-current-route-reconciliation-001.md.txt)
 contains the source/current route, recovery ladder and evidence limits.
 
 
@@ -729,7 +729,7 @@ would not prove a child return.
 The fixture must use a newly staged four-image primary source-built input root;
 it may not reuse S10's purpose-limited staging manifest. The complete source,
 provenance, ABI, Direct/Readonly and failure map is retained in
-[the S45 record](../../artifacts/documentation-archive/20260910/etc/research/t225-s45-source-built-guest-parent-child-return-fixture-asset-abi-map-001.md).
+[the S45 record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s45-source-built-guest-parent-child-return-fixture-asset-abi-map-001.md.txt).
 No guest image, runtime behavior or native trace changed.
 
 
@@ -751,7 +751,7 @@ its existing `non-mvdm` provider dependency.
 One bounded native Direct/Readonly pair on the same source-built inputs
 produced identical logs and the same existing budget terminal.  Each observed only one `50:36`; the copied `DS:SI=0c41:0100` is COM-style and cannot be attributed to the selected MZ SHARE target. Neither observed child termination nor COMMAND parent return. Thus S46 does not claim that SHARE executes, terminates, or returns,
 and it does not admit a trace-selected repair.  The exact result and the
-owner-qualified limitation are in [the S46 evidence record](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s46-source-built-guest-exec-lifecycle-result-001.md).
+owner-qualified limitation are in [the S46 evidence record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s46-source-built-guest-exec-lifecycle-result-001.md.txt).
 
 S47 is limited to a complete source/ABI/failure reconciliation of the
 post-`50:36` guest execution-continuity component.  It must classify original
@@ -771,7 +771,7 @@ termination, or COMMAND-return state.
 It also corrects S46's attribution: the only observed `50:36` has
 `DS:SI=0c41:0100`, a COM-style entry, while selected SHARE is MZ with a distinct
 header CS:IP geometry. The record is compatible with initial COMMAND entry;
-it is not proof that SHARE started. The [S47 map](../../artifacts/documentation-archive/20260910/etc/research/t225-s47-post-entry-guest-execution-continuity-source-abi-failure-map-001.md)
+it is not proof that SHARE started. The [S47 map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s47-post-entry-guest-execution-continuity-source-abi-failure-map-001.md.txt)
 records the original source and immutable artifact evidence.
 
 S48 is admitted only to implement a fixed-capacity, default-off, copied
@@ -802,7 +802,7 @@ records one raw entry only. As required by S47, that entry is not attributed
 to selected SHARE and does not claim guest child execution.
 
 The detailed result is
-[the S48 evidence record](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s48-source-built-guest-exec-lifecycle-ledger-result-001.md).
+[the S48 evidence record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s48-source-built-guest-exec-lifecycle-ledger-result-001.md.txt).
 
 ## m0-t225-s49-closure-20260817.md
 
@@ -822,7 +822,7 @@ state as one combined proof. S50 therefore owns only a generic mechanical
 fixture and cannot add BOP semantics, guest inspection, synthetic child
 execution or a trace-selected repair.
 
-The detailed map is [the S49 continuity record](../../artifacts/documentation-archive/20260910/etc/research/t225-s49-post-entry-realmode-mechanical-continuity-map-001.md).
+The detailed map is [the S49 continuity record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t225-s49-post-entry-realmode-mechanical-continuity-map-001.md.txt).
 
 
 ## m0-t225-s51-closure-20260817.md
@@ -838,7 +838,7 @@ device or Bochs repair. The next evidence must reconcile the current generic
 limit diagnostic with source and historical owner records, rather than infer
 VGA, PIC, FPU or adapter work from a log string.
 
-Detailed result: [S51 observation record](../../artifacts/documentation-archive/20260910/etc/evidence/t225-s51-post-handoff-integration-observation-result-001.md).
+Detailed result: [S51 observation record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t225-s51-post-handoff-integration-observation-result-001.md.txt).
 
 
 ## m0-t225-s53-closure-20260817.md

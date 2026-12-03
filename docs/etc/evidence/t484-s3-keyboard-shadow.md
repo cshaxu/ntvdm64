@@ -20,7 +20,7 @@ malformed and absent. The trace independently contains QUERY_OK, QUERY_MALFORMED
 and QUERY_ABSENT. NTVDM.REG is removed after the run. The PIF helper generates
 its file; both helpers reject missing arguments with64. The edited runner parses.
 
-[Verification receipt](../../../artifacts/build-migration/t484/s3-keyboard-shadow/verification.json)
+[Verification receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-keyboard-shadow/verification.json)
 and adjacent records retain the initial failed link, corrected build and fixture
 results. Cached full build,11 raw product hashes,22 published hashes and the
 documentation gate are recorded separately. Product bytes are unchanged.

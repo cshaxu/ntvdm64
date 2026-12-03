@@ -28,4 +28,4 @@ Raw runs, failed attempt and diagnostic evidence: build/t484-s3-lifecycle-overla
 No mirror or original guest modifications. Existing compiler/link warnings
 remain visible. S3 remains open; S4/S5 are not complete.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-lifecycle-overlap/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-lifecycle-overlap/result.json).

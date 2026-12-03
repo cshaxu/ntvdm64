@@ -7,7 +7,7 @@ S12 retains the separately approved NTCON input-source handoff scope.
 
 ## Disposition
 
-The [condition audit](../../../artifacts/mvdm-audit/condition-inventory/README.md)
+The [condition audit](../../../docs/etc/evidence/historical-audits/mvdm-audit/condition-inventory/README.md.txt)
 links the source-site inventory, selected WOW binding ledger, adapter
 preprocessing comparisons and final build/package checks. Original-source,
 third-party and generated carriers are identified separately from authored
@@ -40,6 +40,6 @@ transferred recovery issues. The original guest binaries were not changed.
 ## Historical setup checkpoint
 
 The prior S10 add-on/setup checkpoint and its then-pending investigations
-remain in the [add-on review](../../../artifacts/mvdm-audit/addon-layout-review.md#current-p-setup-correction-and-closure-gates)
-and [Video7 pointer evidence](../../../artifacts/mvdm-audit/video7-pointer-review.md).
+remain in the [add-on review](../../../docs/etc/evidence/historical-audits/mvdm-audit/addon-layout-review.md.txt)
+and [Video7 pointer evidence](../../../docs/etc/evidence/historical-audits/mvdm-audit/video7-pointer-review.md.txt).
 These are historical evidence, not an active S11 packet.

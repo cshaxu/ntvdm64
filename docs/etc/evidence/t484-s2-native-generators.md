@@ -21,8 +21,8 @@ generator references change; no original C/assembly/header body changes.
 
 ## Evidence
 
-Retained [font cases](../../../artifacts/build-migration/t484/s2-native-generators/font.json)
-and [C-VID cases](../../../artifacts/build-migration/t484/s2-native-generators/cvidc.json)
+Retained [font cases](../../../docs/etc/evidence/historical-audits/build-migration/t484/s2-native-generators/font.json)
+and [C-VID cases](../../../docs/etc/evidence/historical-audits/build-migration/t484/s2-native-generators/cvidc.json)
 identify the exact native tools and all five output hashes. These hashes equal
 the pre-migration production-generated inputs. The font suite covers exact
 bytes, unchanged mtime, wrong/truncated ROM, output failure and immutable input.
@@ -37,7 +37,7 @@ host outputs and the existing x64 reference graph. This is cached full evidence,
 not interpreter-free clean-host configuration: the remaining legacy graph
 generators and post-link check still use interpreters.
 
-[Raw image comparison](../../../artifacts/build-migration/t484/s2-native-generators/raw-comparison.json)
+[Raw image comparison](../../../docs/etc/evidence/historical-audits/build-migration/t484/s2-native-generators/raw-comparison.json)
 against the previous accepted build inputs found5 raw-identical images and6
 with only PE timestamp-field differences. The comparator locates COFF,
 export and debug timestamps from PE structures and requires every changed byte
@@ -72,7 +72,7 @@ this delivered batch.
 The four host graph generators, configure-time hashing, TIB post-link check,
 test projections/producers and publication remain to migrate. Root CMake still
 requires PowerShell/Node. tools/build.cmd is not yet the final entrypoint.
-The [S1 worklist](../../../artifacts/build-migration/t484/files.csv) is a fixed
+The [S1 worklist](../../../docs/etc/evidence/historical-audits/build-migration/t484/files.csv) is a fixed
 baseline; this batch closes two legacy-generator migrations only. S2 stays
 active and S3-S5 are not admitted by this delivery.
 

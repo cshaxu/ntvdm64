@@ -21,7 +21,7 @@ builder; no checked-in caller supplies them. Tool selection now follows the
 shared CMD build entry/environment, as other native diagnostics do. Existing
 ProviderBuildRoot, BuildRoot and ShellException selections remain.
 
-[Build receipt](../../../artifacts/build-migration/t484/s3-startup/diagnostic-build-result.json)
+[Build receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-startup/diagnostic-build-result.json)
 records the positive native build; raw attempts are in build/t484-s3-startup.
 No original guest or product implementation changed. Fresh guest startup/Shell
 fault execution is not claimed by these producer tests. Final cache, object

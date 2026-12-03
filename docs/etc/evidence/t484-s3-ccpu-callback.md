@@ -20,7 +20,7 @@ translation, USER lifecycle or guest acceptance.
 
 Final entry: test/observation/verify-ccpu-callback.ps1. Both callback and
 bounded CCPU executable assertions returned zero. Their hashes and PIDs are
-in the [result](../../../artifacts/build-migration/t484/s3-ccpu-callback/result.json).
+in the [result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-ccpu-callback/result.json).
 The diagnostic observer's own exit code is not a passing test result.
 
 Cached full host build and 11 raw/22 published identity checks are separate

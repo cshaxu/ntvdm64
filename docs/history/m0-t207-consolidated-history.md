@@ -15,6 +15,6 @@ This is evidence about the current profile, not a request to patch the next
 trace event. T208 returns to the complete DEM lifecycle/termination owner
 package.
 
-Evidence: [S1 map](../../artifacts/documentation-archive/20260910/etc/research/t207-s1-passive-normal-terminal-sequence-map-001.md)
-and [S2/S3 evidence](../../artifacts/documentation-archive/20260910/etc/research/t207-s2-s3-passive-normal-terminal-sequence-001.md).
+Evidence: [S1 map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t207-s1-passive-normal-terminal-sequence-map-001.md.txt)
+and [S2/S3 evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t207-s2-s3-passive-normal-terminal-sequence-001.md.txt).
 

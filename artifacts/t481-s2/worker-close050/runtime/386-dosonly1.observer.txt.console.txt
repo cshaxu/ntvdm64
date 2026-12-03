@@ -1,1 +1,0 @@
-# buffer=80,22 viewport=0,0,79,21

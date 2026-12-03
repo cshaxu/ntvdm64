@@ -36,9 +36,9 @@ equipment interfaces. It is neither a BOP leaf nor a missing `config.nt`,
 
 ## Evidence
 
-- [S1 original guest-predecessor contract](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t339-s1-original-guest-predecessor-contract-001.md)
-- [S2 passive terminal observation](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t339-s2-passive-terminal-discriminator-001.md)
-- [T339 plan](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t339-minimal-vertical-slice-integration-closure-plan-001.md)
+- [S1 original guest-predecessor contract](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t339-s1-original-guest-predecessor-contract-001.md.txt)
+- [S2 passive terminal observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t339-s2-passive-terminal-discriminator-001.md.txt)
+- [T339 plan](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t339-minimal-vertical-slice-integration-closure-plan-001.md.txt)
 
 The T339 S2 source locations are:
 

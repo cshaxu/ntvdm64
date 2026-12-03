@@ -44,14 +44,14 @@ existing issue/handoff set. T478 is closed; no next S is admitted.
 
 Latest production commit487ce265c (S43) publishes eleven-image package
 22e35db2-13bb-419d-ba68-7a169cc939e1. Its
-[result receipt](../../artifacts/mvdm-audit/t478-final/brush/s43-results.json)
+[result receipt](../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/brush/s43-results.json)
 records Full16/16, focused and real guest checks and publication hashes.
 No src or assets/release changes exist between that commit and the closure
 baseline41e35db73. S44's release checks and S45's bounded fixtures are evidence
 only. Closure rechecks every release image against its manifest and that S43
 receipt; it does not rebuild or republish unchanged products.
 
-Final receipt: [closure verification](../../artifacts/mvdm-audit/t478-final/closure-verification.json).
+Final receipt: [closure verification](../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/closure-verification.json).
 Documentation governance and diff review are required for this local closure
 commit. No O:/winnt write or push.
 

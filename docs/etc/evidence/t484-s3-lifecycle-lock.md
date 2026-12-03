@@ -23,7 +23,7 @@ checks. Publication is verified unchanged, not repeated. The final run after
 producer deletion is separately recorded in the receipt. Existing imported
 header/link warnings remain visible; no duplicate-provider override is used.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-lifecycle-lock/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-lifecycle-lock/result.json)
 and build/t484-s3-lifecycle-lock contain the actual runs and projection check.
 B0195 remains incomplete:28 normal native entries, one consolidated alias,
 three native fault switches; dialog-lifecycle and six other fault switches

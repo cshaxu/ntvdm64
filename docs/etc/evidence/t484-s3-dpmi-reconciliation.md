@@ -29,7 +29,7 @@ services/group/focus/membership cases. Private desktop checks used the same
 modern desktop-capable PowerShell runner and existing invisible witnesses.
 These are unit contracts, not guest acceptance.
 
-[Runtime receipt](../../../artifacts/build-migration/t484/s3-dpmi-reconcile/result.json)
+[Runtime receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-dpmi-reconcile/result.json)
 and native input/keyboard receipts identify the actual run. Raw logs remain
 build/t484-s3-dpmi-reconcile. Final delivery requires cached full product build,
 unchanged cache identity, x64 rejection,11 raw/22 published hashes and governance.

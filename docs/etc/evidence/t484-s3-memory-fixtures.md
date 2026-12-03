@@ -28,7 +28,7 @@ forbidden interpreter commands, and invalid architecture/target rejection.
 Existing host package identity is unchanged:11 raw inputs and22 destination
 hashes are checked. No changed host image requires republication.
 
-The [memory fixture evidence](../../../artifacts/build-migration/t484/s3-memory-fixtures/result.json)
+The [memory fixture evidence](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-memory-fixtures/result.json)
 contains execution, stability and build receipts plus individual results.
 The containing commit delivers this bounded batch; S3 remains active.
 

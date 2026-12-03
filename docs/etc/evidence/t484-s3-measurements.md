@@ -21,7 +21,7 @@ stdout/stderr, start/PID/exit receipts and a fresh disposable root. The two
 public scripts retain their result text and publisher switch. Build commands
 are no longer emitted in PowerShell. Measurement assertions are unchanged.
 
-[Measurement receipt](../../../artifacts/build-migration/t484/s3-measurements/measurement-result.json)
+[Measurement receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-measurements/measurement-result.json)
 records PID5364 exit0 for all six architecture/target cases. Each render test
 samples240 frames; each worker test measures64 publisher deliveries and200000
 mouse queue operations. These values characterize this run, not a universal

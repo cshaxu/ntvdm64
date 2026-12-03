@@ -50,7 +50,7 @@ build/t478-s42 and build/t478-s43/focused.txt.
 
 The S41 baseline game runs through restore, flag/counter change, F2 reset,
 left-click change and WM_CLOSE/normal exit. These actions do not prove correct
-background or geometry: the [baseline client capture](../../../artifacts/mvdm-audit/t478-final/brush/baseline-client.png)
+background or geometry: the [baseline client capture](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/brush/baseline-client.png)
 shows the black right margin in a221x181 client. Current class brush is8; saved
 normal outer placement is237x240. A preliminary run without the formal short
 PATH reached an illegal-instruction dialog and is retained as failed evidence;
@@ -73,7 +73,7 @@ crop captured pixels to make this repair appear to solve geometry.
 
 The repaired package passes the existing real gameplay sequence and normal
 launcher exit. The class brush is native00900014 instead of pseudo-value8;
-restored outer/client sizes remain237x240/221x181. The [repaired client capture](../../../artifacts/mvdm-audit/t478-final/brush/repaired-client.png)
+restored outer/client sizes remain237x240/221x181. The [repaired client capture](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/brush/repaired-client.png)
 shows restored gray background without cropping or forced repaint. All11041
 pixels in the independently selected right margin x160..220,y0..180 change
 from RGB(0,0,0) to RGB(192,192,192). Covered-cell hash3cc8733b and the operation
@@ -82,7 +82,7 @@ repair only; width is intentionally unchanged and remains outstanding.
 
 ## Delivery
 
-The [S43 result receipt](../../../artifacts/mvdm-audit/t478-final/brush/s43-results.json)
+The [S43 result receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/brush/s43-results.json)
 binds source, original read-only inputs, focused results, before/after pixels,
 real guest operations, Full16/16 in372460ms and eleven published image hashes.
 Package 22e35db2-13bb-419d-ba68-7a169cc939e1 is published only to this worktree

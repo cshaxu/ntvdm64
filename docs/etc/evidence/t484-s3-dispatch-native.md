@@ -26,7 +26,7 @@ Final PID24368 exits0: cached full host build, two stable executable/projection
 cache identities, x64 rejection2,11 raw host and22 published hashes pass.
 No product, mirror, guest or assets changed; existing publication verified.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-dispatch-native/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-dispatch-native/result.json)
 contain final markers, comparison hashes and run identities. Raw logs remain
 build/t484-s3-dispatch-native. Inventory199 complete/156 remaining of355.
 P101 Idle real native-chain boundary remains incomplete. S3/retrospective

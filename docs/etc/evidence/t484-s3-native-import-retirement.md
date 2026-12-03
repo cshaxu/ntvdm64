@@ -21,7 +21,7 @@ edited runners and compares their retained actual package/ABI caller lines
 against HEAD. Manual diff review confirms only retired import blocks changed.
 This is static evidence, not a fresh execution of package or ABI cases.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-native-import-retirement/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-native-import-retirement/result.json).
 No product source, build graph, guest or released image changed; no rebuild,
 runtime Full or republication is claimed. Current packaging migration remains
 in S4; it is not completed by deleting this former import helper.

@@ -55,7 +55,7 @@ No second product run is claimed for that offline evidence validation.
 ## Delivery
 
 Coherent x86/x64 builds and all 16 Full gates passed.
-[Receipt](../../../artifacts/mvdm-audit/shard-3/edit-tabstop-s19-results.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/edit-tabstop-s19-results.json)
 records original identities, complete baseline/current cases, guest snapshots
 and reports, Full timings and all ten release hashes. Package
 e012c0d5-1590-40a6-95a1-d09db981cbed is published only to worktree assets/release.

@@ -32,4 +32,4 @@ removal. No product, mirror, guest or release modification. This is not Full
 runtime acceptance; S3/S4/S5 remain open. Raw evidence:
 build/t484-s3-retire-census.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-retire-census/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-retire-census/result.json).

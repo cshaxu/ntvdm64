@@ -66,8 +66,8 @@ the same echo/input/output. Console OEM box bytes must be decoded as OEM,
 not UTF-8 replacement glyphs. Original window screenshots retain raw pixels.
 SYSTEM.INI, WIN.INI and both authored addon inputs match stage024 hashes.
 
-[Retained commands, probe sources, frames and receipts](../../../artifacts/t479-s9-chain2/verification.zip)
-and [input identities](../../../artifacts/t479-s9-chain2/manifest.json) preserve
+[Retained commands, probe sources, frames and receipts](../../../docs/etc/evidence/historical-audits/t479-s9-chain2/verification.zip)
+and [input identities](../../../docs/etc/evidence/historical-audits/t479-s9-chain2/manifest.json) preserve
 reproduction details. Existing tracked window_surface_snapshot.c and the
 actual-provider C fixture are the observation/algorithm implementations.
 No Computer Use or global desktop input was used.

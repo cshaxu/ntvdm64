@@ -27,7 +27,7 @@ rejection2, shared construction191 regression and11 raw/22 published identical
 hashes. Existing publication verified, not republished. Lower service fault
 doubles remain explicit; this is not actual guest acceptance.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-parameter-native/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-parameter-native/result.json)
 records process/cache identity. Raw logs: build/t484-s3-parameter-native.
 Inventory214 complete/141 remaining of355. S3 retrospective review and S4/S5
 remain incomplete; B0166 Idle/B0169 DLL-provider reconciliation remain open.

@@ -38,7 +38,7 @@ lifecycle acceptance. UMB optional strict-bounds and VDD optional deinstall/
 DMA-boundary modes are not covered by this runner's unchanged default matrix;
 no new pass is claimed for those independent investigative modes.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-object-contracts/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-object-contracts/result.json)
 retain run identity, outcome and hashes. Raw input/compile logs remain
 build/t484-s3-object-contracts. One shared inventory entry is complete, not
 eight new entries:187 complete/168 remaining of355. Retrospective retention

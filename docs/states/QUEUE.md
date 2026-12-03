@@ -22,6 +22,8 @@ active-packet transition does not change any candidate's proposed scope.
 | 5 | Host-rendered Win32 applications inside guest Windows — investigate host execution/rendering with guest Win3.1 window presentation and input forwarding, without Win32s or original guest modifications. | [Proposal](../proposals/proposal-win31-host-window-presentation-001.md) |
 | 6 | Win3.1 interactive performance root-cause recovery — repair the failed active-interaction measurement path, attribute actual input/IRQ/CCPU/VGA/presentation cost, then change only a proved project-owned bottleneck while retaining independently correct optimizations. | [Proposal](../proposals/proposal-win31-interactive-performance-root-cause-001.md) |
 | 7 | Windows 95 restart into MS-DOS — support real localized Exit-to-DOS PIF creation and the independent interactive DOS-return/re-entry lifecycle; transferred out of the XP migration by owner direction. | [Proposal](../proposals/proposal-win95-restart-msdos-investigation-001.md) |
+| 8 | Preserved guest I/O candidate reconciliation — compare the frozen candidate with delivered code and handle only demonstrated remaining work. | [Proposal](../proposals/proposal-preserved-guest-io-candidate-review-001.md) |
+| 9 | Retained runtime bug governance — reproduce, attribute and disposition the five preserved Shell, video-copy, DOS date, DOS4GW PATH and COMMAND environment defects. | [Proposal](../proposals/proposal-retained-runtime-bug-governance-001.md) |
 
 The owner confirms the Windows 2.03 Setup patch package is complete and removes
 it from the queue. Its [proposal](../proposals/proposal-win203-setup-installation-001.md)

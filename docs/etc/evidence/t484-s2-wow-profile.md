@@ -27,7 +27,7 @@ test exemption, product source or mirror change was added.
 - Documentation, relative-link and diff checks passed in PID18004. The
  containing S2 P4 commit identifies this delivered correction.
 
-[Compact results](../../../artifacts/build-migration/t484/s2-wow-profile/targeted-result.json)
+[Compact results](../../../docs/etc/evidence/historical-audits/build-migration/t484/s2-wow-profile/targeted-result.json)
 retain the final runs and binary comparisons. The first mechanical edit
 asserted on the fifth rule before writing any source; its unnecessary build
 was stopped, then the exact five-rule edit was applied and verified above.

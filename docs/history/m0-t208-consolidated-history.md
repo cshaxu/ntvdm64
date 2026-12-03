@@ -21,6 +21,6 @@ trace.
 T209 owns the latter cross-package construction gap.  T208 does not claim a
 debugger, VDD, historical `TerminateVDM`, or passing full DEM provider.
 
-Evidence: [S1 owner map](../../artifacts/documentation-archive/20260910/etc/research/t208-s1-dem-lifecycle-termination-source-abi-map-001.md)
-and [S2 reconciliation](../../artifacts/documentation-archive/20260910/etc/research/t208-s2-dem-lifecycle-regression-reconciliation-001.md).
+Evidence: [S1 owner map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t208-s1-dem-lifecycle-termination-source-abi-map-001.md.txt)
+and [S2 reconciliation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t208-s2-dem-lifecycle-regression-reconciliation-001.md.txt).
 

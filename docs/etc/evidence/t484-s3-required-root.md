@@ -21,7 +21,7 @@ not republished. Required-root lower services remain doubles; the native chain
 fixtures do not prove guest scheduling or a historical product failure cause.
 No product, mirror, original guest or asset change.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-required-root/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-required-root/result.json)
 records owned validation/cache and markers. Raw: build/t484-s3-required-root.
 Inventory220 complete/135 remaining of355. Next B0191. S3 retrospective review,
 B0166/B0169 reconciliation and S4/S5 remain incomplete.

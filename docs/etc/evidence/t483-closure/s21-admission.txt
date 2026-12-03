@@ -48,10 +48,10 @@ failure on both P84 and P85; complete Userenv succeeds. The failed attempt and
 comparison remain evidence. No new environment or Shell repair is claimed.
 Full is not an assertion that every guest Windows OS matrix was rerun.
 
-[Per-file inventory](../../artifacts/mvdm-audit/t483-b-c1-dependencies/file-inventory.json),
-[final delivery](../../artifacts/mvdm-audit/t483-b-c1-dependencies/p85-window-control-closure.json),
-[coverage and limits](../../artifacts/mvdm-audit/t483-b-c1-dependencies/p85-evidence/coverage-disposition.json),
-and [full prior chronology](../../artifacts/mvdm-audit/t483-b-c1-dependencies/current-before-p85.txt).
+[Per-file inventory](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-b-c1-dependencies/file-inventory.json),
+[final delivery](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-b-c1-dependencies/p85-window-control-closure.json),
+[coverage and limits](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-b-c1-dependencies/p85-evidence/coverage-disposition.json),
+and [full prior chronology](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-b-c1-dependencies/current-before-p85.txt).
 
 ## Recent M0 Closures
 

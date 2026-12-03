@@ -32,7 +32,7 @@ six-body projection equivalence. Existing publication verified, not republished.
 The final page-cost change affects only its assertion runner; it reuses an
 unchanged native target and does not change the preceding full-build inputs.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-owned-read/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-owned-read/result.json)
 records runs, outputs and scope. Raw evidence: build/t484-s3-owned-read.
 Inventory213 complete/142 remaining of355. Retrospective necessity review is
 not complete. B0166/B0169 reconciliation and S4/S5 remain open.

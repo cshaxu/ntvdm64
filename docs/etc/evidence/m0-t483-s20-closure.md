@@ -36,10 +36,10 @@ while P85 starts Minesweeper normally under Userenv. No claim that the large
 inherited environment or the historical native Shell diagnostic was repaired.
 Full does not replace separate user acceptance of every guest Windows matrix.
 
-[Delivery](../../../artifacts/mvdm-audit/t483-b-c1-dependencies/p85-window-control-closure.json),
-[DIR inventory](../../../artifacts/mvdm-audit/t483-b-c1-dependencies/file-inventory.json),
-[coverage dispositions](../../../artifacts/mvdm-audit/t483-b-c1-dependencies/p85-evidence/coverage-disposition.json)
-and [preserved chronology](../../../artifacts/mvdm-audit/t483-b-c1-dependencies/current-before-p85.txt)
+[Delivery](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-b-c1-dependencies/p85-window-control-closure.json),
+[DIR inventory](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-b-c1-dependencies/file-inventory.json),
+[coverage dispositions](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-b-c1-dependencies/p85-evidence/coverage-disposition.json)
+and [preserved chronology](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-b-c1-dependencies/current-before-p85.txt)
 contain the bounded evidence. Exact Full script/timings and source identities
 are retained alongside the delivery. The containing P85 commit and remote
 verification complete delivery. T483 remains open; no next S or queued T admitted.

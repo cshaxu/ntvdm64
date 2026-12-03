@@ -42,7 +42,7 @@ If the copied presenter is unavailable or rejects a request, the original
 
 ## Evidence
 
-The [S2 evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t398-s2-errorpanel-copied-request-reply-001.md)
+The [S2 evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t398-s2-errorpanel-copied-request-reply-001.md.txt)
 records three x86 focused passes: copied adapter contract, actual app-dialog
 `WM_CLOSE → RMB_IGNORE`, and a source-layout `ERRORDIALOGINFO` call through
 the original `ErrorDialogBoxThread`. The latter returns `RMB_IGNORE` after

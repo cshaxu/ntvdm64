@@ -26,7 +26,7 @@ output explicitly, and the final check asserts that output before accepting
 the expected identity rejection. No failed first attempt is promoted to pass.
 
 Receipts and reproduction script are in
-[the evidence bundle](../../../artifacts/build-migration/t484/s3-message-control/result.json).
+[the evidence bundle](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-message-control/result.json).
 The verification script assumes the repository's recorded absolute root and
 creates disposable output beneath its own directory; execute a copy under
 build, not inside the tracked evidence bundle. Original raw runs are under

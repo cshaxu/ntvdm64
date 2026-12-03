@@ -25,7 +25,7 @@ Eleven raw host inputs and22 published copies match the current manifest.
 Existing publication verified, not republished; no product, mirror, guest
 or asset change.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-module-alias-native/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-module-alias-native/result.json)
 includes process identity, provider commands and cache hash.
 Raw evidence: build/t484-s3-module-alias-native.
 Inventory206 complete/149 remaining of355. S3 and migrated-entry retention

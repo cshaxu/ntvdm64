@@ -92,7 +92,7 @@ and retain the same before/after COFF contract. Thus the tested package's
 compiled semantics remain valid; a newline-only correction is not represented
 as a newly linked package. The correction and both capture sets are retained.
 
-`artifacts/mvdm-audit/t480-s3-delivery.json` records run IDs, results, package
+`docs/etc/evidence/historical-audits/mvdm-audit/t480-s3-delivery.json` records run IDs, results, package
 hashes and the sealed `t480-s3-verification.zip` identity. The archive includes
 before/after/final objects, exact commands, focused results, both Full attempts
 and publication receipts. The corrected final review passed documentation
@@ -106,7 +106,7 @@ all mirror differences are necessary.
 
 ## Finite disposition and interpretation
 
-The machine-readable [S3 dispositions](../../../artifacts/mvdm-audit/t480-s3-dispositions.json.gz)
+The machine-readable [S3 dispositions](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s3-dispositions.json.gz)
 cover exactly the 5,812 frozen S1 substantive/mixed IDs, excluding S2's 146 IDs.
 Each row retains its original range/hash, current source hash, actual object
 consumers, prior evidence and file-level registration references. Reproduce

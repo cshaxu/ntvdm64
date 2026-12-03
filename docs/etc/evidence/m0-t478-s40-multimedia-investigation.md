@@ -96,7 +96,7 @@ Finding54 has no demonstrated missing project connection to repair. Active
 original wave, MIDI and MCI routes now have actual guest witnesses beyond the
 previous timer-only evidence. The historical excluded converter bodies remain
 excluded; external fax acceptance and device-specific callback/task-loss
-certification are explicitly not claimed. [Frozen results](../../../artifacts/mvdm-audit/shard-3/multimedia-s40-results.json)
+certification are explicitly not claimed. [Frozen results](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/multimedia-s40-results.json)
 record current image bindings, source/provider identities, real guest and native
 results and ten verified release hashes.
 

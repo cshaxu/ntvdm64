@@ -36,7 +36,7 @@ The sample-host exclusion above is limited to the current host build edge; it
 does not exclude MSCDEX functionality or its guest/VDD pair from T473. The
 original `makefil0` builds the MSCDEX TSR, and the installed guest package
 names it. Its original VCDEX loading and provider boundary remains a live S17
-obligation in the [MSCDEX review](../../../artifacts/mvdm-audit/shard-0/mscdex-package-review.md).
+obligation in the [MSCDEX review](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-0/mscdex-package-review.md.txt).
 
 ## CPU40/profile alternatives retained as explicit boundaries
 

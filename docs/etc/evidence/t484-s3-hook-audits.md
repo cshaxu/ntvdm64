@@ -32,6 +32,6 @@ private-header negative controls. PID25416 exits0:104 DLL compiler-object
 instances plus injected private header control, five actual product maps and
 five Detours controls pass. These are static contract checks, not a Full run.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-hook-audits/result.json).
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-hook-audits/result.json).
 No production source, build graph, guest or release image changed. No rebuild
 or republication is claimed for this audit-only batch. S3 continues at B0231.

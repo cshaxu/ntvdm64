@@ -35,6 +35,6 @@ against the existing release manifest. No changed image requires republication.
 No original guest, production source or native build graph was changed.
 These are build/static audits, not a new Full runtime pass.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-native-cache-audits/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-native-cache-audits/result.json).
 S3 remains active; S4 publication and S5 final clean/interpreter-free acceptance
 remain outstanding. B0227 is next; B0226 was retired in P137.

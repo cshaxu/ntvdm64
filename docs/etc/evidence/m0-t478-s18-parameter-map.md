@@ -36,7 +36,7 @@ promised. These limits are distinct from the repaired per-call pin rollback.
 
 ## Existing tests rerun
 
-[Receipt](../../../artifacts/mvdm-audit/shard-3/parameter-map-s18-results.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/parameter-map-s18-results.json)
 records the unchanged verify-wow-parameter-map.ps1 run. It extracts exact current
 map/caller bodies and uses the actual finalizer with controlled lower services;
 it is not an actual guest or compiled production-object execution. Current code

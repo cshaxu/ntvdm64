@@ -3,7 +3,7 @@
 All 120 delete entries across 51 mirror files are delivered in frozen register
 order. P1–P7 delivered 113; the final seven and their required test-consumer
 cleanup are delivered by the commit containing this record. Stable IDs and
-per-entry verification remain in the [ledger](../../../artifacts/mvdm-audit/t483-s3/execution.json).
+per-entry verification remain in the [ledger](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s3/execution.json).
 
 The final batch removes unused macro bodies and the test-only attachment wrapper
 and allocator seam. Product AddAttachment/Recalc2 and the retained lifecycle owner
@@ -13,7 +13,7 @@ line positions were checked at 225 anchors. Existing original grouping tests rem
 Cached x86/x64 builds and all 16 selected Full gates passed. The final sealed
 package differs from the Full-tested package only in parsed PE timestamps and its
 package UUID; all eleven images compare equal after only those normalizations.
-See [delivery](../../../artifacts/mvdm-audit/t483-s3/batch8-delivery.json).
+See [delivery](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s3/batch8-delivery.json).
 All eleven images are published and hash-verified at assets/release and
 O:/winnt/system32: package f3524088-d71f-4db1-bcbc-5b26e3a3aa0d.
 
@@ -24,7 +24,7 @@ inappropriately dependent on the active input desktop. It is replaced with real
 USER caret ownership on nonactive private desktops, using distinct phase windows.
 All native group positive/negative, duplicate-reference, lifecycle, allocation
 failure and terminal native-failure cases passed. Existing focus/capture and
-original fixed-point tests also passed. See [input evidence](../../../artifacts/mvdm-audit/t483-s3/batch10-private-input-tests.json).
+original fixed-point tests also passed. See [input evidence](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s3/batch10-private-input-tests.json).
 No keyboard-state API coverage is claimed from the replacement witness.
 
 External DOS4GW/NESticle remains explicitly skipped because its fixture is absent.

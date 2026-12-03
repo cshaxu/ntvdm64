@@ -12,7 +12,7 @@ listing matches its prior direct NASM command byte for byte. The final no-op
 preserves all cached timestamps. All four callers and the helper parse. The
 nine DDEML/timer variants delivered previously retain their recorded hashes.
 
-[Verification](../../../artifacts/build-migration/t484/s3-win16-fixed/verification.json)
+[Verification](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-win16-fixed/verification.json)
 and adjacent receipts record these observations. No original guest is modified
 or rebuilt, and no new Win16 runtime pass is claimed. Identical witness binaries
 reuse existing runtime coverage under the owner's no-repeat authorization.

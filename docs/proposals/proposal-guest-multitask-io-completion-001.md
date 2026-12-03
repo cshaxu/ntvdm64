@@ -23,8 +23,8 @@ or abandonment of the original functional goal.
 - Source freeze: cedebcab55ec1da1b15557454985da78dca7ccf8.
 - [Handoff closure](../etc/evidence/m0-t479-s6-closure-handoff.md) distinguishes
   published, candidate, failed and unverified results.
-- [Replayable candidate](../../artifacts/t479-s6-handoff/candidate.patch) and
-  [exact manifest](../../artifacts/t479-s6-handoff/manifest.json) preserve all10
+- [Replayable candidate](../../docs/etc/evidence/historical-audits/t479-s6-handoff/candidate.patch) and
+  [exact manifest](../../docs/etc/evidence/historical-audits/t479-s6-handoff/manifest.json) preserve all10
   candidate source/test files. They are not selected build inputs. Verify the
   manifest and review against the new base before applying; do not use stale
   cached candidate binaries as a release package.

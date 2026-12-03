@@ -72,7 +72,7 @@ its fixed priority, debt and admission-path table.
 ## Identifier Authority
 
 The project task hierarchy is `M<milestone> T<task> S<subtask> P<part>` and is
-defined by [task-identifier governance](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/task-identifier-governance.md).
+defined by [task-identifier governance](../../docs/etc/operations/task-identifier-governance.md).
 Legacy `M`, `G`, `R`, `r`, and pre-policy `S` labels are evidence
 aliases; they do not allocate or redefine current T tasks. `STATUS.md` owns
 the sole active numeric T/S packet, `QUEUE.md` owns only unnumbered candidate

@@ -7,7 +7,7 @@ scheduling, callback, identity and lifetime recovery, and its former S13–S21
 scopes, including the separately described Winmine geometry/background issue,
 DOS, devices, WOW, USER, GDI, minimization and final capability verification.
 The [T473 stage plan](../etc/operations/m0-t473-whole-recovery-stage-plan.md),
-[recovery worklist](../../artifacts/mvdm-audit/recovery-worklist.md) and
+[recovery worklist](../../docs/etc/evidence/historical-audits/mvdm-audit/recovery-worklist.md.txt) and
 linked evidence are the handoff inventory. At admission reconcile each item
 against completed delivery and current behavior, and establish bounded stages
 without dropping or duplicating work. T473 S12 remains with T473 and is not

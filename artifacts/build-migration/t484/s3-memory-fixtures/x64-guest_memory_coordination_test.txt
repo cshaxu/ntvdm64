@@ -1,2 +1,0 @@
-LEASE_BOUNDARY_PASS checks=75
-exit=0

@@ -25,7 +25,7 @@ rejection/veto, terminal cleanup and deferred reclaim/retry assertions pass.
 These are bounded actual-CCPU/native contracts, not real guest acceptance.
 Existing compiler/import warnings remain visible.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-lifecycle-creation/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-lifecycle-creation/result.json)
 records the failed attempt, successful runs and cache/publication identities.
 Raw evidence is in build/t484-s3-lifecycle-creation. B0195 remains partial:
 27/30 normal cases native; menu-resource, page-domain, dialog-lifecycle and

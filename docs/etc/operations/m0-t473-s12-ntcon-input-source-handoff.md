@@ -44,7 +44,7 @@ A later Window-17 nested COMMAND/MEM run stopped when scripted lowercase
 `exit` appeared as uppercase `EXIT`; the strict observer withheld Enter and
 timed out. A full rerun of the identical candidate passed, but the uppercase
 state remains unattributed. Preserve and inspect the [screen, input and
-timeout evidence](../../../artifacts/mvdm-audit/s11-monitor-minimization-evidence/operand-limit/)
+timeout evidence (retired output; migration manifest)](../evidence/historical-audits/migration.csv)
 while tracing modifier and toggle ownership. This is an observed mismatch,
 not proof that S12 source switching caused it; never weaken exact echo or
 reinject keys to manufacture a pass.

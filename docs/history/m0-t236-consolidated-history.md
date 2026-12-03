@@ -120,8 +120,8 @@ concurrent-session scheduling, or Bochs execution mechanics.
 - The WOW16 owner package owns WOWEXEC/WOW32 composition; the Direct child
   record must not be treated as WOW support.
 
-See [S1 evidence](../../artifacts/documentation-archive/20260910/etc/evidence/t236-s1-command-local-child-source-recovery-result-001.md)
-and [the T236 plan](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t236-dem-command-minimum-source-recovery-plan.md).
+See [S1 evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t236-s1-command-local-child-source-recovery-result-001.md.txt)
+and [the T236 plan](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t236-dem-command-minimum-source-recovery-plan.md.txt).
 
 
 ## m0-t236-s2-closure-20260821.md
@@ -170,8 +170,8 @@ private-broker transport with a fixed-width pending continuation.
   introduced into this session worker.
 - CSRSS/BaseSrv multi-session brokering remains explicitly unavailable.
 
-See [S2 evidence](../../artifacts/documentation-archive/20260910/etc/evidence/t236-s2-command-worker-host-broker-recovery-001.md)
-and [the nonclosure transfer ledger](../../artifacts/documentation-archive/20260910/etc/evidence/t236-s2-nonclosure-transfer-ledger-001.md).
+See [S2 evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t236-s2-command-worker-host-broker-recovery-001.md.txt)
+and [the nonclosure transfer ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t236-s2-nonclosure-transfer-ledger-001.md.txt).
 
 
 ## m0-t236-s3-closure-20260821.md
@@ -216,8 +216,8 @@ manager.
   normal-return continuity retain their respective owners.  S4 owns the next
   DEM DASD/IOCTL source seam.
 
-See [S3 evidence](../../artifacts/documentation-archive/20260910/etc/evidence/t236-s3-dem-hard-error-retry-source-recovery-result-001.md)
-and [the T236 plan](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t236-dem-command-minimum-source-recovery-plan.md).
+See [S3 evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t236-s3-dem-hard-error-retry-source-recovery-result-001.md.txt)
+and [the T236 plan](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t236-dem-command-minimum-source-recovery-plan.md.txt).
 
 
 ## m0-t236-s4-closure-20260821.md
@@ -268,7 +268,7 @@ guest-DOS completion.
   needs independent approval and a disposable-medium restoration protocol.
 - T236 continues with S5 COMMAND WOW source disposition.
 
-See the complete [S4 disposition evidence](../../artifacts/documentation-archive/20260910/etc/evidence/t236-s4-p4-dasd-ioctl-disposition-closure-001.md), the earlier [P3 VHDX evidence](../../artifacts/documentation-archive/20260910/etc/evidence/t236-s4-p3-authorized-vhdx-raw-volume-success-001.md), and [the T236 plan](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t236-dem-command-minimum-source-recovery-plan.md).
+See the complete [S4 disposition evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t236-s4-p4-dasd-ioctl-disposition-closure-001.md.txt), the earlier [P3 VHDX evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t236-s4-p3-authorized-vhdx-raw-volume-success-001.md.txt), and [the T236 plan](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t236-dem-command-minimum-source-recovery-plan.md.txt).
 
 
 ## m0-t236-s5-closure-20260821.md
@@ -310,8 +310,8 @@ semantics transfer to the queued COMMAND `cmdExec32` full-capability package.
 T236 advances to S7 reconciliation; it does not claim full COMMAND, WOW or
 guest execution closure.
 
-See [S5 P1 evidence](../../artifacts/documentation-archive/20260910/etc/evidence/t236-s5-command-wow-disposition-closure-001.md)
-and [the T236 plan](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t236-dem-command-minimum-source-recovery-plan.md).
+See [S5 P1 evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t236-s5-command-wow-disposition-closure-001.md.txt)
+and [the T236 plan](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t236-dem-command-minimum-source-recovery-plan.md.txt).
 
 
 ## m0-t236-s6-closure-20260821.md
@@ -352,6 +352,6 @@ Directory mutation during reset retains OpenNT's documented slow-path
 limitation; it is not rehosted as an adapter feature. T236 returns to the
 previously admitted S5 COMMAND WOW source disposition.
 
-See [S6 P1 evidence](../../artifacts/documentation-archive/20260910/etc/evidence/t236-s6-p1-vdmquerydir-fallback-closure-001.md)
-and [the T236 plan](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t236-dem-command-minimum-source-recovery-plan.md).
+See [S6 P1 evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/t236-s6-p1-vdmquerydir-fallback-closure-001.md.txt)
+and [the T236 plan](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t236-dem-command-minimum-source-recovery-plan.md.txt).
 

@@ -29,6 +29,6 @@ PID15264 passes cached full x86/x64 build and identity checks for11 raw host
 images and22 published files. All are unchanged; no republication claimed.
 No product source or original guest changed.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-broker-protocol/result.json).
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-broker-protocol/result.json).
 Two inventory entries completed by consolidation:268 of355 complete,87 remain.
 S3 continues at B0240, with prior unresolved cases and S4/S5 still open.

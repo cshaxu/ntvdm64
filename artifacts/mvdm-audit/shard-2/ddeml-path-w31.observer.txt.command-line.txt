@@ -1,1 +1,0 @@
-O:\tmp\nefb\system32\run16.exe --wait O:\tmp\nefb\tests/DDPATH.EXE

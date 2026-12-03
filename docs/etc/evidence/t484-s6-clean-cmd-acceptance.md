@@ -48,7 +48,7 @@ O:/winnt/system32. The Full run passed all twenty gates on this exact
 package, including actual NESticle menu pixels and Escape hide/restore.
 No original guest source or winnt.zip changed against the T484 baseline.
 
-The [recorded acceptance summary](../../../artifacts/build-migration/t484/s6/acceptance-core.json) preserves the hash, graph and Full timing evidence. Raw receipts and runtime logs are under build/t484-s6. Remaining live Win31 and Win95 launcher matrices are
+The [recorded acceptance summary](../../../docs/etc/evidence/historical-audits/build-migration/t484/s6/acceptance-core.json) preserves the hash, graph and Full timing evidence. Raw receipts and runtime logs are under build/t484-s6. Remaining live Win31 and Win95 launcher matrices are
 recorded after their runners complete.
 
 ## Live launcher matrices and S6 closeout
@@ -73,5 +73,5 @@ with separate historical boundaries for scheduling and editor interaction.
 
 Both published host sets and the fifteen addon hashes were rechecked after
 the matrices. No host or addon image changed in this test-preparation batch.
-The [launcher matrix receipts](../../../artifacts/build-migration/t484/s6/launcher-matrices.json)
+The [launcher matrix receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s6/launcher-matrices.json)
 retain the individual cases, first timeout, retry and final hash check.

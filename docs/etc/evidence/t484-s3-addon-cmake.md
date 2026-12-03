@@ -55,7 +55,7 @@ one test invocation used an incorrect Python path; CMD receipt COPY initially
 received forward-slash paths, fixed by normalizing only those path arguments.
 No product runtime workaround was added.
 
-The [evidence bundle](../../../artifacts/build-migration/t484/s3-addon-cmake/verified-comparison.json)
+The [evidence bundle](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-addon-cmake/verified-comparison.json)
 contains byte-level comparison, build/publication/edge receipts and ABI reports.
 The containing commit delivers this batch. S3 test-producer coverage, S4
 publication migration and S5 clean interpreter-free acceptance remain open.

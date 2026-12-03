@@ -26,9 +26,9 @@ is inferred from that observation.
 
 ## Current-object witness
 
-[Probe](../../../artifacts/mvdm-audit/shard-3/cmd-keyboard-s10-probe.c),
-[runner](../../../artifacts/mvdm-audit/shard-3/cmd-keyboard-s10-probe.cmd) and
-[results/hashes](../../../artifacts/mvdm-audit/shard-3/cmd-keyboard-s10-results.json).
+[Probe](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/cmd-keyboard-s10-probe.c),
+[runner](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/cmd-keyboard-s10-probe.cmd.txt) and
+[results/hashes](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/cmd-keyboard-s10-results.json).
 The probe derives from the existing S45 original-reader fixture and links the
 current cmdkeyb and actual shadow-registry objects. Only Console layout/CP and
 system-directory inputs, guest output storage and register plumbing are

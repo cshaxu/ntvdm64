@@ -6,7 +6,7 @@ Finding 20 asks whether the original explicit CreateProcess flag can reach
 mvdm-host COMMAND. The supported candidate caller is a native program already
 launched inside the product, using its existing hooked CreateProcessA/W.
 No standalone FORCEDOS utility or new Run16 CLI is required for this route.
-The original [audit](../../../artifacts/mvdm-audit/shard-3/forcedos-original-owner-audit.md)
+The original [audit](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/forcedos-original-owner-audit.md.txt)
 is historical evidence; its C++/Detours names are stale after T475. Current
 source uses C and process-hook but retains the same restrictive flag gates.
 

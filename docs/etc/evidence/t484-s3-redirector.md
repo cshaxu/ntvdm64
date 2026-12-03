@@ -22,7 +22,7 @@ name rejection and unavailable RAP/private transport remain explicit. Selected
 header/compiler warnings were preserved rather than patched in product code.
 Original provider map assertions passed. Existing guest binaries are unchanged.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-redirector/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-redirector/result.json)
 record actual outcomes; raw logs remain build/t484-s3-redirector. All three
 inventory entries resolve here:184 complete,171 remaining of355. Retention
 review is recorded separately; S3 is not closed and S4/S5 remain pending.

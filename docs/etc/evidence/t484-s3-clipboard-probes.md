@@ -7,15 +7,15 @@ No original guest, product implementation, runtime assertion, private-desktop
 boundary or frozen-input validation is changed. Legacy compiler/NASM options
 remain accepted but do not select or invoke a compiler.
 
-[Clipboard verification](../../../artifacts/build-migration/t484/s3-clipboard/verification.json)
+[Clipboard verification](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-clipboard/verification.json)
 checks all three lifetime selections with and without DIB. Six binaries and six
 listings are byte-identical to old NASM commands. Both bridge DLLs and the
 retirement EXE differ only in actual PE timestamp fields, as recorded in
-[comparisons](../../../artifacts/build-migration/t484/s3-clipboard/comparison.json).
+[comparisons](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-clipboard/comparison.json).
 The retirement EXE rejects missing arguments with64 without opening Clipboard.
 Repeated native builds leave outputs unchanged.
 
-[DC/dialog verification](../../../artifacts/build-migration/t484/s3-clipboard/dialog-verification.json)
+[DC/dialog verification](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-clipboard/dialog-verification.json)
 executes the shared helper and checks three additional binary/listing pairs
 bytewise. COMMON_DIALOG_ROUNDS remains2 in both dialog selections. All four
 edited PowerShell files parse. Cached full host build,11 raw host identities,

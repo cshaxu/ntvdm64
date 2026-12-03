@@ -4,7 +4,7 @@ S9 closes the selected public-USER wrapper identity family after P1 delivery.
 The [source and acceptance evidence](../etc/evidence/m0-t473-s9-generic-user-wrapper-audit.md)
 records the original callers, native/public handle boundary, local changes,
 individual failed attempts and the coherent r10 package. The per-entry
-[mapped-wrapper index](../../artifacts/mvdm-audit/s9-mapped-wrapper-index.csv)
+[mapped-wrapper index](../../docs/etc/evidence/historical-audits/mvdm-audit/s9-mapped-wrapper-index.csv)
 records 61 mapped entries, their null/result policy, product-map symbols and
 test-source references; a reference is not a claim that every branch ran.
 
@@ -31,7 +31,7 @@ The same ten r10 images were published to `assets/release` and
 on the subsequent hash recheck. The last follow-up changed only test and
 audit evidence, not the released product bytes.
 
-The independent [whole-source audit](../../artifacts/mvdm-audit/README.md)
+The independent [whole-source audit](../../docs/etc/evidence/historical-audits/mvdm-audit/README.md.txt)
 and its identified generic CallProc32 stack-contract discrepancy belong to
 the next audit and approved subsequent owner packages. S9 closure does not assert
 MVDM-wide completeness or fix that separate thunk.

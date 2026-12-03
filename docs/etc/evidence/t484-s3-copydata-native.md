@@ -22,7 +22,7 @@ comparison and final PID18852 exited0. Final gates also pass cached full
 host build, three stable native output identities, x64 rejection2 and11 raw/
 22 published hashes. Product bytes unchanged; existing publication verified.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-copydata-native/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-copydata-native/result.json)
 retain failure/corrected identities, projection hashes and actual assertions.
 Raw logs remain build/t484-s3-copydata-native. Inventory197 complete/158
 remaining of355. S3/retrospective review remain active; S4/S5 pending.

@@ -24,5 +24,5 @@ guest workload runs.  The next package is the complete declared guest
 executable-image visibility and SYSINIT COMMAND load contract; it must begin
 with source/ABI/failure mapping and must not patch `50:3D` as a leaf response.
 
-Evidence: [S1 reconciliation](../../artifacts/documentation-archive/20260910/etc/research/t215-s1-current-bop-owner-package-reconciliation-001.md), [S5 overlay](../../artifacts/documentation-archive/20260910/etc/research/t215-s5-startup-image-direct-provider-overlay-001.md), [S6 causal map](../../artifacts/documentation-archive/20260910/etc/research/t215-s6-startup-bop-sequence-causal-map-001.md), and commit `a120be29`.
+Evidence: [S1 reconciliation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t215-s1-current-bop-owner-package-reconciliation-001.md.txt), [S5 overlay](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t215-s5-startup-image-direct-provider-overlay-001.md.txt), [S6 causal map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t215-s6-startup-bop-sequence-causal-map-001.md.txt), and commit `a120be29`.
 

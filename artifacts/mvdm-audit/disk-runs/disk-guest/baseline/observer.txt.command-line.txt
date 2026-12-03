@@ -1,1 +1,0 @@
-O:\tmp\n170/system32/run16.exe --wait O:\tmp\n170\tests/E30.PIF

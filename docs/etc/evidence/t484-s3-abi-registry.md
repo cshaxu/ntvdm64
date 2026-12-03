@@ -28,7 +28,7 @@ outputs and both x64 rejection2 checks. Eleven raw host/22 published hashes
 match the manifest. Existing publication verified, not republished. The first
 failed attempt is retained, not counted as passing or as a production failure.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-abi-registry/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-abi-registry/result.json)
 records attempts, provider/object identities and cache results. Raw:
 build/t484-s3-abi-registry. Inventory218 complete/137 remaining of355.
 Next B0189. S3 retrospective review, B0166/B0169 reconciliation and S4/S5

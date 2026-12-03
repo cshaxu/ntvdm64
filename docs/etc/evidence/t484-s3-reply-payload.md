@@ -23,7 +23,7 @@ Cached full host build, hash/mtime-stable output and x64 rejection2 pass.
 Eleven raw host and22 published hashes match the manifest. Existing publication
 verified, not republished.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-reply-payload/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-reply-payload/result.json)
 records validation/cache and complete case reports. Raw: build/t484-s3-reply-payload.
 Inventory219 complete/136 remaining of355. Next B0190. Its required-root
 identity/failure-atomicity contract is distinct from the migrated reacquisition

@@ -93,7 +93,7 @@ removed mechanism needs final-code verification, not just a shorter implementati
 
 T483 S14 P161/P163 removed eight artificial COMMAND/control handoffs; one
 Console cleanup handoff remains with an actual thread-transfer requirement.
-[Evidence](../../artifacts/mvdm-audit/t483-c-layer-dependencies/s14-control-callbacks.md).
+[Evidence](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-c-layer-dependencies/s14-control-callbacks.md.txt).
 Do not reclassify these as outstanding; the wider inventory remains queued.
 
 ## Source audit completed — 2026-12-01

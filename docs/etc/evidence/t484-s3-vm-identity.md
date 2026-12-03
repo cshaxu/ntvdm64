@@ -28,6 +28,6 @@ require recopy. Both inventory rows remain pending because per-installation
 binary-field filling and the shared runtime/staging producers are still under
 reconciliation; assembly migration is not complete-chain migration.
 
-[Matrix and adjacent receipts](../../../artifacts/build-migration/t484/s3-vm-identity/verification.json)
+[Matrix and adjacent receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-vm-identity/verification.json)
 record actual process/result evidence. The containing commit delivers P38;
 S3 and the subsequent S4/S5 acceptance remain incomplete.

@@ -440,6 +440,6 @@ remain explicitly unverified rather than inferred correct from compilation.
 ## Historical Status Ledger
 
 The pre-compaction ledger remains in the
-[archived status snapshot](../../../artifacts/documentation-archive/20260910/etc/evidence/status-ledgers/status-ledger-snapshot-20260910.md).
+[archived status snapshot](../../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/status-ledgers/status-ledger-snapshot-20260910.md.txt).
 It is historical evidence, not current authority. Closed-task detail belongs
 in history; candidate plans remain in their linked proposals.

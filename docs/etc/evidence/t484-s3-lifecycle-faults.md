@@ -20,7 +20,7 @@ argument validation confirms these flags cannot select remaining old modes.
 The final runner repeats both after cleanup; its recorded result, not the
 earlier candidate, controls delivery. Existing compiler/import warnings remain.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-lifecycle-faults/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-lifecycle-faults/result.json)
 records actual process results. Raw evidence: build/t484-s3-lifecycle-faults.
 No production/mirror/original guest changes. B0195 remains partial:28 normal
 native entries, one consolidated alias, dialog-lifecycle and seven other public

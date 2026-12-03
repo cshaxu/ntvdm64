@@ -1,1 +1,0 @@
-GFI_OBJECT_CONTRACT checks=433 failures=0 callbacks=8

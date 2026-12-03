@@ -16,6 +16,6 @@ No BOP semantics, host policy, Bochs code or synthetic startup bytes were
 added.  The broader DEM fixture now reaches a distinct current-directory
 failure, which belongs to the subsequently admitted host-context package.
 
-Evidence: [S1 state map](../../artifacts/documentation-archive/20260910/etc/research/t209-s1-boot-namespace-configuration-construction-map-001.md)
-and [S2 closure](../../artifacts/documentation-archive/20260910/etc/research/t209-s2-boot-namespace-configuration-construction-closure-001.md).
+Evidence: [S1 state map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t209-s1-boot-namespace-configuration-construction-map-001.md.txt)
+and [S2 closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t209-s2-boot-namespace-configuration-construction-closure-001.md.txt).
 

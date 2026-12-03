@@ -29,4 +29,4 @@ and11 raw/22 publication-copy identity checks. No production/mirror/guest change
 no republication and no new Full runtime claim. S3/S4/S5 remain open.
 
 Raw evidence: build/t484-s3-basesrv-audits.
-[Receipt](../../../artifacts/build-migration/t484/s3-basesrv-audits/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-basesrv-audits/result.json).

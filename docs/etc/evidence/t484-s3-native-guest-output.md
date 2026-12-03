@@ -24,5 +24,5 @@ review. Moving its compiler invocation is not whole-chain completion. The
 batch's cached host build and publication identity checks are recorded alongside
 the comparison; unchanged product hashes require no recopy.
 
-[Comparison and adjacent receipts](../../../artifacts/build-migration/t484/s3-native-guest-output/comparison.json)
+[Comparison and adjacent receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-native-guest-output/comparison.json)
 retain the measured outputs. S3 remains active; S4 and S5 remain incomplete.

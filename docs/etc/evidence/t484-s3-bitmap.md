@@ -25,7 +25,7 @@ hashes/mtimes, synthetic input identity, x64 rejection2,11 raw host hashes
 and22 published-copy hashes. Product bytes unchanged; existing dual
 publication was verified. This is not real Win16 callback/guest acceptance.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-bitmap/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-bitmap/result.json)
 include first failure and corrected verification; raw evidence remains
 build/t484-s3-bitmap. One inventory entry completes:193 complete/162 remaining
 of355. The removed helper and retained registration audit are outside that

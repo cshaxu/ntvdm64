@@ -2,7 +2,7 @@
 
 ## Scope and provenance
 
-The owner directed the entire shared-ownership worktree range onto main while preserving commit history. All 51 commits from common ancestor `09b58f5c646cbcbf797748c45f32833a28a48b1d` to sibling head `5ccff9f0d216295ad390b795e4c43c5db7f7b0c1` were applied in order on the T473 closure baseline. The [delivery record](../../../artifacts/mvdm-audit/t474-shared-integration-delivery.json) maps each source commit to its applied commit and records hashes. No guest source or image was changed or rebuilt.
+The owner directed the entire shared-ownership worktree range onto main while preserving commit history. All 51 commits from common ancestor `09b58f5c646cbcbf797748c45f32833a28a48b1d` to sibling head `5ccff9f0d216295ad390b795e4c43c5db7f7b0c1` were applied in order on the T473 closure baseline. The [delivery record](../../../docs/etc/evidence/historical-audits/mvdm-audit/t474-shared-integration-delivery.json) maps each source commit to its applied commit and records hashes. No guest source or image was changed or rebuilt.
 
 Conflicting `docs/` files used the sibling side and conflicting `assets/` used the existing side, as directed. The single source conflict retained the shared WOW page-domain header and main's original `#line`; the mirror divergence register retained both sides. Later the queued mirror-conditional candidate and this active packet were reconciled into the sibling documentation, retaining the owner's task handoff. A temporarily mixed asset tree was returned to the prior coherent package before testing and then replaced only with the fully verified candidate.
 

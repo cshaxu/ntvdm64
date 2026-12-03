@@ -9,7 +9,7 @@ controlled tests rather than guest transport proof.
 
 The old DDE runner rebuilt fa427360e8d8305b1f9b01b6aa50a08981afc4d0 every time.
 Retire that historical comparison build, retaining the actual evidence in
-artifacts/mvdm-audit/t483-remaining-reaudit/r1384-r1395-partial-review.json and
+docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r1384-r1395-partial-review.json and
 r1396-r1404-conversion32-review.json. Current tests still require all four cases
 per direction and zero errors, including read order and failure cleanup.
 

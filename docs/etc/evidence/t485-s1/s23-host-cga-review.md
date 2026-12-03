@@ -51,7 +51,7 @@ odd/even packed logical bytes into the actual CCPU plane store. Scaled painters
 retain their original packed-view code; no unsupported generalization is made.
 
 Historical independent control in
-artifacts/mvdm-audit/t483-remaining-reaudit/r1015-r1020-nt-cga-review.json
+docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r1015-r1020-nt-cga-review.json
 records54 text cases (40/80/132 columns and nonzero starts): original399 wrong
 cells, adapted0. It explicitly stubs display invalidation, so it is memory
 layout evidence rather than live frontend acceptance. The maintained

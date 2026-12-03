@@ -26,5 +26,5 @@ No original guest, mirror, product or publication change. Cached full host build
 and11 raw/22 published-copy identity checks follow removal. This is not a new
 Full runtime pass. S3/S4/S5 remain open; B0207 is still pending.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-retire-markers/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-retire-markers/result.json).
 Raw evidence: build/t484-s3-retire-markers.

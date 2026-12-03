@@ -319,7 +319,7 @@ The VM COMMAND preparation copies an already captured request and its
 streams before the guest-thread scope ends. It uses the linked original
 COMMAND environment transform and original RTL status conversion. The
 worker executor owns admission and native launch. See the
-[S14 implementation receipt](../../artifacts/mvdm-audit/t483-c-layer-dependencies/s14-command-launch-preparation-owner.json).
+[S14 implementation receipt](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-c-layer-dependencies/s14-command-launch-preparation-owner.json).
 The DOSWOW location registration uses the same table; its session allocation,
 locking, epochs and live CDS resolution remain in the product provider.
 

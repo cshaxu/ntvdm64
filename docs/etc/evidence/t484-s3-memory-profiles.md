@@ -29,7 +29,7 @@ behavior evidence under the owner's no-repeat authorization. Original guest,
 product and mirror sources are untouched. No executable consumers of the two
 retired producers remain.
 
-[Matrix receipt](../../../artifacts/build-migration/t484/s3-memory-profiles/matrix.json)
+[Matrix receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-memory-profiles/matrix.json)
 and adjacent attempt/comparison/build/final receipts record this delivery.
 The containing commit delivers P8. S3 remains active; other test producers,
 S4 publication and S5 clean end-to-end acceptance remain incomplete.

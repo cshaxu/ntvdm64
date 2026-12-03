@@ -34,7 +34,7 @@ changed. Non-error mirror delta:0points/0lines.
   containing S2 P2 commit is this batch's delivery identity.
 
 Compact records are under
-[s2-native-tib](../../../artifacts/build-migration/t484/s2-native-tib/verification-result.json).
+[s2-native-tib](../../../docs/etc/evidence/historical-audits/build-migration/t484/s2-native-tib/verification-result.json).
 Standalone assertions remain PowerShell; they are not build prerequisites.
 The full graph generators and publishing implementation still need migration.
 This P does not close S2. Task-local copies remain bounded under

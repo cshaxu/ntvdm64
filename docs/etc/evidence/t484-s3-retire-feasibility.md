@@ -30,5 +30,5 @@ host build and11 raw/22 published image identity check establish that removing
 these tools leaves the current product inputs/publication unchanged. This is not
 Full runtime acceptance and does not close S3/S4/S5.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-retire-feasibility/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-retire-feasibility/result.json).
 Raw evidence: build/t484-s3-retire-feasibility.

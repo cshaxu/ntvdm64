@@ -124,7 +124,7 @@ by this side conversation.
 
 Initial SHA-256 comparison found 203 differing MVDM host C/H files. Four were
 restored byte-for-byte from `O:/repos.external/OpenNT/base/mvdm`, after checking
-the source against `artifacts/mvdm-audit/frozen-file-reconciliation.csv` and
+the source against `docs/etc/evidence/historical-audits/mvdm-audit/frozen-file-reconciliation.csv` and
 checking that the destination had no unrelated textual edits. All four hashes
 were verified after writing; the scoped `git diff --check` passed.
 

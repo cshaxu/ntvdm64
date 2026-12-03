@@ -21,7 +21,7 @@ negative control pass. All80 current WOW compiler sources pass, and all nine
 private-header injection controls reject. These are compile-dependency/static
 checks, not runtime or Full acceptance.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-thread-wow-audits/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-thread-wow-audits/result.json).
 No production source, graph, guest or publication changed. No rebuild or
 republication claimed. Two dispositions complete:270 of355,85 remain.
 S3 continues at B0242; earlier incomplete cases and S4/S5 remain open.

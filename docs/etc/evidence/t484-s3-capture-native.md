@@ -24,7 +24,7 @@ both actual targets build through the final CMD entry with stable hash/mtime,
 and11 raw host/22 published hashes remain unchanged. No product, mirror,
 guest or assets changed; existing publication verified, not republished.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-capture-native/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-capture-native/result.json)
 contains host identity, observation limits, process receipts and cache hashes.
 Raw logs: build/t484-s3-capture-native. Inventory204 complete/151 remaining
 of355. P101 Idle real-chain and B0169 DLL fixture reconciliation remain open.

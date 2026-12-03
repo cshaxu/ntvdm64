@@ -29,8 +29,8 @@ or the CLI NTVDM product are complete.
   complete DEM, COMMAND, XMS, DPMI, Redirector, Debugger, WOW or machine
   provider recovery.
 
-Evidence: [S31 BOP admission ledger](../../artifacts/documentation-archive/20260910/etc/research/t200-s31-host-integrated-bop-provider-audit-ledger-001.md),
-[unified mutation-profile proposal](../../artifacts/documentation-archive/20260910/etc/research/proposal-unified-host-mutation-capability-profiles-001.md),
+Evidence: [S31 BOP admission ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t200-s31-host-integrated-bop-provider-audit-ledger-001.md.txt),
+[unified mutation-profile proposal](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/proposal-unified-host-mutation-capability-profiles-001.md.txt),
 and `tools/governance/Export-T200S31BopSourceInventory.ps1`.
 
 ## Replan
@@ -213,7 +213,7 @@ selector-blind mantle publication path. An initialized minimal CPU5 machine
 applied and read back the copied ranges; a later invalid range was rejected
 before any earlier write. No guest instruction ran.
 
-Evidence: [T200 S21 publication closure](../../artifacts/documentation-archive/20260910/etc/research/t200-s21-initial-state-publication-closure-001.md).
+Evidence: [T200 S21 publication closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t200-s21-initial-state-publication-closure-001.md.txt).
 
 
 ## m0-t200-s22-closure-20260814.md
@@ -226,7 +226,7 @@ state, captures the preserved range, writes NTIO, restores the range, and
 cleans up twice in a source-built x64 `/MT` fixture. No CPU loop or guest
 instruction ran.
 
-Evidence: [T200 S22 machine-stage closure](../../artifacts/documentation-archive/20260910/etc/research/t200-s22-native-engine-machine-stage-closure-001.md).
+Evidence: [T200 S22 machine-stage closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t200-s22-native-engine-machine-stage-closure-001.md.txt).
 
 
 ## m0-t200-s23-closure-20260814.md
@@ -238,7 +238,7 @@ real-mode CS:IP record. `0070:0000` is observed after arming; invalid EIP is
 rejected without mutation. The engine performs the stage and reset twice with
 no CPU loop or guest instruction.
 
-Evidence: [T200 S23 real-mode entry arming closure](../../artifacts/documentation-archive/20260910/etc/research/t200-s23-real-mode-entry-arming-closure-001.md).
+Evidence: [T200 S23 real-mode entry arming closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t200-s23-real-mode-entry-arming-closure-001.md.txt).
 
 
 ## m0-t200-s24-closure-20260814.md
@@ -250,7 +250,7 @@ returns typed budget or controlled-stop results. The first source-built
 profile entered this engine lifecycle twice and both runs ended in controlled
 stop without raw #UD or unbounded execution.
 
-Evidence: [T200 S24 bounded native execution closure](../../artifacts/documentation-archive/20260910/etc/research/t200-s24-bounded-native-execution-closure-001.md).
+Evidence: [T200 S24 bounded native execution closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t200-s24-bounded-native-execution-closure-001.md.txt).
 
 
 ## m0-t200-s25-closure-20260814.md
@@ -273,7 +273,7 @@ the same controlled terminal.
 
 ## Evidence
 
-- [S25 observation](../../artifacts/documentation-archive/20260910/etc/research/t200-s25-first-controlled-terminal-observation-001.md)
+- [S25 observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t200-s25-first-controlled-terminal-observation-001.md.txt)
 - `artifacts/build/t200-s25-current-composition-r1/`
 - `artifacts/build/t200-s25-terminal-observation-r1/`
 
@@ -306,7 +306,7 @@ One fresh bounded native engine run again reaches the expected controlled
 
 ## Evidence
 
-- [lifecycle reconciliation](../../artifacts/documentation-archive/20260910/etc/research/t200-s26-command-initial-lifecycle-reconciliation-001.md)
+- [lifecycle reconciliation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t200-s26-command-initial-lifecycle-reconciliation-001.md.txt)
 - `artifacts/build/t200-s26-command-package-r1/`
 - `artifacts/build/t200-s26-command-lifecycle-r2/`
 - `artifacts/build/t200-s26-current-composition-r1/`
@@ -337,7 +337,7 @@ The current source-built native CLI run passed with controlled terminal `5/1`.
 
 ## Evidence
 
-- [native handoff evidence](../../artifacts/documentation-archive/20260910/etc/research/t200-s27-native-cli-engine-handoff-001.md)
+- [native handoff evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t200-s27-native-cli-engine-handoff-001.md.txt)
 - `artifacts/build/t200-s27-native-cli-r3/`
 
 

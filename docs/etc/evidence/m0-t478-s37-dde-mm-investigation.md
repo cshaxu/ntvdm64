@@ -41,7 +41,7 @@ build/t478-s37/ddeml-init and ddeml-register. Both exit0.
   pass. Earlier W31 registration failures cannot be declared repaired by a
   different binary profile passing these API returns.
 
-[Progress receipt](../../../artifacts/mvdm-audit/shard-2/ddeml-s37-progress.json)
+[Progress receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-2/ddeml-s37-progress.json)
 freezes actual results and hashes. The direct SELF_CALLBACK_CONTROL variant
 already present in the probe was started as supervisor30260 in
 build/t478-s37/ddeml-self-register to distinguish callback entry/probe behavior
@@ -459,7 +459,7 @@ addresses when attributing x86 context. No debugger run is acceptance evidence.
 Publication supervisor25192 copies/hash-verifies all ten images and the
 manifest into this worktree assets/release. Package:
 77579397-8a7e-4d07-add4-9a0e3e2404ac. Prior release is retained in
-build/t478-s37/release-before-p2. [Frozen results](../../../artifacts/mvdm-audit/shard-2/ddeml-winmm-s37-results.json)
+build/t478-s37/release-before-p2. [Frozen results](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-2/ddeml-winmm-s37-results.json)
 contain package hashes, focused receipts, Full timing and diagnosis hashes.
 No O:/winnt write or push. Governance and final staged review precede the
 local P2 delivery; S38/finding48 follows under continuous authorization.

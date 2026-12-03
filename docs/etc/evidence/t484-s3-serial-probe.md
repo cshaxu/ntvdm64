@@ -13,7 +13,7 @@ output timestamp. Five invalid masks and the x64 selector are rejected with2.
 The edited PowerShell runner parses. The new parameter is accepted only for
 serial-discovery; existing fixture entries retain their two-argument contract.
 
-[Verification](../../../artifacts/build-migration/t484/s3-serial-probe/verification.json)
+[Verification](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-serial-probe/verification.json)
 records hashes, owned process and actual outcome. Cached full host build,
 11 raw product identities,22 publication hashes and documentation governance
 are separately recorded. No product or original guest code changes.

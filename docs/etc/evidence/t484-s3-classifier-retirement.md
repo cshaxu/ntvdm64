@@ -24,5 +24,5 @@ changes, no republication and no Full runtime claim. B0219's distinct resource
 attachment behavior is not retired or marked complete by this decision.
 
 Raw evidence: build/t484-s3-classifier-retirement.
-[Receipt](../../../artifacts/build-migration/t484/s3-classifier-retirement/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-classifier-retirement/result.json).
 S3/S4/S5 remain open.

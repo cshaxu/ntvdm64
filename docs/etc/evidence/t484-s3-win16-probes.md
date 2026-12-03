@@ -13,7 +13,7 @@ All nine match the former direct NASM commands byte for byte. The second build
 reports no work and preserves every output timestamp. Both edited runners parse.
 Existing selection precedence is retained, including LoadOnly before NoTimer.
 
-[Variant verification](../../../artifacts/build-migration/t484/s3-win16-probes/verification.json)
+[Variant verification](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-win16-probes/verification.json)
 records exact hashes and the owned run. No new guest runtime pass is claimed;
 identical probe bytes reuse existing runtime coverage under the owner's
 no-repeat authorization. Cached full host build,11 raw identities,22 published

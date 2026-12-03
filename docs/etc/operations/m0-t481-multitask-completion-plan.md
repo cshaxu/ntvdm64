@@ -229,7 +229,7 @@ after the request but before grant and true after grant. This adds no state.
 Full034 is still exercising the previously built candidate and cannot qualify
 this refinement; after its process finishes, rebuild and rerun applicable gates.
 Selected failure/passing receipts are preserved with hashes in
-[artifacts/t481-s2](../../../artifacts/t481-s2/receipts.json).
+[docs/etc/evidence/historical-audits/t481-s2](../../../docs/etc/evidence/historical-audits/t481-s2/receipts.json).
 
 ## Refined ownership validation039/040
 
@@ -283,7 +283,7 @@ implement the retained input ownership/conversion, not mirror algorithms.
 P1 is committed/pushed at a7024b666. A post-commit blob audit finds34 of36
 raw evidence files were newline-normalized by inherited core.autocrlf behavior;
 their retained build-source bytes still match every recorded hash. A follow-up
-evidence-only P pins artifacts/t481-s2 to -text and restores those exact bytes,
+evidence-only P pins docs/etc/evidence/historical-audits/t481-s2 to -text and restores those exact bytes,
 then verifies each staged blob against the manifest. No source or product image
 changes and no runtime-test repetition are involved.
 
@@ -584,7 +584,7 @@ before changing runtime. Evidence: build/t481-s3/prompt025/trace.txt and guest
 copy O:/tmp/m481p25. All prompt013..025 failures remain non-passes; the successful
 standalone timer control022 and physical keyboard019 are separate calibrations.
 
-Prompt031 calibration passes (receipt: artifacts/t481-s3/prompt031.json).
+Prompt031 calibration passes (receipt: docs/etc/evidence/historical-audits/t481-s3/prompt031.json).
 The independently authored diagnostic observer chains INT21 unchanged and
 records actual AH0A line-read entry. Both VM identities reach this entry before
 the controller targets either prompt. Key make and release are separately
@@ -681,7 +681,7 @@ mouse, save/isolation and reverse completion remain open.
 Full047 subsequently exited 0: all 16 Full gates passed. Formal editor049
 (PID19580) also exited 0 with distinct VM menu assertions, two completions and
 normal Windows exit. Exact input/result hashes are retained in
-`artifacts/t481-s3/editor049-full047.json`. This qualifies the bounded Alt
+`docs/etc/evidence/historical-audits/t481-s3/editor049-full047.json`. This qualifies the bounded Alt
 repair, not remaining mouse/save/DOSONLY1 acceptance.
 
 Publication051 passed: complete11 package b3ea681a-18f4-490b-960c-b1acd249eeba
@@ -701,7 +701,7 @@ and B.TXT contain exactly aaa and bbb after trimming their editor-specific
 line endings. The guest controller types through the original keyboard path;
 no file content is injected by the host. Menus remain in distinct VM frames.
 The tests use the published P2 product sources plus diagnostic host observation;
-no new production source changed. Receipts: artifacts/t481-s3/editor052.json
+no new production source changed. Receipts: docs/etc/evidence/historical-audits/t481-s3/editor052.json
 and editor053.json. These do not qualify mouse input or DOSONLY1 editors.
 
 ### S3 DOSONLY1 editor qualification
@@ -836,7 +836,7 @@ the corrected adapter works. Evidence: artifacts/t481-s3/mouse-vmd079-080.json.
 Superseding ABI correction: mechanical parsing of the original MS-DOS6 VMM
 Client_Reg_Struc gives Client_ES=56, Client_DS=60, Client_ESI=4. Thus retail
 VMD object2 00EE/00F5 requests DS:SI, NOT ES:DI or ES:SI. Both previous manual
-interpretations were wrong. artifacts/t481-s3/vmm-client-offsets.json records
+interpretations were wrong. docs/etc/evidence/historical-audits/t481-s3/vmm-client-offsets.json records
 the computed layout. The independent diagnostic bridge now returns DS:SI.
 Editor081/082 window enumeration and the read-only private-desktop capture
 show actual Prompt probe A/B minimized windows, not missing Windows startup.
@@ -907,7 +907,7 @@ both pass. mvdm_vm_io_mouse accepts absolute Console mouse records through the
 same enqueue lock, capacity, invalidation and readiness transition as keyboard.
 No new queue or lifecycle owner. Existing arbitrary valid keyboard batch size
 is preserved. Added tests prove mouse fields, queue isolation and invalid
-coordinate rejection; artifacts/t481-s3/mouse-io089.json records exact hashes.
+coordinate rejection; docs/etc/evidence/historical-audits/t481-s3/mouse-io089.json records exact hashes.
 This entry has no production caller yet and is not end-to-end acceptance.
 
 Source audit found the smaller guest integration seam: original mouse_io.c
@@ -1085,7 +1085,7 @@ Editor135 records each click separately instead of overwriting MOUSE.BIN.
 Editor135 reverse order passed again. Four separate receipts prove exact
 USER target/actual coordinates and zero scroll for each click; original VM
 callbacks deliver DOS4,0/4,9 and native4,0/4,7. No product edit since129.
-Evidence: artifacts/t481-s3/editor134.json and editor135.json. Preserve132
+Evidence: docs/etc/evidence/historical-audits/t481-s3/editor134.json and editor135.json. Preserve132
 as unresolved failure, not a proved product regression or waived gate.
 Test reporting now derives mouseExitVerified from the executed mouse branch.
 
@@ -1095,7 +1095,7 @@ from current x86 cached graph. Editor138 passes: actual NTSRV snapshot while
 guest EDIT is ready contains exactly one NTCON and one DOS worker carrying
 WIN386.PIF, with no VM frontend/native task/extra worker. Full-run BOP11
 admissions remain zero; guest mouse EDIT, native rejection and normal exit
-pass. artifacts/t481-s3/editor138.json seals registry and runtime evidence.
+pass. docs/etc/evidence/historical-audits/t481-s3/editor138.json seals registry and runtime evidence.
 Cached139 full product/shared-unit build is running; not yet qualification.
 
 Cached139 completed exit0: complete x86/x64 product build and shared tests
@@ -1127,7 +1127,7 @@ Publication150 completed with exit0 after governance149. All eleven host
 images and the manifest match at assets/release and O:/winnt/system32.
 NTVDM64.386, INSIGNIA.386 and addon-manifest.json publish only to assets/release.
 Original guest source/media and O:/w31 configuration are unchanged. Exact
-publication evidence is artifacts/t481-s3/publication150.json; reviewed
+publication evidence is docs/etc/evidence/historical-audits/t481-s3/publication150.json; reviewed
 commit/push are still pending. This is not whole-S3 closure.
 
 ### S3 production I/O call witness153
@@ -1201,7 +1201,7 @@ possible VM title interface is absent; no external implementation was imported.
 
 Qualification162-163 completes exit0. Actual requests16/24/25 all return0,
 contrasted with155 status50; both editors exit by mouse and Windows exits
-normally. artifacts/t481-s3/title163.json seals the positive/negative comparison
+normally. docs/etc/evidence/historical-audits/t481-s3/title163.json seals the positive/negative comparison
 and native title control. Candidate remains unpublished pending remaining
 review/qualification; layout and clip remain explicit unresolved operations.
 
@@ -1220,7 +1220,7 @@ layer to separate basic nested MEM from deeper chain failure. No default
 publication changed; neither failure has an established root cause yet.
 Control165 completed exit0: both concurrent VM chains execute MEM, receive its
 actual output, finish all320 callback checks and exit Windows normally.
-artifacts/t481-s3/nested165.json seals the results. This narrows investigation
+docs/etc/evidence/historical-audits/t481-s3/nested165.json seals the results. This narrows investigation
 to the deeper164 chain; it does not establish causality or waive its failure.
 The164 timeout snapshot retained one native CMD and nested NTVDM worker.
 
@@ -1347,7 +1347,7 @@ as the cause of texit.
 Nested191 and192 pass both guest VM chains, MEM output,320 callback assertions
 and normal Win3.1 exit. These runs precede the separate DIV-317 predicate fix;
 the combined candidate still requires current-package acceptance. Evidence:
-artifacts/t481-s3/reset189.json, nested191.json and repeat193.json. Cached194
+docs/etc/evidence/historical-audits/t481-s3/reset189.json, nested191.json and repeat193.json. Cached194
 and dependent Full196 are the combined candidate delivery qualification.
 This is a bounded P repair, not completion of the remaining S3 operation,
 geometry/font/codepage, redirection/cancellation or later Win95 obligations.
@@ -1401,7 +1401,7 @@ before counting this case; broader nested cancellation remains separate.
 
 Service-loss206 and console-close207 passed real held native tasks in two
 Win3.1 VMs using the S2 proven runner on final package197. Evidence
-artifacts/t481-s3/lifecycle206.json distinguishes forced retirement from normal
+docs/etc/evidence/historical-audits/t481-s3/lifecycle206.json distinguishes forced retirement from normal
 exit. Neither modifies the original installation or production sources.
 
 The test-only continuation adds a NestedRedirect mode requiring ReentrantCommand.
@@ -1425,7 +1425,7 @@ VIDEOFONT values before application. Product implementation is unchanged.
 Original ega_char_gen in base/video/ega_vide.c distinguishes1100 load-only
 from1110 load+recalc_text(height); use this original mechanism if row-changing
 font application proves necessary, rather than authoring duplicate VGA logic.
-Evidence artifacts/t481-s3/grid213.json; PID22968 owns the diagnostic sequence.
+Evidence docs/etc/evidence/historical-audits/t481-s3/grid213.json; PID22968 owns the diagnostic sequence.
 
 ### S3 guest grid correction and qualification224--228
 
@@ -1446,7 +1446,7 @@ command's environment segment. Preserving ES fixes the test. Grid224 and
 reverse-order grid226 both pass the actual A80x60/font8 and B80x25/font16
 preservation, native08/AH0/AH1 and0A returns,320 callback checks, normal Windows
 exit and unchanged original installation. This supersedes the initial fixed
-50-row assumption. Evidence: artifacts/t481-s3/grid224.json and run logs.
+50-row assumption. Evidence: docs/etc/evidence/historical-audits/t481-s3/grid224.json and run logs.
 
 Qualification225 (PID19480) runs cached225, Full227 and native228 serially.
 No new release is claimed until their terminal receipts are inspected.
@@ -1538,7 +1538,7 @@ compare all16 text DAC entries and attribute mappings after each real native
 continuation. Both pass three font and three palette comparisons per VM,
 320 callbacks and normal Windows exit, preserving original installation bytes.
 The existing plane-reader is shared; each read restores registers and latches.
-Evidence: artifacts/t481-s3/palette255.json supersedes the narrower font253
+Evidence: docs/etc/evidence/historical-audits/t481-s3/palette255.json supersedes the narrower font253
 result without erasing it. No product/mirror/addon source changes.
 
 This is a test-only P7: production cached231, Full24516/16 and publication248
@@ -1584,7 +1584,7 @@ Final275 verifies source review268, all11 candidate hashes and equality of
 NTVWM build input with the actual Win3.1-tested package261. Governance276
 passed. Publication277 deploys the entire tested r273 package to both release
 destinations with matching hashes; unchanged authored addons remain assets-only.
-Evidence: artifacts/t481-s3/final275.json, qualification273.json,
+Evidence: docs/etc/evidence/historical-audits/t481-s3/final275.json, qualification273.json,
 handoff272.json, handoff274.json and publication277.json. This is bounded
 CP850 presentation delivery, not proof of original DOS codepage switching,
 DBCS or whole-S3 completion. Remaining scope stays in the sequential plan.
@@ -1634,7 +1634,7 @@ not the unrelated scan-doubling bit in CRTC9.
 Candidate293 builds. Actual294(A-first) and295(B-first) pass the strict50-row
 assertion, three font/palette comparisons in each VM,320 callback checks,
 normal Windows exit and original guest identity. Virtual VDE remains399.
-Evidence: artifacts/t481-s3/scanline285.json, scanline288.json,
+Evidence: docs/etc/evidence/historical-audits/t481-s3/scanline285.json, scanline288.json,
 scanline290.json, scanline292.json and scanline294.json. Cached296 production
 qualification is ongoing. No candidate default publication or S3 closure is
 claimed. Native-requested resize remains distinct from these guest-owned
@@ -1679,7 +1679,7 @@ insignia.386, mirror source or protocol layout changes. No new wait/transport.
 not a passing run. After correcting that probe,315/316 pass native80x50 in both
 completion orders;317 passes25->50->25 with actual row/font and cell assertions,
 320 callback checks and normal Windows exit. Original installation unchanged.
-Evidence: artifacts/t481-s3/resize316.json and resize317.json. Region311 unit
+Evidence: docs/etc/evidence/historical-audits/t481-s3/resize316.json and resize317.json. Region311 unit
 and Native312 protocol fixtures are separate evidence, not guest substitutes.
 
 Mouse source trace uses the existing original INT33 text8x8/16x8 coordinate
@@ -1697,7 +1697,7 @@ review and P11 commit/push remain pending.
 
 Qualification320 completes exit0: Full32016/16, editor321/322 save and guest
 mouse Exit in both orders, production323 all four mode/DOSONLY startup and
-normal-exit cases pass. Evidence: artifacts/t481-s3/full320.json, editor322.json
+normal-exit cases pass. Evidence: docs/etc/evidence/historical-audits/t481-s3/full320.json, editor322.json
 and review324.json. Complete publication and P11 commit/push remain pending.
 
 P11 publication326 completed: all11 tested host images and manifest match at
@@ -1711,7 +1711,7 @@ distinct glyph65 bytes in each VM, actual VGA reads prove installation and
 three complete glyph/palette comparisons per VM preserve them across commands
 and guest grid switching;320 callbacks and normal Windows exit per run.
 Custom328's1100 stale-geometry test assumption is retained as a failed control.
-Evidence: artifacts/t481-s3/custom328.json and custom330.json. Production
+Evidence: docs/etc/evidence/historical-audits/t481-s3/custom328.json and custom330.json. Production
 source/addons unchanged; publication326 all11 hashes still match both targets.
 Full320 is reused by unchanged-input identity. Native font replacement/DBCS
 and remaining S3/S4/S5 are not qualified by this test.
@@ -1721,7 +1721,7 @@ and remaining S3/S4/S5 are not qualified by this test.
 Original cmdconf.c removes user COUNTRY entries and synthesizes country and
 GetOEMCP; authored command_directory reads resulting DOS6601. The isolated
 CP850 CONFIG attempt332/333 therefore sees437 before native command and fails.
-Retain artifacts/t481-s3/codepage333.json; no product defect or CP850 acceptance
+Retain docs/etc/evidence/historical-audits/t481-s3/codepage333.json; no product defect or CP850 acceptance
 is inferred. Native fixture259's CP850 proof remains a separate peer case.
 
 Actual334 validates DOS437 and Unicode cent cell2f9b in both VMs,320 callbacks
@@ -1975,7 +1975,7 @@ causally supported repair direction for this test, not an accepted final
 design: the fixed diagnostic address is not production-safe, and first-use
 host =drive synchronization, other drives, variable DOS layouts, VM
 creation/retirement, setup failure and Windows modes remain unproved.
-Evidence artifacts/t481-s3/directory409.json; candidate is not published.
+Evidence docs/etc/evidence/historical-audits/t481-s3/directory409.json; candidate is not published.
 Directory410 is a disposable test-only insignia.386 derived from407. During
 Device_Init it tries original DOS AH52 through VMM nested V86 execution,
 computes the diagnostic NetCDS address from returned ES plus map offset13f3,
@@ -2139,7 +2139,7 @@ Font516/517 target the historical virtual writer at bank1 offset4096: immediatel
 
 Font527 shows that changing both banks to the same alternate byte pattern also aborts before guest witness output; bank inequality alone is therefore not established as the cause. Font528/529/531/532 test-only instrumentation sees bank0 helper enter and copy completely, bank1 data copy and VMM Simulate_Far_Call return, and identical helper code bytes at both calls; the second helper entry is not seen before VM retirement. The exact VMM client frame and effects of instrumentation on flags/scheduling remain unproved. Candidate522 remains unqualified. Evidence artifacts/t481-s3/font532.json.
 
-Font534/539 resolve the tested bank defect with the original VMM CX:EDX Simulate_Far_Call contract (historical helper had incorrectly supplied the target in EAX). Guest client EIP 0010 had confirmed the wrong target; correct offset 2000 enters the helper irrespective of glyph data. Apply BIOS 1103 font selection before virtual writes so subsequent bank mappings retain them; keep geometry validation. Formal VIDEO_DISTINCT_FONTS regression uses different bank data in each VM: A=3c/5a, B=66/a5, all glyph rows through offset8175, 320 callbacks and normal Windows exit. Original guest untouched. Source is integrated in NTVDM64.386, build538 is byte-identical to passing candidate534. EDIT.EXE/EDIT.COM both orders and DOSONLY1 pass editors535-537. Evidence artifacts/t481-s3/font539.json; geometry and Win95 still pending.
+Font534/539 resolve the tested bank defect with the original VMM CX:EDX Simulate_Far_Call contract (historical helper had incorrectly supplied the target in EAX). Guest client EIP 0010 had confirmed the wrong target; correct offset 2000 enters the helper irrespective of glyph data. Apply BIOS 1103 font selection before virtual writes so subsequent bank mappings retain them; keep geometry validation. Formal VIDEO_DISTINCT_FONTS regression uses different bank data in each VM: A=3c/5a, B=66/a5, all glyph rows through offset8175, 320 callbacks and normal Windows exit. Original guest untouched. Source is integrated in NTVDM64.386, build538 is byte-identical to passing candidate534. EDIT.EXE/EDIT.COM both orders and DOSONLY1 pass editors535-537. Evidence docs/etc/evidence/historical-audits/t481-s3/font539.json; geometry and Win95 still pending.
 
 Resize540/543/547: the 80x50 visible-console witness fails before handing the requested geometry to the guest. A test-only diagnostic of the native fixture identifies SetConsoleWindowInfo returning ERROR_INVALID_PARAMETER (87); GetLargestConsoleWindowSize reports 106x31, with an 80x50 backing buffer. The previous driver reproduces the same failure, so this does not establish a regression in the new font driver. The Windows 3.1 desktop reached normal exit. Actual visible 80x50 guest handoff remains unverified on this desktop. The test harness now retains the process-scoped PowerShell execution policy when sanitizing its environment, so it can run its nested integration script under the documented per-process policy.
 Resize548 uses the same current driver and isolated package with an 80x50 backing buffer and a 25-row visible window supported by the actual host. Both DOS VMs complete native 54:08/54:0A continuation, 320 identity/stack/register/flags checks and Win3.1 normal exit; original installation bytes remain unchanged. This verifies the supported geometry, not the unavailable 50-row-visible path.
@@ -2148,7 +2148,7 @@ Win95555/556 correct the old Win95 harness for the current DOS identity witness:
 Win95557 observes complete VMM status 0x2 (background) while the driver waiting flag is set; no 0x400 bit was observed. Win95558 tests a separate observable-order contract: B verifies A has not produced its completion before the signal; A then completes, both counted waits, cross-VM order and PIC notification checks pass. It does not assert the kernel blocked bit or replace the Win3.1 0x401 test. The same test-only fixture is now in dos-identity.asm under WIN95_ORDERED_PROOF; its compiled bytes match the passing witness SHA-256. Win95 observer exits with code 1, so a normal guest shutdown and real Win95 command I/O remain unproved.
 Win95559/561 attempt the existing two-VM REAL_COMMAND witness under Win95 using the Win3.1 diagnostic host. They time out before a command-submission event or result files. Win95562 removes diagnostic-only guest BOP markers and still times out; Win95563 uses guest DOS file stage markers and neither VM writes its entry marker. Win95564 repeats the same fixture under the historical host and VxD and has the same missing markers; original installation remains unchanged. This demonstrates the present fixture/setup has no validated Win95 command coverage and does not establish a regression in the candidate. No normal Win95 exit or real command I/O is claimed; the failure is not reclassified as a product success.
 Win95566/568/569 padding controls show a 3033-byte DOS witness was blocked by Win95 conventional-memory configuration; 2048- and 2049-byte controls pass, so no 2048-byte threshold is asserted. The Win95 guest window displayed an insufficient conventional memory dialog. Win95573 sets 128 KiB minimum and 640 KiB maximum in both standard and Win386 sections of the test PIF, checks the PIF checksum, and both guest batches reach their DONE markers; their native stdout files remain empty. A temporary PowerShell assertion mistakenly treated null content as passing; that PASS is invalid. Win95574 fixes the assertion and fails. Win95575 shows the exact guest message "Incorrect DOS version" when invoking the native command. The OpenNT COMMAND.COM binary contains that message and its original init.asm requires an exact INT 21h GET_VERSION match, but the actual emitting image has not been identified; do not assert this as the cause of the empty output yet. The native command path has not been proved on Win95, and original installation files remain unchanged.
-Candidate579 publishes the eleven-image package549 and its exact manifest to assets/release and O:/winnt/system32, installs driver538 NTVDM64.386 and insignia479 into O:/w31/PATCH, and records the Win95 VXD separately in addon-manifest.json. All destination hashes were checked after copy; O:/w31/SYSTEM.INI retained its pre-existing hash and addon configuration. Prior files are recoverable under build/t481-s3/publication-backup579. This publication is a user-test candidate, not S3 closure: Win95 real host-command output remains failing/unresolved and the full 50-visible-row path was unavailable on the current host. Evidence artifacts/t481-s3/publication579.json and qualification549.json.
+Candidate579 publishes the eleven-image package549 and its exact manifest to assets/release and O:/winnt/system32, installs driver538 NTVDM64.386 and insignia479 into O:/w31/PATCH, and records the Win95 VXD separately in addon-manifest.json. All destination hashes were checked after copy; O:/w31/SYSTEM.INI retained its pre-existing hash and addon configuration. Prior files are recoverable under build/t481-s3/publication-backup579. This publication is a user-test candidate, not S3 closure: Win95 real host-command output remains failing/unresolved and the full 50-visible-row path was unavailable on the current host. Evidence docs/etc/evidence/historical-audits/t481-s3/publication579.json and qualification549.json.
 Win95581/583 use two real interactive COMMAND.COM prompt VMs, not batch files. With the Win95 test PIF conventional-memory range set to 128-640 KiB, the existing guest input observer opens O:/WINNT/EDIT.EXE and EDIT.COM in distinct VMs, observes both File menus, closes both editors and receives two production command admissions and terminal completions. Formal test/integration/ntvdm64-386/verify-win95-editors.ps1 reproduces this on an isolated copy and checks distinct VM identities and trace; the host is the diagnostic real-command link. The observer process reports result=exited and exit=1, also seen in the earlier historical Win95 baseline; this does not prove normal shutdown. Win95 mouse menu, saved content, 0x400 blocked-state interpretation and exact production-host runtime remain outside this run. Earlier batch-test failure exercises a different COMMAND path and is not evidence that the interactive prompt fails. Artifact artifacts/t481-s3/win95-editors583.json.
 Win95584 records the Win16 controller reaching its ExitWindows request after both editor completions, with no controller fatal or post-return marker; the host observer exits with code 1. Win95585/586 run an independent simple Win95 startup/ExitWindows controller without any project VxD: both the historical and current host packages also exit 1. The code is therefore not introduced by this addon or by the current host relative to that baseline. The historical meaning of exit 1 is still not established, so this is baseline-equivalence evidence rather than a claim that every Win95 shutdown is normal. Original installation hashes remain unchanged.
 Win95587/589 mouse-menu attempts timed out: the Win95 DOS prompt contains a ttyGrab text child and a separate ToolbarWindow child, so the earlier Win3.1 parent-client calculation pointed at the toolbar; the original Win95 Welcome window also covered the target. Win95590 confirms child classes and rectangles. The formal Win95 test now selects the actual ttyGrab child and can close only an explicitly specified welcome title in the isolated guest copy. Win95592 and the formal repeat Win95593 pass two distinct prompt VMs, native and DOS editors, five guest mouse target receipts, both mouse-menu exits, saved contents aaa/bbb and two terminal completions. Win95593 uses driver538 and the diagnostic real-command host; original Win95 installation is byte-identical. Observer exit 1 matches both no-addon baseline controls; its original meaning remains unproved. Evidence artifacts/t481-s3/win95-editors593.json.
@@ -2176,11 +2176,11 @@ VMM 0x400 bit is a coverage boundary until its Win95 semantics is established;
 ordered completion was independently verified. No broad new functionality is
 admitted by these investigations.
 
-S4 reuse001 uses the production candidate with a fresh isolated package identity: two concurrent Win95 VMs complete 320 callbacks; a third actually reuses an old VM handle with a new generation, rejects both stale wakes and consumes the new completion. Init002 injects a failure after IRQ reservation using a diagnostic host; the real guest closes its bridge and the host reacquires/releases the same IRQ and EOI hook. Editor003 reruns the shared fixture with keyboard, mouse menus and both saved contents. Original Win95 installation hashes remain unchanged. The Win95 observer exits with code 1; none of these runs proves normal shutdown or the VMM blocked-status bit. Evidence: artifacts/t481-s4/reuse001.json, init002.json and editor003.json.
+S4 reuse001 uses the production candidate with a fresh isolated package identity: two concurrent Win95 VMs complete 320 callbacks; a third actually reuses an old VM handle with a new generation, rejects both stale wakes and consumes the new completion. Init002 injects a failure after IRQ reservation using a diagnostic host; the real guest closes its bridge and the host reacquires/releases the same IRQ and EOI hook. Editor003 reruns the shared fixture with keyboard, mouse menus and both saved contents. Original Win95 installation hashes remain unchanged. The Win95 observer exits with code 1; none of these runs proves normal shutdown or the VMM blocked-status bit. Evidence: docs/etc/evidence/historical-audits/t481-s4/reuse001.json, init002.json and editor003.json.
 
 S4 batch-entry source/trace classification: candidate Win95574 has zero diagnostic CmdDispatch service 7 (cmdCheckBinary), service 8 (cmdExec), and zero VM command admission/completion events 11/12; the DOS batches nonetheless reach DONE with empty native stdout. Win95577 records the isolated COMSPEC and its internal echo control succeeds; historical Win95594 also has empty native output. Thus this observed direct Win95 batch path does not exercise the interactive NT COMMAND prompt cmdExec32 entry covered by editor003. It remains an existing observable limitation, with the emitting image and precise root cause unproved; no guest mutation or new dispatch hook is justified by these observations. See artifacts/t481-s4/batch-entry.json.
 
-S4 publication-check rehashes all eleven candidate579 images in both release and O:/winnt/system32, plus both authored W31 drivers in assets/release and O:/w31/PATCH; all match the recorded published hashes. No S4 production sources changed. The Win95 0x400 CB_VM_Status observation is returned to the diagnostic API and is not used to decide semaphore signaling or command wake; actual scheduling uses VMM Wait_Semaphore/Signal_Semaphore and the ordered cross-VM witness, but the Win95 meaning of that bit remains unproved. Evidence: artifacts/t481-s4/publication-check.json and reuse001.json.
+S4 publication-check rehashes all eleven candidate579 images in both release and O:/winnt/system32, plus both authored W31 drivers in assets/release and O:/w31/PATCH; all match the recorded published hashes. No S4 production sources changed. The Win95 0x400 CB_VM_Status observation is returned to the diagnostic API and is not used to decide semaphore signaling or command wake; actual scheduling uses VMM Wait_Semaphore/Signal_Semaphore and the ordered cross-VM witness, but the Win95 meaning of that bit remains unproved. Evidence: docs/etc/evidence/historical-audits/t481-s4/publication-check.json and reuse001.json.
 
 S4 native001 and formal native002 use candidate549 without the diagnostic host interposition, reidentified solely for the isolated test. Two Win95 VMs each execute two native CMD commands through BOP54:08 and verify return values, registers, flags and stack; identity and 320 callbacks pass. This proves the production-host native command admission/completion path, not physical input or the BOP54:0A interactive shell. The original Win95 install is unchanged. Process exit 1 remains baseline-equivalent but not independently classified as normal. The formal test witness is byte-identical to native001 and the ordinary identity witness is unchanged by its marker macro. Evidence: artifacts/t481-s4/native002.json.
 

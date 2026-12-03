@@ -17,7 +17,7 @@ The first run preprocessed successfully but Ninja rejected absolute object
 names. The corrected runner uses normalized graph-relative names and requires
 eight VALID dependency records, rather than accepting a successful empty log.
 
-[Observation result](../../../artifacts/build-migration/t484/s3-ccpu-headers/observation-result.json)
+[Observation result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-ccpu-headers/observation-result.json)
 records the eight selected profiles, output hashes/sizes and unchanged cached
 production inputs. Preprocessing does not type-check or demonstrate runtime
 behavior; those are explicitly outside this observation's claim. No mirror,

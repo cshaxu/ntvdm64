@@ -13,7 +13,7 @@ missing arguments with2. Both edited scripts parse. Runtime assertions, private
 desktop ownership and original guest inputs are unchanged. No new guest runtime
 pass is claimed; equivalent bytes reuse prior coverage under owner authorization.
 
-[Producer verification](../../../artifacts/build-migration/t484/s3-discovery/verification.json)
+[Producer verification](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-discovery/verification.json)
 and adjacent PE comparison retain actual evidence. Cached full host build,
 11 raw image hashes,22 published hashes and documentation governance are recorded
 separately. Product images require no recopy when unchanged.

@@ -206,7 +206,7 @@ already repaired rejection ownership. This remains open and prevents closure.
 
 The six required function bodies match byte-for-byte between pinned OpenNT and
 OpenNT-4.5. Per-edition path, whole-file hash, function range and body hash are
-retained in [the source inventory](../../../artifacts/mvdm-audit/shard-2/ole-descriptor-s38-source-inventory.json).
+retained in [the source inventory](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-2/ole-descriptor-s38-source-inventory.json).
 The mechanically collected call names also include comment text and are only
 a search index; the manually checked boundary below is authoritative.
 
@@ -349,7 +349,7 @@ runner passes24 cases in7.762s; the preserved pre-fix negative control correctly
 fails five. Documentation governance passes with the already documented
 CURRENT size exception. Publication23092 backs up the prior ten images and
 manifest under build/t478-s38/release-before, then verifies all ten worktree
-release hashes against the tested package. The [retained receipt](../../../artifacts/mvdm-audit/shard-2/clipboard-caret-s38-results.json)
+release hashes against the tested package. The [retained receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-2/clipboard-caret-s38-results.json)
 contains the Full rows, focused results, actual provider/image binding and
 published identities. Local P1 includes the complete package and test sources;
 no push or external system publication is authorized.

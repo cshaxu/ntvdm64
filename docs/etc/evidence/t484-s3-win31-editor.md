@@ -28,6 +28,6 @@ need no recopy. Source/config generation and assembly now require only CMD,
 CMake/Ninja and NASM, but B0023 remains pending until its transitive runtime
 matrix and shared staging producers have also been reconciled.
 
-[Matrix and adjacent receipts](../../../artifacts/build-migration/t484/s3-win31-editor/verification.json)
+[Matrix and adjacent receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-win31-editor/verification.json)
 record the owned processes and actual results. The containing commit delivers
 P37. S3 is active; S4 and S5 are not complete.

@@ -12,7 +12,7 @@ Seven historical generators have explicit dispositions:
 | New-T308MonitorControlNinja.ps1 | Same vdm_control source/test pair already migrated in P10. Native system-fixtures supplies its running coverage; no second graph needed. |
 | New-T309OriginalDispatcherNinja.ps1 | Its two dispatcher objects are already in the product graph. No caller or runtime assertion. Retired. |
 
-[Coverage](../../../artifacts/build-migration/t484/s3-abi-cleanup/coverage.json)
+[Coverage](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-abi-cleanup/coverage.json)
 records34 distinct current DEM/COMMAND/DPMI source and object identities.
 The absent-input record distinguishes genuinely missing old inputs from moved
 or currently used files. Historical standalone x64 syntax islands are not
@@ -24,7 +24,7 @@ selection is rejected explicitly. Native vdm_control runs successfully on
 both x86 and x64. Final cached full host build PID13908 passes. All11 raw host
 images and22 dual-publication hashes remain unchanged; package
 d8983d2b-3fe1-4d18-8ea9-64613c84346c therefore needs no redundant copy.
-[Result](../../../artifacts/build-migration/t484/s3-abi-cleanup/result.json)
+[Result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-abi-cleanup/result.json)
 and adjacent build receipt record actual evidence. The containing commit is
 P15 delivery; this is not a Full runtime rerun or S3 closure.
 

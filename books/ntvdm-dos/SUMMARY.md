@@ -8,6 +8,8 @@
 ## Part 1 — Source, Build, and Startup
 
 * [1.1 Source perimeter and build identity](part-1/1.1-source-perimeter.md)
+* [Historical CCPU execution research](part-1/ccpu-software-execution-research.md)
+* [OpenNT MVDM source architecture (Chinese)](part-1/opennt-mvdm-source-architecture-zh.md)
 * [1.2 DOS session creation and startup configuration](part-1/1.2-session-configuration.md)
 * [1.3 DOS image load and initial handoff](part-1/1.3-image-handoff.md)
 
@@ -15,6 +17,7 @@
 
 * [2.1 DOS/host call ABI](part-2/2.1-dos-host-abi.md)
 * [2.2 EXEC and parent/child return](part-2/2.2-exec-parent-return.md)
+* [Multitask frontend and task chains (Chinese)](part-2/multitask-frontend-task-chains-zh.md)
 * [2.3 Exit, cancellation, and session retirement](part-2/2.3-exit-retirement.md)
 
 ## Part 3 — File and Path Services
@@ -33,6 +36,7 @@
 ## Part 5 — Console and Interaction
 
 * [5.1 Text, screen, and console state](part-5/5.1-console-text.md)
+* [Guest VxD and internal frontend bridge (Chinese)](part-5/multitask-guest-vxd-bridge-zh.md)
 * [5.2 Keyboard, mouse, and input events](part-5/5.2-input-events.md)
 * [5.3 Graphics display and host presentation](part-5/5.3-graphics-presentation.md)
 

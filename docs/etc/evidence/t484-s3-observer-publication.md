@@ -20,7 +20,7 @@ inputs/22 published copies pass. Product bytes are unchanged; the existing
 dual publication is verified, not described as a new release.
 No product, mirror, original guest or approved asset content changes.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-observer-publication/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-observer-publication/result.json)
 retain terminal outcomes, native cache identity and runtime markers. Raw logs
 remain under build/t484-s3-observer-publication. Three inventory dispositions
 complete:190 complete/165 remaining of355. Retrospective retention review

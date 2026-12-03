@@ -19,7 +19,7 @@ without pending rows appear at the end of the sequential list so the audit
 still covers the entire non-error population. Existing pending decisions
 and owner approvals keep their original status.
 
-- [S7 evidence index](../../../artifacts/mvdm-audit/t483-s6-diff-fragmentation/README.md)
-- [P48 delivery](../../../artifacts/mvdm-audit/t483-s6-diff-fragmentation/s7-p48-checkpoint.json)
-- [Pending decisions](../../../artifacts/mvdm-audit/t483-remaining-reaudit/pending-decisions.csv)
-- [S8 sequential order](../../../artifacts/mvdm-audit/t483-s6-diff-fragmentation/s8-sequential-order.csv)
+- [S7 evidence index](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s6-diff-fragmentation/README.md.txt)
+- [P48 delivery](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s6-diff-fragmentation/s7-p48-checkpoint.json)
+- [Pending decisions](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/pending-decisions.csv)
+- [S8 sequential order](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s6-diff-fragmentation/s8-sequential-order.csv)

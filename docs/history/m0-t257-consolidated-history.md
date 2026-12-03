@@ -29,7 +29,7 @@ source-first pointer, descriptor, frame/IRET and memory lifecycle together.
 
 ## Evidence
 
-- [Td S2 P7 full interface-conformance closure](../../artifacts/documentation-archive/20260910/etc/evidence/td-s2-p7-full-interface-conformance-closure-001.md)
-- [T257 S4 protected-frame map](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t257-s4-dosx-protected-frame-map-001.md)
-- [Td guest-pointer mapping governance](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/td-guest-pointer-mapping-governance-001.md)
+- [Td S2 P7 full interface-conformance closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/td-s2-p7-full-interface-conformance-closure-001.md.txt)
+- [T257 S4 protected-frame map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t257-s4-dosx-protected-frame-map-001.md.txt)
+- [Td guest-pointer mapping governance](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/td-guest-pointer-mapping-governance-001.md.txt)
 

@@ -24,7 +24,7 @@ Cached full host build PID7616 passed. The shared fixture linker change is
 also checked with six x86/x64 guest-memory executable cases. Eleven raw host
 images and22 published hashes remain unchanged, so no product republication
 is required. No original guest, mirror or product source changed.
-[Evidence](../../../artifacts/build-migration/t484/s3-native-observers/behavior.json)
+[Evidence](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-native-observers/behavior.json)
 includes the adjacent PE comparison, initial attempt, build and final receipts.
 The containing commit is P7's delivery identity. S3 is still active; other
 test producers, S4 publication and S5 final acceptance remain outstanding.

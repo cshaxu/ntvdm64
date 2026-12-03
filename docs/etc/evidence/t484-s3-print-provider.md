@@ -22,7 +22,7 @@ Existing publication verified, not republished. No product, mirror, original
 guest or asset change. This native provider result is not a real WOW guest
 printing acceptance claim.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-print-provider/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-print-provider/result.json)
 records actual run, cache, output and queue identities. Raw logs:
 build/t484-s3-print-provider. Inventory215 complete/140 remaining of355.
 Next ordered item B0186. S3 retrospective review, B0166/B0169 reconciliation

@@ -21,7 +21,7 @@ Final PID28336 exited0: full cached host build, four unchanged native
 image/projection identities, x64 rejection2,11 raw host hashes and22
 published-copy hashes. Product bytes unchanged; existing publication verified.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-common-dialog-native/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-common-dialog-native/result.json)
 retain actual results; raw logs remain build/t484-s3-common-dialog-native.
 Inventory195 complete/160 remaining of355. S3 and retrospective review
 remain open; S4/S5 have not completed.

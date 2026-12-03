@@ -37,7 +37,7 @@ owner is active M0 T248's selector-blind real-mode execution/interrupt/return
 package; it must not be repaired by a DEM/COMMAND BOP patch or an adapter
 PSP/return implementation.
 
-Evidence: [S1 owner map](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t247-s1-ntdos-exec-parent-return-owner-map-001.md),
-[S2 observation closure](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t247-s2-ntdos-exec-entry-observation-closure-001.md),
-and [S3 native checkpoint](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t247-s3-source-built-exec-entry-checkpoint-001.md).
+Evidence: [S1 owner map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t247-s1-ntdos-exec-parent-return-owner-map-001.md.txt),
+[S2 observation closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t247-s2-ntdos-exec-entry-observation-closure-001.md.txt),
+and [S3 native checkpoint](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t247-s3-source-built-exec-entry-checkpoint-001.md.txt).
 

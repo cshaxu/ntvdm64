@@ -18,7 +18,7 @@ it still waiting, then resumes it with STATUS_SUCCESS. It does not test the
 DelayHeartBeat STATUS_TIMEOUT or STATUS_ALERTED branches. The ICA case proves
 another thread cannot enter until unlock and rejects unexpected outbound
 calls. Existing unselected external seams remain explicit test boundaries.
-[Final result](../../../artifacts/build-migration/t484/s3-host-boundaries/result.json)
+[Final result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-host-boundaries/result.json)
 records both exit0 results and executable identities.
 
 The adjacent cached full build and identity receipts record successful host

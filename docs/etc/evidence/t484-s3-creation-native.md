@@ -37,6 +37,6 @@ owner profile for those projections. All failed runs are retained in raw
 evidence; none are counted as passing.
 
 Raw evidence: build/t484-s3-creation-native. The tracked
-[receipt](../../../artifacts/build-migration/t484/s3-creation-native/result.json)
+[receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-creation-native/result.json)
 records final build/cache/publication checks and the failed/native versus
 passing/bounded distinction. Completion counts remain197/158 of355.

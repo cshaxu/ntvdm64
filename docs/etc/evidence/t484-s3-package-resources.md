@@ -17,7 +17,7 @@ The first flat-media negative setup incorrectly shared an executable package
 with a valid system32/NTIO.SYS, so the product correctly found that file. The
 final negative case places its executable in a separate package containing
 only the flat NTIO.SYS. It passes without a product change. The final
-[runtime result](../../../artifacts/build-migration/t484/s3-package-resources/result.json)
+[runtime result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-package-resources/result.json)
 records all ten cases and input identities.
 
 Cached full host build and raw/published identity checks are recorded beside

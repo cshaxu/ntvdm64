@@ -28,7 +28,7 @@ native oracle assertions. Link-owner checks remain enforced. Original fixture
 /FORCE duplicate seam warnings are retained in raw logs, not new production
 link behavior or proof of guest exception delivery.
 
-[Final receipt](../../../artifacts/build-migration/t484/s3-video-tick/final-result.json)
+[Final receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-video-tick/final-result.json)
 and the two CCPU result records preserve outcomes. Raw build/t484-s3-video-tick
 contains first-failure and corrected checks. All11 raw production inputs and22
 published hashes remain unchanged; both publication locations are verified.

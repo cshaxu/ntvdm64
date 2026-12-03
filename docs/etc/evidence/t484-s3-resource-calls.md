@@ -30,6 +30,6 @@ x64 target rejection2;11 raw product hashes and22 published copies unchanged.
 Existing dual publication verified, not republished. Executable assertions are
 unchanged; source changes net32 fewer lines before evidence records.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-resource-calls/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-resource-calls/result.json)
 records validation, first failure, projections and markers. Raw evidence:
 build/t484-s3-resource-calls. S3 remains active; B0166/B0169 and S4/S5 remain open.

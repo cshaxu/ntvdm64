@@ -23,7 +23,7 @@ stable; unsupported x64 target is rejected with2;11 raw host images and22
 published copies remain identical. Existing publication verified, no
 republication or new Full guest run claimed.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-dde-native/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-dde-native/result.json)
 record exact markers, projection hashes, PIDs and terminal results.
 Raw logs: build/t484-s3-dde-native. Inventory198 complete/157 remaining of355.
 B0166 real foreground-idle chain remains incomplete as recorded in P101.

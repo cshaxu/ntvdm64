@@ -37,7 +37,7 @@ proposal; S5 aggregate review is not admitted by this closure.
 
 ## Complete affected-file accounting
 
-[Machine-readable ledger](../../../artifacts/mvdm-audit/t480-s4-reconciliation.json.gz)
+[Machine-readable ledger](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s4-reconciliation.json.gz)
 contains each exact current/S2 hash, actual consumer list, inline registration
 IDs and current registry line/text references. Filename matches provide context,
 not semantic evidence; no missing registration is invented. align.h has no
@@ -103,7 +103,7 @@ are regenerated from the final documentation; they are not a semantic gate.
 
 The final run is reconcile-final, output reconcile-r2/reconciliation.json;
 PID/start/deadline/exit and governance results are retained in
-`artifacts/mvdm-audit/t480-s4-verification.zip`. Documentation governance checks
+`docs/etc/evidence/historical-audits/mvdm-audit/t480-s4-verification.zip`. Documentation governance checks
 relative paths and anchors as well as packet structure; staged diff checks
 include the new verifier. This local P does not republish unchanged artifacts,
 write O:/winnt or push. Full runtime acceptance remains the S3 delivery, clearly

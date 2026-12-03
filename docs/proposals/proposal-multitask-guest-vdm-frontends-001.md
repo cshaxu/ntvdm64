@@ -21,8 +21,8 @@ The initial consumer is NTVDM; future NTVWM adoption is possible but is not
 part of this candidate.
 
 The owner-directed candidate designs are the [host frontend and task-chain
-model](../../artifacts/multitask-compressed-io-model-zh.md) and the
-[guest VxD bridge design](../../artifacts/multitask-guest-vxd-architecture-zh.md).
+model](../../books/ntvdm-dos/part-2/multitask-frontend-task-chains-zh.md) and the
+[guest VxD bridge design](../../books/ntvdm-dos/part-5/multitask-guest-vxd-bridge-zh.md).
 They are research proposals, not current product architecture or evidence of
 completed integration. At admission, reconcile them with the current project
 authorities, selected source baseline, package and source policy; record any
@@ -108,7 +108,7 @@ connection and cannot directly take over an ancestor's frontend.
    video/mouse consumers, and invalid or missing notifications. Preserve the
    ordinary single-instance mouse path. The controlled NIDDB failure and
    current unshipped experiments are recorded in
-   [S13 test-failure evidence](../../artifacts/mvdm-audit/s13-test-failure-recheck.md);
+   [S13 test-failure evidence](../../docs/etc/evidence/historical-audits/mvdm-audit/s13-test-failure-recheck.md.txt);
    neither establishes actual guest-provider ordering or authorizes a guest
    modification. The tested Win3.1 installation ran without observed B1
    lifecycle controls; this is not a universal absence claim.

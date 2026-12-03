@@ -32,7 +32,7 @@ without a demonstrated net minimization. Do not reopen them merely because
 they are not byte-identical. There is no proved unused whole-file or functional
 sub-block restoration in this finite set. Substantive owner review remains S3.
 
-The [complete restoration ledger](../../../artifacts/mvdm-audit/t480-s2-restorations.json)
+The [complete restoration ledger](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s2-restorations.json)
 names every ID, path, physical location, before/after text and reason, plus exact
 file hashes and consumer results. The pinned original SHA-256 was checked before
 every proposed change. Source bytes outside each accepted hunk, including their
@@ -98,9 +98,9 @@ introduced. Restored upstream trailing whitespace and space-before-tab are
 intentional: normal diff-check passes for docs/tools/tests/common, and the
 mirror check disables only those two original-whitespace diagnostics.
 
-[Delivery summary](../../../artifacts/mvdm-audit/t480-s2-delivery.json) records
+[Delivery summary](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s2-delivery.json) records
 build, test, publication and governance receipts, all11 hashes and the hash of
-[the raw verification archive](../../../artifacts/mvdm-audit/t480-s2-verification.zip).
+[the raw verification archive](../../../docs/etc/evidence/historical-audits/mvdm-audit/t480-s2-verification.zip).
 The archive retains commands, before/after consumer results and runtime logs,
 without guest sources or duplicate product executables.
 

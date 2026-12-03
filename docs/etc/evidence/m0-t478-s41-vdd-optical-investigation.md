@@ -59,7 +59,7 @@ No O:/winnt write or push is authorized.
 
 ## P2 original recovery and finite boundary
 
-Seven source/build files are recovered. The [source receipt](../../../artifacts/mvdm-audit/shard-3/vcdex-s41-source-provenance.json)
+Seven source/build files are recovered. The [source receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/vcdex-s41-source-provenance.json)
 records pinned original paths, original/current SHA-256 and exact differences.
 The six MSCDEX inputs match both OpenNT and OpenNT-4.5 inventories before
 adaptation. Original vcdex.rc was already retained. No autonomous optical
@@ -149,7 +149,7 @@ installation or guest medium was modified.
 
 ## Local delivery
 
-The [result receipt](../../../artifacts/mvdm-audit/shard-3/vcdex-s41-results.json)
+The [result receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/vcdex-s41-results.json)
 binds all results and11 published image hashes to package
 d7ad54fc-88b2-4a5e-8c56-140a2d4a4ca3. Product verification passes its
 complete selected gates and reports an identical11-file package; Full16/16

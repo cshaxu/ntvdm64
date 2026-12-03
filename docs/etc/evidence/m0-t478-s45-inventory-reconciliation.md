@@ -36,7 +36,7 @@ Detailed dispositions and current build witnesses follow below.
 | DOS16:459781a6ded66751cc88 | Original non386 assembled CPU variant is an alternate executor, outside the sole selected CCPU40 profile. No missing application capability is established by this unselected variant. Revisit only if the supported executor profile changes. |
 | DOS16:42c2581b0f33782a0100 | Selected original CCPU40 profile: generated base/CCPU flags contain CPU_40_STYLE, CCPU and C_VID;130 original CCPU compilation edges feed original-ccpu386.lib. Actual worker map assigns c_cpu_simulate to original-ccpu386:c_main.obj and host_simulate to original-softpc-host-roots:nt_cpu.obj. This closes profile selection only, not every CPU/memory/device contract. |
 
-The [profile receipt](../../../artifacts/mvdm-audit/t478-final/s45-profile-selection.json)
+The [profile receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-profile-selection.json)
 pins current generator, graph, map, goal and release manifest. CPU_30_STYLE is
 not defined anywhere in this graph. A naive MONITOR absence assertion would
 be false: BIOS bios.c, keybd_io.c, video.c, printer.c and host nt_lpt.c retain
@@ -64,7 +64,7 @@ work. No production change, release replacement or task closure is claimed.
 
 ## Startup and bootstrap checkpoint
 
-The [26-row source/evidence mapping](../../../artifacts/mvdm-audit/t478-final/s45-startup-reconciliation.json)
+The [26-row source/evidence mapping](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-startup-reconciliation.json)
 records each module1.2/1.3 identity, current owner, distinct coverage limit and
 next action. Twelve rows now have bounded dispositions: ten retain selected
 original owners with normal startup evidence; one retains a demonstrated prior
@@ -134,7 +134,7 @@ release is necessary for this evidence-only P. S45 remains active.
 
 ## P3 launch-template disposition
 
-The [identity receipt](../../../artifacts/mvdm-audit/t478-final/s45-launch-template-reconciliation.json)
+The [identity receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-launch-template-reconciliation.json)
 resolves DOS16:4c1abcb8b4894efee724. The generated service carrier's complete
 BaseGetVdmConfigInfo function equals the selected mirror after newline
 normalization. This is not a claim that the selected mirror is byte-exact
@@ -169,7 +169,7 @@ needed for this row. S45 and the full T478 objective remain open.
 
 ## P4 current PIF caller and environment-copy evidence
 
-The [receipt](../../../artifacts/mvdm-audit/t478-final/s45-pif-caller-reconciliation.json)
+The [receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-pif-caller-reconciliation.json)
 resolves DOS16:e38a5b13166e6e9c8136 with current x86 CCPU40 owner inputs.
 The maintained OEMUNI generator builds in the stable
 build/.ninja/msvc-x86-release/oemuni-fixtures cache and links the formal worker's
@@ -206,7 +206,7 @@ startup rows and1045 active identities remain pending; S45 is not closed.
 
 ## P5 bounded original PIF parser evidence; row remains pending
 
-The [partial receipt](../../../artifacts/mvdm-audit/t478-final/s45-pif-parser-partial.json)
+The [partial receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-pif-parser-partial.json)
 adds eight current production-object cases for DOS16:6183631816abcfe32197.
 The new focused fixture links formal x86 CCPU40 obj/host/nt_pif.obj, supplies
 valid packed STDPIF/extension bytes through an owned temporary file and calls
@@ -241,7 +241,7 @@ No product change or new publication; S45 remains the sole active S.
 
 ## P6 PIF call history, retained paths and real open failures
 
-The [history receipt](../../../artifacts/mvdm-audit/t478-final/s45-pif-history-partial.json)
+The [history receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-pif-history-partial.json)
 extends P5's fixture against the same original production nt_pif.obj. Background
 runner37536 builds and runs with exit0, preserving P5's eight cases and adding
 PIF_ORIGINAL_REPEAT_IGNORE_REPLACE_OPEN_FAILURE_OK. The generated script and
@@ -274,7 +274,7 @@ and unchanged S43 release. No O:/winnt write or push.
 
 ## P7 real default-root connection and original read limitation
 
-The [root receipt](../../../artifacts/mvdm-audit/t478-final/s45-pif-root-partial.json)
+The [root receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-pif-root-partial.json)
 uses a separate focused fixture linking the same original nt_pif.obj plus actual
 session, guest-memory lease, firmware and system-root implementations. There is
 no root-provider substitute. An owned temporary directory contains a valid
@@ -304,7 +304,7 @@ with twelve startup rows/1045 active identities pending; no O:/winnt write or pu
 
 ## P8 PIF disposition: selected original owner, no new product repair
 
-The [consolidated disposition](../../../artifacts/mvdm-audit/t478-final/s45-pif-disposition.json)
+The [consolidated disposition](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-pif-disposition.json)
 resolves DOS16:6183631816abcfe32197 with explicit original limitations. P5-P7
 already established current production-object extension ordering/defaults,
 repeated state and retained configuration, actual open failures, and real
@@ -343,7 +343,7 @@ unchanged S43 package, and no O:/winnt write or push occurred.
 
 ## P9 original temporary-file helper disposition
 
-The [receipt](../../../artifacts/mvdm-audit/t478-final/s45-temp-file-disposition.json)
+The [receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-temp-file-disposition.json)
 resolves DOS16:ca680961be9e8806496a as an existing original owner with bounded
 native lifecycle evidence. Current worker map binds cmdCreateTempFile to
 original-mvdm-command:cmdredir.obj. The source retains allocation, GetTempPath
@@ -377,7 +377,7 @@ S43 package are unchanged; no new Full/publication, O:/winnt write or push.
 
 ## P10 CONFIG/AUTOEXEC original-owner and limitation disposition
 
-The [comparison receipt](../../../artifacts/mvdm-audit/t478-final/s45-config-parser-disposition.json)
+The [comparison receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-config-parser-disposition.json)
 resolves DOS16:4673504e1fe696895ecf. It reuses the original audit's pinned full
 function observations, not its proposed future hardening requirements. After
 removing comments/whitespace/line directives, ExpandConfigFiles differs only in
@@ -418,7 +418,7 @@ O:/winnt write or push occurs.
 
 ## P11 initial and merged environment ownership
 
-The [environment comparison](../../../artifacts/mvdm-audit/t478-final/s45-environment-disposition.json)
+The [environment comparison](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-environment-disposition.json)
 resolves DOS16:c3ee8f2820af6f055614 and DOS16:cd7494c32de5fcd66cdc. Consistent
 original cmdenv observations are merged by original line number; conflicting
 observations reject comparison. The complete cmdCreateVDMEnvironment,
@@ -458,7 +458,7 @@ unchanged, and no O:/winnt write, new publication or push occurs.
 
 ## P12 early startup and PIF request-control disposition
 
-The [receipt](../../../artifacts/mvdm-audit/t478-final/s45-startup-control-disposition.json)
+The [receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-startup-control-disposition.json)
 reconciles DOS16:2dff4e2e17c9be86c67d and DOS16:901a32f49bf85e8d18cb.
 Current host_applInit retains video/keyboard/mouse selection, lowercase-f
 admission, case-insensitive w with its original early break, hex i task identity,
@@ -498,7 +498,7 @@ with no O:/winnt write, new runtime publication or push.
 
 ## P13 launcher dual-environment disposition
 
-The [caller/owner receipt](../../../artifacts/mvdm-audit/t478-final/s45-launcher-environment-disposition.json)
+The [caller/owner receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-launcher-environment-disposition.json)
 resolves DOS16:1f6a1765004d85a79063. Current run16 builds a separate Unicode
 MULTI_SZ for WIN16DIR and strips private frontend/execution/stream carriers;
 it does not mutate its process environment. Original BaseCreateVDMEnvironment
@@ -531,7 +531,7 @@ writes or push.
 
 ## P14 command delivery disposition
 
-The [command receipt](../../../artifacts/mvdm-audit/t478-final/s45-command-delivery-disposition.json)
+The [command receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-command-delivery-disposition.json)
 resolves DOS16:263d8b0026d041d346f9 as current original ownership with bounded
 historical evidence. Current maps bind GetNextVDMCommand to client.obj and
 BaseSrvGetNextVDMCommand to srvvdm.obj. Inspection follows the actual common
@@ -571,7 +571,7 @@ O:/winnt write, publication or push.
 
 ## P15 admission and worker ownership disposition
 
-The [admission/worker receipt](../../../artifacts/mvdm-audit/t478-final/s45-admission-worker-disposition.json)
+The [admission/worker receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-admission-worker-disposition.json)
 resolves DOS16:86818e62324bec6dccaf and DOS16:7f2437800dace598a2ec as wired
 owners with explicitly bounded historical evidence. Source/function comparison
 against the pinned OpenNT files proves BaseSrvCopyCommand identical after
@@ -624,7 +624,7 @@ O:/winnt write, new publication or push.
 
 ## P16 first COMMAND frame disposition
 
-The [frame receipt](../../../artifacts/mvdm-audit/t478-final/s45-command-frame-disposition.json)
+The [frame receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-command-frame-disposition.json)
 resolves DOS16:92bb27b0a79b5f00a42b with current source and bounded native tail
 coverage. CMDINFO remains the original pack2 record with WORD positions,
 capacities and statuses, plus the DWORD redirector field. cmdGetNextCmd copies
@@ -671,7 +671,7 @@ product inputs.
 
 ## P17 DOS dispatcher ownership disposition
 
-The [dispatch receipt](../../../artifacts/mvdm-audit/t478-final/s45-dos-dispatch-disposition.json)
+The [dispatch receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-dos-dispatch-disposition.json)
 resolves DOS16:f86c89a4009a155dd103 and DOS16:17cc7e96d45b2d3888e2.
 Current MS_bop_0 and MS_bop_4 bodies are identical to pinned OpenNT after
 newline normalization. Both retain post-handler current-IP increment and ignore
@@ -718,7 +718,7 @@ no product change, fresh Full, publication, O:/winnt write or push.
 
 ## P18 selected CCPU register view disposition
 
-The [register receipt](../../../artifacts/mvdm-audit/t478-final/s45-ccpu-register-disposition.json)
+The [register receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/t478-final/s45-ccpu-register-disposition.json)
 resolves DOS16:261da7db9469c17951ef. Twelve current c_reg.c accessors compare
 identically with pinned OpenNT bodies after newline normalization. Selected
 host_def sets LITTLEND; original c_main binds WORD and BYTE views to actual

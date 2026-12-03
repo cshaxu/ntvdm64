@@ -21,9 +21,9 @@ guest execution, Bochs object, host handle, callback, selector or BOP service.
 T201 does not itself recover a DEM, COMMAND, Redirector or other historical
 provider.
 
-Evidence: [S1 ABI](../../artifacts/documentation-archive/20260910/etc/research/t201-s1-mutation-profile-abi-001.md),
-[S2 lifecycle](../../artifacts/documentation-archive/20260910/etc/research/t201-s2-mutation-overlay-lifecycle-001.md),
-and [S3 policy resolution](../../artifacts/documentation-archive/20260910/etc/research/t201-s3-mutation-policy-resolution-001.md).
+Evidence: [S1 ABI](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t201-s1-mutation-profile-abi-001.md.txt),
+[S2 lifecycle](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t201-s2-mutation-overlay-lifecycle-001.md.txt),
+and [S3 policy resolution](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t201-s3-mutation-policy-resolution-001.md.txt).
 
 The next task begins Host-integrated OpenNT BOP capability recovery by owner
 package. Its first component is DEM profile-consumer composition; trace remains
@@ -39,7 +39,7 @@ foundation. The source-built MSVC x64 `/MT` fixture validates direct,
 readonly, overlay and virtual selection, registration uniqueness, invalid
 selection rejection and mode enforcement.
 
-Evidence: [T201 S1 mutation-profile ABI](../../artifacts/documentation-archive/20260910/etc/research/t201-s1-mutation-profile-abi-001.md).
+Evidence: [T201 S1 mutation-profile ABI](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t201-s1-mutation-profile-abi-001.md.txt).
 
 This does not implement overlay storage, direct host operations, readonly
 failure conversion, virtual volume behavior or any BOP provider. S2 owns the
@@ -54,7 +54,7 @@ S2 supplies a bounded session-owned overlay store on the shared profile ABI.
 The source-built MSVC x64 `/MT` fixture proves authorization, lookup, negative
 profile cases and teardown zeroing without host I/O.
 
-Evidence: [T201 S2 overlay lifecycle](../../artifacts/documentation-archive/20260910/etc/research/t201-s2-mutation-overlay-lifecycle-001.md).
+Evidence: [T201 S2 overlay lifecycle](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t201-s2-mutation-overlay-lifecycle-001.md.txt).
 
 No overlay state is wired into a DEM, COMMAND, Redirector, filesystem or
 virtual-volume provider. S3 owns generic direct/readonly/overlay/virtual
@@ -69,7 +69,7 @@ S3 closes generic four-mode policy resolution. The source-built MSVC x64 `/MT`
 fixture proves direct, readonly, overlay and virtual results as well as
 unregistered-owner and permitted-mode rejection.
 
-Evidence: [T201 S3 policy resolution](../../artifacts/documentation-archive/20260910/etc/research/t201-s3-mutation-policy-resolution-001.md).
+Evidence: [T201 S3 policy resolution](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t201-s3-mutation-policy-resolution-001.md.txt).
 
 This is a policy result only, not a host operation or BOP provider. It closes
 T201's shared capability-profile foundation.

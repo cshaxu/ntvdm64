@@ -27,7 +27,7 @@ archive, license and historical import record are not deleted or reimported.
 Cached full host build PID22660 passed; all11 raw inputs and22 destination
 hashes equal the current published manifest. No product image changed or
 required republication. Product/mirror source changes are zero.
-[Comparison receipts](../../../artifacts/build-migration/t484/s3-guest-probes/result.json)
+[Comparison receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-guest-probes/result.json)
 record all37 hashes; adjacent receipts record build and final checks.
 The containing commit delivers this batch. S3 remains active; remaining
 test producers, S4 publication and S5 clean acceptance are not complete.

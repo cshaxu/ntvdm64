@@ -48,7 +48,7 @@ success before ordinary exit. No guest mirror/media is modified. The isolated
 runtime helper gives each copy a fresh package identity; its WOW32 hash is
 recorded separately from the source package manifest hash.
 
-[Receipt](../../../artifacts/mvdm-audit/shard-3/palette-output-s23-results.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/palette-output-s23-results.json)
 retains comparison, native/guest and release evidence. These bounded tests do
 not establish arbitrary display-driver, task-switch, palette-message timing,
 invalid selector or device color fidelity guarantees.

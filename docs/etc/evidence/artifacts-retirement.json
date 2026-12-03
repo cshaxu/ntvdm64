@@ -1,0 +1,90 @@
+{
+  "source_commit": "595425e0e64307e022f8f45673d5b2c889eb0da6",
+  "files": 18859,
+  "retained": 9084,
+  "retired": 9775,
+  "retained_bytes": 132361515,
+  "retired_bytes": 624088378,
+  "directory_absent": true,
+  "identity": {
+    "root_removed": true,
+    "retained_exact_files": 9077,
+    "relocated_test_sources": [
+      "test/integration/fixtures/tabstop-release-seams.c",
+      "test/integration/fixtures/wordbreak-object-fixture.c",
+      "test/observation/fixtures/illegal-op-source-fixture.py",
+      "test/observation/fixtures/bop9-source-fixture.py",
+      "test/observation/fixtures/int15-source-fixture.py",
+      "test/observation/tabstop-guest-snapshot.asm",
+      "test/integration/fixtures/tabstop-object-types.h"
+    ],
+    "live_markdown_links_checked": 8174,
+    "queue_tail": [
+      "proposal-preserved-guest-io-candidate-review-001.md",
+      "proposal-retained-runtime-bug-governance-001.md"
+    ],
+    "bug_rows": 5,
+    "shared_index_paths": [
+      "docs/etc/evidence/t485-s27/p10-result.json"
+    ]
+  },
+  "build_targets": {
+    "wow-edit-contracts": "passed",
+    "guest-api": "passed"
+  },
+  "tabstop_cases": {
+    "passed": 16,
+    "failed": 0
+  },
+  "wordbreak_pre_move_vs_relocated": [
+    {
+      "Case": "zero",
+      "BaselineExit": 0,
+      "RelocatedExit": 0,
+      "Output": "zero ret=00000000 word16=56789abc word32=11112222 callbacks=0 reason=0 ordinal=0",
+      "Equal": true
+    },
+    {
+      "Case": "guest-ldt",
+      "BaselineExit": 4,
+      "RelocatedExit": 4,
+      "Output": "guest-ldt ret=80040077 word16=80040077 word32=80040077 callbacks=1 reason=27 ordinal=537",
+      "Equal": true
+    },
+    {
+      "Case": "guest-high",
+      "BaselineExit": 4,
+      "RelocatedExit": 4,
+      "Output": "guest-high ret=80000077 word16=80000077 word32=80000077 callbacks=1 reason=27 ordinal=537",
+      "Equal": true
+    },
+    {
+      "Case": "native-fail",
+      "BaselineExit": 4,
+      "RelocatedExit": 4,
+      "Output": "native-fail ret=00123456 word16=00123456 word32=00123456 callbacks=1 reason=27 ordinal=537",
+      "Equal": true
+    },
+    {
+      "Case": "native-success",
+      "BaselineExit": 4,
+      "RelocatedExit": 4,
+      "Output": "native-success ret=00123456 word16=12345678 word32=00123456 callbacks=1 reason=27 ordinal=537",
+      "Equal": true
+    },
+    {
+      "Case": "native-cached",
+      "BaselineExit": 0,
+      "RelocatedExit": 0,
+      "Output": "native-cached ret=56789abc word16=56789abc word32=11112222 callbacks=0 reason=0 ordinal=0",
+      "Equal": true
+    }
+  ],
+  "wordbreak_boundary": "2 pass and 4 fail with identical output/exit in both builds linked to the same current production object; this migration does not repair or certify the old OpenNT fixture for the XP provider.",
+  "governance": "passed",
+  "governance_self_test": "passed",
+  "relative_links": "passed",
+  "runtime_publication": "none",
+  "shared_index": "not used by this migration",
+  "wordbreak_production_object_sha256": "fc7159d6b794a4d0fbce9758846775b6d3250d9e086504c018a7c6fe6619f318"
+}

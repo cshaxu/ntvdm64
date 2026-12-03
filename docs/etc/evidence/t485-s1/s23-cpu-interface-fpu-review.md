@@ -40,7 +40,7 @@ The pointer itself has the correct type. The issue is the missing rounding
 operation, not a modern pointer-width or ABI mismatch.
 
 The fixed XP object has the same expression as the original reviewed in the
-[actual CPU negative control](../../../../artifacts/mvdm-audit/t483-remaining-reaudit/r0467-r0472-fpu-review.json).
+[actual CPU negative control](../../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0467-r0472-fpu-review.json).
 That historical original-rounding object fails4/16 cases: nearest modes for
 positive/negative2.75 and directed modes where truncation differs from rounding.
 Integer and truncate cases pass. It executes original FLD/FISTP in CCPU and

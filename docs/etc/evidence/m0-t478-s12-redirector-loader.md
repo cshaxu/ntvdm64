@@ -71,7 +71,7 @@ launcher/service/hook builds pass. All 16 selected Full gates pass in 429937 ms 
 package. DOS4GW/NESticle are owner-excluded and skipped, not counted as passes.
 Application 0.0.478/protocol 67; package 0c8a03f9-60e6-46dc-9638-b25d41ae8e3d.
 All ten published images and manifest match package-final; raw ntvdm.exe matches
-the manifest input hash. [Compact results](../../../artifacts/mvdm-audit/shard-3/redirector-loader-s12-results.json)
+the manifest input hash. [Compact results](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/redirector-loader-s12-results.json)
 retain source/object identities, exact test scope and gate timings. Worktree
 publication, documentation governance and diff checks pass.
 

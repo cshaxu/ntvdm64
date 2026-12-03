@@ -25,7 +25,7 @@ handles.  No admitted BOP route needs them.
 
 ## Evidence and verification
 
-[T252 S1 source/ABI audit](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t252-s1-guest-sft-opaque-token-audit-001.md)
+[T252 S1 source/ABI audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t252-s1-guest-sft-opaque-token-audit-001.md.txt)
 records every producer/consumer/lifetime group.  The formal Ninja shared
 handle-manager and imported DEM-file fixtures were rebuilt and passed outside
 the sandbox.

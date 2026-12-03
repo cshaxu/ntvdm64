@@ -31,13 +31,13 @@ Original wrapper functions remain; only these unsafe reentries are changed.
 
 Shared-plane necessity also has the cross-mode evidence in
 `docs/etc/evidence/m0-t479-s9-delivery.md` and
-`artifacts/mvdm-audit/t483-remaining-reaudit/r0502-chain2-byte-address-review.json`.
+`docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0502-chain2-byte-address-review.json`.
 It is not justified solely by a fixture's chosen memory layout.
 
 ## Evidence identity and limits
 
 Historical independent restoration results are in
-`artifacts/mvdm-audit/t483-remaining-reaudit/r0608-r0611-chain2-write-review.json`.
+`docs/etc/evidence/historical-audits/mvdm-audit/t483-remaining-reaudit/r0608-r0611-chain2-write-review.json`.
 The historical original SHA256 equals the pinned XP source. Historical current
 commit9ee8efcf765c1529039fa325c04ef33ab8e666a4 has SHA256
 636f69cf6e11733c83e3b3bee0246cb8ef51a93a70df6e0d1dfc0870dc59dafc.

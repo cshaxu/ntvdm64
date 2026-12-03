@@ -28,7 +28,7 @@ Fresh formal Ninja r7 rebuilt all 349 declared MSVC x64 `/MT`, CPU5/P-MMX
 edges. `t237-s2-xms-source-mirror-fixture`,
 `t237-s3-xms-a20-source-mirror-fixture`, the T237 v1-retirement gate, and the
 machine-semantic boundary gate returned zero. Detailed evidence is in the
-[S5 closure record](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t237-s5-xms-umb-a20-closure-001.md).
+[S5 closure record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t237-s5-xms-umb-a20-closure-001.md.txt).
 P2 fresh formal Ninja r3 builds the corrected route and its
 `t237-s5-bop-nosupport-fixture` returns zero for all seven documented AX
 reason values, same-reason suppression, the Terminate typed-stop branch and

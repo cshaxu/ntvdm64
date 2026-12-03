@@ -117,7 +117,7 @@ The ten worktree release images and manifest exactly match tested package
 DOS4GW/NESticle remains owner-excluded, skipped rather than passed. No
 O:/winnt write or push. S25/finding 57 follows after S24 delivery.
 
-The [receipt](../../../artifacts/mvdm-audit/shard-1/embedding-s24-results.json)
+The [receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-1/embedding-s24-results.json)
 retains staged counterexamples, current checks, selected-object identity,
 Full timings and release hashes. Production changes are confined to the two
 project-owned provider files; the compared original mirror bodies remain intact.

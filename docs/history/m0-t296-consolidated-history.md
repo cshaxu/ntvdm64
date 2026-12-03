@@ -16,6 +16,6 @@ T296 completes the historical `tools16` build-tool mirror at
 - The package remains outside `src/` and outside every product build, link and
   runtime graph.
 
-See the [provenance manifest](../../artifacts/documentation-archive/20260910/etc/operations/ledgers/m0-t296-s1-tools16-provenance-manifest.tsv)
-and [closure evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t296-s1-tools16-import-closure-001.md).
+See the [provenance manifest](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers/m0-t296-s1-tools16-provenance-manifest.tsv)
+and [closure evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t296-s1-tools16-import-closure-001.md.txt).
 

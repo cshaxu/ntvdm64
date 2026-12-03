@@ -82,7 +82,7 @@ restoration:
   is retained.
 
 These decisions are recorded in
-`artifacts/mvdm-audit/t476-s1-condition-dispositions.json`, retain the
+`docs/etc/evidence/historical-audits/mvdm-audit/t476-s1-condition-dispositions.json`, retain the
 pre-existing guards and anchors verbatim, and do not resolve the other leads,
 certify full files or authorize new exclusions.
 

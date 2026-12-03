@@ -43,7 +43,7 @@ deletes font/DC, writes a binary report and exits. The S20 package fails the
 tail check; the S22 package passes and exits zero. No guest mirror/media changes.
 This is a real guest buffer witness, unlike the host fixture's conversion seam.
 
-The [receipt](../../../artifacts/mvdm-audit/shard-3/font-output-s22-results.json)
+The [receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/font-output-s22-results.json)
 records source comparisons, focused results and package verification.
 All six reviewed thunk bodies match both original families before this change;
 afterward only GetKerningPairs differs. Current WOW32 map selects wgdi31.obj.

@@ -1278,7 +1278,7 @@ proves the original `FSTI` continuation reaches BOP `FDh`.
 records unchanged continuous input, complete execution witnesses, negative
 checks, retained failed attempts and final same-package verification.
 
-All other historical supporting material is in the [external documentation archive](../../artifacts/documentation-archive/20260910/strict-topology/).
+Retained historical supporting material is indexed in the [frozen audit records](evidence/historical-audits/README.md); removed generated outputs remain recoverable from the recorded Git snapshot.
 ## T423 restart reference
 
 [T429 S3 frame-local code-page query](evidence/m0-t429-s3-frame-codepage-snapshot.md)
@@ -1542,7 +1542,7 @@ the pinned source intersection, compatibility findings and generic-test plan.
 - [T483 S6 closure](evidence/m0-t483-s6-closure.md) records the P32 baseline and the remaining mirror reviews transferred to S7.
 - [T483 S7 closure](evidence/m0-t483-s7-closure.md) records the P48 baseline and the final sequential review transferred to S8.
 
-- [T483 S6 descending mirror-diff worklist](../../artifacts/mvdm-audit/t483-s6-diff-fragmentation/README.md):owner-admitted successor,exclusion-aware counts and decision handoff.
+- [T483 S6 descending mirror-diff worklist](../../docs/etc/evidence/historical-audits/mvdm-audit/t483-s6-diff-fragmentation/README.md.txt):owner-admitted successor,exclusion-aware counts and decision handoff.
 
 [T483 S12 closure](evidence/m0-t483-s12-closure.md) records the delivered in-place cleanup and complete S13/S14 residual allocation.
 
@@ -3053,3 +3053,12 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [Win95 original VMM32 external-driver delivery](evidence/win95-currentpdb-delivery.md).
 
 - [Win95 offline patcher retirement and PROMPT diagnosis](evidence/win95-patcher-retirement.md).
+
+## Historical audit directory retirement
+
+- [Retained historical evidence and migration manifest](evidence/historical-audits/README.md).
+- [Directory retirement verification](evidence/artifacts-retirement.md).
+
+- [task-identifier-governance](operations/task-identifier-governance.md).
+
+- [package-recovery-program-20260827](operations/package-recovery-program-20260827.md).

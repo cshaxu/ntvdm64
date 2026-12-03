@@ -27,7 +27,7 @@ build graph. No installed package, original guest or production algorithm was
 modified. All11 raw production inputs and22 dual-location published hashes
 remain unchanged; no changed image needs republishing.
 
-[Build receipts](../../../artifacts/build-migration/t484/s3-con-trace/build-result.json)
+[Build receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-con-trace/build-result.json)
 and retained verification scripts cover this scope. Replay scripts from a fresh
 directory directly below build/, not from the evidence directory. Raw logs:
 build/t484-s3-con-trace. Current product graph and package identities remain

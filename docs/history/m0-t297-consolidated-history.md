@@ -16,5 +16,5 @@ byte-identical supplementary Win16 duplicate elisions have SHA-256 ledgers.
 No guest source was compiled, no host component was changed semantically and
 no `src.old` material entered the work.
 
-See the [closure evidence](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t297-s1-guest-root-recovery-closure-001.md).
+See the [closure evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t297-s1-guest-root-recovery-closure-001.md.txt).
 

@@ -4,7 +4,7 @@
 
 Recover finding 33 under the owner-admitted S2 without globally enabling i386
 or changing guest. Inputs are the current wkgthunk.c and callpr32.asm and the
-[historical ABI/guest experiments](../../../artifacts/mvdm-audit/shard-0/wow-generic-thunk.md).
+[historical ABI/guest experiments](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-0/wow-generic-thunk.md.txt).
 
 ## Procedure and observations
 

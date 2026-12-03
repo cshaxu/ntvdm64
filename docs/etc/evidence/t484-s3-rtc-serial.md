@@ -24,7 +24,7 @@ Owned PID24924 built and ran the native target, exit0 with12-case marker.
 No product, original guest or mirror bytes changed. The two retired wrappers
 remove140 lines; the only new implementation is a10-line declarative target.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-rtc-serial/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-rtc-serial/result.json)
 retain the failed RTC investigation and passing serial run. Raw logs remain
 build/t484-s3-rtc-serial. This resolves two entries:186 complete/169 remaining
 of355. Retention review and final S4/S5 work remain separate and incomplete.

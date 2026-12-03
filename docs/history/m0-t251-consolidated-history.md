@@ -26,11 +26,11 @@ Bochs semantic change.
 
 ## Evidence
 
-- [S2 profile decision](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t251-s2-redirector-profile-source-recovery-decision-001.md)
-- [S3 ingress and synchronous helper closure](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t251-s3-redirector-ingress-named-pipe-closure-001.md)
-- [S4 source/ABI map](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t251-s4-async-mailslot-source-abi-map-001.md)
-- [S4 mailslot group closure](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t251-s4-p1-mailslot-lifecycle-closure-001.md)
-- [S4 async pipe boundary](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t251-s4-p2-async-named-pipe-source-boundary-001.md)
+- [S2 profile decision](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t251-s2-redirector-profile-source-recovery-decision-001.md.txt)
+- [S3 ingress and synchronous helper closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t251-s3-redirector-ingress-named-pipe-closure-001.md.txt)
+- [S4 source/ABI map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t251-s4-async-mailslot-source-abi-map-001.md.txt)
+- [S4 mailslot group closure](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t251-s4-p1-mailslot-lifecycle-closure-001.md.txt)
+- [S4 async pipe boundary](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t251-s4-p2-async-named-pipe-source-boundary-001.md.txt)
 
 The formal MSVC/Ninja `t251-s3-redir-ingress-fixture.exe` is rebuilt and run
 outside the sandbox.  It proves lifecycle, synchronous helper behavior,

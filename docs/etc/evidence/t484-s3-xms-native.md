@@ -24,4 +24,4 @@ No original guest, mirror or product source changes. Publication is verified
 unchanged, not copied again. This is not a Full runtime result; S3/S4/S5 remain
 open. Raw evidence: build/t484-s3-xms-native.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-xms-native/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-xms-native/result.json).

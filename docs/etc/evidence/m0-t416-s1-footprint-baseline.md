@@ -10,7 +10,7 @@ breaking the proven three-program DOS path?
 
 - Baseline commit: `47521444c2b5f212ba98d36757cc3075ebfece3a`.
 - Selected MVDM provenance: the pinned union ledger
-  `artifacts/documentation-archive/20260910/etc/operations/ledgers/m0-t274-s1-non-guest-mvdm-union-ledger.tsv`
+  `docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/operations/ledgers/m0-t274-s1-non-guest-mvdm-union-ledger.tsv`
   (SHA-256 `AD3C456725415AD24FB1316FFC03F627D16FE4F41C8C342164822C08BF74BC36`).
 - Non-MVDM original owner: `O:\repos.external\OpenNT`; `netapi/` retains its
   registered `ds/netapi/` upstream mapping.

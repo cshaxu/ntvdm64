@@ -2,7 +2,7 @@
 
 S10 reconciled the applicable MVDM host C and header sources against the two
 DOS16 and WOW32 inventories and the captured build and dependency evidence.
-The [checkpoint](../../../artifacts/mvdm-audit/s10-host-ch-reconciliation-summary.md)
+The [checkpoint](../../../docs/etc/evidence/historical-audits/mvdm-audit/s10-host-ch-reconciliation-summary.md.txt)
 records the bounded per-file decisions and the limits of guest-target and
 dependency observations. It is an audit closure, not a claim that the retained
 original behavior has been reconnected or tested.
@@ -15,8 +15,8 @@ profiles; shared or alternate roles and user-visible functionality remain in
 scope. The 278 guest/shared role paths and 72 tool/scaffold paths have bounded
 per-file decisions, with functional obligations preserved.
 
-The [recovery worklist](../../../artifacts/mvdm-audit/recovery-worklist.md) and
-[stage handoff](../../../artifacts/mvdm-audit/s10-s11-s19-handoff-reconciliation.md)
+The [recovery worklist](../../../docs/etc/evidence/historical-audits/mvdm-audit/recovery-worklist.md.txt) and
+[stage handoff](../../../docs/etc/evidence/historical-audits/mvdm-audit/s10-s11-s19-handoff-reconciliation.md.txt)
 assign the finite findings and untested behavior to S11–S19. S10 audit evidence
 was committed as `822c5fe58`. Governance and source-inventory consistency
 checks passed. S10 itself does not claim new runtime coverage from those checks.

@@ -38,6 +38,6 @@ The existing eight-product BaseSrv audit and its eight controls pass with the
 shared parser. Actual source counts: NTVDM517, hook32 55, VDMREDIR48, VCDEX3,
 WOW32 218, Run16 60, NTCON68, NTVWM68, NTMON16, NTSRV64, hook64 26.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-frontend-audit/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-frontend-audit/result.json).
 No production/build graph/guest change; no build, publication or Full runtime
 acceptance claimed. S3 remains active; B0223 is next in inventory order.

@@ -35,7 +35,7 @@ Base VDM command producer, Console input and SoftPC keyboard/IRQ recovery.
 
 ## Evidence
 
-- [S1 positional declaration](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t387-s1-positional-command-declaration-001.md)
-- [S2 installed package publication](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t387-s2-runnable-package-publication-001.md)
-- [T387 operational plan](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t387-positional-command-cli-001.md)
+- [S1 positional declaration](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t387-s1-positional-command-declaration-001.md.txt)
+- [S2 installed package publication](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t387-s2-runnable-package-publication-001.md.txt)
+- [T387 operational plan](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t387-positional-command-cli-001.md.txt)
 

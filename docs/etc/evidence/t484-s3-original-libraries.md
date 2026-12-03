@@ -14,7 +14,7 @@ consumers and independent test assertions. Their disposition is:
 
 The five duplicate producers have no executable consumers or runtime assertions.
 Their34 distinct sources, source hashes and existing production object hashes
-are recorded in [coverage](../../../artifacts/build-migration/t484/s3-original-libraries/coverage.json).
+are recorded in [coverage](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-original-libraries/coverage.json).
 This retains production compilation, not obsolete standalone x64 syntax islands
 or archives with historical header roots. Current source-owner inventories
 continue to select the product inputs. No original file or algorithm is removed.
@@ -28,7 +28,7 @@ Final cached full host build PID20780 passes. All11 raw product images and22
 publication hashes are unchanged, so the current dual-published package remains
 d8983d2b-3fe1-4d18-8ea9-64613c84346c without redundant copying. Original guest,
 product sources and non-error mirror differences are unchanged. The
-[result](../../../artifacts/build-migration/t484/s3-original-libraries/result.json)
+[result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-original-libraries/result.json)
 records the actual test and publication checks; adjacent product-build receipt
 records the build. The containing commit is P14's delivery identity.
 

@@ -27,4 +27,4 @@ B0204/B0205 were inspected as read-only Ninja evidence collectors but are not
 closed by this batch: their historical census/plan assumptions still require
 retention review. S3/S4/S5 remain open.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-retire-closure/result.json).
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-retire-closure/result.json).

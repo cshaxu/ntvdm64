@@ -21,9 +21,9 @@ test later dereferenced a null edit descriptor. Original assertions remain.
 Final entry: test/observation/verify-wow-control-boundaries.ps1, default cohort.
 All 38 runtime cases returned zero. Additional research outputs were built,
 not claimed as runtime passes. The initial failed cohort is not acceptance.
-See the [result](../../../artifacts/build-migration/t484/s3-wow-controls/result.json),
-[projection comparison](../../../artifacts/build-migration/t484/s3-wow-controls/projection-comparison.json)
-and [inventory](../../../artifacts/build-migration/t484/s3-wow-controls/migration-inventory.json).
+See the [result](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-wow-controls/result.json),
+[projection comparison](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-wow-controls/projection-comparison.json)
+and [inventory](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-wow-controls/migration-inventory.json).
 
 Cached full host build PID1072 returned zero. Separate identity checks verified
 11 raw inputs and 22 published files unchanged; no product recopy is needed.

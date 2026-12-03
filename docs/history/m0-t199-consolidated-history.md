@@ -28,7 +28,7 @@ evidence. It establishes that classification coverage is not implementation
 closure, retains the partial COMMAND endpoint facts accurately, and orders
 complete component packages for subsequent work.
 
-Evidence: [T199 global BOP state audit](../../artifacts/documentation-archive/20260910/etc/research/t199-global-bop-state-audit-001.md).
+Evidence: [T199 global BOP state audit](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-global-bop-state-audit-001.md.txt).
 
 
 ## m0-t199-s12-closure-20260813.md
@@ -46,7 +46,7 @@ Bochs/core/mantle change, or per-service shim was added. S13 is admitted to
 implement one source-derived explicit-unavailable provider for the entire
 package.
 
-Primary evidence: [S12 matrix](../../artifacts/documentation-archive/20260910/etc/research/t199-s12-redirector-source-abi-failure-matrix-001.md).
+Primary evidence: [S12 matrix](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s12-redirector-source-abi-failure-matrix-001.md.txt).
 
 
 ## m0-t199-s13-closure-20260813.md
@@ -62,7 +62,7 @@ The package gained no Redirector capability and no guest trace. It was
 source-built and run both as a 50-member focused regression and through the
 bound MSVC x64 `/MT` adapter composition.
 
-Primary evidence: [S13 regression](../../artifacts/documentation-archive/20260910/etc/research/t199-s13-redirector-unavailable-package-regression-001.md).
+Primary evidence: [S13 regression](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s13-redirector-unavailable-package-regression-001.md.txt).
 
 
 ## m0-t199-s14-closure-20260813.md
@@ -77,7 +77,7 @@ so its selected whole-package disposition is deferred controlled stop.
 S15 is admitted to correct the adapter's selector-only ingress and attach one
 package facade. No Debugger capability or trace is part of that work.
 
-Primary evidence: [S14 matrix](../../artifacts/documentation-archive/20260910/etc/research/t199-s14-debugger-source-abi-failure-matrix-001.md).
+Primary evidence: [S14 matrix](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s14-debugger-source-abi-failure-matrix-001.md.txt).
 
 
 ## m0-t199-s15-closure-20260813.md
@@ -90,7 +90,7 @@ Debugger plane into typed controlled stop without reading guest stack memory
 or consuming byte four. Focused and bound-composition MSVC x64 `/MT` tests
 pass for both three- and four-byte observation windows.
 
-Primary evidence: [S15 regression](../../artifacts/documentation-archive/20260910/etc/research/t199-s15-debugger-deferred-package-regression-001.md).
+Primary evidence: [S15 regression](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s15-debugger-deferred-package-regression-001.md.txt).
 
 
 ## m0-t199-s16-closure-20260813.md
@@ -106,7 +106,7 @@ conflict.
 S17 is admitted for grouped top-level disposition and facade design; no
 selector behavior is implemented by this mapping task.
 
-Primary evidence: [S16 matrix](../../artifacts/documentation-archive/20260910/etc/research/t199-s16-top-level-bop-source-owner-matrix-001.md).
+Primary evidence: [S16 matrix](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s16-top-level-bop-source-owner-matrix-001.md.txt).
 
 
 ## m0-t199-s17-closure-20260813.md
@@ -118,7 +118,7 @@ and disposition group. Existing idle/config/keyboard/terminal helpers are
 explicitly designated migration inputs for one bx-vdm facade; monitor/DPMI
 and historical-variant selectors remain outside it.
 
-Primary evidence: [S17 disposition](../../artifacts/documentation-archive/20260910/etc/research/t199-s17-top-level-grouped-disposition-001.md).
+Primary evidence: [S17 disposition](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s17-top-level-grouped-disposition-001.md.txt).
 
 
 ## m0-t199-s18-closure-20260813.md
@@ -134,7 +134,7 @@ Focused and bound-composition MSVC x64 `/MT` regressions pass. This is not a
 claim of full WOW, UI, debugger, scheduler, CONFIG, keyboard, PIC, or BIOS
 closure, and it does not include `5C`, `5D`, or `FD`.
 
-Primary evidence: [S18 regression](../../artifacts/documentation-archive/20260910/etc/research/t199-s18-top-level-package-facade-regression-001.md).
+Primary evidence: [S18 regression](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s18-top-level-package-facade-regression-001.md.txt).
 
 
 ## m0-t199-s19-closure-20260813.md
@@ -149,7 +149,7 @@ non-overlapping boundaries.
 The result does not enable any new Bochs feature or choose a SoftPC product
 branch. S20 is admitted to route this known package through common ingress.
 
-Primary evidence: [S19 machine/BIOS map](../../artifacts/documentation-archive/20260910/etc/research/t199-s19-machine-bios-source-abi-owner-map-001.md).
+Primary evidence: [S19 machine/BIOS map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s19-machine-bios-source-abi-owner-map-001.md.txt).
 
 
 ## m0-t199-s2-closure-20260813.md
@@ -161,7 +161,7 @@ original source, ABI direction, failure class and current evidence level.
 The matrix does not admit individual implementation; it supplies the input to
 one whole-DEM disposition decision.
 
-Evidence: [T199 S2 DEM matrix](../../artifacts/documentation-archive/20260910/etc/research/t199-s2-dem-source-abi-failure-matrix-001.md).
+Evidence: [T199 S2 DEM matrix](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s2-dem-source-abi-failure-matrix-001.md.txt).
 
 
 ## m0-t199-s20-closure-20260813.md
@@ -174,7 +174,7 @@ remain intact; unresolved variant and monitor forms stop explicitly.
 
 No SoftPC BIOS branch, Bochs feature, or machine semantics were added.
 
-Primary evidence: [S20 regression](../../artifacts/documentation-archive/20260910/etc/research/t199-s20-machine-bop-facade-regression-001.md).
+Primary evidence: [S20 regression](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s20-machine-bop-facade-regression-001.md.txt).
 
 
 ## m0-t199-s21-closure-20260813.md
@@ -186,7 +186,7 @@ preconditions, fixed selector-blind wrapper ABI, negative cases, and the
 required mantle exception register entry. No bx-core patch or BOP behavior is
 admitted.
 
-Primary evidence: [S21 admission](../../artifacts/documentation-archive/20260910/etc/research/t199-s21-c1-a20-capability-admission-001.md).
+Primary evidence: [S21 admission](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s21-c1-a20-capability-admission-001.md.txt).
 
 
 ## m0-t199-s22-closure-20260813.md
@@ -198,7 +198,7 @@ source-built and executed with the full x64 CPU5 closure; invalid lifecycle
 and value cases leave native state unchanged. It remains deliberately
 unconnected to any BOP provider.
 
-Primary evidence: [S22 regression](../../artifacts/documentation-archive/20260910/etc/research/t199-s22-c1-a20-capability-regression-001.md).
+Primary evidence: [S22 regression](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s22-c1-a20-capability-regression-001.md.txt).
 
 
 ## m0-t199-s23-closure-20260813.md
@@ -209,7 +209,7 @@ S23 establishes the C2 extended-memory capability owner and ABI boundary.
 OpenNT's historical SA allocator is not linked; C2 is admitted as a bounded,
 source-derived mantle allocator over the native Bochs RAM aperture.
 
-Primary evidence: [S23 admission](../../artifacts/documentation-archive/20260910/etc/research/t199-s23-c2-extended-memory-capability-admission-001.md).
+Primary evidence: [S23 admission](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s23-c2-extended-memory-capability-admission-001.md.txt).
 
 
 ## m0-t199-s24-closure-20260813.md
@@ -231,9 +231,9 @@ XMS, DPMI, OpenNT service, device, BIOS, interrupt or adapter policy.
 
 ## Evidence
 
-- Admission: [T199 S23 C2 admission](../../artifacts/documentation-archive/20260910/etc/research/t199-s23-c2-extended-memory-capability-admission-001.md).
-- Registration: [BX-MANTLE-079](../../artifacts/documentation-archive/20260910/etc/research/adapter-external-intrusion-exceptions.md).
-- Regression: [T199 S24 C2 regression](../../artifacts/documentation-archive/20260910/etc/research/t199-s24-c2-extended-memory-regression-001.md).
+- Admission: [T199 S23 C2 admission](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s23-c2-extended-memory-capability-admission-001.md.txt).
+- Registration: [BX-MANTLE-079](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/adapter-external-intrusion-exceptions.md.txt).
+- Regression: [T199 S24 C2 regression](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s24-c2-extended-memory-regression-001.md.txt).
 - Native artifact: `artifacts/build/t199-s24-extended-memory-r1/t199-s24-extended-memory.exe`, MSVC x64 `/MT`, CPU5/Pentium-MMX.
 
 ## Deferred
@@ -260,7 +260,7 @@ VGA, option ROM, VDD or historical host allocation behavior was enabled.
 
 ## Evidence
 
-[C3 UMB owner/ABI/failure map](../../artifacts/documentation-archive/20260910/etc/research/t199-s25-c3-umb-owner-abi-failure-map-001.md).
+[C3 UMB owner/ABI/failure map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s25-c3-umb-owner-abi-failure-map-001.md.txt).
 
 
 ## m0-t199-s26-closure-20260813.md
@@ -277,7 +277,7 @@ No Bochs, mantle, adapter or OpenNT source changed. XMS `52:09` remains deferred
 
 ## Evidence
 
-[C5 map](../../artifacts/documentation-archive/20260910/etc/research/t199-s26-c5-int15-owner-abi-failure-map-001.md).
+[C5 map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s26-c5-int15-owner-abi-failure-map-001.md.txt).
 
 
 ## m0-t199-s27-closure-20260813.md
@@ -294,7 +294,7 @@ No Bochs, mantle, adapter or OpenNT source changed. No direct CR0, LDT, descript
 
 ## Evidence
 
-[C4 map](../../artifacts/documentation-archive/20260910/etc/research/t199-s27-c4-protected-mode-owner-abi-failure-map-001.md).
+[C4 map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s27-c4-protected-mode-owner-abi-failure-map-001.md.txt).
 
 
 ## m0-t199-s28-closure-20260813.md
@@ -308,7 +308,7 @@ package-level disposition: 36 deferred and DPMI `53:12` explicitly unavailable.
 
 ## Evidence
 
-[Whole-package reconciliation](../../artifacts/documentation-archive/20260910/etc/research/t199-s28-xms-dpmi-whole-package-reconciliation-001.md) and the retained x64 `/MT` fixture artifact.
+[Whole-package reconciliation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s28-xms-dpmi-whole-package-reconciliation-001.md.txt) and the retained x64 `/MT` fixture artifact.
 
 ## Boundary
 
@@ -339,7 +339,7 @@ and does not include a native trace run.
 
 T199 S3 selects one source-derived plane layout for every DEM service group, preserves original no-op and sentinel behavior, and identifies `50:42` as a bounded compatibility exception rather than an original handler result. S4 may now implement one DEM facade and all-service regression boundary.
 
-Evidence: [T199 S3 DEM disposition](../../artifacts/documentation-archive/20260910/etc/research/t199-s3-dem-whole-package-disposition-001.md).
+Evidence: [T199 S3 DEM disposition](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s3-dem-whole-package-disposition-001.md.txt).
 
 
 ## m0-t199-s30-closure-20260813.md
@@ -437,8 +437,8 @@ checked path, A20, extended-memory and backing-RAM owners.  No Bochs BOP
 selector knowledge, host filesystem access, or new device semantics was
 introduced.
 
-Evidence: [pre-trace ledger](../../artifacts/documentation-archive/20260910/etc/research/t199-s37-dem-pretrace-evidence-ledger-001.md),
-[native observation](../../artifacts/documentation-archive/20260910/etc/research/t199-s37-dem-native-integration-observation-001.md),
+Evidence: [pre-trace ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s37-dem-pretrace-evidence-ledger-001.md.txt),
+[native observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s37-dem-native-integration-observation-001.md.txt),
 and `artifacts/build/t199-s37-dem-integration-native-r94/`.
 
 
@@ -464,7 +464,7 @@ that `52:00` reaches the native XMS provider through the one generic #UD
 bridge.  Test mantle capabilities are deterministic ABI doubles only; no
 Bochs device, DOS semantic or native guest trace was used.
 
-Evidence: [global ledger](../../artifacts/documentation-archive/20260910/etc/research/t199-s38-global-bop-owner-composition-ledger-001.md).
+Evidence: [global ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s38-global-bop-owner-composition-ledger-001.md.txt).
 
 
 ## m0-t199-s39-closure-20260814.md
@@ -490,7 +490,7 @@ both existing package sessions in production order.  A separate S93 fixture
 preparation run compiled the revised native entry fixture without a second
 guest execution.
 
-Evidence: [S39 baseline](../../artifacts/documentation-archive/20260910/etc/research/t199-s39-package-complete-native-integration-baseline-001.md).
+Evidence: [S39 baseline](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s39-package-complete-native-integration-baseline-001.md.txt).
 
 
 ## m0-t199-s40-closure-20260814.md
@@ -510,7 +510,7 @@ Fresh MSVC x64 `/MT` source-built witnesses are
 session before registration, followed by preserved registered lifecycle).
 No native trace was run.
 
-Evidence: [source/ABI map](../../artifacts/documentation-archive/20260910/etc/research/t199-s40-command-entry-lifecycle-source-abi-map-001.md).
+Evidence: [source/ABI map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s40-command-entry-lifecycle-source-abi-map-001.md.txt).
 
 
 ## m0-t199-s41-closure-20260814.md
@@ -528,7 +528,7 @@ closure or a trace-created endpoint task.  The follow-on is S42's complete
 COMMAND CMDINFO ABI recovery, grounded in OpenNT source and whole-package
 source-built regression before another native run.
 
-Evidence: [S41 observation](../../artifacts/documentation-archive/20260910/etc/research/t199-s41-command-native-integration-observation-001.md).
+Evidence: [S41 observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s41-command-native-integration-observation-001.md.txt).
 
 
 ## m0-t199-s42-closure-20260814.md
@@ -547,7 +547,7 @@ composition regressions.  No native guest run was authorized or performed.
 The initial S41 `54:01` observation remains unexplained at live-register
 level, so this closure does not claim that COMMAND or the frontier is closed.
 
-Evidence: [CMDINFO source/ABI map](../../artifacts/documentation-archive/20260910/etc/research/t199-s42-command-cmdinfo-source-abi-map-001.md).
+Evidence: [CMDINFO source/ABI map](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s42-command-cmdinfo-source-abi-map-001.md.txt).
 
 
 ## m0-t199-s43-closure-20260814.md
@@ -564,7 +564,7 @@ No native guest trace ran.  This proves package-level static routing and
 family behavior, not recovery of historical process/redirection/VDD/console
 capabilities or closure of the S41 native frontier.
 
-Evidence: [COMMAND family ledger](../../artifacts/documentation-archive/20260910/etc/research/t199-s43-command-family-owner-disposition-ledger-001.md).
+Evidence: [COMMAND family ledger](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/research/t199-s43-command-family-owner-disposition-ledger-001.md.txt).
 
 
 ## m0-t199-s44-closure-20260814.md

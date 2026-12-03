@@ -37,6 +37,6 @@ The next original DIR-ordered candidates now have23 additional explicit
 producer findings; absent search hits are not used to classify a file as
 complete. P35's delivered status is also corrected in the ledger.
 
-[Comparison and adjacent receipts](../../../artifacts/build-migration/t484/s3-cpu-guest/comparison.json)
+[Comparison and adjacent receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-cpu-guest/comparison.json)
 retain the23 hashes, process ownership, full build and runtime results.
 The containing commit delivers P36. S3, S4 and S5 remain incomplete.

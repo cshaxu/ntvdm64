@@ -249,7 +249,7 @@ text palettes after each command. Run both `-FirstCommand A` and `B`. This
 proves guest custom-glyph preservation, not native-requested font replacement,
 DBCS or preservation across a separately requested native resize. Original
 INT10/1100 restores mode registers through load_font; do not assume it retains
-the prior row count (retained failing fixture: artifacts/t481-s3/custom328.json).
+the prior row count (retained failing fixture: docs/etc/evidence/historical-audits/t481-s3/custom328.json).
 
 `-GuestCodepage 437` (or850 on a matching host) with independent real ordered
 commands verifies DOS INT21/6601 before/after native commands and BIOS cell

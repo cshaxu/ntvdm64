@@ -81,7 +81,7 @@ replacement is warranted.
 ## Evidence and successor
 
 The consolidated observations, source maps, reversible-control limits and
-sampler result are in [the S4 cursor/resource frontier](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t397-s4-cursor-resource-frontier-001.md).
+sampler result are in [the S4 cursor/resource frontier](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t397-s4-cursor-resource-frontier-001.md.txt).
 The next queue candidate is unified app-owned error interaction in
 [QUEUE.md](../states/QUEUE.md). It requires a new numeric T/S admission before
 implementation and owns future custom public-Win32 error presentation and

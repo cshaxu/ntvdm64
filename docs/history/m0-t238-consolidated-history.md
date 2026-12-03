@@ -27,7 +27,7 @@ contracts now have a fresh no-v1/no-bypass formal verification result.
   `cmdExec32` pending/re-entry order.
 
 The full procedure, intermediate r1/r2 failure evidence, source disposition
-and final result are in the [T238 audit record](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t238-s1-no-external-no-bypass-audit-001.md).
+and final result are in the [T238 audit record](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t238-s1-no-external-no-bypass-audit-001.md.txt).
 
 ## Explicit transfers
 

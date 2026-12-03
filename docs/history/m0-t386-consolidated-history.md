@@ -48,7 +48,7 @@ stage-to-return recovery package in `docs/QUEUE.md`.
 
 ## Evidence
 
-- [T386 plan](../../artifacts/documentation-archive/20260910/strict-topology/etc/operations/m0-t386-original-command-runtime-recovery-001.md)
-- [Base VDM environment recovery](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t386-s3-original-base-vdm-environment-recovery-001.md)
-- [COMMAND runtime observation](../../artifacts/documentation-archive/20260910/etc/evidence/m0-t386-s3-original-command-continuation-disposition-001.md)
+- [T386 plan](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/strict-topology/etc/operations/m0-t386-original-command-runtime-recovery-001.md.txt)
+- [Base VDM environment recovery](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t386-s3-original-base-vdm-environment-recovery-001.md.txt)
+- [COMMAND runtime observation](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t386-s3-original-command-continuation-disposition-001.md.txt)
 

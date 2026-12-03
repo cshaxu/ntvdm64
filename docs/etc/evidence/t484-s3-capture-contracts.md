@@ -31,7 +31,7 @@ outputs, x64 rejection exit2, construction191, COPYDATA59/filter14/queue18,
 and DDE96/38 regressions. Eleven raw host inputs and22 published copies match
 the existing manifest. Existing publication verified, not republished.
 
-[Receipt](../../../artifacts/build-migration/t484/s3-capture-contracts/result.json)
+[Receipt](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-capture-contracts/result.json)
 records owned runs, cache hashes, projections and scope.
 Raw logs: build/t484-s3-capture-contracts.
 Inventory207 complete/148 remaining of355. S3 and retrospective retention

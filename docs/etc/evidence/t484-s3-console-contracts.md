@@ -36,7 +36,7 @@ both graphics architectures, the Full-selected input fixture, and DEM115
 assertions passed. No product repair was needed for the failed invocation.
 Keep all build inputs fixed until the owned process is terminal.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-console-contracts/result.json)
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-console-contracts/result.json)
 record the native fixture run; cached full build, no-op identity, unsupported
 architecture rejection, dual-publication hashes and governance are separate
 final gates. Raw logs remain in build/t484-s3-console-contracts. Existing

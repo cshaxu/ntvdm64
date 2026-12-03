@@ -30,7 +30,7 @@ contract. Console runs use the existing owned private-desktop observer, with
 both observer success and child exit0 required. No Computer Use or guest GUI
 acceptance is claimed.
 
-[Results](../../../artifacts/build-migration/t484/s3-console-fixtures/result.json)
+[Results](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-console-fixtures/result.json)
 record final binary hashes. Adjacent observer reports, build receipt and
 identity receipt retain actual evidence. All11 raw host inputs and22 published
 hashes are unchanged under package d8983d2b-3fe1-4d18-8ea9-64613c84346c;

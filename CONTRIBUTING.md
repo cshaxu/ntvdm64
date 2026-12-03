@@ -1,4 +1,4 @@
-﻿# Contributing
+# Contributing
 
 Read the [Documentation Guide](docs/README.md) and current
 [Project Status](docs/states/CURRENT.md) before proposing or changing work. The
@@ -58,3 +58,10 @@ Reconfigure after changing original source-owner manifest selections; do not
 reuse an old graph as proof of a new source selection.
 A cache hit is acceleration, not behavioral acceptance. Tests and compilers
 run in owned background jobs as required by the execution rules.
+
+## Reports and retained evidence
+
+Integrate independently readable reports into the appropriate `books/` topic.
+Keep indexed evidence and provenance under `docs/etc/`, selected test sources
+under `test/`, and published package files under `assets/release/`. Do not
+recreate the retired root publication directory.

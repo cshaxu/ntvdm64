@@ -20,8 +20,8 @@ and failure/ownership checks, real SOL Options modal lifecycle, and COMMAND
 modern EDIT/CMD/DOS MEM/return passed. Final documentation, link ownership
 and9 A/B build-boundary checks passed. Only targeted tests were required.
 
-[File inventory](../../../artifacts/mvdm-audit/t483-c1-c2-dependencies/file-inventory.json)
-and [delivery evidence](../../../artifacts/mvdm-audit/t483-c1-c2-dependencies/delivery.json)
+[File inventory](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-c1-c2-dependencies/file-inventory.json)
+and [delivery evidence](../../../docs/etc/evidence/historical-audits/mvdm-audit/t483-c1-c2-dependencies/delivery.json)
 record providers, pinned source hashes, results and limitations. Local raw
 logs and commands are under build/t483-s18-c1-c2. Earlier OLE evidence is not
 substituted for the rerun against the final published package.

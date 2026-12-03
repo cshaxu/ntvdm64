@@ -25,6 +25,6 @@ PID21120 ran cached full x86/x64 production build and verified11 raw images
 and22 dual-publication hashes unchanged. No new publication is necessary or
 claimed. These are focused results, not a newly executed Full suite.
 
-[Receipts](../../../artifacts/build-migration/t484/s3-serial-medium/result.json).
+[Receipts](../../../docs/etc/evidence/historical-audits/build-migration/t484/s3-serial-medium/result.json).
 B0237 complete;266 of355 dispositions complete,89 remain. S3 continues with
 B0238; earlier unresolved cases and final clean acceptance remain open.
