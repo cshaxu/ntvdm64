@@ -3014,3 +3014,5 @@ Archived proposal records (historical rationale, not executable plans):
 [S26 server review](evidence/t485-s26/server-review.md) records original helper restoration, INIT declarations and native kernel ownership boundaries.
 
 [S26 taskman review](evidence/t485-s26/taskman-review.md) records scheduler ownership and original counter restoration.
+
+[S26 userk review](evidence/t485-s26/userk-review.md) records original declarations and native USER header boundaries.

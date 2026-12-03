@@ -51,8 +51,9 @@
 
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
+
 #endif
-#line 55
 
 #include <user.h>
 
@@ -61,8 +62,8 @@ PTHREADINFO _ptiCritShared(VOID);
 
 #if DBG
 #error Original configuration is not selected.
+
 #else // DBG
-#line 65
     #define PtiCurrent()  (gptiCurrent)
     #define PtiCurrentShared() ((PTHREADINFO)(W32GetCurrentThread()))
 #endif // DBG
@@ -71,8 +72,8 @@ extern HANDLE CsrApiPort;
 
 #if DEBUGTAGS
 #error Original configuration is not selected.
+
 #else // DEBUGTAGS
-#line 75
     #define CheckPtiSysPeek(where, pq, newIdSysPeek)
     #define CheckSysLock(where, pq, pti)
 #endif // DEBUGTAGS
@@ -547,8 +548,20 @@ extern POBJECT_TYPE *IoDriverObjectType;
 
 #ifdef REDIRECTION
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // REDIRECTION
-#line 563
 
 //++
 //
@@ -1170,8 +1183,33 @@ extern POBJECT_TYPE *IoDriverObjectType;
  */
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else // DBG
-#line 1211
 
     #define TRACE_INIT(str) {}
     #define TRACE_SWITCH(str) {}
@@ -1203,8 +1241,8 @@ typedef struct _HANDLEPAGE {
 
 #if DBG
 #error Original configuration is not selected.
+
 #endif
-#line 1244
 
 BOOL     HMInitHandleTable(PVOID pBase);
 PVOID    HMAllocObject(PTHREADINFO pti, PDESKTOP pdesk, BYTE btype, DWORD size);
@@ -1252,8 +1290,8 @@ VOID HMChangeOwnerPheProcess(PHE phe, PTHREADINFO pti);
 
 #if DBG
 #error Original configuration is not selected.
+
 #else // DBG
-#line 1293
     #define HMLockObject(p)     (((PHEAD)p)->cLockObj++)
 #endif // DBG
 
@@ -1277,8 +1315,12 @@ VOID HMChangeOwnerPheProcess(PHE phe, PTHREADINFO pti);
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
 #else // DBG
-#line 1322
     #define ThreadLockAlways(_pobj_, _ptl_)    \
     {                                          \
         PTHREADINFO _pti_;                     \
@@ -1294,8 +1336,10 @@ VOID HMChangeOwnerPheProcess(PHE phe, PTHREADINFO pti);
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
 #else // DBG
-#line 1341
     #define ThreadLockNever(_ptl_)             \
     {                                          \
         PTHREADINFO _pti_;                     \
@@ -1309,8 +1353,13 @@ VOID HMChangeOwnerPheProcess(PHE phe, PTHREADINFO pti);
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
+
 #else // DBG
-#line 1361
     #define ThreadLockAlwaysWithPti(_pti_, _pobj_, _ptl_)  \
     {                                          \
         PVOID __pobj_ = (_pobj_);              \
@@ -1323,8 +1372,11 @@ VOID HMChangeOwnerPheProcess(PHE phe, PTHREADINFO pti);
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
 #else // DBG
-#line 1378
     #define ThreadLockNeverWithPti(_pti_, _ptl_)    \
     {                                               \
         (_ptl_)->next = _pti_->ptl;                 \
@@ -1335,8 +1387,12 @@ VOID HMChangeOwnerPheProcess(PHE phe, PTHREADINFO pti);
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
 #else // DBG
-#line 1394
     #define ThreadLockWithPti(_pti_, _pobj_, _ptl_) \
     {                                               \
         PVOID __pobj_ = (_pobj_);              \
@@ -1372,8 +1428,12 @@ VOID HMChangeOwnerPheProcess(PHE phe, PTHREADINFO pti);
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
 #else // DBG
-#line 1435
     __inline PVOID ThreadLockExchangeAlways(PVOID pobj, PTL ptl)
     {
         PVOID   pobjOld;
@@ -1391,8 +1451,8 @@ VOID HMChangeOwnerPheProcess(PHE phe, PTHREADINFO pti);
 
 #if DBG
 #error Original configuration is not selected.
+
 #else // DBG
-#line 1454
     PVOID ThreadUnlock1(VOID);
     #define ThreadUnlock(ptl) ThreadUnlock1()
 #endif // DBG
@@ -1407,8 +1467,170 @@ VOID HMChangeOwnerPheProcess(PHE phe, PTHREADINFO pti);
 
 #ifdef LOGDESKTOPLOCKS
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 1632
     #define LogDesktop(pdesk, tag, bLock, extra)
 #endif // LOGDESKTOPLOCKS
 
@@ -1417,8 +1639,8 @@ VOID HMChangeOwnerPheProcess(PHE phe, PTHREADINFO pti);
  */
 #ifdef LOGDESKTOPLOCKS
 #error Original configuration is not selected.
+
 #else
-#line 1642
     VOID LockObjectAssignment(PVOID*, PVOID);
     VOID UnlockObjectAssignment(PVOID*);
 #endif
@@ -1452,8 +1674,51 @@ VOID UserDereferenceObject(PVOID pobj);
 
 #ifdef LOGDESKTOPLOCKS
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 1720
 
     #define UnlockWinSta(ppwinsta) \
             UnlockObjectAssignment(ppwinsta)
@@ -1510,8 +1775,15 @@ VOID UserDereferenceObject(PVOID pobj);
 #define _ThreadLockPti(pti, pobj, ptl) LockW32Thread((PW32THREAD)pobj, ptl)
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
 #else
-#line 1785
 #define ThreadLockPti(pti, pobj, ptl) \
 { \
     _ThreadLockPti(pti, pobj, ptl); \
@@ -1627,8 +1899,36 @@ struct tagCRITSTACK* pNext;
  */
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #else // DBG
-#line 1930
     #define CheckCritIn()
     #define CheckDeviceInfoListCritIn()
     #define CheckCritInShared()
@@ -1698,8 +1998,8 @@ typedef struct tagGENERIC_DEVICE_INFO {
 #define DEVICE_TYPE_KEYBOARD 1
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
 #else
-#line 2001
 #define DEVICE_TYPE_MAX      1
 #endif
 
@@ -1716,8 +2016,8 @@ typedef struct tagGENERIC_DEVICE_INFO {
 #define GDIAF_RECONNECT       (USHORT)0x0400 // The session reconnected
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
 #endif
-#line 2019
 
 // values for GENERIC_DEVICE_INFO.bFlags;
 #define GDIF_NOTPNP         0x01 // Not a PnP device (eg: PS/2)
@@ -1735,8 +2035,8 @@ typedef struct tagMOUSE_DEVICE_INFO {    // DEVICE_TYPE_MOUSE
 
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
 #endif
-#line 2038
 
 
 typedef struct tagKEYBOARD_DEVICE_INFO { // DEVICE_TYPE_KEYBOARD
@@ -1752,8 +2052,186 @@ typedef struct tagKEYBOARD_DEVICE_INFO { // DEVICE_TYPE_KEYBOARD
 
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  // GENERIC_INPUT
-#line 2233
 
 typedef struct tagDEVICEINFO {
     GENERIC_DEVICE_INFO;
@@ -1802,15 +2280,154 @@ typedef struct tagMOUSEEVENT {
     BOOL    bInjected;
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
+
+
+
+
 #endif
-#line 2287
 } MOUSEEVENT, *PMOUSEEVENT;
 
 
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif  // GENERIC_INPUT
-#line 2429
 
 
 VOID ProcessKeyboardInput(PDEVICEINFO pDeviceInfo);
@@ -1956,13 +2573,22 @@ typedef struct tagPOOLRECORD {
 
 #ifdef POOL_INSTR_API
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
 #endif // POOL_INSTR_API
-#line 2583
 
 #ifdef POOL_INSTR
 #error Original configuration is not selected.
+
+
+
 #else
-#line 2590
     #define CleanupPoolAllocations()
     #define InitPoolLimitations()   STATUS_SUCCESS
     #define CleanUpPoolLimitations()
@@ -2248,8 +2874,23 @@ typedef struct _LOCKRECORD {
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // DBG
-#line 2892
 
 /*
  * The following is a LOCK structure. This structure is recorded for
@@ -2261,8 +2902,9 @@ typedef struct _LOCK {
     PTL ptl;
 #if DBG
 #error Original configuration is not selected.
+
+
 #endif // DBG
-#line 2906
 } LOCK, *PLOCK;
 
 #define NEEDSSYNCPAINT(pwnd) TestWF(pwnd, WFSENDERASEBKGND | WFSENDNCPAINT)
@@ -2460,8 +3102,8 @@ typedef struct tagKE {
     DWORD  dwTime;         // time in milliseconds
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
 #endif
-#line 3105
 } KE, *PKE;
 
 /*
@@ -2517,8 +3159,12 @@ VOID NlsKbdSendIMENotification(DWORD dwImeOpen, DWORD dwImeConversion);
 #define DF_REDIRECTED       0x00100000
 #ifdef BUG365290
 #error Original configuration is not selected.
+
+
+
+
+
 #endif //BUG365290
-#line 3166
 
 
 #define CAPTIONTOOLTIPLEN   100
@@ -2534,8 +3180,21 @@ VOID NlsKbdSendIMENotification(DWORD dwImeOpen, DWORD dwImeConversion);
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // DBG
-#line 3196
 
 #define DTAG_CLASS              0x0001
 #define DTAG_DESKTOPINFO        0x0002
@@ -2592,8 +3251,10 @@ typedef struct tagDESKTOP {
 
 #ifdef LOGDESKTOPLOCKS
 #error Original configuration is not selected.
+
+
+
 #endif // LOGDESKTOPLOCKS
-#line 3256
 
 } DESKTOP;
 
@@ -3341,8 +4002,8 @@ typedef struct tagW32JOB {
 
 #ifdef REDIRECTION
 #error Original configuration is not selected.
+
 #endif // REDIRECTION
-#line 4028
 
 /*
  * Make sure this structure matches up with W32PROCESS, since they're
@@ -3597,8 +4258,8 @@ typedef struct tagSMS {   /* sms */
     PSMS            psmsNext;          // link in global psmsList
 #if DBG
 #error Original configuration is not selected.
+
 #endif // DBG
-#line 4285
     PSMS            psmsReceiveNext;   // link in queue's ReceiveList
     DWORD           tSent;              // time message was sent
     PTHREADINFO     ptiSender;          // sending thread
@@ -3828,8 +4489,8 @@ VOID xxxButtonEvent(
     ULONG_PTR ExtraInfo,
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
 #endif
-#line 4516
     BOOL  bInjected,
     BOOL  fDblClk);
 
@@ -3840,8 +4501,8 @@ VOID xxxMoveEvent(
     ULONG_PTR    dwExtraInfo,
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
 #endif
-#line 4528
     DWORD        time,
     BOOL         bInjected
     );
@@ -3882,8 +4543,8 @@ VOID QueueMouseEvent(
     LONG         time,
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
 #endif
-#line 4596
     BOOL         bInjected,
     BOOL         bWakeRIT
     );
@@ -3927,8 +4588,8 @@ BOOL    xxxKENLSProcs(PKE pke, ULONG_PTR dwExtraInformation);
 VOID    xxxKeyEvent(USHORT usVk, WORD wScanCode, DWORD time, ULONG_PTR ExtraInfo,
 #ifdef GENERIC_INPUT
 #error Original configuration is not selected.
+
 #endif
-#line 4641
                     BOOL bInjected);
 
 typedef BITMAPINFOHEADER *PBMPHEADER, *LPBMPHEADER;
@@ -4324,9 +4985,9 @@ VOID    WakeSomeone(PQ pq, UINT message, PQMSG pqmsg);
 VOID    ClearWakeBit(PTHREADINFO pti, UINT wWakeBit, BOOL fSysCheck);
 NTSTATUS xxxInitProcessInfo(PW32PROCESS);
 
-#line 5037
+PTHREADINFO (PtiFromThreadId)(DWORD idThread);
 BOOL    zzzAttachThreadInput(PTHREADINFO ptiAttach, PTHREADINFO ptiAttachTo, BOOL fAttach);
-#line 5039
+BOOL    (zzzReattachThreads)(BOOL fJournalAttach);
 PQ      AllocQueue(PTHREADINFO, PQ);
 VOID    FreeQueue(PQ pq);
 
@@ -4359,8 +5020,13 @@ BOOL    CheckPwndFilter(PWND pwnd, PWND pwndFilter);
 
 #ifdef REDIRECTION
 #error Original configuration is not selected.
+
+
+
+
+
+
 #endif // REDIRECTION
-#line 5078
 
 BOOL    xxxGetCursorPos(LPPOINT lpPt);
 HWND    xxxWindowHitTest(PWND pwnd,  POINT pt, int *pipos, DWORD dwHitTestFlags);
@@ -4410,9 +5076,9 @@ VOID    zzzInternalShowCaret();
 VOID    zzzInternalHideCaret();
 VOID    zzzInternalDestroyCaret();
 VOID    ChangeAcquireResourceType(VOID);
-
+VOID    (EnterCrit)(VOID);
 VOID    EnterSharedCrit(VOID);
-
+VOID    (LeaveCrit)(VOID);
 VOID    _AssertCritIn(VOID);
 VOID    _AssertDeviceInfoListCritIn(VOID);
 VOID    _AssertCritInShared(VOID);
@@ -4428,8 +5094,11 @@ extern ULONG gSessionId;
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
 #else
-#line 5150
     #define ValidateProcessSessionId(pEProcess)
     #define ValidateThreadSessionId(pEThread)
 #endif
@@ -4800,8 +5469,8 @@ BOOL xxxUnlockMenuState (PMENUSTATE pMenuState);
 
 #if DBG
 #error Original configuration is not selected.
+
 #else // DBG
-#line 5543
     #define MNGetpItemIndex _MNGetpItemIndex
 #endif // DBG
 
@@ -5018,7 +5687,7 @@ HANDLE _ConvertMemHandle(LPBYTE lpData, UINT cbData);
 VOID zzzRegisterSystemThread (DWORD flags, DWORD reserved);
 
 VOID zzzUpdateCursorImage();
-#line 5760
+void (zzzCalcStartCursorHide)(PW32PROCESS Process, DWORD timeAdd);
 BOOL FinalUserInit();
 BOOL LW_RegisterWindows(BOOL fSystem);
 
@@ -5041,8 +5710,19 @@ VOID StoreQMessage(PQMSG pqmsg, PWND pwnd, UINT message, WPARAM wParam,
 
 #ifdef REDIRECTION
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 5795
 __inline VOID StoreQMessagePti(
     PQMSG pqmsg,
     PTHREADINFO pti)
@@ -5072,7 +5752,7 @@ UINT SystoChar(UINT message, LPARAM lParam);
 PHOOK PhkFirstValid(PTHREADINFO pti, int nFilterType);
 PHOOK PhkFirstGlobalValid(PTHREADINFO pti, int nFilterType);
 VOID  FreeHook(PHOOK phk);
-
+int   (xxxCallHook)(int, WPARAM, LPARAM, int);
 LRESULT xxxCallHook2(PHOOK, int, WPARAM, LPARAM, LPBOOL);
 BOOL  xxxCallMouseHook(UINT message, PMOUSEHOOKSTRUCTEX pmhs, BOOL fRemove);
 VOID  xxxCallJournalRecordHook(PQMSG pqmsg);
@@ -5493,8 +6173,15 @@ PWND DWP_GetEnabledPopup(PWND pwndStart);
  */
 #ifdef MESSAGE_PUMP_HOOK
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
 #else
-#line 6246
 
 BOOL xxxWaitMessage(VOID);
 
@@ -5502,15 +6189,15 @@ BOOL xxxWaitMessage(VOID);
 
 VOID DBGValidateQueueStates(PDESKTOP pdesk);
 VOID IdleTimerProc(VOID);
-
+VOID (zzzWakeInputIdle)(PTHREADINFO pti);
 VOID SleepInputIdle(PTHREADINFO pti);
 BOOL xxxInternalGetMessage(LPMSG lpmsg, HWND hwnd, UINT wMsgFilterMin,
         UINT wMsgFilterMax, UINT wRemoveMsg, BOOL fGetMessage);
 
 #ifdef MESSAGE_PUMP_HOOK
 #error Original configuration is not selected.
+
 #endif
-#line 6262
 
 #define xxxPeekMessage(lpmsg, hwnd, wMsgMin, wMsgMax, wRemoveMsg) \
     xxxInternalGetMessage(lpmsg, hwnd, wMsgMin, wMsgMax, wRemoveMsg, FALSE)
@@ -5584,8 +6271,42 @@ BOOL _SetProcessDefaultLayout(DWORD dwDefaultLayout);
 
 #ifdef HUNGAPP_GHOSTING
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // HUNGAPP_GHOSTING
-#line 6375
 
 /*
  * TMSWITCH.C
@@ -5787,8 +6508,10 @@ DWORD xxxSetWindowLong(PWND pwnd, int index, DWORD value, BOOL bAnsi);
 #define __GetWindowLongPtr(pwnd, index) ((LONG_PTR)(*(ULONG_PTR UNALIGNED *)((BYTE *)((pwnd) + 1) + (index))))
 #if DBG
 #error Original configuration is not selected.
+
+
+
 #else
-#line 6580
 #define _GetWindowLong __GetWindowLong
 #define _GetWindowLongPtr __GetWindowLongPtr
 #endif
@@ -5849,8 +6572,18 @@ BOOL Is31TrayWindow(PWND pwnd);
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
 #endif
-#line 6652
 
 BOOL xxxMakeWindowForegroundWithState(PWND, BYTE);
 void FullScreenCleanup();
@@ -5924,8 +6657,8 @@ HANDLE _CreateAcceleratorTable(LPACCEL ccxpaccel, int cbAccel);
  */
 #if DBG
 #error Original configuration is not selected.
+
 #else
-#line 6727
     #define LockQCursor(pq, pcur)   Lock(&pq->spcurCurrent, pcur)
 #endif // DBG
 
@@ -6029,8 +6762,19 @@ __inline BOOL IsInsideUserApiHook(
 
 #ifdef MESSAGE_PUMP_HOOK
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // MESSAGE_PUMP_HOOK
-#line 6843
 
 
 /*
@@ -6114,8 +6858,12 @@ PWND VWPLNext(PVWPL pvwpl, PWND pwndPrev, DWORD *pnPrev);
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
 #else
-#line 6932
 #define ValidatePublicObjectList()
 #define TraceDdeMsg(m, h1, h2, c)
 #endif // DBG
@@ -6285,8 +7033,8 @@ BOOL ClientFreeLibrary(HANDLE hmod);
 
 #ifdef MESSAGE_PUMP_HOOK
 #error Original configuration is not selected.
+
 #endif
-#line 7103
 
 BOOL xxxClientGetCharsetInfo(LCID lcid, PCHARSETINFO pcs);
 BOOL ClientExitProcess(PFNW32ET pfn, DWORD dwExitCode);
@@ -6299,7 +7047,7 @@ BOOL CopyToClient(LPBYTE lpByte, LPBYTE lpByteClient,
 VOID ClientNoMemoryPopup(VOID);
 NTSTATUS xxxClientThreadSetup(VOID);
 
-
+VOID (ClientDeliverUserApc)(VOID);
 
 BOOL ClientImmLoadLayout(HKL, PIMEINFOEX);
 DWORD ClientImmProcessKey(HWND, HKL, UINT, LPARAM, DWORD);
@@ -6769,8 +7517,8 @@ void xxxCancelMouseMoveTracking (DWORD dwDTFlags, PWND pwndTrack, int htEx, DWOR
 #define FADE_TOOLTIP        0x00000020
 #ifdef MOUSE_IP
 #error Original configuration is not selected.
+
 #endif
-#line 7586
 
 HDC CreateFade(PWND pwnd, RECT *prc, DWORD dwTime, DWORD dwFlags);
 VOID StartFade(void);
@@ -6785,8 +7533,13 @@ __inline DWORD TestFadeFlags(
 
 #ifdef MOUSE_IP
 #error Original configuration is not selected.
+
+
+
+
+
+
 #endif
-#line 7607
 
 HANDLE xxxSetLayeredWindow(PWND pwnd, BOOL fRepaintBehind);
 VOID UnsetLayeredWindow(PWND pwnd);
@@ -6833,8 +7586,8 @@ void xxxTurnOffCompositing(PWND pwndStart, BOOL fChild);
 
 #ifdef REDIRECTION
 #error Original configuration is not selected.
+
 #endif // REDIRECTION
-#line 7655
 
 void InternalInvalidate3(
     PWND pwnd,
@@ -7065,8 +7818,18 @@ __inline BOOL IsTimeFromLastRITEvent(
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
 #else
-#line 7897
 #define DBGIncModalMenuCount()
 #define DBGDecModalMenuCount()
 #endif
@@ -7304,8 +8067,10 @@ __inline VOID LeaveMouseCrit(
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
 #else
-#line 8138
 /*
  * Critical section routines for accessing the Device List (gpDeviceInfoList)
  */
@@ -7525,8 +8290,13 @@ VOID _QueryUserHandles(
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
+
 #else
-#line 8386
     #define DbgTrackAddDesktop(pdesk)
     #define DbgTrackRemoveDesktop(pdesk)
     #define DbgDumpTrackedDesktops(b)
@@ -7534,15 +8304,21 @@ VOID _QueryUserHandles(
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
 #else
-#line 8398
     #define TRACE_HYDAPI(m)
 #endif
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
 #else
-#line 8408
     #define TRACE_DESKTOP(m)
 #endif
 
@@ -7675,31 +8451,106 @@ VOID HideMouseTrails(PWND pwnd, UINT message, UINT_PTR nID, LPARAM lParam);
 
 #if DBG
 #error Original configuration is not selected.
+
+
+
+
+
 #else
-#line 8546
 #define CheckPublicDC(lpszStr, hdc)
 #endif
 #define szMESSAGE   L"Message"
 
 #ifdef LAME_BUTTON
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // LAME_BUTTON
-#line 8576
 
 #ifdef TRACK_PNP_NOTIFICATION
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 #endif // TRACK_PNP_NOTIFICATION
-#line 8614
 
 #ifdef SUBPIXEL_MOUSE
 #error Original configuration is not selected.
+
+
+
+
+
+
+
+
+
+
+
 #endif // SUBPIXEL_MOUSE
-#line 8629
 
 #ifdef AUTORUN_CURSOR
 #error Original configuration is not selected.
+
+
+
+
+
+
+
 #endif // AUTORUN_CURSOR
-#line 8640
 
 /*
  * These must go after globals.h is #include'd, as they're inline functions and

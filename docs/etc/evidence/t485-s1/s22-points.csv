@@ -2802,111 +2802,111 @@ X08033,src/non-mvdm/windows/core/ntuser/kernel/taskman.c,replace,708,721,1,1,pen
 X08034,src/non-mvdm/windows/core/ntuser/kernel/taskman.c,replace,722,735,1,1,pending-decision,"S26 file89 taskman-review.md: original scheduler retained; native USER views, explicit owner operand and execution eligibility evidenced. P42 cached build0,dual26,scheduler4/4 and real SOL passed."
 X08035,src/non-mvdm/windows/core/ntuser/kernel/taskman.c,replace,729,742,1,1,pending-decision,"S26 file89 taskman-review.md: original scheduler retained; native USER views, explicit owner operand and execution eligibility evidenced. P42 cached build0,dual26,scheduler4/4 and real SOL passed."
 X08036,src/non-mvdm/windows/core/ntuser/kernel/taskman.c,insert,763,773,0,0,restored-verified,"S26 file89: original event-counter statements or excluded-arm line extent restored. P42 cached build0,dual26,scheduler4/4 and real SOL passed."
-X08037,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,47,47,1,3,unreviewed,
-X08038,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,55,55,0,1,unreviewed,
-X08039,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,65,65,0,1,unreviewed,
-X08040,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,75,75,0,1,unreviewed,
-X08041,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,563,551,0,1,unreviewed,
-X08042,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1211,1174,0,1,unreviewed,
-X08043,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1244,1207,0,1,unreviewed,
-X08044,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1293,1256,0,1,unreviewed,
-X08045,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1322,1281,0,1,unreviewed,
-X08046,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1341,1298,0,1,unreviewed,
-X08047,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1361,1313,0,1,unreviewed,
-X08048,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1378,1327,0,1,unreviewed,
-X08049,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1394,1339,0,1,unreviewed,
-X08050,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1435,1376,0,1,unreviewed,
-X08051,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1454,1395,0,1,unreviewed,
-X08052,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1632,1411,0,1,unreviewed,
-X08053,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1642,1421,0,1,unreviewed,
-X08054,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1720,1456,0,1,unreviewed,
-X08055,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1785,1514,0,1,unreviewed,
-X08056,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1930,1631,0,1,unreviewed,
-X08057,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2001,1702,0,1,unreviewed,
-X08058,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2019,1720,0,1,unreviewed,
-X08059,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2038,1739,0,1,unreviewed,
-X08060,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2233,1756,0,1,unreviewed,
-X08061,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2287,1806,0,1,unreviewed,
-X08062,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2429,1813,0,1,unreviewed,
-X08063,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2583,1960,0,1,unreviewed,
-X08064,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2590,1965,0,1,unreviewed,
-X08065,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2892,2252,0,1,unreviewed,
-X08066,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2906,2265,0,1,unreviewed,
-X08067,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,3105,2464,0,1,unreviewed,
-X08068,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,3166,2521,0,1,unreviewed,
-X08069,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,3196,2538,0,1,unreviewed,
-X08070,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,3256,2596,0,1,unreviewed,
-X08071,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,3716,3057,7,2,unreviewed,
-X08072,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,3727,3063,9,2,unreviewed,
-X08073,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,3859,3188,1,1,unreviewed,
-X08074,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,3977,3306,13,2,unreviewed,
-X08075,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4028,3345,0,1,unreviewed,
-X08076,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4238,3556,2,1,unreviewed,
-X08077,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4285,3601,0,1,unreviewed,
-X08078,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4350,3667,2,2,unreviewed,
-X08079,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4516,3832,0,1,unreviewed,
-X08080,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4528,3844,0,1,unreviewed,
-X08081,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4551,3868,8,1,unreviewed,
-X08082,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4560,3870,7,1,unreviewed,
-X08083,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4568,3872,8,1,unreviewed,
-X08084,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4577,3874,7,1,unreviewed,
-X08085,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4596,3886,0,1,unreviewed,
-X08086,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4641,3931,0,1,unreviewed,
-X08087,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4946,4237,1,1,unreviewed,
-X08088,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4953,4244,2,2,unreviewed,
-X08089,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5036,4327,1,1,unreviewed,
-X08090,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5038,4329,1,1,unreviewed,
-X08091,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,5078,4363,0,1,unreviewed,
-X08092,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5127,4413,1,1,unreviewed,
-X08093,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5129,4415,1,1,unreviewed,
-X08094,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,5150,4432,0,1,unreviewed,
-X08095,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5370,4653,16,1,unreviewed,
-X08096,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5402,4670,7,1,unreviewed,
-X08097,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,5543,4804,0,1,unreviewed,
-X08098,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5759,5021,1,1,unreviewed,
-X08099,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,5795,5045,0,1,unreviewed,
-X08100,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5824,5075,1,1,unreviewed,
-X08101,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5999,5250,1,1,unreviewed,
-X08102,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6010,5261,0,2,unreviewed,
-X08103,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6018,5271,0,2,unreviewed,
-X08104,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6035,5290,0,2,unreviewed,
-X08105,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6041,5298,0,2,unreviewed,
-X08106,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6246,5497,0,1,unreviewed,
-X08107,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,6253,5505,1,1,unreviewed,
-X08108,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6262,5513,0,1,unreviewed,
-X08109,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,6303,5555,6,2,unreviewed,
-X08110,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6375,5588,0,1,unreviewed,
-X08111,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6580,5791,0,1,unreviewed,
-X08112,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6652,5853,0,1,unreviewed,
-X08113,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6727,5928,0,1,unreviewed,
-X08114,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6843,6033,0,1,unreviewed,
-X08115,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,6857,6048,1,1,unreviewed,
-X08116,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6932,6118,0,1,unreviewed,
-X08117,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7088,6275,1,1,unreviewed,
-X08118,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,7103,6289,0,1,unreviewed,
-X08119,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7115,6302,1,1,unreviewed,
-X08120,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7429,6616,1,1,unreviewed,
-X08121,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7487,6674,2,16,unreviewed,
-X08122,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7500,6701,1,1,unreviewed,
-X08123,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7548,6749,7,1,unreviewed,
-X08124,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7556,6751,8,1,unreviewed,
-X08125,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,7586,6773,0,1,unreviewed,
-X08126,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,7607,6789,0,1,unreviewed,
-X08127,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,7655,6837,0,1,unreviewed,
-X08128,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,7897,7069,0,1,unreviewed,
-X08129,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8138,7308,0,1,unreviewed,
-X08130,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,8188,7359,8,1,unreviewed,
-X08131,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,8197,7361,16,1,unreviewed,
-X08132,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8386,7529,0,1,unreviewed,
-X08133,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8398,7538,0,1,unreviewed,
-X08134,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8408,7545,0,1,unreviewed,
-X08135,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8546,7679,0,1,unreviewed,
-X08136,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8576,7687,0,1,unreviewed,
-X08137,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8614,7692,0,1,unreviewed,
-X08138,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8629,7697,0,1,unreviewed,
-X08139,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8640,7702,0,1,unreviewed,
-X08140,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,8645,7708,8,1,unreviewed,
-X08141,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,8654,7710,8,1,unreviewed,
+X08037,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,47,47,1,3,pending-decision,"S26 file90: Original unguarded WOW callback declarations are already included once with producer-correct WINAPI binding; a second raw include causes duplicate structures and callback modifier conflicts. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08038,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,55,55,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08039,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,65,65,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08040,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,75,75,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08041,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,563,551,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08042,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1211,1174,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08043,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1244,1207,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08044,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1293,1256,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08045,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1322,1281,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08046,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1341,1298,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08047,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1361,1313,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08048,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1378,1327,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08049,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1394,1339,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08050,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1435,1376,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08051,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1454,1395,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08052,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1632,1411,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08053,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1642,1421,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08054,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1720,1456,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08055,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1785,1514,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08056,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,1930,1631,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08057,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2001,1702,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08058,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2019,1720,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08059,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2038,1739,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08060,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2233,1756,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08061,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2287,1806,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08062,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2429,1813,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08063,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2583,1960,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08064,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2590,1965,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08065,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2892,2252,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08066,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,2906,2265,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08067,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,3105,2464,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08068,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,3166,2521,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08069,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,3196,2538,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08070,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,3256,2596,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08071,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,3716,3718,7,2,pending-decision,"S26 file90: Native waiter owns a HANDLE; original KEVENT-pointer waiter layout conflicts with the live per-worker waiter view (C2371). P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08072,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,3727,3724,9,2,pending-decision,"S26 file90: Native TDB links use the native scheduler thread and waiter views. Replacing only the original struct changes linked object layout/ownership; the original group compile fails. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08073,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,3859,3849,1,1,pending-decision,"S26 file90: Native send/reply state uses wow_task_order_message, not a private kernel SMS object; original PSMS redeclaration fails C2371. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08074,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,3977,3967,13,2,pending-decision,"S26 file90: Native event handles and per-worker execution ownership replace global win32k process state; original WOWPROCESSINFO type conflicts with its live view. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08075,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4028,3345,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08076,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4238,4217,2,1,pending-decision,"S26 file90: Journal recording/playback is owner-accepted unsupported. Original macros require kernel pDeskInfo hook lists; restoring them fails queue compilation and would replace the explicit unsupported provider. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08077,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4285,3601,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08078,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4350,4328,2,2,pending-decision,"S26 file90: Original hook-list expression needs private thread/desktop hook state; taskman uses the native idle-hook provider. Restoring the macro fails taskman compilation. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08079,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4516,3832,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08080,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4528,3844,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08081,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4551,4529,8,1,pending-decision,"S26 file90: Original keyboard helper requires kernel Q.spwndActive/ptiKeyboard, unavailable in native scheduler queue view; C2039. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08082,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4560,4531,7,1,pending-decision,"S26 file90: Wrapper depends on the preceding kernel keyboard helper; cannot independently provide the original helper contract. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08083,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4568,4533,8,1,pending-decision,"S26 file90: Original mouse helper requires kernel Q.spwndCapture/ptiMouse, unavailable in native scheduler queue view; C2039. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08084,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4577,4535,7,1,pending-decision,"S26 file90: Wrapper depends on the preceding kernel mouse helper; cannot independently provide the original helper contract. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08085,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4596,3886,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08086,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,4641,3931,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08087,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4946,4898,1,1,pending-decision,"S26 file90: Original GetClassPtr kernel CLS/PROCESSINFO ABI conflicts with the real native metadata lookup context in cleanup (C2371). P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08088,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,4953,4905,2,2,pending-decision,"S26 file90: Original macro compiles but calls unimplemented xxxReceiveMessage. Actual native provider uses PeekMessage send-only observation; retaining the macro would bypass that provider and introduce an unresolved symbol. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08089,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5036,4988,1,1,pending-decision,"S26 file90: XP parameter/return declaration restored with parenthesized name to prevent host function-like macro expansion. No new provider; calls retain existing host binding. Current taskman/queue/cleanup profiles all compile0. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08090,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5038,4990,1,1,pending-decision,"S26 file90: XP parameter/return declaration restored with parenthesized name to prevent host function-like macro expansion. No new provider; calls retain existing host binding. Current taskman/queue/cleanup profiles all compile0. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08091,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,5078,4363,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08092,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5127,5079,1,1,pending-decision,"S26 file90: XP parameter/return declaration restored with parenthesized name to prevent host function-like macro expansion. No new provider; calls retain existing host binding. Current taskman/queue/cleanup profiles all compile0. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08093,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5129,5081,1,1,pending-decision,"S26 file90: XP parameter/return declaration restored with parenthesized name to prevent host function-like macro expansion. No new provider; calls retain existing host binding. Current taskman/queue/cleanup profiles all compile0. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08094,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,5150,4432,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08095,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5370,5322,16,1,pending-decision,"S26 file90: Menu-state helpers dereference private thread pMenuState absent from the native thread view; concrete compilation failure. Native USER owns menu loops. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08096,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5402,5339,7,1,pending-decision,"S26 file90: Dependent modeless-menu helper gives undeclared GetpMenuState and int-to-pointer warnings if restored alone; full provider restoration fails on private thread state. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08097,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,5543,4804,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08098,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5759,5690,1,1,pending-decision,"S26 file90: XP parameter/return declaration restored with parenthesized name to prevent host function-like macro expansion. No new provider; calls retain existing host binding. Current taskman/queue/cleanup profiles all compile0. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08099,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,5795,5045,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08100,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5824,5755,1,1,pending-decision,"S26 file90: XP parameter/return declaration restored with parenthesized name to prevent host function-like macro expansion. No new provider; calls retain existing host binding. Current taskman/queue/cleanup profiles all compile0. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08101,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,5999,5930,1,1,pending-decision,"S26 file90: Explicit scheduler operand is needed to park previous native execution owner while TLS is bound to callback receiver; see delivered taskman-review.md. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08102,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6010,5941,0,2,pending-decision,"S26 file90: Cleanup has only original thread declarations, not executable scheduler context. This existing guard excludes callback-bearing inline bodies from that context; no new guard added. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08103,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6018,5951,0,2,pending-decision,"S26 file90: Execution handoff must exchange the existing guest callback/client-view and debugger ownership; client_context is the typed provider in wow_user_task_lifecycle.c, not a second scheduler. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08104,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6035,5970,0,2,pending-decision,"S26 file90: Execution release withdraws the same existing client/debugger view before clearing scheduler owner; paired with entry and existing teardown. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08105,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6041,5978,0,2,pending-decision,"S26 file90: Closes the existing cleanup-context guard; original surrounding code and line mapping retained. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08106,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6246,5497,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08107,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,6253,6192,1,1,pending-decision,"S26 file90: XP parameter/return declaration restored with parenthesized name to prevent host function-like macro expansion. No new provider; calls retain existing host binding. Current taskman/queue/cleanup profiles all compile0. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08108,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6262,5513,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08109,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,6303,6242,6,2,pending-decision,"S26 file90: Original shell-process helper requires private rpdeskStartup/pDeskInfo unavailable from native process view; C2039. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08110,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6375,5588,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08111,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6580,5791,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08112,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6652,5853,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08113,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6727,5928,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08114,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6843,6033,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08115,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,6857,6792,1,1,pending-decision,"S26 file90: Existing registration provider has explicit process ownership, unlike kernel-global original two-operand declaration; original prototype would conflict with the actual provider ABI. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08116,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,6932,6118,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08117,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7088,7023,1,1,pending-decision,"S26 file90: Original inner class lookup declaration conflicts with the actual native metadata entry type in cleanup (C2371). P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08118,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,7103,6289,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08119,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7115,7050,1,1,pending-decision,"S26 file90: XP parameter/return declaration restored with parenthesized name to prevent host function-like macro expansion. No new provider; calls retain existing host binding. Current taskman/queue/cleanup profiles all compile0. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08120,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7429,7364,1,1,pending-decision,"S26 file90: Original macro targets kernel-global gdwPUDFlags. Actual startup updates the owning process shared policy; raw restoration fails queue compilation and substituting a global would change ownership. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08121,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7487,7422,2,16,pending-decision,"S26 file90: Kernel and client globals.h share _GLOBALS_. Raw original direct dependencies were fetched and compiled, then guard-separated: native expression bindings conflict and kernel cursor/driver/timer/file-object types are unavailable. Keep finite declarations rather than importing kernel ownership or adding a parallel state model. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08122,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7500,7449,1,1,pending-decision,"S26 file90: Original ntuser.h expands the private syscall surface; actual profile compilation fails on omitted kernel/private contract types and existing native bindings. Current consumers retain their required original declarations directly. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08123,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7548,7497,7,1,pending-decision,"S26 file90: Original client-delta rebasing needs kernel desktop mapping ulClientDelta; modern guest/client mapping is owned by the established page domain, not native thread TEB assumptions. C2037/C2039. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08124,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,7556,7499,8,1,pending-decision,"S26 file90: Original shared-heap rebasing needs pClientBase/gpvSharedBase; native process view has neither and compilation fails. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08125,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,7586,6773,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08126,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,7607,6789,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08127,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,7655,6837,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08128,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,7897,7069,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08129,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8138,7308,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08130,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,8188,8124,8,1,pending-decision,"S26 file90: Capture lock helper dereferences kernel Q.spwndCapture and kernel handle locks, not native USER capture; C2039/C2198. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08131,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,8197,8126,16,1,pending-decision,"S26 file90: Remaining capture lock/unlock body shares the same unavailable private capture and handle ownership. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08132,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8386,7529,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08133,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8398,7538,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08134,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8408,7545,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08135,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8546,7679,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08136,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8576,7687,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08137,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8614,7692,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08138,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8629,7697,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08139,src/non-mvdm/windows/core/ntuser/kernel/userk.h,insert,8640,7702,0,0,restored-verified,"S26 file90: original excluded-arm extent restored and redundant numeric line directive removed; P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08140,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,8645,8559,8,1,pending-decision,"S26 file90: Original ThreadLockMenu requires kernel thread ptl linked lock records; native thread view has no ptl (C2039). Native cleanup owns its actual borrows. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
+X08141,src/non-mvdm/windows/core/ntuser/kernel/userk.h,replace,8654,8561,8,1,pending-decision,"S26 file90: Always-lock menu variant has the same private ptl ownership requirement and fails C2039. P43 cached build0, dual26, four lifecycle cases and real SOL Options passed."
 X08142,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,16,16,0,16,unreviewed,
 X08143,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,22,38,0,1,unreviewed,
 X08144,src/non-mvdm/windows/core/ntuser/rtl/chartran.c,insert,25,42,0,1,unreviewed,

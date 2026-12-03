@@ -1,0 +1,136 @@
+{
+  "batch": "T485 S26 P43",
+  "status": "Cached build, dual publication and targeted acceptance passed; Git delivery recorded by commit history",
+  "packageId": "653375EB-D1F5-45E8-917F-17ED090BFFAF",
+  "sourceFiles": [
+    {
+      "order": 1,
+      "path": "src/non-mvdm/windows/core/ntuser/kernel/userk.h",
+      "original_path": "Source/XPSP1/NT/windows/core/ntuser/kernel/userk.h",
+      "original_blob": "7ee4335799af86fa2de42c04c883cf60abd48ffa",
+      "original_sha256": "2768b33a4eb768ec05c8ce2102864bc7fb45bbbeaa798027279f48e42c39d93a",
+      "current_sha256": "3e2ae864430b9ad7f130b2c401b164a13e4e923e1c6a29b791a0f590a6bf4081",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 241,
+      "raw_lines": 1994,
+      "nonerror_points": 40,
+      "nonerror_lines": 234,
+      "exclusions": 91,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "census": {
+    "files": 1407,
+    "byteIdentical": 869,
+    "nonerrorIdentical": 1170,
+    "different": 237,
+    "points": 1847,
+    "lines": 33763,
+    "removed": 27360,
+    "added": 6403,
+    "delta": {
+      "files": 0,
+      "byteIdentical": 0,
+      "nonerrorIdentical": 0,
+      "different": 0,
+      "points": -65,
+      "lines": -65,
+      "removed": 0,
+      "added": -65
+    },
+    "method": "All3153 registered source hashes checked; final userk.h raw-byte census replaces its P42 record. Three CSV ledgers checked for exact field counts."
+  },
+  "progress": {
+    "reviewed": 90,
+    "delivered": 90,
+    "total": 99,
+    "initialRows": 881,
+    "auditedInitialRows": 820,
+    "replacementRows": 34,
+    "unreviewedRows": 61,
+    "wholeRestored": 435,
+    "localRestored": 0,
+    "pendingDecisions": 414,
+    "measurementCorrections": 3,
+    "actualReducedPoints": 405,
+    "actualReducedLines": 5604
+  },
+  "buildExit": 0,
+  "publication": {
+    "exit": 0,
+    "hashes": 26,
+    "locations": [
+      "assets/release",
+      "O:/WINNT/SYSTEM32"
+    ]
+  },
+  "tests": {
+    "lifecycle": [
+      {
+        "status": "passed",
+        "case": "task-order",
+        "evidence": "build/t485-s26/p43/task-order"
+      },
+      {
+        "status": "passed",
+        "case": "init-notification",
+        "evidence": "build/t485-s26/p43/init-notification"
+      },
+      {
+        "status": "passed",
+        "case": "start-notification",
+        "evidence": "build/t485-s26/p43/start-notification"
+      },
+      {
+        "status": "passed",
+        "case": "original-hook-cleanup",
+        "evidence": "build/t485-s26/p43/original-hook-cleanup"
+      }
+    ],
+    "solOptions": "PASS"
+  },
+  "full": "Not rerun; Full follows all99 completed files.",
+  "scope": "Original declaration preservation and numeric line-fragment cleanup; existing native USER boundaries retained. No guest changes.",
+  "csvRepair": {
+    "cause": "P42 finalization inserted commas into an unquoted last CSV field",
+    "fixedIds": [
+      "X08020",
+      "X08021",
+      "X08022",
+      "X08023",
+      "X08024",
+      "X08327",
+      "X08025",
+      "X08027",
+      "X08029",
+      "X08030",
+      "X08328",
+      "X08033",
+      "X08034",
+      "X08035"
+    ],
+    "rows": 379,
+    "disposition": "CSV writer restores field quoting; no decision content changed"
+  },
+  "evidenceHashes": {
+    "build.log": "90f719a8b4278fbd02ce0291a9fa1247f46b27f639b867b71102d4fce2a28cef",
+    "publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "publication.json": "28568913b254508a405e2e4ccecaff83edfb0bb2cc5fb791e42fb2a5f05576da",
+    "lifecycle-results.json": "ffdb47b6938db148d2dba2e34abd1015efc51795e0ddf2513118f5eae8074322",
+    "sol-options/result.txt": "9636773b3c0c2bd7b3931f03b121c0f201d7ad6e5153fc6ed7009c4befad0adc",
+    "source-identity.json": "5dcba51d12367620681ec2a6bc2aabca52ac9b88bfb2dcf64a0252f3a5521639",
+    "source-census-summary.json": "2998b530ced9f59b170ff0764a1e7a8d362d5f9d712268e49aba5955a6aab4c0",
+    "csv-contract.json": "7c44f503fe2fa242b30f43c81cebc29caa0a0ec74678c316fc22f5c1b687c0ad",
+    "pending-csv-repair.json": "ca1bc8468a056baed38ccb00de2735177252d3c943b44870c299ba58530affb6",
+    "userk-dispositions.json": "c1e891cf6c6a5c61f25c08c8de7655d8b4b88fbd0825987b91cff73bf3a1153f",
+    "line-mapping-check.json": "a5338d955b09046ec0b16f3a9625b7955c763aae07dc722e474e6078745f932f",
+    "trial-results.json": "7b5987fab1271e33d50b992c54ea36f35b5dbe6304b09919e7239f08f87dae05",
+    "final-trial-results.json": "bf956a7c2cdce7af62253b84e8180048925ad368a8d3639a1c73aa4dbcfa082f",
+    "kernel-header-inputs.json": "23698f510ca3c79b738bdea782a4ab9eb4839b3e1c3fcec5b2f4949a2ced9a82",
+    "declarations-taskman.log": "e6cea1ac4cbf08386819c7bf1a3d4545a8325abdc40a43bacacf7851a523396d",
+    "declarations-queue.log": "336f4a37ce116601026de6fd7b9bad0f3e2a9d7955e57cd228300e9fe393ffdc",
+    "final-current-cleanup.log": "306fcf5cd118a1edc716ae2609effdfa615e131853713adcad7054ee8dc7f8f6",
+    "final-globals_includes-taskman-guard-separated.log": "683730f2797f620321fb1a37d17670c7eb3b42bddc46a5f092be0705dd7ec1d2"
+  }
+}

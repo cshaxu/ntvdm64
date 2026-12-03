@@ -4,7 +4,7 @@
 
 **Active: M0 T485 S26** (Ordinary Mode, main worktree).
 S25 is closed. P22 integrates S26 through f57030b94 with main4a71661c7.
-S26 source review89/99; delivery89/99; S27 follows its closure.
+S26 source review90/99; delivery90/99; S27 follows its closure.
 
 ## Active Packet
 
@@ -32,9 +32,9 @@ S26 source review89/99; delivery89/99; S27 follows its closure.
 ## S26 Progress
 
 S26 branch f57030b94 is integrated with main S25 closure4a71661c7 in pushed fd6871d65.
-Source review89/99files,715/881historical rows plus34replacement points;
-166initial rows unreviewed.370whole restorations verified,0local restorations;
-374S26 residual decision rows;3excluded-arm measurement corrections.
+Source review90/99files,820/881historical rows plus34replacement points;
+61initial rows unreviewed.435whole restorations verified,0local restorations;
+414S26 residual decision rows;3excluded-arm measurement corrections.
 P25 files58-60 source review complete: dlgmgr2 10/25 ->4/19, dlgmgrc6/6 ->0/0,
 dmmnem7/22 ->3/18. Cached build0,dual26,controls42/42 and real SOL Options passed.
 P26 files61/62 delivered: edecrare.c10/10 ->0/0; editec.c13/81 ->4/58. SDK pointer declarations restored; only proved native integration residuals remain.
@@ -44,9 +44,9 @@ P29 file75 source review complete: ntcftxt.h14/1338 ->10/1305; cached build0, du
 P30 file76 source review complete: ntstubs.c30/2236 ->17/2221; cached build0, dual26, native controls and real SOL passed.
 P31 file77 source reviewed: res.rc4/89 ->3/13;41 exact XP resource dependencies restored; cached build0, dual26 and targeted verification passed.
 P32 file78 source reviewed: rtlinit.c6/11 ->2/6; cached build0,dual26,controls42/42 and real SOL passed.
-Delivered non-mvdm538points/27369lines across62differing files of334.
-Verified source reduction340/5539; local0/0; separate measurement correction3/12.
-Latest verified package: P42,0C0D2F9A-DC5B-45F0-B588-656764C37813. Cached build0,dual26,scheduler4/4 and real SOL Options passed; [receipt](../etc/evidence/t485-s26/p42-result.json). File89 taskman.c delivered:17/63 ->14/43. File90 is next. P22 Full33/33 remains its checkpoint; no Full until all99 files complete.
+Delivered non-mvdm473points/27304lines across62differing files of334.
+Verified source reduction405/5604; local0/0; separate measurement correction3/12.
+Latest verified package: P43,653375EB-D1F5-45E8-917F-17ED090BFFAF. Cached build0,dual26,four lifecycle cases and real SOL Options passed; [receipt](../etc/evidence/t485-s26/p43-result.json). File90 userk.h delivered:105/299 ->40/234. P42 pending CSV quoting repaired without content loss; three CSV schemas verified. File91 is next. P22 Full33/33 remains its checkpoint; no Full until all99 files complete.
 P22 delivered and pushed; independent worktree removed after9167 evidence hashes matched. Later ordinary batches retain targeted cadence; S26 is not closed.
 [Ordered evidence](../etc/evidence/t485-s26/README.md).
 
@@ -255,10 +255,10 @@ are separately registered. Runtime archive
 identity is separate from source-mirror identity; affected tests use winnt.zip.
 
 Current non-guest census:1407files,869byte-identical,1170nonerror-identical,
-237different,1912points/33828lines (27360removed/6468added), including delivered P42 and separate PCM repair67ff9c46f (+0points/+13lines).
-Registered source hashes synchronized through file89; original guest1746 files unchanged.
+237different,1847points/33763lines (27360removed/6403added), including delivered P43 and separate PCM repair67ff9c46f (+0points/+13lines).
+Registered source hashes synchronized through file90; original guest1746 files unchanged.
 Relative to main S25 P63: +67files,+71byte-identical,+104nonerror-identical,
--37different,-343points/-5538lines. S26 verified source reduction340/5539, PCM +0/13 and
+-37different,-408points/-5603lines. S26 verified source reduction405/5604, PCM +0/13 and
 separate excluded-arm measurement correction3/12 explain the scale change.
 Approved RMM runtime17bytes remains separate. See [P22 integration](../etc/evidence/t485-s26/p22-main-integration.md).
 
