@@ -1,0 +1,14 @@
+[
+  {
+    "sha256": "2AD494E1F7C44F8DDB6DB8208B75C698AA5CE3384FD933B369C4BEA79083E5CC",
+    "path": "src/addon/tools-exe/cab/cab.c"
+  },
+  {
+    "sha256": "2549BABA930BD26F099409B26B16CAB6460D68BC0C1EC0CFE9E779759FD75C57",
+    "path": "src/addon/tools-exe/cab/README.md"
+  },
+  {
+    "sha256": "7229E24FAD483744C9947DFA9766F2668265BEF00818050C501F31C8CB5606E7",
+    "path": "test/integration/private-drives/verify-cab-tool.ps1"
+  }
+]

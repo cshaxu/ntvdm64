@@ -17,6 +17,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | ntvdm64-386 | ntvdm64.asm → ntvdm64.386 | tools/build-addon.cmd ntvdm64 |
 | grp | grp.c → GRP.EXE | tools-exe/grp/BUILD.CMD |
+| cab | cab.c → CAB.EXE (generic Cabinet list/extract/pack/repack) | tools/build-addon.cmd cab |
 | hash | hash.c → HASH.EXE | tools-exe/hash/BUILD.CMD |
 | ini | ini.c → INI.EXE | tools/build-addon.cmd ini |
 | lnk | lnk.c → LNK.EXE | tools-exe/lnk/BUILD.CMD |

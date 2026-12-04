@@ -2,8 +2,25 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T490 S4 is closed.
-T490 remains open; further Setup/CAB work requires its own admission.
+**No active M/T/S packet.** Main T490 S6 is closed.
+T490 remains open. The independent S5 Setup workflow remains separate and is
+not accepted or closed by this CAB-only delivery.
+
+## S6 Closure Record
+
+Owner-directed generic CAB import from the neighboring uncommitted S5 inputs.
+Only CAB source/README, canonical build/publication and related tests are
+selected; no Setup/Launcher/DOSROOT/FATADD/COMPAT95 or original guest change.
+The source C body matches its recorded neighboring input exactly.
+
+Cached addon build, dual CAB publication,9-cabinet generic roundtrip and
+replacement tests, malformed/oversize/output refusal checks and publication
+positive/negative controls passed. No host rebuild or Full under the owner's
+addon-only override. The13 host images and prior19 addon binaries are unchanged;
+CAB.EXE is the20th addon image (9 utilities plus11 drivers). Mirror delta0.
+[Review](../etc/evidence/t490-s6/review.md) and
+[receipt](../etc/evidence/t490-s6/result.json). The containing commit records
+delivery; unrelated Win31 performance documents remain owned by their session.
 
 ## S4 Closure Record
 
@@ -68,6 +85,9 @@ across13 mirrors; all current points remain in the remaining-diff register.
 
 ## Latest Delivery
 
+T490 S6 P1 publishes CAB.EXE only, with targeted addon acceptance. Host runtime
+identity remains unchanged. [Receipt](../etc/evidence/t490-s6/result.json).
+
 T490 S4 P1 adds the FATADD unavailable-backend protection with targeted
 acceptance under the owner addon-only override; no new Full is claimed.
 The thirteen host images retain the S3 package below.
@@ -83,7 +103,7 @@ APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Published S3 package:
 7F1E1F63-06B8-47E6-8D48-4183CB4C9917. The13 host images, COMPAT95 and both
 FATADD images match assets/release and O:/WINNT/SYSTEM32 (32 hashes).
-The addon release has19 images; S4 updates FATADD.SYS to1880 bytes, SHA256
+The addon release has20 images after S6 adds CAB.EXE; S4 updates FATADD.SYS to1880 bytes, SHA256
 FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297.
 FATADD.DLL and the thirteen host images remain unchanged. The73-member guest archive is unchanged.
 S3 Full35/35 passed, including the permanent compat95-version gate.

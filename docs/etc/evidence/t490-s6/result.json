@@ -1,0 +1,48 @@
+{
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0,
+    "files": 0
+  },
+  "governance": {
+    "log": "build/t490-s6/governance2.log",
+    "prior": "First process disappeared without receipt; not counted as acceptance",
+    "exit": 0
+  },
+  "testsExit": 0,
+  "fullRun": false,
+  "generic": {
+    "toolSha256": "8912AD8989D1B0EBA00A1E80203F1CA1980DB954D6BBD42A96565EE7B443DCEC",
+    "passed": true,
+    "scope": "Generic non-Windows pack, continuation, list, extract, multiple replacements, unchanged members and CLI refusal",
+    "cabinets": 9
+  },
+  "task": "T490 S6 P1",
+  "reason": "Owner addon-only override",
+  "baseline": "a61b97077",
+  "source": {
+    "uncommittedInputs": "inputs.json",
+    "cSourceUnchanged": true,
+    "neighborHead": "120ee70a5"
+  },
+  "publication": {
+    "missingDestinationRejected": true,
+    "invalidReceiptRejected": true,
+    "driverMetadataPreserved": true,
+    "drivers": 11,
+    "lockedAliasRejected": true,
+    "retiredAliases": 7,
+    "changedDriverCandidate": true,
+    "sourceHashes": true,
+    "utilities": 9
+  },
+  "published": {
+    "locations": [
+      "assets/release/CAB.EXE",
+      "O:/WINNT/SYSTEM32/CAB.EXE"
+    ],
+    "sha256": "8912AD8989D1B0EBA00A1E80203F1CA1980DB954D6BBD42A96565EE7B443DCEC"
+  },
+  "buildExit": 0,
+  "priorAddonImagesUnchanged": 19
+}

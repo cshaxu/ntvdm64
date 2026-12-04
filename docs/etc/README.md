@@ -3208,3 +3208,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T490 S3 version service and launcher review](evidence/t490-s3/review.md).
 
 - [T490 S4 FATADD backend-failure import](evidence/t490-s4/review.md).
+
+- [T490 S6 generic CAB import](evidence/t490-s6/review.md).

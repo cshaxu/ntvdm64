@@ -5,8 +5,8 @@ $build=(Resolve-Path $BuildRoot).Path
 $output=(Resolve-Path $OutputRoot).Path
 if(!$build.StartsWith("$repo\build\.ninja\") -or $build -eq "$repo\build\.ninja\addon" -or !$output.StartsWith("$repo\build\")){throw 'Require an independent build and owned output'}
 $manifest=Get-Content "$output/addon-manifest.json" -Raw|ConvertFrom-Json
-$expected=@{hash=4;grp=4;ini=4;lnk=4;szdd=4;pif=5;winpath=8;reg=8}
-if($manifest.utilities.Count -ne 8){throw 'utility count'}
+$expected=@{cab=4;hash=4;grp=4;ini=4;lnk=4;szdd=4;pif=5;winpath=8;reg=8}
+if($manifest.utilities.Count -ne 9){throw 'utility count'}
 foreach($u in $manifest.utilities){
  if($u.sources.Count -ne $expected[$u.id]){throw "source count $($u.id)"}
  foreach($s in $u.sources){if((Get-FileHash "$repo/$($s.path)").Hash -ine $s.sha256){throw "input $($s.path)"}}
@@ -32,5 +32,5 @@ try {
  [IO.File]::WriteAllBytes($verifier,$bytes)
  if(Test-Path $target){Remove-Item -LiteralPath $target}
 }
-'PASS eight input closures; missing/changed header rejected before any published output mutation'
+'PASS nine input closures; missing/changed header rejected before any published output mutation'
 exit 0
