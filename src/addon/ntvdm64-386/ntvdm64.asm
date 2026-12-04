@@ -1189,11 +1189,6 @@ command_screen_apply:
     test eax, eax
     jnz .restore
 .video_applied:
-    ; BIOS cell traversal moves the visible insertion cursor. Hide it until
-    ; the final position and requested shape are applied below.
-    mov word [ebp+client_ecx], 0x2000
-    mov word [ebp+client_eax], 0x0100
-    call .int10
     mov dword [esp+112], 0
 .cell:
     mov edi, [esp+108]
@@ -1606,10 +1601,6 @@ command_screen:
     mov [edi+28], eax
     mov eax, [esp+140]
     mov [edi+32], eax
-    ; All fallible setup is complete; restore position, then saved shape.
-    mov word [ebp+client_ecx], 0x2000
-    mov word [ebp+client_eax], 0x0100
-    call .int10
     mov dword [esp+136], 0
 .cell:
     mov eax, [esp+136]
@@ -1640,10 +1631,6 @@ command_screen:
     mov eax, [esp+128]
     mov [ebp+client_ebx+1], al
     mov word [ebp+client_eax], 0x0200
-    call .int10
-    mov eax, [esp+124]
-    mov [ebp+client_ecx], ax
-    mov word [ebp+client_eax], 0x0100
     call .int10
     xor eax, eax
     jmp .finish

@@ -6,7 +6,16 @@
 T490 remains open. The independent S5 Setup workflow remains separate and is
 not accepted or closed by this CAB-only delivery.
 
-## S7 Closure Record
+## S7 P2 Regression Follow-up
+
+P1 cursor optimization superseded after owner reports disappearing cursor.
+All13 added ASM lines reverted to pre-P1 source; rebuilt and published to
+release plus W30/W31/WINDOWS/W31o PATCH directories, hashes matched.
+Tests not run under owner waiver; runtime reacceptance remains outstanding.
+[Rollback evidence](../etc/evidence/t490-s7/rollback.md). Mirror delta0.
+
+## S7 Closure Record (P1 historical, superseded)
+
 
 Owner-directed NTVDM64 addon cursor hiding/restoration during text capture
 and apply. Source audit and canonical cached addon build/publication passed.
