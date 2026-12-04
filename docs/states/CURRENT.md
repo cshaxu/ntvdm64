@@ -54,7 +54,7 @@ Diagnostic: [empty-event read candidate](../etc/evidence/t491-s1/event-empty-rea
 
 ## Progress
 
-Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. Three project-owned B production files changed; no mirror changes. First native owner/mapping contract batch and runner repair passed; allocation/registration failure injection and retry also passed three repeated runs; see the linked P1 evidence. Heartbeat source-projection reproduction:5/5 returned before native tail completion under controlled public-handle retirement; exact proposed fix rejected by owner; necessity of production repair remains unproven. Production-file checkpoint count: 3; no T491 Full checkpoint.
+Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. Four project-owned B production files changed; no mirror changes. First native owner/mapping contract batch and runner repair passed; allocation/registration failure injection and retry also passed three repeated runs; see the linked P1 evidence. Heartbeat source-projection reproduction:5/5 returned before native tail completion under controlled public-handle retirement; exact proposed fix rejected by owner; necessity of production repair remains unproven. Production-file checkpoint count: 4. The previous five-repair frozen package completed35 distinct Full gates; the subsequent thread-validation repair still requires its new-package acceptance.
 
 ## Current Technical Baseline
 
@@ -115,3 +115,5 @@ Cumulative delivery: [independent package and Full receipts](../etc/evidence/t49
 Follow-up: FATADD runtime gate passed; LFN stopped for a missing test helper, now built. Remaining28 gates run with the same package; seven distinct gates passed, Full still open. Display entry-body contract passed38 checks with downstream stubs; actual debounce/reentry/full paint remain outside its coverage.
 
 Display follow-up: actual nt_graphics_tick projection now passes9 pending/debounce/apply/flush checks alongside38 mode/invalidation checks. Controlled callback invalidation is cleared after apply; real reentry is not proven, so no generation state or mirror change is admitted. LFN gate passed after helper preparation; Full remains active.
+
+Implementation: [initialized thread validation](../etc/evidence/t491-s1/thread-validation-implementation.md), one B file+4/-7, zero mirror delta. Error-precedence and real owner/session/cross-DLL boundary checks pass; complete independent x64/x86 build passes. New package and V-01 acceptance pending.

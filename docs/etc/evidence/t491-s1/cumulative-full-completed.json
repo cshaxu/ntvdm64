@@ -1,0 +1,578 @@
+{
+  "package_id": "FAA6EA91-5B69-4437-AA22-36057B75A015",
+  "production_commit": "9c82862ab",
+  "distinct_gates_passed": 35,
+  "single_uninterrupted_full": false,
+  "attempts": {
+    "full": {
+      "Suite": "Full",
+      "ElapsedMs": 653634,
+      "InputPolicy": "Observed",
+      "WindowOwnedConsole": true,
+      "RequestedGates": null,
+      "PreparationMs": 59153,
+      "Gates": [
+        {
+          "Gate": "guest-media",
+          "ElapsedMs": 1626,
+          "CleanupMs": 539,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win30-enhanced",
+          "ElapsedMs": 133327,
+          "CleanupMs": 663,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-standard",
+          "ElapsedMs": 67454,
+          "CleanupMs": 573,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-enhanced",
+          "ElapsedMs": 114591,
+          "CleanupMs": 654,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win95",
+          "ElapsedMs": 188711,
+          "CleanupMs": 559,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "compat95-version",
+          "ElapsedMs": 83800,
+          "CleanupMs": 534,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "fatadd",
+          "ElapsedMs": 266,
+          "CleanupMs": 520,
+          "Passed": false,
+          "Status": "failed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": "Stale addon input: tools/build/addon/CMakeLists.txt",
+          "EnvironmentFailure": null
+        }
+      ]
+    },
+    "full-remaining": {
+      "Suite": "Full",
+      "ElapsedMs": 324665,
+      "InputPolicy": "Observed",
+      "WindowOwnedConsole": true,
+      "RequestedGates": [
+        "fatadd",
+        "guest-lfn",
+        "guest-audio",
+        "win31-wav",
+        "win31-midi",
+        "win95-wav",
+        "win95-midi",
+        "wow-native-launch",
+        "wow-sol-options",
+        "startup-presentation",
+        "console-font-restore",
+        "console-input-batch",
+        "ntvdm-export-ordinals",
+        "wow-frontiers",
+        "Console-17",
+        "Window-17",
+        "rpc",
+        "native-gui",
+        "version-negatives",
+        "strict-dir",
+        "modern-edit-return",
+        "cooked-return",
+        "rapid-relaunch",
+        "interactive-relaunch",
+        "session-isolation",
+        "retirement-wiring",
+        "keyb-tsr-exit",
+        "nested-window-handoff",
+        "dos4gw-nesticle"
+      ],
+      "PreparationMs": 64771,
+      "Gates": [
+        {
+          "Gate": "fatadd",
+          "ElapsedMs": 197758,
+          "CleanupMs": 514,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "guest-lfn",
+          "ElapsedMs": 60513,
+          "CleanupMs": 543,
+          "Passed": false,
+          "Status": "failed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": "Exception calling \"Start\" with \"1\" argument(s): \"An error occurred trying to start process 'O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64/build/.ninja/fixtures-x64/logon-environment.exe' with working directory 'O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64'. The system cannot find the file specified.\"",
+          "EnvironmentFailure": null
+        }
+      ]
+    },
+    "full-rest2": {
+      "Suite": "Full",
+      "ElapsedMs": 1488926,
+      "InputPolicy": "Observed",
+      "WindowOwnedConsole": true,
+      "RequestedGates": [
+        "guest-lfn",
+        "guest-audio",
+        "win31-wav",
+        "win31-midi",
+        "win95-wav",
+        "win95-midi",
+        "wow-native-launch",
+        "wow-sol-options",
+        "startup-presentation",
+        "console-font-restore",
+        "console-input-batch",
+        "ntvdm-export-ordinals",
+        "wow-frontiers",
+        "Console-17",
+        "Window-17",
+        "rpc",
+        "native-gui",
+        "version-negatives",
+        "strict-dir",
+        "modern-edit-return",
+        "cooked-return",
+        "rapid-relaunch",
+        "interactive-relaunch",
+        "session-isolation",
+        "retirement-wiring",
+        "keyb-tsr-exit",
+        "nested-window-handoff",
+        "dos4gw-nesticle"
+      ],
+      "PreparationMs": 63290,
+      "Gates": [
+        {
+          "Gate": "guest-lfn",
+          "ElapsedMs": 62098,
+          "CleanupMs": 600,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "guest-audio",
+          "ElapsedMs": 219281,
+          "CleanupMs": 630,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-wav",
+          "ElapsedMs": 124080,
+          "CleanupMs": 547,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win31-midi",
+          "ElapsedMs": 122963,
+          "CleanupMs": 537,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win95-wav",
+          "ElapsedMs": 185434,
+          "CleanupMs": 701,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "win95-midi",
+          "ElapsedMs": 176628,
+          "CleanupMs": 630,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-native-launch",
+          "ElapsedMs": 39696,
+          "CleanupMs": 608,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-sol-options",
+          "ElapsedMs": 43475,
+          "CleanupMs": 527,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "startup-presentation",
+          "ElapsedMs": 27275,
+          "CleanupMs": 558,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "console-font-restore",
+          "ElapsedMs": 27688,
+          "CleanupMs": 579,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "console-input-batch",
+          "ElapsedMs": 37785,
+          "CleanupMs": 614,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "ntvdm-export-ordinals",
+          "ElapsedMs": 695,
+          "CleanupMs": 606,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "wow-frontiers",
+          "ElapsedMs": 67038,
+          "CleanupMs": 592,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "Console-17",
+          "ElapsedMs": 50552,
+          "CleanupMs": 475,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "Window-17",
+          "ElapsedMs": 46318,
+          "CleanupMs": 540,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "rpc",
+          "ElapsedMs": 14426,
+          "CleanupMs": 429,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "native-gui",
+          "ElapsedMs": 9461,
+          "CleanupMs": 486,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "version-negatives",
+          "ElapsedMs": 1366,
+          "CleanupMs": 515,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "strict-dir",
+          "ElapsedMs": 12256,
+          "CleanupMs": 473,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "modern-edit-return",
+          "ElapsedMs": 40200,
+          "CleanupMs": 464,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "cooked-return",
+          "ElapsedMs": 39770,
+          "CleanupMs": 467,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "rapid-relaunch",
+          "ElapsedMs": 4026,
+          "CleanupMs": 437,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "interactive-relaunch",
+          "ElapsedMs": 7424,
+          "CleanupMs": 453,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "session-isolation",
+          "ElapsedMs": 9463,
+          "CleanupMs": 440,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "retirement-wiring",
+          "ElapsedMs": 4010,
+          "CleanupMs": 423,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "keyb-tsr-exit",
+          "ElapsedMs": 7326,
+          "CleanupMs": 449,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "nested-window-handoff",
+          "ElapsedMs": 8695,
+          "CleanupMs": 414,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "dos4gw-nesticle",
+          "ElapsedMs": 20833,
+          "CleanupMs": 463,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      ]
+    }
+  },
+  "retained_failures": [
+    {
+      "attempt": "full",
+      "Gate": "fatadd",
+      "ElapsedMs": 266,
+      "CleanupMs": 520,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": "Stale addon input: tools/build/addon/CMakeLists.txt",
+      "EnvironmentFailure": null
+    },
+    {
+      "attempt": "full-remaining",
+      "Gate": "guest-lfn",
+      "ElapsedMs": 60513,
+      "CleanupMs": 543,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": "Exception calling \"Start\" with \"1\" argument(s): \"An error occurred trying to start process 'O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64/build/.ninja/fixtures-x64/logon-environment.exe' with working directory 'O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64'. The system cannot find the file specified.\"",
+      "EnvironmentFailure": null
+    }
+  ],
+  "post_verification_published_files_checked": 26,
+  "last_attempt_exit": 0,
+  "scope": "Five committed mapping/publication repairs. Does not cover the subsequently applied thread-validation production patch or complete-paint performance endpoint."
+}
