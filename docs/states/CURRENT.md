@@ -2,34 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T489 S1** — retained runtime issue reconciliation and repair.
-Owner admission2026-12-03; Ordinary Mode. T488 S1/T488 are owner-closed after
-10/10 reconciliation with no source gap. [Closure](../history/m0-t488-closure.md).
-[New brief](../etc/evidence/t489-s1/admission.md) defines the five bounded items.
-Progress:0/5 current dispositions;0 production files changed. Historical bug
-reports are not yet verified against the current package. No product change or
-new runtime test is part of admission; unchanged T487 Full33/33 is retained.
+**Active: M0 T490 S1** — Windows 95 Setup installation baseline.
+Owner2026-12-03 closes T489 S1/T489 with five explicit boundary dispositions
+and admits the next queued package. [Closure](../history/m0-t489-closure.md).
+[Admission brief](../etc/evidence/t490-s1/admission.md). Ordinary Mode;
+0 media sets identified,0 original Setup runs,0 production files changed.
+Begin with existing tools/assets/media and the original installation lifecycle;
+no claim of a working Setup package or a newly authorized guest patch.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Candidate Proposal | [Retained runtime issues](../proposals/proposal-retained-runtime-bug-governance-001.md) |
-| Identifier Mode | Numeric M0 T489 S1; Ordinary Mode; P1 admission. |
-| Admission And Approval | Owner2026-12-03 closes T488 and requests the next queued task. |
-| Objective | Establish current status of five retained issues and repair demonstrated project defects within existing owners. |
-| Non-goals | No reopening WOW or guest I/O acceptance, unrelated TODO expansion, guest patch/rebuild or silent environment changes. |
-| Reference Baseline | main e2dcaa71e; current XP source/guest identities; accepted package BAB976BD-60C6-4DEA-B309-CCA6B2F07700 and original negative/control evidence. |
-| Files And ABI Surface | Shell native boundary, sevid019 copy path, DOS date conversion, DOS4GW environment and COMMAND initialization; concrete source edits require current attribution. |
+| Candidate Proposal | [Windows95 Setup](../proposals/proposal-win95-setup-installation-001.md) |
+| Identifier Mode | Numeric M0 T490 S1; Ordinary Mode; admission. |
+| Admission And Approval | Owner2026-12-03 approves T489 closure and the next queued T. |
+| Objective | Identify approved media and reuse boundaries, establish original Setup baseline on isolated copies, and derive the smallest justified installation plan. |
+| Non-goals | No existing-install mutation, guest rebuild, unapproved binary patch, duplicate launcher or premature end-to-end acceptance. |
+| Reference Baseline | main b50887619 plus T489 test-only closure; accepted T487 package BAB976BD-60C6-4DEA-B309-CCA6B2F07700. |
+| Files And ABI Surface | Existing win31-setup and win95-launch workflows, released addon/tool assets and original Setup media; no new product ABI at admission. |
 | Applicable Rules | EXECUTION, source policy, architecture, coding, mirror-delta and documentation rules. |
-| Verification | Item-specific current reproducer/control; preserve failures and identities; production build/publication/targeted/Full cadence as applicable. |
-| Expected Markers | Explicit five-row status with current observations, attribution, repair or admitted boundary; no false pass from timeout or non-reproduction. |
-| Asset Needs | Existing archived evidence, approved guest archive and current isolated runtime/observers; no new original guest material. |
-| Reporting Requirements | Per-item evidence/current provider/results; completed/5; distinguish historical from current; report mirror delta and delivery identity if changed. |
-| Stop Conditions | Unproved source ownership, unsupported guest remedy, new conflicting edits or unapproved large mirror increment; investigate or seek the specific required decision. |
-| Exit Criteria | Five justified dispositions with actual controls; demonstrated project repairs verified/delivered or explicit bounded guest disposition; no hidden remaining failures. |
-| Original Owner Request | Close verified T488 and admit the next queued task. |
-| Similar-Issue Sweep | Directly associated call/return, copy boundaries and environment/date consumers only; do not absorb unrelated defects. |
+| Verification | Identified source-media hashes, isolated original Setup progression, owned-process cleanup and concrete prerequisite/failure evidence; no Full for read-only work. |
+| Expected Markers | Media/version identity, actual text/graphics/restart milestones, provider inventory and supported implementation scope. |
+| Asset Needs | Approved local Win95 media, current published package and released tools; preserve originals. |
+| Reporting Requirements | Current media/run counts, actual outcomes, reuse versus new work, remaining boundaries and necessary approvals. |
+| Stop Conditions | Unknown media identity, unsafe existing-target mutation, unapproved guest adaptation or unproved source attribution. |
+| Exit Criteria | Baseline evidence and a bounded reusable Setup implementation plan; full package acceptance requires later real fresh installation and interaction. |
+| Original Owner Request | Close the completed retained-issue T and admit the next queued T. |
+| Similar-Issue Sweep | Associated Setup copy, path, asset, rollback and restart consumers only. |
 
 ## Latest Delivery
 
@@ -82,6 +82,7 @@ Git range. The source worktree/branch and unrelated symbol research remain.
 
 ## Recent M0 Closures
 
+- [T489](../history/m0-t489-closure.md): five issues dispositioned; no production repair; Shell test runner corrected.
 - [T488](../history/m0-t488-closure.md):10/10 preserved guest I/O reconciliation; no missing changes.
 
 - [T487](../history/m0-t487-closure.md): complete A15 takeover and acceptance.
@@ -92,6 +93,6 @@ Git range. The source worktree/branch and unrelated symbol research remain.
 
 ## Recent Governance
 
-The product is committed/pushed. This documentation-only closure records its
+The product is committed/pushed. This test/documentation-only closure records its
 verified package and evidence; no additional product change or repeated Full.
-WOW performance is owner-closed under T487. T488 is owner-closed; T489 now owns retained runtime issue reconciliation.
+WOW performance is owner-closed under T487. T488 and T489 are owner-closed; T490 now owns Windows95 Setup installation.

@@ -3165,3 +3165,6 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T488 read-only guest I/O reconciliation](evidence/t488-s1/reconciliation.md).
 
 - [T489 retained runtime issue admission](evidence/t489-s1/admission.md).
+
+- [T489 final five-item disposition](evidence/t489-s1/review.md): owner-accepted original boundaries and targeted Shell runner correction.
+- [T490 Setup baseline admission](evidence/t490-s1/admission.md): original media/install investigation before implementation.

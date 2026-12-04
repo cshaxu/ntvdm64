@@ -27,7 +27,7 @@ try {
    Copy-Item "$native/shell-callback-profile.txt" "$root/adapter-profile.txt"
    Get-FileHash "$repo/src/compat/wow_shell_callback.c","$repo/test/adapter-mvdm-host-out/wow/wow_shell_scope_fixture.c"|Export-Csv -NoTypeInformation "$root/adapter-inputs.csv"
  }
- @($source,"$root/probe.exe","$env:SystemRoot/SysWOW64/shell32.dll")|Get-FileHash|
+ Get-FileHash -LiteralPath @($source,"$root/probe.exe","$env:SystemRoot/SysWOW64/shell32.dll")|
      Select-Object Path,Hash|ConvertTo-Json|Set-Content "$root/inputs.json"
  Run-Owned 'probe' "$root/probe.exe" ('"'+$root+'/native-fallback.txt"') 30
  if((Get-Content "$root/probe.out" -Raw) -notmatch 'PASS modern WOWShellExecute'){throw 'Missing provider assertions'}

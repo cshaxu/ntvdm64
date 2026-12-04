@@ -24,7 +24,7 @@ queue. This archive does not claim full runtime coverage of those families.
 
 - Queued: [proposal-hardware-virtualized-guest-cpu-001.md](../proposals/proposal-hardware-virtualized-guest-cpu-001.md).
 - Queued: [proposal-project-powershell-python-cleanup-001.md](../proposals/proposal-project-powershell-python-cleanup-001.md).
-- Active T489: [proposal-retained-runtime-bug-governance-001.md](../proposals/proposal-retained-runtime-bug-governance-001.md).
+- Formerly active, now closed: [retained runtime scope](../history/m0-t489-retained-runtime-proposal.md).
 - Queued: [proposal-win31-bidirectional-launch-routing-001.md](../proposals/proposal-win31-bidirectional-launch-routing-001.md).
 - Queued: [proposal-win31-host-window-presentation-001.md](../proposals/proposal-win31-host-window-presentation-001.md).
 - Queued: [proposal-win31-interactive-performance-root-cause-001.md](../proposals/proposal-win31-interactive-performance-root-cause-001.md).
@@ -204,3 +204,5 @@ content is retained apart from link relocation and the explicit archive notice.
 | [proposal-wow32-user-objects-shared-view-001.md](m0-td-retired-proposal-wow32-user-objects-shared-view-001.md) | Historical planning; not currently queued or active | [Evidence](../states/QUEUE.md) |
 | [proposal-wow32-winsock-001.md](m0-td-retired-proposal-wow32-winsock-001.md) | Historical planning; not currently queued or active | [Evidence](../states/QUEUE.md) |
 | [proposal-x86-mirror-diff-and-mapping-retirement-001.md](m0-td-retired-proposal-x86-mirror-diff-and-mapping-retirement-001.md) | Historical planning; not currently queued or active | [Evidence](../states/QUEUE.md) |
+
+Subsequent owner transition: T489 is closed; its scope moved to history. Windows95 Setup is now active through CURRENT, leaving six queued candidates. The counts above describe the earlier archive operation.

@@ -36,7 +36,7 @@ live documents under `docs/etc/operations/`. Four independent reports are
 integrated into relevant chapters of `books/ntvdm-dos`.
 
 - [Guest I/O candidate reconciliation](../../../history/m0-td-retired-proposal-preserved-guest-io-candidate-review-001.md)
-- [Five runtime defects](../../../proposals/proposal-retained-runtime-bug-governance-001.md)
+- [Five runtime defects](../../../history/m0-t489-retained-runtime-proposal.md)
 - [Original handoff](t479-s6-handoff/README.md.txt)
 - [Historical Bochs BIOS matrix test](retired-tools/Test-SoftpcBiosOwnerMatrix.ps1.txt): already unusable because its old inventory was absent; see the [recorded limitation](../../../history/m0-t225-consolidated-history.md#verification-limitation).
 

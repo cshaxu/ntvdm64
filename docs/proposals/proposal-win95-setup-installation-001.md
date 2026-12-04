@@ -3,8 +3,7 @@
 ## Status and owner objective
 
 The owner requests a new queued T package for a `win95-setup` installation
-package. This is an unnumbered candidate at the end of the queue and does not
-change the active task. It should provide a usable Windows 95 installation
+package. Owner2026-12-03 admits T490 S1 through CURRENT. It should provide a usable Windows 95 installation
 workflow on the project's NTVDM, from a user-selected copy of installation
 media through Setup to a launchable installed system.
 

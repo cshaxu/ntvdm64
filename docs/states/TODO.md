@@ -66,6 +66,6 @@ This ledger contains no active work, roadmap, or completed-task record.
 
 Five formerly unplanned Shell, video-copy, DOS date, DOS4GW PATH and COMMAND
 environment issues transferred on 2026-12-03 to the
-[queued bug proposal](../proposals/proposal-retained-runtime-bug-governance-001.md).
-Their original observations and boundaries remain there; transfer is not repair.
+[retained scope](../history/m0-t489-retained-runtime-proposal.md).
+The owner subsequently closed this review with explicit dispositions in [the closure](../history/m0-t489-closure.md). Original limitations remain boundaries, not pending repairs.
 Other debt entries above retain their existing scope and admission rules.

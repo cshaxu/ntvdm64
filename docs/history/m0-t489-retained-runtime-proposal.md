@@ -1,4 +1,6 @@
-# Proposal — govern retained runtime defects
+# Retained scope — runtime issue review
+
+Historical scope, owner-closed on 2026-12-03. The [final closure](m0-t489-closure.md) supersedes the earlier repair/admission intentions below. Original findings remain evidence, not an active repair queue.
 
 ## Status and owner request
 

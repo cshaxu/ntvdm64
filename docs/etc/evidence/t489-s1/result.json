@@ -1,0 +1,51 @@
+{
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0,
+    "files": 0
+  },
+  "cases": [
+    {
+      "exit": 0,
+      "output": "provider=C:\\WINDOWS\\System32\\shell32.dll caller_thread=18368\r\ncallback thread=18368 show=0 command=\"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter\\probe.exe\" --child \"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter/native-fallback.txt\" result=2\r\ncallback third=O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter\r\ncase=0 result=2 error=6 calls=1 foreign_thread=0\r\ncallback thread=18368 show=0 command=\"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter\\probe.exe\" --child \"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter/native-fallback.txt\" result=42\r\ncallback third=O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter\r\ncase=1 result=42 error=6 calls=1 foreign_thread=0\r\ncallback thread=18368 show=0 command=\"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter\\probe.exe\" --child \"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter/native-fallback.txt\" result=43\r\ncallback third=O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter\r\nexception=e4470003 module=C:\\WINDOWS\\System32\\KERNELBASE.dll rva=0016d674 access=0 address=00000000\r\nfirst-chance: 000006ba e4470003\r\nPASS outer API exception boundary and restored callback TLS\r\ncallback thread=18368 show=0 command=\"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter\\probe.exe\" --child \"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter/native-fallback.txt\" result=2\r\ncallback third=O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter\r\nPASS provider invoked again after outer unwind\r\ncase=2 result=2 error=6 calls=1 foreign_thread=0\r\nPASS actual adapter exception propagation and inner/outer TLS restoration\r\nPASS actual adapter XP three-argument callback and directory and nested invocation\r\nPASS modern WOWShellExecute synchronous callback and success/failure result\r\n",
+      "case": "adapter",
+      "inputHashes": [
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\test\\observation\\wow_shell_callback_probe.c",
+          "Hash": "8E82DF275730CB3EC5E09D3047AFDD5C054F1ED3B95D126345D18E97C2B8CFE4"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-adapter\\probe.exe",
+          "Hash": "10141C2244C2BFA2F6131488EF92A5DB165DD7BBF99A38FD4CB6C32DE2F37735"
+        },
+        {
+          "Path": "C:\\WINDOWS\\SysWOW64\\shell32.dll",
+          "Hash": "85F7A47168DB200C7B7310EB216A8F45BA849F150579D5AD3615208D136A81A9"
+        }
+      ]
+    },
+    {
+      "exit": 0,
+      "output": "provider=C:\\WINDOWS\\System32\\shell32.dll caller_thread=22584\r\ncallback thread=22584 show=0 command=\"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-native\\probe.exe\" --child \"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-native/native-fallback.txt\" result=2\r\ncallback third=O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-native\r\ncase=0 result=2 error=6 calls=1 foreign_thread=0\r\ncallback thread=22584 show=0 command=\"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-native\\probe.exe\" --child \"O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-native/native-fallback.txt\" result=42\r\ncallback third=O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-native\r\ncase=1 result=42 error=6 calls=1 foreign_thread=0\r\nPASS modern WOWShellExecute synchronous callback and success/failure result\r\n",
+      "case": "native",
+      "inputHashes": [
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\test\\observation\\wow_shell_callback_probe.c",
+          "Hash": "8E82DF275730CB3EC5E09D3047AFDD5C054F1ED3B95D126345D18E97C2B8CFE4"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\t489\\closure-native\\probe.exe",
+          "Hash": "62B22E6547FCDD59E86A36B73D9574C4DE581D6919C5380FA5FB647286C57DB2"
+        },
+        {
+          "Path": "C:\\WINDOWS\\SysWOW64\\shell32.dll",
+          "Hash": "85F7A47168DB200C7B7310EB216A8F45BA849F150579D5AD3615208D136A81A9"
+        }
+      ]
+    }
+  ],
+  "ownerDisposition": "Five original/current boundaries accepted; date candidate withdrawn without applying",
+  "task": "T489 S1 closure",
+  "productionChanged": false,
+  "rawEvidence": "build/t489"
+}

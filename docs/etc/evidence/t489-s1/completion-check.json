@@ -1,0 +1,64 @@
+{
+  "dos4gwNegative": true,
+  "dateControl": [
+    "year=1970 ok=0 error=87 date=cccc time=dddd",
+    "year=1980 ok=1 error=0 date=0022 time=2000",
+    "year=2026 ok=1 error=0 date=5c22 time=2000",
+    "year=2108 ok=0 error=87 date=cccc time=dddd"
+  ],
+  "adapterPass": true,
+  "shell-native-outer": "0",
+  "shell-adapter-outer": "0",
+  "shell-native": "0",
+  "envControls": [
+    {
+      "case": "env-DATE-0",
+      "marker": true,
+      "exited": true,
+      "inputDelivered": true
+    },
+    {
+      "case": "env-DATE-8192",
+      "marker": true,
+      "exited": true,
+      "inputDelivered": true
+    },
+    {
+      "case": "env-LOW-0",
+      "marker": true,
+      "exited": true,
+      "inputDelivered": true
+    },
+    {
+      "case": "env-LOW-8192",
+      "marker": true,
+      "exited": true,
+      "inputDelivered": true
+    },
+    {
+      "case": "env-DATE-16384",
+      "marker": true,
+      "exited": true,
+      "inputDelivered": true
+    },
+    {
+      "case": "env-DATE-24576",
+      "marker": true,
+      "exited": true,
+      "inputDelivered": true
+    },
+    {
+      "case": "env-inherited-0",
+      "marker": true,
+      "exited": true,
+      "inputDelivered": true
+    },
+    {
+      "case": "env-inherited-8192",
+      "marker": true,
+      "exited": true,
+      "inputDelivered": true
+    }
+  ],
+  "cleanup": "stage-removed=True"
+}
