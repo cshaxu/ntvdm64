@@ -55,3 +55,10 @@ fixture(physical-mapping-lifetime CL src/compat/host_context.c
 add_dependencies(thread-lifecycle physical-mapping-lifetime)
 target_compile_definitions(physical-mapping-lifetime_objects PRIVATE
   calloc=mapping_test_calloc free=mapping_test_free)
+
+ntvdm_source_projection(heartbeat-stop.inc
+  "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_timer.c"
+  "void TerminateHeartBeat(void)" "VOID InitPerfCounter(VOID)" "" TRUE)
+fixture(heartbeat-stop-interleaving CL test/mvdm-host/heartbeat_stop_interleaving.c)
+target_include_directories(heartbeat-stop-interleaving_objects PRIVATE "${CMAKE_BINARY_DIR}")
+add_dependencies(thread-lifecycle heartbeat-stop-interleaving)

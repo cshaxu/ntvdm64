@@ -34,7 +34,7 @@ Evidence: [first contract batch](../etc/evidence/t491-s1/contracts.md).
 
 ## Progress
 
-Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. No production changes. First native owner/mapping contract batch and runner repair passed; allocation/registration failure injection and retry also passed three repeated runs; see the linked P1 evidence. Production-file checkpoint count: 0; no T491 Full checkpoint.
+Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. No production changes. First native owner/mapping contract batch and runner repair passed; allocation/registration failure injection and retry also passed three repeated runs; see the linked P1 evidence. Heartbeat source-projection reproduction:5/5 returned before native tail completion under controlled public-handle retirement; production fix pending exact mirror patch approval. Production-file checkpoint count: 0; no T491 Full checkpoint.
 
 ## Current Technical Baseline
 

@@ -1,0 +1,48 @@
+{
+  "base": "ce8d508d2210b96b4e0f259959e669e799b3ce39",
+  "profile": "MSVC Win32/x86 /MT native source projection, no guest",
+  "scope": "controlled reproduction; zero exit proves defect, not product correctness",
+  "production_calls_per_run": {
+    "alert": 1,
+    "alertable_wait": 1
+  },
+  "sha256": "882d8d9f624d37513368734d9d3ced6f440cf12e5de3e74c160819c55fc8a5f2",
+  "source_sha256": "6f36507f85ee462fd940bd3e735c32e4d4d4323dacb707c4f2730ea41887a23c",
+  "runs": [
+    {
+      "round": 1,
+      "elapsed_ms": 151.456,
+      "exit_code": 0,
+      "stdout": "HEARTBEAT_STOP_REPRODUCED returned_before_tail=1 wait_invalid_handle=1 production_contract_pass=0\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "elapsed_ms": 15.225,
+      "exit_code": 0,
+      "stdout": "HEARTBEAT_STOP_REPRODUCED returned_before_tail=1 wait_invalid_handle=1 production_contract_pass=0\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "elapsed_ms": 15.059,
+      "exit_code": 0,
+      "stdout": "HEARTBEAT_STOP_REPRODUCED returned_before_tail=1 wait_invalid_handle=1 production_contract_pass=0\n",
+      "stderr": ""
+    },
+    {
+      "round": 4,
+      "elapsed_ms": 15.341,
+      "exit_code": 0,
+      "stdout": "HEARTBEAT_STOP_REPRODUCED returned_before_tail=1 wait_invalid_handle=1 production_contract_pass=0\n",
+      "stderr": ""
+    },
+    {
+      "round": 5,
+      "elapsed_ms": 18.418,
+      "exit_code": 0,
+      "stdout": "HEARTBEAT_STOP_REPRODUCED returned_before_tail=1 wait_invalid_handle=1 production_contract_pass=0\n",
+      "stderr": ""
+    }
+  ]
+}
