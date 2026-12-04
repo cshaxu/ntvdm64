@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T491 empty-event candidate](evidence/t491-s1/event-empty-read.md) records repeated local costs, contested-consumer contracts, acquire code generation and independent full-TU compilation without a production patch.
+
 [T491 quick-mode interval](evidence/t491-s1/quick-arm-interleaving.md) records actual-source replay, XP mechanism comparison and current device-thread link selection.
 
 [T491 thread admission review](evidence/t491-s1/thread-admission-review.md) distinguishes native completion from binding counts and verifies existing event-thread admission without new production state.

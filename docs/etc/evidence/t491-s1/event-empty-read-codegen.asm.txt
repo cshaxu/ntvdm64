@@ -1,0 +1,51 @@
+_c_cpu_take_event PROC					; COMDAT
+; File C:\Program Files (x86)\Windows Kits\10\include\10.0.22621.0\um\winnt.h
+
+; 8499 :     return Value;
+
+	mov	eax, DWORD PTR _cpu_interrupt_map
+; File O:\.codex\worktrees\t491-win31-performance\ntvdm64\build\t491-event-cost\candidate\notification_body.inc
+
+; 21   : {
+
+	push	esi
+
+; 22   :    return (((IUM32)ReadAcquire((volatile LONG *)&cpu_interrupt_map) & mask) != 0) &&
+
+	mov	esi, DWORD PTR _mask$[esp]
+	test	eax, esi
+	je	SHORT $LN3@c_cpu_take
+	mov	edx, esi
+	push	edi
+	not	edx
+	mov	edi, OFFSET _cpu_interrupt_map
+	mov	eax, DWORD PTR [edi]
+$LN10@c_cpu_take:
+	mov	ecx, eax
+	and	ecx, edx
+	lock cmpxchg DWORD PTR [edi], ecx
+	jne	SHORT $LN10@c_cpu_take
+	pop	edi
+	test	eax, esi
+	je	SHORT $LN3@c_cpu_take
+	mov	eax, 1
+	pop	esi
+
+; 23   :       ((IUM32)InterlockedAnd((volatile LONG *)&cpu_interrupt_map,
+; 24   :       (LONG)~mask) & mask) != 0;
+; 25   : #line 252
+; 26   : }
+ ret	    0
+$LN3@c_cpu_take:
+
+; 22   :    return (((IUM32)ReadAcquire((volatile LONG *)&cpu_interrupt_map) & mask) != 0) &&
+
+	xor	eax, eax
+	pop	esi
+
+; 23   :       ((IUM32)InterlockedAnd((volatile LONG *)&cpu_interrupt_map,
+; 24   :       (LONG)~mask) & mask) != 0;
+; 25   : #line 252
+; 26   : }
+ ret	    0
+_c_cpu_take_event ENDP
