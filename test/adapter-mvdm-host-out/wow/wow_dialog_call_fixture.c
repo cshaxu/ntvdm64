@@ -37,8 +37,9 @@ BOOL WINAPI wow_dialog_native_zap_active_and_focus(void)
     if (raise_service) RaiseException(TEST_EXCEPTION, 0, 0, NULL);
     return !reject_service;
 }
-BOOL WINAPI wow_dialog_native_ready(void)
+BOOL WINAPI wow_dialog_native_ready(wow_dialog_native_service service)
 {
+    CHECK(service == WOW_DIALOG_SET_SYSTEM_MENU);
     if (reject_ready) { SetLastError(706); return FALSE; }
     return TRUE;
 }

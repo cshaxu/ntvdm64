@@ -24,7 +24,7 @@ BOOL WINAPI wow_default_capture_context(wow_default_context *context, UINT messa
     context->server.gclBorder = 3;
     return TRUE;
 }
-BOOL WINAPI wow_edit_capture_context(wow_edit_context *context)
+BOOL WINAPI wow_control_capture_drawing_context(wow_edit_context *context)
 {
     if (reject_metrics) { SetLastError(ERROR_NOT_READY); return FALSE; }
     ZeroMemory(context, sizeof(*context));
@@ -76,6 +76,8 @@ int __cdecl main(void)
     CHECK(!!(context.server.PUSIFlags & 0x02) == !!snap);
     CHECK(SystemParametersInfoW(SPI_GETKEYBOARDPREF, 0, &snap, 0));
     CHECK(context.server.bKeyboardPref == snap);
+    CHECK(SystemParametersInfoW(SPI_GETUIEFFECTS, 0, &snap, 0));
+    CHECK(!!(context.server.PUSIFlags & 0x80000000u) == !!snap);
     CHECK(SystemParametersInfoW(SPI_GETKEYBOARDCUES, 0, &snap, 0));
     CHECK(!!(context.server.PUSIFlags & 0x20) == !!snap);
     monitor = MonitorFromPoint(origin, MONITOR_DEFAULTTOPRIMARY);

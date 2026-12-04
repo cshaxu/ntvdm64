@@ -214,6 +214,9 @@ typedef struct mvdm_softpc_wow_window_borrow {
     ULONG backing, references;
     DWORD process_id, thread_id, module, context_help_id;
     int retired, retained_owner;
+    /* Scratch for one non-reentrant collection under CPU ownership, reset
+     * from current backing each time; never a persistent relationship cache. */
+    int collector_referenced;
     /* Publication provenance belongs to this WND generation, not its CLS.
      * A native class can have both observed and WOW-subclassed windows.
      * Written only by the managed/observation publication boundary. */
@@ -1406,71 +1409,195 @@ unsigned long mvdm_softpc_wow_page_domain_publish_menu(ULONG menu, ULONG task,
         page_domain_menu_lookup(menu) + domain.client_delta : 0;
 }
 
-static int page_domain_menu_referenced(ULONG server, int clear_external)
+static int prepare_menu_retirement(ULONG menu, ULONG client,
+    page_domain_retired_storage **old_client, page_domain_retired_storage **old_items)
 {
-    ULONG i, j;
-    /* Inspect the existing copied graph. Required local unlinking must have
-     * committed first. External observations may lag: withdraw their copied
-     * references in the retirement commit, never change native ownership. */
-    for (i = 1u; i < MVDM_SOFTPC_HANDLE_ENTRY_COUNT; ++i) {
-        ULONG window = domain.guest_windows[i];
-        ULONG menu = domain.guest_menus[i];
-        ULONG items = domain.guest_menu_items[i];
-        if (window && !page_domain_child_style(mvdm_cpu_access_current()->read_dword(window + MVDM_SOFTPC_WND_STYLE)) &&
-                mvdm_cpu_access_current()->read_dword(window + MVDM_SOFTPC_WND_MENU_OR_ID) == server) {
-            mvdm_softpc_wow_window_borrow *record = window_borrow_find(window);
-            if (!record || !record->process_id || record->process_id == GetCurrentProcessId())
-                return 1;
-            if (clear_external) mvdm_cpu_access_current()->store_dword(window + MVDM_SOFTPC_WND_MENU_OR_ID, 0);
-        }
-        if (!menu || !items) continue;
-        for (j = 0u; j < mvdm_cpu_access_current()->read_dword(menu + MVDM_SOFTPC_MENU_COUNT); ++j)
-            if (mvdm_cpu_access_current()->read_dword(items + j * MVDM_SOFTPC_MENU_ITEM_BYTES + 12u) == server) {
-                if (domain.local_menu_state[i]) return 1;
-                if (clear_external) mvdm_cpu_access_current()->store_dword(items + j * MVDM_SOFTPC_MENU_ITEM_BYTES + 12u, 0);
-            }
-    }
-    return 0;
-}
-
-int mvdm_softpc_wow_page_domain_retire_menu(unsigned long menu)
-{
-    ULONG client, storage, entry;
-    page_domain_retired_storage *old_client, *old_items = NULL;
-    DWORD saved = GetLastError();
-    if (!page_domain_menu_context() || !(client = page_domain_menu_lookup(menu)))
-        return 0;
-    if (page_domain_menu_referenced(client + domain.client_delta, 0)) {
-        SetLastError(ERROR_BUSY);
-        return 0;
-    }
-    storage = domain.guest_menu_items[LOWORD(menu)];
-    old_client = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*old_client));
-    if (storage) old_items = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*old_items));
-    if (!old_client || (storage && !old_items)) {
-        if (old_client) HeapFree(GetProcessHeap(), 0, old_client);
-        if (old_items) HeapFree(GetProcessHeap(), 0, old_items);
+    ULONG storage = domain.guest_menu_items[LOWORD(menu)];
+    *old_client = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(**old_client));
+    *old_items = storage ? HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(**old_items)) : NULL;
+    if (!*old_client || (storage && !*old_items)) {
+        if (*old_client) HeapFree(GetProcessHeap(), 0, *old_client);
+        if (*old_items) HeapFree(GetProcessHeap(), 0, *old_items);
         SetLastError(ERROR_NOT_ENOUGH_MEMORY); return 0;
     }
-    old_client->address = client;
-    if (storage) {
-        old_items->address = storage;
-    }
-    /* Withdraw identity atomically; failed physical release is retained,
-     * never a partially emptied published MENU or a false native result. */
-    (void)page_domain_menu_referenced(client + domain.client_delta, 1);
-    entry = domain.guest_handle_table + (ULONG)LOWORD(menu) * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;
+    (*old_client)->address = client;
+    if (storage) (*old_items)->address = storage;
+    return 1;
+}
+
+static void withdraw_menu_identity(ULONG menu)
+{
+    ULONG entry = domain.guest_handle_table + (ULONG)LOWORD(menu) * MVDM_SOFTPC_HANDLE_ENTRY_BYTES;
     mvdm_cpu_access_current()->store_dword(entry, (ULONG)LOWORD(menu) + 1u);
     mvdm_cpu_access_current()->store_dword(entry + 4u, 0u);
     mvdm_cpu_access_current()->store_dword(entry + 8u, 0x00010000u);
     domain.guest_menus[LOWORD(menu)] = 0u;
     domain.guest_menu_items[LOWORD(menu)] = 0u;
     domain.local_menu_state[LOWORD(menu)] = 0;
-    page_domain_defer_menu_storage(old_items);
-    page_domain_defer_menu_storage(old_client);
-    page_domain_collect_menu_storage();
-    SetLastError(saved);
+}
+
+int mvdm_softpc_wow_page_domain_retire_menu(unsigned long menu)
+{
+    mvdm_softpc_wow_menu_retirement request = {menu, 0, 0};
+    return mvdm_softpc_wow_page_domain_retire_menus(1, &request);
+}
+
+/* A transaction-local dependency graph, never a retained freshness cache. */
+typedef struct menu_retirement_node {
+    ULONG server, request, dependencies, outgoing, external;
+    int blocked, retired;
+} menu_retirement_node;
+typedef struct menu_retirement_edge {
+    ULONG source, target, address, next;
+} menu_retirement_edge;
+
+static int __cdecl compare_retirement_node(const void *left, const void *right)
+{
+    ULONG a = ((const menu_retirement_node *)left)->server;
+    ULONG b = ((const menu_retirement_node *)right)->server;
+    return (a > b) - (a < b);
+}
+static ULONG retirement_node_index(const menu_retirement_node *nodes, ULONG count, ULONG server)
+{
+    ULONG first = 0, last = count;
+    if (!server) return MAXDWORD;
+    while (first < last) {
+        ULONG middle = first + (last - first) / 2;
+        if (nodes[middle].server < server) first = middle + 1;
+        else last = middle;
+    }
+    return first < count && nodes[first].server == server ? first : MAXDWORD;
+}
+static int append_retirement_edge(menu_retirement_edge **edges, ULONG *count,
+    ULONG *capacity, ULONG source, ULONG target, ULONG address, ULONG *head)
+{
+    menu_retirement_edge *grown;
+    ULONG next;
+    if (*count == *capacity) {
+        if (*capacity > MAXDWORD / 2u / sizeof(**edges)) {
+            SetLastError(ERROR_ARITHMETIC_OVERFLOW); return 0;
+        }
+        next = *capacity ? *capacity * 2u : 16u;
+        grown = *edges ? HeapReAlloc(GetProcessHeap(), 0, *edges, next * sizeof(**edges)) :
+            HeapAlloc(GetProcessHeap(), 0, next * sizeof(**edges));
+        if (!grown) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return 0; }
+        *edges = grown; *capacity = next;
+    }
+    (*edges)[*count].source = source;
+    (*edges)[*count].target = target;
+    (*edges)[*count].address = address;
+    (*edges)[*count].next = *head;
+    *head = (*count)++;
     return 1;
+}
+static void release_or_defer_menu_storage(page_domain_retired_storage *record)
+{
+    if (!record) return;
+    if (mvdm_cpu_access_current()->free_virtual_memory(record->address) < 0)
+        page_domain_defer_menu_storage(record);
+    else HeapFree(GetProcessHeap(), 0, record);
+}
+
+int mvdm_softpc_wow_page_domain_retire_menus(unsigned long count,
+    mvdm_softpc_wow_menu_retirement *requests)
+{
+    menu_retirement_node *nodes = NULL;
+    menu_retirement_edge *edges = NULL;
+    ULONG *queue = NULL, edge_count = 0, edge_capacity = 0, first = 0, last = 0;
+    ULONG i, j, source, target, client, address, edge;
+    DWORD saved = GetLastError(), error = ERROR_SUCCESS, process_id = GetCurrentProcessId();
+    int result = 0;
+    if (!count) return 1;
+    if (!requests || count >= MVDM_SOFTPC_HANDLE_ENTRY_COUNT) {
+        SetLastError(ERROR_INVALID_PARAMETER); return 0;
+    }
+    for (i = 0; i < count; ++i) requests[i].retired = 0;
+    if (!page_domain_menu_context()) { SetLastError(ERROR_INVALID_STATE); return 0; }
+    nodes = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, count * sizeof(*nodes));
+    queue = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*queue));
+    if (!nodes || !queue) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
+    for (i = 0; i < count; ++i) {
+        client = page_domain_menu_lookup(requests[i].menu);
+        if (!client) { SetLastError(ERROR_INVALID_MENU_HANDLE); goto done; }
+        nodes[i].server = client + domain.client_delta;
+        nodes[i].request = i;
+        nodes[i].outgoing = nodes[i].external = MAXDWORD;
+    }
+    qsort(nodes, count, sizeof(*nodes), compare_retirement_node);
+    for (i = 1; i < count; ++i) if (nodes[i-1].server == nodes[i].server) {
+        SetLastError(ERROR_INVALID_PARAMETER); goto done;
+    }
+    /* Inspect every relevant copied edge once. Native lifetime/task policy is
+     * already decided by the caller; required local edges cannot be severed. */
+    for (i = 1; i < MVDM_SOFTPC_HANDLE_ENTRY_COUNT; ++i) {
+        ULONG window = domain.guest_windows[i], menu = domain.guest_menus[i];
+        ULONG items = domain.guest_menu_items[i], item_count;
+        if (window && !page_domain_child_style(mvdm_cpu_access_current()->read_dword(window + MVDM_SOFTPC_WND_STYLE))) {
+            address = window + MVDM_SOFTPC_WND_MENU_OR_ID;
+            target = retirement_node_index(nodes, count, mvdm_cpu_access_current()->read_dword(address));
+            if (target != MAXDWORD) {
+                mvdm_softpc_wow_window_borrow *record = window_borrow_find(window);
+                if (!record || !record->process_id || record->process_id == process_id)
+                    nodes[target].blocked = 1;
+                else if (!append_retirement_edge(&edges, &edge_count, &edge_capacity,
+                        MAXDWORD, target, address, &nodes[target].external)) goto done;
+            }
+        }
+        if (!menu || !items) continue;
+        source = retirement_node_index(nodes, count, menu + domain.client_delta);
+        item_count = mvdm_cpu_access_current()->read_dword(menu + MVDM_SOFTPC_MENU_COUNT);
+        for (j = 0; j < item_count; ++j) {
+            address = items + j * MVDM_SOFTPC_MENU_ITEM_BYTES + 12u;
+            target = retirement_node_index(nodes, count, mvdm_cpu_access_current()->read_dword(address));
+            if (target == MAXDWORD) continue;
+            if (domain.local_menu_state[i]) {
+                if (source == MAXDWORD) nodes[target].blocked = 1;
+                else {
+                    if (!append_retirement_edge(&edges, &edge_count, &edge_capacity,
+                            source, target, 0, &nodes[source].outgoing)) goto done;
+                    ++nodes[target].dependencies;
+                }
+            } else if (!append_retirement_edge(&edges, &edge_count, &edge_capacity,
+                    source, target, address, &nodes[target].external)) goto done;
+        }
+    }
+    for (i = 0; i < count; ++i)
+        if (!nodes[i].blocked && !nodes[i].dependencies) queue[last++] = i;
+    /* Retry old obligations once. Newly retired records are tried once each,
+     * retaining only failures, not every successful MENU until batch end. */
+    page_domain_collect_menu_storage();
+    while (first < last) {
+        menu_retirement_node *node = &nodes[queue[first++]];
+        mvdm_softpc_wow_menu_retirement *request = &requests[node->request];
+        page_domain_retired_storage *old_client, *old_items;
+        if (!prepare_menu_retirement(request->menu, node->server - domain.client_delta,
+                &old_client, &old_items)) {
+            if (request->optional && GetLastError() == ERROR_NOT_ENOUGH_MEMORY) continue;
+            goto done;
+        }
+        for (edge = node->external; edge != MAXDWORD; edge = edges[edge].next)
+            if (edges[edge].source == MAXDWORD || !nodes[edges[edge].source].retired)
+                mvdm_cpu_access_current()->store_dword(edges[edge].address, 0);
+        withdraw_menu_identity(request->menu);
+        node->retired = request->retired = 1;
+        release_or_defer_menu_storage(old_client);
+        release_or_defer_menu_storage(old_items);
+        for (edge = node->outgoing; edge != MAXDWORD; edge = edges[edge].next) {
+            target = edges[edge].target;
+            if (!--nodes[target].dependencies && !nodes[target].blocked) queue[last++] = target;
+        }
+    }
+    for (i = 0; i < count; ++i) if (!requests[i].retired && !requests[i].optional) {
+        SetLastError(ERROR_BUSY); goto done;
+    }
+    result = 1;
+done:
+    error = GetLastError();
+    if (edges) HeapFree(GetProcessHeap(), 0, edges);
+    if (queue) HeapFree(GetProcessHeap(), 0, queue);
+    if (nodes) HeapFree(GetProcessHeap(), 0, nodes);
+    SetLastError(result ? saved : error);
+    return result;
 }
 
 int mvdm_softpc_wow_page_domain_window_menu(unsigned long window,
@@ -1563,7 +1690,7 @@ unsigned long mvdm_softpc_wow_page_domain_borrow_window(unsigned long window)
 /* The private transaction holds this exact record's pin. Public arbitrary
  * backing inputs still resolve below before reaching this helper. */
 static int release_window_record(mvdm_softpc_wow_window_borrow *borrow,
-    int retained_owner)
+    int retained_owner, int *collection_needed)
 {
     ULONG backing = borrow->backing;
     if (retained_owner ? (!borrow->retired || !borrow->retained_owner) :
@@ -1575,6 +1702,10 @@ static int release_window_record(mvdm_softpc_wow_window_borrow *borrow,
     else --borrow->references;
     if (!borrow->retired) return 1; /* Identity metadata lives until withdrawal. */
     if (!borrow->references && !borrow->retained_owner) {
+        if (collection_needed) {
+            *collection_needed = 1;
+            return 1;
+        }
         if (borrow->retired && (page_domain_window_referenced(backing + domain.client_delta) ||
                 mvdm_cpu_access_current()->free_virtual_memory(backing) < 0)) return 1;
         /* Final physical unlink only. No native USER/guest/reentrant disposal
@@ -1585,22 +1716,61 @@ static int release_window_record(mvdm_softpc_wow_window_borrow *borrow,
     return 1;
 }
 
-static int release_window_backing(ULONG backing, int retained_owner)
+static int release_window_backing(ULONG backing, int retained_owner, int *collection_needed)
 {
     mvdm_softpc_wow_window_borrow *borrow;
     if (!page_domain_menu_context() || !backing ||
             !(borrow = window_borrow_find(backing))) return 0;
-    return release_window_record(borrow, retained_owner);
+    return release_window_record(borrow, retained_owner, collection_needed);
+}
+
+static void mark_retired_window_edges(ULONG client)
+{
+    ULONG edge, target;
+    mvdm_softpc_wow_window_borrow *borrow;
+    if (!client) return;
+    for (edge = 0; edge < 4; ++edge) {
+        target = page_domain_read_owned_word(client + window_relation_offsets[edge]);
+        if (!target || target == client + domain.client_delta) continue;
+        borrow = window_borrow_find(target - domain.client_delta);
+        if (borrow && borrow->retired) borrow->collector_referenced = 1;
+    }
 }
 
 int mvdm_softpc_wow_page_domain_collect_retired_windows(void)
 {
-    mvdm_softpc_wow_window_borrow **link, *borrow;
+    mvdm_softpc_wow_window_borrow **link, **single = NULL, *borrow;
+    ULONG candidates = 0;
     int complete = 1;
     if (!page_domain_menu_context()) return 0;
+    for (link = &window_borrows; (borrow = *link) != NULL; link = &borrow->next) {
+        if (!borrow->retired) continue;
+        borrow->collector_referenced = 0;
+        if (!borrow->references && !borrow->retained_owner) {
+            single = link;
+            ++candidates;
+        }
+    }
+    if (!candidates) return 1;
+    /* One candidate needs no relationship index. Its saved list link is
+     * stable: the reference check and decommit have no USER/guest callout. */
+    if (candidates == 1) {
+        borrow = *single;
+        if (page_domain_window_referenced(borrow->backing + domain.client_delta)) return 1;
+        if (mvdm_cpu_access_current()->free_virtual_memory(borrow->backing) < 0) return 0;
+        *single = borrow->next;
+        dispose_window_borrow(borrow);
+        return 1;
+    }
+    /* Only current WNDs and the desktop contribute incoming references.
+     * Retired candidates never contribute edges, so freeing one cannot
+     * invalidate this call-local mark for another. Preserve list/free order. */
+    mark_retired_window_edges(domain.guest_desktop_window);
+    for (borrow = window_borrows; borrow; borrow = borrow->next)
+        if (window_borrow_is_current(borrow)) mark_retired_window_edges(borrow->backing);
     for (link = &window_borrows; (borrow = *link) != NULL;) {
         if (!borrow->retired || borrow->references || borrow->retained_owner ||
-                page_domain_window_referenced(borrow->backing + domain.client_delta)) {
+                borrow->collector_referenced) {
             link = &borrow->next;
             continue;
         }
@@ -1617,12 +1787,19 @@ int mvdm_softpc_wow_page_domain_collect_retired_windows(void)
 
 int mvdm_softpc_wow_page_domain_release_window(unsigned long backing)
 {
-    return release_window_backing(backing, 0);
+    return release_window_backing(backing, 0, NULL);
+}
+
+int mvdm_softpc_wow_page_domain_release_window_deferred(unsigned long backing,
+    int *collection_needed)
+{
+    if (!collection_needed) return 0;
+    return release_window_backing(backing, 0, collection_needed);
 }
 
 int mvdm_softpc_wow_page_domain_release_retained_window(unsigned long backing)
 {
-    return release_window_backing(backing, 1);
+    return release_window_backing(backing, 1, NULL);
 }
 
 int mvdm_softpc_wow_page_domain_bind_window_host_storage(unsigned long backing,
@@ -2089,6 +2266,21 @@ static int class_is_referenced(ULONG server)
     return 0;
 }
 
+/* Caller owns this exact list link and has established no WND reference.
+ * Physical release has no USER/guest callout; failure keeps both indexes and
+ * storage intact. Batch retirement can reuse its call-local reference set. */
+static int retire_unreferenced_class(mvdm_softpc_wow_class_allocation **link)
+{
+    mvdm_softpc_wow_class_allocation *allocation = *link;
+    mvdm_softpc_wow_class_allocation **index_link = class_index_link(allocation);
+    if (*index_link != allocation) { SetLastError(ERROR_INVALID_STATE); return 0; }
+    if (mvdm_cpu_access_current()->free_virtual_memory(allocation->client) < 0) return 0;
+    *index_link = allocation->hash_next;
+    *link = allocation->next;
+    HeapFree(GetProcessHeap(), 0, allocation);
+    return 1;
+}
+
 int mvdm_softpc_wow_page_domain_retire_class(unsigned long server)
 {
     ULONG client;
@@ -2100,25 +2292,14 @@ int mvdm_softpc_wow_page_domain_retire_class(unsigned long server)
             !(mvdm_cpu_access_current()->cr0() & MVDM_SOFTPC_CR0_PG) || mvdm_cpu_access_current()->cr3() != domain.directory)
         return 0;
     client = server - domain.client_delta;
-    /* A consumed final WW reference may leave physical reclamation pending.
-     * Retry before checking CLS reachability; failures retain the WND/CLS. */
+    /* Independent callers still need a fresh WND/CLS reachability check.
+     * Failed physical WND frees retain their class reference. */
     (void)mvdm_softpc_wow_page_domain_collect_retired_windows();
     for (link = &class_allocations; (allocation = *link) != NULL;
             link = &allocation->next) {
         if (allocation->client == client) {
-            /* Original class.c DestroyClass requires no WND associations.
-             * Managed WW references already enforce that rule above this
-             * carrier, but a sampled shared view must obey it as well. Do
-             * not free a CLS still reachable through a published WND.pcls. */
-            mvdm_softpc_wow_class_allocation **index_link;
             if (class_is_referenced(server)) return 0;
-            index_link = class_index_link(allocation);
-            if (*index_link != allocation) { SetLastError(ERROR_INVALID_STATE); return 0; }
-            if (mvdm_cpu_access_current()->free_virtual_memory(client) < 0) return 0;
-            *index_link = allocation->hash_next;
-            *link = allocation->next;
-            HeapFree(GetProcessHeap(), 0u, allocation);
-            return 1;
+            return retire_unreferenced_class(link);
         }
     }
     return 0;
@@ -2132,7 +2313,7 @@ static int __cdecl compare_class_reference(const void *left, const void *right)
 
 int mvdm_softpc_wow_page_domain_collect_observed_classes(void)
 {
-    mvdm_softpc_wow_class_allocation *allocation, *next;
+    mvdm_softpc_wow_class_allocation *allocation, **link;
     mvdm_softpc_wow_window_borrow *borrow;
     ULONG *references, capacity = 1; /* Record-free desktop, plus all records. */
     ULONG count = 0, server;
@@ -2145,8 +2326,8 @@ int mvdm_softpc_wow_page_domain_collect_observed_classes(void)
     if (!allocation) return 1;
     /* Existing WND backing is the authority. Derive its referenced classes
      * once for this call, not once per CLS. No native/guest callout can change
-     * WND.pcls or borrower ownership during this collection. Final retirement
-     * retains its independent strict reference check and failure behavior. */
+     * WND.pcls or borrower ownership during this collection. Commit from this
+     * same reference set; independent retire_class callers validate separately. */
     for (borrow = window_borrows; borrow; borrow = borrow->next) {
         if (capacity == MAXDWORD / sizeof(*references)) {
             SetLastError(ERROR_ARITHMETIC_OVERFLOW); return 0;
@@ -2162,13 +2343,13 @@ int mvdm_softpc_wow_page_domain_collect_observed_classes(void)
         if (server) references[count++] = server;
     }
     qsort(references, count, sizeof(*references), compare_class_reference);
-    for (allocation = class_allocations; allocation; allocation = next) {
+    for (link = &class_allocations; (allocation = *link) != NULL;) {
         server = allocation->client + domain.client_delta;
-        next = allocation->next;
         if ((allocation->observed || allocation->released) &&
                 !bsearch(&server, references, count, sizeof(*references),
-                    compare_class_reference) &&
-                !mvdm_softpc_wow_page_domain_retire_class(server)) goto done;
+                    compare_class_reference)) {
+            if (!retire_unreferenced_class(link)) goto done;
+        } else link = &allocation->next;
     }
     result = 1;
 done:
@@ -2808,7 +2989,7 @@ done:
         for (i = 0; i < count; ++i) if (updates[i].backing) {
             if (!result && updates[i].fresh)
                 updates[i].record->retired = 1;
-            (void)release_window_record(updates[i].record, 0);
+            (void)release_window_record(updates[i].record, 0, NULL);
         }
         HeapFree(GetProcessHeap(), 0, updates);
     }

@@ -9,27 +9,61 @@
 typedef struct mvdm_wow_gdi_alias_table {
     SRWLOCK lock;
     HANDLE native[MVDM_WOW_GDI_SLOT_COUNT];
+    WORD ordered[MVDM_WOW_GDI_SLOT_COUNT];
+    DWORD count, first_free;
 } mvdm_wow_gdi_alias_table;
 
-static mvdm_wow_gdi_alias_table table = { SRWLOCK_INIT };
+static mvdm_wow_gdi_alias_table table = {
+    SRWLOCK_INIT, {0}, {0}, 0, MVDM_WOW_GDI_FIRST_SLOT
+};
+
+/* This is a sorted view of live slot numbers, not another handle owner.
+ * Guest aliases stay stable; only the small index moves on insertion/removal.
+ * The existing table lock protects both views and native deletion. */
+static DWORD native_position(HANDLE native)
+{
+    DWORD low = 0, high = table.count;
+    while (low < high) {
+        DWORD mid = low + (high - low) / 2;
+        if ((ULONG_PTR)table.native[table.ordered[mid]] < (ULONG_PTR)native)
+            low = mid + 1;
+        else high = mid;
+    }
+    return low;
+}
+
+static void remove_position(DWORD position)
+{
+    DWORD slot = table.ordered[position];
+    --table.count;
+    MoveMemory(&table.ordered[position], &table.ordered[position + 1],
+        (table.count - position) * sizeof(*table.ordered));
+    table.native[slot] = NULL;
+    if (slot < table.first_free) table.first_free = slot;
+}
 
 WORD __cdecl mvdm_wow_gdi_handle_from_native(HANDLE native)
 {
-    DWORD index;
-    DWORD free_index = 0;
+    DWORD position, free_index;
 
     if (native == NULL) return 0;
     AcquireSRWLockExclusive(&table.lock);
-    for (index = MVDM_WOW_GDI_FIRST_SLOT; index < MVDM_WOW_GDI_SLOT_COUNT; ++index) {
-        if (table.native[index] == native) {
-            ReleaseSRWLockExclusive(&table.lock);
-            return (WORD)(index << 2);
-        }
-        if (free_index == 0 && table.native[index] == NULL)
-            free_index = index;
+    position = native_position(native);
+    if (position < table.count && table.native[table.ordered[position]] == native) {
+        WORD guest = (WORD)(table.ordered[position] << 2);
+        ReleaseSRWLockExclusive(&table.lock);
+        return guest;
     }
-    if (free_index != 0) {
+    free_index = table.first_free;
+    if (free_index < MVDM_WOW_GDI_SLOT_COUNT) {
         table.native[free_index] = native;
+        MoveMemory(&table.ordered[position + 1], &table.ordered[position],
+            (table.count - position) * sizeof(*table.ordered));
+        table.ordered[position] = (WORD)free_index;
+        ++table.count;
+        do { ++table.first_free; }
+        while (table.first_free < MVDM_WOW_GDI_SLOT_COUNT &&
+            table.native[table.first_free] != NULL);
         ReleaseSRWLockExclusive(&table.lock);
         return (WORD)(free_index << 2);
     }
@@ -59,7 +93,7 @@ void __cdecl mvdm_wow_gdi_handle_retire(WORD guest)
 
     if (index == 0) return;
     AcquireSRWLockExclusive(&table.lock);
-    table.native[index] = NULL;
+    if (table.native[index]) remove_position(native_position(table.native[index]));
     ReleaseSRWLockExclusive(&table.lock);
 }
 
@@ -70,14 +104,11 @@ void __cdecl mvdm_wow_gdi_handle_retire(WORD guest)
 static void complete_native_delete(HANDLE native, BOOL accepted)
 {
     DWORD error = GetLastError();
-    DWORD index;
+    DWORD position;
     if (accepted && native) {
-        for (index = MVDM_WOW_GDI_FIRST_SLOT; index < MVDM_WOW_GDI_SLOT_COUNT; ++index) {
-            if (table.native[index] == native) {
-                table.native[index] = NULL;
-                break;
-            }
-        }
+        position = native_position(native);
+        if (position < table.count && table.native[table.ordered[position]] == native)
+            remove_position(position);
     }
     ReleaseSRWLockExclusive(&table.lock);
     SetLastError(error);

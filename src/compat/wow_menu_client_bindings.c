@@ -254,41 +254,54 @@ BOOL WINAPI wow_menu_client_publish_local_tree(wow_task_order_process *process, 
 static BOOL retire_views(wow_task_order_process *process, BOOL borrowed)
 {
     wow_user_object_table *table = process->objects;
-    BOOL progress, pending;
-    ULONG i;
-    /* Native recursive destruction is already complete. Withdraw parent
-     * views before their referenced children, independent of handle order.
-     * This only releases copied storage; it never schedules native destroys
-     * or changes original _WOWCleanup's owner/task selection. */
-    do {
-        progress = pending = FALSE;
-        for (i = 0; i <= table->last_handle; ++i) {
-            wow_cleanup_handle *entry = &table->entries[i];
-            wow_menu_client_object *object;
-            DWORD error;
-            if (entry->bType != wow_cleanup_provider_current()->menu_type ||
-                    (entry->pOwner && entry->pOwner != process)) continue;
-            object = entry->phead;
-            if (!borrowed && IsMenu(object->native)) continue;
-            SetLastError(ERROR_SUCCESS);
-            if (!mvdm_softpc_wow_page_domain_retire_menu((ULONG)(ULONG_PTR)object->native)) {
-                error = GetLastError();
-                if (!borrowed && !entry->pOwner && !object->local_state &&
-                        (error == ERROR_BUSY || error == ERROR_NOT_ENOUGH_MEMORY)) continue;
-                if (error != ERROR_BUSY) {
-                    SetLastError(error ? error : ERROR_INVALID_STATE);
-                    return FALSE;
-                }
-                pending = TRUE;
-                continue;
-            }
-            ZeroMemory(entry, sizeof(*entry));
-            HeapFree(GetProcessHeap(), 0, object);
-            progress = TRUE;
+    mvdm_softpc_wow_menu_retirement *requests = NULL;
+    ULONG i, count = 0, capacity = 0;
+    BYTE menu_type = wow_cleanup_provider_current()->menu_type;
+    BOOL result = FALSE, required = FALSE;
+    DWORD error, allocation_error = 0;
+    /* Native recursive destruction is complete. Select full identities once;
+     * the copied-graph owner orders parent withdrawal before local children. */
+    for (i = 0; i <= table->last_handle; ++i) {
+        wow_cleanup_handle *entry = &table->entries[i];
+        wow_menu_client_object *object;
+        if (entry->bType != menu_type ||
+                (entry->pOwner && entry->pOwner != process)) continue;
+        object = entry->phead;
+        if (!borrowed && IsMenu(object->native)) continue;
+        if (borrowed || entry->pOwner || object->local_state) required = TRUE;
+        if (allocation_error) continue;
+        if (!reserve_capture((void **)&requests, &capacity, count + 1, sizeof(*requests))) {
+            allocation_error = GetLastError();
+            continue; /* Finish classifying required views without repeating IsMenu. */
         }
-    } while (pending && progress);
-    if (pending) { SetLastError(ERROR_BUSY); return FALSE; }
-    return TRUE;
+        requests[count].menu = (ULONG)(ULONG_PTR)object->native;
+        requests[count].optional = !borrowed && !entry->pOwner && !object->local_state;
+        requests[count].retired = 0;
+        ++count;
+    }
+    if (allocation_error) {
+        result = !required && allocation_error == ERROR_NOT_ENOUGH_MEMORY;
+        SetLastError(allocation_error); goto done;
+    }
+    if (!count) { result = TRUE; goto done; }
+    SetLastError(ERROR_SUCCESS);
+    result = mvdm_softpc_wow_page_domain_retire_menus(count, requests);
+    error = GetLastError();
+    /* Prefix outputs remain authoritative even when a required later node
+     * fails. Never drop a native/view record whose identity was not withdrawn. */
+    for (i = 0; i < count; ++i) if (requests[i].retired) {
+        wow_cleanup_handle *entry = &table->entries[LOWORD(requests[i].menu)];
+        wow_menu_client_object *object = entry->phead;
+        ZeroMemory(entry, sizeof(*entry));
+        HeapFree(GetProcessHeap(), 0, object);
+    }
+    if (!result && !required && (error == ERROR_BUSY || error == ERROR_NOT_ENOUGH_MEMORY)) result = TRUE;
+    SetLastError(error);
+done:
+    error = GetLastError();
+    if (requests) HeapFree(GetProcessHeap(), 0, requests);
+    SetLastError(error);
+    return result;
 }
 
 BOOL WINAPI wow_menu_client_forget_borrowed(wow_task_order_process *process)

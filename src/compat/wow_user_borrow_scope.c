@@ -33,7 +33,8 @@ typedef struct wow_sampled_words {
 
 /* This retains traversal structure, never an unchecked state value. Every
  * attempted reuse rereads the exact pinned fields consumed by graph publication.
- * A changed/invalid value falls back to the original traversal. Scope changes
+ * Changed identities/relations fall back to traversal; scalar changes refresh
+ * the existing rows without rebuilding their topology. Scope changes
  * and new borrow records discard scratch before any pin can be released. */
 ULONGLONG ResearchKeyedView[4]; /* fresh tries, store copies, fresh store reads, key mismatches */
 typedef struct research_checked_row {
@@ -105,6 +106,21 @@ static BOOL research_cached_covers_owned_roots(void)
     return TRUE;
 }
 
+/* Scalar projection has no relationship traversal or ownership transfer. */
+static void graph_row_values(wow_window_client_graph_row *row,
+    const wow_client_graph_fields *view)
+{
+    row->window = (HWND)(ULONG_PTR)view->links.window;
+    row->info.cbSize = sizeof(WINDOWINFO);
+    CopyMemory(&row->info.rcWindow, view->window_rect, sizeof(RECT));
+    CopyMemory(&row->info.rcClient, view->client_rect, sizeof(RECT));
+    row->info.dwStyle = view->style;
+    row->info.dwExStyle = view->exstyle;
+    row->control_id = view->control_id;
+    row->module = view->module;
+    row->class_atom = view->class_atom;
+}
+
 static BOOL research_checked_try(wow_window_words_binding *root)
 {
     ULONG i,keys[4];DWORD saved=GetLastError();
@@ -125,9 +141,19 @@ static BOOL research_checked_try(wow_window_words_binding *root)
         if(memcmp(keys,research_checked.views[i].relation_keys,sizeof(keys))){
             ++ResearchKeyedView[3];research_checked_clear();SetLastError(saved);return FALSE;
         }
-        if(memcmp(&fresh,&research_checked.views[i].view,sizeof(fresh)) ||
-            wow_window_words_client_state_value(research_checked.rows[i].binding)!=research_checked.rows[i].state) {
+        if(wow_window_words_client_state_value(research_checked.rows[i].binding)!=research_checked.rows[i].state) {
             research_checked_clear();SetLastError(saved);return FALSE;
+        }
+        if(memcmp(&fresh,&research_checked.views[i].view,sizeof(fresh))) {
+            /* Raw backing keys above and public identities below jointly
+             * describe topology; scalar changes cannot introduce new pins.
+             * No host WND is published until every row has passed. */
+            if(memcmp(&fresh.links,&research_checked.views[i].view.links,sizeof(fresh.links)) ||
+                    fresh.class_atom != research_checked.views[i].view.class_atom) {
+                research_checked_clear();SetLastError(saved);return FALSE;
+            }
+            graph_row_values(&research_checked.rows[i], &fresh);
+            research_checked.views[i].view = fresh;
         }
     }
     /* Keep original scalar/link publication and its validation. Host client
@@ -177,15 +203,15 @@ static void trace_named_class(HINSTANCE module, const UNICODE_STRING *name,
     char path[MAX_PATH], line[320], class_name[96] = "<invalid>";
     DWORD written, bytes, path_length, saved = GetLastError();
     HANDLE file;
+    path_length = GetEnvironmentVariableA("MVDM_WOW_CLASS_TRACE_PATH", path,
+        sizeof(path));
+    if (!path_length || path_length >= sizeof(path)) { SetLastError(saved); return; }
     if (name && name->Buffer && name->Length && HIWORD(name->Buffer)) {
         int copied = WideCharToMultiByte(CP_ACP, 0, name->Buffer,
             name->Length / sizeof(WCHAR), class_name,
             (int)sizeof(class_name) - 1, NULL, NULL);
         if (copied > 0) class_name[copied] = '\0';
     }
-    path_length = GetEnvironmentVariableA("MVDM_WOW_CLASS_TRACE_PATH", path,
-        sizeof(path));
-    if (!path_length || path_length >= sizeof(path)) { SetLastError(saved); return; }
     file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
         FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) { SetLastError(saved); return; }
@@ -229,11 +255,13 @@ BOOL WINAPI wow_user_borrow_enter(wow_user_borrow_scope *scope)
     return TRUE;
 }
 
-static void release_binding(PVOID binding, BOOL is_class)
+static void release_binding(PVOID binding, BOOL is_class, int *collection_needed)
 {
     if (is_class == WOW_BORROW_SAMPLED) {
         wow_sampled_words *sample = binding;
-        (void)mvdm_softpc_wow_page_domain_release_window(sample->backing);
+        if (collection_needed)
+            (void)mvdm_softpc_wow_page_domain_release_window_deferred(sample->backing, collection_needed);
+        else (void)mvdm_softpc_wow_page_domain_release_window(sample->backing);
         wow_window_words_release(sample->binding);
         HeapFree(GetProcessHeap(), 0, sample);
     }
@@ -255,6 +283,7 @@ BOOL WINAPI wow_user_borrow_leave(wow_user_borrow_scope *scope)
     wow_user_borrow *p;
     wow_user_runtime_thread *runtime;
     BOOL reclaimed = TRUE;
+    int collection_needed = 0;
     DWORD error = GetLastError();
     if (!scope || current_scope != scope) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
@@ -269,19 +298,24 @@ BOOL WINAPI wow_user_borrow_leave(wow_user_borrow_scope *scope)
     current_scope = scope->previous;
     while ((p = scope->borrows) != NULL) {
         scope->borrows = p->next;
-        if (p->generation && !mvdm_softpc_wow_page_domain_release_window(p->generation))
+        if (p->generation && !mvdm_softpc_wow_page_domain_release_window_deferred(p->generation, &collection_needed))
             wow_user_native_call_failed("release-scoped-window-generation", ERROR_INVALID_STATE);
         if (p->is_class != TRUE)
             wow_window_words_release_name_reader(p->is_class == WOW_BORROW_SAMPLED ?
                 ((wow_sampled_words *)p->binding)->binding : p->binding);
-        release_binding(p->binding, p->is_class);
+        release_binding(p->binding, p->is_class, &collection_needed);
         HeapFree(GetProcessHeap(), 0, p);
     }
     scope->previous = NULL;
     scope->classes = NULL;
+    /* All alias/name releases above are host-only. Drain once before the
+     * terminal collector can enter original cleanup or call native USER. */
+    if (collection_needed && !mvdm_softpc_wow_page_domain_collect_retired_windows())
+        reclaimed = FALSE;
     runtime = wow_user_runtime_current();
-    if (runtime && runtime->thread && runtime->thread->ppi)
-        reclaimed = wow_window_words_collect_retired(runtime->thread->ppi->objects);
+    if (runtime && runtime->thread && runtime->thread->ppi &&
+            !wow_window_words_collect_retired(runtime->thread->ppi->objects))
+        reclaimed = FALSE;
     /* Do not rescan or mutate native window relationships here. Drain
      * retired WND allocations and their now-unreferenced sampled CLS after
      * releasing this scope's aliases; the existing collector owns both. */
@@ -319,20 +353,20 @@ static BOOL retain(PVOID binding, BOOL is_class)
         if (p->binding == binding && p->is_class == is_class) {
             BOOL pinned = pin_generation(p);
             DWORD error = GetLastError();
-            release_binding(binding, is_class);
+            release_binding(binding, is_class, NULL);
             SetLastError(error);
             return pinned;
         }
     }
     p = HeapAlloc(GetProcessHeap(), 0, sizeof(*p));
     if (!p) {
-        release_binding(binding, is_class);
+        release_binding(binding, is_class, NULL);
         SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE;
     }
     p->binding = binding; p->is_class = is_class; p->generation = 0;
     if (!pin_generation(p)) {
         DWORD error = GetLastError();
-        release_binding(binding, is_class);
+        release_binding(binding, is_class, NULL);
         HeapFree(GetProcessHeap(), 0, p);
         SetLastError(error); return FALSE;
     }
@@ -483,14 +517,14 @@ static wow_window_words_binding *retain_window_generation(HWND window, ULONG bac
         sample->backing = backing;
         sample->binding = wow_window_words_acquire_generation(sample->backing);
         if (!sample->binding) {
-            release_binding(sample, WOW_BORROW_SAMPLED); return NULL;
+            release_binding(sample, WOW_BORROW_SAMPLED, NULL); return NULL;
         }
         if (!mvdm_softpc_wow_page_domain_read_window_identity(sample->backing,
                 &process_id, &thread_id) ||
                 (wow_window_words_thread_id(sample->binding) ?
                     wow_window_words_thread_id(sample->binding) != thread_id :
                     !wow_window_words_set_observed_thread_id(sample->binding, thread_id))) {
-            release_binding(sample, WOW_BORROW_SAMPLED);
+            release_binding(sample, WOW_BORROW_SAMPLED, NULL);
             SetLastError(ERROR_INVALID_STATE); return NULL;
         }
         if (!retain(sample, WOW_BORROW_SAMPLED)) return NULL;
@@ -769,14 +803,7 @@ BOOL WINAPI wow_user_borrow_client_graph(wow_window_words_binding *root, HWND de
                 ++ResearchStore[0];++ResearchKeyedView[1];
             }
             rows[i].state = wow_window_words_client_state_value(binding);
-            rows[i].window = (HWND)(ULONG_PTR)view.links.window;
-            rows[i].info.cbSize = sizeof(WINDOWINFO);
-            CopyMemory(&rows[i].info.rcWindow, view.window_rect, sizeof(RECT));
-            CopyMemory(&rows[i].info.rcClient, view.client_rect, sizeof(RECT));
-            rows[i].info.dwStyle = view.style;
-            rows[i].info.dwExStyle = view.exstyle;
-            rows[i].control_id = view.control_id; rows[i].module = view.module;
-            rows[i].class_atom = view.class_atom;
+            graph_row_values(&rows[i], &view);
             for (edge = 0; edge < 4; ++edge) {
                 if (!borrow_window_relation_indexed(binding, edge, &target, &index_cache, backing)) __leave;
                 if (!graph_row_index(&rows, &count, &capacity, target, &index, &index_cache)) __leave;

@@ -1,4 +1,5 @@
 #include "wow_edit_call_bindings.h"
+#include "wow_native_controls.h"
 #include "wow_control_extent_bindings.h"
 #include "wow_control_state_provider.h"
 #include "wow_user_task_lifecycle.h"
@@ -79,8 +80,10 @@ BOOL WINAPI wow_list_native_reset_double_click(void)
     return TRUE;
 }
 
-BOOL WINAPI wow_edit_native_ready(void)
+BOOL WINAPI wow_control_native_ready(wow_control_native_service service)
 {
+    CHECK(service == WOW_CONTROL_SET_WINDOW_STATE || service == WOW_CONTROL_CLEAR_WINDOW_STATE ||
+        service == WOW_CONTROL_ALTER_WINDOW_STYLE);
     if (reject_ready) { SetLastError(ERROR_INVALID_STATE); return FALSE; }
     return TRUE;
 }

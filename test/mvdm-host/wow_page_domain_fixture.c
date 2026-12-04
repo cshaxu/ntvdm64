@@ -3318,6 +3318,7 @@ static void verify_observed_window_retirement(void)
 extern void __cdecl wow_fixture_fail_window_free(ULONG);
 extern unsigned __cdecl wow_fixture_window_free_failures(void);
 extern int __cdecl wow_fixture_class_index_fault(void);
+extern int __cdecl wow_fixture_menu_retirement_batch(void);
 extern int __cdecl wow_fixture_window_index_collision(void);
 extern int __cdecl wow_fixture_class_storage_empty(void);
 static void verify_failed_window_reclamation_case(BOOL retained_owner)
@@ -3373,12 +3374,169 @@ static void verify_failed_window_reclamation_case(BOOL retained_owner)
     BORROW_CHECK(DestroyWindow(window));
 }
 
+extern void __cdecl wow_fixture_collect_read_counts(ULONGLONG *, ULONGLONG *);
+extern unsigned __cdecl wow_fixture_window_free_attempts(void);
+extern unsigned __cdecl wow_fixture_window_record_bytes(void);
+static void verify_window_collection_batch(void)
+{
+    const unsigned live_counts[] = {8, 16, 64, 128};
+    const unsigned retired_counts[] = {0, 1, 16, 64};
+    BOOL benchmark = GetEnvironmentVariableW(L"WOW_WINDOW_COLLECT_BENCH", NULL, 0) != 0;
+    unsigned mode, i, sample, n, before = borrow_errors;
+    LARGE_INTEGER frequency, start, end;
+    QueryPerformanceFrequency(&frequency);
+    for (mode = 0; mode < ARRAYSIZE(live_counts); ++mode) {
+        HWND windows[192] = {0};
+        ULONG backings[192] = {0};
+        unsigned live = live_counts[mode], retired = retired_counts[mode], total = live + retired;
+        ULONGLONG linear, scalar;
+        for (i = 0; i < total; ++i) {
+            WINDOWINFO info = {sizeof(info)};
+            windows[i] = CreateWindowExA(0, "STATIC", "Collection batch", WS_POPUP,
+                0, 0, 8, 8, NULL, NULL, GetModuleHandleA(NULL), NULL);
+            BORROW_CHECK(windows[i] && GetWindowInfo(windows[i], &info));
+            if (!windows[i]) goto cleanup;
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_observe_window((ULONG)(ULONG_PTR)windows[i],
+                info.atomWindowType, 0, 0, "Static", sizeof("Static")));
+            backings[i] = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)windows[i]);
+            BORROW_CHECK(backings[i] != 0);
+        }
+        for (i = live; i < total; ++i)
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_forget_observed_window((ULONG)(ULONG_PTR)windows[i]));
+        wow_fixture_fail_window_free(MAXDWORD);
+        for (i = live; i < total; ++i) BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backings[i]));
+        for (sample = 0; sample < (benchmark ? 9u : 1u); ++sample) {
+            wow_fixture_fail_window_free(MAXDWORD);
+            wow_fixture_collect_read_counts(&linear, &scalar);
+            QueryPerformanceCounter(&start);
+            for (n = 0; n < (benchmark ? 100u : 1u); ++n)
+                BORROW_CHECK(!!mvdm_softpc_wow_page_domain_collect_retired_windows() == !retired);
+            QueryPerformanceCounter(&end);
+            wow_fixture_collect_read_counts(&linear, &scalar);
+            BORROW_CHECK(wow_fixture_window_free_failures() == retired * n);
+            fprintf(stderr, "window_collect mode=%u sample=%u calls=%u live=%u retired=%u linear=%llu scalar=%llu frees=%u us=%.3f\n",
+                mode, sample, n, live, retired, linear, scalar, wow_fixture_window_free_failures(),
+                (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
+        }
+        if (retired > 1) {
+            ULONG delta = c_sas_dw_at(backings[0] + 16u) - backings[0];
+            /* Recompute from actual copied incoming edges every time, even
+             * when all physical frees fail and no membership changes. */
+            for (i = 0; i < 2; ++i) {
+                c_sas_storedw(backings[0] + 60u, backings[live + i] + delta);
+                wow_fixture_fail_window_free(MAXDWORD);
+                BORROW_CHECK(!mvdm_softpc_wow_page_domain_collect_retired_windows());
+                BORROW_CHECK(wow_fixture_window_free_failures() == retired - 1);
+                BORROW_CHECK(c_sas_dw_at(backings[live + i]) == (ULONG)(ULONG_PTR)windows[live + i]);
+            }
+            c_sas_storedw(backings[0] + 60u, 0);
+        }
+cleanup:
+        wow_fixture_fail_window_free(0);
+        QueryPerformanceCounter(&start);
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_retired_windows());
+        QueryPerformanceCounter(&end);
+        BORROW_CHECK(wow_fixture_window_free_attempts() == retired);
+        fprintf(stderr, "window_collect_success mode=%u live=%u retired=%u frees=%u record_bytes=%u us=%.3f\n",
+            mode, live, retired, wow_fixture_window_free_attempts(), wow_fixture_window_record_bytes(),
+            (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
+        for (i = 0; i < live; ++i) if (backings[i]) {
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backings[i]));
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_forget_observed_window((ULONG)(ULONG_PTR)windows[i]));
+        }
+        for (i = 0; i < total; ++i) if (windows[i]) BORROW_CHECK(DestroyWindow(windows[i]));
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
+    }
+    fprintf(stderr, "WOW_COLLECTION_BATCH errors=%u incoming_refresh=1 failed_free_retry=1\n", borrow_errors - before);
+}
+
+static void verify_scope_release_batches(void)
+{
+    const unsigned retired_counts[] = {1, 16, 64};
+    wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
+    wow_user_runtime_thread binding = {0};
+    HWND live[64] = {0};
+    unsigned mode, i, sample, before = borrow_errors;
+    unsigned samples = GetEnvironmentVariableW(L"WOW_SCOPE_RELEASE_BENCH", NULL, 0) ? 9 : 1;
+    LARGE_INTEGER frequency, start, end;
+    BOOL bound = wow_user_runtime_bind(&binding, &runtime, NULL, NULL);
+    BORROW_CHECK(bound);
+    if (!bound) return;
+    QueryPerformanceFrequency(&frequency);
+    for (i = 0; i < ARRAYSIZE(live); ++i) {
+        WINDOWINFO info = {sizeof(info)};
+        live[i] = CreateWindowExA(0, "STATIC", "Scope survivors", WS_POPUP,
+            0, 0, 8, 8, NULL, NULL, GetModuleHandleA(NULL), NULL);
+        BORROW_CHECK(live[i] && GetWindowInfo(live[i], &info));
+        if (!live[i]) goto cleanup;
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_observe_window((ULONG)(ULONG_PTR)live[i],
+            info.atomWindowType, 0, 0, "Static", sizeof("Static")));
+    }
+    for (mode = 0; mode < ARRAYSIZE(retired_counts); ++mode)
+        for (sample = 0; sample <= samples + 1; ++sample) {
+            HWND windows[64] = {0};
+            ULONG backing[64] = {0};
+            ULONG class_backing = 0;
+            wow_user_borrow_scope scope = {0};
+            ULONGLONG linear, scalar;
+            BOOL released, fail = sample >= samples;
+            unsigned count = retired_counts[mode];
+            BORROW_CHECK(wow_user_borrow_enter(&scope));
+            for (i = 0; i < count; ++i) {
+                WINDOWINFO info = {sizeof(info)};
+                PWND held;
+                windows[i] = CreateWindowExA(0, "STATIC", "Scope retirement", WS_POPUP,
+                    0, 0, 8, 8, NULL, NULL, GetModuleHandleA(NULL), NULL);
+                BORROW_CHECK(windows[i] && GetWindowInfo(windows[i], &info));
+                if (!windows[i]) break;
+                BORROW_CHECK(mvdm_softpc_wow_page_domain_observe_window((ULONG)(ULONG_PTR)windows[i],
+                    info.atomWindowType, 0, 0, "Static", sizeof("Static")));
+                held = wow_user_borrow_window_state(windows[i]);
+                BORROW_CHECK(held && held->head.h == windows[i]);
+                backing[i] = mvdm_softpc_wow_page_domain_borrow_window((ULONG)(ULONG_PTR)windows[i]);
+                BORROW_CHECK(backing[i] && mvdm_softpc_wow_page_domain_release_window(backing[i]));
+                if (!i) class_backing = c_sas_dw_at(backing[i] + 100u) -
+                    c_sas_dw_at(mvdm_softpc_wow_page_domain_guest_teb() + 0x60u);
+                BORROW_CHECK(mvdm_softpc_wow_page_domain_forget_observed_window((ULONG)(ULONG_PTR)windows[i]));
+                /* Retired aliases remain valid until the scope is consumed. */
+                BORROW_CHECK(held && held->head.h == windows[i]);
+            }
+            wow_fixture_fail_window_free(sample > samples ? class_backing : (fail ? backing[0] : 0));
+            wow_fixture_collect_read_counts(&linear, &scalar);
+            SetLastError(0x6123);
+            QueryPerformanceCounter(&start);
+            released = wow_user_borrow_leave(&scope);
+            QueryPerformanceCounter(&end);
+            BORROW_CHECK(released == !fail);
+            if (!fail) BORROW_CHECK(GetLastError() == 0x6123);
+            wow_fixture_collect_read_counts(&linear, &scalar);
+            fprintf(stderr, "scope_release mode=%u sample=%u retired=%u failed=%d linear=%llu scalar=%llu frees=%u us=%.3f\n",
+                mode, sample, count, sample > samples ? 2 : fail, linear, scalar, wow_fixture_window_free_attempts(),
+                (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
+            wow_fixture_fail_window_free(0);
+            BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
+            for (i = 0; i < count; ++i) if (windows[i]) BORROW_CHECK(DestroyWindow(windows[i]));
+        }
+cleanup:
+    wow_fixture_fail_window_free(0);
+    for (i = 0; i < ARRAYSIZE(live); ++i) if (live[i]) {
+        BORROW_CHECK(mvdm_softpc_wow_page_domain_forget_observed_window((ULONG)(ULONG_PTR)live[i]));
+        BORROW_CHECK(DestroyWindow(live[i]));
+    }
+    BORROW_CHECK(mvdm_softpc_wow_page_domain_collect_observed_classes());
+    BORROW_CHECK(wow_user_runtime_unbind(&binding));
+    fprintf(stderr, "WOW_SCOPE_RELEASE_BATCH errors=%u pinned_alias=1 failed_scope_consumed=1 failed_class_retry=1 retry=1\n", borrow_errors-before);
+}
+
 static void verify_failed_window_reclamation(void)
 {
     unsigned before = borrow_errors;
     verify_failed_window_reclamation_case(FALSE);
     verify_failed_window_reclamation_case(TRUE);
+    verify_window_collection_batch();
+    verify_scope_release_batches();
     BORROW_CHECK(wow_fixture_class_index_fault());
+    BORROW_CHECK(wow_fixture_menu_retirement_batch());
     BORROW_CHECK(wow_fixture_window_index_collision());
     fprintf(stderr, "WOW_DEFERRED_RECLAIM_CCPU errors=%u consumed_once=1 class_guard=1 retry=1 retained_owner=1 released=1\n",
         borrow_errors - before);
@@ -4673,6 +4831,50 @@ static void verify_same_scope_graph_mutation(void)
             c_sas_storedw(name_field, name);
             BORROW_CHECK(after == original && !full_result && error == ERROR_INVALID_DATA);
             BORROW_CHECK(wow_user_borrow_window_state(parent) == original);
+            /* Direct guest-side scalar writes must refresh the held WND
+             * without changing relationship ownership. Module identity remains
+             * native-observed metadata, not the arbitrary guest hModule word. */
+            {
+                ULONG offset[] = {offsetof(WND, rcWindow.left), offsetof(WND, rcClient.top),
+                    offsetof(WND, style), offsetof(WND, ExStyle), offsetof(WND, spmenu),
+                    offsetof(WND, hModule)};
+                ULONG values[6], j;
+                HANDLE native_module = original->hModule;
+                for (j = 0; j < ARRAYSIZE(offset); ++j) {
+                    values[j] = c_sas_dw_at(backing + offset[j]);
+                    c_sas_storedw(backing + offset[j], values[j] ^ 1u);
+                }
+                after = wow_user_borrow_window_state(parent);
+                BORROW_CHECK(after == original);
+                BORROW_CHECK((ULONG)after->rcWindow.left == (values[0] ^ 1u));
+                BORROW_CHECK((ULONG)after->rcClient.top == (values[1] ^ 1u));
+                BORROW_CHECK(after->style == (values[2] ^ 1u) && after->ExStyle == (values[3] ^ 1u));
+                BORROW_CHECK(after->hModule == native_module);
+                for (j = 0; j < ARRAYSIZE(offset); ++j) c_sas_storedw(backing + offset[j], values[j]);
+                BORROW_CHECK(wow_user_borrow_window_state(parent) == original);
+            }
+            if (GetEnvironmentVariableW(L"WOW_GRAPH_SCALAR_BENCH", NULL, 0)) {
+                extern ULONGLONG ResearchValidated[4], ResearchReuse[7];
+                LARGE_INTEGER frequency, start, end;
+                ULONG field = backing + offsetof(WND, rcWindow.left), value = c_sas_dw_at(field);
+                unsigned sample, n;
+                QueryPerformanceFrequency(&frequency);
+                for (sample = 0; sample < 9; ++sample) {
+                    ULONGLONG rows = ResearchValidated[2], builds = ResearchReuse[6], reads = ResearchReuse[4];
+                    QueryPerformanceCounter(&start);
+                    for (n = 0; n < 1000; ++n) {
+                        c_sas_storedw(field, value ^ ((n + 1) & 1));
+                        after = wow_user_borrow_window_state(parent);
+                        BORROW_CHECK(after == original && (ULONG)after->rcWindow.left == (value ^ ((n + 1) & 1)));
+                    }
+                    QueryPerformanceCounter(&end);
+                    fprintf(stderr, "graph_scalar sample=%u calls=1000 rows=%llu builds=%llu total_reads=%llu us=%.3f\n",
+                        sample, ResearchValidated[2]-rows, ResearchReuse[6]-builds,
+                        ResearchValidated[2]-rows + ResearchReuse[4]-reads,
+                        (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
+                }
+                c_sas_storedw(field, value);
+            }
             BORROW_CHECK(mvdm_softpc_wow_page_domain_release_window(backing));
         }
     }
@@ -5155,6 +5357,74 @@ static LRESULT CALLBACK menu_callout_window(HWND window, UINT message,
     return DefWindowProcA(window, message, wp, lp);
 }
 
+static int __cdecl compare_menu_low_word(const void *left, const void *right)
+{
+    WORD a = LOWORD(*(const HMENU *)left), b = LOWORD(*(const HMENU *)right);
+    return (a > b) - (a < b);
+}
+#ifdef WOW_MENU_RETIRE_MEASURE
+extern void __cdecl wow_fixture_collect_read_counts(ULONGLONG *, ULONGLONG *);
+extern ULONG __cdecl wow_fixture_menu_native_queries(void);
+#endif
+static BOOL verify_menu_retirement_cost(wow_task_order_process *process)
+{
+    const unsigned counts[] = {1, 8, 16, 32};
+    HMENU survivors[16] = {0}, menus[32] = {0};
+    unsigned mode, sample, i, count = 0;
+    unsigned samples = GetEnvironmentVariableW(L"WOW_MENU_RETIRE_BENCH", NULL, 0) ? 9 : 1;
+    LARGE_INTEGER frequency, start, end;
+    BOOL result = FALSE;
+    QueryPerformanceFrequency(&frequency);
+    for (i = 0; i < ARRAYSIZE(survivors); ++i) {
+        survivors[i] = CreatePopupMenu();
+        if (!survivors[i] || !wow_menu_client_publish_local_tree(process, survivors[i])) goto done;
+    }
+    for (mode = 0; mode < ARRAYSIZE(counts); ++mode) for (sample = 0; sample < samples; ++sample) {
+        ULONGLONG linear = 0, scalar = 0;
+        ULONG native_queries = 0, table_limit;
+        result = FALSE;
+        count = counts[mode];
+        for (i = 0; i < count; ++i) if (!(menus[i] = CreatePopupMenu())) goto done;
+        qsort(menus, count, sizeof(*menus), compare_menu_low_word);
+        /* Reverse table order forces the old repeated-pass dependency path.
+         * Wide mode has one parent; the other modes form a native chain. */
+        for (i = 1; i < count; ++i)
+            if (!AppendMenuA(menus[mode == 3 ? count - 1 : i], MF_POPUP,
+                    (UINT_PTR)menus[i-1], "Retirement")) goto done;
+        if (!wow_menu_client_publish_local_tree(process, menus[count-1]) ||
+                !DestroyMenu(menus[count-1])) goto done;
+        table_limit = process->objects->last_handle;
+#ifdef WOW_MENU_RETIRE_MEASURE
+        wow_fixture_collect_read_counts(&linear, &scalar);
+        (void)wow_fixture_menu_native_queries();
+#endif
+        QueryPerformanceCounter(&start);
+        result = wow_menu_client_retire_destroyed(process);
+        QueryPerformanceCounter(&end);
+#ifdef WOW_MENU_RETIRE_MEASURE
+        wow_fixture_collect_read_counts(&linear, &scalar);
+        native_queries = wow_fixture_menu_native_queries();
+#endif
+        if (!result) goto done;
+        for (i = 0; i < count; ++i) {
+            if (process->objects->entries[LOWORD(menus[i])].bType != TYPE_FREE) {
+                result = FALSE; goto done;
+            }
+            menus[i] = NULL;
+        }
+        fprintf(stderr, "menu_retirement mode=%u sample=%u count=%u wide=%u table=%lu native=%lu linear=%llu scalar=%llu us=%.3f\n",
+            mode, sample, count, mode == 3, table_limit, native_queries, linear, scalar,
+            (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
+    }
+    result = TRUE;
+done:
+    for (i = ARRAYSIZE(menus); i; --i) if (menus[i-1] && IsMenu(menus[i-1])) DestroyMenu(menus[i-1]);
+    for (i = 0; i < ARRAYSIZE(survivors); ++i) if (survivors[i] && IsMenu(survivors[i])) DestroyMenu(survivors[i]);
+    if (!wow_menu_client_retire_destroyed(process)) result = FALSE;
+    if (result) fprintf(stderr, "WOW_MENU_RETIREMENT_COST chain=3 wide=1 survivors=16 retired=1\n");
+    return result;
+}
+
 static BOOL verify_native_menu_entry(wow_task_order_process *process,
     ULONG handles, ULONG delta)
 {
@@ -5180,6 +5450,7 @@ static BOOL verify_native_menu_entry(wow_task_order_process *process,
     task.hTaskWow = 0x4321u;
     runtime.lifecycle = &native_owner; /* No second task/handoff in this fixture. */
     if (!wow_user_runtime_bind(&binding, &runtime, &thread, NULL)) return FALSE;
+    if (!verify_menu_retirement_cost(process)) goto cleanup;
 #ifdef WOW_WINDOW_BORROW_FIXTURE
     if (callback_failure_kind) {
         HANDLE signal = OpenEventA(EVENT_MODIFY_STATE, FALSE, native_failure_signal);

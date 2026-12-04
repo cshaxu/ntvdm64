@@ -43,11 +43,6 @@ int __cdecl mvdm_softpc_wow_page_domain_set_client_desktop(
 /* Clear client references before the original owner releases its backing. */
 int __cdecl mvdm_softpc_wow_page_domain_clear_client_desktop(void);
 
-/* Valid release consumes its reference even if physical decommit fails.
- * The existing domain list then owns pending reclamation; caller must not
- * retry the consumed reference. Collection reports outstanding free failures. */
-int __cdecl mvdm_softpc_wow_page_domain_collect_retired_windows(void);
-
 /* Original three WW DWORDs persist in the projected WND. Reads require an
  * outstanding borrow; setters additionally require a still-published WND.
  * Native style/module sampling and original classification remain above. */

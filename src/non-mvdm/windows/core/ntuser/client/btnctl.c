@@ -24,7 +24,7 @@ PVOID WINAPI wow_original_button_data(struct tagWND *window)
 #include "compat/include/wow_button_resources.h"
 #include "compat/include/wow_button_style_table.h"
 static OEMBITMAPINFO wow_button_images[OBI_COUNT];
-static BOOL WINAPI wow_original_button_render(HDC dc)
+static BOOL WINAPI wow_original_button_render(HDC dc, const RECT *region)
 {
     UINT i;
     for (i = OBI_RADIOMASK; i <= OBI_3STATE_CDI; ++i) {
@@ -32,6 +32,8 @@ static BOOL WINAPI wow_original_button_render(HDC dc)
         RECT rect = {image->x, image->y, image->x + image->cx, image->y + image->cy};
         if (i >= OBI_3STATE && !(sysBmpStyles[i - OBI_RADIOMASK][1] & DFCS_CHECKED))
             continue;
+        if (region && (rect.right <= region->left || rect.left >= region->right ||
+                rect.bottom <= region->top || rect.top >= region->bottom)) continue;
         if (!DrawFrameControl(dc, &rect, sysBmpStyles[i - OBI_RADIOMASK][0],
                 sysBmpStyles[i - OBI_RADIOMASK][1])) return FALSE;
     }

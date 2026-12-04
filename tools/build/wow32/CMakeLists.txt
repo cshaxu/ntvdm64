@@ -16,12 +16,21 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}")
 set(CMAKE_C_CREATE_SHARED_LIBRARY "<CMAKE_LINKER> /nologo /machine:x86 /dll <LINK_FLAGS> /out:<TARGET> /implib:<TARGET_IMPLIB> <OBJECTS> <LINK_LIBRARIES>")
 include(profiles.cmake)
+set(wow_original_include_dirs
+  "${CMAKE_CURRENT_BINARY_DIR}"
+  "${NTVDM_REPO}/src/non-mvdm/public/internal/termsrv/inc"
+  "${NTVDM_REPO}/src/non-mvdm/windows/core/w32inc")
 function(wow_unit name source flags)
   if(source MATCHES "[.](c|cxx)$")
     set_source_files_properties("${source}" PROPERTIES LANGUAGE C)
     string(APPEND flags " /O2")
   endif()
   add_library(${name} OBJECT "${source}")
+  # Original/generated owners need these declarations; B adapters must not
+  # inherit C-private search paths merely because WOW32 links both owners.
+  if(NOT source MATCHES "/src/(compat|lib-[^/]+)/")
+    target_include_directories(${name} PRIVATE ${wow_original_include_dirs})
+  endif()
   # Keep ordered, paired /I and /FI arguments intact; option de-duplication
   # would otherwise merge different include roots.
   set_property(TARGET ${name} PROPERTY COMPILE_FLAGS "${flags}")
@@ -36,6 +45,7 @@ set(original "${NTVDM_REPO}/src/mvdm-host/wow32")
 include("${CMAKE_CURRENT_LIST_DIR}/../worker/original-sources.cmake")
 worker_original_sources(source_names "${original}/sources.inc")
 add_executable(genwowit "${original}/genwowit.c")
+target_include_directories(genwowit PRIVATE ${wow_original_include_dirs})
 set_target_properties(genwowit PROPERTIES MSVC_RUNTIME_LIBRARY MultiThreaded)
 add_custom_command(
   OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/wowit.c" "${CMAKE_CURRENT_BINARY_DIR}/wowit.h"
@@ -44,8 +54,6 @@ add_custom_command(
   WORKING_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}"
   VERBATIM)
 add_custom_target(wowit-generated DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/wowit.h" "${CMAKE_CURRENT_BINARY_DIR}/wowit.c")
-include_directories("${CMAKE_CURRENT_BINARY_DIR}" "${NTVDM_REPO}/src/non-mvdm/public/internal/termsrv/inc"
-  "${NTVDM_REPO}/src/non-mvdm/windows/core/w32inc")
 set(objects)
 foreach(raw IN LISTS source_names)
   string(STRIP "${raw}" source)
@@ -97,7 +105,9 @@ get_property(user_compile_targets DIRECTORY PROPERTY BUILDSYSTEM_TARGETS)
 foreach(user_target IN LISTS user_compile_targets)
   if(user_target MATCHES "^obj_(opennt-user|wow32-dll)_")
     get_target_property(user_target_type ${user_target} TYPE)
-    if(user_target_type STREQUAL "OBJECT_LIBRARY")
+    get_target_property(user_target_sources ${user_target} SOURCES)
+    if(user_target_type STREQUAL "OBJECT_LIBRARY" AND
+        NOT user_target_sources MATCHES "/src/(compat|lib-[^/]+)/")
       add_dependencies(${user_target} message-table-generated)
       target_include_directories(${user_target} PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
     endif()
@@ -159,3 +169,5 @@ include(abi-registry-tests.cmake)
 include(shell-tests.cmake)
 include(lifecycle-tests.cmake)
 include(declaration-tests.cmake)
+include(registration-trace-tests.cmake)
+include(window-entry-tests.cmake)

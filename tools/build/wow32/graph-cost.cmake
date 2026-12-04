@@ -61,14 +61,14 @@ static BOOL graph_cost_normalize(mvdm_softpc_wow_window_observation *rows, ULONG
 graph_mark("${anchor}" "${anchor}\n${wrappers}" 1)
 # Both the retained-view path and full graph path publish copied state.
 # Keep the measured expression exact, including its unchanged-view branch.
-set(commit "    result = unchanged ? research_project_current(count, rows) :\n        wow_window_words_project_observed(count, rows);")
+set(commit "    result = unchanged ? wow_window_words_project_current(count, rows) :\n        wow_window_words_project_observed(count, rows);")
 graph_mark("${commit}" "    { LONGLONG started=graph_cost_begin();\n      __try {\n${commit}\n      }\n      __finally { graph_cost_end(4,started,count); }\n    }" 1)
 # A local publication can now commit changed fields without replacing links.
 # Both branches still prepare names for count local rows; changed worker-field
 # writes are counted separately by ResearchPartial.
 foreach(local_commit IN ITEMS
     "result=wow_window_words_project_relation_changes(count,rows,field_count,fields);"
-    "result=research_project_current(count,rows);"
+    "result=wow_window_words_project_current(count,rows);"
     "result=wow_window_words_project_field_changes(count,rows,field_count,fields);")
   graph_mark("${local_commit}" "{ LONGLONG started=graph_cost_begin();\n      __try { ${local_commit} }\n      __finally { graph_cost_end(4,started,count); }\n    }" 1)
 endforeach()

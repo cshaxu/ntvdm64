@@ -152,7 +152,7 @@ static DWORD WINAPI exercise(void *desktop)
     input_queue_witness witness = {0};
     HWND local = NULL;
     MSG queue_probe;
-    LONG before;
+    LONG before, prepare_allocations;
     unsigned i;
     if (!SetThreadDesktop((HDESK)desktop)) return 95;
     (void)IsGUIThread(TRUE); if (!IsGUIThread(FALSE)) return 95;
@@ -174,7 +174,15 @@ static DWORD WINAPI exercise(void *desktop)
     insert(&view,&members[0]); members[0].TIF_flags = TIF_16BIT;
     commit(&owner,&members[0]); CHECK(!owner.links && !live_allocations);
     insert(&view,&members[1]);
-    for (i = 1; i <= 3; ++i) {
+    allocations = 0;
+    {
+        wow_input_group_plan *probe = wow_input_group_prepare(&owner);
+        CHECK(probe);
+        prepare_allocations = allocations;
+        wow_input_group_release_plan(probe);
+        CHECK(!live_allocations && !owner.links);
+    }
+    for (i = 1; i <= (unsigned)prepare_allocations; ++i) {
         wow_input_group_plan *failed;
         before = attaches; allocations = 0; fail_allocation = (LONG)i;
         SetLastError(0x7777); failed = wow_input_group_prepare(&owner);
@@ -222,7 +230,7 @@ static DWORD WINAPI exercise(void *desktop)
         CloseHandle(peers[i].request); CloseHandle(peers[i].reply); CloseHandle(peers[i].stop);
     }
     input_witness_close(&witness);
-    fprintf(stderr,"WOW_INPUT_LIFETIME errors=%u original_components=1 private_native=1 allocation_failures=3 idempotent=1 external_reference=1 origin_exit=1 rejoin=1 middle_exit=1 last_exit=1 scratch_escape=0 live=%ld\n",errors,live_allocations);
+    fprintf(stderr,"WOW_INPUT_LIFETIME errors=%u original_components=1 private_native=1 allocation_failures=%ld idempotent=1 external_reference=1 origin_exit=1 rejoin=1 middle_exit=1 last_exit=1 scratch_escape=0 live=%ld\n",errors,prepare_allocations,live_allocations);
     return errors != 0;
 }
 int __cdecl main(int argc, char **argv)

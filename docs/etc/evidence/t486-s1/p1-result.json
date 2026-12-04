@@ -1,0 +1,1395 @@
+{
+  "task": "M0 T486 S1 P1",
+  "parent": "fcdc9a09e615e36caefd643744d28ff7ca2ffd6e",
+  "source_range": {
+    "main": "fcdc9a09e615e36caefd643744d28ff7ca2ffd6e",
+    "excluded_a15": "8b4015c001daf341f059841b60f0b6d01d048057",
+    "commits": [
+      "0e65f16626abc0c56506bb607be9801180e1b0c7",
+      "83def8c9fefb556351173b09a016dff1d87beba5",
+      "5f1a6b30c02daefdd6ac632efe8830a6c9944934",
+      "6e7d28d810d1725e8e890acda16cf7dcef047c53",
+      "39505f3a06daaf903a6925254a4498d30fd21640",
+      "7aa24ae772769905c59bbab817d3669dac63050e",
+      "d926216783c76324a94aae0f0134187d243aa7c3",
+      "657a040943da22d7daec62b9d027315ed7cd9e45",
+      "55df6b1f467f7ed3b6851d42f83567dbbc7762fa",
+      "cf5fe706f7570d7309beb5d3790bd39b706be18c",
+      "308797429b00640e72e9dd91bb92d72989b09ffa",
+      "c11f55cab6a40263a3a0a75d88291b242e190e0a",
+      "2a0a09727578bfc211ec23f8de70a44b634d35d3",
+      "60365bf3f72f6d80e98acc24fe6479240340ee92",
+      "d1819517f79ebe0ca024bf011c46eeb5be1992e4",
+      "f9301664c329dde62ce5a98684f7f619531fde69",
+      "ce48b3307aefb0eaa750210831c292ab9c2aa38f",
+      "f29609220a94fffb7cbcf36f0fc54b16528e5164",
+      "12b042fd4f7fd02c03017588848d0b21576fc14f",
+      "5115991afe3488d0cd475dbe51856350067929de",
+      "112586ecc256540ba2f0b6e360b24345661c3023"
+    ],
+    "endpoint": "112586ecc256540ba2f0b6e360b24345661c3023",
+    "files": [
+      "docs/etc/README.md",
+      "docs/etc/evidence/wow32-architecture-remediation.json",
+      "src/compat/include/control-client/native-frame/precomp.h",
+      "src/compat/include/mvdm_softpc_wow_page_domain.h",
+      "src/compat/include/wow_button_resources.h",
+      "src/compat/include/wow_edit_entry_bindings.h",
+      "src/compat/include/wow_native_controls.h",
+      "src/compat/include/wow_native_dialog.h",
+      "src/compat/include/wow_page_domain.h",
+      "src/compat/include/wow_window_client_state_bindings.h",
+      "src/compat/include/wow_window_words_binding.h",
+      "src/compat/mvdm_shadow_registry.c",
+      "src/compat/mvdm_softpc_wow_page_domain.c",
+      "src/compat/wow_button_resources.c",
+      "src/compat/wow_control_draw_state.c",
+      "src/compat/wow_dialog_call_bindings.c",
+      "src/compat/wow_dialog_context_bindings.c",
+      "src/compat/wow_dialog_native_bindings.c",
+      "src/compat/wow_dialog_native_frame.c",
+      "src/compat/wow_edit_call_bindings.c",
+      "src/compat/wow_edit_entry_bindings.c",
+      "src/compat/wow_edit_native_bindings.c",
+      "src/compat/wow_gdi_alias.c",
+      "src/compat/wow_input_group_lifetime.c",
+      "src/compat/wow_menu_client_bindings.c",
+      "src/compat/wow_native_controls.c",
+      "src/compat/wow_native_dialog.c",
+      "src/compat/wow_registry_binding.c",
+      "src/compat/wow_user_borrow_scope.c",
+      "src/compat/wow_user_native_extension.c",
+      "src/compat/wow_user_object_bindings.c",
+      "src/compat/wow_user_registration_state.c",
+      "src/compat/wow_window_client_state_bindings.c",
+      "src/compat/wow_window_procedure_entry.c",
+      "src/compat/wow_window_words_binding.c",
+      "src/non-mvdm/windows/core/ntuser/client/btnctl.c",
+      "test/adapter-mvdm-host-out/wow/draw-state-failure.h",
+      "test/adapter-mvdm-host-out/wow/wow_button_resources_fixture.c",
+      "test/adapter-mvdm-host-out/wow/wow_callback_abort_fixture.c",
+      "test/adapter-mvdm-host-out/wow/wow_control_draw_state_fixture.c",
+      "test/adapter-mvdm-host-out/wow/wow_dialog_call_fixture.c",
+      "test/adapter-mvdm-host-out/wow/wow_dialog_context_fixture.c",
+      "test/adapter-mvdm-host-out/wow/wow_dialog_native_creation_fixture.c",
+      "test/adapter-mvdm-host-out/wow/wow_edit_call_fixture.c",
+      "test/adapter-mvdm-host-out/wow/wow_input_lifetime_fixture.c",
+      "test/adapter-mvdm-host-out/wow/wow_name_allocation_probe.h",
+      "test/adapter-mvdm-host-out/wow/wow_native_creation_binding_fixture.c",
+      "test/adapter-mvdm-host-out/wow/wow_native_extension_boundary_fixture.c",
+      "test/adapter-mvdm-host-out/wow/wow_worker_native_imports.asm",
+      "test/adapter-mvdm-host-out/wow/wow_worker_static_imports.c",
+      "test/compat/verify-native-resolution.ps1",
+      "test/compat/wow_gdi_alias_fixture.c",
+      "test/compat/wow_gdi_alias_scale_fixture.c",
+      "test/compat/wow_input_plan_scale_fixture.c",
+      "test/compat/wow_native_controls.c",
+      "test/compat/wow_native_resolution.c",
+      "test/compat/wow_registration_trace_error_fixture.c",
+      "test/compat/wow_registry_lease_fixture.c",
+      "test/compat/wow_registry_provider_fixture.c",
+      "test/compat/wow_window_entry_scale_fixture.c",
+      "test/mvdm-host/wow_page_domain_fixture.c",
+      "test/mvdm-host/wow_page_domain_reclaim_fixture.c",
+      "tools/build/fixtures/wow-boundaries.cmake",
+      "tools/build/worker/private-exports.def",
+      "tools/build/wow-controls/units.cmake",
+      "tools/build/wow32/CMakeLists.txt",
+      "tools/build/wow32/abi-registry-tests.cmake",
+      "tools/build/wow32/graph-cost.cmake",
+      "tools/build/wow32/input-tests.cmake",
+      "tools/build/wow32/registration-trace-tests.cmake",
+      "tools/build/wow32/window-entry-tests.cmake"
+    ],
+    "base": "b0e437121b499d04a2f0079e680b8edde4d5fe84"
+  },
+  "package_id": "750507AC-DBA8-4FEF-84E8-9C7483A0ADA7",
+  "build_exit": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "14E637D0A4A621CE34160072B68632A6C30A7F179C79B0B727515FC615EEA6A0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "14E637D0A4A621CE34160072B68632A6C30A7F179C79B0B727515FC615EEA6A0"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "34B2BD5CA745145FF71101A1F0D06CD6A10F3B74F0DDC408C8D2A8984BB40077"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "34B2BD5CA745145FF71101A1F0D06CD6A10F3B74F0DDC408C8D2A8984BB40077"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "F4B83C03407E59B6D5EF64FF0250E14824E8F478CC33918F6170958DD6859FEC"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "F4B83C03407E59B6D5EF64FF0250E14824E8F478CC33918F6170958DD6859FEC"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "E6A0FE042FE6DDB448629EA684207CAA2F6AD8E57AE17FDC85C251E0876CC6E0"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "E6A0FE042FE6DDB448629EA684207CAA2F6AD8E57AE17FDC85C251E0876CC6E0"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "7E33772F2D599035F1E3A0CDB9C5F8C2FC26448A5EE8468D5188FA88CB800B9E"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "7E33772F2D599035F1E3A0CDB9C5F8C2FC26448A5EE8468D5188FA88CB800B9E"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "E3227F36CDBC8BA81067820B60CDD21D3B6BFDCE1D202599D0ADBF89A113F90F"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "E3227F36CDBC8BA81067820B60CDD21D3B6BFDCE1D202599D0ADBF89A113F90F"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "BBB642571A3BCD9AB02DE9A4F35FCE58C86D46BB23089787B48B9384C0925994"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "BBB642571A3BCD9AB02DE9A4F35FCE58C86D46BB23089787B48B9384C0925994"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "B50AA495D0379EFAF3D52F4FA595753B723722C901C390EEB4E6FFDB6D278FD8"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "B50AA495D0379EFAF3D52F4FA595753B723722C901C390EEB4E6FFDB6D278FD8"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "C2F7AB679E09197FC7DE48EB46074A0621D359CC26A3FA690D35F519098312B7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "C2F7AB679E09197FC7DE48EB46074A0621D359CC26A3FA690D35F519098312B7"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "EFF1F15C0868ADAF130252342DEFD764F3C3838B04B42169063009DBC30710EF"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "EFF1F15C0868ADAF130252342DEFD764F3C3838B04B42169063009DBC30710EF"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "3347487CE539C869AF0D4DA841743870F702CA9301E6FBC684408E5CE8CB83B2"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "3347487CE539C869AF0D4DA841743870F702CA9301E6FBC684408E5CE8CB83B2"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "AF6ECE14889DB8D707097C3D51C611FB1600697B850CDBBCAD01ED14E2D52086"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "AF6ECE14889DB8D707097C3D51C611FB1600697B850CDBBCAD01ED14E2D52086"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "914F15418CC4CDB79546DBB9552DD425CCCEFB26C6621A0963F9C3418C866BBD"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "914F15418CC4CDB79546DBB9552DD425CCCEFB26C6621A0963F9C3418C866BBD"
+    }
+  ],
+  "targeted": [
+    {
+      "name": "wow-targets-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "alias-config-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "alias-provider-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "registration-trace",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_native_input_group_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_native_input_focus_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_input_membership_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_input_lifetime_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow-input-plan-scale",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "registry-shutdown",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow-registry-lease",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "native-failure",
+      "exit": 91,
+      "expected": 91,
+      "passed": true
+    },
+    {
+      "name": "wow-gdi-alias",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow-gdi-alias-scale",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "registry-provider",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "entry-base",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "entry-failure-1",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "entry-growth-1",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "entry-failure-2",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "entry-growth-2",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "entry-failure-3",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "entry-growth-3",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "entry-failure-4",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "entry-growth-4",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "entry-failure-5",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "entry-growth-5",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "controls-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "resolution-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_native_controls_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_dialog_call_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_edit_call_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_button_drawing_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_button_resources_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_control_draw_state_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_button_lifetime_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_button_dc_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_dialog_creator_lifetime_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_dialog_keyboard_lifetime_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "wow_dialog_getset_fixture",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "extension-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "extension-extension",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "extension-mm-body",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "extension-rejection",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "extension-original-frame",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-task-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-task",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-original-hook-cleanup-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-original-hook-cleanup",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-window-procedure-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-window-procedure",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-window-borrow-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-window-borrow",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-graph-snapshot-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-graph-snapshot",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-native-creation-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-native-creation",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-creation-unwind-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-creation-unwind",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-window-reclaim-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-window-reclaim",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-menu-resource-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-menu-resource",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-callback-graph-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-callback-graph",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-dialog-lifecycle-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-dialog-lifecycle",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-class-lifetime-build",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    },
+    {
+      "name": "lifecycle-class-lifetime",
+      "exit": 0,
+      "expected": 0,
+      "passed": true
+    }
+  ],
+  "native_resolution": {
+    "log": "build/t486/p1/native-resolution.log",
+    "cases": 29,
+    "failures": 0
+  },
+  "compiler_boundaries": {
+    "exit": 0,
+    "graphs": 8
+  },
+  "full": {
+    "Suite": "Full",
+    "ElapsedMs": 1599895,
+    "InputPolicy": "Observed",
+    "WindowOwnedConsole": true,
+    "PreparationMs": 45837,
+    "Gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1302,
+        "CleanupMs": 481,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win30-enhanced",
+        "ElapsedMs": 91199,
+        "CleanupMs": 420,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 72779,
+        "CleanupMs": 428,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 117360,
+        "CleanupMs": 404,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 129040,
+        "CleanupMs": 448,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 51922,
+        "CleanupMs": 465,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 208438,
+        "CleanupMs": 448,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-wav",
+        "ElapsedMs": 96318,
+        "CleanupMs": 373,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-midi",
+        "ElapsedMs": 95193,
+        "CleanupMs": 363,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-wav",
+        "ElapsedMs": 122009,
+        "CleanupMs": 407,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-midi",
+        "ElapsedMs": 122581,
+        "CleanupMs": 380,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 24867,
+        "CleanupMs": 411,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 25696,
+        "CleanupMs": 376,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 19851,
+        "CleanupMs": 409,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 20778,
+        "CleanupMs": 390,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 20009,
+        "CleanupMs": 363,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 444,
+        "CleanupMs": 381,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 65925,
+        "CleanupMs": 398,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 42047,
+        "CleanupMs": 393,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 39233,
+        "CleanupMs": 378,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 14280,
+        "CleanupMs": 387,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 9488,
+        "CleanupMs": 358,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 1383,
+        "CleanupMs": 385,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12170,
+        "CleanupMs": 386,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 36342,
+        "CleanupMs": 450,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 39775,
+        "CleanupMs": 461,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 3813,
+        "CleanupMs": 385,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7467,
+        "CleanupMs": 402,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 9441,
+        "CleanupMs": 375,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 3338,
+        "CleanupMs": 324,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7404,
+        "CleanupMs": 310,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 7524,
+        "CleanupMs": 315,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 20989,
+        "CleanupMs": 346,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ]
+  },
+  "painting": [
+    {
+      "case": "sol",
+      "rounds": 3,
+      "desktop": "owned private desktop",
+      "exit": 0,
+      "report": "build/t486/p1/painting/acceptance-sol-final3/probe.txt",
+      "report_sha256": "C2FCD876334C1441CAAB6C44BA2D3BD31EF1D8D82D7051E7F4620B2F1AA0A6B3"
+    },
+    {
+      "case": "custom",
+      "rounds": 3,
+      "desktop": "owned private desktop",
+      "exit": 0,
+      "report": "build/t486/p1/painting/acceptance-custom-final3/probe.txt",
+      "report_sha256": "7C5EB3CB597B25652AA8996C1A351F68781A996275E6CBE1C58B6877B8FA0D9C"
+    },
+    {
+      "case": "scores",
+      "rounds": 3,
+      "desktop": "owned private desktop",
+      "exit": 0,
+      "report": "build/t486/p1/painting/acceptance-scores-final3/probe.txt",
+      "report_sha256": "1BADF992CD8DAB833D07F9AA1F334942E731AA2713976E113116EF2183E2A182"
+    }
+  ],
+  "frames": [
+    {
+      "path": "build/t486/p1/painting/acceptance-sol-final3/frames/r1-f0003-t500.bmp",
+      "sha256": "F073235D0549EFC3F1CF6780E2A2D90DFF1B462DC383B1F3D617690301F8F5BE",
+      "inspection": "Complete labels and controls, including Custom values/OK and Scores rows/buttons."
+    },
+    {
+      "path": "build/t486/p1/painting/acceptance-custom-final3/frames/r2-f0000-t94.bmp",
+      "sha256": "DEBAD029F1E2C6EFB4D75C466A2D118AE10843FF7577B40D8355867FE0A4B039",
+      "inspection": "Complete labels and controls, including Custom values/OK and Scores rows/buttons."
+    },
+    {
+      "path": "build/t486/p1/painting/acceptance-scores-final3/frames/r3-f0002-t171.bmp",
+      "sha256": "30E6D354FFB88C18534333B01B49E2C897315B897FCF78741B41632C49758213",
+      "inspection": "Complete labels and controls, including Custom values/OK and Scores rows/buttons."
+    }
+  ],
+  "sol_visible": {
+    "rounds": 3,
+    "exit": 0,
+    "result": "build/t486/p1/sol-options/result.txt"
+  },
+  "failed_attempt": {
+    "path": "build/t486/p1/visible.failure",
+    "reason": "WINMINE CommonDialogRounds=3 requires RetiringSibling; rejected before launch. Corrected orchestration to existing three-dialog replay; no product change."
+  },
+  "mirror": {
+    "before_lines": 69,
+    "nonguest": 1417,
+    "lines": 32593,
+    "points": 1722,
+    "nonerror_equal": 1187,
+    "before_points": 13,
+    "after_lines": 71,
+    "added": 6225,
+    "different": 230,
+    "removed": 26368,
+    "delta_points": 0,
+    "delta_lines": 2,
+    "file": "btnctl.c",
+    "byte_equal": 879,
+    "after_points": 13
+  },
+  "merged_source_inputs": [
+    {
+      "path": "src/compat/include/control-client/native-frame/precomp.h",
+      "sha256": "530B13E6CC03AC30020D8E93840335B82155A48C0C69E90E82A91D42F38534CB"
+    },
+    {
+      "path": "src/compat/include/mvdm_softpc_wow_page_domain.h",
+      "sha256": "3D17EADDB865FF80644FE1C6EAAAA9F812A2ABBF62E39764BCE48655137FA6FA"
+    },
+    {
+      "path": "src/compat/include/wow_button_resources.h",
+      "sha256": "FD182E00C1AB3599BCBC12866025D097BA81BF0CB538705EAB9EF5B8703F7F4D"
+    },
+    {
+      "path": "src/compat/include/wow_edit_entry_bindings.h",
+      "sha256": "BD698B551B9ECD3B6657F9525705B7021284A2BEC0FE7B02789DA295221D2C7E"
+    },
+    {
+      "path": "src/compat/include/wow_native_controls.h",
+      "sha256": "C57C486694F973FAC3C1BDFCE0E1BDF728C562119B1C60740D3E4CB41C14640D"
+    },
+    {
+      "path": "src/compat/include/wow_native_dialog.h",
+      "sha256": "8DEC3C87D3B7996AD5DF5A4AAD836AFC6B84772ACDEE9672AD085308E2ECF78D"
+    },
+    {
+      "path": "src/compat/include/wow_page_domain.h",
+      "sha256": "2198B1E67813B9A8BB908F4BB7BB49910AA67D775C04390CFF50380D817CAB29"
+    },
+    {
+      "path": "src/compat/include/wow_window_client_state_bindings.h",
+      "sha256": "5D6BC0C0B61B6FBD612389EBBEC03B42585697EBD308D758BB279B3CD9C245F7"
+    },
+    {
+      "path": "src/compat/include/wow_window_words_binding.h",
+      "sha256": "7D66E5E7BE063AD90DB471B46795F440E8CFABDE7DEDAC19C6F729EC1E77394A"
+    },
+    {
+      "path": "src/compat/mvdm_shadow_registry.c",
+      "sha256": "EEC678527764A928DE0B8F619F29155C83828CE4CCADC7304B25361022CE7625"
+    },
+    {
+      "path": "src/compat/mvdm_softpc_wow_page_domain.c",
+      "sha256": "B0C52CC2783F05703273CD042075D71DF04E68FD5AEC5EBA79361A5AF09C9C07"
+    },
+    {
+      "path": "src/compat/wow_button_resources.c",
+      "sha256": "5E8FBDC93AF30A897D45529A195599E5D39D56FDF396AE091DA3EC321AB5F8C9"
+    },
+    {
+      "path": "src/compat/wow_control_draw_state.c",
+      "sha256": "793B54555853193B88087FB90A947AE4316B9DD50AAB64D3524806F47373D756"
+    },
+    {
+      "path": "src/compat/wow_dialog_call_bindings.c",
+      "sha256": "363D4BC5C651C53310C9B39A99D8D2369A743C7F0830F0B5ACC78BD05C8BDE86"
+    },
+    {
+      "path": "src/compat/wow_dialog_context_bindings.c",
+      "sha256": "9CFE40C1F7A0F16969C9E7BB8D24120E044A1E1A28D20854E7E53F949D8CF813"
+    },
+    {
+      "path": "src/compat/wow_dialog_native_bindings.c",
+      "sha256": "85A7B206FBCA9032A53BEC0AA6FA019F004FA5750BFAE948BB3251BB20EEAB9B"
+    },
+    {
+      "path": "src/compat/wow_dialog_native_frame.c",
+      "sha256": "2838D3952F86118BBD75C3388F620E8BA6F6CC22E0E5AB5DA0A3760CFB42D27C"
+    },
+    {
+      "path": "src/compat/wow_edit_call_bindings.c",
+      "sha256": "8BBD2176D28D206E02841CE654C740B6AE994434C691D741383F6E7F67F6F59F"
+    },
+    {
+      "path": "src/compat/wow_edit_entry_bindings.c",
+      "sha256": "45F9A11777277E15145BF20F1F1D589415CA89B14330AD2A61D52204BCFA91C6"
+    },
+    {
+      "path": "src/compat/wow_edit_native_bindings.c",
+      "sha256": "6640AFA79C848FC9C6C6FA0CBF8351AD508933DADBC0BF051537C93BF6750CDE"
+    },
+    {
+      "path": "src/compat/wow_gdi_alias.c",
+      "sha256": "A51B4A275308E1B64D5837479EE068D401863B90CDAE5438928ABF0A006FA237"
+    },
+    {
+      "path": "src/compat/wow_input_group_lifetime.c",
+      "sha256": "0756EC722F1BE073DEB5768A186C0F7874A474D77CA802EE01A7B705EA1349F8"
+    },
+    {
+      "path": "src/compat/wow_menu_client_bindings.c",
+      "sha256": "B0842C6E6C5FD2DCF3AFB2D6B6D15C7FAC598185DC392BD7E5CC0D9E32E87E12"
+    },
+    {
+      "path": "src/compat/wow_native_controls.c",
+      "sha256": "E00AD1D413D3DA5EF1450B6C9AE73A4906450BAF7EBCFCD457E9360629038461"
+    },
+    {
+      "path": "src/compat/wow_native_dialog.c",
+      "sha256": "FF0C4A5A4F1C061CA38B5907670D690D9E5E7FEEA6D3D329C103E88F071B2DDD"
+    },
+    {
+      "path": "src/compat/wow_registry_binding.c",
+      "sha256": "8BB58CD4B0FDC87C81EB34D7D300EBCF5EFBC118999E6FF0251E9FB752549E60"
+    },
+    {
+      "path": "src/compat/wow_user_borrow_scope.c",
+      "sha256": "1C52FC4347AB70F6CA5F502669AC833C6791038671C2A093D7149C501F0C52E5"
+    },
+    {
+      "path": "src/compat/wow_user_native_extension.c",
+      "sha256": "3C276FCB0B23C35DED32CD478C64004ABDF410EF9C6B465CD6FE4E5E1ADEFDF7"
+    },
+    {
+      "path": "src/compat/wow_user_object_bindings.c",
+      "sha256": "BE7E9081A8B52B10B58D2CC5D122DFD2281E0B9EDD0A27492E00516CF8A78EEE"
+    },
+    {
+      "path": "src/compat/wow_user_registration_state.c",
+      "sha256": "5A1CB39D1725237D982A838E974DFB9B51B567D800A7DCFC01468492DC4B531C"
+    },
+    {
+      "path": "src/compat/wow_window_client_state_bindings.c",
+      "sha256": "19CBEF925D35ED55EB6C8F384AB42E14C2B346EFB8052066E03B526C0CDC592E"
+    },
+    {
+      "path": "src/compat/wow_window_procedure_entry.c",
+      "sha256": "6934297404515DB2081D9E0F9C37837236814D01750F4F909127CC1E8137719A"
+    },
+    {
+      "path": "src/compat/wow_window_words_binding.c",
+      "sha256": "C7C3BDE2F5BA250DAF25A64139D55256C4738271D244FD20067AA800F1B5210D"
+    },
+    {
+      "path": "src/non-mvdm/windows/core/ntuser/client/btnctl.c",
+      "sha256": "AB679749B98214B10BBBAD48954142AF427186DC9FB3068B737D5A265187E69C"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/draw-state-failure.h",
+      "sha256": "40B6754B036140A5AD17007E30E83A04F481A423F76B2E9313526148F3691A16"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_button_resources_fixture.c",
+      "sha256": "DB7DCB480381CE1D3F1123C22CC9149F91C7B505E1E5E17F035D83FBF6DE4B38"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_callback_abort_fixture.c",
+      "sha256": "17E367D1689205635A13584FB5FFE6E7C75E697C09C59EF16D0DEB53302C7CB7"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_control_draw_state_fixture.c",
+      "sha256": "7FEB64304AA91E02CE23F13CE6A555C629E4834BFC3EF810AE90A0BBE2DA814A"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_dialog_call_fixture.c",
+      "sha256": "F478B29C9D50D03D39F2039BAE8DE099C28984D78B5ED3309CC08246B10FC482"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_dialog_context_fixture.c",
+      "sha256": "1B8AAE0A8F213FF9E8053B0A467057DCD2B7038A44DDD83ADAF16FA62488C58F"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_dialog_native_creation_fixture.c",
+      "sha256": "FB0F88E5B4AC3759E0E4E69EFDD141A075485B9C1FA09791D480B479F794EC5C"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_edit_call_fixture.c",
+      "sha256": "2414EDB9D3CD81064009E74F211065B9B5C0754172C6C101FF6A09EB288E0880"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_input_lifetime_fixture.c",
+      "sha256": "E7E9BBAA5F21D533E906A5B40661B0AFEB6505AF00758A7F5DD28AC0D76B71B5"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_name_allocation_probe.h",
+      "sha256": "3F11AE3C6D50A4DF65EFD41E7FBE9F71E17243DEAD81FC920A40090489BD2886"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_native_creation_binding_fixture.c",
+      "sha256": "6C8B00B922E5141D18806061777EDE0C1B9E5F315A35CD1CF923FF248C6AD67B"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_native_extension_boundary_fixture.c",
+      "sha256": "7A37E11C02A7AA22F2B8B84B108627167DA16D7E78C5E34C29CB37A7280D3EB3"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_worker_native_imports.asm",
+      "sha256": "DF12B2D6FB949A1BB17CB0EA2372651667C8036F2BFC38D5B0A07EFFE5F292F7"
+    },
+    {
+      "path": "test/adapter-mvdm-host-out/wow/wow_worker_static_imports.c",
+      "sha256": "65D135111949F3EBF8990B4B4BC954BBC2E1B1A67976BBF369606DEC114F0E30"
+    },
+    {
+      "path": "test/compat/verify-native-resolution.ps1",
+      "sha256": "34705188055751365038BFE2D8EC01F64F0D10933EA59A7A0296F51024449EBE"
+    },
+    {
+      "path": "test/compat/wow_gdi_alias_fixture.c",
+      "sha256": "AC7892BD62C84D51E43F999F7749C315D0E6F27AE9F9FAFDB1E6D06F0F6F1BFE"
+    },
+    {
+      "path": "test/compat/wow_gdi_alias_scale_fixture.c",
+      "sha256": "9F94E3DFD813DD341A29209DC97AD1B6301DA6C76912A7C6E5A8795CEB909832"
+    },
+    {
+      "path": "test/compat/wow_input_plan_scale_fixture.c",
+      "sha256": "E01417CE72C1B0B2D24136B685F8189EB6D7123357C32B31F548C96B34948FF9"
+    },
+    {
+      "path": "test/compat/wow_native_controls.c",
+      "sha256": "5C1CA1ECFFC104ED7A54D3AE71ABD0FFFC950BF9974485F32EE8B9C5B34673E9"
+    },
+    {
+      "path": "test/compat/wow_native_resolution.c",
+      "sha256": "2779E166F80950F42A322F38398BF9916BE4ADBFDA201E1BEDF69D1B5586E2A9"
+    },
+    {
+      "path": "test/compat/wow_registration_trace_error_fixture.c",
+      "sha256": "9F7B5D0C1E5000596368AAD3A79515B4459DFE1BBB01104915E7F7916E462B19"
+    },
+    {
+      "path": "test/compat/wow_registry_lease_fixture.c",
+      "sha256": "B4BA79EDECD343449D9A2E688DB918C43EF23E3E147D4A1DD8298C5197C36DB0"
+    },
+    {
+      "path": "test/compat/wow_registry_provider_fixture.c",
+      "sha256": "8D325DC2FCFB5F15A6E8AD7889279E103620720FB78CF22AF9887A55A95146EB"
+    },
+    {
+      "path": "test/compat/wow_window_entry_scale_fixture.c",
+      "sha256": "C35D1EB844AE3A094144703EC1B1C0A9E37FDA4A99F10DF468BFBF325A4FE73C"
+    },
+    {
+      "path": "test/mvdm-host/wow_page_domain_fixture.c",
+      "sha256": "CA94EEFA48E8039F0AEC68794091E058D5059FC78196868DC752C010E85788D4"
+    },
+    {
+      "path": "test/mvdm-host/wow_page_domain_reclaim_fixture.c",
+      "sha256": "07C150CBBB369655913C353C9713D5C9DF47457918770C20DFE4566E62BE67CE"
+    },
+    {
+      "path": "tools/build/fixtures/wow-boundaries.cmake",
+      "sha256": "7B08785FE3B2205C0DE875CB2F85F8F5F6F5EA573FA8BA8F37F50E4CFF56D128"
+    },
+    {
+      "path": "tools/build/worker/private-exports.def",
+      "sha256": "AA0D38E9E6AA70D3EFF6BE2036BD30D2B0CEE9B862E901AEB458EFDEB6A0ACD3"
+    },
+    {
+      "path": "tools/build/wow-controls/units.cmake",
+      "sha256": "6B03DBAC0273BEF7B9EADA674A260795764D1EA9DB333CEAE6BE69116447A395"
+    },
+    {
+      "path": "tools/build/wow32/CMakeLists.txt",
+      "sha256": "F3F439EE0DAACA8D2256CB8BB60829BD08BF5BD15BB2E27C3DA19BFD24B77748"
+    },
+    {
+      "path": "tools/build/wow32/abi-registry-tests.cmake",
+      "sha256": "A32DB5B0A28AB13768848E5D1593CB505863353464C48C7A8F6C49C5B64A8BAA"
+    },
+    {
+      "path": "tools/build/wow32/graph-cost.cmake",
+      "sha256": "CFF4CF7C3B5A888F370CDE2ADB51A9C014BE79F88DFCEC088A67C60EA05216DB"
+    },
+    {
+      "path": "tools/build/wow32/input-tests.cmake",
+      "sha256": "E9C4DE17C5C3FED49F057F9D08F554F3283214F1085A40A2F948A5D7A336424A"
+    },
+    {
+      "path": "tools/build/wow32/registration-trace-tests.cmake",
+      "sha256": "EF7396A5C5859B72BEECEE85B3CC0BEAB4433D0FD7E89EE9520593D263C5EC27"
+    },
+    {
+      "path": "tools/build/wow32/window-entry-tests.cmake",
+      "sha256": "2FBD3EA5F707D806C82D3911C22F1DFC947F5EBB4E1803B3EE4431C42C6E9146"
+    }
+  ],
+  "original_guest_changed": false,
+  "excluded": "A15; source worktree preserved",
+  "limits": [
+    "No whole-application speedup claim.",
+    "Known accepted Win95 exit1 boundary unchanged.",
+    "Input-desktop preflight returned5; actual PID-bound SOL and owned private desktop painting ran successfully."
+  ]
+}

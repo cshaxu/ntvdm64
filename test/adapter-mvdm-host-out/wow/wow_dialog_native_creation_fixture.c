@@ -1,4 +1,6 @@
 #include "wow_dialog_native_bindings.h"
+#include "wow_dialog_context_bindings.h"
+#include "wow_user_task_lifecycle.h"
 #include "wow_edit_entry_bindings.h"
 #include "wow_edit_native_bindings.h"
 #include "wow_native_text_descriptor.h"
@@ -112,6 +114,33 @@ static void check_edit_context(void)
     HGDIOBJ font;
     int height = 0;
 
+    {
+        wow_edit_context button = {0}, full = {0};
+        unsigned sample, mode, n;
+        LARGE_INTEGER frequency, start, end;
+        CHECK(!wow_control_capture_drawing_context(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
+        CHECK(wow_edit_capture_context(&full));
+        SetLastError(0x7319);
+        CHECK(wow_control_capture_drawing_context(&button));
+        CHECK(GetLastError() == 0x7319 && wow_edit_current == outer);
+        CHECK(button.BitCount == full.BitCount &&
+            !memcmp(&button.screen_rect, &full.screen_rect, sizeof(RECT)) &&
+            !memcmp(&button.tmSysFont, &full.tmSysFont, sizeof(TEXTMETRICW)) &&
+            button.cxSysFontChar == full.cxSysFontChar && button.cySysFontChar == full.cySysFontChar);
+        CHECK(!button.dtCaretBlink && !button.dtLBSearch && !button.PUSIFlags &&
+            !button.ucWheelScrollLines && !button.wMaxLeftOverlapChars && !button.wMaxRightOverlapChars);
+        if (GetEnvironmentVariableW(L"WOW_CAPTURE_BENCH", NULL, 0)) {
+            QueryPerformanceFrequency(&frequency);
+            for (sample = 0; sample < 9; ++sample) for (mode = 0; mode < 2; ++mode) {
+                QueryPerformanceCounter(&start);
+                for (n = 0; n < 1000; ++n)
+                    CHECK(mode ? wow_control_capture_drawing_context(&button) : wow_edit_capture_context(&full));
+                GdiFlush(); QueryPerformanceCounter(&end);
+                fprintf(stderr, "capture mode=%u sample=%u calls=1000 us=%.3f\n", mode, sample,
+                    (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
+            }
+        }
+    }
     CHECK(!wow_edit_capture_context(NULL) && GetLastError() == ERROR_INVALID_PARAMETER);
     SetLastError(0x7319);
     CHECK(wow_edit_capture_context(&context));
@@ -154,7 +183,7 @@ int __cdecl wow_dialog_native_creation_fixture(void)
     registration.lpfnWndProc = window_proc;
     registration.hInstance = module;
     registration.lpszClassName = class_name;
-    if (!wow_dialog_native_ready()) {
+    if (!wow_dialog_native_ready(WOW_DIALOG_CREATE_WINDOW)) {
         fprintf(stderr, "native_dialog_dependency_unavailable=%lu\n", GetLastError());
         return 2;
     }
@@ -166,6 +195,35 @@ int __cdecl wow_dialog_native_creation_fixture(void)
     run_creation(atom, module, FALSE);
     run_creation(atom, module, TRUE);
     check_edit_context();
+    if (GetEnvironmentVariableW(L"WOW_DIALOG_CAPTURE_BENCH", NULL, 0)) {
+        unsigned mode, sample, n;
+        LARGE_INTEGER frequency, start, end;
+        wow_user_runtime runtime = WOW_USER_RUNTIME_INITIALIZER;
+        wow_user_runtime_thread binding = {0};
+        wow_user_task_lifecycle lifecycle = {0};
+        wow_task_order_thread thread = {0};
+        /* Capture-only benchmark: controlled valid task/class-table inputs;
+         * all preference, display and font work uses the real providers. */
+        runtime.lifecycle = &lifecycle;
+        lifecycle.initialized = TRUE;
+        thread.ppi = &lifecycle.process;
+        CHECK(wow_user_runtime_bind(&binding, &runtime, &thread, NULL));
+        if (!binding.runtime) return 1;
+        QueryPerformanceFrequency(&frequency);
+        for (mode=0; mode<2; ++mode) for (sample=0; sample<9; ++sample) {
+            QueryPerformanceCounter(&start);
+            for (n=0; n<1000; ++n) {
+                wow_dialog_context context = {0};
+                CHECK(wow_dialog_capture_context(&context, mode));
+                wow_dialog_release_context(&context);
+            }
+            GdiFlush(); QueryPerformanceCounter(&end);
+            fprintf(stderr,"dialog_capture font=%u sample=%u calls=1000 us=%.3f\n",
+                mode,sample,(double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
+        }
+        CHECK(wow_user_runtime_unbind(&binding));
+    }
+
 
     SetLastError(0);
     CHECK(wow_dialog_native_create_window(0, 0, NULL, 0, 0, 0, 0, 0,

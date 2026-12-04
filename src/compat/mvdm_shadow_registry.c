@@ -6,6 +6,32 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* The provider owns all mutable key/overlay state. WOW tokens and native
+ * readers share this scope; the disk mutex alone does not protect readers.
+ * A recursive scope is required by legacy composite operations (open/query/
+ * close). No caller token lock is held while acquiring this scope. */
+static INIT_ONCE shadow_once=INIT_ONCE_STATIC_INIT;
+static CRITICAL_SECTION shadow_lock;
+static BOOL CALLBACK shadow_initialize_lock(PINIT_ONCE once, PVOID arg, PVOID *context)
+{
+    (void)once; (void)arg; (void)context;
+    InitializeCriticalSection(&shadow_lock);
+    return TRUE;
+}
+static VOID shadow_enter(VOID)
+{
+    DWORD error=GetLastError();
+    InitOnceExecuteOnce(&shadow_once,shadow_initialize_lock,NULL,NULL);
+    EnterCriticalSection(&shadow_lock);
+    SetLastError(error);
+}
+static VOID shadow_leave(VOID)
+{
+    DWORD error=GetLastError();
+    LeaveCriticalSection(&shadow_lock);
+    SetLastError(error);
+}
+
 #define MVDM_SHADOW_KEY_MAGIC 0x53485247u
 #define MVDM_SHADOW_KEY_FILE 0u
 #define MVDM_SHADOW_KEY_SERIALCOMM 1u
@@ -148,7 +174,7 @@ static BOOL shadow_initialize_contents(VOID)
     return TRUE;
 }
 
-BOOL ntvdm_shadow_registry_initialize(VOID)
+static BOOL ntvdm_shadow_registry_initialize_locked(VOID)
 {
     DWORD wait,error;
     BOOL initialized;
@@ -177,7 +203,7 @@ BOOL ntvdm_shadow_registry_initialize(VOID)
     return initialized;
 }
 
-VOID ntvdm_shadow_registry_shutdown(VOID)
+static VOID ntvdm_shadow_registry_shutdown_locked(VOID)
 {
     while (shadow_keys) {
         MVDM_SHADOW_KEY *key=shadow_keys;
@@ -600,7 +626,7 @@ static NTSTATUS native_host_value(const MVDM_SHADOW_VALUE *value, PVOID informat
     return STATUS_SUCCESS;
 }
 
-NTSTATUS NTAPI ntvdm_shadow_nt_open_key(PHANDLE result, ULONG desired_access,
+static NTSTATUS NTAPI ntvdm_shadow_nt_open_key_locked(PHANDLE result, ULONG desired_access,
     POBJECT_ATTRIBUTES attributes)
 {
     MVDM_SHADOW_KEY *key;
@@ -630,7 +656,7 @@ NTSTATUS NTAPI ntvdm_shadow_nt_open_key(PHANDLE result, ULONG desired_access,
     return STATUS_SUCCESS;
 }
 
-NTSTATUS NTAPI ntvdm_shadow_nt_query_value_key(HANDLE handle, PVOID raw_name,
+static NTSTATUS NTAPI ntvdm_shadow_nt_query_value_key_locked(HANDLE handle, PVOID raw_name,
     ULONG information_class, PVOID information, ULONG information_length,
     PULONG result_length)
 {
@@ -644,7 +670,7 @@ NTSTATUS NTAPI ntvdm_shadow_nt_query_value_key(HANDLE handle, PVOID raw_name,
     return STATUS_OBJECT_NAME_NOT_FOUND;
 }
 
-NTSTATUS NTAPI ntvdm_shadow_nt_enumerate_value_key(HANDLE handle, ULONG index,
+static NTSTATUS NTAPI ntvdm_shadow_nt_enumerate_value_key_locked(HANDLE handle, ULONG index,
     ULONG information_class, PVOID information,
     ULONG information_length, PULONG result_length)
 {
@@ -718,7 +744,7 @@ NTSTATUS NTAPI ntvdm_shadow_nt_enumerate_value_key(HANDLE handle, ULONG index,
     return STATUS_NO_MORE_ENTRIES;
 }
 
-NTSTATUS NTAPI ntvdm_shadow_nt_close(HANDLE handle)
+static NTSTATUS NTAPI ntvdm_shadow_nt_close_locked(HANDLE handle)
 {
     NTSTATUS status=status_from_error(ntvdm_shadow_reg_close_key((HKEY)handle));
     shadow_trace("NT_CLOSE");
@@ -997,7 +1023,7 @@ static LONG WINAPI ntvdm_shadow_reg_enum_value_readonly(HKEY handle, DWORD index
     return ERROR_NO_MORE_ITEMS;
 }
 
-LONG WINAPI ntvdm_shadow_reg_close_key(HKEY handle)
+static LONG WINAPI ntvdm_shadow_reg_close_key_locked(HKEY handle)
 {
     MVDM_SHADOW_KEY *key=validate_key(handle);
     if (!key) return ERROR_INVALID_HANDLE;
@@ -1444,12 +1470,12 @@ static LONG query_overlay_value(MVDM_SHADOW_KEY *key, LPCSTR name,
     return ERROR_SUCCESS;
 }
 
-LONG WINAPI ntvdm_shadow_reg_open_key(HKEY root, LPCSTR subkey, PHKEY result)
+static LONG WINAPI ntvdm_shadow_reg_open_key_locked(HKEY root, LPCSTR subkey, PHKEY result)
 {
     return open_section(root,subkey,FALSE,result);
 }
 
-LONG WINAPI ntvdm_shadow_reg_create_key(HKEY root, LPCSTR subkey, PHKEY result)
+static LONG WINAPI ntvdm_shadow_reg_create_key_locked(HKEY root, LPCSTR subkey, PHKEY result)
 {
     MVDM_SHADOW_OVERLAY_KEY *prior;
     LONG status;
@@ -1468,14 +1494,14 @@ LONG WINAPI ntvdm_shadow_reg_create_key(HKEY root, LPCSTR subkey, PHKEY result)
     return shadow_finish_mutation(prior,status);
 }
 
-LONG WINAPI ntvdm_shadow_reg_open_key_ex(HKEY root, LPCSTR subkey, DWORD options,
+static LONG WINAPI ntvdm_shadow_reg_open_key_ex_locked(HKEY root, LPCSTR subkey, DWORD options,
     REGSAM access, PHKEY result)
 {
     (void)options; (void)access;
     return open_section(root,subkey,FALSE,result);
 }
 
-LONG WINAPI ntvdm_shadow_reg_set_value(HKEY handle, LPCSTR subkey, DWORD type,
+static LONG WINAPI ntvdm_shadow_reg_set_value_locked(HKEY handle, LPCSTR subkey, DWORD type,
     LPCSTR data, DWORD data_size)
 {
     MVDM_SHADOW_KEY *key=validate_key(handle);
@@ -1503,7 +1529,7 @@ LONG WINAPI ntvdm_shadow_reg_set_value(HKEY handle, LPCSTR subkey, DWORD type,
     return shadow_finish_mutation(prior,status);
 }
 
-LONG WINAPI ntvdm_shadow_reg_set_value_ex(HKEY handle, LPCSTR name, DWORD reserved,
+static LONG WINAPI ntvdm_shadow_reg_set_value_ex_locked(HKEY handle, LPCSTR name, DWORD reserved,
     DWORD type, const BYTE *data, DWORD data_size)
 {
     MVDM_SHADOW_KEY *key=validate_key(handle);
@@ -1527,7 +1553,7 @@ LONG WINAPI ntvdm_shadow_reg_set_value_ex(HKEY handle, LPCSTR name, DWORD reserv
     return shadow_finish_mutation(prior,ERROR_SUCCESS);
 }
 
-LONG WINAPI ntvdm_shadow_reg_query_value(HKEY handle, LPCSTR subkey, LPSTR data,
+static LONG WINAPI ntvdm_shadow_reg_query_value_locked(HKEY handle, LPCSTR subkey, LPSTR data,
     PLONG data_size)
 {
     HKEY child; DWORD size,type; LONG status;
@@ -1540,7 +1566,7 @@ LONG WINAPI ntvdm_shadow_reg_query_value(HKEY handle, LPCSTR subkey, LPSTR data,
     return status;
 }
 
-LONG WINAPI ntvdm_shadow_reg_query_value_ex(HKEY handle, LPCSTR value,
+static LONG WINAPI ntvdm_shadow_reg_query_value_ex_locked(HKEY handle, LPCSTR value,
     LPDWORD reserved, LPDWORD type, LPBYTE data, LPDWORD data_size)
 {
     MVDM_SHADOW_KEY *key=validate_key(handle);
@@ -1553,7 +1579,7 @@ LONG WINAPI ntvdm_shadow_reg_query_value_ex(HKEY handle, LPCSTR value,
     return ntvdm_shadow_reg_query_value_ex_readonly(handle,value,reserved,type,data,data_size);
 }
 
-LONG WINAPI ntvdm_shadow_reg_delete_key(HKEY handle, LPCSTR subkey)
+static LONG WINAPI ntvdm_shadow_reg_delete_key_locked(HKEY handle, LPCSTR subkey)
 {
     MVDM_SHADOW_KEY *key=validate_key(handle);
     MVDM_SHADOW_OVERLAY_KEY *overlay;
@@ -1575,7 +1601,7 @@ LONG WINAPI ntvdm_shadow_reg_delete_key(HKEY handle, LPCSTR subkey)
     overlay->deleted=TRUE; return shadow_finish_mutation(prior,ERROR_SUCCESS);
 }
 
-LONG WINAPI ntvdm_shadow_reg_enum_key(HKEY handle, DWORD index, LPSTR name,
+static LONG WINAPI ntvdm_shadow_reg_enum_key_locked(HKEY handle, DWORD index, LPSTR name,
     DWORD name_size)
 {
     MVDM_SHADOW_KEY *key=validate_key(handle);
@@ -1631,7 +1657,7 @@ LONG WINAPI ntvdm_shadow_reg_enum_key(HKEY handle, DWORD index, LPSTR name,
     return ERROR_NO_MORE_ITEMS;
 }
 
-LONG WINAPI ntvdm_shadow_reg_query_info_key(HKEY handle, LPTSTR class_name,
+static LONG WINAPI ntvdm_shadow_reg_query_info_key_locked(HKEY handle, LPTSTR class_name,
     LPDWORD class_length, LPDWORD reserved, LPDWORD subkeys,
     LPDWORD maximum_subkey_length, LPDWORD maximum_class_length,
     LPDWORD values, LPDWORD maximum_value_name_length,
@@ -1687,7 +1713,7 @@ static LONG copy_overlay_value(const MVDM_SHADOW_OVERLAY_VALUE *value,
     return ERROR_SUCCESS;
 }
 
-LONG WINAPI ntvdm_shadow_reg_enum_value(HKEY handle, DWORD index, LPSTR value_name,
+static LONG WINAPI ntvdm_shadow_reg_enum_value_locked(HKEY handle, DWORD index, LPSTR value_name,
     LPDWORD value_name_size, LPDWORD reserved, LPDWORD type, LPBYTE data,
     LPDWORD data_size)
 {
@@ -1756,3 +1782,92 @@ LONG WINAPI ntvdm_shadow_reg_enum_value(HKEY handle, DWORD index, LPSTR value_na
     }
     return ERROR_NO_MORE_ITEMS;
 }
+
+/* Typed entry wrappers keep synchronization at the data owner, including
+ * exceptional exits; parser/overlay implementations above retain their flow. */
+#define SHADOW_API(type, abi, name, parameters, arguments) \
+type abi name parameters \
+{ \
+    type shadow_result=0; \
+    shadow_enter(); \
+    __try { shadow_result=name##_locked arguments; } \
+    __finally { shadow_leave(); } \
+    return shadow_result; \
+}
+SHADOW_API(BOOL, , ntvdm_shadow_registry_initialize,
+    (VOID), ())
+
+VOID ntvdm_shadow_registry_shutdown(VOID)
+{
+    shadow_enter();
+    __try { ntvdm_shadow_registry_shutdown_locked(); }
+    __finally { shadow_leave(); }
+}
+
+SHADOW_API(NTSTATUS, NTAPI, ntvdm_shadow_nt_open_key,
+    (PHANDLE result, ULONG desired_access,
+    POBJECT_ATTRIBUTES attributes), (result,desired_access,attributes))
+
+SHADOW_API(NTSTATUS, NTAPI, ntvdm_shadow_nt_query_value_key,
+    (HANDLE handle, PVOID raw_name,
+    ULONG information_class, PVOID information, ULONG information_length,
+    PULONG result_length), (handle,raw_name,information_class,information,information_length,result_length))
+
+SHADOW_API(NTSTATUS, NTAPI, ntvdm_shadow_nt_enumerate_value_key,
+    (HANDLE handle, ULONG index,
+    ULONG information_class, PVOID information,
+    ULONG information_length, PULONG result_length), (handle,index,information_class,information,information_length,result_length))
+
+SHADOW_API(NTSTATUS, NTAPI, ntvdm_shadow_nt_close,
+    (HANDLE handle), (handle))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_close_key,
+    (HKEY handle), (handle))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_open_key,
+    (HKEY root, LPCSTR subkey, PHKEY result), (root,subkey,result))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_create_key,
+    (HKEY root, LPCSTR subkey, PHKEY result), (root,subkey,result))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_open_key_ex,
+    (HKEY root, LPCSTR subkey, DWORD options,
+    REGSAM access, PHKEY result), (root,subkey,options,access,result))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_set_value,
+    (HKEY handle, LPCSTR subkey, DWORD type,
+    LPCSTR data, DWORD data_size), (handle,subkey,type,data,data_size))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_set_value_ex,
+    (HKEY handle, LPCSTR name, DWORD reserved,
+    DWORD type, const BYTE *data, DWORD data_size), (handle,name,reserved,type,data,data_size))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_query_value,
+    (HKEY handle, LPCSTR subkey, LPSTR data,
+    PLONG data_size), (handle,subkey,data,data_size))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_query_value_ex,
+    (HKEY handle, LPCSTR value,
+    LPDWORD reserved, LPDWORD type, LPBYTE data, LPDWORD data_size), (handle,value,reserved,type,data,data_size))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_delete_key,
+    (HKEY handle, LPCSTR subkey), (handle,subkey))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_enum_key,
+    (HKEY handle, DWORD index, LPSTR name,
+    DWORD name_size), (handle,index,name,name_size))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_query_info_key,
+    (HKEY handle, LPTSTR class_name,
+    LPDWORD class_length, LPDWORD reserved, LPDWORD subkeys,
+    LPDWORD maximum_subkey_length, LPDWORD maximum_class_length,
+    LPDWORD values, LPDWORD maximum_value_name_length,
+    LPDWORD maximum_value_data_length, LPDWORD security_descriptor,
+    PFILETIME last_write_time), (handle,class_name,class_length,reserved,subkeys,maximum_subkey_length,maximum_class_length,values,maximum_value_name_length,maximum_value_data_length,security_descriptor,last_write_time))
+
+SHADOW_API(LONG, WINAPI, ntvdm_shadow_reg_enum_value,
+    (HKEY handle, DWORD index, LPSTR value_name,
+    LPDWORD value_name_size, LPDWORD reserved, LPDWORD type, LPBYTE data,
+    LPDWORD data_size), (handle,index,value_name,value_name_size,reserved,type,data,data_size))
+
+#undef SHADOW_API

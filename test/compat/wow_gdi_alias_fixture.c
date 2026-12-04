@@ -155,6 +155,25 @@ int main(void)
         return fail("table-full");
     }
 
+    /* Free nonadjacent slots from high to low, then fill in lowest-slot order.
+     * Slot identity must not follow the native-key ordering of the index. */
+    for (i = 0x3fff; i > (WOW_GDI_SYSTEM_COLOR_END >> 2); i -= 3) {
+        mvdm_wow_gdi_handle_retire((WORD)(i << 2));
+        mvdm_wow_gdi_handle_retire((WORD)(i << 2));
+        if (i < 3) break;
+    }
+    for (i = (WOW_GDI_SYSTEM_COLOR_END >> 2) + 1; i < 0x4000; ++i) {
+        HANDLE value = (HANDLE)(ULONG_PTR)(0x60004000u - i);
+        if ((0x3fff - i) % 3 == 0 &&
+            mvdm_wow_gdi_handle_from_native(value) != (WORD)(i << 2))
+            return fail("sparse-reuse-native-order");
+    }
+    for (i = (WOW_GDI_SYSTEM_COLOR_END >> 2) + 1; i < 0x4000; ++i)
+        mvdm_wow_gdi_handle_retire((WORD)(i << 2));
+    if (mvdm_wow_gdi_handle_from_native(first) != alias)
+        return fail("empty-index-reuse");
+    mvdm_wow_gdi_handle_retire(alias);
+
     printf("WOW_GDI_ALIAS errors=0\n");
     return 0;
 }

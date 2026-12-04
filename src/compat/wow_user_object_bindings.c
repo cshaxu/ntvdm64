@@ -48,7 +48,6 @@ DWORD WINAPI wow_user_full_handle(wow_user_object_table *table, WORD handle)
 }
 
 static BOOL project_graph(const HWND *, ULONG, const HWND *, ULONG);
-extern BOOL WINAPI research_project_current(ULONG, const mvdm_softpc_wow_window_observation *);
 ULONGLONG ResearchReuse[7]; /* acquisitions, identical graphs, rows, reused rows, lookups, hits, graph walks */
 
 extern int __cdecl mvdm_softpc_wow_page_domain_copy_process_window_view(
@@ -119,7 +118,7 @@ static BOOL research_local_unchanged(const HWND *roots,ULONG root_count,
         ++ResearchPartial[6];
         result=wow_window_words_project_field_changes(count,rows,field_count,fields);
         if(result){++ResearchPartial[0];ResearchPartial[1]+=field_count;}else ++ResearchPartial[7];
-    } else result=research_project_current(count,rows);
+    } else result=wow_window_words_project_current(count,rows);
 done:
     if(fields)HeapFree(GetProcessHeap(),0,fields);
     if(rows)HeapFree(GetProcessHeap(),0,rows);
@@ -456,7 +455,7 @@ static BOOL project_graph_attempt(const HWND *roots, ULONG root_count,
     }
     ++ResearchReuse[0]; ResearchReuse[2] += count;
     if (unchanged) { ++ResearchReuse[1]; ResearchReuse[3] += count; }
-    result = unchanged ? research_project_current(count, rows) :
+    result = unchanged ? wow_window_words_project_current(count, rows) :
         wow_window_words_project_observed(count, rows);
 done:
     error = result ? saved : GetLastError();

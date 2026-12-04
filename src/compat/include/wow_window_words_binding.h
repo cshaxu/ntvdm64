@@ -173,6 +173,10 @@ struct mvdm_softpc_wow_window_observation;
 
 BOOL WINAPI wow_window_words_project_observed(ULONG,
     const struct mvdm_softpc_wow_window_observation *);
+/* Refresh existing local client state without replacing page-domain topology.
+ * Caller holds the same USER execution owner as project_observed. */
+BOOL WINAPI wow_window_words_project_current(ULONG,
+    const struct mvdm_softpc_wow_window_observation *);
 /* Retained cleanup fields. Before original cleanup, the owner projects the
  * actual native selection and typed guest identity; this is not a dispatch
  * authority. Caller retains its window borrow and serialized membership. */

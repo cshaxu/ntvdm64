@@ -15,6 +15,12 @@ PVOID *_imp__ExpLdt = &Ldt;
  * original implementations or suppressing duplicate-symbol diagnostics. */
 typedef INT_PTR (WINAPI *modal_a)(HINSTANCE, LPCSTR, HWND, DLGPROC, LPARAM);
 typedef INT_PTR (WINAPI *modal_w)(HINSTANCE, LPCDLGTEMPLATEW, HWND, DLGPROC, LPARAM);
+BOOL WINAPI wow_fixture_native_unicode(HWND window)
+{
+    typedef BOOL (WINAPI *native_unicode)(HWND);
+    native_unicode call = (native_unicode)GetProcAddress(GetModuleHandleW(L"user32.dll"), "IsWindowUnicode");
+    return call ? call(window) : FALSE;
+}
 INT_PTR WINAPI wow_fixture_native_modal_a(HINSTANCE module, LPCSTR name, HWND parent,
     DLGPROC procedure, LPARAM parameter)
 {

@@ -38,11 +38,12 @@ void WINAPI wow_button_resources_release(wow_button_resources *resources)
         resources->dc = NULL;
         resources->bitmap = NULL;
         resources->previous_bitmap = NULL;
+        resources->complete = FALSE;
     }
     SetLastError(error);
 }
 
-BOOL WINAPI wow_button_resources_ready(wow_button_resources *resources)
+static BOOL prepare_resources(wow_button_resources *resources, const RECT *region)
 {
     wow_button_resources pending = {0};
     DWORD error = GetLastError();
@@ -50,8 +51,13 @@ BOOL WINAPI wow_button_resources_ready(wow_button_resources *resources)
     if (!provider || !resources || resources->bm != provider->images) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
-    if (resources->dc && resources->bitmap && resources->previous_bitmap)
+    if (resources->dc && resources->bitmap && resources->previous_bitmap) {
+        if (resources->complete) return TRUE;
+        if (!provider->render(resources->dc, region)) return FALSE;
+        resources->complete = region == NULL;
+        SetLastError(error);
         return TRUE;
+    }
     if (resources->dc || resources->bitmap || resources->previous_bitmap) {
         SetLastError(ERROR_INVALID_STATE); return FALSE;
     }
@@ -70,7 +76,8 @@ BOOL WINAPI wow_button_resources_ready(wow_button_resources *resources)
             pending.previous_bitmap = NULL;
             goto failed;
         }
-        if (!provider->render(pending.dc)) goto failed;
+        if (!provider->render(pending.dc, region)) goto failed;
+        resources->complete = region == NULL;
         resources->dc = pending.dc;
         resources->bitmap = pending.bitmap;
         resources->previous_bitmap = pending.previous_bitmap;
@@ -90,6 +97,11 @@ BOOL WINAPI wow_button_resources_ready(wow_button_resources *resources)
     }
 }
 
+BOOL WINAPI wow_button_resources_ready(wow_button_resources *resources)
+{
+    return prepare_resources(resources, NULL);
+}
+
 BOOL WINAPI wow_button_resources_blit(wow_button_resources *resources,
     HDC destination, int x, int y, int width, int height,
     int source_x, int source_y, DWORD operation)
@@ -101,7 +113,10 @@ BOOL WINAPI wow_button_resources_blit(wow_button_resources *resources,
             (operation != SRCCOPY && operation != SRCAND && operation != SRCINVERT)) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
-    if (!wow_button_resources_ready(resources)) return FALSE;
+    {
+        RECT region = {source_x, source_y, source_x + width, source_y + height};
+        if (!prepare_resources(resources, &region)) return FALSE;
+    }
     return BitBlt(destination, x, y, width, height,
         resources->dc, source_x, source_y, operation);
 }

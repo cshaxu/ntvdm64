@@ -111,7 +111,7 @@ VOID WINAPI wow_window_words_release_name_reader(wow_window_words_binding *bindi
 /* Requires publication_lock: no publisher can change identity/text between
  * this preparation and commit. No native query or callback in this helper. */
 static BOOL prepare_changed_name(wow_window_words_binding *binding,WCHAR **name,
-    ULONG length,WCHAR **unused,PVOID *ticket)
+    ULONG length,ULONG capacity,WCHAR *scratch,WCHAR **unused,PVOID *ticket)
 {
     BOOL equal;
     *unused=NULL;*ticket=NULL;
@@ -119,7 +119,13 @@ static BOOL prepare_changed_name(wow_window_words_binding *binding,WCHAR **name,
     AcquireSRWLockShared(&binding->name_lock);
     equal=binding->client_state && wow_window_access_current()->name_equal(binding->client_state,*name,length);
     ReleaseSRWLockShared(&binding->name_lock);
-    if(equal){*unused=*name;*name=NULL;return TRUE;}
+    if(equal){*unused=*name == scratch ? NULL : *name;*name=NULL;return TRUE;}
+    if(*name == scratch) {
+        WCHAR *owned = HeapAlloc(GetProcessHeap(),0,capacity);
+        if(!owned){SetLastError(ERROR_NOT_ENOUGH_MEMORY);return FALSE;}
+        CopyMemory(owned,*name,length + sizeof(WCHAR));
+        *name=owned;
+    }
     return prepare_name_retirement(binding,ticket);
 }
 
@@ -796,6 +802,7 @@ static BOOL apply_window_info(HWND window,
     LONG instance, control_id = 0;
     BOOL child = (info->dwStyle & (WS_CHILD | WS_POPUP)) == WS_CHILD;
     DWORD saved = GetLastError();
+    WCHAR scratch[256];
     WCHAR *name = NULL, *old_name = NULL, *unused_name=NULL;
     PVOID name_ticket=NULL;
     ULONG name_length = 0, name_capacity = 0;
@@ -815,19 +822,19 @@ static BOOL apply_window_info(HWND window,
         }
     }
     if (wow_window_words_client_state_value(binding) &&
-            !wow_window_client_capture_name(window, &name, &name_length, &name_capacity))
+            !wow_window_client_capture_name_buffer(window, scratch, ARRAYSIZE(scratch), &name, &name_length, &name_capacity))
         return FALSE;
     AcquireSRWLockExclusive(&publication_lock);
     if (GetPropW(window, property_name) != binding) {
         ReleaseSRWLockExclusive(&publication_lock);
         finish_name_retirement(name_ticket,NULL);
-        if (name) HeapFree(GetProcessHeap(), 0, name);
+        if (name && name != scratch) HeapFree(GetProcessHeap(), 0, name);
         SetLastError(ERROR_INVALID_WINDOW_HANDLE); return FALSE;
     }
-    if(!prepare_changed_name(binding,&name,name_length,&unused_name,&name_ticket)) {
+    if(!prepare_changed_name(binding,&name,name_length,name_capacity,scratch,&unused_name,&name_ticket)) {
         DWORD error=GetLastError();
         ReleaseSRWLockExclusive(&publication_lock);
-        if(name)HeapFree(GetProcessHeap(),0,name);
+        if(name && name != scratch)HeapFree(GetProcessHeap(),0,name);
         SetLastError(error);return FALSE;
     }
     /* Preserve private flags/FNID/control data and guest procedures. */
@@ -877,8 +884,14 @@ BOOL WINAPI wow_window_words_refresh_observed(HWND window, const WINDOWINFO *inf
     return result;
 }
 
-static BOOL research_project_observed(ULONG count,
-    const mvdm_softpc_wow_window_observation *rows, unsigned commit_kind,
+typedef enum window_projection_mode {
+    WINDOW_PROJECTION_LOCAL,
+    WINDOW_PROJECTION_GRAPH,
+    WINDOW_PROJECTION_RELATIONS
+} window_projection_mode;
+
+static BOOL project_client_observations(ULONG count,
+    const mvdm_softpc_wow_window_observation *rows, window_projection_mode mode,
     ULONG field_count, const mvdm_softpc_wow_window_field_update *fields)
 {
     typedef struct local_update {
@@ -887,30 +900,52 @@ static BOOL research_project_observed(ULONG count,
         WCHAR *name, *old_name, *unused_name;
         PVOID name_ticket;
         ULONG length, capacity;
+        const mvdm_softpc_wow_window_observation *observation;
+        WCHAR *scratch;
     } local_update;
     local_update *updates;
     DWORD pid = GetCurrentProcessId(), saved = GetLastError();
-    ULONG i;
+    ULONG i, local_count = 0, at = 0, names = 0;
+    WCHAR first_snapshot[256], *snapshots = NULL;
     BOOL result = FALSE, locked = FALSE;
     if (!rows || !count || count >= 0x10000u) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
-    updates = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
-        count * sizeof(*updates));
-    if (!updates) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
+    for (i = 0; i < count; ++i) if (rows[i].process_id == pid) ++local_count;
+    updates = local_count ? HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
+        local_count * sizeof(*updates)) : NULL;
+    if (local_count && !updates) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
     __try {
         for (i = 0; i < count; ++i) {
             HWND window = (HWND)(ULONG_PTR)rows[i].links.window;
+            local_update *update;
             if (rows[i].process_id != pid) continue;
-            updates[i].binding = wow_window_words_acquire(window);
-            if (!updates[i].binding) {
+            update = &updates[at++];
+            update->observation = &rows[i];
+            update->binding = wow_window_words_acquire(window);
+            if (!update->binding) {
                 if (GetLastError() != ERROR_NOT_FOUND) goto done;
                 continue; /* Native observation, not a new enrollment. */
             }
-            updates[i].state = wow_window_words_client_state_value(updates[i].binding);
-            if (updates[i].state && !wow_window_client_capture_name(window,
-                    &updates[i].name, &updates[i].length, &updates[i].capacity))
-                goto done;
+            update->state = wow_window_words_client_state_value(update->binding);
+            if (update->state) ++names;
+        }
+        if (names) {
+            /* The common one-name transaction needs no heap snapshot. */
+            if (names > 1) {
+                snapshots = HeapAlloc(GetProcessHeap(),0,(names - 1) * 256 * sizeof(WCHAR));
+                if (!snapshots) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto done; }
+            }
+            at = 0;
+            for (i = 0; i < local_count; ++i) if (updates[i].state) {
+                local_update *update = &updates[i];
+                update->scratch = at ? snapshots + (at - 1) * 256 : first_snapshot;
+                ++at;
+                if (!wow_window_client_capture_name_buffer(
+                        (HWND)(ULONG_PTR)update->observation->links.window,
+                        update->scratch, 256, &update->name,
+                        &update->length, &update->capacity)) goto done;
+            }
         }
         /* Existing execution ownership excludes original callbacks. Hold
          * property publication stable through the page-domain commit, then
@@ -918,9 +953,8 @@ static BOOL research_project_observed(ULONG count,
          * guest/native callout; release scratch/references outside this lock. */
         AcquireSRWLockExclusive(&publication_lock);
         locked = TRUE;
-        for (i = 0; i < count; ++i) {
-            if (rows[i].process_id != pid) continue;
-            if (GetPropW((HWND)(ULONG_PTR)rows[i].links.window, property_name) !=
+        for (i = 0; i < local_count; ++i) {
+            if (GetPropW((HWND)(ULONG_PTR)updates[i].observation->links.window, property_name) !=
                     updates[i].binding ||
                     (updates[i].binding &&
                      (updates[i].binding->terminal_pending ||
@@ -928,11 +962,11 @@ static BOOL research_project_observed(ULONG count,
                 SetLastError(ERROR_INVALID_STATE); goto done;
             }
         }
-        for(i=0;i<count;++i)if(updates[i].binding &&
+        for(i=0;i<local_count;++i)if(updates[i].binding &&
             !prepare_changed_name(updates[i].binding,&updates[i].name,updates[i].length,
-                &updates[i].unused_name,&updates[i].name_ticket))goto done;
-        if (commit_kind==1 && !mvdm_softpc_wow_page_domain_project_window_graph(count, rows)) goto done;
-        if (commit_kind==2) {
+                updates[i].capacity,updates[i].scratch,&updates[i].unused_name,&updates[i].name_ticket))goto done;
+        if (mode == WINDOW_PROJECTION_GRAPH && !mvdm_softpc_wow_page_domain_project_window_graph(count, rows)) goto done;
+        if (mode == WINDOW_PROJECTION_RELATIONS) {
             mvdm_softpc_wow_window_observation *changed=NULL;
             ULONG selected=0;
             BOOL committed;
@@ -954,16 +988,17 @@ static BOOL research_project_observed(ULONG count,
                 if(!committed)goto done;
             }
         }
-        if (field_count && commit_kind!=2 && !mvdm_softpc_wow_page_domain_update_window_fields(field_count, fields)) goto done;
-        for (i = 0; i < count; ++i) if (updates[i].binding) {
+        if (field_count && mode != WINDOW_PROJECTION_RELATIONS && !mvdm_softpc_wow_page_domain_update_window_fields(field_count, fields)) goto done;
+        for (i = 0; i < local_count; ++i) if (updates[i].binding) {
+            const mvdm_softpc_wow_window_observation *row = updates[i].observation;
             WINDOWINFO info = {sizeof(info)};
-            CopyMemory(&info.rcWindow, rows[i].window_rect, sizeof(RECT));
-            CopyMemory(&info.rcClient, rows[i].client_rect, sizeof(RECT));
-            info.dwStyle = rows[i].style;
-            info.dwExStyle = rows[i].exstyle;
+            CopyMemory(&info.rcWindow, row->window_rect, sizeof(RECT));
+            CopyMemory(&info.rcClient, row->client_rect, sizeof(RECT));
+            info.dwStyle = row->style;
+            info.dwExStyle = row->exstyle;
             updates[i].old_name = commit_window_info(updates[i].binding,
                 &info, (info.dwStyle & (WS_CHILD | WS_POPUP)) == WS_CHILD ?
-                    rows[i].control_id : 0, rows[i].module,
+                    row->control_id : 0, row->module,
                 updates[i].name, updates[i].length, updates[i].capacity);
             updates[i].name = NULL; /* Single transfer to retained WND. */
         }
@@ -973,13 +1008,14 @@ done:
     } __finally {
         DWORD error = GetLastError();
         if (locked) ReleaseSRWLockExclusive(&publication_lock);
-        for (i = 0; i < count; ++i) {
-            if (updates[i].name) HeapFree(GetProcessHeap(), 0, updates[i].name);
+        for (i = 0; i < local_count; ++i) {
+            if (updates[i].name && updates[i].name != updates[i].scratch) HeapFree(GetProcessHeap(), 0, updates[i].name);
             if(updates[i].unused_name)HeapFree(GetProcessHeap(),0,updates[i].unused_name);
             finish_name_retirement(updates[i].name_ticket,updates[i].old_name);
             wow_window_words_release(updates[i].binding);
         }
-        HeapFree(GetProcessHeap(), 0, updates);
+        if (snapshots) HeapFree(GetProcessHeap(), 0, snapshots);
+        if (updates) HeapFree(GetProcessHeap(), 0, updates);
         SetLastError(error);
     }
     return result;
@@ -1687,18 +1723,18 @@ static VOID window_trace(HWND window, UINT message, LONG result,
 
 BOOL WINAPI wow_window_words_project_observed(ULONG count,
     const mvdm_softpc_wow_window_observation *rows) {
-    return research_project_observed(count, rows, TRUE, 0, NULL);
+    return project_client_observations(count, rows, WINDOW_PROJECTION_GRAPH, 0, NULL);
 }
-BOOL WINAPI research_project_current(ULONG count,
+BOOL WINAPI wow_window_words_project_current(ULONG count,
     const mvdm_softpc_wow_window_observation *rows) {
-    return research_project_observed(count, rows, FALSE, 0, NULL);
+    return project_client_observations(count, rows, WINDOW_PROJECTION_LOCAL, 0, NULL);
 }
 
 BOOL WINAPI wow_window_words_project_field_changes(ULONG count,
     const mvdm_softpc_wow_window_observation *rows, ULONG field_count,
     const mvdm_softpc_wow_window_field_update *fields)
 {
-    return research_project_observed(count, rows, FALSE, field_count, fields);
+    return project_client_observations(count, rows, WINDOW_PROJECTION_LOCAL, field_count, fields);
 }
 
 
@@ -1707,5 +1743,5 @@ BOOL WINAPI wow_window_words_project_relation_changes(ULONG count,
     const mvdm_softpc_wow_window_observation *rows, ULONG changed_count,
     const mvdm_softpc_wow_window_field_update *changes)
 {
-    return research_project_observed(count, rows, 2, changed_count, changes);
+    return project_client_observations(count, rows, WINDOW_PROJECTION_RELATIONS, changed_count, changes);
 }

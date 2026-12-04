@@ -15,6 +15,7 @@ static wow_user_task_lifecycle wow_lifecycle;
 
 void wow_user_registration_trace(const char *stage, DWORD result)
 {
+    DWORD saved_error = GetLastError();
     char path[MAX_PATH];
     char line[96];
     HANDLE file;
@@ -23,23 +24,25 @@ void wow_user_registration_trace(const char *stage, DWORD result)
 
     path_length = GetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", path,
         sizeof(path));
-    if (!path_length || path_length >= sizeof(path))
-        return;
+    if (!path_length || path_length >= sizeof(path)) {
+        SetLastError(saved_error); return;
+    }
     file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
         FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE)
-        return;
+    if (file == INVALID_HANDLE_VALUE) { SetLastError(saved_error); return; }
     bytes = sprintf_s(line, sizeof(line),
         "%lu %s result=%08lX\r\n", (unsigned long)GetCurrentProcessId(),
         stage, (unsigned long)result);
     if (bytes > 0)
         (void)WriteFile(file, line, (DWORD)bytes, &written, NULL);
     CloseHandle(file);
+    SetLastError(saved_error);
 }
 
 
 static void registration_trace_class(LPCSTR name, ATOM result)
 {
+    DWORD saved_error = GetLastError();
     char path[MAX_PATH];
     char line[192];
     HANDLE file;
@@ -48,20 +51,22 @@ static void registration_trace_class(LPCSTR name, ATOM result)
 
     path_length = GetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", path,
         sizeof(path));
-    if (!path_length || path_length >= sizeof(path)) return;
+    if (!path_length || path_length >= sizeof(path)) { SetLastError(saved_error); return; }
     file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
         FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) return;
+    if (file == INVALID_HANDLE_VALUE) { SetLastError(saved_error); return; }
     bytes = sprintf_s(line, sizeof(line),
         "%lu RegisterClassName name=%.128s atom=%04X\r\n",
         (unsigned long)GetCurrentProcessId(), name ? name : "<null>",
         (unsigned)result);
     if (bytes > 0) (void)WriteFile(file, line, (DWORD)bytes, &written, NULL);
     CloseHandle(file);
+    SetLastError(saved_error);
 }
 
 static void registration_trace_context(const wow_class_lookup_context *classes)
 {
+    DWORD saved_error = GetLastError();
     char path[MAX_PATH];
     char line[96];
     HANDLE file;
@@ -69,10 +74,10 @@ static void registration_trace_context(const wow_class_lookup_context *classes)
     DWORD written, path_length;
     path_length = GetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", path,
         sizeof(path));
-    if (!path_length || path_length >= sizeof(path)) return;
+    if (!path_length || path_length >= sizeof(path)) { SetLastError(saved_error); return; }
     file = CreateFileA(path, FILE_APPEND_DATA, FILE_SHARE_READ |
         FILE_SHARE_WRITE, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (file == INVALID_HANDLE_VALUE) return;
+    if (file == INVALID_HANDLE_VALUE) { SetLastError(saved_error); return; }
     bytes = sprintf_s(line, sizeof(line),
         "%lu RegisterClassContext value=%08lX private=%08lX public=%08lX\r\n",
         (unsigned long)GetCurrentProcessId(), (unsigned long)(ULONG_PTR)classes,
@@ -80,6 +85,7 @@ static void registration_trace_context(const wow_class_lookup_context *classes)
         (unsigned long)(ULONG_PTR)(classes ? classes->pclsPublicList : NULL));
     if (bytes > 0) (void)WriteFile(file, line, (DWORD)bytes, &written, NULL);
     CloseHandle(file);
+    SetLastError(saved_error);
 }
 
 static void unsupported_void(void)

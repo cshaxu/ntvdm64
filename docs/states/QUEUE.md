@@ -15,7 +15,7 @@ active-packet transition does not change any candidate's proposed scope.
 
 | Remaining stable order | Candidate implementation package | Proposal |
 | --- | --- | --- |
-| 1 | WOW multi-window performance recovery — attribute and reduce the latency of SOL Options and other Win16 secondary windows while preserving original callback, identity and lifecycle behavior. | [Proposal](../proposals/proposal-wow-multiwindow-performance-recovery-001.md) |
+| 1 | Remaining WOW multi-window performance recovery beyond the admitted A01–A14 integration — attribute and reduce the latency of SOL Options and other Win16 secondary windows while preserving original callback, identity and lifecycle behavior. | [Proposal](../proposals/proposal-wow-multiwindow-performance-recovery-001.md) |
 | 2 | Preserved guest I/O candidate reconciliation — compare the frozen candidate with delivered code and handle only demonstrated remaining work. | [Proposal](../proposals/proposal-preserved-guest-io-candidate-review-001.md) |
 | 3 | Retained runtime bug governance — reproduce, attribute and disposition the five preserved Shell, video-copy, DOS date, DOS4GW PATH and COMMAND environment defects. | [Proposal](../proposals/proposal-retained-runtime-bug-governance-001.md) |
 | 4 | Windows 95 Setup installation package — prepare a recoverable media copy and run original Setup through a launchable, verified Win95 installation. | [Proposal](../proposals/proposal-win95-setup-installation-001.md) |

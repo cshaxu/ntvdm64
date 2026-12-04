@@ -34,7 +34,9 @@ DWORD WINAPI wow_edit_native_SetLayoutWidth(HDC dc, LONG width, DWORD layout)
     return call ? call(dc, width, layout) : GDI_ERROR;
 }
 static unsigned failures, unions;
-static __declspec(thread) unsigned dc_failure, dc_calls;
+static __declspec(thread) unsigned dc_failure, dc_calls, bitmap_calls;
+HBITMAP WINAPI draw_state_create_bitmap(int w, int h, UINT planes, UINT bits, const void *data)
+{ ++bitmap_calls; return CreateBitmap(w, h, planes, bits, data); }
 static __declspec(thread) unsigned select_failure, select_calls;
 static __declspec(thread) HGDIOBJ failed_bitmap;
 HGDIOBJ WINAPI draw_state_select_object(HDC dc, HGDIOBJ object)
@@ -50,7 +52,8 @@ HGDIOBJ WINAPI draw_state_select_object(HDC dc, HGDIOBJ object)
 }
 HDC WINAPI draw_state_create_dc(HDC dc)
 {
-    if (dc_failure && ++dc_calls == dc_failure) {
+    ++dc_calls;
+    if (dc_failure && dc_calls == dc_failure) {
         SetLastError(ERROR_NOT_ENOUGH_MEMORY);
         return NULL;
     }
@@ -224,7 +227,24 @@ static void check_concurrent_draw(void)
     CloseHandle(release);
 }
 
-int __cdecl main(void)
+static void measure_draw(HDC dc)
+{
+    unsigned mode, sample, n;
+    LARGE_INTEGER frequency, start, end;
+    QueryPerformanceFrequency(&frequency);
+    for (mode = 0; mode < 2; ++mode) for (sample = 0; sample < 9; ++sample) {
+        dc_calls = bitmap_calls = 0;
+        QueryPerformanceCounter(&start);
+        for (n = 0; n < 1000; ++n)
+            CHECK(wow_control_draw_state(dc, NULL, NULL, (LPARAM)L"Draw", 4,
+                0, 0, 30, 20, DST_TEXT | (mode ? DSS_DISABLED : 0)));
+        GdiFlush(); QueryPerformanceCounter(&end);
+        printf("draw mode=%u sample=%u calls=1000 dc=%u initial_bitmap=%u us=%.3f\n",
+            mode, sample, dc_calls, bitmap_calls,
+            (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
+    }
+}
+int __cdecl main(int argc, char **argv)
 {
     if (!wow_button_resources_bind(wow_original_button_resources())) return 3;
     wow_edit_context context = {0};
@@ -241,6 +261,7 @@ int __cdecl main(void)
     ReleaseDC(NULL, screen);
     context.screen.BitCount = 32;
     wow_edit_current = &context;
+    if (argc > 1 && !strcmp(argv[1], "--bench")) { measure_draw(dc); return failures ? 1 : 0; }
     check_tab_text(dc, &context);
     borrowed = CreateBitmap(40, 40, 1, 1, NULL);
     CHECK(borrowed != NULL);
@@ -278,7 +299,7 @@ int __cdecl main(void)
     CHECK(before == after && !wow_control_draw_current);
     for (i = 1; i <= 2; ++i) {
         dc_calls = 0; dc_failure = i;
-        CHECK(!wow_control_draw_state(dc, NULL, paint, 0, 0, 1, 2, 7, 3, DST_COMPLEX));
+        CHECK(!wow_control_draw_state(dc, NULL, NULL, (LPARAM)borrowed, 0, 1, 2, 7, 3, DST_BITMAP));
         CHECK(GetLastError() == ERROR_NOT_ENOUGH_MEMORY && !wow_control_draw_current);
         dc_failure = 0;
         GdiFlush();

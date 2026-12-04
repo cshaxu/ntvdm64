@@ -25,8 +25,8 @@ int main(void)
         sizeof(title), (ULONG)(ULONG_PTR)title, 0};
     CHECK(dc != NULL && bitmap != NULL);
     SetLastError(0x1234);
-    CHECK(wow_edit_native_ready() && GetLastError() == 0x1234);
-    CHECK(wow_edit_native_ready() && GetLastError() == 0x1234);
+    CHECK(wow_control_native_ready(WOW_CONTROL_CHAR_DIMENSIONS) && GetLastError() == 0x1234);
+    CHECK(wow_control_native_ready(WOW_CONTROL_CHAR_DIMENSIONS) && GetLastError() == 0x1234);
     CHECK(font_assoc != NULL);
     if (font_assoc) CHECK(wow_edit_native_QueryFontAssocStatus() == font_assoc());
     if (dc && bitmap) {

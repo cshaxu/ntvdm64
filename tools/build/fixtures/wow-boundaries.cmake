@@ -2,6 +2,12 @@
 fixture(wow-gdi-alias CL test/compat/wow_gdi_alias_fixture.c src/compat/wow_gdi_alias.c)
 set_property(TARGET wow-gdi-alias_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX)
 set_property(TARGET wow-gdi-alias_objects PROPERTY FIXTURE_LIBRARIES gdi32.lib)
+fixture(wow-gdi-alias-scale CL test/compat/wow_gdi_alias_scale_fixture.c src/compat/wow_gdi_alias.c)
+set_property(TARGET wow-gdi-alias-scale_objects PROPERTY COMPILE_OPTIONS /nologo /TC /O2 /W4 /WX)
+set_property(TARGET wow-gdi-alias-scale_objects PROPERTY FIXTURE_LIBRARIES gdi32.lib)
+fixture(wow-registry-provider CL test/compat/wow_registry_provider_fixture.c)
+set_property(TARGET wow-registry-provider_objects PROPERTY COMPILE_OPTIONS /nologo /TC /O2 /W4)
+set_property(TARGET wow-registry-provider_objects PROPERTY FIXTURE_LIBRARIES advapi32.lib ntdll.lib user32.lib)
 if(NTVDM_ARCH STREQUAL "x86")
   fixture(wow-hard-error-decoder CL src/ntvdm-exe/win32/wow_hard_error_decoder.c
     test/adapter-mvdm-host-out/wow/wow_hard_error_decoder_fixture.c

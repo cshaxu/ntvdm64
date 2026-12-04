@@ -1,4 +1,5 @@
 #include "wow_control_draw_state.h"
+#include "wow_control_resource_abi.h"
 #include "wow_edit_drawing_bindings.h"
 #include "wow_edit_entry_bindings.h"
 
@@ -32,11 +33,11 @@ static void release_context(wow_control_draw_context *context)
     SetLastError(error);
 }
 
-static BOOL create_context(wow_control_draw_context *context)
+static BOOL create_context(wow_control_draw_context *context, UINT flags)
 {
     HBITMAP bitmap;
-    /* Original clinit InitClientDrawing's monochrome pattern and size. */
-    static const WORD pattern[8] = {0x55, 0xaa, 0x55, 0xaa, 0x55, 0xaa, 0x55, 0xaa};
+    BOOL mono = (flags & (DSS_MONO | DSS_DISABLED | DSS_DEFAULT | DSS_UNION)) != 0;
+    BOOL bits = (flags & 7) == DST_BITMAP;
     if (!wow_edit_current || !wow_edit_current->screen.BitCount) {
         SetLastError(ERROR_INVALID_STATE); return FALSE;
     }
@@ -46,10 +47,20 @@ static BOOL create_context(wow_control_draw_context *context)
     context->oembmi = context->atlas.bm;
     context->BitCount = context->atlas.BitCount;
     context->hbrGray = wow_edit_gray_brush;
+    /* The original entry requires a gray DC even for direct drawing, but
+     * only its MONO branch uses a scratch bitmap. Only DST_BITMAP uses bits.
+     * PatBlt initializes every used scratch pixel before the first read. */
     context->gray_dc = CreateCompatibleDC(NULL);
-    context->bits_dc = CreateCompatibleDC(NULL);
-    if (!context->gray_dc || !context->bits_dc) return FALSE;
-    bitmap = CreateBitmap(8, 8, 1, 1, pattern);
+    if (bits) context->bits_dc = CreateCompatibleDC(NULL);
+    if (!context->gray_dc || (bits && !context->bits_dc)) return FALSE;
+    if (bits) {
+        SetTextColor(context->bits_dc, RGB(0, 0, 0));
+        SetBkColor(context->bits_dc, RGB(255, 255, 255));
+    }
+    if (!mono) return TRUE;
+    context->gray_width = 8;
+    context->gray_height = 8;
+    bitmap = CreateBitmap(context->gray_width, context->gray_height, 1, 1, NULL);
     if (!bitmap) return FALSE;
     context->original_gray_bitmap = SelectObject(context->gray_dc, bitmap);
     if (!context->original_gray_bitmap || context->original_gray_bitmap == HGDI_ERROR) {
@@ -63,9 +74,6 @@ static BOOL create_context(wow_control_draw_context *context)
     SetBkMode(context->gray_dc, OPAQUE);
     SetTextColor(context->gray_dc, RGB(0, 0, 0));
     SetBkColor(context->gray_dc, RGB(255, 255, 255));
-    SetTextColor(context->bits_dc, RGB(0, 0, 0));
-    SetBkColor(context->bits_dc, RGB(255, 255, 255));
-    context->gray_width = context->gray_height = 8;
     return TRUE;
 }
 
@@ -83,7 +91,7 @@ BOOL WINAPI wow_control_draw_state(HDC dc, HBRUSH brush, DRAWSTATEPROC callback,
     }
     if (!GetViewportOrgEx(dc, &viewport)) return FALSE;
     __try {
-        if (!create_context(&context)) return FALSE;
+        if (!create_context(&context, flags)) return FALSE;
         wow_control_draw_current = &context;
         SetLastError(error);
         if (!draw_provider) RaiseFailFastException(NULL, NULL, 0);

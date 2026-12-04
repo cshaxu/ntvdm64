@@ -10,7 +10,7 @@ HWND WINAPI wow_dialog_native_create_window(DWORD ex_style, ATOM class_atom,
     wow_native_text_descriptor native_title;
     HWND native_parent;
     if (!class_atom) { SetLastError(ERROR_INVALID_PARAMETER); return NULL; }
-    if (!wow_dialog_native_ready()) return NULL;
+    if (!wow_dialog_native_ready(WOW_DIALOG_CREATE_WINDOW)) return NULL;
     /* Original dialog creation retains HWND32 for the parent.  The native
      * dialog service owns the actual HWND relationship, so resolve this one
      * published current-worker identity at the boundary rather than letting

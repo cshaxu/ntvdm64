@@ -16,7 +16,7 @@
 
 __declspec(thread) wow_edit_context *wow_edit_current;
 
-BOOL WINAPI wow_edit_capture_context(wow_edit_context *context)
+static BOOL capture_context(wow_edit_context *context, BOOL button)
 {
     DWORD error = GetLastError();
     wow_edit_context value = {0};
@@ -41,26 +41,31 @@ BOOL WINAPI wow_edit_capture_context(wow_edit_context *context)
         SetLastError(ERROR_INVALID_DATA); return FALSE;
     }
     value.screen.BitCount = (UINT)planes * (UINT)bits;
-    if (!SystemParametersInfoW(SPI_GETWHEELSCROLLLINES, 0,
-            &value.ucWheelScrollLines, 0)) return FALSE;
-    /* Original sysmet.c derives dtScroll from dtLBSearch=4*dtDblClk.
-     * Do not substitute the unrelated menu delay or a fixed timer period. */
-    value.dtLBSearch = GetDoubleClickTime() * 4;
-    value.dtScroll = value.dtLBSearch / 5;
-    /* Original NtUserGetCaretBlinkTime returns the same preference read by
-     * the list's add-selection timer. Preserve the native value, including
-     * INFINITE; do not invent a fixed blink interval or alter system policy. */
-    if (!SystemParametersInfoW(SPI_GETCOMBOBOXANIMATION, 0, &combo_animation, 0) ||
-            !SystemParametersInfoW(SPI_GETLISTBOXSMOOTHSCROLLING, 0, &list_smooth_scroll, 0) ||
-            !SystemParametersInfoW(SPI_GETUIEFFECTS, 0, &ui_effects, 0)) return FALSE;
-    /* XP user.h PUSIF_COMBOBOXANIMATION / LISTBOXSMOOTHSCROLLING / UIEFFECTS. */
-    value.PUSIFlags = (combo_animation ? 0x00000004u : 0) |
-        (list_smooth_scroll ? 0x00000008u : 0) | (ui_effects ? 0x80000000u : 0);
-    if (!SystemParametersInfoW(SPI_GETCARETWIDTH, 0, &value.uCaretWidth, 0)) return FALSE;
-    value.dtCaretBlink = GetCaretBlinkTime();
-    if (!value.dtCaretBlink) return FALSE;
-    value.wMaxLeftOverlapChars = (int)wow_profile_int(4, L"LeftOverlapChars", 3);
-    value.wMaxRightOverlapChars = (int)wow_profile_int(4, L"RightOverlapChars", 3);
+    /* Button's original body and drawing callees consume display/font/class
+     * inputs, not EDIT overlap or list/combo timing/animation preferences.
+     * Each reentrant control entry captures its own required inputs. */
+    if (!button) {
+        if (!SystemParametersInfoW(SPI_GETWHEELSCROLLLINES, 0,
+                &value.ucWheelScrollLines, 0)) return FALSE;
+        /* Original sysmet.c derives dtScroll from dtLBSearch=4*dtDblClk.
+         * Do not substitute the unrelated menu delay or a fixed timer period. */
+        value.dtLBSearch = GetDoubleClickTime() * 4;
+        value.dtScroll = value.dtLBSearch / 5;
+        /* Original NtUserGetCaretBlinkTime returns the same preference read by
+         * the list's add-selection timer. Preserve the native value, including
+         * INFINITE; do not invent a fixed blink interval or alter system policy. */
+        if (!SystemParametersInfoW(SPI_GETCOMBOBOXANIMATION, 0, &combo_animation, 0) ||
+                !SystemParametersInfoW(SPI_GETLISTBOXSMOOTHSCROLLING, 0, &list_smooth_scroll, 0) ||
+                !SystemParametersInfoW(SPI_GETUIEFFECTS, 0, &ui_effects, 0)) return FALSE;
+        /* XP user.h PUSIF_COMBOBOXANIMATION / LISTBOXSMOOTHSCROLLING / UIEFFECTS. */
+        value.PUSIFlags = (combo_animation ? 0x00000004u : 0) |
+            (list_smooth_scroll ? 0x00000008u : 0) | (ui_effects ? 0x80000000u : 0);
+        if (!SystemParametersInfoW(SPI_GETCARETWIDTH, 0, &value.uCaretWidth, 0)) return FALSE;
+        value.dtCaretBlink = GetCaretBlinkTime();
+        if (!value.dtCaretBlink) return FALSE;
+        value.wMaxLeftOverlapChars = (int)wow_profile_int(4, L"LeftOverlapChars", 3);
+        value.wMaxRightOverlapChars = (int)wow_profile_int(4, L"RightOverlapChars", 3);
+    }
     /* Original init.c measures SYSTEM_FONT on its bits DC through
      * GetCharDimensions. Reuse the audited GDI implementation, including
      * its average-width rounding, not tmAveCharWidth or dialog base units. */
@@ -78,6 +83,16 @@ BOOL WINAPI wow_edit_capture_context(wow_edit_context *context)
     *context = value;
     SetLastError(error);
     return TRUE;
+}
+
+BOOL WINAPI wow_edit_capture_context(wow_edit_context *context)
+{
+    return capture_context(context, FALSE);
+}
+
+BOOL WINAPI wow_control_capture_drawing_context(wow_edit_context *context)
+{
+    return capture_context(context, TRUE);
 }
 
 MONITORINFO *WINAPI wow_control_monitor(HWND window, DWORD flags)
@@ -164,7 +179,7 @@ static LRESULT edit_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
         SetLastError(ERROR_INVALID_STATE);
         return 0;
     }
-    if (!wow_user_edit_callbacks_ready() || !wow_edit_native_ready() ||
+    if (!wow_user_edit_callbacks_ready() ||
             !wow_edit_lookaside_ready() || !wow_edit_drawing_ready() ||
             !wow_default_messages_ready()) return 0;
     /* Final destruction reads no system metrics. Never make release of an
@@ -177,7 +192,9 @@ static LRESULT edit_entry(HWND window, UINT message, WPARAM wp, LPARAM lp,
             SetLastError(ERROR_INVALID_STATE);
             return 0;
         }
-        if (!wow_edit_capture_context(&context)) return 0;
+        if (procedure == button_bodyA || procedure == button_bodyW) {
+            if (!wow_control_capture_drawing_context(&context)) return 0;
+        } else if (!wow_edit_capture_context(&context)) return 0;
         /* Original lboxrare.c:xxxLBSize calls GetWindowBorders directly,
          * not through DefWindowProcWorker. Its gclBorder must therefore be
          * available for the whole original control invocation, including

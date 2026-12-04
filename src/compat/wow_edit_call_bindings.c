@@ -123,7 +123,7 @@ static VOID change_window_state(HWND window, UINT flags, BOOL set)
     /* Original client.c owns TestWF/no-op policy. The audited native leaves
      * mutate USER bits without SetWindowLong's application notifications.
      * Publish the result through the existing WND owner before EDIT resumes. */
-    if (!wow_edit_native_ready())
+    if (!wow_control_native_ready(set ? WOW_CONTROL_SET_WINDOW_STATE : WOW_CONTROL_CLEAR_WINDOW_STATE))
         wow_user_native_call_failed("control-state-ready", GetLastError());
     if (set) wow_edit_native_NtUserSetWindowState(window, flags);
     else wow_edit_native_NtUserClearWindowState(window, flags);
@@ -145,7 +145,7 @@ VOID WINAPI wow_edit_alter_window_style(HWND window, DWORD mask, DWORD flags)
 {
     /* Original lb1.c owns multicolumn/compatibility policy. This service
      * mutates real style bits without the public setter's notifications. */
-    if (!wow_edit_native_ready())
+    if (!wow_control_native_ready(WOW_CONTROL_ALTER_WINDOW_STYLE))
         wow_user_native_call_failed("control-style-ready", GetLastError());
     wow_edit_native_NtUserAlterWindowStyle(window, mask, flags);
     if (!wow_window_client_refresh(window))

@@ -1,5 +1,6 @@
 #include "include/wow_native_controls.h"
 #include <stddef.h>
+#include "include/wow_user_failure.h"
 
 /* ADAPTER-WOW-057: the original editor remains the algorithm owner. These
  * private services are owned by the installed USER/GDI, not reimplemented
@@ -98,38 +99,74 @@ static BOOL CALLBACK resolve_exports(PINIT_ONCE once, PVOID parameter,
     candidate.fill_window = (fill_window_fn)GetProcAddress(user, "NtUserFillWindow");
     candidate.control_color = (control_color_fn)GetProcAddress(user, "NtUserGetControlColor");
     candidate.def_set_text = (def_set_text_fn)GetProcAddress(user, "NtUserDefSetText");
-    if (!candidate.reader_mode || !candidate.hide_cursor || !candidate.font_assoc || !candidate.code_page || !candidate.validate_gdi || !candidate.char_dimensions || !candidate.text_face_alias || !candidate.char_width ||
-            !candidate.layout_width || !candidate.poly_pat_blt || !candidate.system_timer ||
-            !candidate.kill_system_timer || !candidate.get_cpd ||
-            !candidate.set_window_state || !candidate.clear_window_state ||
-            !candidate.alter_window_style ||
-            !candidate.fill_window ||
-            !candidate.control_color || !candidate.def_set_text) {
-        SetLastError(ERROR_PROC_NOT_FOUND);
-        return FALSE;
-    }
+    /* Independent typed leaves share resolution, not availability. */
+    if (!candidate.reader_mode) OutputDebugStringA("WOW native service unavailable: EnterReaderModeHelper\n");
+    if (!candidate.hide_cursor) OutputDebugStringA("WOW native service unavailable: NtUserHideCursorNoCapture\n");
+    if (!candidate.char_dimensions) OutputDebugStringA("WOW native service unavailable: GdiGetCharDimensions\n");
+    if (!candidate.font_assoc) OutputDebugStringA("WOW native service unavailable: QueryFontAssocStatus\n");
+    if (!candidate.code_page) OutputDebugStringA("WOW native service unavailable: GdiGetCodePage\n");
+    if (!candidate.validate_gdi) OutputDebugStringA("WOW native service unavailable: GdiValidateHandle\n");
+    if (!candidate.text_face_alias) OutputDebugStringA("WOW native service unavailable: GetTextFaceAliasW\n");
+    if (!candidate.char_width) OutputDebugStringA("WOW native service unavailable: GetCharWidthInfo\n");
+    if (!candidate.layout_width) OutputDebugStringA("WOW native service unavailable: SetLayoutWidth\n");
+    if (!candidate.poly_pat_blt) OutputDebugStringA("WOW native service unavailable: PolyPatBlt\n");
+    if (!candidate.system_timer) OutputDebugStringA("WOW native service unavailable: NtUserSetSystemTimer\n");
+    if (!candidate.kill_system_timer) OutputDebugStringA("WOW native service unavailable: NtUserKillSystemTimer\n");
+    if (!candidate.get_cpd) OutputDebugStringA("WOW native service unavailable: NtUserGetCPD\n");
+    if (!candidate.set_window_state) OutputDebugStringA("WOW native service unavailable: NtUserSetWindowState\n");
+    if (!candidate.clear_window_state) OutputDebugStringA("WOW native service unavailable: NtUserClearWindowState\n");
+    if (!candidate.alter_window_style) OutputDebugStringA("WOW native service unavailable: NtUserAlterWindowStyle\n");
+    if (!candidate.fill_window) OutputDebugStringA("WOW native service unavailable: NtUserFillWindow\n");
+    if (!candidate.control_color) OutputDebugStringA("WOW native service unavailable: NtUserGetControlColor\n");
+    if (!candidate.def_set_text) OutputDebugStringA("WOW native service unavailable: NtUserDefSetText\n");
     exports = candidate;
     return TRUE;
 }
 
 DWORD WINAPI wow_edit_native_SetLayoutWidth(HDC dc, LONG width, DWORD layout)
 {
-    if (!wow_edit_native_ready()) return GDI_ERROR;
+    if (!wow_control_native_ready(WOW_CONTROL_LAYOUT_WIDTH)) return GDI_ERROR;
     return exports.layout_width(dc, width, layout);
 }
 
 BOOL WINAPI wow_native_set_window_text(HWND window,
     const wow_native_text_descriptor *text)
 {
-    if (!wow_edit_native_ready()) return FALSE;
+    if (!wow_control_native_ready(WOW_CONTROL_DEF_SET_TEXT)) return FALSE;
     return exports.def_set_text(window, text);
 }
 
-BOOL WINAPI wow_edit_native_ready(void)
+BOOL WINAPI wow_control_native_ready(wow_control_native_service service)
 {
+    BOOL available;
     DWORD error = GetLastError();
+    if (service < WOW_CONTROL_READER_MODE || service > WOW_CONTROL_DEF_SET_TEXT) {
+        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
+    }
     if (!InitOnceExecuteOnce(&exports_once, resolve_exports, NULL, NULL))
         return FALSE;
+    switch (service) {
+    case WOW_CONTROL_READER_MODE: available = exports.reader_mode != NULL; break;
+    case WOW_CONTROL_HIDE_CURSOR: available = exports.hide_cursor != NULL; break;
+    case WOW_CONTROL_CHAR_DIMENSIONS: available = exports.char_dimensions != NULL; break;
+    case WOW_CONTROL_FONT_ASSOC: available = exports.font_assoc != NULL; break;
+    case WOW_CONTROL_CODE_PAGE: available = exports.code_page != NULL; break;
+    case WOW_CONTROL_VALIDATE_GDI: available = exports.validate_gdi != NULL; break;
+    case WOW_CONTROL_TEXT_FACE_ALIAS: available = exports.text_face_alias != NULL; break;
+    case WOW_CONTROL_CHAR_WIDTH: available = exports.char_width != NULL; break;
+    case WOW_CONTROL_LAYOUT_WIDTH: available = exports.layout_width != NULL; break;
+    case WOW_CONTROL_POLY_PAT_BLT: available = exports.poly_pat_blt != NULL; break;
+    case WOW_CONTROL_SYSTEM_TIMER: available = exports.system_timer != NULL; break;
+    case WOW_CONTROL_KILL_SYSTEM_TIMER: available = exports.kill_system_timer != NULL; break;
+    case WOW_CONTROL_GET_CPD: available = exports.get_cpd != NULL; break;
+    case WOW_CONTROL_SET_WINDOW_STATE: available = exports.set_window_state != NULL; break;
+    case WOW_CONTROL_CLEAR_WINDOW_STATE: available = exports.clear_window_state != NULL; break;
+    case WOW_CONTROL_ALTER_WINDOW_STYLE: available = exports.alter_window_style != NULL; break;
+    case WOW_CONTROL_FILL_WINDOW: available = exports.fill_window != NULL; break;
+    case WOW_CONTROL_CONTROL_COLOR: available = exports.control_color != NULL; break;
+    default: available = exports.def_set_text != NULL; break;
+    }
+    if (!available) { SetLastError(ERROR_PROC_NOT_FOUND); return FALSE; }
     SetLastError(error);
     return TRUE;
 }
@@ -137,19 +174,19 @@ BOOL WINAPI wow_edit_native_ready(void)
 int WINAPI wow_edit_native_GdiGetCharDimensions(HDC dc, TEXTMETRICW *metrics,
     LPINT height)
 {
-    if (!wow_edit_native_ready()) return 0;
+    if (!wow_control_native_ready(WOW_CONTROL_CHAR_DIMENSIONS)) return 0;
     return exports.char_dimensions(dc, metrics, height);
 }
 
 int WINAPI wow_edit_native_GetTextFaceAliasW(HDC dc, int count, LPWSTR face)
 {
-    if (!wow_edit_native_ready()) return 0;
+    if (!wow_control_native_ready(WOW_CONTROL_TEXT_FACE_ALIAS)) return 0;
     return exports.text_face_alias(dc, count, face);
 }
 
 BOOL WINAPI wow_edit_native_GetCharWidthInfo(HDC dc, struct _CHWIDTHINFO * widths)
 {
-    if (!wow_edit_native_ready()) return FALSE;
+    if (!wow_control_native_ready(WOW_CONTROL_CHAR_WIDTH)) return FALSE;
     return exports.char_width(dc, widths);
 }
 
@@ -164,7 +201,7 @@ BOOL WINAPI wow_edit_native_PolyPatBlt(HDC dc, DWORD operation,
     native_poly_record local[8], *converted=local;
     BOOL wow64=FALSE,result;DWORD error,saved=GetLastError();ULONG i;
     C_ASSERT(sizeof(native_poly_record)==24);
-    if (!wow_edit_native_ready()) return FALSE;
+    if (!wow_control_native_ready(WOW_CONTROL_POLY_PAT_BLT)) return FALSE;
     if(!IsWow64Process(GetCurrentProcess(),&wow64))return FALSE;
     if(!wow64 || !count || !rectangles)return exports.poly_pat_blt(dc,operation,rectangles,count,mode);
     if(count>MAXDWORD/sizeof(*converted)){SetLastError(ERROR_ARITHMETIC_OVERFLOW);return FALSE;}
@@ -190,46 +227,49 @@ UINT WINAPI wow_edit_native_NtUserSetSystemTimer(HWND window, UINT id,
         SetLastError(ERROR_NOT_SUPPORTED);
         return 0;
     }
-    if (!wow_edit_native_ready()) return 0;
+    if (!wow_control_native_ready(WOW_CONTROL_SYSTEM_TIMER)) return 0;
     return exports.system_timer(window, id, interval);
 }
 
 BOOL WINAPI wow_edit_native_NtUserKillSystemTimer(HWND window, UINT id)
 {
-    if (!wow_edit_native_ready()) return FALSE;
+    if (!wow_control_native_ready(WOW_CONTROL_KILL_SYSTEM_TIMER)) return FALSE;
     return exports.kill_system_timer(window, id);
 }
 
 DWORD WINAPI wow_edit_native_NtUserGetCPD(HWND window, DWORD options,
     DWORD procedure)
 {
-    if (!wow_edit_native_ready()) return 0;
+    if (!wow_control_native_ready(WOW_CONTROL_GET_CPD)) return 0;
     return exports.get_cpd(window, options, procedure);
 }
 
 VOID WINAPI wow_edit_native_NtUserSetWindowState(HWND window, UINT flags)
 {
-    if (!wow_edit_native_ready()) return;
+    if (!wow_control_native_ready(WOW_CONTROL_SET_WINDOW_STATE))
+        wow_user_native_call_failed("NtUserSetWindowState", GetLastError());
     exports.set_window_state(window, flags);
 }
 
 VOID WINAPI wow_edit_native_NtUserClearWindowState(HWND window, UINT flags)
 {
-    if (!wow_edit_native_ready()) return;
+    if (!wow_control_native_ready(WOW_CONTROL_CLEAR_WINDOW_STATE))
+        wow_user_native_call_failed("NtUserClearWindowState", GetLastError());
     exports.clear_window_state(window, flags);
 }
 
 VOID WINAPI wow_edit_native_NtUserAlterWindowStyle(HWND window, DWORD mask,
     DWORD flags)
 {
-    if (!wow_edit_native_ready()) return;
+    if (!wow_control_native_ready(WOW_CONTROL_ALTER_WINDOW_STYLE))
+        wow_user_native_call_failed("NtUserAlterWindowStyle", GetLastError());
     exports.alter_window_style(window, mask, flags);
 }
 
 BOOL WINAPI wow_edit_native_NtUserFillWindow(HWND brush_window, HWND paint_window,
     HDC dc, HBRUSH brush)
 {
-    if (!wow_edit_native_ready()) return FALSE;
+    if (!wow_control_native_ready(WOW_CONTROL_FILL_WINDOW)) return FALSE;
     return exports.fill_window(brush_window, paint_window, dc, brush);
 }
 
@@ -238,7 +278,7 @@ BOOL WINAPI wow_edit_native_NtUserFillWindow(HWND brush_window, HWND paint_windo
 HBRUSH WINAPI wow_edit_native_NtUserGetControlColor(HWND parent, HWND control,
     HDC dc, UINT message)
 {
-    if (!wow_edit_native_ready()) return NULL;
+    if (!wow_control_native_ready(WOW_CONTROL_CONTROL_COLOR)) return NULL;
     return exports.control_color(parent, control, dc, message);
 }
 
@@ -255,30 +295,31 @@ BOOL GdiCleanCacheDC(HDC device_context)
 
 DWORD WINAPI wow_edit_native_GdiGetCodePage(HDC dc)
 {
-    if (!wow_edit_native_ready()) return 0;
+    if (!wow_control_native_ready(WOW_CONTROL_CODE_PAGE)) return 0;
     return exports.code_page(dc);
 }
 
 BOOL WINAPI wow_edit_native_GdiValidateHandle(HANDLE object)
 {
-    if (!wow_edit_native_ready()) return FALSE;
+    if (!wow_control_native_ready(WOW_CONTROL_VALIDATE_GDI)) return FALSE;
     return exports.validate_gdi(object);
 }
 
 UINT WINAPI wow_edit_native_QueryFontAssocStatus(void)
 {
-    if (!wow_edit_native_ready()) return 0;
+    if (!wow_control_native_ready(WOW_CONTROL_FONT_ASSOC)) return 0;
     return exports.font_assoc();
 }
 
 VOID WINAPI wow_edit_native_HideCursorNoCapture(void)
 {
-    if (!wow_edit_native_ready()) return;
+    if (!wow_control_native_ready(WOW_CONTROL_HIDE_CURSOR))
+        wow_user_native_call_failed("NtUserHideCursorNoCapture", GetLastError());
     exports.hide_cursor();
 }
 
 BOOL WINAPI wow_edit_native_EnterReaderModeHelper(HWND window)
 {
-    if (!wow_edit_native_ready()) return FALSE;
+    if (!wow_control_native_ready(WOW_CONTROL_READER_MODE)) return FALSE;
     return exports.reader_mode(window);
 }

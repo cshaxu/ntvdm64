@@ -16,7 +16,7 @@ BOOL WINAPI wow_dialog_set_system_menu(HWND window)
     DWORD error = GetLastError();
     BOOL result = FALSE;
     wow_user_native_call call;
-    if (!wow_dialog_native_ready())
+    if (!wow_dialog_native_ready(WOW_DIALOG_SET_SYSTEM_MENU))
         wow_user_native_call_failed("dialog-menu-service", GetLastError());
     if (!wow_user_native_call_begin(&call, window))
         wow_user_native_call_failed("dialog-menu-enter", GetLastError());

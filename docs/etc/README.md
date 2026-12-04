@@ -3137,3 +3137,11 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T485 S27 closure readiness](evidence/t485-s27/closure-readiness.md): requirement-by-requirement final reconciliation and remaining delivery checks.
 
 - [T485 S27 closure](evidence/t485-s27/closure.md): final requirement outcomes, residual inventory and published-package verification.
+
+- [T486 S1 A01–A14 admission](evidence/t486-s1/admission.md): fixed adjacent-worktree repair range and merged-package acceptance.
+- [WOW32 architecture remediation](evidence/wow32-architecture-remediation.json): independent-worktree audit findings, ordered implementation and verification receipts.
+
+- [T486 A01–A06 review](evidence/t486-s1/a01-a06-review.md).
+- [T486 A07–A11 review](evidence/t486-s1/a07-a11-review.md).
+- [T486 A12–A14 review](evidence/t486-s1/a12-a14-review.md).
+- [T486 integration and acceptance](evidence/t486-s1/integration.md).

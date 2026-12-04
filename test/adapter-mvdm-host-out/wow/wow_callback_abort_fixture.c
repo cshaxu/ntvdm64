@@ -43,7 +43,7 @@ BOOL WINAPI wow_task_callback_leave(wow_task_callback_scope *scope)
 {
     if(scope->binding!=&callback_binding || callback_scopes!=1)++errors;
     --callback_scopes;
-    SetLastError(0x7003);
+    /* Successful callback leave preserves LastError, as its owner promises. */
     return TRUE;
 }
 

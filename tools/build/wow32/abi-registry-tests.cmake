@@ -24,6 +24,11 @@ add_custom_command(OUTPUT "${output}"
   COMMAND_EXPAND_LISTS VERBATIM)
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/registry-shutdown-provider.txt" CONTENT "$<TARGET_OBJECTS:obj_compat_wow_registry_binding_obj>\n")
 add_custom_target(wow-registry-shutdown DEPENDS "${output}")
+add_executable(wow-registry-lease EXCLUDE_FROM_ALL
+  "${NTVDM_REPO}/test/compat/wow_registry_lease_fixture.c")
+target_compile_options(wow-registry-lease PRIVATE /W4 /O2)
+target_include_directories(wow-registry-lease PRIVATE "${NTVDM_REPO}/src")
+target_link_libraries(wow-registry-lease PRIVATE kernel32)
 
 # Independent ticket completion contract; reuse the actual selected product object.
 add_library(wow_task_close_fixture OBJECT "${NTVDM_REPO}/test/wow32-dll/source/wow_task_close_result_fixture.c")

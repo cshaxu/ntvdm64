@@ -49,6 +49,8 @@ extern __declspec(thread) wow_edit_context *wow_edit_current;
  * Unlike per-call metric inputs, it must survive entry/context restoration. */
 extern int gcWheelDelta;
 BOOL WINAPI wow_edit_capture_context(wow_edit_context *);
+/* Display/system-font snapshot; preferences and class atoms have separate consumers. */
+BOOL WINAPI wow_control_capture_drawing_context(wow_edit_context *);
 MONITORINFO *WINAPI wow_control_monitor(HWND, DWORD);
 #ifdef WOW_ORIGINAL_EDIT_CLIENT
 #define gpsi wow_edit_current

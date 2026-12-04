@@ -22,21 +22,23 @@ BOOL WINAPI wow_dialog_capture_context(wow_dialog_context *context, BOOL font)
         runtime->runtime->lifecycle : NULL;
     NONCLIENTMETRICSW metrics = {sizeof(metrics)};
     HDC dc;
-    BOOL keyboard_cues;
+    BOOL keyboard_cues, ui_effects;
     if (!context) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
     if (!runtime || !runtime->thread || !lifecycle || !lifecycle->initialized ||
             runtime->thread->ppi != &lifecycle->process) {
         SetLastError(ERROR_INVALID_STATE); return FALSE;
     }
-    if (!wow_edit_capture_context(&value.server)) return FALSE;
+    if (!wow_control_capture_drawing_context(&value.server)) return FALSE;
     if (!wow_standard_classes_copy_client_atoms(&lifecycle->cleanup_shared,
             value.server.atomSysClass, ARRAYSIZE(value.server.atomSysClass))) return FALSE;
     if (!SystemParametersInfoW(SPI_GETSNAPTODEFBUTTON, 0, &value.server.fSnapTo, 0) ||
             !SystemParametersInfoW(SPI_GETWORKAREA, 0, &value.server.rcWork, 0)) return FALSE;
     if (value.server.fSnapTo) value.server.PUSIFlags |= 0x00000002u; /* XP PUSIF_SNAPTO. */
+    if (!SystemParametersInfoW(SPI_GETUIEFFECTS, 0, &ui_effects, 0)) return FALSE;
+    if (ui_effects) value.server.PUSIFlags |= 0x80000000u; /* XP PUSIF_UIEFFECTS. */
     if (!SystemParametersInfoW(SPI_GETKEYBOARDPREF, 0, &value.server.bKeyboardPref, 0) ||
             !SystemParametersInfoW(SPI_GETKEYBOARDCUES, 0, &keyboard_cues, 0)) return FALSE;
-    /* XP user.h PUSIF_KEYBOARDCUES. Other UI flags come from the shared capture. */
+    /* XP user.h PUSIF_KEYBOARDCUES. UI effects are captured above; list/combo flags have no dialog consumer. */
     if (keyboard_cues) value.server.PUSIFlags |= 0x00000020u;
     dc = GetDC(NULL);
     if (!dc) return FALSE;

@@ -25,3 +25,10 @@ endforeach()
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/input-membership-object.txt"
   CONTENT "$<TARGET_OBJECTS:obj_wow32-dll_wow_input_membership_obj>\n")
 add_custom_target(native-input-contracts DEPENDS ${input_tests})
+add_executable(wow-input-plan-scale EXCLUDE_FROM_ALL
+  "${NTVDM_REPO}/test/compat/wow_input_plan_scale_fixture.c"
+  $<TARGET_OBJECTS:obj_wow32-dll_wow_input_membership_obj>)
+target_compile_options(wow-input-plan-scale PRIVATE /W4 /WX /Gz /O2)
+target_include_directories(wow-input-plan-scale PRIVATE
+  "${NTVDM_REPO}/src" "${NTVDM_REPO}/src/compat/include")
+target_link_libraries(wow-input-plan-scale PRIVATE kernel32 user32)

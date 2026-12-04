@@ -33,7 +33,6 @@ BOOL WINAPI CallBack16(INT id, union _PARM16 *parameters, DWORD procedure, DWORD
     wow_user_runtime_thread *binding = wow_user_runtime_current();
     wow_task_callback_scope scope;
     BOOL result;
-    DWORD error;
     BOOL cleanup = binding && binding->thread &&
         (binding->thread->TIF_flags & WOW_TASK_TIF_INCLEANUP);
     if (!(cleanup && current_provider()->kernel_resource(id) ?
@@ -43,9 +42,7 @@ BOOL WINAPI CallBack16(INT id, union _PARM16 *parameters, DWORD procedure, DWORD
         result = current_provider()->callback(id, parameters, procedure, output);
     }
     __finally {
-        error = GetLastError();
         (void)wow_task_callback_leave(&scope);
-        SetLastError(error);
     }
     return result;
 }
@@ -84,25 +81,19 @@ EXTENSION_CALL(FARPROC, WINAPI, wow_extension_get_proc_address,
 VOID WINAPI WOWYield16(VOID)
 {
     wow_task_callback_scope scope;
-    DWORD error;
     if (!wow_task_callback_enter(&scope)) return;
     __try { current_provider()->yield(); }
     __finally {
-        error = GetLastError();
         (void)wow_task_callback_leave(&scope);
-        SetLastError(error);
     }
 }
 
 VOID WINAPI WOWDirectedYield16(WORD task)
 {
     wow_task_callback_scope scope;
-    DWORD error;
     if (!wow_task_callback_enter(&scope)) return;
     __try { current_provider()->directed_yield(task); }
     __finally {
-        error = GetLastError();
         (void)wow_task_callback_leave(&scope);
-        SetLastError(error);
     }
 }

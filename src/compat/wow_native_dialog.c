@@ -47,10 +47,14 @@ static BOOL CALLBACK resolve_native(PINIT_ONCE once, PVOID parameter,
         "NtUserSetDialogSystemMenu");
     query_window = (native_query_window_fn)GetProcAddress(module, "NtUserQueryWindow");
     get_thread_state = (native_get_thread_state_fn)GetProcAddress(module, "NtUserGetThreadState");
-    if (!create || !zap || !set_thread_state || !set_system_menu ||
-            !query_window || !get_thread_state) {
-        SetLastError(ERROR_PROC_NOT_FOUND); return FALSE;
-    }
+    /* Publish every independently available typed service. Loaded system
+     * exports are immutable; absence is not a reason to retry resolution. */
+    if (!create) OutputDebugStringA("WOW native service unavailable: NtUserCreateWindowEx\n");
+    if (!zap) OutputDebugStringA("WOW native service unavailable: NtUserZapActiveAndFocus\n");
+    if (!set_thread_state) OutputDebugStringA("WOW native service unavailable: NtUserSetThreadState\n");
+    if (!set_system_menu) OutputDebugStringA("WOW native service unavailable: NtUserSetDialogSystemMenu\n");
+    if (!query_window) OutputDebugStringA("WOW native service unavailable: NtUserQueryWindow\n");
+    if (!get_thread_state) OutputDebugStringA("WOW native service unavailable: NtUserGetThreadState\n");
     native_create_window = create;
     native_zap_active_focus = zap;
     native_set_thread_state = set_thread_state;
@@ -60,18 +64,31 @@ static BOOL CALLBACK resolve_native(PINIT_ONCE once, PVOID parameter,
     return TRUE;
 }
 
-BOOL WINAPI wow_dialog_native_ready(void)
+BOOL WINAPI wow_dialog_native_ready(wow_dialog_native_service service)
 {
+    BOOL available;
     DWORD error = GetLastError();
+    if (service < WOW_DIALOG_CREATE_WINDOW || service > WOW_DIALOG_GET_THREAD_STATE) {
+        SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
+    }
     if (!InitOnceExecuteOnce(&native_once, resolve_native, NULL, NULL))
         return FALSE;
+    switch (service) {
+    case WOW_DIALOG_CREATE_WINDOW: available = native_create_window != NULL; break;
+    case WOW_DIALOG_ZAP_ACTIVE_FOCUS: available = native_zap_active_focus != NULL; break;
+    case WOW_DIALOG_SET_THREAD_STATE: available = native_set_thread_state != NULL; break;
+    case WOW_DIALOG_SET_SYSTEM_MENU: available = native_set_system_menu != NULL; break;
+    case WOW_DIALOG_QUERY_WINDOW: available = native_query_window != NULL; break;
+    default: available = native_get_thread_state != NULL; break;
+    }
+    if (!available) { SetLastError(ERROR_PROC_NOT_FOUND); return FALSE; }
     SetLastError(error);
     return TRUE;
 }
 
 BOOL WINAPI wow_dialog_native_zap_active_and_focus(void)
 {
-    if (!wow_dialog_native_ready()) return FALSE;
+    if (!wow_dialog_native_ready(WOW_DIALOG_ZAP_ACTIVE_FOCUS)) return FALSE;
     /* ADAPTER-WOW-062: original EndDialog's no-notification queue reset.
      * Current USER calls this named zero-argument export at the same edge.
      * Do not substitute the activating/notifying SetActiveWindow/SetFocus
@@ -82,8 +99,8 @@ BOOL WINAPI wow_dialog_native_zap_active_and_focus(void)
 
 BOOL WINAPI wow_dialog_current_foreground(void)
 {
-    if (!wow_dialog_native_ready())
-        wow_user_native_call_failed("dialog-current-foreground", GetLastError());
+    if (!wow_dialog_native_ready(WOW_DIALOG_GET_THREAD_STATE))
+        wow_user_native_call_failed("NtUserGetThreadState", GetLastError());
     /* Verified x86 USER DialogBox2 at10089890, not NT4 enum12. */
     return (BOOL)native_get_thread_state(10);
 }
@@ -102,22 +119,22 @@ POINT WINAPI wow_dialog_cursor_position(void)
 
 BOOL WINAPI wow_dialog_window_foreground(HWND window)
 {
-    if (!wow_dialog_native_ready())
-        wow_user_native_call_failed("dialog-window-foreground", GetLastError());
+    if (!wow_dialog_native_ready(WOW_DIALOG_QUERY_WINDOW))
+        wow_user_native_call_failed("NtUserQueryWindow", GetLastError());
     /* Same modal-return conditional at1008989C, not NT4 enum6. */
     return (BOOL)native_query_window(window, 7);
 }
 
 BOOL WINAPI wow_dialog_native_set_thread_state(DWORD flags, DWORD mask)
 {
-    if (!wow_dialog_native_ready()) return FALSE;
+    if (!wow_dialog_native_ready(WOW_DIALOG_SET_THREAD_STATE)) return FALSE;
     native_set_thread_state(flags, mask);
     return TRUE; /* Dependency availability, not a fabricated native result. */
 }
 
 BOOL WINAPI wow_dialog_native_set_system_menu(HWND window)
 {
-    if (!wow_dialog_native_ready()) return FALSE;
+    if (!wow_dialog_native_ready(WOW_DIALOG_SET_SYSTEM_MENU)) return FALSE;
     return native_set_system_menu(window);
 }
 
@@ -126,6 +143,7 @@ HWND WINAPI wow_native_create_dialog_window(DWORD ex_style, ATOM class_atom,
     HWND parent, HMENU menu, HANDLE module, LPVOID parameter, DWORD version)
 {
     const wow_native_text_descriptor *atom;
+    if (!wow_dialog_native_ready(WOW_DIALOG_CREATE_WINDOW)) return NULL;
     atom = (const wow_native_text_descriptor *)(ULONG_PTR)class_atom;
     /* No text conversion: bAnsi describes the counted title, independently
      * of ex_style's original WS_EX_ANSICREATOR. A resolved class atom needs

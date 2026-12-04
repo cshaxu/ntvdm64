@@ -71,7 +71,7 @@ BOOL WINAPI wow_task_resource_cleanup_enter(wow_task_callback_scope *scope) { re
 BOOL WINAPI wow_task_callback_leave(wow_task_callback_scope *scope)
 {
     CHECK(scope->binding == &binding && ready_depth);
-    scope->binding = NULL; --ready_depth; SetLastError(0x7003);
+    scope->binding = NULL; --ready_depth; /* Successful callback leave preserves LastError, as its owner promises. */
     return TRUE;
 }
 BOOL WINAPI wow_original_CallBack16(INT id, PPARM16 parameters, VPPROC procedure, PVPVOID output)

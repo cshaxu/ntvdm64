@@ -1,4 +1,5 @@
 #include "wow_window_creation_binding.h"
+#include "wow_window_words_binding.h"
 #include "wow_creation_owner_fixture.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_user_runtime.h"
@@ -9,8 +10,31 @@
 #include "wow_class_client_bindings.h"
 #include "wow_user_private_access.h"
 #include "compat/include/mvdm_softpc_wow_page_domain.h"
+#include "compat/include/wow_page_domain.h"
+#include "wow_user_object_bindings.h"
 #include <stdio.h>
 #include <string.h>
+#ifdef WOW_NAME_ALLOC_PROBE
+static LONG name_allocations, name_frees, name_queries, name_validations, name_fail_allocation;
+PVOID WINAPI wow_name_probe_alloc(HANDLE heap, DWORD flags, SIZE_T bytes)
+{
+    if (InterlockedIncrement(&name_allocations) == name_fail_allocation) {
+        SetLastError(ERROR_NOT_ENOUGH_MEMORY); return NULL;
+    }
+    return HeapAlloc(heap, flags, bytes);
+}
+BOOL WINAPI wow_name_probe_free(HANDLE heap, DWORD flags, PVOID memory)
+{ InterlockedIncrement(&name_frees); return HeapFree(heap, flags, memory); }
+int WINAPI wow_name_probe_query(HWND window, LPWSTR text, int capacity)
+{ InterlockedIncrement(&name_queries); return InternalGetWindowText(window, text, capacity); }
+BOOL WINAPI wow_name_probe_valid(HWND window)
+{ InterlockedIncrement(&name_validations); return IsWindow(window); }
+#define NAME_PROBE_START() name_allocations = name_frees = name_queries = name_validations = 0
+#define NAME_PROBE_REPORT(kind, mode, sample) fprintf(stderr, "%s_work mode=%u sample=%u allocations=%ld frees=%ld queries=%ld validations=%ld\n", kind, mode, sample, name_allocations, name_frees, name_queries, name_validations)
+#else
+#define NAME_PROBE_START() ((void)0)
+#define NAME_PROBE_REPORT(kind, mode, sample) ((void)0)
+#endif
 static unsigned errors, callbacks, nested, rejected, destroyed, vetoed, name_messages;
 /* Observe native HWND encoding independently of the statically linked XP
  * IsWindowUnicode, which reads the original borrowed client view. */
@@ -351,6 +375,116 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
     CHECK(GetLastError() == 0x7654);
     CHECK(!wow_window_client_capture_name(NULL, &unchanged, &length, &capacity));
     CHECK(!unchanged && length == 17 && capacity == 23);
+#ifndef WOW_NAME_BASELINE
+    {
+        WCHAR scratch[256], input[601], *captured;
+        const unsigned sizes[] = {0, 1, 254, 255, 256, 600};
+        unsigned k, j;
+        for (k = 0; k < ARRAYSIZE(sizes); ++k) {
+            for (j = 0; j < sizes[k]; ++j) input[j] = L'Q';
+            input[sizes[k]] = 0;
+            CHECK(SetWindowTextW(window, input));
+            captured = NULL;
+            SetLastError(0x7654);
+            CHECK(wow_window_client_capture_name_buffer(window, scratch, ARRAYSIZE(scratch),
+                &captured, &length, &capacity));
+            CHECK(GetLastError() == 0x7654 && length == sizes[k] * sizeof(WCHAR));
+            CHECK(captured && !wcscmp(captured, input));
+            CHECK((captured == scratch) == (sizes[k] < 255));
+            if (captured && captured != scratch) HeapFree(GetProcessHeap(), 0, captured);
+        }
+        captured = NULL; length = 17; capacity = 23;
+        CHECK(!wow_window_client_capture_name_buffer(NULL, scratch, ARRAYSIZE(scratch), &captured, &length, &capacity));
+        CHECK(!captured && length == 17 && capacity == 23);
+    }
+#endif
+#ifdef WOW_NAME_ALLOC_PROBE
+    {
+        unsigned failure;
+        CHECK(SetWindowTextW(window, L"snapshot"));
+        CHECK(wow_window_words_refresh(window, binding));
+        for (failure = 1; failure <= 2; ++failure) {
+            PWND state = wow_window_words_client_state_value(binding);
+            WCHAR *old_text = state->strName.Buffer;
+            /* Controlled stale private snapshot: no reader thread exists yet.
+             * Failed preparation must not publish a partial replacement. */
+            old_text[0] = L'S';
+            NAME_PROBE_START(); name_fail_allocation = failure;
+            CHECK(!wow_window_words_refresh(window, binding));
+            CHECK(GetLastError() == ERROR_NOT_ENOUGH_MEMORY);
+            CHECK(state->strName.Buffer == old_text && old_text[0] == L'S');
+            name_fail_allocation = 0;
+            CHECK(wow_window_words_refresh(window, binding));
+            CHECK(!wcscmp(state->strName.Buffer, L"snapshot"));
+        }
+    }
+#endif
+    if (GetEnvironmentVariableW(L"WOW_NAME_CAPTURE_BENCH", NULL, 0)) {
+        LARGE_INTEGER frequency, start, end;
+        unsigned mode, sample, n;
+        QueryPerformanceFrequency(&frequency);
+        for (mode = 0; mode < 4; ++mode) {
+            const WCHAR *value = mode == 1 ? short_name : mode == 2 ? long_name : L"caption";
+            CHECK(SetWindowTextW(window, value));
+            CHECK(wow_window_words_refresh(window, binding));
+            for (sample = 0; sample < 9; ++sample) {
+                NAME_PROBE_START();
+                QueryPerformanceCounter(&start);
+                for (n = 0; n < 1000; ++n) {
+                    if (mode == 3) CHECK(SetWindowTextW(window, n & 1 ? L"caption" : L"changed"));
+                    CHECK(wow_window_words_refresh(window, binding));
+                }
+                QueryPerformanceCounter(&end);
+                NAME_PROBE_REPORT("name_capture", mode, sample);
+                fprintf(stderr, "name_capture mode=%u sample=%u calls=1000 us=%.3f\n", mode, sample,
+                    (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
+            }
+        }
+    }
+    if (GetEnvironmentVariableW(L"WOW_NAME_TRANSACTION_BENCH", NULL, 0)) {
+        HWND extra[31] = {0};
+        LARGE_INTEGER frequency, start, end;
+        unsigned mode, sample, n;
+        CHECK(SetWindowTextW(window, L"caption"));
+        CHECK(wow_window_words_refresh(window, binding));
+        QueryPerformanceFrequency(&frequency);
+        for (mode = 0; mode < 2; ++mode) {
+            ULONG count = 0, local = 0, owned = 0;
+            mvdm_softpc_wow_window_observation *rows;
+            if (mode) for (n = 0; n < ARRAYSIZE(extra); ++n) {
+                extra[n] = wow_user_create_dialog_window_ex(0, (PLARGE_STRING)(ULONG_PTR)atom,
+                    NULL, WS_OVERLAPPEDWINDOW, 0, 0, 32, 32, NULL, NULL,
+                    instance, (LPVOID)0x12345677, 0x1234030a);
+                CHECK(extra[n] != NULL);
+            }
+            CHECK(wow_user_window_project_graph(&window, 1));
+            CHECK(mvdm_softpc_wow_page_domain_copy_window_view(0, NULL, &count));
+            rows = HeapAlloc(GetProcessHeap(), 0, count * sizeof(*rows));
+            CHECK(rows != NULL);
+            if (!rows) break;
+            CHECK(mvdm_softpc_wow_page_domain_copy_window_view(count, rows, &count));
+            for (n = 0; n < count; ++n) if (rows[n].process_id == GetCurrentProcessId()) {
+                wow_window_words_binding *held = wow_window_words_acquire((HWND)(ULONG_PTR)rows[n].links.window);
+                ++local;
+                if (held && wow_window_words_client_state_value(held)) ++owned;
+                wow_window_words_release(held);
+            }
+            for (sample = 0; sample < 9; ++sample) {
+                NAME_PROBE_START();
+                QueryPerformanceCounter(&start);
+                for (n = 0; n < 1000; ++n) CHECK(wow_window_words_project_current(count, rows));
+                QueryPerformanceCounter(&end);
+                NAME_PROBE_REPORT("name_transaction", mode, sample);
+                fprintf(stderr, "name_transaction mode=%u sample=%u calls=1000 rows=%lu local=%lu names=%lu us=%.3f\n",
+                    mode, sample, count, local, owned,
+                    (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
+            }
+            HeapFree(GetProcessHeap(), 0, rows);
+        }
+        for (n = 0; n < ARRAYSIZE(extra); ++n) if (extra[n]) CHECK(DestroyWindow(extra[n]));
+    }
+    CHECK(SetWindowTextW(window, short_name));
+    CHECK(wow_window_client_refresh(window));
     test.binding = binding; /* Caller's reference outlives the joined reader. */
     test.short_seen = CreateEventW(NULL, TRUE, FALSE, NULL);
     test.long_seen = CreateEventW(NULL, TRUE, FALSE, NULL);

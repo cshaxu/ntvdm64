@@ -1,0 +1,236 @@
+{
+  "path": "src/non-mvdm/windows/core/ntuser/client/btnctl.c",
+  "baseline": "fcdc9a09e",
+  "xp_commit": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "xp_blob": "8e51fc19006730db78acf2de4635ebe31eacbbd6",
+  "xp_sha256": "f95ae5ba000f6bc49c4dd880d2856b0f16ef90fd1bcac8550379eff494a0ba6b",
+  "script_sha256": "fe02b8203b8db8d97055071ebafcf6f5bb66d79e3f1d53b87451536226bfb1b3",
+  "before": {
+    "sha256": "b3d42fb14365c5b139f09e2504b746f7ee9fdf633aae54333a456e8684f8697d",
+    "points": 13,
+    "removed": 2,
+    "added": 67,
+    "lines": 69,
+    "mapping": [
+      {
+        "id": "X07607",
+        "kind": "insert",
+        "original_line": 15,
+        "current_line": 15,
+        "removed": 0,
+        "added": 44
+      },
+      {
+        "id": "X07608",
+        "kind": "insert",
+        "original_line": 264,
+        "current_line": 308,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07609",
+        "kind": "insert",
+        "original_line": 272,
+        "current_line": 318,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07610",
+        "kind": "replace",
+        "original_line": 294,
+        "current_line": 342,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "id": "X07611",
+        "kind": "replace",
+        "original_line": 301,
+        "current_line": 349,
+        "removed": 1,
+        "added": 2
+      },
+      {
+        "id": "X07612",
+        "kind": "insert",
+        "original_line": 610,
+        "current_line": 659,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07613",
+        "kind": "insert",
+        "original_line": 643,
+        "current_line": 694,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07614",
+        "kind": "insert",
+        "original_line": 676,
+        "current_line": 729,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07615",
+        "kind": "insert",
+        "original_line": 680,
+        "current_line": 735,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07616",
+        "kind": "insert",
+        "original_line": 690,
+        "current_line": 747,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07617",
+        "kind": "insert",
+        "original_line": 701,
+        "current_line": 760,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07618",
+        "kind": "insert",
+        "original_line": 753,
+        "current_line": 814,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07619",
+        "kind": "insert",
+        "original_line": 1234,
+        "current_line": 1297,
+        "removed": 0,
+        "added": 2
+      }
+    ]
+  },
+  "after": {
+    "sha256": "ab679749b98214b10bbbad48954142af427186dc9fb3068b737d5a265187e69c",
+    "points": 13,
+    "removed": 2,
+    "added": 69,
+    "lines": 71,
+    "mapping": [
+      {
+        "id": "X07607",
+        "kind": "insert",
+        "original_line": 15,
+        "current_line": 15,
+        "removed": 0,
+        "added": 46
+      },
+      {
+        "id": "X07608",
+        "kind": "insert",
+        "original_line": 264,
+        "current_line": 310,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07609",
+        "kind": "insert",
+        "original_line": 272,
+        "current_line": 320,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07610",
+        "kind": "replace",
+        "original_line": 294,
+        "current_line": 344,
+        "removed": 1,
+        "added": 1
+      },
+      {
+        "id": "X07611",
+        "kind": "replace",
+        "original_line": 301,
+        "current_line": 351,
+        "removed": 1,
+        "added": 2
+      },
+      {
+        "id": "X07612",
+        "kind": "insert",
+        "original_line": 610,
+        "current_line": 661,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07613",
+        "kind": "insert",
+        "original_line": 643,
+        "current_line": 696,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07614",
+        "kind": "insert",
+        "original_line": 676,
+        "current_line": 731,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07615",
+        "kind": "insert",
+        "original_line": 680,
+        "current_line": 737,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07616",
+        "kind": "insert",
+        "original_line": 690,
+        "current_line": 749,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07617",
+        "kind": "insert",
+        "original_line": 701,
+        "current_line": 762,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07618",
+        "kind": "insert",
+        "original_line": 753,
+        "current_line": 816,
+        "removed": 0,
+        "added": 2
+      },
+      {
+        "id": "X07619",
+        "kind": "insert",
+        "original_line": 1234,
+        "current_line": 1299,
+        "removed": 0,
+        "added": 2
+      }
+    ]
+  },
+  "exclusions": 0,
+  "method": "Existing census lines()/operations(), raw byte-sensitive, no #error in either file; raw and nonerror measurements identical."
+}

@@ -13,25 +13,26 @@
  * controls/dialogs own their interpretation and private-state lifecycle. */
 C_ASSERT(sizeof(void *) == 4);
 
-BOOL WINAPI wow_window_client_capture_name(HWND window, WCHAR **text,
-    ULONG *length, ULONG *capacity)
+BOOL WINAPI wow_window_client_capture_name_buffer(HWND window, WCHAR *scratch,
+    ULONG scratch_chars, WCHAR **text, ULONG *length, ULONG *capacity)
 {
     DWORD saved = GetLastError(), error;
-    ULONG chars = 256;
+    ULONG chars = scratch ? scratch_chars : 256;
     WCHAR *buffer;
     int copied;
-    if (!text || !length || !capacity) {
+    if (!text || !length || !capacity || (scratch && (chars < 2 || chars > 0x3fffffffUL))) {
         SetLastError(ERROR_INVALID_PARAMETER); return FALSE;
     }
     for (;;) {
-        buffer = HeapAlloc(GetProcessHeap(), 0, chars * sizeof(WCHAR));
+        buffer = scratch && chars == scratch_chars ? scratch :
+            HeapAlloc(GetProcessHeap(), 0, chars * sizeof(WCHAR));
         if (!buffer) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); return FALSE; }
         SetLastError(ERROR_SUCCESS);
         copied = InternalGetWindowText(window, buffer, (int)chars);
         error = GetLastError();
         if (copied < 0 || (ULONG)copied >= chars ||
                 (!copied && error != ERROR_SUCCESS) || !IsWindow(window)) {
-            HeapFree(GetProcessHeap(), 0, buffer);
+            if (buffer != scratch) HeapFree(GetProcessHeap(), 0, buffer);
             SetLastError(error ? error : ERROR_INVALID_WINDOW_HANDLE);
             return FALSE;
         }
@@ -42,7 +43,7 @@ BOOL WINAPI wow_window_client_capture_name(HWND window, WCHAR **text,
             *capacity = chars * sizeof(WCHAR);
             SetLastError(saved); return TRUE;
         }
-        HeapFree(GetProcessHeap(), 0, buffer);
+        if (buffer != scratch) HeapFree(GetProcessHeap(), 0, buffer);
         /* LARGE_UNICODE_STRING.MaximumLength has 31 bits. A full buffer is
          * retried, never accepted as a silently truncated stored name. */
         if (chars > 0x3fffffffUL / 2) {
@@ -50,6 +51,12 @@ BOOL WINAPI wow_window_client_capture_name(HWND window, WCHAR **text,
         }
         chars *= 2;
     }
+}
+
+BOOL WINAPI wow_window_client_capture_name(HWND window, WCHAR **text,
+    ULONG *length, ULONG *capacity)
+{
+    return wow_window_client_capture_name_buffer(window, NULL, 0, text, length, capacity);
 }
 
 BOOL WINAPI wow_window_client_ensure_state(HWND window)

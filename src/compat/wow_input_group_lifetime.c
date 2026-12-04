@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <winternl.h>
+#include <stdlib.h>
 #include "wow_input_group_lifetime.h"
 
 /* ADAPTER-WOW-084: original input.c computes connected membership, not modern
@@ -19,6 +20,7 @@ typedef struct input_plan_row {
 struct wow_input_group_plan {
     wow_input_group_owner *owner;
     input_plan_row *rows;
+    input_plan_row **index;
     ULONG count;
     wow_input_native_link *reserved;
 };
@@ -40,14 +42,11 @@ void WINAPI wow_input_group_initialize(wow_input_group_owner *owner,
     desktop->destroy_queue = label_release;
 }
 
-static BOOL linked(wow_input_group_owner *owner, wow_task_order_thread *a,
-    wow_task_order_thread *b)
+static int __cdecl compare_row(const void *a, const void *b)
 {
-    wow_input_native_link *link;
-    for (link = owner->links; link; link = link->next)
-        if ((link->first == a && link->second == b) ||
-                (link->first == b && link->second == a)) return TRUE;
-    return FALSE;
+    ULONG_PTR first = (ULONG_PTR)(*(input_plan_row *const *)a)->thread;
+    ULONG_PTR second = (ULONG_PTR)(*(input_plan_row *const *)b)->thread;
+    return (first > second) - (first < second);
 }
 
 void WINAPI wow_input_group_release_plan(wow_input_group_plan *plan)
@@ -64,13 +63,20 @@ void WINAPI wow_input_group_release_plan(wow_input_group_plan *plan)
     SetLastError(error);
 }
 
-static BOOL plan_contains(const wow_input_group_plan *plan,
+static input_plan_row *find_row(const wow_input_group_plan *plan,
     const wow_task_order_thread *thread)
 {
-    ULONG i;
-    for (i = 0; i < plan->count; ++i)
-        if (plan->rows[i].thread == thread) return TRUE;
-    return FALSE;
+    ULONG low = 0, high = plan->count;
+    ULONG_PTR key = (ULONG_PTR)thread;
+    while (low < high) {
+        ULONG mid = low + (high - low) / 2;
+        input_plan_row *row = plan->index[mid];
+        ULONG_PTR value = (ULONG_PTR)row->thread;
+        if (key == value) return row;
+        if (key < value) high = mid;
+        else low = mid + 1;
+    }
+    return NULL;
 }
 
 wow_input_group_plan *WINAPI wow_input_group_prepare(wow_input_group_owner *owner)
@@ -79,6 +85,8 @@ wow_input_group_plan *WINAPI wow_input_group_prepare(wow_input_group_owner *owne
     ULONG count = 0, i, j;
     DWORD saved = GetLastError();
     wow_input_group_plan *plan;
+    BYTE *pairs = NULL;
+    ULONGLONG pair_bytes, storage_bytes;
     /* All fallible plan allocation precedes original InitTask/TDB commit.
      * Do not introduce an ignored BOOL failure inside original reattachment. */
     for (entry = head->Flink; entry != head; entry = entry->Flink) {
@@ -88,13 +96,23 @@ wow_input_group_plan *WINAPI wow_input_group_prepare(wow_input_group_owner *owne
         ++count;
     }
     if (!count) { SetLastError(ERROR_INVALID_STATE); return NULL; }
+    pair_bytes = ((ULONGLONG)count * count + 7u) / 8u;
+    storage_bytes = (ULONGLONG)count *
+        (sizeof(input_plan_row) + sizeof(input_plan_row *)) + pair_bytes;
+    if (storage_bytes > MAXDWORD) {
+        SetLastError(ERROR_ARITHMETIC_OVERFLOW); return NULL;
+    }
     plan = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*plan));
     if (!plan) goto no_memory;
     plan->rows = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY,
-        count * sizeof(*plan->rows));
+        (SIZE_T)storage_bytes);
     if (!plan->rows) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto failed; }
     plan->count = count;
     plan->owner = owner;
+    /* One allocation owns rows, pointer index and pair bits. Nothing in this
+     * lookup storage survives the call-local plan or becomes native state. */
+    plan->index = (input_plan_row **)(plan->rows + count);
+    pairs = (BYTE *)(plan->index + count);
     for (entry = head->Flink, i = 0; entry != head; entry = entry->Flink, ++i) {
         wow_task_order_thread *thread = CONTAINING_RECORD(entry,
             wow_task_order_thread, PtiLink);
@@ -109,22 +127,35 @@ wow_input_group_plan *WINAPI wow_input_group_prepare(wow_input_group_owner *owne
                 SetLastError(ERROR_INVALID_STATE); goto failed;
             }
         plan->rows[i].thread = thread;
+        plan->index[i] = &plan->rows[i];
     }
+    /* Only the lookup view is sorted: original membership and native call
+     * order stay in desktop order. Unknown pointers are never dereferenced. */
+    qsort(plan->index, count, sizeof(*plan->index), compare_row);
     {
         wow_input_attachment *edge;
         wow_input_native_link *link;
         for (edge = owner->desktop->attachments; edge; edge = edge->paiNext)
-            if (!plan_contains(plan, edge->pti1) || !plan_contains(plan, edge->pti2)) {
+            if (!find_row(plan, edge->pti1) || !find_row(plan, edge->pti2)) {
                 SetLastError(ERROR_INVALID_STATE); goto failed;
             }
-        for (link = owner->links; link; link = link->next)
-            if (!plan_contains(plan, link->first) || !plan_contains(plan, link->second)) {
+        for (link = owner->links; link; link = link->next) {
+            input_plan_row *a = find_row(plan, link->first);
+            input_plan_row *b = find_row(plan, link->second);
+            ULONGLONG bit;
+            if (!a || !b) {
                 SetLastError(ERROR_INVALID_STATE); goto failed;
             }
+            i = (ULONG)(a - plan->rows); j = (ULONG)(b - plan->rows);
+            if (i > j) { ULONG swap = i; i = j; j = swap; }
+            bit = (ULONGLONG)i * count + j;
+            pairs[(SIZE_T)(bit / 8u)] |= (BYTE)(1u << (bit % 8u));
+        }
     }
     for (i = 0; i < count; ++i) for (j = i + 1u; j < count; ++j) {
         wow_input_native_link *link;
-        if (linked(owner, plan->rows[i].thread, plan->rows[j].thread)) continue;
+        ULONGLONG bit = (ULONGLONG)i * count + j;
+        if (pairs[(SIZE_T)(bit / 8u)] & (1u << (bit % 8u))) continue;
         link = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*link));
         if (!link) { SetLastError(ERROR_NOT_ENOUGH_MEMORY); goto failed; }
         link->first = plan->rows[i].thread;
@@ -147,12 +178,8 @@ no_memory:
 static BOOL same_group(const wow_input_group_plan *plan,
     wow_task_order_thread *a, wow_task_order_thread *b)
 {
-    ULONG i, first = 0, second = 0;
-    for (i = 0; i < plan->count; ++i) {
-        if (plan->rows[i].thread == a) first = plan->rows[i].group;
-        if (plan->rows[i].thread == b) second = plan->rows[i].group;
-    }
-    return first && first == second;
+    input_plan_row *first = find_row(plan, a), *second = find_row(plan, b);
+    return first && second && first->group && first->group == second->group;
 }
 
 static void detach_link(wow_input_native_link *link)
@@ -170,11 +197,11 @@ static void detach_link(wow_input_native_link *link)
 void WINAPI wow_input_group_commit(wow_input_group_owner *owner,
     wow_input_group_plan *plan, wow_task_order_thread *current)
 {
-    ULONG i, j;
+    ULONG i;
     DWORD saved = GetLastError();
     wow_input_native_link **at, *link;
     if (!plan || plan->owner != owner || !current ||
-            current->rpdesk != owner->desktop || !plan_contains(plan, current))
+            current->rpdesk != owner->desktop || !find_row(plan, current))
         wow_user_native_call_failed("input-plan-owner", ERROR_INVALID_STATE);
     /* Same original fixed point and TIF_16BIT/explicit-edge policy. The old
      * RecalcThreadAttachment wrapper chooses private kernel Q storage; that
@@ -185,11 +212,13 @@ void WINAPI wow_input_group_commit(wow_input_group_owner *owner,
         zzzRecalc2(&plan->rows[i].label, current);
     }
     for (i = 0; i < plan->count; ++i) {
-        for (j = 0; j < plan->count; ++j)
-            if (plan->rows[i].thread->pqAttach == &plan->rows[j].label) break;
-        if (j == plan->count)
+        ULONG_PTR label = (ULONG_PTR)plan->rows[i].thread->pqAttach;
+        ULONG_PTR first = (ULONG_PTR)&plan->rows[0].label;
+        ULONG_PTR offset = label - first;
+        if (label < first || offset / sizeof(*plan->rows) >= plan->count ||
+                offset % sizeof(*plan->rows))
             wow_user_native_call_failed("input-component-label", ERROR_INVALID_STATE);
-        plan->rows[i].group = j + 1u;
+        plan->rows[i].group = (ULONG)(offset / sizeof(*plan->rows)) + 1u;
     }
     /* No scratch pointer escapes into a later callback or task retirement. */
     for (i = 0; i < plan->count; ++i) plan->rows[i].thread->pqAttach = NULL;

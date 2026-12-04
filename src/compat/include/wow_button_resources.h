@@ -7,7 +7,7 @@ struct tagOEMBITMAPINFO;
 typedef struct wow_button_resource_provider {
     struct tagOEMBITMAPINFO *images;
     int width, height;
-    BOOL (WINAPI *render)(HDC);
+    BOOL (WINAPI *render)(HDC, const RECT *);
 } wow_button_resource_provider;
 BOOL WINAPI wow_button_resources_bind(const wow_button_resource_provider *);
 
@@ -18,6 +18,7 @@ typedef struct wow_button_resources {
     HDC dc;
     HBITMAP bitmap;
     HGDIOBJ previous_bitmap;
+    BOOL complete; /* Entire atlas prepared by the explicit ready operation. */
 } wow_button_resources;
 /* Start with a zeroed scope. Release before reinitializing it. */
 BOOL WINAPI wow_button_resources_initialize(wow_button_resources *);

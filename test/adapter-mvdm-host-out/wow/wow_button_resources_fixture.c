@@ -167,8 +167,13 @@ static void native_images(void)
         if (i == OBI_3STATE) owner = OBI_CHECK;
         if (i == OBI_3STATE_D) owner = OBI_CHECK_D;
         CHECK(DrawFrameControl(reference, &rect, sysBmpStyles[owner - OBI_RADIOMASK][0], sysBmpStyles[owner - OBI_RADIOMASK][1]));
-        CHECK(wow_button_resources_blit(&first, target, 0, 0, 13, 13,
-            first.bm[i].x, first.bm[i].y, SRCCOPY));
+        {
+            wow_button_resources demand = {0};
+            CHECK(wow_button_resources_initialize(&demand));
+            CHECK(wow_button_resources_blit(&demand, target, 0, 0, 13, 13,
+                demand.bm[i].x, demand.bm[i].y, SRCCOPY));
+            wow_button_resources_release(&demand);
+        }
         for (y = 0; y < 13; ++y) for (x = 0; x < 13; ++x)
             CHECK(GetPixel(target, x, y) == GetPixel(reference, x, y));
     }
@@ -181,17 +186,20 @@ static void native_images(void)
     /* Radio mask/image composition preserves the caller's background. */
     {
         RECT rect = {0, 0, 13, 13};
+        wow_button_resources demand = {0};
+        CHECK(wow_button_resources_initialize(&demand));
         HBRUSH background = CreateSolidBrush(RGB(43, 71, 101));
         FillRect(target, &rect, background);
         FillRect(reference, &rect, background);
-        CHECK(wow_button_resources_blit(&first, target, 0, 0, 13, 13, 0,
+        CHECK(wow_button_resources_blit(&demand, target, 0, 0, 13, 13, 0,
             first.bm[OBI_RADIOMASK].y, SRCAND));
-        CHECK(wow_button_resources_blit(&first, target, 0, 0, 13, 13, 0,
+        CHECK(wow_button_resources_blit(&demand, target, 0, 0, 13, 13, 0,
             first.bm[OBI_RADIO_C].y, SRCINVERT));
         CHECK(DrawFrameControl(reference, &rect, DFC_BUTTON, DFCS_BUTTONRADIO | DFCS_CHECKED));
         for (y = 0; y < 13; ++y) for (x = 0; x < 13; ++x)
             CHECK(GetPixel(target, x, y) == GetPixel(reference, x, y));
         DeleteObject(background);
+        wow_button_resources_release(&demand);
     }
     wow_button_resources_release(&first);
     empty(&first);
@@ -200,12 +208,76 @@ static void native_images(void)
     DeleteDC(target); DeleteDC(reference);
     DeleteObject(bitmap); DeleteObject(reference_bitmap);
 }
+/* A failed second partial render must retain owned handles, propagate the
+ * failure, and permit retry; only a successful explicit ready marks completion. */
+static void partial_retry(void)
+{
+    HDC screen = GetDC(NULL), target = CreateCompatibleDC(screen);
+    HBITMAP bitmap = CreateCompatibleBitmap(screen, 13, 13);
+    HGDIOBJ previous = SelectObject(target, bitmap);
+    unsigned mode;
+    ReleaseDC(NULL, screen);
+    for (mode = 0; mode < 2; ++mode) {
+        wow_button_resources resources = {0};
+        HDC owned;
+        BOOL caught = FALSE;
+        CHECK(wow_button_resources_initialize(&resources));
+        draws = 0;
+        CHECK(wow_button_resources_blit(&resources, target, 0, 0, 13, 13, 0, 13, SRCCOPY));
+        CHECK(draws == 1 && !resources.complete);
+        owned = resources.dc;
+        fail_step = mode ? 0 : 6;
+        throw_step = mode ? 6 : 0;
+        __try {
+            CHECK(!wow_button_resources_blit(&resources, target, 0, 0, 13, 13, 0, 26, SRCCOPY));
+        } __except (GetExceptionCode() == RESOURCE_EXCEPTION ? EXCEPTION_EXECUTE_HANDLER : EXCEPTION_CONTINUE_SEARCH) {
+            caught = TRUE;
+        }
+        CHECK(caught == (BOOL)mode && resources.dc == owned && !resources.complete);
+        CHECK(live_dc == 1 && live_bitmap == 1 && !live_screen);
+        fail_step = throw_step = 0;
+        CHECK(wow_button_resources_blit(&resources, target, 0, 0, 13, 13, 0, 26, SRCCOPY));
+        CHECK(draws == 3 && resources.dc == owned);
+        CHECK(wow_button_resources_ready(&resources) && resources.complete && draws == 17);
+        CHECK(wow_button_resources_ready(&resources) && draws == 17);
+        wow_button_resources_release(&resources);
+        CHECK(!resources.complete);
+        empty(&resources);
+    }
+    SelectObject(target, previous); DeleteObject(bitmap); DeleteDC(target);
+}
+static void measure_demand(void)
+{
+    HDC screen = GetDC(NULL), target = CreateCompatibleDC(screen);
+    HBITMAP bitmap = CreateCompatibleBitmap(screen, 13, 13);
+    HGDIOBJ previous = SelectObject(target, bitmap);
+    LARGE_INTEGER frequency, start, end;
+    unsigned mode, sample, n;
+    ReleaseDC(NULL, screen); QueryPerformanceFrequency(&frequency);
+    for (mode = 1; mode <= 2; ++mode) for (sample = 0; sample < 9; ++sample) {
+        draws = 0; QueryPerformanceCounter(&start);
+        for (n = 0; n < 1000; ++n) {
+            wow_button_resources resources = {0};
+            CHECK(wow_button_resources_initialize(&resources));
+            CHECK(wow_button_resources_blit(&resources,target,0,0,13,13,0,13,SRCCOPY));
+            if(mode == 2) CHECK(wow_button_resources_blit(&resources,target,0,0,13,13,0,26,SRCCOPY));
+            wow_button_resources_release(&resources);
+        }
+        GdiFlush(); QueryPerformanceCounter(&end);
+        printf("demand mode=%u sample=%u frames=1000 draws=%u us=%.3f\n",mode,sample,draws,
+            (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
+        CHECK(!live_dc && !live_bitmap && !live_screen);
+    }
+    SelectObject(target,previous);DeleteObject(bitmap);DeleteDC(target);
+}
 int __cdecl main(void)
 {
     if (!wow_button_resources_bind(wow_original_button_resources())) return 3;
     metadata();
     failure_cleanup();
     native_images();
+    partial_retry();
+    if (GetEnvironmentVariableW(L"WOW_BUTTON_DEMAND_BENCH", NULL, 0)) measure_demand();
     printf("button_resource_failures=%u\n", failures);
     return failures ? 1 : 0;
 }

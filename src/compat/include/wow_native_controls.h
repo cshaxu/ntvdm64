@@ -24,7 +24,28 @@ C_ASSERT(offsetof(wow_native_text_descriptor, buffer_upper) == 12);
 /* ADAPTER-WOW-057. Native leaves for the original EDIT package, not a
  * replacement editor. Callers retain the existing task/native-call scopes.
  * No HWND, text pointer, timer or CallProc identity is retained here. */
-BOOL WINAPI wow_edit_native_ready(void);
+typedef enum wow_control_native_service {
+    WOW_CONTROL_READER_MODE,
+    WOW_CONTROL_HIDE_CURSOR,
+    WOW_CONTROL_CHAR_DIMENSIONS,
+    WOW_CONTROL_FONT_ASSOC,
+    WOW_CONTROL_CODE_PAGE,
+    WOW_CONTROL_VALIDATE_GDI,
+    WOW_CONTROL_TEXT_FACE_ALIAS,
+    WOW_CONTROL_CHAR_WIDTH,
+    WOW_CONTROL_LAYOUT_WIDTH,
+    WOW_CONTROL_POLY_PAT_BLT,
+    WOW_CONTROL_SYSTEM_TIMER,
+    WOW_CONTROL_KILL_SYSTEM_TIMER,
+    WOW_CONTROL_GET_CPD,
+    WOW_CONTROL_SET_WINDOW_STATE,
+    WOW_CONTROL_CLEAR_WINDOW_STATE,
+    WOW_CONTROL_ALTER_WINDOW_STYLE,
+    WOW_CONTROL_FILL_WINDOW,
+    WOW_CONTROL_CONTROL_COLOR,
+    WOW_CONTROL_DEF_SET_TEXT
+} wow_control_native_service;
+BOOL WINAPI wow_control_native_ready(wow_control_native_service service);
 DWORD WINAPI wow_edit_native_SetLayoutWidth(HDC, LONG, DWORD);
 VOID WINAPI wow_edit_native_HideCursorNoCapture(void);
 BOOL WINAPI wow_edit_native_EnterReaderModeHelper(HWND);

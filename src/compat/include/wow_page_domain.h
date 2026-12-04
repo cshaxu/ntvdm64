@@ -85,6 +85,19 @@ int __cdecl mvdm_softpc_wow_page_domain_handle_metadata(unsigned short index,
     unsigned long *metadata);
 
 int __cdecl mvdm_softpc_wow_page_domain_release_window(unsigned long backing);
+/* Scope teardown only: consume the pin now, defer physical release until the
+ * caller drains collect_retired_windows before its next callout. Caller starts
+ * collection_needed at zero; a last retired pin sets it to one. No flag is
+ * cleared here and failed release leaves it unchanged. Ordinary release above
+ * retains immediate reclamation; this creates no persistent deferred queue. */
+int __cdecl mvdm_softpc_wow_page_domain_release_window_deferred(unsigned long,
+    int *collection_needed);
+
+/* Valid release consumes its reference even if physical decommit fails.
+ * The existing domain list then owns pending reclamation; caller must not
+ * retry the consumed reference. Collection reports outstanding free failures. */
+int __cdecl mvdm_softpc_wow_page_domain_collect_retired_windows(void);
+
 int __cdecl mvdm_softpc_wow_page_domain_release_retained_window(unsigned long backing);
 /* ADAPTER-WOW-069: one host-only storage owner per existing WND generation.
  * Success transfers storage to the generation; failure transfers nothing.
@@ -221,6 +234,17 @@ int __cdecl mvdm_softpc_wow_page_domain_publish_menus(unsigned long count,
 /* Refuses while required local WND/ITEM edges still reference MENU. External
  * observation edges may be cleared in the same retirement transaction. */
 int __cdecl mvdm_softpc_wow_page_domain_retire_menu(unsigned long menu);
+/* Caller selects native-dead or quiesced views. Optional external observations
+ * may remain on BUSY/ENOMEM; required views report failure. Every retired flag
+ * reports committed identity withdrawal, including a completed prefix on
+ * failure. No native/guest callout may occur during this synchronous batch. */
+typedef struct mvdm_softpc_wow_menu_retirement {
+    unsigned long menu;
+    int optional, retired;
+} mvdm_softpc_wow_menu_retirement;
+int __cdecl mvdm_softpc_wow_page_domain_retire_menus(unsigned long count,
+    mvdm_softpc_wow_menu_retirement *requests);
+
 int __cdecl mvdm_softpc_wow_page_domain_window_menu(unsigned long window,
     unsigned long menu);
 

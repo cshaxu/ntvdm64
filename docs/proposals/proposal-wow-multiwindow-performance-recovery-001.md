@@ -1009,3 +1009,6 @@ private-desktop ABBA comparisons identify scaling and possible transferred cost.
 Time and space remain O(N); no new cache or retained registry is introduced.
 Evidence: build/base-advance-fd6871d65/entry-single-publication, especially
 matrix-timings.json, visible-timings.json, visible-reviews.json and verification.json.
+## Owner admission of A01–A14 integration
+
+On 2026-12-03 the owner admits T486 S1 to integrate and accept the fixed A01–A14 range ending112586ecc. Earlier restrictions on main integration are superseded for that bounded range. A15 and broader performance research remain separate; CURRENT and the admission evidence own execution. This does not claim their completion.
