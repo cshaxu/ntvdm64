@@ -87,6 +87,34 @@ static int verify_rejected_exit(void)
     return code == 0xc0000420 ? 0 : 14;
 }
 
+
+/* The composing owner retains its storage through native join, including the
+ * interval before a suspended child's binding exists. Count is not a join. */
+static int suspended_owner_contract(void)
+{
+    session instance;
+    session_binding_diagnostic bindings;
+    HANDLE child;
+    DWORD result;
+    session_initialize(&instance, 491u);
+    if (!session_activate(&instance) || !session_thread_bind(&instance)) return 1;
+    child = opennt_create_cdecl_thread_named(NULL, 0, bound_worker, &instance,
+        CREATE_SUSPENDED, NULL, "fixture-suspended-owner");
+    if (!child) return 2;
+    if (!session_thread_unbind(&instance)) return 3;
+    if (!session_binding_diagnostic_snapshot(&instance, &bindings) || bindings.total)
+        return 4;
+    /* Deliberately do not dispose: the owner still holds an unjoined child. */
+    if (ResumeThread(child) == (DWORD)-1 ||
+        WaitForSingleObject(child, 5000) != WAIT_OBJECT_0 ||
+        !GetExitCodeThread(child, &result) || result) return 5;
+    CloseHandle(child);
+    if (!session_binding_diagnostic_snapshot(&instance, &bindings) || bindings.total ||
+        !session_dispose(&instance)) return 6;
+    puts("THREAD_SUSPENDED_OWNER pending_binding=0 retained_until_join=1 child_bound=1 retired=1");
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     session instance;
@@ -179,6 +207,7 @@ int main(int argc, char **argv)
     if (terminal_releases != 6 || released != 7 ||
             session_thread_is_finishing()) return 9;
     if (verify_rejected_exit()) return 6;
+    if (suspended_owner_contract()) return 96;
     puts("THREAD_TERMINAL_UNBIND normal=5 once=1 rejected_exit=c0000420");
     puts("THREAD_TERMINAL_INTENT terminal=5 ordinary=1 rejected_reset=1 exception_reset=1");
     if (argc == 3) {

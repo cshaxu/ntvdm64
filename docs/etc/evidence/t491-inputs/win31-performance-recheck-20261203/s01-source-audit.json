@@ -1,0 +1,70 @@
+{
+  "base": "a61b970777525b3ab1893a0999cd93046d240e9c",
+  "kind": "static-source-audit-not-runtime-validation",
+  "files": [
+    {
+      "path": "src/compat/host_context.c",
+      "sha256": "C2B4E5292C5908A956B4BADA786424827DE12A8C435D377C75D07D7CDFA015DE"
+    },
+    {
+      "path": "src/compat/physical_mapping.c",
+      "sha256": "0A238E4A6958CF884AF1C593572D0A36EB7B3A206113477CE3F8B4A8D3C64CD1"
+    },
+    {
+      "path": "src/compat/thread_start.c",
+      "sha256": "B169583E83A92CF1228EF40033A8C496EC4078902E5E8B81AC6DB20B8B3AC836"
+    },
+    {
+      "path": "src/lib-win32/thread/thread.c",
+      "sha256": "0ADD0B0B7A480902C1AE7F3863799363D0CC2C5CF03DB57820C4597F6844960C"
+    },
+    {
+      "path": "src/ntvdm-exe/session/session.c",
+      "sha256": "F020F2432DC2B0535359D7A8EDF8CDEA35FE261F00FB987FA2B7FDCEB9BDD2E3"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "sha256": "97DF65027ECF66FFC4A286244E8DDBB7FB82DF7E4CAD96A284B78428FAE815C0"
+    },
+    {
+      "path": "src/compat/mvdm_softpc_ccpu_wait.c",
+      "sha256": "9079644F878EB604CD61B3FAB9B8D936A840A921768573FAA120A4A95B59C5B0"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_timer.c",
+      "sha256": "6F36507F85EE462FD940BD3E735C32E4D4D4323DACB707C4F2730EA41887A23C"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "sha256": "1E55ACD5714C011A6965C7959A345ADE140E595CC95FC206210AF52A9DB5294D"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/gfx_updt.c",
+      "sha256": "7C3C92C0FCC01472F812C6FD12FDC09966E97A5E7131E7FAAD438CEBBCCA0C59"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/vga_mode.c",
+      "sha256": "0CB8A9A7BB56CBF747A7507B13234CB9F374DBEB3DAC9B2CC2FBE38BD27E6BED"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/vga_prts.c",
+      "sha256": "0B026809B28354E7DB64C654F48870A0D63993C60745212D51002DA3C22CE2F7"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "sha256": "B36B312023DB886D176398909DAD3F3DC0D8859DB4E9AAA7BD1F3D69100FB90C"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/sim32.c",
+      "sha256": "B36A8D0405C8A52D9F236973C0BF3713BFE934F31C06BF12319D7CBB05A7C504"
+    }
+  ],
+  "ega_tick_delay_sites": [
+    "src\\mvdm-host\\softpc.new\\host\\src\\nt_graph.c:631:static int      ega_tick_delay;",
+    "src\\mvdm-host\\softpc.new\\host\\src\\nt_graph.c:881:        mode_change_now = ega_tick_delay = 0;",
+    "src\\mvdm-host\\softpc.new\\host\\src\\nt_graph.c:1111:                ega_tick_delay = EGA_TICK_DELAY;"
+  ],
+  "quick_mode_arming": "c_main.c:4620 snapshot followed by quick_mode TRUE; producer c_cpu_interrupt also writes FALSE",
+  "isolated_runtime_required": true,
+  "protected_path": "O:/WINNT"
+}

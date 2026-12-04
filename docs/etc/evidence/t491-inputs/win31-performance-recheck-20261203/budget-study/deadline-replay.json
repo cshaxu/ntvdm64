@@ -1,0 +1,77 @@
+[
+  {
+    "run": "heartbeat01",
+    "action": "mouse-down",
+    "old_ticks": 3,
+    "phase_ticks": 4,
+    "old_us": [
+      802462508656,
+      802462609190,
+      802462726925
+    ],
+    "phase_us": [
+      802462508656,
+      802462558062,
+      802462660143,
+      802462726925
+    ],
+    "scope": "replay of sampled heartbeat timestamps, not candidate execution or UI prediction"
+  },
+  {
+    "run": "heartbeat01",
+    "action": "mouse-up",
+    "old_ticks": 4,
+    "phase_ticks": 4,
+    "old_us": [
+      802462826462,
+      802462893403,
+      802462991946,
+      802463058280
+    ],
+    "phase_us": [
+      802462826462,
+      802462893403,
+      802462991946,
+      802463058280
+    ],
+    "scope": "replay of sampled heartbeat timestamps, not candidate execution or UI prediction"
+  },
+  {
+    "run": "heartbeat02",
+    "action": "mouse-down",
+    "old_ticks": 4,
+    "phase_ticks": 6,
+    "old_us": [
+      802493009381,
+      802493109723,
+      802493226512,
+      802493327954
+    ],
+    "phase_us": [
+      802493009381,
+      802493059227,
+      802493109723,
+      802493226512,
+      802493278225,
+      802493327954
+    ],
+    "scope": "replay of sampled heartbeat timestamps, not candidate execution or UI prediction"
+  },
+  {
+    "run": "heartbeat02",
+    "action": "mouse-up",
+    "old_ticks": 3,
+    "phase_ticks": 3,
+    "old_us": [
+      802493493712,
+      802493559942,
+      802493659779
+    ],
+    "phase_us": [
+      802493493712,
+      802493559942,
+      802493659779
+    ],
+    "scope": "replay of sampled heartbeat timestamps, not candidate execution or UI prediction"
+  }
+]

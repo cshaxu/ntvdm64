@@ -2,14 +2,39 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T490 S19 shared original DOS/LFN
-file-time repair completed verification. No next S is admitted automatically.
-The [review](../etc/evidence/t490-s19/review.md) and
-[receipt](../etc/evidence/t490-s19/result.json) record original-provider reuse,
-real guest time equality, native/error contracts and final-package Full35/35
-(6 initial plus29 failed/unexecuted retry). Initial lifecycle timeouts remain
-recorded; unchanged-code retries passed, without an asserted cause.
-Reviewed commit/push completes delivery. See [T490 closure](../history/m0-t490-closure.md).
+**Active: M0 T491 S1**. P1 in progress. Win3.1/Win95 performance state and lifetime contracts in an isolated worktree.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Parallel Task Reservation | M0 T490; remains active in main, not closed by this worktree. |
+| Candidate Proposal | [Win3.1 performance](../proposals/proposal-win31-interactive-performance-root-cause-001.md) |
+| Identifier Mode | M0 T491 S1; Ordinary Mode. P1 in progress, not accepted. |
+| Admission And Approval | Owner admits the queued Win3.1 interactive performance package as T491 on 2026-12-04, based on latest main, and directs independent execution. |
+| Objective | Establish owner/mapping lifecycle contracts and implement evidenced zero-mirror minimum repairs before decoupling and algorithm changes. |
+| Non-goals | No O:/WINNT changes, shared build/publication, speculative lifecycle framework, guest patching or unapproved production mirror increments. |
+| Reference Baseline | main fd2a5fb84c89b0e57193278d37f987cc0ef70e56; independent t491-win31-performance checkout. Main T490 continues separately. |
+| Files And ABI Surface | compat host_context/thread_start/physical_mapping, product session, bounded fixtures and their build selection; public mapping ABI preserved. |
+| Applicable Rules | ARCHITECTURE, CODING, EXECUTION, DOCUMENT and owner overrides in the implementation admission plan. |
+| Verification | Deterministic suspended-create/retirement and mapping lifetime contracts; focused x86 CCPU40-compatible fixtures; independent outputs; library boundary and documentation checks. |
+| Expected Markers | Contract assertions, input hashes, actual measured duration, operation/space accounting, zero production mirror delta. |
+| Asset Needs | Existing local MSVC tools and repository sources; independent package only if real guest validation is needed. |
+| Reporting Requirements | Per-change correctness, complexity, space, absolute operations, measured time and limitations; no minimum speedup requirement. |
+| Stop Conditions | New/expanded production mirror point requires specific patch approval; diagnostic hooks approved with cleanup. |
+| Exit Criteria | Verified independent commits; S closure additionally requires applicable full delivery and Full, using independent publication locations. No S closure claimed by fixture-only P. |
+| Original Owner Request | Create independent worktree from latest main and execute queued task as T491, with self-directed bounded goals. |
+| Similar-Issue Sweep | Pending thread creation, rejected bind, explicit exit, cleanup failure, alias-only mapping, owner reuse and resource release. |
+
+Scope reference: [admitted candidate](../proposals/proposal-win31-interactive-performance-root-cause-001.md).
+Execution and task-level gates: [admission plan](../etc/operations/win31-execution-performance-repair-plan-20261204.md).
+Budgets: [all task cards](../etc/operations/win31-performance-task-cards-20261204.md).
+
+Evidence: [first contract batch](../etc/evidence/t491-s1/contracts.md).
+
+## Progress
+
+Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. No production changes. First native owner/mapping contract batch and runner repair passed; see the linked P1 evidence. Production-file checkpoint count: 0; no T491 Full checkpoint.
 
 ## Current Technical Baseline
 
@@ -38,12 +63,6 @@ reproducible builds of SP1 source. Known Win95 exit1 and owner-approved
 unsupported journal recording/playback remain explicit. No whole-application
 performance improvement is claimed from local microbenchmarks.
 
-## Preservation
-
-Main build/t487/source-evidence preserves1523 raw files/80122867 bytes with
-matching hashes; build/t487/admission/a15-source.bundle preserves the fixed
-Git range. The source worktree/branch and unrelated symbol research remain.
-[Preservation receipt](../etc/evidence/t487-s1/preservation.json).
 
 ## Recent M0 Closures
 
@@ -53,10 +72,11 @@ Git range. The source worktree/branch and unrelated symbol research remain.
 - [T488](../history/m0-t488-closure.md):10/10 preserved guest I/O reconciliation; no missing changes.
 
 - [T487](../history/m0-t487-closure.md): complete A15 takeover and acceptance.
-- [T486](../history/m0-t486-closure.md): A01–A14 integration and acceptance.
+- [T486](../history/m0-t486-closure.md): A01-A14 integration and acceptance.
 - [T485](../history/m0-t485-closure.md): XP migration and final reconciliation.
 - [T484](../history/m0-t484-closure.md): CMD/BAT build migration.
 - [T483](../history/m0-t483-closure.md): preceding baseline/audit work.
+
 
 ## Recent Governance
 

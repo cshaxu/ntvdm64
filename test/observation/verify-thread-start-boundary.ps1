@@ -25,11 +25,13 @@ try {
     if ($LASTEXITCODE) { throw 'Thread fixture build failed' }
     $cache="$repo/build/.ninja/fixtures-$Architecture"
     foreach ($name in 'thread-start-session-fixture.exe','thread-module.dll',
-            'nt-thread-alert-fixture.exe','softpc-event-thread-shutdown-fixture.exe') {
+            'nt-thread-alert-fixture.exe','softpc-event-thread-shutdown-fixture.exe',
+            'physical-mapping-lifetime.exe') {
         Copy-Item "$cache/$name" "$root/$name"
     }
     $sources=@('src/compat/guest_memory_lease.c','src/ntvdm-exe/session/session.c',
-        'src/compat/host_context.c','src/compat/thread_start.c','src/lib-win32/thread/thread.c',
+        'src/compat/host_context.c','src/compat/physical_mapping.c',
+        'test/compat/physical_mapping_lifetime_test.c','src/compat/thread_start.c','src/lib-win32/thread/thread.c',
         'test/adapter-mvdm-host-out/thread_start_session_fixture.c',
         'src/mvdm-host/softpc.new/host/src/nt_thred.c',
         'src/vdmredir-dll/source/mvdm_redirector_dll_entry.c',
@@ -37,13 +39,15 @@ try {
     Run-Owned 'fixture' "$root/thread-start-session-fixture.exe" ('--verify "'+$root+'/thread-module.dll"') 45
     Run-Owned 'alert' "$root/nt-thread-alert-fixture.exe" ' ' 10
     Run-Owned 'shutdown' "$root/softpc-event-thread-shutdown-fixture.exe" ' ' 10
+    Run-Owned 'mapping' "$root/physical-mapping-lifetime.exe" ' ' 10
     $output=Get-Content "$root/fixture.out" -Raw
     foreach ($marker in @('THREAD_MODULE actual_redirector_entry=1 shared_binding=1 same_owner=1',
             'THREAD_LIFECYCLE uninitialized_rejected=1 repeated_install=1',
             'THREAD_TERMINAL_UNBIND normal=5 once=1 rejected_exit=c0000420',
             'THREAD_TERMINAL_INTENT terminal=5 ordinary=1 rejected_reset=1 exception_reset=1',
             'THREAD_START_ROLLBACK rejected=4 owner_count=1 no_worker_entry=1',
-            'THREAD_PRE_CCPU original_exit_body=1 unbind_before_cpu=1 once=1')) {
+            'THREAD_CPU_EXIT original_exit_body=1 cpu_before_unbind=1 once=1',
+            'THREAD_SUSPENDED_OWNER pending_binding=0 retained_until_join=1 child_bound=1 retired=1')) {
         if (!$output.Contains($marker)) { throw "Missing assertion: $marker" }
     }
     $sources | ForEach-Object { Get-FileHash "$repo/$_" -Algorithm SHA256 } |

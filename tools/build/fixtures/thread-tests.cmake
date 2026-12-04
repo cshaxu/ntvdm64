@@ -49,3 +49,7 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/thread-module.dll"
 add_custom_target(thread-lifecycle DEPENDS nt-thread-alert-fixture
   softpc-event-thread-shutdown-fixture thread-start-session-fixture
   "${CMAKE_BINARY_DIR}/thread-module.dll")
+
+fixture(physical-mapping-lifetime CL src/compat/host_context.c
+  src/compat/physical_mapping.c test/compat/physical_mapping_lifetime_test.c)
+add_dependencies(thread-lifecycle physical-mapping-lifetime)

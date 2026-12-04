@@ -30,10 +30,10 @@
 独立诊断根：build/win31-performance-recheck-20261203/budget-study。只读使用现有构建输入，链接输出、包副本、guest 和日志均独立；没有生产源码改动，不写 O:/WINNT。第一次 staging 参数不合法、第二次实际仍运行原二进制得到全零计数，均剔除；随后验证 staged manifest InputSha 与诊断输入匹配后才计入。独立 event 链接曾失败，修正路径及原 stubs 链接顺序后才运行；失败记录保留，不算实测结果。
 
 记录与可复算数据：
-- [映射调用微测](../../../build/win31-performance-recheck-20261203/budget-study/mapping-cost-summary.json)：原 physical_mapping.c + host_context.c，/O2，5 轮、每轮 100 万对调用，每场景 200 万 API 调用。包括循环和 volatile sink，不等于 guest 指令耗时。
-- [真实映射计数](../../../build/win31-performance-recheck-20261203/budget-study/guest-mapping-summary.json)：两个客体各 2 次。c0–4 为初始化/释放/Map/Unmap/Set，c5/6 为 translate/resolve，c8/9 为 owner/alias 扫描，c10/11 为命中。
-- [deadline 回放](../../../build/win31-performance-recheck-20261203/budget-study/deadline-replay.json)：取之前四个动作中实际采到的 heartbeat 时间序列；不代表候选实际调度。
-- [镜像基线](../../../build/win31-performance-recheck-20261203/budget-study/mirror-baseline.json)：九个涉及文件，对登记 XP blob 重新导出并验证 git blob hash，LF 归一化后机械 diff。机械 hunk 不是语义点位，也不是新批准。
+- [映射调用微测](../evidence/t491-inputs/win31-performance-recheck-20261203/budget-study/mapping-cost-summary.json)：原 physical_mapping.c + host_context.c，/O2，5 轮、每轮 100 万对调用，每场景 200 万 API 调用。包括循环和 volatile sink，不等于 guest 指令耗时。
+- [真实映射计数](../evidence/t491-inputs/win31-performance-recheck-20261203/budget-study/guest-mapping-summary.json)：两个客体各 2 次。c0–4 为初始化/释放/Map/Unmap/Set，c5/6 为 translate/resolve，c8/9 为 owner/alias 扫描，c10/11 为命中。
+- [deadline 回放](../evidence/t491-inputs/win31-performance-recheck-20261203/budget-study/deadline-replay.json)：取之前四个动作中实际采到的 heartbeat 时间序列；不代表候选实际调度。
+- [镜像基线](../evidence/t491-inputs/win31-performance-recheck-20261203/budget-study/mirror-baseline.json)：九个涉及文件，对登记 XP blob 重新导出并验证 git blob hash，LF 归一化后机械 diff。机械 hunk 不是语义点位，也不是新批准。
 - 事件/显示重复样本及操作级数值在文末的最终运行汇总中列出。
 
 映射微测中位成本：无 alias **8.041 ns/对**；8 alias 未命中 **17.433 ns/对**；命中最老 alias **18.312 ns/对**；命中最新 alias **13.516 ns/对**。保留 min/max，不将不同列表场景当成同工作负载的候选 A/B。
@@ -147,7 +147,7 @@ R00→S-01；R01→S-02/S-03/D-01；R02→A-01/A-02；R03→A-03；R04→S-04/A-
 |budget-event-win95-01|10141501|3607361/63|1|81.55|37.44|
 |budget-event-win95-02|12181810|4558921/70|1|97.95|47.32|
 
-[事件/显示完整汇总](../../../build/win31-performance-recheck-20261203/budget-study/event-graphics-summary.json)。四次操作标记成功、wall observer退出0、operation watcher错误日志为空。字段快照可能相差一个正在执行的操作；空取占比很高不等于CPU时间占比。
+[事件/显示完整汇总](../evidence/t491-inputs/win31-performance-recheck-20261203/budget-study/event-graphics-summary.json)。四次操作标记成功、wall observer退出0、operation watcher错误日志为空。字段快照可能相差一个正在执行的操作；空取占比很高不等于CPU时间占比。
 
 **量化敏感性预算（不是承诺或验收门槛）：**
 
@@ -163,7 +163,7 @@ R00→S-01；R01→S-02/S-03/D-01；R02→A-01/A-02；R03→A-03；R04→S-04/A-
 当前对象、事件和显示状态等正确性/结构任务，时间预算明确为0，纳入依据是具体结构或正确性收益；不是任务被否决。显示Q未证明、原版修改未获批，暂不将模式应用次数全额计入节省。定时回放的0–116.789 ms仅是service机会提前，保留设备成本和正确性门槛。
 
 
-本轮诊断清理已完成：删除 285 个临时文件，释放约 114.61 MiB；两个源包副本、诊断二进制/对象/映射文件、完整镜像源码副本和本轮截图均移除。9 个暂存 stage、q84/wp31a guest 已确认不存在，无本轮诊断镜像进程。保留小体积脚本、源差异、原始数值、身份/哈希和 [清理回执](../../../build/win31-performance-recheck-20261203/budget-study/cleanup-receipt.json)。没有写入生产源码或 O:/WINNT。
+本轮诊断清理已完成：删除 285 个临时文件，释放约 114.61 MiB；两个源包副本、诊断二进制/对象/映射文件、完整镜像源码副本和本轮截图均移除。9 个暂存 stage、q84/wp31a guest 已确认不存在，无本轮诊断镜像进程。保留小体积脚本、源差异、原始数值、身份/哈希和 [清理回执](../evidence/t491-inputs/win31-performance-recheck-20261203/budget-study/cleanup-receipt.json)。没有写入生产源码或 O:/WINNT。
 
 无 Map/Unmap/Set 的实际运行不能证明这些接口的并发正确性；S 阶段仍须用强制映射/别名与退出反例固定合同。诊断结果足以将别名索引降为条件项，不足以删除 EMS 支持。
 

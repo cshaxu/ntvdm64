@@ -1,0 +1,29 @@
+# T491 S1 first owner and mapping contracts
+
+## Question and inputs
+
+Can the admitted lifecycle work begin on an isolated current-main baseline, and do existing observers actually validate current production contracts? Base fd2a5fb84c89b0e57193278d37f987cc0ef70e56. Worktree t491-win31-performance, branch codex/t491-win31-performance. This is the first bounded test delivery, not S1 closure or a performance fix.
+
+## Procedure and observations
+
+Built `tools/build-fixtures.cmd x86 thread-lifecycle` in this worktree's own Ninja and compiler cache. No main cache, guest execution, publication or O:/WINNT access. Initial native fixture programs exited successfully but `verify-thread-start-boundary.ps1` failed because it demanded the obsolete THREAD_PRE_CCPU/unbind_before_cpu marker. The selected original exit projection and current fixture assert CPU release before unbinding. Updated the observer to demand that actual assertion; no production exit ordering changed.
+
+Added deterministic CREATE_SUSPENDED owner contract: parent detaches, count is zero, composing owner retains storage, child resumes and binds correctly, native join completes before owner disposal. This establishes the supported ownership order and the limit of count; it does not demonstrate a reachable production use-after-free. No reservation or new state was added. Actual shutdown callers still need explicit join/retirement review before direct owner mapping references are enabled.
+
+Added a B-only mapping fixture with host_context and physical_mapping providers; no session/product dependencies. Covers overlapping range precedence, update without reprioritization, uncovering the older range on unmap, exactly one alias translation, repeated explicit release, deduplicated cleanup after remap, and owner address reuse. Existing session-composed mapping fixture remains unchanged and is not reclassified as a pure B test.
+
+The repaired observer passes all four fixtures. Then all four ran three more times: 12/12 exit0. [Raw outputs, timings and binary identities](contracts.json). Process wall times include startup and cold-cache effects; they are test execution cost, not guest latency or candidate A/B. Thread fixture 257.323–631.778ms; mapping15.795–131.658ms; shutdown14.502–123.040ms; alert16.978–116.870ms.
+
+## Benefit, cost and complexity
+
+Production files changed:0. Production mirror files/points/added/deleted lines:0/0/0/0. Runtime time/space complexity, production calls and allocations unchanged; performance gain claimed:0. Proven benefit is a repaired false-failure test path plus executable lifetime boundaries needed for later changes. Mapping fixture performs five Map calls, one Unmap, two explicit releases and two owner disposals; cleanup registration remains one before disposal. The suspended case adds one native child/create/resume/join to the test only; production state/storage increase0. Contract instrumentation is outside production.
+
+## Verification and limits
+
+The targeted observer passed and all repeated runs passed. Generic full product library-build audit requires a full worker graph absent from this fresh checkout; an attempted help invocation revealed that script runs immediately and failed for missing graph. No library-boundary pass is claimed. The new mapping target's explicit sources contain only B providers and its test; source and build selection were reviewed. Build emits inherited SDK/original-header macro warnings. Full/guest performance and production failure-interleaving coverage have not been run.
+
+Admission migrated four planning documents and only their small referenced numeric evidence; no previous diagnostic packages or binaries copied. Main's working files remain untouched. Inherited documentation defects (two missing evidence index entries and one mojibake dash in copied Current history) were repaired only in this checkout.
+
+## Next bounded work
+
+Continue S-02 production create/stop/join paths and controlled bind/dispose interleavings, then S-03 initialization allocation/registration failures and source remap contracts. Do not infer safe concurrent mapping publication from these sequential fixtures. Zero-mirror state fixes require a demonstrated violated contract; original mirror fixes remain individually approved. First test delivery does not close S1 or claim the entire admission plan is complete.

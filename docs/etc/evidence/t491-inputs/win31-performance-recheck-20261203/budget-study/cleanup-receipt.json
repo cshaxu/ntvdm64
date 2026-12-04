@@ -1,0 +1,20 @@
+{
+  "own_guest_roots_absent": true,
+  "files_removed": 285,
+  "stages_verified_absent": [
+    "O:\\tmp\\nF73",
+    "O:\\tmp\\n2B1",
+    "O:\\tmp\\nE33",
+    "O:\\tmp\\n50C",
+    "O:\\tmp\\nADC",
+    "O:\\tmp\\n672",
+    "O:\\tmp\\nA9E",
+    "O:\\tmp\\nC80",
+    "O:\\tmp\\n040"
+  ],
+  "bytes_removed": 120176147.0,
+  "mode": "owned diagnostic cleanup only",
+  "protected_root": "O:/WINNT",
+  "preserved": "small scripts, source patches, raw results, manifests, source hashes, budgets",
+  "diagnostic_processes": 0
+}

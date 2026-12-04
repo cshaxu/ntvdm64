@@ -1,0 +1,56 @@
+{
+  "pairs": [
+    {
+      "run": 1,
+      "current": {
+        "iterations": 100000000,
+        "guest_instructions": 300000002,
+        "elapsed_ms": 8719,
+        "ips": 34407615
+      },
+      "memory": {
+        "iterations": 100000000,
+        "guest_instructions": 300000002,
+        "elapsed_ms": 15062,
+        "ips": 19917673
+      },
+      "memory_to_register_time": 1.7274916848262416
+    },
+    {
+      "run": 2,
+      "current": {
+        "iterations": 100000000,
+        "guest_instructions": 300000002,
+        "elapsed_ms": 8390,
+        "ips": 35756853
+      },
+      "memory": {
+        "iterations": 100000000,
+        "guest_instructions": 300000002,
+        "elapsed_ms": 14844,
+        "ips": 20210186
+      },
+      "memory_to_register_time": 1.769249106078665
+    },
+    {
+      "run": 3,
+      "current": {
+        "iterations": 100000000,
+        "guest_instructions": 300000002,
+        "elapsed_ms": 8406,
+        "ips": 35688793
+      },
+      "memory": {
+        "iterations": 100000000,
+        "guest_instructions": 300000002,
+        "elapsed_ms": 14484,
+        "ips": 20712510
+      },
+      "memory_to_register_time": 1.723054960742327
+    }
+  ],
+  "median_register_ms": 8406,
+  "median_memory_ms": 14844,
+  "median_paired_ratio": 1.7274916848262416,
+  "caveat": "opcode decode/effective address/segment checks/read-modify-write combined; not isolated host memory latency; no paging or Win95 workload"
+}

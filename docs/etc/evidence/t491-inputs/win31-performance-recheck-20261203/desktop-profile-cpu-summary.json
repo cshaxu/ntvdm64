@@ -1,0 +1,92 @@
+[
+  {
+    "run": "win31-profile01",
+    "pid": 13596,
+    "image": "console-startup-observer.exe",
+    "samples": 7,
+    "wall_s": 36.74627,
+    "cpu_s": 0.0,
+    "one_core_percent": 0.0
+  },
+  {
+    "run": "win31-profile01",
+    "pid": 26480,
+    "image": "run16.exe",
+    "samples": 7,
+    "wall_s": 36.7487199,
+    "cpu_s": 0.0,
+    "one_core_percent": 0.0
+  },
+  {
+    "run": "win31-profile01",
+    "pid": 21244,
+    "image": "ntsrv.exe",
+    "samples": 7,
+    "wall_s": 36.7511045,
+    "cpu_s": 0.0,
+    "one_core_percent": 0.0
+  },
+  {
+    "run": "win31-profile01",
+    "pid": 30692,
+    "image": "ntcon.exe",
+    "samples": 7,
+    "wall_s": 36.7492681,
+    "cpu_s": 0.046875,
+    "one_core_percent": 0.12755356071975757
+  },
+  {
+    "run": "win31-profile01",
+    "pid": 21956,
+    "image": "ntvdm.exe",
+    "samples": 7,
+    "wall_s": 36.7567408,
+    "cpu_s": 35.359375,
+    "one_core_percent": 96.19834139375055
+  },
+  {
+    "run": "win95-profile02",
+    "pid": 18020,
+    "image": "console-startup-observer.exe",
+    "samples": 7,
+    "wall_s": 37.1945684,
+    "cpu_s": 0.0,
+    "one_core_percent": 0.0
+  },
+  {
+    "run": "win95-profile02",
+    "pid": 28148,
+    "image": "run16.exe",
+    "samples": 7,
+    "wall_s": 37.2073276,
+    "cpu_s": 0.0,
+    "one_core_percent": 0.0
+  },
+  {
+    "run": "win95-profile02",
+    "pid": 30408,
+    "image": "ntsrv.exe",
+    "samples": 7,
+    "wall_s": 37.21824,
+    "cpu_s": 0.0,
+    "one_core_percent": 0.0
+  },
+  {
+    "run": "win95-profile02",
+    "pid": 15936,
+    "image": "ntcon.exe",
+    "samples": 7,
+    "wall_s": 37.2211672,
+    "cpu_s": 0.203125,
+    "one_core_percent": 0.54572442317177
+  },
+  {
+    "run": "win95-profile02",
+    "pid": 6704,
+    "image": "ntvdm.exe",
+    "samples": 7,
+    "wall_s": 37.143326,
+    "cpu_s": 33.15625,
+    "one_core_percent": 89.26570011527777
+  }
+]

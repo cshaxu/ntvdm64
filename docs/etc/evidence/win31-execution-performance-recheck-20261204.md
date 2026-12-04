@@ -10,7 +10,7 @@
 
 审查时主树 HEAD 为 a61b970777525b3ab1893a0999cd93046d240e9c。固定宿主包来自 build/private-drives/win31-b66c72ff55544e16ae3f2f84dc895b67/package；每次独立暂存并记录运行身份。核心输入 ntvdm.exe SHA256 为 789EBF321223B133EF6D47DA688487A9E1D981A216079771391A92E514BD3EDF，复核未改变。PE 代码等节与固定包一致，资源节随身份盖章不同。核心输入与后来 S3 发布相同，不将整个旧固定包宣称为最新完整发布验收。
 
-Win3.1 使用 O:/w31 的隔离副本，Standard /S，Video7 640×480×256；Win95 使用 O:/WINDOWS 隔离副本。原安装不写入。诊断程序、配置、原始输出和清理记录位于 [测量目录](../../../build/win31-performance-recheck-20261203/assessment.txt)。
+Win3.1 使用 O:/w31 的隔离副本，Standard /S，Video7 640×480×256；Win95 使用 O:/WINDOWS 隔离副本。原安装不写入。诊断程序、配置、原始输出和清理记录位于 [测量目录](t491-inputs/win31-performance-recheck-20261203/assessment.txt)。
 
 真实操作：独立 Win16 探针等 Progman 出现后再等待客体时钟 10 秒，调用 WinExec(notepad.exe)，以 FindWindow + IsWindowVisible 为终点。客体记录时钟、返回值及 HWND；独立宿主 QPC 观察开始/结束文件出现的区间。区间包含标记 I/O，轮询约 16 毫秒，不等于纯 WinExec 用时、全部控件绘制或物理输入到屏幕时延。Win31 客体时钟粒度约 55 毫秒，不能替代宿主计时。
 
@@ -29,7 +29,7 @@ Win3.1 使用 O:/w31 的隔离副本，Standard /S，Video7 640×480×256；Win9
 
 Win95 启动竞争期另三次客体时钟为 1215/1599/1763 毫秒；未做独立宿主墙钟校准，不能与上表严格求差。9 字符探针名及标记名导致的两个无效尝试保留，不计为性能超时样本。
 
-结果可复算：[稳定操作](../../../build/win31-performance-recheck-20261203/settled-app-summary.json)、[观察器对照](../../../build/win31-performance-recheck-20261203/observer-controls-summary.json)、[应用身份](../../../build/win31-performance-recheck-20261203/notepad-image-comparison.json)。
+结果可复算：[稳定操作](t491-inputs/win31-performance-recheck-20261203/settled-app-summary.json)、[观察器对照](t491-inputs/win31-performance-recheck-20261203/observer-controls-summary.json)、[应用身份](t491-inputs/win31-performance-recheck-20261203/notepad-image-comparison.json)。
 
 ## Software execution and absolute work
 
@@ -44,7 +44,7 @@ Win95 启动竞争期另三次客体时钟为 1215/1599/1763 毫秒；未做独�
 
 原生 PC 采样多次落在解释器、phyR、地址/段检查、TLS、映射和事件路径。暂停线程采样有扰动，最近符号分类亦有范围限制，不能拿样本比例当精确 CPU 成本比例。
 
-证据：[当前吞吐](../../../build/win31-performance-recheck-20261203/current-throughput-summary.json)、[配对测试](../../../build/win31-performance-recheck-20261203/paired-throughput-summary.json)、[PC 对照](../../../build/win31-performance-recheck-20261203/desktop-pc-comparison.json)、[CPU 对照](../../../build/win31-performance-recheck-20261203/desktop-profile-cpu-summary.json)。
+证据：[当前吞吐](t491-inputs/win31-performance-recheck-20261203/current-throughput-summary.json)、[配对测试](t491-inputs/win31-performance-recheck-20261203/paired-throughput-summary.json)、[PC 对照](t491-inputs/win31-performance-recheck-20261203/desktop-pc-comparison.json)、[CPU 对照](t491-inputs/win31-performance-recheck-20261203/desktop-profile-cpu-summary.json)。
 
 ## Input and display are separate costs
 

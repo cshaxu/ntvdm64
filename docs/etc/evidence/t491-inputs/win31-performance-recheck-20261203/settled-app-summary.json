@@ -1,0 +1,56 @@
+[
+  {
+    "run": "win31-steady02",
+    "guest_ms": 55,
+    "wall_lower_us": 82259,
+    "wall_upper_us": 114906,
+    "polls": 899,
+    "winexec": 3782,
+    "hwnd": 5472
+  },
+  {
+    "run": "win31-steady03",
+    "guest_ms": 55,
+    "wall_lower_us": 85630,
+    "wall_upper_us": 117854,
+    "polls": 927,
+    "winexec": 3782,
+    "hwnd": 5472
+  },
+  {
+    "run": "win31-steady04",
+    "guest_ms": 110,
+    "wall_lower_us": 85028,
+    "wall_upper_us": 116254,
+    "polls": 908,
+    "winexec": 3782,
+    "hwnd": 5472
+  },
+  {
+    "run": "win95-steady03",
+    "guest_ms": 609,
+    "wall_lower_us": 588403,
+    "wall_upper_us": 616981,
+    "polls": 1690,
+    "winexec": 8999,
+    "hwnd": 296
+  },
+  {
+    "run": "win95-steady04",
+    "guest_ms": 497,
+    "wall_lower_us": 481868,
+    "wall_upper_us": 516320,
+    "polls": 1650,
+    "winexec": 8967,
+    "hwnd": 296
+  },
+  {
+    "run": "win95-steady05",
+    "guest_ms": 441,
+    "wall_lower_us": 466464,
+    "wall_upper_us": 499651,
+    "polls": 1631,
+    "winexec": 8959,
+    "hwnd": 296
+  }
+]

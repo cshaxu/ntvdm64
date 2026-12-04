@@ -1,0 +1,14 @@
+[
+  {
+    "path": "O:/w31/NOTEPAD.EXE",
+    "bytes": 32736,
+    "signature": "NE",
+    "sha256": "250a4a99fa40e775121d3e5b30f2a9ec7f2be48748efb2937a1d16e5e79e8de3"
+  },
+  {
+    "path": "O:/WINDOWS/NOTEPAD.EXE",
+    "bytes": 34816,
+    "signature": "PE",
+    "sha256": "cf2d882d6ec84bb4f9e6475d3b3674e4a480153ff3d34caab617f1a799a45ad0"
+  }
+]
