@@ -1,5 +1,9 @@
 # Generic REG and WINPATH validation
 
+This is the historical candidate record. Its REG, WINPATH and manifest hashes
+are superseded by the final P27 publication and checks in
+[P27 package and tool reconciliation](t485-s27/p27-package-tools.md).
+
 Owner request: generic paginated registry enumeration, batched value updates,
 and Windows 3.0/3.1/3.2 and Windows 95 path migration. The implementation is
 offline and writes candidates; no guest kernel or original media is patched.
@@ -81,6 +85,6 @@ artifacts. Its drivers, other utilities, metadata and corresponding hashes
 were compared with the concurrently published release; only REG.EXE and
 WINPATH.EXE differed. To avoid rewriting another session's driver files
 during its guest tests, only those two images and the generated manifest
-were installed. Release hashes match the candidate identities above;
-addon-manifest.json SHA-256 is
+were installed. At that time, release hashes matched the candidate identities
+above and addon-manifest.json SHA-256 was
 `E56CB44CF8FBFD6327BAB5D1E9A2C7EBE3D1927683E59CE80BD3683C154214E3`.

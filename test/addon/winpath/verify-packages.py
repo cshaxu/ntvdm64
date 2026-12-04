@@ -9,6 +9,7 @@ import os
 parser=argparse.ArgumentParser()
 parser.add_argument('--addon-root',required=True)
 parser.add_argument('--win31-fixture',required=True)
+parser.add_argument('--win30-fixture')
 parser.add_argument('--win95-source',required=True)
 parser.add_argument('--out',required=True)
 args=parser.parse_args()
@@ -17,17 +18,18 @@ out=pathlib.Path(args.out).resolve()
 assert out.is_relative_to(repo/'build') and not out.exists(), 'Fresh build-owned output required'
 addon=pathlib.Path(args.addon_root).resolve()
 out.mkdir(parents=True)
-for version in ('31','95'):
- package=out/('package'+version)/'tools'/('win'+version+'-path')
+for version in ('30','31','32','95'):
+ package=out/('package'+version)/'tools'/'win-path'
  package.mkdir(parents=True)
  release=package.parents[1]/'assets'/'release';release.mkdir(parents=True)
  for name in ('APPLY.CMD','UNAPPLY.CMD'):
-  shutil.copy2(repo/'tools'/('win'+version+'-path')/name,package/name)
+  shutil.copy2(repo/'tools'/'win-path'/name,package/name)
  for name in ('winpath.exe','ini.exe','pif.exe','grp.exe','lnk.exe','reg.exe'):
   shutil.copy2(addon/name,release/name)
  root=out/('w'+version)
- if version=='31':
-  shutil.copytree(pathlib.Path(args.win31_fixture),root)
+ if version!='95':
+  fixture=args.win30_fixture if version=='30' and args.win30_fixture else args.win31_fixture
+  shutil.copytree(pathlib.Path(fixture),root)
  else:
   root.mkdir()
   for name in ('SYSTEM.DAT','USER.DAT'):
@@ -52,10 +54,17 @@ for version in ('31','95'):
                   bytes.fromhex(row[5]).lower().startswith(system_root.lower()+b'\\'))
  before={p.relative_to(root):hashlib.sha256(p.read_bytes()).digest() for p in root.rglob('*') if p.is_file()}
  def run(name,*options):
-  return subprocess.run(['cmd','/d','/c',str(package/name),str(root),*options],capture_output=True)
+  return subprocess.run(['cmd','/d','/c',str(package/name),version,str(root),*options],capture_output=True)
+ assert subprocess.run(['cmd','/d','/c',str(package/'APPLY.CMD'),'98',str(root)],capture_output=True).returncode!=0
  assert run('APPLY.CMD','1252','extra').returncode!=0
- apply=run('APPLY.CMD','1252');assert apply.returncode==0,(apply.stdout,apply.stderr)
+ if version=='30':
+  apply=subprocess.run(['cmd','/d','/c',str(package/'APPLY.CMD'),'30'],input=(str(root)+'\r\n').encode(),capture_output=True)
+ else:apply=run('APPLY.CMD','1252')
+ assert apply.returncode==0,(apply.stdout,apply.stderr)
  assert (root/'.WINPATH'/'JOURNAL').is_file()
+ wrong='31' if version!='31' else '30'
+ wrong_undo=subprocess.run(['cmd','/d','/c',str(package/'UNAPPLY.CMD'),wrong,str(root)],capture_output=True)
+ assert wrong_undo.returncode!=0 and (root/'.WINPATH'/'JOURNAL').is_file()
  if version=='95':
   system_rows=registry_rows(root/'SYSTEM.DAT')
   migrated=next(bytes.fromhex(row[5]).rstrip(b'\0') for row in system_rows

@@ -10,7 +10,7 @@ function Snapshot {
  $files=@{};Get-ChildItem -LiteralPath $root -File -Recurse | Where-Object {$_.FullName -notmatch '(?i)\\\.WINPATH\\'} | ForEach-Object {$files[$_.FullName.Substring($root.Length)]=(Get-FileHash -LiteralPath $_.FullName).Hash};return $files
 }
 function Invoke-Package($script) {
- & cmd.exe /d /c "`"$script`" `"$root`"" | Out-Null
+ & cmd.exe /d /c "`"$script`" 31 `"$root`"" | Out-Null
  return $LASTEXITCODE
 }
 $before=Snapshot

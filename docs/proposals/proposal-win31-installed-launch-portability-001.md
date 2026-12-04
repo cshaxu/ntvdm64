@@ -8,7 +8,7 @@ is deliberately split into two tools:
 
 - `win31-launch` owns only the installation-local compatibility `PATCH`,
   accepted add-ons/recoverable images, and explicit `WINSTD`/`WIN386` profiles.
-- `win31-path` owns discovery and repair of relocatable Win3.1 system-path
+- `win-path` owns discovery and repair of relocatable Win3.1 system-path
   references.
 
 ## Product boundary
@@ -35,7 +35,7 @@ Setup pass; a Setup repair cannot be silently folded into this tool.
    `SYSTEM\MOUSE.DRV`; `PATCH386.EXE` performs only the two checked
    binary transformations.  Generic `PIF.EXE`, `HASH.EXE`, and `MOUSE30.DRV`
    are consumed from `assets/release`, never duplicated in the tool directory.
-4. `win31-path` repairs only configuration and Program Manager references that demonstrably
+4. `win-path` repairs only configuration and Program Manager references that demonstrably
    name an object in the selected tree.  It parses supported `PMCC` group-item
    executable-path fields rather than doing raw binary replacement, preserves
    unrelated user configuration, stores adjacent `.BAK` files only for changed

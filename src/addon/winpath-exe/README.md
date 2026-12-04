@@ -25,6 +25,6 @@ isolated owned copies.
 The 30, 31 and 32 selectors share the existing Windows 3.x INI/Program Manager
 path discovery and REG.DAT handling; 95 retains its separate registry path.
 The journal records the selected version for the matching undo operation.
-`tools/win31-path` continues to select 31 explicitly; `tools/win95-path`
-selects 95. The additional 30/32 command-line selectors do not change those
-package defaults or establish installation/boot acceptance for those versions.
+`tools/win-path` accepts the version explicitly. The additional 30/32
+command-line selectors do not establish installation/boot acceptance for
+those versions.

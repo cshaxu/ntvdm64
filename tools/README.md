@@ -11,10 +11,9 @@ are provenance-bound inputs, not project-generated release copies.
 | Directory | Responsibility |
 | --- | --- |
 | opennt | Retained original tools requested by the owner. |
-| win31-path | Discover and reversibly repair installed Win3.1 paths. |
+| win-path | Discover and reversibly repair installed Windows 3.x and Windows 95 paths. |
 | win31-setup | Prepare a recoverable media copy and generate launch profiles. |
 | win95-launch | Offline Win95 preparation and journaled restoration. |
-| win95-path | Offline Win95 path migration and restoration. |
 | win101-setup | Win1.01 media-copy preparation and launch profiles. |
 | win203-setup | Win2.03 media-copy preparation and launch profiles. |
 | win30-setup | Win3.0 media-copy preparation and three-mode launch profiles. |
