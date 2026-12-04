@@ -1,0 +1,18 @@
+{
+  "testsDisposition": "Explicit owner waiver; no runtime acceptance claim",
+  "sourceSha256": "AF10CE50825B846FF0F7667A17A1A318DEDF8AF03664C084A7B2947AC1CBA3D3",
+  "task": "T490 S7 P1",
+  "testsRun": false,
+  "binarySha256": "BDB5FAA2A97BA543E8179F799BC21900279F8BBE9DDCC1B6F0C7B3C0F9E160AC",
+  "publicationExit": 0,
+  "publication": "assets/release/ntvdm64.386",
+  "hostComponentsChanged": 0,
+  "baseline": "7fe229cf9",
+  "mirrorDelta": {
+    "files": 0,
+    "points": 0,
+    "lines": 0
+  },
+  "otherAddonImagesUnchanged": 19,
+  "buildExit": 0
+}

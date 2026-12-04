@@ -2,10 +2,20 @@
 
 ## Current Work
 
-**No active M/T/S packet.** Main T490 S6 is closed.
+**No active M/T/S packet.** Main T490 S7 is closed.
 T490 remains open. The independent S5 Setup workflow remains separate and is
 not accepted or closed by this CAB-only delivery.
 
+## S7 Closure Record
+
+Owner-directed NTVDM64 addon cursor hiding/restoration during text capture
+and apply. Source audit and canonical cached addon build/publication passed.
+Only NTVDM64.386 and its addon manifest entry changed;19 other addons unchanged.
+No tests run by explicit owner instruction; no new runtime acceptance claimed.
+No mirror, original guest or thirteen-host-component change. Mirror delta0.
+[Review](../etc/evidence/t490-s7/review.md) and
+[receipt](../etc/evidence/t490-s7/result.json). The containing commit records
+this delivery; unrelated performance plans remain owned by their session.
 ## S6 Closure Record
 
 Owner-directed generic CAB import from the neighboring uncommitted S5 inputs.
@@ -84,6 +94,10 @@ unequal;1747points32654lines (26376 removed+6278 added). Delta+25points/+61lines
 across13 mirrors; all current points remain in the remaining-diff register.
 
 ## Latest Delivery
+
+T490 S7 P1: NTVDM64 addon cursor preservation; built and published, tests
+explicitly waived by owner. [Receipt](../etc/evidence/t490-s7/result.json).
+
 
 T490 S6 P1 publishes CAB.EXE only, with targeted addon acceptance. Host runtime
 identity remains unchanged. [Receipt](../etc/evidence/t490-s6/result.json).

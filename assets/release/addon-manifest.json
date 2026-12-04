@@ -70,15 +70,13 @@
 {
   "acceptance" : "candidate",
   "architecture" : "i386-protected-mode",
-  "evidence" : "docs/etc/evidence/m0-t481-s8-mouse.md",
   "file" : "ntvdm64.386",
   "id" : "ntvdm64",
   "kind" : "static-vxd",
   "source" : "src/addon/ntvdm64-386/ntvdm64.asm",
-  "sourceSha256" : "B8B37812839D0652A1D87709315D76459F05FAE860779A0A99F20911FBA22643",
-  "verifiedScope" : "S8 manual-test candidate: Win3.1 EDIT.EXE and EDIT.COM full-screen pointer frames observed; dual-editor normal exit passed without switching. Switch-back input and exit automation and Win95 regression are unverified."
+  "sourceSha256" : "AF10CE50825B846FF0F7667A17A1A318DEDF8AF03664C084A7B2947AC1CBA3D3"
 ,
-"sha256":"A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB"}
+"sha256":"BDB5FAA2A97BA543E8179F799BC21900279F8BBE9DDCC1B6F0C7B3C0F9E160AC"}
 ,
 {
   "acceptance" : "candidate",
