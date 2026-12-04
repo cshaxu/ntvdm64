@@ -15,7 +15,9 @@ guest, mirrors and13 host components unchanged. Addon build/publication passed.
 Final isolated Win31 windowed editors passed read/write/save/close and ordinary
 mouse movement; finite samples show visible caret after movement. The previous
 persistent loss was not stably reproduced, so exact owner-case acceptance
-remains pending. No Full. Published release and all four authorized PATCH
+remains pending. Same-binary frontend-input follow-up also passed; timestamped
+post-movement frames prove caret visibility through the frontend sink. No Full.
+Published release and all four authorized PATCH
 locations share SHA256 AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2.
 [Repair](../etc/evidence/t490-s7/cursor-repair.md) and
 [receipt](../etc/evidence/t490-s7/cursor-result.json). P2 was temporary fallback,

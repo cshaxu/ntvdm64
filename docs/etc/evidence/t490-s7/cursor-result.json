@@ -51,5 +51,47 @@
   "publicationExit": 0,
   "baseline": "682fa51f6",
   "sourceSha256": "A9FD9EBCF1E783F45A9E60AE48922FD6DB9F66EAEAC317E4EFE42347E44CBCA8",
-  "task": "T490 S7 P3"
+  "task": "T490 S7 P3",
+  "frontendFollowup": {
+    "exit": 0,
+    "entry": "private frontend production input sink",
+    "inputReceipt": "frontend=35668 thread=16472 sink-accepted=1 dx=16 dy=0 buttons=0",
+    "afterMovement": [
+      {
+        "frame": "66",
+        "secondsAfterInput": 0.3262322,
+        "caretVisible": true
+      },
+      {
+        "frame": "67",
+        "secondsAfterInput": 0.7954249,
+        "caretVisible": false
+      },
+      {
+        "frame": "68",
+        "secondsAfterInput": 1.2634803,
+        "caretVisible": true
+      },
+      {
+        "frame": "69",
+        "secondsAfterInput": 1.7346533,
+        "caretVisible": true
+      },
+      {
+        "frame": "70",
+        "secondsAfterInput": 2.2032585,
+        "caretVisible": false
+      },
+      {
+        "frame": "71",
+        "secondsAfterInput": 2.7098502,
+        "caretVisible": false
+      }
+    ],
+    "editors": "read/write/save/close passed",
+    "sourceInstallUnchanged": true,
+    "binaryUnchanged": true,
+    "fullRun": false,
+    "limitation": "Synthetic delivery through real frontend sink; physical Raw Input not claimed"
+  }
 }

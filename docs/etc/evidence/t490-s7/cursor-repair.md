@@ -58,3 +58,18 @@ These are focused diagnosis/repair checks, not Full or physical Raw Input /
 normal Windows shutdown acceptance. P1's owner no-test delivery was historical;
 the subsequent correctness investigation does not retroactively change it.
 Final manual verification of the owner's exact interaction remains explicit.
+
+## Published-binary frontend-input follow-up
+
+No source or binary changed. The same final driver additionally passed the
+existing editor flow with the private frontend input sink, instead of guest
+USER.mouse_event. First movement receipt: sink-accepted=1 dx=16 dy=0 buttons=0.
+Timestamp-aligned frames66,68,69 show the insertion caret at0.33,1.26,1.73seconds
+AFTER that input. Intervening off samples are retained, not discarded; the
+sequence is consistent with blinking rather than persistent disappearance.
+Both editors read/write/save/close passed; original installation unchanged.
+Logs and all samples: build/t490-s7/cursor-investigation/movement-frontend,
+frontend-after-movement.json and frontend.stdout. No Full rerun. This proves
+the production frontend sink path for this movement; physical Raw Input and
+all possible owner interactions are not claimed. Manual acceptance remains
+pending and the outstanding owner question is not repeated.
