@@ -46,3 +46,9 @@ set_property(TARGET software-video-publisher_objects PROPERTY COMPILE_OPTIONS
 # Exact publisher with a counted native signal boundary and controlled drain.
 fixture(publication-dirty-epoch CL test/observation/publication_dirty_epoch_fixture.c)
 set_property(TARGET publication-dirty-epoch_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W3 /O2)
+
+ntvdm_function_body(timer_service "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_timer.c" "host_timer_event")
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/timer_service_exact.h" CONTENT "${timer_service}\n" @ONLY)
+fixture(timer-service-order CL test/observation/timer_service_order_fixture.c)
+set_property(TARGET timer-service-order_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX /O2)
+target_include_directories(timer-service-order_objects PRIVATE "${CMAKE_BINARY_DIR}")

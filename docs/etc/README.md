@@ -3274,3 +3274,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 
 - [T490 S19 LFN time necessity review](evidence/t490-s19/review.md).
 - [T491 publication notification coalescing](evidence/t491-s1/publication-coalescing.md) — zero-mirror publisher state and work reduction.
+
+- [T491 timer service ownership](evidence/t491-s1/timer-service-contract.md) — original consumer order and cadence disposition.
