@@ -23,6 +23,9 @@ int mvdm_command_native_child_capture_host_command(const char *command,
 const ULONG *mvdm_command_native_child_std_handles(void);
 const char *mvdm_command_native_child_command(void);
 const char *mvdm_command_native_child_environment(void);
+const char *mvdm_command_native_child_directory(void);
+int mvdm_command_native_child_prepare_launch(void);
+char *mvdm_command_native_child_host_command(void);
 int mvdm_command_native_child_replace_command(const char *command);
 /* Shared original cmdExec/cmdExecComspec32 host COMSPEC preparation.
  * NULL tail selects the executable alone; otherwise append the /c tail. */

@@ -13,6 +13,7 @@
 #define mvdm_command_native_child_replace_command compat_command_current_services()->replace_command
 #define mvdm_command_native_child_select_command_service compat_command_current_services()->select_service
 #define mvdm_command_native_child_finish compat_command_current_services()->finish
+#define mvdm_command_native_child_prepare_launch compat_command_current_services()->prepare_launch
 #define mvdm_command_native_child_abort compat_command_current_services()->finish
 
 #endif

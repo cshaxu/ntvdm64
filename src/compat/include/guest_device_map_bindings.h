@@ -1,0 +1,5 @@
+#ifndef COMPAT_GUEST_DEVICE_MAP_BINDINGS_H
+#define COMPAT_GUEST_DEVICE_MAP_BINDINGS_H
+#include "guest_device_map.h"
+#define NtQueryInformationProcess compat_guest_query_process_information
+#endif

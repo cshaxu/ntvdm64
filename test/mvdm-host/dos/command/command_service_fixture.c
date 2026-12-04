@@ -1,7 +1,8 @@
 /* Actual product dispatcher object; sentinel handlers prove routing only. */
 #include <stdio.h>
-static unsigned selected, calls;
+static unsigned selected, calls, carry;
 extern int CmdDispatch(unsigned long);
+void setCF(unsigned value) { carry=value; }
 void cmdExitVDM(void) { selected=0; ++calls; }
 void cmdGetNextCmd(void) { selected=1; ++calls; }
 void cmdComSpec(void) { selected=2; ++calls; }
@@ -23,9 +24,14 @@ int main(void)
 {
     unsigned i;
     for (i=0;i<17;++i) {
-        selected=99;calls=0;
-        if (!CmdDispatch(i) || selected!=i || calls!=1) return 1;
+        selected=99;calls=0;carry=0;
+        if (!CmdDispatch(i) || selected!=i || calls!=1 || carry) return 1;
     }
     puts("COMMAND_ORIGINAL_OBJECT_17_ROUTES_OK");
+    for (i=17;i<=30;++i) {
+        selected=99;calls=0;carry=0;
+        if (!CmdDispatch(i) || selected!=99 || calls || carry!=1) return 2;
+    }
+    puts("COMMAND_XP_UNIMPLEMENTED_ROUTES_SET_CARRY_OK");
     return 0;
 }

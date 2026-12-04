@@ -2,7 +2,8 @@
 
 ## Status and owner request
 
-This is a queue-tail, unnumbered candidate T.  It preserves the result of the
+This is an unnumbered candidate T; [Queue](../states/QUEUE.md) owns its order.
+It preserves the result of the
 paused `M0 T440` investigation rather than treating partial optimizations as a
 solution.  Its purpose is to identify the actual reason that an installed
 Windows 3.1 Standard desktop remains visibly sluggish while the read-only

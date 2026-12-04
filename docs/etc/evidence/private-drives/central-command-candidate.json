@@ -1,0 +1,30 @@
+{
+  "state": "owner-approved-applied",
+  "files": [
+    {
+      "path": "src/mvdm-host/dos/command/cmdredir.c",
+      "sha256": "a17c7c224283514190744e1263fcfe580eb205702f95fdf978aad7a599304815",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "src/mvdm-host/dos/command/cmdenv.c",
+      "sha256": "adaa00db401c4542bd83e937a0cb967283b763132202ef1752431cbce43a8ead",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "src/mvdm-host/dos/command/cmdconf.c",
+      "sha256": "20df50994c912dc69bf50e4cf76d2e04cd5e1140090f64dbef3f2838551b03cc",
+      "additions": 4,
+      "deletions": 3
+    }
+  ],
+  "patch_sha256": "811d2b22e9a4140356e96d974ef64b6d1cb8f4191568961b693279221df86304",
+  "approval": "Owner explicitly approves the three-file patch and similar single-digit point/line changes.",
+  "applied_sha256": {
+    "src/mvdm-host/dos/command/cmdredir.c": "477cac6aee901711c286d4a7afc323faacf1117a91c44590c13d6d64eeb731e3",
+    "src/mvdm-host/dos/command/cmdenv.c": "a8505de6712965f314542e3005936107cbf5b82aab74ddb4a1d7a76c6515d8d2",
+    "src/mvdm-host/dos/command/cmdconf.c": "bdf0ecb9fd3ce109d66dbce6cb1bc6d3858ee1cd3a510e203acc32b18bce7bc9"
+  }
+}

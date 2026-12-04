@@ -1,0 +1,146 @@
+{
+  "scope": "T486 S3 independent one-volume/one-disk addon prototype; local-only",
+  "hostCoreChanges": 0,
+  "mirrorChanges": 0,
+  "runtime": "Existing diagnostic runtime6; no rebuilt or republished host components",
+  "sourceHashes": {
+    "fat-addon.c": "487712de24192a03ec128c1c2af35f61710779d9fe4d8a88500d7262ff67fda9",
+    "int13-addon.asm": "eed904c49c04eff3bd6fcd5ae3734382cde329442468938bd08fd5a3475165da",
+    "fat-addon-contract.c": "8d3cb3ac0280179bb3180f3d8c04625e40179ef7143e1005665708b34c5c0b94",
+    "build-fat-addon.cmd": "86c37a7c72de6a3eb222bc11166d14a899ea84bd9f5a5fcd03eedb73fd406224",
+    "multivol-dos.asm": "17a5ba1e5abdbf14842b9164d72bb43004ec6d493c34d5defe7f4873547511ad",
+    "multivol-win.asm": "6a832659c6c554fbf4b89afd2d3c9a4be024a2aff487e83eed15dea8a9700282",
+    "multivol-win-actions.inc": "e9bad3470ff34353b632f0f74186e0e5238db8dfb226ae58944f7aa4118d4d03",
+    "multivol-win-data.inc": "ebb15f16d3fab7f63d8c16004d4cb452cad7717893d69b4a9857f8d94c1afbc4",
+    "run-multivol.ps1": "2aa0d788966fb213dc3733c62721b4e939f6e903bd0766aed74713105e26bebb",
+    "run-dos.ps1": "ef7284cd1e9c611113aa4a106d65e1208c61413706fdd6dcc82c976260f8b73b"
+  },
+  "native": {
+    "exit": 0,
+    "pid": 16236,
+    "root": "build\\private-drives\\fat-check-e0efcd6f87a540a7b36f611e02419649"
+  },
+  "cases": {
+    "dos": {
+      "directory": "build/private-drives/multivol-c488ddb55b384e0a886fbcb28fdfbded",
+      "result": {
+        "passed": true,
+        "windows95": false,
+        "out": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\multivol-c488ddb55b384e0a886fbcb28fdfbded",
+        "hostCoreChanged": false,
+        "normalExit": false,
+        "isolated": true,
+        "guestChecksPassed": true
+      },
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      },
+      "inputs": [
+        {
+          "sha256": "F7D8B8854FB3E1D543BE2D2977DD8A74B0027A12E17F6B4182D67CA9CBE4AFDE",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/I13ADD.COM"
+        },
+        {
+          "sha256": "0DF2064E1A095AF1477569C9F13E82CD41AA6DF5E887DE785E43C2BDB9DB12F2",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.DLL"
+        },
+        {
+          "sha256": "9115AD29C12303F172B1B2F36BABBBC9B77A3429FA5F354BA2FC1B9BECFA3002",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/MULTIDOS.COM"
+        }
+      ],
+      "privateBoot": {
+        "C": {
+          "sha256": "bd9820e43a0a7d6d790ec99917fddac2fa1d5a2fbcd5e56c091359bc9f360741",
+          "bytes": 1024,
+          "mbrByte0": 67,
+          "vbrOemByte0": 67
+        },
+        "D": {
+          "sha256": "118a88b7c32b660a349c38c8778fa34b9d3bf5be38eefa61269ed576885615d2",
+          "bytes": 1024,
+          "mbrByte0": 68,
+          "vbrOemByte0": 68
+        }
+      },
+      "successfulBootWrites": 4,
+      "logSha256": "018b84f2bd2d7cd49be9166f39a25eb6d2d733a32dd07b28895510519387f3c1",
+      "dosWitness": "DOS C=80 D=81 FILE=FAT BOOT=PRIVATE UNKNOWN=DENIED"
+    },
+    "win95": {
+      "directory": "build/private-drives/multivol-0ea1be4c28184a5ba9b359127298e5ab",
+      "result": {
+        "passed": true,
+        "windows95": true,
+        "out": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\multivol-0ea1be4c28184a5ba9b359127298e5ab",
+        "hostCoreChanged": false,
+        "normalExit": false,
+        "isolated": true,
+        "guestChecksPassed": true
+      },
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      },
+      "inputs": [
+        {
+          "sha256": "F7D8B8854FB3E1D543BE2D2977DD8A74B0027A12E17F6B4182D67CA9CBE4AFDE",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/I13ADD.COM"
+        },
+        {
+          "sha256": "0DF2064E1A095AF1477569C9F13E82CD41AA6DF5E887DE785E43C2BDB9DB12F2",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.DLL"
+        },
+        {
+          "sha256": "32AFEE9DC3469B04716E89D2DB9621CB062B4A9458C4A0F7EB01171EC93E20D8",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/MULTIWIN.COM"
+        }
+      ],
+      "privateBoot": {
+        "C": {
+          "sha256": "708e8f073b06b7704519e03496e14ef139fc97cf12a0b6ec7428dbf911586fa1",
+          "bytes": 1024,
+          "mbrByte0": 67,
+          "vbrOemByte0": 97
+        },
+        "D": {
+          "sha256": "d9e5cca4eaee698bfe3fa8700d421f9b46571a1e35d40d27b6da0cd3af665d24",
+          "bytes": 1024,
+          "mbrByte0": 68,
+          "vbrOemByte0": 98
+        }
+      },
+      "successfulBootWrites": 8,
+      "logSha256": "3558a5f63e623cc4521927f07eec6513fcd575111d18ed9cd299e5700d85a671",
+      "dosWitness": "DOS C=80 D=81 FILE=FAT BOOT=PRIVATE UNKNOWN=DENIED",
+      "pmWitness": "WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE",
+      "pmProbeSha256": "7b2711b9a3b1f04b595f2d770f01a38befc4b1122728256de94477fb96b520c8",
+      "knownSerialDialogs": [
+        "ignore-dialog=0000000002100442 owner=30688\ncontrol=106 text=\nNTVDM observation\ncontrol=104 text=The system cannot open COM1 port requested by the application.\ncontrol=100 text=&Terminate\ncontrol=101 text=&Retry\ncontrol=102 text=&Ignore\ncontrol=108 text=OK",
+        "ignore-dialog=00000000034A0A4E owner=30688\ncontrol=106 text=\nNTVDM observation\ncontrol=104 text=The system cannot open COM2 port requested by the application.\ncontrol=100 text=&Terminate\ncontrol=101 text=&Retry\ncontrol=102 text=&Ignore\ncontrol=108 text=OK",
+        "ignore-dialog=00000000036A09B0 owner=30688\ncontrol=106 text=\nNTVDM observation\ncontrol=104 text=The system cannot open COM4 port requested by the application.\ncontrol=100 text=&Terminate\ncontrol=101 text=&Retry\ncontrol=102 text=&Ignore\ncontrol=108 text=OK"
+      ]
+    }
+  },
+  "retainedFailures": [
+    "Initial compiler signed/unsigned warnings fixed before successful builds.",
+    "Initial native test stored metadata inside enumerated FAT root; moved sidecars outside volume before passing.",
+    "Two preparation attempts failed before guest launch due to Get-FileHash module resolution; replaced with existing isolated SHA helper.",
+    "DOS case multivol-a889acb18bef495a9be706eb3d8146ac completed all guest checks but timed out waiting for launcher exit; final runner separates guest boundary success from normal exit."
+  ],
+  "limits": [
+    "No fresh Setup to D acceptance.",
+    "No native IOS/VxD or EDD path acceptance.",
+    "Only isolated mapped C/D guest runs; native C/F selector control. Unmapped real-volume roots and A/B semantics unverified.",
+    "Existing FAT mutation/growth/reclaim and boot reload limitations remain.",
+    "Private boot writes persist/read back; normal exit and BIOS boot are not claimed."
+  ],
+  "postTestFormatting": "DOS/Win16 wrapper assembly sources normalized to LF; all three probes reassembled and fc /b matched the tested inputs exactly.",
+  "checks": {
+    "documentationGovernance": "passed",
+    "relativeLinks": "passed",
+    "diffWhitespace": "passed",
+    "productionAndAssetsDiff": "empty"
+  }
+}

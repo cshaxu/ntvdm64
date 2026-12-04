@@ -3,6 +3,12 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+/* Inject the directory-selection dependency; this fixture verifies the creator
+ * and handle contract, not cmdenv's production TEMP/system-root policy. */
+static DWORD cmdGetTempPathConfig(DWORD capacity, LPSTR output)
+{
+    return GetTempPathA(capacity, output);
+}
 #include "cmd-temp-body.inc"
 #define CHECK(x) do{if(!(x)){printf("CMD_TEMP_FAIL line=%d error=%lu\n",__LINE__,GetLastError());return 1;}}while(0)
 int main(void)
@@ -20,5 +26,5 @@ int main(void)
  CHECK(second!=INVALID_HANDLE_VALUE);
  CHECK(ReadFile(second,buffer,3,&bytes,NULL)&&bytes==3&&!memcmp(buffer,"abc",3));
  CHECK(CloseHandle(second)&&CloseHandle(file));CHECK(DeleteFileA(path));free(path);
- CHECK(RemoveDirectoryA(directory));puts("CMD_ORIGINAL_TEMP_PATH_INHERIT_SHARED_RW_CLEANUP_OK");return 0;
+ CHECK(RemoveDirectoryA(directory));puts("CMD_ORIGINAL_TEMP_CREATOR_INJECTED_DIRECTORY_INHERIT_SHARED_RW_CLEANUP_OK");return 0;
 }

@@ -319,6 +319,10 @@ static DWORD interactive_input(mvdm_vm_executor *executor, uint32_t vm, uint64_t
         line = "command /c cmd /c mem\rexit\r";
     if (GetEnvironmentVariableW(L"MVDM_NESTED_REDIRECT", NULL, 0))
         line = "command /c cmd /c mem > result.txt\recho %ROLE%>> result.txt\rtype result.txt | find \"bytes total\"\rexit\r";
+    if (GetEnvironmentVariableW(L"MVDM_NESTED_MAP", NULL, 0))
+        line = "command /c nestchk %ROLE%\recho NESTED-RC=%ERRORLEVEL%\rexit\r";
+    if (GetEnvironmentVariableW(L"MVDM_NESTED_MAP_DIRECT", NULL, 0))
+        line = "nestchk %ROLE%\recho NESTED-RC=%ERRORLEVEL%\rexit\r";
     for (i = 0; line[i]; ++i) {
         KEY_EVENT_RECORD key = {0};
         DWORD error;

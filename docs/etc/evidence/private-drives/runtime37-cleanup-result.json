@@ -1,0 +1,945 @@
+{
+  "task": "M0 T486 S2",
+  "base": "9ca44de80",
+  "checkedUtc": "2026-12-03T08:17:53.3930404Z",
+  "package": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+  "scope": "Independent drive-mapping worktree; no main integration or shared installation change",
+  "codeDelta": {
+    "testFiles": 1,
+    "net": -15,
+    "mirrorFiles": 0,
+    "productionFiles": 9,
+    "added": 100,
+    "deleted": 115
+  },
+  "sourceInventory": [
+    {
+      "path": "src/compat/guest_drives.c",
+      "sha256": "1E20A9B23BB8103FE02C83AABFECEB0F07A150C4E67B693F53FA532B7A31EEC8"
+    },
+    {
+      "path": "src/compat/guest_files.c",
+      "sha256": "6BE073851352203935D63FE47F9FE81248AEF1A42997719B0FE428E712288D72"
+    },
+    {
+      "path": "src/compat/guest_fs.c",
+      "sha256": "8498D42C9BD802E9061ADF834D40AF4CBB3F7407099840C2D1AFFABC5B792974"
+    },
+    {
+      "path": "src/compat/guest_oem.c",
+      "sha256": "E7FFA81CD8D26680F850BE9C3638575AC78E6FAF704566DA9F85500A59C384C6"
+    },
+    {
+      "path": "src/compat/include/guest_drives.h",
+      "sha256": "1A562C89217BD0215520DDB130B2AAC412684E0BB4A10845DEAED37D30F55581"
+    },
+    {
+      "path": "src/compat/include/guest_files.h",
+      "sha256": "01BB0215E2AE20F91808EC9E0FD5DDA7FB6F8EF7C267CA9EBBDF232C55368664"
+    },
+    {
+      "path": "src/compat/include/guest_fs.h",
+      "sha256": "D1E59A2F54DC89A5D3789290D8237A53AD19E8E5E184435965612664F538912F"
+    },
+    {
+      "path": "src/compat/include/guest_oem.h",
+      "sha256": "66FB2DA3762502C18B1A45919CE7DF4433320155CB373E7B621AB780CEADBA78"
+    },
+    {
+      "path": "src/ntvdm-exe/softpc/mvdm_standalone_worker.c",
+      "sha256": "38716C88A33231F8AA6BD54FF7B2DDAB814B852A7FBA3D856FD917F8FFF50640"
+    }
+  ],
+  "components": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "D330B0AD557A68B231098DA3F4D9A4CFE6EC5C4FE79B221F58D11F63972B7ACA",
+      "Machine": 332,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "C1DFDF31A37A9DC5875255B3B6A86D1431D0BDFD436CC522BBB1C27CD4775741"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "6A056B66B467E828B9BD5F687E46B35E2BA476EE23501DEADE06C9E158DCFFBF",
+      "Machine": 332,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "7299F0B7F2103253B89E8B28072B38770B563FEFF4044D3B898C094FF9543C8F"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "33B54E8C4B9F5945E59720F1F76C698A4367F20EFA226AD66D278E1943326A2A",
+      "Machine": 332,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "199D05ED2EA6343DB8D4E8F7F1BF36695409326A9D0470DB00319E33DFFE95D6"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "AE6DCEC52B8C492404E9576726E49CD8DDDCEFAB81E6869DD084870D91149B0B",
+      "Machine": 34404,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "CDAF4CFF55B02C2297A353FA7D7D01D17B7D335383D4B02DE44AEEB2F045AEFB"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "2A1808FAD26D60A0F2430E61B5E1C4B60C1CC353EAAF185E32E558EA83F1D916",
+      "Machine": 34404,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "AA1B2C32716327DE620C404503830E9E92FEA7632C0AA325848D9781C92DB100"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "37F0F425D0FE3103DFD7825A124E41AACCC5FA51D66CAAD12497AC4D92E722C5",
+      "Machine": 34404,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "88DA31641EB4389EC01F753DE4D0B8CBD753E4BAC298BE3D5B18A2F9573774FB"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "F475049C14FC7A63F6019CBF6BE5EEB2D57E2EAC57E3A2313811C8F16CFDC20D",
+      "Machine": 332,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "98B421DF186505B8013FF0083DA5FE231A6CDB2B5BE8D345FBC6CDADB952B7BC"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "DFFEF2D9E6182904C46525678F4A5E23AED015DF66C279DCE6EDC9EB0FC1A8B8",
+      "Machine": 34404,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "1B0279CD0F3D8738216FFADD24D0EE264F47C236AF9BE2E88C1EFCF4A35E3F6D"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "0286A9918CC31D60004274A36660804CE09B166447C2F5B47A64180B111E9EEC",
+      "Machine": 34404,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "01312CAB11A726488EAEBAB8BA24AB63637A5CDDE521ED12AFE611E79151A5B8"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "D18BCB60D78EA9B85DD1681753F8889BFF4E81ED03384C1DF21F7F5E7E54144F",
+      "Machine": 332,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "818824751FE70E1A409E0D24CE556E19B6E6B94E5DC114BDE18A228477646CA1"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "AD2EFB29B4B175B35DED6B73B639D8DA09F336B7D3907752BC0C772CD31CA30B",
+      "Machine": 332,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "27E8114FDA3D09979F1DDC3B6C3D43CFE97DB974F5AE3DC195440E4B84C0319D"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "358A62842A0031F6C8297D6DCAEF7E19D3CED1184C20516943882E4F7DB19E04",
+      "Machine": 332,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "DA3A9F094894992D6602987C22761F2D6CDDD354CDA87B19D014B5BA6407DD77"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "ADB90F79372C5B027C878F1AB613EAA2AD04772F16B397B842E77B698E6D7DBB",
+      "Machine": 34404,
+      "PackageId": "0FCB930A-3BE4-4A93-9A9C-D36D6C27A13E",
+      "InputSha256": "6DB8F8DEFC33FCDBBFAA52514DFD3B0944D82BCFB42B77AEF5999DA7E40A159B"
+    }
+  ],
+  "publication": {
+    "release": "assets/release",
+    "backup": "build/private-drives/quality-cleanup/release-before",
+    "verifiedComponentPaths": 26,
+    "runtime": "build/private-drives/runtime37/system32",
+    "beforeFull": true
+  },
+  "build": {
+    "log": "build/private-drives/quality-cleanup/cached-build.log",
+    "combinedWrapperExit": 1,
+    "cachedProductBuildPassed": true,
+    "explanation": "Product build passed; subsequent new fixture wrongly required INI cache flush return to be true. Preserved core-final.log. Corrected fixture writes distinct literal INI files; core-retry passes. No product code changed after build."
+  },
+  "targeted": {
+    "concurrencyExit": 0,
+    "splitPairNegative": "build/private-drives/quality-cleanup/split-pair.log",
+    "oem": "build/private-drives/quality-cleanup/oem.log",
+    "negativeExpected": "pair-directory-mismatch",
+    "libraryBoundaryGraphs": 8,
+    "core": "build/private-drives/quality-cleanup/core-retry.log",
+    "negativeExit": 1,
+    "coreExit": 0,
+    "concurrency": "build/private-drives/quality-cleanup/concurrency.log",
+    "libraryBoundaryLog": "build/private-drives/quality-cleanup/library-boundary.log",
+    "oemExit": 0
+  },
+  "mapping": [
+    {
+      "group": "dos-controls.json",
+      "case": "mapped",
+      "first": null,
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-2092fedfbfca43cabfd64c654ba6e2a9",
+      "result": {
+        "probe": "DRVTEST.COM",
+        "nativeLaunchHostPathControl": false,
+        "observerExit": 0,
+        "noMapping": false,
+        "pifSearchCheck": false,
+        "runtimeCommandOnly": false,
+        "guestFile": true,
+        "runtimeDriveRejectionExpected": false,
+        "substIsolationObserved": false,
+        "invalidSearchItem": false,
+        "packageTemp": false,
+        "passed": true,
+        "runtimeFilesMirrored": false,
+        "runtimeDriveMapped": false,
+        "workerExitObserved": true,
+        "openCreateOnly": false,
+        "end": "2026-12-02T23:41:32.3512659-08:00",
+        "invalidTarget": false
+      }
+    },
+    {
+      "group": "dos-controls.json",
+      "case": "nomap",
+      "first": null,
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-53c652d497964ed0bcfb1c20d598fce7",
+      "result": {
+        "probe": "DRVTEST.COM",
+        "nativeLaunchHostPathControl": false,
+        "observerExit": 0,
+        "noMapping": true,
+        "pifSearchCheck": false,
+        "runtimeCommandOnly": false,
+        "guestFile": false,
+        "runtimeDriveRejectionExpected": false,
+        "substIsolationObserved": false,
+        "invalidSearchItem": false,
+        "packageTemp": false,
+        "passed": true,
+        "runtimeFilesMirrored": false,
+        "runtimeDriveMapped": false,
+        "workerExitObserved": true,
+        "openCreateOnly": false,
+        "end": "2026-12-02T23:41:37.6679821-08:00",
+        "invalidTarget": false
+      }
+    },
+    {
+      "group": "dos-controls.json",
+      "case": "invalid",
+      "first": null,
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-6b780cc41a1b474d919c7b2a0e21f116",
+      "result": {
+        "probe": "DRVTEST.COM",
+        "nativeLaunchHostPathControl": false,
+        "observerExit": 0,
+        "noMapping": false,
+        "pifSearchCheck": false,
+        "runtimeCommandOnly": false,
+        "guestFile": false,
+        "runtimeDriveRejectionExpected": false,
+        "substIsolationObserved": false,
+        "invalidSearchItem": false,
+        "packageTemp": false,
+        "passed": true,
+        "runtimeFilesMirrored": false,
+        "runtimeDriveMapped": false,
+        "workerExitObserved": true,
+        "openCreateOnly": false,
+        "end": "2026-12-02T23:41:42.0705785-08:00",
+        "invalidTarget": true
+      }
+    },
+    {
+      "group": "interface-controls.json",
+      "case": "lfn-path",
+      "first": null,
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-ae041fa464cb4b4aa2d98b85d6ea4762",
+      "result": {
+        "probe": "DRVLFN.COM",
+        "nativeLaunchHostPathControl": false,
+        "observerExit": 0,
+        "noMapping": false,
+        "pifSearchCheck": false,
+        "runtimeCommandOnly": false,
+        "guestFile": true,
+        "runtimeDriveRejectionExpected": false,
+        "substIsolationObserved": false,
+        "invalidSearchItem": false,
+        "packageTemp": false,
+        "passed": true,
+        "runtimeFilesMirrored": false,
+        "runtimeDriveMapped": false,
+        "workerExitObserved": true,
+        "openCreateOnly": false,
+        "end": "2026-12-02T23:41:47.1817012-08:00",
+        "invalidTarget": false
+      }
+    },
+    {
+      "group": "interface-controls.json",
+      "case": "lfn-files",
+      "first": null,
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-74782312f2404ab1b25cc3e61256b5cf",
+      "result": {
+        "probe": "DRVLFIO.COM",
+        "nativeLaunchHostPathControl": false,
+        "observerExit": 0,
+        "noMapping": false,
+        "pifSearchCheck": false,
+        "runtimeCommandOnly": false,
+        "guestFile": true,
+        "runtimeDriveRejectionExpected": false,
+        "substIsolationObserved": false,
+        "invalidSearchItem": false,
+        "packageTemp": false,
+        "passed": true,
+        "runtimeFilesMirrored": false,
+        "runtimeDriveMapped": false,
+        "workerExitObserved": true,
+        "openCreateOnly": false,
+        "end": "2026-12-02T23:41:52.2308832-08:00",
+        "invalidTarget": false
+      }
+    },
+    {
+      "group": "interface-controls.json",
+      "case": "added-drive",
+      "first": null,
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-6a0aa6bff5fc44b49a9601d8a5e29cb1",
+      "result": {
+        "probe": "DRVADD.COM",
+        "nativeLaunchHostPathControl": false,
+        "observerExit": 0,
+        "noMapping": false,
+        "pifSearchCheck": false,
+        "runtimeCommandOnly": false,
+        "guestFile": true,
+        "runtimeDriveRejectionExpected": false,
+        "substIsolationObserved": false,
+        "invalidSearchItem": false,
+        "packageTemp": false,
+        "passed": true,
+        "runtimeFilesMirrored": false,
+        "runtimeDriveMapped": false,
+        "workerExitObserved": true,
+        "openCreateOnly": false,
+        "end": "2026-12-02T23:41:57.3425853-08:00",
+        "invalidTarget": false
+      }
+    },
+    {
+      "group": "interface-controls.json",
+      "case": "subst",
+      "first": null,
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-e78b4267dc084e94952153bb265b6e46",
+      "result": {
+        "probe": "DRVSUB.COM",
+        "nativeLaunchHostPathControl": false,
+        "observerExit": 0,
+        "noMapping": false,
+        "pifSearchCheck": false,
+        "runtimeCommandOnly": false,
+        "guestFile": true,
+        "runtimeDriveRejectionExpected": false,
+        "substIsolationObserved": true,
+        "invalidSearchItem": false,
+        "packageTemp": false,
+        "passed": true,
+        "runtimeFilesMirrored": false,
+        "runtimeDriveMapped": false,
+        "workerExitObserved": true,
+        "openCreateOnly": false,
+        "end": "2026-12-02T23:42:02.4559205-08:00",
+        "invalidTarget": false
+      }
+    },
+    {
+      "group": "interface-controls.json",
+      "case": "win31-mapped",
+      "first": null,
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\win31-2b84188211fe4e4681ef1cb766094dfe",
+      "result": {
+        "matrixExit": 0,
+        "lowDos": false,
+        "pagingDisabled": false,
+        "passed": true,
+        "execParent": false,
+        "noMapping": false,
+        "firstVm": "A",
+        "vmPair": false,
+        "pairDone": false,
+        "noUmb": false,
+        "guestFile": true,
+        "nativePair": false,
+        "startupOnly": false
+      }
+    },
+    {
+      "group": "vm-pair-controls.json",
+      "case": null,
+      "first": "A",
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\win31-29a02859f8b94af9bf29b98fb4f564f6",
+      "result": {
+        "matrixExit": 0,
+        "lowDos": false,
+        "pagingDisabled": false,
+        "passed": true,
+        "execParent": true,
+        "noMapping": false,
+        "firstVm": "A",
+        "vmPair": true,
+        "pairDone": true,
+        "noUmb": false,
+        "guestFile": false,
+        "nativePair": false,
+        "startupOnly": false
+      }
+    },
+    {
+      "group": "vm-pair-controls.json",
+      "case": null,
+      "first": "B",
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\win31-205d89bb949349f2a11cec9a565845ca",
+      "result": {
+        "matrixExit": 0,
+        "lowDos": false,
+        "pagingDisabled": false,
+        "passed": true,
+        "execParent": true,
+        "noMapping": false,
+        "firstVm": "B",
+        "vmPair": true,
+        "pairDone": true,
+        "noUmb": false,
+        "guestFile": false,
+        "nativePair": false,
+        "startupOnly": false
+      }
+    },
+    {
+      "group": "lifecycle-controls.json",
+      "case": "worker-pair",
+      "evidence": "build/private-drives/quality-worker-pair",
+      "result": "PASS distinct package workers overlap; first completes while second waits; both mapped results and retirement pass"
+    },
+    {
+      "group": "lifecycle-controls.json",
+      "case": "cancel",
+      "first": null,
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-037470d1d624493799dba0a22ae24cd7",
+      "result": {
+        "probe": "DRVSUB.COM",
+        "nativeLaunchHostPathControl": false,
+        "observerExit": 0,
+        "noMapping": false,
+        "pifSearchCheck": false,
+        "runtimeCommandOnly": false,
+        "guestFile": false,
+        "runtimeDriveRejectionExpected": false,
+        "substIsolationObserved": true,
+        "invalidSearchItem": false,
+        "packageTemp": false,
+        "passed": true,
+        "runtimeFilesMirrored": false,
+        "runtimeDriveMapped": false,
+        "workerExitObserved": true,
+        "openCreateOnly": false,
+        "end": "2026-12-02T23:45:17.4792179-08:00",
+        "invalidTarget": false
+      }
+    },
+    {
+      "group": "lifecycle-controls.json",
+      "case": "force-kill",
+      "first": null,
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-122af92a40374e4e846b000ab6ee0d3a",
+      "result": {
+        "probe": "DRVSUB.COM",
+        "nativeLaunchHostPathControl": false,
+        "observerExit": 0,
+        "noMapping": false,
+        "pifSearchCheck": false,
+        "runtimeCommandOnly": false,
+        "guestFile": false,
+        "runtimeDriveRejectionExpected": false,
+        "substIsolationObserved": true,
+        "invalidSearchItem": false,
+        "packageTemp": false,
+        "passed": true,
+        "runtimeFilesMirrored": false,
+        "runtimeDriveMapped": false,
+        "workerExitObserved": true,
+        "openCreateOnly": false,
+        "end": "2026-12-02T23:45:22.8925825-08:00",
+        "invalidTarget": false
+      }
+    },
+    {
+      "group": "native-control.json",
+      "case": "native-launch",
+      "first": null,
+      "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-bf2c92f2d2df453d8feeaa9b7a65ae46",
+      "result": {
+        "probe": "DRVNAT.COM",
+        "nativeLaunchHostPathControl": false,
+        "observerExit": 0,
+        "noMapping": false,
+        "pifSearchCheck": false,
+        "runtimeCommandOnly": false,
+        "guestFile": true,
+        "runtimeDriveRejectionExpected": false,
+        "substIsolationObserved": false,
+        "invalidSearchItem": false,
+        "packageTemp": false,
+        "passed": true,
+        "runtimeFilesMirrored": false,
+        "runtimeDriveMapped": false,
+        "workerExitObserved": true,
+        "openCreateOnly": false,
+        "end": "2026-12-02T23:45:34.5185009-08:00",
+        "invalidTarget": false
+      }
+    },
+    {
+      "case": "win95-mapped",
+      "evidence": "build/private-drives/win95-54db9ebd073b44fab89e0f919dc2cbb2",
+      "result": {
+        "passed": true,
+        "guestFile": true,
+        "knownExitOne": true,
+        "normalExit": false,
+        "matrixExit": 0,
+        "noMapping": false
+      }
+    }
+  ],
+  "full": {
+    "requiredGates": 33,
+    "runnerTerminationObserved": true,
+    "gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1730,
+        "CleanupMs": 506,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win30-enhanced",
+        "ElapsedMs": 97328,
+        "CleanupMs": 551,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 66395,
+        "CleanupMs": 526,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 110172,
+        "CleanupMs": 511,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 149452,
+        "CleanupMs": 418,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 61512,
+        "CleanupMs": 501,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 177301,
+        "CleanupMs": 534,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-wav",
+        "ElapsedMs": 107803,
+        "CleanupMs": 568,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-midi",
+        "ElapsedMs": 106186,
+        "CleanupMs": 481,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-wav",
+        "ElapsedMs": 138775,
+        "CleanupMs": 426,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-midi",
+        "ElapsedMs": 142564,
+        "CleanupMs": 451,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 28477,
+        "CleanupMs": 486,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 30752,
+        "CleanupMs": 537,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 24119,
+        "CleanupMs": 445,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 18474,
+        "CleanupMs": 503,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 22802,
+        "CleanupMs": 512,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 1226,
+        "CleanupMs": 490,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 69199,
+        "CleanupMs": 365,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 49328,
+        "CleanupMs": 506,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 48595,
+        "CleanupMs": 380,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 17477,
+        "CleanupMs": 464,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 11355,
+        "CleanupMs": 469,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 1622,
+        "CleanupMs": 432,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 13164,
+        "CleanupMs": 478,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 37031,
+        "CleanupMs": 455,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 41080,
+        "CleanupMs": 472,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 6258,
+        "CleanupMs": 410,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 8725,
+        "CleanupMs": 481,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 11600,
+        "CleanupMs": 456,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 5617,
+        "CleanupMs": 436,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7749,
+        "CleanupMs": 363,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 8627,
+        "CleanupMs": 400,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 23394,
+        "CleanupMs": 463,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ],
+    "root": "build/private-drives/verification37-full",
+    "runnerExit": 0,
+    "passedGates": 33,
+    "runnerPid": 25372
+  },
+  "limits": [
+    "Directory mapping, not raw disk virtualization",
+    "No startup-media compensation or host-path fallback",
+    "Native shell argument tails are not translated",
+    "Win95 knownExitOne retained; no normal-exit claim",
+    "Historical runtime-owning-drive and injected nested/reuse controls retain original package labels",
+    "Full snapshots and fixed-capacity transient buffers remain possible optimizations; global minimality not claimed"
+  ]
+}

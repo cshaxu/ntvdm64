@@ -1,3 +1,4 @@
+#requires -Version 7.0
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$RuntimeRoot,
@@ -6,6 +7,7 @@ param(
     [Parameter(Mandatory)][string]$LogRoot,
     [ValidateSet('Product','Control','Full')][string]$Suite='Full',
     [string]$Win30InstallRoot='O:\w30',
+    [string[]]$OnlyGates,
     [string]$Win31InstallRoot='O:\w31',
     [string]$Win95InstallRoot='O:\WINDOWS',
     [string]$Win95ProbeRoot,
@@ -176,6 +178,7 @@ $variables=@('MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_WINDOW_INPUT','MVDM_
 $old=@{};foreach($name in $variables){$old[$name]=[Environment]::GetEnvironmentVariable($name)}
 $environmentRequirements=Get-Content "$repo/test/environment-requirements.json" -Raw|ConvertFrom-Json
 function Invoke-Gate([string]$Name,[scriptblock]$Body) {
+    if($OnlyGates -and $Name -notin $OnlyGates){return}
     $entry=$environmentRequirements.gates.PSObject.Properties[$Name]
     if(!$entry){throw "Gate $Name has no environment classification"}
     $requirements=@($entry.Value)
@@ -275,7 +278,9 @@ try {
             try {
                 Invoke-Gate $gate {
                     $install=if($version -eq '95'){$Win95InstallRoot}else{$Win31InstallRoot}
-                    & "$repo/test/integration/verify-guest-windows-audio.ps1" -Version $version -Kind $kind -InstallSource $install -PackageRoot $sourceRuntime -Observer $observerPath -OutputRoot "$log/$gate"
+                    $audioOptions=@{}
+                    if($version -eq '95' -and $Win95ProbeRoot){$audioOptions.ProbeInstallRoot=$Win95ProbeRoot}
+                    & "$repo/test/integration/verify-guest-windows-audio.ps1" -Version $version -Kind $kind -InstallSource $install -PackageRoot $sourceRuntime -Observer $observerPath -OutputRoot "$log/$gate" @audioOptions
                 }
             } catch {$windowsAudioFailures+="${gate}: $($_.Exception.Message)"}
         }}
@@ -454,7 +459,9 @@ try {
         Invoke-Gate 'dos4gw-nesticle' {& "$repo/test/integration/verify-dos4gw-nesticle.ps1" -RuntimeRoot $sourceRuntime -Observer $observerPath -FixtureRoot $Dos4gwFixtureRoot -PifPath $Dos4gwPif -Python $Python -ReportRoot "$log/dos4gw-nesticle"}
     }
     foreach($row in $manifest){if((Get-IsolatedFileSha256 (Join-Path $runtimeBinary $row.Name)) -ne $row.Sha256){throw 'Runtime identity changed during verification'}}
-    "PASS $Suite selected gates; identical $($packageNames.Count)-file package"
+    if($OnlyGates -and @($OnlyGates|Where-Object {$_ -notin $timings.Gate}).Count){throw 'Requested gates were not executed in the selected suite'}
+    if($OnlyGates){"PASS targeted gates only (not complete $Suite); identical $($packageNames.Count)-file package"}
+    else{"PASS $Suite selected gates; identical $($packageNames.Count)-file package"}
 }finally{
     try {
         Stop-IsolatedPackageScope $runtimeScope
@@ -466,7 +473,7 @@ try {
         }
         $total.Stop()
         [pscustomobject]@{Suite=$Suite;ElapsedMs=$total.ElapsedMilliseconds;
-            InputPolicy=$InputPolicy;WindowOwnedConsole=[bool]$WindowOwnedConsole;
+            InputPolicy=$InputPolicy;WindowOwnedConsole=[bool]$WindowOwnedConsole;RequestedGates=$OnlyGates;
             PreparationMs=$preparationMs;Gates=$timings.ToArray()}|
             ConvertTo-Json -Depth 4|Set-Content "$log/timings.json"
         if($runtime){Remove-PhysicalRuntimeStage $runtime}

@@ -7,7 +7,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+#ifndef _WINDOWS_
 __declspec(dllimport) void __stdcall ExitProcess(unsigned long);
+#endif
 __declspec(noreturn) void mvdm_softpc_invalid_virtual_instance(unsigned long id)
 { (void)id; ExitProcess(0xc0000420u); }
 

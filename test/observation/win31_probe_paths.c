@@ -58,6 +58,7 @@ static int bind_identity(image *value, int argc, char **argv)
 {
     static const struct { const char *marker; size_t capacity; } slots[] = {
         {"@VM_IDENTITY_RESULT@", 128}, {"@VM_PAIR_READY@", 128},
+        {"@VM_RESUME_ACK@", 128},
         {"@VM_A_RESULT@", 128}, {"@VM_NESTED_OUTPUT@", 128},
         {"@VM_NATIVE_READY@", 128}, {"@VM_DIRECTORY@", 128},
         {"@VM_NATIVE_COMMAND@", 256}, {"@VM_ORDER_COMMAND@", 256},

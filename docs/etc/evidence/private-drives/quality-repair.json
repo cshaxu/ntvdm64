@@ -1,0 +1,152 @@
+{
+  "baseline": "51d6d4c18cb51a088fc52f48755ecf48eae710f5",
+  "scope": "owner-requested quality repair; no mirror edits, no remote push or shared publication",
+  "sources": {
+    "src/compat/mvdm_command_launch.c": "b139354997599318ac3d988465daad840934838c46e705a4fd5a28cc8a99c71f",
+    "test/integration/private-drives/fat-addon.c": "5a7254c99fa5a0648e14a6aa3350576f0d18a1f1f96299cd71e459c348ef9d92",
+    "test/integration/private-drives/fat-addon-contract.c": "c08c2975811258a1a15268d6fccf48f2b2816d329d6a6c5d93267dd945c2e679",
+    "test/integration/private-drives/launch-directory.c": "0206ceb3c8b6b3f0291dbb2396b7ff44cf4dc41f6828fad9397a0e3cfa826325"
+  },
+  "build": {
+    "command": "tools/build.cmd",
+    "exit": 0,
+    "log_sha256": "0165239384b53e730ce1973d32c9bf5511e6dddb7d130b48c35dab62b49512a6"
+  },
+  "launch": [
+    {
+      "name": "ascii",
+      "mode": "direct",
+      "exit": 0,
+      "output": "error=0 prepares=1 observed=\\\\?\\GLOBALROOT\\Device\\HarddiskVolume6\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\quality-01\\ascii\\WORK expected=O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\quality-01\\ascii\\WORK\n",
+      "stderr": ""
+    },
+    {
+      "name": "ascii",
+      "mode": "direct-path",
+      "exit": 0,
+      "output": "error=0 prepares=1 observed=\\\\?\\GLOBALROOT\\Device\\HarddiskVolume6\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\quality-01\\ascii\\WORK expected=O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\quality-01\\ascii\\WORK\n",
+      "stderr": ""
+    },
+    {
+      "name": "ascii",
+      "mode": "direct-missing",
+      "exit": 0,
+      "output": "error=2 prepares=0 observed= expected=O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\quality-01\\ascii\\WORK\n",
+      "stderr": ""
+    },
+    {
+      "name": "ascii",
+      "mode": "spawn",
+      "exit": 0,
+      "output": "error=0 prepares=1 observed=\\\\?\\GLOBALROOT\\Device\\HarddiskVolume6\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\quality-01\\ascii\\WORK expected=O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\quality-01\\ascii\\WORK\nchild-pid=9556 child-directory-exit=0\n",
+      "stderr": ""
+    },
+    {
+      "name": "default",
+      "mode": "lossy-directory",
+      "exit": 0,
+      "output": "lossy-name error=1113 output=00000000\n",
+      "stderr": ""
+    },
+    {
+      "name": "default",
+      "mode": "lossy-image",
+      "exit": 0,
+      "output": "lossy-name error=1113 output=00000000\n",
+      "stderr": ""
+    },
+    {
+      "name": "best-fit",
+      "mode": "lossy-directory",
+      "exit": 0,
+      "output": "lossy-name error=1113 output=00000000\n",
+      "stderr": ""
+    },
+    {
+      "name": "best-fit",
+      "mode": "lossy-image",
+      "exit": 0,
+      "output": "lossy-name error=1113 output=00000000\n",
+      "stderr": ""
+    }
+  ],
+  "native_contracts": {
+    "fat": "fat-check-quality-02: passed shrink, truncation, deletion/reuse, failed enumeration rollback, overflow, partial trailing cluster and bounded path logging, plus existing disk contracts",
+    "command_guest_launch": "54 assertions passed"
+  },
+  "limitations": [
+    "ANSI launch ABI retained; unrepresentable mapped host names fail explicitly, not full Unicode launch support",
+    "runtime addon checks use fixed research runtime6 host, not the new full host build",
+    "no new full Setup/Full acceptance; no boot reload or complete writable FAT",
+    "test-only volume configuration and isolated-root admission retained"
+  ],
+  "addon_runtime": [
+    {
+      "path": "build/private-drives/multivol-153d20e099464ec98501e235365f38d9",
+      "result": {
+        "isolated": true,
+        "windows95": false,
+        "passed": true,
+        "hostCoreChanged": false,
+        "missingDll": false,
+        "normalExit": false,
+        "guestChecksPassed": true,
+        "out": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\multivol-153d20e099464ec98501e235365f38d9"
+      },
+      "inputs": [
+        {
+          "sha256": "5B995B8A29812A799AA56B3CFC0DC5ACCCDF3EFA7C94E71AFB5B5FB2110658BE",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.SYS"
+        },
+        {
+          "sha256": "03B091FB17C09280A8C011F3894520143DE1F554DA1DB65BD7C4EE3825DB45EB",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.DLL"
+        },
+        {
+          "sha256": "CEE9E999AE7AE6EECD851484306860DBD31B9BAD585BE46A6C50B73B173ED53E",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/MULTIDOS.COM"
+        }
+      ],
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      }
+    },
+    {
+      "path": "build/private-drives/multivol-0a64d882d26b4f97aed6640550a82c1f",
+      "result": {
+        "isolated": true,
+        "windows95": true,
+        "passed": true,
+        "hostCoreChanged": false,
+        "missingDll": false,
+        "normalExit": false,
+        "guestChecksPassed": true,
+        "out": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\multivol-0a64d882d26b4f97aed6640550a82c1f"
+      },
+      "inputs": [
+        {
+          "sha256": "5B995B8A29812A799AA56B3CFC0DC5ACCCDF3EFA7C94E71AFB5B5FB2110658BE",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.SYS"
+        },
+        {
+          "sha256": "03B091FB17C09280A8C011F3894520143DE1F554DA1DB65BD7C4EE3825DB45EB",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.DLL"
+        },
+        {
+          "sha256": "E109C8725F16DF2CFA6275F2113C2A43B73761A49C14E7F7D0A6F3C9E9D78E8A",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/MULTIWIN.COM"
+        }
+      ],
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      }
+    }
+  ],
+  "documentation": {
+    "governance": "passed",
+    "relative_links": "passed",
+    "diff_check": "passed"
+  }
+}

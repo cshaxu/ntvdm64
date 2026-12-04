@@ -2,8 +2,11 @@
 #include "include/mvdm_command_launch.h"
 #include "include/mvdm_command_native_child.h"
 #include "include/command_services.h"
+#include "include/guest_fs.h"
+#include "include/guest_application.h"
 
 #include <string.h>
+#include <wchar.h>
 
 /* OpenNT public/sdk/inc/ntrtl.h, native counted-string conversion ABI. */
 NTSTATUS NTAPI RtlOemStringToUnicodeString(PUNICODE_STRING, PCOEM_STRING, BOOLEAN);
@@ -57,6 +60,115 @@ DWORD ntvdm_command_prepare_text(const char *command, const char *environment,
     return error;
 }
 
+/* Retain the existing ANSI launch ABI, but never launch a different pathname
+ * after best-fit/default-character conversion. The RTL still owns allocation. */
+static DWORD mapped_name_to_ansi(PCUNICODE_STRING input, PANSI_STRING output)
+{
+    NTSTATUS status = RtlUnicodeStringToAnsiString(output, input, TRUE);
+    PWSTR roundtrip;
+    DWORD error = ERROR_SUCCESS;
+    int length;
+    if (!NT_SUCCESS(status))
+        return compat_command_current_services()->status_to_dos_error(status);
+    roundtrip = HeapAlloc(GetProcessHeap(), 0, input->Length + sizeof(WCHAR));
+    if (!roundtrip) error = ERROR_NOT_ENOUGH_MEMORY;
+    else {
+        length = MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, output->Buffer,
+            output->Length, roundtrip, input->Length / sizeof(WCHAR) + 1);
+        if (!length || length * sizeof(WCHAR) != input->Length ||
+            memcmp(roundtrip, input->Buffer, input->Length))
+            error = ERROR_NO_UNICODE_TRANSLATION;
+        HeapFree(GetProcessHeap(), 0, roundtrip);
+    }
+    if (error) {
+        RtlFreeAnsiString(output);
+        ZeroMemory(output, sizeof(*output));
+    }
+    return error;
+}
+
+DWORD ntvdm_command_prepare_directory(const char *input, ANSI_STRING *output)
+{
+    compat_guest_drives *context = NULL;
+    OEM_STRING oem;
+    UNICODE_STRING unicode = {0}, resolved;
+    PWSTR guest = NULL, host = NULL;
+    DWORD error = compat_guest_fs_select_context(&context), attributes;
+    NTSTATUS status;
+    size_t length;
+    if (error) return error;
+    if (!compat_guest_drives_mask(context)) return input ? ansi_copy(input, output) : ERROR_SUCCESS;
+    if (!input) input = ".";
+    length = strlen(input);
+    if (length >= UINT16_MAX) return ERROR_FILENAME_EXCED_RANGE;
+    oem.Buffer = (PCHAR)input; oem.Length = (USHORT)length;
+    oem.MaximumLength = (USHORT)(length + 1);
+    status = RtlOemStringToUnicodeString(&unicode, &oem, TRUE);
+    if (!NT_SUCCESS(status))
+        return compat_command_current_services()->status_to_dos_error(status);
+    /* Synchronous CPU admission selects the VM once. Only the resolved copy
+     * crosses into the owned request; executor threads never resolve a VM. */
+    error = compat_guest_drives_resolve(context, unicode.Buffer, &guest, &host);
+    if (error) goto done;
+    attributes = GetFileAttributesW(host);
+    if (attributes == INVALID_FILE_ATTRIBUTES) { error = GetLastError(); goto done; }
+    if (!(attributes & FILE_ATTRIBUTE_DIRECTORY)) { error = ERROR_DIRECTORY; goto done; }
+    length = wcslen(host) * sizeof(WCHAR);
+    if (length > UINT16_MAX - sizeof(WCHAR)) { error = ERROR_FILENAME_EXCED_RANGE; goto done; }
+    resolved.Buffer = host; resolved.Length = (USHORT)length;
+    resolved.MaximumLength = (USHORT)(length + sizeof(WCHAR));
+    error = mapped_name_to_ansi(&resolved, output);
+done:
+    compat_guest_drives_free(guest); compat_guest_drives_free(host);
+    RtlFreeUnicodeString(&unicode);
+    return error;
+}
+
+DWORD ntvdm_command_prepare_image(const char *command,const char *environment,
+    PANSI_STRING output)
+{
+    compat_guest_drives *context=NULL;
+    UNICODE_STRING wide={0},path={0},resolved;
+    OEM_STRING input;
+    const char *entry;
+    PWSTR native=NULL;
+    size_t length;
+    NTSTATUS status;
+    DWORD error;
+    if(!output)return ERROR_INVALID_PARAMETER;
+    ZeroMemory(output,sizeof(*output));
+    error=compat_guest_fs_select_context(&context);
+    if(error || !compat_guest_drives_mask(context))return error;
+    if(!command)return ERROR_INVALID_PARAMETER;
+    length=strlen(command);
+    if(length>=UINT16_MAX)return ERROR_FILENAME_EXCED_RANGE;
+    input.Buffer=(PCHAR)command;input.Length=(USHORT)length;
+    input.MaximumLength=(USHORT)(length+1);
+    status=RtlOemStringToUnicodeString(&wide,&input,TRUE);
+    if(!NT_SUCCESS(status))return compat_command_current_services()->status_to_dos_error(status);
+    for(entry=environment;entry && *entry;entry+=strlen(entry)+1){
+        if(_strnicmp(entry,"PATH=",5))continue;
+        length=strlen(entry+5);
+        if(length>=UINT16_MAX){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
+        input.Buffer=(PCHAR)entry+5;input.Length=(USHORT)length;
+        input.MaximumLength=(USHORT)(length+1);
+        status=RtlOemStringToUnicodeString(&path,&input,TRUE);
+        if(!NT_SUCCESS(status)){error=compat_command_current_services()->status_to_dos_error(status);goto done;}
+        break;
+    }
+    error=compat_guest_application_command(context,wide.Buffer,path.Buffer,&native);
+    if(error)goto done;
+    length=wcslen(native)*sizeof(WCHAR);
+    if(length>UINT16_MAX-sizeof(WCHAR)){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
+    resolved.Buffer=native;resolved.Length=(USHORT)length;
+    resolved.MaximumLength=(USHORT)(length+sizeof(WCHAR));
+    error = mapped_name_to_ansi(&resolved, output);
+done:
+    compat_guest_drives_free(native);
+    RtlFreeUnicodeString(&path);RtlFreeUnicodeString(&wide);
+    return error;
+}
+
 DWORD ntvdm_command_launch_prepare_guest(const mvdm_command_capture_view *view,
     const HANDLE defaults[3], ntvdm_command_launch **output)
 {
@@ -76,8 +188,14 @@ DWORD ntvdm_command_launch_prepare_guest(const mvdm_command_capture_view *view,
     error = ntvdm_command_prepare_text(view->command, view->environment,
         &command, &environment);
     if (error) goto done;
-    error = ansi_copy(view->directory, &directory);
+    error = ntvdm_command_prepare_directory(view->directory, &directory);
     if (error) goto done;
+    if(view->service==MVDM_COMMAND_SERVICE_NONE){
+        ANSI_STRING image={0};
+        error=ntvdm_command_prepare_image(view->command,view->environment,&image);
+        if(error)goto done;
+        if(image.Buffer){RtlFreeAnsiString(&command);command=image;}
+    }
     /* The original transform's Length is an allocation bound and can include
      * spare bytes after duplicate variables. Pass only the actual block. */
     for (bytes = 0; bytes + 1 < environment.Length; ++bytes)

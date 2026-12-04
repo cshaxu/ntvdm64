@@ -4,8 +4,8 @@
 
 On 2026-10-29 the owner requested a new candidate to accelerate 16/32-bit
 guest execution using modern hardware virtualization instead of a software-
-emulated CPU. The owner subsequently moved it before the Windows 1.01 launch
-candidate. This proposal is not an active task and does not allocate a T number.
+emulated CPU. [Queue](../states/QUEUE.md) owns the current ordering.
+This proposal is not an active task and does not allocate a T number.
 
 ## Scope and acceptance
 

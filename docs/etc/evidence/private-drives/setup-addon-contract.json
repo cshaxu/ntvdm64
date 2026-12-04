@@ -1,0 +1,38 @@
+{
+  "scope": "Native external FAT fixture contracts; no guest-run acceptance for final request-bound checks",
+  "positive": {
+    "exit": 0,
+    "date": "2026-12-03T13:32:47.4232466-08:00",
+    "directory": "build\\private-drives\\fat-check-3b89a22683844893a11dfabc61c3967b"
+  },
+  "negative": {
+    "exit": 1,
+    "date": "2026-12-03T13:33:16.1174339-08:00",
+    "scope": "Original request decoder without the two bounds checks",
+    "directory": "build\\private-drives\\fat-check-59f38aab028b426193661fb087059a74"
+  },
+  "checks": [
+    "Unicode host paths/OEM437 names",
+    "real file sector write/readback",
+    "private MBR/VBR persisted bytes",
+    "reject partition/BPB changes",
+    "reject file growth and FAT sector edits",
+    "reject invalid CHS and wrapped INT25 packet LBA",
+    "reject unrepresentable OEM names"
+  ],
+  "identities": {
+    "test/integration/private-drives/fat-addon.c": "187ee82b367a14a52bab1645626c4d1008586deeb701868f7c896cab38ac2df0",
+    "test/integration/private-drives/fat-addon-contract.c": "b9c85f0f8d586982ea6be4de97a9dc84e658b60007cd4e14b7f5fed0fb08b3bf",
+    "test/integration/private-drives/build-fat-addon.cmd": "d65d3890f4b23e723b30bffc60212e8bdae9cf96866df8d0f1bb42434bb0d927",
+    "build/private-drives/setup-addon/FATADD.DLL": "a9e24e4f8726e7c5ee6fcf8737ed825099eef07849a2249ef4b8fa4cf7335826",
+    "build/private-drives/setup-addon/I13ADD.COM": "eabda38cfb47b1476fa4f4cd9c65e1e4329489b43db0ac27aec0bc8f01405d91"
+  },
+  "format_control": {
+    "addedControl": "BIOS format-track rejects without changing buffer",
+    "date": "2026-12-03T13:38:23.0127714-08:00",
+    "directory": "build\\private-drives\\fat-check-4e72a3a0eaf6406fbee67b0aef8802cc",
+    "exit": 0
+  },
+  "format_control_test_sha256": "eb7a56c3a4f4ab8b60f7b6f5da70eb411161f2ab3deee7f65dfc7b450a609edf",
+  "format_control_note": "Only native test changed; rebuilding unchanged VDD changed PE identity. Guest evidence retains its actually loaded a9e24e4f DLL; source content unchanged."
+}

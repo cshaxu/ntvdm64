@@ -163,8 +163,8 @@ static BOOL WINAPI record_console_control(DWORD event)
  * Keep ordinary callers free to choose their usual shorter limit, but permit
  * a bounded diagnostic run long enough to distinguish that phase from the
  * later protected-mode handoff. */
-#define OBSERVATION_TIMEOUT_MAX_MS 600000u
-#define PRIVATE_DESKTOP_OBSERVER_TIMEOUT_MS 630000u
+#define OBSERVATION_TIMEOUT_MAX_MS 3600000u
+#define PRIVATE_DESKTOP_OBSERVER_TIMEOUT_MS (OBSERVATION_TIMEOUT_MAX_MS + 30000u)
 #define OBSERVATION_INPUT_READY_TIMEOUT_MS 20000u
 #define OBSERVATION_KEY_EVENT_INTERVAL_MS 100u
 #define OBSERVATION_KEY_DRAIN_TIMEOUT_MS 1500u
@@ -1339,6 +1339,13 @@ static BOOL roundtrip_return(const char *install,const char *report_path)
     snprintf(path,sizeof(path),"%s.roundtrip.txt",report_path);
     report=fopen(path,"w");if(!report)return FALSE;
     fprintf(report,"window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1\n");
+    /* Diagnostic control: preserve both transitions, retire the child windowed. */
+    if(GetEnvironmentVariableA("NTVDM_TEST_RETIRE_WINDOWED",NULL,0)) {
+        if(!fullscreen_prompt_chord(ready,"READY") || !wait_roundtrip_surface(TRUE)) {
+            fclose(report);return FALSE;
+        }
+        fprintf(report,"diagnostic-retire-windowed=1\n");
+    }
     return fclose(report)==0;
 }
 static BOOL milestone_input;

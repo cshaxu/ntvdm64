@@ -6,10 +6,12 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdint.h>
+#include "compat/include/guest_oem_bindings.h"
 
 /* Test-only CP932 boundary: never changes the host/system code page. */
 static const WCHAR full_path[] = L"C:\\\x8868\\x.txt";
 static int path_mode;
+static int mapped_search;
 static NTSTATUS conversion_status;
 static ULONG NTAPI fixed_path(PCWSTR input, ULONG bytes, PWSTR output, PWSTR *part)
 {
@@ -60,6 +62,7 @@ static ULONG NTAPI fixed_current(ULONG bytes, PWSTR output)
 static DWORD WINAPI fixed_search(LPCWSTR path, LPCWSTR name, LPCWSTR extension,
     DWORD chars, LPWSTR output, LPWSTR *part)
 {
+    if(mapped_search)return compat_fs_SearchPathW(path,name,extension,chars,output,part);
     (void)path; (void)name; (void)extension;
     return fixed_path(L"", chars * sizeof(WCHAR), output, part) / sizeof(WCHAR);
 }
@@ -113,15 +116,54 @@ static BOOL WINAPI fixed_volume(LPCWSTR root, LPWSTR volume, DWORD volume_size,
 #define RtlUnicodeStringToOemString cp932_oem
 #define RtlUnicodeStringToOemSize cp932_size
 #define RtlGetCurrentDirectory_U fixed_current
+#undef SearchPathW
 #define SearchPathW fixed_search
+#undef GetShortPathNameW
 #define GetShortPathNameW fixed_short
 #define GetComputerNameW fixed_computer
+#undef GetVolumeInformationW
 #define GetVolumeInformationW fixed_volume
 #define GetEnvironmentVariableA checked_environment
 #define RtlAllocateHeap counted_alloc
 #define RtlFreeHeap counted_free
 #include "../../../src/mvdm-host/oemuni/file.c"
 #include "../../../src/mvdm-host/oemuni/process.c"
+
+/* The original OEM wrapper now reaches the real mapped search core. Only the
+ * output codec is CP932-substituted; this is not a native CP932-host claim. */
+static int mapped_search_case(void)
+{
+    WCHAR cwd[2048],backing[2048],ini[2048];
+    CHAR output[64],expected[64],*part;DWORD n,cap;int result=40;
+    compat_guest_drives *context=NULL;HANDLE file=INVALID_HANDLE_VALUE;
+    if(!GetCurrentDirectoryW(2048,cwd))goto done;
+    swprintf_s(backing,2048,L"%ls\\search-backing",cwd);
+    swprintf_s(ini,2048,L"%ls\\search.ini",cwd);
+    if(!CreateDirectoryW(backing,NULL) || !WritePrivateProfileStringW(L"Drives",L"C",backing,ini))goto done;
+    if(compat_guest_drives_open(ini,&context))goto done;
+    if(!compat_guest_directory_create(context,L"C:\\\x8868",NULL))goto done;
+    file=compat_guest_file_create(context,full_path,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+    if(file==INVALID_HANDLE_VALUE)goto done;
+    CloseHandle(file);file=INVALID_HANDLE_VALUE;
+    if(compat_guest_drives_set_directory(context,L"C:\\\x8868"))goto done;
+    compat_guest_fs_bind(context);mapped_search=1;
+    n=(DWORD)WideCharToMultiByte(932,0,full_path,-1,expected,64,NULL,NULL);
+    if(n!=12)goto done;
+    for(cap=0;cap<=13;++cap){
+        DWORD actual;
+        memset(output,0x5a,sizeof(output));part=NULL;
+        actual=SearchPathOem(NULL,"x.txt",NULL,cap,cap?output:NULL,&part);
+        if(actual!=(cap<n?n:n-1) || outstanding)goto done;
+        if(cap<n){if(output[0]!=0x5a)goto done;}
+        else if(memcmp(output,expected,n) || part!=output+6 || strcmp(part,"x.txt") || output[n]!=0x5a)goto done;
+    }
+    if(SearchPathOem("C:\\Windows","win.ini",NULL,64,output,NULL) || outstanding)goto done;
+    puts("MAPPED_SEARCH_CP932_OUTPUT_REAL_CORE_CAPACITY_FILEPART_HOST_MASK_PASS");result=0;
+done:
+    mapped_search=0;compat_guest_fs_bind(NULL);
+    if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);
+    compat_guest_drives_close(context);return result;
+}
 
 int main(void)
 {
@@ -279,5 +321,5 @@ int main(void)
         if (!SetEnvironmentVariableW(L"S37_ENV_DBCS",NULL)) return 35;
         puts("S37_ENV_GROWTH_REMOVAL_OVERSIZE_ALLOCATION_CLEANUP_OK");
     }
-    return 0;
+    return mapped_search_case();
 }

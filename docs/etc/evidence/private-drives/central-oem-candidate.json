@@ -1,0 +1,37 @@
+{
+  "state": "owner-approved-applied",
+  "files": [
+    {
+      "path": "src/mvdm-host/oemuni/file.c",
+      "sha256": "19e783db935a604901cc070db6f87636204c2b46f723b2059c682dd8af65aa88",
+      "additions": 9,
+      "deletions": 0
+    },
+    {
+      "path": "src/mvdm-host/oemuni/process.c",
+      "sha256": "d244b7d086c35c5d48877d3540aea540ce413d408cd646d133626857b72d5c9d",
+      "additions": 1,
+      "deletions": 0
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demmisc.c",
+      "sha256": "4804643f51f8e09d4fd42db97ca08859b9ce2ce137fc04d677caea42636c3e2d",
+      "additions": 2,
+      "deletions": 1
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demfile.c",
+      "sha256": "8d370485e85eda9ac8a896a841e70e34f0159142652d73217537b15bf7fa992d",
+      "additions": 4,
+      "deletions": 5
+    }
+  ],
+  "patch_sha256": "c05f3492fa0dbe36d154857ead9d265ee93de2058d247c3bbac3d47640bb2930",
+  "approval": "Owner annotation 900abd14-12f1-4c51-9996-c389e954d67b: 批准",
+  "applied_sha256": {
+    "src/mvdm-host/oemuni/file.c": "ad1d84c349b02f21615814dc9fd3ddbc9b9e7a87d5e194c92b87ef7ec8ff022a",
+    "src/mvdm-host/oemuni/process.c": "a9c8d70aa6bfa61295d7fddb8a275c6393177c294486c413203f32c2fa93b21f",
+    "src/mvdm-host/dos/dem/demmisc.c": "76f04a044b0c09c9a591a22ecd044062b13544c5a9bf205106d2839f9d0ddcca",
+    "src/mvdm-host/dos/dem/demfile.c": "d768d3d531c2ffa73693934207ac9fcd3418229a388e2c628717661850b3ab53"
+  }
+}

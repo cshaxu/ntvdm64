@@ -4,8 +4,8 @@
 
 Owner requested both research directions at the end of the T task queue on
 2026-11-06. This is an unnumbered candidate, not admission into the active
-task. [Queue](../states/QUEUE.md) owns its order; the ongoing guest multitask
-bridge remains separate.
+task. [Queue](../states/QUEUE.md) owns its order. The guest multitask bridge
+work is closed; this candidate covers separate launch-routing research.
 
 ## Questions and scope
 

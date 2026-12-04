@@ -1,0 +1,97 @@
+{
+  "scope": "External DOS TSR INT13 interception prototype; not an installation pass",
+  "directory": "build/private-drives/dos-1eed4190f9c84188ab990520c2976b47",
+  "diagnostic_package_id": "0A116D92-2160-4834-9C2D-C1EF1CD3BE6D",
+  "host_components_unchanged": true,
+  "components_matched": 13,
+  "original_and_copied_media_matched": 45,
+  "stage_removed": true,
+  "record_count": 3,
+  "dropped": 0,
+  "records": [
+    {
+      "ax": 513,
+      "bx": 568,
+      "cx": 1,
+      "dx": 128,
+      "es": 4338,
+      "ip": 352,
+      "cs": 4338,
+      "flags": 29186,
+      "msw": 16,
+      "tick_lo": 21648,
+      "tick_hi": 10,
+      "reserved": 0
+    },
+    {
+      "ax": 2143,
+      "bx": 512,
+      "cx": 4703,
+      "dx": 4736,
+      "es": 16948,
+      "ip": 6373,
+      "cs": 54750,
+      "flags": 12358,
+      "msw": 16,
+      "tick_lo": 23626,
+      "tick_hi": 10,
+      "reserved": 0
+    },
+    {
+      "ax": 513,
+      "bx": 512,
+      "cx": 1,
+      "dx": 128,
+      "es": 16948,
+      "ip": 6373,
+      "cs": 54750,
+      "flags": 12358,
+      "msw": 16,
+      "tick_lo": 23626,
+      "tick_hi": 10,
+      "reserved": 0
+    }
+  ],
+  "real_mode_control": true,
+  "post_protected_start_interception": true,
+  "handler_executes_in_real_mode": true,
+  "installer_result": "SU-0013",
+  "installer_exit": 64,
+  "parent_resumed": true,
+  "outer_observer_stopped_explicitly": true,
+  "full_fat_implemented": false,
+  "production_source_changes_this_step": 0,
+  "hashes": {
+    "INT13.BIN": "317943207707f58f49303572d3cf5544099035ab251ddb3d18a2c4a54fdf6c10",
+    "SETUPSTA.BIN": "8257c1dcf2dd679475a8b10db22f40210535e58cfc311aa3866e624414b009b0",
+    "guest-result.txt": "4db3c7c56fcc75c1aa4b09b5a8e0e981c783d758d63862b76211bc7bcf716376",
+    "I13ADD.COM": "7e967e7f50d474722d7b1576fc40192b3116c16453354a649cb07a3c0e37f0e4",
+    "DRVSETUP.COM": "ea9cc1dba86452a4c3bc17fab34b62100052b188c95855c9e2f45e14edc96897",
+    "protected-snapshot2.log": "0d32cb35e81bfbf497d044462450b0cdc0b85d6ec6dc55db51c43c97f8ae0ff4",
+    "after-license.before.png": "b6b7208268316b4e110f5fe93a73155b73fc26e43716c1c2edd37c65765e60b6",
+    "components.json": "dd2ce12bd4f2c10e3bfeb7d7960cbcfbd05ca2fadd6aec4b311a675340d01553",
+    "early-observer-stop.json": "34819066ec50d9ee66d142f746a10a29c32390b791f5fb09bb4dd7f6ae29df18",
+    "result.json": "4f5ac1ec9786058fc5d0ff49eadc19e631d0ffb9986a3f24bdabe41978bbd444",
+    "cleanup-final.json": "06961707d828465f637fa8e2bb65a2e048a27d713dffe9330bfd9f1d5d9746a0"
+  },
+  "source_hashes": {
+    "test/integration/private-drives/int13-addon.asm": "f0d31b2927e29c45e52f0221e2833b8bf128bafb481ac452e3b934b332b3b943",
+    "test/integration/private-drives/setup-observer.asm": "edad7cf06dae2b7e6dc900b3b15c7006d61e98f0dc44c395b6212e2d30934028",
+    "test/integration/private-drives/run-dos.ps1": "7a0a22110564a66162943e8dccacea3821b7c7b1c3d6ed3955cf2b8a79488c1b"
+  },
+  "limitations": [
+    "Test-only COM TSR, removed with its owned VM; no live uninstallation claim.",
+    "Only observed legacy BIOS calls after protected-mode startup; no native protected-mode/VxD or later Win95 boot coverage.",
+    "No successful sector payload or filesystem metadata implemented.",
+    "Known diagnostic package reused; no new production build or release.",
+    "Generic run-dos passed=false because outer observer was deliberately stopped; bounded driver assertions passed independently."
+  ],
+  "retained_failures": [
+    "Initial NASM relocation/scalar expression failed before guest launch; corrected.",
+    "Initial foreground-period CPU snapshot used wrong map path and returned64; retried with runtime5 map."
+  ],
+  "cleanup": {
+    "remainingOwnedProcesses": 0,
+    "stageExists": false
+  }
+}

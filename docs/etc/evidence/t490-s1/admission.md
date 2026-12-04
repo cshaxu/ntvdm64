@@ -1,4 +1,23 @@
-# T490 S1 admission — Windows 95 Setup baseline
+# T490 S1 admission — directory-backed drive integration
+
+Owner revision after read-only review: S1 first imports the existing directory
+mapping implementation and its unit/integration tests from a4d536fe2. The
+installation baseline described below becomes subsequent T490 work. This is
+not acceptance of the independent FAT experiment or uncommitted Setup work.
+
+The reviewed feature is merged without rewriting its production behavior.
+Main CURRENT and both documentation indexes must be reconciled; independent
+T486/T488 identifiers remain historical provenance, not active main packets.
+The retained [mapping scope](../../../history/m0-t486-private-drive-scope.md)
+describes the configuration and supported behavior.
+
+S1 delivery requires cached full build, publication of the final 13-component
+package to assets/release and O:/WINNT/SYSTEM32, relevant native and actual
+guest mapping checks, Full, commit and push. No old independent Full is counted
+as merged-package acceptance. Follow the current no-repeat-Full rule on retries.
+Source and binary original guests remain unchanged. See [integration](integration.md).
+
+## Original admission and subsequent installation scope
 
 Owner2026-12-03 closes T489 and admits the next queued package. The next
 candidate is Windows95 Setup installation, not the already accepted Win95

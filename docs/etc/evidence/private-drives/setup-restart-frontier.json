@@ -1,0 +1,31 @@
+{
+  "text": "This version of Windows does not run on MS-DOS 6.x or earlier.",
+  "guestBinaryPatches": false,
+  "hostChanges": false,
+  "bootReloadImplemented": false,
+  "limitations": "Direct WIN.COM test under NTDOS, not BIOS boot; no compat95 or modified SETVER injected",
+  "outerObserverExplicitStop": true,
+  "stage2Reached": false,
+  "evidence": [
+    "startup-text.console.txt",
+    "SETUPSTA.BIN",
+    "fat-vdd.log",
+    "early-observer-stop.json"
+  ],
+  "parentStatusHex": "00-FF-00",
+  "case": "build/private-drives/dos-5654aa3e1e674c478e3c87d0a97f1a7f",
+  "biosBootAttempted": false,
+  "package": "9204C074-B14A-45BC-8577-638C604D6C20",
+  "inputCopy": "build/private-drives/dos-0cb1462c5cf446008864b8ef895304ea/retained-drivec",
+  "question": "Can unmodified installed WIN.COM enter post-copy Setup under existing mapped runtime?",
+  "versionCheck": {
+    "entryCall": "CS:0FB7 calls 17B0; 0FBA JNC continues otherwise error",
+    "format": "Flat COM; load offset 0100, no MZ header",
+    "originalProvider": "src/mvdm-guest/dos/v86/doskrnl/dos/getset.asm:122-151 reads CurrentPDB.PDB_Version",
+    "disassembly": "build/private-drives/setup-research/wincom-flat.dis",
+    "query": "CS:17B0 MOV AX,3000; INT21; CMP AL,7; MOV AX,19; RET",
+    "conclusion": "DOS version gate explains captured refusal; passing gate does not prove DOS7 interfaces or second-stage setup",
+    "imageSha256": "56423F6C7328B3B587E400C4AB57E8FAC1C6A943563D96E04F9886A9D6D0CFCD",
+    "existingLauncher": "patch95 prepare-setver writes WIN.COM and VMM32.VXD version7 entries; not applied here"
+  }
+}

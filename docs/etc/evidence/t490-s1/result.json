@@ -1,0 +1,1086 @@
+{
+  "task": "T490 S1",
+  "main_parent": "98918d263f90f7a346dd737468c7b0e697850723",
+  "imported_commit": "a4d536fe2e0f684b3aa12553c9b994c18c74c320",
+  "package_id": "3B670739-DC57-4011-B061-615EE65517EF",
+  "cached_build": {
+    "exit": 0,
+    "log": "build\\t490-s1\\build.log"
+  },
+  "publication": [
+    {
+      "sha256": "EE8869D5B433280E520C04CDDAB998E551C86E7828C351B431154A26F86DEB06",
+      "path": "assets\\release\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "EE8869D5B433280E520C04CDDAB998E551C86E7828C351B431154A26F86DEB06",
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "3AA9818A3AEE5A007CB4ABB4B3E771648083701AA7183F6C811811B19ADB135D",
+      "path": "assets\\release\\VJOY.DLL"
+    },
+    {
+      "sha256": "3AA9818A3AEE5A007CB4ABB4B3E771648083701AA7183F6C811811B19ADB135D",
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL"
+    },
+    {
+      "sha256": "3F8812E7FBB9C06D259A7DDAB973C1B3B882D4F65F0A6388930AB61EA6EC2226",
+      "path": "assets\\release\\VCDEX.DLL"
+    },
+    {
+      "sha256": "3F8812E7FBB9C06D259A7DDAB973C1B3B882D4F65F0A6388930AB61EA6EC2226",
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "4B8F1565A895DA72824333E064F85A6FA206BE366ADABCAC17F5AF89529B661E",
+      "path": "assets\\release\\run16.exe"
+    },
+    {
+      "sha256": "4B8F1565A895DA72824333E064F85A6FA206BE366ADABCAC17F5AF89529B661E",
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe"
+    },
+    {
+      "sha256": "FCC983F4245D367CDE2076A0DB206B25769537B3E965BCFFCA62EE0E50FC9E86",
+      "path": "assets\\release\\ntsrv.exe"
+    },
+    {
+      "sha256": "FCC983F4245D367CDE2076A0DB206B25769537B3E965BCFFCA62EE0E50FC9E86",
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe"
+    },
+    {
+      "sha256": "51BD2CDC01E89E3AEA79132E629A79646AA7F939EA7D265103C7F6A908D7E68F",
+      "path": "assets\\release\\ntcon.exe"
+    },
+    {
+      "sha256": "51BD2CDC01E89E3AEA79132E629A79646AA7F939EA7D265103C7F6A908D7E68F",
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe"
+    },
+    {
+      "sha256": "473817CB0D048792CF476746CE38FA2752FD8206304598A51107F06EBCF68190",
+      "path": "assets\\release\\ntvdm.exe"
+    },
+    {
+      "sha256": "473817CB0D048792CF476746CE38FA2752FD8206304598A51107F06EBCF68190",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe"
+    },
+    {
+      "sha256": "D54D924EA2837B72A15E72342C4CD81AE7565C345B5258A99787F0AF62863248",
+      "path": "assets\\release\\ntvwm.exe"
+    },
+    {
+      "sha256": "D54D924EA2837B72A15E72342C4CD81AE7565C345B5258A99787F0AF62863248",
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe"
+    },
+    {
+      "sha256": "45AE0308AF1DA0F1B39198B33550CB5E8F9076AABBE824DA5D42EBE1D6FFD635",
+      "path": "assets\\release\\ntmon.exe"
+    },
+    {
+      "sha256": "45AE0308AF1DA0F1B39198B33550CB5E8F9076AABBE824DA5D42EBE1D6FFD635",
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe"
+    },
+    {
+      "sha256": "8C63A839BD8628E1ED9F9F1C561C531BBCD985A2A77D8F35939B3E43D16DC8FB",
+      "path": "assets\\release\\WOW32.DLL"
+    },
+    {
+      "sha256": "8C63A839BD8628E1ED9F9F1C561C531BBCD985A2A77D8F35939B3E43D16DC8FB",
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL"
+    },
+    {
+      "sha256": "D71311D207A13D8FB6EC165F4EE1E97C375274B9F53BF44EA1260B5278DA90B2",
+      "path": "assets\\release\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "D71311D207A13D8FB6EC165F4EE1E97C375274B9F53BF44EA1260B5278DA90B2",
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "B58CA928B42F1AE21D48E92ED533FEAE582AF66C44531BA4B75AE44BF0B7D054",
+      "path": "assets\\release\\nthook32.dll"
+    },
+    {
+      "sha256": "B58CA928B42F1AE21D48E92ED533FEAE582AF66C44531BA4B75AE44BF0B7D054",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll"
+    },
+    {
+      "sha256": "0CFEB4F461FF638038CA7D4D7E0837C01B239101D31BAE32487911CB9706D8CA",
+      "path": "assets\\release\\nthook64.dll"
+    },
+    {
+      "sha256": "0CFEB4F461FF638038CA7D4D7E0837C01B239101D31BAE32487911CB9706D8CA",
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll"
+    }
+  ],
+  "fixtures": {
+    "first": "build/t490-s1/fixtures.log (missing fixture setCF provider)",
+    "final_exit": 0,
+    "final_log": "build/t490-s1/fixtures-retry.log"
+  },
+  "native": [
+    {
+      "passed": true,
+      "name": "paths",
+      "hash": "9C650F230D47567DB8E313C6301F150638BA43A8ECE25E14911865A42E7386B1",
+      "exe": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\guest-paths.exe",
+      "exit": 0,
+      "expected": 0,
+      "log": "O:\\repos.hobby\\ntvdm64\\build\\t490-s1\\native-paths/output.txt"
+    },
+    {
+      "passed": true,
+      "name": "concurrency",
+      "hash": "F0A898A66E60A8EC0AC83F1061CA821D1C7FCD96A36C6C364D39C1C81E8936CB",
+      "exe": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\guest-path-concurrency.exe",
+      "exit": 0,
+      "expected": 0,
+      "log": "O:\\repos.hobby\\ntvdm64\\build\\t490-s1\\native-concurrency/output.txt"
+    },
+    {
+      "passed": true,
+      "name": "concurrency-negative",
+      "hash": "F0A898A66E60A8EC0AC83F1061CA821D1C7FCD96A36C6C364D39C1C81E8936CB",
+      "exe": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\guest-path-concurrency.exe",
+      "exit": 1,
+      "expected": 1,
+      "log": "O:\\repos.hobby\\ntvdm64\\build\\t490-s1\\native-concurrency-negative/output.txt"
+    },
+    {
+      "passed": true,
+      "name": "selector",
+      "hash": "5C65AC1A734563BCC76AC321896EC51F64E5D4D18EEF927C5F18B137C21AA1F0",
+      "exe": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\niddb-selector.exe",
+      "exit": 0,
+      "expected": 0,
+      "log": "O:\\repos.hobby\\ntvdm64\\build\\t490-s1\\native-selector/output.txt"
+    },
+    {
+      "passed": true,
+      "name": "selector-clone-fail",
+      "hash": "5C65AC1A734563BCC76AC321896EC51F64E5D4D18EEF927C5F18B137C21AA1F0",
+      "exe": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\niddb-selector.exe",
+      "exit": 0,
+      "expected": 0,
+      "log": "O:\\repos.hobby\\ntvdm64\\build\\t490-s1\\native-selector-clone-fail/output.txt"
+    },
+    {
+      "passed": true,
+      "name": "selector-register-fail",
+      "hash": "5C65AC1A734563BCC76AC321896EC51F64E5D4D18EEF927C5F18B137C21AA1F0",
+      "exe": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\niddb-selector.exe",
+      "exit": 0,
+      "expected": 0,
+      "log": "O:\\repos.hobby\\ntvdm64\\build\\t490-s1\\native-selector-register-fail/output.txt"
+    },
+    {
+      "passed": true,
+      "name": "selector-shutdown",
+      "hash": "5C65AC1A734563BCC76AC321896EC51F64E5D4D18EEF927C5F18B137C21AA1F0",
+      "exe": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\niddb-selector.exe",
+      "exit": 0,
+      "expected": 0,
+      "log": "O:\\repos.hobby\\ntvdm64\\build\\t490-s1\\native-selector-shutdown/output.txt"
+    },
+    {
+      "passed": true,
+      "name": "selector-stale",
+      "hash": "5C65AC1A734563BCC76AC321896EC51F64E5D4D18EEF927C5F18B137C21AA1F0",
+      "exe": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\niddb-selector.exe",
+      "exit": -1073740768,
+      "expected": -1073740768,
+      "log": "O:\\repos.hobby\\ntvdm64\\build\\t490-s1\\native-selector-stale/output.txt"
+    },
+    {
+      "passed": true,
+      "name": "oem",
+      "hash": "834DB85A11DF08864F2684D2A3AB22DF502834A425FAC63DCF2608C7C26308D6",
+      "exe": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\oem-mapped-boundary-fixture.exe",
+      "exit": 0,
+      "expected": 0,
+      "log": "O:\\repos.hobby\\ntvdm64\\build\\t490-s1\\native-oem/output.txt"
+    },
+    {
+      "passed": true,
+      "name": "raw",
+      "hash": "BA6A863B14AA49DC3B66246412F3079C8907C66705F1CB5B49DB4D7FB801AFBF",
+      "exe": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\raw-disk-boundary-fixture.exe",
+      "exit": 0,
+      "expected": 0,
+      "log": "O:\\repos.hobby\\ntvdm64\\build\\t490-s1\\native-raw/output.txt"
+    },
+    {
+      "passed": true,
+      "name": "command-routes",
+      "hash": "8E6A5454435E21514A2AE462DFC175CBB2C02A3F547CBBB8CB82E07C9D62F14D",
+      "exe": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\cmd-svc-probe.exe",
+      "exit": 0,
+      "expected": 0,
+      "log": "O:\\repos.hobby\\ntvdm64\\build\\t490-s1\\native-command-routes/output.txt"
+    }
+  ],
+  "dos": [
+    {
+      "output": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\dos-cee6b51e7be9456581fdfdb6501dad0e",
+      "case": "mapped",
+      "failure": null,
+      "passed": true
+    },
+    {
+      "output": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\dos-c9b2556c58384e59af560a5747c34fa9",
+      "case": "no-map",
+      "failure": null,
+      "passed": true
+    },
+    {
+      "output": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\dos-c8083d8ac89e4a57a069bdb97461a242",
+      "case": "invalid",
+      "failure": null,
+      "passed": true
+    },
+    {
+      "output": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\dos-078ce59870d8409cb523037949c978a8",
+      "case": "lfn",
+      "failure": null,
+      "passed": true
+    },
+    {
+      "output": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\dos-c901758589d24bf2a7f3eaf6f018d7d2",
+      "case": "subst",
+      "failure": null,
+      "passed": true
+    },
+    {
+      "output": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\dos-27e494f71c27455b9b2107b156624597",
+      "case": "native",
+      "failure": null,
+      "passed": true
+    },
+    {
+      "output": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\dos-75bd1fed80664467a7ddbadd2236f121",
+      "case": "boot-cleanup",
+      "failure": null,
+      "passed": true
+    }
+  ],
+  "windows": [
+    {
+      "failure": null,
+      "case": "win31",
+      "log": "build/t490-s1/win31-retry.log",
+      "passed": true
+    },
+    {
+      "failure": null,
+      "case": "win31-pair-A",
+      "log": "build/t490-s1/win31-pair-A-retry.log",
+      "passed": true
+    },
+    {
+      "failure": null,
+      "case": "win31-pair-B",
+      "log": "build/t490-s1/win31-pair-B-retry.log",
+      "passed": true
+    },
+    {
+      "failure": null,
+      "case": "win95",
+      "log": "build/t490-s1/win95-retry.log",
+      "passed": true
+    }
+  ],
+  "full": {
+    "total": 33,
+    "passed": 33,
+    "gates": {
+      "guest-media": {
+        "evidence": "build\\t490-s1\\full",
+        "result": {
+          "Gate": "guest-media",
+          "ElapsedMs": 1311,
+          "CleanupMs": 451,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "win30-enhanced": {
+        "evidence": "build\\t490-s1\\full",
+        "result": {
+          "Gate": "win30-enhanced",
+          "ElapsedMs": 109072,
+          "CleanupMs": 382,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "win31-standard": {
+        "evidence": "build\\t490-s1\\full",
+        "result": {
+          "Gate": "win31-standard",
+          "ElapsedMs": 57004,
+          "CleanupMs": 422,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "win31-enhanced": {
+        "evidence": "build\\t490-s1\\full",
+        "result": {
+          "Gate": "win31-enhanced",
+          "ElapsedMs": 91622,
+          "CleanupMs": 516,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "win95": {
+        "evidence": "build\\t490-s1\\full",
+        "result": {
+          "Gate": "win95",
+          "ElapsedMs": 156808,
+          "CleanupMs": 473,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "guest-lfn": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "guest-lfn",
+          "ElapsedMs": 49625,
+          "CleanupMs": 494,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "guest-audio": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "guest-audio",
+          "ElapsedMs": 186750,
+          "CleanupMs": 503,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "win31-wav": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "win31-wav",
+          "ElapsedMs": 100088,
+          "CleanupMs": 442,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "win31-midi": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "win31-midi",
+          "ElapsedMs": 105548,
+          "CleanupMs": 457,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "win95-wav": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "win95-wav",
+          "ElapsedMs": 153097,
+          "CleanupMs": 478,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "win95-midi": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "win95-midi",
+          "ElapsedMs": 127211,
+          "CleanupMs": 441,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "wow-native-launch": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "wow-native-launch",
+          "ElapsedMs": 30218,
+          "CleanupMs": 431,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "wow-sol-options": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "wow-sol-options",
+          "ElapsedMs": 26981,
+          "CleanupMs": 434,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "startup-presentation": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "startup-presentation",
+          "ElapsedMs": 21574,
+          "CleanupMs": 472,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "console-font-restore": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "console-font-restore",
+          "ElapsedMs": 22656,
+          "CleanupMs": 460,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "console-input-batch": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "console-input-batch",
+          "ElapsedMs": 23746,
+          "CleanupMs": 425,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "ntvdm-export-ordinals": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "ntvdm-export-ordinals",
+          "ElapsedMs": 449,
+          "CleanupMs": 440,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "wow-frontiers": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "wow-frontiers",
+          "ElapsedMs": 66444,
+          "CleanupMs": 464,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "Console-17": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "Console-17",
+          "ElapsedMs": 42881,
+          "CleanupMs": 418,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "Window-17": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "Window-17",
+          "ElapsedMs": 40626,
+          "CleanupMs": 455,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "rpc": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "rpc",
+          "ElapsedMs": 14255,
+          "CleanupMs": 425,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "native-gui": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "native-gui",
+          "ElapsedMs": 9702,
+          "CleanupMs": 440,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "version-negatives": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "version-negatives",
+          "ElapsedMs": 2719,
+          "CleanupMs": 468,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "strict-dir": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "strict-dir",
+          "ElapsedMs": 12091,
+          "CleanupMs": 519,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "modern-edit-return": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "modern-edit-return",
+          "ElapsedMs": 36512,
+          "CleanupMs": 506,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "cooked-return": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "cooked-return",
+          "ElapsedMs": 40013,
+          "CleanupMs": 478,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "rapid-relaunch": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "rapid-relaunch",
+          "ElapsedMs": 3893,
+          "CleanupMs": 446,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "interactive-relaunch": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "interactive-relaunch",
+          "ElapsedMs": 7457,
+          "CleanupMs": 463,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "session-isolation": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "session-isolation",
+          "ElapsedMs": 9627,
+          "CleanupMs": 442,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "retirement-wiring": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "retirement-wiring",
+          "ElapsedMs": 3974,
+          "CleanupMs": 432,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "keyb-tsr-exit": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "keyb-tsr-exit",
+          "ElapsedMs": 7522,
+          "CleanupMs": 414,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "nested-window-handoff": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "nested-window-handoff",
+          "ElapsedMs": 8624,
+          "CleanupMs": 444,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      },
+      "dos4gw-nesticle": {
+        "evidence": "build\\t490-s1\\full-resume",
+        "result": {
+          "Gate": "dos4gw-nesticle",
+          "ElapsedMs": 21125,
+          "CleanupMs": 434,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      }
+    },
+    "initial_failed": [
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 51989,
+        "CleanupMs": 566,
+        "Passed": false,
+        "Status": "failed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": "You cannot call a method on a null-valued expression.",
+        "EnvironmentFailure": null
+      }
+    ],
+    "reuse": "Five initial passing gates retained; only failed/unexecuted 28 gates continued under PowerShell 7; product bytes unchanged."
+  },
+  "mirror_delta": {
+    "baseline": "98918d263f90f7a346dd737468c7b0e697850723",
+    "feature": "a4d536fe2e0f684b3aa12553c9b994c18c74c320",
+    "xp_pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "measurement": "raw byte sensitive; exclude only revalidated original error branches; count line endings/EOF/line directives",
+    "before": {
+      "files": 1417,
+      "byte_identical": 879,
+      "nonerror_identical": 1187,
+      "different": 230,
+      "points": 1722,
+      "removed": 26368,
+      "added": 6225,
+      "lines": 32593
+    },
+    "after": {
+      "files": 1417,
+      "byte_identical": 878,
+      "nonerror_identical": 1183,
+      "different": 234,
+      "points": 1747,
+      "removed": 26376,
+      "added": 6278,
+      "lines": 32654
+    },
+    "files": [
+      {
+        "path": "src/mvdm-host/dos/command/cmdconf.c",
+        "before_points": 2,
+        "before_lines": 4,
+        "after_points": 6,
+        "after_lines": 11,
+        "point_delta": 4,
+        "line_delta": 7,
+        "necessity": "CONFIG/AUTOEXEC guest temporary-file short-name and deletion must use the same mapped namespace as creation; package input reads stay native.",
+        "original_blob": "aaaedd655e0288dede2da234a48e59b5ade65cb4",
+        "current_sha256": "bdf0ecb9fd3ce109d66dbce6cb1bc6d3858ee1cd3a510e203acc32b18bce7bc9"
+      },
+      {
+        "path": "src/mvdm-host/dos/command/cmdenv.c",
+        "before_points": 3,
+        "before_lines": 16,
+        "after_points": 3,
+        "after_lines": 17,
+        "point_delta": 0,
+        "line_delta": 1,
+        "necessity": "Guest TEMP directory operations must use the mapped view, without changing original COMSPEC/environment ordering.",
+        "original_blob": "d521f6a68b6b82ebfaea280424c3b1b6997fad98",
+        "current_sha256": "a8505de6712965f314542e3005936107cbf5b82aab74ddb4a1d7a76c6515d8d2"
+      },
+      {
+        "path": "src/mvdm-host/dos/command/cmdexec.c",
+        "before_points": 12,
+        "before_lines": 57,
+        "after_points": 12,
+        "after_lines": 62,
+        "point_delta": 0,
+        "line_delta": 5,
+        "necessity": "Classify guest-visible images through the mapped view and capture translated native-launch inputs before the child thread; native arguments retain host semantics.",
+        "original_blob": "7a04bd1489d810e2ee4f034817e368a61c630244",
+        "current_sha256": "71098fbcb666c5bc217b00fdf7dcce91e6b9342aea0fa40521cba71f660dfddc"
+      },
+      {
+        "path": "src/mvdm-host/dos/command/cmdredir.c",
+        "before_points": 0,
+        "before_lines": 0,
+        "after_points": 1,
+        "after_lines": 1,
+        "point_delta": 1,
+        "line_delta": 1,
+        "necessity": "Redirected and temporary guest files must share the guest filesystem provider.",
+        "original_blob": "1e81ed5a7f01d1e2b042a09ef6f9ad1e3152f8fb",
+        "current_sha256": "477cac6aee901711c286d4a7afc323faacf1117a91c44590c13d6d64eeb731e3"
+      },
+      {
+        "path": "src/mvdm-host/dos/dem/demdasd.c",
+        "before_points": 0,
+        "before_lines": 0,
+        "after_points": 2,
+        "after_lines": 5,
+        "point_delta": 2,
+        "line_delta": 5,
+        "necessity": "A directory-backed drive has no host raw volume; return the original DOS failure without presenting a host-volume prompt.",
+        "original_blob": "619eeb9da69a7c6648d19f396c074f869a41b776",
+        "current_sha256": "c757fb6d71091d9c4bca7536861620e035138df635d2729a13193147199b22e3"
+      },
+      {
+        "path": "src/mvdm-host/dos/dem/demgset.c",
+        "before_points": 4,
+        "before_lines": 27,
+        "after_points": 4,
+        "after_lines": 28,
+        "point_delta": 0,
+        "line_delta": 1,
+        "necessity": "DOS drive/device queries must describe the selected guest mapping and SUBST state, not the process-global host device map.",
+        "original_blob": "3d93465b80f86cac35a3b820c9d16577ca763d16",
+        "current_sha256": "aa3e4b94a81d569a481ca4ceaac9dd48a8580f00fc3001d7d7ab4945cb5a5720"
+      },
+      {
+        "path": "src/mvdm-host/dos/dem/demioctl.c",
+        "before_points": 0,
+        "before_lines": 0,
+        "after_points": 4,
+        "after_lines": 9,
+        "point_delta": 4,
+        "line_delta": 9,
+        "necessity": "Reject mapped raw-volume IOCTL and host-volume prompts before native volume access, preserving DOS error propagation.",
+        "original_blob": "6d245666061019407ee9624040ae97597b814b21",
+        "current_sha256": "195aa03bc14407e8a854efbc2dd230010ee6869af442ba99ce54708ee48f6705"
+      },
+      {
+        "path": "src/mvdm-host/dos/dem/demlfn.c",
+        "before_points": 1,
+        "before_lines": 6,
+        "after_points": 2,
+        "after_lines": 8,
+        "point_delta": 1,
+        "line_delta": 2,
+        "necessity": "Original LFN algorithms need guest W-path and NT-name bindings before accessing native APIs.",
+        "original_blob": "ce344ab413db946c9a02908a1468b25ec69c6458",
+        "current_sha256": "08e14ebd50ccf560667443abd9e31f5f4c9051d906ee947905a1209f54be4548"
+      },
+      {
+        "path": "src/mvdm-host/dos/dem/demsrch.c",
+        "before_points": 5,
+        "before_lines": 19,
+        "after_points": 5,
+        "after_lines": 20,
+        "point_delta": 0,
+        "line_delta": 1,
+        "necessity": "Search path conversion must resolve through the guest namespace before native NT operations.",
+        "original_blob": "b420fd2cc504a85d01175956f8162588d41c6a14",
+        "current_sha256": "cabaa09ea09a57ab2960ce7800262c192e16d0b59656fad6cd57e52fb7c71a40"
+      },
+      {
+        "path": "src/mvdm-host/oemuni/file.c",
+        "before_points": 15,
+        "before_lines": 40,
+        "after_points": 20,
+        "after_lines": 49,
+        "point_delta": 5,
+        "line_delta": 9,
+        "necessity": "OEM file creation/full-path/current-directory operations must not bypass guest context through host PEB current-directory handles.",
+        "original_blob": "95d3abaa91cc43653f73448a4731207e10ae5d1a",
+        "current_sha256": "ad1d84c349b02f21615814dc9fd3ddbc9b9e7a87d5e194c92b87ef7ec8ff022a"
+      },
+      {
+        "path": "src/mvdm-host/oemuni/process.c",
+        "before_points": 29,
+        "before_lines": 121,
+        "after_points": 30,
+        "after_lines": 122,
+        "point_delta": 1,
+        "line_delta": 1,
+        "necessity": "OEM guest-facing system path APIs require the shared guest binding while native process launch remains explicit.",
+        "original_blob": "7a2299bb156643ce0d27d49f289ee0a5949cc496",
+        "current_sha256": "a9c8d70aa6bfa61295d7fddb8a275c6393177c294486c413203f32c2fa93b21f"
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
+        "before_points": 0,
+        "before_lines": 0,
+        "after_points": 3,
+        "after_lines": 8,
+        "point_delta": 3,
+        "line_delta": 8,
+        "necessity": "Directory mappings must reject native hard-disk open and cached-handle reactivation.",
+        "original_blob": "c97ca957724745fc3ea3fc177fdf41326e2ab94f",
+        "current_sha256": "2be6b005d3b94fd0b8b5ed6db1c1d676980d7b9f9311b57f08fb95b1fe9e219f"
+      },
+      {
+        "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+        "before_points": 3,
+        "before_lines": 6,
+        "after_points": 7,
+        "after_lines": 17,
+        "point_delta": 4,
+        "line_delta": 11,
+        "necessity": "Directory mappings must reject native floppy open, cached-handle acquisition and media access.",
+        "original_blob": "983117bd8e8d42b08695d4af40333f589ac0f398",
+        "current_sha256": "62a3c5e573052efb0fe380fec8f86d7eb9d05fc1aacbc44a56bf393100c34e5d"
+      }
+    ],
+    "new_ids": [
+      "X08338",
+      "X08339",
+      "X08340",
+      "X08341",
+      "X08342",
+      "X08343",
+      "X08344",
+      "X08345",
+      "X08346",
+      "X08347",
+      "X08348",
+      "X08349",
+      "X08350",
+      "X08351",
+      "X08352",
+      "X08353",
+      "X08354",
+      "X08355",
+      "X08356",
+      "X08357",
+      "X08358",
+      "X08359",
+      "X08360",
+      "X08361",
+      "X08362"
+    ],
+    "changed_ids": [
+      "X08338",
+      "X08339",
+      "X08340",
+      "X08341",
+      "X08217",
+      "X00043",
+      "X00053",
+      "X08342",
+      "X08343",
+      "X08344",
+      "X00106",
+      "X08345",
+      "X08346",
+      "X08347",
+      "X08348",
+      "X08349",
+      "X00130",
+      "X08350",
+      "X08351",
+      "X08352",
+      "X08353",
+      "X08354",
+      "X08355",
+      "X08356",
+      "X08357",
+      "X08358",
+      "X08359",
+      "X08360",
+      "X08361",
+      "X08362"
+    ],
+    "census": "build/t490-s1/census-verified",
+    "reference_note": "Six stale reference source identities rejected; ordinary branch discovery retained. ntstubs.c uses the same-byte P26 immutable 05c66632c witness to correctly pair its final DBG shell. No source edit or arbitrary masking.",
+    "delta": {
+      "files": 0,
+      "byte_identical": -1,
+      "nonerror_identical": -4,
+      "different": 4,
+      "points": 25,
+      "removed": 8,
+      "added": 53,
+      "lines": 61
+    }
+  },
+  "guest_and_archive": "unchanged",
+  "governance_log": "build\\t490-s1\\governance-final.log",
+  "boundaries": [
+    "Directory-backed drives expose filesystem operations, not raw sectors or bootable FAT disks.",
+    "Unconfigured drives preserve existing host-visible behavior; no sandbox claim.",
+    "Win95 exit 1 is the previously admitted boundary, not normal exit 0.",
+    "Independent uncommitted Setup/Cabinet/INIT95 work and existing user installations are not imported or modified."
+  ],
+  "evidence_hashes": {
+    "build\\t490-s1\\build.log": "c86cdffde3f4446ba434e877fdca88abf8f56786cc61807cfe5c6de9a2dbf35c",
+    "build\\t490-s1\\publish.log": "4b9f36c6894c6deada0f784aa7858e293a9582241f363cf9ad44703b744069d3",
+    "build\\t490-s1\\native-results.json": "d4ed34e340549095028c99b9149e90d341e77bbf19ed65cd56d84a6024503b27",
+    "build\\t490-s1\\dos-results.json": "a85a1c3dc7c8db262320fd437ec42341db0af679ef085e2f5074a5217c3fc1ed",
+    "build\\t490-s1\\windows-results.json": "240d3e0d7604f628663c31f6d564c9343a2956474d0002cf7df590a802290226",
+    "build\\t490-s1\\windows-retry-results.json": "074732e12e0544733706fcc7fe5b631d6fdcb14a9e2dbde7cce48554219e6842",
+    "build\\t490-s1\\full\\completed-gates.json": "0b794df711d25efba19ad2c1751d461b86ba4faed1484ceff1a8ba09eb9b7baf",
+    "build\\t490-s1\\full-resume\\completed-gates.json": "6df6316766f45c050ef52bb3cd1aa5dce6e50ecfa0bb265bb160ceb6ecd20c03",
+    "build\\t490-s1\\census-verified\\summary.json": "75332e01a1220a2ea7ca230bb739f8ee43b6852735c794602493a1d0b6679a32",
+    "build\\t490-s1\\census-verified\\exclusions.json": "fb9ecf6983e058c7b5a07db20b0c38adcc07e85235181d4e7746af36578e7f93"
+  }
+}

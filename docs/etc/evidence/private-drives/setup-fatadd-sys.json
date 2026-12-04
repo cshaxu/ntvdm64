@@ -1,0 +1,159 @@
+{
+  "scope": "CONFIG.NT FATADD.SYS + FATADD.DLL, independent test addon only",
+  "hostSourceChanged": false,
+  "backendSourceChanged": false,
+  "currentArtifacts": {
+    "FATADD.SYS": "5b995b8a29812a799aa56b3cfc0dc5acccdf3efa7c94e71afb5b5fb2110658be",
+    "FATADD.DLL": "9e0964701b87131d63aa7ad3e757909292805e57e1c5f4aaa0c0fe7e75654e41"
+  },
+  "deviceHeader": {
+    "attributes": "8000h character device",
+    "name": "FATADD  ",
+    "strategy": 22,
+    "interrupt": 33
+  },
+  "sourceHashes": {
+    "fat-addon.asm": "2774e3e55771d6b8e909626ce537bfc703067cc51eef01917481991cb1360b8f",
+    "int13-addon.asm": "ed4b38a4d6ad09ed8ca7215e925f89a4425ef7da5ae3d31e4f00e7e192f85009",
+    "multivol-dos.asm": "9ff9734e43f8462c9e18a0051d3d1e80f2c156901aca3000d1616a4c536dc919",
+    "run-multivol.ps1": "ae06f15cb92b7c0f6958f1433643dbc9155e2a6382d9e2d09902b664f02aa387",
+    "setup-observer.asm": "a7c011ab945381267484aab9fb00c4785562016f26e2d5773bfa721ad64061e4",
+    "run-dos.ps1": "ea07a339d15bee8e6a9f46e7a4f0f4e46743851a1d234bf81a8d4585eaa6e7ae",
+    "build-fat-addon.cmd": "f5df193273101e4f485328e748468e4d4e8d0fcbdf048b738b9bfb683c266419",
+    "fat-addon.c": "487712de24192a03ec128c1c2af35f61710779d9fe4d8a88500d7262ff67fda9"
+  },
+  "cases": {
+    "dos": {
+      "path": "build/private-drives/multivol-b29a611b7ada44b1b1fe49e9188621b6",
+      "result": {
+        "passed": true,
+        "normalExit": true,
+        "hostCoreChanged": false,
+        "windows95": false,
+        "guestChecksPassed": true,
+        "out": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\multivol-b29a611b7ada44b1b1fe49e9188621b6",
+        "missingDll": false,
+        "isolated": true
+      },
+      "inputs": [
+        {
+          "sha256": "5B995B8A29812A799AA56B3CFC0DC5ACCCDF3EFA7C94E71AFB5B5FB2110658BE",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.SYS"
+        },
+        {
+          "sha256": "9E0964701B87131D63AA7AD3E757909292805E57E1C5F4AAA0C0FE7E75654E41",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.DLL"
+        },
+        {
+          "sha256": "CEE9E999AE7AE6EECD851484306860DBD31B9BAD585BE46A6C50B73B173ED53E",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/MULTIDOS.COM"
+        }
+      ],
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      },
+      "configSha256": "ddbfc1f12f3ab90bd54bc5086ba93a2786f0f6ffefd20e151964d77833887b32",
+      "witness": "DOS C=80 D=81 FILE=FAT BOOT=PRIVATE UNKNOWN=DENIED",
+      "boot": {
+        "C": {
+          "sha256": "bd9820e43a0a7d6d790ec99917fddac2fa1d5a2fbcd5e56c091359bc9f360741",
+          "mbrByte0": 67,
+          "vbrOemByte0": 67
+        },
+        "D": {
+          "sha256": "118a88b7c32b660a349c38c8778fa34b9d3bf5be38eefa61269ed576885615d2",
+          "mbrByte0": 68,
+          "vbrOemByte0": 68
+        }
+      }
+    },
+    "win95": {
+      "path": "build/private-drives/multivol-195a379c9c68475d8ba6643cdceb0668",
+      "result": {
+        "passed": true,
+        "normalExit": false,
+        "hostCoreChanged": false,
+        "windows95": true,
+        "guestChecksPassed": true,
+        "out": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\multivol-195a379c9c68475d8ba6643cdceb0668",
+        "missingDll": false,
+        "isolated": true
+      },
+      "inputs": [
+        {
+          "sha256": "5B995B8A29812A799AA56B3CFC0DC5ACCCDF3EFA7C94E71AFB5B5FB2110658BE",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.SYS"
+        },
+        {
+          "sha256": "9E0964701B87131D63AA7AD3E757909292805E57E1C5F4AAA0C0FE7E75654E41",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.DLL"
+        },
+        {
+          "sha256": "E109C8725F16DF2CFA6275F2113C2A43B73761A49C14E7F7D0A6F3C9E9D78E8A",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/MULTIWIN.COM"
+        }
+      ],
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      },
+      "configSha256": "6b7a802a97f70bc3ff01e33c38f93a9e6ff6715716c232aeace6618f69008baf",
+      "witness": "WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE",
+      "boot": {
+        "C": {
+          "sha256": "419670caa7480c53e45d41219c0abd326de54b89b7f6ad266676879d4eb137a5",
+          "mbrByte0": 67,
+          "vbrOemByte0": 97
+        },
+        "D": {
+          "sha256": "b81961d0173be4262a786631c9efa031591e84d2bcf7846af9e0d093f957b205",
+          "mbrByte0": 68,
+          "vbrOemByte0": 98
+        }
+      }
+    },
+    "missingDll": {
+      "path": "build/private-drives/multivol-5c9c216e849e404baa56b7b2daa0498a",
+      "result": {
+        "passed": true,
+        "normalExit": false,
+        "hostCoreChanged": false,
+        "windows95": false,
+        "guestChecksPassed": true,
+        "out": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\multivol-5c9c216e849e404baa56b7b2daa0498a",
+        "missingDll": true,
+        "isolated": true
+      },
+      "inputs": [
+        {
+          "sha256": "5B995B8A29812A799AA56B3CFC0DC5ACCCDF3EFA7C94E71AFB5B5FB2110658BE",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.SYS"
+        },
+        {
+          "sha256": "9E0964701B87131D63AA7AD3E757909292805E57E1C5F4AAA0C0FE7E75654E41",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/FATADD.DLL"
+        },
+        {
+          "sha256": "2DEC952DCEF35CD9A7988D61237F31443FCEE65666032E21D65C2EB00B9972B7",
+          "path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64/build/private-drives/setup-addon/MULTINOD.COM"
+        }
+      ],
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      },
+      "configSha256": "ddbfc1f12f3ab90bd54bc5086ba93a2786f0f6ffefd20e151964d77833887b32",
+      "witness": "NO DRIVER INSTALLED AFTER DLL LOAD FAILURE"
+    }
+  },
+  "retainedFailures": [
+    "multivol-83f186779f8a472f9c50291614c64469: negative guest witness existed and launcher exited0, but runner missed a completion before its first poll. Fixed final witness collection; retained failed receipt.",
+    "multivol-57a5119eef3b424f991010b81a64ae02: parallel same-package run exited6 before any FAT log/boot file. Cause not established; final cases ran sequentially."
+  ],
+  "limits": [
+    "No full Setup rerun for SYS packaging. Setup observer now checks CONFIG-installed driver and is assembled; installer lifecycle remains prior evidence.",
+    "Normal exit not claimed for final cases; explicit scope cleanup verified.",
+    "Existing restricted-root, partial FAT, no boot reload and unverified IOS/EDD/unmapped-volume limitations remain."
+  ]
+}

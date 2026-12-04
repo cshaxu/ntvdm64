@@ -66,15 +66,15 @@
     "path": "src/mvdm-host/dos/command/cmdconf.c",
     "original_start": 183,
     "original_end": 183,
-    "current_error": 185,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 186,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/command/cmdconf.c",
     "original_start": 193,
     "original_end": 193,
-    "current_error": 195,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 196,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/command/cmddisp.c",
@@ -172,28 +172,28 @@
     "original_start": 98,
     "original_end": 99,
     "current_error": 100,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demdasd.c",
     "original_start": 131,
     "original_end": 132,
-    "current_error": 135,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 133,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demdasd.c",
     "original_start": 174,
     "original_end": 182,
-    "current_error": 180,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 177,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demdasd.c",
     "original_start": 202,
     "original_end": 205,
-    "current_error": 203,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 205,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demdisp.c",
@@ -290,8 +290,8 @@
     "path": "src/mvdm-host/dos/dem/demioctl.c",
     "original_start": 68,
     "original_end": 72,
-    "current_error": 68,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 70,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demmisc.c",
@@ -311,77 +311,77 @@
     "path": "src/mvdm-host/dos/dem/demsrch.c",
     "original_start": 301,
     "original_end": 312,
-    "current_error": 307,
+    "current_error": 306,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demsrch.c",
     "original_start": 471,
     "original_end": 474,
-    "current_error": 467,
+    "current_error": 476,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demsrch.c",
     "original_start": 546,
     "original_end": 549,
-    "current_error": 540,
+    "current_error": 551,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demsrch.c",
     "original_start": 650,
     "original_end": 653,
-    "current_error": 642,
+    "current_error": 655,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demsrch.c",
     "original_start": 1169,
     "original_end": 1177,
-    "current_error": 1159,
+    "current_error": 1174,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demsrch.c",
     "original_start": 1205,
     "original_end": 1208,
-    "current_error": 1188,
+    "current_error": 1210,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demsrch.c",
     "original_start": 1377,
     "original_end": 1380,
-    "current_error": 1380,
-    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
+    "current_error": 1397,
+    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demsrch.c",
     "original_start": 1494,
     "original_end": 1497,
-    "current_error": 1495,
+    "current_error": 1514,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demsrch.c",
     "original_start": 1598,
     "original_end": 1601,
-    "current_error": 1597,
+    "current_error": 1618,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demsrch.c",
     "original_start": 2184,
     "original_end": 2187,
-    "current_error": 2181,
+    "current_error": 2204,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/dos/dem/demsrch.c",
     "original_start": 2302,
     "original_end": 2305,
-    "current_error": 2297,
+    "current_error": 2322,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
@@ -1312,56 +1312,56 @@
     "path": "src/mvdm-host/oemuni/file.c",
     "original_start": 514,
     "original_end": 515,
-    "current_error": 514,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 517,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/oemuni/file.c",
     "original_start": 554,
     "original_end": 556,
-    "current_error": 554,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 559,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/oemuni/file.c",
     "original_start": 565,
     "original_end": 565,
-    "current_error": 572,
+    "current_error": 578,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/oemuni/file.c",
     "original_start": 577,
     "original_end": 579,
-    "current_error": 584,
+    "current_error": 590,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/oemuni/file.c",
     "original_start": 632,
     "original_end": 634,
-    "current_error": 639,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 649,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/oemuni/process.c",
     "original_start": 206,
     "original_end": 208,
-    "current_error": 210,
+    "current_error": 211,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/oemuni/process.c",
     "original_start": 233,
     "original_end": 233,
-    "current_error": 246,
+    "current_error": 247,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/oemuni/process.c",
     "original_start": 375,
     "original_end": 559,
-    "current_error": 393,
+    "current_error": 394,
     "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
   },
   {
@@ -19610,29 +19610,29 @@
     "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
     "original_start": 193,
     "original_end": 193,
-    "current_error": 193,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 195,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
     "original_start": 352,
     "original_end": 403,
-    "current_error": 353,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 357,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
     "original_start": 465,
     "original_end": 466,
-    "current_error": 416,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 470,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
     "original_start": 493,
     "original_end": 494,
-    "current_error": 444,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 498,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_fulsc.c",
@@ -21514,239 +21514,239 @@
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 91,
     "original_end": 97,
-    "current_error": 93,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 95,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 101,
     "original_end": 122,
-    "current_error": 98,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 105,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 215,
     "original_end": 215,
-    "current_error": 192,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 219,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 248,
     "original_end": 248,
-    "current_error": 225,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 252,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 293,
     "original_end": 327,
-    "current_error": 270,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 297,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 394,
     "original_end": 394,
-    "current_error": 338,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 398,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 417,
     "original_end": 446,
-    "current_error": 361,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 421,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 457,
     "original_end": 462,
-    "current_error": 373,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 461,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 469,
     "original_end": 502,
-    "current_error": 381,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 473,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 884,
     "original_end": 886,
-    "current_error": 764,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 894,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1078,
     "original_end": 1082,
-    "current_error": 957,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1091,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1090,
     "original_end": 1091,
-    "current_error": 966,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1103,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1108,
     "original_end": 1109,
-    "current_error": 984,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1121,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1127,
     "original_end": 1132,
-    "current_error": 1003,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1140,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1149,
     "original_end": 1151,
-    "current_error": 1021,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1162,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1163,
     "original_end": 1169,
-    "current_error": 1034,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1176,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1187,
     "original_end": 1192,
-    "current_error": 1053,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1200,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1217,
     "original_end": 1222,
-    "current_error": 1079,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1230,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1263,
     "original_end": 1298,
-    "current_error": 1121,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1276,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1301,
     "original_end": 1306,
-    "current_error": 1125,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1314,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1355,
     "original_end": 1360,
-    "current_error": 1175,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1368,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1416,
     "original_end": 1420,
-    "current_error": 1232,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1429,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1509,
     "original_end": 1511,
-    "current_error": 1322,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1522,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1529,
     "original_end": 1530,
-    "current_error": 1341,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1542,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1542,
     "original_end": 1550,
-    "current_error": 1354,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1555,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1567,
     "original_end": 1573,
-    "current_error": 1372,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1580,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1582,
     "original_end": 1588,
-    "current_error": 1382,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1595,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1641,
     "original_end": 1647,
-    "current_error": 1436,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1654,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1705,
     "original_end": 1709,
-    "current_error": 1495,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1718,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1726,
     "original_end": 1732,
-    "current_error": 1513,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1739,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1794,
     "original_end": 1800,
-    "current_error": 1576,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1807,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1923,
     "original_end": 1928,
-    "current_error": 1700,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 1936,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 1998,
     "original_end": 2001,
-    "current_error": 1771,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 2011,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
     "original_start": 2014,
     "original_end": 2017,
-    "current_error": 1785,
-    "proof": "original arm guard (recorded profile alias permitted) and exact logical-line anchor; changed guard remains counted; replacement body contains only error/line/blank"
+    "current_error": 2027,
+    "proof": "exact conditional ancestry and arm ordinal; replacement body contains only error/line/blank"
   },
   {
     "path": "src/mvdm-host/softpc.new/host/src/nt_sas.c",

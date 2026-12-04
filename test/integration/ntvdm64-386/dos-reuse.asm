@@ -89,6 +89,48 @@ add sp, 12
 cmp al, 37
 jne write_result
 %endif
+%ifdef REUSE_MAP_CHECK
+mov dx, mapped_input
+mov ax, 0x3d00
+int 0x21
+jc write_result
+mov bx, ax
+mov dx, mapped_buffer
+mov cx, 10
+mov ah, 0x3f
+int 0x21
+jc write_result
+cmp ax, 9
+jne write_result
+mov ah, 0x3e
+int 0x21
+jc write_result
+push ds
+pop es
+cld
+mov si, mapped_buffer
+mov di, mapped_expected
+mov cx, 9
+repe cmpsb
+jne write_result
+mov dx, mapped_output
+xor cx, cx
+mov ah, 0x3c
+int 0x21
+jc write_result
+mov bx, ax
+mov dx, mapped_expected
+mov cx, 9
+mov ah, 0x40
+int 0x21
+jc write_result
+cmp ax, 9
+jne write_result
+mov ah, 0x3e
+int 0x21
+jc write_result
+mov dword [mapped_ok], 1
+%endif
 mov dword [error], 0
 write_result:
 mov dx, output_name
@@ -148,11 +190,20 @@ old_generation: dq 0
 error: dd 1
 rejected: dd 0
 consumed: dd 0
+%ifdef REUSE_MAP_CHECK
+mapped_ok: dd 0
+%endif
 report_end:
 previous_a: db 'A.BIN',0
 previous_b: db 'B.BIN',0
 output_name: db 'REUSE.BIN',0
 input: times 72 db 0
+%ifdef REUSE_MAP_CHECK
+mapped_input: db 'C:\REUSE.TXT',0
+mapped_output: db 'C:\REUSE.OK',0
+mapped_expected: db 'REUSE-MAP'
+mapped_buffer: times 10 db 0
+%endif
 %ifdef RETIRE_COMMAND
 default_drive: db 0
 command: db '@VM_NATIVE_COMMAND@',0

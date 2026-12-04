@@ -56,6 +56,8 @@
 #include "nt_uis.h"
 #include "nt_reset.h"
 #include "nt_fdisk.h"
+/* DIVERGENCE MVDM-HOST-DIV-912: shared mapped-volume policy. */
+#include "compat/include/guest_fs.h"
 /********************************************************/
 
 /* DEFINES */
@@ -672,6 +674,9 @@ HANDLE nt_rdiskette_open_drive IFN1(UTINY, drive)
     IO_STATUS_BLOCK IoStatusBlock;
     HANDLE  fd;
 
+    /* DIVERGENCE MVDM-HOST-DIV-912: deny raw mapped-volume access, including cached handles. */
+    if (!compat_guest_fs_raw_disk_allowed(drive)) return NULL;
+
     NtDeviceName[12] += drive;
 
     RtlInitAnsiString( &DeviceNameA, NtDeviceName);
@@ -810,6 +815,9 @@ HANDLE get_drive_handle(UTINY drive, USHORT pdb, BOOL auto_lock)
     FLP     flp;
     DWORD   share_access;
 
+
+    /* DIVERGENCE MVDM-HOST-DIV-912: deny raw mapped-volume access, including cached handles. */
+    if (!compat_guest_fs_raw_disk_allowed(drive)) return INVALID_HANDLE_VALUE;
 
     flp = &floppy_data[drive];
     // assign new alignment factor  and grab the buffer
@@ -959,6 +967,9 @@ BOOL nt_floppy_media_check (UTINY drive)
 {
     FLP    flp;
     ULONG  size_returned;
+
+    /* DIVERGENCE MVDM-HOST-DIV-912: deny raw mapped-volume access, including cached handles. */
+    if (!compat_guest_fs_raw_disk_allowed(drive)) return FALSE;
 
     flp = &floppy_data[drive];
     if (flp->diskette_fd == INVALID_HANDLE_VALUE)

@@ -19,6 +19,13 @@ non-mvdm mirror minimization. Those admitted scopes may modify mirrors under
 the ordinary original-first, evidence, diff accounting and delivery rules.
 This does not authorize original guest binary modification/recompilation or
 remove the separate lib-nxvm restriction.
+Owner update 2026-12-02: for similar private-drive filesystem integration
+changes, the owner grants standing approval when both the protected-source logical diff-point
+count and total added plus deleted lines are single-digit (at most 9 each).
+Measure the complete coupled change; do not split a larger change to qualify.
+Record its scope, necessity and measured cost, then implement and verify without
+asking again. The concrete COMMAND three-file +6/-3 patch is explicitly approved.
+This does not authorize unrelated changes or waive validation/provenance rules.
 
 ## CMD-only build scripting
 

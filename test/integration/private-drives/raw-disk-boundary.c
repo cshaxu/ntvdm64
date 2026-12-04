@@ -1,0 +1,122 @@
+/* Original host disk function bodies, native I/O replaced by counted traps.
+ * The only real writes are this fixture's INI in its caller-owned directory. */
+#include <windows.h>
+#include <winioctl.h>
+#include <stdio.h>
+#include <wchar.h>
+#include "compat/include/guest_fs.h"
+typedef BYTE UTINY;
+typedef struct disk_state {
+    HANDLE fdisk_fd;
+    CHAR drive_letter;
+    BOOL auto_locked;
+    USHORT owner_pdb;
+    DWORD align_factor,idle_counter;
+    CHAR device_name[16];
+} FDISKDATA,*PFDISKDATA;
+typedef struct floppy_state {
+    HANDLE diskette_fd;
+    BOOL auto_locked;
+    USHORT owner_pdb;
+    DWORD align_factor,idle_counter;
+    CHAR device_name[16];
+} FLOPPY,*FLP;
+static FDISKDATA fixed;
+static FLOPPY floppy_data[26];
+static DWORD cur_align_factor,fdisk_open_count,floppy_open_count,activity;
+static DWORD *pFDAccess=&activity;
+static BYTE scratch[512],*disk_buffer;
+static BOOL fdc_reset;
+static USHORT pdb=7,*pusCurrentPDB=&pdb;
+static unsigned opens,reads,writes,ioctls;
+#define FDISK_IDLE_PERIOD 10
+#define FLOPPY_IDLE_PERIOD 10
+#define RMB_RETRY 1
+#define NOSUPPORT_HARDDISK 1
+static BOOL close_fdisk(PFDISKDATA d){d->fdisk_fd=INVALID_HANDLE_VALUE;return TRUE;}
+static BOOL nt_floppy_close(BYTE d){floppy_data[d].diskette_fd=INVALID_HANDLE_VALUE;return TRUE;}
+static void host_direct_access_error(ULONG reason){(void)reason;}
+static int DiskOpenRetry(char drive){(void)drive;return 0;}
+static PBYTE get_aligned_disk_buffer(void){return scratch;}
+static PFDISKDATA get_fdisk_data(BYTE drive){(void)drive;return &fixed;}
+static HANDLE WINAPI trap_open(LPCSTR name,DWORD access,DWORD share,
+    LPSECURITY_ATTRIBUTES sa,DWORD disposition,DWORD flags,HANDLE template_file)
+{
+    (void)name;(void)access;(void)share;(void)sa;(void)disposition;(void)flags;(void)template_file;
+    ++opens;return (HANDLE)(ULONG_PTR)0x1234;
+}
+static ULONG disk_read(HANDLE h,PLARGE_INTEGER off,ULONG size,PBYTE buffer)
+{(void)h;(void)off;(void)buffer;++reads;return size;}
+static ULONG disk_write(HANDLE h,PLARGE_INTEGER off,ULONG size,PBYTE buffer)
+{(void)h;(void)off;(void)buffer;++writes;return size;}
+static BOOL disk_verify(HANDLE h,PLARGE_INTEGER off,ULONG size)
+{(void)h;(void)off;(void)size;++reads;return TRUE;}
+static BOOL WINAPI trap_ioctl(HANDLE h,DWORD code,LPVOID in,DWORD ni,LPVOID out,
+    DWORD no,LPDWORD returned,LPOVERLAPPED overlapped)
+{(void)h;(void)code;(void)in;(void)ni;(void)out;(void)no;(void)overlapped;
+ ++ioctls;if(returned)*returned=0;return TRUE;}
+#undef CreateFile
+#define CreateFile trap_open
+#define DeviceIoControl trap_ioctl
+#include "raw-fixed-handles.inc"
+#include "raw-fixed-io.inc"
+#include "raw-floppy-handles.inc"
+#include "raw-floppy-io.inc"
+#undef CreateFile
+#undef DeviceIoControl
+#define CHECK(x) do {if(!(x)){printf("RAW_FAIL line=%u error=%lu\n",__LINE__,GetLastError());goto done;}}while(0)
+static DWORD failed_context(void *arg,compat_guest_drives **out)
+{(void)arg;*out=NULL;return ERROR_INVALID_STATE;}
+static BOOL blocked_io(void)
+{
+    LARGE_INTEGER off;off.QuadPart=0;
+    return !nt_fdisk_read(0,&off,512,scratch) && !nt_fdisk_write(0,&off,512,scratch)
+        && !nt_fdisk_verify(0,&off,512) && !nt_floppy_read(0,0,512,scratch)
+        && !nt_floppy_write(0,0,512,scratch) && !nt_floppy_format(0,0,0,F3_1Pt44_512)
+        && !nt_floppy_verify(0,0,512);
+}
+int main(void)
+{
+    WCHAR root[MAX_PATH],ini[MAX_PATH],text[2048];
+    compat_guest_drives *context=NULL;
+    HANDLE file=INVALID_HANDLE_VALUE;DWORD written;int count,result=1;
+    CHECK(GetCurrentDirectoryW(MAX_PATH,root));
+    CHECK(swprintf_s(ini,MAX_PATH,L"%ls\\raw-test.ini",root)>0);
+    count=swprintf_s(text,2048,L"\xfeff[Drives]\r\nA=%ls\r\nB=%ls\r\nC=%ls\r\n",root,root,root);
+    CHECK(count>0);
+    file=CreateFileW(ini,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
+    CHECK(file!=INVALID_HANDLE_VALUE);
+    CHECK(WriteFile(file,text,count*sizeof(WCHAR),&written,NULL) && written==count*sizeof(WCHAR));
+    CloseHandle(file);file=INVALID_HANDLE_VALUE;
+    CHECK(!compat_guest_drives_open(ini,&context) && context);
+    compat_guest_fs_bind(context);
+    fixed.drive_letter='C';fixed.fdisk_fd=INVALID_HANDLE_VALUE;
+    floppy_data[0].diskette_fd=INVALID_HANDLE_VALUE;
+    CHECK(blocked_io() && !opens && !reads && !writes && !ioctls);
+    CHECK(GetLastError()==ERROR_NOT_SUPPORTED);
+    fixed.fdisk_fd=floppy_data[0].diskette_fd=(HANDLE)(ULONG_PTR)0x1234;
+    fixed.owner_pdb=floppy_data[0].owner_pdb=pdb;
+    fixed.auto_locked=floppy_data[0].auto_locked=TRUE;
+    CHECK(blocked_io() && !opens && !reads && !writes && !ioctls);
+    CHECK(!compat_guest_drives_subst(context,25,L"C:\\",FALSE));
+    CHECK(!compat_guest_fs_raw_disk_allowed(25));
+    CHECK(!compat_guest_fs_raw_disk_allowed(26) && GetLastError()==ERROR_INVALID_DRIVE);
+    compat_guest_fs_select_provider(failed_context,NULL);
+    CHECK(blocked_io() && !opens && !reads && !writes && !ioctls);
+    CHECK(GetLastError()==ERROR_INVALID_STATE);
+    compat_guest_fs_select_provider(NULL,NULL);
+    /* Sensitivity: unconfigured E and no-map A really reach the fake I/O. */
+    fixed.drive_letter='E';fixed.fdisk_fd=INVALID_HANDLE_VALUE;
+    {LARGE_INTEGER off;off.QuadPart=0;CHECK(nt_fdisk_write(0,&off,512,scratch)==512);}
+    CHECK(opens==1 && writes==1);
+    compat_guest_fs_bind(NULL);floppy_data[0].diskette_fd=INVALID_HANDLE_VALUE;
+    CHECK(nt_floppy_format(0,0,0,F3_1Pt44_512));
+    CHECK(opens==2 && ioctls==1);
+    puts("PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; SUBST denied; native traps sensitive; no real volume opened");
+    result=0;
+done:
+    compat_guest_fs_select_provider(NULL,NULL);compat_guest_fs_bind(NULL);
+    compat_guest_drives_close(context);
+    if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);
+    return result;
+}

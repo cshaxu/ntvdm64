@@ -1,0 +1,280 @@
+{
+  "base": "10ccabc503424d385bfdedc69c16b4f40dc58b07",
+  "oldHead": "f1c1350eebbd64b8b589b981cb32a58c7c0d471b",
+  "backupRef": "backup/private-drives-before-rebase-f1c1350ee",
+  "commits": [
+    {
+      "before": "9ca44de80c0703a8fc4da97a67329d1c12e3c635",
+      "replayed": "0b98a3d6161c9dcbacda1532f9a5c3407808ca9c",
+      "subject": "Add directory-backed guest drive mappings and verified delivery"
+    },
+    {
+      "before": "983ac993a42b46d65c062e31bce264bb9bac242a",
+      "replayed": "0d8ceb1e61e0e30e852ed5eca26ac2b4fd011f3e",
+      "subject": "Simplify guest drive mapping state and file-open paths"
+    },
+    {
+      "before": "279006dcc7a597d842b3dcb5a2058f5d89d5e197",
+      "replayed": "00718ffa5b2051bfbfb1060127d1c58ac2b14cbe",
+      "subject": "Block mapped drives at native raw disk boundaries"
+    },
+    {
+      "before": "19e9c03deff85d05fb6a43645f2482c2aefff40c",
+      "replayed": "90b0823b431a08e81b5223870922c9372d7b7f46",
+      "subject": "Preserve mapped volume errors and verify isolated Win95 setup"
+    },
+    {
+      "before": "442748bd84d78fe9c6aba06d91744ad38f1cce8c",
+      "replayed": "ff2c91e396b7baf330c7f1bd026c599b0eeed3ee",
+      "subject": "Document unmapped Win95 setup paths and host disk boundaries"
+    },
+    {
+      "before": "87a6a1d4af784febeeeab5cd837e908ba8612c09",
+      "replayed": "c8b293b3001e5082565fb3e7fb2bdc3349c83693",
+      "subject": "Prototype per-volume virtual disks in isolated FAT addon"
+    },
+    {
+      "before": "f1c1350eebbd64b8b589b981cb32a58c7c0d471b",
+      "replayed": "3d5a20785653028d75f7a6df77d4cb0ba42a9db7",
+      "subject": "Load FAT addon through CONFIG.NT device initialization"
+    }
+  ],
+  "conflicts": {
+    "publishedAssets": "keep base assets/release, including manifest; old branch packages not overlaid",
+    "docsIndex": "retain main entries and add feature evidence entries",
+    "currentState": "independent feature packet retained; new rebase disclaimer supersedes historical baseline assertions",
+    "cmdExec32": "keep main pStdHandles capture and CreateThread parameter; add existing mapped prepare_launch guard; retain main LF line endings"
+  },
+  "mainWorktree": "read only; dirty changes not incorporated",
+  "remote": "no fetch/push or remote ref changes",
+  "acceptance": "source rebase only; old runtime/Full evidence not relabelled; compile and paths check recorded separately",
+  "validation": {
+    "cached_full_build": {
+      "exit": 0,
+      "command": "tools/build.cmd"
+    },
+    "paths_test": {
+      "exit": 0,
+      "markers": [
+        "mapped-binary-classification-native-negative-missing-no-map=PASS",
+        "selector-not-ready-OOM-wrong-thread-errors-no-native-fallback-null-rejected=PASS",
+        "private-SUBST-chain-file-identity-clone-removal-config-protection-host-isolation=PASS",
+        "package-named-file-uses-the-same-guest-map=PASS",
+        "open-provider-endpoint-dispatch-stable-retry-and-raw-volume-denial=PASS",
+        "oem-ansi-path-results-sizing-alias-cwd-volume-and-host-cwd-preserved=PASS",
+        "temp-name-ABI-create-name-only-short-reopen-and-missing-directory=PASS",
+        "ansi-oem-file-api-mode-common-wide-file-identity=PASS",
+        "RTL-full-path-byte-capacity-guest-cwd-and-file-part=PASS",
+        "bound-fs-oem-write-wide-query-rename-find-delete-host-cwd=PASS",
+        "path-api-sizing-aliasing-filepart-and-guest-only-output=PASS",
+        "per-drive-update-preserves-default-and-failure-preserves-directory=PASS",
+        "shared-map-independent-cwd-and-parent-context-retirement=PASS",
+        "scratch-host-producer-guest-name-reader-short-path-delete=PASS",
+        "scratch-missing-directory-no-host-fallback=PASS",
+        "volume-native-space ok=1 error=2 type=3",
+        "volume-native-size sectors=8 bytes=512 total=104857343",
+        "runtime-owning-drive-map-and-host-image=PASS",
+        "relative-per-drive-rooted-dot-paths-and-host-cwd=PASS",
+        "guest-file-adapters-handles-enumeration-errors-and-no-fallback=PASS",
+        "short-native-query length=0 error=123",
+        "short-adapter-error=0",
+        "guest-short-path=C:\\Long Directory For Mapping\\Long File Name.txt",
+        "short-path-guest-prefix-root-and-file-identity=PASS",
+        "device-classify name=NUL value=00000006",
+        "device-baseline name=NUL handle=00000168 error=0 type=2",
+        "device-mapped name=NUL handle=00000168 error=0 type=2",
+        "device-classify name=C:\\NUL value=00060006",
+        "device-baseline name=C:\\NUL handle=00000168 error=0 type=2",
+        "device-mapped name=C:\\NUL handle=00000174 error=0 type=2",
+        "device-classify name=C:\\NUL.txt value=00000000",
+        "device-baseline name=C:\\NUL.txt handle=FFFFFFFF error=2 type=0",
+        "device-mapped name=C:\\NUL.txt handle=FFFFFFFF error=2 type=0",
+        "device-like-file-remains-mapped=PASS",
+        "OEM-bound-mapping-and-unbound-host-ABI=PASS",
+        "mapped-device-target-multistring-capacity-enumeration-and-host-isolation=PASS",
+        "mapped-volume type=3 sectors=8 bytes=512 total=104857343 serial-match=PASS added-drive=Z",
+        "removed-target-volume-queries-fail-without-host-drive-fallback=PASS",
+        "independent-instance-path-and-cwd=PASS",
+        "invalid-config-no-partial-instance-absent-and-empty-mapping=PASS",
+        "existing-short-alias=C:\\PROGRA~1 identity=PASS",
+        "guest-paths-result=0"
+      ]
+    },
+    "full_runtime": "not rerun",
+    "published_assets": "byte-identical to main baseline; no publication",
+    "documentation_governance": "passed",
+    "documentation_relative_links": "passed"
+  },
+  "logs": {
+    "build.log": {
+      "path": "build/private-drives/rebase-main/build.log",
+      "sha256": "11c85c47fb3e441be38217f86213f8d562faf1e657aa3e2daeac95eee97a8e87"
+    },
+    "paths-build.log": {
+      "path": "build/private-drives/rebase-main/paths-build.log",
+      "sha256": "010c50f84de43338e9e6621a34c782041167315105a09f00e0127722a13cdfac"
+    },
+    "paths-test.log": {
+      "path": "build/private-drives/rebase-main/paths-test.log",
+      "sha256": "b06f050dbb87f0c84e3b94546528306a9d2c12ad35c0aedebe682bcdb6bc8576"
+    }
+  },
+  "mirror_census": {
+    "scope": "entire non-guest population, byte-sensitive, verified error bodies excluded; zero unresolved exclusions",
+    "before_final_lf_normalization": {
+      "files": 1417,
+      "byte_identical": 878,
+      "nonerror_identical": 1182,
+      "nonerror_points": 1754,
+      "nonerror_lines": 32690,
+      "nonerror_differing": 235
+    },
+    "after": {
+      "files": 1417,
+      "byte_identical": 878,
+      "nonerror_identical": 1182,
+      "nonerror_points": 1754,
+      "nonerror_lines": 32688,
+      "nonerror_differing": 235
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 0,
+      "nonerror_points": 0,
+      "nonerror_lines": -2,
+      "nonerror_differing": 0
+    },
+    "changed_file": {
+      "path": "src/mvdm-host/dos/command/cmdexec.c",
+      "before_points": 12,
+      "before_lines": 64,
+      "after": {
+        "order": 25,
+        "path": "src/mvdm-host/dos/command/cmdexec.c",
+        "original_path": "Source/XPSP1/NT/base/mvdm/dos/command/cmdexec.c",
+        "original_blob": "7a04bd1489d810e2ee4f034817e368a61c630244",
+        "original_sha256": "09c942c98918c0c240d1aab8f7babce27dac958fdf4a1cd938065cc13110a11f",
+        "current_sha256": "71098fbcb666c5bc217b00fdf7dcce91e6b9342aea0fa40521cba71f660dfddc",
+        "byte_identical": false,
+        "prior_hash_matches": false,
+        "raw_points": 12,
+        "raw_lines": 62,
+        "nonerror_points": 12,
+        "nonerror_lines": 62,
+        "exclusions": 0,
+        "unresolved_exclusions": 0
+      }
+    },
+    "summary": {
+      "head": "3d5a20785653028d75f7a6df77d4cb0ba42a9db7",
+      "pin": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+      "script_sha256": "70cbe2976cafc7bbbdf85f16eebdb61a3f89306144194915876a875aea41f9c3",
+      "input_ledger_sha256": "e2c34cb741c6d72ed762bcfc3ff8ddfd27cc720cba0c9a91cc2df1c841229aaf",
+      "tracked": 3165,
+      "measured": 3163,
+      "metadata": 2,
+      "unresolved": 0,
+      "missing_from_old": [
+        "src/non-mvdm/com/ole32/ih/apcompat.hxx",
+        "src/non-mvdm/com/ole32/ih/valid.h",
+        "src/non-mvdm/com/ole32/olethunk/h/wow32fn.h",
+        "src/non-mvdm/com/ole32/olethunk/olethk32/struct16.hxx",
+        "src/non-mvdm/public/internal/base/inc/apcompat.h",
+        "src/non-mvdm/public/internal/base/inc/smb.h",
+        "src/non-mvdm/public/internal/base/inc/smbtrans.h",
+        "src/non-mvdm/public/internal/base/inc/srvfsctl.h",
+        "src/non-mvdm/public/internal/base/inc/xactsrv2.h",
+        "src/non-mvdm/public/internal/windows/inc/ddemlp.h",
+        "src/non-mvdm/public/internal/windows/inc/ddetrack.h",
+        "src/non-mvdm/public/sdk/inc/lmbrowsr.h",
+        "src/non-mvdm/public/sdk/inc/ntkeapi.h",
+        "src/non-mvdm/public/sdk/inc/ntlsa.h",
+        "src/non-mvdm/public/sdk/inc/ntmsv1_0.h",
+        "src/non-mvdm/public/sdk/inc/ntsam.h",
+        "src/non-mvdm/public/sdk/inc/winnls32.h",
+        "src/non-mvdm/public/sdk/inc/wownt32.h",
+        "src/non-mvdm/windows/core/ntuser/client/callproc.h",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/app.ico",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/appstart.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/arrow.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/autorun.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/cross.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/error.ico",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/hand.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/help.bmp",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/help.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/ibeam.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/icon.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/info.ico",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/nodrop.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/nwpen.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/question.ico",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdr2dim.bmp",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdr2dim.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdreast.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrhorz.bmp",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrhorz.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrne.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrnorth.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrnw.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrse.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrsouth.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrsw.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrvert.bmp",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrvert.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/rdrwest.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/sizeall.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/sizenesw.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/sizens.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/sizenwse.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/sizewe.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/uparrow.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/wait.cur",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/warning.ico",
+        "src/non-mvdm/windows/core/ntuser/client/cursicon/windows.ico",
+        "src/non-mvdm/windows/core/ntuser/client/ddemlcli.h",
+        "src/non-mvdm/windows/core/ntuser/client/rc120dpi/truetype.bmp",
+        "src/non-mvdm/windows/core/ntuser/client/rc96dpi/truetype.bmp",
+        "src/non-mvdm/windows/core/ntuser/client/rcscale/truetype.bmp",
+        "src/non-mvdm/windows/core/ntuser/inc/cscall.tpl",
+        "src/non-mvdm/windows/core/ntuser/inc/ntuser.h",
+        "src/non-mvdm/windows/core/ntuser/inc/scf.lst",
+        "src/non-mvdm/windows/core/ntuser/inc/usercall.h",
+        "src/non-mvdm/windows/core/w32inc/w32err.h",
+        "src/non-mvdm/windows/core/w32inc/winuserk.h"
+      ],
+      "absent_from_tree": [],
+      "counts": {
+        "src/mvdm-host": {
+          "files": 1073,
+          "byte_identical": 642,
+          "nonerror_identical": 902,
+          "nonerror_points": 1321,
+          "nonerror_lines": 6338
+        },
+        "src/non-mvdm": {
+          "files": 344,
+          "byte_identical": 236,
+          "nonerror_identical": 280,
+          "nonerror_points": 433,
+          "nonerror_lines": 26350
+        },
+        "src/mvdm-guest": {
+          "files": 1746,
+          "byte_identical": 1746,
+          "nonerror_identical": 1746,
+          "nonerror_points": 0,
+          "nonerror_lines": 0
+        }
+      },
+      "status": "lexical census complete; semantic review and decisions remain pending"
+    },
+    "evidence": {
+      "files.json": "0070a19254b0ba9ab72686671b35027d5c7fe82b94a7dbbf999e1dcaa8c3b8be",
+      "exclusions.json": "004427d0f7ec6dc587fe48b08bac97da55dd051827dda14e4c8a7c65195054be",
+      "summary.json": "38f0f714641796db1b458a43ac949dceb85f8b69b4053a8d352f957b773af9c7"
+    },
+    "local_directory": "build/private-drives/rebase-main/census"
+  }
+}

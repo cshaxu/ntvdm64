@@ -11,6 +11,7 @@
 #include <oemuni.h>
 #include "oem.h"
 #include <vdmapi.h>
+#include "compat/include/guest_oem_bindings.h" /* DIVERGENCE(T486): common guest filesystem binding. */
 UINT
 APIENTRY
 GetSystemDirectoryOem(

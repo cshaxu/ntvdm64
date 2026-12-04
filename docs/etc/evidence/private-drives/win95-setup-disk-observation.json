@@ -1,0 +1,554 @@
+{
+  "scope": "local Win95 Setup investigation; not installation acceptance or S3 closure",
+  "head": "279006dcc",
+  "diagnostic_package_id": "0A116D92-2160-4834-9C2D-C1EF1CD3BE6D",
+  "package_hashes": [
+    {
+      "name": "NTVDMD.DLL",
+      "sha256": "1F4BBE7BF765F57EA445F658DF1B39DE0C3D81BE48F0C332D634462BA99C5A47",
+      "matches_manifest": true
+    },
+    {
+      "name": "VJOY.DLL",
+      "sha256": "20D81EBBCA4C0DACAC9DEE90A0EECE42FE3E05211B9857D391C36D024D2E457B",
+      "matches_manifest": true
+    },
+    {
+      "name": "VCDEX.DLL",
+      "sha256": "48C305919FBD55D9D28B245376CDAD1349FDD6875A2A803F5716EDFE02C1FA75",
+      "matches_manifest": true
+    },
+    {
+      "name": "run16.exe",
+      "sha256": "D527C497B79BD9A18F580971767EE8F1D66EE34AD0EEF0B9D4E08AE100E4CC82",
+      "matches_manifest": true
+    },
+    {
+      "name": "ntsrv.exe",
+      "sha256": "F78FC93619B8B171F3519DAF0315FE1F3A750734866FB9317B76044084B18162",
+      "matches_manifest": true
+    },
+    {
+      "name": "ntcon.exe",
+      "sha256": "232165565672587128B54545F5E5EC519639F1E367232AFECE84C27A1D637044",
+      "matches_manifest": true
+    },
+    {
+      "name": "ntvdm.exe",
+      "sha256": "67200921C902F00E7F3A9B473EA3FD984E16C9E8A5BB075511FF81A989FEDE9F",
+      "matches_manifest": true
+    },
+    {
+      "name": "ntvwm.exe",
+      "sha256": "BC8239B6153A842D5B486AD4B980879CD1FB3856DF9AC38B97A8EEB72BA968EF",
+      "matches_manifest": true
+    },
+    {
+      "name": "ntmon.exe",
+      "sha256": "BE52A3A6D687D99A79DB0AF75DC3577F19A635AB770DA1632454A6E69C5ED5A0",
+      "matches_manifest": true
+    },
+    {
+      "name": "WOW32.DLL",
+      "sha256": "B9175BA7AE0CE05EDE9159E8A3255A4F1AD832846CE05CFDB1F4B1A9DA7ED58B",
+      "matches_manifest": true
+    },
+    {
+      "name": "VDMREDIR.DLL",
+      "sha256": "CFF32000315EA6F51CD6AF9DCB9F6E6B3A445286BB3FA07A783CEFE9EFCF776E",
+      "matches_manifest": true
+    },
+    {
+      "name": "nthook32.dll",
+      "sha256": "00AB3B6D8409DE31E7BED4670289A10374CDA265D2DC176ECCFA7FB3511143B1",
+      "matches_manifest": true
+    },
+    {
+      "name": "nthook64.dll",
+      "sha256": "2EAA49DAF47C2765B74DD0129482836F388B6493F829AF9B9CC12B4558DF3FC9",
+      "matches_manifest": true
+    }
+  ],
+  "original_media": [
+    {
+      "name": "DELTEMP.COM",
+      "sha256": "D3F83A6D8BC0FF8DE83F8B6C79DDF5B3B3A9A4FF59C2B98732A1795D4C021DAE",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "DOSSETUP.BIN",
+      "sha256": "AAE4B493DED7687D89FBE9B21A0EA5E64FB074116ED0748B87CB79BDB0616497",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "EXTRACT.EXE",
+      "sha256": "C673BF30D38A5A1035CC9153C7A7D28343B4A3AA36122D53212FD7BBD8EFC29B",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "MINI.CAB",
+      "sha256": "581C814DB2A2D6C87A5CAF49780346E2CD1477AEE4F58AAB3E44D83B1CEDB71A",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "MINI1.CAB",
+      "sha256": "7D1C0200453FFED56DACAB7C451C349033EC76DB264B262C492757F062B5BD58",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "PRECOPY1.CAB",
+      "sha256": "B6F5227E5C92E4548A0EA9CD7813F1D86544E52094FF467F37A8F092998D4906",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "PRECOPY2.CAB",
+      "sha256": "1EDF27EB5D4085897F18A8C4D51F616E61E0CAD9D8F0751DF6AA9D7C24F44821",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "README.TXT",
+      "sha256": "0598D02FF1A67E78ABF1F194CB98CF8D48050D4A91E56805CE534517EA4271B5",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "SAVE32.COM",
+      "sha256": "DB9EF59B6389216A69E19DB459B0147F423F3A4371A7B501AAB3319607A6C0F4",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "SCANDISK.EXE",
+      "sha256": "4066E60387A5CA5373D4E9A2D43F1FB0D69C7E6E9E4D37C267AB5713A6D863FB",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "SCANDISK.PIF",
+      "sha256": "E1511C5509FA654FEF06DA6F94F15622A901C83F06E812CD1385A683DB3BCF6B",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "SCANPROG.EXE",
+      "sha256": "E934AECCE1245FCB2577398EA576CBD13A3F21435C48D9344AD72953025CAD86",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "SERIAL.NO",
+      "sha256": "1A87CAEE8665F4AFF5E859899798938899287BDADFAFFFBEB712FFE081BD6AC5",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "SETUP.EXE",
+      "sha256": "69624E5AD1FF869B3679716978C7AFBD85990B6191D30DD78A07192E0C9096E8",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "SETUP.TXT",
+      "sha256": "28A15CCF3BF3E69B5B89F1308C98D416AF98C2540F842A1F5B3F39809A87C19F",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "SMARTDRV.EXE",
+      "sha256": "F891AE3598D04C39E01CDB0CF3591D902637FD45107EE20B50A2B2E1B3C7F046",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "SUHELPER.BIN",
+      "sha256": "AA56AA3AD2791E16E9C81C03E7559E9AE88524B010399E797CC117967E5A21B8",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WB16OFF.EXE",
+      "sha256": "EBFB055D5E92607086EAE9119A42D42D29A674DEA084F4169A52177F97CA7243",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_03.CAB",
+      "sha256": "28D7056CF5B5B99309A73E05749471B6EF6865BB7C56FD310DD5F206547BC072",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_04.CAB",
+      "sha256": "1872CD5C4B936A58F12A9C705BE820DA5F59B7C6465B54D87CCDA7001016ADA3",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_05.CAB",
+      "sha256": "BA58527589F77BF0027C02CEB4BB23279C8AA5D46C3A58EB47AD73D501A5F86F",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_06.CAB",
+      "sha256": "749AB1815D567C5BF33A9CCEC870CC4C799BA73AF05F3C4C853439BDB923C289",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_07.CAB",
+      "sha256": "B6FEB0B9B0FA6E01EB48BE92E1E15EE264881F4512129E3257B66F379E37767B",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_08.CAB",
+      "sha256": "315A03DD6D2AAB883728D4D6629CEA9BB06FECB4A758041963DD53D284503164",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_09.CAB",
+      "sha256": "ECC05B765F04A4231F0281B16188B0EDC4C91ED3F83F1258B63FE9A6E8E67CF2",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_10.CAB",
+      "sha256": "78461605E676DE757E89D6F7DA363C00007E48B8CC057D11BD9A7DB115BE5CB6",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_11.CAB",
+      "sha256": "4659DE6C2EBE859FBDA38A890323DF71BB9B641A0662C88FABBE458EFC92BFAC",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_12.CAB",
+      "sha256": "7BD8A74C1316F4295A4656796F1B3BAFC07D2FF4A00E594C5DB06FED758A601F",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_13.CAB",
+      "sha256": "22F59A465BDA9E91AAC6A247364F3F49D6E0590D4021FB20F1FCA4D59B9916F3",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_14.CAB",
+      "sha256": "3F6A20F58F6F55A319D0E3F6FF08FECE62928D1C47B7A9428F3A7BF43BD4CF57",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_15.CAB",
+      "sha256": "CEEF6169D22DFC67D201FC6056A28A431B63C283C018CF2D715678820F97A1A3",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_16.CAB",
+      "sha256": "9933713A0E0F8811F9804DD16BA6CD5B2F09080AD8096C8887AFC51622B8C697",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_17.CAB",
+      "sha256": "4C9C95B97DC96112E8598FF6E1686F52CA06A5EB1F8EF98D51A72FEE49F50AEE",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_18.CAB",
+      "sha256": "45E9DAD80F68E53E8B99D9F3F2EB860A378A6FE29E5E76EBD82F20C8BE0455A6",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_19.CAB",
+      "sha256": "4385C139C2A413D666ED722C9ABF57ABB732EE918C1E861E2E7C1CEC4B468E09",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_20.CAB",
+      "sha256": "0EA8B61F8959D0C1F1D9C5547BF4EF6982456D16AA64EFFC0C7232C18956AB3E",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_21.CAB",
+      "sha256": "7F6170F76BD25FAD05A42912E9322C0C1B7B49D1A4DA025D3745640B5F58FC7B",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_22.CAB",
+      "sha256": "26E75EF3BDDE5B4464DBF1F7B5A6C5B93D75D9E372295CDBF032496FF03DBD0A",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_23.CAB",
+      "sha256": "6CB4727DAE5DD04103389386B19BF1EEC6BFC0289F01847B1D2FB44634C8EDBB",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_24.CAB",
+      "sha256": "45D8543803192368EE9D09A94E6AFDDB01DB483922855F09F6D5B7F1088C198C",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_25.CAB",
+      "sha256": "6848582242BBD3D8406AA1CEA0508BF8DD542C9DF71992AD88C2DE6EED7F17FE",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_26.CAB",
+      "sha256": "FFB0E67742239CF65539314590B5AF3F75308920BC13082EAA7E5235B1F7EB0B",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WIN95_27.CAB",
+      "sha256": "DEA54DF5730A37FFD1519637D43C4429ED688899A83E8B0AE0B8E5B2F280E76A",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "WINSETUP.BIN",
+      "sha256": "2087BE051EB03C7C24FD6C5F071DB7985A3D085ADF7E2A3E87B03EFF01CBF9E1",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    },
+    {
+      "name": "XMSMMGR.EXE",
+      "sha256": "0615BF1D7E98968A31B94B7247AA07437399B646145CBA5FABD5BDD0B888ADFD",
+      "matches_first_copy": true,
+      "matches_after_final_tests": true,
+      "matches_nohook_test_copy_after_run": true
+    }
+  ],
+  "cases": [
+    {
+      "case": "baseline",
+      "directory": "build/private-drives/dos-d1c030d75a43470687b529574f753e86",
+      "worker_pid": 30896,
+      "minimum_tick": 752143000,
+      "trace": "build/private-drives/setup-research/baseline-trace.txt",
+      "trace_sha256": "2bc5189cfaef0c19e96368f24e1a95b36e80f9b0c9a742250203b46d27a2ea2a",
+      "absolute_reads": 51,
+      "absolute_writes": 0,
+      "bios_floppy_calls": 2,
+      "device_parameter_queries": 48,
+      "raw_policy_would_allow": 0,
+      "temporary_files": 0,
+      "temporary_bytes": 0,
+      "boot_files_created": [],
+      "guest_request_completed": false,
+      "observer_timeout": true,
+      "host_bop13_entries": 0
+    },
+    {
+      "case": "skipscan30",
+      "directory": "build/private-drives/dos-21b67e584a8e485ba2ab7141304fc5d6",
+      "worker_pid": 24620,
+      "minimum_tick": 0,
+      "trace": "build/private-drives/setup-research/skipscan30-trace.txt",
+      "trace_sha256": "33e685a5000de8558ea5e12afa7ea8d4eff235bac7cc8a03732e2de4e5fa85bb",
+      "absolute_reads": 1,
+      "absolute_writes": 0,
+      "bios_floppy_calls": 2,
+      "device_parameter_queries": 2,
+      "raw_policy_would_allow": 0,
+      "temporary_files": 44,
+      "temporary_bytes": 5839548,
+      "boot_files_created": [],
+      "guest_request_completed": false,
+      "observer_timeout": true,
+      "host_bop13_entries": 0
+    },
+    {
+      "case": "skipscan180",
+      "directory": "build/private-drives/dos-a748fe3a757f4f53b0a22ea06694002f",
+      "worker_pid": 32472,
+      "minimum_tick": 0,
+      "trace": "build/private-drives/setup-research/skipscan180-trace.txt",
+      "trace_sha256": "f705bc5e9d04110bcc50e2745b73259dd802f8a31f4e8296764b5be4548136a3",
+      "absolute_reads": 1,
+      "absolute_writes": 0,
+      "bios_floppy_calls": 2,
+      "device_parameter_queries": 2,
+      "raw_policy_would_allow": 0,
+      "temporary_files": 44,
+      "temporary_bytes": 5839548,
+      "boot_files_created": [],
+      "guest_request_completed": false,
+      "observer_timeout": true,
+      "host_bop13_entries": 0
+    },
+    {
+      "case": "skipscan180_no_guest_hook",
+      "directory": "build/private-drives/dos-0a901bc5a6ef4004b7ad43fb547a1d2b",
+      "worker_pid": 20804,
+      "minimum_tick": 0,
+      "trace": "build/private-drives/setup-research/skipscan180_no_guest_hook-trace.txt",
+      "trace_sha256": "9baa218c267b6db0bf4154b078d7693ead95ca0998d3792d812c6508029431ae",
+      "absolute_reads": 1,
+      "absolute_writes": 0,
+      "bios_floppy_calls": 2,
+      "device_parameter_queries": 2,
+      "raw_policy_would_allow": 0,
+      "temporary_files": 44,
+      "temporary_bytes": 5839548,
+      "boot_files_created": [],
+      "guest_request_completed": false,
+      "observer_timeout": true,
+      "host_bop13_entries": 0
+    },
+    {
+      "case": "skipscan_through_su0013",
+      "directory": "build/private-drives/dos-675e799b5e0642599a8692aa3daa6173",
+      "worker_pid": 20784,
+      "absolute_reads": 1,
+      "absolute_writes": 0,
+      "host_bop13_entries": 1,
+      "device_parameter_queries": 27,
+      "guest_prebackend_read": "INT13 AX0201 DL80 CHS0/0/1 ES:BX3EF8:0200",
+      "installer_error": "SU-0013",
+      "installer_exit": 64,
+      "parent_completion_marker": true,
+      "outer_launcher_timeout": true,
+      "installation_pass": false,
+      "evidence_sha256": {
+        "SETUPSTA.BIN": "8257c1dcf2dd679475a8b10db22f40210535e58cfc311aa3866e624414b009b0",
+        "guest-result.txt": "4db3c7c56fcc75c1aa4b09b5a8e0e981c783d758d63862b76211bc7bcf716376",
+        "page8.before.png": "b6b7208268316b4e110f5fe93a73155b73fc26e43716c1c2edd37c65765e60b6",
+        "after-license-snapshot.log": "62373be0e36d63eed999614a784c0aa9728d3ae18891ebbcf493ef387097fb0e",
+        "after-license-windows.log": "71fca74bbade14ab1c4885296ab905ecbfa91772c4329caf4611689691a6b7f7",
+        "result.json": "e28bfa784f949488bd4263e425960ade9cc4b372a116c8ed632f5aefc8152261"
+      }
+    }
+  ],
+  "limitations": [
+    "System transfer and boot writes not reached; minimum final sector implementation remains unproven.",
+    "Host BOP13 logs omit requests rejected by guest INT13 faildisk.",
+    "NTFS information, device-parameter failure and MBR read failure coexist; unique cause not isolated.",
+    "Installer exited 64 and parent resumed; outer launcher still timed out.",
+    "Add-on driver interception across real/protected mode is a proposal, not validated support.",
+    "All26 mapped letters are a test fixture; diagnostics are not a product release."
+  ],
+  "retained_failures": [
+    "Initial ordinary SETUP classified as Win16 and 54:08 returned A1.",
+    "Direct DOSSETUP component returned 90; not equivalent to complete Setup invocation.",
+    "First continuation expected wrong ScanDisk prompt while stdout was redirected; corrected against actual message.",
+    "runtime3 staged before sector tracing link completed; counted only under its actual old input hash.",
+    "Final skipscan assembler scalar-splat failed before guest launch; retried only that case.",
+    "Original diagnostic raw guard changed denied error code; final runtime5 preserves original denials.",
+    "Documentation check initially mistook a guest C path for a host root; wording corrected.",
+    "Initial graphics witness failure resolved by canonical backslash launcher path; real welcome, license and SU-0013 frames subsequently captured."
+  ],
+  "diagnostic_source_reconciliation": [
+    {
+      "source": "setup_dasd_trace.c",
+      "build_source_sha256": "6a0f3a2740accce50534e523398fa4658a56af3c0dd54a611fe19f1dd0770c47",
+      "current_lf_sha256": "1ad52840b4b0d1df9b7b34ba813631d524c092ad8fa7c54ea7d99016a124f29c",
+      "exact_match": false,
+      "crlf_equivalent_match": true
+    },
+    {
+      "source": "setup_ioctl_trace.c",
+      "build_source_sha256": "9d68207f7eff38bdda75b4d3d8a6adf6afddb93f9a1d933bbbe78f867a077141",
+      "current_lf_sha256": "144b073b6f1b351290555e82b6cc3b34ec2ab31069390fe962f1889259de3d92",
+      "exact_match": false,
+      "crlf_equivalent_match": true
+    },
+    {
+      "source": "setup_raw_guard.c",
+      "build_source_sha256": "151311c4493eb347908249b81df4089bfa46f2f5d0b99f6364b85fe00aa83456",
+      "current_lf_sha256": "151311c4493eb347908249b81df4089bfa46f2f5d0b99f6364b85fe00aa83456",
+      "exact_match": true,
+      "crlf_equivalent_match": false
+    },
+    {
+      "source": "setup_volume_trace.c",
+      "build_source_sha256": "e7edb80e058a482a7538497a29217b49b09368f5b4147818eef5a1bce1941b37",
+      "current_lf_sha256": "0829ab6a88ea1e9cb81c9e9175c4f15836fcb138162237fd7582c40a91a04a5d",
+      "exact_match": false,
+      "crlf_equivalent_match": true
+    },
+    {
+      "source": "setup_bios_trace.c",
+      "build_source_sha256": "71f75adc33c3c588f7a792b863029041e525ac8d305cbc96a00177270e68e12d",
+      "current_lf_sha256": "71f75adc33c3c588f7a792b863029041e525ac8d305cbc96a00177270e68e12d",
+      "exact_match": true,
+      "crlf_equivalent_match": false
+    },
+    {
+      "source": "setup_floppy_trace.c",
+      "build_source_sha256": "628906bcbc145dfa65668428e03462823c5d88b6bd4188cfc0412b244ae0a64a",
+      "current_lf_sha256": "628906bcbc145dfa65668428e03462823c5d88b6bd4188cfc0412b244ae0a64a",
+      "exact_match": true,
+      "crlf_equivalent_match": false
+    }
+  ],
+  "source_identity_note": "Three diagnostic translation units were normalized from CRLF to project-required LF after building. Their original source hashes are exactly reproduced by CRLF encoding of current text; this is not an exact current-byte build claim.",
+  "owner_constraint": "Installation support must use add-on drivers; no host-core changes unless a specific host-core bug is demonstrated. No such bug is established by SU-0013."
+}

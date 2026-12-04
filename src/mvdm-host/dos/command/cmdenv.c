@@ -20,6 +20,7 @@
 #include <userenv.h>
 #include <userenvp.h>
 #include "compat/include/guest_environment.h"
+#include "compat/include/guest_file_bindings_a.h" /* DIVERGENCE(T486): guest TEMP directory operations. */
 #line 22
 
 #define VDM_ENV_INC_SIZE    512

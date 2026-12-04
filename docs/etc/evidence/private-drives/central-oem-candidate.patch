@@ -1,0 +1,121 @@
+--- a/src/mvdm-host/oemuni/file.c
++++ b/src/mvdm-host/oemuni/file.c
+@@ -10,6 +10,7 @@
+ #include <windows.h>
+ #include <oemuni.h>
+ #include "oem.h"
++#include "compat/include/guest_oem_bindings.h" /* DIVERGENCE(T486): common guest filesystem binding. */
+ 
+ 
+ 
+@@ -81,6 +82,8 @@
+     NTSTATUS Status;
+     HANDLE   hFile;
+     DWORD    dw;
++
++    if (compat_guest_fs_active()) return compat_guest_file_create_oem(lpFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile); /* DIVERGENCE(T486): guest context, not host PEB paths. */
+ 
+     Unicode = &NtCurrentTeb()->StaticUnicodeString;
+     InitOemString(&OemString,lpFileName);
+@@ -522,6 +525,8 @@
+     PWSTR FilePart;
+     PWSTR *FilePartPtr;
+ 
++    if (compat_guest_fs_active()) return compat_fs_GetFullPathNameOem(lpFileName, nBufferLength, lpBuffer, lpFilePart); /* DIVERGENCE(T486): guest context, not host PEB paths. */
++
+     if ( ARGUMENT_PRESENT(lpFilePart) ) {
+         FilePartPtr = &FilePart;
+         }
+@@ -632,6 +637,8 @@
+     NTSTATUS Status;
+     DWORD ReturnValue;
+ 
++    if (compat_guest_fs_active()) return compat_fs_GetCurrentDirectoryOem(nBufferLength, lpBuffer); /* DIVERGENCE(T486): guest context, not host PEB paths. */
++
+     Unicode = &NtCurrentTeb()->StaticUnicodeString;
+     Unicode->Length = (USHORT)RtlGetCurrentDirectory_U(
+                                     Unicode->MaximumLength,
+@@ -688,6 +695,8 @@
+     PUNICODE_STRING Unicode;
+     OEM_STRING OemString;
+     NTSTATUS Status;
++
++    if (compat_guest_fs_active()) return compat_fs_SetCurrentDirectoryOem(lpPathName); /* DIVERGENCE(T486): guest context, not host PEB paths. */
+ 
+     Unicode = &NtCurrentTeb()->StaticUnicodeString;
+     InitOemString(&OemString,lpPathName);
+--- a/src/mvdm-host/oemuni/process.c
++++ b/src/mvdm-host/oemuni/process.c
+@@ -11,6 +11,7 @@
+ #include <oemuni.h>
+ #include "oem.h"
+ #include <vdmapi.h>
++#include "compat/include/guest_oem_bindings.h" /* DIVERGENCE(T486): common guest filesystem binding. */
+ UINT
+ APIENTRY
+ GetSystemDirectoryOem(
+--- a/src/mvdm-host/dos/dem/demmisc.c
++++ b/src/mvdm-host/dos/dem/demmisc.c
+@@ -8,6 +8,7 @@
+  */
+ 
+ #include "dem.h"
++#include "compat/include/guest_oem.h" /* DIVERGENCE(T486): explicit package-resource open. */
+ #include "demmsg.h"
+ // #include "demdasd.h"
+ 
+@@ -234,7 +235,7 @@
+     strcat (pszDefaultDOSDirectory,"\\ntdos.sys");
+ #endif
+ 
+-    hfile = CreateFileOem(pszDefaultDOSDirectory,
++    hfile = compat_host_file_create_oem(pszDefaultDOSDirectory, /* DIVERGENCE(T486): trusted loader uses host package path. */
+                           GENERIC_READ,
+                           FILE_SHARE_READ,
+                           NULL,
+--- a/src/mvdm-host/dos/dem/demfile.c
++++ b/src/mvdm-host/dos/dem/demfile.c
+@@ -14,7 +14,6 @@
+ 
+ #include "dem.h"
+ #include "demmsg.h"
+-#include "compat/include/guest_oem.h"
+ 
+ #include <softpc.h>
+ #include <winbase.h>
+@@ -265,7 +264,7 @@
+     IsFirst = TRUE;
+ 
+     while (TRUE) {
+-        if ((hFile = compat_guest_file_create_oem(lpFileName,
++        if ((hFile = CreateFileOem(lpFileName,
+                                    dwDesiredAccess,
+                                    dwShareMode | FILE_SHARE_DELETE,
+                                    &sa,
+@@ -425,7 +424,7 @@
+     // First, try to access the file exclusively
+     //
+ 
+-    hFile = compat_guest_file_create_oem(lpFile,
++    hFile = CreateFileOem(lpFile,
+                           DELETE,
+                           0,
+                           NULL,
+@@ -804,7 +803,7 @@
+     IsFirst = TRUE;
+ 
+     while (TRUE) {
+-        if ((hFile = compat_guest_file_create_oem(lpFileName,
++        if ((hFile = CreateFileOem(lpFileName,
+                     // create file with delete access and sharing mode
+                     // so that anybody can delete it without closing
+                     // the file handle returned from create file
+@@ -981,7 +980,7 @@
+     // if path doesn't exists then CreateFile returns INVALID_HANDLE_VALUE
+     //
+ 
+-    if ((hFile = compat_guest_file_create_oem((LPSTR) szFileName,
++    if ((hFile = CreateFileOem((LPSTR) szFileName,
+                    GENERIC_WRITE,
+                    FILE_SHARE_READ | FILE_SHARE_WRITE,
+                    NULL,

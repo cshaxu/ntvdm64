@@ -28,6 +28,7 @@
 #include "compat/include/wow_registry.h"
 #include "compat/include/command_guest_directory.h"
 #include "compat/include/guest_memory_lease.h" /* DIVERGENCE(MVDM-HOST-DIV-904): DOS directory owner. */
+#include "compat/include/guest_device_map_bindings.h" /* DIVERGENCE(T486): query the selected guest drive view. */
 #line 28
 
 #define BOOTDRIVE_PATH "Software\\Microsoft\\Windows\\CurrentVersion\\Setup"

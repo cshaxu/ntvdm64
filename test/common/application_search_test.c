@@ -1,4 +1,5 @@
 #include "common/application_search.h"
+#include "compat/include/application_search.h"
 #include <stdio.h>
 #include <wchar.h>
 
@@ -19,6 +20,27 @@ static BOOL selected(PCWSTR input,PCWSTR directory,PCWSTR leaf)
     if(swprintf_s(expected,ARRAYSIZE(expected),L"%ls\\%ls",directory,leaf)<0)return FALSE;
     return !common_resolve_application(input,actual,ARRAYSIZE(actual)) &&
         !_wcsicmp(actual,expected);
+}
+
+typedef struct search_scope { DWORD error; unsigned probes,paths; } search_scope;
+static DWORD scoped_probe(void *opaque,PCWSTR name,PWSTR output,DWORD capacity)
+{
+    search_scope *scope=opaque;
+    ++scope->probes;
+    if(scope->error)return scope->error;
+    if(wcscmp(name,L"G:\\BIN\\suffix.exe"))return ERROR_FILE_NOT_FOUND;
+    if(capacity<12)return ERROR_INSUFFICIENT_BUFFER;
+    wcscpy_s(output,capacity,L"mapped-file");
+    return 0;
+}
+static DWORD scoped_path(void *opaque,PWSTR output,DWORD capacity)
+{
+    static const WCHAR value[]=L"G:\\BIN";
+    search_scope *scope=opaque;
+    ++scope->paths;
+    if(capacity<ARRAYSIZE(value))return ARRAYSIZE(value);
+    wcscpy_s(output,capacity,value);
+    return ARRAYSIZE(value)-1;
 }
 
 int wmain(int argc,WCHAR **argv)
@@ -64,6 +86,21 @@ int wmain(int argc,WCHAR **argv)
     CHECK(SetEnvironmentVariableW(L"PATH",paths));
     CHECK(selected(L"path-order",second,L"path-order.com"));
     CHECK(common_resolve_application(NULL,output,ARRAYSIZE(output))==ERROR_INVALID_PARAMETER && !*output);
+    {
+        search_scope scope={0};
+        CHECK(!compat_resolve_application_in(L"suffix",output,ARRAYSIZE(output),
+            scoped_probe,scoped_path,&scope));
+        CHECK(!wcscmp(output,L"mapped-file") && scope.probes==6 && scope.paths==2);
+        /* A native suffix.com exists above: scoped failure must not find it. */
+        scope.error=ERROR_ACCESS_DENIED; scope.probes=scope.paths=0;
+        CHECK(compat_resolve_application_in(L"suffix",output,ARRAYSIZE(output),
+            scoped_probe,scoped_path,&scope)==ERROR_ACCESS_DENIED);
+        CHECK(!*output && scope.probes==1 && !scope.paths);
+        scope.error=0; scope.probes=scope.paths=0;
+        CHECK(compat_resolve_application_in(L"C:\\suffix.exe",output,ARRAYSIZE(output),
+            scoped_probe,scoped_path,&scope)==ERROR_FILE_NOT_FOUND);
+        CHECK(!*output && scope.probes==1 && !scope.paths);
+    }
     puts("APPLICATION-SEARCH-PASS: directory-first suffix/explicit/drive/empty/Unicode/capacity");
     return 0;
 }

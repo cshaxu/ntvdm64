@@ -1,0 +1,126 @@
+{
+  "case": "build\\private-drives\\dos-4b562d42465e4384a3dac68e85dbcf7c",
+  "status": "failed before requested file-copy completion",
+  "observer": "read-only quiesced guest RAM; no guest or host instruction modification",
+  "binaryAnalysis": {
+    "method": "Read-only NE header/relocation and x86 disassembly; original files unchanged",
+    "files": {
+      "SUWIN.EXE": {
+        "sha256": "4a888a2316dde5b24252db83bb329840def41e1de68c89676c5c5fa67ba5a55c",
+        "bytes": 347552
+      },
+      "SYSDETMG.DLL": {
+        "sha256": "59da6608d400bb17c3f6b5a2c8f8e6577d258ea9e3c5fa4b64af05926b225d0d",
+        "bytes": 316832
+      }
+    },
+    "suwin": {
+      "dataSegment": 17,
+      "dllHandleOffset": "0x10e0",
+      "sdsOpenReturnOffset": "0x6544",
+      "displayErrorOffset": "0x66e2",
+      "loadCall": "2:7f86",
+      "handleStore": "2:7f8b",
+      "loadFailureBranch": "AX <= 0x20 -> 2:8017",
+      "entryCall": "2:7fd1",
+      "returnStore": "2:7fd4",
+      "failure": "signed DX < 0 -> 2:7fe7 -> 0x13a5"
+    },
+    "sysdetmg": {
+      "SDSOpen": "3:7448",
+      "SDSDetect": "3:7ae6",
+      "SDSClose": "3:79e6",
+      "init": "3:11fc"
+    },
+    "runtimeBranch": "not yet determined"
+  },
+  "snapshots": {
+    "pre-detect": {
+      "metadataSha256": "6f271b0ed6966f2426da06d21dea3875cee1e779c3d901d497e724ed55624b4e",
+      "ramSha256": "27feb100d06a793bea5205871976878cb719b2b54f7d07274d03f3b41bb11bb5",
+      "bytes": 25165824,
+      "unreadablePageCount": 2048,
+      "cr0": "0x11"
+    },
+    "detect-failure": {
+      "metadataSha256": "9744b8d445f49ab94576f202f0cb137dc47f33e426c6df35b4764834b2f49d54",
+      "ramSha256": "8fd340082c7a42d6e966f4d57ef08c681a9a0f898b3ce234484d4b7416451483",
+      "bytes": 25165824,
+      "unreadablePageCount": 2048,
+      "cr0": "0x11"
+    },
+    "detect-descriptors": {
+      "metadataSha256": "6e110228baf11a2f9ed8fdb3b4352f5f768b927bfca09c614ad91efa2eabe143",
+      "ramSha256": "d48a857b76c15c3bfd40d16ae52668c06db72f07262fd6d8777a8d3a93f8b989",
+      "bytes": 25165824,
+      "unreadablePageCount": 2048,
+      "cr0": "0x11"
+    }
+  },
+  "findings": {
+    "SDSOpenReturn": "0x80000034",
+    "displayError": "0x13a5",
+    "suwinDataPhysical": "0x4c1bb0",
+    "sysdetDataCandidatePhysical": "0x624f90",
+    "sysdetCRTLastDosError": 3,
+    "sysdetCRTErrno": 2,
+    "runtimeDllHandle": "0x20 (error cleanup unloads DLL and resets handle)",
+    "originalResourceMeaning": "Windows cannot open detection log DETLOG.TXT",
+    "staticFailureSites": [
+      "SYSDETMG segment3 b350 fopen append-text returns NULL",
+      "segment3 b378 fclose nonzero",
+      "segment3 b38f DOS4301 attributes nonzero",
+      "segment3 b3a5 reopen append-text returns NULL"
+    ],
+    "unproven": [
+      "actual failing path",
+      "which of the four calls failed",
+      "whether retained DOS error3 comes from that call or later cleanup",
+      "host defect",
+      "full file-copy completion"
+    ]
+  },
+  "preservation": "Full failed drive copied to retained-drivec before stopping exact observer",
+  "returnWatch": {
+    "case": "build\\private-drives\\dos-ddebfb9add2d4258b96199bf1f0f4e7a",
+    "watchResult": 0,
+    "watchCleared": true,
+    "guestIP": "SUWIN segment2:7fd4",
+    "returnRegisters": "DX:AX=8000:0034",
+    "pathSegmentSelector": "0x1cc7",
+    "pathSegmentBase": "0x4a64f0",
+    "pathPrefix": "C:\\",
+    "constructedPath": "C:\\DETLOG.TXT",
+    "constructedPathPhysical": "0x4cc89c",
+    "ramSha256": "af84eb1dff0e0eb9af845d4de1d90c13fcefdac02ff14f655961285d8c05dc98",
+    "synchronization": "Worker held by native debug event during read-only snapshot; snapshot tool itself does not suspend",
+    "crtRule": "AH3D failure AX=2 permits create; any other error skips create",
+    "exactFailedCallStillUnproven": true
+  },
+  "dosOpenControl": {
+    "case": "build\\private-drives\\dos-593aea9c2fec469f84fa770ea3df43b4",
+    "mode": "INT21 AX=3D01",
+    "records": [
+      {
+        "path": "C:\\DETLOG.TXT (absent)",
+        "ax": 5,
+        "carry": true
+      },
+      {
+        "path": "C:\\NO-PAREN\\DETLOG.TXT (absent parent)",
+        "ax": 5,
+        "carry": true
+      },
+      {
+        "path": "C:\\MARKER.TXT (existing)",
+        "ax": 5,
+        "carry": false
+      }
+    ],
+    "launcherExit": "0x25",
+    "genericHarnessPassed": false,
+    "genericHarnessLimitation": "Harness expects ASCII DOS-MAP-OK; probe intentionally records 12 binary result bytes",
+    "originalProbeRestoredSha256": "adbc8f9814222ec1a3a139f304f6078503b667f1352ea786ff8d0ff14a0fbc96",
+    "interpretation": "Missing leaf and parent both return AX5; distinct from MiniWindows retained error3; exact cause not established"
+  }
+}
