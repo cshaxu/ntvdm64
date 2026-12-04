@@ -13,11 +13,11 @@ $copy=& "$repo/test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1" `
  -InstallSource $InstallSource -InstallRoot 'O:/tmp/q31' -OutputRoot $OutputRoot
 $dest=$copy.Destination;$task=$copy.Task
 try {
- & "$repo/tools/prepare-guest-witness.cmd" $dest $task dde empty-profile *> "$task/profile-preparation.log"
+ & "$repo/tools/test/prepare-guest-witness.cmd" $dest $task dde empty-profile *> "$task/profile-preparation.log"
  if($LASTEXITCODE){throw 'Win16 empty profile preparation failed'}
  $mode=if($Case.StartsWith('std-')){1}else{2}
  $dos=[int]$Case.EndsWith('1')
- & "$repo/tools/select-guest-launch.cmd" $dest $task 31 $dos 0 install $mode *> "$task/select.log"
+ & "$repo/tools/test/select-guest-launch.cmd" $dest $task 31 $dos 0 install $mode *> "$task/select.log"
  if($LASTEXITCODE){throw 'Cannot prepare the Win31 launcher profile'}
  & "$repo/test/integration/win31_runtime_matrix_test.ps1" -PackageRoot $PackageRoot -InstallRoot $dest `
   -Observer $Observer -OutputRoot "$task/runtime" -WindowsProbeImage "$task/dde.exe" -Cases $Case -PreparedProfile

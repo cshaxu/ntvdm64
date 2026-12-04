@@ -11,7 +11,7 @@ New-Item -ItemType Directory $root|Out-Null
 $copies=[Collections.Generic.List[string]]::new()
 function New-LaunchProbe([string]$Case) {
  $target=Get-FreshGuestProbePath $source
- & "$repo/tools/create-guest-probe.cmd" $target $root
+ & "$repo/tools/test/create-guest-probe.cmd" $target $root
  if($LASTEXITCODE){throw "Cannot claim launch profile $Case"}
  $copies.Add($target)
  "$Case=$target"|Add-Content "$root/owned-paths.txt"

@@ -3,7 +3,7 @@ rem Owned copy, owner, package, optional MCALL.COM or -, save, staged, VMD, DOSO
 setlocal EnableExtensions DisableDelayedExpansion
 if not "%~9"=="" exit /b 2
 for %%V in ("%~5" "%~6" "%~7" "%~8") do if not "%%~V"=="0" if not "%%~V"=="1" exit /b 2
-for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+for %%I in ("%~dp0..\..") do set "ROOT=%%~fI"
 set "DEST=%~f1"
 set "TASK=%~f2"
 set "PACKAGE=%~f3"
@@ -34,5 +34,5 @@ if not "%~4"=="-" copy /b /y "%TASK%\editor-autoexec.candidate" "%DEST%\PATCH\AU
 if errorlevel 1 exit /b 1
 set "LOAD_CASE=pair"
 if "%~6"=="1" set "LOAD_CASE=second"
-call "%ROOT%\tools\prepare-win31-matrix.cmd" launch "%DEST%" "%TASK%" %8 0 %LOAD_CASE% %7
+call "%ROOT%\tools\test\prepare-win31-matrix.cmd" launch "%DEST%" "%TASK%" %8 0 %LOAD_CASE% %7
 exit /b %errorlevel%

@@ -32,7 +32,7 @@ $copy=& "$PSScriptRoot/New-Win95ProbeCopy.ps1" -DriverImage $DriverImage -Instan
 $task=$copy.Task;$source=$copy.Source;$dest=$copy.Destination;$original=$copy.Original
 try {
 if($InstallViaLaunch){
- & "$repo/tools/reapply-win95-test-launch.cmd" $dest $task $PackageRoot 0 1 *> "$task/select-launch.log"
+ & "$repo/tools/test/reapply-win95-test-launch.cmd" $dest $task $PackageRoot 0 1 *> "$task/select-launch.log"
  if($LASTEXITCODE){throw 'Win95 launch preparation failed'}
  foreach($name in 'INSIGNIA.386','NTVDM64.386'){
   if((Get-FileHash "$dest/PATCH/$name").Hash -ne (Get-FileHash "$repo/assets/release/$name").Hash){throw "Installed driver differs: $name"}
@@ -65,13 +65,13 @@ foreach($id in 'A','B'){
 }
 }
 $loadCase=if($InitializationFailure){'none'}else{'pair'}
-& "$repo/tools/prepare-guest-witness.cmd" $dest $task - load $loadCase
+& "$repo/tools/test/prepare-guest-witness.cmd" $dest $task - load $loadCase
 if($LASTEXITCODE){throw 'Win95 identity load profile failed'}
 $defines=@()
 if($InitializationFailure){$defines=@('-DINIT_FAILURE=1')}
 if($Reuse){
  Invoke-VmIdentityBuild "$task/reuse.com" reuse
- & "$repo/tools/prepare-test-inputs.cmd" -GuestPatch $dest $task "$task/reuse.com" REUSE.COM
+ & "$repo/tools/test/prepare-test-inputs.cmd" -GuestPatch $dest $task "$task/reuse.com" REUSE.COM
  if($LASTEXITCODE){throw 'Reuse witness preparation failed'}
  & "$repo/assets/release/PIF.EXE" create "$dest/PATCH/REUSE.PIF" --title 'VM reuse' --program "$dest\PATCH\REUSE.COM" --directory "$dest\PATCH" --arguments '' --config '' --autoexec '' --close-on-exit --w386-flags 0x21002 --min-memory 128 --max-memory 640
  if($LASTEXITCODE){throw 'Reuse PIF build failed'}
@@ -100,7 +100,7 @@ $binding=@('--fields',"$task/controller.exe")
 foreach($field in $fields){$binding+=@($field[0],$field[1])}
 & "$repo/build/.ninja/fixtures-x64/win31-probe-paths.exe" @binding
 if($LASTEXITCODE){throw 'Controller path binding failed'}
-& "$repo/tools/prepare-guest-witness.cmd" $dest $task "$task/controller.exe" controller
+& "$repo/tools/test/prepare-guest-witness.cmd" $dest $task "$task/controller.exe" controller
 if($LASTEXITCODE){throw 'Win95 identity controller preparation failed'}
 $keep=@('SystemRoot','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','OS','PSExecutionPolicyPreference')
 Get-ChildItem Env:|Where-Object {$_.Name -notin $keep}|ForEach-Object{Remove-Item -LiteralPath ('Env:'+ $_.Name)}

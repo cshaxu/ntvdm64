@@ -47,7 +47,7 @@ try {
    $prepare+=@("$cache/guest-probes/idle/$mode/$name",$name)
   }
  }
- $line='/d /s /c ""'+$repo+'/tools/prepare-test-inputs.cmd" "'+$root+'"'
+ $line='/d /s /c ""'+$repo+'/tools/test/prepare-test-inputs.cmd" "'+$root+'"'
  foreach($arg in $prepare){$line+=' "'+$arg+'"'}
  $line+='"'
  $preparer=Start-Process $env:ComSpec -ArgumentList $line -WorkingDirectory $repo -WindowStyle Hidden -PassThru -RedirectStandardOutput "$root/prepare.txt" -RedirectStandardError "$root/prepare.stderr.txt"

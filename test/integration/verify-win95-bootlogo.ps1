@@ -58,9 +58,9 @@ try {
   [IO.File]::WriteAllBytes($logoPath,[byte[]](1,2,3))
  }
 
- & "$repo/tools/prepare-test-inputs.cmd" -GuestPatch $dest $copy.Task "$release/compat95.sys" compat95.sys *> "$out/stage-driver.txt"
+ & "$repo/tools/test/prepare-test-inputs.cmd" -GuestPatch $dest $copy.Task "$release/compat95.sys" compat95.sys *> "$out/stage-driver.txt"
  if($LASTEXITCODE){throw 'Owned compat95 driver preparation failed'}
- & "$repo/tools/select-guest-launch.cmd" $dest $copy.Task 95 0 0 install *> "$out/launch.txt"
+ & "$repo/tools/test/select-guest-launch.cmd" $dest $copy.Task 95 0 0 install *> "$out/launch.txt"
  if($LASTEXITCODE){throw 'Owned Win95 launcher preparation failed'}
  if($LogoCase -eq 'Missing'){Remove-Item -LiteralPath $logoPath -Force}
  $config=@(Get-Content -LiteralPath "$patch/CONFIG.NT"|Where-Object {$_ -match '(?i)^device=.*\\compat95\.sys\b'})
@@ -69,7 +69,7 @@ try {
  if($config.Count -ne 1 -or $config[0] -ine $expected -or
       (Get-IsolatedFileSha256 "$patch/compat95.sys") -ne $driverHash){throw 'Owned launch does not use the expected /ROOT, /LOGO and driver'}
  Copy-Item -LiteralPath "$patch/CONFIG.NT" -Destination "$out/CONFIG.NT"
- & "$repo/tools/prepare-test-inputs.cmd" -GuestPatch $dest $copy.Task $GuestObserver DSP95.EXE *> "$out/stage-witness.txt"
+ & "$repo/tools/test/prepare-test-inputs.cmd" -GuestPatch $dest $copy.Task $GuestObserver DSP95.EXE *> "$out/stage-witness.txt"
  if($LASTEXITCODE){throw 'Owned Win95 shell witness preparation failed'}
  & "$release/INI.EXE" "$dest/WIN.INI" "$out/WIN.INI.candidate" set windows run "$patch\DSP95.EXE" *> "$out/win-ini.txt"
  if($LASTEXITCODE){throw 'Owned WIN.INI guest witness binding failed'}

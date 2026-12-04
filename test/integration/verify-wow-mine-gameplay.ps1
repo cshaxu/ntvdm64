@@ -75,7 +75,7 @@ try {
     } finally {$producer.Dispose()}
     $cache="$repo/build/.ninja/fixtures-x86"
     $probes="$cache/guest-probes/mine"
-    & "$repo/tools/prepare-test-inputs.cmd" $root "$cache/wow-mine-host.exe" probe.exe
+    & "$repo/tools/test/prepare-test-inputs.cmd" $root "$cache/wow-mine-host.exe" probe.exe
     if($LASTEXITCODE){throw 'Mine host input preparation failed'}
     $testFiles=@()
     if($withSibling){
@@ -94,15 +94,15 @@ try {
             if((Get-FileHash -LiteralPath $prebuilt -Algorithm SHA256).Hash -ne $PrebuiltStartupProbeSha256){
                 throw 'Prebuilt startup probe identity mismatch'
             }
-            & "$repo/tools/prepare-test-inputs.cmd" $root $prebuilt "$siblingName.EXE"
+            & "$repo/tools/test/prepare-test-inputs.cmd" $root $prebuilt "$siblingName.EXE"
             if($LASTEXITCODE){throw 'Frozen sibling preparation failed'}
         } else {
-            & "$repo/tools/prepare-test-inputs.cmd" $root "$probes/$variant.exe" "$siblingName.EXE" "$probes/$variant.lst" sibling.lst
+            & "$repo/tools/test/prepare-test-inputs.cmd" $root "$probes/$variant.exe" "$siblingName.EXE" "$probes/$variant.lst" sibling.lst
             if($LASTEXITCODE){throw 'Sibling input preparation failed'}
         }
         $testFiles+="$root/$siblingName.EXE"
         if($ShellExceptionSibling){
-            & "$repo/tools/prepare-test-inputs.cmd" $root "$probes/child.exe" SHLCHILD.EXE
+            & "$repo/tools/test/prepare-test-inputs.cmd" $root "$probes/child.exe" SHLCHILD.EXE
             if($LASTEXITCODE){throw 'Shell child preparation failed'}
             $testFiles+="$root/SHLCHILD.EXE"
             $env:MVDM_TEST_SHELL_EXCEPTION="$root/shell-exception.txt"
@@ -110,7 +110,7 @@ try {
         }
         if($ExceptionSibling){
             $nativeSource="$PSScriptRoot/../observation/wow_generic_callback_probe.c"
-            & "$repo/tools/prepare-test-inputs.cmd" $root "$probes/GENHOST.DLL" GENHOST.DLL
+            & "$repo/tools/test/prepare-test-inputs.cmd" $root "$probes/GENHOST.DLL" GENHOST.DLL
             if($LASTEXITCODE){throw 'Exception peer preparation failed'}
             $testFiles+="$root/GENHOST.DLL"
             @($nativeSource,"$root\GENHOST.DLL")|Get-FileHash|Select-Object Path,Hash|ConvertTo-Json|Set-Content "$root\native-inputs.json"

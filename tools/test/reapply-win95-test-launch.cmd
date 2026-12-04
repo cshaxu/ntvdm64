@@ -17,10 +17,10 @@ if not exist "%PACKAGE%\system32\run16.exe" exit /b 2
 if exist "%TASK%\launch-input.txt" exit /b 2
 set "PATCH=%DEST%\PATCH"
 if not exist "%PATCH%\" exit /b 2
-copy /b /y "%~dp0win95-launch\WIN.CMD" "%PATCH%\WIN.CMD" >nul || exit /b 1
-copy /b /y "%~dp0common\drvcfg.cmd" "%PATCH%\DRVCFG.CMD" >nul || exit /b 1
-copy /b /y "%~dp0..\assets\release\INI.EXE" "%PATCH%\INI.EXE" >nul || exit /b 1
-copy /b /y "%~dp0..\assets\release\KRNLEXEC.SYS" "%PATCH%\KRNLEXEC.SYS" >nul || exit /b 1
+copy /b /y "%~dp0..\win95-launch\WIN.CMD" "%PATCH%\WIN.CMD" >nul || exit /b 1
+copy /b /y "%~dp0..\common\drvcfg.cmd" "%PATCH%\DRVCFG.CMD" >nul || exit /b 1
+copy /b /y "%~dp0..\..\assets\release\INI.EXE" "%PATCH%\INI.EXE" >nul || exit /b 1
+copy /b /y "%~dp0..\..\assets\release\KRNLEXEC.SYS" "%PATCH%\KRNLEXEC.SYS" >nul || exit /b 1
 call "%PATCH%\WIN.CMD" --remove >"%TASK%\launch-reset.log" 2>&1
 if errorlevel 1 exit /b 1
 set "FAILED="
@@ -36,7 +36,7 @@ if exist "%DEST%\SYSTEM\MOUSE.DRV.BAK" del /q "%DEST%\SYSTEM\MOUSE.DRV.BAK" || e
 >"%TASK%\launch-input.txt" echo %DEST%
 if errorlevel 1 exit /b 1
 set "PATH=%PACKAGE%\system32;%PATH%"
-call "%~dp0win95-launch\APPLY.CMD" <"%TASK%\launch-input.txt" >"%TASK%\launch-apply.log" 2>&1
+call "%~dp0..\win95-launch\APPLY.CMD" <"%TASK%\launch-input.txt" >"%TASK%\launch-apply.log" 2>&1
 if errorlevel 1 exit /b 1
 call "%~dp0select-guest-launch.cmd" "%DEST%" "%TASK%" 95 %4 %5 select
 exit /b %errorlevel%

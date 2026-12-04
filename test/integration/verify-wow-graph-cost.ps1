@@ -64,10 +64,10 @@ try{
   return
  }
  Get-FileHash "$root/graph-profile.c","$root/graph-profile.obj","$root/WOW32.DLL","$root/WOW32.DLL.map","$root/wow_page_cost_probe.h","$PSScriptRoot/verify-wow-mine-latency.ps1"|Export-Csv -NoTypeInformation "$root/diagnostic-inputs.csv"
- Owned prepare-baseline $env:ComSpec ('/d /s /c ""'+$repo+'/tools/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$repo+'/assets/release" "'+$worker+'" "'+$provider+'""') 120
+ Owned prepare-baseline $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$repo+'/assets/release" "'+$worker+'" "'+$provider+'""') 120
  $package="$root/media/WINNT"
  Owned baseline $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$observer+'" -CompilerDriver "'+$compiler+'" -BuildRoot "'+$root+'/baseline" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/wow32.dll.map"') 360
- Owned prepare-measurement $env:ComSpec ('/d /s /c ""'+$repo+'/tools/prepare-wow-diagnostic.cmd" "'+$root+'/instrumented" "'+$repo+'/assets/release" "'+$worker+'" "'+$provider+'" "'+$diagnostic+'/WOW32.DLL""') 120
+ Owned prepare-measurement $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/instrumented" "'+$repo+'/assets/release" "'+$worker+'" "'+$provider+'" "'+$diagnostic+'/WOW32.DLL""') 120
  $package="$root/instrumented/WINNT"
  Owned measurement $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$observer+'" -CompilerDriver "'+$compiler+'" -BuildRoot "'+$root+'/measurement" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/WOW32.DLL.map" -GraphCost -PageCostRva '+$rva.ToString('X8')) 360
  foreach($list in @('inputs.csv','diagnostic-inputs.csv')){foreach($input in Import-Csv "$root/$list"){if((Get-FileHash $input.Path).Hash -ne $input.Hash){throw 'Frozen graph diagnostic input changed'}}}

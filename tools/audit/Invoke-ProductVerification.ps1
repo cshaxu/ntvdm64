@@ -67,7 +67,7 @@ if($Suite -ne 'Product'){
     foreach($name in 'old-app','wrong-protocol','reply-app','reply-protocol','legacy-interface'){
         $inputs+=@("$versionBuild/diagnostics/version-$name/ntsrv.exe","version-negative-$name.exe")
     }
-    & "$repo/tools/prepare-test-inputs.cmd" $inputRoot @inputs
+    & "$repo/tools/test/prepare-test-inputs.cmd" $inputRoot @inputs
     if($LASTEXITCODE){throw 'Control fixture preparation failed'}
     $testFiles=@(for($i=1;$i -lt $inputs.Count;$i+=2){Join-Path $inputRoot $inputs[$i]})
     $attachment=@{TestFiles=$testFiles;BindTestIdentity=$true;ReplaceTestFiles=$true}

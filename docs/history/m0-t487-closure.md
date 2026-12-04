@@ -42,3 +42,32 @@ S1 and T487 are closed. Broader performance research remains in the queue;
 this acceptance does not claim a whole-application speedup. Known Win95 exit1
 and unsupported journal recording/playback boundaries remain unchanged.
 This documentation-only closure does not rerun the verified product tests.
+
+## Owner manual acceptance and performance measurement
+
+On2026-12-03, after the additional performance report, the owner confirmed
+manual acceptance and explicitly requested closing this T. T487 remains closed;
+no product change, build, publication or Full repetition was required.
+The [measurement and acceptance receipt](../etc/evidence/t487-s1/performance-acceptance.json)
+records all nine current samples, selected complete/previous-incomplete frames,
+package identity, historical source and comparison limitations.
+
+Milliseconds, median of three current rounds (one fresh launch and two repeats)
+versus two historical fair-control observations:
+
+| Case | Current visible / complete / close | Historical visible / complete / close |
+| --- | ---: | ---: |
+| SOL Options | 375 / 547 / 187 | 2656.5 / 4578 / 1187.5 |
+| WINMINE Custom | 234 / 328 / 125 | 1148 / 1789 / 460.5 |
+| WINMINE Best Scores | 125 / 203 / 94 | 867 / 1406 / 593.5 |
+
+Historical control retains drawing-correctness fixes but not the investigated
+performance optimizations. Different sessions, desktop load and sample design
+prevent claiming a new matched A/B speedup. Earliest cropped/blank-button runs
+are not complete-paint baselines. Current complete-paint ranges are500–641,
+312–421 and203–234ms respectively; these are first observed complete frames,
+not exact completion instants. All owned measurement stages were cleaned.
+The owner subsequently included the pending test/tool migration as bounded S2.
+## S2 test-tool relocation supplement
+
+All24 CMD wrappers moved to tools/test;57 affected callers and directory documentation were audited. Seven related preparation test groups passed. No production source, original guest or released image changed; mirror delta is0 files/points/lines. Existing S1 Full33/33 remains applicable to the unchanged product and was not rerun. See the [audit](../etc/evidence/t487-s2/review.md) and [receipt](../etc/evidence/t487-s2/result.json). S2 and T487 are closed; no queued task is admitted.

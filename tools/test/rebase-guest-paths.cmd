@@ -3,7 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 if "%~4"=="" exit /b 2
 if not "%~5"=="" exit /b 2
 if not "%~4"=="31" if not "%~4"=="95" exit /b 2
-for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+for %%I in ("%~dp0..\..") do set "ROOT=%%~fI"
 set "DEST=%~f1"
 set "SOURCE=%~f2"
 set "TASK=%~f3"

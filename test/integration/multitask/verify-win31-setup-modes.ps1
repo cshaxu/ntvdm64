@@ -35,13 +35,13 @@ foreach($mode in 0,1){
  if(!$outputLine){throw 'Profile build did not report its output directory'}
  $profileCache=$outputLine.Matches[0].Groups[1].Value
   $guest=@{};foreach($name in 'WIN.COM','SYSTEM/DOSX.EXE','SYSTEM/KRNL386.EXE','SYSTEM/WIN386.EXE'){$guest[$name]=(Get-FileHash "$dest/$name").Hash}
-  & "$repo/tools/prepare-win31-matrix.cmd" setup $dest $task *> "$task/setup.log"
+  & "$repo/tools/test/prepare-win31-matrix.cmd" setup $dest $task *> "$task/setup.log"
   if($LASTEXITCODE){throw 'Setup finalization failed'}
   function Select-LaunchProfile([string]$case,[string]$label=$case) {
    $enhanced=$case.StartsWith('386-');$dos=[int]$case.EndsWith('dosonly1')
    $winMode=if($enhanced){2}else{1}
    $multitask=[int]($enhanced -and $mode -eq 0)
-   & "$repo/tools/select-guest-launch.cmd" $dest $task 31 $dos $multitask select $winMode $label *> "$task/select-$label.log"
+   & "$repo/tools/test/select-guest-launch.cmd" $dest $task 31 $dos $multitask select $winMode $label *> "$task/select-$label.log"
    if($LASTEXITCODE){throw "Launcher selection failed: $label"}
    foreach($name in 'INSIGNIA.386','NTVDM64.386'){
     if((Get-FileHash "$dest/PATCH/$name").Hash -ne (Get-FileHash "$repo/assets/release/$name").Hash){throw "Wrong driver $name"}
@@ -55,7 +55,7 @@ foreach($mode in 0,1){
   $profile=Join-Path $dest 'DOSCHECK.PIF'
   $receipt=Join-Path $dest 'PATCH\EXEC.TXT'
   if((Test-Path $profile) -or (Test-Path $receipt)){throw 'Prompt fixture path already in use'}
-  & "$repo/tools/prepare-test-inputs.cmd" -GuestRoot $dest $task "$dest/DOSPRMPT.PIF" DOSCHECK.PIF
+  & "$repo/tools/test/prepare-test-inputs.cmd" -GuestRoot $dest $task "$dest/DOSPRMPT.PIF" DOSCHECK.PIF
   if($LASTEXITCODE){throw 'Cannot stage the scheduling prompt'}
   $nativeCmd=Join-Path ([Environment]::SystemDirectory) 'cmd.exe'
   $hostVersion=(& $nativeCmd /d /c ver | Out-String).Trim()
@@ -63,13 +63,13 @@ foreach($mode in 0,1){
   $nativeScript=Join-Path $dest 'S14.CMD'
   if(Test-Path $nativeScript){throw 'Native command fixture already exists'}
   $scheduleChild=Join-Path $dest 'SCHED.COM'
-  & "$repo/tools/prepare-test-inputs.cmd" -GuestRoot $dest $task "$PSScriptRoot/scheduling-witness.cmd" S14.CMD "$profileCache/SCHED.COM" SCHED.COM
+  & "$repo/tools/test/prepare-test-inputs.cmd" -GuestRoot $dest $task "$PSScriptRoot/scheduling-witness.cmd" S14.CMD "$profileCache/SCHED.COM" SCHED.COM
   if($LASTEXITCODE){throw 'Cannot stage scheduling witnesses'}
   $controller=Join-Path $task 'prompt-check.exe'
   $controllerOptions=@()
   if($DosReentry){$controllerOptions+= '-DW31_SCHEDULING_INTERACTIVE'}
   $controllerName=if($controllerOptions.Count){'INTERACT.EXE'}else{'SCHEDULE.EXE'}
-  & "$repo/tools/prepare-test-inputs.cmd" $task "$profileCache/$controllerName" prompt-check.exe
+  & "$repo/tools/test/prepare-test-inputs.cmd" $task "$profileCache/$controllerName" prompt-check.exe
   if($LASTEXITCODE){throw 'Cannot stage Windows scheduling witness'}
   foreach($case in 'std-dosonly0','std-dosonly1','386-dosonly0','386-dosonly1'){
    if($DosReentry -and $case -ne '386-dosonly0'){continue}
@@ -123,7 +123,7 @@ foreach($mode in 0,1){
   if($DosReentry){continue}
   # Enhanced DOSONLY=1 schedules guest prompts with either payload selection.
   $controller=Join-Path $task 'prompt-fullscreen.exe'
-  & "$repo/tools/prepare-test-inputs.cmd" $task "$profileCache/PROMPT.EXE" prompt-fullscreen.exe
+  & "$repo/tools/test/prepare-test-inputs.cmd" $task "$profileCache/PROMPT.EXE" prompt-fullscreen.exe
   if($LASTEXITCODE){throw 'Cannot stage fullscreen Windows witness'}
   # Preserve the single-prompt source flags except for windowed/background.
   $description=& "$repo/assets/release/PIF.EXE" show $profile
@@ -132,7 +132,7 @@ foreach($mode in 0,1){
   $flags=([Convert]::ToUInt32($flagsLine.Matches[0].Groups[1].Value,16) -band (-bnot 8)) -bor 2
   $program="$dest\FULLKEY.COM"
   if(Test-Path $program){throw 'Fullscreen fixture path already in use'}
-  & "$repo/tools/prepare-test-inputs.cmd" -GuestRoot $dest $task "$profileCache/FULLKEY.COM" FULLKEY.COM
+  & "$repo/tools/test/prepare-test-inputs.cmd" -GuestRoot $dest $task "$profileCache/FULLKEY.COM" FULLKEY.COM
   if($LASTEXITCODE){throw 'Cannot stage fullscreen DOS witness'}
   & "$repo/assets/release/PIF.EXE" update $profile --arguments "/c $program" --w386-flags $flags
   if($LASTEXITCODE){throw 'Cannot configure windowed DOS prompt for Alt+Enter'}
@@ -152,7 +152,7 @@ foreach($mode in 0,1){
   }
   $second=Join-Path $dest 'DOSPAIR.PIF'
   if(Test-Path $second){throw 'Second prompt fixture already exists'}
-  & "$repo/tools/prepare-test-inputs.cmd" -GuestRoot $dest $task $profile DOSPAIR.PIF
+  & "$repo/tools/test/prepare-test-inputs.cmd" -GuestRoot $dest $task $profile DOSPAIR.PIF
   if($LASTEXITCODE){throw 'Cannot stage second DOS prompt'}
   foreach($pair in @(@('A','B',$profile),@('B','A',$second))){
    $id,$peer,$pif=$pair
@@ -160,13 +160,13 @@ foreach($mode in 0,1){
    foreach($path in $program,"$dest\PATCH\$id.RUN","$dest\PATCH\$id.END"){
     if(Test-Path $path){throw "Guest pair fixture already exists: $path"}
    }
-   & "$repo/tools/prepare-test-inputs.cmd" -GuestRoot $dest $task "$profileCache/RUN$id.COM" "RUN$id.COM"
+   & "$repo/tools/test/prepare-test-inputs.cmd" -GuestRoot $dest $task "$profileCache/RUN$id.COM" "RUN$id.COM"
    if($LASTEXITCODE){throw 'Cannot stage guest pair witness'}
    & "$repo/assets/release/PIF.EXE" update $pif --title "S14 prompt $id" --w386-flags $flags --arguments "/c $program"
    if($LASTEXITCODE){throw 'Cannot configure windowed DOS prompt'}
   }
   $controller=Join-Path $task 'prompt-pair.exe'
-  & "$repo/tools/prepare-test-inputs.cmd" $task "$profileCache/PAIR.EXE" prompt-pair.exe
+  & "$repo/tools/test/prepare-test-inputs.cmd" $task "$profileCache/PAIR.EXE" prompt-pair.exe
   if($LASTEXITCODE){throw 'Cannot stage Windows pair witness'}
   Select-LaunchProfile '386-dosonly1' '386-dosonly1-pair'
   $out=Join-Path $task '386-dosonly1-pair'

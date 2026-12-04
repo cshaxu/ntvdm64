@@ -145,7 +145,7 @@ try{
  }else{
  $copyArgs+=@("$cache/MSGHOST.DLL",'MSGHOST.DLL',"$cache/MSGHOST.lib",'MSGHOST.lib')
  }
- & "$repo/tools/prepare-test-inputs.cmd" @copyArgs
+ & "$repo/tools/test/prepare-test-inputs.cmd" @copyArgs
  if($LASTEXITCODE){throw 'Message input preparation failed'}
  Get-FileHash $assembly,$native,$PSCommandPath,"$root/MSGSEND.EXE","$root/MSGRECV.EXE","$root/MSGHOST.DLL"|Export-Csv -NoTypeInformation "$root/probe-inputs.csv"
  if($ReplyPayloadLifetime){Get-FileHash "$PSScriptRoot/../observation/wow_reply_payload_lifetime.h","$PSScriptRoot/../observation/wow_reply_payload_report.ps1"|Export-Csv -NoTypeInformation "$root/reply-source-inputs.csv"}
@@ -158,7 +158,7 @@ try{
   $profile=Join-Path $runtime 'system.ini'
   & "$repo/tools/build-addon.cmd" ini *> "$root/network-build.log"
   if($LASTEXITCODE){throw "INI editor build failed"}
-  & "$repo/tools/prepare-guest-ini.cmd" $runtime $NetworkDriver
+  & "$repo/tools/test/prepare-guest-ini.cmd" $runtime $NetworkDriver
   if($LASTEXITCODE){throw 'Network profile preparation failed'}
   @{selection=$NetworkDriver;profileHash=(Get-FileHash $profile).Hash;scope='Fresh isolated runtime configuration; original guest bytes unchanged'}|ConvertTo-Json|Set-Content "$root/network-profile.json"
  }

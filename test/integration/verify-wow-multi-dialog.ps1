@@ -43,14 +43,14 @@ try {
         if($producer.ExitCode){throw 'Dialog producer failed'}
     } finally {$producer.Dispose()}
     $leaf=[IO.Path]::GetFileName($Guest)
-    & "$repo/tools/prepare-test-inputs.cmd" $root "$repo/build/.ninja/fixtures-x86/wow-multi-dialog.exe" probe.exe $Guest $leaf
+    & "$repo/tools/test/prepare-test-inputs.cmd" $root "$repo/build/.ninja/fixtures-x86/wow-multi-dialog.exe" probe.exe $Guest $leaf
     if($LASTEXITCODE){throw 'Dialog input preparation failed'}
     # Keep guest PROGMAN away from the Windows-root native shell redirect.
     $runtime=New-PhysicalRuntimeStage $PackageRoot -RuntimeImages $RuntimeImages -TestFiles @("$root/$leaf") -TestSubdirectory GUEST
     Save-IsolatedPackageManifest $runtime "$root/manifest.json"
     $guestCopy=Join-Path "$runtime/tests/GUEST" $leaf
     if($Mode -eq 'progman'){
-        & "$repo/tools/prepare-progman-test.cmd" $runtime (Split-Path -Parent $Guest)
+        & "$repo/tools/test/prepare-progman-test.cmd" $runtime (Split-Path -Parent $Guest)
         if($LASTEXITCODE){throw 'Program group preparation failed'}
     }
     $scope=New-IsolatedPackageScope $runtime

@@ -98,14 +98,14 @@ foreach ($name in @('PATH','TEMP','TMP','MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OB
     $savedEnv[$name] = [Environment]::GetEnvironmentVariable($name,'Process')
 }
 try {
-    & "$repo/tools/prepare-win31-matrix.cmd" prepare $install $output 0 ([int][bool]$AllowUserInstallation)
+    & "$repo/tools/test/prepare-win31-matrix.cmd" prepare $install $output 0 ([int][bool]$AllowUserInstallation)
     if($LASTEXITCODE){throw 'Matrix profile preparation failed'}
     $attachment=@{}
     if($WorkerCloseMonitor -or $RegistrySnapshotMonitor) {
         $monitorSource=if($WorkerCloseMonitor){$WorkerCloseMonitor}else{$RegistrySnapshotMonitor}
         $monitorSource=(Resolve-Path -LiteralPath $monitorSource).Path
         # Older diagnostic packages can already carry monitor-rpc-test.exe.
-        & "$repo/tools/prepare-test-inputs.cmd" $output $monitorSource matrix-monitor.exe
+        & "$repo/tools/test/prepare-test-inputs.cmd" $output $monitorSource matrix-monitor.exe
         if($LASTEXITCODE){throw 'Matrix monitor input preparation failed'}
         $attachment=@{TestFiles=@("$output/matrix-monitor.exe");BindTestIdentity=$true}
     }
@@ -398,7 +398,7 @@ try {
     }
 } finally {
     if(Test-Path "$output/matrix-prepared"){
-        & "$repo/tools/prepare-win31-matrix.cmd" restore $install $output 0 ([int][bool]$AllowUserInstallation)
+        & "$repo/tools/test/prepare-win31-matrix.cmd" restore $install $output 0 ([int][bool]$AllowUserInstallation)
         if($LASTEXITCODE){throw 'Matrix original profile restore failed'}
         if(![Linq.Enumerable]::SequenceEqual([byte[]][IO.File]::ReadAllBytes($winIni),[byte[]]$winBytes) -or
            ![Linq.Enumerable]::SequenceEqual([byte[]][IO.File]::ReadAllBytes($config),[byte[]]$configBytes) -or

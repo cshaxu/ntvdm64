@@ -4,7 +4,7 @@ rem DEST xms GUEST_ROOT [--default-int15|--default-low|--reserved-high]
 setlocal EnableExtensions DisableDelayedExpansion
 if "%~1"=="" exit /b 2
 if not "%~5"=="" exit /b 2
-for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+for %%I in ("%~dp0..\..") do set "ROOT=%%~fI"
 set "DEST=%~1"
 if not exist "%DEST%\" exit /b 2
 set "PIF=%ROOT%\assets\release\PIF.EXE"

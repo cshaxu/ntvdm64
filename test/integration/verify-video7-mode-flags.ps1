@@ -20,7 +20,7 @@ try {
     & "$PSScriptRoot/../../tools/build-fixtures.cmd" x86 guest-profiles
     if($LASTEXITCODE){throw 'Video7 probe build failed'}
     $profile=if($AllModes){'all'}else{'default'}
-    & "$repo/tools/prepare-test-inputs.cmd" $out "$repo/build/.ninja/fixtures-x86/guest-probes/profiles/VIDEO7-$profile.COM" V7FLAGS.COM
+    & "$repo/tools/test/prepare-test-inputs.cmd" $out "$repo/build/.ninja/fixtures-x86/guest-probes/profiles/VIDEO7-$profile.COM" V7FLAGS.COM
     if($LASTEXITCODE){throw 'Video7 input preparation failed'}
     $runtime=New-PhysicalRuntimeStage $package -TestFiles @("$out/V7FLAGS.COM")
     $scope=New-IsolatedPackageScope $runtime

@@ -28,7 +28,7 @@ $hashes=@(foreach($n in $expected.Keys){
  $file
 })
 $hashes|ConvertTo-Json|Set-Content "$out/probe-inputs.json"
-& "$repo/tools/prepare-test-inputs.cmd" $out "$pre/$controller" S6PROBE.COM
+& "$repo/tools/test/prepare-test-inputs.cmd" $out "$pre/$controller" S6PROBE.COM
 if($LASTEXITCODE -or (Get-FileHash -LiteralPath "$out/S6PROBE.COM").Hash -ne $expected[$controller]){throw 'DPMI cleanup input preparation failed'}
 $runtime=$null;$scope=$null;$p=$null
 try {

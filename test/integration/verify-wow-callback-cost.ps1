@@ -48,10 +48,10 @@ try{
  $rva=[Convert]::ToInt64($symbols[0].Groups[1].Value,16)-$preferred;if($rva -le 0 -or $rva -gt [uint32]::MaxValue){throw 'Invalid diagnostic data RVA'}
  @{symbol='_T447CallbackCosts';version=2;rva=$rva;capacity=64;callbacksPerRun=30;flagPairs=12;revealPairs=3;originalStatementsChanged=$false;phaseMarkersReversible=$true;productionOutputsChanged=$false;limits='Inclusive callback wall time; read-only after measured intervals; one QPC tick cross-thread uncertainty; not physical mouse latency or full S4'}|ConvertTo-Json|Set-Content "$root/diagnostic.json"
  Get-FileHash "$root/callback-profile.c","$root/callback-profile.obj","$root/WOW32.DLL","$root/WOW32.DLL.map"|Export-Csv -NoTypeInformation "$root/diagnostic-inputs.csv"
- Owned prepare-baseline $env:ComSpec ('/d /s /c ""'+$repo+'/tools/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$ImageRoot+'" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'""') 120
+ Owned prepare-baseline $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$ImageRoot+'" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'""') 120
  $package="$root/media/WINNT"
  Owned baseline $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -CompilerDriver "'+$CompilerDriver+'" -BuildRoot "'+$root+'/baseline" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/WOW32.DLL.map" -ObserverCost -CallbackWorkload') 360
- Owned prepare-measurement $env:ComSpec ('/d /s /c ""'+$repo+'/tools/prepare-wow-diagnostic.cmd" "'+$root+'/instrumented" "'+$ImageRoot+'" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'" "'+$diagnostic+'/WOW32.DLL""') 120
+ Owned prepare-measurement $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/instrumented" "'+$ImageRoot+'" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'" "'+$diagnostic+'/WOW32.DLL""') 120
  $package="$root/instrumented/WINNT"
  Owned measurement $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -CompilerDriver "'+$CompilerDriver+'" -BuildRoot "'+$root+'/measurement" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/WOW32.DLL.map" -ObserverCost -CallbackCostRva '+$rva.ToString('X8')) 360
  Owned summary $shell ('-NoProfile -File "'+$PSScriptRoot+'/../observation/summarize-wow-callback-cost.ps1" -BuildRoot "'+$root+'"') 60

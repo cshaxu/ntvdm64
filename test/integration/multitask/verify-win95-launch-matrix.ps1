@@ -38,7 +38,7 @@ foreach($dos in 0,1){foreach($multitask in 0,1){
  if(!$outputLine){throw 'Profile build did not report its output directory'}
  $profileCache=$outputLine.Matches[0].Groups[1].Value
  }
-  & "$repo/tools/select-guest-launch.cmd" $dest $task 95 $dos $multitask install *> "$task/select.log"
+  & "$repo/tools/test/select-guest-launch.cmd" $dest $task 95 $dos $multitask install *> "$task/select.log"
   if($LASTEXITCODE){throw 'Dynamic launcher installation or selection failed'}
   foreach($file in 'PIF.EXE','INI.EXE'){
    if((Get-FileHash "$dest/PATCH/$file").Hash -ne (Get-FileHash "$repo/assets/release/$file").Hash){throw "Wrong released launcher tool: $file"}
@@ -50,11 +50,11 @@ foreach($dos in 0,1){foreach($multitask in 0,1){
   }
   $runtimeOptions=@{}
   if($schedule){
-   & "$repo/tools/prepare-test-inputs.cmd" -GuestPatch $dest $task "$PackageRoot/system32/COMMAND.COM" COMMAND.COM
+   & "$repo/tools/test/prepare-test-inputs.cmd" -GuestPatch $dest $task "$PackageRoot/system32/COMMAND.COM" COMMAND.COM
    if($LASTEXITCODE){throw 'Cannot stage scheduling COMMAND.COM'}
    & "$repo/assets/release/PIF.EXE" create "$dest/DOSCHECK.PIF" --title 'Scheduling prompt' --program "$dest\PATCH\COMMAND.COM" --directory $dest --arguments '' --config '' --autoexec '' --close-on-exit --w386-flags 0x21002 --min-memory 128 --max-memory 640
    if($LASTEXITCODE){throw 'Cannot create interactive scheduling prompt'}
-   & "$repo/tools/prepare-test-inputs.cmd" -GuestRoot $dest $task "$profileCache/SCHED.COM" SCHED.COM
+   & "$repo/tools/test/prepare-test-inputs.cmd" -GuestRoot $dest $task "$profileCache/SCHED.COM" SCHED.COM
    if($LASTEXITCODE){throw 'Cannot stage DOS scheduling witness'}
    $controllerOptions=@('-DW31_SCHEDULING_INTERACTIVE')
    $expectedScheduling='nonblocking';$route='SCHED.COM'
@@ -63,7 +63,7 @@ foreach($dos in 0,1){foreach($multitask in 0,1){
     $hostVersion=(& $nativeCmd /d /c ver | Out-String).Trim()
     if($LASTEXITCODE -or !$hostVersion){throw 'Cannot obtain host CMD version'}
     $nativeScript="$dest\SCHED.CMD"
-    & "$repo/tools/prepare-test-inputs.cmd" -GuestRoot $dest $task "$PSScriptRoot/scheduling-witness.cmd" SCHED.CMD
+    & "$repo/tools/test/prepare-test-inputs.cmd" -GuestRoot $dest $task "$PSScriptRoot/scheduling-witness.cmd" SCHED.CMD
     if($LASTEXITCODE){throw 'Cannot stage native scheduling witness'}
     & "$repo/assets/release/PIF.EXE" update "$dest/DOSCHECK.PIF" --arguments "/c $nativeCmd /d /c $nativeScript"
     if($LASTEXITCODE){throw 'Cannot configure explicit native scheduling command'}
@@ -71,7 +71,7 @@ foreach($dos in 0,1){foreach($multitask in 0,1){
     if(!$multitask){$expectedScheduling='blocking'}
    }
   $controllerName=if($controllerOptions.Count){'INTERACT.EXE'}else{'SCHEDULE.EXE'}
-   & "$repo/tools/prepare-test-inputs.cmd" $task "$profileCache/$controllerName" controller.exe
+   & "$repo/tools/test/prepare-test-inputs.cmd" $task "$profileCache/$controllerName" controller.exe
    if($LASTEXITCODE){throw 'Cannot stage Windows scheduling witness'}
    $runtimeOptions=@{WindowsProbeImage="$task/controller.exe";Scheduling=$expectedScheduling;ScheduledRun16Command=$route;MouseProbeRoot=$mouseTools}
   }

@@ -44,10 +44,10 @@ try{
  @{rva=$rva;symbol='_T447ProfileData';originalBodiesChanged=$false;productionOutputsChanged=$false;durations='Inclusive nested durations; do not sum across kinds';observer='ReadProcessMemory stable even-sequence snapshot; no target writes'}|ConvertTo-Json|Set-Content "$root/diagnostic.json"
  Get-FileHash "$root/page-domain-profile.c","$root/ntvdm.exe","$root/ntvdm.exe.map","$root/page-domain-profile.obj"|Export-Csv -NoTypeInformation "$root/diagnostic-inputs.csv"
  if($BuildOnly){@{nativeBuildPassed=$true;guestRuntimeExecuted=$false;rva=$rva}|ConvertTo-Json|Set-Content "$root/result.json";0|Set-Content "$root/exit.txt";return}
- Owned prepare-baseline $env:ComSpec ('/d /s /c ""'+$repo+'/tools/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$repo+'/assets/release" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'""') 120
+ Owned prepare-baseline $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$repo+'/assets/release" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'""') 120
  $package="$root/media/WINNT"
  Owned baseline $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -CompilerDriver "'+$CompilerDriver+'" -BuildRoot "'+$root+'/baseline" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/wow32.dll.map"') 300
- Owned prepare-measurement $env:ComSpec ('/d /s /c ""'+$repo+'/tools/prepare-wow-diagnostic.cmd" "'+$root+'/instrumented" "'+$repo+'/assets/release" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'" "'+$diagnostic+'/ntvdm.exe""') 120
+ Owned prepare-measurement $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/instrumented" "'+$repo+'/assets/release" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'" "'+$diagnostic+'/ntvdm.exe""') 120
  $package="$root/instrumented/WINNT"
  Owned ems $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-original-ems-probe.ps1" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -BuildRoot "'+$root+'/ems"') 180
  Owned measurement $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -CompilerDriver "'+$CompilerDriver+'" -BuildRoot "'+$root+'/measurement" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/wow32.dll.map" -PageCostRva '+$rva.ToString('X8')) 300

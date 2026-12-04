@@ -19,9 +19,10 @@ def main():
     release = evidence / "assets/release"
     (tools / "win95-launch").mkdir(parents=True)
     (tools / "common").mkdir()
+    (tools / "test").mkdir()
     release.mkdir(parents=True)
-    shutil.copyfile(REPO / "tools/select-guest-launch.cmd", tools / "select-guest-launch.cmd")
-    shutil.copyfile(helper, tools / "prepare-test-inputs.cmd")
+    shutil.copyfile(REPO / "tools/test/select-guest-launch.cmd", tools / "test/select-guest-launch.cmd")
+    shutil.copyfile(helper, tools / "test/prepare-test-inputs.cmd")
     (tools / "common/drvcfg.cmd").write_bytes(b"fixture driver config\r\n")
     # Stop at the launcher boundary; this test checks preparation, not Windows.
     (tools / "win95-launch/WIN.CMD").write_bytes(b"@echo off\r\nexit /b 0\r\n")
@@ -41,7 +42,7 @@ def main():
                 (patch / name).write_bytes(("existing:" + name).encode("ascii"))
             if missing in DRIVERS:
                 (release / missing).unlink()
-            command = f'call "{tools / "select-guest-launch.cmd"}" "{dest}" "{task}" 95 0 0 install'
+            command = f'call "{tools / "test/select-guest-launch.cmd"}" "{dest}" "{task}" 95 0 0 install'
             run = subprocess.run(f'"{os.environ.get("COMSPEC", "cmd.exe")}" /d /c {command}', capture_output=True, timeout=30)
             (task / "output.txt").write_bytes(run.stdout + run.stderr)
             if missing is None:
@@ -62,7 +63,7 @@ def main():
                 (release / missing).write_bytes(("published:" + missing).encode("ascii"))
             assert dest.resolve().parent == Path("O:/tmp").resolve()
             shutil.rmtree(dest)
-    result = {"cases": rows, "selector_sha256": hashlib.sha256((tools / "select-guest-launch.cmd").read_bytes()).hexdigest(), "helper_sha256": hashlib.sha256(helper.read_bytes()).hexdigest(), "scope": "owned-copy preparation with explicit launcher double, no guest launch"}
+    result = {"cases": rows, "selector_sha256": hashlib.sha256((tools / "test/select-guest-launch.cmd").read_bytes()).hexdigest(), "helper_sha256": hashlib.sha256(helper.read_bytes()).hexdigest(), "scope": "owned-copy preparation with explicit launcher double, no guest launch"}
     (evidence / "result.json").write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(f"PASS {len(rows)} cases: {evidence}")
 

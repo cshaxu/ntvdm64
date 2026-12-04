@@ -27,7 +27,7 @@ try{
  OwnedTool probe-build $env:ComSpec ('/d /s /c ""'+$repo+'/tools/build-fixtures.cmd" x86 cpu-guest-probes"') 300
  $native=Join-Path $repo 'build/.ninja/fixtures-x86'
  Copy-Item "$native/guest-probes/cpu-integration/$variant.COM" "$root/EMSPROBE.COM"
- $pifPreparation=Join-Path $repo 'tools/prepare-memory-pif.cmd'
+ $pifPreparation=Join-Path $repo 'tools/test/prepare-memory-pif.cmd'
  Get-FileHash $PSCommandPath,$probeSource,"$root/EMSPROBE.COM",$Observer,$pifPreparation|Export-Csv -NoTypeInformation "$root/inputs.csv"
  $stage=New-PhysicalRuntimeStage (Resolve-Path $PackageRoot).Path;$scope=New-IsolatedPackageScope $stage
  $tests=Join-Path $stage tests;$null=New-Item -ItemType Directory $tests -Force

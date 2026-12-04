@@ -11,7 +11,7 @@ set "OWNER="
 set /p "OWNER="<"%DEST%\.ntvdm64-guest-owner"
 if /i not "%OWNER%"=="%TASK%" exit /b 2
 if not exist "%TASK%\" exit /b 2
-for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+for %%I in ("%~dp0..\..") do set "ROOT=%%~fI"
 if "%~4"=="empty-profile" goto empty-profile
 if "%~4"=="controller" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~f3" VMTEST.EXE
 if errorlevel 1 exit /b 1
@@ -31,7 +31,7 @@ if "%~4"=="prompts" for %%I in (A B) do if not defined FAILED (
 if defined FAILED exit /b 1
 if "%~4"=="prompts" if "%~6"=="defer-load" exit /b 0
 if "%~4"=="prompts" if not "%~6"=="" exit /b 2
-call "%~dp0build-addon.cmd" ini
+call "%~dp0..\build-addon.cmd" ini
 if errorlevel 1 exit /b 1
 set "KEY=run"
 set "VALUE=%DEST%\PATCH\VMTEST.EXE"
@@ -48,7 +48,7 @@ exit /b %errorlevel%
 if not "%~3"=="profile" if not "%~3"=="dde" exit /b 2
 if not "%~5"=="" exit /b 2
 if exist "%DEST%\PROGMAN.INI\" exit /b 2
-call "%~dp0build-fixtures.cmd" x86 win31-matrix
+call "%~dp0..\build-fixtures.cmd" x86 win31-matrix
 if errorlevel 1 exit /b 1
 call "%~dp0prepare-test-inputs.cmd" "%TASK%" "%ROOT%\build\.ninja\fixtures-x86\guest-probes\win31-matrix\%~3.exe" "%~3.exe"
 if errorlevel 1 exit /b 1

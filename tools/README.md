@@ -28,20 +28,20 @@ or recompilation of original Microsoft guests; apply the
 
 ## Engineering tools
 
-`build-win95-editor.cmd output destination features [welcome-title-hex]`
+`test/build-win95-editor.cmd output destination features [welcome-title-hex]`
 uses the same native editor-controller graph as Win31. Features are a quoted
 semicolon-separated list selected by the integration runner; the optional
 welcome title is1-63 nonzero guest ANSI bytes in hex. Generated code retains
 the existing input, geometry and blocking behaviors. Outputs stay below build/.
 
-`build-vm-identity.cmd output dos|retirement|reuse|controller [defines]`
+`test/build-vm-identity.cmd output dos|retirement|reuse|controller [defines]`
 assembles the shared Win31/Win95 identity witnesses. Defines are a quoted,
 semicolon-separated list of the existing NASM `-DNAME=value` options. Output
 must be new and below repository build/. Each source kind uses a stable native
 cache and preserves its actual input options; test installation/configuration
 and runtime assertions remain with the integration runner.
 
-`build-win31-editor.cmd output destination mouse dosonly save first-dos first-before-second`
+`test/build-win31-editor.cmd output destination mouse dosonly save first-dos first-before-second`
 builds the independent Win16 editor controller with five boolean switches.
 Output must be a new file below repository build/. Destination is the isolated
 Windows installation path embedded in test receipts. The stable native graph
@@ -106,12 +106,12 @@ these current cases; it does not claim the retired disabled-ingress matrix.
 Run the PIF caller in a short working directory; its separate
 `--expect-long-startdir` case verifies the original64-byte rejection boundary.
 
-`build-memory-probes.cmd ems <new-build-output> <runtime-test-root>` builds
+`test/build-memory-probes.cmd ems <new-build-output> <runtime-test-root>` builds
 the three EMS/DOS probes and writes their PIF/configuration files. EMS uses
-prepare-memory-pif.cmd and the existing PIF editor, with an authored test
+test/prepare-memory-pif.cmd and the existing PIF editor, with an authored test
 template that preserves the prior record fields. The runtime test directory
 must already exist.
-`build-memory-probes.cmd xms <new-build-output> <runtime-test-root>
+`test/build-memory-probes.cmd xms <new-build-output> <runtime-test-root>
 [default|default-low|reserved] [normal|fault]` selects the XMS/INT15 and
 startup-fault variants. Reserved INT15 keeps its original low-DOS behavior.
 The output directory must be new and below this repository's build directory.
@@ -125,6 +125,7 @@ and CMD preparation. The `memory-profiles` fixture group builds their guest prob
 | build | Actual configure/build/package/publication owners. |
 | audit | Source/composition observers and current product verification. |
 | governance | Current documentation, manifest and execution checks. |
+| test | Test-probe builds and isolated guest/test preparation scripts. |
 | probe | Reusable diagnostic or read-only inspection entrypoints. |
 
 Do not classify a script as obsolete merely from a T-number in its name:

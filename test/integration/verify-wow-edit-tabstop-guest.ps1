@@ -19,7 +19,7 @@ if(!$ProbePath){
  $ProbePath="$repo/build/.ninja/fixtures-x86/guest-probes/api/TABTEST.EXE"
 }
 $probe=(Resolve-Path -LiteralPath $ProbePath).Path
-& "$repo/tools/prepare-test-inputs.cmd" $out $probe TABTEST.EXE
+& "$repo/tools/test/prepare-test-inputs.cmd" $out $probe TABTEST.EXE
 if($LASTEXITCODE){throw 'Tab-stop input preparation failed'}
 & "$repo/tools/build-fixtures.cmd" x64 tabstop-reader *> "$out/reader-build.log"
 if($LASTEXITCODE){throw 'Tab-stop reader build failed'}

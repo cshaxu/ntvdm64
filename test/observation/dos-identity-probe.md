@@ -14,7 +14,7 @@ claim that instrumentation has zero timing or translation-cache effect.
   member. The runner sets the log destination inside its owned guest copy and
   retains separate event snapshots for each run. Shared build targets still
   require serial execution.
-- `tools/build-dos-identity.cmd <fresh-repo-build-directory> <guest-install>`
+- `tools/test/build-dos-identity.cmd <fresh-repo-build-directory> <guest-install>`
   builds controller.exe, A.COM and B.COM using native CMake/NASM targets. The
   CMD producer accepts no existing output directory and changes no original
   guest. Execute builds and tests as owned background runs.

@@ -1,0 +1,385 @@
+{
+  "selector_evidence": "build/select95-oj9wrqnc",
+  "date": "2026-12-03",
+  "task": "T487 S2",
+  "reviewed_callers": 57,
+  "status": "targeted verification passed",
+  "publication": "No production or operator-package changes; Git delivery of test scripts only",
+  "inputs": [
+    {
+      "sha256": "32AE9C90F83FFBFB786ECB2AA61204D376B345DA0ABB6EBDF3E53C64ABAC9EBD",
+      "path": "test/build/verify-guest-path-preparation.ps1"
+    },
+    {
+      "sha256": "218D466A57FEA4D3F22586A1EAFE10B89E847CF526A6BEC6E21F9DC881D36F6B",
+      "path": "test/build/verify-win31-preparation.ps1"
+    },
+    {
+      "sha256": "0B345B0EA8D57B58C9EC2DA5CE4F16E165FD917748329FDA0743B5B879182444",
+      "path": "test/build/verify-win31-probe-paths.ps1"
+    },
+    {
+      "sha256": "E542606EE1550DD04A48DCDC6A371E288EDE34E0CD9900C4436D92951F2E75E3",
+      "path": "test/integration/Invoke-Win31ProbeBuild.ps1"
+    },
+    {
+      "sha256": "EE52F65BB47A5250E3280BF4F49DD2CAC9C694EAB6263840F8E285DD79E011CC",
+      "path": "test/integration/Invoke-WowAppProbeBuild.ps1"
+    },
+    {
+      "sha256": "368144E40FE0FDEC26EB15231B319D5874523882AD5E2F9476883CA991D928FA",
+      "path": "test/integration/multitask/verify-win31-empty-profile.ps1"
+    },
+    {
+      "sha256": "574C1A0B9A089E5B283A875357B76F47A9CCEB998965796E296DFC6C2A7EF933",
+      "path": "test/integration/multitask/verify-win31-progman-dde.ps1"
+    },
+    {
+      "sha256": "F1FBB9D74FD6233D9CAD83DB27A8E63226FE2470F5277E7AA95147AECC242754",
+      "path": "test/integration/multitask/verify-win31-setup-modes.ps1"
+    },
+    {
+      "sha256": "B3E75E3B8F7F384D168980C9700D9762D9C14B755842A5645C1FBC43A5BF2168",
+      "path": "test/integration/multitask/verify-win95-guest-only.ps1"
+    },
+    {
+      "sha256": "57593646144EA92D3D5B84763F787053F8024151C49E258CA9D2FF05F6DE1F57",
+      "path": "test/integration/multitask/verify-win95-launch-matrix.ps1"
+    },
+    {
+      "sha256": "AC6A5A7F826AF1F7513115AF49D4ADC8745660FA7A6A075678C9971CD8A3842A",
+      "path": "test/integration/multitask/win95-launch-modes.ps1"
+    },
+    {
+      "sha256": "2133D75429A3B18E2F4A1971723F1BB9AB61EE71E32FEAAEC7CC772359256FD7",
+      "path": "test/integration/ntvdm64-386/Invoke-VmIdentityBuild.ps1"
+    },
+    {
+      "sha256": "EEF7CC39C491205A5F29BA7873972EF01C21DAC8B82DE7320DD2669B32A7565D",
+      "path": "test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1"
+    },
+    {
+      "sha256": "F4D09ED785CD88CA25332C4071A597B3240FD75D0993ED1574B8DC4AD2B8936B",
+      "path": "test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1"
+    },
+    {
+      "sha256": "10342C0C19775192255C2B199D2A5662D734D9791733D8D7B5807D9BC2C53049",
+      "path": "test/integration/ntvdm64-386/README.md"
+    },
+    {
+      "sha256": "D3423E58AD23DF3EF0D1A1B1E1BA0B950EF4D0211CD3F62B33D130C13179FB42",
+      "path": "test/integration/ntvdm64-386/verify-win31-editors.ps1"
+    },
+    {
+      "sha256": "F33230457233E01CAD013F26D4A339509A655FC6A3451CA4F4EEB5CAEC3BB161",
+      "path": "test/integration/ntvdm64-386/verify-win31-identity.ps1"
+    },
+    {
+      "sha256": "BBC576D3DC61293A92B304F5F9FCDE152C555A8B39F18FED9807A2E410AA946B",
+      "path": "test/integration/ntvdm64-386/verify-win95-editors.ps1"
+    },
+    {
+      "sha256": "D828E27B4120A460A6737F66D2E43C8C67C61211D0FF87F73EA4C2BED8D16B88",
+      "path": "test/integration/ntvdm64-386/verify-win95-identity.ps1"
+    },
+    {
+      "sha256": "7BB12536A73C16713ADAA5AE9D47090044D8496CB2F75FE05B11BD9B4B92016F",
+      "path": "test/integration/select_guest_launch_inputs_test.py"
+    },
+    {
+      "sha256": "D9FEF04E68AC856216B77446EE365747DAA5B79282B68860B71B2D5DAF56E6D4",
+      "path": "test/integration/verify-ccpu-alu-guest.ps1"
+    },
+    {
+      "sha256": "870CB462DBD86AC0957098B7E87A3B62B4B9027D48C502729690978AA3CA4D8F",
+      "path": "test/integration/verify-ccpu-sign-flags-guest.ps1"
+    },
+    {
+      "sha256": "E03D106F843E6F42A38B4AEE58B924CB8B8D4763C87C9C200C561A031C390987",
+      "path": "test/integration/verify-ccpu-transfer-guest.ps1"
+    },
+    {
+      "sha256": "F57528B107BBF75257F63997CAEA0BFD52609864D034444F0978C7E167556D53",
+      "path": "test/integration/verify-dos-identity-pair.ps1"
+    },
+    {
+      "sha256": "DBC6C3E04466991C36C636E81E6A04FBCFC0BC6D3D0A646D39064BB64FE233F4",
+      "path": "test/integration/verify-dpmi-int21-state.ps1"
+    },
+    {
+      "sha256": "974295F475A5F832942D0FF48B70C59B200180789D70C61F8865BE9CA118E5D3",
+      "path": "test/integration/verify-dpmi-prebuilt-cleanup.ps1"
+    },
+    {
+      "sha256": "659A6D1A318A51F11261572C9FE391DBCB17FDDD871E170B74F675C7B802416C",
+      "path": "test/integration/verify-forcedos.ps1"
+    },
+    {
+      "sha256": "0E440721C7F2A0B4052670F6B77DA8511E6448039C26D0A38E62A818A3F9BA1A",
+      "path": "test/integration/verify-guest-desktop-startup.ps1"
+    },
+    {
+      "sha256": "0045847C1FF531743B64C73BCAEECC7F38C1BD43F047B29C5A55F2371539575C",
+      "path": "test/integration/verify-guest-windows-audio.ps1"
+    },
+    {
+      "sha256": "EA9E02A502A0DB4214E9B3797FCE18B869B9FBF67AFC3E763AD532182E19854B",
+      "path": "test/integration/verify-memory-transition-guest.ps1"
+    },
+    {
+      "sha256": "A4CFFB1C642028F589A37299C6757C0C1090C2CC623E696197E13773AB7DF1F0",
+      "path": "test/integration/verify-native-guest-output.ps1"
+    },
+    {
+      "sha256": "104B4883083E8DBCA9B009344360E4323E8E28EF9DD9BCABAA9B44A6A42DA606",
+      "path": "test/integration/verify-original-ems-probe.ps1"
+    },
+    {
+      "sha256": "3151D2DF2FAD1A7D41D32FD254C2D3CE1ED73D2744EC62DA0D12EB060F3510D3",
+      "path": "test/integration/verify-s45-keyboard-shadow.ps1"
+    },
+    {
+      "sha256": "4805F3D9384151D63025BCB104CBD761F890B8F861FB3EB013C2D758702ABA6C",
+      "path": "test/integration/verify-video7-mode-flags.ps1"
+    },
+    {
+      "sha256": "DB25B05DB227F76CE495AD1C48B33F1CDD3FC74878BE45E23FD68CD8F63DF6BD",
+      "path": "test/integration/verify-win16-ddeml-probe.ps1"
+    },
+    {
+      "sha256": "70978067C82ECED1F5E660B8FEC12BE8E9DF74F24089DEBB341D70C859708ED6",
+      "path": "test/integration/verify-win16-message-probe.ps1"
+    },
+    {
+      "sha256": "6BD945E7E4AF94FE8F99AB12951E01E68417DF30A9E13005FA92D7C6224ABECD",
+      "path": "test/integration/verify-win95-bootlogo.ps1"
+    },
+    {
+      "sha256": "AF452C6B882DC90EF82BD9CC1BEC85024F07A55D24C61A95CCDF173D8B556788",
+      "path": "test/integration/verify-win95-loader.ps1"
+    },
+    {
+      "sha256": "152DD022D9D42029C1704B7C3D6965C21B182C2654A07F7CCBD8DDF13EEDD17F",
+      "path": "test/integration/verify-wow-callback-cost.ps1"
+    },
+    {
+      "sha256": "5DC2969FF6A76F03DBAE77F40C59A2697927AF5DE573C31463CD2F7410B4D7CA",
+      "path": "test/integration/verify-wow-clipboard-transfer.ps1"
+    },
+    {
+      "sha256": "0491195628EDFB810DF6B52542685C7BD40207C54FFC1F35362F4E59B8721254",
+      "path": "test/integration/verify-wow-edit-tabstop-guest.ps1"
+    },
+    {
+      "sha256": "9EDF2143AD18F992DAC93A728085A98F1891DE36B3C3CF61CB5DE9168FEB48DB",
+      "path": "test/integration/verify-wow-external-native.ps1"
+    },
+    {
+      "sha256": "8141C87F383C903613ECAE298990537759EFBF0450AE03ADA119A00F64DE1350",
+      "path": "test/integration/verify-wow-generic-call.ps1"
+    },
+    {
+      "sha256": "672D3464B5AFD2C5D63B6E090EB90B03AF93D4AF0316E075327D019242D92900",
+      "path": "test/integration/verify-wow-graph-cost.ps1"
+    },
+    {
+      "sha256": "4FDEB4144A432F63993B9907AB673671EA2D87F88C2302A32819A96EAFC196E1",
+      "path": "test/integration/verify-wow-idle-workers.ps1"
+    },
+    {
+      "sha256": "53C197D3F36A32437182AB7DBBEC1C43262EBFC01861061DE8527AAEDD391790",
+      "path": "test/integration/verify-wow-mine-gameplay.ps1"
+    },
+    {
+      "sha256": "108EF787DA4F0F3DB9CF8974C824F0B982AEA81FBFFF4A1F7A4399CBC2120CCF",
+      "path": "test/integration/verify-wow-multi-dialog.ps1"
+    },
+    {
+      "sha256": "DBC2D812C872E37A47D26515B00291F936589DC59667F5C9FC63EBA149EFC6B3",
+      "path": "test/integration/verify-wow-observer-cost.ps1"
+    },
+    {
+      "sha256": "8598E6EA2E5011B81DACFBA23BFFAE793066FF9AC941D184D3582802AB0444BC",
+      "path": "test/integration/verify-wow-page-cost.ps1"
+    },
+    {
+      "sha256": "1DC2E2C46BF082915A2A0B476BAD4721A428C21D89DF698300F6DF326D7189E6",
+      "path": "test/integration/verify-xms-block-guest.ps1"
+    },
+    {
+      "sha256": "2358FA0D8F488E8FEAC48CD40E493AC32EB1AD4A5737EF127A7591E38A209F63",
+      "path": "test/integration/win31_runtime_matrix_test.ps1"
+    },
+    {
+      "sha256": "E9F342FA62D32D37C705AFC7C7463B1D7BC0D01BD3A2CC308C94CC63CCF4AACD",
+      "path": "test/integration/win95-sound/verify-audio-frequency.ps1"
+    },
+    {
+      "sha256": "B147D8654723C9FB5F2689278EB2004EA72C05FA7E1FE769588DCAE271F93166",
+      "path": "test/observation/Invoke-System32Stage.ps1"
+    },
+    {
+      "sha256": "7C318963983616E27181CBF7E80DDB8DD30F489005A00A8B763B1878C835205A",
+      "path": "test/observation/dos-identity-probe.md"
+    },
+    {
+      "sha256": "BD1756CAD4334B2359F393D92195E1A0A5D2BCA171C2AC340FAB3F78F17F230E",
+      "path": "test/observation/verify-native-payload-probes.ps1"
+    },
+    {
+      "sha256": "7BD9D0B784B811C9B7687313C53E0D5BAB6DFD331B9274FB6C5EAC29540C3CFF",
+      "path": "test/observation/verify-owned-guest-cleanup.ps1"
+    },
+    {
+      "sha256": "56779AEB608E30066677AF5C4FCFCFADD3EE58BE87A8DE3969D3D843DD8E1F78",
+      "path": "tools/audit/Invoke-ProductVerification.ps1"
+    },
+    {
+      "sha256": "7DC3FF6351C8EE7398FB0904984CD9ED2DDF9A374DF9EDD16D93F7B80D5C5339",
+      "path": "tools/test/build-dos-identity.cmd"
+    },
+    {
+      "sha256": "C1521AD97587B4EFF0EF0523CEC9F082DCE686A0F432E44396C22413F84A804B",
+      "path": "tools/test/build-memory-probes.cmd"
+    },
+    {
+      "sha256": "3BA86C18EE80CE72C85D5874C00D6EAEF886932D57B1902284691E11A96464CD",
+      "path": "tools/test/build-vm-identity.cmd"
+    },
+    {
+      "sha256": "E66572AB1DCA5D6296F0ECB864C02E84F20A8AF6AB32BA1169B84AF48BB7F3C8",
+      "path": "tools/test/build-win31-editor.cmd"
+    },
+    {
+      "sha256": "3576EDA6F3E0AC714F15DC35E0401C94A86604E982C8AA111F92B94ACDF72CD2",
+      "path": "tools/test/build-win95-editor.cmd"
+    },
+    {
+      "sha256": "5EBEED168E430AE918295439D5BC2BEE5B4B0C660B03E11B673E547111DE9AF1",
+      "path": "tools/test/build-wow-app-probe.cmd"
+    },
+    {
+      "sha256": "C6A6CDFC3DFAD5F62FCCDBA80AEDF467972E79A01934E4E377C1ABE6128F18B1",
+      "path": "tools/test/copy-guest-probe.cmd"
+    },
+    {
+      "sha256": "401C9AEDF688F53C978E799761440D9644BD0236B58F86BEA85795FF1E15BEB3",
+      "path": "tools/test/create-guest-probe.cmd"
+    },
+    {
+      "sha256": "0F43A5562AD6FEA96285A15DC3E660E17983892AD1B02BF0EBF1EDCCE9004793",
+      "path": "tools/test/prepare-dos-identity.cmd"
+    },
+    {
+      "sha256": "29E4D0EFCFE1F05FF2E7425BFFCA50E7A0009769D91DD782DF97204464BB1641",
+      "path": "tools/test/prepare-ems-test.cmd"
+    },
+    {
+      "sha256": "A8E42FEE4F1541582F75DEB1A20C201EB7F47CD2D8E33E57E8BDDBEAFE5D28A4",
+      "path": "tools/test/prepare-guest-ini.cmd"
+    },
+    {
+      "sha256": "7CDF3202CD51DAFE5CA57672BD188EC2423296C9817B7191D9279BB75CE57CD9",
+      "path": "tools/test/prepare-guest-witness.cmd"
+    },
+    {
+      "sha256": "1D76585CB529D85BCF49D59D148921E40D5952525B052273E5981BC2BBCA0C97",
+      "path": "tools/test/prepare-keyboard-test.cmd"
+    },
+    {
+      "sha256": "8109E1773BFF127C30C8164FF84B4D6221EBA9BDBBDE271D517D0C2C1CB03D2C",
+      "path": "tools/test/prepare-memory-pif.cmd"
+    },
+    {
+      "sha256": "17963D89EB7E40D7C6160929911D51BA44E1CB81C1DECFDC92C831324C507FB9",
+      "path": "tools/test/prepare-progman-test.cmd"
+    },
+    {
+      "sha256": "611C3F2A3B96959543F118CD312A50D61BCD3C5BC5051C7EB8A34AA45FEF4BE6",
+      "path": "tools/test/prepare-test-inputs.cmd"
+    },
+    {
+      "sha256": "3771C9537CD2D4075BD765AAF713B93C5D488EDD38C0E8B2BE56AE65F5B31FBE",
+      "path": "tools/test/prepare-win31-editors.cmd"
+    },
+    {
+      "sha256": "77AF41B3BDC624E60BD0D76704EE9131640E57354BA3B1292B77F83ED9786EFE",
+      "path": "tools/test/prepare-win31-matrix.cmd"
+    },
+    {
+      "sha256": "C9913CE614C66EAEDA1221010B744752891B7BD64A740A36B9C06303D3A16C94",
+      "path": "tools/test/prepare-wow-diagnostic.cmd"
+    },
+    {
+      "sha256": "D295252ED3FEB9E249657082132F4EADA8EC44D65D1931AB7FEC033040E81B3B",
+      "path": "tools/test/README.md"
+    },
+    {
+      "sha256": "026A6CC3DFF10C185C635459409C879F49B35BF2568EDCBFA040F40600576E45",
+      "path": "tools/test/reapply-win95-test-launch.cmd"
+    },
+    {
+      "sha256": "170EEE5040AC29459C143EB949E91891CDD26CE16C5E8808D22106255F084704",
+      "path": "tools/test/rebase-guest-paths.cmd"
+    },
+    {
+      "sha256": "EA1601C98582220C72D71F42AB3F97C2D6209EDBB56A4E7F71D581E3710015EB",
+      "path": "tools/test/relocate-guest-hives.cmd"
+    },
+    {
+      "sha256": "A457183DAAD5EA6DC9221DC188F2AC044C2A6B4F3D22DC268174211C3093A94D",
+      "path": "tools/test/select-guest-launch.cmd"
+    },
+    {
+      "sha256": "3D2FCF5E334875C69FE100A56A7EEC269D007F0AE8FA7FFE493EF40F6E2DE82E",
+      "path": "tools/test/stage-system32.cmd"
+    }
+  ],
+  "raw_evidence": "build/t487/tools-review",
+  "moved_cmd": 24,
+  "mirror_delta": {
+    "points": 0,
+    "files": 0,
+    "lines": 0
+  },
+  "product_changed": false,
+  "tests": [
+    {
+      "name": "paths",
+      "exit": 0
+    },
+    {
+      "name": "owned",
+      "exit": 0
+    },
+    {
+      "name": "inputs",
+      "exit": 0
+    },
+    {
+      "name": "diagnostic",
+      "exit": 0
+    },
+    {
+      "name": "win31",
+      "exit": 0
+    },
+    {
+      "name": "binding",
+      "exit": 0
+    },
+    {
+      "name": "selector",
+      "exit": 0
+    }
+  ],
+  "full": {
+    "rerun": false,
+    "package": "BAB976BD-60C6-4DEA-B309-CCA6B2F07700",
+    "reused": "T487 S1 Full33/33"
+  },
+  "governance": {
+    "exit": 0,
+    "log": "build/t487/tools-review/governance-final.log"
+  }
+}

@@ -17,7 +17,7 @@ New-Item -ItemType Directory $build|Out-Null
 Assert-TestEnvironment $observerPath @('private-desktop') "$build/environment.txt"
 & "$repo/tools/build-fixtures.cmd" x86 native-guest-output *> "$build/build.log"
 if($LASTEXITCODE){throw 'Native output fixture compile failed'}
-& "$repo/tools/prepare-test-inputs.cmd" $build "$repo/build/.ninja/fixtures-x86/native-guest-output.exe" CG.EXE "$repo/build/.ninja/fixtures-x86/native-guest-output.bat" CG.BAT
+& "$repo/tools/test/prepare-test-inputs.cmd" $build "$repo/build/.ninja/fixtures-x86/native-guest-output.exe" CG.EXE "$repo/build/.ninja/fixtures-x86/native-guest-output.bat" CG.BAT
 if($LASTEXITCODE){throw 'Native output input preparation failed'}
 $stage=$null;$scope=$null;$process=$null
 try {

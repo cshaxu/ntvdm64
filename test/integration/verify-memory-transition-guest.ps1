@@ -65,7 +65,7 @@ if($tsr){
     $copyArgs+=@("$cache/guest-probes/memory-transition/$checker.COM",'D38R.COM',
         "$cache/guest-probes/memory-transition/descriptor32.COM",'D38I.COM')
 }
-& "$repo/tools/prepare-test-inputs.cmd" @copyArgs
+& "$repo/tools/test/prepare-test-inputs.cmd" @copyArgs
 if($LASTEXITCODE){throw 'Memory probe preparation failed'}
 $inputs=@(Join-Path $out $probeName)
 $sourceInputs=@(Join-Path "$PSScriptRoot/../observation" $source)
@@ -121,13 +121,13 @@ Get-FileHash (Join-Path $binary 'DOSX.EXE'),(Join-Path $binary 'HIMEM.SYS') |
     $env:MVDM_OBSERVER_MILESTONE_INPUT='1'
     $env:MVDM_OBSERVER_SHORT_HISTORY='1'
     if($Case -eq 'ems-call'){
-        & "$repo/tools/prepare-ems-test.cmd" $out
+        & "$repo/tools/test/prepare-ems-test.cmd" $out
         if($LASTEXITCODE -ne 2){throw 'EMS preparation accepted a non-stage directory'}
-        & "$repo/tools/prepare-ems-test.cmd" $runtime
+        & "$repo/tools/test/prepare-ems-test.cmd" $runtime
         if($LASTEXITCODE){throw 'EMS profile generation failed'}
         $emsFiles=@('E30.COM','E30.PIF','E30.NT','E30AUTO.NT') | ForEach-Object {Join-Path $binary $_}
         $emsHashes=@($emsFiles | Get-FileHash)
-        & "$repo/tools/prepare-ems-test.cmd" $runtime
+        & "$repo/tools/test/prepare-ems-test.cmd" $runtime
         if($LASTEXITCODE -ne 2){throw 'EMS preparation overwrote an existing profile'}
         foreach($item in $emsHashes){
             if((Get-FileHash $item.Path).Hash -ne $item.Hash){throw 'Rejected EMS preparation changed an output'}

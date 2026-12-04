@@ -78,11 +78,11 @@ $variants=@('', '-DREUSE=1', '-DSHUTDOWN_WITNESS=1', '-DPRODUCTION_GUEST_INPUT=1
 $index=0
 foreach($defines in $variants){
  $file="$root/controller-$index.exe"
- & $env:ComSpec /d /s /c ('""'+$repo+'/tools/build-vm-identity.cmd" "'+$file+'" controller "'+$defines+'""') *> "$root/controller-$index-build.log"
+ & $env:ComSpec /d /s /c ('""'+$repo+'/tools/test/build-vm-identity.cmd" "'+$file+'" controller "'+$defines+'""') *> "$root/controller-$index-build.log"
  if($LASTEXITCODE){throw 'Identity controller build failed'}
  $index++
 }
-& $env:ComSpec /d /s /c ('""'+$repo+'/tools/build-win95-editor.cmd" "'+$root+'/editor.exe" "O:\tmp\W31TEST" "" """') *> "$root/editor-build.log"
+& $env:ComSpec /d /s /c ('""'+$repo+'/tools/test/build-win95-editor.cmd" "'+$root+'/editor.exe" "O:\tmp\W31TEST" "" """') *> "$root/editor-build.log"
 if($LASTEXITCODE){throw 'Editor controller build failed'}
 foreach($file in @((Get-ChildItem "$root/controller-*.exe").FullName)+@("$root/editor.exe")){
  $before=[IO.File]::ReadAllBytes($file);$expected=[byte[]]$before.Clone()
@@ -114,7 +114,7 @@ $variants=@(
 $index=0
 foreach($variant in $variants){
  $file="$root/identity-$index.com"
- & $env:ComSpec /d /s /c ('""'+$repo+'/tools/build-vm-identity.cmd" "'+$file+'" '+$variant[0]+' "'+$variant[1]+'""') *> "$root/identity-$index-build.log"
+ & $env:ComSpec /d /s /c ('""'+$repo+'/tools/test/build-vm-identity.cmd" "'+$file+'" '+$variant[0]+' "'+$variant[1]+'""') *> "$root/identity-$index-build.log"
  if($LASTEXITCODE){throw "COM template build failed: $index"}
  $before=[IO.File]::ReadAllBytes($file)
  foreach($role in 'A','B'){

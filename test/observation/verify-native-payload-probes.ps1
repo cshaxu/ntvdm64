@@ -45,7 +45,7 @@ try{
  $build=Join-Path $repo 'build/.ninja/fixtures-x64'
  $editor=Join-Path $repo 'assets/release/PIF.EXE';$images+=$editor
  $fixtures=Join-Path $PSScriptRoot 'fixtures'
- $copy='/d /s /c ""'+$repo+'/tools/prepare-test-inputs.cmd" "'+$root+'" '
+ $copy='/d /s /c ""'+$repo+'/tools/test/prepare-test-inputs.cmd" "'+$root+'" '
  $standard=$copy+'"'+$fixtures+'/standard-profile.pif" probe.pif"'
  Owned pif-template $env:ComSpec $standard 30
  Owned pif $editor ('update "'+$root+'/probe.pif" --program PROBE.EXE') 15

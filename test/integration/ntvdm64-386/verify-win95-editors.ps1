@@ -54,7 +54,7 @@ $copy=& "$PSScriptRoot/New-${family}ProbeCopy.ps1" @copyArgs
 $task=$copy.Task; $source=$copy.Source; $dest=$copy.Destination; $original=$copy.Original
 try {
 $familyNumber=if($Windows31){31}else{95}
-& "$repo/tools/select-guest-launch.cmd" $dest $task $familyNumber $DosOnly $Multitask install *> "$task/select.log"
+& "$repo/tools/test/select-guest-launch.cmd" $dest $task $familyNumber $DosOnly $Multitask install *> "$task/select.log"
 if($LASTEXITCODE){throw 'Editor launcher profile failed'}
 if(((Get-Content "$dest/PATCH/CONFIG.NT" -Raw) -match '(?im)^dosonly\s*$') -ne [bool]$DosOnly){throw 'Selected DOSONLY mismatch'}
 $selectedIni=Get-Content "$dest/SYSTEM.INI" -Raw
@@ -65,7 +65,7 @@ foreach($driver in 'INSIGNIA.386','NTVDM64.386'){
 Copy-Item -LiteralPath "$dest/SYSTEM.INI" -Destination "$task/selected-system.ini"
 
 $witness=if($ReadWriteWitness){'seed'}elseif($SaveWitness){'empty'}else{'none'}
-& "$repo/tools/prepare-guest-witness.cmd" $dest $task $PackageRoot prompts $witness
+& "$repo/tools/test/prepare-guest-witness.cmd" $dest $task $PackageRoot prompts $witness
 if($LASTEXITCODE){throw 'Editor prompt preparation failed'}
 if((Get-FileHash "$PackageRoot/system32/COMMAND.COM").Hash -ne (Get-FileHash "$dest/PATCH/COMMAND.COM").Hash){throw 'COMMAND copy mismatch'}
 $features=@()
@@ -79,7 +79,7 @@ if($BlockingDosFirst){$features+='DOS_FIRST'}
 if($FrontendMouseProbeRoot){$features+='FRONTEND'}
 if($FrontendKeyboard){$features+='FRONTEND_KEYS'}
 if(($MouseMenu -or $GuestUserInput) -and !$Windows31){$features+='CHILD_GEOMETRY'}
-$buildLine='/d /s /c ""'+$repo+'/tools/build-win95-editor.cmd" "'+$task+'/controller.exe" "'+$dest+'" "'+($features -join ';')+'" "'+$DismissWelcomeTitleHex+'""'
+$buildLine='/d /s /c ""'+$repo+'/tools/test/build-win95-editor.cmd" "'+$task+'/controller.exe" "'+$dest+'" "'+($features -join ';')+'" "'+$DismissWelcomeTitleHex+'""'
 $producer=Start-Process $env:ComSpec -ArgumentList $buildLine -WindowStyle Hidden -PassThru -RedirectStandardOutput "$task/controller-build.stdout.txt" -RedirectStandardError "$task/controller-build.stderr.txt"
 $null=$producer.Handle
 @{pid=$producer.Id;start=$producer.StartTime.ToUniversalTime().ToString('o');command=$buildLine}|ConvertTo-Json|Set-Content "$task/controller-build.process.json"
@@ -93,7 +93,7 @@ try {
 if($LASTEXITCODE){throw 'Controller path binder build failed'}
 & "$repo/build/.ninja/fixtures-x64/win31-probe-paths.exe" --fields "$task/controller.exe" '@W31_BOOT_PATH@' "$dest\PATCH\BOOT.BIN" '@W31_READY_PATH@' "$dest\PATCH\READY.BIN"
 if($LASTEXITCODE){throw 'Controller path binding failed'}
-& "$repo/tools/prepare-guest-witness.cmd" $dest $task "$task/controller.exe" controller
+& "$repo/tools/test/prepare-guest-witness.cmd" $dest $task "$task/controller.exe" controller
 if($LASTEXITCODE){throw 'Editor controller preparation failed'}
 $keep=@('SystemRoot','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','OS','PSExecutionPolicyPreference')
 Get-ChildItem Env:|Where-Object {$_.Name -notin $keep}|ForEach-Object{Remove-Item -LiteralPath ('Env:'+ $_.Name)}

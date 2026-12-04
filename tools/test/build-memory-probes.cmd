@@ -4,7 +4,7 @@ if not "%~6"=="" exit /b 2
 if not "%~1"=="ems" if not "%~1"=="xms" goto usage
 if "%~2"=="" goto usage
 if "%~3"=="" goto usage
-for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+for %%I in ("%~dp0..\..") do set "ROOT=%%~fI"
 set "OUTPUT=%~f2"
 set "RUNTIME=%~3"
 set "PROFILE=%~4"
@@ -27,7 +27,7 @@ if /i "%PARENT%"=="%ROOT%\build" goto build
 if /i "%PARENT%"=="%PREVIOUS%" exit /b 2
 goto check_parent
 :build
-call "%~dp0build-fixtures.cmd" x86 memory-profiles
+call "%~dp0..\build-fixtures.cmd" x86 memory-profiles
 if errorlevel 1 exit /b %errorlevel%
 set "CACHE=%ROOT%\build\.ninja\fixtures-x86"
 set "PROBES=%CACHE%\guest-probes"

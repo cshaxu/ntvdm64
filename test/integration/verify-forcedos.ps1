@@ -25,7 +25,7 @@ $template=if($Case.Contains('nested')){'PARENT.EXE'}else{'DUAL.EXE'}
 $copyArgs=@($root,"$cache/$template",'DUAL.EXE',$GenericHostDll,'GENHOST.DLL',$NativeParent,'PARENT.EXE')
 $inputs=@("$root/DUAL.EXE","$root/GENHOST.DLL","$root/PARENT.EXE")
 if($Case.Contains('nested')){$copyArgs+=@("$cache/DUAL.EXE",'FCHILD.EXE');$inputs+="$root/FCHILD.EXE"}
-& "$r/tools/prepare-test-inputs.cmd" @copyArgs
+& "$r/tools/test/prepare-test-inputs.cmd" @copyArgs
 if($LASTEXITCODE){throw 'ForceDOS input preparation failed'}
 . "$r/test/observation/isolated_package_cleanup.ps1"
 $runtime=$null;$scope=$null

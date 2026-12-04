@@ -11,7 +11,7 @@ if "%~1"=="launch" if not "%~5"=="0" exit /b 2
 if "%~1"=="launch" if not "%~6"=="pair" if not "%~6"=="second" if not "%~6"=="none" exit /b 2
 if "%~1"=="launch" if not "%~7"=="0" if not "%~7"=="1" exit /b 2
 if not "%~8"=="" exit /b 2
-for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+for %%I in ("%~dp0..\..") do set "ROOT=%%~fI"
 set "DEST=%~f2"
 set "TASK=%~f3"
 set "ALLOWED="
@@ -112,7 +112,7 @@ exit /b 0
 :setup
 rem Reapply the real Setup finalization to a disposable installation.
 if not "%~4"=="" exit /b 2
-for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+for %%I in ("%~dp0..\..") do set "ROOT=%%~fI"
 set "DEST=%~f2"
 set "TASK=%~f3"
 for %%I in ("%DEST%\..") do if /i not "%%~fI"=="O:\tmp" exit /b 2
@@ -141,7 +141,7 @@ for %%F in (INSIGNIA.386 NTVDM64.386 CONFIG.NT AUTOEXEC.NT WINSTD.PIF WIN386.PIF
 )
 copy /b /y "%TASK%\setup-system.ini" "%DEST%\SYSTEM.INI" >nul || exit /b 1
 set "MEDIA=%TASK%\media\PATCH"
-call "%ROOT%\tools\prepare-test-inputs.cmd" "%MEDIA%" "%ROOT%\tools\win31-setup\SETUP.CMD" SETUP.CMD "%ROOT%\tools\win31-setup\WIN.CMD" WIN.CMD "%ROOT%\tools\common\drvcfg.cmd" DRVCFG.CMD "%ROOT%\assets\release\PIF.EXE" PIF.EXE "%ROOT%\assets\release\INI.EXE" INI.EXE "%ROOT%\assets\release\INSIGNIA.386" INSIGNIA.386 "%ROOT%\assets\release\NTVDM64.386" NTVDM64.386
+call "%ROOT%\tools\test\prepare-test-inputs.cmd" "%MEDIA%" "%ROOT%\tools\win31-setup\SETUP.CMD" SETUP.CMD "%ROOT%\tools\win31-setup\WIN.CMD" WIN.CMD "%ROOT%\tools\common\drvcfg.cmd" DRVCFG.CMD "%ROOT%\assets\release\PIF.EXE" PIF.EXE "%ROOT%\assets\release\INI.EXE" INI.EXE "%ROOT%\assets\release\INSIGNIA.386" INSIGNIA.386 "%ROOT%\assets\release\NTVDM64.386" NTVDM64.386
 if errorlevel 1 exit /b 1
 mkdir "%TASK%\setup-shim" || exit /b 1
 (

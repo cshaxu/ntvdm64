@@ -3,7 +3,7 @@ function Invoke-WowAppProbeBuild {
     param([Parameter(Mandatory)][string]$OutputRoot,
         [Parameter(Mandatory)][ValidateSet('sol-gameplay','sol-options','write-lifecycle')][string]$Name)
     $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
-    $command='/d /s /c ""'+$repo+'/tools/build-wow-app-probe.cmd" '+$Name+' "'+$OutputRoot+'""'
+    $command='/d /s /c ""'+$repo+'/tools/test/build-wow-app-probe.cmd" '+$Name+' "'+$OutputRoot+'""'
     $p=Start-Process $env:ComSpec -ArgumentList $command -WorkingDirectory $repo -WindowStyle Hidden -PassThru -RedirectStandardOutput "$OutputRoot/compile.txt" -RedirectStandardError "$OutputRoot/compile.stderr.txt"
     try {
         $null=$p.Handle

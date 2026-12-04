@@ -3155,3 +3155,7 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T487 A15 integration](evidence/t487-s1/integration.md).
 
 - [T487 final painting acceptance](evidence/t487-s1/painting-review.md).
+
+- [T487 performance measurement and owner manual acceptance](evidence/t487-s1/performance-acceptance.json).
+
+- [T487 test-tool relocation audit](evidence/t487-s2/review.md).

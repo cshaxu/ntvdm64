@@ -8,7 +8,7 @@ if not defined DRIVERS if not "%~3"=="" exit /b 2
 if not defined DRIVERS if not "%~2"=="Empty" if not "%~2"=="WfwNet" exit /b 2
 if defined DRIVERS if "%~9"=="" exit /b 2
 if defined DRIVERS if not "%~4"=="31" if not "%~4"=="95" exit /b 2
-for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+for %%I in ("%~dp0..\..") do set "ROOT=%%~fI"
 set "STAGE=%~f1"
 set "TASK=%~f3"
 for %%I in ("%STAGE%\..") do if /i not "%%~fI"=="O:\tmp" exit /b 2

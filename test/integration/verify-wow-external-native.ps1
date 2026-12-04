@@ -81,7 +81,7 @@ try{
    }
    $manifestHash|Export-Csv -NoTypeInformation "$root/candidate-manifest.csv"
   }else{
-   Run-Owned prepare-package $env:ComSpec @('/d','/s','/c',('""'+$repo+'/tools/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$repo+'/assets/release""')) 120
+   Run-Owned prepare-package $env:ComSpec @('/d','/s','/c',('""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$repo+'/assets/release""')) 120
    $package="$root/media/WINNT"
    $manifest=Get-Content assets/release/release-manifest.json -Raw|ConvertFrom-Json
    if($manifest.Count -ne $expectedNames.Count -or @($manifest.name|Sort-Object -Unique).Count -ne $manifest.Count){throw 'Need coherent current release manifest'}

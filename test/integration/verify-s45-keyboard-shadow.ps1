@@ -27,7 +27,7 @@ try {
     $scope=New-IsolatedPackageScope $stage
     $binary=Get-PackageBinaryRoot $stage
     $tests=Join-Path $binary 'KTEST'
-    & "$repository/tools/prepare-keyboard-test.cmd" $stage $build
+    & "$repository/tools/test/prepare-keyboard-test.cmd" $stage $build
     if($LASTEXITCODE){throw 'CMD keyboard test preparation failed'}
     $profile=Join-Path $tests 'S45KEY.PIF'
     $fields=@(& "$repository/assets/release/PIF.EXE" show $profile)

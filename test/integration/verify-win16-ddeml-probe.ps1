@@ -39,7 +39,7 @@ try {
  $probeSource="$repo/build/.ninja/fixtures-x86/guest-probes/win16/$variant.EXE"
  $dll=(Resolve-Path $DdemlImage).Path
  if((Get-FileHash $dll).Hash -ne $ExpectedDdemlSha256){throw 'Original DDEML input differs'}
- Owned prepare $env:ComSpec ('/d /s /c ""'+$repo+'/tools/prepare-test-inputs.cmd" "'+$root+'/prepared" "'+$probeSource+'" "'+$probe+'.EXE" "'+$dll+'" "DDEML.DLL""') 120
+ Owned prepare $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-test-inputs.cmd" "'+$root+'/prepared" "'+$probeSource+'" "'+$probe+'.EXE" "'+$dll+'" "DDEML.DLL""') 120
  $probeImage="$root/prepared/$probe.EXE"
  $runtime=New-PhysicalRuntimeStage (Resolve-Path $PackageRoot).Path -FreshPackageIdentity -TestFiles @($probeImage,"$root/prepared/DDEML.DLL")
  Save-IsolatedPackageManifest $runtime "$root/manifest.json"

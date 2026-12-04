@@ -10,12 +10,12 @@ New-Item -ItemType Directory $source|Out-Null
 . "$PSScriptRoot/isolated_package_cleanup.ps1"
 $dest='O:\tmp\g'+[Guid]::NewGuid().ToString('N').Substring(0,6)
 if(Test-Path -LiteralPath $dest){throw 'Fresh test target required'}
-& "$repo/tools/create-guest-probe.cmd" $dest $task
+& "$repo/tools/test/create-guest-probe.cmd" $dest $task
 if($LASTEXITCODE){throw 'Owned directory creation failed'}
 $local=$null;$child=$null;$nestedParent=$null;$nested=$null;$failedDest=$null;$failedTask=$null;$failed95=$null;$task95=$null
 try {
  $local=Join-Path ([IO.Path]::Combine([Environment]::GetFolderPath('LocalApplicationData'),'Temp')) ([IO.Path]::GetFileName($dest))
- & "$repo/tools/create-guest-probe.cmd" $local $task --local
+ & "$repo/tools/test/create-guest-probe.cmd" $local $task --local
  if($LASTEXITCODE){throw 'Local owned directory creation failed'}
  $savedTemp=$env:TEMP
  try {$env:TEMP='O:\tmp';Remove-OwnedGuestProbeCopy $local $task $source -LocalDirectory}finally{$env:TEMP=$savedTemp}

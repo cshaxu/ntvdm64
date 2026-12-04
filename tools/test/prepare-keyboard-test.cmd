@@ -2,7 +2,7 @@
 setlocal EnableExtensions DisableDelayedExpansion
 if not "%~3"=="" exit /b 2
 if "%~2"=="" exit /b 2
-for %%I in ("%~dp0..") do set "ROOT=%%~fI"
+for %%I in ("%~dp0..\..") do set "ROOT=%%~fI"
 set "STAGE=%~f1"
 set "OUTPUT=%~f2"
 for %%I in ("%STAGE%\..") do if /i not "%%~fI"=="O:\tmp" exit /b 2

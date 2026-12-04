@@ -1,0 +1,345 @@
+{
+  "product_commit": "002a5aec2e8f138a64e73cbe5faac0bef739ee6b",
+  "package": "BAB976BD-60C6-4DEA-B309-CCA6B2F07700",
+  "runtime": "build/t487/p1/runtime",
+  "exit": 0,
+  "runs": [
+    {
+      "case": "sol",
+      "round": 1,
+      "fresh_application": true,
+      "visible_ms": 328,
+      "complete_controls_ms": 500,
+      "previous_incomplete_ms": 453,
+      "close_ms": 156,
+      "frame": "build/wow-performance-current-20261203/acceptance-sol-measure3/frames/r1-f0003-t500.bmp",
+      "frame_sha256": "3BCFB65DC81176E5315CAC38B22E402C69E378929192FAD5677B939CE5431069",
+      "previous_frame": "build/wow-performance-current-20261203/acceptance-sol-measure3/frames/r1-f0002-t453.bmp",
+      "previous_sha256": "37B582A7FCA54ED2DBD01DE831D58E384E92128B24B34553CD1DE9E7B8D97C02",
+      "probe_sha256": "8311501D0FD4AEFD76B8F877BF592C1B9AABF63A8AA357D49A7D67F6DA769F47",
+      "inspection": "All dialog labels, buttons and values visible; preceding selected frame incomplete. First complete sampled frame is an upper bound, not exact paint finish."
+    },
+    {
+      "case": "sol",
+      "round": 2,
+      "fresh_application": false,
+      "visible_ms": 375,
+      "complete_controls_ms": 547,
+      "previous_incomplete_ms": 485,
+      "close_ms": 203,
+      "frame": "build/wow-performance-current-20261203/acceptance-sol-measure3/frames/r2-f0003-t547.bmp",
+      "frame_sha256": "E7020BFE2A2E245E15A3264C314EA81A4EAE5EBCDD9734F0250782DE380B9C27",
+      "previous_frame": "build/wow-performance-current-20261203/acceptance-sol-measure3/frames/r2-f0002-t485.bmp",
+      "previous_sha256": "B813443D8B90C2E9C553BDBCC50C8EA85805D230A398A5AFCBFC3A6118FBD564",
+      "probe_sha256": "8311501D0FD4AEFD76B8F877BF592C1B9AABF63A8AA357D49A7D67F6DA769F47",
+      "inspection": "All dialog labels, buttons and values visible; preceding selected frame incomplete. First complete sampled frame is an upper bound, not exact paint finish."
+    },
+    {
+      "case": "sol",
+      "round": 3,
+      "fresh_application": false,
+      "visible_ms": 391,
+      "complete_controls_ms": 641,
+      "previous_incomplete_ms": 594,
+      "close_ms": 187,
+      "frame": "build/wow-performance-current-20261203/acceptance-sol-measure3/frames/r3-f0004-t641.bmp",
+      "frame_sha256": "955A99126C75249CFB0F27BB47381706DAEDD0F7004F17DC37D85407B1CCD239",
+      "previous_frame": "build/wow-performance-current-20261203/acceptance-sol-measure3/frames/r3-f0003-t594.bmp",
+      "previous_sha256": "67B95DBD14E9B3EE855755AA73E8E1DF7139A02297E7899B077CB4E8986F55C3",
+      "probe_sha256": "8311501D0FD4AEFD76B8F877BF592C1B9AABF63A8AA357D49A7D67F6DA769F47",
+      "inspection": "All dialog labels, buttons and values visible; preceding selected frame incomplete. First complete sampled frame is an upper bound, not exact paint finish."
+    },
+    {
+      "case": "custom",
+      "round": 1,
+      "fresh_application": true,
+      "visible_ms": 234,
+      "complete_controls_ms": 328,
+      "previous_incomplete_ms": 265,
+      "close_ms": 110,
+      "frame": "build/wow-performance-current-20261203/acceptance-custom-measure3/frames/r1-f0001-t328.bmp",
+      "frame_sha256": "D39886DC9B35A379B32127A963FABB0590278C6207A63453C452A9AE200C6B8F",
+      "previous_frame": "build/wow-performance-current-20261203/acceptance-custom-measure3/frames/r1-f0000-t265.bmp",
+      "previous_sha256": "560AC07702F12EA8B1C649221C33B90D243998A2595D7A7033C2F569F9A60CA2",
+      "probe_sha256": "654FD523DCB3A9E8BB768F44D93D22CA4058A730BC59032B38D6E80B274752FD",
+      "inspection": "All dialog labels, buttons and values visible; preceding selected frame incomplete. First complete sampled frame is an upper bound, not exact paint finish."
+    },
+    {
+      "case": "custom",
+      "round": 2,
+      "fresh_application": false,
+      "visible_ms": 265,
+      "complete_controls_ms": 421,
+      "previous_incomplete_ms": 359,
+      "close_ms": 125,
+      "frame": "build/wow-performance-current-20261203/acceptance-custom-measure3/frames/r2-f0002-t421.bmp",
+      "frame_sha256": "D39886DC9B35A379B32127A963FABB0590278C6207A63453C452A9AE200C6B8F",
+      "previous_frame": "build/wow-performance-current-20261203/acceptance-custom-measure3/frames/r2-f0001-t359.bmp",
+      "previous_sha256": "8207FD460FD88CF12E4FC1862A5004737AA6E92B4F8E91D033BC1917FF8A800B",
+      "probe_sha256": "654FD523DCB3A9E8BB768F44D93D22CA4058A730BC59032B38D6E80B274752FD",
+      "inspection": "All dialog labels, buttons and values visible; preceding selected frame incomplete. First complete sampled frame is an upper bound, not exact paint finish."
+    },
+    {
+      "case": "custom",
+      "round": 3,
+      "fresh_application": false,
+      "visible_ms": 187,
+      "complete_controls_ms": 312,
+      "previous_incomplete_ms": 265,
+      "close_ms": 125,
+      "frame": "build/wow-performance-current-20261203/acceptance-custom-measure3/frames/r3-f0002-t312.bmp",
+      "frame_sha256": "D39886DC9B35A379B32127A963FABB0590278C6207A63453C452A9AE200C6B8F",
+      "previous_frame": "build/wow-performance-current-20261203/acceptance-custom-measure3/frames/r3-f0001-t265.bmp",
+      "previous_sha256": "9D659F3E2AD828B929342B6F9A67D3ED06BAEB49583B143A18972C17EFB8D651",
+      "probe_sha256": "654FD523DCB3A9E8BB768F44D93D22CA4058A730BC59032B38D6E80B274752FD",
+      "inspection": "All dialog labels, buttons and values visible; preceding selected frame incomplete. First complete sampled frame is an upper bound, not exact paint finish."
+    },
+    {
+      "case": "scores",
+      "round": 1,
+      "fresh_application": true,
+      "visible_ms": 156,
+      "complete_controls_ms": 234,
+      "previous_incomplete_ms": 187,
+      "close_ms": 109,
+      "frame": "build/wow-performance-current-20261203/acceptance-scores-measure3/frames/r1-f0001-t234.bmp",
+      "frame_sha256": "61FDE6953AD8F26C91AE8A6A6297B15B50648DE787E077D94E4710140B832124",
+      "previous_frame": "build/wow-performance-current-20261203/acceptance-scores-measure3/frames/r1-f0000-t187.bmp",
+      "previous_sha256": "88599D5EA15626451EA63F43B74D467B9AC0B11F1A46AE7DE6629074690F71F7",
+      "probe_sha256": "41C359B000F7E48FF28C5573D0DA4D35CEB7202A13AA858A5A28925C867676FC",
+      "inspection": "All dialog labels, buttons and values visible; preceding selected frame incomplete. First complete sampled frame is an upper bound, not exact paint finish."
+    },
+    {
+      "case": "scores",
+      "round": 2,
+      "fresh_application": false,
+      "visible_ms": 125,
+      "complete_controls_ms": 203,
+      "previous_incomplete_ms": 156,
+      "close_ms": 94,
+      "frame": "build/wow-performance-current-20261203/acceptance-scores-measure3/frames/r2-f0001-t203.bmp",
+      "frame_sha256": "61FDE6953AD8F26C91AE8A6A6297B15B50648DE787E077D94E4710140B832124",
+      "previous_frame": "build/wow-performance-current-20261203/acceptance-scores-measure3/frames/r2-f0000-t156.bmp",
+      "previous_sha256": "7C9BDAA896F21AD7DBECBF25FA3A656FB2CDD4BCB47B26A60437867625296519",
+      "probe_sha256": "41C359B000F7E48FF28C5573D0DA4D35CEB7202A13AA858A5A28925C867676FC",
+      "inspection": "All dialog labels, buttons and values visible; preceding selected frame incomplete. First complete sampled frame is an upper bound, not exact paint finish."
+    },
+    {
+      "case": "scores",
+      "round": 3,
+      "fresh_application": false,
+      "visible_ms": 125,
+      "complete_controls_ms": 203,
+      "previous_incomplete_ms": 141,
+      "close_ms": 93,
+      "frame": "build/wow-performance-current-20261203/acceptance-scores-measure3/frames/r3-f0001-t203.bmp",
+      "frame_sha256": "61FDE6953AD8F26C91AE8A6A6297B15B50648DE787E077D94E4710140B832124",
+      "previous_frame": "build/wow-performance-current-20261203/acceptance-scores-measure3/frames/r3-f0000-t141.bmp",
+      "previous_sha256": "7C9BDAA896F21AD7DBECBF25FA3A656FB2CDD4BCB47B26A60437867625296519",
+      "probe_sha256": "41C359B000F7E48FF28C5573D0DA4D35CEB7202A13AA858A5A28925C867676FC",
+      "inspection": "All dialog labels, buttons and values visible; preceding selected frame incomplete. First complete sampled frame is an upper bound, not exact paint finish."
+    }
+  ],
+  "summary": [
+    {
+      "case": "sol",
+      "current_visible": {
+        "median": 375,
+        "samples": [
+          328,
+          375,
+          391
+        ],
+        "min": 328,
+        "max": 391
+      },
+      "current_complete": {
+        "median": 547,
+        "samples": [
+          500,
+          547,
+          641
+        ],
+        "min": 500,
+        "max": 641
+      },
+      "current_close": {
+        "median": 187,
+        "samples": [
+          156,
+          187,
+          203
+        ],
+        "min": 156,
+        "max": 203
+      },
+      "historical_visible": {
+        "median": 2656.5,
+        "samples": [
+          1969,
+          3344
+        ],
+        "min": 1969,
+        "max": 3344
+      },
+      "historical_complete": {
+        "median": 4578,
+        "samples": [
+          3765,
+          5391
+        ],
+        "min": 3765,
+        "max": 5391
+      },
+      "historical_close": {
+        "median": 1187.5,
+        "samples": [
+          844,
+          1531
+        ],
+        "min": 844,
+        "max": 1531
+      }
+    },
+    {
+      "case": "custom",
+      "current_visible": {
+        "median": 234,
+        "samples": [
+          187,
+          234,
+          265
+        ],
+        "min": 187,
+        "max": 265
+      },
+      "current_complete": {
+        "median": 328,
+        "samples": [
+          312,
+          328,
+          421
+        ],
+        "min": 312,
+        "max": 421
+      },
+      "current_close": {
+        "median": 125,
+        "samples": [
+          110,
+          125,
+          125
+        ],
+        "min": 110,
+        "max": 125
+      },
+      "historical_visible": {
+        "median": 1148,
+        "samples": [
+          1109,
+          1187
+        ],
+        "min": 1109,
+        "max": 1187
+      },
+      "historical_complete": {
+        "median": 1789,
+        "samples": [
+          1750,
+          1828
+        ],
+        "min": 1750,
+        "max": 1828
+      },
+      "historical_close": {
+        "median": 460.5,
+        "samples": [
+          312,
+          609
+        ],
+        "min": 312,
+        "max": 609
+      }
+    },
+    {
+      "case": "scores",
+      "current_visible": {
+        "median": 125,
+        "samples": [
+          125,
+          125,
+          156
+        ],
+        "min": 125,
+        "max": 156
+      },
+      "current_complete": {
+        "median": 203,
+        "samples": [
+          203,
+          203,
+          234
+        ],
+        "min": 203,
+        "max": 234
+      },
+      "current_close": {
+        "median": 94,
+        "samples": [
+          93,
+          94,
+          109
+        ],
+        "min": 93,
+        "max": 109
+      },
+      "historical_visible": {
+        "median": 867,
+        "samples": [
+          859,
+          875
+        ],
+        "min": 859,
+        "max": 875
+      },
+      "historical_complete": {
+        "median": 1406,
+        "samples": [
+          1390,
+          1422
+        ],
+        "min": 1390,
+        "max": 1422
+      },
+      "historical_close": {
+        "median": 593.5,
+        "samples": [
+          593,
+          594
+        ],
+        "min": 593,
+        "max": 594
+      }
+    }
+  ],
+  "historical_source": "O:/.codex/worktrees/wow-multiwindow-performance/ntvdm64/build/base-advance-fd6871d65/formal-fair-visible-results.json",
+  "historical_sha256": "33AD6025B58E552269276AEA2F7C138C0A47BE37B6D5401C4D12B99F2F58ADA3",
+  "historical_base": "fd6871d658236c46fce136fe4b05bfe2892a81d9",
+  "historical_scope": "Performance-unoptimized fair control retaining PolyPatBlt and native-frame drawing correctness repairs",
+  "limits": [
+    "Three current rounds in one fresh application per case: first plus two repeats; historical two separate trials per case.",
+    "Ordinary visible desktop; ambient population/load not controlled between historical and current sessions.",
+    "First complete frame manually inspected; capture sampling interval bounds it. Later animation/focus changes are not initial control completion.",
+    "Current and historical times are descriptive, not a new matched A/B speedup claim.",
+    "No production changes, build, publication or Full rerun; pre-existing tool migration untouched."
+  ],
+  "owner_acceptance": {
+    "date": "2026-12-03",
+    "statement": "好，手动验收也通过，你帮我收口本T",
+    "status": "accepted",
+    "task": "T487",
+    "production_changed": false,
+    "full_reused": "build/t487/p1/full/timings.json:33/33",
+    "scope": "A15 delivered package and subsequent three-case performance measurement; no new broader optimization admitted"
+  }
+}

@@ -50,7 +50,7 @@ try{
  Owned compile $env:ComSpec ('/d /s /c ""'+$repo+'/tools/build-fixtures.cmd" x86 wow-observer-probes"') 120
  Owned unit "$repo/build/.ninja/fixtures-x86/wow-observer-cost-unit.exe" '--control' 15
  if((Get-Content "$root/unit.stdout.txt" -Raw) -notmatch 'OBSERVER_COST_UNIT errors=0 native_calls=5 exact_args=1 success_failure=1 exact_errors=1 qpc=1 reset=1'){throw 'Incomplete transparent leaf/API/error controls'}
- Owned prepare-measurement $env:ComSpec ('/d /s /c ""'+$repo+'/tools/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$repo+'/assets/release" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'""') 120
+ Owned prepare-measurement $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$repo+'/assets/release" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'""') 120
  $package="$root/media/WINNT"
  Owned measurement $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -CompilerDriver "'+$CompilerDriver+'" -BuildRoot "'+$root+'/measurement" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/WOW32.DLL.map" -ObserverCost') 360
  $samples=@()

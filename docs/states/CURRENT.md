@@ -2,8 +2,12 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T487 S1 and T487 are closed.
+**No active M/T/S packet.** T487 S1, S2 and T487 are closed.
 The next candidate remains in the [queue](QUEUE.md); no next task is admitted.
+
+Owner manual acceptance is confirmed on2026-12-03. The subsequent three-case
+performance measurement is recorded in the [acceptance receipt](../etc/evidence/t487-s1/performance-acceptance.json).
+S2 audited all24 CMD relocations and57 affected callers; seven related test groups passed. The [tool relocation receipt](../etc/evidence/t487-s2/result.json) records source hashes and results. Product binaries and prior Full33/33 evidence remain unchanged; no repeated Full.
 
 ## Latest Delivery
 

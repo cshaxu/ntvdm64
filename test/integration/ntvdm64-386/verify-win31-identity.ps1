@@ -119,11 +119,11 @@ $enc=[Text.Encoding]::GetEncoding(28591)
 $patch=Join-Path $dest 'PATCH'
 $addVmd=$ExplicitVmd -and [IO.File]::ReadAllText("$dest/SYSTEM.INI",$enc) -notmatch '(?im)^[ \t]*device[ \t]*=[ \t]*\*vmd[ \t]*(?:;[^\r\n]*)?$'
 $loadCase=if($InitializationFailure){'none'}else{'pair'}
-& "$repo/tools/prepare-win31-matrix.cmd" launch $dest $task ([int]($RuntimeCase -eq '386-dosonly1')) 0 $loadCase ([int]$addVmd)
+& "$repo/tools/test/prepare-win31-matrix.cmd" launch $dest $task ([int]($RuntimeCase -eq '386-dosonly1')) 0 $loadCase ([int]$addVmd)
 if($LASTEXITCODE){throw 'Identity launch profile preparation failed'}
 
 function Install-IdentityInput([string]$InputFile,[string]$Name) {
- & "$repo/tools/prepare-test-inputs.cmd" -GuestPatch $dest $task $InputFile $Name
+ & "$repo/tools/test/prepare-test-inputs.cmd" -GuestPatch $dest $task $InputFile $Name
  if($LASTEXITCODE){throw "Identity input preparation failed: $Name"}
 }
 
@@ -164,7 +164,7 @@ if($VideoFontEarlyControl){if(!$VideoFontControl -and !$VideoFontDirectControl){
 if($VideoFontDirectControl){$dosDefines+='-DVIDEO_FONT_DIRECT_CONTROL=1'}
 if($VideoFontLinearControl){if(!$VideoFontDirectControl){throw 'Linear control requires direct font control'};$dosDefines+='-DVIDEO_FONT_LINEAR_CONTROL=1'}
 if($DosWitnessImage){
- & "$repo/tools/prepare-test-inputs.cmd" $task (Resolve-Path -LiteralPath $DosWitnessImage).Path identity.com
+ & "$repo/tools/test/prepare-test-inputs.cmd" $task (Resolve-Path -LiteralPath $DosWitnessImage).Path identity.com
  if($LASTEXITCODE){throw 'Identity DOS witness input preparation failed'}
 } else {
  Invoke-VmIdentityBuild "$task/identity.com" $(if($RetirementDriver){'retirement'}else{'dos'}) $dosDefines
@@ -173,7 +173,7 @@ $directoryRoot="$dest\PATCH"
 if($LocalDirectoryControl){
  $directoryRoot=Join-Path ([IO.Path]::Combine([Environment]::GetFolderPath('LocalApplicationData'),'Temp')) ([IO.Path]::GetFileName($dest))
  if($directoryRoot -notmatch '^C:\\' -or (Test-Path $directoryRoot) -or $directoryRoot.Length -gt 55){throw 'Fresh short C: temporary directory required'}
- & "$repo/tools/create-guest-probe.cmd" $directoryRoot $task --local
+ & "$repo/tools/test/create-guest-probe.cmd" $directoryRoot $task --local
  if($LASTEXITCODE){throw 'Local directory creation failed'}
  $localOwnedDirectory=$directoryRoot
 }

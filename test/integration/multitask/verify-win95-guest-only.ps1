@@ -14,7 +14,7 @@ $copy=& "$repo/test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1" `
  -InstallSource $InstallSource -InstallRoot 'O:/tmp/q95' -OutputRoot $OutputRoot
 $dest=$copy.Destination;$task=$copy.Task;$savedPath=$env:PATH
 try {
- & "$repo/tools/reapply-win95-test-launch.cmd" $dest $task $package 1 $Multitask *> "$task/select-launch.log"
+ & "$repo/tools/test/reapply-win95-test-launch.cmd" $dest $task $package 1 $Multitask *> "$task/select-launch.log"
  if($LASTEXITCODE){throw 'Guest-only launch preparation failed'}
  if((Get-Content "$dest/PATCH/CONFIG.NT" -Raw) -notmatch '(?im)^dosonly\s*$'){throw 'Guest-only profile lacks DOSONLY'}
   $selectedIni=Get-Content "$dest/SYSTEM.INI" -Raw
@@ -31,14 +31,14 @@ try {
      [BitConverter]::ToString($pe,$stub,14) -ne '0E-1F-BA-0E-00-B4-09-CD-21-B8-01-4C-CD-21'){
    throw 'Rejection witness requires the known DOS refusal stub'
   }
-  & "$repo/tools/prepare-test-inputs.cmd" -GuestPatch $dest $task $image NATIVE.EXE
+  & "$repo/tools/test/prepare-test-inputs.cmd" -GuestPatch $dest $task $image NATIVE.EXE
   if($LASTEXITCODE){throw 'Native refusal witness preparation failed'}
   Get-FileHash "$dest/PATCH/NATIVE.EXE" | ConvertTo-Json | Set-Content "$task/native-image.json"
   $template='REJECT.COM'
  }
  & "$repo/tools/build-fixtures.cmd" x86 win95-guest-only
  if($LASTEXITCODE){throw 'DOS probe native build failed'}
- & "$repo/tools/prepare-test-inputs.cmd" -GuestPatch $dest $task "$repo/build/.ninja/fixtures-x86/guest-probes/win95-guest-only/$template" ONLY.COM
+ & "$repo/tools/test/prepare-test-inputs.cmd" -GuestPatch $dest $task "$repo/build/.ninja/fixtures-x86/guest-probes/win95-guest-only/$template" ONLY.COM
  if($LASTEXITCODE){throw 'Guest-only witness preparation failed'}
  $fields=@('--fields',"$dest/PATCH/ONLY.COM",'@OUTPUT@',"$dest\PATCH\ONLY.BIN")
  if($RejectNativeImage){$fields+=@('@NATIVE@',"$dest\PATCH\NATIVE.EXE")}
@@ -46,7 +46,7 @@ try {
  if($LASTEXITCODE){throw 'DOS probe path binding failed'}
  & "$repo/assets/release/PIF.EXE" create "$dest/PATCH/ONLY.PIF" --title 'Guest DOS' --program "$dest\PATCH\ONLY.COM" --directory "$dest\PATCH" --arguments '' --config '' --autoexec '' --close-on-exit --w386-flags 0x21002 --min-memory 128 --max-memory 640
  if($LASTEXITCODE){throw 'Guest-only PIF creation failed'}
- & "$repo/tools/prepare-guest-witness.cmd" $dest $task - load only
+ & "$repo/tools/test/prepare-guest-witness.cmd" $dest $task - load only
  if($LASTEXITCODE){throw 'Guest-only load profile preparation failed'}
  . "$repo/test/observation/isolated_package_cleanup.ps1"
  $stage=$null;$scope=$null;$process=$null

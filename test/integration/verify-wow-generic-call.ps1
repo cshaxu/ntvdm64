@@ -13,7 +13,7 @@ $null=New-Item -ItemType Directory $root
 & "$repo/tools/build-fixtures.cmd" x86 "wow-generic-$Case" *> "$root/build.txt"
 if($LASTEXITCODE){throw 'Generic probe native build failed'}
 $cache="$repo/build/.ninja/fixtures-x86/guest-probes"
-& "$repo/tools/prepare-test-inputs.cmd" $root "$cache/mine/generic.exe" GENPROBE.EXE "$cache/generic-$Case/GENHOST.DLL" GENHOST.DLL
+& "$repo/tools/test/prepare-test-inputs.cmd" $root "$cache/mine/generic.exe" GENPROBE.EXE "$cache/generic-$Case/GENHOST.DLL" GENHOST.DLL
 if($LASTEXITCODE){throw 'Generic input preparation failed'}
 . "$repo/test/observation/isolated_package_cleanup.ps1"
 $runtime=New-PhysicalRuntimeStage $PackageRoot -TestFiles @("$root/GENPROBE.EXE","$root/GENHOST.DLL")

@@ -35,11 +35,11 @@ if exist "%INPUT%" exit /b 2
 set "LAUNCHER=win31-setup"
 if "%~3"=="30" set "LAUNCHER=win30-setup"
 if "%~3"=="95" set "LAUNCHER=win95-launch"
-if "%~6"=="install" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0%LAUNCHER%\WIN.CMD" WIN.CMD "%~dp0common\drvcfg.cmd" DRVCFG.CMD "%~dp0..\assets\release\PIF.EXE" PIF.EXE "%~dp0..\assets\release\INI.EXE" INI.EXE "%~dp0..\assets\release\KRNLEXEC.SYS" KRNLEXEC.SYS
+if "%~6"=="install" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\%LAUNCHER%\WIN.CMD" WIN.CMD "%~dp0..\common\drvcfg.cmd" DRVCFG.CMD "%~dp0..\..\assets\release\PIF.EXE" PIF.EXE "%~dp0..\..\assets\release\INI.EXE" INI.EXE "%~dp0..\..\assets\release\KRNLEXEC.SYS" KRNLEXEC.SYS
 if errorlevel 1 exit /b 1
-if "%~6"=="install" if "%~3"=="95" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\assets\release\rmmcmp95.386" rmmcmp95.386 "%~dp0..\assets\release\compat95.sys" compat95.sys "%~dp0..\assets\release\ioscmp95.386" ioscmp95.386 "%~dp0..\assets\release\pdbcmp95.386" pdbcmp95.386
+if "%~6"=="install" if "%~3"=="95" call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\..\assets\release\rmmcmp95.386" rmmcmp95.386 "%~dp0..\..\assets\release\compat95.sys" compat95.sys "%~dp0..\..\assets\release\ioscmp95.386" ioscmp95.386 "%~dp0..\..\assets\release\pdbcmp95.386" pdbcmp95.386
 if errorlevel 1 exit /b 1
-if "%~6"=="install" if defined WIN3 call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\assets\release\SFTCON.SYS" SFTCON.SYS
+if "%~6"=="install" if defined WIN3 call "%~dp0prepare-test-inputs.cmd" -GuestPatch "%DEST%" "%TASK%" "%~dp0..\..\assets\release\SFTCON.SYS" SFTCON.SYS
 if errorlevel 1 exit /b 1
 if "%~6"=="install" call "%DEST%\PATCH\WIN.CMD" --install >"%TASK%\install.log" 2>&1
 if errorlevel 1 exit /b 1

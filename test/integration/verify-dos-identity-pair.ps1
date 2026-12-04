@@ -24,9 +24,9 @@ $savedLog=$env:MVDM_DOS_IDENTITY_LOG
 try {
  & "$repo/tools/build-fixtures.cmd" x86 dos-identity-observer *> "$out/diagnostic-build.log"
  if($LASTEXITCODE){throw 'Diagnostic worker build failed'}
- & "$repo/tools/stage-system32.cmd" -BaselineRoot $BaselineRoot -BuildCache $cache -Wow32 "$repo/build/.ninja/msvc-x86-release/wow32/wow32.dll" -OutputRoot $package -NativeHook "$cache/nthook32.dll" -NativeHook64 "$repo/assets/release/nthook64.dll" -NativeWorker "$cache/ntvwm.exe" -NativeFrontend "$cache/ntcon.exe" -NativeMonitor "$cache/ntmon.exe" -NativeLauncher "$cache/run16.exe" -NativeService "$cache/ntsrv.exe" -DiagnosticNtvdm $diagnostic *> "$out/diagnostic-stage.log"
+ & "$repo/tools/test/stage-system32.cmd" -BaselineRoot $BaselineRoot -BuildCache $cache -Wow32 "$repo/build/.ninja/msvc-x86-release/wow32/wow32.dll" -OutputRoot $package -NativeHook "$cache/nthook32.dll" -NativeHook64 "$repo/assets/release/nthook64.dll" -NativeWorker "$cache/ntvwm.exe" -NativeFrontend "$cache/ntcon.exe" -NativeMonitor "$cache/ntmon.exe" -NativeLauncher "$cache/run16.exe" -NativeService "$cache/ntsrv.exe" -DiagnosticNtvdm $diagnostic *> "$out/diagnostic-stage.log"
  if($LASTEXITCODE){throw 'Diagnostic package stage failed'}
- & "$repo/tools/prepare-dos-identity.cmd" $dest $out $DosOnly *> "$out/guest-prepare.log"
+ & "$repo/tools/test/prepare-dos-identity.cmd" $dest $out $DosOnly *> "$out/guest-prepare.log"
  if($LASTEXITCODE){throw 'Identity guest preparation failed'}
  $log="$dest\PATCH\DOSID.LOG"
  if(Test-Path -LiteralPath $log){throw 'Diagnostic output already exists in the copied installation'}

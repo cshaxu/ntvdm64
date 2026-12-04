@@ -3,7 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 if "%~2"=="" exit /b 2
 if not "%~4"=="" exit /b 2
 if not "%~3"=="" if not "%~3"=="--local" exit /b 2
-for %%I in ("%~dp0..") do set "repo=%%~fI"
+for %%I in ("%~dp0..\..") do set "repo=%%~fI"
 set "target=%~f1"
 set "owner=%~f2"
 set "temporary=O:\tmp"

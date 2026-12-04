@@ -14,7 +14,7 @@ Assert-TestEnvironment $observer @('private-desktop') "$out/environment.txt"
 if($LASTEXITCODE){throw 'DPMI probe build failed'}
 $results=@()
 foreach($mode in @('low','high')) {
- & "$repo/tools/prepare-test-inputs.cmd" "$out/$mode" "$repo/build/.ninja/fixtures-x86/guest-probes/profiles/INT21-$mode.COM" D38F.COM
+ & "$repo/tools/test/prepare-test-inputs.cmd" "$out/$mode" "$repo/build/.ninja/fixtures-x86/guest-probes/profiles/INT21-$mode.COM" D38F.COM
  if($LASTEXITCODE){throw 'INT21 input preparation failed'}
  $probe="$out/$mode/D38F.COM"
  foreach($route in @('direct','nested')) {

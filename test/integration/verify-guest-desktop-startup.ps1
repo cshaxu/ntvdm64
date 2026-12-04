@@ -22,7 +22,7 @@ try {
     $requirements=@('private-desktop')+@(Get-GuestAudioRequirements $InstallSource -Windows95:$is95)
     Assert-TestEnvironment $Observer $requirements "$OutputRoot/environment.txt"
     $options=if($is95){@()}elseif($mode -eq 'std'){@('1')}else{@('2')}
-    & "$repo/tools/select-guest-launch.cmd" $copy.Destination $copy.Task $version 0 0 install @options *> "$OutputRoot/select.log"
+    & "$repo/tools/test/select-guest-launch.cmd" $copy.Destination $copy.Task $version 0 0 install @options *> "$OutputRoot/select.log"
     if($LASTEXITCODE){throw "Could not select the installed $Case profile"}
     $runtimeOptions=@{}
     if($DosFullscreenRoundtrip) {
@@ -32,9 +32,9 @@ try {
         $line=Select-String -LiteralPath "$OutputRoot/profile-build.log" -Pattern '^NTVDM_PROFILE_BIN=(.+)$'
         if(!$line){throw 'Missing fullscreen witness directory'}
         $cache=$line.Matches[0].Groups[1].Value
-        & "$repo/tools/prepare-test-inputs.cmd" -GuestPatch $copy.Destination $copy.Task "$PackageRoot/system32/COMMAND.COM" COMMAND.COM
+        & "$repo/tools/test/prepare-test-inputs.cmd" -GuestPatch $copy.Destination $copy.Task "$PackageRoot/system32/COMMAND.COM" COMMAND.COM
         if($LASTEXITCODE){throw 'Cannot stage unchanged guest COMMAND'}
-        & "$repo/tools/prepare-test-inputs.cmd" -GuestRoot $copy.Destination $copy.Task "$cache/ROUNDKEY.COM" FULLKEY.COM
+        & "$repo/tools/test/prepare-test-inputs.cmd" -GuestRoot $copy.Destination $copy.Task "$cache/ROUNDKEY.COM" FULLKEY.COM
         if($LASTEXITCODE){throw 'Cannot stage fullscreen keyboard witness'}
         & "$repo/assets/release/PIF.EXE" create "$($copy.Destination)/DOSCHECK.PIF" --title 'DOS fullscreen roundtrip' --program "$($copy.Destination)\PATCH\COMMAND.COM" --directory $copy.Destination --arguments "/c $($copy.Destination)\FULLKEY.COM" --config '' --autoexec '' --close-on-exit --w386-flags 0x21002 --min-memory 128 --max-memory 640
         if($LASTEXITCODE){throw 'Cannot configure windowed DOS prompt'}

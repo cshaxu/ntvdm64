@@ -35,9 +35,9 @@ try {
  foreach($path in @($diagnostic,$child,"$patch/INSPECT.TAG","$patch/APPS.TAG")){
   if([IO.File]::Exists($path)){Remove-Item -LiteralPath $path -Force}
  }
- & "$repo/tools/prepare-test-inputs.cmd" -GuestPatch $dest $copy.Task "$release/compat95.sys" compat95.sys $probe MENU95.EXE *> "$out/stage-inputs.txt"
+ & "$repo/tools/test/prepare-test-inputs.cmd" -GuestPatch $dest $copy.Task "$release/compat95.sys" compat95.sys $probe MENU95.EXE *> "$out/stage-inputs.txt"
  if($LASTEXITCODE){throw 'Owned diagnostic input staging failed'}
- & "$repo/tools/select-guest-launch.cmd" $dest $copy.Task 95 0 0 install *> "$out/select.txt"
+ & "$repo/tools/test/select-guest-launch.cmd" $dest $copy.Task 95 0 0 install *> "$out/select.txt"
  if($LASTEXITCODE){throw 'Owned Win95 launch profile failed'}
  & "$release/INI.EXE" "$dest/SYSTEM.INI" "$out/SYSTEM.INI.candidate" set 386Enh Paging $paging
  if($LASTEXITCODE){throw 'Owned Paging setup failed'}

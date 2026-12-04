@@ -30,10 +30,10 @@ $copy=& "$PSScriptRoot/New-Win31ProbeCopy.ps1" -DriverImage $DriverImage -Instal
 $task=$copy.Task; $dest=$copy.Destination
 try {
 $callout=if($MouseCalloutBridge){(Resolve-Path -LiteralPath $MouseCalloutBridge).Path}else{'-'}
-& "$repo/tools/prepare-win31-editors.cmd" $dest $task $PackageRoot $callout ([int][bool]$SaveWitness) ([int][bool]$FirstDosBeforeSecond) ([int][bool]$ExplicitVmd) ([int][bool]$DosOnly)
+& "$repo/tools/test/prepare-win31-editors.cmd" $dest $task $PackageRoot $callout ([int][bool]$SaveWitness) ([int][bool]$FirstDosBeforeSecond) ([int][bool]$ExplicitVmd) ([int][bool]$DosOnly)
 if($LASTEXITCODE){throw 'Editor profile preparation failed'}
 if((Get-FileHash "$PackageRoot/system32/COMMAND.COM").Hash -ne (Get-FileHash "$dest/PATCH/COMMAND.COM").Hash){throw 'COMMAND copy mismatch'}
-$buildLine='/d /s /c ""'+$repo+'/tools/build-win31-editor.cmd" "'+$task+'/controller.exe" "'+$dest+'" '+[int][bool]$MouseMenu+' '+[int][bool]$DosOnly+' '+[int][bool]$SaveWitness+' '+[int]($FirstExit -eq 'Dos')+' '+[int][bool]$FirstDosBeforeSecond+'"'
+$buildLine='/d /s /c ""'+$repo+'/tools/test/build-win31-editor.cmd" "'+$task+'/controller.exe" "'+$dest+'" '+[int][bool]$MouseMenu+' '+[int][bool]$DosOnly+' '+[int][bool]$SaveWitness+' '+[int]($FirstExit -eq 'Dos')+' '+[int][bool]$FirstDosBeforeSecond+'"'
 $producer=Start-Process $env:ComSpec -ArgumentList $buildLine -WindowStyle Hidden -PassThru -RedirectStandardOutput "$task/controller-build.stdout.txt" -RedirectStandardError "$task/controller-build.stderr.txt"
 $null=$producer.Handle
 @{pid=$producer.Id;start=$producer.StartTime.ToUniversalTime().ToString('o');command=$buildLine}|ConvertTo-Json|Set-Content "$task/controller-build.process.json"

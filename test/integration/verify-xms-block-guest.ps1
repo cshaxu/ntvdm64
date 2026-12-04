@@ -17,7 +17,7 @@ New-Item -ItemType Directory -Path $out | Out-Null
 $fault=$Case -in @('InvalidRange','InvalidDescriptor')
 & "$repo/tools/build-fixtures.cmd" x86 guest-profiles
 if($LASTEXITCODE){throw 'XMS probe build failed'}
-& "$repo/tools/prepare-test-inputs.cmd" $out "$repo/build/.ninja/fixtures-x86/guest-probes/profiles/XMS-$Case.COM" XMSCASE.COM
+& "$repo/tools/test/prepare-test-inputs.cmd" $out "$repo/build/.ninja/fixtures-x86/guest-probes/profiles/XMS-$Case.COM" XMSCASE.COM
 if($LASTEXITCODE){throw 'XMS input preparation failed'}
 $runtime=$null;$scope=$null;$process=$null;$worker=$null
 $names=@('PATH','MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_INITIAL_GEOMETRY')

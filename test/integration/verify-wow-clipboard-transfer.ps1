@@ -88,7 +88,7 @@ try {
                 throw "Frozen Clipboard binary is absent or differs from its sealed manifest: $name"
             }
         }
-        & "$repo/tools/prepare-test-inputs.cmd" $root "$frozen/CLIPPRB.EXE" CLIPPRB.EXE "$frozen/GENHOST.DLL" GENHOST.DLL
+        & "$repo/tools/test/prepare-test-inputs.cmd" $root "$frozen/CLIPPRB.EXE" CLIPPRB.EXE "$frozen/GENHOST.DLL" GENHOST.DLL
         if($LASTEXITCODE){throw 'Frozen Clipboard input preparation failed'}
         'PASS reused immutable checked Clipboard probe and native bridge' | Set-Content "$root\frozen-inputs.txt"
     } else {
@@ -104,7 +104,7 @@ try {
         $dib=[int][bool]$ClipboardDib
         $copyArgs=@($root,"$cache/$kind-$dib/CLIPPRB.EXE",'CLIPPRB.EXE',"$cache/$kind-$dib/clipprobe.lst",'clipprobe.lst',"$cache/native-$dib/GENHOST.DLL",'GENHOST.DLL')
         if($OwnerTaskExit){$copyArgs+=@("$cache/CLIPRET.EXE",'CLIPRET.EXE')}
-        & "$repo/tools/prepare-test-inputs.cmd" @copyArgs
+        & "$repo/tools/test/prepare-test-inputs.cmd" @copyArgs
         if($LASTEXITCODE){throw 'Clipboard input preparation failed'}
     }
     $fixtureInputs=@($PSCommandPath,$assembly,$native,"$root\CLIPPRB.EXE",

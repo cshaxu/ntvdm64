@@ -30,7 +30,7 @@ try {
     if($MidiPort -ge 0){[IO.File]::WriteAllText("$dest/MIDIPORT.CMD","set probe port $MidiPort",[Text.Encoding]::ASCII)}
     @{midiPort=$MidiPort;defaultMapper=($MidiPort -eq -1)}|ConvertTo-Json|Set-Content "$output/routing.json"
     $modeOptions=if($Version -eq '31'){@('2')}else{@()}
-    & "$repo/tools/select-guest-launch.cmd" $dest $copy.Task $Version 0 0 install @modeOptions *> "$output/select.txt"
+    & "$repo/tools/test/select-guest-launch.cmd" $dest $copy.Task $Version 0 0 install @modeOptions *> "$output/select.txt"
     if($LASTEXITCODE){throw 'Guest launch profile selection failed'}
     & "$repo/tools/build-fixtures.cmd" x86 win31-profile $dest *> "$output/profile-build.txt"
     if($LASTEXITCODE){throw 'MCI guest witnesses did not build'}
