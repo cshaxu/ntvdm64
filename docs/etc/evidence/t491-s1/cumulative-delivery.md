@@ -23,3 +23,7 @@ This round adds no production runtime work or state, changes no time/space compl
 ## Completed diagnostic cleanup
 
 After verifying the resolved owned directory and absence of processes executing from it, removed the parked event diagnostic package and five intermediate binary/archive files:93 files,13739091bytes (13.10MiB). [Cleanup receipt](event-package-cleanup.json). Source projections, candidate patch, link input hashes and measured results remain. Current cumulative Full packages and short DOS fixture remain live inputs and were not removed.
+
+## Second attempt follow-up
+
+FATADD now passes its native, DOS positive/negative and Win95 checks (gate197758ms plus514ms cleanup). guest-lfn then stops on a missing build/.ninja/fixtures-x64/logon-environment.exe before guest execution. Built the existing x64 logon-environment target successfully and started the remaining28 gates in full-rest2 with the same host package. The second attempt's gate records are retained in the receipt. Seven distinct gates have passed so far; this is still not Full acceptance. No product binary changed to address this fixture preparation failure.

@@ -111,3 +111,7 @@ Implementation verified by focused fixtures: [publication dirty-notification coa
 Verification: [timer service contracts](../etc/evidence/t491-s1/timer-service-contract.md), six original-body order cases pass; blanket A-06 deadline rewrite not admitted. Full cached independent product build after9c82862ab passed; publication/Full/guest acceptance remains pending.
 
 Cumulative delivery: [independent package and Full receipts](../etc/evidence/t491-s1/cumulative-delivery.md). Two13-image locations verified; first six Full gates passed, then FATADD stopped on an inherited stale script hash. Identical SYS rebuild supports a one-hash metadata correction; remaining29 gates are running. Full/V-01 not accepted.
+
+Follow-up: FATADD runtime gate passed; LFN stopped for a missing test helper, now built. Remaining28 gates run with the same package; seven distinct gates passed, Full still open. Display entry-body contract passed38 checks with downstream stubs; actual debounce/reentry/full paint remain outside its coverage.
+
+Display follow-up: actual nt_graphics_tick projection now passes9 pending/debounce/apply/flush checks alongside38 mode/invalidation checks. Controlled callback invalidation is cleared after apply; real reentry is not proven, so no generation state or mirror change is admitted. LFN gate passed after helper preparation; Full remains active.

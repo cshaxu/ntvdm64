@@ -1,0 +1,29 @@
+{
+  "concurrent_full": "Full had terminated before this run",
+  "output": "VGA_APPLICATION_PASS checks=38 invalidation_entries=2 mode_cases=8 geometry_height=400 original_bodies=3 downstream_stubs=1",
+  "binary_sha256": "7FE4178BE3A79CFD6DC3F0DC1B09131EE93B5AFF8D33B7DDE931302B07393037",
+  "elapsed_ms": 240.2329,
+  "exit": 0,
+  "source_hashes": {
+    "src\\mvdm-host\\softpc.new\\base\\video\\vga_mode.c": "0cb8a9a7bb56cbf747a7507b13234cb9f374dbeb3dac9b2cc2fbe38bd27e6bed",
+    "src\\mvdm-host\\softpc.new\\base\\video\\gfx_updt.c": "7c3c92c0fcc01472f812c6fd12fdc09966e97a5e7131e7faad438cebbcca0c59",
+    "test\\observation\\vga-mode\\contract.c": "5b88b5f5aadd8339132aed53f6ce69b7739959fc5feecb94f01dd5b905810181",
+    "test\\observation\\vga-mode\\CMakeLists.txt": "9f041d7aecdb7d4796e8eaee0d00d0f6dbef0215b15d8d0b7edc2472858d31e4"
+  },
+  "limits": "Actual three entry bodies; substitute getters, simplified non-invoked callback pointer types and downstream recording stubs. Not full decoder, actual paint, debounce or concurrent invalidation proof.",
+  "tick_contract": {
+    "elapsed_ms": 43.7949,
+    "output": "GRAPHICS_TICK_PASS checks=9 original_body=1 pending_during_apply=1 injected_request_cleared=1 real_reentry_proven=0 delay=2 flush=2",
+    "exit": 0,
+    "binary_sha256": "1149B6580AF826CA437420D9E56D5B034C0B5F1E0E234FA41F0D8B7E69601B84",
+    "measurement": "Test process cost, not guest performance; Full continues concurrently"
+  },
+  "final_reproduction": "test/observation/vga-mode/run.cmd built and passed both targets",
+  "final_source_hashes": {
+    "test\\observation\\vga-mode\\CMakeLists.txt": "e757bb68fc44f8887f648e583ab0da5956d1242cbb7edb46d24a3e2ee82cb291",
+    "test\\observation\\vga-mode\\run.cmd": "ca2da0220e8322b1be5251d1155fac5129d155a014bc1132759e25369b5e3a99",
+    "test\\observation\\vga-mode\\tick.c": "9105def19b92bbac392f5c56da3cdc5f651457577f3f2cf7f0dbd1119b931c6c",
+    "src\\mvdm-host\\softpc.new\\host\\src\\nt_graph.c": "1e55acd5714c011a6965c7959a345ade140e595cc95fc206210af52a9db5294d",
+    "src\\mvdm-host\\softpc.new\\host\\inc\\nt_ega.h": "5681131039a17c68b93adcd73e61e4092166581ab3846c7772d6b63254c36cdb"
+  }
+}

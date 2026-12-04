@@ -279,6 +279,33 @@
       }
     ]
   },
-  "continuation": "remaining29 gates running in full-remaining; not yet accepted",
-  "performance_claim": "No new timing A/B; gate duration includes preparation and is not guest interaction latency."
+  "continuation": "FATADD passed; guest-lfn stopped for missing logon-environment.exe. Built existing x64 fixture target successfully; remaining28 run in full-rest2.",
+  "performance_claim": "No new timing A/B; gate duration includes preparation and is not guest interaction latency.",
+  "second_attempt": [
+    {
+      "Gate": "fatadd",
+      "ElapsedMs": 197758,
+      "CleanupMs": 514,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "guest-lfn",
+      "ElapsedMs": 60513,
+      "CleanupMs": 543,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": "Exception calling \"Start\" with \"1\" argument(s): \"An error occurred trying to start process 'O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64/build/.ninja/fixtures-x64/logon-environment.exe' with working directory 'O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64'. The system cannot find the file specified.\"",
+      "EnvironmentFailure": null
+    }
+  ]
 }

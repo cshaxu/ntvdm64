@@ -30,7 +30,7 @@
 | S-02 | 缺合同测试 | suspended child、bind/count/dispose 屏障及创建失败测试先行。可达失败才增加 B/F 管理路径 reservation；若组成层严格串行则固定合同，不增加字段。 |
 | S-03 | 可实施适配合同与最小清理 | initialize/release/cleanup 幂等、分配失败、alias-only、owner 重用；只修复被测试证明的适配缺口。nt_mem/sim32 复位另需审批。 |
 | S-04 | 缺合同测试；生产需审批 | snapshot→producer→quick arm、IF、RESET、HALT 和回调重新置位。确认缺陷及实际 acquire 代码生成后提交 c_main 逐点补丁。 |
-| S-05 | 可实施外部合同；生产需审批 | pending/debounce/apply/flush 与重入反例。ega_tick_delay 删除可作为维护收益申请；generation 仅在证明可达丢请求后申请。 |
+| S-05 | 入口及 tick 合同已通过；实际重入未证明 | 原函数投影覆盖失效回调、布局依赖和 pending/debounce/apply/flush；注入只证明 clear-after-apply，不能冒充真实生产重入。保留既有状态；generation 仅在真实可达丢请求后申请，生产镜像仍需审批。 |
 | S-06 | 生命周期证据保留；H1–H4 已拒绝 | retained handle、未 resume、重复 stop、APC/失败和尾部 unbind；H1–H4 心跳候选已被用户明确拒绝，不应用、不再次请求该候选审批；未证明真实资源过早释放，不阻塞独立性能工作。 |
 | D-01 | 设计可实施；生产依赖 S-02/S-03 | B owner 私有 mapping state，公共 translate/resolve ABI 不变；先保持算法。通过退休、失败、一次翻译合同后启用直接引用。 |
 | D-02 | 可实施依赖表/外部差分；抽取需审批 | 完整 descriptor 覆盖 chain/stride/wrap/split/plane/回调选择；生产算法保留 C 所有者。未覆盖输入继续原路径。 |
