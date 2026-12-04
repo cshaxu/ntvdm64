@@ -1,0 +1,41 @@
+{
+  "baseline_production": "9c82862ab",
+  "current_review": "62dc71cc6",
+  "production_applied": false,
+  "results": [
+    {
+      "sha256": "5B3ED6B8E6301A7480438579C034D22A9FAF795385E5B416687819773AE44FC7",
+      "exit": 0,
+      "elapsed_ms": 1226.2003,
+      "variant": "baseline",
+      "output": "THREAD_VALIDATION_PASS combinations=64 checks=151 real_threads=7 owner_queries=7"
+    },
+    {
+      "sha256": "069641D9DEDE3D4AD4AE9DA070A5CB4E511649E3383DC8486385660582B6B6B0",
+      "exit": 0,
+      "elapsed_ms": 1037.709,
+      "variant": "candidate",
+      "output": "THREAD_VALIDATION_PASS combinations=64 checks=151 real_threads=7 owner_queries=32"
+    }
+  ],
+  "compiler": "MSVC x86 /MT /O2 /W4 /WX",
+  "calls_per_initialized_valid_create": {
+    "B_entry_classifications_before": 4,
+    "B_entry_classifications_after": 0,
+    "B_count_additions_before": 3,
+    "B_count_additions_after": 0,
+    "A_validation": "unchanged",
+    "native_create": "unchanged1"
+  },
+  "cost": "Initialized rejected inputs may now query owner before A rejects: test7 to32 owner queries,25 added for25 invalid initialized combinations. No invalid input reaches native CreateThread.",
+  "space": "No persistent fields/allocations; O(1) stack, both compiled create_bound allocate16bytes; overall O(1) create setup unchanged.",
+  "time_limit": "One ordered pair of test process times with7 native threads each, Full concurrently running. Not performance A/B or speedup.",
+  "source_hashes": {
+    "src\\compat\\thread_start.c": "b169583e83a92cf1228ef40033a8c496ec4078902e5e8b81ac6db20b8b3ac836",
+    "src\\lib-win32\\thread\\thread.c": "0add0b0b7a480902c1ae7f3863799363d0cc2c5cf03db57820c4597f6844960c",
+    "build\\t491-thread-validation\\baseline\\thread_source.h": "b169583e83a92cf1228ef40033a8c496ec4078902e5e8b81ac6db20b8b3ac836",
+    "build\\t491-thread-validation\\candidate\\thread_source.h": "446ac0f0cafd397dbfe1d3b56b3de621a3a93f24e92fa58e7a42d6317f6738ad",
+    "build\\t491-thread-validation\\baseline.asm": "669259d01ed4c1095970253b023df29bc326a2032f8dc4075c7a8bad7860c88d",
+    "build\\t491-thread-validation\\candidate.asm": "cb6ff6731dbd044442fb508a0d269f2ccc7d1bc67d650761867bb33880e2a988"
+  }
+}
