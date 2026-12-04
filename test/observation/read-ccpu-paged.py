@@ -5,6 +5,7 @@ p=argparse.ArgumentParser()
 p.add_argument('--pid',type=int,required=True);p.add_argument('--image',required=True)
 p.add_argument('--map',required=True);p.add_argument('--output',required=True)
 p.add_argument('--freeze',action='store_true',help='Briefly quiesce the exact diagnostic process; not timing evidence')
+p.add_argument('--save-ram',action='store_true',help='Save owned guest RAM beside the diagnostic JSON for offline inspection')
 a=p.parse_args();output=pathlib.Path(a.output).resolve();repo=pathlib.Path(__file__).resolve().parents[2]
 if not output.is_relative_to(repo/'build'):raise ValueError('build-owned output required')
 kernel=c.WinDLL('kernel32',use_last_error=True)
@@ -52,6 +53,15 @@ try:
     segments=[struct.unpack('<HH8I',read(addresses['_CCPU_SR']+i*36,36)) for i in range(6)]
     backing=struct.unpack('<I',read(addresses['_Start_of_M_area'],4))[0]
     length=struct.unpack('<I',read(addresses['_Length_of_M_area'],4))[0]
+    ram=None
+    ram_gaps=[]
+    if a.save_ram:
+        if not 0 < length <= 128*1024*1024:raise ValueError('unexpected guest RAM size')
+        ram=bytearray(length)
+        for offset in range(0,length,4096):
+            count=min(4096,length-offset)
+            try:ram[offset:offset+count]=read(backing+offset,count)
+            except OSError as error:ram_gaps.append({'offset':offset,'bytes':count,'error':str(error)})
     def physical(address,count):
         if address<0 or address+count>length:raise ValueError('physical memory outside guest RAM')
         return read(backing+address,count)
@@ -76,6 +86,12 @@ try:
             'cpuFlags':{'if':flags[9],'vm':flags[17],'iopl':flags[12],'cpl':cpl},
             'registers':[hex(x) for x in gr],'segments':[{'selector':hex(s[0]),'big':s[7],'base':hex(s[8]),'limit':hex(s[9])} for s in segments]}
     result['hostTimerDiagnostic']={}
+    if a.save_ram:
+        result['descriptorRegisters']={}
+        for name,size in [('_CCPU_SAR',32),('_CCPU_STAR',16)]:
+            match=re.search(r'^\s*\S+\s+'+re.escape(name)+r'\s+([0-9A-Fa-f]+)\s',maps,re.M)
+            if not match:raise ValueError('missing map symbol '+name)
+            result['descriptorRegisters'][name]=read(module.base+int(match[1],16)-preferred,size).hex(' ')
     # Scalar-only command-delivery observation. Layout is the original x86
     # VDMINFO (vdmapi.h): 52-byte prefix, 68-byte STARTUPINFOA, then fields.
     # Do not read environment contents, application arguments or credentials.
@@ -184,6 +200,10 @@ try:
         status=ntdll.NtResumeProcess(handle)
         if status<0:raise OSError(f'NtResumeProcess failed: {status&0xffffffff:#x}')
         suspended=False
+    if ram is not None:
+        ram_path=output.with_suffix('.ram')
+        ram_path.write_bytes(ram)
+        result['ramSnapshot']={'path':str(ram_path),'bytes':len(ram),'sha256':hashlib.sha256(ram).hexdigest(),'unreadablePages':ram_gaps,'unreadableFill':'zero, not observed guest bytes'}
     output.write_text(json.dumps(result,indent=2));print(json.dumps(result,indent=2))
 finally:
     try:

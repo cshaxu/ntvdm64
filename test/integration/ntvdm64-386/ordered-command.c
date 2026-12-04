@@ -6,6 +6,24 @@
 #include <stdlib.h>
 #include <string.h>
 
+static BOOL same_directory(const char *expected)
+{
+    BY_HANDLE_FILE_INFORMATION actual_info, expected_info;
+    HANDLE actual = CreateFileA(".", 0, FILE_SHARE_READ | FILE_SHARE_WRITE |
+        FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    HANDLE target = CreateFileA(expected, 0, FILE_SHARE_READ | FILE_SHARE_WRITE |
+        FILE_SHARE_DELETE, NULL, OPEN_EXISTING, FILE_FLAG_BACKUP_SEMANTICS, NULL);
+    BOOL same = actual != INVALID_HANDLE_VALUE && target != INVALID_HANDLE_VALUE &&
+        GetFileInformationByHandle(actual, &actual_info) &&
+        GetFileInformationByHandle(target, &expected_info) &&
+        actual_info.dwVolumeSerialNumber == expected_info.dwVolumeSerialNumber &&
+        actual_info.nFileIndexHigh == expected_info.nFileIndexHigh &&
+        actual_info.nFileIndexLow == expected_info.nFileIndexLow;
+    if (actual != INVALID_HANDLE_VALUE) CloseHandle(actual);
+    if (target != INVALID_HANDLE_VALUE) CloseHandle(target);
+    return same;
+}
+
 int main(int argc, char **argv)
 {
     char name[192], role[4], round[4];
@@ -17,7 +35,21 @@ int main(int argc, char **argv)
         !GetEnvironmentVariableA("ROUND", round, sizeof(round))) return 101;
     if ((role[0] != 'A' && role[0] != 'B') ||
         (argv[2][0] != 'A' && argv[2][0] != 'B')) return 102;
-    if (argc == 5) {
+    if (GetEnvironmentVariableA("CHECK_CWD", name, sizeof(name))) {
+        FILE *file = NULL;
+        char cwd[MAX_PATH], expected[MAX_PATH];
+        int owner;
+        if (fopen_s(&file, "OWN.TXT", "r")) return 112;
+        owner = fgetc(file);
+        fclose(file);
+        if (owner != role[0] || !GetCurrentDirectoryA(sizeof(cwd), cwd)) return 113;
+        if (!GetEnvironmentVariableA("EXPECTED_CWD", expected, sizeof(expected)) ||
+            !same_directory(expected)) return 116;
+        if (fopen_s(&file, "CWD.OK", "wx")) return 114;
+        fprintf(file, "%c\n%s\nDIRECTORY-ID-OK\n", role[0], cwd);
+        if (fclose(file)) return 115;
+    }
+    if (argc == 5 && strcmp(argv[3], "guest-resume")) {
         char path[MAX_PATH], temporary[MAX_PATH];
         FILE *ready;
         BOOL roundtrip = !strcmp(argv[3], "visible-roundtrip");
@@ -92,6 +124,24 @@ int main(int argc, char **argv)
         first = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, *pid);
         if (!first || !SetEvent(second_ready) || WaitForSingleObject(first, INFINITE) != WAIT_OBJECT_0 ||
             !GetExitCodeProcess(first, &code) || code != (DWORD)(argv[2][0] == 'A' ? 37 : 38)) goto done;
+        if (argc == 5 && !strcmp(argv[3], "guest-resume")) {
+            char path[MAX_PATH], ack = 0;
+            DWORD bytes = 0;
+            ULONGLONG deadline = GetTickCount64() + 60000;
+            HANDLE file;
+            if (sprintf_s(path, sizeof(path), "%s-%c.OK", argv[4], argv[2][0]) < 0) goto done;
+            do {
+                file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, NULL,
+                    OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+                if (file != INVALID_HANDLE_VALUE) {
+                    BOOL read = ReadFile(file, &ack, 1, &bytes, NULL);
+                    CloseHandle(file);
+                    if (read && bytes == 1 && ack == argv[2][0]) break;
+                }
+                Sleep(10);
+            } while (GetTickCount64() < deadline);
+            if (bytes != 1 || ack != argv[2][0]) goto done;
+        }
     }
     result = role[0] == 'A' ? 37 : 38;
 done:

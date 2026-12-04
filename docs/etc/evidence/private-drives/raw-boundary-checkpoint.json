@@ -1,0 +1,220 @@
+{
+  "task": "M0 T486 S3 P1",
+  "status": "Raw boundary checkpoint; live FAT and Win95 installation remain unfinished",
+  "base": "983ac993a",
+  "package": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+  "sources": [
+    {
+      "path": "src/compat/guest_fs.c",
+      "sha256": "ac9f51651b93770f18ebe2924bdcf2e6be71599e77aaa0062b8b4f63d49a4e5d"
+    },
+    {
+      "path": "src/compat/include/guest_fs.h",
+      "sha256": "870694eadda527837fbf61def6aacac656bfc88382941809a570bfe535c8617f"
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demioctl.c",
+      "sha256": "d82d8f491c35db78be3ee86e03d6d2df64ac7f334b8e937a200b9c6568484fcd"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
+      "sha256": "2be6b005d3b94fd0b8b5ed6db1c1d676980d7b9f9311b57f08fb95b1fe9e219f"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+      "sha256": "62a3c5e573052efb0fe380fec8f86d7eb9d05fc1aacbc44a56bf393100c34e5d"
+    }
+  ],
+  "components": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "373FE077FAD5CCFB12A339EF3104608D160975D97D68C49963E37077D67C1BA1",
+      "Machine": 332,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "C1DFDF31A37A9DC5875255B3B6A86D1431D0BDFD436CC522BBB1C27CD4775741"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "0CA8BFBBE15A3FC6BCFDCF06DE1EF7CC697573DA61A879FD9D65D2927B812C7E",
+      "Machine": 332,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "7299F0B7F2103253B89E8B28072B38770B563FEFF4044D3B898C094FF9543C8F"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "83B68F9E5352C6B8B9CC0EFB52EAEC34D849A17E6DE8DC130CC2B4868F4935BF",
+      "Machine": 332,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "199D05ED2EA6343DB8D4E8F7F1BF36695409326A9D0470DB00319E33DFFE95D6"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "31843AA22C995FA1F981D1033F8DED777C1E919E2006E91AFB5D2DDEA0B70758",
+      "Machine": 34404,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "CDAF4CFF55B02C2297A353FA7D7D01D17B7D335383D4B02DE44AEEB2F045AEFB"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "6D162A122A9C22995EFCD8C7AB3596BAF10FE2ADAF3F4763AD5805343B2034A4",
+      "Machine": 34404,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "AA1B2C32716327DE620C404503830E9E92FEA7632C0AA325848D9781C92DB100"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "8B4C3C0604B3C53DB89A02DED34B1F5D592BAEF75C889512910E66A7365603E7",
+      "Machine": 34404,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "88DA31641EB4389EC01F753DE4D0B8CBD753E4BAC298BE3D5B18A2F9573774FB"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "F06C5C0024DD5ED144D146FBE53C981C0A0AF49608480C8F7E0F5AE09FE2FE18",
+      "Machine": 332,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "2E3D6ADE4398E12E417B060A5566EBD68765228DB9D299876BAF6C91237D0E32"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "6BCFE7C096CFDCF45BA36C58F333CCA4C81F103FD67B10441B9A404FCBD28142",
+      "Machine": 34404,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "1B0279CD0F3D8738216FFADD24D0EE264F47C236AF9BE2E88C1EFCF4A35E3F6D"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "21161654E12CAEBB5D9BA6E73D48401451414C3E60195961B20F36284FF789C4",
+      "Machine": 34404,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "01312CAB11A726488EAEBAB8BA24AB63637A5CDDE521ED12AFE611E79151A5B8"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "447CB8215BA7B626722AFC799CC555B89D6DCEB225CF167988A7535DA4D41983",
+      "Machine": 332,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "818824751FE70E1A409E0D24CE556E19B6E6B94E5DC114BDE18A228477646CA1"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "AA5A7772DF0ADA5729A34205D4BAB5FAF9909F57612CFD44049B251814A4C108",
+      "Machine": 332,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "27E8114FDA3D09979F1DDC3B6C3D43CFE97DB974F5AE3DC195440E4B84C0319D"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "ED06DDE5203DCBA654198E58388414AC7BE3CAD0D92C9525FB75AF7E8AAD0B81",
+      "Machine": 332,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "DA3A9F094894992D6602987C22761F2D6CDDD354CDA87B19D014B5BA6407DD77"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "91B8BAFDC290A52178B54C18F31293C22A3434AC90B10FE7862F37A179B8E964",
+      "Machine": 34404,
+      "PackageId": "C088D4A5-9701-4B37-9972-C1D67AD36DF7",
+      "InputSha256": "6DB8F8DEFC33FCDBBFAA52514DFD3B0944D82BCFB42B77AEF5999DA7E40A159B"
+    }
+  ],
+  "build": {
+    "cached": true,
+    "exit": 0,
+    "log": "build\\private-drives\\raw-boundary\\product-build.log"
+  },
+  "backendTest": {
+    "exit": 0,
+    "log": "build\\private-drives\\raw-boundary\\fixture.log",
+    "originalProjections": [
+      "raw-fixed-handles.inc",
+      "raw-fixed-io.inc",
+      "raw-floppy-handles.inc",
+      "raw-floppy-io.inc"
+    ],
+    "physicalVolumeCalls": 0,
+    "scope": "Native I/O replaced by counted traps; original read/write/verify/format functions exercised, including cached handles, invalid context and sensitivity controls"
+  },
+  "dos": {
+    "evidence": "build/private-drives/dos-35b017425ad04fb391a81676033d94b6",
+    "result": {
+      "runtimeFilesMirrored": true,
+      "runtimeCommandOnly": false,
+      "invalidTarget": false,
+      "workerExitObserved": true,
+      "nativeLaunchHostPathControl": false,
+      "probe": "DRVTEST.COM",
+      "end": "2026-12-03T08:48:09.7916934-08:00",
+      "noMapping": false,
+      "guestFile": true,
+      "invalidSearchItem": false,
+      "substIsolationObserved": false,
+      "packageTemp": false,
+      "openCreateOnly": false,
+      "runtimeDriveRejectionExpected": false,
+      "runtimeDriveMapped": true,
+      "passed": true,
+      "rawDisksIsolated": true,
+      "observerExit": 0,
+      "pifSearchCheck": false
+    },
+    "all26LettersMapped": true
+  },
+  "libraryBoundary": {
+    "graphs": 8,
+    "exit": 0
+  },
+  "mirror": {
+    "before": {
+      "files": 1355,
+      "byteIdentical": 815,
+      "nonerrorIdentical": 1113,
+      "different": 242,
+      "points": 2030,
+      "lines": 35031
+    },
+    "after": {
+      "files": 1355,
+      "byteIdentical": 815,
+      "nonerrorIdentical": 1111,
+      "different": 244,
+      "points": 2040,
+      "lines": 35056
+    },
+    "delta": {
+      "files": 0,
+      "byteIdentical": 0,
+      "nonerrorIdentical": -2,
+      "different": 2,
+      "points": 10,
+      "lines": 25
+    },
+    "unresolvedMasks": 0,
+    "guestByteIdentical": 1746,
+    "evidence": "build\\private-drives\\raw-boundary\\census\\summary.json"
+  },
+  "publication": {
+    "locations": [
+      "assets/release",
+      "build/private-drives/runtime38/system32"
+    ],
+    "verifiedComponentHashes": 26,
+    "beforeRuntimeTest": true,
+    "sharedInstallationChanged": false
+  },
+  "full": "Not rerun for this ordinary five-production-file P checkpoint; required for eventual S3 closure",
+  "installation": "No original SYS or Win95 Setup acceptance yet; owner selected live directory-backed FAT semantics"
+}

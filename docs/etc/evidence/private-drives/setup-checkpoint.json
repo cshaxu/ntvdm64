@@ -1,0 +1,99 @@
+{
+  "task": "M0 T486 S3 P2",
+  "status": "Verified ordinary P2 checkpoint; S3 not closed",
+  "base": "279006dcc",
+  "package": "F6A10DDF-A53F-4A2C-93A3-853BEAB029AB",
+  "publication": {
+    "locations": [
+      "assets/release",
+      "build/private-drives/runtime40/system32"
+    ],
+    "component_hashes_verified": 26,
+    "before_runtime_test": true,
+    "shared_installation_changed": false
+  },
+  "production_sources": {
+    "src/compat/guest_files.c": "1b2d132ae1a707740c1a3d54338ad9bf5676eff0558476cc4f890389985d646a",
+    "src/mvdm-host/dos/dem/demdasd.c": "c757fb6d71091d9c4bca7536861620e035138df635d2729a13193147199b22e3",
+    "src/mvdm-host/dos/dem/demioctl.c": "195aa03bc14407e8a854efbc2dd230010ee6869af442ba99ce54708ee48f6705"
+  },
+  "build_exit": 0,
+  "native_mapping": {
+    "exit": 0,
+    "reason": "Sandbox QueryDosDevice returns access denied for absent drive names",
+    "time": "2026-12-03T13:43:13.8502202-08:00",
+    "case": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\setup-delivery\\paths-03d4fde0f1dc4609b8af0f9916c5185c"
+  },
+  "raw_traps": {
+    "case": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\setup-delivery\\raw-3fbeb3b8377148aa8c2a2587bbb5b852",
+    "exit": 0,
+    "reason": "QueryDosDevice permission required by private SUBST control"
+  },
+  "dos_boot": {
+    "case": "build\\private-drives\\dos-9578d1f03c6b4dd185bc1896c729b2ba",
+    "result": {
+      "openCreateOnly": false,
+      "workerExitObserved": true,
+      "end": "2026-12-03T13:44:52.8617378-08:00",
+      "runtimeCommandOnly": false,
+      "probe": "DRVTEST.COM",
+      "nativeLaunchHostPathControl": false,
+      "observerExit": 0,
+      "pifSearchCheck": false,
+      "setupObserved": false,
+      "runtimeDriveRejectionExpected": false,
+      "systemTransferObserved": false,
+      "invalidTarget": false,
+      "noMapping": false,
+      "substIsolationObserved": false,
+      "runtimeDriveMapped": true,
+      "invalidSearchItem": false,
+      "packageTemp": false,
+      "setupSkipScan": false,
+      "rawDisksIsolated": true,
+      "setupForceDos": false,
+      "passed": true,
+      "runtimeFilesMirrored": true,
+      "guestFile": true
+    }
+  },
+  "environment_failures_retained": [
+    "guest-paths.log failed at SUBST QueryDosDevice under restricted token",
+    "fixture.log failed at SUBST QueryDosDevice under restricted token; same binaries pass with query access"
+  ],
+  "mirror": {
+    "before": {
+      "files": 1355,
+      "byte_identical": 815,
+      "nonerror_identical": 1111,
+      "different": 244,
+      "points": 2040,
+      "lines": 35056
+    },
+    "after": {
+      "files": 1355,
+      "byte_identical": 815,
+      "nonerror_identical": 1110,
+      "different": 245,
+      "points": 2043,
+      "lines": 35064
+    },
+    "delta": {
+      "points": 3,
+      "lines": 8,
+      "different": 1
+    },
+    "guest_identical": 1746,
+    "unresolved": 0
+  },
+  "full": "Last Full runtime37 33/33; this ordinary P checkpoint uses affected targeted tests; S3 closure still requires Full",
+  "installer_scope": "Actual full install and stage2 evidence belongs to diagnostic runtime6 with its own source/component identities; runtime40 is not claimed to have run Setup",
+  "limits": [
+    "No normal guest exit acceptance",
+    "No BIOS boot or boot-state remount",
+    "No full FAT mutation/reclaim",
+    "Research addon not published as production component"
+  ],
+  "production_files_since_full": 7,
+  "production_count_note": "Five files in P1 plus demdasd.c and guest_files.c; demioctl.c was already counted"
+}

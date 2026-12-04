@@ -1,0 +1,30 @@
+{
+  "case": "dos-610edcd0a0aa41cd8099b75612957ce3",
+  "source_installation": "dos-b3ec62676c7940658619cd7caa2c9ec7/retained-drivec",
+  "negative_cases": [
+    "dos-ca945c9e255548859e0489640157da0d",
+    "dos-3b46723707294f90930363f3e06bbb59"
+  ],
+  "failure": "FAT VDD ANSI recursive directory scan loses non-ANSI OEM-created menu names; INIT FAILED before WIN.COM",
+  "direct_reproduction": "fat-scan-before.log records corrupted STRTMENU/PROGRAMS path; same directory scan after Unicode change exits0",
+  "fix": "Native paths/enumeration/file access use wide Windows APIs; FAT 8.3 names explicitly encode CP_OEMCP, rejecting substitution; no host-core change",
+  "source_sha256": "7d22b05fad037b8a316e0fe6865efb0378e1d9b2021039731287a4f3d3a0863e",
+  "vdd_sha256": "1c709fef47ab1fb5666ee47ba9b56df2864a6a16a3e2286324f7bd03c13b4a3f",
+  "result": "Existing installed directory starts WIN.COM and reaches desktop/welcome again, no transient version override and no explicit WININIT call",
+  "observed_shutdown": "Welcome closed; AltF4 sent but no shutdown confirmation or DOS-parent resumption established; not normal-exit acceptance",
+  "limits": [
+    "Not BIOS boot",
+    "Private boot sectors not reloaded on mount",
+    "General FAT mutation remains unsupported",
+    "Hardware controller start errors and display artifacts not repaired",
+    "No sound acceptance"
+  ],
+  "screens": [
+    "desktop.before.png",
+    "final-exit.before.png"
+  ],
+  "cleanup": {
+    "stage_removed": true,
+    "outer_result": "observation timeout, no normal guest exit evidence"
+  }
+}

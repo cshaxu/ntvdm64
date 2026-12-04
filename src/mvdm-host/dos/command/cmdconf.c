@@ -14,6 +14,7 @@
 #include <mvdm.h>
 #include <ctype.h>
 #include <oemuni.h>
+#include "compat/include/guest_fs.h" /* DIVERGENCE(T486): explicit guest-output boundary in mixed package code. */
 
 #if defined(NEC_98)
 // Global stuff
@@ -184,7 +185,7 @@ VOID DeleteConfigFiles(VOID)
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-        DeleteFile(pchTmpConfigFile);
+        compat_fs_DeleteFileA(pchTmpConfigFile); /* DIVERGENCE(T486): delete through the producing guest namespace. */
 
         free(pchTmpConfigFile);
         pchTmpConfigFile = NULL;
@@ -194,7 +195,7 @@ VOID DeleteConfigFiles(VOID)
 #if DBG
 #error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
 #endif
-        DeleteFile(pchTmpAutoexecFile);
+        compat_fs_DeleteFileA(pchTmpAutoexecFile); /* DIVERGENCE(T486): delete through the producing guest namespace. */
 
         free(pchTmpAutoexecFile);
         pchTmpAutoexecFile = NULL;
@@ -358,7 +359,7 @@ void ExpandConfigFiles(BOOLEAN bConfig)
        }
     // CHANGE HERE WHEN YOU CHANGE cmdCreateTempFile !!!!!!!!!!
     // we depend on the buffer size allocated for the file name
-    dw = GetShortPathNameA(*ppTmpFile, *ppTmpFile, MAX_PATH +13);
+    dw = compat_fs_GetShortPathNameA(*ppTmpFile, *ppTmpFile, MAX_PATH +13); /* DIVERGENCE(T486): return a guest short name. */
     if (dw == 0 || dw > 63)
       {
        GetTempPath(MAX_PATH, achRawFile);

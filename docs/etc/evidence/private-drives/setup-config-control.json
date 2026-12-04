@@ -1,0 +1,59 @@
+{
+  "scope": "Combined configuration control, cannot attribute improvement to one changed setting",
+  "addons": [
+    {
+      "Algorithm": "SHA256",
+      "Hash": "C75064CD5E245474C126EEFFE43DE3D585046141AA918CCD1E698E1E52E55734",
+      "Path": "O:\\tmp\\n451\\drivec\\W31\\PATCH\\compat95.sys"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B",
+      "Path": "O:\\tmp\\n451\\drivec\\W31\\PATCH\\INSIGNIA.386"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB",
+      "Path": "O:\\tmp\\n451\\drivec\\W31\\PATCH\\NTVDM64.386"
+    }
+  ],
+  "bootlog": "Unchanged from phase1 retained file; not evidence of this startup",
+  "naturalExit": false,
+  "guestBinaryPatches": false,
+  "versionQueryDiagnosticRetained": true,
+  "observed": "Cannot load C:/W31/system/VMM32/IOS.VXD; press a key",
+  "registryXmsWarningsInCapturedConsole": false,
+  "changes": [
+    "CONFIG.NT HIMEM files128 and existing compat95.sys /ROOT=C:/W31",
+    "AUTOEXEC guest windir winbootdir temp and path",
+    "Copy released INSIGNIA.386 NTVDM64.386 and fix inherited device paths to C:/W31/PATCH"
+  ],
+  "guestHashes": [
+    {
+      "Algorithm": "SHA256",
+      "Hash": "0AEC8880C4C0A984452460321775468CA22E2A2163EB3617B5BAB6B191DC4548",
+      "Path": "O:\\tmp\\n451\\drivec\\W31\\SYSTEM\\VMM32\\IOS.VXD"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "42EDA761B8CC3BC1FB89E56B0ACC4335D624A0BB4046D64026DFBD42FC40D8EC",
+      "Path": "O:\\tmp\\n451\\drivec\\W31\\SYSTEM\\VMM32.VXD"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "0AEC8880C4C0A984452460321775468CA22E2A2163EB3617B5BAB6B191DC4548",
+      "Path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-0cb1462c5cf446008864b8ef895304ea\\retained-drivec\\W31\\SYSTEM\\VMM32\\IOS.VXD"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "42EDA761B8CC3BC1FB89E56B0ACC4335D624A0BB4046D64026DFBD42FC40D8EC",
+      "Path": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-0cb1462c5cf446008864b8ef895304ea\\retained-drivec\\W31\\SYSTEM\\VMM32.VXD"
+    }
+  ],
+  "previous": "dos-7ee08a50dd934120b0c974adc996a037",
+  "hostChanges": false,
+  "iosBytes": 68289,
+  "case": "build/private-drives/dos-4eb2f47e55854cb999602a499e64ca78",
+  "stage2Reached": false,
+  "iosFileExists": true
+}

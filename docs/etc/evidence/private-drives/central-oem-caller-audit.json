@@ -1,0 +1,15 @@
+{
+  "kind": "read-only-source-audit-not-runtime-proof",
+  "sha256": {
+    "src/mvdm-host/oemuni/file.c": "19e783db935a604901cc070db6f87636204c2b46f723b2059c682dd8af65aa88",
+    "src/mvdm-host/inc/oemuni.h": "73b72ced4b39fafce5cd1c24ee05c4725ff7e27095a98eace083d6449207294b",
+    "src/mvdm-host/dos/dem/demfcb.c": "673545c325ccfc0805288889fe00652a3f8da52bd5d2e24256ad2900ab4702a3",
+    "src/mvdm-host/dos/dem/demmisc.c": "4804643f51f8e09d4fd42db97ca08859b9ce2ce137fc04d677caea42636c3e2d",
+    "src/mvdm-host/dos/dem/demlfn.c": "b1dd2babde9bba729c7653482a22c25e9dd00d22df366decff44667f3db1398b",
+    "src/mvdm-host/wow32/wkfileio.c": "3d4fa436d65bbe2ed39cb6ee0b8c5741bd01490b4cd5e01c63d1068ca1691cde",
+    "src/mvdm-host/wow32/wow32.c": "e53dde2ee39d94f9bfee518ad55cb3b52c57e7958f15cd6a10a603cd985af07e",
+    "src/mvdm-host/wow32/wkman.c": "3a1e2e998906daf123ccd0a26b8059b9e86861505e71a48e745c8697199c3f05",
+    "tools/build/worker/oem-tests.cmake": "ffe146aabb26934bf4f5a164ac264d8d65d017cd33ba642df6f4501c6b63dbab",
+    "test/mvdm/oemuni/oemuni_dbcs_fixture.c": "63a5f9ed48c921a02524a358da0152de8f6ddfdc2350e6a9e8b1ccb4189d979b"
+  }
+}

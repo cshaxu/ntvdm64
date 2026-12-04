@@ -11,6 +11,7 @@ param(
  [string]$MouseDriver,
  [switch]$ExplicitVmd,
  [switch]$RetireCommand,
+ [string]$RetireGuestImage,
  [switch]$ServiceLoss,
  [string]$WorkerCloseMonitor,
  [string]$RegistrySnapshotMonitor,
@@ -21,16 +22,26 @@ param(
  [switch]$BlockedKeyboard,
  [switch]$ConsumeKeyboard,
  [switch]$Reuse,
+ [string]$ReuseMapRoot,
  [switch]$InitializationFailure,
  [switch]$Continuation,
  [switch]$RealCommand,
  [switch]$ProductionNative,
  [string]$ProductionComspecImage,
  [switch]$NestedCommand,
+ [string]$NestedMapImage,
+ [string]$NestedMapRoot,
+ [switch]$NestedMapMissing,
+ [switch]$NestedMapDirect,
  [switch]$ReentrantCommand,
  [switch]$NestedRedirect,
  [switch]$FillApplication,
  [string]$OrderedCommandImage,
+ [string]$GuestOrderedImage,
+ [switch]$DirectImageOnly,
+ [switch]$GuestResumeOrder,
+ [string]$NativeGuestDirectoryRoot,
+ [string]$NativeHostDirectoryRoot,
  [switch]$ResizeCommand,
  [switch]$VisibleResizeCommand,
  [switch]$VisibleResizeRoundTrip,
@@ -83,10 +94,35 @@ if($FillApplication -and (!$Continuation -or $RealCommand)){throw 'Fill applicat
 if($NestedRedirect -and !$ReentrantCommand){throw 'Nested redirection requires reentrant commands'}
 if($ReentrantCommand -and !$NestedCommand){throw 'Reentrant command witness requires NestedCommand'}
 if($NestedCommand -and !$RealCommand){throw 'Nested command witness requires RealCommand'}
+if($NestedMapMissing -and !$NestedMapImage){throw 'Missing mapped input control requires NestedMapImage'}
+if($NestedMapDirect -and !$NestedMapImage){throw 'Direct nested execution requires NestedMapImage'}
+if($NestedMapImage -or $NestedMapRoot){
+ if(!$NestedCommand -or !$NestedMapImage -or !$NestedMapRoot -or $ReentrantCommand -or $NestedRedirect -or $ProductionNative){throw 'Nested mapping requires the separate diagnostic NestedCommand witness'}
+ if([IO.File]::ReadAllText("$NestedMapRoot/NESTED.TXT") -ne 'NESTED-MAP'){throw 'Supplied mapped input missing'}
+ foreach($name in @('NESTED.TXT','NESTA.OK','NESTB.OK')){if(Test-Path "C:\$name"){throw "Host C control must be absent: $name"}}
+ foreach($name in @('NESTA.OK','NESTB.OK')){if(Test-Path "$NestedMapRoot/$name"){throw 'Fresh nested mapping output required'}}
+}
+if($RealCommand -and !$ProductionNative -and !$ProductionComspecImage){
+ $diagnosticMap=Join-Path $PackageRoot 'system32/ntvdm.exe.map'
+ if(!(Test-Path $diagnosticMap) -or !(Select-String -LiteralPath $diagnosticMap -SimpleMatch 'mvdm_vm_bridge_bop_direct' -Quiet)){
+  throw 'RealCommand input fixture requires the staged vm-continuation diagnostic worker and its link map; use ProductionNative for ordinary AH0/AH1 tests'
+ }
+}
+if($DirectImageOnly -and (!$ProductionNative -or !$GuestOrderedImage)){throw 'Direct image requires ProductionNative and explicit guest ordered image'}
+if($GuestResumeOrder -and !$DirectImageOnly){throw 'Guest resume order requires DirectImageOnly'}
+if($NativeGuestDirectoryRoot -or $NativeHostDirectoryRoot){
+ if(!$GuestResumeOrder -or !$NativeHostDirectoryRoot -or $NativeGuestDirectoryRoot -notmatch '^[A-Za-z]:\\'){throw 'Native mapped cwd requires guest resume order and explicit guest/host roots'}
+}
+if($GuestOrderedImage -and (!$OrderedCommandImage -or $ResizeCommand -or $GuestCodepage -or $ServiceLoss -or $WorkerCloseMonitor -or $UnreadInputImage -or $GuestOrderedImage -notmatch '^[A-Za-z]:\\[^"\r\n]+$')){throw 'Guest ordered image requires an explicit drive path and ordinary real ordered commands'}
 if($OrderedCommandImage -and !$RealCommand){throw 'Ordered native commands require RealCommand'}
 if($RetireCommand -and (!$RetirementDriver -or $Continuation -or $DosWitnessImage)){throw 'Command retirement requires the retirement driver and production witness'}
+if($RetireGuestImage -and (!$RetireCommand -or $Reuse -or $RetireGuestImage -notmatch '^[A-Za-z]:\\[^"\r\n ]+$')){throw 'Retirement guest image requires ordinary native retirement and explicit drive image'}
 if($RealCommand -and (!$Continuation -or $VideoApplication -or $Keyboard -or $DeferredContinuation)){throw 'Real command witness requires non-deferred Continuation without keyboard/video diagnostics'}
 if($Reuse -and $RetirementDriver -and !$RetireCommand){throw 'Combined reuse requires real command retirement'}
+if($ReuseMapRoot){
+ if(!$Reuse -or $RetirementDriver -or [IO.File]::ReadAllText("$ReuseMapRoot/REUSE.TXT") -ne 'REUSE-MAP'){throw 'Mapped reuse requires ordinary reuse and supplied sentinel'}
+ if((Test-Path 'C:\REUSE.TXT') -or (Test-Path 'C:\REUSE.OK') -or (Test-Path "$ReuseMapRoot/REUSE.OK")){throw 'Fresh mapped reuse control required'}
+}
 if($InitializationFailure -and ($Reuse -or $RetirementDriver)){throw 'Initialization failure is a separate witness'}
 if($Continuation -and ($InitializationFailure -or $Reuse -or $RetirementDriver)){throw 'Continuation is a separate witness'}
 if($VideoApplication -and !$Continuation){throw 'VIDEO application requires continuation witness'}
@@ -132,6 +168,8 @@ if($RetireCommand){$dosDefines+='-DRETIRE_COMMAND=1'}
 if($Continuation){$dosDefines=@('-DCONTINUATION=1')}
 if($RealCommand){$dosDefines+='-DREAL_COMMAND=1'}
 if($ProductionNative -or $ProductionComspecImage){$dosDefines+='-DPRODUCTION_NATIVE_ONLY=1'}
+if($DirectImageOnly){$dosDefines+='-DDIRECT_IMAGE_ONLY=1'}
+if($GuestResumeOrder){$dosDefines+='-DGUEST_RESUME_ORDER=1'}
 if($ProductionComspecImage){$dosDefines+='-DPRODUCTION_COMSPEC_ONLY=1'}
 if($GuestGridControl){$dosDefines+='-DGUEST_GRID_CONTROL=1'}
 if($GuestCustomFont){$dosDefines+='-DGUEST_CUSTOM_FONT=1'}
@@ -139,6 +177,8 @@ if($GuestCodepage){$dosDefines+=('-DGUEST_CODEPAGE='+$GuestCodepage)}
 if($GuestGridSwitch){$dosDefines+='-DGUEST_GRID_SWITCH=1'}
 if($GuestScanlineControl){$dosDefines+='-DGUEST_SCANLINE_CONTROL=1'}
 if($NestedCommand){$dosDefines+='-DNESTED_COMMAND=1'}
+if($NestedMapDirect){$dosDefines+='-DNESTED_MAP_DIRECT=1'}
+if($NestedMapMissing){$dosDefines+='-DNESTED_MAP_MISSING=1'}
 if($UnreadInputImage){
  $dosDefines+='-DUNREAD_INPUT=1'
  $dosDefines+=('-DUNREAD_MODE='+$UnreadInputMode)
@@ -182,7 +222,8 @@ if($LASTEXITCODE){throw 'Identity binder build failed'}
 if($NestedCommand){
  Install-IdentityInput "$PackageRoot/system32/MEM.EXE" 'MEM.EXE'
  if((Get-FileHash "$PackageRoot/system32/MEM.EXE").Hash -ne (Get-FileHash "$dest/PATCH/MEM.EXE").Hash){throw 'Nested MEM copy differs'}
- if($ReentrantCommand){
+ if($NestedMapImage){Install-IdentityInput $NestedMapImage 'NESTCHK.COM'}
+ if($ReentrantCommand -or $NestedMapImage){
   Install-IdentityInput "$PackageRoot/system32/COMMAND.COM" 'COMMAND.COM'
   if((Get-FileHash "$PackageRoot/system32/COMMAND.COM").Hash -ne (Get-FileHash "$dest/PATCH/COMMAND.COM").Hash){throw 'Nested COMMAND copy differs'}
  }
@@ -191,13 +232,18 @@ foreach($id in 'A','B'){
  $directory="$dest\PATCH"
  # Font/application isolation control uses a shared, stable working directory.
  # The default VA/VB contract remains a separate strict directory test.
- if($Continuation -and !$DirectorySnapshotControl){$directory="$directoryRoot\V$id";New-Item -ItemType Directory -Path $directory|Out-Null}
+ if($NativeGuestDirectoryRoot){
+  $directory="$NativeGuestDirectoryRoot\V$id"
+  if([IO.File]::ReadAllText("$NativeHostDirectoryRoot/V$id/OWN.TXT") -ne $id -or (Test-Path "$NativeHostDirectoryRoot/V$id/CWD.OK")){throw 'Fresh supplied native cwd witness required'}
+ }elseif($Continuation -and !$DirectorySnapshotControl){$directory="$directoryRoot\V$id";New-Item -ItemType Directory -Path $directory|Out-Null}
  $binding=@('--identity',"$task/identity.com","$dest/PATCH/$id.COM",
   '@VM_IDENTITY_RESULT@',"$dest\PATCH\$id.BIN",'@VM_PAIR_READY@',"$dest\PATCH\PAIR.KEY",'@VM_ROLE@',$id)
  if($NestedCommand){$binding+=@('@VM_NESTED_OUTPUT@',"$dest\PATCH\$id.TXT")}
  if($RetireCommand){
+  $retireLine=if($RetireGuestImage){"$RetireGuestImage $dest\PATCH\NATIVE.OK"}else{"$nativeCommand /c `"echo READY>$dest\PATCH\NATIVE.OK & pause`""}
+  $retireLine+=[char]13
   $binding+=@('@VM_NATIVE_READY@',"$dest\PATCH\NATIVE.OK",'@VM_NATIVE_COMMAND@',
-   ("$nativeCommand /c `"echo READY>$dest\PATCH\NATIVE.OK & pause`""+[char]13))
+   $retireLine)
  }
  if($RealCommand -or $RetireCommand){
   # The matrix later creates its own short physical runtime. Its path is not
@@ -208,9 +254,15 @@ foreach($id in 'A','B'){
    $commandPath="$dest\PATCH;$commandPath"
   }
   $binding+=@('--env',"ROLE=$id",'--env','ROUND=0','--env',"PATH=$commandPath")
+  if($NativeGuestDirectoryRoot){$binding+=@('--env','CHECK_CWD=1','--env',"EXPECTED_CWD=$NativeHostDirectoryRoot\V$id")}
  }
  if($OrderedCommandImage -or $UnreadInputImage){
-  $command=("$dest\PATCH\ORDER.EXE T479-$([IO.Path]::GetFileName($dest)) $FirstCommand"+[char]13)
+  $image=if($GuestOrderedImage){$GuestOrderedImage}else{"$dest\PATCH\ORDER.EXE"}
+  $command=("$image T479-$([IO.Path]::GetFileName($dest)) $FirstCommand"+[char]13)
+  if($GuestResumeOrder){
+   $command=("$image T479-$([IO.Path]::GetFileName($dest)) $FirstCommand guest-resume $dest\PATCH\ACK"+[char]13)
+   $binding+=@('@VM_RESUME_ACK@',"$dest\PATCH\ACK-$id.OK")
+  }
   if($ResizeCommand){
    $resizeMode=if($VisibleResizeRoundTrip){'visible-roundtrip'}elseif($VisibleResizeCommand){'visible-resize'}else{'resize'}
    $command=("$dest\PATCH\ORDER.EXE T481-$([IO.Path]::GetFileName($dest)) $FirstCommand $resizeMode $dest\PATCH\RESIZE"+[char]13)
@@ -232,6 +284,7 @@ $defines=@()
 if($InitializationFailure){$defines=@('-DINIT_FAILURE=1')}
 if($Reuse){
  $reuseDefines=@()
+ if($ReuseMapRoot){$reuseDefines+='-DREUSE_MAP_CHECK=1'}
  if($RetireCommand){$reuseDefines+='-DRETIRE_COMMAND=1'}
  Invoke-VmIdentityBuild "$task/reuse.com" reuse $reuseDefines
  if($RetireCommand){
@@ -264,6 +317,8 @@ if($RealCommand){$env:MVDM_REAL_COMMAND='1'}
 if($NestedCommand){$env:MVDM_NESTED_COMMAND='1'}
 if($ReentrantCommand){$env:MVDM_REENTRANT_COMMAND='1'}
 if($NestedRedirect){$env:MVDM_NESTED_REDIRECT='1'}
+if($NestedMapImage){$env:MVDM_NESTED_MAP='1'}
+if($NestedMapDirect){$env:MVDM_NESTED_MAP_DIRECT='1'}
 if($FillApplication){$env:MVDM_FILL_APPLICATION='1'}
 if($TraceContinuation){$env:MVDM_CONTINUATION_TRACE="$task/continuation-trace.txt"}
 if($InterruptObserver){$env:MVDM_INTERRUPT_OBSERVATION='1'}
@@ -279,11 +334,17 @@ if($DosWitnessImage){$env:MVDM_SCREEN_UNSEEDED='1'}
 function Confirm-Reuse($rows){
   $b=[IO.File]::ReadAllBytes("$dest/PATCH/REUSE.BIN")
   Copy-Item "$dest/PATCH/REUSE.BIN" "$task/runtime/REUSE.BIN"
-  if($b.Length -ne 36 -or [Text.Encoding]::ASCII.GetString($b,0,4) -ne 'VRUS'){throw 'Invalid reuse report'}
+  $reportLength=if($ReuseMapRoot){40}else{36}
+  if($b.Length -ne $reportLength -or [Text.Encoding]::ASCII.GetString($b,0,4) -ne 'VRUS'){throw 'Invalid reuse report'}
   $reuseResult=[ordered]@{vm=[BitConverter]::ToUInt32($b,4);generation=[BitConverter]::ToUInt64($b,8);oldGeneration=[BitConverter]::ToUInt64($b,16);error=[BitConverter]::ToUInt32($b,24);rejected=[BitConverter]::ToUInt32($b,28);consumed=[BitConverter]::ToUInt32($b,32)}
   $reuseResult|ConvertTo-Json|Set-Content "$task/runtime/vm-reuse.json"
   $previous=@($rows|Where-Object{$_.vm -eq $reuseResult.vm -and $_.generation -eq $reuseResult.oldGeneration})
   if($reuseResult.error -or $previous.Count -ne 1 -or $reuseResult.generation -le $reuseResult.oldGeneration -or $reuseResult.rejected -ne 2 -or $reuseResult.consumed -ne 1){throw 'Actual VMM handle reuse or stale generation rejection not proved'}
+  if($ReuseMapRoot){
+   if([BitConverter]::ToUInt32($b,36) -ne 1 -or [IO.File]::ReadAllText("$ReuseMapRoot/REUSE.OK") -cne 'REUSE-MAP'){throw 'Reused VM mapped read/write failed'}
+   Copy-Item "$ReuseMapRoot/REUSE.OK" "$task/runtime/REUSE.OK"
+   'PASS reused VM reads and writes configured mapping after old VM retirement'
+  }
   'PASS actual VMM handle reuse, old direct/queued wake rejection and new counted completion'
   if($RetireCommand){'PASS reused VM executes a new native command and receives exit code37'}
 
@@ -296,6 +357,21 @@ try {
  if($RetireCommand){$retirementOptions.RetiredNativeCommandMarker="$dest\PATCH\NATIVE.OK"}
  & "$repo/test/integration/win31_runtime_matrix_test.ps1" -PreparedProfile -PackageRoot $PackageRoot -InstallRoot $dest -Observer $Observer -OutputRoot "$task/runtime" -WindowsProbeImage "$task/controller.exe" -TimeoutMs 90000 -Cases $RuntimeCase @retirementOptions
  if($LASTEXITCODE){throw 'Guest matrix runner failed'}
+ if($NativeGuestDirectoryRoot){
+  foreach($id in @('A','B')){
+   $marker="$NativeHostDirectoryRoot/V$id/CWD.OK"
+   $lines=[IO.File]::ReadAllLines($marker)
+   if($lines.Count -ne 3 -or $lines[0] -ne $id -or $lines[2] -ne 'DIRECTORY-ID-OK'){throw "Native mapped cwd mismatch: $id"}
+   Copy-Item $marker "$task/runtime/CWD-$id.OK"
+  }
+ }
+ if($GuestResumeOrder){
+  foreach($id in @('A','B')){
+   $ack=[IO.File]::ReadAllBytes("$dest/PATCH/ACK-$id.OK")
+   if($ack.Length -ne 1 -or $ack[0] -ne [byte][char]$id){throw "Guest resume acknowledgment failed: $id"}
+   Copy-Item "$dest/PATCH/ACK-$id.OK" "$task/runtime/ACK-$id.OK"
+  }
+ }
  if($ServiceLoss -or $WorkerCloseMonitor){
   'PASS actual Win3.1 VM native chains retire after selected lifecycle action; no normal-exit claim'
   return
@@ -385,7 +461,7 @@ try {
     Write-Host "$id actual font nonzero=$($row.fontNonzeroBytes) preservation-checks=$($row.fontPreservationChecks) palette-checks=$($row.palettePreservationChecks)"
     if(!$row.fontNonzeroBytes -or $row.fontPreservationChecks -ne 3){throw "Actual nonempty guest glyph preservation not proved: $id"}
    }
-   $expectedContinuations=if($ProductionComspecImage){1}elseif($ProductionNative){2}else{3}
+   $expectedContinuations=if($DirectImageOnly){1}elseif($ProductionComspecImage){1}elseif($ProductionNative){2}else{3}
    if($row.continuationCount -ne $expectedContinuations -or $row.continuationErrors){throw "Detached BOP continuation state failed: $id"}
   }
   if($Keyboard){
@@ -435,7 +511,17 @@ try {
    $screen=[Text.Encoding]::ASCII.GetString($chars)
    [IO.File]::WriteAllText("$task/runtime/$id.text.txt",$screen)
    if($ReentrantCommand -and !$screen.Contains('command /c cmd /c mem')){throw "Reentrant command line absent in VM $id"}
-   if($NestedRedirect){
+   if($NestedMapImage){
+    $nativeResult=if($NestedMapMissing){51}elseif($id -eq 'A'){37}else{38}
+    if(!$screen.Contains("NESTED-RC=$nativeResult")){throw "Inner mapped exit not returned to VM $id"}
+    $marker="$NestedMapRoot/NEST$id.OK"
+    if($NestedMapMissing){
+     if($screen.Contains("NESTED-MAP-$id") -or (Test-Path $marker)){throw 'Missing input produced a false success'}
+    }else{
+     if(!$screen.Contains("NESTED-MAP-$id") -or [IO.File]::ReadAllText($marker) -cne "NESTED-MAP-$id`r`n"){throw "Inner mapped output mismatch: $id"}
+     Copy-Item $marker "$task/runtime/NEST$id.OK"
+    }
+   }elseif($NestedRedirect){
     $redirect=Join-Path "$directoryRoot/V$id" 'result.txt'
     $text=[IO.File]::ReadAllText($redirect)
     Copy-Item -LiteralPath $redirect -Destination "$task/runtime/$id.redirect.txt"
@@ -444,7 +530,9 @@ try {
     if($screen -notmatch 'bytes total conventional memory'){throw "Nested pipe output absent in VM $id"}
    } elseif($screen -notmatch 'bytes total conventional memory' -or $screen -notmatch 'largest executable program size'){throw "Actual MEM output not returned to VM $id"}
   }
-  'PASS nested MEM output actually returned to both guest VMs before EXIT'
+  if($NestedMapMissing){'PASS missing inner DOS input returns51 without success markers, outer guests restored'}
+  elseif($NestedMapImage){'PASS inner mapped DOS read/write, distinct exit codes and outer guest restoration in both VMs'}
+  else{'PASS nested MEM output actually returned to both guest VMs before EXIT'}
  }
  if($UnreadInputImage){
   foreach($id in 'A','B'){foreach($round in '0','1'){
@@ -457,12 +545,19 @@ try {
   "PASS real native unread-input $UnreadInputMode returned through guest BIOS peek/read in both VMs and both command rounds"
  }
  if($ProductionComspecImage){'PASS production 54:0A with short-lived test COMSPEC in both DOS VMs; interactive input untested'}
+ elseif($DirectImageOnly){'PASS direct image 54:08 AH=0 in both DOS VMs; shell branches untested'}
  elseif($ProductionNative){'PASS production native 54:08 AH=0/AH=1 in both DOS VMs; guest input and 54:0A untested'}
  elseif($RealCommand){'PASS real native 54:08 AH=0/AH=1 and 54:0A in both DOS VMs; 0A input is provider stimulus, full guest I/O untested'}
  elseif($Continuation){'PASS 54:08 AH=0/AH=1 and 54:0A in both actual DOS VMs; diagnostic results only'}
  if($Reuse){Confirm-Reuse $rows}
 
 } finally {
+ # Preserve guest-owned witnesses even when the matrix fails before validation.
+ if(Test-Path "$task/runtime"){
+  foreach($name in @('A.BIN','B.BIN','A.TXT','B.TXT','VMLOAD.BIN','NATIVE.OK','REUSE.BIN')){
+   if(Test-Path "$dest/PATCH/$name"){Copy-Item "$dest/PATCH/$name" "$task/runtime/$name" -Force}
+  }
+ }
  if(@(Get-ChildItem $source -Force -Recurse -File).Count -ne $original.Count){throw 'Original installation file inventory changed'}
  foreach($row in $original){if((Get-FileHash ($source+$row.path)).Hash -ne $row.sha256){throw "Original changed: $($row.path)"}}
  'Original Windows installation bytes verified unchanged'

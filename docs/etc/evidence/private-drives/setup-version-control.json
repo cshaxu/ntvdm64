@@ -1,0 +1,39 @@
+{
+  "stage2Reached": false,
+  "change": "Test-parent AH30 hook: chain original service, override AX=0007 for all child-scope callers; no filename filter",
+  "sourceHash": "676AA0D7FBA9D5ACCFE3F2D5D1B0440EA3378269A7E746447FFEF038F6283CC3",
+  "registryFilesPresent": {
+    "userDatBytes": 36864,
+    "systemDatBytes": 263008
+  },
+  "interpretation": "Version gate passed; registry warning does not mean hive files are absent. Startup environment and inherited configuration need separate controls.",
+  "case": "build/private-drives/dos-7ee08a50dd934120b0c974adc996a037",
+  "stop": {
+    "reason": "Version-only diagnostic reached original VMM text: registry/XMS warnings and inherited missing INSIGNIA path; preserve frontier, not stage2",
+    "time": "2026-12-03T12:57:15.0780589-08:00",
+    "observer": 27296,
+    "naturalExit": false
+  },
+  "guestFilesPatched": false,
+  "hostChanged": false,
+  "scope": "Direct WIN.COM diagnostic; not DOS7 ABI acceptance or BIOS reboot",
+  "observed": [
+    "Registry File was not found",
+    "XMS cache problem",
+    "Missing O:/W31/PATCH/INSIGNIA.386; press a key"
+  ],
+  "naturalExit": false,
+  "guestHashes": [
+    {
+      "Algorithm": "SHA256",
+      "Hash": "56423F6C7328B3B587E400C4AB57E8FAC1C6A943563D96E04F9886A9D6D0CFCD",
+      "Path": "O:\\tmp\\n90F\\drivec\\W31\\WIN.COM"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "42EDA761B8CC3BC1FB89E56B0ACC4335D624A0BB4046D64026DFBD42FC40D8EC",
+      "Path": "O:\\tmp\\n90F\\drivec\\W31\\SYSTEM\\VMM32.VXD"
+    }
+  ],
+  "probeHash": "B6E1616D784664C30E55120EFD7C72432EEE92EFE2ABC18810C7A6DE53784799"
+}

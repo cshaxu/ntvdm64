@@ -1,4 +1,16 @@
 @prefix@
+%macro pair_trace 1
+%ifdef PRIVATE_DRIVE_PAIR
+push ds
+push word trace_%1-data
+push word 0
+api 1,83
+cmp ax,-1
+je fatal
+push ax
+api 1,81
+%endif
+%endmacro
 %macro launch 1
 push ds
 push word pif_%1-data
@@ -26,16 +38,41 @@ call .schedule_settle
 api 2,60
 cmp ax,[window_%1-data]
 jne .focus_%1
+%ifidni %1,B
+pair_trace 5
+%else
+pair_trace 8
+%endif
 mov si,keys_%1-data
 call .schedule_type
+%ifidni %1,B
+pair_trace 6
+%else
+pair_trace 9
+%endif
 mov bx,run_%1-data
 call .wait_file
 %endmacro
+pair_trace 7
 launch A
+pair_trace 4
 launch B
+pair_trace 0
 mov bx,all_done-data
 call .wait_file
+pair_trace 1
 %macro close 1
+%ifdef PRIVATE_DRIVE_PAIR
+push word [window_%1-data]
+api 2,44
+push word [window_%1-data]
+api 2,45
+push word [window_%1-data]
+api 2,59
+call .schedule_settle
+mov si,exit_keys-data
+call .schedule_type
+%else
 push word [window_%1-data]
 push word 0x10
 push word 0
@@ -43,9 +80,12 @@ push word 0
 push word 0
 api 2,110
 call .schedule_settle
+%endif
 %endmacro
 close A
+pair_trace 2
 close B
+pair_trace 3
 jmp .done
 @helpers@
 .wait_file:
@@ -67,15 +107,32 @@ ret
 @tail@
 schedule_timer: dw 0
 schedule_message: times 18 db 0
+%ifdef PRIVATE_DRIVE_PAIR
+%ifndef PAIR_EXEC_PARENT
+%define PAIR_BATCH_KEYS
+%endif
+%endif
 %macro child_data 2
 pif_%1: db W31_INSTALL,'\ID',%str(%1),'.PIF',0
 title_%1: db 'Identity ',%str(%1),0
 run_%1: db W31_INSTALL,'\PATCH\',%str(%1),'.RUN',0
 window_%1: dw 0
+%ifdef PAIR_BATCH_KEYS
+keys_%1: dw %2,0x34be,0x3042,0x1e41,0x1454,0x1c0d,0 ; role.BAT
+%else
 keys_%1: dw %2,0x34be,0x2e43,0x184f,0x324d,0x1c0d,0
+%endif
 %endmacro
 child_data A,0x1e41
 child_data B,0x3042
 all_done: db W31_INSTALL,'\PATCH\ALL.DON',0
+%ifdef PRIVATE_DRIVE_PAIR
+exit_keys: dw 0x1245,0x2d58,0x1749,0x1454,0x1c0d,0
+%assign ti 0
+%rep 10
+trace_%[ti]: db W31_INSTALL,'\PATCH\PAIR',%str(ti),'.STP',0
+%assign ti ti+1
+%endrep
+%endif
 data_end:
 image_end:

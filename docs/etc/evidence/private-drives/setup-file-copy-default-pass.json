@@ -1,0 +1,474 @@
+{
+  "case": "build\\private-drives\\dos-0cb1462c5cf446008864b8ef895304ea",
+  "scope": "Original Setup file-copy and pre-reboot completion; not post-reboot installation",
+  "arguments": "/IS",
+  "smcSkipped": false,
+  "knownDialogsIgnored": [
+    "COM4",
+    "COM1",
+    "COM2"
+  ],
+  "dialogEvidence": [
+    "smc-dialog.log",
+    "smc-com4-ignore.log",
+    "next-dialog.log",
+    "com1-ignore.log",
+    "com2-dialog.log",
+    "com2-ignore.log"
+  ],
+  "package": "9204C074-B14A-45BC-8577-638C604D6C20",
+  "components": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "EC8D51AF0C02B4FB534C6460A1FE3A0BDDD4F1F9E705FE42D3DD589DFE44F7EB",
+      "Machine": 332,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "C1DFDF31A37A9DC5875255B3B6A86D1431D0BDFD436CC522BBB1C27CD4775741"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "CB1D1419CE487B82E33BF3C76CAF63D5105C8EFB7E24AF589AAA412B1640CDEB",
+      "Machine": 332,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "7299F0B7F2103253B89E8B28072B38770B563FEFF4044D3B898C094FF9543C8F"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "2F315FC0D8EDD9A99EA5364B0B6618E1F50E97A1C84BBA3A043B5E44F07C9C02",
+      "Machine": 332,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "199D05ED2EA6343DB8D4E8F7F1BF36695409326A9D0470DB00319E33DFFE95D6"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "957B5649AA71AAFED79B25616E35FDE05A9F95A37F61D8893BA104241411EBA4",
+      "Machine": 34404,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "CDAF4CFF55B02C2297A353FA7D7D01D17B7D335383D4B02DE44AEEB2F045AEFB"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "5C58A8C6EB8BCCDAAF63B931F7037854DBDF73BC6B4564B7E6BC2CE242A356AB",
+      "Machine": 34404,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "AA1B2C32716327DE620C404503830E9E92FEA7632C0AA325848D9781C92DB100"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "09DDD83979685141C254F5D281B439756E9E623DF826657095F1688E125E6D67",
+      "Machine": 34404,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "88DA31641EB4389EC01F753DE4D0B8CBD753E4BAC298BE3D5B18A2F9573774FB"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "3EFF5A2A5168DCC513666ABA6E813E3A0E797BF46467EE3D024940A097996D06",
+      "Machine": 332,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "ECE1743C5AA93A41658BCA08A120CA817842D7A4C541447A899FD7357352E0FA"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "32B08C67C0AE634B91799588F70C517C32335E930B2ED241E57F46131E69ED67",
+      "Machine": 34404,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "1B0279CD0F3D8738216FFADD24D0EE264F47C236AF9BE2E88C1EFCF4A35E3F6D"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "75BAEACC5EBD3C6447BABC83D2AEA7FDB85D736537578E288BA049E0ABEABCD2",
+      "Machine": 34404,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "01312CAB11A726488EAEBAB8BA24AB63637A5CDDE521ED12AFE611E79151A5B8"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "CD00C5E39C9044DAF7305E347E2A66FAEB98E2BA9A0D4C724F6C726859FD8A99",
+      "Machine": 332,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "818824751FE70E1A409E0D24CE556E19B6E6B94E5DC114BDE18A228477646CA1"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "9420E0D296E24B3F560708C1544663E4C2A4E15C6CED586517BC40A4D0E18C4A",
+      "Machine": 332,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "27E8114FDA3D09979F1DDC3B6C3D43CFE97DB974F5AE3DC195440E4B84C0319D"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "610BF30A2343144379721A8490059EF89418D8C5EA4630934925D4F6EF29F705",
+      "Machine": 332,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "DA3A9F094894992D6602987C22761F2D6CDDD354CDA87B19D014B5BA6407DD77"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "10DFC8FCDC0BA0A4E11FBF143F89BF85EBFB9C0B70DE4AB6EB4B85663BF7AB51",
+      "Machine": 34404,
+      "PackageId": "9204C074-B14A-45BC-8577-638C604D6C20",
+      "InputSha256": "6DB8F8DEFC33FCDBBFAA52514DFD3B0944D82BCFB42B77AEF5999DA7E40A159B"
+    }
+  ],
+  "verification": {
+    "case": "build\\private-drives\\dos-0cb1462c5cf446008864b8ef895304ea",
+    "fileCopyPassed": true,
+    "rootFilesRenamed": true,
+    "retainedFiles": 1137,
+    "windowsFiles": 854,
+    "windowsBytes": 67851041,
+    "windowsAddedFiles": 735,
+    "windowsChangedFiles": 48,
+    "windowsRetainedBaselineFiles": 71,
+    "media": [
+      {
+        "name": "DELTEMP.COM",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "DOSSETUP.BIN",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "EXTRACT.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "MINI.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "MINI1.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "PRECOPY1.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "PRECOPY2.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "README.TXT",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SAVE32.COM",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SCANDISK.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SCANDISK.PIF",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SCANPROG.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SERIAL.NO",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SETUP.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SETUP.TXT",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SMARTDRV.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SUHELPER.BIN",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WB16OFF.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_03.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_04.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_05.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_06.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_07.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_08.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_09.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_10.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_11.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_12.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_13.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_14.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_15.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_16.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_17.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_18.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_19.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_20.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_21.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_22.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_23.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_24.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_25.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_26.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_27.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WINSETUP.BIN",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "XMSMMGR.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      }
+    ],
+    "samples": [
+      {
+        "name": "format.com",
+        "originalCabExtractHash": "1949372E95D2AFE459E0C8C1314441A98B42306A4FA601C184E01ECA679983C3",
+        "installedHash": "1949372E95D2AFE459E0C8C1314441A98B42306A4FA601C184E01ECA679983C3",
+        "match": true
+      },
+      {
+        "name": "sys.com",
+        "originalCabExtractHash": "B83085838576D4E9AA038282F76FAA017AAE6EA01CF67677F62F2703514C5D9C",
+        "installedHash": "B83085838576D4E9AA038282F76FAA017AAE6EA01CF67677F62F2703514C5D9C",
+        "match": true
+      },
+      {
+        "name": "fdisk.exe",
+        "originalCabExtractHash": "F1771C203AA45F9CC6C8C414FC63B5C7460DE16622149ABB9035B3C8F90CE230",
+        "installedHash": "F1771C203AA45F9CC6C8C414FC63B5C7460DE16622149ABB9035B3C8F90CE230",
+        "match": true
+      },
+      {
+        "name": "attrib.exe",
+        "originalCabExtractHash": "AB889B72634E6A7BD2D68878D1D3F593ED38E301EFF64DF28CBD85FA34A8EEDD",
+        "installedHash": "AB889B72634E6A7BD2D68878D1D3F593ED38E301EFF64DF28CBD85FA34A8EEDD",
+        "match": true
+      },
+      {
+        "name": "edit.com",
+        "originalCabExtractHash": "BACC293D19346A2DBAF320845E6DAF71B08F2552518B8AAC478F80E08593C62A",
+        "installedHash": "BACC293D19346A2DBAF320845E6DAF71B08F2552518B8AAC478F80E08593C62A",
+        "match": true
+      },
+      {
+        "name": "regedit.exe",
+        "originalCabExtractHash": "ECA8AD1FF29AA3C5C82658E86A64A42DF735F9852C443B427AC08D5CD4D5DC4D",
+        "installedHash": "ECA8AD1FF29AA3C5C82658E86A64A42DF735F9852C443B427AC08D5CD4D5DC4D",
+        "match": true
+      },
+      {
+        "name": "command.com",
+        "originalCabExtractHash": "4F3104C0123B83C69B27D9D9E7CD95BB67056E8D4210B10906F90F2D8E37B25F",
+        "installedHash": "4F3104C0123B83C69B27D9D9E7CD95BB67056E8D4210B10906F90F2D8E37B25F",
+        "match": true
+      },
+      {
+        "name": "winboot.sys",
+        "originalCabExtractHash": "325695A4B4022A6FB373263D41E51F8CA0947F449DBA61741EAFAABC8AD34673",
+        "installedHash": "325695A4B4022A6FB373263D41E51F8CA0947F449DBA61741EAFAABC8AD34673",
+        "match": true
+      }
+    ],
+    "rootSystemFiles": [
+      {
+        "path": "COMMAND.COM",
+        "bytes": 93272,
+        "sha256": "4F3104C0123B83C69B27D9D9E7CD95BB67056E8D4210B10906F90F2D8E37B25F"
+      },
+      {
+        "path": "IO.SYS",
+        "bytes": 225046,
+        "sha256": "325695A4B4022A6FB373263D41E51F8CA0947F449DBA61741EAFAABC8AD34673"
+      },
+      {
+        "path": "MSDOS.SYS",
+        "bytes": 1638,
+        "sha256": "7A33459E6EE5E917E9DEF7D4C5DA315A00E91249455BE13D02EB683E4A807190"
+      }
+    ],
+    "setupLogSha256": "4D85BAA322DD1C3E70BF2B56E17001F9C4FCB483A2661404BBF7B8BFCD6C24CD",
+    "passed": true
+  },
+  "rebootPage": "end-check.before.png",
+  "rebootAttempted": false,
+  "observerNaturalExit": false,
+  "explicitStop": {
+    "observer": 5376,
+    "naturalExit": false,
+    "reason": "Default SMC retained; known COM4/1/2 Ignore; FileCopy=Passed, RootFilesRenamed=OK and restart page verified; full directory retained",
+    "time": "2026-12-03T12:43:12.0861388-08:00"
+  },
+  "installerDiskInterfaceRequests": 57,
+  "installerSectorFailures": 0,
+  "installerWrites": [
+    "tick=762399859 kind=0013 ax=0301 op=write lba=63 count=1 status=0 nodes=470 clusters=9168",
+    "tick=762399875 kind=0013 ax=0301 op=write lba=0 count=1 status=0 nodes=470 clusters=9168",
+    "tick=762399906 kind=0013 ax=0301 op=write lba=63 count=1 status=0 nodes=470 clusters=9168",
+    "tick=762399906 kind=0013 ax=0301 op=write lba=0 count=1 status=0 nodes=470 clusters=9168",
+    "tick=763275625 kind=0013 ax=0301 op=write lba=63 count=1 status=0 nodes=1247 clusters=18425",
+    "tick=763275656 kind=0013 ax=0301 op=write lba=0 count=1 status=0 nodes=1247 clusters=18425",
+    "tick=763275781 kind=0013 ax=0301 op=write lba=63 count=1 status=0 nodes=1247 clusters=18425",
+    "tick=763275812 kind=0013 ax=0301 op=write lba=0 count=1 status=0 nodes=1247 clusters=18425"
+  ],
+  "probeRequestsExcluded": 9,
+  "rawBoundaryDenials": 93,
+  "privateBootSha256": "5E306953C72B00E447852E7DAE7AB838309F9BECEACD6CE1A8EBF916FBFC21B2",
+  "privateBootMatchesFirstPass": true,
+  "firstWritePairReadBack": true,
+  "finalWritePairGuestReadbackObserved": false,
+  "sourceHashes": {
+    "src/compat/guest_files.c": "1B2D132AE1A707740C1A3D54338AD9BF5676EFF0558476CC4F890389985D646A",
+    "test/integration/private-drives/fat-addon.c": "3326CCA0E95095C48AFA4410E22E1D2D9F202716FDEA5B74B6C2B9D36FD1EA03",
+    "test/integration/private-drives/int13-addon.asm": "B24320DDA76D9083C8C614F35B9AEB31D3AC4580572D5062C10ABB47A95A613E",
+    "test/integration/private-drives/setup-observer.asm": "3603BED55FABB7DEA7CAC3B6215121827F1740335C364E3F99CCD75E2CD5950D",
+    "test/observation/setup_window_control.c": "4D62F45BE474427AAE69A923868922110EE24246AF9C934A54F01C5E796329FD"
+  },
+  "limitations": [
+    "ScanDisk bypass /IS remains; not a general FAT filesystem",
+    "Boot state reload on remount is not implemented",
+    "Arbitrary FAT/namespace mutation and allocation reclaim are not implemented",
+    "Post-reboot Win95 installation/boot not tested",
+    "Research runtime6 only; no shared publication or S3 closure"
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "case": "dos-f1055a4eac8e4750bfaed9ad1c5d621d",
+  "scope": "Final addon existing-installation guest startup, not a new first-stage install",
+  "identities": {
+    "FATADD.DLL": {
+      "built": "a9e24e4f8726e7c5ee6fcf8737ed825099eef07849a2249ef4b8fa4cf7335826",
+      "loaded_copy": "a9e24e4f8726e7c5ee6fcf8737ed825099eef07849a2249ef4b8fa4cf7335826"
+    },
+    "I13ADD.COM": {
+      "built": "eabda38cfb47b1476fa4f4cd9c65e1e4329489b43db0ac27aec0bc8f01405d91",
+      "loaded_copy": "eabda38cfb47b1476fa4f4cd9c65e1e4329489b43db0ac27aec0bc8f01405d91"
+    }
+  },
+  "desktop": "final-desktop.before.png",
+  "native_controls": "setup-addon-contract.json",
+  "guest_disk_trace": [
+    "tick=766495968 CODEPAGE ansi=1252 oem=437 fileapi-ansi=1",
+    "tick=766496000 INIT OK",
+    "tick=766496031 kind=0013 ax=0201 op=read lba=0 count=1 status=0 nodes=1201 clusters=18043",
+    "tick=766496062 kind=0013 ax=0201 op=read lba=63 count=1 status=0 nodes=1201 clusters=18043",
+    "tick=766496109 kind=0025 ax=0002 op=read lba=63 count=1 status=0 nodes=1201 clusters=18043",
+    "tick=766496140 kind=0013 ax=0201 op=read lba=1 count=1 status=1 nodes=1201 clusters=18043",
+    "tick=766496796 kind=0013 ax=0800 op=read lba=0 count=0 status=0 nodes=1201 clusters=18043",
+    "tick=766496828 kind=0013 ax=0201 op=read lba=0 count=1 status=0 nodes=1202 clusters=18043",
+    "tick=766496859 kind=0013 ax=0301 op=write lba=0 count=1 status=0 nodes=1202 clusters=18043",
+    "tick=766496875 kind=0013 ax=0201 op=read lba=0 count=1 status=0 nodes=1202 clusters=18043"
+  ],
+  "boot_bytes": 1024,
+  "boot_sha256": "9a3826c262b99710256e37a19cf9d27d95bf74df50241505c4c6a95706e494ca",
+  "all_drive_letters_mapped": true,
+  "known_dialogs_ignored": [
+    "COM1",
+    "COM2",
+    "COM4"
+  ],
+  "limits": [
+    "Not normal exit acceptance",
+    "Not BIOS boot or private boot-state remount",
+    "Not Full or publication acceptance"
+  ],
+  "cleanup": {
+    "stage_removed": true,
+    "observer_result": "timeout; not normal exit"
+  },
+  "source_sha256": "187ee82b367a14a52bab1645626c4d1008586deeb701868f7c896cab38ac2df0"
+}

@@ -20,6 +20,7 @@
 #include <memory.h>
 #include <nt_vdd.h>
 #include "compat/include/dem_restart_hint.h"
+#include "compat/include/guest_nt_path_bindings.h" /* DIVERGENCE(T486): resolve guest names before NT conversion. */
 #line 22
 
 extern BOOL IsFirstCall;

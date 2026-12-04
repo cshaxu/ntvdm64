@@ -11,6 +11,10 @@ extern void (*BIOS[])(void);
 #include "ntvdm-exe/command/include/command_launch.h"
 
 #include "ntvdm-exe/package_layout.h"
+#include "compat/include/guest_fs.h"
+#include "guest_fs_instances.h"
+#include "compat/include/console_file.h"
+#include "compat/include/system_root.h"
 #include "common/base_srv/base_rpc_client.h"
 #include "compat/include/console_io.h"
 #include "compat/include/base_capture_heap.h"
@@ -36,6 +40,7 @@ extern const mvdm_monitor_provider mvdm_original_monitor_provider;
 extern BOOL StreamIoSwitchOn;
 
 static session worker_session;
+static compat_guest_drives *worker_guest_drives;
 static ntvdm_dos_observer worker_observer;
 static BOOL worker_character_io;
 static BOOL worker_thread;
@@ -124,6 +129,10 @@ static int mvdm_standalone_worker_cleanup(int result)
             return ERROR_BUSY;
         worker_wow_attached=FALSE;
     }
+    {
+        DWORD error=ntvdm_guest_fs_instances_shutdown();
+        if(error)return (int)error;
+    }
     if (worker_memory) {
         mvdm_softpc_guest_memory_end(&worker_session);
         worker_memory=FALSE;
@@ -141,6 +150,10 @@ static int mvdm_standalone_worker_cleanup(int result)
             &dispose_reason, ntvdm_console_client_end)) return ERROR_BUSY;
     worker_session_initialized=FALSE;
     if (!opennt_base_capture_heap_end()) return ERROR_BUSY;
+    compat_guest_fs_bind(NULL);
+    compat_guest_fs_open_provider(NULL);
+    compat_guest_drives_close(worker_guest_drives);
+    worker_guest_drives=NULL;
     worker_started=FALSE;
     return result;
 }
@@ -176,7 +189,24 @@ static DWORD mvdm_standalone_worker_begin(void)
         error=GetLastError(); goto fail;
     }
     worker_shadow_registry=TRUE;
+    /* Connect installs the exit watch before fallible mapping initialization.
+     * No process-wide drive or host current-directory state is changed. */
     error=NtvdmBaseConnectExecution(INFINITE);
+    if(!error){
+        PWSTR ini=HeapAlloc(GetProcessHeap(),0,32768u*sizeof(WCHAR));
+        if(!ini)error=ERROR_NOT_ENOUGH_MEMORY;
+        else {
+            error=compat_product_path_w(L"ntvdm64.ini",ini,32768);
+            if(!error)error=compat_guest_drives_open(ini,&worker_guest_drives);
+            HeapFree(GetProcessHeap(),0,ini);
+        }
+        if(!error){
+            compat_guest_fs_open_provider(MvdmCreateFileW);
+            compat_guest_fs_bind(worker_guest_drives);
+            if(worker_guest_drives)
+                error=ntvdm_guest_fs_instances_begin(worker_guest_drives);
+        }
+    }
     if (error!=ERROR_SUCCESS) goto fail;
     /* Classify only the original startup switch; no guest/global WOW state
      * is changed before original initialization. Retain controls first. */

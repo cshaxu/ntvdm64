@@ -24,7 +24,8 @@ BOOL ntvdm_command_initialize(void)
         cmdXformEnvironment,
         mvdm_guest_location_acquire_vm, mvdm_guest_location_release,
         dem_command_directory_instance,
-        RtlNtStatusToDosError
+        RtlNtStatusToDosError,
+        mvdm_command_native_child_prepare_launch
     };
     return compat_command_install(&services);
 }

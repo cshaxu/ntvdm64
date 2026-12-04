@@ -10,5 +10,13 @@
  * on failure both outputs are empty. No process, guest or scheduling state changes. */
 DWORD ntvdm_command_prepare_text(const char *command, const char *environment,
     PANSI_STRING command_out, PANSI_STRING environment_out);
+/* CPU-thread snapshot using the selected filesystem context. NULL input uses
+ * its current directory; without mappings NULL leaves the zeroed output empty.
+ * Caller initializes output to zero and releases it with RtlFreeAnsiString. */
+DWORD ntvdm_command_prepare_directory(const char *,PANSI_STRING);
 
+/* Direct-image branch only; OEM command/environment are captured and bounded.
+ * CPU selection, original argument tail preserved. Empty output means no map.
+ * Caller frees nonempty output with RtlFreeAnsiString. */
+DWORD ntvdm_command_prepare_image(const char *,const char *,PANSI_STRING);
 #endif

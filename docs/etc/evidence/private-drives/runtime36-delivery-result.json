@@ -1,0 +1,606 @@
+{
+  "full": {
+    "package": "EA526CBE-71AC-49A1-B8BF-7534C6FD66F4",
+    "base": "67ff9c46f702584ab885dde7299fe6f85cdfafd5",
+    "checkedUtc": "2026-12-03T06:43:16.31682Z",
+    "fullPassed": true,
+    "requiredGates": 33,
+    "passedGates": 33,
+    "gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 2242,
+        "CleanupMs": 530,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win30-enhanced",
+        "ElapsedMs": 101595,
+        "CleanupMs": 537,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 64988,
+        "CleanupMs": 607,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 105318,
+        "CleanupMs": 531,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 148204,
+        "CleanupMs": 448,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 58554,
+        "CleanupMs": 575,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 184336,
+        "CleanupMs": 480,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-wav",
+        "ElapsedMs": 108569,
+        "CleanupMs": 455,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-midi",
+        "ElapsedMs": 112866,
+        "CleanupMs": 465,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-wav",
+        "ElapsedMs": 156536,
+        "CleanupMs": 457,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-midi",
+        "ElapsedMs": 131887,
+        "CleanupMs": 509,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 30890,
+        "CleanupMs": 511,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 29800,
+        "CleanupMs": 438,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 19853,
+        "CleanupMs": 471,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 18420,
+        "CleanupMs": 505,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 24493,
+        "CleanupMs": 507,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 724,
+        "CleanupMs": 500,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 68102,
+        "CleanupMs": 518,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 46452,
+        "CleanupMs": 465,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 43828,
+        "CleanupMs": 525,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 16182,
+        "CleanupMs": 560,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 12109,
+        "CleanupMs": 569,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 2042,
+        "CleanupMs": 555,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12927,
+        "CleanupMs": 544,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 39009,
+        "CleanupMs": 508,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 40295,
+        "CleanupMs": 561,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 5151,
+        "CleanupMs": 566,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7730,
+        "CleanupMs": 555,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 10578,
+        "CleanupMs": 498,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 4465,
+        "CleanupMs": 453,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7567,
+        "CleanupMs": 482,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 7514,
+        "CleanupMs": 468,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 22127,
+        "CleanupMs": 561,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ],
+    "processId": 33296,
+    "processExited": true,
+    "runnerExit": 0,
+    "componentsVerified": 13,
+    "productionSourceUnchanged": false,
+    "documentationChanges": [
+      {
+        "path": "src/mvdm-host/README.md",
+        "before": "6fb717b0e5528841db5b5d85f406f29a92a76719f03e35661511a08a3460bc7c",
+        "after": "485406B7B1FCE7BDC3F9EE9B7199E4506FD066323B54A3CDFB5151D7902B9BC8"
+      }
+    ],
+    "sharedPublication": false,
+    "committed": true
+  },
+  "mapping": {
+    "package": "EA526CBE-71AC-49A1-B8BF-7534C6FD66F4",
+    "receipts": {
+      "dos-controls": [
+        {
+          "passed": true,
+          "evidence": [
+            "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-de453865b660451db2ed58105252a324"
+          ],
+          "case": "mapped"
+        },
+        {
+          "passed": true,
+          "evidence": [
+            "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-8012e6791a584b23aaf9650c9ff735ee"
+          ],
+          "case": "nomap"
+        },
+        {
+          "passed": true,
+          "evidence": [
+            "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-3a7ec136e08d4b58b942ddbc0ba76103"
+          ],
+          "case": "invalid"
+        }
+      ],
+      "interface-controls": [
+        {
+          "passed": true,
+          "evidence": [
+            "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-413fdbf8eea9489bb877558575c7e67f"
+          ],
+          "case": "lfn-path"
+        },
+        {
+          "passed": true,
+          "evidence": [
+            "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-832b9e0f24424a87ac639ccc80102f17"
+          ],
+          "case": "lfn-files"
+        },
+        {
+          "passed": true,
+          "evidence": [
+            "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-6f4faa43a27349a8994c4e06bd898f14"
+          ],
+          "case": "added-drive"
+        },
+        {
+          "passed": true,
+          "evidence": [
+            "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-1bb7b4e8655440b3b37bbed350fd6477"
+          ],
+          "case": "subst"
+        },
+        {
+          "passed": true,
+          "evidence": [
+            "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\win31-c18e61949f97484ea5197746dc37fdfe"
+          ],
+          "case": "win31-mapped"
+        }
+      ],
+      "vm-pair-controls": [
+        {
+          "first": "A",
+          "passed": true,
+          "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\win31-bf027ab8f5ed4bb28586f51ca859e2f4"
+        },
+        {
+          "first": "B",
+          "passed": true,
+          "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\win31-ccc08d5da2614a499ad49beca155b720"
+        }
+      ],
+      "lifecycle-controls": [
+        {
+          "passed": true,
+          "evidence": "build/private-drives/base36-worker-pair",
+          "case": "worker-pair"
+        },
+        {
+          "passed": true,
+          "evidence": [
+            "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-8522cd63b0654138ac8c69436c896308"
+          ],
+          "case": "cancel"
+        },
+        {
+          "passed": true,
+          "evidence": [
+            "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-aaff74bd2edc4ec9a0e6779049f5d4de"
+          ],
+          "case": "force-kill"
+        }
+      ],
+      "native-control": {
+        "passed": true,
+        "evidence": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-a867a9fa5b81482680769a7d369feca2",
+        "case": "native-launch"
+      },
+      "win95": {
+        "noMapping": false,
+        "matrixExit": 0,
+        "knownExitOne": true,
+        "normalExit": false,
+        "passed": true,
+        "guestFile": true
+      }
+    },
+    "runtimeIdentity": "13 unchanged",
+    "productionSourceIdentity": "unchanged",
+    "documentationOnlyChanges": [
+      {
+        "path": "src/mvdm-host/README.md",
+        "before": "6fb717b0e5528841db5b5d85f406f29a92a76719f03e35661511a08a3460bc7c",
+        "after": "485406b7b1fce7bdc3f9ee9b7199e4506fd066323b54a3cdfb5151d7902b9bc8"
+      }
+    ],
+    "full": "33/33 passed; see full receipt"
+  },
+  "mirror": {
+    "base": "67ff9c46f702584ab885dde7299fe6f85cdfafd5",
+    "beforeEvidence": "docs/etc/evidence/sb-pcm-boundary-result.json",
+    "afterEvidence": "build/private-drives/mirror-inventory36/summary.json",
+    "before": {
+      "files": 1355,
+      "byteIdentical": 816,
+      "nonerrorIdentical": 1114,
+      "different": 241,
+      "points": 2018,
+      "lines": 35003
+    },
+    "after": {
+      "files": 1355,
+      "byteIdentical": 815,
+      "nonerrorIdentical": 1113,
+      "different": 242,
+      "points": 2030,
+      "lines": 35031
+    },
+    "delta": {
+      "files": 0,
+      "byteIdentical": -1,
+      "nonerrorIdentical": -1,
+      "different": 1,
+      "points": 12,
+      "lines": 28
+    },
+    "verifiedCurrentHashes": 3101,
+    "guestByteIdentical": 1746,
+    "unresolvedMasks": 0,
+    "scope": "Lexical mirror census, not blanket semantic approval"
+  },
+  "publication": {
+    "package": "EA526CBE-71AC-49A1-B8BF-7534C6FD66F4",
+    "publishedUtc": "2026-12-03T06:43:35.8490875Z",
+    "scope": "Independent worktree only",
+    "releaseRoot": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\assets\\release",
+    "runtimeRoot": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\runtime36",
+    "components": 13,
+    "testedManifestMatches": true,
+    "backup": "release-before-delivery",
+    "sharedInstallationChanged": false,
+    "order": "Runtime staged before Full; independent release assets synchronized after Full; no claim of prescribed pre-Full dual-publication order"
+  },
+  "status": "Owner approved same-package evidence and formal T486 S1 closure; implementation 9a1a8e8ad pushed",
+  "postTestFormatting": {
+    "path": "src/compat/application_search.c",
+    "before": "20F0B443E2E13A5B9DECC7DF67CAD696651DE675B10AF1F07466098C12AD0C6E",
+    "after": "2CB5E664AE8EE5EF75C74B53B05E46CE851490DAF411E62F7F101C01B0DEDD4B",
+    "change": "Remove one empty line after final closing brace; all preceding source bytes unchanged",
+    "affectedGateAnalysis": "No tokens, directives, strings or line numbers of code change; tested binary remains valid",
+    "historicalPatchCheck": "Raw retained unified patches contain space-prefixed empty context lines; preserve bytes and exclude only those two evidence patches from whitespace check"
+  },
+  "deliveryCommit": "9a1a8e8ad",
+  "deliveryBranch": "origin/codex/private-drive-mapping",
+  "closureApproval": {
+    "ownerText": "接受同一包的验证证据并收口",
+    "scope": "Explicit post-Full release synchronization order deviation; same 13 component hashes, Full33/33, independent branch only"
+  }
+}

@@ -1,0 +1,412 @@
+{
+  "fileCopyPassed": true,
+  "rebootPageObserved": true,
+  "boot": {
+    "readbackAfterFirstPair": true,
+    "bpbPreserved": true,
+    "changedBytes": 652,
+    "sha256": "5E306953C72B00E447852E7DAE7AB838309F9BECEACD6CE1A8EBF916FBFC21B2",
+    "finalPairGuestReadbackNotObserved": true,
+    "partitionPreserved": true,
+    "mbrSignature": true,
+    "installerWrites": 8,
+    "bytes": 1024,
+    "path": "build/private-drives/dos-d42361a8c2d64dc39467282adb64a6cd/fat-vdd.log.boot",
+    "vbrSignature": true,
+    "writtenDiskLbas": [
+      63,
+      0,
+      63,
+      0,
+      63,
+      0,
+      63,
+      0
+    ],
+    "preCopyWrites": 4,
+    "completionWrites": 4
+  },
+  "installedWindowsFiles": 854,
+  "installedWindowsBytes": 67851041.0,
+  "package": "9204C074-B14A-45BC-8577-638C604D6C20",
+  "rebootAttempted": false,
+  "setupArguments": "/IS /P s=DetectSMC",
+  "rootFilesRenamed": true,
+  "case": "build/private-drives/dos-d42361a8c2d64dc39467282adb64a6cd",
+  "serial": "111-1111111",
+  "limitations": [
+    "SMC skip proved unnecessary by default detection and full copy repeat",
+    "Only /IS tested; no ScanDisk acceptance",
+    "Post-reboot installation and boot not tested",
+    "FAT mutation, shrink/delete coherence and remount boot restore remain incomplete"
+  ],
+  "setupLogHash": "79C551BB6892080F6A0D98755752FF1364451B577A4EDE3A3F8C6FE5B0180535",
+  "stillRunning": false,
+  "fileSamples": [
+    {
+      "extractExit": 0,
+      "bytes": 40215,
+      "sourceCab": "O:/assets/mswindos/pwin95/WIN95_03.CAB",
+      "name": "format.com",
+      "installedHash": "1949372E95D2AFE459E0C8C1314441A98B42306A4FA601C184E01ECA679983C3",
+      "sourceHash": "1949372E95D2AFE459E0C8C1314441A98B42306A4FA601C184E01ECA679983C3",
+      "match": true
+    },
+    {
+      "extractExit": 0,
+      "bytes": 13415,
+      "sourceCab": "O:/assets/mswindos/pwin95/WIN95_03.CAB",
+      "name": "sys.com",
+      "installedHash": "B83085838576D4E9AA038282F76FAA017AAE6EA01CF67677F62F2703514C5D9C",
+      "sourceHash": "B83085838576D4E9AA038282F76FAA017AAE6EA01CF67677F62F2703514C5D9C",
+      "match": true
+    },
+    {
+      "extractExit": 0,
+      "bytes": 59384,
+      "sourceCab": "O:/assets/mswindos/pwin95/WIN95_03.CAB",
+      "name": "fdisk.exe",
+      "installedHash": "F1771C203AA45F9CC6C8C414FC63B5C7460DE16622149ABB9035B3C8F90CE230",
+      "sourceHash": "F1771C203AA45F9CC6C8C414FC63B5C7460DE16622149ABB9035B3C8F90CE230",
+      "match": true
+    },
+    {
+      "extractExit": 0,
+      "bytes": 15252,
+      "sourceCab": "O:/assets/mswindos/pwin95/WIN95_03.CAB",
+      "name": "attrib.exe",
+      "installedHash": "AB889B72634E6A7BD2D68878D1D3F593ED38E301EFF64DF28CBD85FA34A8EEDD",
+      "sourceHash": "AB889B72634E6A7BD2D68878D1D3F593ED38E301EFF64DF28CBD85FA34A8EEDD",
+      "match": true
+    },
+    {
+      "extractExit": 0,
+      "bytes": 72158,
+      "sourceCab": "O:/assets/mswindos/pwin95/WIN95_03.CAB",
+      "name": "edit.com",
+      "installedHash": "BACC293D19346A2DBAF320845E6DAF71B08F2552518B8AAC478F80E08593C62A",
+      "sourceHash": "BACC293D19346A2DBAF320845E6DAF71B08F2552518B8AAC478F80E08593C62A",
+      "match": true
+    },
+    {
+      "extractExit": 0,
+      "bytes": 120832,
+      "sourceCab": "O:/assets/mswindos/pwin95/WIN95_03.CAB",
+      "name": "regedit.exe",
+      "installedHash": "ECA8AD1FF29AA3C5C82658E86A64A42DF735F9852C443B427AC08D5CD4D5DC4D",
+      "sourceHash": "ECA8AD1FF29AA3C5C82658E86A64A42DF735F9852C443B427AC08D5CD4D5DC4D",
+      "match": true
+    }
+  ],
+  "retainedEntireDirectoryFiles": 1137,
+  "defaultDetectionControl": {
+    "action": "Read original dialog text, then explicit Ignore",
+    "case": "build/private-drives/dos-0cb1462c5cf446008864b8ef895304ea",
+    "smcRetained": true,
+    "dialogs": [
+      "COM4",
+      "COM1",
+      "COM2"
+    ],
+    "fileCopyStillRunning": false,
+    "devicesDetected": 20,
+    "arguments": "/IS",
+    "fileCopyPassed": true,
+    "receipt": "setup-file-copy-default-pass.json"
+  },
+  "retainedVerification": {
+    "case": "build\\private-drives\\dos-d42361a8c2d64dc39467282adb64a6cd",
+    "fileCopyPassed": true,
+    "rootFilesRenamed": true,
+    "retainedFiles": 1137,
+    "windowsFiles": 854,
+    "windowsBytes": 67851041,
+    "windowsAddedFiles": 735,
+    "windowsChangedFiles": 48,
+    "windowsRetainedBaselineFiles": 71,
+    "media": [
+      {
+        "name": "DELTEMP.COM",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "DOSSETUP.BIN",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "EXTRACT.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "MINI.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "MINI1.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "PRECOPY1.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "PRECOPY2.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "README.TXT",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SAVE32.COM",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SCANDISK.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SCANDISK.PIF",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SCANPROG.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SERIAL.NO",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SETUP.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SETUP.TXT",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SMARTDRV.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "SUHELPER.BIN",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WB16OFF.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_03.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_04.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_05.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_06.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_07.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_08.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_09.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_10.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_11.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_12.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_13.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_14.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_15.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_16.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_17.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_18.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_19.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_20.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_21.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_22.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_23.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_24.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_25.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_26.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WIN95_27.CAB",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "WINSETUP.BIN",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      },
+      {
+        "name": "XMSMMGR.EXE",
+        "originalUnchanged": true,
+        "retainedUnchanged": true
+      }
+    ],
+    "samples": [
+      {
+        "name": "format.com",
+        "originalCabExtractHash": "1949372E95D2AFE459E0C8C1314441A98B42306A4FA601C184E01ECA679983C3",
+        "installedHash": "1949372E95D2AFE459E0C8C1314441A98B42306A4FA601C184E01ECA679983C3",
+        "match": true
+      },
+      {
+        "name": "sys.com",
+        "originalCabExtractHash": "B83085838576D4E9AA038282F76FAA017AAE6EA01CF67677F62F2703514C5D9C",
+        "installedHash": "B83085838576D4E9AA038282F76FAA017AAE6EA01CF67677F62F2703514C5D9C",
+        "match": true
+      },
+      {
+        "name": "fdisk.exe",
+        "originalCabExtractHash": "F1771C203AA45F9CC6C8C414FC63B5C7460DE16622149ABB9035B3C8F90CE230",
+        "installedHash": "F1771C203AA45F9CC6C8C414FC63B5C7460DE16622149ABB9035B3C8F90CE230",
+        "match": true
+      },
+      {
+        "name": "attrib.exe",
+        "originalCabExtractHash": "AB889B72634E6A7BD2D68878D1D3F593ED38E301EFF64DF28CBD85FA34A8EEDD",
+        "installedHash": "AB889B72634E6A7BD2D68878D1D3F593ED38E301EFF64DF28CBD85FA34A8EEDD",
+        "match": true
+      },
+      {
+        "name": "edit.com",
+        "originalCabExtractHash": "BACC293D19346A2DBAF320845E6DAF71B08F2552518B8AAC478F80E08593C62A",
+        "installedHash": "BACC293D19346A2DBAF320845E6DAF71B08F2552518B8AAC478F80E08593C62A",
+        "match": true
+      },
+      {
+        "name": "regedit.exe",
+        "originalCabExtractHash": "ECA8AD1FF29AA3C5C82658E86A64A42DF735F9852C443B427AC08D5CD4D5DC4D",
+        "installedHash": "ECA8AD1FF29AA3C5C82658E86A64A42DF735F9852C443B427AC08D5CD4D5DC4D",
+        "match": true
+      }
+    ],
+    "rootSystemFiles": [
+      {
+        "path": "COMMAND.COM",
+        "bytes": 93272,
+        "sha256": "4F3104C0123B83C69B27D9D9E7CD95BB67056E8D4210B10906F90F2D8E37B25F"
+      },
+      {
+        "path": "IO.SYS",
+        "bytes": 225046,
+        "sha256": "325695A4B4022A6FB373263D41E51F8CA0947F449DBA61741EAFAABC8AD34673"
+      },
+      {
+        "path": "MSDOS.SYS",
+        "bytes": 1638,
+        "sha256": "7A33459E6EE5E917E9DEF7D4C5DA315A00E91249455BE13D02EB683E4A807190"
+      }
+    ],
+    "setupLogSha256": "79C551BB6892080F6A0D98755752FF1364451B577A4EDE3A3F8C6FE5B0180535",
+    "passed": true
+  }
+}

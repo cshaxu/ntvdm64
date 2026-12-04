@@ -10,6 +10,7 @@
 #include <windows.h>
 #include <oemuni.h>
 #include "oem.h"
+#include "compat/include/guest_oem_bindings.h" /* DIVERGENCE(T486): common guest filesystem binding. */
 
 
 
@@ -81,6 +82,8 @@ Routine Description:
     NTSTATUS Status;
     HANDLE   hFile;
     DWORD    dw;
+
+    if (compat_guest_fs_active()) return compat_guest_file_create_oem(lpFileName, dwDesiredAccess, dwShareMode, lpSecurityAttributes, dwCreationDisposition, dwFlagsAndAttributes, hTemplateFile); /* DIVERGENCE(T486): guest context, not host PEB paths. */
 
     Unicode = &NtCurrentTeb()->StaticUnicodeString;
     InitOemString(&OemString,lpFileName);
@@ -522,6 +525,8 @@ Routine Description:
     PWSTR FilePart;
     PWSTR *FilePartPtr;
 
+    if (compat_guest_fs_active()) return compat_fs_GetFullPathNameOem(lpFileName, nBufferLength, lpBuffer, lpFilePart); /* DIVERGENCE(T486): guest context, not host PEB paths. */
+
     if ( ARGUMENT_PRESENT(lpFilePart) ) {
         FilePartPtr = &FilePart;
         }
@@ -632,6 +637,8 @@ Routine Description:
     NTSTATUS Status;
     DWORD ReturnValue;
 
+    if (compat_guest_fs_active()) return compat_fs_GetCurrentDirectoryOem(nBufferLength, lpBuffer); /* DIVERGENCE(T486): guest context, not host PEB paths. */
+
     Unicode = &NtCurrentTeb()->StaticUnicodeString;
     Unicode->Length = (USHORT)RtlGetCurrentDirectory_U(
                                     Unicode->MaximumLength,
@@ -688,6 +695,8 @@ Routine Description:
     PUNICODE_STRING Unicode;
     OEM_STRING OemString;
     NTSTATUS Status;
+
+    if (compat_guest_fs_active()) return compat_fs_SetCurrentDirectoryOem(lpPathName); /* DIVERGENCE(T486): guest context, not host PEB paths. */
 
     Unicode = &NtCurrentTeb()->StaticUnicodeString;
     InitOemString(&OemString,lpPathName);

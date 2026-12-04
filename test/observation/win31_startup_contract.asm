@@ -569,10 +569,29 @@ api 1,81                         ; _lclose
 %ifdef W31_EDITOR_ACTIONS
 %include W31_EDITOR_ACTIONS
 %endif
+%ifdef W31_EXIT_RETURN_TRACE
+call write_exit_result
+%ifdef W31_EXIT_WAIT_TRACE
+.await_exit_observer:
+api 1,29
+push ds
+push word exit_release_name-data
+push word 0
+api 1,85
+cmp ax,-1
+je .await_exit_observer
+push ax
+api 1,81
+%endif
+%endif
 push word 0                      ; DWORD reserved
 push word 0
 push word 0                      ; UINT return code
 api 2,7                          ; ExitWindows
+%ifdef W31_EXIT_RETURN_TRACE
+mov [exit_return_code-data],ax
+call write_exit_result
+%endif
 mov ax,0x4c00
 int 0x21
 fatal:
@@ -580,6 +599,24 @@ mov ax,0x4c01
 int 0x21
 %ifdef W31_EDITOR_ROUTINES
 %include W31_EDITOR_ROUTINES
+%endif
+%ifdef W31_EXIT_RETURN_TRACE
+write_exit_result:
+push ds
+push word exit_return_name-data
+push word 0
+api 1,83
+cmp ax,-1
+je fatal
+mov [file-data],ax
+push ax
+push ds
+push word exit_return_code-data
+push word 2
+api 1,86
+push word [file-data]
+api 1,81
+ret
 %endif
 code_end:
 dw calls
@@ -601,6 +638,13 @@ class_name: db 'Progman',0
 ; Runner replaces these fixed-width fields with paths in its owned copy.
 boot_name: db '@W31_BOOT_PATH@',0
 times 128-($-boot_name) db 0
+%ifdef W31_EXIT_RETURN_TRACE
+exit_return_code: dw 0xffff
+%ifdef W31_EXIT_WAIT_TRACE
+exit_release_name: db W31_INSTALL,'\PATCH\EXITGO.BIN',0
+%endif
+exit_return_name: db W31_INSTALL,'\PATCH\EXITRET.BIN',0
+%endif
 ready_name: db '@W31_READY_PATH@',0
 times 128-($-ready_name) db 0
 %ifdef W31_PROMPT_CHECK

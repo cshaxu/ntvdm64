@@ -27,13 +27,15 @@ BOOL opennt_command_create_process_a(
     }
     request.host = compat_host_context_current();
     request.application = application_name;
-    request.command = command_line;
+    request.command = mvdm_command_native_child_host_command();
+    if (!request.command) request.command = command_line;
     request.process_attributes = process_attributes;
     request.thread_attributes = thread_attributes;
     request.inherit = inherit_handles;
     request.flags = creation_flags;
     request.environment = environment;
-    request.directory = current_directory;
+    request.directory = mvdm_command_native_child_directory();
+    if (!request.directory) request.directory = current_directory;
     request.startup = opennt_command_child_startup(startup_info, &local_startup);
     request.process = process_information;
     if (!application_name && command_line && *command_line)

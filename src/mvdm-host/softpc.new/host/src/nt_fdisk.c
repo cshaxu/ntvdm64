@@ -36,6 +36,8 @@
 #include "nt_uis.h"
 #include "nt_reset.h"
 #include "nt_fdisk.h"
+/* DIVERGENCE MVDM-HOST-DIV-912: shared mapped-volume policy. */
+#include "compat/include/guest_fs.h"
 
 /********************************************************/
 /*
@@ -282,6 +284,9 @@ BOOL nt_fdisk_init(BYTE drive, PBPB bpb, PDISK_GEOMETRY disk_geometry)
     FILE_ALIGNMENT_INFORMATION align_info;
     CHAR   dos_device_name[] = "\\\\.\\?:";
     CHAR nt_device_name[] = "\\DosDevices\\?:";
+
+    /* DIVERGENCE MVDM-HOST-DIV-912: deny raw mapped-volume access, including cached handles. */
+    if (!compat_guest_fs_raw_disk_allowed(drive)) return FALSE;
 
     nt_device_name[12] =
     dos_device_name[4] = drive + 'A';
@@ -586,6 +591,9 @@ BOOL get_fdisk_handle(PFDISKDATA fdisk_data, USHORT pdb, BOOL auto_lock)
         ((auto_lock && !fdisk_data->auto_locked) || fdisk_data->owner_pdb != pdb))
 
          close_fdisk(fdisk_data);
+
+    /* DIVERGENCE MVDM-HOST-DIV-912: deny raw mapped-volume access, including cached handles. */
+    if (!compat_guest_fs_raw_disk_allowed((unsigned)(fdisk_data->drive_letter - 'A'))) return FALSE;
 
     share_access = (auto_lock) ? FILE_SHARE_READ :
                                  FILE_SHARE_READ | FILE_SHARE_WRITE;

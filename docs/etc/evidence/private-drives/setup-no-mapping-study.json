@@ -1,0 +1,43 @@
+{
+  "question": "Can current Win95 Setup complete with no configured directory mappings while preserving host C?",
+  "scope": "Read-only source/volume inspection plus native no-map routing control; original Setup not launched against host drives",
+  "host_c_filesystem": "NTFS",
+  "routing_control": {
+    "exit": 0,
+    "log": "no_map=1 raw_C_allowed=1 calls=1 access=40000000 creation=2 error=5 path=C:\\N64_INSTALL_BOUNDARY.TXT native_file_calls=0",
+    "source_sha256": "b3d2522f27207c22df0ab5e1a779293a21687042b140f81566defffe88abf6ee",
+    "real_file_opens": 0,
+    "method": "Registered rejecting file-open provider; no mapping context; query raw-drive policy only"
+  },
+  "source_findings": [
+    {
+      "file": "src/compat/guest_fs.c",
+      "finding": "Absent context preserves native path behavior; raw access policy rejects mapped letters, not unconfigured letters"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/src/nt_fdisk.c",
+      "finding": "nt_fdisk_init requires FSCTL_QUERY_FAT_BPB; failed query closes handle and returns FALSE"
+    },
+    {
+      "file": "test/integration/private-drives/int13-addon.asm",
+      "finding": "Current TSR selects BIOS disk80 and DOS drive2 only"
+    },
+    {
+      "file": "test/integration/private-drives/fat-addon.c",
+      "finding": "Current fixture synthesizes FAT from one owned directory; does not intercept ordinary file opens or provide arbitrary-volume mounting"
+    },
+    {
+      "file": "test/integration/private-drives/run-dos.ps1",
+      "finding": "Setup requires IsolateRawDisks; NoMapping plus IsolateRawDisks explicitly rejected"
+    }
+  ],
+  "conclusion": "Current no-map NTFS/native configuration is not a validated safe installation path. Native file compatibility does not provide the FAT/boot interfaces required by this installer. Merely choosing another destination directory does not establish boot/system-drive isolation.",
+  "next_valid_experiment": "Run ntvdm64 without Drives configuration inside a disposable Windows host VM whose C disk is a private copy/image. Record original installer disk and file operations, compare addon/no-addon. This is a proposed experiment, not an executed result.",
+  "limits": [
+    "No full no-map installer run",
+    "No exact no-map failure dialog or installation exit code established",
+    "NTFS backend conclusion is source-based; mapping-on SU0013 evidence is not claimed as a no-map run",
+    "No production or original guest binary change",
+    "All work remains local; no remote activity"
+  ]
+}

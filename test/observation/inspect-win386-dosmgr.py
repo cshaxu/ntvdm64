@@ -4,7 +4,7 @@ p = argparse.ArgumentParser()
 p.add_argument('--image', required=True)
 p.add_argument('--output', required=True)
 p.add_argument('--ndisasm', required=True)
-p.add_argument('--module', choices=('DOSMGR', 'VKD', 'VMD'), default='DOSMGR')
+p.add_argument('--module', choices=('DOSMGR', 'VKD', 'VMD', 'WIN386'), default='DOSMGR')
 a = p.parse_args()
 out = pathlib.Path(a.output).resolve()
 repo = pathlib.Path(__file__).resolve().parents[2]

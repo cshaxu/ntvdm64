@@ -343,6 +343,18 @@ mov word [grid_stage], 20
 %endif
 %ifdef PRODUCTION_COMSPEC_ONLY
 cmp eax, 0x5432002b
+%elifdef NESTED_MAP_DIRECT
+%ifdef NESTED_MAP_MISSING
+cmp eax, 0x54320033
+%else
+cmp byte [role], 'A'
+jne %%nested_b
+cmp eax, 0x54320025
+jmp %%nested_checked
+%%nested_b:
+cmp eax, 0x54320026
+%%nested_checked:
+%endif
 %else
 cmp eax, 0x54320000
 %endif
@@ -709,7 +721,37 @@ inc word [continuation_errors]
 %endmacro
 %ifndef PRODUCTION_COMSPEC_ONLY
 continuation_case 8
+%ifdef GUEST_RESUME_ORDER
+; Publish only after the macro checks the returned CPU frame and exit code.
+cmp word [continuation_errors], 0
+jne .resume_ack_done
+mov dx, resume_ack
+xor cx, cx
+mov ah, 0x3c
+int 0x21
+jc .resume_ack_failed
+mov bx, ax
+mov dx, role
+mov cx, 1
+mov ah, 0x40
+int 0x21
+jc .resume_ack_close_failed
+cmp ax, 1
+jne .resume_ack_close_failed
+mov ah, 0x3e
+int 0x21
+jnc .resume_ack_done
+jmp .resume_ack_failed
+.resume_ack_close_failed:
+mov ah, 0x3e
+int 0x21
+.resume_ack_failed:
+inc word [continuation_errors]
+.resume_ack_done:
+%endif
+%ifndef DIRECT_IMAGE_ONLY
 continuation_case 8, 1
+%endif
 %endif
 %ifndef PRODUCTION_NATIVE_ONLY
 continuation_case 10
@@ -1413,6 +1455,10 @@ times 128-($-test_directory) db 0
 peer_identity: times 12 db 0
 peer_tick: dw 0
 role: db '@VM_ROLE@',0
+%ifdef GUEST_RESUME_ORDER
+resume_ack: db '@VM_RESUME_ACK@',0
+times 128-($-resume_ack) db 0
+%endif
 before_sp: dw 0
 callback_flags: dw 0
 output: db '@VM_IDENTITY_RESULT@',0

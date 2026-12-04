@@ -12,6 +12,7 @@
 #include <softpc.h>
 #include <mvdm.h>
 #include <ctype.h>
+#include "compat/include/guest_file_bindings_a.h" /* DIVERGENCE(T486): guest-visible temporary and redirected files. */
 
 #define CMDREDIR_DEBUG  1
 

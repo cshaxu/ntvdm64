@@ -1,0 +1,98 @@
+{
+  "case": "dos-b3ec62676c7940658619cd7caa2c9ec7",
+  "runtime": "9204C074-B14A-45BC-8577-638C604D6C20",
+  "init_effects": {
+    "status_words": [
+      0,
+      13062,
+      12805,
+      4096,
+      12805,
+      1
+    ],
+    "meaning": [
+      "exit status",
+      "native AX",
+      "native BX",
+      "native DX",
+      "WININIT native BX",
+      "intercepted calls"
+    ],
+    "commctrl_rename_verified": true,
+    "wininit_ini_consumed": true,
+    "wininit_bak_same": true,
+    "vmm32_before": "42eda761b8cc3bc1fb89e56b0acc4335d624a0bb4046d64026dfbd42fc40d8ec",
+    "vmm32_after": "663ea19159b25ef1aa35ca29af0f44a975cf7cc97ef8778c283b166dd2fee3e9",
+    "vmm32_size_after": 788034
+  },
+  "result": "Original second-stage hardware/component setup reaches Windows95 desktop and welcome window",
+  "screen": "last-frame.before.png",
+  "log_evidence": "SETUPLOG.TXT contains new First Process Tree, driver-index build, DMFirstTimeSetup and COMPLETE",
+  "known_limits": [
+    "Direct WIN.COM startup, not BIOS boot",
+    "Bounded AX3306 version7 provider only during original WININIT; not general DOS7 emulation",
+    "Existing addon set copied from owner installation",
+    "Standard floppy and IDE/ESDI controllers reported start failure in Setup log",
+    "Live retained copy excludes WIN386.SWP; hive consistency on subsequent launch not verified",
+    "No all-hardware or sound acceptance",
+    "General mutable FAT and persisted boot-sector remount remain unimplemented"
+  ],
+  "files": [
+    {
+      "name": "SETUPLOG.TXT",
+      "exists": true,
+      "bytes": 38506,
+      "sha256": "2de29668f7572eacfe2fc77d7f24f308f01fc2de892f96739cce5a1d6b1d0c4d",
+      "changed_from_phase1": true
+    },
+    {
+      "name": "W31/SYSTEM.DAT",
+      "exists": true,
+      "bytes": 316380,
+      "sha256": "2b740d0dcc7cb179385d95c3c18a14fa61a72913f7a751c03ac4c4798bfc5875",
+      "changed_from_phase1": true
+    },
+    {
+      "name": "W31/USER.DAT",
+      "exists": true,
+      "bytes": 40992,
+      "sha256": "cb5c7df4586eaa2eb3fc8da46da66caf750e3d429fcca81b309bdb889c60c047",
+      "changed_from_phase1": true
+    },
+    {
+      "name": "W31/WININIT.BAK",
+      "exists": true,
+      "bytes": 2841,
+      "sha256": "8c26b94f18ac68f35ab49159219807bd20dea54e1587bb864edf7b4d0f3e50dd",
+      "changed_from_phase1": null
+    },
+    {
+      "name": "W31/SYSTEM/COMMCTRL.DLL",
+      "exists": true,
+      "bytes": 159648,
+      "sha256": "0dd3da6049b4933db5c9630219b64b63836c8f6658b63040c393dfe3e5fd99b2",
+      "changed_from_phase1": null
+    },
+    {
+      "name": "W31/SYSTEM/VMM32.VXD",
+      "exists": true,
+      "bytes": 788034,
+      "sha256": "663ea19159b25ef1aa35ca29af0f44a975cf7cc97ef8778c283b166dd2fee3e9",
+      "changed_from_phase1": true
+    },
+    {
+      "name": "W31/INF/DRVIDX.BIN",
+      "exists": true,
+      "bytes": 479218,
+      "sha256": "41fc22caf7c7d231d7affa7f9d398f6ec4fb48b1bf8ce78c6e1418e30e6cf43a",
+      "changed_from_phase1": null
+    },
+    {
+      "name": "W31/INF/DRVDATA.BIN",
+      "exists": true,
+      "bytes": 158198,
+      "sha256": "4f677f58144130256c0acf4fbff2b44e5ef97d511ff5fd1ccd4bcad0fcb2aa95",
+      "changed_from_phase1": null
+    }
+  ]
+}

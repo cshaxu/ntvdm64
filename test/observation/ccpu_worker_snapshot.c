@@ -57,12 +57,54 @@ static void print_bytes(HANDLE process, DWORD backing, DWORD length,
     putchar('\n');
 }
 
+/* Optional diagnostic output only: walk 32-bit guest paging without writing
+ * accessed/dirty bits or changing CPU state. The sample is still non-atomic. */
+static int read_paged_bytes(HANDLE process,DWORD backing,DWORD length,
+    DWORD linear,DWORD cr0,DWORD cr3,BYTE bytes[32])
+{
+    DWORD i,physical=0,pde=0,pte=0,first=0;
+    for(i=0;i<32;) {
+        DWORD address=linear+i,slot,count;
+        if(address<linear)goto unavailable;
+        physical=address;
+        if(cr0&0x80000000u) {
+            slot=(cr3&0xfffff000u)+((address>>22)*4u);
+            if(slot>length || 4u>length-slot || !read_exact(process,backing+slot,&pde,4) || !(pde&1))goto unavailable;
+            {
+                slot=(pde&0xfffff000u)+(((address>>12)&0x3ffu)*4u);
+                if(slot>length || 4u>length-slot || !read_exact(process,backing+slot,&pte,4) || !(pte&1))goto unavailable;
+                physical=(pte&0xfffff000u)+(address&0xfffu);
+            }
+        }
+        count=0x1000u-(address&0xfffu);
+        if(count>32u-i)count=32u-i;
+        if(physical>=length || count>length-physical ||
+            !read_exact(process,backing+physical,bytes+i,count))goto unavailable;
+        if(!i)first=physical;
+        i+=count;
+    }
+    printf("code-paged linear=%08lx physical=%08lx cr3=%08lx",linear,first,cr3);
+    for(i=0;i<32;++i)printf(" %02X",bytes[i]);
+    putchar('\n');return 1;
+unavailable:
+    printf("code-paged unavailable linear=%08lx cr3=%08lx pde=%08lx pte=%08lx\n",linear,cr3,pde,pte);
+    return 0;
+}
+
+static void print_paged_bytes(HANDLE process,DWORD backing,DWORD length,
+    DWORD linear,DWORD cr0,DWORD cr3)
+{
+    BYTE bytes[32];
+    (void)read_paged_bytes(process,backing,length,linear,cr0,cr3,bytes);
+}
+
 int main(int argc, char **argv)
 {
     DWORD pid, actual = 0, preferred = 0, symbols[15], index, sample;
     const char *command_names[] = {"_fBlock", "_IsRepeatCall", "_IsFirstCall",
-        "_Exe32ActiveCount", "_event_thread_blocked_reason"};
-    DWORD command_symbols[5];
+        "_Exe32ActiveCount", "_event_thread_blocked_reason", "_worker_drive_resources", "_hWinmm", "_bSBAttached", "_DspTransferStatus", "_DspOutputRate", "_softpc_sb_pcm_stream", "_bDevicesActive", "_WaveOutDevice", "_dwExitCode32", "_VdmExitCode"};
+    DWORD command_symbols[sizeof(command_names) / sizeof(command_names[0])];
+    DWORD drive_types_address, drive_count_address;
     DWORD suspended_tid = 0;
     HANDLE suspended_thread = NULL;
     HANDLE snapshot, process;
@@ -101,8 +143,10 @@ int main(int argc, char **argv)
     if (!(symbols[14] = map_address(map, delay_handles_name))) {
         fprintf(stderr, "missing symbol %s\n", delay_handles_name); return 66;
     }
-    for (index = 0; index < 5; ++index)
+    for (index = 0; index < sizeof(command_names) / sizeof(command_names[0]); ++index)
         command_symbols[index] = map_address(map, command_names[index]);
+    drive_types_address = map_address(map, "_PhysicalDriveTypes");
+    drive_count_address = map_address(map, "_nDrives");
     fclose(map);
     snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, pid);
     module.dwSize = sizeof(module);
@@ -119,7 +163,16 @@ int main(int argc, char **argv)
     if (!actual) return 67;
     process = OpenProcess(PROCESS_QUERY_INFORMATION | PROCESS_VM_READ, FALSE, pid);
     if (!process) return 68;
-    for (index = 0; index < 5; ++index) {
+    if (drive_types_address && drive_count_address) {
+        BYTE types[26]; WORD count;
+        if (read_exact(process, actual + drive_types_address - preferred, types, sizeof(types)) &&
+            read_exact(process, actual + drive_count_address - preferred, &count, sizeof(count))) {
+            printf("dos-drive-table count=%u types=", (unsigned)count);
+            for (index = 0; index < 26; ++index) printf("%c:%u ", 'A' + index, (unsigned)types[index]);
+            putchar('\n');
+        }
+    }
+    for (index = 0; index < sizeof(command_names) / sizeof(command_names[0]); ++index) {
         DWORD value = 0;
         if (command_symbols[index] && read_exact(process,
                 actual + command_symbols[index] - preferred, &value,
@@ -135,7 +188,7 @@ int main(int argc, char **argv)
         pid, module.szExePath, actual, preferred);
     for (index = 0; index < 15; ++index) symbols[index] = actual + symbols[index] - preferred;
     for (sample = 0; sample < 3; ++sample) {
-        DWORD ip, gr[8], cr[8], backing, length, input_initialized, interrupt_map, flags[32], delay_irq;
+        DWORD ip, gr[8], cr[4], backing, length, input_initialized, interrupt_map, flags[32], delay_irq;
         DWORD heartbeat, quick_mode, pig_sync;
         LONGLONG delay_handles[16];
         segment_register sr[6];
@@ -175,7 +228,33 @@ int main(int argc, char **argv)
         }
         print_bytes(process, backing, length, sr[1].base + ip, "code");
         if (ip >= 16) print_bytes(process, backing, length, sr[1].base + ip - 16, "code-before");
+        print_paged_bytes(process,backing,length,sr[1].base+ip,cr[0],cr[3]);
+        printf("cpu-stack-paged ");
+        print_paged_bytes(process,backing,length,sr[2].base+(sr[2].big?gr[4]:(gr[4]&0xffff)),cr[0],cr[3]);
+        printf("cpu-stack-paged-next ");
+        print_paged_bytes(process,backing,length,sr[2].base+(sr[2].big?gr[4]:(gr[4]&0xffff))+32,cr[0],cr[3]);
+        /* Candidate VMM client frame; classify only alongside exact guest code. */
+        if(ip>=0x80009000u && ip<0x8000b000u && gr[5]<=0xffffffdfu) {
+            DWORD client[8];
+            printf("vmm-client-candidate ");
+            if(read_paged_bytes(process,backing,length,gr[5]+0x20u,cr[0],cr[3],(BYTE *)client)) {
+                /* Interpret only VM86 frames; reads can race the CPU. */
+                if(client[3]&0x20000u) {
+                    printf("vmm-client-code-candidate ");
+                    print_paged_bytes(process,backing,length,
+                        ((client[2]&0xffffu)<<4)+(client[1]&0xffffu),cr[0],cr[3]);
+                    printf("vmm-client-stack-candidate ");
+                    print_paged_bytes(process,backing,length,
+                        ((client[5]&0xffffu)<<4)+(client[4]&0xffffu),cr[0],cr[3]);
+                    printf("vmm-client-ivt-candidate ");
+                    print_paged_bytes(process,backing,length,0,cr[0],cr[3]);
+                }
+            }
+        }
         print_bytes(process, backing, length, sr[2].base + (gr[4] & 0xffff), "stack");
+        /* Raw DS:DX witness only; CMDINFO interpretation requires BOP54:01 context. */
+        if (!(cr[0] & 1)) print_bytes(process, backing, length,
+            sr[3].base + (gr[2] & 0xffff), "real-mode-ds-dx");
         if (sample == 0 && length >= 0xb8000 + 4000) {
             BYTE text[4000];
             if (read_exact(process, backing + 0xb8000, text, sizeof(text))) {

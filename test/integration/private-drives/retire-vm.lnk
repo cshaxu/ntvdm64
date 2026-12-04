@@ -1,0 +1,8 @@
+format windows vxd static
+option quiet
+option map=retire.map
+name retire.386
+file retire.obj
+segment _LTEXT shared resident
+segment _LDATA shared resident
+export retire_ddb.1

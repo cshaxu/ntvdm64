@@ -1,6 +1,11 @@
 # Opt-in OEM/COMMAND tests share the current worker's compiler and RTL owners.
 set(oem_test_dir "${CMAKE_BINARY_DIR}/oem-tests")
 file(MAKE_DIRECTORY "${oem_test_dir}")
+# OEM source/projection fixtures share the real filesystem provider objects.
+# Archive extraction keeps unrelated fixtures free of unused provider code.
+worker_archive("guest-filesystem-fixture-bindings.lib"
+  "obj/compat/guest_drives.obj" "obj/compat/guest_files.obj"
+  "obj/compat/guest_oem.obj" "obj/compat/guest_fs.obj")
 function(oem_projection output source start end include_end)
   set(source "${NTVDM_REPO}/${source}")
   file(READ "${source}" text)
@@ -48,13 +53,15 @@ function(oem_test name source profile)
   worker_link("${name}.exe" "/nologo /out:$out /map:$out.map"
     "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
     INPUTS "${object}" ${ARGN} "obj/opennt-abi-host-compat/opennt_support_rtl.obj"
-      "original-opennt-rtl-x86.lib")
+      "original-opennt-rtl-x86.lib" "guest-filesystem-fixture-bindings.lib")
   set_property(GLOBAL APPEND PROPERTY oem_tests "${CMAKE_BINARY_DIR}/${name}.exe")
 endfunction()
 foreach(kind IN ITEMS family failure)
   oem_test("oemuni-${kind}-fixture" "test/mvdm/oemuni/oemuni_${kind}_fixture.c"
     "${oem_test_profile}" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
 endforeach()
+oem_test(oem-mapped-boundary-fixture test/integration/private-drives/oem-boundary.c
+  "${oem_test_profile}" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
 foreach(kind IN ITEMS expand_failure dbcs font font_retry media)
   string(REPLACE "_" "-" name "${kind}")
   oem_test("oemuni-${name}-fixture" "test/mvdm/oemuni/oemuni_${kind}_fixture.c" "${oem_test_profile}")
@@ -81,5 +88,16 @@ oem_test(oemuni-pif-parser-fixture test/mvdm/oemuni/oemuni_pif_parser_fixture.c
 oem_test(oemuni-pif-caller-fixture test/mvdm/oemuni/oemuni_pif_caller_fixture.c
   "${profile_1} /I\"${NTVDM_REPO}/src/mvdm-host/dos/command\""
   "obj/command/cmdpif.obj" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
+# Original disk call paths with test-only native I/O traps (never host volumes).
+oem_projection(raw-fixed-handles.inc src/mvdm-host/softpc.new/host/src/nt_fdisk.c
+  "BOOL get_fdisk_handle(PFDISKDATA fdisk_data, USHORT pdb, BOOL auto_lock)" "void fdisk_heart_beat(void)" FALSE)
+oem_projection(raw-fixed-io.inc src/mvdm-host/softpc.new/host/src/nt_fdisk.c
+  "ULONG nt_fdisk_read(" "BOOL nt_fdisk_close(BYTE drive)" FALSE)
+oem_projection(raw-floppy-handles.inc src/mvdm-host/softpc.new/host/src/nt_rflop.c
+  "HANDLE get_drive_handle(UTINY drive, USHORT pdb, BOOL auto_lock)\n{" "VOID HostFloppyReset(VOID)" FALSE)
+oem_projection(raw-floppy-io.inc src/mvdm-host/softpc.new/host/src/nt_rflop.c
+  "ULONG nt_floppy_read(BYTE drive" "int DiskOpenRetry(char chDrive)" FALSE)
+oem_test(raw-disk-boundary-fixture test/integration/private-drives/raw-disk-boundary.c
+  "${oem_test_profile}")
 get_property(oem_tests GLOBAL PROPERTY oem_tests)
 add_custom_target(oem-tests DEPENDS ${oem_tests})

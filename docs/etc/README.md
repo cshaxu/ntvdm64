@@ -3159,3 +3159,33 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T487 performance measurement and owner manual acceptance](evidence/t487-s1/performance-acceptance.json).
 
 - [T487 test-tool relocation audit](evidence/t487-s2/review.md).
+- [Private drive mapping native investigation](evidence/private-drives/native-investigation.md).
+
+- [Private drive centralized filesystem review](evidence/private-drives/central-filesystem-review-zh.md).
+
+- [Private drive provider baseline](evidence/private-drives/central-provider-baseline.md).
+
+- [OEM 公共入口待审补丁](evidence/private-drives/central-oem-candidate-zh.md).
+
+- [COMMAND 公共文件生产者接入候选](evidence/private-drives/central-command-candidate-zh.md).
+
+- [COMMAND 接入及真实 DOS 启动验证](evidence/private-drives/command-dos-runtime-zh.md).
+
+- [多 VM 文件系统上下文与 NIDDB 实测](evidence/private-drives/vm-filesystem-context-zh.md).
+
+- [Actual Win95 Setup disk observation](evidence/private-drives/win95-setup-disk-observation-zh.md).
+- [Setup detection failure](evidence/private-drives/setup-detection-failure.json): original detection return, log path and bounded memory observations.
+- [Mapped volume error repair](evidence/private-drives/volume-query-error-repair.json): read/write controls and preservation of file-open errors across successful volume queries.
+- [INT13 外挂原型实测收据](evidence/private-drives/int13-addon-observation.json)：独立 DOS 驱动入口与保护模式启动后的调用证据。
+
+- [外挂最小引导信息收据](evidence/private-drives/int13-boot-metadata-observation.json)：MBR/VBR、C卷INT25与后续根目录扇区读取对照。
+
+- [First actual Setup file-copy pass](evidence/private-drives/setup-file-copy-first-pass.json): original installer completion markers, retained installed files and private MBR/VBR writes; followed by the default detection repeat.
+
+- [Default Setup file-copy pass](evidence/private-drives/setup-file-copy-default-pass.json): SMC retained, exact COM dialogs ignored, copied original files and private boot writes verified.
+
+- [Installed Setup restart frontier](evidence/private-drives/setup-restart-frontier.json): unmodified WIN.COM refuses the existing NTDOS version; no second-stage or BIOS-boot acceptance.
+
+- [Setup version-query diagnostic](evidence/private-drives/setup-version-control.json): original Windows passes version gate but reports registry/XMS and inherited device-path problems; no second-stage acceptance.
+
+- [Setup startup configuration control](evidence/private-drives/setup-config-control.json): existing root addon and corrected guest configuration reach original IOS load failure; unchanged files and stale bootlog distinguished.

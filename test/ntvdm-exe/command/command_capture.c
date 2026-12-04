@@ -5,10 +5,23 @@
 #include <string.h>
 #include "ntvdm-exe/command/include/command_launch.h"
 #include "compat/include/guest_location.h"
+#include "compat/include/guest_fs.h"
+#include "compat/include/mvdm_command_launch.h"
 #include "compat/include/mvdm_vm_capture.h"
 #include "compat/include/mvdm_vm_text.h"
 #include "ntvdm-exe/session/session.h"
 #include "../../common/guest_memory_fixture.h"
+
+/* Capture tests must never dispatch a native child. */
+DWORD ntvdm_command_launch_prepare(unsigned int service, const char *command,
+    const char *environment, size_t bytes, const char *directory,
+    const HANDLE streams[3], ntvdm_command_launch **out)
+{
+    (void)service; (void)command; (void)environment; (void)bytes;
+    (void)directory; (void)streams; (void)out;
+    fputs("unexpected native launch in capture test\n", stderr);
+    exit(90);
+}
 
 const mvdm_cpu_access *mvdm_cpu_access_current(void)
 {
@@ -102,7 +115,7 @@ int dem_command_directory_instance(struct guest_memory_lease_context *lease_cont
     abort(); /* Capture never resolves the DOS-owned directory instance. */
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
     mvdm_command_capture_input input={0};
     mvdm_command_capture *a=NULL,*b=NULL,*failed=NULL;
@@ -140,6 +153,8 @@ int main(void)
     memcpy(memory+100,"ordinary\r",9);memcpy(memory+400,"A=ordinary\0",12);
     memcpy(memory+800,handles,sizeof(handles));
     CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800));
+    CHECK(mvdm_command_native_child_prepare_launch());
+    CHECK(!mvdm_command_native_child_host_command());
     {
         const ULONG *captured_handles=mvdm_command_native_child_std_handles();
         const char *tail=NULL;
@@ -421,6 +436,41 @@ int main(void)
         }
     }
 
+    if (argc == 2) {
+        WCHAR ini[MAX_PATH];
+        compat_guest_drives *context = NULL;
+        char saved[32768],saved_command[32768];
+        DWORD attributes;
+        CHECK(MultiByteToWideChar(CP_ACP, 0, argv[1], -1, ini, MAX_PATH));
+        CHECK(!compat_guest_drives_open(ini, &context));
+        CHECK(!compat_guest_drives_set_directory(context, L"C:\\WORK"));
+        compat_guest_fs_bind(context);
+        CHECK(mvdm_command_native_child_capture_host_command("seed",0,400,0,800));
+        CHECK(mvdm_command_native_child_select_command_service(MVDM_COMMAND_SERVICE_INTERACTIVE));
+        CHECK(mvdm_command_native_child_prepare_launch() && !mvdm_command_native_child_host_command());
+        mvdm_command_native_child_finish();
+        CHECK(mvdm_command_native_child_capture_host_command("C:\\MISSING.EXE",0,400,0,800));
+        CHECK(!mvdm_command_native_child_prepare_launch() && GetLastError()==ERROR_FILE_NOT_FOUND);
+        CHECK(!mvdm_command_native_child_host_command());
+        mvdm_command_native_child_finish();
+        CHECK(mvdm_command_native_child_capture_host_command("C:\\APP.EXE /literal",0,400,0,800));
+        CHECK(mvdm_command_native_child_prepare_launch());
+        CHECK(mvdm_command_native_child_host_command());
+        CHECK(strstr(mvdm_command_native_child_host_command(), "\" /literal"));
+        strcpy_s(saved_command,sizeof(saved_command),mvdm_command_native_child_host_command());
+        CHECK(mvdm_command_native_child_directory());
+        attributes = GetFileAttributesA(mvdm_command_native_child_directory());
+        CHECK(attributes != INVALID_FILE_ATTRIBUTES && (attributes & FILE_ATTRIBUTE_DIRECTORY));
+        strcpy_s(saved, sizeof(saved), mvdm_command_native_child_directory());
+        CHECK(!compat_guest_drives_set_directory(context, L"C:\\"));
+        compat_guest_fs_bind(NULL);
+        compat_guest_drives_close(context);
+        CHECK(!strcmp(saved, mvdm_command_native_child_directory()));
+        CHECK(!strcmp(saved_command,mvdm_command_native_child_host_command()));
+        mvdm_command_native_child_finish();
+        CHECK(!mvdm_command_native_child_directory());
+        CHECK(!mvdm_command_native_child_host_command());
+    }
     CHECK(!mvdm_command_native_child_command());
     guest_memory_lease_end(&owner.guest_memory_lease);
     CHECK(compat_host_context_unbind(&owner.host_context));

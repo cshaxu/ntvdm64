@@ -122,6 +122,9 @@ try {
         try {
             $stage=New-PhysicalRuntimeStage $package -FreshPackageIdentity @attachment
             if($attachment.Count){$monitor=Join-Path (Get-PackageBinaryRoot $stage) 'matrix-monitor.exe'}
+            if(Test-Path "$stage/ntvdm64.ini"){
+                Copy-Item "$stage/ntvdm64.ini" (Join-Path $output "$($case.Name).effective-drives.ini")
+            }
             $scope=New-IsolatedPackageScope $stage
             [ordered]@{case=$case.Name; package=$package; stage=$stage; packageId=(Get-IsolatedPackageIdentity "$stage\system32\ntvdm.exe");
                 ntvdmSha256=(Get-FileHash "$stage\system32\ntvdm.exe").Hash;
@@ -311,7 +314,7 @@ try {
             if($RetiredNativeCommandMarker) {
                 # Observe before scope cleanup: cleanup must not manufacture
                 # successful native-command retirement for the guest witness.
-                $commands=@(Get-CimInstance Win32_Process -Filter "Name='cmd.exe'")
+                $commands=@(Get-CimInstance Win32_Process)
                 $remaining=@($commands | Where-Object {
                     $_.CommandLine -and $_.CommandLine.IndexOf($RetiredNativeCommandMarker,[StringComparison]::OrdinalIgnoreCase) -ge 0
                 })

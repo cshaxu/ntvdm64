@@ -3,6 +3,7 @@
   "gates": {
     "guest-media": [],
     "win30-enhanced": ["private-desktop"],
+    "private-drives-win31": ["private-desktop", "wave-output"],
     "win31-standard": ["private-desktop"],
     "win31-enhanced": ["private-desktop"],
     "win95": ["private-desktop", "wave-output"],

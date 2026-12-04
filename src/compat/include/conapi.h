@@ -10,8 +10,7 @@
 
 /* Detached DOS workers bind CONIN$/CONOUT$ to local endpoint identities.
  * Other names and handles keep their native file/device behavior. */
-HANDLE WINAPI MvdmCreateFileA(LPCSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE);
-HANDLE WINAPI MvdmCreateFileW(LPCWSTR,DWORD,DWORD,LPSECURITY_ATTRIBUTES,DWORD,DWORD,HANDLE);
+#include "console_file.h"
 DWORD WINAPI MvdmGetFileType(HANDLE);
 #define CreateFileA MvdmCreateFileA
 #define CreateFileW MvdmCreateFileW

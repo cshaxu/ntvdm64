@@ -7,6 +7,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
+#include "compat/include/guest_fs.h"
+#include "compat/include/guest_oem.h"
 
 static int scenario, creates, removes, posts, errors, closed, bad;
 static USHORT ax, bp, bx, cx, carry;
@@ -55,6 +57,11 @@ static BOOL WINAPI close_provider(HANDLE handle)
 #define setCX(v) (cx=(v))
 #define setCF(v) (carry=(v))
 #define DEM_CREATE 0
+/* Selected demfile.c:327-328 and dosdef.h:27-29 fixture inputs. */
+#define DEM_CREATE_NEW 1
+#define ATTR_ALL (FILE_ATTRIBUTE_HIDDEN | FILE_ATTRIBUTE_SYSTEM | FILE_ATTRIBUTE_DIRECTORY)
+#define ATTR_IGNORE (FILE_ATTRIBUTE_READONLY | FILE_ATTRIBUTE_ARCHIVE | 0x40)
+#define DOS_ATTR_MASK 0x0037
 #define ATTR_VOLUME_ID 8
 #define DRIVEBYTE 0
 #define LABELOFF 3
@@ -71,6 +78,7 @@ static VOID demClientError(HANDLE h, CHAR drive)
 int main(void)
 {
     if (GetOEMCP()!=437) return 1;
+    compat_guest_fs_open_provider(create_provider);
     for (scenario=1; scenario<=5; ++scenario) {
         creates=removes=posts=errors=closed=bad=0; carry=1;
         strcpy(guest_name, scenario==5 ? "C:\\\x82.DAT" : "C:\\\x82.TTF");

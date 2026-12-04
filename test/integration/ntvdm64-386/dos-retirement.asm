@@ -57,6 +57,11 @@ mov si, command
 xor eax, eax
 mov al, [default_drive]
 db 0xc4,0xc4,0x54,0x08
+; Returning at all is failure: retain its status in otherwise unused A fields.
+mov [blocked], eax
+pushfd
+pop eax
+mov [rejected], eax
 %else
 mov ax, 2
 call far [api]
