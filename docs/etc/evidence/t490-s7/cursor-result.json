@@ -1,0 +1,55 @@
+{
+  "logs": "build/t490-s7/cursor-investigation",
+  "binarySha256": "AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2",
+  "manualAcceptance": "Pending owner repetition of original case",
+  "installed": [
+    {
+      "path": "O:/W30/PATCH/NTVDM64.386",
+      "sha256": "AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2"
+    },
+    {
+      "path": "O:/W31/PATCH/NTVDM64.386",
+      "sha256": "AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2"
+    },
+    {
+      "path": "O:/WINDOWS/PATCH/NTVDM64.386",
+      "sha256": "AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2"
+    },
+    {
+      "path": "O:/W31o/PATCH/NTVDM64.386",
+      "sha256": "AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2"
+    }
+  ],
+  "buildExit": 0,
+  "sourceDelta": {
+    "added": 165,
+    "removed": 57
+  },
+  "focused": {
+    "finalExit": 0,
+    "caretFrames": [
+      "frame-71.bmp",
+      "frame-72.bmp",
+      "frame-74.bmp",
+      "frame-77.bmp",
+      "frame-78.bmp",
+      "frame-80.bmp",
+      "frame-81.bmp",
+      "frame-83.bmp",
+      "frame-84.bmp"
+    ],
+    "limitations": "Finite non-atomic sampling; persistent old failure not stably reproduced; physical Raw Input and normal Windows shutdown not established",
+    "scope": "Win31 enhanced, two windowed editors, read/write/save/close, ordinary guest USER mouse movement"
+  },
+  "fullRun": false,
+  "originalGuestChanged": false,
+  "mirrorDelta": {
+    "files": 0,
+    "lines": 0,
+    "points": 0
+  },
+  "publicationExit": 0,
+  "baseline": "682fa51f6",
+  "sourceSha256": "A9FD9EBCF1E783F45A9E60AE48922FD6DB9F66EAEAC317E4EFE42347E44CBCA8",
+  "task": "T490 S7 P3"
+}

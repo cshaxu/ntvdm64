@@ -1189,35 +1189,12 @@ command_screen_apply:
     test eax, eax
     jnz .restore
 .video_applied:
-    mov dword [esp+112], 0
-.cell:
     mov edi, [esp+108]
-    mov eax, [esp+112]
-    xor edx, edx
-    div dword [edi]
-    shl eax, 8
-    or eax, edx
-    mov [ebp+client_edx], ax
-    mov eax, [edi+24]
-    mov [ebp+client_ebx+1], al
-    mov word [ebp+client_eax], 0x0200
-    call .int10
+    mov eax, 1
+    call command_text_cells
+    test eax, eax
+    jnz .restore
     mov edi, [esp+108]
-    mov ecx, [esp+112]
-    mov ax, [edi+ecx*2+screen_header]
-    mov [ebp+client_ebx], ah
-    mov ah, 9
-    mov [ebp+client_eax], ax
-    mov eax, [edi+24]
-    mov [ebp+client_ebx+1], al
-    mov word [ebp+client_ecx], 1
-    call .int10
-    inc dword [esp+112]
-    mov edi, [esp+108]
-    mov eax, [edi]
-    imul eax, [edi+4]
-    cmp [esp+112], eax
-    jb .cell
     mov eax, [edi+12]
     shl eax, 8
     or eax, [edi+8]
@@ -1254,6 +1231,159 @@ command_screen_apply:
     mov eax, 0x10
     vmm_call 0x84
     ret
+
+; Move character/attribute words through the selected VM's own V86 mapping.
+; EDI=validated snapshot, EAX=0 capture/1 apply. Do not borrow its BIOS cursor.
+command_text_cells:
+    pushad
+    sub esp, 24
+    mov [esp], edi
+    mov [esp+4], eax
+    mov dword [esp+8], 0
+    mov eax, [edi]
+    imul eax, [edi+4]
+    shl eax, 1
+    cmp eax, 0x8000
+    ja .unsupported
+    mov [esp+20], eax
+    mov eax, [directory_buffer]
+    shr eax, 4
+    mov [ebp+56], ax
+    mov word [ebp+8], 0
+    mov eax, 0x3808
+    vmm_call 0x1c
+    cmp eax, -1
+    je .mapping_error
+    mov [esp+16], eax
+    lea edi, [eax+8192]
+    mov esi, text_cells_v86
+    mov ecx, text_cells_v86_end-text_cells_v86
+    cld
+    rep movsb
+.next:
+    mov ecx, [esp+20]
+    sub ecx, [esp+8]
+    cmp ecx, 8192
+    jbe .size_ready
+    mov ecx, 8192
+.size_ready:
+    mov [esp+12], ecx
+    cmp dword [esp+4], 0
+    je .execute
+    mov edi, [esp+16]
+    mov esi, [esp]
+    add esi, screen_header
+    add esi, [esp+8]
+    cld
+    rep movsb
+.execute:
+    mov eax, [esp+20]
+    mov [ebp+client_eax], ax
+    mov eax, [esp+4]
+    mov [ebp+client_ebx], ax
+    mov eax, [esp+12]
+    shr eax, 1
+    mov [ebp+client_ecx], ax
+    mov eax, [esp+8]
+    mov [ebp+client_esi], ax
+    mov edi, [esp]
+    mov eax, [edi+24]
+    mov [ebp+8], ax
+    mov eax, [directory_buffer]
+    shr eax, 4
+    mov [ebp+client_edx], ax
+    mov cx, ax
+    mov edx, 8192
+    vmm_call 0x48
+    vmm_call 0x85
+    movzx eax, word [ebp+client_eax]
+    test eax, eax
+    jnz .done
+    cmp dword [esp+4], 0
+    jne .advance
+    mov esi, [esp+16]
+    mov edi, [esp]
+    add edi, screen_header
+    add edi, [esp+8]
+    mov ecx, [esp+12]
+    cld
+    rep movsb
+.advance:
+    mov eax, [esp+12]
+    add [esp+8], eax
+    mov eax, [esp+8]
+    cmp eax, [esp+20]
+    jb .next
+    xor eax, eax
+    jmp .done
+.mapping_error:
+    mov eax, 487
+    jmp .done
+.unsupported:
+    mov eax, 50
+.done:
+    mov [esp+24+28], eax
+    add esp, 24
+    popad
+    ret
+
+bits 16
+; AX=whole screen bytes, BX=direction, CX=chunk words, SI=chunk byte offset,
+; DX=instanced scratch segment, BP=expected active page. BDA and video accesses
+; execute inside this VM, including its VDD paging and write interception.
+text_cells_v86:
+    pushf
+    push ds
+    push es
+    mov di, ax
+    mov ax, 0x40
+    mov ds, ax
+    xor ax, ax
+    mov al, [0x62]
+    cmp ax, bp
+    jne .unsupported
+    mov ax, [0x4e]
+    add di, ax
+    jc .unsupported
+    cmp di, 0x8000
+    ja .unsupported
+    add si, ax
+    mov al, [0x49]
+    cmp al, 7
+    je .mono
+    cmp al, 3
+    ja .unsupported
+    mov ax, 0xb800
+    jmp .segment
+.mono:
+    mov ax, 0xb000
+.segment:
+    test bx, bx
+    jnz .write
+    mov ds, ax
+    mov es, dx
+    xor di, di
+    jmp .copy
+.write:
+    mov es, ax
+    mov ds, dx
+    mov di, si
+    xor si, si
+.copy:
+    cld
+    rep movsw
+    xor ax, ax
+    jmp .return
+.unsupported:
+    mov ax, 50
+.return:
+    pop es
+    pop ds
+    popf
+    retf
+text_cells_v86_end:
+bits 32
+
 
 ; Called only after complete packet and current VM geometry validation, inside
 ; the saved nested-V86 context. EDX=owned trailer, EDI=owned BIOS snapshot.
@@ -1524,6 +1654,10 @@ font_v86:
     ret
 font_v86_end:
 bits 32
+%if text_cells_v86_end-text_cells_v86 > font_v86_end-font_v86
+%error Text helper exceeds existing instanced helper allocation
+%endif
+
 
 ; Snapshot through this VM's virtual BIOS, never a host/global B800 alias.
 ; Header: nine dwords (columns, rows, cursor x/y, shape, mode, page, code page, font height), then
@@ -1601,38 +1735,12 @@ command_screen:
     mov [edi+28], eax
     mov eax, [esp+140]
     mov [edi+32], eax
-    mov dword [esp+136], 0
-.cell:
-    mov eax, [esp+136]
-    xor edx, edx
-    div dword [esp+112]
-    shl eax, 8
-    or eax, edx
-    mov [ebp+client_edx], ax
-    mov eax, [esp+128]
-    mov [ebp+client_ebx+1], al
-    mov word [ebp+client_eax], 0x0200
-    call .int10
-    mov eax, [esp+128]
-    mov [ebp+client_ebx+1], al
-    mov word [ebp+client_eax], 0x0800
-    call .int10
     mov edi, [esp+108]
-    mov ecx, [esp+136]
-    mov ax, [ebp+client_eax]
-    mov [edi+ecx*2+screen_header], ax
-    inc dword [esp+136]
-    mov eax, [esp+112]
-    imul eax, [esp+116]
-    cmp [esp+136], eax
-    jb .cell
-    mov eax, [esp+120]
-    mov [ebp+client_edx], ax
-    mov eax, [esp+128]
-    mov [ebp+client_ebx+1], al
-    mov word [ebp+client_eax], 0x0200
-    call .int10
     xor eax, eax
+    call command_text_cells
+    test eax, eax
+    jz .finish
+    call command_buffer_free      ; a rejected capture owns no surviving heap
     jmp .finish
 .unsupported:
     mov eax, 50                    ; ERROR_NOT_SUPPORTED, not a success stub

@@ -134,3 +134,20 @@ replace the original VMD or install addons in host system32. Addon publication
 belongs only in assets/release. Current candidate test evidence and unresolved
 qualification are tracked in the T481 working plan; this section does not
 qualify Win95 or supersede the last published addon manifest.
+## T490 S7 P3 cursor-neutral text transfer
+
+Text capture and application no longer use BIOS cursor positioning to address
+individual cells, nor hide the insertion cursor during that traversal. A
+shared bounded transfer copies character/attribute words inside the selected
+VM's V86 context, using its own BDA active-page offset and B000/B800 mapping.
+It reuses the existing instanced scratch allocation; it does not read a host
+alias of another VM's framebuffer. The VMM/VDD still owns guest mapping and
+video writes. Capture preserves BIOS cursor state; application commits only
+the requested final position and shape, including hidden cursors.
+
+The text aperture and active page are checked before each transfer, chunks
+fit the existing 8192-byte staging area, and a rejected capture frees its
+owned heap. No new cursor state, queue, protocol or original guest patch.
+The diagnostic scope and remaining manual acceptance are recorded in
+`docs/etc/evidence/t490-s7/cursor-repair.md`; historical P1 hide/restore evidence
+must not be read as complete acceptance of the disappearing-cursor report.

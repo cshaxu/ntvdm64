@@ -2,10 +2,24 @@
 
 ## Current Work
 
-**No active M/T/S packet.** Main T490 S7 is closed.
+**Active: M0 T490 S7 P3.** Correct DOS insertion-cursor handling; owner rejects rollback as completion.
 T490 remains open. The independent S5 Setup workflow remains separate and is
 not accepted or closed by this CAB-only delivery.
 
+## S7 P3 Active Repair
+
+Cursor-neutral V86 text transfer implemented in the addon: no per-cell BIOS
+cursor motion or temporary hide; apply retains requested final cursor state.
+One bounded capture/apply routine reuses instanced scratch memory. Original
+guest, mirrors and13 host components unchanged. Addon build/publication passed.
+Final isolated Win31 windowed editors passed read/write/save/close and ordinary
+mouse movement; finite samples show visible caret after movement. The previous
+persistent loss was not stably reproduced, so exact owner-case acceptance
+remains pending. No Full. Published release and all four authorized PATCH
+locations share SHA256 AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2.
+[Repair](../etc/evidence/t490-s7/cursor-repair.md) and
+[receipt](../etc/evidence/t490-s7/cursor-result.json). P2 was temporary fallback,
+not final repair; P1's hide/restore approach is superseded. Mirror delta0.
 ## S7 P2 Regression Follow-up
 
 P1 cursor optimization superseded after owner reports disappearing cursor.
@@ -104,7 +118,9 @@ across13 mirrors; all current points remain in the remaining-diff register.
 
 ## Latest Delivery
 
-T490 S7 P1: NTVDM64 addon cursor preservation; built and published, tests
+T490 S7 P3: cursor-neutral transfer built/published; focused diagnosis passed; owner reacceptance pending. See current P3 receipt above.
+
+Historical T490 S7 P1: NTVDM64 addon cursor preservation; built and published, tests
 explicitly waived by owner. [Receipt](../etc/evidence/t490-s7/result.json).
 
 
