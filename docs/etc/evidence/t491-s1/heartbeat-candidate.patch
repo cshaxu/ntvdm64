@@ -1,0 +1,158 @@
+--- a/src/compat/mvdm_softpc_event_thread.c
++++ b/src/compat/mvdm_softpc_event_thread.c
+@@ -115,56 +115,80 @@
+     return terminal;
+ }
+ 
+-static SRWLOCK event_thread_lock = SRWLOCK_INIT;
+-static HANDLE retained_event_thread;
+-static BOOL event_thread_closing;
++/* One owner per original worker. Joins never hold the lifecycle lock. */
++typedef struct original_thread_lifetime {
++    SRWLOCK lock;
++    HANDLE retained;
++    BOOL closing;
++    BOOL joining;
++} original_thread_lifetime;
++static original_thread_lifetime event_lifetime;
++static original_thread_lifetime heartbeat_lifetime;
+ 
+-BOOL mvdm_softpc_event_thread_resume(HANDLE event_thread)
++static BOOL resume_original_thread(original_thread_lifetime *lifetime, HANDLE thread)
+ {
+     HANDLE retained = NULL;
+     DWORD error = ERROR_SUCCESS;
+-
+-    AcquireSRWLockExclusive(&event_thread_lock);
+-    if (event_thread_closing) error = ERROR_OPERATION_ABORTED;
+-    else if (retained_event_thread) error = ERROR_ALREADY_EXISTS;
+-    else if (!DuplicateHandle(GetCurrentProcess(), event_thread,
+-                 GetCurrentProcess(), &retained, 0, FALSE, DUPLICATE_SAME_ACCESS))
+-        error = GetLastError();
+-    else if (ResumeThread(event_thread) == (DWORD)-1) {
++    AcquireSRWLockExclusive(&lifetime->lock);
++    if (lifetime->closing) error = ERROR_OPERATION_ABORTED;
++    else if (lifetime->retained) error = ERROR_ALREADY_EXISTS;
++    else if (!DuplicateHandle(GetCurrentProcess(), thread, GetCurrentProcess(),
++                 &retained, 0, FALSE, DUPLICATE_SAME_ACCESS)) error = GetLastError();
++    else if (ResumeThread(thread) == (DWORD)-1) {
+         error = GetLastError();
+         CloseHandle(retained);
+-    } else retained_event_thread = retained;
+-    ReleaseSRWLockExclusive(&event_thread_lock);
++    } else lifetime->retained = retained;
++    ReleaseSRWLockExclusive(&lifetime->lock);
+     if (error) SetLastError(error);
+     return error == ERROR_SUCCESS;
+ }
+ 
+-int mvdm_softpc_event_thread_alert_and_join(void)
++static int join_original_thread(original_thread_lifetime *lifetime, DWORD timeout)
+ {
+-    DWORD error = ERROR_SUCCESS;
+-
+-    AcquireSRWLockExclusive(&event_thread_lock);
+-    event_thread_closing = TRUE;
+-    /* No retained handle means the original suspended thread was never
+-     * resumed. Leave it suspended until process exit. A resumed thread's
+-     * native handle also covers its final session-unbinding thunk. */
+-    if (retained_event_thread) {
+-        DWORD wait = WaitForSingleObject(retained_event_thread, 0);
+-        if (wait == WAIT_TIMEOUT) {
+-            if (GetThreadId(retained_event_thread) == GetCurrentThreadId())
+-                error = ERROR_POSSIBLE_DEADLOCK;
+-            else if (NtAlertThread(retained_event_thread) < 0 &&
+-                     WaitForSingleObject(retained_event_thread, 0) != WAIT_OBJECT_0)
+-                error = ERROR_GEN_FAILURE;
+-            else wait = WaitForSingleObject(retained_event_thread, INFINITE);
+-        }
+-        if (!error && wait != WAIT_OBJECT_0) error = GetLastError();
+-        if (!error) {
+-            CloseHandle(retained_event_thread);
+-            retained_event_thread = NULL;
+-        }
++    HANDLE retained;
++    DWORD error = ERROR_SUCCESS, wait;
++    AcquireSRWLockExclusive(&lifetime->lock);
++    lifetime->closing = TRUE;
++    if (lifetime->joining) error = ERROR_BUSY;
++    retained = lifetime->retained;
++    if (!error && retained) lifetime->joining = TRUE;
++    ReleaseSRWLockExclusive(&lifetime->lock);
++    if (error) { SetLastError(error); return 0; }
++    /* An original thread never resumed cannot run its owner-binding thunk.
++     * Shutdown forbids a later resume; process teardown owns that suspended thread. */
++    if (!retained) return 1;
++    wait = WaitForSingleObject(retained, 0);
++    if (wait == WAIT_TIMEOUT) {
++        if (GetThreadId(retained) == GetCurrentThreadId()) error = ERROR_POSSIBLE_DEADLOCK;
++        else if (NtAlertThread(retained) < 0 &&
++                 WaitForSingleObject(retained, 0) != WAIT_OBJECT_0) error = ERROR_GEN_FAILURE;
++        else wait = WaitForSingleObject(retained, timeout);
+     }
+-    ReleaseSRWLockExclusive(&event_thread_lock);
++    if (!error && wait != WAIT_OBJECT_0)
++        error = wait == WAIT_TIMEOUT ? ERROR_TIMEOUT : GetLastError();
++    AcquireSRWLockExclusive(&lifetime->lock);
++    if (!error) {
++        CloseHandle(retained);
++        lifetime->retained = NULL;
++    }
++    lifetime->joining = FALSE;
++    ReleaseSRWLockExclusive(&lifetime->lock);
+     if (error) SetLastError(error);
+     return error == ERROR_SUCCESS;
+ }
++BOOL mvdm_softpc_event_thread_resume(HANDLE thread)
++{
++    return resume_original_thread(&event_lifetime, thread);
++}
++int mvdm_softpc_event_thread_alert_and_join(void)
++{
++    return join_original_thread(&event_lifetime, INFINITE);
++}
++BOOL mvdm_softpc_heartbeat_resume(HANDLE thread)
++{
++    return resume_original_thread(&heartbeat_lifetime, thread);
++}
++int mvdm_softpc_heartbeat_alert_and_join(void)
++{
++    return join_original_thread(&heartbeat_lifetime, 10000);
++}
+--- a/src/mvdm-host/softpc.new/host/src/nt_timer.c
++++ b/src/mvdm-host/softpc.new/host/src/nt_timer.c
+@@ -309,11 +309,11 @@
+  *  HeartBeat Termination
+  *
+  */
++int mvdm_softpc_heartbeat_alert_and_join(void);
+ void TerminateHeartBeat(void)
+ {
+-    NtAlertThread(ThreadInfo.HeartBeat.Handle);
+-    if (ThreadInfo.HeartBeat.ID != GetCurrentThreadId())
+-        WaitForSingleObjectEx(ThreadInfo.HeartBeat.Handle, 10000, TRUE);
++    if (!mvdm_softpc_heartbeat_alert_and_join())
++        ExitProcess(GetLastError());
+ 
+     return;
+ }
+--- a/src/mvdm-host/softpc.new/host/src/nt_reset.c
++++ b/src/mvdm-host/softpc.new/host/src/nt_reset.c
+@@ -56,6 +56,7 @@
+ #include "video.h"
+ #include "nt_thred.h"
+ #include "nt_sb.h"
++BOOL mvdm_softpc_heartbeat_resume(HANDLE thread);
+ 
+ VOID DeleteConfigFiles(VOID);  // from command.lib
+ void ShowStartGlass (DWORD);   // private user api
+@@ -148,7 +149,8 @@
+     // Let the heartbeat thread run and release the ica lock,
+     // on x86 needed now, for fullscreen switch notification.
+     //
+-    ResumeThread(ThreadInfo.HeartBeat.Handle);
++    if (!mvdm_softpc_heartbeat_resume(ThreadInfo.HeartBeat.Handle))
++        ExitProcess(GetLastError());
+ 
+ #ifdef MONITOR
+ #error Excluded unsupported monitor ICA initialization wait

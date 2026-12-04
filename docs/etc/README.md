@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T491 heartbeat candidate approval](evidence/t491-s1/heartbeat-approval.md) records the unapplied four-point mirror patch, native candidate tests and cold-path costs.
+
 [T491 initial state contracts](evidence/t491-s1/contracts.md) records isolated admission, repaired observer and repeated native owner/mapping verification.
 
 [Full performance task cards and budgets](operations/win31-performance-task-cards-20261204.md) covers every state, decoupling and algorithm task with measured cost budgets, mirror constraints and acceptance gates.

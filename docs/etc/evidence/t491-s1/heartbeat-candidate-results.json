@@ -1,0 +1,154 @@
+{
+  "base": "22235eee1",
+  "runs": [
+    {
+      "test": "heartbeat-contract.exe",
+      "args": [],
+      "round": 1,
+      "elapsed_ms": 176.001,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "heartbeat-contract.exe",
+      "args": [],
+      "round": 2,
+      "elapsed_ms": 18.75,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "heartbeat-contract.exe",
+      "args": [],
+      "round": 3,
+      "elapsed_ms": 15.569,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "heartbeat-contract.exe",
+      "args": [],
+      "round": 4,
+      "elapsed_ms": 17.513,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "heartbeat-contract.exe",
+      "args": [],
+      "round": 5,
+      "elapsed_ms": 15.673,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "heartbeat-contract.exe",
+      "args": [
+        "--failed-start"
+      ],
+      "round": 1,
+      "elapsed_ms": 21.604,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "heartbeat-contract.exe",
+      "args": [
+        "--failed-start"
+      ],
+      "round": 2,
+      "elapsed_ms": 18.963,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "heartbeat-contract.exe",
+      "args": [
+        "--failed-start"
+      ],
+      "round": 3,
+      "elapsed_ms": 15.901,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "heartbeat-contract.exe",
+      "args": [
+        "--failed-start"
+      ],
+      "round": 4,
+      "elapsed_ms": 15.458,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "heartbeat-contract.exe",
+      "args": [
+        "--failed-start"
+      ],
+      "round": 5,
+      "elapsed_ms": 17.748,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "event-contract.exe",
+      "args": [],
+      "round": 1,
+      "elapsed_ms": 171.184,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "event-contract.exe",
+      "args": [],
+      "round": 2,
+      "elapsed_ms": 17.697,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "event-contract.exe",
+      "args": [],
+      "round": 3,
+      "elapsed_ms": 16.749,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "event-contract.exe",
+      "args": [],
+      "round": 4,
+      "elapsed_ms": 17.725,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "test": "event-contract.exe",
+      "args": [],
+      "round": 5,
+      "elapsed_ms": 16.184,
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "sha256": {
+    "event-contract.exe": "135ad89e42bf6329a43bd8ad753179eda680b39b60adf5aa25335b3343141f93",
+    "heartbeat-contract.exe": "6305ada29152e4d58e5defdbc29247fa8c674947d829212853c310d4cf3db784"
+  }
+}
