@@ -4,6 +4,16 @@
 
 **No active M/T/S packet.**
 
+M0 T490 S12 is closed by P1: SETUP.CMD now skips ScanDisk by default (/IS),
+including O:/pwin95/PATCH/SETUP.CMD. Repository and manual-test scripts match;
+the local setup ZIP is refreshed. Actual PIF inspection and the default/explicit
+option test passed. The owner confirms the reported installation stall is fixed.
+This accepts the requested skip behavior, not an internal ScanDisk root cause.
+No host/guest/addon binary change, Full rerun or O:/WINNT tool publication.
+[Review and manual acceptance](../etc/evidence/t490-s12/README.md),
+[receipt](../etc/evidence/t490-s12/result.json). Mirror delta 0 points/0 lines.
+T490 remains open; no next S is admitted.
+
 M0 T490 S11 is closed by P1: removed the mistaken O:/WINNT/packages destination,
 57 identified addon/tool files and DUMPBIN; restored original guest MOUSE.DRV.
 The guest ZIP remains unchanged, with 73 original file identities verified.
@@ -12,7 +22,7 @@ Setup entrypoints remain under tools; addon outputs remain in assets/release.
 Both addon publisher entries reject runtime destinations. Targeted checks passed;
 no host/guest binary rebuild, runtime publication or Full was required.
 [Cleanup and evidence](../etc/evidence/t490-s11/README.md).
-T490 remains open; no next S is admitted.
+Prior S closure retained below the S12 result.
 
 M0 T490 S10 is closed by P1: Win95 Setup now uses one SETUP.CMD entry,
 automatically locates its media, integrates installed-Windows preparation,

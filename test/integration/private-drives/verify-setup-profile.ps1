@@ -28,7 +28,7 @@ try {
   if($LASTEXITCODE){throw 'Invalid generated PIF'}
   $pif=Get-Content "$out/$label.pif.txt" -Raw
   if($pif.Contains('FORCEDOS.EXE') -or !$pif.Contains("$stage\media\SETUP.EXE")){throw 'Wrong original setup entry'}
-  if(($pif -match ' /IS') -ne [bool]$option -or $pif -match ' /IW'){throw 'Unexpected skipped setup checks'}
+  if($pif -notmatch ' /IS' -or $pif -match ' /IW'){throw 'Setup must skip ScanDisk only'}
   $config=Get-Content "$patch/TEMP/CONFIG.NT" -Raw
   if(!$config.Contains("device=$stage\media\PATCH\FATADD.SYS")){throw 'Disk addon guest path mismatch'}
   if(Test-Path "$patch/TEMP/SETUPCFG"){throw 'Configuration stage not removed'}
@@ -40,5 +40,5 @@ try {
  & $env:ComSpec /d /c "call `"$patch/SETUP.CMD`" --invalid-option --prepare-only" > "$out/wrong-source.log" 2> "$out/wrong-source.err"
  if($LASTEXITCODE -ne 64 -or (Get-FileHash "$patch/TEMP/SETUP.PIF").Hash -ne $before){throw 'Wrong source was not rejected before mutation'}
 }finally{$env:PATH=$oldPath}
-@{passed=$true;stage=$stage;scope='Real PIF generation using automatic host media path; explicit scan option and invalid-option refusal; no guest execution'}|
+@{passed=$true;stage=$stage;scope='Real PIF generation using automatic host media path; default and explicit /IS, invalid-option refusal; no guest execution'}|
  ConvertTo-Json|Set-Content "$out/result.json"

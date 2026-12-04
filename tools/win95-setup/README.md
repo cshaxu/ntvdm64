@@ -16,13 +16,14 @@ Acceptance is indexed under docs/etc/evidence/t490-s9 in the repo.
 2. Run `APPLY.CMD media-copy payload-directory`. Omitted arguments
    prompt for the media and use assets/release for the payload.
 3. Run the media's `PATCH\SETUP.CMD` without arguments. It finds the media in
-   its parent directory. Optionally use `SETUP.CMD --skip-scandisk`.
+   its parent directory and skips ScanDisk. `--skip-scandisk` remains accepted
+   for existing callers but is no longer necessary.
    Complete original Setup's first stage.
 4. Run the installed Windows directory's `PATCH\WIN.CMD` for the second stage
    and later ordinary launches. There is no FINISH.CMD step.
 
-The explicit `--skip-scandisk` option supplies `/IS`; default launch skips
-no checks. SMC is not suppressed. The existing qualified media is a Chinese
+Setup always supplies `/IS`, at the owner's request, to skip ScanDisk.
+SMC is not suppressed. The existing qualified media is a Chinese
 upgrade release, using a copied Win3.1 directory and owner-supplied serial.
 Other media layouts require their own verification.
 

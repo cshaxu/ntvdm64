@@ -1,0 +1,19 @@
+{
+  "fullRun": false,
+  "manualScriptSha256": "676ACE2174604CE65FA2593A8D2EBA83FFBFD879C975B18A143773A97F44F9B4",
+  "defaultArguments": " /IS",
+  "scriptSha256": "676ACE2174604CE65FA2593A8D2EBA83FFBFD879C975B18A143773A97F44F9B4",
+  "internalScanDiskRootCauseEstablished": false,
+  "task": "M0 T490 S12 P1",
+  "archiveSha256": "0100DCB5D983540000D744D4C9B86298EEAA085142D025136D531AA7C29C17CA",
+  "mirrorDelta": {
+    "lines": 0,
+    "points": 0
+  },
+  "profile": {
+    "scope": "Real PIF generation using automatic host media path; default and explicit /IS, invalid-option refusal; no guest execution",
+    "passed": true,
+    "stage": "O:\\tmp\\s8-fb0bd357"
+  },
+  "manualAcceptance": "Owner: 卡死问题已经修复。"
+}

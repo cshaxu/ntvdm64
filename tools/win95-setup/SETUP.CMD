@@ -6,7 +6,7 @@ set "PATCH=%~dp0"
 for %%I in ("%PATCH%..") do set "MEDIA=%%~fI"
 for %%I in ("%MEDIA%") do set "DOSMEDIA=%%~sI"
 if not "%DOSMEDIA: =%"=="%DOSMEDIA%" (echo Installation media requires a short path.& exit /b 2)
-set "OPTIONS="
+set "OPTIONS= /IS"
 set "PREPARE_ONLY="
 :options
 if "%~1"=="" goto options_done
