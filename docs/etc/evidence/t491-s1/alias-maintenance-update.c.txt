@@ -1,0 +1,39 @@
+#include <windows.h>
+#include <stdio.h>
+#include "compat/include/host_context.h"
+#include "compat/include/physical_mapping_host.h"
+#define CHECK(x) do {if(!(x)) return __LINE__;}while(0)
+int main(void) {
+ unsigned sizes[]={1,64,512}; unsigned mode,si,round,i,k,n;
+ LARGE_INTEGER f,a,b; QueryPerformanceFrequency(&f);
+ for(mode=2;mode<3;++mode)for(si=0;si<3;++si)for(round=0;round<5;++round){
+  compat_host_context peers={0},owner={0}; n=sizes[si];
+  peers.state=owner.state=COMPAT_HOST_CONTEXT_ACTIVE;
+  CHECK(compat_host_context_bind(mode?&owner:&peers));
+  for(i=0;i<n;++i) CHECK(VdmMapDosMemory(0x100+i,0x10000+i,1)==0);
+  CHECK(compat_host_context_unbind(mode?&owner:&peers));
+  CHECK(compat_host_context_bind(&owner));
+  QueryPerformanceCounter(&a);
+  if(mode){
+   /* Oldest first: each unmap selects the tail of the remaining list. */
+   for(k=0;k<10000;++k)CHECK(VdmMapDosMemory(0x100,0x10000+(k&1),1)==0);
+  }else{
+   for(k=0;k<10000;++k){
+    CHECK(VdmMapDosMemory(0x100,0x20000,1)==0);
+    CHECK(VdmUnmapDosMemory(0x100,1)==0);
+   }
+  }
+  QueryPerformanceCounter(&b);
+  printf("%u,%u,%u,%.9f\n",mode,n,round,1000.0*(b.QuadPart-a.QuadPart)/f.QuadPart);
+  CHECK(VdmUnmapDosMemory(0x100,1)==0);
+  CHECK(compat_host_context_unbind(&owner));
+  compat_host_context_dispose(&owner);
+  CHECK(compat_host_context_bind(&peers));
+  if(!mode)for(i=0;i<n;++i){uint32_t out;
+   CHECK(mvdm_softpc_physical_mapping_translate((0x100+i)*4096,&out));
+   CHECK(out==(0x10000+i)*4096);
+  }
+  CHECK(compat_host_context_unbind(&peers));compat_host_context_dispose(&peers);
+ }
+ return 0;
+}

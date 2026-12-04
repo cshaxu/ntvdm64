@@ -38,6 +38,8 @@ Implementation: [owner mapping direct ownership](../etc/evidence/t491-s1/owner-m
 
 Implementation: [single-pass alias retirement](../etc/evidence/t491-s1/alias-release.md), zero mirror delta; mixed-owner cleanup O(A²) to O(A), no extra persistent storage. Synthetic 4096-alias median8.9287 to0.0541ms; not guest performance.
 
+Implementation: [alias maintenance](../etc/evidence/t491-s1/alias-maintenance.md) removes repeated Map/Unmap scans with zero mirror delta; insertion/deletion gains and small-case update regressions are both recorded.
+
 ## Progress
 
 Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. Two project-owned B production files changed; no mirror changes. First native owner/mapping contract batch and runner repair passed; allocation/registration failure injection and retry also passed three repeated runs; see the linked P1 evidence. Heartbeat source-projection reproduction:5/5 returned before native tail completion under controlled public-handle retirement; exact proposed fix rejected by owner; necessity of production repair remains unproven. Production-file checkpoint count: 2; no T491 Full checkpoint.

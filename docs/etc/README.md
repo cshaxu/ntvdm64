@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T491 alias maintenance](evidence/t491-s1/alias-maintenance.md) records shared unlinking, merged lookup, measured gains and update-path costs.
+
 [T491 single-pass alias retirement](evidence/t491-s1/alias-release.md) records linear cleanup, zero mirror delta and repeated measurements.
 
 [T491 owner mapping implementation](evidence/t491-s1/owner-mapping.md) records zero-mirror direct ownership, repeated paired costs and lifecycle validation.

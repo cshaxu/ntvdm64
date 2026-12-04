@@ -25,11 +25,10 @@ static physical_mapping_record *owner_mapping(compat_host_context *owner)
     return owner ? owner->physical_mapping : NULL;
 }
 
-static void remove_alias(physical_alias_record *target)
+static void remove_alias(physical_alias_record **cursor)
 {
-    physical_alias_record **cursor = &aliases;
-    while (*cursor != NULL && *cursor != target) cursor = &(*cursor)->next;
-    if (*cursor == target) *cursor = target->next;
+    physical_alias_record *target = *cursor;
+    *cursor = target->next;
     free(target);
 }
 
@@ -62,8 +61,7 @@ static void release_owner(void *context)
         while (*cursor != NULL) {
             physical_alias_record *alias = *cursor;
             if (alias->owner == owner) {
-                *cursor = alias->next;
-                free(alias);
+                remove_alias(cursor);
             } else {
                 cursor = &alias->next;
             }
@@ -120,22 +118,14 @@ int32_t VdmMapDosMemory(uint32_t dos_intel_page, uint32_t vdm_intel_page,
         !page_span(vdm_intel_page, page_count, &source_base, NULL))
         return (int32_t)0xc000000du; /* STATUS_INVALID_PARAMETER */
     for (record = aliases; record != NULL; record = record->next) {
-        if (record->owner == owner && record->destination_base == destination_base &&
-            record->byte_count == byte_count) {
+        if (record->owner != owner) continue;
+        if (record->destination_base == destination_base && record->byte_count == byte_count) {
             record->source_base = source_base;
-
             return 0;
         }
+        teardown_registered = 1;
     }
-    teardown_registered = owner->physical_mapping != NULL;
-    if (!teardown_registered) {
-        for (record = aliases; record != NULL; record = record->next) {
-            if (record->owner == owner) {
-                teardown_registered = 1;
-                break;
-            }
-        }
-    }
+    teardown_registered = teardown_registered || owner->physical_mapping != NULL;
     record = (physical_alias_record *)calloc(1u, sizeof(*record));
     if (record == NULL) return (int32_t)0xc0000017u; /* STATUS_NO_MEMORY */
     record->owner = owner;
@@ -146,7 +136,7 @@ int32_t VdmMapDosMemory(uint32_t dos_intel_page, uint32_t vdm_intel_page,
     aliases = record;
     if (!teardown_registered &&
         !compat_host_context_register(owner, release_owner, owner)) {
-        remove_alias(record);
+        remove_alias(&aliases);
         return (int32_t)0xc0000001u; /* STATUS_UNSUCCESSFUL */
     }
 
@@ -156,17 +146,18 @@ int32_t VdmMapDosMemory(uint32_t dos_intel_page, uint32_t vdm_intel_page,
 int32_t VdmUnmapDosMemory(uint32_t dos_intel_page, uint32_t page_count)
 {
     compat_host_context *owner = compat_host_context_current();
-    physical_alias_record *record;
+    physical_alias_record **cursor;
     uint32_t destination_base;
     uint32_t byte_count;
 
     if (!compat_host_context_valid(owner) ||
         !page_span(dos_intel_page, page_count, &destination_base, &byte_count))
         return (int32_t)0xc000000du; /* STATUS_INVALID_PARAMETER */
-    for (record = aliases; record != NULL; record = record->next) {
+    for (cursor = &aliases; *cursor != NULL; cursor = &(*cursor)->next) {
+        physical_alias_record *record = *cursor;
         if (record->owner == owner && record->destination_base == destination_base &&
             record->byte_count == byte_count) {
-            remove_alias(record);
+            remove_alias(cursor);
 
             return 0;
         }

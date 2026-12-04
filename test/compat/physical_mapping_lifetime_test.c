@@ -149,6 +149,43 @@ static int interleaved_alias_release(void)
     return 0;
 }
 
+static int alias_maintenance_contract(void)
+{
+    compat_host_context peer = {0}, owner = {0};
+    unsigned i;
+    peer.state = owner.state = COMPAT_HOST_CONTEXT_ACTIVE;
+    CHECK(compat_host_context_bind(&peer));
+    CHECK(VdmMapDosMemory(0x100, 0x200, 1) == 0);
+    CHECK(VdmMapDosMemory(0x101, 0x201, 1) == 0);
+    CHECK(compat_host_context_unbind(&peer));
+    CHECK(compat_host_context_bind(&owner));
+    for (i = 0; i < COMPAT_HOST_CLEANUP_LIMIT; ++i)
+        CHECK(compat_host_context_register(&owner, unused_cleanup, &owner.cleanups[i]));
+    /* Registration failure unlinks only the newly published head. */
+    CHECK(VdmMapDosMemory(0x100, 0x300, 1) == (int32_t)0xc0000001u);
+    CHECK(live_allocations == 2);
+    compat_host_context_release_resources(&owner);
+    for (i = 0; i < 3; ++i) CHECK(VdmMapDosMemory(0x100 + i, 0x300 + i, 1) == 0);
+    CHECK(owner.cleanup_count == 1 && live_allocations == 5);
+    /* Middle, tail and head deletion; peers have overlapping addresses. */
+    CHECK(VdmUnmapDosMemory(0x101, 1) == 0);
+    CHECK(translated(0x100007, 0x300007) && translated(0x102007, 0x302007));
+    CHECK(VdmUnmapDosMemory(0x100, 1) == 0);
+    CHECK(VdmUnmapDosMemory(0x102, 1) == 0);
+    CHECK(VdmUnmapDosMemory(0x100, 1) == (int32_t)0xc0000225u);
+    CHECK(VdmUnmapDosMemory(0x100, 0) == (int32_t)0xc000000du);
+    CHECK(live_allocations == 2);
+    CHECK(compat_host_context_unbind(&owner));
+    compat_host_context_dispose(&owner);
+    CHECK(compat_host_context_bind(&peer));
+    CHECK(translated(0x100007, 0x200007) && translated(0x101007, 0x201007));
+    CHECK(compat_host_context_unbind(&peer));
+    compat_host_context_dispose(&peer);
+    CHECK(live_allocations == 0);
+    puts("MAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0");
+    return 0;
+}
+
 int main(void)
 {
     compat_host_context owner = {0};
@@ -156,6 +193,7 @@ int main(void)
     CHECK(initialization_failures() == 0);
     CHECK(owner_isolation() == 0);
     CHECK(interleaved_alias_release() == 0);
+    CHECK(alias_maintenance_contract() == 0);
     owner.state = COMPAT_HOST_CONTEXT_ACTIVE;
     CHECK(compat_host_context_bind(&owner));
     CHECK(VdmMapDosMemory(0x100, 0x200, 2) == 0);
