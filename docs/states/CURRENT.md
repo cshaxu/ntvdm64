@@ -15,7 +15,7 @@
 | Objective | Establish owner/mapping lifecycle contracts and implement evidenced zero-mirror minimum repairs before decoupling and algorithm changes. |
 | Non-goals | No O:/WINNT changes, shared build/publication, speculative lifecycle framework, guest patching or unapproved production mirror increments. |
 | Reference Baseline | main fd2a5fb84c89b0e57193278d37f987cc0ef70e56; independent t491-win31-performance checkout. Main T490 continues separately. |
-| Files And ABI Surface | compat host_context/thread_start/physical_mapping, product session, bounded fixtures and their build selection; public mapping ABI preserved. |
+| Files And ABI Surface | compat host_context/thread_start/physical_mapping/publication, product session, bounded fixtures and their build selection; public mapping ABI preserved. |
 | Applicable Rules | ARCHITECTURE, CODING, EXECUTION, DOCUMENT and owner overrides in the implementation admission plan. |
 | Verification | Deterministic suspended-create/retirement and mapping lifetime contracts; focused x86 CCPU40-compatible fixtures; independent outputs; library boundary and documentation checks. |
 | Expected Markers | Contract assertions, input hashes, actual measured duration, operation/space accounting, zero production mirror delta. |
@@ -54,7 +54,7 @@ Diagnostic: [empty-event read candidate](../etc/evidence/t491-s1/event-empty-rea
 
 ## Progress
 
-Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. Two project-owned B production files changed; no mirror changes. First native owner/mapping contract batch and runner repair passed; allocation/registration failure injection and retry also passed three repeated runs; see the linked P1 evidence. Heartbeat source-projection reproduction:5/5 returned before native tail completion under controlled public-handle retirement; exact proposed fix rejected by owner; necessity of production repair remains unproven. Production-file checkpoint count: 2; no T491 Full checkpoint.
+Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. Three project-owned B production files changed; no mirror changes. First native owner/mapping contract batch and runner repair passed; allocation/registration failure injection and retry also passed three repeated runs; see the linked P1 evidence. Heartbeat source-projection reproduction:5/5 returned before native tail completion under controlled public-handle retirement; exact proposed fix rejected by owner; necessity of production repair remains unproven. Production-file checkpoint count: 3; no T491 Full checkpoint.
 
 ## Current Technical Baseline
 
@@ -105,3 +105,5 @@ the host export and coherent LFN pair are verified together. S18's direct
 tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 Queue order is unchanged.
+
+Implementation verified by focused fixtures: [publication dirty-notification coalescing](../etc/evidence/t491-s1/publication-coalescing.md), zero mirror delta; repeated wake reduction and preservation of pending capture after a copied frame. Full/guest acceptance remains pending.

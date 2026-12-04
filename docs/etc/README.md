@@ -3273,3 +3273,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T490 S18 LFN deployment and original COMMAND](evidence/t490-s18/review.md).
 
 - [T490 S19 LFN time necessity review](evidence/t490-s19/review.md).
+- [T491 publication notification coalescing](evidence/t491-s1/publication-coalescing.md) — zero-mirror publisher state and work reduction.

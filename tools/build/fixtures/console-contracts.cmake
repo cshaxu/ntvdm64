@@ -42,3 +42,7 @@ fixture(software-video-publisher LINK src/compat/publication.c
   test/compat/software_video_publisher_test.c)
 set_property(TARGET software-video-publisher_objects PROPERTY COMPILE_OPTIONS
   /nologo /TC /W4 /WX /O2)
+
+# Exact publisher with a counted native signal boundary and controlled drain.
+fixture(publication-dirty-epoch CL test/observation/publication_dirty_epoch_fixture.c)
+set_property(TARGET publication-dirty-epoch_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W3 /O2)

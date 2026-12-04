@@ -171,7 +171,7 @@ if "%TARGET%"=="dpmi-buffer-state" set "SELECTED=1"
 if "%TARGET%"=="dpmi-buffer-state" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="dem-directory-reset" set "SELECTED=1"
 if "%TARGET%"=="dem-directory-reset" if not "%~1"=="x86" exit /b 2
-for %%I in (console-graphics-publication console-input-batch) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (console-graphics-publication publication-dirty-epoch console-input-batch) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="console-input-batch" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="media-owner" set "SELECTED=1"
 if "%TARGET%"=="media-owner" if not "%~1"=="x86" exit /b 2
