@@ -109,3 +109,5 @@ Queue order is unchanged.
 Implementation verified by focused fixtures: [publication dirty-notification coalescing](../etc/evidence/t491-s1/publication-coalescing.md), zero mirror delta; repeated wake reduction and preservation of pending capture after a copied frame. Full/guest acceptance remains pending.
 
 Verification: [timer service contracts](../etc/evidence/t491-s1/timer-service-contract.md), six original-body order cases pass; blanket A-06 deadline rewrite not admitted. Full cached independent product build after9c82862ab passed; publication/Full/guest acceptance remains pending.
+
+Cumulative delivery: [independent package and Full receipts](../etc/evidence/t491-s1/cumulative-delivery.md). Two13-image locations verified; first six Full gates passed, then FATADD stopped on an inherited stale script hash. Identical SYS rebuild supports a one-hash metadata correction; remaining29 gates are running. Full/V-01 not accepted.

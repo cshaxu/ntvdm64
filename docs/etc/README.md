@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T491 cumulative delivery](evidence/t491-s1/cumulative-delivery.md) records identical independent packages, initial Full gate outcomes and the rebuild-backed FATADD receipt correction.
+
 [T491 scalar and display admission](evidence/t491-s1/scalar-display-review.md) distinguishes actual mapping-call counts, page-span invariants and callback restoration from conditional optimizations.
 
 [T491 empty-event candidate](evidence/t491-s1/event-empty-read.md) records repeated local costs, contested-consumer contracts, acquire code generation and independent full-TU compilation without a production patch.
