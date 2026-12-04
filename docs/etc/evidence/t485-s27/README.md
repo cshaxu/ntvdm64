@@ -1178,3 +1178,5 @@ and explicit pending REG/WINPATH verification; not a final Full claim.
 [Closure readiness](closure-readiness.md): requirements, exact evidence, admitted boundaries and remaining final delivery checks.
 
 [P27 final receipt](p27-result.json): cached build, dual26, final17-addon publication, targeted checks and consolidated Full33/33 passed; joint Git delivery recorded by the closing revision.
+
+[S27 closure](closure.md), [closure receipt](closure-result.json): final requirements resolved and P27 pushed; current residual inventory remains intact.

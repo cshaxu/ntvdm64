@@ -2,305 +2,73 @@
 
 ## Current Work
 
-**Active: M0 T485 S27** (Ordinary Mode, main worktree).
-S26 is owner-closed. Owner admits final reconciliation of every residual mirror
-difference, guest source/binary correspondence, assets/tools and registers.
-
-## Active Packet
-
-| Field | Record |
-| --- | --- |
-| Candidate Proposal | [XP baseline upgrade](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
-| Prior Stage | S26 closure98b969526; final product P47 bfd82cade, Full33/33. |
-| Identifier Mode | M0 T485 S27, Ordinary Mode, main worktree. |
-| Admission And Approval | Owner requested a self-directed goal and execution on2026-12-03, prioritizing all remaining mirror differences, guest originals, assets/tools and ledgers. |
-| Objective | Establish necessity of every residual mirror adaptation and consistency of original sources, shipped inputs, tools, manifests and T485 outcomes; fix actual gaps. |
-| Reference Baseline | XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89; approved XP SP3 Professional original binaries and individually approved media. |
-| Files And ABI Surface | All remaining mirror differences; mvdm-guest originals; assets/tools and directly coupled providers/consumers, in DIR order. |
-| Applicable Rules | Existing execution, architecture, coding, document and source-policy rules; [execution record](../etc/evidence/t485-s27/README.md). |
-| Verification | Reuse valid evidence; whole-file product changes get cached build,dual publication,targeted tests,commit,push. Full under production-file/S-closure rules; no unchanged full rerun. |
-| Expected Markers | Complete per-file decisions and actual provenance/consumer evidence; no stale or unregistered differences, no missing package/tool references. |
-| Asset Needs | Pinned local XP objects, approved original media, current manifests and owned test runtime. |
-| Constraints | Preserve side-session changes. No guest binary modification/rebuild, no fabricated exclusions, no complexity transfer, no architecture violations. |
-| Non-goals | Unrelated performance work or new capabilities; do not restart valid completed investigations without a relevant change. |
-| Reporting Requirements | Per-file points/lines before/after, evidence and disposition; reviewed/remaining totals, cumulative/global metrics, verification and delivery status. |
-| Stop Conditions | Unapproved architectural or significant mirror growth; source/input uncertainty requires investigation, not guessed identity. |
-| Exit Criteria | All remaining diffs justified/minimized, guest/package/tools/register consistency proven, required final-package verification and owner decisions complete; T485 closure audit delivered. |
-| Original Owner Request | Check necessity of all residual mirror diffs, guest source/binary consistency, assets/tools contents and references, and ledger consistency. |
-| Similar-Issue Sweep | Omitted code units, ABI/integration adapters, format/line differences, duplicate or missing package materials and stale ledger records. |
-
-## S27 Progress
-
-Owner-directed addon consolidation: IOSCMP95.SYS is folded into authored
-COMPAT95.SYS; original guest/mirror bytes unchanged. Both builds,24 instruction
-cases,launch checks and four Win95 profiles pass; nine drivers published.
-Original installation1179 files unchanged; owned copy removed. Joint Git
-pending. [Evidence](../etc/evidence/compat95-consolidation.md).
-P20 pushed277ca306a: approved ZIP retirement delivered.
-P21 pushedeb5cfc6e8: WOW integration,build,dual26,
-13lifecycle/3dialogs and consolidated Full33/33. P22 pushed386728d32.
-P23 pushede85d00214: original OLE alias/IID restoration, build/dual26,
-2OLE conversions and Full33/33 passed;187/237files delivered.
-P24 DIR188-197:197/237reviewed,1526/1809points. Three original class functions
-restored; cached build0,dual26,5class/3Win16 flows and addon relocation checks pass.
-Global1417/879/1186/231,1732points/32674lines;delta0/-222,cumulative-77/-422.
-Guest1746exact; five production files changed. Details and retained failures:
-[P24 review](../etc/evidence/t485-s27/p24-review.md),
-[receipt](../etc/evidence/t485-s27/p24-result.json). P24 pushed55272dd97; next DIR198.
-P25 DIR198:clglobal6/163→4/154; six original Local defaults restored.
-Build0,dual26,class/registration/Win16flows pass;198/237,1532/1809points.
-Global1730/32665,cumulative-79/-431;nine production files since P23Full.
-[Review](../etc/evidence/t485-s27/p25-review.md),
-[receipt](../etc/evidence/t485-s27/p25-result.json). Pushed05c66632c; next DIR199.
-P26 pushed10ccabc50:223/237files,1691/1809 admission points; global1417/879/1186/231,
-1728points/32623lines. Delta-2/-42,cumulative-81/-473. Cached build0,dual26,
-targeted checks and Full33/33 pass. [Review](../etc/evidence/t485-s27/p26-review.md).
-P27 verified237/237files,1809/1809 admission points; joint commit/push pending.
-Nine mirror files restore original pragma/helper and compilation context.
-Final census1417/879/1187/230,1722points/32591lines;delta-6/-32,cumulative-87/-505.
-Cached full build0,dual26;14 targeted cases pass; fixture omissions corrected.
-Full independent25/25 pass,exit0. Owner requests P26 Win95 driver/path
-inputs first; corrected startup/roundtrip,WAV,MIDI3/3 pass; SETVER preserved.
-UNAPPLY preserves unrelated files; five affected tool checks pass.
-GRP/LNK/WINPATH full-size fixes built/published; final binary targeted checks pass.
-Final-input Windows8/8 plus unchanged independent25/25: Full33/33 passed.
-Residual list retains all1722 current points; approval never removes a live diff.
-[P27 review](../etc/evidence/t485-s27/p27-review.md), [receipt](../etc/evidence/t485-s27/p27-result.json).
-
-P16 pushedab874ed56: archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI now approved XP
-originals, other72files unchanged; cached build,dual26,default BLASTER/SFT40,
-DOS audio and prior device-media cases pass. Existing O:/WINNT config preserved.
-[P16 receipt](../etc/evidence/t485-s27/p16-result.json).
-P15 pushed0f7f8f23c with final-package Full33/33 and CPU stack/DPMI tests.
-
-Prior S27 P1-P14 evidence remains indexed in the S27 README and receipts.
-P10 fb3fde7c4 was the prior product delivery; P11-P14 were unchanged-source
-reviews. Their original measurements and tests remain historical evidence.
-P16 replaced the three NT4 inputs; P20 retired the two optional host tools.
-Remaining source labels and launcher cleanup require final disposition. Shared O:/WINNT
-66/75 identity is classified as local overrides and optional materials, not
-nine proven product defects. Five tools declare37 available release materials.
-See package provenance/consumer reports in the S27 evidence index.
-## S26 Closure Record
-
-[Closure](../etc/evidence/t485-s26/closure.md),
-[receipt](../etc/evidence/t485-s26/closure-result.json),
-[file table](../etc/evidence/t485-s26/closure-files.csv).
-All99 files reviewed/delivered. Owner approved435live residual points/26637lines
-in437rows including2historical aliases; active S26 pending rows are now0.
-Actual source reduction443points/6271lines; separate measurement correction3/12.
-Non-mvdm334files:228byte-identical,272nonerror-identical,62different.
-P47 bfd82cade: cached build0,dual26,BaseSrv lifecycle and Full33/33 passed.
-Package817FF76D-8A4E-471B-9432-57CF078A6EC0; closure rechecked3153source/26published hashes.
-No product or guest changes at closure; no repeat Full. Independent branch is
-integrated,9167evidence files preserved and its worktree removed under P22.
-Unrelated shared-worktree addon/tools and performance work remains separate.
-
-## S25 Closure Record
-
-[Closure](../etc/evidence/t485-s25/closure.md),
-[P63 final receipt](../etc/evidence/t485-s25/p63-result.json).
-Production1873/1873 and non-production1902/1902 reviewed; all migration
-dispositions closed in P63. Independent diagnostic debts remain in TODO.
-P63 cached build0,dual26,Full33/33 and targeted checks passed; mirror delta0,
-guest unchanged. Exact package identity, dispositions and preserved side work
-are in the closure/receipt above.
-
-## Owner-directed PCM dependency repair
-
-Owner-authorized main-worktree source repair on2026-12-03 moves existing CPU/DSP
-operations from B compat/sb_pcm into C2 nt_sbdsp, using the existing typed PCM
-notification callback. Cached build, worker117 A/B objects,12 DMA cases and
-actual Win31/Win95 WAV/MIDI all pass on isolated package8DC24D85-0BE8-449F-A296-35B2500F761B.
-Win95 retains known exit1. Six native library graphs also pass; the unrelated
-WOW32 include-root failure remains explicit. Mirror delta0points/+13lines.
-Side source commit67ff9c46f is included in P28 shared publication. Main architecture review and117-object/12-case rechecks pass; scoped acceptance recorded in the linked repair evidence. No all-B-clean or S26 closure claim.
-[Repair evidence](../etc/evidence/sb-pcm-boundary-repair.md).
-
-## Side audio follow-up
-
-Runtime4 paused-DMA IRQ repair delivered; owner accepted repeat play and quality.
-[Build/publication/tests and attempts](../etc/evidence/t485-s1/s23-sound-dma-repair.md).
-Independent repair, not an ordered audit-file completion.
-
-## Win95 sound repair
-
-Dual-published; owner accepted WAV/MIDI. CPU2304/0 and40MCI/two-tone pass.
-Known exit1 remains. [Receipt](../etc/evidence/win95-softpc-sound-result.json)
-records backups, source census and limitations; P40 Full is not reused.
-
-## S24 Closure Record
-
-[Closure](../etc/evidence/t485-s24/closure.md),
-[register](../etc/evidence/t485-s24/items.csv),
-[final receipt](../etc/evidence/t485-s24/p42-result.json).
-36/36 active dispositions resolved:35 implemented, one disproved removal;
-Q030 separately withdrawn by owner. Seven machinery reductions delivered.
-P42 ca69a5c13 preserves original EXEC return ownership and passes Full33/33,
-including Win30 enhanced roundtrip and Win31 normal exit. Win95 exit1 remains
-approved. Cached build/dual publication and39 identity checks pass; mirror
-and original guest delta0. Prior failed attempts remain indexed in the closure.
-
-## S23 Closure Record
-
-Owner approved the current ledger and closure.429/429 files delivered;
-7321 initial points reviewed;1372 residual rows approved (1368points/6420lines,
-four consolidated zero-size references), plus prior IRQ1point/5lines.
-Cached build,dual26,XMS146/0,Full32/32 are the unchanged P102 delivery;
-closure reverified all3086 source and26 published hashes. No repeat Full.
-[Closure](../etc/evidence/t485-s1/s23-closure.md),
-[receipt](../etc/evidence/t485-s1/s23-closure-result.json),
-[review and file index](../etc/evidence/t485-s1/s23-closure-readiness.md).
-Cumulative source reduction6046points/7734lines; current host1369/6425.
-Earlier P evidence and limitations remain in the
-[delivery index](../etc/evidence/t485-s1/README.md). Approval is scoped to the
-current ledger, not new differences or blanket future retention.
-
-## S22 Closure Record
-
-[Closure](../etc/evidence/t485-s1/s22-closure.md),
-[receipt](../etc/evidence/t485-s1/s22-final-result.json),
-[registers and method](../etc/evidence/t485-s1/s22-census-method.md).
-All3086 originals mapped;1746 guest files exact. Corrected historical census
-8202points/45664lines is a measurement change, not source delta; Full28 reused.
-
-## S21 Closure Record
-
-[Closure](../etc/evidence/t485-s1/s21-closure.md),
-[receipt](../etc/evidence/t485-s1/s21-final-result.json).
-Runtime2 build,dual26 and Full28 passed; source delta0. Detailed audio/timer
-coverage and excluded physical-speaker/input-capture claims remain in the receipt.
-
-## S20 Closure Record
-
-[Closure](../etc/evidence/t485-s1/s20-closure.md),
-[receipt](../etc/evidence/t485-s1/s20-final-result.json).
-Counted OEM output and concurrent DOS/WOW LFN delivered; runtime2 dual26 and
-Full27 passed. Interrupted-attempt evidence and limits remain in the receipt.
-
-## S19 Closure Record
-
-[Closure](../etc/evidence/t485-s1/s19-closure.md),
-[inventory](../etc/evidence/t485-s1/s19-closure-inventory.json),
-[receipt](../etc/evidence/t485-s1/s19-final-result.json).
-22/22 directories and Full26 delivered;1746 raw XP guest files exact.
-Approved WINOLDAP/RASAPI16 replacement and media identities are in the receipt.
-
-## S18 Closure Record
-
-[Closure](../etc/evidence/t485-s1/s18-closure.md),
-[inventory](../etc/evidence/t485-s1/s18-closure-inventory.json),
-[receipt](../etc/evidence/t485-s1/g069-g075-result.json).
-27/27 directories delivered. Runtime5 build,dual30,71 media identities,
-multimedia/timer/MCIOLE and Full25/25 passed; guest XP diff0.
-
-## S17 Closure Record
-
-[Closure](../etc/evidence/t485-s1/s17-closure.md),
-[186-entry inventory](../etc/evidence/t485-s1/s17-closure-inventory.json),
-[final receipt](../etc/evidence/t485-s1/g044-g048-result.json).
-15/15 directories delivered. Runtime3 build,dual32,71 media identities,
-utilities and Full25/25 passed. Guest preserved; Win95 exit bounded.
-
-## S16 Closure Record
-
-[Closure](../etc/evidence/t485-s1/s16-closure.md),
-[896-entry inventory](../etc/evidence/t485-s1/s16-closure-inventory.json),
-[final receipt](../etc/evidence/t485-s1/g031-g033-result.json).
-33/33 directories:511 retained-path entries,72 relocated,313 retired;
-578 unique raw XP originals plus one direct original dependency.
-Original guest media is reconciled in winnt.zip and used by tests.
-Final runtime16 cached build,dual32 hashes,71 media identities and Full25/25
-passed. Win95 normal exit remains the approved boundary.
-S16 includes P10's host TSR completion fix; failed candidates remain recorded.
-
-## S15 Closure Record
-
-[Closure](../etc/evidence/t485-s1/s15-closure.md),
-[inventory](../etc/evidence/t485-s1/s15-closure-inventory.json),
-[receipt](../etc/evidence/t485-s1/n026-result.json).
-N013-N026 delivered14/14;runtime108 Full24/24. Overall62/159 at S15 end.
-
-## S14 Closure Record
-
-[Closure](../etc/evidence/t485-s1/s14-closure.md).
-
-## S13 Closure Record
-
-[Closure](../etc/evidence/t485-h-repair/s13-closure.md).
-
-## S12 Closure Record
-
-[Closure](../etc/evidence/t485-h-repair/s12-progress.md).
-
-## S11 Closure Record
-
-[Closure](../etc/evidence/t485-h-repair/s11-progress.md).
-
-## S10 Closure Record
-
-[Closure](../etc/evidence/t485-h-repair/s10-progress.md).
-
-## S9 Closure Record
-
-[Closure](../etc/evidence/t485-h-repair/s9-progress.md).
-
-## S8 Closure Record
-
-[Closure](../etc/evidence/t485-h-repair/s8-progress.md).
-
-## S7 Closure Record
-
-[Closure](../etc/evidence/t485-h-repair/s7-progress.md).
-
-## S6 Closure Record
-
-[Closure](../etc/evidence/t485-h-repair/s6-selector-investigation.md).
-
-## S5 Closure Record
-
-[Closure](../etc/evidence/t485-s1/s5-p4-dpmi-ownership.md).
-
-## S4 Closure Record
-
-[Closure](../etc/evidence/t485-s1/s4-closure.md).
-
-## S3 Closure Record
-
-[Closure](../etc/evidence/t485-s1/h022.md).
-
-## S2 Closure Record
-
-[Closure](../etc/evidence/t485-s1/h005-h008.md).
-
-## S1 Closure Record
-
-[Closure](../etc/evidence/t485-s1/README.md).
-
-## Recent M0 Closures
-
-- [T484](../history/m0-t484-closure.md).
-- [T483](../history/m0-t483-closure.md).
-- [T482](../history/m0-t482-closure.md).
-- [T481](../history/m0-t481-closure.md).
+**No active M/T/S packet.** T485 S27 is closed. T485 is closed.
+No next numeric task is admitted. The existing [Queue](QUEUE.md) retains its
+order and scope; future implementation requires admission under the execution rules.
+
+## Latest Delivery
+
+P27 **be411d9bc0ea52799b37b8c4ca33b49220a8823b** is pushed to origin/main.
+Cached full host build, dual26 publication, final17-addon publication,
+14 targeted runtime cases and consolidated Full33/33 passed. The final eight
+Windows gates used the final addon inputs and passed pre/post identity checks;
+25 unaffected gates retained their valid same-package evidence.
+
+[Final receipt](../etc/evidence/t485-s27/p27-result.json),
+[S27 closure](../etc/evidence/t485-s27/closure.md),
+[T485 closure](../history/m0-t485-closure.md).
+The closure revision is documentation-only; it does not rerun unchanged Full.
+
+## Final Audit And Registers
+
+S27 completed237/237 frozen DIR files and1809/1809 admission points.
+The final batch reduced non-error mirror differences by6 points/32 lines;
+S27 net reduction is87 points/505 lines. No original guest was modified or rebuilt.
+
+The [main register](../etc/evidence/t485-s1/s22-points.csv) and
+[remaining-difference inventory](../etc/evidence/t485-s1/s22-pending-decisions.csv)
+retain all1722 current residual points/32591 lines. Approval does not remove
+an actual difference from the inventory. Historical consolidated aliases and
+fully restored points are not counted again as live differences.
+
+P27 includes owner-approved side-session COMPAT95/IOS consolidation and
+REG/WINPATH refactoring, full-width file-size checks for GRP/LNK/WINPATH,
+owned-file-preserving UNAPPLY, complete tool header provenance and corrected
+launcher/material references. Failed attempts remain in the linked receipts.
 
 ## Current Technical Baseline
 
-T485 currently publishes APP_VERSION0.0.483 (protocol67), retaining CCPU and13 host images including NTVDMD.DLL,VCDEX.DLL
-and VJOY.DLL. Source reference is XP SP1; approved retail media is English
-Professional SP3. XP guest media stays original; approved Win95 addon bindings
-are separately registered. Runtime archive
-identity is separate from source-mirror identity; affected tests use winnt.zip.
+APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,
+VCDEX.DLL and VJOY.DLL. Runtime package81B6DFB4-B976-47CD-8766-EC9A5F375580.
+Host images match at assets/release and O:/WINNT/SYSTEM32 (26 hashes).
+Addon publication comprises9 drivers and8 utilities;50 canonical source inputs
+and per-component nested entries (41 utility plus11 driver) match their records.
 
-S26 closure non-guest census:1407files,869byte-identical,1170nonerror-identical,
-237different,1806points/33089lines (26738removed/6351added), including delivered P47 and separate PCM repair67ff9c46f (+0points/+13lines).
-Registered source hashes synchronized through file99; original guest1746 files unchanged.
-Relative to main S25 P63: +67files,+71byte-identical,+104nonerror-identical,
--37different,-449points/-6277lines. S26 verified source reduction443/6271, PCM +0/13 and
-separate excluded-arm measurement correction3/12 explain the scale change.
-Approved RMM runtime17bytes remains separate. See [P22 integration](../etc/evidence/t485-s26/p22-main-integration.md).
+Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
+Non-guest mirrors:1417 files,879 byte-identical,1187 identical after evidenced
+#error exclusions,230 different,1722 points/32591 changed lines
+(26368 removed/6223 added). Raw newline, EOF and #line differences count.
+Guest1746/1746 files are byte-exact. Archive73 members match approved media
+identities; approved original SP3 binaries are not claimed to be reproducible
+builds of SP1 source. Preserved archive materials and current host overlays
+remain explicitly classified in the final package audit.
+
+Known Win95 exit1 and owner-approved unsupported journal recording/playback
+remain explicit. Win95 restart-to-MS-DOS, unrelated new XP components and
+broader queued work are outside T485, not claimed solved by closure.
+
+## Recent M0 Closures
+
+- [T485](../history/m0-t485-closure.md): XP migration and final reconciliation.
+- [T484](../history/m0-t484-closure.md): CMD/BAT build migration.
+- [T483](../history/m0-t483-closure.md): preceding baseline/audit work.
+- [T482](../history/m0-t482-closure.md).
+- [T481](../history/m0-t481-closure.md).
 
 ## Recent Governance
 
-No separate governance task. P19 preserves required status sections
-and records mirror census and final-package verification in its delivery receipt.
+S27 closure follows the owner-admitted self-directed goal and the final
+requirement-by-requirement review. The current residual list is an inventory,
+not a second permission queue. P27 passed documentation governance and diff
+checks; the documentation-only closure records its own final governance result.
+No separate governance task or next active packet is created.

@@ -205,3 +205,5 @@ failed attempts and intermediate package evidence remain preserved. The six
 fully restored P27 records now carry this delivery disposition; every1722
 actual residual remains in the current difference inventory. Git submission
 is the final delivery step, not inferred from test success.
+
+P27 joint delivery committed and pushed as be411d9bc0ea52799b37b8c4ca33b49220a8823b; HEAD/origin0/0 and a clean tree were verified before the documentation-only closure.

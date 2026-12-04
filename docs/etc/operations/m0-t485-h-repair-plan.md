@@ -250,3 +250,7 @@ consistency. Earlier planned/not-admitted statements are historical. CURRENT
 holds the sole S27 packet; [execution record](../evidence/t485-s27/README.md)
 uses the existing S22 difference registers and DIR order. Prior residual
 approval is retained but is not an exemption from necessity verification.
+
+## S27 and T485 closure
+
+The owner-admitted self-directed goal is completed by P27 be411d9bc and the documentation-only closure. [S27 closure](../evidence/t485-s27/closure.md) resolves the final mirror, original guest/media, assets/tools and register requirements; [T485 closure](../../history/m0-t485-closure.md) connects the migration stages. Earlier planned/not-admitted and pending-delivery statements above are historical snapshots. Queue scope and order are unchanged; no next task is admitted.

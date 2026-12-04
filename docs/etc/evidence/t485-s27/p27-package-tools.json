@@ -1,6 +1,6 @@
 {
   "packet": "T485 S27 P27",
-  "status": "Final host/addon publication, scoped tool verification and final Windows8/8 complete; joint commit/push pending",
+  "status": "Delivered in be411d9bc: final host/addon publication, scoped tool checks and final Windows8/8 complete; commit pushed",
   "host": {
     "package_id": "81B6DFB4-B976-47CD-8766-EC9A5F375580",
     "build_exit": 0,

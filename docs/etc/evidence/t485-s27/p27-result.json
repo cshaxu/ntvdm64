@@ -1,6 +1,6 @@
 {
   "packet": "T485 S27 P27",
-  "status": "Final source/package verification passed; commit and push pending",
+  "status": "P27 delivered: cached builds, publications, targeted tests and Full33/33 passed; committed and pushed",
   "parent": "10ccabc503424d385bfdedc69c16b4f40dc58b07",
   "verified_utc": "2026-12-04T02:26:48.9432678Z",
   "scope": "DIR224-237 plus owner-directed addon/tool consolidation and full-width file-size repairs",
@@ -713,5 +713,7 @@
     "package": "p27-package-tools.json",
     "ledger": "build/t485-s27/p27/precommit-identity-recheck-corrected.json",
     "review": "p27-review.md"
-  }
+  },
+  "delivered_commit": "be411d9bc0ea52799b37b8c4ca33b49220a8823b",
+  "pushed": true
 }

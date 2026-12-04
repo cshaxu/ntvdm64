@@ -3135,3 +3135,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T485 S27 P27 fixture reconciliation](evidence/t485-s27/p27-fixture-reconciliation.md).
 
 - [T485 S27 closure readiness](evidence/t485-s27/closure-readiness.md): requirement-by-requirement final reconciliation and remaining delivery checks.
+
+- [T485 S27 closure](evidence/t485-s27/closure.md): final requirement outcomes, residual inventory and published-package verification.

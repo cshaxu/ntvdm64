@@ -1,0 +1,61 @@
+{
+  "scope": "T485 S27 and T485 final closure",
+  "delivery_commit": "be411d9bc0ea52799b37b8c4ca33b49220a8823b",
+  "delivery_pushed": true,
+  "delivery_tree_clean_before_closure": true,
+  "verified_utc": "2026-12-04T02:34:16.1964294Z",
+  "closure_changes": "Documentation only; product source and assets unchanged from delivered P27",
+  "files_reviewed": 237,
+  "admission_points_reviewed": 1809,
+  "current_source_hashes_checked": 3163,
+  "census": {
+    "files": 1417,
+    "removed": 26368,
+    "different": 230,
+    "lines": 32591,
+    "points": 1722,
+    "byte_equal": 879,
+    "added": 6223,
+    "nonerror_equal": 1187
+  },
+  "s27_net_reduction": {
+    "points": 87,
+    "lines": 505
+  },
+  "guest_files": 1746,
+  "guest_byte_equal": 1746,
+  "guest_modified_or_rebuilt": false,
+  "archive_members": 73,
+  "archive_sha256": "619E5CE541EF8EB06AA4FAF05FDD4CA5C8C273C3A22BCEE108440C776C6C234D",
+  "host_published_hashes": 26,
+  "addon_images": 17,
+  "addon_global_inputs": 50,
+  "addon_manifest_sha256": "4E7A57D26858FE3219C4D5C9B2E099650A84EC7B7870F65042E426CEDCED7449",
+  "current_residual_rows": 1722,
+  "main_and_residual_ids_match": true,
+  "approved_differences_remain_registered": true,
+  "main_register_sha256": "A066CCB960FFCF1ED0E638713D57C17FC20AC63C1EE775553A06CB8B67B686A6",
+  "residual_register_sha256": "516AC323EF6FB90851AC4B142DE1E4308ABE26D3BBB76E7F39C90A047609AFBD",
+  "verification": {
+    "new_full_for_closure": false,
+    "full_required": 33,
+    "documentation_governance": "passed; build/t485-s27/p27/governance-closure.exit=0",
+    "final_input_check": 0,
+    "cached_addon_build": 0,
+    "addon_publication": 0,
+    "cached_host_build": 0,
+    "targeted_runtime": 14,
+    "full_passed": 33,
+    "host_dual_publication": 26
+  },
+  "requirements": "closure.md",
+  "final_product_receipt": "p27-result.json",
+  "t485_record": "../../../history/m0-t485-closure.md",
+  "limits": [
+    "Known Win95 exit1 remains the approved boundary, not normal exit0",
+    "Journal recording/playback unsupported by owner decision",
+    "Win95 restart-to-DOS and broader queued performance are outside T485",
+    "No physical speaker/microphone or untested installation claims"
+  ],
+  "governance_log_sha256": "CFD597275399951EA25568FAAE268FE21175399CA22C178221C702249AF14D45"
+}
