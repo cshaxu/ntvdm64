@@ -5,7 +5,7 @@
 On 2026-10-29 the owner directed that further SOL Options and related WOW
 multi-window performance optimization stop in T473 and be queued as a new T.
 The owner subsequently moved it directly after Win3.1 interactive performance.
-Owner update2026-12-03: the remaining scope is admitted as T488 S1 through CURRENT. Earlier isolated-candidate restrictions below are historical evidence, not permission to import unverified drafts. A01–A15 integration remains closed under T486/T487.
+Owner correction2026-12-03: this work is accepted and closed under T486/T487. The later T488 performance admission was a duplicate and is withdrawn. Historical experiments below are retained evidence, not pending tasks.
 
 On 2026-12-02 the owner authorized isolated research, candidate repairs and
 measurements in this side investigation, while prohibiting product-code
@@ -1014,4 +1014,4 @@ On 2026-12-03 the owner admits T486 S1 to integrate and accept the fixed A01–A
 
 The bounded integration is now delivered and accepted; see [T486 closure](../history/m0-t486-closure.md). At that delivery, A15 and broader research remained separate.
 
-The owner-admitted A15 takeover is now delivered and accepted; see [T487 closure](../history/m0-t487-closure.md). Broader research remains outside that fixed scope and stays queued.
+The owner-admitted A15 takeover is now delivered and accepted; see [T487 closure](../history/m0-t487-closure.md). The owner subsequently confirmed this candidate complete; it is not queued for another performance task.

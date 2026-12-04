@@ -1,0 +1,130 @@
+{
+  "base": "cedebcab55ec1da1b15557454985da78dca7ccf8",
+  "files": [
+    {
+      "historical_path": "src/addon/ntvdm64-386/ntvdm64.asm",
+      "status": "pending semantic comparison"
+    },
+    {
+      "historical_path": "src/ntvdm-exe/softpc/include/mvdm_vm_executor.h",
+      "status": "pending semantic comparison"
+    },
+    {
+      "historical_path": "src/ntvdm-exe/softpc/include/mvdm_vm_io.h",
+      "status": "pending semantic comparison"
+    },
+    {
+      "historical_path": "src/ntvdm-exe/softpc/include/mvdm_vm_wake.h",
+      "status": "pending semantic comparison"
+    },
+    {
+      "historical_path": "src/ntvdm-exe/softpc/mvdm_vm_executor.c",
+      "status": "pending semantic comparison"
+    },
+    {
+      "historical_path": "src/ntvdm-exe/softpc/mvdm_vm_io.c",
+      "status": "pending semantic comparison"
+    },
+    {
+      "historical_path": "src/ntvdm-exe/softpc/mvdm_vm_notification.c",
+      "status": "pending semantic comparison"
+    },
+    {
+      "historical_path": "src/ntvdm-exe/softpc/mvdm_vm_wake.c",
+      "status": "pending semantic comparison"
+    },
+    {
+      "historical_path": "test/ntvdm-exe/softpc/mvdm_vm_notification_test.c",
+      "status": "pending semantic comparison"
+    },
+    {
+      "historical_path": "tests/observation/win31_vm_unread_input_child.c",
+      "status": "pending semantic comparison"
+    }
+  ],
+  "completed": 0,
+  "evidence": [
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/input188.ps1.txt"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/input188.out"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/input188.err"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/input188.exit"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/input189-x86.test.log"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/input189-x64.test.log"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/input189.exit"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/handback190.ps1.txt"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/handback190.exit"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/HB173.TXT"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/HB174.TXT"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/HB190.TXT"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/HB191.TXT"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/control-root190.txt"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/control-root190.exit"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/niddb190.txt"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/key190.c"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/stage190.ps1.txt"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/stage190.json"
+    },
+    {
+      "match": true,
+      "path": "docs/etc/evidence/historical-audits/t479-s6-handoff/evidence/control-root190.ps1.txt"
+    }
+  ],
+  "patch_sha256": "5E2A78C7CF87D2264F377B1D86C2843C27EABDDBBF6FA0B9D5FA06E15EA38170",
+  "inventoried": 10
+}

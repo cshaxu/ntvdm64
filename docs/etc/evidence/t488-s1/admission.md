@@ -1,41 +1,47 @@
-# T488 S1 admission
+# T488 S1 corrected admission — preserved guest I/O candidate
 
-Owner request on2026-12-03: show the queue and admit its next candidate.
-The first candidate is remaining WOW multi-window performance recovery.
-Baseline main: ae92aac2f52c187139f3725bd6f367b1af464121.
-Ordinary Mode; CURRENT owns the only active packet.
+Owner correction2026-12-03 supersedes the erroneous WOW performance admission
+in008140227. WOW is accepted under T487. That admission changed no production
+code. Keep its Git history; do not undo delivered performance work.
 
-## Scope and first steps
+## Brief and scope
 
-1. Reconcile existing performance findings with current source and A01–A15.
-   Classify already delivered mechanisms, disproved experiments and remaining
-   measured costs; do not restart the completed whole-source audit.
-2. Establish the actual field reader, authoritative writer, callback/reentry
-   and lifetime boundary before calling any graph refresh necessary. Attribute
-   remaining cost with the existing observer and fixtures, not another harness.
-3. Remove demonstrated redundant work using original contracts and existing
-   owners. Never replace it with another registry, queue or state machine.
-4. Validate and compare final coherent packages, then deliver and report
-   functional evidence separately from performance conclusions.
+Reconcile the ten-file frozen T479 S6 candidate against current main and the
+subsequent T481 delivery. In DIR path order, classify every changed unit as
+integrated, superseded, rejected with evidence, or demonstrated outstanding
+work. Existing tests are not proof by name alone: compare their assertions and
+actual production providers. Only current confirmed gaps justify source edits.
 
-The proposal's minimum-diff ownership gate applies before production edits.
-Original guest inputs remain immutable. Existing local research is evidence,
-not automatically accepted implementation. No new performance claim is made.
+The candidate concerns keyboard/modifier conversion, unread-input return to
+BIOS/INT16, ordered input and per-VM generation/lifetime, notification and
+wake/teardown. It is not a new frontend or a reopening of all multitask work.
 
-## Evidence and acceptance
+## Initial findings
 
-Reuse T487's current three-case measurements and retained historical control,
-with their recorded sampling limitations. New comparisons must match packages,
-workloads and environment. Measure complete painting, opening, closing, CPU,
-query/graph/publication/retirement counts and memory; expose fallback cost and
-complexity. Preserve SOL Options, Custom, Scores and lifecycle correctness.
-The proposal's at-least2x working performance target remains a target, not a
-claim or permission to weaken correctness.
+The fixed base commit exists. candidate.patch matches its manifest SHA256.
+All20 preserved evidence files match after resolving four archival .ps1 names
+to their inert .ps1.txt files; no historical script was executed.
+Current compat/mvdm_vm_guest_io.c contains returned_bios_word and
+mvdm_vm_executor_return_key_bop; the notification fixture still contains
+returned_input_tests. Wake/notification implementations moved to compat, and
+the independent unread-input child now lives under test/observation.
+These are location findings only, not final semantic dispositions.
+See inventory.json:10 files inventoried,0 final dispositions completed.
 
-Ordinary production batches: cached full build, dual publication, targeted
-checks, commit, push. Apply the production-file checkpoint and S-closure Full
-rules; unchanged product or test/doc-only changes do not repeat Full.
-Admission only changes documentation. Product-file count0; latest product
-Full33/33 and package BAB976BD-60C6-4DEA-B309-CCA6B2F07700 remain unchanged.
-The separate newly appended script-cleanup proposal remains queued and is not
-absorbed into this task. No following S is admitted yet.
+## Work and delivery
+
+1. Compare old change units, current implementations and intervening delivery.
+2. Recover missing useful tests/contracts or reproduce a current defect.
+3. Implement only the minimal justified repair in the current owner.
+4. Validate applicable return/order, repeats/function keys, VM isolation/reuse,
+   nested chains, cancellation and teardown; record each file's disposition.
+
+No old patch replay, new provider, polling, duplicate state owner, guest edit or
+historical binary/PID reuse. Product changes use cached build, dual publication,
+related tests, commit and push; apply production-file and S-closure Full rules.
+If all changes are already superseded/integrated, close by reconciliation rather
+than manufacture a repair. Test/doc-only edits run only affected checks.
+
+Final closure must state whether the frozen candidate is retained as historical
+evidence or retired from pending work. No unverified historic case becomes a
+pass simply because later multitask work closed.

@@ -3,8 +3,7 @@
 ## Status and owner request
 
 On 2026-12-03 the owner directed a separate candidate at the end of Queue
-while retiring the former publication directory. This proposal does not admit
-implementation, allocate a numeric task, or reopen the completed multitask task.
+while retiring the former publication directory. Owner update2026-12-03 admits this reconciliation as T488 S1 through CURRENT. This does not reopen the completed multitask task.
 
 ## Inputs and question
 
