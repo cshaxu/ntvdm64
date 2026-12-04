@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T491 owner mapping implementation](evidence/t491-s1/owner-mapping.md) records zero-mirror direct ownership, repeated paired costs and lifecycle validation.
+
 [T491 rejected heartbeat candidate](evidence/t491-s1/heartbeat-approval.md) records the owner rejection, unapplied four-point patch, bounded diagnostic evidence and cold-path costs.
 
 [T491 initial state contracts](evidence/t491-s1/contracts.md) records isolated admission, repaired observer and repeated native owner/mapping verification.

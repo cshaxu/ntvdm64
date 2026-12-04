@@ -74,11 +74,46 @@ static int translated(uint32_t input, uint32_t expected)
     return mvdm_softpc_physical_mapping_translate(input, &output) && output == expected;
 }
 
+static int owner_isolation(void)
+{
+    compat_host_context first = {0}, second = {0};
+    uint8_t *out;
+    uint32_t translated_address;
+    first.state = second.state = COMPAT_HOST_CONTEXT_ACTIVE;
+    CHECK(compat_host_context_bind(&first));
+    CHECK(mvdm_softpc_physical_mapping_initialize((void *)0x10000000, 8192));
+    VdmSetPhysRecStructs(0x20000000, 0, 4096);
+    CHECK(VdmMapDosMemory(0x100, 0, 1) == 0);
+    CHECK(compat_host_context_unbind(&first));
+    CHECK(compat_host_context_bind(&second));
+    CHECK(mvdm_softpc_physical_mapping_initialize((void *)0x30000000, 8192));
+    VdmSetPhysRecStructs(0x40000000, 0, 4096);
+    CHECK(mvdm_softpc_physical_mapping_resolve(7, &out) && out == (void *)0x40000007);
+    CHECK(!mvdm_softpc_physical_mapping_translate(0x100007, &translated_address));
+    CHECK(compat_host_context_unbind(&second));
+    CHECK(compat_host_context_bind(&first));
+    CHECK(mvdm_softpc_physical_mapping_translate(0x100007, &translated_address));
+    CHECK(translated_address == 7);
+    CHECK(mvdm_softpc_physical_mapping_resolve(translated_address, &out) && out == (void *)0x20000007);
+    mvdm_softpc_physical_mapping_release();
+    CHECK(!mvdm_softpc_physical_mapping_resolve(7, &out));
+    CHECK(compat_host_context_unbind(&first));
+    compat_host_context_dispose(&first);
+    CHECK(compat_host_context_bind(&second));
+    CHECK(mvdm_softpc_physical_mapping_resolve(7, &out) && out == (void *)0x40000007);
+    CHECK(compat_host_context_unbind(&second));
+    compat_host_context_dispose(&second);
+    CHECK(!mvdm_softpc_physical_mapping_resolve(7, &out) && out == NULL);
+    CHECK(live_allocations == 0);
+    return 0;
+}
+
 int main(void)
 {
     compat_host_context owner = {0};
     uint32_t output;
     CHECK(initialization_failures() == 0);
+    CHECK(owner_isolation() == 0);
     owner.state = COMPAT_HOST_CONTEXT_ACTIVE;
     CHECK(compat_host_context_bind(&owner));
     CHECK(VdmMapDosMemory(0x100, 0x200, 2) == 0);

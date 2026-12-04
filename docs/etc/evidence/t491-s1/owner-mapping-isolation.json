@@ -1,0 +1,72 @@
+[
+  {
+    "round": 0,
+    "variant": "baseline",
+    "exit": 0,
+    "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+    "stderr": ""
+  },
+  {
+    "round": 0,
+    "variant": "candidate",
+    "exit": 0,
+    "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+    "stderr": ""
+  },
+  {
+    "round": 1,
+    "variant": "baseline",
+    "exit": 0,
+    "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+    "stderr": ""
+  },
+  {
+    "round": 1,
+    "variant": "candidate",
+    "exit": 0,
+    "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+    "stderr": ""
+  },
+  {
+    "round": 2,
+    "variant": "baseline",
+    "exit": 0,
+    "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+    "stderr": ""
+  },
+  {
+    "round": 2,
+    "variant": "candidate",
+    "exit": 0,
+    "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+    "stderr": ""
+  },
+  {
+    "round": 3,
+    "variant": "baseline",
+    "exit": 0,
+    "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+    "stderr": ""
+  },
+  {
+    "round": 3,
+    "variant": "candidate",
+    "exit": 0,
+    "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+    "stderr": ""
+  },
+  {
+    "round": 4,
+    "variant": "baseline",
+    "exit": 0,
+    "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+    "stderr": ""
+  },
+  {
+    "round": 4,
+    "variant": "candidate",
+    "exit": 0,
+    "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+    "stderr": ""
+  }
+]

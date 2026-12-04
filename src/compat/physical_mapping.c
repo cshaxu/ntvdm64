@@ -5,11 +5,9 @@
 #include "include/host_context.h"
 
 typedef struct physical_mapping_record {
-    compat_host_context *owner;
     uintptr_t normal_base;
     uint32_t page_count;
     uint32_t *pages;
-    struct physical_mapping_record *next;
 } physical_mapping_record;
 
 typedef struct physical_alias_record {
@@ -20,24 +18,11 @@ typedef struct physical_alias_record {
     struct physical_alias_record *next;
 } physical_alias_record;
 
-static physical_mapping_record *records;
 static physical_alias_record *aliases;
 
-static physical_mapping_record *find_owner(compat_host_context *owner)
+static physical_mapping_record *owner_mapping(compat_host_context *owner)
 {
-    physical_mapping_record *record;
-    for (record = records; record != NULL; record = record->next)
-        if (record->owner == owner) return record;
-    return NULL;
-}
-
-static void remove_record(physical_mapping_record *target)
-{
-    physical_mapping_record **cursor = &records;
-    while (*cursor != NULL && *cursor != target) cursor = &(*cursor)->next;
-    if (*cursor == target) *cursor = target->next;
-    free(target->pages);
-    free(target);
+    return owner ? owner->physical_mapping : NULL;
 }
 
 static void remove_alias(physical_alias_record *target)
@@ -66,13 +51,11 @@ static int page_span(uint32_t page, uint32_t count, uint32_t *base_out,
 static void release_owner(void *context)
 {
     compat_host_context *owner = (compat_host_context *)context;
-    physical_mapping_record *record = records;
-    while (record != NULL) {
-        physical_mapping_record *next = record->next;
-        if (record->owner == owner) {
-            remove_record(record);
-        }
-        record = next;
+    physical_mapping_record *record = owner->physical_mapping;
+    owner->physical_mapping = NULL;
+    if (record != NULL) {
+        free(record->pages);
+        free(record);
     }
     {
         physical_alias_record *alias = aliases;
@@ -93,13 +76,12 @@ int mvdm_softpc_physical_mapping_initialize(void *normal_base, uint32_t size)
     compat_host_context *owner = compat_host_context_current();
     physical_mapping_record *record;
     if (!compat_host_context_valid(owner) || normal_base == NULL ||
-        size == 0 || (size & 4095u) != 0 || find_owner(owner) != NULL)
+        size == 0 || (size & 4095u) != 0 || owner_mapping(owner) != NULL)
         return 0;
     record = (physical_mapping_record *)calloc(1, sizeof(*record));
     if (record == NULL) return 0;
     record->pages = (uint32_t *)calloc(size >> 12, sizeof(*record->pages));
     if (record->pages == NULL) { free(record); return 0; }
-    record->owner = owner;
     record->normal_base = (uintptr_t)normal_base;
     record->page_count = size >> 12;
     if (!compat_host_context_register(owner, release_owner, owner)) {
@@ -107,8 +89,7 @@ int mvdm_softpc_physical_mapping_initialize(void *normal_base, uint32_t size)
         free(record);
         return 0;
     }
-    record->next = records;
-    records = record;
+    owner->physical_mapping = record;
 
     return 1;
 }
@@ -124,7 +105,6 @@ int32_t VdmMapDosMemory(uint32_t dos_intel_page, uint32_t vdm_intel_page,
 {
     compat_host_context *owner = compat_host_context_current();
     physical_alias_record *record;
-    physical_mapping_record *mapping;
     uint32_t destination_base;
     uint32_t source_base;
     uint32_t byte_count;
@@ -143,12 +123,7 @@ int32_t VdmMapDosMemory(uint32_t dos_intel_page, uint32_t vdm_intel_page,
             return 0;
         }
     }
-    for (mapping = records; mapping != NULL; mapping = mapping->next) {
-        if (mapping->owner == owner) {
-            teardown_registered = 1;
-            break;
-        }
-    }
+    teardown_registered = owner->physical_mapping != NULL;
     if (!teardown_registered) {
         for (record = aliases; record != NULL; record = record->next) {
             if (record->owner == owner) {
@@ -227,7 +202,7 @@ int mvdm_softpc_physical_mapping_translate(uint32_t intel_address,
 int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,
     uint8_t **host_byte_out)
 {
-    physical_mapping_record *record = find_owner(compat_host_context_current());
+    physical_mapping_record *record = owner_mapping(compat_host_context_current());
     uint32_t host;
     if (host_byte_out != NULL) *host_byte_out = NULL;
     if (record == NULL || host_byte_out == NULL ||
@@ -268,7 +243,7 @@ int mvdm_softpc_physical_mapping_span_is_aliased(uint32_t intel_address,
 void VdmSetPhysRecStructs(uint32_t host_address, uint32_t intel_address,
     uint32_t byte_count)
 {
-    physical_mapping_record *record = find_owner(compat_host_context_current());
+    physical_mapping_record *record = owner_mapping(compat_host_context_current());
     uint32_t first = intel_address >> 12, count = byte_count >> 12, i;
     int normal;
 
@@ -279,9 +254,4 @@ void VdmSetPhysRecStructs(uint32_t host_address, uint32_t intel_address,
     normal = (uintptr_t)host_address == record->normal_base + intel_address;
     for (i = 0; i < count; ++i)
         record->pages[first + i] = normal ? 0 : host_address + (i << 12);
-    if (normal) {
-
-    } else {
-
-    }
 }

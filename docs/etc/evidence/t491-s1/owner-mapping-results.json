@@ -1,0 +1,874 @@
+{
+  "base": "161b7e9c7",
+  "profile": "MSVC Win32/x86 /MT /O2; no LTO or counters; QPC batch timing",
+  "runs": [
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 85.0524
+    },
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 84.7868
+    },
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 79.7689
+    },
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 77.0399
+    },
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 85.6492
+    },
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 237.3271
+    },
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 225.9617
+    },
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 214.7359
+    },
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 230.0122
+    },
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 244.8501
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 82.2571
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 86.0446
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 95.3693
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 76.291
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 67.8332
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 71.374
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 81.5359
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 81.512
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 72.1795
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 79.431
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 81.9328
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 74.8831
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 75.2762
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 77.0877
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 81.6076
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 81.996
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 86.687
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 75.1946
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 69.4702
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 82.0516
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 79.7582
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 78.2361
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 71.9059
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 85.4004
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 87.4323
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 201.5702
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 222.1664
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 230.3653
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 241.0104
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 203.942
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 73.9793
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 74.8805
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 76.4065
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 85.3456
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 87.2816
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 248.2734
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 252.5726
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 276.0466
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 242.8819
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 250.3944
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 69.9011
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 78.626
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 68.2813
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 67.3484
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 71.2059
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 74.1624
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 80.6308
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 71.3034
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 66.295
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 69.1446
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 65.6732
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 67.584
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 78.0219
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 87.4711
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 83.1259
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 80.4521
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 86.9765
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 78.0245
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 80.852
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 68.9576
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 78.2768
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 79.9299
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 79.9715
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 93.4394
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 94.8972
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 213.4678
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 193.2096
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 201.4466
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 243.4504
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 197.1085
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 85.9867
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 81.1565
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 90.8251
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 88.325
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "owners": 1,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 77.718
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 222.7238
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 265.6794
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 243.6033
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 195.6807
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "owners": 16,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 251.182
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 69.7506
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 75.2959
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 86.9889
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 80.8272
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "owners": 1,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 78.1584
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 0,
+      "pairs": 10000000,
+      "elapsed_ms": 71.645
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 1,
+      "pairs": 10000000,
+      "elapsed_ms": 69.6495
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 2,
+      "pairs": 10000000,
+      "elapsed_ms": 82.7257
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 3,
+      "pairs": 10000000,
+      "elapsed_ms": 91.2575
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "owners": 16,
+      "round": 4,
+      "pairs": 10000000,
+      "elapsed_ms": 76.1752
+    }
+  ],
+  "contracts": [
+    {
+      "pair": 0,
+      "variant": "baseline",
+      "exit": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n"
+    },
+    {
+      "pair": 0,
+      "variant": "candidate",
+      "exit": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n"
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "exit": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n"
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "exit": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n"
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "exit": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n"
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "exit": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n"
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "exit": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n"
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "exit": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n"
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "exit": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n"
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "exit": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n"
+    }
+  ],
+  "hashes": {
+    "baseline\\bench.exe": "51b203b7e3bcb26f4becc60ece044f97b5493e7d53c5b5a1ea4917f4423a286b",
+    "baseline\\contract.exe": "33f0c984f9c457c80d69fdd2f317cb4fe0765bfec0822e4b6a688c25a6fc98cc",
+    "candidate\\bench.exe": "82437001c3b2dada64d31bc9c453c1f4dbcfe772afda8ed8da7d794da0d388be",
+    "candidate\\contract.exe": "999dafc3062d202d82f86f94a3f34efcca066d35810f79ac85d3655468ad5a0b"
+  }
+}
