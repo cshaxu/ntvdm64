@@ -50,7 +50,7 @@ Verification: [thread admission review](../etc/evidence/t491-s1/thread-admission
 
 Verification: [quick-mode interval](../etc/evidence/t491-s1/quick-arm-interleaving.md): source replay confirms a pending event can coexist with a re-armed quick hint; the source-order gap also exists in the registered XP original. Actual guest delay and candidate cost remain unproven; no mirror change applied.
 
-Diagnostic: [empty-event read candidate](../etc/evidence/t491-s1/event-empty-read.md) reduces uncontended empty atomic takes to reads; five paired benchmarks and twelve component fixture runs pass. Full-TU diagnostic compile passes; independent guest link/acceptance and production mirror approval remain pending.
+Diagnostic: [empty-event read candidate](../etc/evidence/t491-s1/event-empty-read.md) reduces uncontended empty atomic takes to reads; five paired benchmarks and twelve component fixture runs pass. Independent package link and five Win31 pairs pass; four valid Win95 pairs show mixed operation times, with one additional baseline exit timeout retained. Production mirror approval and event-state admission remain pending.
 
 ## Progress
 

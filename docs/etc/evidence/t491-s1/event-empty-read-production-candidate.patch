@@ -1,0 +1,13 @@
+--- a/src/mvdm-host/softpc.new/base/ccpu386/c_main.c
++++ b/src/mvdm-host/softpc.new/base/ccpu386/c_main.c
+@@ -277,7 +277,9 @@
+ 
+ LOCAL IBOOL c_cpu_take_event IFN1(IUM32, mask)
+ {
+-   return ((IUM32)InterlockedAnd((volatile LONG *)&cpu_interrupt_map,
++   /* DIVERGENCE MVDM-HOST-DIV-214: skip empty atomic takes. */
++   return (((IUM32)ReadAcquire((volatile LONG *)&cpu_interrupt_map) & mask) != 0) &&
++      ((IUM32)InterlockedAnd((volatile LONG *)&cpu_interrupt_map,
+       (LONG)~mask) & mask) != 0;
+ #line 252
+ }

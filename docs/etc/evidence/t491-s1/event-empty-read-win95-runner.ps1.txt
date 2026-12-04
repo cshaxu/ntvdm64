@@ -1,0 +1,42 @@
+$ErrorActionPreference='Stop'
+$repo='O:\.codex\worktrees\t491-win31-performance\ntvdm64'
+$root=Join-Path $repo 'build/t491-event-cost'
+$runner=Join-Path $repo 'build/t491-product-validation/operation-probe/run-win95-operation.ps1'
+$packages=@{baseline=(Join-Path $repo 'build/t491-product-validation/cumulative-package');candidate=(Join-Path $root 'package')}
+$rows=@()
+foreach($pair in 1..5){
+    $variants=if($pair%2){@('baseline','candidate')}else{@('candidate','baseline')}
+    foreach($v in $variants){
+        $latest=Join-Path $repo 'build/private-drives/latest-win95-run.txt'
+        $oldRun=if(Test-Path $latest){(Get-Content $latest -Raw).Trim()}else{''}
+        $log=Join-Path $root "win95-pair-$pair-$v.log"
+        & pwsh -NoProfile -File $runner -PackageRoot $packages[$v] -NoMapping *> $log
+        $code=$LASTEXITCODE
+        $run=(Get-Content $latest -Raw).Trim()
+        $allowed=[IO.Path]::GetFullPath((Join-Path $repo 'build/private-drives'))+'\'
+        if($run -eq $oldRun -or !([IO.Path]::GetFullPath($run)).StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase)){throw 'Missing new owned run'}
+        $phases=@()
+        if(Test-Path "$run/operation-times.txt"){
+            $phases=@(Get-Content "$run/operation-times.txt" | ForEach-Object {
+                if($_ -match '^phase=(\d+) elapsed_ms=([\d.]+) windows=(\d+) wakes=(\d+) checks=(\d+)'){
+                    [pscustomobject]@{phase=[int]$matches[1];ms=[double]::Parse($matches[2],[Globalization.CultureInfo]::InvariantCulture);windows=[int]$matches[3];wakes=[int]$matches[4];checks=[int]$matches[5]}
+                }
+            })
+        }
+        $matrix=if(Test-Path "$run/matrix/matrix-results.json"){Get-Content "$run/matrix/matrix-results.json" -Raw | ConvertFrom-Json}else{$null}
+        $passed=$code -eq 0 -and $matrix -and $matrix.passed -and $matrix.exitAccepted -and $phases.Count -eq 5
+        $row=[ordered]@{pair=$pair;variant=$v;run=$run;runner_exit=$code;valid_performance_sample=[bool]$passed;phases=$phases;matrix=$matrix}
+        if($phases.Count -eq 5){$row.visible_ms=$phases[1].ms-$phases[0].ms;$row.client_paint_ms=$phases[2].ms-$phases[0].ms;$row.close_ms=$phases[4].ms-$phases[3].ms;$row.coalesced=$phases[1].wakes -eq $phases[2].wakes}
+        $rows+=$row
+        $rows | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $root 'win95-pairs.json')
+        $package=[IO.Path]::GetFullPath((Join-Path $run 'package'))
+        if(!$package.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase) -or (Split-Path $package -Leaf) -ne 'package'){throw 'Unsafe cleanup'}
+        if(Test-Path -LiteralPath $package){
+            $live=Get-CimInstance Win32_Process | Where-Object {$_.ExecutablePath -and $_.ExecutablePath.StartsWith($package+'\',[StringComparison]::OrdinalIgnoreCase)}
+            if($live){throw 'Owned package still running'}
+            Remove-Item -LiteralPath $package -Recurse -Force
+        }
+        Write-Output "pair=$pair variant=$v passed=$passed runner_exit=$code"
+        if(!$matrix){throw 'No runtime matrix; environment or preparation failed, stop repeated launches'}
+    }
+}

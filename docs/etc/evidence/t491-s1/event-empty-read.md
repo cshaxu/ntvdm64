@@ -49,3 +49,31 @@ Temporary benchmark executables/objects/assembly can be removed after the retain
 The [package receipt](event-empty-read-package.json) supersedes the earlier compile-only boundary: the diagnostic c_main object has now been archived with the unchanged current CPU objects and linked into an independent NTVDM. All194 frozen object/library/resource inputs remained unchanged across linking; the normal VdmTib nonoverlap gate passed. Both comparison packages use identity EBC85095-0C8B-409E-BCF5-BF7979E2BB64: twelve host images match byte-for-byte, only NTVDM differs. Baseline is the current package with the four committed mapping repairs, not the earlier pre-mapping mechanism baseline.
 
 One candidate Win31 enhanced-mode operation pilot passed Program Manager/mode readiness, five Notepad operation markers and normal exit0. It is a smoke test, excluded from formal paired timing. Five alternating pairs are being collected with the same existing operation witness; repeated acceptance and Win95 remain pending. Customer-facing boundaries remain client invalidation completion, not final host/nonclient presentation. Production source and normal release outputs remain unchanged. The independent archive/object/package are retained only for this active comparison, with duplicated per-run packages removed after terminal results.
+
+## Completed Win31 paired measurements
+
+[Raw paired results and input checks](event-empty-read-win31.json), [runner](event-empty-read-win31-runner.ps1.txt). Five alternating pairs completed, ten of ten passed normal exit0. All216 guest file identities matched; SYSTEM.INI, pif-profile.txt and the authored perf.exe matched after normalizing only the owned installation path. The baseline retains all four committed mapping repairs.
+
+| Endpoint | Baseline median ms [min,max] | Diagnostic median ms [min,max] | Paired direction |
+| --- | --- | --- | --- |
+| Visible | 137.4190 [127.2313,173.2244] | 128.7541 [121.2458,134.2571] | 4 faster,1 slower |
+| Client invalidation complete | 138.8002 [128.7664,174.6181] | 130.1830 [122.6256,135.2296] | 4 faster,1 slower |
+| Close | 101.0328 [94.5105,115.8642] | 93.2702 [82.7248,119.0589] | 4 faster,1 slower |
+
+Eight of ten runs coalesced the visible and client-paint markers in one watcher wake. These observations support an improvement direction in this startup-adjacent workload, not a precise rendering-duration claim or a guarantee for Win95. Preparation before P0 is excluded and must not be called startup time. Timer-settled workload control is only prepared, not yet run. No guest absolute event counts were measured by this non-instrumented run; use the separate source/assembly microbenchmark accounting rather than inventing guest counts.
+
+[Prepared production candidate](event-empty-read-production-candidate.patch) and [mirror accounting](event-empty-read-mirror-accounting.json) remain unapplied and unapproved. E1 expands existing c_cpu_take_event point MVDM-HOST-DIV-214: current patch +3/-1, net+2; fixed original-blob comparison +658/-537 to +660/-537. Diagnostic permission is not production permission. Win95 paired collection and remaining event-state admission are still open.
+
+## Completed Win95 paired measurements
+
+[All ten raw runs and summaries](event-empty-read-win95.json), [runner](event-empty-read-win95-runner.ps1.txt). The batch finished exit0 because its policy retains individual runtime failures and continues; this is not ten successful guests. Nine runs passed the existing known-exit1 boundary (not normal exit0). Pair3 baseline produced all five markers but the runtime observer timed out. Both pair3 members are excluded from paired performance summaries; the failed raw sample and successful candidate remain retained. All ten original-installation identity checks passed and all ten duplicated per-run packages were removed.
+
+| Endpoint | Baseline median ms [min,max] | Diagnostic median ms [min,max] | Paired direction |
+| --- | --- | --- | --- |
+| Visible | 1386.7835 [926.5080,1688.1544] | 1671.2184 [1096.0897,1858.3481] | 2 faster,2 slower |
+| Client invalidation complete | 1389.4939 [928.3847,1689.6821] | 1672.9239 [1097.4598,1859.9214] | 2 faster,2 slower |
+| Close | 330.7365 [121.6232,539.4209] | 335.2830 [202.8445,421.4092] | 3 faster,1 slower |
+
+Valid pairs1,2,4,5 have visible changes -6.74%,+93.69%,-3.16%,+10.08%; close changes -12.60%,-32.78%,+246.49%,-34.38%. These startup-adjacent results do not establish a consistent Win95 latency benefit. They also do not identify whether scheduling, guest initialization, event timing or another cost causes the variation. Do not dismiss observed slowdowns as proven noise. The source-level empty-atomic reduction remains real, but production admission is not established by it alone. No new production approval is requested here.
+
+Next discriminating check: validate the prepared authored-probe timer wait, then compare after a fixed guest settling interval without changing the operation witness or relaxing exit criteria. Separately continue adaptation-first work; this unapproved mirror candidate is not a dependency of zero-mirror repairs. No new production state, calls, allocations or mirror changes are introduced by this evidence.
