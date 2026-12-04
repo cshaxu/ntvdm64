@@ -1,4 +1,8 @@
-# Heartbeat lifetime candidate and mirror approval
+# Heartbeat lifetime candidate — rejected
+
+## Owner disposition — 2026-12-04
+
+The owner explicitly rejects the heartbeat patch, including H1–H4. Do not apply or re-request approval for this candidate. Its diagnostic directory was already cleaned. Preserve the bounded reproduction and measured costs as historical evidence, not a required performance repair or proof of a production use-after-free. Necessity of the exact patch was not established: post-stop resource access and outer lifetime protection were not fully traced; the proposed fail-closed policy was not uniquely justified. This rejected candidate does not block zero-mirror performance work. Any materially different future proposal needs new necessity evidence and separate authorization; it is not authorized by this record.
 
 ## Problem, scope and evidence
 
@@ -12,10 +16,10 @@ Candidate original callers fail closed with ExitProcess(GetLastError()) on resum
 
 | Point | Original owner | Candidate change versus current source | Approval status |
 | --- | --- | --- | --- |
-| H1 | nt_timer.c, declaration adjacent to TerminateHeartBeat | +1/-0 declaration | Pending |
-| H2 | nt_timer.c::TerminateHeartBeat | +2/-3; checked retained join replaces unchecked alertable wait; failure exits process | Pending |
-| H3 | nt_reset.c, declaration after nt_sb.h | +1/-0 declaration | Pending |
-| H4 | nt_reset.c::host_applInit heartbeat ResumeThread call | +2/-1; retain before resume, checked failure exits process | Pending |
+| H1 | nt_timer.c, declaration adjacent to TerminateHeartBeat | +1/-0 declaration | Rejected by owner |
+| H2 | nt_timer.c::TerminateHeartBeat | +2/-3; checked retained join replaces unchecked alertable wait; failure exits process | Rejected by owner |
+| H3 | nt_reset.c, declaration after nt_sb.h | +1/-0 declaration | Rejected by owner |
+| H4 | nt_reset.c::host_applInit heartbeat ResumeThread call | +2/-1; retain before resume, checked failure exits process | Rejected by owner |
 
 These are4 declared semantic approval regions, not4 mechanical hunks. Full patch3 mechanical mirror hunks. No other point is traded off against these. Existing per-file divergence approvals do not authorize this growth.
 
@@ -39,6 +43,6 @@ Production steady-state CPU/memory query work change0. Startup adds at most1 Dup
 
 ## Disposition and remaining gates
 
-Request approval for H1–H4 as the exact proposed scope. Until approval, keep mirror source untouched and continue independent S/D tasks. Approval admits implementation, not an assertion that all validation is complete. Before delivery add self-stop, timeout, alert failure and concurrent-stop negative contracts; compile actual affected TUs, update the existing mirror register/pending records, and run independent package shutdown acceptance. A candidate failing those gates is revised and any expanded mirror scope re-submitted. No shared publication or O:/WINNT writes.
+H1–H4 are rejected, not awaiting approval. The remaining validation listed above is historical candidate work, not authorization to continue implementing this patch. No production files or mirror registers were changed. Continue independent zero-mirror tasks; no shared publication or O:/WINNT writes.
 
 Diagnostic cleanup completed:18 temporary files,314918 bytes removed; [receipt](heartbeat-candidate-cleanup.json). The diagnostic directory no longer exists. Patch and small measured evidence remain; reconstruct candidate sources from the patch before repeating tests.

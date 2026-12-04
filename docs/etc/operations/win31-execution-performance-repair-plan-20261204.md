@@ -31,7 +31,7 @@
 | S-03 | 可实施适配合同与最小清理 | initialize/release/cleanup 幂等、分配失败、alias-only、owner 重用；只修复被测试证明的适配缺口。nt_mem/sim32 复位另需审批。 |
 | S-04 | 缺合同测试；生产需审批 | snapshot→producer→quick arm、IF、RESET、HALT 和回调重新置位。确认缺陷及实际 acquire 代码生成后提交 c_main 逐点补丁。 |
 | S-05 | 可实施外部合同；生产需审批 | pending/debounce/apply/flush 与重入反例。ega_tick_delay 删除可作为维护收益申请；generation 仅在证明可达丢请求后申请。 |
-| S-06 | 可实施生命周期 fixture；接入需审批 | retained handle、未 resume、重复 stop、APC/失败和尾部 unbind；复用现有机制，nt_timer/nt_reset 接入分别审批。 |
+| S-06 | 生命周期证据保留；H1–H4 已拒绝 | retained handle、未 resume、重复 stop、APC/失败和尾部 unbind；H1–H4 心跳候选已被用户明确拒绝，不应用、不再次请求该候选审批；未证明真实资源过早释放，不阻塞独立性能工作。 |
 | D-01 | 设计可实施；生产依赖 S-02/S-03 | B owner 私有 mapping state，公共 translate/resolve ABI 不变；先保持算法。通过退休、失败、一次翻译合同后启用直接引用。 |
 | D-02 | 可实施依赖表/外部差分；抽取需审批 | 完整 descriptor 覆盖 chain/stride/wrap/split/plane/回调选择；生产算法保留 C 所有者。未覆盖输入继续原路径。 |
 | D-03 | 可实施责任/消费者合同；抽取需审批 | time_tick/RtcTick 与图形、idle、串并口、软驱、DEM、声音逐项列输入输出和顺序；不新建服务框架。 |
