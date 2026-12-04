@@ -59,6 +59,14 @@ implemented. Ordinary DOS file operations still use the existing directory
 mapping provider. A directory view is not a general writable disk image.
 
 The SYS keeps the existing INT2F presence/version response and bounded request
-trace ring; obsolete COM/metadata-only variants are not built. Initialization
-failure leaves the disk interrupt vectors unchanged; a second device load
+trace ring; obsolete COM/metadata-only variants are not built. DLL initialization
+failure leaves the SYS resident rejecting INT13/25/26; a second device load
 fails without registering another VDD. DLL unload releases owned state.
+
+The INT2F AX=D7A1h/BX=134Dh query returns AX=4D13h when resident and BX=FFFFh
+when the backend is unavailable; a valid backend handle is not FFFFh.
+Presence alone does not establish disk readiness. In the unavailable state,
+INT13 returns AX=AA00h/CF=1 and INT25/26 return AX=8002h/CF=1 without calling
+the VDD or a previous disk handler. The existing whole-disk interception
+scope is unchanged. Correct the configuration or DLL deployment and restart
+the guest session to retry; loading the SYS twice does not replace it.

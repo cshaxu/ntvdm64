@@ -3206,3 +3206,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T490 S2 FATADD neighbor review](evidence/t490-s2/neighbor-review.json) — read-only source identities and selected productization improvements.
 - [Productization and current evidence](evidence/t490-s2/review.md).
 - [T490 S3 version service and launcher review](evidence/t490-s3/review.md).
+
+- [T490 S4 FATADD backend-failure import](evidence/t490-s4/review.md).

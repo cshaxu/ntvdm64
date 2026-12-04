@@ -1,5 +1,6 @@
 #requires -Version 7.0
-param([Parameter(Mandatory)][string]$PackageRoot,[switch]$MissingDll)
+param([Parameter(Mandatory)][string]$PackageRoot,[switch]$MissingDll,
+ [switch]$InvalidConfig,[switch]$DuplicateDriver)
 $ErrorActionPreference='Stop'
 Import-Module Microsoft.PowerShell.Utility
 $repo=(Resolve-Path "$PSScriptRoot/../../..").Path
@@ -9,7 +10,8 @@ New-Item -ItemType Directory $out|Out-Null
 $out|Set-Content "$repo/build/private-drives/latest-multivol.txt"
 $inputPackage=(Resolve-Path $PackageRoot).Path
 $bin="$repo/build/private-drives/setup-addon"
-$probe=if($MissingDll){'MULTINOD.COM'}else{'MULTIDOS.COM'}
+$unavailable=$MissingDll -or $InvalidConfig
+$probe=if($unavailable){'MULTINOD.COM'}else{'MULTIDOS.COM'}
 $stage=New-PhysicalRuntimeStage $inputPackage -TestFiles @("$bin/$probe")
 $scope=New-IsolatedPackageScope $stage
 $child=$null
@@ -37,11 +39,13 @@ try {
  Copy-Item "$repo/assets/release/FATADD.SYS" "$c/FATADD.SYS"
  foreach($sys in "$stage/system32","$guestRoot/system32"){
   [IO.File]::AppendAllText("$sys/CONFIG.NT","`r`ndevice=C:\FATADD.SYS`r`n",[Text.Encoding]::ASCII)
+  if($DuplicateDriver){[IO.File]::AppendAllText("$sys/CONFIG.NT","device=C:\FATADD.SYS`r`n",[Text.Encoding]::ASCII)}
  }
  Copy-Item "$stage/system32/CONFIG.NT" "$out/CONFIG.NT"
  if(!$MissingDll){Copy-Item "$repo/assets/release/FATADD.DLL" "$stage/system32/FATADD.DLL"}
  elseif(Test-Path "$stage/system32/FATADD.DLL"){Remove-Item -LiteralPath "$stage/system32/FATADD.DLL"}
  [IO.File]::WriteAllText("$out/volumes.ini","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$c`r`nD=$d`r`n",[Text.Encoding]::Unicode)
+ if($InvalidConfig){[IO.File]::WriteAllText("$out/volumes.ini","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$out/nonexistent`r`n",[Text.Encoding]::Unicode)}
  $env:NTVDM_FAT_CONFIG="$out/volumes.ini";$env:NTVDM_FAT_LOG="$out/fat.log"
  $env:PATH="$stage/system32;$env:SystemRoot/System32";$env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
  @("$repo/assets/release/FATADD.SYS","$repo/assets/release/FATADD.DLL","$bin/$probe") | ForEach-Object { @{path=$_;sha256=(Get-IsolatedFileSha256 $_)} } | ConvertTo-Json | Set-Content "$out/inputs.json"
@@ -56,25 +60,26 @@ try {
  $guestChecksPassed=$false
  while(!$child.WaitForExit(500)){
   if($timer.ElapsedMilliseconds -gt $timeout+10000){throw 'Owned observer deadline'}
-  $witness=if($MissingDll){"$c/NOADDON.TXT"}else{"$c/MULTIDOS.TXT"}
+  $witness=if($unavailable){"$c/NOADDON.TXT"}else{"$c/MULTIDOS.TXT"}
   if(Test-Path $witness){$guestChecksPassed=$true;$passed=$true;break}
  }
- $witness=if($MissingDll){"$c/NOADDON.TXT"}else{"$c/MULTIDOS.TXT"}
+ $witness=if($unavailable){"$c/NOADDON.TXT"}else{"$c/MULTIDOS.TXT"}
  if(Test-Path $witness){$guestChecksPassed=$true;$passed=$true}
  if(!$child.WaitForExit(10000)){throw 'DOS process did not return after the disk witness'}
  $normalExit=$child.HasExited -and ((Get-Content "$out/observer.txt" -Raw) -match '(?m)^result=exited')
  foreach($name in 'NOADDON.TXT','MULTIDOS.TXT'){
   if(Test-Path "$c/$name"){Copy-Item "$c/$name" $out}
  }
- if(!$MissingDll){foreach($letter in 'C','D'){
+ if(!$unavailable){foreach($letter in 'C','D'){
   $boot=[IO.File]::ReadAllBytes("$out/$letter.boot")
   if($boot.Length -ne 1024 -or $boot[0] -ne [byte][char]$letter){throw 'Private MBR identity mismatch'}
   $expect=[byte][char]$letter
   if($boot[515] -ne $expect){throw 'Private VBR identity mismatch'}
  }
  }
- if($MissingDll -and ((Test-Path "$out/C.boot") -or (Test-Path "$out/D.boot"))){throw "Rejected driver wrote boot state"}
- @{missingDll=[bool]$MissingDll;passed=$passed;guestChecksPassed=$guestChecksPassed;normalExit=$normalExit;isolated=$true;hostCoreChanged=$false;out=$out}|ConvertTo-Json|Set-Content "$out/result.json"
+ if($unavailable -and ((Test-Path "$out/C.boot") -or (Test-Path "$out/D.boot"))){throw "Rejected driver wrote boot state"}
+ if($InvalidConfig -and !(Select-String -LiteralPath "$out/fat.log" -SimpleMatch 'INIT FAILED' -Quiet)){throw 'FatInit failure was not reached'}
+ @{missingDll=[bool]$MissingDll;invalidConfig=[bool]$InvalidConfig;duplicateDriver=[bool]$DuplicateDriver;passed=$passed;guestChecksPassed=$guestChecksPassed;normalExit=$normalExit;isolated=$true;hostCoreChanged=$false;out=$out}|ConvertTo-Json|Set-Content "$out/result.json"
  if(!$passed -or !$normalExit){throw "Multi-volume witness incomplete: $out"}
  "PASS $out"
 } finally {

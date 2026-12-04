@@ -285,6 +285,8 @@ try {
             } finally {Pop-Location}
             & "$repo/test/integration/private-drives/run-multivol.ps1" -PackageRoot $sourceRuntime *> "$log/fatadd-dos.txt"
             & "$repo/test/integration/private-drives/run-multivol.ps1" -PackageRoot $sourceRuntime -MissingDll *> "$log/fatadd-missing.txt"
+            & "$repo/test/integration/private-drives/run-multivol.ps1" -PackageRoot $sourceRuntime -InvalidConfig *> "$log/fatadd-invalid.txt"
+            & "$repo/test/integration/private-drives/run-multivol.ps1" -PackageRoot $sourceRuntime -DuplicateDriver *> "$log/fatadd-duplicate.txt"
             & "$repo/test/integration/private-drives/run-win95.ps1" -PackageRoot $sourceRuntime -InstallSource $Win95InstallRoot -Fatadd *> "$log/fatadd-win95.txt"
         }
         Invoke-Gate 'guest-lfn' {

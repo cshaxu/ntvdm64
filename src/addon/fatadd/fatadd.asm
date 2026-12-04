@@ -40,7 +40,7 @@ device_interrupt:
     popf
     retf
 old2f dd 0
-vdd_handle dw 0
+vdd_handle dw 0ffffh
 vdd_request times 8 dw 0
 vdd_name db 'FATADD.DLL',0
 vdd_init db 'FatInit',0
@@ -136,6 +136,16 @@ int26_handler:
     call vdd_call
     retf
 vdd_call:
+    cmp word [cs:vdd_handle],0ffffh
+    jne .available
+    mov ax,8002h                 ; DOS absolute I/O: drive not ready
+    cmp word [cs:vdd_request],13h
+    jne .unavailable
+    mov ax,0aa00h                ; BIOS disk not ready
+.unavailable:
+    stc
+    ret
+.available:
     mov [cs:vdd_request+2],ax
     mov [cs:vdd_request+4],bx
     mov [cs:vdd_request+6],cx
@@ -171,6 +181,7 @@ int2f_handler:
     mov di,log_data
     mov cx,[cs:used]
     mov ax,4d13h
+    mov bx,[cs:vdd_handle]        ; FFFF means resident but backend unavailable
     iret
 .chain:
     jmp far [cs:old2f]
@@ -187,8 +198,9 @@ install:
     mov di,vdd_init
     mov bx,vdd_dispatch
     db 0c4h,0c4h,58h,0
-    jc .failed
+    jc .hook                     ; keep raw I/O blocked even without a backend
     mov [vdd_handle],ax
+.hook:
     mov ax,352fh
     int 21h
     mov [old2f],bx

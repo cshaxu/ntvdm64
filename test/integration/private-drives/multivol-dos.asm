@@ -20,7 +20,57 @@ start:
     int 2fh
     cmp ax,4d13h
 %ifdef EXPECT_NO_DRIVER
-    je fail
+    jne fail
+    cmp bx,0ffffh
+    jne fail
+    ; The disk vectors must belong to the resident unavailable provider.
+    mov [provider_segment],es
+    mov ax,3513h
+    int 21h
+    mov ax,es
+    cmp ax,[provider_segment]
+    jne fail
+    mov ax,3525h
+    int 21h
+    mov ax,es
+    cmp ax,[provider_segment]
+    jne fail
+    mov ax,3526h
+    int 21h
+    mov ax,es
+    cmp ax,[provider_segment]
+    jne fail
+    push cs
+    pop es
+    mov bx,buffer
+    mov word [buffer],0a55ah
+    mov ax,0201h
+    mov cx,1
+    mov dx,80h
+    int 13h
+    jnc fail
+    cmp ax,0aa00h
+    jne fail
+    mov ax,0301h
+    int 13h
+    jnc fail
+    cmp ax,0aa00h
+    jne fail
+    mov ax,2
+    xor dx,dx
+    int 25h
+    pop si
+    jnc fail
+    cmp ax,8002h
+    jne fail
+    mov ax,2
+    int 26h
+    pop si
+    jnc fail
+    cmp ax,8002h
+    jne fail
+    cmp word [buffer],0a55ah
+    jne fail
     mov dx,absent_result
     xor cx,cx
     mov ah,3ch
@@ -38,6 +88,8 @@ start:
     int 21h
 %else
     jne fail
+    cmp bx,0ffffh
+    je fail
 %endif
     push cs
     pop ds
@@ -254,7 +306,8 @@ fail:
     int 21h
 %ifdef EXPECT_NO_DRIVER
 absent_result db 'C:\NOADDON.TXT',0
-absent_text db 'NO DRIVER INSTALLED AFTER DLL LOAD FAILURE',13,10
+provider_segment dw 0
+absent_text db 'RESIDENT BACKEND UNAVAILABLE INT13/25/26 DENIED',13,10
 absent_end:
 %endif
 win db 'C:\W31\WIN.COM',0

@@ -1,0 +1,331 @@
+{
+  "full": {
+    "reason": "Owner addon-only override; thirteen host components unchanged",
+    "run": false
+  },
+  "source": "fe3d46897312fa5d4550eedc8802f515d6210be4",
+  "baseline": "33b39d5c7fa8a19ca1d6b3406b371531b8cb06db",
+  "attempts": [
+    {
+      "name": "fixtures",
+      "end": "2026-12-04T07:27:16.8204284-08:00",
+      "passed": true,
+      "start": "2026-12-04T07:27:07.2065819-08:00"
+    },
+    {
+      "name": "native",
+      "end": "2026-12-04T07:27:17.2342974-08:00",
+      "passed": false,
+      "error": "Native contracts failed",
+      "start": "2026-12-04T07:27:16.8763112-08:00"
+    },
+    {
+      "name": "dos",
+      "end": "2026-12-04T07:27:27.1998936-08:00",
+      "passed": true,
+      "start": "2026-12-04T07:27:17.2407794-08:00"
+    },
+    {
+      "name": "missing",
+      "end": "2026-12-04T07:27:34.2126258-08:00",
+      "passed": true,
+      "start": "2026-12-04T07:27:27.2020562-08:00"
+    },
+    {
+      "name": "invalid",
+      "end": "2026-12-04T07:27:40.9881012-08:00",
+      "passed": true,
+      "start": "2026-12-04T07:27:34.2140225-08:00"
+    },
+    {
+      "name": "duplicate",
+      "end": "2026-12-04T07:27:48.2923713-08:00",
+      "passed": true,
+      "start": "2026-12-04T07:27:40.9896908-08:00"
+    },
+    {
+      "name": "missing-duplicate",
+      "end": "2026-12-04T07:27:55.4959297-08:00",
+      "passed": true,
+      "start": "2026-12-04T07:27:48.2936162-08:00"
+    },
+    {
+      "name": "invalid-duplicate",
+      "end": "2026-12-04T07:28:02.5441401-08:00",
+      "passed": true,
+      "start": "2026-12-04T07:27:55.4977497-08:00"
+    },
+    {
+      "name": "win95",
+      "end": "2026-12-04T07:30:26.2423005-08:00",
+      "passed": true,
+      "start": "2026-12-04T07:28:02.5457338-08:00"
+    },
+    {
+      "name": "publication",
+      "end": "2026-12-04T07:31:05.21726-08:00",
+      "passed": true,
+      "start": "2026-12-04T07:30:26.2436465-08:00"
+    },
+    {
+      "name": "governance",
+      "end": "2026-12-04T07:31:05.6685034-08:00",
+      "passed": false,
+      "error": "states/CURRENT.md must identify an active M<milestone> T<task> S<subtask> packet, an active Td S<subtask> P<part> packet, or explicitly state that no M/T/S packet is active.",
+      "start": "2026-12-04T07:31:05.2188957-08:00"
+    }
+  ],
+  "buildExit": 0,
+  "governance": {
+    "log": "build/t490-s4/governance-final.log",
+    "passed": true,
+    "exit": 0
+  },
+  "mirrorDelta": {
+    "lines": 0,
+    "files": 0,
+    "points": 0
+  },
+  "hostPackage": "7F1E1F63-06B8-47E6-8D48-4183CB4C9917",
+  "nativeRetry": {
+    "log": "build/t490-s4/native-retry.log",
+    "replaces": "native fixture wrong test-root argument, not product failure",
+    "exit": 0
+  },
+  "sourceBlob": "cce60344670af60ba4faa6b0b9e2462b1a2b08cb",
+  "guestArchiveChanged": false,
+  "task": "T490 S4 P1",
+  "win95": {
+    "guestFile": true,
+    "knownExitOne": true,
+    "passed": true,
+    "matrixExit": 0,
+    "normalExit": false,
+    "noMapping": false
+  },
+  "originalGuestChanged": false,
+  "binaryBlob": "ad1cb15e57813a7cea673c2daf8a7dea7dcc40e5",
+  "dos": [
+    {
+      "case": "dos",
+      "cleanup": {
+        "scopeStopped": true,
+        "stageRemoved": true
+      },
+      "inputs": [
+        {
+          "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.SYS"
+        },
+        {
+          "sha256": "D69D80ADABFD12AD00D419DBCADC0EEA5E15AC9344A75C42BFA3BB9AB71626E7",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.DLL"
+        },
+        {
+          "sha256": "464470BCE2C2F85A853752C0BFE4820134EAEEF04F577DEFE955A2A9004CD60E",
+          "path": "O:\\repos.hobby\\ntvdm64/build/private-drives/setup-addon/MULTIDOS.COM"
+        }
+      ],
+      "result": {
+        "normalExit": true,
+        "isolated": true,
+        "duplicateDriver": false,
+        "guestChecksPassed": true,
+        "passed": true,
+        "hostCoreChanged": false,
+        "missingDll": false,
+        "invalidConfig": false,
+        "out": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\multivol-58b57883e8b74e8db7478781dfbd1bc3"
+      }
+    },
+    {
+      "case": "missing",
+      "cleanup": {
+        "scopeStopped": true,
+        "stageRemoved": true
+      },
+      "inputs": [
+        {
+          "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.SYS"
+        },
+        {
+          "sha256": "D69D80ADABFD12AD00D419DBCADC0EEA5E15AC9344A75C42BFA3BB9AB71626E7",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.DLL"
+        },
+        {
+          "sha256": "C7723C41009934458FB31E1C1CACA5CA75318715BBE459EA5A3D3A234058DA2B",
+          "path": "O:\\repos.hobby\\ntvdm64/build/private-drives/setup-addon/MULTINOD.COM"
+        }
+      ],
+      "result": {
+        "normalExit": true,
+        "isolated": true,
+        "duplicateDriver": false,
+        "guestChecksPassed": true,
+        "passed": true,
+        "hostCoreChanged": false,
+        "missingDll": true,
+        "invalidConfig": false,
+        "out": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\multivol-39f71636051e4f11bbc27957a75fc2ef"
+      }
+    },
+    {
+      "case": "invalid",
+      "cleanup": {
+        "scopeStopped": true,
+        "stageRemoved": true
+      },
+      "inputs": [
+        {
+          "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.SYS"
+        },
+        {
+          "sha256": "D69D80ADABFD12AD00D419DBCADC0EEA5E15AC9344A75C42BFA3BB9AB71626E7",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.DLL"
+        },
+        {
+          "sha256": "C7723C41009934458FB31E1C1CACA5CA75318715BBE459EA5A3D3A234058DA2B",
+          "path": "O:\\repos.hobby\\ntvdm64/build/private-drives/setup-addon/MULTINOD.COM"
+        }
+      ],
+      "result": {
+        "normalExit": true,
+        "isolated": true,
+        "duplicateDriver": false,
+        "guestChecksPassed": true,
+        "passed": true,
+        "hostCoreChanged": false,
+        "missingDll": false,
+        "invalidConfig": true,
+        "out": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\multivol-dd9bf5ec3f33471791fe0e0145e878e4"
+      }
+    },
+    {
+      "case": "duplicate",
+      "cleanup": {
+        "scopeStopped": true,
+        "stageRemoved": true
+      },
+      "inputs": [
+        {
+          "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.SYS"
+        },
+        {
+          "sha256": "D69D80ADABFD12AD00D419DBCADC0EEA5E15AC9344A75C42BFA3BB9AB71626E7",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.DLL"
+        },
+        {
+          "sha256": "464470BCE2C2F85A853752C0BFE4820134EAEEF04F577DEFE955A2A9004CD60E",
+          "path": "O:\\repos.hobby\\ntvdm64/build/private-drives/setup-addon/MULTIDOS.COM"
+        }
+      ],
+      "result": {
+        "normalExit": true,
+        "isolated": true,
+        "duplicateDriver": true,
+        "guestChecksPassed": true,
+        "passed": true,
+        "hostCoreChanged": false,
+        "missingDll": false,
+        "invalidConfig": false,
+        "out": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\multivol-50dbacccfc094452ace1180ad50ef30d"
+      }
+    },
+    {
+      "case": "missing-duplicate",
+      "cleanup": {
+        "scopeStopped": true,
+        "stageRemoved": true
+      },
+      "inputs": [
+        {
+          "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.SYS"
+        },
+        {
+          "sha256": "D69D80ADABFD12AD00D419DBCADC0EEA5E15AC9344A75C42BFA3BB9AB71626E7",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.DLL"
+        },
+        {
+          "sha256": "C7723C41009934458FB31E1C1CACA5CA75318715BBE459EA5A3D3A234058DA2B",
+          "path": "O:\\repos.hobby\\ntvdm64/build/private-drives/setup-addon/MULTINOD.COM"
+        }
+      ],
+      "result": {
+        "normalExit": true,
+        "isolated": true,
+        "duplicateDriver": true,
+        "guestChecksPassed": true,
+        "passed": true,
+        "hostCoreChanged": false,
+        "missingDll": true,
+        "invalidConfig": false,
+        "out": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\multivol-2e29dc6a231c400b84096f2f314a19c8"
+      }
+    },
+    {
+      "case": "invalid-duplicate",
+      "cleanup": {
+        "scopeStopped": true,
+        "stageRemoved": true
+      },
+      "inputs": [
+        {
+          "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.SYS"
+        },
+        {
+          "sha256": "D69D80ADABFD12AD00D419DBCADC0EEA5E15AC9344A75C42BFA3BB9AB71626E7",
+          "path": "O:\\repos.hobby\\ntvdm64/assets/release/FATADD.DLL"
+        },
+        {
+          "sha256": "C7723C41009934458FB31E1C1CACA5CA75318715BBE459EA5A3D3A234058DA2B",
+          "path": "O:\\repos.hobby\\ntvdm64/build/private-drives/setup-addon/MULTINOD.COM"
+        }
+      ],
+      "result": {
+        "normalExit": true,
+        "isolated": true,
+        "duplicateDriver": true,
+        "guestChecksPassed": true,
+        "passed": true,
+        "hostCoreChanged": false,
+        "missingDll": false,
+        "invalidConfig": true,
+        "out": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\multivol-848c1cd0e451432c936cb307dc7645d6"
+      }
+    }
+  ],
+  "publication": [
+    {
+      "file": "FATADD.SYS",
+      "destinations": [
+        "assets/release/FATADD.SYS",
+        "O:/WINNT/SYSTEM32/FATADD.SYS"
+      ],
+      "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297",
+      "bytes": 1880
+    },
+    {
+      "file": "FATADD.DLL",
+      "destinations": [
+        "assets/release/FATADD.DLL",
+        "O:/WINNT/SYSTEM32/FATADD.DLL"
+      ],
+      "sha256": "D69D80ADABFD12AD00D419DBCADC0EEA5E15AC9344A75C42BFA3BB9AB71626E7",
+      "bytes": 139776
+    }
+  ],
+  "acceptance": {
+    "passed": true,
+    "publication": true,
+    "win95": true,
+    "dosCases": 6,
+    "hostImagesUnchanged": 13,
+    "notes": "Initial native argument and documentation-format failures retained; both resolved by targeted retries. No Full.",
+    "native": true
+  }
+}

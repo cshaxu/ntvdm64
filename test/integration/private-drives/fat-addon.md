@@ -38,7 +38,13 @@ pwsh -NoProfile -File test/integration/private-drives/run-win95.ps1 -PackageRoot
 The DOS test compares C/D ordinary-file bytes with FAT reads, checks INT25/26
 and INT13 volume identity and private MBR/VBR writes, rejects unconfigured
 floppy requests, and requires process return. The missing-DLL control verifies
-failed INIT did not install disk hooks or write boot state. The Windows test
+the SYS stays resident with an unavailable backend, owns the three disk
+vectors, returns not-ready errors for BIOS reads/writes and DOS absolute I/O,
+and leaves the caller buffer and boot state unchanged. `-InvalidConfig`
+exercises actual FatInit failure with the DLL present. `-DuplicateDriver`
+loads the SYS twice and requires the first instance to retain its working
+or unavailable behavior; it can be combined with either failure switch.
+The Windows test
 copies the current approved Win95 installation, runs the existing real desktop
 matrix, and tests the same two volumes through DPMI 0300 INT13 calls. It checks
 the ready record, file/sector witness and accepted Windows exit separately.

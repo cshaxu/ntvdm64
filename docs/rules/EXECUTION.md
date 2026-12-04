@@ -29,6 +29,15 @@ tests alone cannot close an S. Ordinary P deliveries within an S retain their
 applicable targeted-test cadence. This supersedes plans that defer all Full
 verification to a later S; previously recorded closures remain historical facts.
 
+## Addon-only delivery override
+
+Owner clarification2026-12-04: addon-only work, including FATADD, does not
+require the full five-step host delivery or Full at S closure. Build and
+publish the affected addon and run its related targeted verification, then
+commit/push. If the work changes any of the thirteen host product components,
+apply the host delivery and Full rules above. Addon acceptance must still
+identify the actual published binaries and preserve original guest inputs.
+
 ## S26 owner override: targeted batches
 
 Owner update 2026-12-02: S26 uses cached full build, independent dual-location

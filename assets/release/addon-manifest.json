@@ -150,12 +150,12 @@
   "file" : "FATADD.SYS",
   "id" : "fatadd",
   "source" : "src/addon/fatadd/fatadd.asm",
-  "sourceSha256" : "05EAD66605007527ABE8E309D7350A168D459D7D8CE0208B80DD2605389184B1",
+  "sourceSha256" : "0B7B76751AAD7CE171E2174AB3A0F685227455A8D50E430BD9866E82773129AB",
   "sources" :
   [
     {
       "path" : "src/addon/fatadd/fatadd.asm",
-      "sha256" : "05ead66605007527abe8e309d7350a168d459d7d8ce0208b80dd2605389184b1"
+      "sha256" : "0b7b76751aad7ce171e2174ab3a0f685227455a8d50e430bd9866e82773129ab"
     },
     {
       "path" : "tools/build/addon/CMakeLists.txt",
@@ -170,7 +170,7 @@
     }
   ]
 ,
-"sha256":"82517C4DEA5BE3BC706854B56FB1AE655B94B4A65A1974D58B5B6B26E7F2597C"}
+"sha256":"FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297"}
 ,
 {
   "acceptance" : "candidate",

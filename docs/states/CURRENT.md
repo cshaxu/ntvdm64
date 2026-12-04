@@ -2,8 +2,26 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T490 S3 is closed.
+**No active M/T/S packet.** T490 S4 is closed.
 T490 remains open; further Setup/CAB work requires its own admission.
+
+## S4 Closure Record
+
+Owner-directed import of FATADD backend-failure behavior from fe3d46897.
+Only the independent addon ASM changes: failed VDD initialization leaves a
+resident not-ready provider for INT13/25/26, with FFFF backend status on INT2F.
+Normal operation and interception scope are unchanged; retry requires a fresh
+guest session. The original guest and all thirteen host components are unchanged.
+
+Canonical cached addon build and dual FATADD SYS/DLL byte verification passed.
+Native contracts, six real DOS normal/failure/duplicate combinations, real
+Win95 DPMI two-volume access, and addon publication verification passed.
+Win95 retains the accepted exit1 boundary. Owner explicitly waives Full and
+host rebuild for this addon-only S. Initial fixture-path and status-format
+verification failures are retained with their targeted corrections.
+[Review](../etc/evidence/t490-s4/review.md) and
+[receipt](../etc/evidence/t490-s4/result.json). The containing delivery records
+commit/push; mirror delta0, original guest/archive unchanged.
 
 ## S3 Closure Record
 
@@ -50,6 +68,10 @@ across13 mirrors; all current points remain in the remaining-diff register.
 
 ## Latest Delivery
 
+T490 S4 P1 adds the FATADD unavailable-backend protection with targeted
+acceptance under the owner addon-only override; no new Full is claimed.
+The thirteen host images retain the S3 package below.
+
 T490 S3 P1: COMPAT95 version service, Win95 SETVER retirement and optional
 FATADD launcher integration. Full35/35 and all targeted checks passed.
 Package7F1E1F63-06B8-47E6-8D48-4183CB4C9917 matches both publication locations.
@@ -61,7 +83,9 @@ APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Published S3 package:
 7F1E1F63-06B8-47E6-8D48-4183CB4C9917. The13 host images, COMPAT95 and both
 FATADD images match assets/release and O:/WINNT/SYSTEM32 (32 hashes).
-The addon release has19 images. The73-member guest archive is unchanged.
+The addon release has19 images; S4 updates FATADD.SYS to1880 bytes, SHA256
+FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297.
+FATADD.DLL and the thirteen host images remain unchanged. The73-member guest archive is unchanged.
 S3 Full35/35 passed, including the permanent compat95-version gate.
 
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
