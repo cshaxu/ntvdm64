@@ -1,0 +1,23 @@
+{
+  "checkpoint": "307d52025",
+  "method": "Read-only actual host presentation source tracing",
+  "source_hashes": {
+    "src/ntcon-exe/window_frame.c": "22b5776b2ade7e7f2552a86826ec6659ad95f8c2ad471111f24d6fca8ba33ad0",
+    "src/lib-nxvm/lib/kvm-window/win32/component.c": "4b8cd946a9c3d8a1b38a23b7339dd17d980dd64f5f77176ba6b2facf1293196e",
+    "test/observation/window_surface_snapshot.c": "d238a39329f40be03ac52594540953fdf66e63fb8d3290e96ea97ab525ae08cb"
+  },
+  "sequence": [
+    "frontend_window_decode_frame assigns published_serial to frame.sequence",
+    "win32_window_consume_frame renders into surface and invalidates changed rectangle",
+    "kvm_component_mailboxes_finish_frame acknowledges consumption",
+    "WM_PAINT invokes win32_window_paint and then EndPaint"
+  ],
+  "insufficient_endpoints": [
+    "guest IsWindowVisible",
+    "guest GetUpdateRect tree empty",
+    "mailbox finish_frame",
+    "non-atomic window_surface_snapshot pixel read"
+  ],
+  "production_delta": 0,
+  "new_measured_speedup": 0
+}

@@ -26,22 +26,22 @@
 
 | ID | 当前准入 | 可执行范围及明确解除条件 |
 | --- | --- | --- |
-| S-01 | 可实施 | 固定输入、源码/原版身份、合同 fixtures 和计数口径；诊断无需再次审批。重建独立包，已清理的旧二进制不能直接复跑。 |
-| S-02 | 缺合同测试 | suspended child、bind/count/dispose 屏障及创建失败测试先行。可达失败才增加 B/F 管理路径 reservation；若组成层严格串行则固定合同，不增加字段。 |
-| S-03 | 可实施适配合同与最小清理 | initialize/release/cleanup 幂等、分配失败、alias-only、owner 重用；只修复被测试证明的适配缺口。nt_mem/sim32 复位另需审批。 |
+| S-01 | 固定输入及合同基础已实施 | 独立构建、原版/源码身份及诊断口径已记录；当前累计双包已核验。V-01 的完整显示终点仍须补齐，不能用客户端空 invalid region 替代。 |
+| S-02 | 适配入口合同通过；剩余退休路径仍开放 | event retained join、suspended/count 边界和原始线程盘点已有证据；通用 reservation 不实施。初始化后去重复校验候选已通过64组合，待当前冻结包 Full 结束后应用及 owner/session 集成验收。原版 spool/redirector 等退休风险仍按真实可达性和镜像审批单独处理。 |
+| S-03 | 映射合同通过；释放/维护优化已提交 | 初始化分配/注册失败、幂等释放、alias-only、owner重用及源 remap 合同通过；线性 alias 退休和维护去重已提交。未据此声称任意并发映射修改安全；nt_mem/sim32 原版复位未擅改。 |
 | S-04 | 缺合同测试；生产需审批 | snapshot→producer→quick arm、IF、RESET、HALT 和回调重新置位。确认缺陷及实际 acquire 代码生成后提交 c_main 逐点补丁。 |
 | S-05 | 入口及 tick 合同已通过；实际重入未证明 | 原函数投影覆盖失效回调、布局依赖和 pending/debounce/apply/flush；注入只证明 clear-after-apply，不能冒充真实生产重入。保留既有状态；generation 仅在真实可达丢请求后申请，生产镜像仍需审批。 |
 | S-06 | 生命周期证据保留；H1–H4 已拒绝 | retained handle、未 resume、重复 stop、APC/失败和尾部 unbind；H1–H4 心跳候选已被用户明确拒绝，不应用、不再次请求该候选审批；未证明真实资源过早释放，不阻塞独立性能工作。 |
-| D-01 | 设计可实施；生产依赖 S-02/S-03 | B owner 私有 mapping state，公共 translate/resolve ABI 不变；先保持算法。通过退休、失败、一次翻译合同后启用直接引用。 |
+| D-01 | 已提交1407b9b39 | B owner 私有 mapping state，公共 translate/resolve ABI 不变；owner查找O(R)→O(1)。对应合同、空间净值和重复实测见 owner-mapping；累计客体验收归V-01。 |
 | D-02 | 可实施依赖表/外部差分；抽取需审批 | 完整 descriptor 覆盖 chain/stride/wrap/split/plane/回调选择；生产算法保留 C 所有者。未覆盖输入继续原路径。 |
 | D-03 | 服务入口合同已验证；保留既有职责边界 | time_tick/RtcTick 与图形、idle、串并口、软驱、DEM、声音逐项列输入输出和顺序；不新建服务框架。 |
-| A-01 | 设计可实施；依赖 D-01 与映射合同 | 普通地址快速否定，仅改 B；Set/Map/Unmap 维护派生计数，测试重写/恢复/区间后启用。现有空 alias 快路不重复申领收益。 |
-| A-02 | 条件暂缓 | 当前目标实测 alias 扫描为0。强制 EMS 负载证明实际搜索成本或明确复杂度需求后，再实现页索引；先验重叠优先级/源映射依赖和空间成本。 |
+| A-01 | 已提交2a071116f | 零remap时跳过页槽读；+4B/mapping，Set维护额外工作及实测代价已披露。重写/恢复/区间与1000步模型合同通过；已有空alias快路未重复申领。 |
+| A-02 | 本批不建新页索引；维护去重已提交 | 八次已测普通客体运行alias/remap命中为0，无当前查询收益证据，不引入额外页表。释放O(A²)→O(A)及Map/Unmap扫描去重已独立保留。出现真实alias搜索成本时，按重叠优先级和空间代价重新准入索引。 |
 | A-03 | 需生产镜像逐点审批 | 普通 RAM 标量范围解析；先准备 phyR/write_word 等真实 patch、跨页/A20/MMIO/故障顺序测试，不跨回调留指针。 |
-| A-04 | 需生产镜像逐点审批 | S-04 合同通过后申请 c_cpu_take_event 空取读优化；先验证 acquire 编译结果，不用另一次 RMW 假装廉价读取。 |
+| A-04 | 诊断候选已验证局部收益；生产暂缓 | acquire汇编、争用合同和独立包均有证据；Win31改善不一致、Win95结果混合，事件状态准入和镜像审批未完成。候选已停测并清理旧二进制，不能阻塞已验证适配层修复。 |
 | A-05 | 缺等价合同且需审批 | S-05/D-02 证明完整配置等价及实际 Q 后申请跳过应用；不能从模式应用次数推导所有调用都可删。 |
 | A-06 | 整体 deadline 改写不实施；消费者特定候选另行准入 | 完成 D-03 消费者合同及 S-06 的不改变既有停启语义审查后，才申请 deadline 相位改动；已拒绝的心跳 H1–H4 不是前置依赖；明确合并、暂停/恢复、溢出及设备时序，不能拿回放当 UI 提速。 |
-| V-01 | 可实施基线准备；验收依赖候选 | 每项独立提交，累计独立包 A/B，完整绘制与关闭终点；未获批镜像点不进入发布。 |
+| V-01 | 累计双包及 Full 正在验收；完整绘制计时未完成 | 已有逐项提交和重复局部/客体数据；当前冻结包 Full 逐gate继续。稳定操作、菜单及内容与EndPaint关联的完整绘制终点仍开放，帧消费确认不能替代；未获批镜像点不进入发布。 |
 
 ## First implementation batches and commit order
 
@@ -88,3 +88,5 @@
 执行裁决：[D-03 服务顺序与 A-06 不实施依据](../evidence/t491-s1/timer-service-contract.md)。不把更频繁调用误当纯收益；未来消费者特定修复仍可按证据独立准入。
 
 执行审查：[标量与显示应用的具体准入边界](../evidence/t491-s1/scalar-display-review.md)。A-03 的解析按 translate/resolve 对计数；A-05 必须覆盖失效时已替换的回调恢复，尺寸相同不是充分条件。
+
+执行证据入口：[映射所有权](../evidence/t491-s1/owner-mapping.md)、[普通地址快路](../evidence/t491-s1/normal-resolve.md)、[线程合同及初始化校验候选](../evidence/t491-s1/thread-admission-review.md)、[累计交付](../evidence/t491-s1/cumulative-delivery.md)、[操作计时与宿主绘制终点](../evidence/t491-s1/operation-measurements.md)。本表是现有任务的执行裁决，不新增另一套任务编号或缩小T491目标。
