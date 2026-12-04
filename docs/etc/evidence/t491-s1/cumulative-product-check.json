@@ -1,0 +1,280 @@
+{
+  "commit": "2a071116f",
+  "profile": "Win32 x86 CCPU40 worker plus native AMD64 frontend/service",
+  "build_exit": 0,
+  "package": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "AB9FA7A437AECFA9845810115D2FFC6C3C376A07BA442EA6745D8EC466259025",
+      "Machine": 332,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "5B54E05B96D905078D83CB6AE79B69BE4D5BB216E9A69E9E11F06262617E0BCF"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "AA208CE1200F72A67CC6FEA6162A0081A25ADFD9BEC9419C0FF89E2D62422DC0",
+      "Machine": 332,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "DC91F1CE19AE6722CB4FCFFC539DA1B8A0110325144DDDF64A2BFA8F8C8E2956"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "C26628CA989CB904A8DE5FD4B35169CE5036AAFE472F1F5A2C6BC27D7EDD957F",
+      "Machine": 332,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "3A1F51F5518BE0B37F202DE4B16D6C90186CB0A45EDEC62491FBE2754F711171"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "CEC8570D7260D1CA4477377D23134561A001C86D5C21BC77723BDA06A8F65730",
+      "Machine": 34404,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "023744DD727B1225F97307BA766A3633FE9CF38A46448CE4C77F1BF95A9C6C87"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "E56ACF82C6FB60C8E4D98F0508726BE1ACFB31BE2774423ED8139A5898ECD3CE",
+      "Machine": 34404,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "73A26CEFE9B938519F6E2C7F8564F325059652520FB26060483479D16215E671"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "F3A9FC1CA026BD4B39530F47B34A96ACD02ADC6007A341BA74A18F2BB573D4C0",
+      "Machine": 34404,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "7913903394399EE00AADF0AF9EF0D25B514A0467D047ED9B19F70342A5E1CE90"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "9E8C28F3FDE9F3A66092D6CB4292986BFADA5E7903D5DB8BD1969ED6166BF951",
+      "Machine": 332,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "10E13C7666A33F4C4AAC88037E8040423E3EC48D6ECC34D350E0F3B597A18C28"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "06801EB9AEBEF33E737F2C6461E00BBD7204EFD02A4D5B52045777C0CCE171E1",
+      "Machine": 34404,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "45968E3BEDB1737A0FAA328B3F894472254E8452CD6F5BB7E0B76CF1E9B79191"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "F3A4514AD0636E02D694723816597B671082BBC67A7F25EEFF982B9AD9AAD5FC",
+      "Machine": 34404,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "C2D7710B48D04E30A1AC36973F99B6FFB276F3FD03547225FA2F6A668BE2F1E4"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "5AF94DDD511B797A680ED50DA99F4169AAAC69DA337CB90E246ABF548DF3DD2D",
+      "Machine": 332,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "8FE359FA619908C0E1E8DC5EA3248424FA6CC2E499B54D517DA5E5C0D4F93F50"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "FDA60C7A7CAAA7E76B97EF74F4DD1DEA1315A7A78EB90BEF308F9E888AADD309",
+      "Machine": 332,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "DB67F47275A9A569B8755E1636877FAACCDC99C3A8D2497C67FC9B71DC372F9D"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "D981F65AE55A71DCE975F0AE5943761AAB16A0E2E7A6671F89D91D56B02A80C0",
+      "Machine": 332,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "2B290664DCB95BF23155A4085C731E3495C25254A574BD2686AB2283B29FF673"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "6C89FC4365632DFDF68C9B4FAE1D9EC5B96A5607245016558E0E6CD7CB91C0F8",
+      "Machine": 34404,
+      "PackageId": "EBC85095-0C8B-409E-BCF5-BF7979E2BB64",
+      "InputSha256": "8E7C4AC803D60271CFBE990AF0BA0CED1B8F5289A945322DC9776EBDCC0B936D"
+    }
+  ],
+  "component_comparison": [
+    {
+      "baseline": "AB9FA7A437AECFA9845810115D2FFC6C3C376A07BA442EA6745D8EC466259025",
+      "name": "NTVDMD.DLL",
+      "same": true,
+      "candidate": "AB9FA7A437AECFA9845810115D2FFC6C3C376A07BA442EA6745D8EC466259025"
+    },
+    {
+      "baseline": "AA208CE1200F72A67CC6FEA6162A0081A25ADFD9BEC9419C0FF89E2D62422DC0",
+      "name": "VJOY.DLL",
+      "same": true,
+      "candidate": "AA208CE1200F72A67CC6FEA6162A0081A25ADFD9BEC9419C0FF89E2D62422DC0"
+    },
+    {
+      "baseline": "C26628CA989CB904A8DE5FD4B35169CE5036AAFE472F1F5A2C6BC27D7EDD957F",
+      "name": "VCDEX.DLL",
+      "same": true,
+      "candidate": "C26628CA989CB904A8DE5FD4B35169CE5036AAFE472F1F5A2C6BC27D7EDD957F"
+    },
+    {
+      "baseline": "CEC8570D7260D1CA4477377D23134561A001C86D5C21BC77723BDA06A8F65730",
+      "name": "run16.exe",
+      "same": true,
+      "candidate": "CEC8570D7260D1CA4477377D23134561A001C86D5C21BC77723BDA06A8F65730"
+    },
+    {
+      "baseline": "E56ACF82C6FB60C8E4D98F0508726BE1ACFB31BE2774423ED8139A5898ECD3CE",
+      "name": "ntsrv.exe",
+      "same": true,
+      "candidate": "E56ACF82C6FB60C8E4D98F0508726BE1ACFB31BE2774423ED8139A5898ECD3CE"
+    },
+    {
+      "baseline": "F3A9FC1CA026BD4B39530F47B34A96ACD02ADC6007A341BA74A18F2BB573D4C0",
+      "name": "ntcon.exe",
+      "same": true,
+      "candidate": "F3A9FC1CA026BD4B39530F47B34A96ACD02ADC6007A341BA74A18F2BB573D4C0"
+    },
+    {
+      "baseline": "0377CEF08A26C4BE33E5AF0D3D752BA7656EE388E9D12DB46FA60C54330B85A8",
+      "name": "ntvdm.exe",
+      "same": false,
+      "candidate": "9E8C28F3FDE9F3A66092D6CB4292986BFADA5E7903D5DB8BD1969ED6166BF951"
+    },
+    {
+      "baseline": "06801EB9AEBEF33E737F2C6461E00BBD7204EFD02A4D5B52045777C0CCE171E1",
+      "name": "ntvwm.exe",
+      "same": true,
+      "candidate": "06801EB9AEBEF33E737F2C6461E00BBD7204EFD02A4D5B52045777C0CCE171E1"
+    },
+    {
+      "baseline": "F3A4514AD0636E02D694723816597B671082BBC67A7F25EEFF982B9AD9AAD5FC",
+      "name": "ntmon.exe",
+      "same": true,
+      "candidate": "F3A4514AD0636E02D694723816597B671082BBC67A7F25EEFF982B9AD9AAD5FC"
+    },
+    {
+      "baseline": "5AF94DDD511B797A680ED50DA99F4169AAAC69DA337CB90E246ABF548DF3DD2D",
+      "name": "WOW32.DLL",
+      "same": true,
+      "candidate": "5AF94DDD511B797A680ED50DA99F4169AAAC69DA337CB90E246ABF548DF3DD2D"
+    },
+    {
+      "baseline": "FDA60C7A7CAAA7E76B97EF74F4DD1DEA1315A7A78EB90BEF308F9E888AADD309",
+      "name": "VDMREDIR.DLL",
+      "same": true,
+      "candidate": "FDA60C7A7CAAA7E76B97EF74F4DD1DEA1315A7A78EB90BEF308F9E888AADD309"
+    },
+    {
+      "baseline": "D981F65AE55A71DCE975F0AE5943761AAB16A0E2E7A6671F89D91D56B02A80C0",
+      "name": "nthook32.dll",
+      "same": true,
+      "candidate": "D981F65AE55A71DCE975F0AE5943761AAB16A0E2E7A6671F89D91D56B02A80C0"
+    },
+    {
+      "baseline": "6C89FC4365632DFDF68C9B4FAE1D9EC5B96A5607245016558E0E6CD7CB91C0F8",
+      "name": "nthook64.dll",
+      "same": true,
+      "candidate": "6C89FC4365632DFDF68C9B4FAE1D9EC5B96A5607245016558E0E6CD7CB91C0F8"
+    }
+  ],
+  "baseline": {
+    "checked": 674,
+    "changed": [],
+    "baseline_source": "161b7e9c7:src/compat/physical_mapping.c",
+    "header_layout": "current 2a071116f; physical_mapping ownership field unused in baseline",
+    "scope": "mechanism baseline, not a historical full release"
+  },
+  "win31": {
+    "runner": {
+      "lowDos": false,
+      "matrixExit": 0,
+      "noMapping": true,
+      "execParent": false,
+      "startupOnly": true,
+      "vmPair": false,
+      "nativePair": false,
+      "noUmb": false,
+      "firstVm": "A",
+      "pairDone": false,
+      "pagingDisabled": false,
+      "guestFile": false,
+      "passed": true
+    },
+    "matrix": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 2085,
+      "hwnd": 4456,
+      "observedDosOnly": 0,
+      "normalExit": true,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": false,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-72c5e9221fcb42908be800c23fb5eba6\\matrix\\386-dosonly0.observer.txt"
+    },
+    "guest_copy_removed": true
+  },
+  "win95": {
+    "runner": {
+      "normalExit": false,
+      "matrixExit": 0,
+      "noMapping": true,
+      "passed": true,
+      "guestFile": false,
+      "knownExitOne": true
+    },
+    "matrix": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 6181,
+      "hwnd": 168,
+      "observedDosOnly": 0,
+      "normalExit": false,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-b5a0b91a5bc5475a838741efc7a0aeb5\\matrix\\386-dosonly0.observer.txt"
+    },
+    "compat95": {
+      "source": "O:/repos.hobby/ntvdm64/assets/release/COMPAT95.SYS",
+      "destination": "O:\\tmp\\b5a/PATCH/COMPAT95.SYS",
+      "sha256": "2925CC0789E495B2BA62B6047E368D5502856A9BB69249948DA36F9EFCDA5048"
+    },
+    "guest_copy_removed": true
+  },
+  "timing": "not an A/B performance run; no latency claim",
+  "logs": {
+    "build\\t491-product-validation\\build-cumulative.log": "1f0439cb4abea2c14625822dd8c06a7fe83f765260f1c0782e292cdfdbaf3913",
+    "build\\t491-product-validation\\stage-cumulative.log": "41f431ad58750485f537bc6a7edcd58e2749dd631c4abd418f1fa50c4698f98c",
+    "build\\t491-product-validation\\stage-baseline.log": "41f431ad58750485f537bc6a7edcd58e2749dd631c4abd418f1fa50c4698f98c",
+    "build\\t491-product-validation\\win31-smoke.log": "c9835ee3c3ccb428b72e19ce38fa705714d889b991f63498516122fa8cf381c2",
+    "build\\t491-product-validation\\win95-smoke.log": "745e4cd0af40e8e114cd62964a3564b6629af7017da6245958e7898b845614f6",
+    "build\\private-drives\\win31-72c5e9221fcb42908be800c23fb5eba6\\matrix\\386-dosonly0.observer.txt": "313f3c856521f8bc08253ecee2c2b628cfa67318e93168055cd4607613fa4abc",
+    "build\\private-drives\\win95-b5a0b91a5bc5475a838741efc7a0aeb5\\matrix\\386-dosonly0.observer.txt": "50af50acb5e1e84c9fd6ae887786c50899dc5cb511c8fb211a869fb5099be688"
+  }
+}

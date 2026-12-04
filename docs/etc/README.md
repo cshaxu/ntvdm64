@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T491 cumulative product check](evidence/t491-s1/cumulative-product-check.md) records full build, two guest smoke tests, controlled mechanism baseline and remaining acceptance.
+
 [T491 ordinary-address resolve](evidence/t491-s1/normal-resolve.md) records the zero-remap query reduction, state invariant, measured Set costs and storage tradeoff.
 
 [T491 alias maintenance](evidence/t491-s1/alias-maintenance.md) records shared unlinking, merged lookup, measured gains and update-path costs.
