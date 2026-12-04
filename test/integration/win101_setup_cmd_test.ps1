@@ -4,6 +4,7 @@ param(
     [ValidateSet('101','203')][string]$Version = '101'
 )
 $ErrorActionPreference = 'Stop'
+if ($PSVersionTable.PSVersion.Major -ge 7) { $PSNativeCommandArgumentPassing = 'Standard' }
 $ToolRoot = (Resolve-Path -LiteralPath $ToolRoot).Path
 New-Item -ItemType Directory -Force -Path $BuildRoot | Out-Null
 $BuildRoot = (Resolve-Path -LiteralPath $BuildRoot).Path
@@ -11,7 +12,7 @@ if ((Join-Path $BuildRoot 'm\PATCH\TEMP\CONFIG.NT').Length -gt 63) {
     throw 'BuildRoot is too long for the historical 63-character PIF CONFIG field; use a short physical path.'
 }
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$release = Join-Path $repo 'assets/release'
+$release = [IO.Path]::GetFullPath((Join-Path $ToolRoot '../../assets/release'))
 $displayVersion = if($Version -eq '101'){'1.01'}else{'2.03'}
 $winBin = if($Version -eq '101'){'WIN100'}else{'WIN200'}
 foreach ($name in @('PIF.EXE','HASH.EXE','MOUSE.DRV','SETVER.EXE')) {
@@ -178,8 +179,9 @@ try {
  $env:PATH="$launchBin;$env:SystemRoot\System32"
  foreach($choice in @('', '0', '1', '0')) {
   [IO.File]::WriteAllText("$BuildRoot/launch-input.txt","$choice`r`n",[Text.Encoding]::ASCII)
-  & cmd.exe /d /c "call `"$install\PATCH\WIN.CMD`" < `"$BuildRoot\launch-input.txt`"" | Out-Null
-  if($LASTEXITCODE){throw 'Installed launcher rejected a valid choice'}
+  $command='call "{0}" < "{1}"' -f "$install\PATCH\WIN.CMD","$BuildRoot\launch-input.txt"
+  $process=Start-Process -FilePath cmd.exe -WindowStyle Hidden -ArgumentList @('/d','/c',$command) -RedirectStandardOutput "$BuildRoot/launch.out" -RedirectStandardError "$BuildRoot/launch.err" -Wait -PassThru
+  if($process.ExitCode){throw "Installed launcher rejected a valid choice: $((Get-Content $BuildRoot/launch.err -Raw))"}
   $config=Get-Content "$install/PATCH/CONFIG.NT" -Raw
   if(($config -match '(?im)^dosonly\s*$') -ne ($choice -eq '1')){throw 'Generated DOSONLY selection differs'}
   if($config -notmatch '(?im)^device=.*SETVER\.EXE\s*$' -or $config -match '(?i)\.386'){throw 'Real-mode profile driver contract differs'}
@@ -189,8 +191,9 @@ try {
  }
  $beforeInvalid=(Get-FileHash "$install/PATCH/WIN.PIF").Hash
  [IO.File]::WriteAllText("$BuildRoot/launch-input.txt","9`r`n",[Text.Encoding]::ASCII)
- & cmd.exe /d /c "call `"$install\PATCH\WIN.CMD`" < `"$BuildRoot\launch-input.txt`"" | Out-Null
- if($LASTEXITCODE -ne 4 -or (Get-FileHash "$install/PATCH/WIN.PIF").Hash -ne $beforeInvalid){throw 'Invalid choice changed the launch profile'}
+ $command='call "{0}" < "{1}"' -f "$install\PATCH\WIN.CMD","$BuildRoot\launch-input.txt"
+ $process=Start-Process -FilePath cmd.exe -WindowStyle Hidden -ArgumentList @('/d','/c',$command) -RedirectStandardOutput "$BuildRoot/launch.out" -RedirectStandardError "$BuildRoot/launch.err" -Wait -PassThru
+ if($process.ExitCode -ne 4 -or (Get-FileHash "$install/PATCH/WIN.PIF").Hash -ne $beforeInvalid){throw 'Invalid choice changed the launch profile'}
 } finally {$env:PATH=$savedPath}
 [IO.File]::WriteAllText((Join-Path $patch 'KEEP.TXT'), 'owner content', [Text.Encoding]::ASCII)
 $unapplyOutput = Invoke-Unapply $media

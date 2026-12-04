@@ -1,19 +1,18 @@
-# Win95 path migration
+# Windows 95 directory migration
 
-`APPLY.CMD <installed-Windows-95-directory>` discovers the unique `SystemRoot`
-in `SYSTEM.DAT`, then rewrites only supported CREG hives, INI files, PIFs,
-Program Manager groups and writable classic `.LNK` targets below that tree.
-It refuses a root or any descended reparse point, malformed/ambiguous input,
-stale candidate, or pre-existing recovery copy before replacement.
+`APPLY.CMD [installed-root]` invokes the released `WINPATH.EXE apply 95`;
+`UNAPPLY.CMD [installed-root]` invokes its `undo` operation. Omit the argument
+to enter the root interactively. WINPATH uses sibling INI, PIF, GRP, LNK and
+REG format tools in `assets/release`. It performs migration offline; it does
+not modify Windows kernel files.
 
-Every changed file is prepared separately, then recorded with its installed
-SHA-256 in `PATCH\\W95PATH.MANIFEST`. Byte-identical candidates are discarded
-without replacing the original. `UNAPPLY.CMD` validates every journal path,
-backup and installed identity before making any change; it refuses rather than
-overwriting a file edited after migration. The original is retained beside the
-file as `.W95PATH.BAK`.
+Changed files are prepared before installation and recorded in the `.WINPATH`
+transaction directory under the target root. Undo verifies installed and
+original hashes before restoring; it refuses to overwrite subsequent edits.
+Do not remove that directory until recovery is no longer required.
 
-`path95.exe` is published from src/addon/patches/path95/path95.c. It and `PIF.EXE`,
-`GRP.EXE` and `LNK.EXE` are read from `assets/release`; none are copied into a
-guest tree. This is an offline recovery tool, not a Run16/NTVDM runtime
-dependency and not a general Win95 compatibility claim.
+WINPATH and its format tools are published in `assets/release`. Isolated
+apply/undo and format-preservation checks passed; see the
+[delivery evidence](../../docs/etc/evidence/addon-format-tools-audit.md).
+These checks do not establish Windows boot acceptance after every migration.
+REG remains a bounded migration tool; its general interface redesign is deferred.

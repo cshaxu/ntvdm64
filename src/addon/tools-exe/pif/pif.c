@@ -7,8 +7,12 @@
 #include <pif.h>
 #include <errno.h>
 #include <stdio.h>
+#include <io.h>
+#include <fcntl.h>
 #include <stdlib.h>
 #include <string.h>
+
+static UINT text_codepage;
 
 typedef struct _PIF_VIEW {
     BYTE *bytes;
@@ -25,7 +29,7 @@ static void usage(void)
                      L"  PIF.EXE show <file>\n"
                      L"  PIF.EXE create <file> --title T --program P --directory D --arguments A --config C --autoexec E [--close-on-exit] [--min-memory N] [--max-memory N] [--w386-max-xms N] [--w386-min-xms N] [--w386-max-ems N] [--w386-min-ems N] [--w386-flags N] [--nt31-flags N]\n"
                      L"  PIF.EXE update <file> [--title T] [--program P] [--directory D] [--arguments A] [--config C] [--autoexec E] [--close-on-exit] [--min-memory N] [--max-memory N] [--w386-max-xms N] [--w386-min-xms N] [--w386-max-ems N] [--w386-min-ems N] [--w386-flags N] [--nt31-flags N]\n"
-                     L"  PIF.EXE replace-root <file> --from OLD --to NEW\n");
+                     L"\n");
 }
 
 static BOOL read_file(const wchar_t *path, PIF_VIEW *view)
@@ -98,11 +102,12 @@ static BOOL parse(PIF_VIEW *view)
 static BOOL put_oem(char *target, size_t capacity, const wchar_t *source)
 {
     int result;
+    BOOL used = FALSE;
     if (!source) return TRUE;
     ZeroMemory(target, capacity);
-    result = WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, source, -1,
-                                 target, (int)capacity, NULL, NULL);
-    return result > 0 && (size_t)result < capacity;
+    result = WideCharToMultiByte(text_codepage, WC_NO_BEST_FIT_CHARS, source, -1,
+                                 target, (int)capacity, NULL, &used);
+    return result > 0 && (size_t)result < capacity && !used;
 }
 
 static void checksum(PIF_VIEW *view)
@@ -180,6 +185,19 @@ static BOOL set_w386_memory(W386PIF30 *profile, int argc, wchar_t **argv)
     return TRUE;
 }
 
+/* Reject misspelled, duplicated and incomplete field selections. */
+static BOOL valid_options(int argc,wchar_t **argv)
+{
+    static const wchar_t *const names[]={L"--title",L"--program",L"--directory",L"--arguments",L"--config",L"--autoexec",L"--min-memory",L"--max-memory",L"--w386-max-xms",L"--w386-min-xms",L"--w386-max-ems",L"--w386-min-ems",L"--w386-flags",L"--nt31-flags",L"--close-on-exit"};
+    BOOL seen[ARRAYSIZE(names)]={0};int i;size_t j;
+    for(i=0;i<argc;i++){
+        for(j=0;j<ARRAYSIZE(names);j++)if(!_wcsicmp(argv[i],names[j]))break;
+        if(j==ARRAYSIZE(names)||seen[j])return FALSE;seen[j]=TRUE;
+        if(j!=ARRAYSIZE(names)-1 && ++i>=argc)return FALSE;
+    }
+    return TRUE;
+}
+
 static BOOL set_values(PIF_VIEW *view, int argc, wchar_t **argv)
 {
     const wchar_t *title = option(argc, argv, L"--title");
@@ -190,7 +208,7 @@ static BOOL set_values(PIF_VIEW *view, int argc, wchar_t **argv)
     const wchar_t *autoexec = option(argc, argv, L"--autoexec");
     DWORD w386_flags = 0, nt31_flags = 0, min_memory = 0, max_memory = 0;
     BOOL has_w386_flags, has_nt31_flags, has_min_memory, has_max_memory;
-    if (!set_w386_memory(view->w386, argc, argv) ||
+    if (!valid_options(argc,argv) || !set_w386_memory(view->w386, argc, argv) ||
         !option_ulong(argc, argv, L"--w386-flags", &w386_flags, &has_w386_flags) ||
         !option_ulong(argc, argv, L"--nt31-flags", &nt31_flags, &has_nt31_flags) ||
         !option_ulong(argc, argv, L"--min-memory", &min_memory, &has_min_memory) ||
@@ -224,52 +242,6 @@ static BOOL set_values(PIF_VIEW *view, int argc, wchar_t **argv)
         return TRUE;
     }
     return FALSE;
-}
-
-static BOOL replace_oem_root(char *field, size_t capacity,
-                             const wchar_t *old_wide, const wchar_t *new_wide,
-                             BOOL *changed)
-{
-    char old_root[260], new_root[260], replacement[260];
-    size_t length = strnlen_s(field, capacity);
-    size_t old_length;
-    int converted;
-
-    if (length == capacity) return FALSE;
-    converted = WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, old_wide, -1,
-                                    old_root, ARRAYSIZE(old_root), NULL, NULL);
-    if (!converted || converted == 1) return FALSE;
-    converted = WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, new_wide, -1,
-                                    new_root, ARRAYSIZE(new_root), NULL, NULL);
-    if (!converted || converted == 1) return FALSE;
-    old_length = strlen(old_root);
-    if (length < old_length || _strnicmp(field, old_root, old_length) ||
-        (field[old_length] && field[old_length] != '\\')) return TRUE;
-    if (strcpy_s(replacement, ARRAYSIZE(replacement), new_root) ||
-        strcat_s(replacement, ARRAYSIZE(replacement), field + old_length) ||
-        strlen(replacement) >= capacity) return FALSE;
-    ZeroMemory(field, capacity);
-    strcpy_s(field, capacity, replacement);
-    *changed = TRUE;
-    return TRUE;
-}
-
-static BOOL replace_root(PIF_VIEW *view, const wchar_t *old_root,
-                         const wchar_t *new_root, BOOL *changed)
-{
-    *changed = FALSE;
-    if (!replace_oem_root(view->standard->startfile, sizeof(view->standard->startfile),
-                          old_root, new_root, changed) ||
-        !replace_oem_root(view->standard->defpath, sizeof(view->standard->defpath),
-                          old_root, new_root, changed) ||
-        (view->nt && (!replace_oem_root(view->nt->nt31Prop.achConfigFile,
-                                        sizeof(view->nt->nt31Prop.achConfigFile),
-                                        old_root, new_root, changed) ||
-                      !replace_oem_root(view->nt->nt31Prop.achAutoexecFile,
-                                        sizeof(view->nt->nt31Prop.achAutoexecFile),
-                                        old_root, new_root, changed)))) return FALSE;
-    if (*changed && view->standard->id != 0) checksum(view);
-    return TRUE;
 }
 
 static BOOL create(const wchar_t *path, int argc, wchar_t **argv)
@@ -309,7 +281,7 @@ static void print_oem(const wchar_t *key, const char *value, size_t capacity)
     wchar_t converted[260];
     int length;
     while (capacity && (value[capacity - 1] == '\0' || value[capacity - 1] == ' ')) --capacity;
-    length = MultiByteToWideChar(CP_OEMCP, 0, value, (int)capacity, converted, ARRAYSIZE(converted));
+    length = MultiByteToWideChar(text_codepage, 0, value, (int)capacity, converted, ARRAYSIZE(converted));
     wprintf(L"%ls=", key);
     if (length > 0) wprintf(L"%.*ls", length, converted);
     wprintf(L"\n");
@@ -363,8 +335,20 @@ static void inspect(const PIF_VIEW *view)
 int wmain(int argc, wchar_t **argv)
 {
     PIF_VIEW view;
-    BOOL ok, changed;
-    if (argc < 3) { usage(); return 64; }
+    BOOL ok;
+    _setmode(_fileno(stdout), _O_U8TEXT);
+    text_codepage=GetOEMCP();
+    {
+        int i,found=0;
+        for(i=3;i<argc;i++)if(!_wcsicmp(argv[i],L"--codepage")){
+            wchar_t *end;unsigned long n;
+            if(found++ || i+1>=argc || !*argv[i+1])return 64;
+            n=wcstoul(argv[i+1],&end,10);
+            if(*end || n>65535 || n==65001 || !IsValidCodePage((UINT)n))return 64;
+            text_codepage=(UINT)n;memmove(argv+i,argv+i+2,(size_t)(argc-i-2)*sizeof(*argv));argc-=2;i--;
+        }else if(_wcsicmp(argv[i],L"--close-on-exit"))i++;
+    }
+    if (argc < 3 || (!_wcsicmp(argv[1],L"show") && argc!=3)) { usage(); return 64; }
     if (_wcsicmp(argv[1], L"create") == 0) {
         ok = create(argv[2], argc - 3, argv + 3);
         if (!ok) fwprintf(stderr, L"PIF.EXE: could not create %ls\n", argv[2]);
@@ -378,15 +362,6 @@ int wmain(int argc, wchar_t **argv)
     if (_wcsicmp(argv[1], L"update") == 0) {
         ok = argc > 3 && set_values(&view, argc - 3, argv + 3) && write_file(argv[2], view.bytes, view.size);
         dispose(&view); if (!ok) fwprintf(stderr, L"PIF.EXE: could not edit %ls\n", argv[2]);
-        return ok ? 0 : 1;
-    }
-    if (_wcsicmp(argv[1], L"replace-root") == 0 && argc == 7 &&
-        _wcsicmp(argv[3], L"--from") == 0 && _wcsicmp(argv[5], L"--to") == 0) {
-        ok = replace_root(&view, argv[4], argv[6], &changed);
-        if (ok && changed) ok = write_file(argv[2], view.bytes, view.size);
-        dispose(&view);
-        if (!ok) fwprintf(stderr, L"PIF.EXE: could not update %ls\n", argv[2]);
-        else wprintf(L"CHANGED=%lu\n", changed ? 1ul : 0ul);
         return ok ? 0 : 1;
     }
     dispose(&view); usage(); return 64;

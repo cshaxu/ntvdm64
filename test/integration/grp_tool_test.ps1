@@ -29,12 +29,11 @@ $winfileItems = @($beforeItems | Where-Object {
 if ($winfileItems.Count -ne 1) { throw 'Fixture must contain a unique WINFILE.EXE item' }
 $winfileItem = ($winfileItems[0] -split '=', 2)[0]
 
-& $grp replace-root $main --root $build
-if ($LASTEXITCODE -ne 0) { throw "GRP replace-root failed: $LASTEXITCODE" }
-$shown = & $grp show $main
-if ($LASTEXITCODE -ne 0 -or $shown -notcontains "$winfileItem=$(Join-Path $build 'WINFILE.EXE')") {
-    throw 'GRP show does not expose the relocated Program Manager item'
-}
+$index=[int]($winfileItem.Substring(4))
+& $grp set $main $index program (Join-Path $build 'WINFILE.EXE')
+if ($LASTEXITCODE -ne 0) { throw "GRP field update failed: $LASTEXITCODE" }
+$shown = & $grp get $main $index program
+if ($LASTEXITCODE -ne 0 -or $shown -ne (Join-Path $build 'WINFILE.EXE')) { throw 'GRP field read failed' }
 $bytes = [IO.File]::ReadAllBytes($main)
 $afterTagOffset = [BitConverter]::ToUInt16($bytes, 6)
 if ($afterTagOffset -le $beforeTagOffset) {
@@ -59,13 +58,6 @@ if (!$beforeTag.Length) {
         throw 'GRP replacement did not retain the Win3.1 tag header'
     }
 }
-if ($beforeTagText -match 'C:\\WINDOWS\\') {
-    $afterTagText = [Text.Encoding]::ASCII.GetString($afterTag)
-    if ($afterTagText -match 'C:\\WINDOWS\\' -or
-        $afterTagText -notmatch ([regex]::Escape($build) + '\\')) {
-        throw 'GRP replacement did not relocate the documented working-directory tag'
-    }
-}
 [uint32]$checksum = 0
 for ($offset = 0; $offset + 1 -lt $bytes.Length; $offset += 2) {
     $checksum = ($checksum + [uint32][BitConverter]::ToUInt16($bytes, $offset)) -band 0xffff
@@ -79,4 +71,4 @@ $ErrorActionPreference = 'Continue'
 $invalid = $LASTEXITCODE
 $ErrorActionPreference = $prior
 if ($invalid -eq 0) { throw 'GRP show accepted malformed PMCC data' }
-"PASS GRP structured root replacement and PMCC rejection; source-tag-bytes=$($beforeTag.Length)"
+"PASS GRP explicit field update and PMCC rejection; source-tag-bytes=$($beforeTag.Length)"

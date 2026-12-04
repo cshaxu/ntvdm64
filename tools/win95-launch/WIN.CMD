@@ -4,7 +4,7 @@ for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "PATCH=%~dp0"
 set "INI=%ROOT%\SYSTEM.INI"
 for %%F in (WIN.COM SYSTEM.INI) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
-for %%F in (PIF.EXE INI.EXE KRNLEXEC.SYS INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.sys ioscmp95.386 pdbcmp95.386) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
+for %%F in (PIF.EXE INI.EXE DRVCFG.CMD KRNLEXEC.SYS INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.sys ioscmp95.386 pdbcmp95.386) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "DOSMODE=0"
 set "MULTITASK=0"
 if /i "%~1"=="--install" goto configure
@@ -19,13 +19,13 @@ rem One short-lived staging directory also rejects overlapping reconfiguration.
 set "WORK=%PATCH%WINCFG"
 mkdir "%WORK%" 2>nul || (echo Cannot create configuration staging directory.& exit /b 5)
 set "RESULT=5"
-set "INI_ACTION=select-files"
+set "INI_ACTION=select"
 set "BASE_DRIVER=on"
 set "MULTITASK_DRIVER=off"
 if "%MULTITASK%"=="0" set "MULTITASK_DRIVER=on"
-if /i "%~1"=="--install" set "INI_ACTION=install-files"
-if /i "%~1"=="--remove" set "INI_ACTION=remove-files"
-"%PATCH%INI.EXE" "%INI%" "%WORK%\SYSTEM.INI" %INI_ACTION% 386Enh device %BASE_DRIVER% "%ROOT%\PATCH\INSIGNIA.386" %MULTITASK_DRIVER% "%ROOT%\PATCH\NTVDM64.386" on "%ROOT%\PATCH\rmmcmp95.386" on "%ROOT%\PATCH\ioscmp95.386" on "%ROOT%\PATCH\pdbcmp95.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
+if /i "%~1"=="--install" set "INI_ACTION=install"
+if /i "%~1"=="--remove" set "INI_ACTION=remove"
+call "%PATCH%DRVCFG.CMD" "%INI%" "%WORK%\SYSTEM.INI" "%PATCH%INI.EXE" %INI_ACTION% "%ROOT%" "on=INSIGNIA.386;%MULTITASK_DRIVER%=NTVDM64.386;on=rmmcmp95.386;on=ioscmp95.386;on=pdbcmp95.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
 if /i "%~1"=="--install" goto install_ini
 if /i "%~1"=="--remove" goto install_ini
 set "LOGO_OPTION="

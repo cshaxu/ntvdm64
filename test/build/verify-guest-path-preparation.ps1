@@ -18,6 +18,7 @@ try {
  [IO.File]::WriteAllText("$task/path-rebase.candidate",'owned sentinel')
  & "$repo/tools/rebase-guest-paths.cmd" $Destination O:/w31 $task 31 *> "$task/existing-candidate.log"
  if(!$LASTEXITCODE -or (Get-FileHash "$Destination/test.ini").Hash -ne $before -or [IO.File]::ReadAllText("$task/path-rebase.candidate") -cne 'owned sentinel'){throw 'Native failure not propagated before copy/delete'}
+ if((Get-Content "$task/existing-candidate.log" -Raw) -notmatch 'Path preparation failed: replace-text.*test\.ini'){throw 'Failure must identify the operation and input file'}
  'PASS missing PIF and existing candidate preserve inputs and fail'|Set-Content "$task/result.txt"
 } finally {
  if($owned){Remove-OwnedGuestProbeCopy $Destination $task O:/w31}

@@ -1,317 +1,181 @@
+/* Generic byte-preserving INI reader/editor. No Windows installation policy. */
+#define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <wchar.h>
+#include <fcntl.h>
+#include <io.h>
 
-/* The same validated text owner serves network keys and enhanced drivers.
-   Driver entries are repeated INI keys: preserve their original line bytes. */
-static char *line_end(char *line)
+typedef struct { size_t begin,end,key,key_end,value,value_end,marker; unsigned section,occurrence; } Entry;
+typedef struct { size_t name,end,insert; } Section;
+static char *text;
+static size_t length;
+static Entry *entries;
+static Section *sections;
+static unsigned entry_count,section_count;
+static UINT codepage;
+static int print_error=1;
+static int space(char c){return c==' '||c=='\t';}
+static size_t step(size_t i,size_t end){return IsDBCSLeadByteEx(codepage,(BYTE)text[i]) && i+1<end?i+2:i+1;}
+static wchar_t *decode(const char *,size_t);
+static int equal(size_t a,size_t b,size_t c,size_t d)
 {
-    char *end=strchr(line,'\n');
-    return end?end:line+strlen(line);
+    wchar_t *left=decode(text+a,b-a),*right=decode(text+c,d-c);
+    int same=left&&right&&CompareStringOrdinal(left,-1,right,-1,TRUE)==CSTR_EQUAL;
+    free(left);free(right);return same;
 }
-static int header(char *line,char *end,const char *name)
+static wchar_t *decode(const char *s,size_t n)
 {
-    size_t n=strlen(name);
-    if((size_t)(end-line)<n || _strnicmp(line,name,n))return 0;
-    line+=n;
-    while(line<end && (*line==' ' || *line=='\t' || *line=='\r'))++line;
-    return line==end;
+    int count;wchar_t *out;
+    if(n>16777216)return NULL;
+    if(!n){out=calloc(1,sizeof(wchar_t));return out;}
+    count=MultiByteToWideChar(codepage,MB_ERR_INVALID_CHARS,s,(int)n,NULL,0);
+    if(!count)return NULL;
+    out=calloc((size_t)count+1,sizeof(wchar_t));
+    if(out&&!MultiByteToWideChar(codepage,MB_ERR_INVALID_CHARS,s,(int)n,out,count)){free(out);out=NULL;}
+    return out;
 }
-static unsigned sections(char *text,const char *name)
+static char *encode(const wchar_t *s)
 {
-    unsigned count=0; char *line,*end;
-    for(line=text;*line;line=*end?end+1:end){end=line_end(line);if(header(line,end,name))++count;}
-    return count;
+    BOOL used=FALSE;BOOL *check=codepage==CP_UTF8?NULL:&used;
+    DWORD flags=codepage==CP_UTF8?WC_ERR_INVALID_CHARS:WC_NO_BEST_FIT_CHARS;
+    int count=WideCharToMultiByte(codepage,flags,s,-1,NULL,0,NULL,check);char *out;
+    if(!count||used)return NULL;
+    out=malloc((size_t)count);
+    if(out&&(!WideCharToMultiByte(codepage,flags,s,-1,out,count,NULL,check)||used)){free(out);out=NULL;}
+    return out;
 }
-static void trim(const char **a,const char **b)
+static int named(size_t a,size_t b,const wchar_t *name)
 {
-    while(*a<*b && (**a==' ' || **a=='\t' || **a=='\r'))++*a;
-    while(*b>*a && ((*b)[-1]==' ' || (*b)[-1]=='\t' || (*b)[-1]=='\r'))--*b;
+    wchar_t *s=decode(text+a,b-a);int match=s&&CompareStringOrdinal(s,-1,name,-1,TRUE)==CSTR_EQUAL;free(s);return match;
 }
-static int suffix(const char *a,const char *b,const char *name)
+static int parse(void)
 {
-    size_t n=strlen(name);
-    return (size_t)(b-a)>=n && !_strnicmp(b-n,name,n);
-}
-static int remove_driver(char *line,char *end,int enhanced,int mode,unsigned flags)
-{
-    const char *a=line,*b=end,*raw,*comment,*base,*p;
-    trim(&a,&b);
-    if(b-a<6 || _strnicmp(a,"device",6))return 0;
-    a+=6;trim(&a,&b);if(a==b || *a!='=')return 0;raw=++a;
-    if(mode==95 || enhanced){comment=memchr(a,';',(size_t)(b-a));if(comment)b=comment;}
-    trim(&a,&b);
-    if(mode==95)return *end && (suffix(a,b,"ntvdm64.386") || suffix(a,b,"ntvdm64.vxd") || suffix(a,b,"insignia.386") || suffix(a,b,"ints.386"));
-    if(enhanced){
-        while(a<b && *a=='"')++a;while(b>a && b[-1]=='"')--b;
-        base=a;for(p=a;p<b;++p)if(*p=='\\' || *p=='/')base=p+1;
-        if(b-base==11 && !_strnicmp(base,"NTVDM64.386",11))return 1;
-    }
-    a=raw;b=end;trim(&a,&b);
-    return (flags&1) && suffix(a,b,"insignia.386");
-}
-static int emit(HANDLE file,const char *text,size_t length)
-{
-    DWORD written;
-    return length<=MAXDWORD && WriteFile(file,text,(DWORD)length,&written,NULL) && written==length;
-}
-static int file_entry(const char *line,const char *end,const char *key,const char *name)
-{
-    const char *base,*comment,*p;
-    size_t key_length=strlen(key);
-    trim(&line,&end);
-    if(line<end && *line==';'){++line;trim(&line,&end);}
-    if((size_t)(end-line)<=key_length || _strnicmp(line,key,key_length))return 0;
-    line+=key_length;trim(&line,&end);
-    if(line==end || *line!='=')return 0;
-    ++line;
-    comment=memchr(line,';',(size_t)(end-line));
-    if(comment)end=comment;
-    trim(&line,&end);
-    if(end-line>=2 && *line=='"' && end[-1]=='"'){++line;--end;}
-    base=line;
-    for(p=line;p<end;++p)if(*p=='\\' || *p=='/')base=p+1;
-    return (size_t)(end-base)==strlen(name) && !_strnicmp(base,name,(size_t)(end-base));
-}
-static int driver_entry(HANDLE file,const char *root,const char *name,int leading)
-{
-    char line[MAX_PATH+64];
-    int n=_snprintf_s(line,sizeof(line),_TRUNCATE,"%sdevice=%s\\PATCH\\%s%s",leading?"\r\n":"",root,name,leading?"":"\r\n");
-    return n>=0 && emit(file,line,(size_t)n);
-}
-/* Literal operations on one unambiguous section. Set requires one existing
-   key; append preserves repeated keys such as device. Unrelated bytes and
-   the edited line's terminator are retained. Always write a fresh candidate. */
-static int literal_profile(char *text,const char *output,const char *operation,
-                           const char *section,const char *key,const char *value)
-{
-    char heading[256],*line,*end,*next,*value_start=NULL,*value_end=NULL;
-    char *insertion=NULL;const char *newline="\r\n";
-    size_t key_length=strlen(key),newline_length=2;
-    unsigned matches=0;int selected=0,append=!strcmp(operation,"append"),drop=!strcmp(operation,"drop-file"),result=1;
-    HANDLE file;
-    if((!append && !drop && strcmp(operation,"set")) || !*section || !key_length ||
-       strpbrk(section,"[]\r\n") || strpbrk(key,"=\r\n") || strpbrk(value,"\r\n") ||
-       (drop && (!*value || strpbrk(value,"\\/:;"))) ||
-       _snprintf_s(heading,sizeof(heading),_TRUNCATE,"[%s]",section)<0 ||
-       sections(text,heading)!=1)return 2;
-    for(line=text;*line;line=next){
-        char *content_end;
-        end=line_end(line);next=*end?end+1:end;
-        content_end=end;if(content_end>line && content_end[-1]=='\r')--content_end;
-        if(*line=='['){
-            selected=header(line,end,heading);
-            if(selected){
-                insertion=next;
-                if(*end && (end==line || end[-1]!='\r')){newline="\n";newline_length=1;}
+    size_t line=0,lines=1,scan;unsigned current=0;
+    for(scan=0;scan<length;scan++)if(text[scan]=='\r'||text[scan]=='\n')++lines;
+    /* At most one entry/section per line; bounded by input size. */
+    entries=calloc(lines,sizeof(*entries));sections=calloc(lines+1,sizeof(*sections));
+    if(!entries||!sections)return 0;
+    section_count=1; /* unnamed preamble */
+    if(length>=3&&!memcmp(text,"\xef\xbb\xbf",3)){codepage=CP_UTF8;line=3;}
+    sections[0].insert=line;
+    while(line<length){
+        size_t end=line,next,a,b,mark=(size_t)-1,eq,ve;unsigned j;int quote=0;
+        while(end<length&&text[end]!='\r'&&text[end]!='\n')++end;
+        next=end;if(next<length&&text[next]=='\r')++next;if(next<length&&text[next]=='\n')++next;
+        a=line;b=end;while(a<b&&space(text[a]))++a;while(b>a&&space(text[b-1]))--b;
+        if(a<b&&text[a]=='['){
+            size_t close=a+1;while(close<b&&text[close]!=']')close=step(close,b);
+            if(close==b)return 0;
+            for(j=1;j<section_count;j++)if(equal(a+1,close,sections[j].name,sections[j].end))return 0;
+            current=section_count++;sections[current].name=a+1;sections[current].end=close;sections[current].insert=next;
+        }else{
+            if(a<b&&(text[a]==';'||text[a]=='#')){mark=a++;while(a<b&&space(text[a]))++a;}
+            eq=a;while(eq<b&&text[eq]!='=')eq=step(eq,b);
+            if(eq<b&&eq>a){
+                Entry *e=&entries[entry_count++];size_t k=eq,v=eq+1;
+                while(k>a&&space(text[k-1]))--k;if(k==a)return 0;
+                while(v<b&&space(text[v]))++v;ve=v;
+                while(ve<b){if(text[ve]=='"')quote=!quote;
+                    if(!quote&&text[ve]==';'&&ve>eq+1&&space(text[ve-1]))break;ve=step(ve,b);}
+                while(ve>v&&space(text[ve-1]))--ve;
+                if(ve==v&&v<b&&text[v]==';'){v=eq+1;ve=v;}
+                e->begin=line;e->end=next;e->key=a;e->key_end=k;e->value=v;e->value_end=ve;e->marker=mark;e->section=current;e->occurrence=1;
+                for(j=0;j+1<entry_count;j++)if(entries[j].section==current&&equal(a,k,entries[j].key,entries[j].key_end))++e->occurrence;
             }
-        }else if(selected && (size_t)(content_end-line)>key_length &&
-                 !_strnicmp(line,key,key_length) && line[key_length]=='='){
-            ++matches;value_start=line+key_length+1;value_end=content_end;
         }
+        line=next;
     }
-    if(!append && !drop && matches!=1)return 2;
-    file=CreateFileA(output,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
-    if(file==INVALID_HANDLE_VALUE)return 1;
-    if(drop){
-        selected=0;
-        for(line=text;*line;line=next){
-            end=line_end(line);next=*end?end+1:end;
-            if(*line=='[')selected=header(line,end,heading);
-            if(selected && file_entry(line,end,key,value))continue;
-            if(!emit(file,line,(size_t)(next-line)))goto done;
-        }
-    }else if(append){
-        if(!emit(file,text,(size_t)(insertion-text)))goto done;
-        if(insertion>text && insertion[-1]!='\n' && !emit(file,newline,newline_length))goto done;
-        if(!emit(file,key,key_length) || !emit(file,"=",1) ||
-           !emit(file,value,strlen(value)) || !emit(file,newline,newline_length) ||
-           !emit(file,insertion,strlen(insertion)))goto done;
-    }else if(!emit(file,text,(size_t)(value_start-text)) ||
-             !emit(file,value,strlen(value)) || !emit(file,value_end,strlen(value_end)))goto done;
-    if(FlushFileBuffers(file))result=0;
-done:
-    CloseHandle(file);if(result)DeleteFileA(output);return result;
+    return 1;
 }
-static int driver_profile(char *text,const char *output,const char *root,const char *version,const char *mask)
+static int emit(HANDLE file,const char *s,size_t n)
 {
-    unsigned flags;char *last,*line,*end,*next;int mode,enhanced=0,boot=0,boots=0,mouse=0,result=1;
-    HANDLE file=INVALID_HANDLE_VALUE;
-    if(strcmp(version,"31") && strcmp(version,"95"))return 2;
-    mode=atoi(version);flags=(unsigned)strtoul(mask,&last,10);
-    if(!*mask || *last || flags>15 || (mode==95 && (flags&4)) || strlen(root)>=MAX_PATH || sections(text,"[386Enh]")!=1)return 2;
-    for(line=text;*line;line=*end?end+1:end){
-        end=line_end(line);
-        if(*line=='['){boot=0;if(header(line,end,"[boot]") && !boots++)boot=1;}
-        if(boot && end-line>=9 && !_strnicmp(line,"mouse.drv",9)){
-            const char *a=line+9,*b=end;trim(&a,&b);
-            if(a<b && *a=='='){++a;trim(&a,&b);mouse+=(b-a==9 && !_strnicmp(a,"mouse.drv",9))?1:2;}
-        }
-    }
-    if(mode==95 && (flags&8) && mouse!=1)return 2;
-    file=CreateFileA(output,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
-    if(file==INVALID_HANDLE_VALUE)return 1;
-    for(line=text;*line;line=next){
-        end=line_end(line);next=*end?end+1:end;
-        if(*line=='[')enhanced=header(line,end,"[386Enh]");
-        if(enhanced && *line=='['){
-            if(!emit(file,"[386Enh]",8))goto done;
-            if(mode==31){
-                if(!emit(file,"\r\n",2))goto done;
-                if((flags&4) && !driver_entry(file,root,"RETIRE.386",0))goto done;
-                if((flags&2) && !driver_entry(file,root,"INTS.386",0))goto done;
-                if((flags&1) && !driver_entry(file,root,"INSIGNIA.386",0))goto done;
-                if(!driver_entry(file,root,"NTVDM64.386",0))goto done;
-            }else{
-                if((flags&1) && !driver_entry(file,root,"INSIGNIA.386",1))goto done;
-                if((flags&2) && !driver_entry(file,root,"INTS.386",1))goto done;
-                if(!driver_entry(file,root,"NTVDM64.386",1) || !emit(file,line+8,(size_t)(next-line-8)))goto done;
-            }
-        }else if(!remove_driver(line,end,enhanced,mode,flags) && !emit(file,line,(size_t)(next-line)))goto done;
-    }
-    if(FlushFileBuffers(file))result=0;
-done:
-    CloseHandle(file);if(result)DeleteFileA(output);return result;
+    DWORD written;return n<=MAXDWORD&&WriteFile(file,s,(DWORD)n,&written,NULL)&&written==n;
 }
-typedef struct file_setting {
-    const char *path;
-    const char *leaf;
-    int enabled;
-    unsigned matches;
-} file_setting;
-
-static int emit_file_setting(HANDLE file,const char *key,const file_setting *setting,
-                             const char *ending,size_t ending_length)
+static int print_value(size_t a,size_t b,int escape)
 {
-    return (setting->enabled || emit(file,";",1)) &&
-           emit(file,key,strlen(key)) && emit(file,"=",1) &&
-           emit(file,setting->path,strlen(setting->path)) && emit(file,ending,ending_length);
+    wchar_t *wide=decode(text+a,b-a);char *utf8;int n,i;
+    if(!wide){print_error=2;return 0;}n=WideCharToMultiByte(CP_UTF8,0,wide,-1,NULL,0,NULL,NULL);utf8=malloc((size_t)n);
+    if(!utf8){free(wide);return 0;}WideCharToMultiByte(CP_UTF8,0,wide,-1,utf8,n,NULL,NULL);free(wide);
+    for(i=0;i<n-1;i++){if(escape&&utf8[i]=='\\')fputs("\\\\",stdout);else if(escape&&utf8[i]=='\t')fputs("\\t",stdout);else fputc((BYTE)utf8[i],stdout);}
+    free(utf8);return !ferror(stdout);
 }
-
-/* Update repeated file-valued entries by leaf name within one section.
-   Installation inserts the supplied order; selection keeps the existing order. */
-static int file_profile(char *text,int argc,char **argv)
+int wmain(int argc,wchar_t **argv)
 {
-    const char *operation=argv[3],*section=argv[4],*key=argv[5];
-    const int install=!strcmp(operation,"install-files");
-    const int remove=!strcmp(operation,"remove-files");
-    size_t count=(size_t)(argc-6)/2,i,j;
-    char heading[256],*line,*end,*next;
-    file_setting *settings;
-    int selected=0,matched,result=2;
-    HANDLE file=INVALID_HANDLE_VALUE;
-
-    if(argc<8 || (argc-6)%2 || (!install && !remove && strcmp(operation,"select-files")) ||
-       !*section || !*key || strpbrk(section,"[]\r\n") || strpbrk(key,"=;\r\n") ||
-       _snprintf_s(heading,sizeof(heading),_TRUNCATE,"[%s]",section)<0 ||
-       sections(text,heading)!=1)return 2;
-    settings=calloc(count,sizeof(*settings));
-    if(!settings)return 1;
-    for(i=0;i<count;++i){
-        const char *state=argv[6+2*i],*path=argv[7+2*i],*p;
-        if(strcmp(state,"on") && strcmp(state,"off"))goto done;
-        if(!*path || strpbrk(path,";\r\n\""))goto done;
-        settings[i].enabled=!strcmp(state,"on");
-        settings[i].path=path;
-        settings[i].leaf=path;
-        for(p=path;*p;++p)if(*p=='\\' || *p=='/')settings[i].leaf=p+1;
-        if(!*settings[i].leaf || strpbrk(settings[i].leaf,":="))goto done;
-        for(j=0;j<i;++j)if(!_stricmp(settings[i].leaf,settings[j].leaf))goto done;
+    HANDLE file=INVALID_HANDLE_VALUE;LARGE_INTEGER file_size;DWORD got,size;int result=2,reading,get,list,base,i,operation=0,created=0;
+    unsigned occurrence=0,section=0,matches=0,j;Entry *selected=NULL;char *value=NULL,*key=NULL;
+    size_t start=0,finish=0;const wchar_t *source,*output=NULL,*section_name=NULL,*key_name=NULL;
+    codepage=GetACP();
+    /* Options are shared by all operations and do not select another parser. */
+    if(argc<2)goto done;
+    if(!wcscmp(argv[1],L"list"))base=3;
+    else if(!wcscmp(argv[1],L"get"))base=5;
+    else if(argc>3&&(!wcscmp(argv[3],L"set")||!wcscmp(argv[3],L"append")))base=7;
+    else base=6;
+    if(argc<base)goto done;i=base;
+    while(i<argc){wchar_t *end;unsigned long n;if(i+1>=argc)goto done;n=wcstoul(argv[i+1],&end,10);if(!*argv[i+1]||*end)goto done;
+        if(!wcscmp(argv[i],L"--codepage")){if(n>65535||!IsValidCodePage((UINT)n))goto done;codepage=(UINT)n;}
+        else if(!wcscmp(argv[i],L"--occurrence")){if(!n||n>1000000)goto done;occurrence=(unsigned)n;}
+        else goto done;i+=2;}
+    get=base>=2&&!wcscmp(argv[1],L"get");list=base>=2&&!wcscmp(argv[1],L"list");reading=get||list;
+    if(list){if(base!=3||occurrence)goto done;source=argv[2];}
+    else if(get){if(base!=5)goto done;source=argv[2];section_name=argv[3];key_name=argv[4];}
+    else{
+        if(base<6)goto done;source=argv[1];output=argv[2];section_name=argv[4];key_name=argv[5];
+        if(!wcscmp(argv[3],L"set"))operation=1;
+        else if(!wcscmp(argv[3],L"append"))operation=2;
+        else if(!wcscmp(argv[3],L"delete"))operation=3;
+        else if(!wcscmp(argv[3],L"comment"))operation=4;
+        else if(!wcscmp(argv[3],L"uncomment"))operation=5;
+        else goto done;
+        if(base!=((operation<=2)?7:6)|| (operation==2&&occurrence))goto done;
     }
-    if(!install && !remove){
-        for(line=text;*line;line=*end?end+1:end){
-            end=line_end(line);
-            if(*line=='[')selected=header(line,end,heading);
-            if(selected)for(i=0;i<count;++i)
-                if(file_entry(line,end,key,settings[i].leaf))++settings[i].matches;
-        }
-        for(i=0;i<count;++i)if(settings[i].matches!=1)goto done;
+    file=CreateFileW(source,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
+    if(file==INVALID_HANDLE_VALUE){result=1;goto done;}
+    if(!GetFileSizeEx(file,&file_size)){result=1;goto done;}
+    if(file_size.QuadPart<0||file_size.QuadPart>16777216)goto done;size=(DWORD)file_size.QuadPart;
+    text=malloc((size_t)size+1);if(!text){result=1;goto done;}
+    if(!ReadFile(file,text,size,&got,NULL)||got!=size){result=1;goto done;}CloseHandle(file);file=INVALID_HANDLE_VALUE;
+    text[size]=0;length=size;if(memchr(text,0,length)||!parse())goto done;
+    if(list){
+        _setmode(_fileno(stdout),_O_BINARY);
+        for(j=0;j<entry_count;j++){Entry *e=&entries[j];Section *s=&sections[e->section];
+            printf("%u\t%s\t",e->occurrence,e->marker==(size_t)-1?"active":"commented");
+            if(!print_value(s->name,s->end,1)||putchar('\t')==EOF||!print_value(e->key,e->key_end,1)||putchar('\t')==EOF||!print_value(e->value,e->value_end,1)||putchar('\n')==EOF){result=print_error;goto done;}}
+        result=fflush(stdout)?1:0;goto done;
     }
-
-    result=1;
-    file=CreateFileA(argv[2],GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
-    if(file==INVALID_HANDLE_VALUE)goto done;
-    selected=0;
-    for(line=text;*line;line=next){
-        const char *ending;
-        end=line_end(line);next=*end?end+1:end;
-        ending=end;
-        if(ending>line && ending[-1]=='\r')--ending;
-        if(*line=='[')selected=header(line,end,heading);
-        matched=0;
-        if(selected)for(i=0;i<count;++i)if(file_entry(line,end,key,settings[i].leaf)){
-            matched=1;
-            if(!install && !remove && !emit_file_setting(file,key,&settings[i],ending,(size_t)(next-ending)))goto done;
-            break;
-        }
-        if(matched)continue;
-        if(!emit(file,line,(size_t)(next-line)))goto done;
-        if(install && selected && *line=='['){
-            size_t ending_length=(size_t)(next-ending);
-            if(!ending_length){
-                ending="\r\n";ending_length=2;
-                if(!emit(file,ending,ending_length))goto done;
-            }
-            for(i=0;i<count;++i)
-                if(!emit_file_setting(file,key,&settings[i],ending,ending_length))goto done;
-        }
+    if(!*key_name||wcspbrk(key_name,L"=\r\n\t")||wcspbrk(section_name,L"[]\r\n"))goto done;
+    for(j=0;j<section_count;j++)if(named(sections[j].name,sections[j].end,section_name)){section=j;++matches;}
+    if(matches!=1)goto done;matches=0;
+    for(j=0;j<entry_count;j++){Entry *e=&entries[j];
+        if(!occurrence&&(get||operation==1||operation==3)&&e->marker!=(size_t)-1)continue;
+        if(e->section==section&&named(e->key,e->key_end,key_name)&&(!occurrence||e->occurrence==occurrence)){selected=e;++matches;}}
+    if(operation!=2&&matches!=1)goto done;
+    if(get){_setmode(_fileno(stdout),_O_BINARY);result=print_value(selected->value,selected->value_end,0)?(fflush(stdout)?1:0):print_error;goto done;}
+    if(!reading&&operation<=2){if(wcspbrk(argv[6],L"\r\n"))goto done;value=encode(argv[6]);key=encode(key_name);if(!value||!key)goto done;}
+    if(operation==1){start=selected->value;finish=selected->value_end;}
+    else if(operation==2){start=finish=sections[section].insert;}
+    else if(operation==3){start=selected->begin;finish=selected->end;}
+    else if(operation==4){start=finish=selected->key;}
+    else {start=selected->marker;finish=start+1;}
+    if((operation==4&&selected->marker!=(size_t)-1)||(operation==5&&selected->marker==(size_t)-1))start=finish=0;
+    file=CreateFileW(output,GENERIC_WRITE,0,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+    if(file==INVALID_HANDLE_VALUE){result=1;goto done;}created=1;result=1;
+    if(!emit(file,text,start))goto done;
+    if(operation==1&&!emit(file,value,strlen(value)))goto done;
+    if(operation==2){const char *nl="\r\n";size_t nn=2;
+        if(start&&text[start-1]=='\n'&&(start<2||text[start-2]!='\r')){nl="\n";nn=1;}
+        else if(start&&text[start-1]=='\r'){nl="\r";nn=1;}
+        if(section&&start&&text[start-1]!='\n'&&text[start-1]!='\r'&&!emit(file,nl,nn))goto done;
+        if(!emit(file,key,strlen(key))||!emit(file,"=",1)||!emit(file,value,strlen(value))||!emit(file,nl,nn))goto done;
     }
-    if(FlushFileBuffers(file))result=0;
+    if(operation==4&&selected->marker==(size_t)-1&&!emit(file,";",1))goto done;
+    if(!emit(file,text+finish,length-finish)||!FlushFileBuffers(file))goto done;result=0;
 done:
-    if(file!=INVALID_HANDLE_VALUE){CloseHandle(file);if(result)DeleteFileA(argv[2]);}
-    free(settings);
-    return result;
-}
-/* Existing network operation or a fresh INI candidate. */
-int main(int argc, char **argv)
-{
-    FILE *file;
-    long size;
-    char *text;
-    const char *value=NULL;
-    unsigned boots = 0;
-    char actual[32];
-    char temporary[MAX_PATH];
-    int result = 1;
-    if (argc != 3 && argc < 6) return 2;
-    if (argc>=6) { /* Candidate operations, never in-place. */ }
-    else if (!strcmp(argv[2], "Empty")) value = "";
-    else if (!strcmp(argv[2], "WfwNet")) value = "wfwnet.drv";
-    else return 2;
-    file = fopen(argv[1], "rb");
-    if (!file) return 1;
-    if (fseek(file, 0, SEEK_END) || (size = ftell(file)) < 0 ||
-        fseek(file, 0, SEEK_SET)) { fclose(file); return 1; }
-    text = malloc((size_t)size + 1);
-    if (!text) { fclose(file); return 1; }
-    if (fread(text, 1, (size_t)size, file) != (size_t)size) {
-        free(text); fclose(file); return 1;
-    }
-    fclose(file);
-    text[size] = 0;
-    if (strlen(text) != (size_t)size) { free(text); return 2; }
-    if(argc>=8){result=file_profile(text,argc,argv);free(text);return result;}
-    if(argc==7){result=literal_profile(text,argv[2],argv[3],argv[4],argv[5],argv[6]);free(text);return result;}
-    if(argc==6){result=driver_profile(text,argv[2],argv[3],argv[4],argv[5]);free(text);return result;}
-    boots=sections(text,"[boot]");
-    free(text);
-    if (boots != 1) return 2;
-    /* SYSTEM.INI has host registry mappings. Edit a private sibling name,
-       then replace the owned file; never pass SYSTEM.INI to profile APIs. */
-    if (strlen(argv[1]) + sizeof(".ntvdm-network") > sizeof(temporary)) return 2;
-    strcpy(temporary, argv[1]);
-    strcat(temporary, ".ntvdm-network");
-    if (!CopyFileA(argv[1], temporary, TRUE)) return 1;
-    if (!WritePrivateProfileStringA("boot", "network.drv", value, temporary)) goto done;
-    /* Flush the API cache before the filesystem rename. This operation's
-       return value is not the success contract of a key write. */
-    WritePrivateProfileStringA(NULL, NULL, NULL, temporary);
-    GetPrivateProfileStringA("boot", "network.drv", "missing", actual,
-                            sizeof(actual), temporary);
-    if (strcmp(actual, value)) goto done;
-    if (MoveFileExA(temporary, argv[1], MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH)) result = 0;
-done:
-    if (result) DeleteFileA(temporary);
+    if(file!=INVALID_HANDLE_VALUE){CloseHandle(file);if(created&&result)DeleteFileW(output);}
+    free(value);free(key);free(text);free(entries);free(sections);
+    if(result)fprintf(stderr,"INI: %s (exit %d)\n",result==2?"invalid or ambiguous input/arguments":"I/O failure",result);
     return result;
 }

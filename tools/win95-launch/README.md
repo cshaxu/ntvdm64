@@ -59,3 +59,9 @@ All interactive choices default to 0: host commands and enabled multitask payloa
 
 PROMPT is retained during environment compaction. If absent, AUTOEXEC.NT
 sets the conventional `$P$G` default. Custom inherited prompts are preserved.
+
+The package also copies `DRVCFG.CMD` from
+[the shared driver policy](../common/README.md) beside `WIN.CMD`.
+That CMD script selects the section/key/occurrence and desired driver value;
+`INI.EXE` supplies only generic reading and byte-preserving field edits.
+Installed packages are self-contained and do not depend on the repository.

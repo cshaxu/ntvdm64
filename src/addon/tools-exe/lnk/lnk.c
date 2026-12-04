@@ -14,7 +14,7 @@
 
 #define LIMIT (1024u*1024u)
 static const BYTE clsid[16]={1,0x14,2,0,0,0,0,0,0xc0,0,0,0,0,0,0,0x46};
-typedef struct { BYTE header[76]; wchar_t *target,*s[5]; DWORD extra; BOOL writable; } LINK;
+typedef struct { BYTE header[76]; wchar_t *target,*s[5]; DWORD extra; BOOL writable,target_changed; BYTE *prefix; DWORD prefix_length; } LINK;
 typedef struct { BYTE bytes[LIMIT]; DWORD used; } OUTPUT;
 static DWORD u32(const BYTE *p){return (DWORD)p[0]|((DWORD)p[1]<<8)|((DWORD)p[2]<<16)|((DWORD)p[3]<<24);}
 static WORD u16(const BYTE *p){return (WORD)(p[0]|((WORD)p[1]<<8));}
@@ -23,7 +23,7 @@ static void put16(BYTE *p,WORD v){p[0]=(BYTE)v;p[1]=(BYTE)(v>>8);}
 static void *alloc(size_t n){return HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,n);}
 static void release(void *p){if(p)HeapFree(GetProcessHeap(),0,p);}
 static wchar_t *copy(const wchar_t *s){size_t n=(wcslen(s)+1)*sizeof(wchar_t);wchar_t *p=alloc(n);if(p)memcpy(p,s,n);return p;}
-static void dispose(LINK *v){unsigned i;release(v->target);for(i=0;i<5;i++)release(v->s[i]);}
+static void dispose(LINK *v){unsigned i;release(v->target);release(v->prefix);for(i=0;i<5;i++)release(v->s[i]);}
 static BOOL take(DWORD *at,DWORD size,DWORD count){if(*at>size||count>size-*at)return FALSE;*at+=count;return TRUE;}
 static wchar_t *decode(const BYTE *b,DWORD n,BOOL unicode,UINT cp){
  wchar_t *s;int count;
@@ -55,6 +55,8 @@ static BOOL load(const wchar_t *path,LINK *v,UINT cp){
     wchar_t *joined=alloc((a+z+2)*2);if(!joined){release(tail);goto done;}wcscpy_s(joined,a+z+2,v->target);if(a&&v->target[a-1]!=L'\\'&&tail[0]!=L'\\')wcscat_s(joined,a+z+2,L"\\");wcscat_s(joined,a+z+2,tail);release(v->target);v->target=joined;}}
   release(tail);at+=len;
  }
+ v->prefix_length=at-76;v->prefix=alloc(v->prefix_length?v->prefix_length:1);if(!v->prefix)goto done;
+ if(v->prefix_length)memcpy(v->prefix,b+76,v->prefix_length);
  for(i=0;i<5;i++)if(flags&(4u<<i)){DWORD count,start;if(!take(&at,n,2))goto done;count=u16(b+at-2);if(flags&128)count*=2;start=at;if(!take(&at,n,count))goto done;v->s[i]=decode(b+start,count,!!(flags&128),cp);if(!v->s[i])goto done;}
  v->extra=n-at;if(v->extra){DWORD j=at;BOOL terminal=FALSE;while(j<n){DWORD size;if(n-j<4)goto done;size=u32(b+j);if(!size){if(j+4!=n)goto done;terminal=TRUE;break;}if(size<8||size>n-j)goto done;j+=size;}if(!terminal)goto done;if(v->extra!=4)v->writable=FALSE;}
  ok=TRUE;
@@ -90,16 +92,29 @@ static BOOL pidl(LINK *v,UINT cp,OUTPUT *o){
 fail:release(path);return FALSE;
 }
 static BOOL serialize(LINK *v,UINT cp,OUTPUT *o){
- BYTE li[45]={0},zero[4]={0};DWORD n,flags=3,i;char *text;
- if(!v->writable||!v->target||!((v->target[0]>=L'A'&&v->target[0]<=L'Z')||(v->target[0]>=L'a'&&v->target[0]<=L'z'))||v->target[1]!=L':'||v->target[2]!=L'\\')return FALSE;
+ BYTE li[45]={0},zero[4]={0};DWORD n,flags,i;char *text;BOOL preserve=v->prefix&&!v->target_changed;
+ if(!v->writable)return FALSE;
+ if(!preserve && (!v->target||!((v->target[0]>=L'A'&&v->target[0]<=L'Z')||(v->target[0]>=L'a'&&v->target[0]<=L'z'))||v->target[1]!=L':'||v->target[2]!=L'\\'))return FALSE;
+ flags=preserve?(u32(v->header+20)&0x83u):3u;
  for(i=0;i<5;i++)if(v->s[i])flags|=4u<<i;
  put32(v->header+20,flags);if(!append(o,v->header,76))return FALSE;
- if(!pidl(v,cp,o))return FALSE;
- text=encode(v->target,cp,&n);if(!text)return FALSE;
- put32(li,45+n+1);put32(li+4,28);put32(li+8,1);put32(li+12,28);put32(li+16,45);put32(li+24,45+n);
- put32(li+28,17);put32(li+32,DRIVE_FIXED);put32(li+40,16);
- if(!append(o,li,45)||!append(o,text,n)||!append(o,zero,1)){release(text);return FALSE;}release(text);
- for(i=0;i<5;i++)if(v->s[i]){BYTE count[2];text=encode(v->s[i],cp,&n);if(!text)return FALSE;if(n-1>65535){release(text);return FALSE;}put16(count,(WORD)(n-1));if(!append(o,count,2)||!append(o,text,n-1)){release(text);return FALSE;}release(text);}
+ if(preserve){if(!append(o,v->prefix,v->prefix_length))return FALSE;}
+ else {
+  if(!pidl(v,cp,o))return FALSE;
+  text=encode(v->target,cp,&n);if(!text)return FALSE;
+  put32(li,45+n+1);put32(li+4,28);put32(li+8,1);put32(li+12,28);put32(li+16,45);put32(li+24,45+n);
+  put32(li+28,17);put32(li+32,DRIVE_FIXED);put32(li+40,16);
+  if(!append(o,li,45)||!append(o,text,n)||!append(o,zero,1)){release(text);return FALSE;}release(text);
+ }
+ for(i=0;i<5;i++)if(v->s[i]){
+  BYTE count[2];
+  if(flags&128){size_t chars=wcslen(v->s[i]);if(chars>65535)return FALSE;put16(count,(WORD)chars);
+   if(!append(o,count,2)||!append(o,v->s[i],(DWORD)chars*2))return FALSE;
+  }else{
+   text=encode(v->s[i],cp,&n);if(!text)return FALSE;if(n-1>65535){release(text);return FALSE;}
+   put16(count,(WORD)(n-1));if(!append(o,count,2)||!append(o,text,n-1)){release(text);return FALSE;}release(text);
+  }
+ }
  return append(o,zero,4);
 }
 static BOOL save(const wchar_t *path,OUTPUT *o,BOOL replace){
@@ -115,6 +130,7 @@ static BOOL number(const wchar_t *s,DWORD max,DWORD *n){wchar_t *end;unsigned lo
 static void show(LINK *v,UINT cp){unsigned i;static const wchar_t *names[]={L"DESCRIPTION",L"RELATIVE",L"DIRECTORY",L"ARGUMENTS",L"ICON"};
  wprintf(L"CODEPAGE=%u\nTARGET=%ls\n",cp,v->target?v->target:L"");for(i=0;i<5;i++)wprintf(L"%ls=%ls\n",names[i],v->s[i]?v->s[i]:L"");
  wprintf(L"ICON_INDEX=%ld\nSHOW=%lu\nHOTKEY=%u\nPIDL=%u\nEXTRA_BYTES=%lu\nWRITABLE=%u\n",(LONG)u32(v->header+56),(unsigned long)u32(v->header+60),u16(v->header+64),!!(u32(v->header+20)&1),(unsigned long)v->extra,v->writable);}
+
 static void usage(void){fwprintf(stderr,L"LNK.EXE show FILE [--codepage N]\nLNK.EXE create|update FILE --target P [--directory D] [--arguments A] [--description T] [--icon I] [--icon-index N] [--show N] [--hotkey N] [--codepage N]\n");}
 int wmain(int argc,wchar_t **argv){
  LINK v={0};OUTPUT *o=NULL;UINT cp=GetACP();DWORD n;int i,result=1;BOOL create;
@@ -128,7 +144,7 @@ int wmain(int argc,wchar_t **argv){
  if(!_wcsicmp(argv[1],L"show")){for(i=3;i<argc;i+=2)if(_wcsicmp(argv[i],L"--codepage")){usage();result=64;goto done;}show(&v,cp);result=0;goto done;}
  for(i=3;i<argc;i+=2){wchar_t *key=argv[i],*value=argv[i+1];
   if(!_wcsicmp(key,L"--codepage"))continue;
-  if(!_wcsicmp(key,L"--target")){if(!set(&v.target,value))goto done;release(v.s[1]);v.s[1]=NULL;}
+  if(!_wcsicmp(key,L"--target")){if(!v.target||wcscmp(v.target,value)){if(!set(&v.target,value))goto done;v.target_changed=TRUE;release(v.s[1]);v.s[1]=NULL;}}
   else if(!_wcsicmp(key,L"--directory")){if(!set(&v.s[2],value))goto done;}
   else if(!_wcsicmp(key,L"--arguments")){if(!set(&v.s[3],value))goto done;}
   else if(!_wcsicmp(key,L"--description")){if(!set(&v.s[0],value))goto done;}

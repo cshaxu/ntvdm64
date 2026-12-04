@@ -7,6 +7,7 @@ if(!$root.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIg
 $bin=Join-Path $root 'bin';$install=Join-Path $root 'W';$patch=Join-Path $install 'PATCH'
 New-Item -ItemType Directory -Path $patch,$bin,(Join-Path $install 'SYSTEM'),(Join-Path $install 'Start Menu')|Out-Null
 Copy-Item "$repo/tools/win95-launch/WIN.CMD" "$patch/WIN.CMD"
+Copy-Item "$repo/tools/common/drvcfg.cmd" "$patch/DRVCFG.CMD"
 foreach($n in 'PIF.EXE','INI.EXE','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.sys','ioscmp95.386','pdbcmp95.386','KRNLEXEC.SYS'){Copy-Item "$AddonRoot/$n" "$patch/$n"}
 [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %*>>`"$root/launched.txt`"`r`nexit /b 0`r`n")
 $before=@{}

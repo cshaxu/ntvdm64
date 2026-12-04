@@ -1,13 +1,3 @@
-/* path31.EXE: bounded root discovery for tools/win31-path/APPLY.CMD.
- * It does not rewrite settings, PIFs, or Program Manager groups. */
-#define WIN32_LEAN_AND_MEAN
-#include <windows.h>
-
-#include <ctype.h>
-#include <stdio.h>
-#include <string.h>
-#include <wchar.h>
-
 static BOOL join_path(wchar_t *out, DWORD capacity, const wchar_t *left,
                       const wchar_t *right)
 {
@@ -97,27 +87,3 @@ static BOOL discover_old_root(const wchar_t *root, char old_root[MAX_PATH])
     return found;
 }
 
-int wmain(int argc, wchar_t **argv)
-{
-    wchar_t root[MAX_PATH];
-    char old_root[MAX_PATH], new_root[MAX_PATH];
-
-    if (argc != 3 || _wcsicmp(argv[1], L"--discover-root") ||
-        !GetFullPathNameW(argv[2], MAX_PATH, root, NULL)) {
-        fwprintf(stderr, L"Usage: path31.EXE --discover-root <installed-win31>\n");
-        return 64;
-    }
-    if (GetFileAttributesW(root) == INVALID_FILE_ATTRIBUTES ||
-        (GetFileAttributesW(root) & FILE_ATTRIBUTE_REPARSE_POINT)) return 2;
-    {
-        wchar_t wincom[MAX_PATH];
-        if (!join_path(wincom, MAX_PATH, root, L"WIN.COM") || !ordinary_file(wincom)) return 2;
-    }
-    if (!WideCharToMultiByte(CP_ACP, 0, root, -1, new_root, MAX_PATH, NULL, NULL) ||
-        !discover_old_root(root, old_root)) {
-        fwprintf(stderr, L"path31: no single proven old root in PROGMAN.INI\n");
-        return 3;
-    }
-    printf("OLD_ROOT=%s\nNEW_ROOT=%s\n", old_root, new_root);
-    return 0;
-}

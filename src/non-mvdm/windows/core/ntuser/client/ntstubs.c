@@ -887,7 +887,6 @@ DWORD CalcCharacterPositionWtoA(
 
 #endif
 
-#line 2827
 #if DBG
 #error DIVERGENCE: original configuration not selected.
 

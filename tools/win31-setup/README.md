@@ -32,3 +32,9 @@ media `PATCH` directory, including user files. Installed profiles are separate.
 Build with `tools\build-addon.cmd all`; publish the complete addon set through `tools\publish-addons.cmd`. These tools contain no Microsoft guest binaries. Standard and enhanced modes depend on the actual installed NTVDM runtime; no enhanced-mode fallback is performed.
 
 All interactive choices default to 0: Enhanced mode, host commands and enabled multitask payloads. Standard mode disables both enhanced-mode drivers.
+
+The package also copies `DRVCFG.CMD` from
+[the shared driver policy](../common/README.md) beside `WIN.CMD`.
+That CMD script selects the section/key/occurrence and desired driver value;
+`INI.EXE` supplies only generic reading and byte-preserving field edits.
+Installed packages are self-contained and do not depend on the repository.

@@ -1,7 +1,8 @@
 [CmdletBinding()]
 param(
  [Parameter(Mandatory)][string]$InstallSource,
- [Parameter(Mandatory)][string]$OutputRoot
+ [Parameter(Mandatory)][string]$OutputRoot,
+ [string]$AddonRoot
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../../..").Path
@@ -9,7 +10,9 @@ $out=[IO.Path]::GetFullPath($OutputRoot)
 $source=(Resolve-Path $InstallSource).Path.TrimEnd('\')
 if(!$out.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $out)){throw 'Fresh build-owned output required'}
 New-Item -ItemType Directory $out | Out-Null
-$tool="$repo/assets/release/PATH95.EXE"
+if(!$AddonRoot){$AddonRoot="$repo/assets/release"}
+$tool="$AddonRoot/WINPATH.EXE"
+$registry="$AddonRoot/REG.EXE"
 $target='Z:'+('\'+('q'*($source.Length-3)))
 foreach($name in 'SYSTEM.DAT','USER.DAT'){
  $inputFile=Join-Path $source $name
@@ -24,7 +27,7 @@ foreach($name in 'SYSTEM.DAT','USER.DAT'){
  if($LASTEXITCODE){throw 'Canonical comparison failed'}
  & $tool replace-equal $candidate "$candidate.reverse" $target $source *> "$candidate.reverse.log"
  if($LASTEXITCODE -or (Get-FileHash "$candidate.reverse").Hash -ne (Get-FileHash "$candidate.canonical").Hash){throw 'Reverse differs outside relocated values/checksums'}
- & $tool replace $inputFile "$candidate.noop" 'Z:\not-a-root' 'Z:\replacement' *> "$candidate.noop.log"
+ & $registry replace $inputFile "$candidate.noop" 'Z:\not-a-root' 'Z:\replacement' *> "$candidate.noop.log"
  if($LASTEXITCODE -or (Get-FileHash "$candidate.noop").Hash -ne $hash){throw 'Default no-op changed bytes'}
  $candidateHash=(Get-FileHash $candidate).Hash
  & $tool replace-equal $inputFile $candidate $source $target *> "$candidate.existing.log"

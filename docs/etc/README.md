@@ -1,5 +1,7 @@
 # Supporting Material
 
+[Generic addon format tools](evidence/addon-format-tools-audit.md) records the INI delivery, caller verification and audit of remaining migration policies in GRP, LNK, PIF and REG.
+
 [Win16 dialog performance investigation](evidence/wow-dialog-performance-20261202.md) records complete-control painting measurements, synchronization cost attribution and isolated unaccepted candidate comparisons for SOL and WINMINE.
 
 [S27 P20 ordered review](evidence/t485-s27/p20-review.md): [DIR133-137](evidence/t485-s27/p20-dir133-137.md), [DIR138-142](evidence/t485-s27/p20-dir138-142.md), [DIR143-147](evidence/t485-s27/p20-dir143-147.md), [DIR148-152](evidence/t485-s27/p20-dir148-152.md), [DIR153-157](evidence/t485-s27/p20-dir153-157.md), [DIR158-162](evidence/t485-s27/p20-dir158-162.md).
@@ -3118,3 +3120,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T485 S27 P24 class recovery and addon relocation](evidence/t485-s27/p24-review.md), [receipt](evidence/t485-s27/p24-result.json), [move identities](evidence/t485-s27/p24-addon-moves.json).
 
 - [T485 S27 P25 original Local defaults](evidence/t485-s27/p25-review.md), [receipt](evidence/t485-s27/p25-result.json).
+
+- [S27 P26 review](evidence/t485-s27/p26-review.md): DIR199-223 original-unit restoration and final delivery status.

@@ -19,9 +19,9 @@ with no real short name is rejected. Explicitly select
 Unrepresentable text is rejected, not replaced with question marks.
 
 Reading validates bounds, IDList items, counted strings and ExtraData blocks.
-Editing canonicalizes supported local links and replaces the old opaque PIDL
-(and an old relative path when replacing the target), avoiding stale C-drive
-identity with the newly encoded target. Nonterminal ExtraData and unknown flags are read-only. UNC links are
+When updating a target, the writer constructs a matching classic PIDL and
+clears the old relative path. When the target is unchanged, the original PIDL
+and LinkInfo bytes remain intact; unrelated field edits do not rebuild them. Nonterminal ExtraData and unknown flags are read-only. UNC links are
 unsupported. Metadata, arguments, description, working directory, icon,
 show command and hotkey survive supported updates unless explicitly changed.
 Create refuses to replace an existing file; updates use a flushed unique

@@ -7,14 +7,14 @@ New-Item -ItemType Directory $root|Out-Null
 $prior=Get-Content "$repo/assets/release/addon-manifest.json" -Raw|ConvertFrom-Json
 Copy-Item "$repo/assets/release/addon-manifest.json" $root
 foreach($driver in $prior.drivers){Copy-Item "$repo/assets/release/$($driver.file)" $root}
-foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV','RMMCOMP.386'){
+foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV','RMMCOMP.386','PATH31.EXE','PATH95.EXE'){
  [IO.File]::WriteAllText("$root/$alias",'superseded test image')
 }
 & "$repo/tools/publish-addons.cmd" $root *> "$root/publication.log"
 if($LASTEXITCODE){throw 'CMD publication failed'}
 $current=Get-Content "$root/addon-manifest.json" -Raw|ConvertFrom-Json
-if($current.schema -ne 1 -or $current.utilities.Count -ne 9 -or $current.drivers.Count -ne 7){throw 'Incomplete addon manifest'}
-foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV','RMMCOMP.386'){
+if($current.schema -ne 1 -or $current.utilities.Count -ne 8 -or $current.drivers.Count -ne 10){throw 'Incomplete addon manifest'}
+foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV','RMMCOMP.386','PATH31.EXE','PATH95.EXE'){
  if(Test-Path "$root/$alias"){throw 'Superseded mouse image remains'}
 }
 function Assert-Equivalent($expected,$actual){
@@ -96,5 +96,5 @@ try{
  if(!$LASTEXITCODE){throw 'Locked destination reported success'}
  if(Test-Path "$root/addon-manifest.json"){throw 'Failed copy retained completion manifest'}
 }finally{$lock.Dispose()}
-@{utilities=$current.utilities.Count;drivers=$current.drivers.Count;sourceHashes=$true;driverMetadataPreserved=$true;invalidReceiptRejected=$true;changedDriverCandidate=$true;missingDestinationRejected=$true;retiredAliases=4;lockedAliasRejected=$true}|ConvertTo-Json|Set-Content "$root/result.json"
+@{utilities=$current.utilities.Count;drivers=$current.drivers.Count;sourceHashes=$true;driverMetadataPreserved=$true;invalidReceiptRejected=$true;changedDriverCandidate=$true;missingDestinationRejected=$true;retiredAliases=7;lockedAliasRejected=$true}|ConvertTo-Json|Set-Content "$root/result.json"
 'PASS addon publication and preflight rejection'

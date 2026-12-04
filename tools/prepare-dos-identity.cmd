@@ -24,9 +24,9 @@ set /a "FLAGS=(FLAGS & ~8) | 2" >nul
 if errorlevel 1 exit /b 2
 call "%~dp0build-addon.cmd" ini
 if errorlevel 1 exit /b 1
-"%INI%" "%DEST%\SYSTEM.INI" "%TASK%\identity-no-insignia.ini" drop-file 386Enh device INSIGNIA.386
+call "%ROOT%\tools\common\drvcfg.cmd" "%DEST%\SYSTEM.INI" "%TASK%\identity-no-insignia.ini" "%INI%" remove "%DEST%" "on=INSIGNIA.386"
 if errorlevel 1 exit /b 1
-"%INI%" "%TASK%\identity-no-insignia.ini" "%TASK%\identity-no-bridge.ini" drop-file 386Enh device NTVDM64.386
+call "%ROOT%\tools\common\drvcfg.cmd" "%TASK%\identity-no-insignia.ini" "%TASK%\identity-no-bridge.ini" "%INI%" remove "%DEST%" "on=NTVDM64.386"
 if errorlevel 1 exit /b 1
 call "%~dp0build-dos-identity.cmd" "%TASK%\fixtures" "%DEST%"
 if errorlevel 1 exit /b 1

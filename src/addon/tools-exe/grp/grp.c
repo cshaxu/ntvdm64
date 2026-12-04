@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>
+#include <io.h>
+#include <fcntl.h>
 
 static WORD read_u16(const BYTE *bytes, DWORD offset)
 {
@@ -47,8 +49,9 @@ static BOOL write_atomic(const wchar_t *path, const BYTE *bytes, DWORD length)
     BOOL ok;
 
     if (swprintf_s(temporary, MAX_PATH, L"%ls.grp-tmp", path) < 0) return FALSE;
-    file = CreateFileW(temporary, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS,
+    file = CreateFileW(temporary, GENERIC_WRITE, 0, NULL, CREATE_NEW,
                        FILE_ATTRIBUTE_NORMAL, NULL);
+    if (file == INVALID_HANDLE_VALUE) return FALSE;
     ok = file != INVALID_HANDLE_VALUE &&
          WriteFile(file, bytes, length, &written, NULL) && written == length;
     if (file != INVALID_HANDLE_VALUE) CloseHandle(file);
@@ -88,11 +91,16 @@ static BOOL group_valid(const BYTE *bytes, DWORD length, DWORD *item_count)
     if (group_end < 0x22u + *item_count * 2u || group_end > length) return FALSE;
     for (i = 0; i < *item_count; ++i) {
         WORD item = read_u16(bytes, 0x22 + i * 2u);
-        WORD executable;
-        DWORD ignored;
-        if ((DWORD)item + 24u > length) return FALSE;
-        executable = read_u16(bytes, (DWORD)item + 22u);
-        if (!string_length(bytes, length, executable, &ignored)) return FALSE;
+        DWORD ignored, field;
+        if (!item) continue; /* Empty slots retain their indices for item tags. */
+        if ((DWORD)item + 24u > group_end) return FALSE;
+        /* ITEM_DEF16 stores name, command and icon path at +18/+20/+22.
+           Strings belong to the pre-tag payload; only icon path may be absent. */
+        for (field=18;field<=22;field+=2) {
+            WORD offset=read_u16(bytes,(DWORD)item+field);
+            if (!offset && field==22) continue;
+            if (!offset || offset>=group_end || !string_length(bytes,group_end,offset,&ignored)) return FALSE;
+        }
     }
     for (i = group_end; i < length;) {
         WORD id, item, size;
@@ -110,164 +118,65 @@ static BOOL group_valid(const BYTE *bytes, DWORD length, DWORD *item_count)
     return TRUE;
 }
 
-static BOOL root_oem(const wchar_t *wide, char out[MAX_PATH])
+/* Access one selected program-item field; selection and interpretation of the
+   string are the caller's responsibility. Item indices are one-based. */
+static BOOL item_field(const wchar_t *file, unsigned index, const wchar_t *field,
+                       const wchar_t *value, UINT cp)
 {
-    int length = WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, wide, -1,
-                                     out, MAX_PATH, NULL, NULL);
-    return length > 1 && length < MAX_PATH;
-}
-
-static BOOL target_in_root(const wchar_t *root, const char *target,
-                           const char **suffix_out)
-{
-    const char *suffix;
-    wchar_t relative[MAX_PATH], candidate[MAX_PATH];
-    size_t suffix_length;
-
-    if (!(target[0] && target[1] == ':' && target[2] == '\\') ||
-        !(suffix = strrchr(target, '\\'))) return FALSE;
-    suffix_length = strlen(suffix + 1);
-    if (!suffix_length || suffix_length >= MAX_PATH ||
-        !MultiByteToWideChar(CP_ACP, 0, suffix + 1, -1, relative, MAX_PATH) ||
-        swprintf_s(candidate, MAX_PATH, L"%ls%ls%ls", root,
-                   root[wcslen(root) - 1] == L'\\' ? L"" : L"\\", relative) < 0 ||
-        GetFileAttributesW(candidate) == INVALID_FILE_ATTRIBUTES) return FALSE;
-    *suffix_out = suffix;
-    return TRUE;
-}
-
-static BOOL replace_root(const wchar_t *path, const wchar_t *root,
-                         DWORD *changed)
-{
-    BYTE *input = NULL;
-    BYTE *output = NULL;
-    char new_root[MAX_PATH];
-    DWORD input_length, item_count, replacements = 0, cursor, i;
-    DWORD additions = 0;
-    DWORD input_cursor;
-    WORD tag_offset;
-    BOOL item_changed[256] = { FALSE };
-    LONG tag_adjustment = 0;
-    size_t new_length;
-    size_t new_directory_length;
-    size_t output_length;
-    BOOL ok = FALSE;
-
-    *changed = 0;
-    if (!root_oem(root, new_root) || !read_file(path, &input, &input_length) ||
-        !group_valid(input, input_length, &item_count)) goto done;
-    tag_offset = read_u16(input, 6);
-    new_length = strlen(new_root);
-    new_directory_length = new_length +
-        (new_root[new_length - 1u] == '\\' ? 0u : 1u);
-    for (i = 0; i < item_count; ++i) {
-        WORD item = read_u16(input, 0x22 + i * 2u);
-        WORD executable = read_u16(input, (DWORD)item + 22u);
-        DWORD length;
-        const char *target = (const char *)input + executable;
-        if (!string_length(input, input_length, executable, &length)) goto done;
-        const char *suffix;
-        if (length > 3 && target_in_root(root, target, &suffix)) {
-            additions += (DWORD)new_length + (DWORD)strlen(suffix) + 1u;
-            item_changed[i] = TRUE;
-            ++replacements;
+    BYTE *input=NULL,*output=NULL; DWORD length,count,tag,at,offset=0,oldsize=0,i,cursor;
+    WORD item; char *encoded=NULL; int bytes; BOOL used=FALSE,ok=FALSE,directory;
+    if (!read_file(file,&input,&length) || !group_valid(input,length,&count) || !index || index>count) goto done;
+    item=read_u16(input,0x22+(index-1)*2); tag=read_u16(input,6);
+    if (!item) {
+        if (_wcsicmp(field,L"name") && _wcsicmp(field,L"program") &&
+            _wcsicmp(field,L"icon") && _wcsicmp(field,L"directory")) goto done;
+        if (!value) { wprintf(L"\n"); ok=TRUE; }
+        goto done;
+    }
+    directory=!_wcsicmp(field,L"directory");
+    if (directory) {
+        for(at=tag;at+6<=length;){WORD id=read_u16(input,at),which=read_u16(input,at+2),size=read_u16(input,at+4);
+            if(id==0xffff && which==0xffff && !size)break;
+            if(id==0x8101 && which==index-1){if(offset)goto done;offset=at;oldsize=size;}
+            at+=size;
         }
+        if(!offset){if(!value){wprintf(L"\n");ok=TRUE;}goto done;}
+    } else {
+        DWORD member=!_wcsicmp(field,L"name")?18:!_wcsicmp(field,L"program")?20:!_wcsicmp(field,L"icon")?22:0;
+        if(!member || (DWORD)item+member+2>tag)goto done;
+        offset=read_u16(input,item+member);if(!offset){if(!value){wprintf(L"\n");ok=TRUE;}goto done;}if(offset>=tag)goto done;
+        {DWORD n;if(!string_length(input,tag,(WORD)offset,&n))goto done;oldsize=n+1;}
     }
-    if (!replacements) { ok = TRUE; goto done; }
-    for (input_cursor = tag_offset; input_cursor < input_length;) {
-        WORD id = read_u16(input, input_cursor);
-        WORD item = read_u16(input, input_cursor + 2u);
-        WORD size = read_u16(input, input_cursor + 4u);
-        if (id == 0xffffu && item == 0xffffu && !size) {
-            input_cursor += 6u;
-            break;
-        }
-        if (id == 0x8101u && item < item_count && item_changed[item]) {
-            LONG new_size = (LONG)(6u + new_directory_length + 1u);
-            tag_adjustment += new_size - (LONG)size;
-        }
-        input_cursor += size;
+    if(directory && (oldsize<7 || input[offset+oldsize-1]!=0))goto done;
+    if(!value){
+        DWORD start=directory?offset+6:offset; int n=MultiByteToWideChar(cp,MB_ERR_INVALID_CHARS,(char*)input+start,-1,NULL,0);
+        wchar_t *wide;if(!n)goto done;wide=HeapAlloc(GetProcessHeap(),0,(size_t)n*sizeof(wchar_t));if(!wide)goto done;
+        if(MultiByteToWideChar(cp,MB_ERR_INVALID_CHARS,(char*)input+start,-1,wide,n)){wprintf(L"%ls\n",wide);ok=TRUE;}
+        HeapFree(GetProcessHeap(),0,wide);goto done;
     }
-    if (input_cursor != input_length) goto done;
-    {
-        LONG total_length = (LONG)input_length + (LONG)additions + tag_adjustment;
-        if (total_length <= 0 || total_length > 0xffff) goto done;
-        output_length = (size_t)total_length;
+    bytes=WideCharToMultiByte(cp,cp==CP_UTF8?WC_ERR_INVALID_CHARS:WC_NO_BEST_FIT_CHARS,value,-1,NULL,0,NULL,cp==CP_UTF8?NULL:&used);
+    if(!bytes||used||bytes>65529)goto done;
+    encoded=HeapAlloc(GetProcessHeap(),0,(size_t)bytes);if(!encoded)goto done;
+    if(!WideCharToMultiByte(cp,cp==CP_UTF8?WC_ERR_INVALID_CHARS:WC_NO_BEST_FIT_CHARS,value,-1,encoded,bytes,NULL,cp==CP_UTF8?NULL:&used)||used)goto done;
+    if(directory && oldsize==6+(DWORD)bytes && !memcmp(input+offset+6,encoded,bytes)){ok=TRUE;goto done;}
+    if(!directory && oldsize==(DWORD)bytes && !memcmp(input+offset,encoded,bytes)){ok=TRUE;goto done;}
+    if(directory){
+        DWORD total=length-oldsize+6+(DWORD)bytes;
+        if(total>65535)goto done;output=HeapAlloc(GetProcessHeap(),0,total);if(!output)goto done;
+        memcpy(output,input,offset+6);write_u16(output,offset+4,(WORD)(6+bytes));memcpy(output+offset+6,encoded,bytes);
+        memcpy(output+offset+6+bytes,input+offset+oldsize,length-offset-oldsize);length=total;
+    }else{
+        DWORD member=!_wcsicmp(field,L"name")?18:!_wcsicmp(field,L"program")?20:22,total=length+(DWORD)bytes;
+        if(total>65535)goto done;output=HeapAlloc(GetProcessHeap(),0,total);if(!output)goto done;
+        memcpy(output,input,tag);memcpy(output+tag,encoded,bytes);memcpy(output+tag+bytes,input+tag,length-tag);
+        write_u16(output,item+member,(WORD)tag);write_u16(output,6,(WORD)(tag+bytes));length=total;
     }
-    if (additions > 0xffffu - read_u16(input, 6)) goto done;
-    output = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, output_length);
-    if (!output) goto done;
-    /*
-     * cbGroup is the byte offset at which the Win3.1 tag records begin, not
-     * the physical end of the file.  Program Manager requires item strings
-     * to remain before that boundary.  Insert the replacement strings there,
-     * then preserve the tag suffix verbatim after the new boundary.
-     */
-    CopyMemory(output, input, tag_offset);
-    cursor = tag_offset;
-    for (i = 0; i < item_count; ++i) {
-        WORD item = read_u16(input, 0x22 + i * 2u);
-        WORD executable = read_u16(input, (DWORD)item + 22u);
-        DWORD length;
-        const char *target = (const char *)input + executable;
-        size_t suffix_length;
-        const char *suffix;
-        if (!string_length(input, input_length, executable, &length)) goto done;
-        if (!(length > 3 && target_in_root(root, target, &suffix))) continue;
-        suffix_length = strlen(suffix);
-        if (cursor + new_length + suffix_length + 1u > output_length) goto done;
-        CopyMemory(output + cursor, new_root, new_length);
-        CopyMemory(output + cursor + new_length, suffix, suffix_length + 1u);
-        write_u16(output, (DWORD)item + 22u, (WORD)cursor);
-        cursor += (DWORD)new_length + (DWORD)suffix_length + 1u;
-        ++*changed;
-    }
-    for (input_cursor = tag_offset; input_cursor < input_length;) {
-        WORD id = read_u16(input, input_cursor);
-        WORD item = read_u16(input, input_cursor + 2u);
-        WORD size = read_u16(input, input_cursor + 4u);
-        if (id == 0xffffu && item == 0xffffu && !size) {
-            if (cursor + 6u > output_length) goto done;
-            CopyMemory(output + cursor, input + input_cursor, 6u);
-            cursor += 6u;
-            input_cursor += 6u;
-            break;
-        }
-        if (id == 0x8101u && item < item_count && item_changed[item]) {
-            DWORD size_out = (DWORD)(6u + new_directory_length + 1u);
-            if (cursor + size_out > output_length) goto done;
-            write_u16(output, cursor, id);
-            write_u16(output, cursor + 2u, item);
-            write_u16(output, cursor + 4u, (WORD)size_out);
-            CopyMemory(output + cursor + 6u, new_root, new_length);
-            if (new_directory_length != new_length)
-                output[cursor + 6u + new_length] = '\\';
-            output[cursor + 6u + new_directory_length] = 0;
-            cursor += size_out;
-            ++*changed;
-        } else {
-            if (cursor + size > output_length) goto done;
-            CopyMemory(output + cursor, input + input_cursor, size);
-            cursor += size;
-        }
-        input_cursor += size;
-    }
-    if (input_cursor != input_length || cursor != output_length) goto done;
-    write_u16(output, 6, (WORD)(tag_offset + additions));
-    write_u16(output, 4, 0);
-    {
-        WORD checksum = 0;
-        for (i = 0; i + 1u < output_length; i += 2u)
-            checksum = (WORD)(checksum + read_u16(output, i));
-        write_u16(output, 4, (WORD)(0u - checksum));
-    }
-    ok = write_atomic(path, output, (DWORD)output_length);
+    write_u16(output,4,0);cursor=0;for(i=0;i+1<length;i+=2)cursor+=read_u16(output,i);
+    write_u16(output,4,(WORD)(0-cursor));ok=write_atomic(file,output,length);
 done:
-    if (output) HeapFree(GetProcessHeap(), 0, output);
-    if (input) HeapFree(GetProcessHeap(), 0, input);
-    return ok;
+    if(encoded)HeapFree(GetProcessHeap(),0,encoded);if(output)HeapFree(GetProcessHeap(),0,output);
+    if(input)HeapFree(GetProcessHeap(),0,input);return ok;
 }
-
 static BOOL show(const wchar_t *path)
 {
     BYTE *input = NULL;
@@ -277,9 +186,12 @@ static BOOL show(const wchar_t *path)
     if (!read_file(path, &input, &length) || !group_valid(input, length, &item_count)) goto done;
     for (i = 0; i < item_count; ++i) {
         WORD item = read_u16(input, 0x22 + i * 2u);
-        WORD executable = read_u16(input, (DWORD)item + 22u);
-        wprintf(L"ITEM%lu=", (unsigned long)(i + 1));
-        printf("%s\n", (const char *)input + executable);
+        WORD executable;
+        wchar_t decoded[65536];
+        if (!item) continue;
+        executable = read_u16(input, (DWORD)item + 20u);
+        if (!MultiByteToWideChar(GetACP(),MB_ERR_INVALID_CHARS,(const char *)input+executable,-1,decoded,65536)) goto done;
+        wprintf(L"ITEM%lu=%ls\n", (unsigned long)(i + 1),decoded);
     }
     ok = TRUE;
 done:
@@ -289,23 +201,27 @@ done:
 
 int wmain(int argc, wchar_t **argv)
 {
-    DWORD changed;
     BOOL ok;
+    _setmode(_fileno(stdout),_O_U8TEXT);
 
+    if (argc==3 && !_wcsicmp(argv[1],L"count")) {
+        BYTE *input=NULL; DWORD length,count=0; BOOL valid=read_file(argv[2],&input,&length) && group_valid(input,length,&count);
+        if(valid)wprintf(L"%lu\n",(unsigned long)count);
+        if(input)HeapFree(GetProcessHeap(),0,input);return valid?0:1;
+    }
+    if (argc>=5 && (!_wcsicmp(argv[1],L"get") || !_wcsicmp(argv[1],L"set"))) {
+        BOOL set=!_wcsicmp(argv[1],L"set"); int base=set?6:5; UINT cp=GetACP(); wchar_t *end;
+        unsigned long index=wcstoul(argv[3],&end,10);
+        if(!*argv[3] || *end || index>255 || (argc!=base && argc!=base+2)) return 64;
+        if(argc==base+2){unsigned long n=wcstoul(argv[base+1],&end,10);
+            if(wcscmp(argv[base],L"--codepage") || !*argv[base+1] || *end || n>65535 || !IsValidCodePage((UINT)n))return 64;cp=(UINT)n;}
+        return item_field(argv[2],(unsigned)index,argv[4],set?argv[5]:NULL,cp)?0:1;
+    }
     if (argc == 3 && !_wcsicmp(argv[1], L"show")) {
         ok = show(argv[2]);
         if (!ok) fwprintf(stderr, L"GRP.EXE: invalid group %ls\n", argv[2]);
         return ok ? 0 : 1;
     }
-    if (argc == 5 && !_wcsicmp(argv[1], L"replace-root") &&
-        !_wcsicmp(argv[3], L"--root")) {
-        if (!replace_root(argv[2], argv[4], &changed)) {
-            fwprintf(stderr, L"GRP.EXE: could not update %ls\n", argv[2]);
-            return 1;
-        }
-        wprintf(L"CHANGED=%lu\n", (unsigned long)changed);
-        return 0;
-    }
-    fwprintf(stderr, L"Usage:\n  GRP.EXE show <file>\n  GRP.EXE replace-root <file> --root INSTALLED_ROOT\n");
+    fwprintf(stderr,L"GRP.EXE count FILE | get FILE ITEM FIELD | set FILE ITEM FIELD VALUE [--codepage N]\n");
     return 64;
 }

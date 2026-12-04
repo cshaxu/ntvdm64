@@ -58,3 +58,9 @@ release image serves all modes; no duplicate mouse algorithm, INI editor
 or scripting-language dependency is introduced.
 
 The KRNLEXEC/SFTCON package is awaiting owner manual Setup acceptance.
+
+The package also copies `DRVCFG.CMD` from
+[the shared driver policy](../common/README.md) beside `WIN.CMD`.
+That CMD script selects the section/key/occurrence and desired driver value;
+`INI.EXE` supplies only generic reading and byte-preserving field edits.
+Installed packages are self-contained and do not depend on the repository.

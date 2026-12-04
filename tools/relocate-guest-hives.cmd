@@ -12,7 +12,7 @@ set /p "OWNER="<"%DEST%\.ntvdm64-guest-owner"
 if /i not "%OWNER%"=="%TASK%" exit /b 2
 if not exist "%TASK%\" exit /b 2
 for %%H in (SYSTEM.DAT USER.DAT) do (
-  "%ROOT%\assets\release\PATH95.EXE" replace-equal "%DEST%\%%H" "%TASK%\%%H.CANDIDATE" "%SOURCE%" "%DEST%"
+  "%ROOT%\assets\release\WINPATH.EXE" replace-equal "%DEST%\%%H" "%TASK%\%%H.CANDIDATE" "%SOURCE%" "%DEST%"
   if errorlevel 1 exit /b 1
 )
 for %%H in (SYSTEM.DAT USER.DAT) do (

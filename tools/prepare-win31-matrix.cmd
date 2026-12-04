@@ -130,9 +130,9 @@ for %%D in (INSIGNIA.386 NTVDM64.386) do (
  fc /b "%PATCH%\%%D" "%ROOT%\assets\release\%%D" >nul
  if errorlevel 1 exit /b 1
 )
-"%INI%" "%DEST%\SYSTEM.INI" "%TASK%\setup-no-insignia.ini" drop-file 386Enh device INSIGNIA.386
+call "%ROOT%\tools\common\drvcfg.cmd" "%DEST%\SYSTEM.INI" "%TASK%\setup-no-insignia.ini" "%INI%" remove "%DEST%" "on=INSIGNIA.386"
 if errorlevel 1 exit /b 1
-"%INI%" "%TASK%\setup-no-insignia.ini" "%TASK%\setup-system.ini" drop-file 386Enh device NTVDM64.386
+call "%ROOT%\tools\common\drvcfg.cmd" "%TASK%\setup-no-insignia.ini" "%TASK%\setup-system.ini" "%INI%" remove "%DEST%" "on=NTVDM64.386"
 if errorlevel 1 exit /b 1
 for %%F in (INSIGNIA.386 NTVDM64.386 CONFIG.NT AUTOEXEC.NT WINSTD.PIF WIN386.PIF WINSTD.CMD WIN386.CMD) do if exist "%PATCH%\%%F\" exit /b 2
 for %%F in (INSIGNIA.386 NTVDM64.386 CONFIG.NT AUTOEXEC.NT WINSTD.PIF WIN386.PIF WINSTD.CMD WIN386.CMD) do if exist "%PATCH%\%%F" (
@@ -141,7 +141,7 @@ for %%F in (INSIGNIA.386 NTVDM64.386 CONFIG.NT AUTOEXEC.NT WINSTD.PIF WIN386.PIF
 )
 copy /b /y "%TASK%\setup-system.ini" "%DEST%\SYSTEM.INI" >nul || exit /b 1
 set "MEDIA=%TASK%\media\PATCH"
-call "%ROOT%\tools\prepare-test-inputs.cmd" "%MEDIA%" "%ROOT%\tools\win31-setup\SETUP.CMD" SETUP.CMD "%ROOT%\tools\win31-setup\WIN.CMD" WIN.CMD "%ROOT%\assets\release\PIF.EXE" PIF.EXE "%ROOT%\assets\release\INI.EXE" INI.EXE "%ROOT%\assets\release\INSIGNIA.386" INSIGNIA.386 "%ROOT%\assets\release\NTVDM64.386" NTVDM64.386
+call "%ROOT%\tools\prepare-test-inputs.cmd" "%MEDIA%" "%ROOT%\tools\win31-setup\SETUP.CMD" SETUP.CMD "%ROOT%\tools\win31-setup\WIN.CMD" WIN.CMD "%ROOT%\tools\common\drvcfg.cmd" DRVCFG.CMD "%ROOT%\assets\release\PIF.EXE" PIF.EXE "%ROOT%\assets\release\INI.EXE" INI.EXE "%ROOT%\assets\release\INSIGNIA.386" INSIGNIA.386 "%ROOT%\assets\release\NTVDM64.386" NTVDM64.386
 if errorlevel 1 exit /b 1
 mkdir "%TASK%\setup-shim" || exit /b 1
 (

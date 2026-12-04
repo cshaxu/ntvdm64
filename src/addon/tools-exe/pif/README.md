@@ -31,3 +31,7 @@ Omitted options leave the corresponding fields unchanged.
 in the standard record and the Windows 386 record when present. Omitted
 fields retain their existing values. No application-specific memory policy
 is imposed; the caller chooses the requested limits.
+
+All operations accept `--codepage N` to select the field encoding; the default
+is the host OEM code page. Writes reject characters unavailable in the chosen
+code page. UTF-8 is currently unsupported in these fixed legacy fields.

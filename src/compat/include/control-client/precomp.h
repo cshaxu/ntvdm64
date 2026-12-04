@@ -457,4 +457,6 @@ BOOL WINAPI SyncSoftKbdState(HIMC, LPARAM);
  * not the EDIT/control drawing context selected above. */
 #ifdef WOW_ORIGINAL_WINDOW_PROC_MAPPING
 #undef gpsi
+extern PSERVERINFO wow_user_gpsi;
+#define gpsi wow_user_gpsi
 #endif

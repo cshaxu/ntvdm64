@@ -21,18 +21,35 @@ function New-LaunchProbe([string]$Case) {
  }
  return $target
 }
+$runtimeBin=Split-Path (Get-Command run16.exe -ErrorAction Stop).Source
 $oldPath=$env:PATH
 try {
- $env:PATH="$release;$oldPath"
+ $env:PATH="$runtimeBin;$release;$oldPath"
+ # Active mouse selection is package policy; generic INI includes commented rows.
+ foreach($case in 'commented-only','multiple-active'){
+  $target=New-LaunchProbe $case
+  Copy-Item "$release/MOUSE.DRV" "$target/SYSTEM/MOUSE.DRV"
+  $mouseLines=if($case -eq 'commented-only'){';mouse.drv=MOUSE.DRV'}else{"mouse.drv=MOUSE.DRV`r`nmouse.drv=MOUSE.DRV"}
+  [IO.File]::WriteAllText("$target/SYSTEM.INI","[boot]`r`n$mouseLines`r`n[386Enh]`r`n",[Text.Encoding]::ASCII)
+  $beforeIni=(Get-FileHash "$target/SYSTEM.INI").Hash
+  [IO.File]::WriteAllText("$root/input.txt","$target`r`n",[Text.Encoding]::ASCII)
+  & cmd.exe /d /c "`"$repo/tools/win95-launch/APPLY.CMD`" < `"$root/input.txt`"" *> "$root/$case.log"
+  if($LASTEXITCODE -ne 5 -or (Test-Path "$target/PATCH") -or (Get-FileHash "$target/SYSTEM.INI").Hash -ne $beforeIni){throw "Mouse selection $case was not a no-write rejection"}
+ }
  foreach($mode in 0,1){ foreach($drivers in 0,1){
   $target=New-LaunchProbe "$mode$drivers"
   $rmmBefore=(Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash
   Copy-Item "$repo/assets/release/MOUSE.DRV" "$target/SYSTEM/MOUSE.DRV"
-  [IO.File]::WriteAllText("$target/SYSTEM.INI","[boot]`r`nmouse.drv=MOUSE.DRV`r`n[386Enh]`r`n",[Text.Encoding]::ASCII)
+  [IO.File]::WriteAllText("$target/SYSTEM.INI","[boot]`r`n;mouse.drv=backup.drv`r`nmouse.drv=MOUSE.DRV`r`n#mouse.drv=another.drv`r`n[386Enh]`r`n",[Text.Encoding]::ASCII)
   $ini=(Get-FileHash "$target/SYSTEM.INI").Hash
   [IO.File]::WriteAllText("$root/input.txt","$target`r`n",[Text.Encoding]::ASCII)
   & cmd.exe /d /c "`"$repo/tools/win95-launch/APPLY.CMD`" < `"$root/input.txt`"" *> "$root/apply$mode$drivers.log"
   if($LASTEXITCODE){throw "Profile $mode/$drivers apply failed; see apply$mode$drivers.log"}
+  $mouseAfter=[IO.File]::ReadAllText("$target/SYSTEM.INI")
+  foreach($comment in ';mouse.drv=backup.drv','#mouse.drv=another.drv'){
+   if(!$mouseAfter.Contains($comment+"`r`n")){throw 'Apply changed a commented mouse setting'}
+  }
+  if(![regex]::IsMatch($mouseAfter,'(?m)^'+[regex]::Escape("mouse.drv=$target\PATCH\MOUSE.DRV")+'\r?$')){throw 'Apply did not update the sole active mouse occurrence'}
   if((Get-FileHash "$target/SYSTEM/IOSUBSYS/RMM.PDR").Hash -cne $rmmBefore -or (Test-Path "$target/SYSTEM/IOSUBSYS/RMM.PDR.BAK")){throw 'Original RMM modified'}
   $shim=Join-Path $root "shim$mode$drivers";New-Item -ItemType Directory $shim|Out-Null
   [IO.File]::WriteAllText("$shim/run16.cmd","@echo off`r`nexit /b 0`r`n")
@@ -40,7 +57,7 @@ try {
   [IO.File]::WriteAllText("$root/input.txt","$mode`r`n$driverChoice`r`n",[Text.Encoding]::ASCII)
   $env:PATH="$shim;$oldPath"
   & cmd.exe /d /c "`"$target/PATCH/WIN.CMD`" < `"$root/input.txt`"" *> "$root/select$mode$drivers.log"
-  $env:PATH="$release;$oldPath"
+  $env:PATH="$runtimeBin;$release;$oldPath"
   if($LASTEXITCODE){throw "Profile $mode/$drivers selection failed"}
   $config=Get-Content "$target/PATCH/CONFIG.NT" -Raw
   if(($config -match '(?im)^dosonly\s*$') -ne ($mode -eq 1)){throw "Incorrect mode $mode profile"}
@@ -71,3 +88,4 @@ try {
  $env:PATH=$oldPath
  foreach($target in $copies){Remove-OwnedGuestProbeCopy $target $root $source}
 }
+exit 0

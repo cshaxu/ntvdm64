@@ -1,12 +1,14 @@
-param([Parameter(Mandatory)][string]$BuildRoot,[ValidateSet(30,31)][int]$Version=31)
+param([Parameter(Mandatory)][string]$BuildRoot,[ValidateSet(30,31)][int]$Version=31,[string]$AddonRoot)
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
+if(!$AddonRoot){$AddonRoot=Join-Path $repo 'assets/release'}
 $root=[IO.Path]::GetFullPath((Join-Path $repo $BuildRoot))
 if(!$root.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build fixture required'}
 $patch=Join-Path $root 'media/PATCH';$bin=Join-Path $root 'bin';$install=Join-Path $root 'W'
 New-Item -ItemType Directory -Path $patch,$bin,(Join-Path $install 'SYSTEM')|Out-Null
 foreach($n in 'SETUP.CMD','WIN.CMD'){Copy-Item "$repo/tools/win$Version-setup/$n" "$patch/$n"}
-foreach($n in 'PIF.EXE','INI.EXE','INSIGNIA.386','NTVDM64.386','KRNLEXEC.SYS','SFTCON.SYS'){Copy-Item "$repo/assets/release/$n" "$patch/$n"}
+Copy-Item "$repo/tools/common/drvcfg.cmd" "$patch/DRVCFG.CMD"
+foreach($n in 'PIF.EXE','INI.EXE','INSIGNIA.386','NTVDM64.386','KRNLEXEC.SYS','SFTCON.SYS'){Copy-Item "$AddonRoot/$n" "$patch/$n"}
 [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %*>>`"$root/launched.txt`"`r`nexit /b 0`r`n")
 $before=@{}
 foreach($name in 'WIN.COM','SYSTEM/DOSX.EXE','SYSTEM/KRNL386.EXE','SYSTEM/WIN386.EXE','SYSTEM/MOUSE.DRV','PROGMAN.INI'){

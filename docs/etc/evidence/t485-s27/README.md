@@ -1165,3 +1165,5 @@ build/publication/runtime run. Next DIR c_main.c. [P14 record](p14-result.json).
 [P24 review](p24-review.md), [receipt](p24-result.json), [addon move identities](p24-addon-moves.json): DIR188-197 original class/header recovery and owner-requested addon relocation.
 
 [P25 review](p25-review.md), [receipt](p25-result.json): DIR198 original native Local defaults restored; earlier missing-provider conclusion corrected.
+
+[P26 review](p26-review.md), [receipt](p26-result.json): DIR199-223 complete-unit review; cached build, dual26, targeted checks and consolidated Full33/33 passed.

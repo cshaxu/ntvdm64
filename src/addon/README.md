@@ -10,7 +10,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |
 | sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon-sys/build.cmd [output-sys] |
 | compat95 | compat95.asm plus bootlogo.inc and root.inc → compat95.sys | tools/build-addon.cmd compat95 |
-| rmmcmp95-386 | rmmcmp95.asm -> rmmcmp95.386 | rmmcmp95-386/build.cmd [output-386] |
+| rmmcmp95-386 | rmmcmp95.asm -> rmmcmp95.386 | win95-drv/rmmcmp95-386/build.cmd [output-386] |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | ntvdm64-386 | ntvdm64.asm → ntvdm64.386 | tools/build-addon.cmd ntvdm64 |
 | grp | grp.c → GRP.EXE | tools-exe/grp/BUILD.CMD |
@@ -18,8 +18,8 @@ Microsoft guest sources, installed systems and media are not build targets.
 | ini | ini.c → INI.EXE | tools/build-addon.cmd ini |
 | lnk | lnk.c → LNK.EXE | tools-exe/lnk/BUILD.CMD |
 | mouse-drv | mouse.asm -> MOUSE.DRV (all supported Windows modes) | tools/build-addon.cmd mouse |
-| path95 | path95.c → path95.exe | patches/path95/BUILD.CMD |
-| path31 | path31.c → path31.exe | patches/path31/BUILD.CMD |
+| winpath | winpath.c → WINPATH.EXE | winpath-exe/build.cmd [output-exe] |
+| reg | reg.c → REG.EXE (migration prototype; general interface deferred) | tools/build-addon.cmd reg |
 | pif | pif.c → PIF.EXE | tools-exe/pif/BUILD.CMD |
 | szdd | szdd.c → SZDD.EXE | tools-exe/szdd/BUILD.CMD |
 
@@ -29,7 +29,7 @@ are real-mode DOS drivers. The host components do not link these add-ons.
 Driver source and output identity alone does not establish guest runtime
 acceptance.
 
-common/file-helpers.h supplies file helpers for path95; it is not another
+common/file-helpers.h supplies file helpers for registry handling; it is not another
 executable or runtime library.
 
 The canonical producer is `tools/build-addon.cmd [component]`; omit the
@@ -61,3 +61,15 @@ tools/win101-setup. PIF and HASH usage documentation lives with each component.
 The compat95 third-party notices remain with its source.
 Apply the [source policy](../../docs/etc/operations/policy/source-policy.md)
 before importing or deriving any additional source or guest material.
+
+## Composable format utilities
+
+Owner direction: keep each format utility small and generic. It owns parsing,
+field reads/writes, required offsets/checksums and encoding validation.
+Installation, driver selection, directory discovery and path transformation
+belong to scripts or the explicit WINPATH migration coordinator. Callers select
+fields and compute values, then compose the corresponding utility operations.
+Machine-readable stdout and nonzero failure status form the scripting contract.
+Do not add install-specific commands or silently infer values from nearby files.
+The [current audit](../../docs/etc/evidence/addon-format-tools-audit.md) records
+remaining violations; this policy does not claim they are already removed.

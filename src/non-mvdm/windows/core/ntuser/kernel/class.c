@@ -370,21 +370,13 @@ PPCLS GetClassPtr(
 
 #endif
 
-#line 436
 #ifdef FE_SB // InternalRegisterClassEx()
-#line 437
 #error Excluded unsupported kernel DBCS menu allocation
 #else
-#line 439
 #endif // FE_SB
-#line 965
 #ifdef _WIN64
-#line 966
 #error Excluded unsupported native x64 USER class owner
 #endif
-#line 1207
 #if DBG
-#line 1208
 #error Excluded unsupported kernel USER debug diagnostics
-#line 1211
 #endif

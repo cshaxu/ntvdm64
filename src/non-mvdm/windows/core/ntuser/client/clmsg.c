@@ -782,7 +782,7 @@ ULONG_PTR GetCPD(
 #ifdef BUILD_WOW6432
 #error Unsupported original BUILD_WOW6432 branch
 #endif
-#line 2629
+
 #ifdef GENERIC_INPUT
 #error Unsupported original GENERIC_INPUT branch
 #endif

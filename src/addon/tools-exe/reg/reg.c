@@ -1,13 +1,16 @@
-/* path95: standalone bounded CREG/INI relocation.
+/* REG: standalone bounded CREG/INI relocation.
  * CREG layout: libyal/libcreg documentation a9232da; independently authored,
  * no libcreg implementation. Source and checksum findings in README.md.
  */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
+#include <stdlib.h>
+#include <wchar.h>
 #include <string.h>
 #include <ctype.h>
 #include "../../common/file-helpers.h"
+#include "../../common/path-replace.h"
 typedef struct {BYTE *p;DWORD n,capacity;} Buffer;
 static WORD u16(const BYTE *p){return (WORD)(p[0]|p[1]<<8);}
 static DWORD u32(const BYTE *p){return (DWORD)p[0]|(DWORD)p[1]<<8|(DWORD)p[2]<<16|(DWORD)p[3]<<24;}
@@ -17,8 +20,12 @@ static BOOL append(Buffer *b,const void *p,DWORD n){BYTE *q;DWORD size;if(n>1677
 static void drop(Buffer *b){if(b->p)HeapFree(GetProcessHeap(),0,b->p);b->p=0;b->n=b->capacity=0;}
 static BOOL check(const BYTE *p,DWORD n,DWORD flags){DWORD sum=0,i;if(!(u32(p+flags)&4))return TRUE;if(n%4)return FALSE;for(i=0;i<n;i+=4)sum+=u32(p+i);return sum==0;}
 static void checksum(BYTE *p,DWORD n,DWORD flags,DWORD field){DWORD sum=0,i;if(!(u32(p+flags)&4))return;p32(p+field,0);for(i=0;i<n;i+=4)sum+=u32(p+i);p32(p+field,0-sum);}
-static BOOL boundary(BYTE c){return !c||c=='\\'||c=='/'||c==' '||c=='\t'||c=='"'||c=='\''||c==','||c==';'||c==')';}
-static BOOL substitute(const BYTE *data,DWORD n,const char *from,const char *to,Buffer *out,DWORD *changed,BOOL bounded){DWORD i=0,f=(DWORD)strlen(from),t=(DWORD)strlen(to);if(!f)return FALSE;while(i<n){if(n-i>=f&&!_strnicmp((const char*)data+i,from,f)&&(!bounded||i+f==n||boundary(data[i+f]))){if(!append(out,to,t))return FALSE;i+=f;(*changed)++;}else{if(!append(out,data+i,1))return FALSE;i++;}}return TRUE;}
+static UINT registry_codepage=CP_ACP;
+static BOOL substitute(const BYTE *data,DWORD n,const char *from,const char *to,Buffer *out,DWORD *changed,BOOL bounded){
+ BYTE *p=NULL;DWORD length,count;BOOL ok;
+ if(!path_replace(data,n,from,to,registry_codepage,!bounded,&p,&length,&count))return FALSE;
+ ok=append(out,p,length);HeapFree(GetProcessHeap(),0,p);if(ok)*changed+=count;return ok;
+}
 static char foundRoot[128];
 static BOOL registry(const BYTE *data,DWORD size,const char *from,const char *to,Buffer *out,DWORD *changed,BOOL preserve){DWORD at,nav,count,block,sizeBlock,entry,entrySize,used,keyStart,value,valueEnd,k,nameBytes,valueName,valueBytes,type,oldAt,newSize,pad;Buffer b={0},key={0},str={0};BOOL ok=FALSE,modified;BYTE zeros[4]={0};
  if(size<64||memcmp(data,"CREG",4)||u16(data+4)||u16(data+6)!=1||memcmp(data+32,"RGKN",4))return FALSE;
@@ -56,18 +63,20 @@ static BOOL registry(const BYTE *data,DWORD size,const char *from,const char *to
  if(at!=size)goto done;ok=TRUE;
 done:drop(&b);drop(&key);drop(&str);return ok;
 }
-int wmain(int argc,wchar_t **argv){BYTE *data=0;DWORD size,changed=0,written;Buffer out={0};HANDLE file=INVALID_HANDLE_VALUE;char from[128],to[128];int result=1;BOOL hive,preserve,text;
- if(argc!=3&&argc!=6){fwprintf(stderr,L"path95.EXE root SYSTEM.DAT\npath95.EXE replace INPUT OUTPUT FROM TO\npath95.EXE replace-equal INPUT OUTPUT FROM TO\npath95.EXE replace-text INPUT OUTPUT FROM TO\n");return 64;}
- if(!read_all(argv[2],&data,&size))goto done;hive=size>=4&&!memcmp(data,"CREG",4);
+#include "shcc.h"
+int wmain(int argc,wchar_t **argv){BYTE *data=0;DWORD size,changed=0,written;Buffer out={0};HANDLE file=INVALID_HANDLE_VALUE;char from[1024],to[1024];int result=1;BOOL hive,preserve,text,legacy;
+ if(argc==8 && !wcscmp(argv[6],L"--codepage")){wchar_t *end;unsigned long cp=wcstoul(argv[7],&end,10);if(!*argv[7]||*end||cp>65535||!IsValidCodePage((UINT)cp))return 64;registry_codepage=(UINT)cp;argc=6;}
+ if(argc!=3&&argc!=6){fwprintf(stderr,L"REG.EXE root SYSTEM.DAT\nREG.EXE replace INPUT OUTPUT FROM TO\nREG.EXE replace-equal INPUT OUTPUT FROM TO\nREG.EXE replace-text INPUT OUTPUT FROM TO\n");return 64;}
+ if(!read_all(argv[2],&data,&size))goto done;hive=size>=4&&!memcmp(data,"CREG",4);legacy=size>=8&&!memcmp(data,"SHCC3.10",8);
  if(argc==3&&!wcscmp(argv[1],L"root")){if(hive&&registry(data,size,0,0,&out,&changed,FALSE)&&foundRoot[0]){printf("OLD_ROOT=%s\n",foundRoot);result=0;}goto done;}
  preserve=!wcscmp(argv[1],L"replace-equal");text=!wcscmp(argv[1],L"replace-text");
- if(argc!=6||(!preserve&&!text&&wcscmp(argv[1],L"replace"))||!WideCharToMultiByte(20127,WC_NO_BEST_FIT_CHARS,argv[4],-1,from,sizeof(from),0,0)||!WideCharToMultiByte(20127,WC_NO_BEST_FIT_CHARS,argv[5],-1,to,sizeof(to),0,0))goto done;
- if(text&&hive)goto done;
+ if(argc!=6||(!preserve&&!text&&wcscmp(argv[1],L"replace"))||!path_encode(registry_codepage,argv[4],from,sizeof(from))||!path_encode(registry_codepage,argv[5],to,sizeof(to)))goto done;
+ if(text || (!hive && !legacy))goto done;
  if(preserve&&(!hive||strlen(from)!=strlen(to)||!from[0]))goto done;
- if(hive){if(!registry(data,size,from,to,&out,&changed,preserve))goto done;}else if(!substitute(data,size,from,to,&out,&changed,!text))goto done;
+ if(hive){if(!registry(data,size,from,to,&out,&changed,preserve))goto done;}else if(!shcc(data,size,from,to,&out,&changed))goto done;
  /* A no-op must preserve every byte, including original free-list metadata. */
  if(!changed){drop(&out);if(!append(&out,data,size))goto done;}
  file=CreateFileW(argv[3],GENERIC_WRITE,0,0,CREATE_NEW,0,0);if(file==INVALID_HANDLE_VALUE)goto done;if(!WriteFile(file,out.p,out.n,&written,0)||written!=out.n||!FlushFileBuffers(file)){CloseHandle(file);file=INVALID_HANDLE_VALUE;DeleteFileW(argv[3]);goto done;}
  printf("CHANGED=%lu\n",(unsigned long)changed);result=0;
-done:if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);drop(&out);if(data)HeapFree(GetProcessHeap(),0,data);if(result)fwprintf(stderr,L"path95: invalid/unsupported input, ambiguous root or existing output; original preserved\n");return result;
+done:if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);drop(&out);if(data)HeapFree(GetProcessHeap(),0,data);if(result)fwprintf(stderr,L"REG: invalid/unsupported input, ambiguous root or existing output; original preserved\n");return result;
 }

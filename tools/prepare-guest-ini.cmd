@@ -23,22 +23,30 @@ if not defined DRIVERS if not exist "%TOOL%" exit /b 2
 set "HASH="
 if "%~2"=="WfwNet" for /f "delims=" %%H in ('call "%ROOT%\assets\release\HASH.EXE" "%STAGE%\system\WFWNET.DRV"') do set "HASH=%%H"
 if "%~2"=="WfwNet" if /i not "%HASH%"=="4C321D43511F845EC1A95518507133D1CF4CF3993BAE422037DBA95CE6258CCA" exit /b 2
-if not defined DRIVERS "%TOOL%" "%STAGE%\system.ini" "%~2"
-if not defined DRIVERS exit /b %errorlevel%
+if defined DRIVERS goto drivers
+set "NETWORK="
+if "%~2"=="WfwNet" set "NETWORK=wfwnet.drv"
+"%TOOL%" "%STAGE%\system.ini" "%STAGE%\network.candidate" set boot network.drv "%NETWORK%" || exit /b 1
+move /y "%STAGE%\network.candidate" "%STAGE%\system.ini" >nul
+exit /b %errorlevel%
+:drivers
 if not exist "%TASK%\" exit /b 2
 if not exist "%STAGE%\PATCH\" exit /b 2
 if "%~5"=="-" exit /b 2
 set "INVALID="
 for %%F in ("%~5" "%~6" "%~7" "%~8" "%~9") do if not "%%~F"=="-" if not exist "%%~F" set "INVALID=1"
 if defined INVALID exit /b 2
-set /a FLAGS=0 >nul
-if not "%~6"=="-" set /a FLAGS+=1 >nul
-if not "%~7"=="-" set /a FLAGS+=2 >nul
-if not "%~8"=="-" set /a FLAGS+=4 >nul
-if not "%~9"=="-" set /a FLAGS+=8 >nul
+set "DRIVER_SETTINGS=on=NTVDM64.386"
+if not "%~6"=="-" set "DRIVER_SETTINGS=on=INSIGNIA.386;%DRIVER_SETTINGS%"
+if not "%~7"=="-" set "DRIVER_SETTINGS=on=INTS.386;%DRIVER_SETTINGS%"
+if "%~4"=="95" if not "%~6"=="-" if not "%~7"=="-" set "DRIVER_SETTINGS=on=INSIGNIA.386;on=INTS.386;on=NTVDM64.386"
+if not "%~8"=="-" set "DRIVER_SETTINGS=on=RETIRE.386;%DRIVER_SETTINGS%"
+if "%~4"=="95" if not "%~8"=="-" exit /b 2
 call "%ROOT%\tools\build-addon.cmd" ini
 if errorlevel 1 exit /b 1
-"%TOOL%" "%STAGE%\SYSTEM.INI" "%TASK%\driver-profile.candidate" "%STAGE%" "%~4" %FLAGS%
+if "%~4"=="95" if not "%~9"=="-" call :check_mouse
+if errorlevel 1 exit /b 2
+call "%ROOT%\tools\common\drvcfg.cmd" "%STAGE%\SYSTEM.INI" "%TASK%\driver-profile.candidate" "%TOOL%" install "%STAGE%" "%DRIVER_SETTINGS%"
 if errorlevel 1 exit /b 1
 copy /b /y "%~5" "%STAGE%\PATCH\NTVDM64.386" >nul
 if errorlevel 1 exit /b 1
@@ -52,4 +60,11 @@ if not "%~9"=="-" copy /b /y "%~9" "%STAGE%\SYSTEM\MOUSE.DRV" >nul
 if errorlevel 1 exit /b 1
 copy /b /y "%TASK%\driver-profile.candidate" "%STAGE%\SYSTEM.INI" >nul
 if errorlevel 1 exit /b 1
+exit /b 0
+
+:check_mouse
+"%TOOL%" get "%STAGE%\SYSTEM.INI" boot mouse.drv >"%TASK%\mouse-setting.txt" || exit /b 2
+set "MOUSE_SETTING="
+set /p "MOUSE_SETTING="<"%TASK%\mouse-setting.txt"
+if /i not "%MOUSE_SETTING%"=="mouse.drv" exit /b 2
 exit /b 0

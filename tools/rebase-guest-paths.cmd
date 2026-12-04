@@ -16,8 +16,9 @@ if not exist "%TASK%\" exit /b 2
 if "%~4"=="95" if not exist "%DEST%\PATCH\WIN.PIF" exit /b 2
 set "FAILED="
 for /r "%DEST%" %%F in (*.INI *.CMD *.NT) do if exist "%%F" if not defined FAILED (
-  "%ROOT%\assets\release\PATH95.EXE" replace-text "%%F" "%TASK%\path-rebase.candidate" "%SOURCE%" "%DEST%"
+  "%ROOT%\assets\release\WINPATH.EXE" replace-text "%%F" "%TASK%\path-rebase.candidate" "%SOURCE%" "%DEST%"
   if errorlevel 1 (
+    echo Path preparation failed: replace-text "%%F" 1>&2
     set "FAILED=1"
   ) else (
     copy /b /y "%TASK%\path-rebase.candidate" "%%F" >nul
@@ -31,18 +32,18 @@ for /r "%DEST%" %%F in (*.INI *.CMD *.NT) do if exist "%%F" if not defined FAILE
 )
 if defined FAILED exit /b 1
 if "%~4"=="31" for /r "%DEST%" %%F in (*.PIF) do if exist "%%F" if not defined FAILED (
-  "%ROOT%\assets\release\PIF.EXE" replace-root "%%F" --from "%SOURCE%" --to "%DEST%"
-  if errorlevel 1 set "FAILED=1"
+  "%ROOT%\assets\release\WINPATH.EXE" relocate-file "%%F" "%SOURCE%" "%DEST%"
+  if errorlevel 1 (echo Path preparation failed: relocate-file "%%F" 1>&2& set "FAILED=1")
 )
 if defined FAILED exit /b 1
 if "%~4"=="95" (
-  "%ROOT%\assets\release\PIF.EXE" replace-root "%DEST%\PATCH\WIN.PIF" --from "%SOURCE%" --to "%DEST%"
-  if errorlevel 1 set "FAILED=1"
+  "%ROOT%\assets\release\WINPATH.EXE" relocate-file "%DEST%\PATCH\WIN.PIF" "%SOURCE%" "%DEST%"
+  if errorlevel 1 (echo Path preparation failed: relocate-file "%DEST%\PATCH\WIN.PIF" 1>&2& set "FAILED=1")
 )
 if defined FAILED exit /b 1
 for %%F in ("%DEST%\*.GRP") do if exist "%%F" if not defined FAILED (
-  "%ROOT%\assets\release\GRP.EXE" replace-root "%%F" --root "%DEST%"
-  if errorlevel 1 set "FAILED=1"
+  "%ROOT%\assets\release\WINPATH.EXE" relocate-file "%%F" "%SOURCE%" "%DEST%"
+  if errorlevel 1 (echo Path preparation failed: relocate-file "%%F" 1>&2& set "FAILED=1")
 )
 if defined FAILED exit /b 1
 exit /b 0

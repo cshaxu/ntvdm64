@@ -1,7 +1,9 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 set "TARGET=%~1"
-if not defined TARGET set /p "TARGET=Target installed Windows 95 directory: "
+if not defined TARGET set /p "TARGET=Target Windows 95 directory: "
 if not defined TARGET exit /b 64
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "%~dp0Apply-Win95Path.ps1" -WindowsRoot "%TARGET%"
+for %%I in ("%~dp0..\..\assets\release") do set "RELEASE=%%~fI"
+if not exist "%RELEASE%\WINPATH.EXE" (echo Missing WINPATH.EXE.& exit /b 3)
+"%RELEASE%\WINPATH.EXE" apply 95 "%TARGET%"
 exit /b %errorlevel%

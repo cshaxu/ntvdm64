@@ -29,7 +29,7 @@ try {
 if($LASTEXITCODE){throw 'Owned guest installation copy failed'}
 $installedRoot=$source
 if(Test-Path -LiteralPath "$dest/PROGMAN.INI") {
-    $discovery=& "$repo/assets/release/PATH31.EXE" --discover-root $dest
+    $discovery=& "$repo/assets/release/WINPATH.EXE" discover 31 $dest
     if($LASTEXITCODE){throw 'Cannot establish copied Program Manager root'}
     $discovery|Set-Content "$task/installed-root.txt"
     $roots=@($discovery|Where-Object {$_ -like 'OLD_ROOT=*'})

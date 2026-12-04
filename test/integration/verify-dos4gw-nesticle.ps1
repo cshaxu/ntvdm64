@@ -59,7 +59,7 @@ try {
             $text=$text.Replace($FixtureRoot,$stage,[StringComparison]::OrdinalIgnoreCase)
             [IO.File]::WriteAllBytes($destination,[Text.Encoding]::Latin1.GetBytes($text))
         }
-        & $pifTool replace-root $target --from $FixtureRoot --to $stage
+        & "$repo/assets/release/WINPATH.EXE" relocate-file $target $FixtureRoot $stage
         if($LASTEXITCODE) { throw 'Cannot relocate isolated PIF' }
         & $pifTool update $target --config (Join-Path $stage 'CONFIG.NT') --autoexec (Join-Path $stage 'AUTOEXEC.NT')
         if($LASTEXITCODE) { throw 'Cannot bind isolated PIF configuration' }
