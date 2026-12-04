@@ -1,0 +1,29 @@
+{
+  "baseline": "28b03e73a",
+  "method": "read-only selected-source dependency review, not executed guest equivalence test",
+  "sources": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "sha256": "710c3b2dfffcaaf7b8d8b21f11e3d27ca8e878187704363a5bcc82f6b193ec70"
+    },
+    {
+      "path": "src/compat/physical_mapping.c",
+      "sha256": "20f9f5f280de8f9a0962aea85c706fa3c5514f77c6180a4945d8c45ce7d8b66a"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "sha256": "1e55acd5714c011a6965c7959a345ade140e595cc95fc206210af52a9db5294d"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/gfx_updt.c",
+      "sha256": "7c3c92c0fcc01472f812c6fd12fdc09966e97a5e7131e7faad438cebbcca0c59"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/vga_mode.c",
+      "sha256": "0cb8a9a7bb56cbf747a7507b13234cb9f374dbeb3dac9b2cc2fbe38bd27e6bed"
+    }
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "new_runtime_measurement": null
+}

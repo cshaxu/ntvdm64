@@ -1,0 +1,29 @@
+# Scalar access and display application admission
+
+## Inputs and method
+
+Read-only review at28b03e73a; [selected source hashes](scalar-display-review.json). This record resolves what can safely be combined and what still needs a candidate contract. It is not a new runtime benchmark or proof of complete display equivalence. The cumulative Full run uses frozen publication inputs and remains separate.
+
+## A-03: scalar address work
+
+ccpusas4.c:phyR (lines522–587) first applies SasWrapMask, checks physical bounds and classifies the memory type. Dangerous spans recurse bytewise; video dispatches the width-specific callback; inaccessible memory returns its sentinel. The RAM/ROM/default branch reads bytes in descending address order through c_GetPhyAdd. write_word (1211–1223) writes high then low through two separate c_GetPhyAdd calls. c_GetPhyAdd (1316–1334) performs one translate and one resolve, then falls back to Start_of_M_area plus translated address.
+
+Thus an ordinary word read plus word write performs four c_GetPhyAdd calls, four translate calls and four resolve calls: four query pairs, not four individual API calls. A qualifying span candidate could use two query pairs for the read/write combination, leaving byte access order intact. For10000000 such combinations this means40000000→20000000 query pairs, or80000000→40000000 individual mapping calls. The old160.8ms budget multiplies20000000 saved pairs by the historical8.041ns/pair; it is a gross sensitivity calculation, not candidate timing, and must be recalculated after committed mapping changes and extra guards.
+
+The current adaptation alias interfaces accept page-aligned ranges only (page_span), translate exactly once, and remap slots are indexed per4096-byte page. Consequently a same-original-page span has one alias winner and contiguous translated offsets under a stable mapping. This supports a bounded fast-path design; it does not establish safety across mapping mutation, a page boundary, host backing retirement, MMIO or a callback. Retain the current type/bounds/A20 decisions and descending byte accesses; do not replace them with an unchecked native word access or retain a pointer across callbacks. Cross-page spans fall back. No per-byte cache or duplicate mapping authority is needed.
+
+Disposition: conditional mirror candidate, not implemented in the adaptation-first batch. A B-only helper cannot remove the existing four mirror-side calls without changing their callers. Admission requires an exact per-point patch, range/alias/remap/owner/boundary differential tests, actual selected read/write contracts and approval. Do not force a cache into B just to claim zero mirror delta. The candidate remains O(B) byte work and O(1) temporary space, with extra constant guards; no persistent allocation is proposed. Real eligible RMW count and net timing remain unmeasured.
+
+## S-05 / D-02 / A-05: invalidation is more than dimensions
+
+nt_graph.c:1064–1070 counts down mode_change_now, applies choose_display_mode, then clears mode_change_required. Its comment explains why pending remains set during application: mouse flush must not use incomplete mode state. The alternative branch starts debounce and calls DelayMouseEvents. ega_tick_delay has only three textual references (declaration631, reset881, store1111); it is not the active mode_change_now countdown. Removing that dead variable creates mirror differences and is not admitted merely as an adaptation cleanup.
+
+gfx_updt.c:758–770 flag_mode_change_required sets pending, replaces five mark callbacks with simple_update and both scroll callbacks with dummy_scroll: seven callback assignments. reset_paint_routines:786–793 sets pending and replaces calc_update plus both scroll callbacks. Therefore a dimensions-only cache can skip necessary restoration even when the resulting width and height are unchanged. This is a source counterexample to the cache predicate, not a measured user-visible failure.
+
+choose_vga_display_mode:474–587 derives stride from chain4/256-colour/seq-chain4/chained organization, wrapping from screen start/length and chain organization (V7 sequential modes skip that assignment), split state,200-scanline state and mode selection. It then sets plane pointers, update routines, host paint routines and full-refresh state. Plane enablement and character/pixel geometry are additional inputs in these callees. Width/height equality is insufficient. The restoration and refresh effects must be accounted for separately from computing a configuration description.
+
+Disposition: retain C ownership of register interpretation, callback application and debounce. B publication owns capture delivery and dirty wake coalescing; the independently committed9c82862ab addresses that boundary without duplicating VGA state. Do not add generation fields without a reachable reentrant invalidation trace. Current source inspection does not prove such reentry. Do not claim Q removable applications from M observed applications: equality and restoration work have not been measured. Complete descriptor/oracle and actual pending/apply/flush contract coverage remain required before A-05 approval. This is not closure of all S-05 tests.
+
+## Accounting and remaining work
+
+This review changes no production code, allocations, query counts, complexity, storage or mirror points. New measured performance benefit0; no timing sample was taken. Seven invalidation callback assignments and four mapping query pairs are source-derived counts, not dynamic telemetry. Existing publisher measurements and mapping measurements remain their own evidence and must not be added to a hypothetical scalar/display gain. Next independent work is completion of the cumulative Full receipt and actual display contract coverage; unapproved scalar/event mirror candidates do not block those steps.
