@@ -2,40 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T488 S1** — preserved guest I/O candidate reconciliation.
-Owner correction/admission:2026-12-03. Ordinary Mode; one active packet.
-The preceding WOW performance admission was erroneous and is superseded;
-T487 owner acceptance is final and is not reopened. No product change occurred
-under that erroneous admission. [Corrected brief](../etc/evidence/t488-s1/admission.md).
-
-S1 compares the ten frozen candidate files against current code and intervening
-deliveries in DIR path order. Classify integrated, superseded, rejected with
-reason, or demonstrated outstanding work. Repair only proven remaining gaps,
-never replay the patch wholesale. Preserve original guest and existing owners.
-
-Progress:10/10 final source dispositions complete; no demonstrated candidate gap. Current x86/x64 notification fixtures pass. [Reconciliation](../etc/evidence/t488-s1/reconciliation.md) records current owners and limits. Owner directs read-only verification; no production repair is warranted.
-No product changes. Latest unchanged product Full remains T48733/33.
+**Active: M0 T489 S1** — retained runtime issue reconciliation and repair.
+Owner admission2026-12-03; Ordinary Mode. T488 S1/T488 are owner-closed after
+10/10 reconciliation with no source gap. [Closure](../history/m0-t488-closure.md).
+[New brief](../etc/evidence/t489-s1/admission.md) defines the five bounded items.
+Progress:0/5 current dispositions;0 production files changed. Historical bug
+reports are not yet verified against the current package. No product change or
+new runtime test is part of admission; unchanged T487 Full33/33 is retained.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
-| Candidate Proposal | [Preserved guest I/O reconciliation](../proposals/proposal-preserved-guest-io-candidate-review-001.md) |
-| Identifier Mode | Numeric M0 T488 S1; Ordinary Mode; P2 corrected admission. |
-| Admission And Approval | Owner corrects duplicate WOW admission and explicitly starts guest I/O reconciliation. |
-| Objective | Disposition all ten archived files, recover useful missing contracts/tests, repair only current demonstrated defects. |
-| Non-goals | No reopened WOW optimization, wholesale old patch replay, new provider/polling/state owner, or original guest changes. |
-| Reference Baseline | Current main008140227; frozen candidate cedebcab55ec1da1b15557454985da78dca7ccf8; T481 intervening delivery and current XP architecture. |
-| Files And ABI Surface | Addon ntvdm64.asm; VM executor, I/O, wake, notification headers/bodies and their modern compat providers; notification and unread-input tests. |
-| Applicable Rules | EXECUTION, architecture, coding, source policy, document governance and mirror-delta rules. |
-| Verification | Hash archived patch/evidence; trace current producer/consumer contracts; targeted input/order/VM isolation/cancellation/teardown tests for accepted changes. Production changes follow delivery/Full cadence. |
-| Expected Markers | Explicit disposition for10/10 files; ordered input, correct generation/VM ownership, no duplication/loss, correct retirement on applicable tested paths. |
-| Asset Needs | Preserved source/evidence archive, current published package and independent test probes; no historical runtime reuse. |
-| Reporting Requirements | Per-file old/current owner, disposition and evidence; audited/total counts, actual changes, mirror deltas and validation status. |
-| Stop Conditions | Unproved lifetime/order contract, conflicting edits or unapproved large mirror increment; investigate before applying. |
-| Exit Criteria | All10 files have justified dispositions; useful missing coverage/repairs delivered; frozen candidate explicitly retired or retained; no unexplained acceptance gap hidden. |
-| Original Owner Request | Fix queue and start preserved guest I/O candidate reconciliation; provide task brief. |
-| Similar-Issue Sweep | Corresponding input return, nested chains, VM reuse, cancellation and teardown consumers within the admitted candidate. |
+| Candidate Proposal | [Retained runtime issues](../proposals/proposal-retained-runtime-bug-governance-001.md) |
+| Identifier Mode | Numeric M0 T489 S1; Ordinary Mode; P1 admission. |
+| Admission And Approval | Owner2026-12-03 closes T488 and requests the next queued task. |
+| Objective | Establish current status of five retained issues and repair demonstrated project defects within existing owners. |
+| Non-goals | No reopening WOW or guest I/O acceptance, unrelated TODO expansion, guest patch/rebuild or silent environment changes. |
+| Reference Baseline | main e2dcaa71e; current XP source/guest identities; accepted package BAB976BD-60C6-4DEA-B309-CCA6B2F07700 and original negative/control evidence. |
+| Files And ABI Surface | Shell native boundary, sevid019 copy path, DOS date conversion, DOS4GW environment and COMMAND initialization; concrete source edits require current attribution. |
+| Applicable Rules | EXECUTION, source policy, architecture, coding, mirror-delta and documentation rules. |
+| Verification | Item-specific current reproducer/control; preserve failures and identities; production build/publication/targeted/Full cadence as applicable. |
+| Expected Markers | Explicit five-row status with current observations, attribution, repair or admitted boundary; no false pass from timeout or non-reproduction. |
+| Asset Needs | Existing archived evidence, approved guest archive and current isolated runtime/observers; no new original guest material. |
+| Reporting Requirements | Per-item evidence/current provider/results; completed/5; distinguish historical from current; report mirror delta and delivery identity if changed. |
+| Stop Conditions | Unproved source ownership, unsupported guest remedy, new conflicting edits or unapproved large mirror increment; investigate or seek the specific required decision. |
+| Exit Criteria | Five justified dispositions with actual controls; demonstrated project repairs verified/delivered or explicit bounded guest disposition; no hidden remaining failures. |
+| Original Owner Request | Close verified T488 and admit the next queued task. |
+| Similar-Issue Sweep | Directly associated call/return, copy boundaries and environment/date consumers only; do not absorb unrelated defects. |
 
 ## Latest Delivery
 
@@ -88,6 +82,8 @@ Git range. The source worktree/branch and unrelated symbol research remain.
 
 ## Recent M0 Closures
 
+- [T488](../history/m0-t488-closure.md):10/10 preserved guest I/O reconciliation; no missing changes.
+
 - [T487](../history/m0-t487-closure.md): complete A15 takeover and acceptance.
 - [T486](../history/m0-t486-closure.md): A01–A14 integration and acceptance.
 - [T485](../history/m0-t485-closure.md): XP migration and final reconciliation.
@@ -98,4 +94,4 @@ Git range. The source worktree/branch and unrelated symbol research remain.
 
 The product is committed/pushed. This documentation-only closure records its
 verified package and evidence; no additional product change or repeated Full.
-WOW performance is owner-closed under T487. T488 now owns only guest I/O candidate reconciliation.
+WOW performance is owner-closed under T487. T488 is owner-closed; T489 now owns retained runtime issue reconciliation.

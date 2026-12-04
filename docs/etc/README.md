@@ -3163,3 +3163,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T488 corrected guest I/O reconciliation admission](evidence/t488-s1/admission.md).
 
 - [T488 read-only guest I/O reconciliation](evidence/t488-s1/reconciliation.md).
+
+- [T489 retained runtime issue admission](evidence/t489-s1/admission.md).

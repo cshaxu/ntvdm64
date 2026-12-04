@@ -4,8 +4,7 @@
 
 On 2026-12-03 the owner directed the five defects below to a separate bug
 governance candidate at the end of Queue. Evidence is relocated into docs.
-This is queued investigation and repair planning, not an active packet or a
-claim that any defect has been fixed.
+Owner update2026-12-03 admits T489 S1 through CURRENT. No issue is claimed currently reproduced or fixed by admission.
 
 ## Required procedure
 

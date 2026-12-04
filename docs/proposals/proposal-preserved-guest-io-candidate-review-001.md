@@ -38,3 +38,7 @@ by this planning record. Closure requires a disposition for all ten candidate
 files, evidence for any actual repair, and an explicit decision to retire or
 retain the frozen candidate. An already integrated candidate may close through
 documented reconciliation without implementing it a second time.
+
+## Final disposition
+
+Owner accepted the10/10 reconciliation and closed T488 on2026-12-03. No missing candidate change was found; preserve the archive as historical evidence only. See [closure](../history/m0-t488-closure.md). This is not pending work.
