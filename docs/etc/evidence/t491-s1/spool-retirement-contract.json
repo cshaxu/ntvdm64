@@ -1,0 +1,104 @@
+{
+  "applied": false,
+  "original_blob": "b1fe86fffaa8c60a42b547c48a8b2a8fe4b51c1e",
+  "original_function_equal_current": {
+    "parent": true,
+    "child": true
+  },
+  "sha256": {
+    "original": "1eadd7324763bec4411e4633def7e3347160439608adbfc94f70e7612ba1198a",
+    "current": "3b2e2d476eca1c729b19696930dbad547238f8956fb2d3e417ca16346d9ed222",
+    "candidate": "c94a11c0580540d1437cb40d94a9cb0e71bca636c13c0994b695411af6bc0cec"
+  },
+  "current_to_candidate": {
+    "added": 12,
+    "deleted": 10
+  },
+  "original_to_current": {
+    "added": 6,
+    "deleted": 0
+  },
+  "original_to_candidate": {
+    "added": 18,
+    "deleted": 10
+  },
+  "repeated": {
+    "controlled_schedules_per_variant": 25,
+    "timing_is_performance_evidence": false,
+    "concurrent_full": true,
+    "runs": [
+      {
+        "variant": "contract",
+        "exit": 0,
+        "pair": 1,
+        "process_ms": 96.4172
+      },
+      {
+        "variant": "candidate",
+        "exit": 0,
+        "pair": 1,
+        "process_ms": 29.4556
+      },
+      {
+        "variant": "candidate",
+        "exit": 0,
+        "pair": 2,
+        "process_ms": 23.5241
+      },
+      {
+        "variant": "contract",
+        "exit": 0,
+        "pair": 2,
+        "process_ms": 24.7347
+      },
+      {
+        "variant": "contract",
+        "exit": 0,
+        "pair": 3,
+        "process_ms": 23.0598
+      },
+      {
+        "variant": "candidate",
+        "exit": 0,
+        "pair": 3,
+        "process_ms": 39.8525
+      },
+      {
+        "variant": "candidate",
+        "exit": 0,
+        "pair": 4,
+        "process_ms": 24.4031
+      },
+      {
+        "variant": "contract",
+        "exit": 0,
+        "pair": 4,
+        "process_ms": 26.3446
+      },
+      {
+        "variant": "contract",
+        "exit": 0,
+        "pair": 5,
+        "process_ms": 29.3885
+      },
+      {
+        "variant": "candidate",
+        "exit": 0,
+        "pair": 5,
+        "process_ms": 25.53
+      }
+    ]
+  },
+  "timing_summary": {
+    "contract": {
+      "median_process_ms": 26.3446,
+      "min_process_ms": 23.0598,
+      "max_process_ms": 96.4172
+    },
+    "candidate": {
+      "median_process_ms": 25.53,
+      "min_process_ms": 23.5241,
+      "max_process_ms": 39.8525
+    }
+  }
+}
