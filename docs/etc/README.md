@@ -3161,3 +3161,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T487 test-tool relocation audit](evidence/t487-s2/review.md).
 
 - [T488 corrected guest I/O reconciliation admission](evidence/t488-s1/admission.md).
+
+- [T488 read-only guest I/O reconciliation](evidence/t488-s1/reconciliation.md).

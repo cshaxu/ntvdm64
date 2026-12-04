@@ -3,46 +3,46 @@
   "files": [
     {
       "historical_path": "src/addon/ntvdm64-386/ntvdm64.asm",
-      "status": "pending semantic comparison"
+      "status": "covered by current implementation; see DIR-order reconciliation table"
     },
     {
       "historical_path": "src/ntvdm-exe/softpc/include/mvdm_vm_executor.h",
-      "status": "pending semantic comparison"
+      "status": "covered by current implementation; see DIR-order reconciliation table"
     },
     {
       "historical_path": "src/ntvdm-exe/softpc/include/mvdm_vm_io.h",
-      "status": "pending semantic comparison"
+      "status": "covered by current implementation; see DIR-order reconciliation table"
     },
     {
       "historical_path": "src/ntvdm-exe/softpc/include/mvdm_vm_wake.h",
-      "status": "pending semantic comparison"
+      "status": "covered by current implementation; see DIR-order reconciliation table"
     },
     {
       "historical_path": "src/ntvdm-exe/softpc/mvdm_vm_executor.c",
-      "status": "pending semantic comparison"
+      "status": "covered by current implementation; see DIR-order reconciliation table"
     },
     {
       "historical_path": "src/ntvdm-exe/softpc/mvdm_vm_io.c",
-      "status": "pending semantic comparison"
+      "status": "covered by current implementation; see DIR-order reconciliation table"
     },
     {
       "historical_path": "src/ntvdm-exe/softpc/mvdm_vm_notification.c",
-      "status": "pending semantic comparison"
+      "status": "covered by current implementation; see DIR-order reconciliation table"
     },
     {
       "historical_path": "src/ntvdm-exe/softpc/mvdm_vm_wake.c",
-      "status": "pending semantic comparison"
+      "status": "covered by current implementation; see DIR-order reconciliation table"
     },
     {
       "historical_path": "test/ntvdm-exe/softpc/mvdm_vm_notification_test.c",
-      "status": "pending semantic comparison"
+      "status": "covered by current implementation; see DIR-order reconciliation table"
     },
     {
       "historical_path": "tests/observation/win31_vm_unread_input_child.c",
-      "status": "pending semantic comparison"
+      "status": "covered by current implementation; see DIR-order reconciliation table"
     }
   ],
-  "completed": 0,
+  "completed": 10,
   "evidence": [
     {
       "match": true,

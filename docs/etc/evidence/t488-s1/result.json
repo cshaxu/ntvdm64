@@ -1,0 +1,58 @@
+{
+  "mode": "read-only source audit and existing targeted fixture execution",
+  "full_rerun": false,
+  "archive_disposition": "historical evidence only; do not replay",
+  "historical_delivery": "a7024b666",
+  "tests": {
+    "x86": "build/t488/reconciliation/x86-test.log",
+    "x64": "build/t488/reconciliation/x64-test.log",
+    "exit": 0
+  },
+  "inputs": [
+    {
+      "sha256": "B8B37812839D0652A1D87709315D76459F05FAE860779A0A99F20911FBA22643",
+      "path": "src/addon/ntvdm64-386/ntvdm64.asm"
+    },
+    {
+      "sha256": "826FE5DC55FC9F307E97484153B1DBA81676D1923BAFCBAA946B2BAE6EA03584",
+      "path": "src/ntvdm-exe/softpc/mvdm_vm_executor.c"
+    },
+    {
+      "sha256": "4274AD9AD1D4161DFF4355E9889F3A17E187DAB896D45BFB3BC4A9BF97F57380",
+      "path": "src/compat/mvdm_vm_guest_io.c"
+    },
+    {
+      "sha256": "FD49E6F8ABB1A41351EA74B07D66E031037428DE10A203563465DB14B53B4E4E",
+      "path": "src/compat/mvdm_vm_input.c"
+    },
+    {
+      "sha256": "9166FFEEEFB4C7F7244D8F6D6F9BB07682ADD0890B637DA37E5F850E6C6DF0A3",
+      "path": "src/compat/mvdm_vm_input_bop.c"
+    },
+    {
+      "sha256": "16829BCD7B99A588B02443CDAA13CA59D5179B37525316F00FC55AD3BDFF30BB",
+      "path": "src/compat/mvdm_vm_bridge.c"
+    },
+    {
+      "sha256": "E55FD2BE8F13EC48EA6EBBE4D471A74F3F56681A738F1EF9FC262163F80AD473",
+      "path": "src/compat/mvdm_vm_wake.c"
+    },
+    {
+      "sha256": "2F58D9DB88A38F2BF28006693CA86AEA2D919AB10CD92BACD889B92687AC2701",
+      "path": "test/ntvdm-exe/softpc/mvdm_vm_notification_test.c"
+    },
+    {
+      "sha256": "5EB12005F9FE05627F9489EC2C2FBF33DD6215DC088FDDEC349AD5642223416A",
+      "path": "test/observation/win31_vm_unread_input_child.c"
+    },
+    {
+      "sha256": "F33230457233E01CAD013F26D4A339509A655FC6A3451CA4F4EEB5CAEC3BB161",
+      "path": "test/integration/ntvdm64-386/verify-win31-identity.ps1"
+    }
+  ],
+  "total": 10,
+  "reviewed": 10,
+  "guest_rerun": false,
+  "demonstrated_gaps": 0,
+  "production_changes": 0
+}
