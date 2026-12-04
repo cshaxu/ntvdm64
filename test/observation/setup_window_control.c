@@ -3,6 +3,15 @@
 #define main setup_observer_original_main
 #include "console_startup_observer.c"
 #undef main
+static BOOL CALLBACK report_owned_window(HWND window,LPARAM owner)
+{
+    DWORD pid=0;char title[256],kind[128];
+    GetWindowThreadProcessId(window,&pid);
+    if(pid!=(DWORD)owner)return TRUE;
+    GetClassNameA(window,kind,sizeof(kind));GetWindowTextA(window,title,sizeof(title));
+    printf("window=%p visible=%d class=%s title=%s\n",window,IsWindowVisible(window),kind,title);
+    return TRUE;
+}
 int main(int argc,char **argv)
 {
     DWORD pid,length=MAX_PATH;HANDLE process,threads;THREADENTRY32 row={sizeof(row)};
@@ -12,6 +21,19 @@ int main(int argc,char **argv)
     process=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,pid);
     if(!process || !QueryFullProcessImageNameA(process,0,image,&length) ||
        _stricmp(image,argv[2]) || WaitForSingleObject(process,0)!=WAIT_TIMEOUT)return 65;
+    if(!strcmp(argv[4],"console-escape")){
+        HANDLE input;DWORD written=0;BOOL ok;
+        FreeConsole();
+        if(!AttachConsole(pid))return 75;
+        input=CreateFileA("CONIN$",GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
+        if(input==INVALID_HANDLE_VALUE)return 76;
+        keys[0].EventType=KEY_EVENT;keys[0].Event.KeyEvent.bKeyDown=TRUE;
+        keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode=VK_ESCAPE;
+        keys[0].Event.KeyEvent.wVirtualScanCode=1;keys[0].Event.KeyEvent.uChar.AsciiChar=27;
+        keys[1]=keys[0];keys[1].Event.KeyEvent.bKeyDown=FALSE;
+        ok=WriteConsoleInputA(input,keys,2,&written) && written==2;
+        CloseHandle(input);FreeConsole();return ok?0:70;
+    }
     if(!strcmp(argv[4],"console")){
         HANDLE output;
         FreeConsole();
@@ -41,18 +63,20 @@ int main(int argc,char **argv)
     }while(Thread32Next(threads,&row));
     CloseHandle(threads);
     if(!found)return 67;
+    if(!strcmp(argv[4],"windows")){EnumWindows(report_owned_window,(LPARAM)pid);return 0;}
     if(!strcmp(argv[4],"ignore") || !strcmp(argv[4],"dialog")){
         HWND dialog=NULL;DWORD owner=0;DWORD_PTR result=0;
         EnumWindows(find_dos_error_panel,(LPARAM)&dialog);
         if(!dialog)return 72;
         GetWindowThreadProcessId(dialog,&owner);
-        if(owner!=pid || !IsWindowVisible(GetDlgItem(dialog,102)))return 73;
         printf("ignore-dialog=%p owner=%lu\n",dialog,owner);
+        if(owner!=pid)return 73;
         { HWND child;char text[1024];
           for(child=GetWindow(dialog,GW_CHILD);child;child=GetWindow(child,GW_HWNDNEXT))
             if(GetWindowTextA(child,text,sizeof(text)))printf("control=%d text=%s\n",GetDlgCtrlID(child),text);
         }
         if(!strcmp(argv[4],"dialog"))return 0;
+        if(!IsWindowVisible(GetDlgItem(dialog,102)))return 73;
         return SendMessageTimeoutW(GetDlgItem(dialog,102),BM_CLICK,0,0,SMTO_ABORTIFHUNG,3000,&result)?0:74;
     }
     scripted_window_frontend=pid;scripted_target_process=process;
@@ -96,15 +120,18 @@ int main(int argc,char **argv)
     else if(!strcmp(argv[4],"tab"))key=VK_TAB;
     else if(!strcmp(argv[4],"space"))key=VK_SPACE;
     else if(!strcmp(argv[4],"home"))key=VK_HOME;
+    else if(!strcmp(argv[4],"down"))key=VK_DOWN;
+    else if(!strcmp(argv[4],"up"))key=VK_UP;
     else if(!strcmp(argv[4],"shiftend"))key=VK_END;
     else if(!strcmp(argv[4],"escape"))key=VK_ESCAPE;
     else if(!strcmp(argv[4],"altf4"))key=VK_F4;
+    else if(strlen(argv[4])==4 && !strncmp(argv[4],"alt",3) && argv[4][3]>='A' && argv[4][3]<='Z')key=(WORD)argv[4][3];
     else if(strlen(argv[4])==1 && argv[4][0]>='A' && argv[4][0]<='Z')key=(WORD)argv[4][0];
     else return 69;
     keys[0].EventType=KEY_EVENT;keys[0].Event.KeyEvent.bKeyDown=TRUE;
     keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode=key;
     keys[0].Event.KeyEvent.wVirtualScanCode=(WORD)MapVirtualKeyW(key,MAPVK_VK_TO_VSC);
-    keys[0].Event.KeyEvent.dwControlKeyState=NUMLOCK_ON|(!strcmp(argv[4],"shiftend")?SHIFT_PRESSED:0)|(!strcmp(argv[4],"altf4")?LEFT_ALT_PRESSED:0);
+    keys[0].Event.KeyEvent.dwControlKeyState=NUMLOCK_ON|(!strcmp(argv[4],"shiftend")?SHIFT_PRESSED:0)|(!strncmp(argv[4],"alt",3)?LEFT_ALT_PRESSED:0)|((key==VK_DOWN || key==VK_UP)?ENHANCED_KEY:0);
     keys[1]=keys[0];keys[1].Event.KeyEvent.bKeyDown=FALSE;
     if(!write_window_key_records(keys,2))return 70;
     Sleep(1000);

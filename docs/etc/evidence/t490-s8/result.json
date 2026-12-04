@@ -124,7 +124,7 @@
     "No arbitrary Win95 media/BIOS reboot/normal guest shutdown claim",
     "Other session Win31 performance documents excluded"
   ],
-  "deliveryState": "S8 complete: final addon build, dual publication, targeted tests; committed and pushed by containing delivery",
+  "deliveryState": "P1 delivered; actual final-package installation and relaunch passed in P2; see p2-result.json",
   "priorCandidate": {
     "media": {
       "passed": true,

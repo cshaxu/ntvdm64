@@ -1,5 +1,5 @@
-param([string]$SetupQualifyingWindows,[string]$SetupVdd,[string]$SetupAddon,[ValidateRange(30000,3600000)][int]$SetupTimeoutMs=30000,[switch]$SetupSkipScan,[switch]$SetupContinue,[switch]$SetupForceDos,[string]$SetupMedia,[switch]$NoMapping,[string]$SystemTransferProgram,[string]$SystemTransferSource,[Parameter(Mandatory)][string]$PackageRoot,[string]$SubstReleaseGate,
-      [switch]$SkipBuild,[switch]$FreshPackageIdentity,[switch]$InvalidTarget,[switch]$RequireBootCleanup,[switch]$CancelOnReady,[switch]$ForceKill,
+param([string]$SetupPayload,[string]$SetupQualifyingWindows,[string]$SetupVdd,[string]$SetupAddon,[ValidateRange(30000,3600000)][int]$SetupTimeoutMs=30000,[switch]$SetupSkipScan,[switch]$SetupContinue,[switch]$SetupForceDos,[string]$SetupMedia,[switch]$NoMapping,[string]$SystemTransferProgram,[string]$SystemTransferSource,[Parameter(Mandatory)][string]$PackageRoot,[string]$SubstReleaseGate,
+      [switch]$SkipBuild,[switch]$FreshPackageIdentity,[switch]$InvalidTarget,[switch]$RequireBootCleanup,[switch]$CancelOnReady,[switch]$ForceKill,[switch]$RetainSetup,
       [switch]$MapRuntimeDrive,[switch]$MirrorRuntimeFiles,[switch]$IsolateRawDisks,[switch]$RuntimeCommandOnly,[switch]$ExpectRuntimeDriveRejection,
       [switch]$NativeLaunchHostPathControl,[string]$NativeLaunchSnapshotMap,[switch]$NativeLaunchCheck,[switch]$OpenCreateOnly,[switch]$PackageTemp,[switch]$LfnPathCheck,[switch]$LfnFileCheck,[switch]$AddedDriveCheck,[switch]$SubstCheck,[switch]$PifSearchCheck,[switch]$InvalidSearchItem)
 $ErrorActionPreference='Stop'
@@ -15,6 +15,8 @@ $build.WaitForExit()
 if($build.ExitCode){throw 'Guest probe assembly failed'}
 }
 if(($SetupSkipScan -or $SetupContinue -or $SetupForceDos) -and !$SetupMedia){throw 'Setup options require Setup media'}
+if($SetupPayload -and (!$SetupMedia -or $SetupVdd -or $SetupAddon -or $SetupForceDos)){throw 'Package Setup requires media and owns its addon/ForceDOS profile'}
+if($RetainSetup -and !$SetupMedia){throw 'Retaining installation files requires an isolated Setup case'}
 if($SetupMedia -and (!$IsolateRawDisks -or $SystemTransferProgram)){throw 'Setup requires all-letter isolation and its own observer'}
 if($SetupAddon -and !$SetupMedia){throw 'Setup addon requires isolated Setup case'}
 if($SystemTransferSource -and !$SystemTransferProgram){throw 'System source requires system-transfer observer'}
@@ -40,7 +42,7 @@ $probe=if($SetupMedia){'DRVSETUP.COM'}elseif($SystemTransferProgram){'DRVSYS.COM
 $expected=if($OpenCreateOnly){"DOS-OPEN-CREATE-OK`r`n"}else{"DOS-MAP-OK`r`n"}
 $attachment=@{TestFiles=@("$repo/build/private-drives/$probe")}
 if($CancelOnReady){$attachment=@{TestFiles=@("$repo/build/.ninja/msvc-x64-release/monitor/monitor-rpc-test.exe");BindTestIdentity=$true}}
-$stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity:$FreshPackageIdentity @attachment
+$stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity:($FreshPackageIdentity -or [bool]$SetupPayload) @attachment
 $scope=New-IsolatedPackageScope $stage
 $child=$null
 $watcher=$null
@@ -48,8 +50,7 @@ $priorPath=$env:PATH
 $priorDesktop=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
 $priorTemp=$env:TEMP
 $priorTmp=$env:TMP
-$priorFatRoot=$env:NTVDM_TEST_FAT_VOLUMES
-$priorFatLog=$env:NTVDM_TEST_FAT_LOG
+$priorFatRoot=$env:NTVDM_FAT_CONFIG
 try {
     if($CancelOnReady){
         & "$PSScriptRoot/prepare-cancel.cmd" $stage (Resolve-Path "$repo/build/private-drives/$probe").Path
@@ -114,9 +115,8 @@ try {
         if(!$SetupAddon -or !$IsolateRawDisks){throw 'VDD requires isolated addon case'}
         Copy-Item -LiteralPath $SetupVdd -Destination "$stage/system32/FATADD.DLL"
         Copy-Item -LiteralPath $SetupVdd -Destination "$out/FATADD.DLL"
-        [IO.File]::WriteAllText("$out/fat-volumes.ini","[Volumes]`r`nC=$drive`r`n",[Text.Encoding]::Unicode)
-        $env:NTVDM_TEST_FAT_VOLUMES="$out/fat-volumes.ini"
-        $env:NTVDM_TEST_FAT_LOG="$out/fat-vdd.log"
+        [IO.File]::WriteAllText("$out/fat-volumes.ini","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$drive`r`n",[Text.Encoding]::Unicode)
+        $env:NTVDM_FAT_CONFIG="$out/fat-volumes.ini"
     }
     if($SetupAddon){
         if([IO.Path]::GetExtension($SetupAddon) -ine '.sys'){throw 'Setup addon must be FATADD.SYS, loaded by CONFIG.NT'}
@@ -151,6 +151,17 @@ try {
         Get-FileHash "$drive/HOST.EXE"|ConvertTo-Json|Set-Content "$out/native-image.json"
     }
     $env:PATH="$stage/system32;$env:SystemRoot/System32"
+    if($SetupPayload){
+        $payload=(Resolve-Path -LiteralPath $SetupPayload).Path
+        [IO.File]::WriteAllText("$out/fat-package.ini","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$drive`r`n",[Text.Encoding]::ASCII)
+        & $env:ComSpec /d /c "call `"$repo/tools/win95-setup/APPLY.CMD`" `"$drive/SETUPIN`" `"$payload`" `"$out/fat-package.ini`"" > "$out/apply.log" 2> "$out/apply.err"
+        if($LASTEXITCODE){throw 'Source package deployment failed'}
+        $scan=if($SetupSkipScan){'--skip-scandisk'}else{''}
+        $sourcePatch="$drive/SETUPIN/PATCH"
+        $env:NTVDM_FAT_CONFIG="$sourcePatch/FATADD.INI"
+        $env:PATH="$sourcePatch;$env:PATH"
+        Get-ChildItem -LiteralPath $sourcePatch -File|Get-FileHash|ConvertTo-Json|Set-Content "$out/source-patch.json"
+    }
     if($PifSearchCheck){
         $prepare=Start-Process $env:ComSpec -ArgumentList ('/d /c test\integration\private-drives\prepare-search-pif.cmd "'+$stage+'"') -WorkingDirectory $repo -WindowStyle Hidden -PassThru -RedirectStandardOutput "$out/pif-prepare.log" -RedirectStandardError "$out/pif-prepare.err"
         @{pid=$prepare.Id;start=$prepare.StartTime;stage=$stage}|ConvertTo-Json|Set-Content "$out/pif-prepare-run.json"
@@ -171,8 +182,12 @@ try {
         $arguments=@("$stage\system32\run16.exe",$stage,$report,'--wait',"$stage/system32/FORCEDOS.EXE","$stage/tests/$probe",'--observation-timeout-ms','30000')
     }
     if($SetupMedia){$arguments[$arguments.IndexOf('--observation-timeout-ms')+1]="$SetupTimeoutMs"}
+    if($SetupPayload){
+        # Exercise the actual product wrapper, including post-install deployment.
+        $arguments=@($env:ComSpec,$stage,$report,'/d','/c',"$sourcePatch/SETUP.CMD",'C:\SETUPIN',$scan,'--observation-timeout-ms',"$SetupTimeoutMs")
+    }
     if($SetupContinue){
-        if(!$SetupForceDos){throw 'Setup continuation requires explicit ForceDOS comparison'}
+        if(!$SetupForceDos -and !$SetupPayload){throw 'Setup continuation requires explicit ForceDOS comparison'}
         $arguments+=@('--observe-console-input-marker','"ESC to continue with Setup"','--observe-console-input-escaped','\e')
         if(!$SetupSkipScan){$arguments+=@('--observe-console-input-next-marker','"To continue, press ENTER. To quit Setup, press ESC."','--observe-console-input-next-escaped','\r')}
     }
@@ -195,7 +210,7 @@ try {
         if($sample.ExitCode){throw 'Native snapshot failed'}
         [IO.File]::WriteAllText("$drive/NATIVE.ACK",'done')
     }
-    if($SetupSkipScan -and !$child.WaitForExit(15000)){
+    if($SetupSkipScan -and (Test-Path "$PackageRoot/system32/ntvdm.exe.map") -and !$child.WaitForExit(15000)){
         $workers=@(Get-CimInstance Win32_Process|Where-Object {$_.ExecutablePath -ieq "$stage\system32\ntvdm.exe"})
         if($workers.Count -eq 1){
             $map=(Resolve-Path "$PackageRoot/system32/ntvdm.exe.map").Path
@@ -254,6 +269,9 @@ try {
     $child.WaitForExit()
     $workerExitObserved=$watcher.WaitForExit(5000)
     $text=Get-Content $report -Raw
+    # An installer may remain on its restart page when observation is stopped.
+    # Release its file handles before collecting the retained installation.
+    if($RetainSetup){Stop-IsolatedPackageScope $scope}
     $guestFile=Test-Path "$drive/RESULT.TXT"
     if($guestFile){Copy-Item "$drive/RESULT.TXT" "$out/guest-result.txt"}
     # Preserve the controlled mapped-folder state before isolated-stage cleanup.
@@ -295,6 +313,12 @@ try {
             ((Get-Content "$out/worker-exit.txt" -Raw) -match '(?m)^worker-exit=00000032\r?$')
     }
     @{setupForceDos=[bool]$SetupForceDos;setupSkipScan=[bool]$SetupSkipScan;setupObserved=[bool]$SetupMedia;systemTransferObserved=[bool]$SystemTransferProgram;rawDisksIsolated=[bool]$IsolateRawDisks;nativeLaunchHostPathControl=[bool]$NativeLaunchHostPathControl;passed=$pass;substIsolationObserved=$substIsolationObserved;packageTemp=[bool]$PackageTemp;openCreateOnly=[bool]$OpenCreateOnly;probe=$probe;pifSearchCheck=[bool]$PifSearchCheck;invalidSearchItem=[bool]$InvalidSearchItem;noMapping=[bool]$NoMapping;invalidTarget=[bool]$InvalidTarget;runtimeDriveMapped=[bool]$MapRuntimeDrive;runtimeDriveRejectionExpected=[bool]$ExpectRuntimeDriveRejection;runtimeFilesMirrored=[bool]$MirrorRuntimeFiles;runtimeCommandOnly=[bool]$RuntimeCommandOnly;workerExitObserved=$workerExitObserved;observerExit=$child.ExitCode;guestFile=$guestFile;end=(Get-Date).ToString('o')}|ConvertTo-Json|Set-Content "$out/result.json"
+    if($SetupPayload){
+        # Installation acceptance is checked against this stopped tree by
+        # verify-setup-stage1; a DOS mapping probe exit is not its contract.
+        Write-Output "Setup observation retained for stage1 verification: $out"
+        return
+    }
     if(!$pass){throw "DOS mapping failed; see $out"}
     if($CancelOnReady){@{beforeScopeCleanup=$true;managedCancel=($cancelObserved -and !$ForceKill);forceKill=[bool]$ForceKill;workerExited=$workerExitObserved;guestCompleted=$guestFile;hostZAbsent=!([IO.Directory]::GetLogicalDrives() -contains 'Z:\')}|ConvertTo-Json|Set-Content "$out/cancel-result.json"}
     Write-Output "PASS DOS mapping test assertions: $out"
@@ -305,9 +329,16 @@ try {
     $env:MVDM_OBSERVER_PRIVATE_DESKTOP=$priorDesktop
     $env:TEMP=$priorTemp
     $env:TMP=$priorTmp
-    $env:NTVDM_TEST_FAT_VOLUMES=$priorFatRoot
-    $env:NTVDM_TEST_FAT_LOG=$priorFatLog
+    $env:NTVDM_FAT_CONFIG=$priorFatRoot
     Stop-IsolatedPackageScope $scope
-    Remove-PhysicalRuntimeStage $stage
+    try {
+        if($RetainSetup -and $drive -and (Test-Path -LiteralPath $drive)) {
+            Copy-Item -LiteralPath $drive -Destination "$out/retained-drivec" -Recurse
+            'Stopped installation state; inspect Setup logs before classifying completion.' |
+                Set-Content "$out/retained-drivec-status.txt" -Encoding UTF8
+        }
+    } finally {
+        Remove-PhysicalRuntimeStage $stage
+    }
     if(!$SubstReleaseGate){$out|Set-Content "$repo/build/private-drives/latest-dos-run.txt"}
 }

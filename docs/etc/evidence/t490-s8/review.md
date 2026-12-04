@@ -135,5 +135,19 @@ and mirrors are unchanged (mirror delta 0 points / 0 lines).
 
 [Final receipt](result.json) retains prior candidate evidence and final hashes.
 Raw logs and extracted inputs remain under build/t490-s8; source media is
-read-only. S8 scope is complete; unrelated performance documentation remains
+read-only. P1 addon delivery is complete; S8 remains open for final-package real installation. Unrelated performance documentation remains
 outside this delivery.
+## P2 reopening: real installation required
+
+The owner rejects S8 closure without actual two-stage installation on the final
+published package. P1 native CAB and script tests remain valid but are not that
+acceptance. CURRENT reopens S8 P2. The admitted harness is selected from neighbor
+d89692b1f, with current package paths and no dependency on its built runtime.
+A fresh isolated package identity, all-letter directory mapping and original
+pwin95 media copy are used. The thirteen input host images match the currently
+published images; the setup payload is extracted from the final published ZIP.
+Do not treat a running observer, successful extraction or historical S5 desktop
+as a passed P2 installation. [P2 actual installation](p2-installation.md) now
+records successful first stage, second stage and ordinary relaunch on the final
+published package, with screenshots and fresh guest witnesses. This completes
+the acceptance missing from P1 and permits S8 closure.

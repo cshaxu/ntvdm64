@@ -2,10 +2,22 @@
 
 ## Current Work
 
-**No active M/T/S packet.** Owner-directed T490 S8 is closed; T490 remains
-open pending the next admission. No next S is admitted by this closure.
+**No active M/T/S packet.**
 
-## S8 Closure Record
+M0 T490 S8 is closed after P2 actual final-package acceptance: original first
+stage and automatic target PATCH deployment, original second-stage WININIT
+and Explorer desktop, and independent ordinary relaunch all passed. Fresh
+Win16 USER witnesses and screenshots accompany the three phase verifiers.
+Owned observation ended after desktop evidence; normal guest shutdown and
+BIOS reboot are not claimed. T490 remains open; no next S is admitted.
+
+[P2 installation acceptance](../etc/evidence/t490-s8/p2-installation.md) and
+[receipt](../etc/evidence/t490-s8/p2-result.json). P1 addon build/publication
+and native tests remain valid for the unchanged package. No host or original
+guest change; mirror delta 0 points / 0 lines. No Full under addon-only rules.
+Unrelated Win31 performance work remains preserved and excluded.
+
+## S8 P1 Delivery (superseded by P2 acceptance)
 
 Unified win95-setup now owns media APPLY/UNAPPLY/SETUP and installed
 INSTALL/REMOVE/WIN; standalone win95-launch is retired and callers updated.
