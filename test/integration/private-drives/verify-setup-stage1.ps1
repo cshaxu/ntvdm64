@@ -25,7 +25,9 @@ if($RequirePreparedTarget){
  if($log -notmatch '(?m)^Restart=Passed\r?$'){throw 'Original Setup did not complete restart preparation'}
  $observer=Get-Content "$case/observer.txt" -Raw
  if($observer -notmatch '(?m)^result=exited\r?$' -or $observer -notmatch '(?m)^exit=0x00000000\r?$'){throw 'Source SETUP.CMD did not complete successfully'}
- if(([IO.File]::ReadAllText("$drive/WINDOWS/PATCH/ROOT.DOS")).Trim() -cne 'C:\WINDOWS'){throw 'Target guest root mismatch'}
+ $expectedRoot='C:\WINDOWS'
+ if(Test-Path "$case/setup-host-drive.txt"){$expectedRoot=(Get-Content "$case/setup-host-drive.txt" -Raw).Trim()+'\WINDOWS'}
+ if(([IO.File]::ReadAllText("$drive/WINDOWS/PATCH/ROOT.DOS")).Trim() -cne $expectedRoot){throw 'Target guest root mismatch'}
  foreach($name in 'WIN.CMD','DRVCFG.CMD','PIF.EXE','INI.EXE','MOUSE.DRV','KRNLEXEC.SYS','compat95.sys','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386','FATADD.SYS','FATADD.DLL'){
   if((Hash "$drive/WINDOWS/PATCH/$name") -ne (Hash "$drive/SETUPIN/PATCH/$name")){throw "Automatic deployment mismatch: $name"}
  }

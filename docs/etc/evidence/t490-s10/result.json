@@ -1,0 +1,76 @@
+{
+  "newTwoStageGuestRun": false,
+  "mirror": {
+    "lines": 0,
+    "points": 0
+  },
+  "publication": [
+    {
+      "Algorithm": "SHA256",
+      "Hash": "99D80C3B0499405F27813A4663E70992A82ADCD8B7AD060B933A8304DFB02B65",
+      "Path": "O:\\repos.hobby\\ntvdm64\\build\\t490-s10\\win95-setup.zip"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "99D80C3B0499405F27813A4663E70992A82ADCD8B7AD060B933A8304DFB02B65",
+      "Path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\win95-setup.zip"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "99D80C3B0499405F27813A4663E70992A82ADCD8B7AD060B933A8304DFB02B65",
+      "Path": "O:\\WINNT\\packages\\win95-setup.zip"
+    }
+  ],
+  "status": "P1 targeted acceptance complete",
+  "fullRun": false,
+  "task": "M0 T490 S10 P1",
+  "baseline": "801c8c135",
+  "tests": {
+    "workflow": {
+      "stage": "O:\\tmp\\s8-945736b6",
+      "scope": "Script-only completion fixture using host paths and an isolated native log volume; no guest installation",
+      "passed": true
+    },
+    "dynamicProfiles": "PASS modes-2; launcher fixture",
+    "commandSafety": "WIN95_LAUNCH_COMMAND_SAFETY_OK",
+    "media": {
+      "passed": true,
+      "sourceUnchanged": true,
+      "badBackupRejected": true,
+      "unchangedCabinets": 26,
+      "changedNames": [
+        "MINI1.CAB",
+        "WIN95_10.CAB",
+        "PRECOPY2.CAB"
+      ],
+      "cabinets": 3,
+      "unrelatedPatchPreserved": true,
+      "badCurrentRejected": true,
+      "files": 45
+    },
+    "profile": {
+      "stage": "O:\\tmp\\s8-9286b366",
+      "scope": "Real PIF generation using automatic host media path; explicit scan option and invalid-option refusal; no guest execution",
+      "passed": true
+    },
+    "launch": {
+      "originals": {
+        "WININIT.EXE": "2BCDD1F8D53383AAC4302EACB4B50A30E41288708B82C6C2A4D5F7A514ED9602",
+        "SYSTEM/VMM32.VXD": "42EDA761B8CC3BC1FB89E56B0ACC4335D624A0BB4046D64026DFBD42FC40D8EC",
+        "WIN.COM": "56423F6C7328B3B587E400C4AB57E8FAC1C6A943563D96E04F9886A9D6D0CFCD",
+        "SYSTEM/KRNL386.EXE": "8DC06DD276B72A5C69558C649CFEB342398A4B05966D45BBB5CA33D1B8BE8A73"
+      },
+      "scope": "Actual first-stage tree, package deployment and profile generation; run16 is a test shim, no guest execution",
+      "passed": true,
+      "stage": "O:\\tmp\\s8-6801d9bc"
+    },
+    "driverModes": "PASS driver-modes"
+  },
+  "governance": {
+    "sha256": "CFD597275399951EA25568FAAE268FE21175399CA22C178221C702249AF14D45",
+    "log": "build/t490-s10/governance-final.log",
+    "passed": true
+  },
+  "packageMemberCount": 24,
+  "verifiedPackageInputs": 23
+}

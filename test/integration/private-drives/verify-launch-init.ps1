@@ -17,17 +17,21 @@ foreach($name in 'PIF.EXE','INI.EXE','KRNLEXEC.SYS','MOUSE.DRV','INSIGNIA.386','
 }
 Copy-Item "$repo/assets/release/compat95.sys" $payload.FullName
 Copy-Item "$repo/assets/release/FATADD.SYS","$repo/assets/release/FATADD.DLL" $payload.FullName
-Copy-Item "$repo/tools/win95-setup/INSTALL.CMD" "$payload/INSTALL.CMD"
+Copy-Item "$repo/tools/win95-setup/SETUP.CMD" "$payload/SETUP.CMD"
 Copy-Item "$repo/tools/win95-setup/WIN.CMD","$repo/tools/common/drvcfg.cmd" $payload.FullName
+# Restore the fresh-install mouse value in this copied, formerly patched input.
+& "$payload/INI.EXE" "$drive/WINDOWS/SYSTEM.INI" "$out/system.ini" set boot mouse.drv mouse.drv
+if($LASTEXITCODE){throw 'Cannot prepare original mouse binding'}
+Move-Item "$out/system.ini" "$drive/WINDOWS/SYSTEM.INI" -Force
 $original=@{}
 foreach($file in 'WIN.COM','WININIT.EXE','SYSTEM/KRNL386.EXE','SYSTEM/VMM32.VXD'){
  $original[$file]=(Get-FileHash -LiteralPath "$drive/WINDOWS/$file").Hash
 }
-& $env:ComSpec /d /c "call `"$payload/INSTALL.CMD`" `"$drive/WINDOWS`" `"$payload`" C:\WINDOWS `"$payload\drvcfg.cmd`"" > "$out/install.log" 2> "$out/install.err"
+& $env:ComSpec /d /c "call `"$payload/SETUP.CMD`" --install `"$drive/WINDOWS`" `"$payload`" `"$payload\drvcfg.cmd`"" > "$out/install.log" 2> "$out/install.err"
 foreach($file in 'FATADD.SYS','FATADD.DLL'){Copy-Item "$payload/$file" "$drive/WINDOWS/PATCH/$file" -Force}
 if($LASTEXITCODE){throw "Launch preparation failed: $LASTEXITCODE"}
 $patch="$drive/WINDOWS/PATCH"
-if(([IO.File]::ReadAllText("$patch/ROOT.DOS")).Trim() -ine 'C:\WINDOWS'){throw 'Guest root metadata mismatch'}
+if(([IO.File]::ReadAllText("$patch/ROOT.DOS")).Trim() -ine "$drive\WINDOWS"){throw 'Guest root metadata mismatch'}
 [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %*`r`nexit /b 0`r`n")
 [IO.File]::WriteAllText("$out/choices.txt","0`r`n0`r`n")
 $oldPath=$env:PATH
@@ -38,8 +42,8 @@ try {
 } finally {$env:PATH=$oldPath}
 $config=[IO.File]::ReadAllText("$patch/CONFIG.NT")
 $auto=[IO.File]::ReadAllText("$patch/AUTOEXEC.NT")
-if($config -notmatch '(?im)^device=C:\\WINDOWS\\PATCH\\FATADD.SYS\r?$' -or $config -match '(?i)SETVER'){throw 'Wrong disk/version devices'}
-if($auto -notmatch '(?im)^C:\\WINDOWS\\WININIT.EXE\r?$'){throw 'Original initializer is not scheduled'}
+if(!$config.Contains("device=$drive\WINDOWS\PATCH\FATADD.SYS") -or $config -match '(?i)SETVER'){throw 'Wrong disk/version devices'}
+if(!$auto.Contains("$drive\WINDOWS\WININIT.EXE")){throw 'Original initializer is not scheduled'}
 foreach($file in $original.Keys){if((Get-FileHash -LiteralPath "$drive/WINDOWS/$file").Hash -ne $original[$file]){throw "Original changed: $file"}}
 foreach($file in 'FATADD.SYS','FATADD.DLL','compat95.sys'){
  if((Get-FileHash "$patch/$file").Hash -ne (Get-FileHash "$payload/$file").Hash){throw "Payload mismatch: $file"}

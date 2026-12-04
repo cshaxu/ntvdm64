@@ -15,7 +15,7 @@ mkdir "%FIXTURE%\SYSTEM" "%FIXTURE%\PATCH" || exit /b 2
 >>"%FIXTURE%\SYSTEM.INI" echo device=*vmd
 >"%FIXTURE%\PATCH\WIN.CMD" echo owner content
 
-echo %FIXTURE%| call "%~dp0..\..\tools\win95-setup\INSTALL.CMD"
+echo %FIXTURE%| call "%~dp0..\..\tools\win95-setup\SETUP.CMD" --install
 if not errorlevel 1 exit /b 3
 findstr /x /c:"owner content" "%FIXTURE%\PATCH\WIN.CMD" >nul || exit /b 4
 rem Missing metadata must not authorize removal of owner content.
@@ -23,7 +23,7 @@ echo %FIXTURE%| call "%~dp0..\..\tools\win95-setup\REMOVE.CMD"
 if not errorlevel 1 exit /b 5
 findstr /x /c:"owner content" "%FIXTURE%\PATCH\WIN.CMD" >nul || exit /b 4
 >"%FIXTURE%\WIN.COM" echo fixture
-echo %FIXTURE%| call "%~dp0..\..\tools\win95-setup\INSTALL.CMD"
+echo %FIXTURE%| call "%~dp0..\..\tools\win95-setup\SETUP.CMD" --install
 if errorlevel 1 exit /b 5
 echo %FIXTURE%| call "%~dp0..\..\tools\win95-setup\REMOVE.CMD"
 if errorlevel 1 exit /b 5

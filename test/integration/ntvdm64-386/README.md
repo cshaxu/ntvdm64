@@ -316,6 +316,6 @@ records its return value. An absent return marker does not prove successful
 shutdown; the outer process result is reported separately.
 
 Add `-InstallViaLaunch` to prepare the isolated Win95 copy with
-`tools/win95-setup/INSTALL.CMD`, then select the dynamic WIN.CMD profile
+`tools/win95-setup/SETUP.CMD --install`, then select the dynamic WIN.CMD profile
 before starting the same witness. This is the sole installer-to-runtime
 route; the standalone multitask installer is retired.

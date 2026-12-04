@@ -72,11 +72,10 @@ try {
  if($LASTEXITCODE -ne 5 -or @(Get-Content "$root/launched.txt").Count -ne $count){throw 'Incomplete FATADD launched'}
  Copy-Item "$AddonRoot/FATADD.DLL" "$patch/FATADD.DLL"
  & cmd.exe /d /c "`"$dest/WIN.CMD`" < `"$root/input.txt`"" | Out-Null
- if($LASTEXITCODE -ne 5 -or @(Get-Content "$root/launched.txt").Count -ne $count){throw 'FATADD without configuration launched'}
- [IO.File]::WriteAllText("$patch/FATADD.INI","[Storage]`r`nDirectory=$root\state`r`n[Volumes]`r`nC=$root\volume`r`n")
- [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %NTVDM_FAT_CONFIG%>`"$root/fat-config.txt`"`r`necho %PATH%>`"$root/fat-path.txt`"`r`nexit /b 0`r`n")
+ if($LASTEXITCODE -ne 0 -or @(Get-Content "$root/launched.txt").Count -ne ($count+1)){throw 'Complete configuration-free FATADD did not launch'}
+ if(Test-Path "$patch/FATADD.INI"){throw 'Unexpected private FATADD configuration'}
+ [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %PATH%>`"$root/fat-path.txt`"`r`nexit /b 0`r`n")
  Invoke-CmdFile "$dest/WIN.CMD" "1`r`n0`r`n"
- if((Get-Content "$root/fat-config.txt") -ne "$patch\FATADD.INI"){throw 'Wrong FATADD configuration environment'}
  if(!(Get-Content "$root/fat-path.txt").StartsWith("$patch\;",[StringComparison]::OrdinalIgnoreCase)){throw 'FATADD DLL directory missing from child PATH'}
  if((Get-Content "$dest/CONFIG.NT" -Raw) -notmatch [regex]::Escape("device=$guest\PATCH\FATADD.SYS")){throw 'FATADD device missing'}
  if($env:PATH -ne "$bin;$oldPath"){throw 'Launcher changed parent PATH'}
@@ -110,7 +109,7 @@ try {
  Move-Item "$install/WIN.COM" "$root/WIN.COM.saved"
  $failureIni=(Get-FileHash "$install/SYSTEM.INI").Hash
  [IO.File]::WriteAllText("$root/input.txt","$install`r`n")
- & cmd.exe /d /c "`"$repo/tools/win95-setup/INSTALL.CMD`" < `"$root/input.txt`"" | Out-Null
+ & cmd.exe /d /c "`"$repo/tools/win95-setup/SETUP.CMD`" --install < `"$root/input.txt`"" | Out-Null
  if($LASTEXITCODE -ne 2 -or (Get-FileHash "$install/SYSTEM.INI").Hash -ne $failureIni){throw 'Missing core preflight mutated installation'}
  Move-Item "$root/WIN.COM.saved" "$install/WIN.COM"
  foreach($f in $before.Keys){if((Get-FileHash $f).Hash -ne $before[$f]){throw 'Failed APPLY changed core or backup'}}

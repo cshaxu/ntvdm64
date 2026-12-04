@@ -31,7 +31,7 @@ try {
   [IO.File]::WriteAllText("$target/SYSTEM.INI","[boot]`r`n$mouseLines`r`n[386Enh]`r`n",[Text.Encoding]::ASCII)
   $beforeIni=(Get-FileHash "$target/SYSTEM.INI").Hash
   [IO.File]::WriteAllText("$root/input.txt","$target`r`n",[Text.Encoding]::ASCII)
-  & cmd.exe /d /c "`"$repo/tools/win95-setup/INSTALL.CMD`" < `"$root/input.txt`"" *> "$root/$case.log"
+  & cmd.exe /d /c "`"$repo/tools/win95-setup/SETUP.CMD`" --install < `"$root/input.txt`"" *> "$root/$case.log"
   if($LASTEXITCODE -ne 5 -or (Test-Path "$target/PATCH") -or (Get-FileHash "$target/SYSTEM.INI").Hash -ne $beforeIni){throw "Mouse selection $case was not a no-write rejection"}
  }
  foreach($mode in 0,1){ foreach($drivers in 0,1){
@@ -43,7 +43,7 @@ try {
   [IO.File]::WriteAllText("$root/input.txt","$target`r`n",[Text.Encoding]::ASCII)
   New-Item -ItemType Directory "$target/PATCH"|Out-Null
   Copy-Item "$release/SETVER.EXE" "$target/PATCH/SETVER.EXE"
-  & cmd.exe /d /c "`"$repo/tools/win95-setup/INSTALL.CMD`" < `"$root/input.txt`"" *> "$root/apply$mode$drivers.log"
+  & cmd.exe /d /c "`"$repo/tools/win95-setup/SETUP.CMD`" --install < `"$root/input.txt`"" *> "$root/apply$mode$drivers.log"
   if($LASTEXITCODE){throw "Profile $mode/$drivers apply failed; see apply$mode$drivers.log"}
   if(Test-Path "$target/PATCH/SETVER.EXE"){throw 'Obsolete private SETVER retained'}
   $mouseAfter=[IO.File]::ReadAllText("$target/SYSTEM.INI")
@@ -83,7 +83,7 @@ try {
  [IO.File]::WriteAllText("$target/SYSTEM.INI","[386Enh]`r`ndevice=PATCH\NTVDM64.386`r`n",[Text.Encoding]::ASCII)
  [IO.File]::WriteAllText("$target/PATCH/NTVDM64.386",'owner data')
  [IO.File]::WriteAllText("$root/input.txt","$target`r`n1`r`n",[Text.Encoding]::ASCII)
- & cmd.exe /d /c "`"$repo/tools/win95-setup/INSTALL.CMD`" < `"$root/input.txt`"" *> "$root/existing.log"
+ & cmd.exe /d /c "`"$repo/tools/win95-setup/SETUP.CMD`" --install < `"$root/input.txt`"" *> "$root/existing.log"
  if($LASTEXITCODE -ne 5 -or [IO.File]::ReadAllText("$target/PATCH/NTVDM64.386") -ne 'owner data'){throw 'Existing multitask payload not preserved'}
  'PASS all four Win95 launch profiles, released drivers and SYSTEM.INI restore'
 } finally {

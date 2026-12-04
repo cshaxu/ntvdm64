@@ -36,7 +36,7 @@ if exist "%DEST%\SYSTEM\MOUSE.DRV.BAK" del /q "%DEST%\SYSTEM\MOUSE.DRV.BAK" || e
 >"%TASK%\launch-input.txt" echo %DEST%
 if errorlevel 1 exit /b 1
 set "PATH=%PACKAGE%\system32;%PATH%"
-call "%~dp0..\win95-setup\INSTALL.CMD" <"%TASK%\launch-input.txt" >"%TASK%\launch-apply.log" 2>&1
+call "%~dp0..\win95-setup\SETUP.CMD" --install <"%TASK%\launch-input.txt" >"%TASK%\launch-apply.log" 2>&1
 if errorlevel 1 exit /b 1
 call "%~dp0select-guest-launch.cmd" "%DEST%" "%TASK%" 95 %4 %5 select
 exit /b %errorlevel%

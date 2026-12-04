@@ -3,18 +3,21 @@
 The CAB.EXE workflow completed original first-stage copying, automatic target
 PATCH deployment, second-stage Explorer entry and ordinary relaunch using the
 supplied Chinese upgrade media in isolated directories. This version requires
-the S9 runtime filesystem exports and Run16 --resolve-guest-path support.
+the S9 runtime filesystem exports.
 FATADD has no separate configuration or persistent private boot-state files.
 Acceptance is indexed under docs/etc/evidence/t490-s9 in the repo.
 
 ## User workflow
 
 1. Copy the supplied flat Windows 95 installation media into an isolated
-   directory. Configure guest letters in the runtime's ntvdm64.ini if directory mapping is needed. FATADD uses that runtime filesystem provider without its own INI.
+   directory. Like win101/203/30/31-setup, this package uses host paths directly;
+   its installation scripts do not translate mapped drive paths. FATADD still
+   uses the runtime filesystem provider without its own INI.
 2. Run `APPLY.CMD media-copy payload-directory`. Omitted arguments
    prompt for the media and use assets/release for the payload.
-3. Run the media's `PATCH\SETUP.CMD` with its guest path, for example
-   `C:\SETUPIN --skip-scandisk`. Complete original Setup's first stage.
+3. Run the media's `PATCH\SETUP.CMD` without arguments. It finds the media in
+   its parent directory. Optionally use `SETUP.CMD --skip-scandisk`.
+   Complete original Setup's first stage.
 4. Run the installed Windows directory's `PATCH\WIN.CMD` for the second stage
    and later ordinary launches. There is no FINISH.CMD step.
 
@@ -47,19 +50,21 @@ are preserved. Use a media copy; never apply to the original external source.
 
 ## Installation handoff
 
-Source PATCH contains SETUP.CMD and the common installed-Windows deployment
-scripts. SETUP validates the guest source against the runtime's --resolve-guest-path query,
-creates CONFIG/AUTOEXEC/PIF, loads FATADD, and launches original FORCEDOS with
-`run16 --wait`. The third argument `--prepare-only` generates the profile
-without execution; pass an empty second argument for default Setup checks.
+SETUP.CMD owns both installation launch and installed-Windows configuration;
+there is no separate INSTALL.CMD or DATA directory. Required tools, drivers,
+WIN.CMD (the installed-launcher template), DRVCFG.CMD and recovery metadata
+remain alongside it. UNAPPLY.CMD is the media recovery entry, not an installation
+step. Generated CONFIG/AUTOEXEC/PIF files and logs live in the existing TEMP
+directory. SETUP loads FATADD and launches original FORCEDOS with `run16 --wait`.
+The optional `--prepare-only` generates the profile without execution.
 
-Before launch it records hashes of existing Setup logs on configured volumes.
+Before launch it records hashes of existing Setup logs on host volumes.
 After the launcher returns it requires a changed log with FileCopy=Passed,
 RootFilesRenamed=OK and Restart=Passed, the matching source path and an
 unambiguous InstallDir. The launcher code is diagnostic: original Setup can
-disconnect it during restart. Required WININIT inputs must exist in the target. It resolves that guest
-directory through the same runtime query and invokes the same-package INSTALL.CMD to prepare
-its PATCH, including the FATADD pair. A launcher exit code
+disconnect it during restart. Required WININIT inputs must exist in the target.
+The same SETUP.CMD configures the installed directory's PATCH, including the
+FATADD pair, using that directory directly. A launcher exit code
 alone, unchanged old log, failed copying or wrong source cannot select a target.
 
 Installed WIN.CMD runs original WININIT.EXE when WININIT.INI exists, then starts
@@ -71,7 +76,7 @@ bounded DOS-version compatibility; SETVER and INIT95 are not required.
 `tools/build-addon.cmd cab` builds the generic utility. `PACKAGE.CMD new-output
 built-payload` copies the explicitly selected tools, scripts and drivers and
 records their hashes. It includes no Windows installation media or host runtime.
-The selected runtime must already provide the correct drive mapping.
+The installation paths must be visible unchanged to the selected runtime.
 
 Tests separately cover generic Cabinet files, every repacked media member,
 application/recovery, launcher profiles, script-only completion fixtures, and
@@ -86,4 +91,10 @@ backend cannot initialize; it offers no protection if it was never loaded.
 
 ## Existing installations
 
-Run INSTALL.CMD and enter an already installed Windows 95 directory. It also accepts host-directory, payload-directory, guest-directory and DRVCFG path arguments. REMOVE.CMD removes those installed adapters; UNAPPLY.CMD restores installation media instead. WIN.CMD retains the DOSONLY and multitask choices, with INSIGNIA always loaded. ROOT.DOS distinguishes mapped guest paths from host file locations. No separate win95-launch package is required.
+Use `SETUP.CMD --install` and enter an already installed Windows 95 directory.
+Automation may supply `--install host-directory payload-directory drvcfg-path`.
+This calls the same integrated configuration routine used after installation.
+REMOVE.CMD removes those installed adapters; UNAPPLY.CMD restores installation
+media instead. WIN.CMD retains the DOSONLY and multitask choices, with INSIGNIA
+always loaded. ROOT.DOS records the direct installation path for WIN.CMD.
+No separate win95-launch package is required.

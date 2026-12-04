@@ -12,7 +12,7 @@ for %%F in (SETUP.EXE MINI.CAB PRECOPY1.CAB WIN95_03.CAB) do if not exist "%TARG
 set "FILES=HASH.EXE MOUSE.DRV PIF.EXE INI.EXE KRNLEXEC.SYS compat95.sys INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 FATADD.SYS FATADD.DLL"
 for %%F in (CAB.EXE %FILES%) do if not exist "%PAYLOAD%\%%F" (echo Missing payload: %%F& exit /b 2)
 for %%F in (SETUP.CMD UNAPPLY.CMD) do if not exist "%~dp0%%F" exit /b 2
-for %%F in ("%~dp0INSTALL.CMD" "%~dp0WIN.CMD" "%~dp0..\common\DRVCFG.CMD") do if not exist "%%~F" exit /b 2
+for %%F in ("%~dp0WIN.CMD" "%~dp0..\common\DRVCFG.CMD") do if not exist "%%~F" exit /b 2
 set "PATCH=%TARGET%\PATCH"
 if exist "%PATCH%" (echo Existing PATCH directory requires inspection.& exit /b 3)
 mkdir "%PATCH%" || exit /b 3
@@ -20,7 +20,6 @@ set "WORK=%PATCH%\CABWORK"
 call "%~dp0PREPARE-CABS.CMD" "%TARGET%" "%WORK%" "%PAYLOAD%\CAB.EXE" "%PAYLOAD%\MOUSE.DRV" "%PAYLOAD%\INI.EXE" || goto fail
 for %%F in (%FILES%) do copy /b "%PAYLOAD%\%%F" "%PATCH%\%%F" >nul || goto fail
 for %%F in (SETUP.CMD UNAPPLY.CMD) do copy /b "%~dp0%%F" "%PATCH%\%%F" >nul || goto fail
-copy /b "%~dp0INSTALL.CMD" "%PATCH%\INSTALL.CMD" >nul || goto fail
 copy /b "%~dp0WIN.CMD" "%PATCH%\WIN.CMD" >nul || goto fail
 copy /b "%~dp0..\common\DRVCFG.CMD" "%PATCH%\DRVCFG.CMD" >nul || goto fail
 >"%PATCH%\CABORIG.TXT" type nul
@@ -35,7 +34,7 @@ for /f "usebackq delims=" %%F in ("%WORK%\CHANGED.TXT") do (
 )
 call :clean_work || exit /b 5
 echo Cabinet media prepared. Original cabinets are preserved beside each file as .BAK.
-echo Run PATCH\SETUP.CMD with the guest media path; it prepares the installed PATCH after file copying.
+echo Run PATCH\SETUP.CMD without a media-path argument; it prepares the installed PATCH after file copying.
 exit /b 0
 :record
 call :hash "%TARGET%\%~nx1" || exit /b 1

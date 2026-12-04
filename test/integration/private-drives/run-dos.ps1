@@ -50,6 +50,7 @@ $priorPath=$env:PATH
 $priorDesktop=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
 $priorTemp=$env:TEMP
 $priorTmp=$env:TMP
+$setupHostDrive=$null
 try {
     if($CancelOnReady){
         & "$PSScriptRoot/prepare-cancel.cmd" $stage (Resolve-Path "$repo/build/private-drives/$probe").Path
@@ -153,7 +154,16 @@ try {
         & $env:ComSpec /d /c "call `"$repo/tools/win95-setup/APPLY.CMD`" `"$drive/SETUPIN`" `"$payload`"" > "$out/apply.log" 2> "$out/apply.err"
         if($LASTEXITCODE){throw 'Source package deployment failed'}
         $scan=if($SetupSkipScan){'--skip-scandisk'}else{''}
-        $sourcePatch="$drive/SETUPIN/PATCH"
+        # The product wrapper uses host paths, like the other Setup packages.
+        # Expose one owned drive under the same letter on both sides; mapping
+        # belongs to this isolation fixture, not to SETUP.CMD.
+        $setupHostDrive=90..68|ForEach-Object {[char]$_}|Where-Object {!(Test-Path "${_}:\")}|Select-Object -First 1
+        if(!$setupHostDrive){throw 'No unused host drive for isolated Setup'}
+        & "$env:SystemRoot/System32/subst.exe" "${setupHostDrive}:" $drive
+        if($LASTEXITCODE){$setupHostDrive=$null;throw 'Cannot expose owned Setup drive'}
+        "${setupHostDrive}:"|Set-Content "$out/setup-host-drive.txt"
+        Write-Output "Choose ${setupHostDrive}:\WINDOWS as the installation directory. This host drive and guest drive both refer to the owned installation copy."
+        $sourcePatch="${setupHostDrive}:\SETUPIN\PATCH"
         $env:PATH="$sourcePatch;$env:PATH"
         Get-ChildItem -LiteralPath $sourcePatch -File|Get-FileHash|ConvertTo-Json|Set-Content "$out/source-patch.json"
     }
@@ -179,7 +189,9 @@ try {
     if($SetupMedia){$arguments[$arguments.IndexOf('--observation-timeout-ms')+1]="$SetupTimeoutMs"}
     if($SetupPayload){
         # Exercise the actual product wrapper, including post-install deployment.
-        $arguments=@($env:ComSpec,$stage,$report,'/d','/c',"$sourcePatch/SETUP.CMD",'C:\SETUPIN',$scan,'--observation-timeout-ms',"$SetupTimeoutMs")
+        $arguments=@($env:ComSpec,$stage,$report,'/d','/c',"$sourcePatch/SETUP.CMD")
+        if($scan){$arguments+=$scan}
+        $arguments+=@('--observation-timeout-ms',"$SetupTimeoutMs")
     }
     if($SetupContinue){
         if(!$SetupForceDos -and !$SetupPayload){throw 'Setup continuation requires explicit ForceDOS comparison'}
@@ -325,6 +337,7 @@ try {
     $env:TEMP=$priorTemp
     $env:TMP=$priorTmp
     Stop-IsolatedPackageScope $scope
+    if($setupHostDrive){& "$env:SystemRoot/System32/subst.exe" "${setupHostDrive}:" /d}
     try {
         if($RetainSetup -and $drive -and (Test-Path -LiteralPath $drive)) {
             Copy-Item -LiteralPath $drive -Destination "$out/retained-drivec" -Recurse

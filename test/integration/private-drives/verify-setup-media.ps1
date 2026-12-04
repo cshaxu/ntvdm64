@@ -32,7 +32,9 @@ foreach($file in 'FATADD.SYS','FATADD.DLL','compat95.sys','PIF.EXE','INI.EXE','M
 foreach($file in 'SETUP.CMD'){
  if((Hash "$media/PATCH/$file") -ne (Hash "$scriptsRoot/$file")){throw "Script identity mismatch: $file"}
 }
-if(Test-Path "$media/PATCH/FINISH.CMD"){throw 'Unexpected separate finish entry'}
+foreach($entry in 'FINISH.CMD','INSTALL.CMD','DATA'){
+ if(Test-Path "$media/PATCH/$entry"){throw "Unexpected separate setup entry/directory: $entry"}
+}
 if(Test-Path "$media/PATCH/CABWORK"){throw 'Successful apply retained staging'}
 $backups=@(Get-ChildItem -LiteralPath $media -Filter '*.BAK' -File)
 $expected=@('MINI1.CAB','WIN95_10.CAB','PRECOPY2.CAB')

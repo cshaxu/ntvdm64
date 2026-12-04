@@ -4,6 +4,17 @@
 
 **No active M/T/S packet.**
 
+M0 T490 S10 is closed by P1: Win95 Setup now uses one SETUP.CMD entry,
+automatically locates its media, integrates installed-Windows preparation,
+and uses direct host paths like the other setup packages. INSTALL.CMD is
+removed; no DATA directory was added; generated profiles live in TEMP.
+Seven targeted groups passed, package inputs and dual publication hashes match.
+No host/guest code changed and mirror delta is 0 points/0 lines. No new Full
+or interactive two-stage installation is claimed for this script-only change.
+[Review and limits](../etc/evidence/t490-s10/README.md) and
+[receipt](../etc/evidence/t490-s10/result.json).
+T490 remains open; no next S is admitted.
+
 M0 T490 S9 is closed by P1: configuration-free session-memory FATADD, existing
 filesystem-provider exports and Run16 guest-path query are delivered. Cached
 full build, dual publication, 35/35 Full gates (retained attempts plus failed-only
@@ -12,7 +23,7 @@ exit1 remains explicit; bounded desktop observation is not normal shutdown.
 [Review and acceptance](../etc/evidence/t490-s9/README.md),
 [receipt](../etc/evidence/t490-s9/result.json), and
 [admitted plan](../etc/operations/t490-s9-fatadd-session-memory-plan.md).
-T490 remains open; no next S is admitted. Unrelated Win31 performance records
+Unrelated Win31 performance records
 are preserved outside this delivery. Mirror delta0 points/0 lines; no guest change.
 
 ## S8 Closure Record

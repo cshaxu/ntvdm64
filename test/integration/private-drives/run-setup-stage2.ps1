@@ -113,7 +113,7 @@ try {
  if($PackageProfile){
   if($SourcePackage){
    $payload=Get-Item -LiteralPath "$c/SETUPIN/PATCH"
-   foreach($name in 'INSTALL.CMD','WIN.CMD','DRVCFG.CMD','FATADD.SYS','FATADD.DLL','compat95.sys'){
+   foreach($name in 'SETUP.CMD','WIN.CMD','DRVCFG.CMD','FATADD.SYS','FATADD.DLL','compat95.sys'){
     if(!(Test-Path "$payload/$name")){throw "Missing installed source package input: $name"}
    }
    Get-ChildItem -LiteralPath $payload.FullName -File|Get-FileHash|ConvertTo-Json|Set-Content "$out/source-package-inputs.json"
@@ -121,7 +121,7 @@ try {
   $payload=New-Item -ItemType Directory "$stage/setup-package"
   foreach($name in $names){Copy-Item "$patch/$name" $payload.FullName}
   foreach($name in 'PIF.EXE','INI.EXE'){Copy-Item "$release/$name" $payload.FullName -Force}
-  Copy-Item "$repo/tools/win95-setup/INSTALL.CMD" "$payload/INSTALL.CMD"
+  Copy-Item "$repo/tools/win95-setup/SETUP.CMD" "$payload/SETUP.CMD"
   Copy-Item "$repo/tools/win95-setup/WIN.CMD","$repo/tools/common/drvcfg.cmd","$repo/assets/release/FATADD.SYS","$repo/assets/release/FATADD.DLL" $payload.FullName
   }
   if($SourcePackage){
@@ -129,9 +129,20 @@ try {
     if(!(Test-Path "$patch/$name")){throw "First stage did not deploy target PATCH/$name"}
    }
   }else{
-   & $env:ComSpec /d /c "call `"$payload/INSTALL.CMD`" `"$c/WINDOWS`" `"$payload`" C:\WINDOWS `"$payload\DRVCFG.CMD`"" > "$out/install.log" 2> "$out/install.err"
+   # A retained input may have another fixture's mouse path. This preparation
+   # installs the copied original system driver before applying the current entry.
+   & "$release/INI.EXE" "$c/WINDOWS/SYSTEM.INI" "$out/mouse.ini" set boot mouse.drv mouse.drv
+   if($LASTEXITCODE){throw 'Cannot prepare copied mouse binding'}
+   Move-Item "$out/mouse.ini" "$c/WINDOWS/SYSTEM.INI" -Force
+   & $env:ComSpec /d /c "call `"$payload/SETUP.CMD`" --install `"$c/WINDOWS`" `"$payload`" `"$payload\DRVCFG.CMD`"" > "$out/install.log" 2> "$out/install.err"
    if($LASTEXITCODE){throw 'Package installation preparation failed'}
    foreach($name in 'FATADD.SYS','FATADD.DLL'){Copy-Item "$payload/$name" "$patch/$name" -Force}
+   # This harness deliberately runs C: in isolation. Rebase its copied config,
+   # rather than asking the product's host-path installer to support mappings.
+   & "$release/WINPATH.EXE" replace-text "$c/WINDOWS/SYSTEM.INI" "$out/mapped-system.ini" "$c\WINDOWS" 'C:\WINDOWS'
+   if($LASTEXITCODE){throw 'Cannot rebase isolated driver configuration'}
+   Move-Item "$out/mapped-system.ini" "$c/WINDOWS/SYSTEM.INI" -Force
+   [IO.File]::WriteAllText("$patch/ROOT.DOS","C:\WINDOWS`r`n",[Text.Encoding]::ASCII)
   }
 
  }
@@ -141,8 +152,15 @@ try {
   if(Test-Path "$stage/$name"){Copy-Item -LiteralPath "$stage/$name" -Destination $guestRoot -Recurse}
  }
  $ini="[Drives]`r`n"
+ $installedDrive='C'
+ if($SourcePackage){
+  $installedRoot=([IO.File]::ReadAllText("$patch/ROOT.DOS")).Trim()
+  if($installedRoot -notmatch '^[A-Z]:\\WINDOWS$'){throw 'Unsupported retained installation root'}
+  $installedDrive=$installedRoot.Substring(0,1)
+  if($installedDrive -eq $stage.Substring(0,1)){throw 'Installed drive conflicts with isolated runtime drive'}
+ }
  foreach($code in 65..90){$letter=[char]$code;$target=$empty
-  if($letter -eq 'C'){$target=$c};if($letter -eq $stage[0]){$target=$runtime}
+  if($letter -eq 'C' -or "$letter" -eq $installedDrive){$target=$c};if($letter -eq $stage[0]){$target=$runtime}
   $ini+="$letter=$target`r`n"
  }
  [IO.File]::WriteAllText("$stage/ntvdm64.ini",$ini,[Text.Encoding]::ASCII)

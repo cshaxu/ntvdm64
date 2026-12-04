@@ -12,7 +12,7 @@ mkdir "%OUT%\assets\release" || exit /b 3
 mkdir "%OUT%\tools\win95-setup" || exit /b 3
 mkdir "%OUT%\tools\common" || exit /b 3
 for %%F in (%FILES%) do call :copy "%PAYLOAD%\%%F" "assets\release\%%F" || exit /b 4
-for %%F in (APPLY.CMD UNAPPLY.CMD PREPARE-CABS.CMD SETUP.CMD INSTALL.CMD REMOVE.CMD WIN.CMD PACKAGE.CMD README.md) do call :copy "%~dp0%%F" "tools\win95-setup\%%F" || exit /b 4
+for %%F in (APPLY.CMD UNAPPLY.CMD PREPARE-CABS.CMD SETUP.CMD REMOVE.CMD WIN.CMD PACKAGE.CMD README.md) do call :copy "%~dp0%%F" "tools\win95-setup\%%F" || exit /b 4
 call :copy "%~dp0..\common\DRVCFG.CMD" "tools\common\DRVCFG.CMD" || exit /b 4
 echo Package prepared in %OUT%. No Windows installation media or NTVDM runtime is included.
 exit /b 0
