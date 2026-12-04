@@ -1,0 +1,56 @@
+[
+  {
+    "case": "sol",
+    "round": 1,
+    "frame": "O:\\repos.hobby\\ntvdm64\\build\\t487\\p1\\painting\\acceptance-sol-final3\\frames\\r1-f0003-t453.bmp",
+    "sha256": "FC656634687582361C849B53656ADE76FBCDFF93405A78D017610EDDBACA0D12"
+  },
+  {
+    "case": "sol",
+    "round": 2,
+    "frame": "O:\\repos.hobby\\ntvdm64\\build\\t487\\p1\\painting\\acceptance-sol-final3\\frames\\r2-f0002-t234.bmp",
+    "sha256": "FC656634687582361C849B53656ADE76FBCDFF93405A78D017610EDDBACA0D12"
+  },
+  {
+    "case": "sol",
+    "round": 3,
+    "frame": "O:\\repos.hobby\\ntvdm64\\build\\t487\\p1\\painting\\acceptance-sol-final3\\frames\\r3-f0002-t250.bmp",
+    "sha256": "FC656634687582361C849B53656ADE76FBCDFF93405A78D017610EDDBACA0D12"
+  },
+  {
+    "case": "custom",
+    "round": 1,
+    "frame": "O:\\repos.hobby\\ntvdm64\\build\\t487\\p1\\painting\\acceptance-custom-final3\\frames\\r1-f0002-t172.bmp",
+    "sha256": "DEBAD029F1E2C6EFB4D75C466A2D118AE10843FF7577B40D8355867FE0A4B039"
+  },
+  {
+    "case": "custom",
+    "round": 2,
+    "frame": "O:\\repos.hobby\\ntvdm64\\build\\t487\\p1\\painting\\acceptance-custom-final3\\frames\\r2-f0001-t157.bmp",
+    "sha256": "DEBAD029F1E2C6EFB4D75C466A2D118AE10843FF7577B40D8355867FE0A4B039"
+  },
+  {
+    "case": "custom",
+    "round": 3,
+    "frame": "O:\\repos.hobby\\ntvdm64\\build\\t487\\p1\\painting\\acceptance-custom-final3\\frames\\r3-f0001-t141.bmp",
+    "sha256": "DEBAD029F1E2C6EFB4D75C466A2D118AE10843FF7577B40D8355867FE0A4B039"
+  },
+  {
+    "case": "scores",
+    "round": 1,
+    "frame": "O:\\repos.hobby\\ntvdm64\\build\\t487\\p1\\painting\\acceptance-scores-desktop-restored3\\frames\\r1-f0001-t219.bmp",
+    "sha256": "61FDE6953AD8F26C91AE8A6A6297B15B50648DE787E077D94E4710140B832124"
+  },
+  {
+    "case": "scores",
+    "round": 2,
+    "frame": "O:\\repos.hobby\\ntvdm64\\build\\t487\\p1\\painting\\acceptance-scores-desktop-restored3\\frames\\r2-f0001-t219.bmp",
+    "sha256": "61FDE6953AD8F26C91AE8A6A6297B15B50648DE787E077D94E4710140B832124"
+  },
+  {
+    "case": "scores",
+    "round": 3,
+    "frame": "O:\\repos.hobby\\ntvdm64\\build\\t487\\p1\\painting\\acceptance-scores-desktop-restored3\\frames\\r3-f0001-t203.bmp",
+    "sha256": "61FDE6953AD8F26C91AE8A6A6297B15B50648DE787E077D94E4710140B832124"
+  }
+]

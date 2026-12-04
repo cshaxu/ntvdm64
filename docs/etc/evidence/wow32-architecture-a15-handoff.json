@@ -1,0 +1,1019 @@
+{
+  "owner_decision": "Stop further visible testing; close A15 records and prepare main-worktree takeover.",
+  "code_tip": "bada14c857a1b45da05d279ee2ca58a2be1ccd2f",
+  "branch": "codex/wow32-architecture-remediation",
+  "main_head_observed": "fcdc9a09e615e36caefd643744d28ff7ca2ffd6e",
+  "main_modified": false,
+  "production_published": false,
+  "commits": [
+    {
+      "id": "A05",
+      "ledger_status": "verified-local",
+      "independent_commits": [
+        {
+          "commit": "39505f3a0",
+          "ancestor_of_head": true,
+          "subject": "perf(wow32): seal batched immutable procedure entries and index lookups"
+        }
+      ],
+      "evidence_location": "docs/etc/evidence/wow32-architecture-remediation.json:work/A05",
+      "metric_evidence_fields": [
+        "work/A05/validation/query_results/0/median_us",
+        "work/A05/validation/query_results/1/median_us",
+        "work/A05/validation/query_results/2/median_us",
+        "work/A05/validation/query_results/3/median_us",
+        "work/A05/validation/query_results/4/median_us",
+        "work/A05/validation/query_results/5/median_us",
+        "work/A05/validation/query_results/6/median_us",
+        "work/A05/validation/query_results/7/median_us",
+        "work/A05/validation/time_complexity",
+        "work/A05/validation/space",
+        "work/A05/validation/absolute_work",
+        "work/A05/validation/timing_scope"
+      ]
+    },
+    {
+      "id": "A06",
+      "ledger_status": "verified-local-with-measured-tradeoff",
+      "independent_commits": [
+        {
+          "commit": "7aa24ae77",
+          "ancestor_of_head": true,
+          "subject": "fix(wow32): separate registry token leases from provider synchronization"
+        }
+      ],
+      "evidence_location": "docs/etc/evidence/wow32-architecture-remediation.json:work/A06",
+      "metric_evidence_fields": [
+        "work/A06/validation/query_results/0/median_us",
+        "work/A06/validation/query_results/1/median_us",
+        "work/A06/validation/query_results/2/median_us",
+        "work/A06/validation/query_results/3/median_us",
+        "work/A06/validation/query_results/4/median_us",
+        "work/A06/validation/query_results/5/median_us",
+        "work/A06/validation/query_results/6/median_us",
+        "work/A06/validation/query_results/7/median_us",
+        "work/A06/validation/time_complexity",
+        "work/A06/validation/space",
+        "work/A06/validation/absolute_work",
+        "work/A06/validation/timing_scope"
+      ]
+    },
+    {
+      "id": "A07",
+      "ledger_status": "drawstate-and-demand-atlas-verified",
+      "independent_commits": [
+        {
+          "commit": "d92621678",
+          "ancestor_of_head": true,
+          "subject": "perf(wow32): allocate DrawState resources only for consuming paths"
+        },
+        {
+          "commit": "cf5fe706f",
+          "ancestor_of_head": true,
+          "subject": "WOW32 A07: render button atlas glyphs on demand"
+        }
+      ],
+      "evidence_location": "docs/etc/evidence/wow32-architecture-remediation.json:work/A07",
+      "metric_evidence_fields": [
+        "work/A07/complexity",
+        "work/A07/complexity/space",
+        "work/A07/complexity/absolute_work",
+        "work/A07/timing",
+        "work/A07/timing/old-0/median_us",
+        "work/A07/timing/old-1/median_us",
+        "work/A07/timing/new-0/median_us",
+        "work/A07/timing/new-1/median_us",
+        "work/A07/tradeoffs",
+        "work/A07/atlas_demand/complexity",
+        "work/A07/atlas_demand/complexity/space",
+        "work/A07/atlas_demand/complexity/absolute_work",
+        "work/A07/atlas_demand/complexity/cost",
+        "work/A07/atlas_demand/timing",
+        "work/A07/atlas_demand/timing/old-1/median_us",
+        "work/A07/atlas_demand/timing/old-2/median_us",
+        "work/A07/atlas_demand/timing/new-1/median_us",
+        "work/A07/atlas_demand/timing/new-2/median_us"
+      ]
+    },
+    {
+      "id": "A08",
+      "ledger_status": "button-and-dialog-specialization-verified",
+      "independent_commits": [
+        {
+          "commit": "657a04094",
+          "ancestor_of_head": true,
+          "subject": "perf(wow32): capture only button-consumed environment inputs"
+        },
+        {
+          "commit": "55df6b1f4",
+          "ancestor_of_head": true,
+          "subject": "WOW32 A08: capture only dialog-consumed environment inputs"
+        }
+      ],
+      "evidence_location": "docs/etc/evidence/wow32-architecture-remediation.json:work/A08",
+      "metric_evidence_fields": [
+        "work/A08/complexity",
+        "work/A08/complexity/space",
+        "work/A08/complexity/absolute_work_per_1000_button_captures",
+        "work/A08/timing",
+        "work/A08/timing/0/median_us",
+        "work/A08/timing/1/median_us",
+        "work/A08/tradeoffs",
+        "work/A08/dialog_extension/complexity",
+        "work/A08/dialog_extension/complexity/space",
+        "work/A08/dialog_extension/complexity/absolute_counts_per_1000",
+        "work/A08/dialog_extension/timing",
+        "work/A08/dialog_extension/timing/old-0/median_us",
+        "work/A08/dialog_extension/timing/old-1/median_us",
+        "work/A08/dialog_extension/timing/new-0/median_us",
+        "work/A08/dialog_extension/timing/new-1/median_us",
+        "work/A08/dialog_extension/tradeoffs"
+      ]
+    },
+    {
+      "id": "A09",
+      "ledger_status": "scalar-topology-separation-verified",
+      "independent_commits": [
+        {
+          "commit": "308797429",
+          "ancestor_of_head": true,
+          "subject": "WOW32 A09: retain graph topology across scalar updates"
+        }
+      ],
+      "evidence_location": "docs/etc/evidence/wow32-architecture-remediation.json:work/A09",
+      "metric_evidence_fields": [
+        "work/A09/complexity",
+        "work/A09/complexity/space",
+        "work/A09/complexity/absolute_counts_per_1000",
+        "work/A09/timing",
+        "work/A09/timing/old/median_us",
+        "work/A09/timing/new/median_us",
+        "work/A09/tradeoffs"
+      ]
+    },
+    {
+      "id": "A10",
+      "ledger_status": "name-sampling-retention-split-verified",
+      "independent_commits": [
+        {
+          "commit": "c11f55cab",
+          "ancestor_of_head": true,
+          "subject": "WOW32 A10: separate name snapshots from retained text storage"
+        }
+      ],
+      "evidence_location": "docs/etc/evidence/wow32-architecture-remediation.json:work/A10",
+      "metric_evidence_fields": [
+        "work/A10/complexity",
+        "work/A10/complexity/space",
+        "work/A10/complexity/absolute_work_measured",
+        "work/A10/timing",
+        "work/A10/timing/single_refresh/old-0/median_us",
+        "work/A10/timing/single_refresh/old-0/per_process_median_us",
+        "work/A10/timing/single_refresh/old-1/median_us",
+        "work/A10/timing/single_refresh/old-1/per_process_median_us",
+        "work/A10/timing/single_refresh/old-2/median_us",
+        "work/A10/timing/single_refresh/old-2/per_process_median_us",
+        "work/A10/timing/single_refresh/old-3/median_us",
+        "work/A10/timing/single_refresh/old-3/per_process_median_us",
+        "work/A10/timing/single_refresh/new-0/median_us",
+        "work/A10/timing/single_refresh/new-0/per_process_median_us",
+        "work/A10/timing/single_refresh/new-1/median_us",
+        "work/A10/timing/single_refresh/new-1/per_process_median_us",
+        "work/A10/timing/single_refresh/new-2/median_us",
+        "work/A10/timing/single_refresh/new-2/per_process_median_us",
+        "work/A10/timing/single_refresh/new-3/median_us",
+        "work/A10/timing/single_refresh/new-3/per_process_median_us",
+        "work/A10/timing/bulk_transaction_final/old-0/median_us",
+        "work/A10/timing/bulk_transaction_final/old-1/median_us",
+        "work/A10/timing/bulk_transaction_final/new-0/median_us",
+        "work/A10/timing/bulk_transaction_final/new-1/median_us",
+        "work/A10/tradeoffs"
+      ]
+    },
+    {
+      "id": "A11",
+      "ledger_status": "window-scope-class-and-menu-verified",
+      "independent_commits": [
+        {
+          "commit": "2a0a09727",
+          "ancestor_of_head": true,
+          "subject": "WOW32 A11: analyze retired-window incoming edges once per collection"
+        },
+        {
+          "commit": "60365bf3f",
+          "ancestor_of_head": true,
+          "subject": "Batch retired window reclamation at WOW borrow-scope exit"
+        },
+        {
+          "commit": "d1819517f",
+          "ancestor_of_head": true,
+          "subject": "Avoid repeated class validation during WOW collection"
+        },
+        {
+          "commit": "f9301664c",
+          "ancestor_of_head": true,
+          "subject": "Batch WOW menu retirement with one dependency analysis"
+        }
+      ],
+      "evidence_location": "docs/etc/evidence/wow32-architecture-remediation.json:work/A11",
+      "metric_evidence_fields": [
+        "work/A11/window_collector/complexity",
+        "work/A11/window_collector/complexity/space",
+        "work/A11/window_collector/complexity/absolute_counts",
+        "work/A11/window_collector/timing",
+        "work/A11/window_collector/timing/old-0/retry_100_calls_median_us",
+        "work/A11/window_collector/timing/old-0/successful_collect_median_us",
+        "work/A11/window_collector/timing/old-1/retry_100_calls_median_us",
+        "work/A11/window_collector/timing/old-1/successful_collect_median_us",
+        "work/A11/window_collector/timing/old-2/retry_100_calls_median_us",
+        "work/A11/window_collector/timing/old-2/successful_collect_median_us",
+        "work/A11/window_collector/timing/old-3/retry_100_calls_median_us",
+        "work/A11/window_collector/timing/old-3/successful_collect_median_us",
+        "work/A11/window_collector/timing/new-0/retry_100_calls_median_us",
+        "work/A11/window_collector/timing/new-0/successful_collect_median_us",
+        "work/A11/window_collector/timing/new-1/retry_100_calls_median_us",
+        "work/A11/window_collector/timing/new-1/successful_collect_median_us",
+        "work/A11/window_collector/timing/new-2/retry_100_calls_median_us",
+        "work/A11/window_collector/timing/new-2/successful_collect_median_us",
+        "work/A11/window_collector/timing/new-3/retry_100_calls_median_us",
+        "work/A11/window_collector/timing/new-3/successful_collect_median_us",
+        "work/A11/window_collector/tradeoffs",
+        "work/A11/scope_release/complexity",
+        "work/A11/scope_release/complexity/space",
+        "work/A11/scope_release/measurements/old/1/median_us",
+        "work/A11/scope_release/measurements/old/16/median_us",
+        "work/A11/scope_release/measurements/old/64/median_us",
+        "work/A11/scope_release/measurements/old/process_medians_us",
+        "work/A11/scope_release/measurements/new/1/median_us",
+        "work/A11/scope_release/measurements/new/16/median_us",
+        "work/A11/scope_release/measurements/new/64/median_us",
+        "work/A11/scope_release/measurements/new/process_medians_us",
+        "work/A11/scope_release/benefits_and_costs",
+        "work/A11/scope_release/remaining_cost_attribution",
+        "work/A11/scope_release/timing_variation",
+        "work/A11/class_collection/complexity",
+        "work/A11/class_collection/complexity/space",
+        "work/A11/class_collection/absolute_work",
+        "work/A11/class_collection/measurements/old/1/median_us",
+        "work/A11/class_collection/measurements/old/16/median_us",
+        "work/A11/class_collection/measurements/old/64/median_us",
+        "work/A11/class_collection/measurements/old/process_medians_us",
+        "work/A11/class_collection/measurements/new/1/median_us",
+        "work/A11/class_collection/measurements/new/16/median_us",
+        "work/A11/class_collection/measurements/new/64/median_us",
+        "work/A11/class_collection/measurements/new/process_medians_us",
+        "work/A11/class_collection/costs",
+        "work/A11/menu_retirement/complexity",
+        "work/A11/menu_retirement/complexity/space",
+        "work/A11/menu_retirement/timing",
+        "work/A11/menu_retirement/timing/old/0/median_us",
+        "work/A11/menu_retirement/timing/old/1/median_us",
+        "work/A11/menu_retirement/timing/old/2/median_us",
+        "work/A11/menu_retirement/timing/old/3/median_us",
+        "work/A11/menu_retirement/timing/old/process_medians_us",
+        "work/A11/menu_retirement/timing/new/0/median_us",
+        "work/A11/menu_retirement/timing/new/1/median_us",
+        "work/A11/menu_retirement/timing/new/2/median_us",
+        "work/A11/menu_retirement/timing/new/3/median_us",
+        "work/A11/menu_retirement/timing/new/process_medians_us",
+        "work/A11/menu_retirement/absolute_work",
+        "work/A11/menu_retirement/cost"
+      ]
+    },
+    {
+      "id": "A12",
+      "ledger_status": "verified",
+      "independent_commits": [
+        {
+          "commit": "ce48b3307",
+          "ancestor_of_head": true,
+          "subject": "Cache stable missing WOW native exports without blocking module retry"
+        },
+        {
+          "commit": "f29609220",
+          "ancestor_of_head": true,
+          "subject": "Isolate WOW dialog native service capabilities by operation"
+        },
+        {
+          "commit": "12b042fd4",
+          "ancestor_of_head": true,
+          "subject": "fix(wow32): decouple native control service availability"
+        }
+      ],
+      "evidence_location": "docs/etc/evidence/wow32-architecture-remediation.json:work/A12",
+      "metric_evidence_fields": [
+        "work/A12/failure_resolution/complexity",
+        "work/A12/failure_resolution/complexity/space",
+        "work/A12/failure_resolution/complexity/absolute",
+        "work/A12/failure_resolution/timing",
+        "work/A12/failure_resolution/timing/old-ready/controls-EnterReaderModeHelper/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-GdiGetCharDimensions/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-GdiGetCodePage/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-GdiValidateHandle/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-GetCharWidthInfo/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-GetTextFaceAliasW/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-module/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-NtUserAlterWindowStyle/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-NtUserClearWindowState/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-NtUserDefSetText/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-NtUserFillWindow/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-NtUserGetControlColor/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-NtUserGetCPD/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-NtUserHideCursorNoCapture/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-NtUserKillSystemTimer/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-NtUserSetSystemTimer/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-NtUserSetWindowState/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-PolyPatBlt/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-present/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-QueryFontAssocStatus/median_us",
+        "work/A12/failure_resolution/timing/old-ready/controls-SetLayoutWidth/median_us",
+        "work/A12/failure_resolution/timing/old-ready/dialog-module/median_us",
+        "work/A12/failure_resolution/timing/old-ready/dialog-NtUserCreateWindowEx/median_us",
+        "work/A12/failure_resolution/timing/old-ready/dialog-NtUserGetThreadState/median_us",
+        "work/A12/failure_resolution/timing/old-ready/dialog-NtUserQueryWindow/median_us",
+        "work/A12/failure_resolution/timing/old-ready/dialog-NtUserSetDialogSystemMenu/median_us",
+        "work/A12/failure_resolution/timing/old-ready/dialog-NtUserSetThreadState/median_us",
+        "work/A12/failure_resolution/timing/old-ready/dialog-NtUserZapActiveAndFocus/median_us",
+        "work/A12/failure_resolution/timing/old-ready/dialog-present/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-EnterReaderModeHelper/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-GdiGetCharDimensions/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-GdiGetCodePage/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-GdiValidateHandle/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-GetCharWidthInfo/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-GetTextFaceAliasW/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-module/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-NtUserAlterWindowStyle/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-NtUserClearWindowState/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-NtUserDefSetText/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-NtUserFillWindow/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-NtUserGetControlColor/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-NtUserGetCPD/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-NtUserHideCursorNoCapture/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-NtUserKillSystemTimer/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-NtUserSetSystemTimer/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-NtUserSetWindowState/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-PolyPatBlt/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-present/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-QueryFontAssocStatus/median_us",
+        "work/A12/failure_resolution/timing/new-ready/controls-SetLayoutWidth/median_us",
+        "work/A12/failure_resolution/timing/new-ready/dialog-module/median_us",
+        "work/A12/failure_resolution/timing/new-ready/dialog-NtUserCreateWindowEx/median_us",
+        "work/A12/failure_resolution/timing/new-ready/dialog-NtUserGetThreadState/median_us",
+        "work/A12/failure_resolution/timing/new-ready/dialog-NtUserQueryWindow/median_us",
+        "work/A12/failure_resolution/timing/new-ready/dialog-NtUserSetDialogSystemMenu/median_us",
+        "work/A12/failure_resolution/timing/new-ready/dialog-NtUserSetThreadState/median_us",
+        "work/A12/failure_resolution/timing/new-ready/dialog-NtUserZapActiveAndFocus/median_us",
+        "work/A12/failure_resolution/timing/new-ready/dialog-present/median_us",
+        "work/A12/failure_resolution/timing_scope",
+        "work/A12/dialog_capabilities/complexity",
+        "work/A12/dialog_capabilities/complexity/space",
+        "work/A12/dialog_capabilities/complexity/absolute",
+        "work/A12/dialog_capabilities/timing",
+        "work/A12/dialog_capabilities/timing/old/present/median_us",
+        "work/A12/dialog_capabilities/timing/old/NtUserCreateWindowEx/median_us",
+        "work/A12/dialog_capabilities/timing/old/NtUserSetDialogSystemMenu/median_us",
+        "work/A12/dialog_capabilities/timing/new/present/median_us",
+        "work/A12/dialog_capabilities/timing/new/NtUserCreateWindowEx/median_us",
+        "work/A12/dialog_capabilities/timing/new/NtUserSetDialogSystemMenu/median_us",
+        "work/A12/control_capabilities/complexity",
+        "work/A12/control_capabilities/complexity/space",
+        "work/A12/control_capabilities/complexity/absolute",
+        "work/A12/control_capabilities/timing",
+        "work/A12/control_capabilities/timing/old/present/median_us",
+        "work/A12/control_capabilities/timing/old/GdiGetCharDimensions/median_us",
+        "work/A12/control_capabilities/timing/old/EnterReaderModeHelper/median_us",
+        "work/A12/control_capabilities/timing/new/present/median_us",
+        "work/A12/control_capabilities/timing/new/GdiGetCharDimensions/median_us",
+        "work/A12/control_capabilities/timing/new/EnterReaderModeHelper/median_us"
+      ]
+    },
+    {
+      "id": "A13",
+      "ledger_status": "verified",
+      "independent_commits": [
+        {
+          "commit": "5115991af",
+          "ancestor_of_head": true,
+          "subject": "perf(wow32): rely on callback scope error preservation"
+        }
+      ],
+      "evidence_location": "docs/etc/evidence/wow32-architecture-remediation.json:work/A13",
+      "metric_evidence_fields": [
+        "work/A13/contract_review/candidate_measurement/timing",
+        "work/A13/contract_review/candidate_measurement/timing/old/0/median_us",
+        "work/A13/contract_review/candidate_measurement/timing/old/1/median_us",
+        "work/A13/contract_review/candidate_measurement/timing/old/2/median_us",
+        "work/A13/contract_review/candidate_measurement/timing/new/0/median_us",
+        "work/A13/contract_review/candidate_measurement/timing/new/1/median_us",
+        "work/A13/contract_review/candidate_measurement/timing/new/2/median_us",
+        "work/A13/repair/complexity",
+        "work/A13/repair/space",
+        "work/A13/repair/absolute_work",
+        "work/A13/repair/timing_evidence",
+        "work/A13/repair/timing_scope",
+        "work/A13/repair/median_us_before_after",
+        "work/A13/repair/contract_results/0/elapsed_ms",
+        "work/A13/repair/contract_results/1/elapsed_ms",
+        "work/A13/repair/contract_results/2/elapsed_ms",
+        "work/A13/repair/contract_results/3/elapsed_ms",
+        "work/A13/repair/contract_results/4/elapsed_ms",
+        "work/A13/repair/contract_results/5/elapsed_ms",
+        "work/A13/repair/contract_results/6/elapsed_ms",
+        "work/A13/repair/cost"
+      ]
+    },
+    {
+      "id": "A14",
+      "ledger_status": "verified",
+      "independent_commits": [
+        {
+          "commit": "112586ecc",
+          "ancestor_of_head": true,
+          "subject": "refactor(wow32): clarify projection modes and defer trace conversion"
+        }
+      ],
+      "evidence_location": "docs/etc/evidence/wow32-architecture-remediation.json:work/A14",
+      "metric_evidence_fields": [
+        "work/A14/preimplementation_trace_measurement/median_us_before",
+        "work/A14/preimplementation_trace_measurement/median_us_after",
+        "work/A14/preimplementation_trace_measurement/space",
+        "work/A14/preimplementation_trace_measurement/complexity",
+        "work/A14/implementation/runtime_cost",
+        "work/A14/implementation/space",
+        "work/A14/implementation/absolute",
+        "work/A14/implementation/contract_results/0/elapsed_ms",
+        "work/A14/implementation/contract_results/1/elapsed_ms",
+        "work/A14/implementation/contract_results/2/elapsed_ms",
+        "work/A14/implementation/contract_results/3/elapsed_ms",
+        "work/A14/implementation/contract_results/4/elapsed_ms",
+        "work/A14/implementation/contract_results/5/elapsed_ms",
+        "work/A14/implementation/contract_results/6/elapsed_ms"
+      ]
+    },
+    {
+      "id": "A15",
+      "ledger_status": "verified",
+      "independent_commits": [
+        {
+          "commit": "8b4015c00",
+          "ancestor_of_head": true,
+          "subject": "fix(build): refresh worker inputs for direct WOW lifecycle targets"
+        },
+        {
+          "commit": "65ad190f7",
+          "ancestor_of_head": true,
+          "subject": "fix(wow32): remove duplicate init checks and restore fixture coverage"
+        },
+        {
+          "commit": "bada14c857a1b45da05d279ee2ca58a2be1ccd2f",
+          "ancestor_of_head": true,
+          "subject": "refactor(wow32): centralize outer composition entry declarations"
+        }
+      ],
+      "evidence_location": "docs/etc/evidence/wow32-architecture-remediation.json:work/A15",
+      "metric_evidence_fields": [
+        "work/A15/build_dependency_repair/runtime_time_space_effect",
+        "work/A15/build_dependency_repair/build_complexity",
+        "work/A15/build_dependency_repair/absolute_work",
+        "work/A15/build_dependency_repair/actual_build_runs/0/elapsed_ms",
+        "work/A15/build_dependency_repair/actual_build_runs/1/elapsed_ms",
+        "work/A15/build_dependency_repair/actual_build_runs/2/elapsed_ms",
+        "work/A15/build_dependency_repair/actual_build_runs/3/elapsed_ms",
+        "work/A15/build_dependency_repair/actual_build_runs/4/elapsed_ms",
+        "work/A15/build_dependency_repair/contract_results/0/elapsed_ms",
+        "work/A15/build_dependency_repair/contract_results/1/elapsed_ms",
+        "work/A15/build_dependency_repair/contract_results/2/elapsed_ms",
+        "work/A15/build_dependency_repair/contract_results/3/elapsed_ms",
+        "work/A15/build_dependency_repair/contract_results/4/elapsed_ms",
+        "work/A15/build_dependency_repair/contract_results/5/elapsed_ms",
+        "work/A15/small_cleanup/complexity",
+        "work/A15/small_cleanup/absolute",
+        "work/A15/small_cleanup/timing",
+        "work/A15/small_cleanup/contracts/0/elapsed_ms",
+        "work/A15/small_cleanup/contracts/1/elapsed_ms",
+        "work/A15/small_cleanup/contracts/2/elapsed_ms",
+        "work/A15/small_cleanup/contracts/3/elapsed_ms",
+        "work/A15/small_cleanup/contracts/4/elapsed_ms",
+        "work/A15/small_cleanup/fixture_results/0/elapsed_ms",
+        "work/A15/small_cleanup/fixture_results/1/elapsed_ms",
+        "work/A15/composition_cleanup/complexity",
+        "work/A15/composition_cleanup/complexity/runtime_space",
+        "work/A15/composition_cleanup/complexity/absolute_computation",
+        "work/A15/composition_cleanup/targeted_tests/0/elapsed_ms",
+        "work/A15/composition_cleanup/targeted_tests/1/elapsed_ms",
+        "work/A15/composition_cleanup/targeted_tests/2/elapsed_ms",
+        "work/A15/composition_cleanup/targeted_tests/3/elapsed_ms",
+        "work/A15/composition_cleanup/targeted_tests/4/elapsed_ms",
+        "work/A15/composition_cleanup/targeted_tests/5/elapsed_ms",
+        "work/A15/composition_cleanup/targeted_tests/6/elapsed_ms",
+        "work/A15/composition_cleanup/targeted_tests/7/elapsed_ms",
+        "work/A15/composition_cleanup/targeted_tests/8/elapsed_ms",
+        "work/A15/composition_cleanup/timing_interpretation"
+      ]
+    }
+  ],
+  "identity": {
+    "package_id": "80CFFF87-4082-4F86-8B90-7F910BC49AA4",
+    "gates": 33,
+    "source_files": 4047,
+    "raw_unchanged": 4044,
+    "crlf_to_lf_only": [
+      "src/wow32-dll/include/wow_original_entry_points.h",
+      "src/wow32-dll/include/wow_original_thunk.h",
+      "src/wow32-dll/include/wow_original_window_access.h"
+    ],
+    "build_and_staged_images": 26,
+    "mismatches": []
+  },
+  "gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1795,
+      "CleanupMs": 433,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win30-enhanced",
+      "ElapsedMs": 94770,
+      "CleanupMs": 405,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-standard",
+      "ElapsedMs": 71158,
+      "CleanupMs": 454,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-enhanced",
+      "ElapsedMs": 94465,
+      "CleanupMs": 368,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95",
+      "ElapsedMs": 155769,
+      "CleanupMs": 488,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "guest-lfn",
+      "ElapsedMs": 48408,
+      "CleanupMs": 379,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "guest-audio",
+      "ElapsedMs": 189236,
+      "CleanupMs": 430,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-wav",
+      "ElapsedMs": 112859,
+      "CleanupMs": 366,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-midi",
+      "ElapsedMs": 109015,
+      "CleanupMs": 414,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95-wav",
+      "ElapsedMs": 117779,
+      "CleanupMs": 415,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95-midi",
+      "ElapsedMs": 114813,
+      "CleanupMs": 381,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-native-launch",
+      "ElapsedMs": 24052,
+      "CleanupMs": 408,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-sol-options",
+      "ElapsedMs": 24993,
+      "CleanupMs": 392,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 20073,
+      "CleanupMs": 386,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 19946,
+      "CleanupMs": 396,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 20639,
+      "CleanupMs": 405,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 287,
+      "CleanupMs": 402,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 65768,
+      "CleanupMs": 396,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 42950,
+      "CleanupMs": 378,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 39224,
+      "CleanupMs": 380,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "rpc",
+      "ElapsedMs": 14349,
+      "CleanupMs": 424,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "native-gui",
+      "ElapsedMs": 9184,
+      "CleanupMs": 391,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "version-negatives",
+      "ElapsedMs": 1388,
+      "CleanupMs": 432,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "strict-dir",
+      "ElapsedMs": 12039,
+      "CleanupMs": 402,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "modern-edit-return",
+      "ElapsedMs": 35253,
+      "CleanupMs": 442,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "cooked-return",
+      "ElapsedMs": 39863,
+      "CleanupMs": 458,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "rapid-relaunch",
+      "ElapsedMs": 3897,
+      "CleanupMs": 363,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "interactive-relaunch",
+      "ElapsedMs": 7433,
+      "CleanupMs": 456,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "session-isolation",
+      "ElapsedMs": 9681,
+      "CleanupMs": 347,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "retirement-wiring",
+      "ElapsedMs": 3413,
+      "CleanupMs": 354,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "keyb-tsr-exit",
+      "ElapsedMs": 7354,
+      "CleanupMs": 365,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "nested-window-handoff",
+      "ElapsedMs": 7266,
+      "CleanupMs": 380,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "dos4gw-nesticle",
+      "ElapsedMs": 20738,
+      "CleanupMs": 397,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "retained_gate_identity": {
+    "package_id": "80CFFF87-4082-4F86-8B90-7F910BC49AA4",
+    "retained": [
+      "guest-media",
+      "win30-enhanced",
+      "win31-standard",
+      "win31-enhanced",
+      "win95",
+      "guest-lfn",
+      "guest-audio",
+      "win31-wav",
+      "win31-midi"
+    ],
+    "source_files_verified": 4047,
+    "build_staged_images_verified": 26,
+    "mismatches": []
+  },
+  "compat95": {
+    "source": "O:\\repos.hobby\\ntvdm64\\assets\\release\\compat95.sys",
+    "source_main_head": "fcdc9a09e615e36caefd643744d28ff7ca2ffd6e",
+    "source_uncommitted": true,
+    "bytes": 5741,
+    "sha256": "b40bfbe00e5c2d6a135a3d7d328d3453aa279bf668381894c2e47262f865a8a1",
+    "snapshot": "build/wow32-architecture-remediation/checkpoint-a15/inputs/compat95.sys",
+    "authorization": "Owner explicitly requests latest main-worktree compat95.sys instead of ioscmp95.sys; test-input snapshot only, not replacing this worktree addon source/manifest."
+  },
+  "owner_stop": {
+    "status": "stopped-at-owner-request",
+    "series_session": 92029,
+    "series_exit": 1,
+    "runtime": "O:\\tmp\\n40E",
+    "runtime_removed": true,
+    "owned_observers_remaining": 0,
+    "partial_case": "a12-sol-restored-abba-1",
+    "acceptance": "Incomplete interrupted run excluded; no performance comparison claimed"
+  },
+  "pilot": {
+    "scope": "One Custom smoke observation, not ABBA or speedup acceptance",
+    "capture_restored": true,
+    "exit": 0,
+    "expected_controls": 8,
+    "actual_complete_frame_observed_ms": 266,
+    "preceding_incomplete_frame_ms": 219,
+    "late_changes": "Focus border; not control loading",
+    "visual_review": "OK text/border and input values16/30/99 present",
+    "evidence": [
+      {
+        "path": "docs/etc/evidence/wow32-a15-custom-pilot.bmp",
+        "sha256": "bf1be69a24db38bac382285c17d1a9fcb08762488917166dcb239dd6799d234b"
+      },
+      {
+        "path": "docs/etc/evidence/wow32-a15-custom-pilot.txt",
+        "sha256": "e96de2b879c5b6ccae4b04d82b2db2a661ec23d277c00dfbb8d8777ffce3bb97",
+        "representation": "LF-normalized textual copy; line contents unchanged",
+        "raw_source_path": "build/wow32-architecture-remediation/final-dialog/a15-custom-restored-pilot/probe.txt",
+        "raw_source_sha256": "24b5eaaf5c4ff4d366516aeae101f556e059f7dc07392ed267296686e536a138"
+      }
+    ]
+  },
+  "acceptance_disposition": "A15 code verified/committed. Repeated visible performance acceptance stopped by owner and left to takeover; no completion or multiplier claim.",
+  "source_worktree": "O:\\.codex\\worktrees\\wow-multiwindow-performance\\ntvdm64",
+  "integration_base": "b0e437121b499d04a2f0079e680b8edde4d5fe84",
+  "common_ancestor_with_observed_main": "277ca306aac1dc7091b03bfd2e56ee1ee14e8161",
+  "audit_code_range": "b0e437121..bada14c85",
+  "audit_code_commits": [
+    "0e65f16626abc0c56506bb607be9801180e1b0c7 build(wow32): restrict original include paths to source owners",
+    "83def8c9fefb556351173b09a016dff1d87beba5 fix(wow32): preserve caller error across registration diagnostics",
+    "5f1a6b30c02daefdd6ac632efe8830a6c9944934 perf(wow32): index call-local input plans and existing pairs",
+    "6e7d28d810d1725e8e890acda16cf7dcef047c53 perf(wow32): index live GDI aliases without changing slot identity",
+    "39505f3a06daaf903a6925254a4498d30fd21640 perf(wow32): seal batched immutable procedure entries and index lookups",
+    "7aa24ae772769905c59bbab817d3669dac63050e fix(wow32): separate registry token leases from provider synchronization",
+    "d926216783c76324a94aae0f0134187d243aa7c3 perf(wow32): allocate DrawState resources only for consuming paths",
+    "657a040943da22d7daec62b9d027315ed7cd9e45 perf(wow32): capture only button-consumed environment inputs",
+    "55df6b1f467f7ed3b6851d42f83567dbbc7762fa WOW32 A08: capture only dialog-consumed environment inputs",
+    "cf5fe706f7570d7309beb5d3790bd39b706be18c WOW32 A07: render button atlas glyphs on demand",
+    "308797429b00640e72e9dd91bb92d72989b09ffa WOW32 A09: retain graph topology across scalar updates",
+    "c11f55cab6a40263a3a0a75d88291b242e190e0a WOW32 A10: separate name snapshots from retained text storage",
+    "2a0a09727578bfc211ec23f8de70a44b634d35d3 WOW32 A11: analyze retired-window incoming edges once per collection",
+    "60365bf3f72f6d80e98acc24fe6479240340ee92 Batch retired window reclamation at WOW borrow-scope exit",
+    "d1819517f79ebe0ca024bf011c46eeb5be1992e4 Avoid repeated class validation during WOW collection",
+    "f9301664c329dde62ce5a98684f7f619531fde69 Batch WOW menu retirement with one dependency analysis",
+    "ce48b3307aefb0eaa750210831c292ab9c2aa38f Cache stable missing WOW native exports without blocking module retry",
+    "f29609220a94fffb7cbcf36f0fc54b16528e5164 Isolate WOW dialog native service capabilities by operation",
+    "12b042fd4f7fd02c03017588848d0b21576fc14f fix(wow32): decouple native control service availability",
+    "5115991afe3488d0cd475dbe51856350067929de perf(wow32): rely on callback scope error preservation",
+    "112586ecc256540ba2f0b6e360b24345661c3023 refactor(wow32): clarify projection modes and defer trace conversion",
+    "8b4015c001daf341f059841b60f0b6d01d048057 fix(build): refresh worker inputs for direct WOW lifecycle targets",
+    "65ad190f7928e1010e784a71db3077ac105611e2 fix(wow32): remove duplicate init checks and restore fixture coverage",
+    "bada14c857a1b45da05d279ee2ca58a2be1ccd2f refactor(wow32): centralize outer composition entry declarations"
+  ]
+}

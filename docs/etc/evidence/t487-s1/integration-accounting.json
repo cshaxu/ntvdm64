@@ -1,0 +1,135 @@
+[
+  {
+    "path": "docs/etc/README.md",
+    "main_blob": "565a6e477340a8414df97fb91bf4e2214f129766",
+    "source_blob": "c1cb317eba06d20567de1ff5f6a2ea2111d9da16",
+    "merged_blob": "6a0395ab65f2d9406984858a79d71264b8cdb691",
+    "disposition": "Both index sets preserved plus T487 entries"
+  },
+  {
+    "path": "docs/etc/evidence/wow32-a15-custom-pilot.bmp",
+    "main_blob": null,
+    "source_blob": "b312ea905672b13cbf6d4f7ea262429320f65592",
+    "merged_blob": "b312ea905672b13cbf6d4f7ea262429320f65592",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "docs/etc/evidence/wow32-a15-custom-pilot.txt",
+    "main_blob": null,
+    "source_blob": "c36fbc38fb15b685917abdcb262f4a7eb3b96125",
+    "merged_blob": "c36fbc38fb15b685917abdcb262f4a7eb3b96125",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "docs/etc/evidence/wow32-architecture-a15-handoff.json",
+    "main_blob": null,
+    "source_blob": "25a7f89deb02e14cf8fe0f037cfbfbd6a9f20546",
+    "merged_blob": "25a7f89deb02e14cf8fe0f037cfbfbd6a9f20546",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "docs/etc/evidence/wow32-architecture-a15-handoff.md",
+    "main_blob": null,
+    "source_blob": "24ed7fe9441fc61c2234fd71d71efb178d215775",
+    "merged_blob": "24ed7fe9441fc61c2234fd71d71efb178d215775",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "docs/etc/evidence/wow32-architecture-remediation.json",
+    "main_blob": "7c5327e499f7b6501c8fdbd209498d50916a0a32",
+    "source_blob": "f5086ee0191638063f612822a5d22f4149bd9152",
+    "merged_blob": "f5086ee0191638063f612822a5d22f4149bd9152",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "src/compat/include/wow_edit_call_bindings.h",
+    "main_blob": "97aeebf3548a5df7d8d3d32625625d6cef39baed",
+    "source_blob": "0ee03ad62aa8b9314426dad870c814e861f4fa77",
+    "merged_blob": "0ee03ad62aa8b9314426dad870c814e861f4fa77",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "src/compat/wow_user_registration_bridge.c",
+    "main_blob": "7e6689df6a923ea88b24e43c62250beb75b8c1e4",
+    "source_blob": "6ca75876baa5f52633de6635be06a55d04668a4d",
+    "merged_blob": "6ca75876baa5f52633de6635be06a55d04668a4d",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "src/wow32-dll/include/wow_original_entry_points.h",
+    "main_blob": null,
+    "source_blob": "5c7c6bf1c784a3989b9daa7d0becafb62e646c7d",
+    "merged_blob": "5c7c6bf1c784a3989b9daa7d0becafb62e646c7d",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "src/wow32-dll/include/wow_original_thunk.h",
+    "main_blob": null,
+    "source_blob": "e1deeee9f32725173fcd2b922feb86609acb56ea",
+    "merged_blob": "e1deeee9f32725173fcd2b922feb86609acb56ea",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "src/wow32-dll/include/wow_original_window_access.h",
+    "main_blob": null,
+    "source_blob": "f64688cf6383075fa97821abb8a011a85f8d7781",
+    "merged_blob": "f64688cf6383075fa97821abb8a011a85f8d7781",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "test/adapter-mvdm-host-out/wow/wow_dialog_creator_lifetime_fixture.c",
+    "main_blob": "13d5e9b47f47152eb91691c4212f68d8aa16c228",
+    "source_blob": "b23809a9e4f0c33842579c2a711c13dcc56a1608",
+    "merged_blob": "13d5e9b47f47152eb91691c4212f68d8aa16c228",
+    "disposition": "Main stronger existing provider retained; duplicate A15 definition omitted"
+  },
+  {
+    "path": "test/adapter-mvdm-host-out/wow/wow_dialog_keyboard_lifetime_fixture.c",
+    "main_blob": "ec42c0434e40387692f5d7516a8aab7e8206e1c6",
+    "source_blob": "2780a40f4b19be6734b41ebab1285e2a271b6ee8",
+    "merged_blob": "ec42c0434e40387692f5d7516a8aab7e8206e1c6",
+    "disposition": "Main stronger existing provider retained; duplicate A15 definition omitted"
+  },
+  {
+    "path": "test/adapter-mvdm-host-out/wow/wow_window_access_fixture_provider.h",
+    "main_blob": "ca4ae033be0335ec04d7b4561ddd98cd3195b382",
+    "source_blob": "ffec115bb6727b985d644bea43b991744db9a17f",
+    "merged_blob": "ffec115bb6727b985d644bea43b991744db9a17f",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "test/mvdm-host/wow_thunk_provider.h",
+    "main_blob": "c195eeacce5d9ed1bb248bc2262ac23c83b30846",
+    "source_blob": "463f11bdb896ffd4d906d3788833a91e1a97ffad",
+    "merged_blob": "463f11bdb896ffd4d906d3788833a91e1a97ffad",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "tools/build/fixtures/wow-entry-abi.cmake",
+    "main_blob": "8a06b005b221e72921741eff095438ae3693074e",
+    "source_blob": "070a4b85f8fc3ae360671bdd9df10d511b1c3963",
+    "merged_blob": "070a4b85f8fc3ae360671bdd9df10d511b1c3963",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "tools/build/wow32/CMakeLists.txt",
+    "main_blob": "5c479388f476bd1985f4c81ecaeafb15bf8033f7",
+    "source_blob": "28d5df90a37aa559e76e19830310a16ed8a871fe",
+    "merged_blob": "aa0920d5a45c125830425d0c7e089fd25f3acae5",
+    "disposition": "A15 applied on newer main; preserve main changes"
+  },
+  {
+    "path": "tools/build/wow32/lifecycle-tests.cmake",
+    "main_blob": "75ef65add857c3c8cf1223208a6b67fa199ae880",
+    "source_blob": "b7ba23f96bfc16e050133c27b10ac02d9b24c3d8",
+    "merged_blob": "b7ba23f96bfc16e050133c27b10ac02d9b24c3d8",
+    "disposition": "A15 exact Git blob"
+  },
+  {
+    "path": "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+    "main_blob": "ab31ac2ac51d93cb268bf8068ee754d18a65add7",
+    "source_blob": "ef2e31b296d242f1ed01d3c3f502afd1d440dbd9",
+    "merged_blob": "ef2e31b296d242f1ed01d3c3f502afd1d440dbd9",
+    "disposition": "A15 exact Git blob"
+  }
+]

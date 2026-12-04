@@ -176,8 +176,29 @@ foreach(kind IN ITEMS unwind rollback lock)
 endforeach()
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/lifecycle-provider-objects.txt" CONTENT "$<JOIN:${lifecycle_provider},\n>\n")
 get_filename_component(lifecycle_worker "${NTVDM_PARENT_IMPORT_LIBRARY}" DIRECTORY)
-# The CMD entry builds these exact worker-owned objects before this target.
 if(EXISTS "${lifecycle_worker}/lifecycle-inputs.txt")
+  # File dependencies alone cannot notice changed sources in the separate
+  # worker graph. Check its existing groups once before consumer dirty checks.
+  # Declared byproducts let Ninja propagate changed outputs in this invocation;
+  # unchanged outputs do not force a fixture relink. One bridge owns the check
+  # even when several lifecycle fixtures are requested together.
+  set(worker_groups wow-lifecycle-inputs)
+  set(worker_manifests "${lifecycle_worker}/lifecycle-inputs.txt")
+  foreach(profile IN ITEMS real dialog reclaim retirement startup)
+    list(APPEND worker_groups "wow-lifecycle-${profile}-inputs")
+    list(APPEND worker_manifests "${lifecycle_worker}/lifecycle-${profile}-inputs.txt")
+  endforeach()
+  set(worker_products)
+  foreach(manifest IN LISTS worker_manifests)
+    file(STRINGS "${manifest}" products)
+    list(APPEND worker_products ${products})
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${manifest}")
+  endforeach()
+  list(REMOVE_DUPLICATES worker_products)
+  add_custom_target(wow-lifecycle-worker-inputs
+    COMMAND "${CMAKE_COMMAND}" --build "${lifecycle_worker}" --target ${worker_groups}
+    BYPRODUCTS ${worker_products}
+    COMMAND_EXPAND_LISTS USES_TERMINAL VERBATIM)
   file(STRINGS "${lifecycle_worker}/lifecycle-inputs.txt" lifecycle_worker_inputs)
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${lifecycle_worker}/lifecycle-inputs.txt")
   set(native_cases native-send native-reply native-nested native-seen native-identity native-foreign native-indirect)

@@ -3145,3 +3145,13 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T486 A07–A11 review](evidence/t486-s1/a07-a11-review.md).
 - [T486 A12–A14 review](evidence/t486-s1/a12-a14-review.md).
 - [T486 integration and acceptance](evidence/t486-s1/integration.md).
+- [T487 A15 takeover admission](evidence/t487-s1/admission.md).
+- [WOW32 A15 handoff](evidence/wow32-architecture-a15-handoff.md): committed code, final-package acceptance and owner-stopped visible performance testing.
+
+- [T487 A15 build review](evidence/t487-s1/build-review.md).
+- [T487 A15 source and ABI review](evidence/t487-s1/source-review.md).
+- [T487 A15 evidence review](evidence/t487-s1/evidence-review.md).
+
+- [T487 A15 integration](evidence/t487-s1/integration.md).
+
+- [T487 final painting acceptance](evidence/t487-s1/painting-review.md).

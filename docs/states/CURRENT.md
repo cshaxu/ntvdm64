@@ -2,9 +2,41 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T486 S1 is closed. T486 is closed after integration and acceptance
-of A01–A14. [Closure](../history/m0-t486-closure.md).
-A15 and broader performance research remain queued, not silently admitted.
+**Active: M0 T487 S1** (Ordinary Mode, main worktree).
+Owner admits complete takeover, audit and acceptance of paused A15.
+
+## Active Packet
+
+| Field | Record |
+| --- | --- |
+| Candidate Proposal | [WOW performance recovery](../proposals/proposal-wow-multiwindow-performance-recovery-001.md), fixed A15 scope. |
+| Prior Stage | T486 S1 closed at98cb3bdd8; A01–A14 delivered and accepted. |
+| Identifier Mode | M0 T487 S1, Ordinary Mode. |
+| Admission And Approval | Owner requests direct takeover of all paused A15 content and comprehensive audit/acceptance. |
+| Objective | Integrate complete A15, preserve main fixes, validate build/initialization/ABI contracts and actual repeated painting. |
+| Reference Baseline | Main98cb3bdd8; fixed source112586ecc..3fac4df1c,5 commits/19 paths. |
+| Files And ABI Surface | Shared outer entry declarations, registration initialization, lifecycle producer graph, fixture providers and evidence. |
+| Applicable Rules | Current execution/architecture/coding/document/source rules; [admission](../etc/evidence/t487-s1/admission.md). |
+| Verification | Cached full build, dual publication, dependency/ABI/lifecycle checks, final Full and real repeated painting, commit/push. |
+| Expected Markers | Complete scope accounting, same-invocation producer refresh, stable unchanged outputs, exact provider ABI, complete dialog frames and correct cleanup. |
+| Asset Needs | Existing approved guest/current addon materials and frozen A15 evidence; owned isolated runtime/desktop. |
+| Constraints | Preserve both trees and stronger main assertions; no guest changes/rebuild, no planned mirror edits. |
+| Non-goals | Unrelated new optimization, worktree deletion, claimed speedup from incomplete samples. |
+| Reporting Requirements | Commit/file accounting, functionality and ownership, actual package/test results, mirror delta, clean/push state. |
+| Stop Conditions | Unapproved protected-source change or unresolved correctness/identity conflict; investigate failures. |
+| Exit Criteria | All A15 content accounted for, integrated final package verified/published, evidence synchronized, committed/pushed and main clean. |
+| Original Owner Request | Take over all paused A15 content and comprehensively audit and accept it. |
+| Similar-Issue Sweep | Cross-build freshness, declaration/provider agreement, duplicate initialization and retained fixture assertions. |
+
+## Progress
+
+All five A15 commits / 19 paths integrated; three independent reviews complete.
+Cached full build and dual26 publication pass. Six dependency checks, nine
+lifecycle cases, two retained dialog fixtures, BOOLEAN/eight loader rounds,
+eight compiler-boundary graphs and Full33/33 pass. SOL/Custom/Scores each
+passed three actual painting rounds; the screen-saver-affected Scores capture
+was retained and retried after owner restored the desktop. Product unchanged.
+Final receipt: [P1](../etc/evidence/t487-s1/p1-result.json). Commit/push pending.
 
 ## Latest Delivery
 

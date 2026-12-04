@@ -10245,7 +10245,7 @@
     },
     {
       "id": "A15",
-      "status": "pending",
+      "status": "verified",
       "additional_build_evidence": {
         "path": "build/wow32-architecture-remediation/a12-dialog/build.out.txt",
         "failure": "wow-controls broad target: keyboard_lifetime/creator_lifetime fixtures unresolved wow_window_client_revalidate_window@4 from original dlgmgr/dlgbegin. A12 has not changed this symbol or these providers; do not call broad target passing. Repair actual fixture provider dependency during A15; source/producer semantics must be inspected, not a blind stub."
@@ -10273,6 +10273,392 @@
         "candidate": "Remove second ensure only; retain initial ensure and retry publication/notification branches.",
         "expected_work": "Fresh init ensure calls2->1; retries remain1. Removes one initialized-state check, one runtime binding lookup and two lifecycle getter calls on initialized second check; no heap change.",
         "verification_required": "Actual registration lifecycle initial-init, failed initialization, initial publication retry, notification retry and LastError cases; timings not yet measured."
+      },
+      "build_dependency_repair": {
+        "change": "One worker producer-check target declares deduplicated existing worker manifests as BYPRODUCTS and builds six owner groups. Direct WOW32 fixture targets now update source dependencies in worker graph before consumer linking.",
+        "production_source_changes": 0,
+        "runtime_time_space_effect": "None; build-only graph correctness repair.",
+        "build_complexity": "One additional worker Ninja dependency walk per requested lifecycle build; time O(worker dependency edges), graph storage O(unique worker output paths), no duplicate compiler/source lists.",
+        "absolute_work": "Across six requested fixture profiles, exactly one producer check per invocation; source-change case1compile/1link, restored-source1/1, missing copied object0compile/1link, two unchanged runs0/0. Missing object regenerated from retained compiler object by existing worker copy edge.",
+        "actual_build_runs": [
+          {
+            "name": "unchanged-before",
+            "exit": 0,
+            "elapsed_ms": 4663.593899924308,
+            "compiler_steps": 0,
+            "fixture_links": 0,
+            "producer_checks": 1,
+            "consumer_changed": false
+          },
+          {
+            "name": "changed-worker-source",
+            "exit": 0,
+            "elapsed_ms": 36438.31479991786,
+            "compiler_steps": 1,
+            "fixture_links": 1,
+            "producer_checks": 1,
+            "consumer_changed": true
+          },
+          {
+            "name": "restored-worker-source",
+            "exit": 0,
+            "elapsed_ms": 24286.293799988925,
+            "compiler_steps": 1,
+            "fixture_links": 1,
+            "producer_checks": 1,
+            "consumer_changed": true
+          },
+          {
+            "name": "missing-worker-object",
+            "exit": 0,
+            "elapsed_ms": 4773.195399902761,
+            "compiler_steps": 0,
+            "fixture_links": 1,
+            "producer_checks": 1,
+            "consumer_changed": true
+          },
+          {
+            "name": "unchanged-after",
+            "exit": 0,
+            "elapsed_ms": 4267.232600017451,
+            "compiler_steps": 0,
+            "fixture_links": 0,
+            "producer_checks": 1,
+            "consumer_changed": false
+          }
+        ],
+        "interpretation": "Unchanged whole command4267-4664ms includes MSVC setup and both Ninja graph walks. Source edits also trigger existing CMake regeneration (24-36s). This is correctness with overhead, not a build-speed improvement claim.",
+        "evidence": "build/wow32-architecture-remediation/a15/direct-build-results.json",
+        "limitations": "Cross-process concurrent independent builds of the same cache remain an orchestration constraint; one shared bridge prevents duplicate producers inside a single invocation.",
+        "remaining_A15": [
+          "duplicate include and repeated InitTask ensure",
+          "composition declarations ownership",
+          "two stale dialog fixture revalidate providers"
+        ],
+        "contract_results": [
+          {
+            "name": "lifecycle-task",
+            "exit": 0,
+            "elapsed_ms": 441
+          },
+          {
+            "name": "lifecycle-window-borrow",
+            "exit": 0,
+            "elapsed_ms": 909
+          },
+          {
+            "name": "lifecycle-window-reclaim",
+            "exit": 0,
+            "elapsed_ms": 1470
+          },
+          {
+            "name": "lifecycle-dialog-lifecycle",
+            "exit": 0,
+            "elapsed_ms": 468
+          },
+          {
+            "name": "lifecycle-process-retirement",
+            "exit": 0,
+            "elapsed_ms": 312
+          },
+          {
+            "name": "lifecycle-init-notification",
+            "exit": 0,
+            "elapsed_ms": 447
+          }
+        ],
+        "boundary_exit": 0,
+        "governance_exit": 0,
+        "status": "verified"
+      },
+      "small_cleanup": {
+        "status": "verified",
+        "production_changes": [
+          "Remove redundant second lifecycle ensure in fresh registered_init_task; initial ensure and retry branches unchanged.",
+          "Remove duplicate guarded layout include."
+        ],
+        "complexity": "Fresh initialization remains O(1) coordinator work; ensure calls2->1, retry1->1. No retained or heap space change. Guarded duplicate include removal has no runtime work effect.",
+        "absolute": "One runtime-binding lookup and two lifecycle getters on redundant already-initialized ensure removed per fresh-init attempt; no allocation removed. Counts derived from reached source branch, not a sampled performance counter.",
+        "timing": "Five actual lifecycle tests completed362-1870ms each; these are acceptance-run durations, not paired speedup measurements. No measurable end-to-end speedup claim.",
+        "contracts": [
+          {
+            "name": "lifecycle-task",
+            "exit": 0,
+            "elapsed_ms": 446
+          },
+          {
+            "name": "lifecycle-init-rollback",
+            "exit": 0,
+            "elapsed_ms": 436
+          },
+          {
+            "name": "lifecycle-initial-publication",
+            "exit": 0,
+            "elapsed_ms": 1870
+          },
+          {
+            "name": "lifecycle-init-notification",
+            "exit": 0,
+            "elapsed_ms": 362
+          },
+          {
+            "name": "lifecycle-start-notification",
+            "exit": 0,
+            "elapsed_ms": 393
+          }
+        ],
+        "fixture_repair": "Two standalone dialog fixtures lacked the identity-only RevalidateHwnd provider after earlier production split; new doubles return null on retired identity, preserve LastError and do not refresh graphs or call applications.",
+        "fixture_results": [
+          {
+            "name": "wow_dialog_keyboard_lifetime_fixture",
+            "exit": 0,
+            "elapsed_ms": 538
+          },
+          {
+            "name": "wow_dialog_creator_lifetime_fixture",
+            "exit": 0,
+            "elapsed_ms": 560
+          }
+        ],
+        "build": "Complete wow-controls target now builds, including both previously unresolved fixtures. First subsequent lifecycle compile failed at260-character output path; CMAKE_OBJECT_PATH_MAX230 enables CMake hashing; retry builds all selected targets.",
+        "build_attempts": [
+          "build/wow32-architecture-remediation/a15/cleanup-build.log",
+          "build/wow32-architecture-remediation/a15/cleanup-build-2.log"
+        ],
+        "remaining": "Composition declarations ownership; final independent commit gates and final guest acceptance.",
+        "gates": {
+          "boundary": 0,
+          "governance": 0,
+          "diff_check": 0
+        }
+      },
+      "composition_cleanup": {
+        "change": "Outer C2 declaration owners replace the DLL composition template manual declaration block; window-access14 and thunk4 declarations shared by production and fixture consumers. Provider initializer and DllMain bodies retained. No original private layout moves to compat.",
+        "boundary": "Three headers under src/wow32-dll/include consume typed B contracts; B does not depend on new C2 headers. Fixture calling-convention aliases retained. Specialized original macro facades are not merged into this header.",
+        "complexity": {
+          "runtime_time": "unchanged",
+          "runtime_space": "unchanged; no added runtime state or allocation",
+          "absolute_computation": "unchanged; declaration-only change",
+          "maintenance": "18 duplicated window/thunk declaration copies removed; common owner shared with tests"
+        },
+        "code_identity": {
+          "before": {
+            ".text": "7bd2b6f4c1e9853c37b63586a5f8b4500adfed9a18973616d42901d9fa35f6ce"
+          },
+          "after": {
+            ".text": "7bd2b6f4c1e9853c37b63586a5f8b4500adfed9a18973616d42901d9fa35f6ce"
+          },
+          "code_section_identical": true
+        },
+        "targeted_tests": [
+          {
+            "name": "lifecycle-native-creation",
+            "exit": 0,
+            "elapsed_ms": 1262
+          },
+          {
+            "name": "lifecycle-window-borrow",
+            "exit": 0,
+            "elapsed_ms": 1017
+          },
+          {
+            "name": "lifecycle-graph-snapshot",
+            "exit": 0,
+            "elapsed_ms": 4527
+          },
+          {
+            "name": "lifecycle-initial-publication",
+            "exit": 0,
+            "elapsed_ms": 2045
+          },
+          {
+            "name": "lifecycle-init-notification",
+            "exit": 0,
+            "elapsed_ms": 384
+          },
+          {
+            "name": "extension-extension",
+            "exit": 0,
+            "elapsed_ms": 198
+          },
+          {
+            "name": "extension-mm-body",
+            "exit": 0,
+            "elapsed_ms": 202
+          },
+          {
+            "name": "extension-original-frame",
+            "exit": 0,
+            "elapsed_ms": 200
+          },
+          {
+            "name": "extension-rejection",
+            "exit": 0,
+            "elapsed_ms": 197
+          }
+        ],
+        "timing_interpretation": "Reported fixture elapsed_ms are acceptance durations, not paired performance measurements. Identical production .text supplies no speedup claim.",
+        "build_exit": 0,
+        "boundary_exit": 0,
+        "full_initial_failure": "Fixture CMake still extracted W32DllInitialize BOOLEAN declaration from the entry template. Full stopped before gates. Updated wow-entry-abi.cmake to read the new owner header and track it as a configure dependency; retained original body projection and ABI type regex.",
+        "verification_remaining": "A15 code acceptance complete. Owner stopped further visible performance testing and requested takeover; see wow32-architecture-a15-handoff.md.",
+        "abi_runtime": {
+          "exit": 0,
+          "boolean": "attach=00000001 false_attach=00000000 thread_false=00000000 detach_false=00000000 cleanups=2\nPASS typed BOOLEAN bridge returns false and preserves cleanup",
+          "loader": "WOW_BRIDGE_OS_LOADER attach_false=failed attach_true=loaded unload=1 bitmap=1 registry=1 rounds=8",
+          "scope": "Existing real ABI and Windows loader fixtures compiled with MSVC x86 /MT /W4 in independent output directory, current CMake-produced entry projection. No substitute provider for production lifecycle; controlled provider is intentional ABI witness.",
+          "inputs": [
+            {
+              "path": "build\\wow32-architecture-remediation\\a15\\entry-abi-isolated\\entry.c",
+              "sha256": "4376b7c76d7a82f2d299687fc2ec0a1b33ad4afc0f88b59a2080001214c5c1db"
+            },
+            {
+              "path": "src\\wow32-dll\\include\\wow_original_entry_points.h",
+              "sha256": "db4a686d3c6644d4e56e46242414b96a3ef96ba0a594fae89a0d0a0c1f71eb0a"
+            },
+            {
+              "path": "tools\\build\\wow32\\templates\\wow32-dll-entry-bridge.c",
+              "sha256": "aebfc2e650c3e6073dd4671b16dc9e0b2ec37cb4139111ed3563964f0522f836"
+            },
+            {
+              "path": "tools\\build\\fixtures\\wow-entry-abi.cmake",
+              "sha256": "1cfb9ac3d898789cfc2d2c2a54f431dc0b78e365732cb45cc62873f3752e2e99"
+            },
+            {
+              "path": "test\\mvdm-host\\wow_dll_entry_boolean_fixture.c",
+              "sha256": "c16a0a4225334f84776befb8957200d24facc098791113b862677171f1a279e5"
+            },
+            {
+              "path": "test\\mvdm-host\\wow_dll_loader_provider.c",
+              "sha256": "2a1a37b49045ee647fa1569b54bc25dab614de95889373f6270647d1e82a3a6f"
+            },
+            {
+              "path": "test\\mvdm-host\\wow_dll_loader_fixture.c",
+              "sha256": "08f6813c41c442c8d9d66eb543e43bdf68d3adc95471f145a1215cafadb78d48"
+            }
+          ]
+        },
+        "governance_exit": 0,
+        "source_review": {
+          "provider_initializer_blocks": 18,
+          "initializers_identical": true,
+          "DllMain_identical": true,
+          "changes": [
+            {
+              "path": "docs/etc/evidence/wow32-architecture-remediation.json",
+              "added": 122,
+              "deleted": 1
+            },
+            {
+              "path": "test/adapter-mvdm-host-out/wow/wow_window_access_fixture_provider.h",
+              "added": 1,
+              "deleted": 14
+            },
+            {
+              "path": "test/mvdm-host/wow_thunk_provider.h",
+              "added": 1,
+              "deleted": 4
+            },
+            {
+              "path": "tools/build/fixtures/wow-entry-abi.cmake",
+              "added": 4,
+              "deleted": 2
+            },
+            {
+              "path": "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+              "added": 1,
+              "deleted": 92
+            },
+            {
+              "path": "src/wow32-dll/include/wow_original_entry_points.h",
+              "added": 89,
+              "deleted": 0
+            },
+            {
+              "path": "src/wow32-dll/include/wow_original_thunk.h",
+              "added": 11,
+              "deleted": 0
+            },
+            {
+              "path": "src/wow32-dll/include/wow_original_window_access.h",
+              "added": 21,
+              "deleted": 0
+            }
+          ],
+          "mirror_files": 0,
+          "mirror_points_added": 0,
+          "mirror_points_deleted": 0,
+          "mirror_lines_added": 0,
+          "mirror_lines_deleted": 0
+        },
+        "size_interpretation": "Production/composition threeheaders+template:122added/92deleted,net+30. Fixtureheaders+CMake:6added/20deleted,net-14. Declaration ownership reduces duplicate maintenance while guards/includes increase total text. Mirror0points/0lines changed. Evidence JSON counted separately.",
+        "line_endings": {
+          "scope": "Project-owned changed files only; no original mirrors. Exact CRLF to LF normalization after compiled-code verification, no token or line-count changes. Retain original raw source manifest for built package, compare normalized current source explicitly.",
+          "files": [
+            {
+              "path": "docs/etc/evidence/wow32-architecture-remediation.json",
+              "before_sha256": "baacf639f76f10d167b10c1934ebdf8254a011001350fe5c451c1909377abc7d",
+              "after_sha256": "8025f449f89ca4c64574c4abe38e9d53fa2c78aa2364ba06cf0640a26852a880",
+              "removed_cr_bytes": 11240,
+              "only_crlf_to_lf": true
+            },
+            {
+              "path": "test/adapter-mvdm-host-out/wow/wow_window_access_fixture_provider.h",
+              "before_sha256": "2120210962685f4b7909efbea6bda5eaccac59e8d4512d19330cd383f1be98e1",
+              "after_sha256": "6386f8bad88dcec7d60de4ec8085566e3aa52fb55d0b9de73b56606c069c3089",
+              "removed_cr_bytes": 21,
+              "only_crlf_to_lf": true
+            },
+            {
+              "path": "test/mvdm-host/wow_thunk_provider.h",
+              "before_sha256": "084b0ec58585ad4be2e03b0711f403c8717f350f85d6421d3c33ff0d347ea9eb",
+              "after_sha256": "4f4d0985baf141989d4c235676696b542a89d7ba5b0c4b4a6553d13d9b67cd0c",
+              "removed_cr_bytes": 5,
+              "only_crlf_to_lf": true
+            },
+            {
+              "path": "tools/build/wow32/templates/wow32-dll-entry-bridge.c",
+              "before_sha256": "aebfc2e650c3e6073dd4671b16dc9e0b2ec37cb4139111ed3563964f0522f836",
+              "after_sha256": "050aa6a89018ddabc81b81fb4add2faabc3245fb51b70da2191d83183e3d2f18",
+              "removed_cr_bytes": 109,
+              "only_crlf_to_lf": true
+            },
+            {
+              "path": "src/wow32-dll/include/wow_original_entry_points.h",
+              "before_sha256": "db4a686d3c6644d4e56e46242414b96a3ef96ba0a594fae89a0d0a0c1f71eb0a",
+              "after_sha256": "19ff5930664a10b730a6286d4734da9ac1e565e6b8e80d93904d05950afdfe0c",
+              "removed_cr_bytes": 89,
+              "only_crlf_to_lf": true
+            },
+            {
+              "path": "src/wow32-dll/include/wow_original_thunk.h",
+              "before_sha256": "459b742d729292dd3cc09cbdd1d0d19e38baf98604413a53fab1b671c5a289c8",
+              "after_sha256": "cf10a37345a567dc844eb336a3ed938323c6029fff5a6f4811fdc8adfa2e77a1",
+              "removed_cr_bytes": 11,
+              "only_crlf_to_lf": true
+            },
+            {
+              "path": "src/wow32-dll/include/wow_original_window_access.h",
+              "before_sha256": "deea3c2171203c78c88464aedc0664729ed105bf4420c525b077a8933c4c62a7",
+              "after_sha256": "77239834675925aae49085b1296bfbaf86a54a462625ed88a3699a6e47fa00d3",
+              "removed_cr_bytes": 21,
+              "only_crlf_to_lf": true
+            }
+          ]
+        },
+        "format_identity": {
+          "package_id": "80CFFF87-4082-4F86-8B90-7F910BC49AA4",
+          "source_files": 4047,
+          "raw_unchanged": 4044,
+          "exact_crlf_to_lf_only": [
+            "src/wow32-dll/include/wow_original_entry_points.h",
+            "src/wow32-dll/include/wow_original_thunk.h",
+            "src/wow32-dll/include/wow_original_window_access.h"
+          ],
+          "build_and_staged_images": 26,
+          "mismatches": []
+        },
+        "commit": "bada14c857a1b45da05d279ee2ca58a2be1ccd2f"
       }
     }
   ],
@@ -10904,5 +11290,49 @@
     "test_tooling": "Selected launcher snapshots retained under inputs; temporary launcher edits restored after Full. Formal WOW32 commit does not migrate older side-worktree addon source or release assets.",
     "governance_exit": 0,
     "scope": "Independent test package only, no main-tree publication; this Full is not repeated open/close/all-controls performance proof."
+  },
+  "full_checkpoint_a15": {
+    "status": "passed",
+    "package_id": "80CFFF87-4082-4F86-8B90-7F910BC49AA4",
+    "build_exit": 0,
+    "stage_exit": 0,
+    "source_files": 4047,
+    "images": 13,
+    "input_scope": "Latest main-tree compat95.sys checked at fcdc9a09e615e36caefd643744d28ff7ca2ffd6e;5741bytes;SHA256 B40BFBE00E5C2D6A135A3D7D328D3453AA279BF668381894C2E47262F865A8A1. Selected Win95 CONFIG loads compat95.sys, no ioscmp95.sys requirement/load. Test wrappers under build; formal launch tools unchanged.",
+    "reuse": "Nine passed gates from full-retry retained after rechecking4047sourcefiles+26build/stagedimages; fresh win95-wav/win95-midi and remaining gates in full-final.",
+    "evidence_root": "build/wow32-architecture-remediation/checkpoint-a15",
+    "prior_failure": "First full stopped at old ABI declaration extraction; fixed fixture CMake. full-retry passed9gates but Win95 audio selector still called old launcher requiring ioscmp95.sys. Updated isolated audio copy+selector to pinned compat95.sys; retained failed logs.",
+    "remaining": "No remaining A15 Full/code checks. Visible capture recovered and Custom smoke passed; repeated series stopped by owner before completion, handed off separately.",
+    "full_exit": 0,
+    "gates": 33,
+    "identity": {
+      "package_id": "80CFFF87-4082-4F86-8B90-7F910BC49AA4",
+      "gates": 33,
+      "source_files": 4047,
+      "raw_unchanged": 4044,
+      "crlf_to_lf_only": [
+        "src/wow32-dll/include/wow_original_entry_points.h",
+        "src/wow32-dll/include/wow_original_thunk.h",
+        "src/wow32-dll/include/wow_original_window_access.h"
+      ],
+      "build_and_staged_images": 26,
+      "mismatches": []
+    },
+    "governance_exit": 0
+  },
+  "evidence_integrity": {
+    "scope": "Persisted build evidence hashes in work records; original audit source hashes are historical and excluded.",
+    "checked": 1650,
+    "unique_files": 1650,
+    "missing": [],
+    "mismatches": []
+  },
+  "owner_handoff": {
+    "decision": "Stop visible performance runs and close remaining A15 handoff records for main worktree takeover.",
+    "record": "docs/etc/evidence/wow32-architecture-a15-handoff.md",
+    "receipt": "docs/etc/evidence/wow32-architecture-a15-handoff.json",
+    "code_tip": "bada14c857a1b45da05d279ee2ca58a2be1ccd2f",
+    "interrupted_series_excluded": true,
+    "main_tree_untouched": true
   }
 }

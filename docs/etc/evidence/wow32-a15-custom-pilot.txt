@@ -1,0 +1,405 @@
+SOL options: round=1
+SOL options: game-thread=4052
+TIMELINE phase=main_responsive qpc=7886343128166 hz=10000000 tick_ms=788628296 pid=28696 tid=4052 hwnd=006E02A4 visible=1 cpu_valid=1 cpu_total_ms=375 thread_valid=1 thread_total_ms=78
+SOL options: command=524
+TIMELINE phase=dialog_command qpc=7886343143141 hz=10000000 tick_ms=788628296 pid=28696 tid=4052 hwnd=006E02A4 visible=1 cpu_valid=1 cpu_total_ms=375 thread_valid=1 thread_total_ms=78
+SOL profile: open-start=788628296
+RESEARCH dialog=016A0768 owner=006E02A4 main=006E02A4
+SOL options: Game > Options visible; owner and OK/Cancel controls verified
+RESEARCH visible-detection-ms=172
+TIMELINE phase=dialog_visible qpc=7886344791333 hz=10000000 tick_ms=788628468 pid=28696 tid=4052 hwnd=016A0768 visible=1 cpu_valid=1 cpu_total_ms=515 thread_valid=1 thread_total_ms=218
+VISUAL run=1 frame=0 elapsed=188 changed=86003 hash=a296619b children=8 visible=8 caret=0 file=O:\.codex\worktrees\wow-multiwindow-performance\ntvdm64/build/wow32-architecture-remediation/final-dialog/a15-custom-restored-pilot/frames\r1-f0000-t188.bmp
+VISUAL_CPU elapsed=188 thread_ms=234
+CAPTURE frame=0 elapsed=188 us=19213
+VISUAL run=1 frame=1 elapsed=219 changed=3925 hash=7689d45b children=8 visible=8 caret=0 file=O:\.codex\worktrees\wow-multiwindow-performance\ntvdm64/build/wow32-architecture-remediation/final-dialog/a15-custom-restored-pilot/frames\r1-f0001-t219.bmp
+CAPTURE frame=1 elapsed=219 us=7550
+VISUAL run=1 frame=2 elapsed=266 changed=308 hash=c0ea717f children=8 visible=8 caret=0 file=O:\.codex\worktrees\wow-multiwindow-performance\ntvdm64/build/wow32-architecture-remediation/final-dialog/a15-custom-restored-pilot/frames\r1-f0002-t266.bmp
+CAPTURE frame=2 elapsed=266 us=22238
+CAPTURE frame=3 elapsed=297 us=4365
+CAPTURE frame=4 elapsed=329 us=5806
+CAPTURE frame=5 elapsed=375 us=5021
+CAPTURE frame=6 elapsed=407 us=5474
+CAPTURE frame=7 elapsed=438 us=5971
+CAPTURE frame=8 elapsed=485 us=21451
+CAPTURE frame=9 elapsed=532 us=20910
+CAPTURE frame=10 elapsed=563 us=6725
+CAPTURE frame=11 elapsed=610 us=5514
+CAPTURE frame=12 elapsed=641 us=5887
+VISUAL_CPU elapsed=688 thread_ms=312
+CAPTURE frame=13 elapsed=688 us=22160
+CAPTURE frame=14 elapsed=719 us=6401
+CAPTURE frame=15 elapsed=750 us=5051
+CAPTURE frame=16 elapsed=797 us=20267
+CAPTURE frame=17 elapsed=829 us=5023
+CAPTURE frame=18 elapsed=875 us=5074
+CAPTURE frame=19 elapsed=907 us=5034
+CAPTURE frame=20 elapsed=954 us=17713
+CAPTURE frame=21 elapsed=985 us=3517
+CAPTURE frame=22 elapsed=1032 us=20320
+CAPTURE frame=23 elapsed=1079 us=18836
+CAPTURE frame=24 elapsed=1141 us=19571
+VISUAL_CPU elapsed=1188 thread_ms=312
+CAPTURE frame=25 elapsed=1188 us=18845
+CAPTURE frame=26 elapsed=1219 us=3803
+CAPTURE frame=27 elapsed=1250 us=3390
+CAPTURE frame=28 elapsed=1282 us=2621
+CAPTURE frame=29 elapsed=1344 us=21519
+CAPTURE frame=30 elapsed=1375 us=5166
+CAPTURE frame=31 elapsed=1407 us=4531
+CAPTURE frame=32 elapsed=1438 us=4468
+CAPTURE frame=33 elapsed=1469 us=3869
+CAPTURE frame=34 elapsed=1516 us=20439
+CAPTURE frame=35 elapsed=1563 us=20160
+CAPTURE frame=36 elapsed=1610 us=5522
+CAPTURE frame=37 elapsed=1641 us=4804
+VISUAL_CPU elapsed=1688 thread_ms=312
+CAPTURE frame=38 elapsed=1688 us=21672
+CAPTURE frame=39 elapsed=1719 us=4601
+CAPTURE frame=40 elapsed=1750 us=4313
+CAPTURE frame=41 elapsed=1782 us=5469
+CAPTURE frame=42 elapsed=1829 us=21517
+CAPTURE frame=43 elapsed=1875 us=5891
+CAPTURE frame=44 elapsed=1922 us=21291
+CAPTURE frame=45 elapsed=1969 us=20507
+CAPTURE frame=46 elapsed=2016 us=18641
+CAPTURE frame=47 elapsed=2079 us=21360
+CAPTURE frame=48 elapsed=2125 us=23007
+CAPTURE frame=49 elapsed=2172 us=18574
+VISUAL_CPU elapsed=2204 thread_ms=312
+CAPTURE frame=50 elapsed=2204 us=6231
+CAPTURE frame=51 elapsed=2250 us=19223
+CAPTURE frame=52 elapsed=2282 us=5967
+CAPTURE frame=53 elapsed=2313 us=5310
+CAPTURE frame=54 elapsed=2344 us=5092
+CAPTURE frame=55 elapsed=2391 us=4666
+CAPTURE frame=56 elapsed=2422 us=4668
+CAPTURE frame=57 elapsed=2454 us=4393
+CAPTURE frame=58 elapsed=2500 us=20844
+CAPTURE frame=59 elapsed=2547 us=22534
+CAPTURE frame=60 elapsed=2610 us=21218
+CAPTURE frame=61 elapsed=2641 us=4958
+CAPTURE frame=62 elapsed=2672 us=4950
+VISUAL_CPU elapsed=2704 thread_ms=312
+CAPTURE frame=63 elapsed=2704 us=6010
+CAPTURE frame=64 elapsed=2735 us=4777
+CAPTURE frame=65 elapsed=2766 us=4930
+CAPTURE frame=66 elapsed=2797 us=4904
+CAPTURE frame=67 elapsed=2829 us=5128
+CAPTURE frame=68 elapsed=2875 us=5327
+CAPTURE frame=69 elapsed=2922 us=20565
+CAPTURE frame=70 elapsed=2969 us=20676
+CAPTURE frame=71 elapsed=3000 us=3834
+CAPTURE frame=72 elapsed=3047 us=18178
+CAPTURE frame=73 elapsed=3110 us=22341
+CAPTURE frame=74 elapsed=3157 us=17569
+VISUAL_CPU elapsed=3204 thread_ms=312
+CAPTURE frame=75 elapsed=3204 us=23202
+CAPTURE frame=76 elapsed=3250 us=20983
+CAPTURE frame=77 elapsed=3297 us=22148
+CAPTURE frame=78 elapsed=3360 us=23323
+CAPTURE frame=79 elapsed=3391 us=5402
+CAPTURE frame=80 elapsed=3438 us=21107
+CAPTURE frame=81 elapsed=3485 us=23121
+CAPTURE frame=82 elapsed=3516 us=6455
+CAPTURE frame=83 elapsed=3579 us=20964
+CAPTURE frame=84 elapsed=3610 us=4338
+CAPTURE frame=85 elapsed=3641 us=4590
+CAPTURE frame=86 elapsed=3688 us=20615
+VISUAL_CPU elapsed=3719 thread_ms=312
+CAPTURE frame=87 elapsed=3719 us=5173
+CAPTURE frame=88 elapsed=3766 us=22355
+CAPTURE frame=89 elapsed=3813 us=19291
+CAPTURE frame=90 elapsed=3860 us=5885
+CAPTURE frame=91 elapsed=3907 us=22019
+CAPTURE frame=92 elapsed=3954 us=21669
+CAPTURE frame=93 elapsed=4000 us=18023
+CAPTURE frame=94 elapsed=4047 us=20239
+CAPTURE frame=95 elapsed=4110 us=21522
+CAPTURE frame=96 elapsed=4157 us=21265
+CAPTURE frame=97 elapsed=4204 us=21075
+VISUAL_CPU elapsed=4250 thread_ms=312
+CAPTURE frame=98 elapsed=4250 us=22546
+CAPTURE frame=99 elapsed=4297 us=21968
+CAPTURE frame=100 elapsed=4344 us=6366
+CAPTURE frame=101 elapsed=4391 us=22489
+CAPTURE frame=102 elapsed=4438 us=24134
+CAPTURE frame=103 elapsed=4485 us=21762
+CAPTURE frame=104 elapsed=4516 us=7879
+CAPTURE frame=105 elapsed=4579 us=21774
+CAPTURE frame=106 elapsed=4610 us=4798
+CAPTURE frame=107 elapsed=4657 us=20372
+CAPTURE frame=108 elapsed=4688 us=4040
+CAPTURE frame=109 elapsed=4735 us=22138
+VISUAL_CPU elapsed=4766 thread_ms=328
+CAPTURE frame=110 elapsed=4766 us=5965
+CAPTURE frame=111 elapsed=4813 us=20280
+CAPTURE frame=112 elapsed=4875 us=21292
+CAPTURE frame=113 elapsed=4922 us=20094
+CAPTURE frame=114 elapsed=4969 us=20899
+CAPTURE frame=115 elapsed=5016 us=21012
+CAPTURE frame=116 elapsed=5047 us=4600
+CAPTURE frame=117 elapsed=5110 us=22384
+CAPTURE frame=118 elapsed=5157 us=19489
+CAPTURE frame=119 elapsed=5188 us=5040
+CAPTURE frame=120 elapsed=5219 us=5152
+VISUAL_CPU elapsed=5266 thread_ms=328
+CAPTURE frame=121 elapsed=5266 us=21949
+CAPTURE frame=122 elapsed=5297 us=3973
+CAPTURE frame=123 elapsed=5360 us=21069
+CAPTURE frame=124 elapsed=5407 us=21306
+CAPTURE frame=125 elapsed=5454 us=20930
+CAPTURE frame=126 elapsed=5485 us=5751
+CAPTURE frame=127 elapsed=5516 us=5493
+CAPTURE frame=128 elapsed=5579 us=21123
+CAPTURE frame=129 elapsed=5610 us=20992
+CAPTURE frame=130 elapsed=5672 us=21081
+CAPTURE frame=131 elapsed=5719 us=21535
+VISUAL_CPU elapsed=5766 thread_ms=343
+CAPTURE frame=132 elapsed=5766 us=21243
+CAPTURE frame=133 elapsed=5797 us=6845
+CAPTURE frame=134 elapsed=5860 us=20522
+CAPTURE frame=135 elapsed=5891 us=4269
+CAPTURE frame=136 elapsed=5938 us=20629
+CAPTURE frame=137 elapsed=5985 us=19288
+CAPTURE frame=138 elapsed=6032 us=22933
+CAPTURE frame=139 elapsed=6094 us=21493
+CAPTURE frame=140 elapsed=6141 us=22376
+CAPTURE frame=141 elapsed=6188 us=21559
+CAPTURE frame=142 elapsed=6219 us=7303
+CAPTURE frame=143 elapsed=6250 us=6747
+VISUAL_CPU elapsed=6282 thread_ms=343
+CAPTURE frame=144 elapsed=6282 us=7827
+CAPTURE frame=145 elapsed=6344 us=20253
+CAPTURE frame=146 elapsed=6391 us=20591
+CAPTURE frame=147 elapsed=6422 us=3764
+CAPTURE frame=148 elapsed=6469 us=20563
+CAPTURE frame=149 elapsed=6500 us=4198
+CAPTURE frame=150 elapsed=6547 us=20849
+CAPTURE frame=151 elapsed=6610 us=21818
+CAPTURE frame=152 elapsed=6657 us=21520
+CAPTURE frame=153 elapsed=6704 us=21445
+CAPTURE frame=154 elapsed=6750 us=19810
+VISUAL_CPU elapsed=6797 thread_ms=359
+CAPTURE frame=155 elapsed=6797 us=22437
+CAPTURE frame=156 elapsed=6829 us=4977
+CAPTURE frame=157 elapsed=6891 us=21165
+CAPTURE frame=158 elapsed=6938 us=21973
+CAPTURE frame=159 elapsed=6985 us=19706
+CAPTURE frame=160 elapsed=7032 us=21088
+CAPTURE frame=161 elapsed=7079 us=19811
+CAPTURE frame=162 elapsed=7141 us=22507
+CAPTURE frame=163 elapsed=7188 us=21950
+CAPTURE frame=164 elapsed=7235 us=23000
+VISUAL_CPU elapsed=7297 thread_ms=359
+CAPTURE frame=165 elapsed=7297 us=27136
+CAPTURE frame=166 elapsed=7360 us=24797
+CAPTURE frame=167 elapsed=7407 us=21028
+CAPTURE frame=168 elapsed=7454 us=22707
+CAPTURE frame=169 elapsed=7485 us=8540
+CAPTURE frame=170 elapsed=7516 us=6745
+CAPTURE frame=171 elapsed=7547 us=6333
+CAPTURE frame=172 elapsed=7610 us=21542
+CAPTURE frame=173 elapsed=7641 us=5399
+CAPTURE frame=174 elapsed=7688 us=23717
+CAPTURE frame=175 elapsed=7735 us=22553
+CAPTURE frame=176 elapsed=7766 us=5924
+VISUAL_CPU elapsed=7813 thread_ms=375
+CAPTURE frame=177 elapsed=7813 us=22334
+CAPTURE frame=178 elapsed=7875 us=22632
+CAPTURE frame=179 elapsed=7922 us=22271
+CAPTURE frame=180 elapsed=7969 us=20733
+CAPTURE frame=181 elapsed=8016 us=18583
+CAPTURE frame=182 elapsed=8079 us=21688
+CAPTURE frame=183 elapsed=8110 us=5127
+CAPTURE frame=184 elapsed=8157 us=21579
+CAPTURE frame=185 elapsed=8204 us=22491
+CAPTURE frame=186 elapsed=8250 us=22718
+CAPTURE frame=187 elapsed=8297 us=23064
+VISUAL_CPU elapsed=8360 thread_ms=375
+CAPTURE frame=188 elapsed=8360 us=23039
+CAPTURE frame=189 elapsed=8391 us=6506
+CAPTURE frame=190 elapsed=8422 us=8677
+CAPTURE frame=191 elapsed=8469 us=20912
+CAPTURE frame=192 elapsed=8500 us=7229
+CAPTURE frame=193 elapsed=8547 us=21441
+CAPTURE frame=194 elapsed=8579 us=5753
+CAPTURE frame=195 elapsed=8641 us=21266
+CAPTURE frame=196 elapsed=8688 us=21042
+CAPTURE frame=197 elapsed=8735 us=23396
+CAPTURE frame=198 elapsed=8782 us=21386
+CAPTURE frame=199 elapsed=8829 us=21712
+VISUAL_CPU elapsed=8891 thread_ms=390
+CAPTURE frame=200 elapsed=8891 us=21752
+CAPTURE frame=201 elapsed=8922 us=4068
+CAPTURE frame=202 elapsed=8969 us=20955
+CAPTURE frame=203 elapsed=9016 us=22394
+CAPTURE frame=204 elapsed=9063 us=20836
+CAPTURE frame=205 elapsed=9125 us=21408
+CAPTURE frame=206 elapsed=9172 us=19575
+CAPTURE frame=207 elapsed=9204 us=6019
+CAPTURE frame=208 elapsed=9235 us=6606
+CAPTURE frame=209 elapsed=9266 us=4234
+CAPTURE frame=210 elapsed=9297 us=4735
+CAPTURE frame=211 elapsed=9344 us=8263
+VISUAL_CPU elapsed=9391 thread_ms=390
+CAPTURE frame=212 elapsed=9391 us=22103
+CAPTURE frame=213 elapsed=9422 us=6800
+CAPTURE frame=214 elapsed=9454 us=5962
+CAPTURE frame=215 elapsed=9500 us=21650
+CAPTURE frame=216 elapsed=9547 us=20711
+CAPTURE frame=217 elapsed=9610 us=21087
+CAPTURE frame=218 elapsed=9657 us=20401
+CAPTURE frame=219 elapsed=9704 us=21900
+CAPTURE frame=220 elapsed=9735 us=6017
+CAPTURE frame=221 elapsed=9782 us=20306
+CAPTURE frame=222 elapsed=9813 us=4767
+CAPTURE frame=223 elapsed=9875 us=21455
+VISUAL_CPU elapsed=9907 thread_ms=406
+CAPTURE frame=224 elapsed=9907 us=5416
+CAPTURE frame=225 elapsed=9954 us=18746
+CAPTURE frame=226 elapsed=9985 us=5092
+CAPTURE frame=227 elapsed=10032 us=21402
+CAPTURE frame=228 elapsed=10094 us=21348
+CAPTURE frame=229 elapsed=10125 us=5027
+CAPTURE frame=230 elapsed=10172 us=20431
+CAPTURE frame=231 elapsed=10219 us=19827
+CAPTURE frame=232 elapsed=10266 us=20370
+CAPTURE frame=233 elapsed=10297 us=4056
+CAPTURE frame=234 elapsed=10344 us=22237
+VISUAL_CPU elapsed=10407 thread_ms=406
+CAPTURE frame=235 elapsed=10407 us=22558
+CAPTURE frame=236 elapsed=10454 us=23081
+CAPTURE frame=237 elapsed=10500 us=22754
+CAPTURE frame=238 elapsed=10532 us=6677
+CAPTURE frame=239 elapsed=10579 us=20256
+CAPTURE frame=240 elapsed=10641 us=21290
+CAPTURE frame=241 elapsed=10688 us=21250
+CAPTURE frame=242 elapsed=10719 us=4465
+CAPTURE frame=243 elapsed=10766 us=22720
+CAPTURE frame=244 elapsed=10829 us=20740
+CAPTURE frame=245 elapsed=10875 us=21713
+VISUAL_CPU elapsed=10922 thread_ms=406
+CAPTURE frame=246 elapsed=10922 us=21069
+CAPTURE frame=247 elapsed=10969 us=20676
+CAPTURE frame=248 elapsed=11016 us=21849
+CAPTURE frame=249 elapsed=11079 us=21541
+CAPTURE frame=250 elapsed=11125 us=20681
+CAPTURE frame=251 elapsed=11172 us=19053
+CAPTURE frame=252 elapsed=11219 us=20688
+CAPTURE frame=253 elapsed=11266 us=21709
+CAPTURE frame=254 elapsed=11297 us=4352
+CAPTURE frame=255 elapsed=11344 us=22314
+CAPTURE frame=256 elapsed=11407 us=24491
+VISUAL_CPU elapsed=11454 thread_ms=406
+CAPTURE frame=257 elapsed=11454 us=19920
+CAPTURE frame=258 elapsed=11485 us=8159
+CAPTURE frame=259 elapsed=11516 us=8316
+CAPTURE frame=260 elapsed=11563 us=20911
+CAPTURE frame=261 elapsed=11610 us=20236
+CAPTURE frame=262 elapsed=11672 us=21921
+CAPTURE frame=263 elapsed=11719 us=21044
+CAPTURE frame=264 elapsed=11750 us=4866
+CAPTURE frame=265 elapsed=11797 us=22003
+CAPTURE frame=266 elapsed=11844 us=21229
+CAPTURE frame=267 elapsed=11907 us=20800
+VISUAL_CPU elapsed=11954 thread_ms=421
+CAPTURE frame=268 elapsed=11954 us=18787
+CAPTURE frame=269 elapsed=11985 us=4590
+CAPTURE frame=270 elapsed=12032 us=21653
+CAPTURE frame=271 elapsed=12094 us=21660
+CAPTURE frame=272 elapsed=12141 us=21603
+CAPTURE frame=273 elapsed=12188 us=19540
+CAPTURE frame=274 elapsed=12235 us=21785
+CAPTURE frame=275 elapsed=12282 us=21409
+CAPTURE frame=276 elapsed=12329 us=21429
+CAPTURE frame=277 elapsed=12375 us=4424
+CAPTURE frame=278 elapsed=12407 us=4438
+CAPTURE frame=279 elapsed=12438 us=4740
+VISUAL_CPU elapsed=12485 thread_ms=421
+CAPTURE frame=280 elapsed=12485 us=19822
+CAPTURE frame=281 elapsed=12532 us=21573
+CAPTURE frame=282 elapsed=12579 us=6277
+CAPTURE frame=283 elapsed=12625 us=21097
+CAPTURE frame=284 elapsed=12657 us=5090
+CAPTURE frame=285 elapsed=12688 us=4258
+CAPTURE frame=286 elapsed=12719 us=6035
+CAPTURE frame=287 elapsed=12766 us=21436
+CAPTURE frame=288 elapsed=12813 us=21831
+CAPTURE frame=289 elapsed=12875 us=21972
+CAPTURE frame=290 elapsed=12922 us=20052
+CAPTURE frame=291 elapsed=12969 us=20334
+VISUAL_CPU elapsed=13000 thread_ms=531
+CAPTURE frame=292 elapsed=13000 us=5875
+CAPTURE frame=293 elapsed=13047 us=19273
+CAPTURE frame=294 elapsed=13110 us=20981
+CAPTURE frame=295 elapsed=13157 us=19040
+CAPTURE frame=296 elapsed=13188 us=4535
+CAPTURE frame=297 elapsed=13219 us=4234
+CAPTURE frame=298 elapsed=13250 us=4613
+CAPTURE frame=299 elapsed=13282 us=5116
+CAPTURE frame=300 elapsed=13329 us=7104
+CAPTURE frame=301 elapsed=13375 us=20669
+CAPTURE frame=302 elapsed=13407 us=4798
+CAPTURE frame=303 elapsed=13454 us=22629
+VISUAL_CPU elapsed=13500 thread_ms=546
+CAPTURE frame=304 elapsed=13500 us=20296
+CAPTURE frame=305 elapsed=13547 us=21381
+CAPTURE frame=306 elapsed=13610 us=22839
+CAPTURE frame=307 elapsed=13657 us=19400
+CAPTURE frame=308 elapsed=13704 us=20614
+CAPTURE frame=309 elapsed=13750 us=20671
+CAPTURE frame=310 elapsed=13782 us=5232
+CAPTURE frame=311 elapsed=13844 us=22166
+CAPTURE frame=312 elapsed=13891 us=19665
+CAPTURE frame=313 elapsed=13938 us=25414
+CAPTURE frame=314 elapsed=13985 us=17453
+VISUAL_CPU elapsed=14032 thread_ms=562
+CAPTURE frame=315 elapsed=14032 us=20823
+CAPTURE frame=316 elapsed=14094 us=18256
+CAPTURE frame=317 elapsed=14141 us=20014
+CAPTURE frame=318 elapsed=14188 us=19313
+CAPTURE frame=319 elapsed=14235 us=23928
+CAPTURE frame=320 elapsed=14282 us=18063
+CAPTURE frame=321 elapsed=14344 us=22831
+CAPTURE frame=322 elapsed=14391 us=19190
+CAPTURE frame=323 elapsed=14438 us=21635
+CAPTURE frame=324 elapsed=14485 us=17495
+VISUAL_CPU elapsed=14532 thread_ms=593
+CAPTURE frame=325 elapsed=14532 us=22410
+CAPTURE frame=326 elapsed=14563 us=4742
+CAPTURE frame=327 elapsed=14610 us=4775
+CAPTURE frame=328 elapsed=14641 us=5975
+VISUAL run=1 frame=329 elapsed=14688 changed=2444 hash=40af59a4 children=8 visible=8 caret=0 file=O:\.codex\worktrees\wow-multiwindow-performance\ntvdm64/build/wow32-architecture-remediation/final-dialog/a15-custom-restored-pilot/frames\r1-f0329-t14688.bmp
+CAPTURE frame=329 elapsed=14688 us=25309
+CAPTURE frame=330 elapsed=14735 us=21619
+CAPTURE frame=331 elapsed=14782 us=21951
+CAPTURE frame=332 elapsed=14829 us=7923
+CAPTURE frame=333 elapsed=14875 us=22130
+VISUAL run=1 frame=334 elapsed=14922 changed=2444 hash=c0ea717f children=8 visible=8 caret=0 file=O:\.codex\worktrees\wow-multiwindow-performance\ntvdm64/build/wow32-architecture-remediation/final-dialog/a15-custom-restored-pilot/frames\r1-f0334-t14922.bmp
+CAPTURE frame=334 elapsed=14922 us=23776
+CAPTURE frame=335 elapsed=14969 us=22054
+CAPTURE frame=336 elapsed=15016 us=20200
+VISUAL_CPU elapsed=15063 thread_ms=984
+CAPTURE frame=337 elapsed=15063 us=21374
+CAPTURE frame=338 elapsed=15110 us=5786
+CAPTURE frame=339 elapsed=15157 us=19693
+CONTROL id=1 class=Button visible=1 rect=245,95,335,227 style=50010001 exstyle=00000004 dirty=0 text=OK
+CONTROL id=151 class=Static visible=1 rect=95,35,305,59 style=50000000 exstyle=00000004 dirty=0 text=Custom Field
+CONTROL id=112 class=Static visible=1 rect=35,101,110,131 style=50000000 exstyle=00000004 dirty=0 text=&Height:
+CONTROL id=141 class=Edit visible=1 rect=125,95,200,131 style=50010000 exstyle=00000004 dirty=0 text=
+CONTROL id=113 class=Static visible=1 rect=35,146,110,176 style=50000000 exstyle=00000004 dirty=0 text=&Width:
+CONTROL id=142 class=Edit visible=1 rect=125,140,200,176 style=50010000 exstyle=00000004 dirty=0 text=
+CONTROL id=111 class=Static visible=1 rect=35,191,110,221 style=50000000 exstyle=00000004 dirty=0 text=&Mines:
+CONTROL id=143 class=Edit visible=1 rect=125,185,200,221 style=50010000 exstyle=00000004 dirty=0 text=
+GEOMETRY client=360,240 origin=5,5 endpoint=365,245 window=0,0,369,249 dpi=96
+VISUAL_END run=1 elapsed=15204 last_change=14922 children=8 visible=8 frames=340
+SOL profile: shown=788643500
+SOL options: dialog-visible-ms=15204
+TIMELINE phase=observation_end qpc=7886496777431 hz=10000000 tick_ms=788643656 pid=28696 tid=4052 hwnd=016A0768 visible=1 cpu_valid=1 cpu_total_ms=1625 thread_valid=1 thread_total_ms=1187
+TIMELINE phase=dialog_close_command qpc=7886496789689 hz=10000000 tick_ms=788643656 pid=28696 tid=4052 hwnd=016A0768 visible=1 cpu_valid=1 cpu_total_ms=1625 thread_valid=1 thread_total_ms=1187
+TIMELINE phase=parent_recovered qpc=7886497756462 hz=10000000 tick_ms=788643765 pid=28696 tid=4052 hwnd=006E02A4 visible=1 cpu_valid=1 cpu_total_ms=1687 thread_valid=1 thread_total_ms=1250
+SOL options: dialog-close-recovery-ms=109
+SOL profile: close-done=788643765
+SOL options: worker-cpu-open-ms=1250 worker-cpu-close-ms=62
+SOL options: game-thread-cpu-open-ms=1109 game-thread-cpu-close-ms=63
+PASS SOL Options command, modal dialog, close and parent recovery

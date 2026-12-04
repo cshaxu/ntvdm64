@@ -2,6 +2,9 @@ cmake_minimum_required(VERSION 3.25)
 set(NTVDM_BINARY_DIR "${CMAKE_BINARY_DIR}")
 include("${CMAKE_CURRENT_LIST_DIR}/../BuildTree.cmake")
 project(ntvdm_wow32 LANGUAGES C ASM_MASM RC)
+# Long worktree roots otherwise produce 260-character lifecycle object paths.
+# Let CMake hash source-path components before MSVC reaches that limit.
+set(CMAKE_OBJECT_PATH_MAX 230)
 if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
   message(FATAL_ERROR "WOW32 requires the MSVC x86 environment")
 endif()

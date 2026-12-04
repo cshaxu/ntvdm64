@@ -1,0 +1,10 @@
+{
+  "source": "build/t487/source-evidence/preservation.json",
+  "manifest_sha256": "42576E61F2B9B953AEF17B85EAEDEAB24334DAFDAB3CE43DF98A11E1C9AE6563",
+  "files": 1523,
+  "bytes": 80122867,
+  "all_source_destination_hashes_match": true,
+  "source_retained": true,
+  "bundle": "build/t487/admission/a15-source.bundle",
+  "bundle_sha256": "CF97A2F191AC64787E62DA79DFCC28CD6B90D480CD915B97D0CA5ED1EC5C5F4B"
+}

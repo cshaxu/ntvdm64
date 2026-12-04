@@ -1,0 +1,26 @@
+{
+  "base": "112586ecc",
+  "tip": "3fac4df1c",
+  "tables_count": 18,
+  "tables_unchanged": [
+    "task_lifecycle_provider",
+    "window_access_provider",
+    "registration_provider",
+    "thunk_provider",
+    "extension_provider",
+    "cleanup_provider",
+    "class_client_provider",
+    "class_provider",
+    "task_callbacks",
+    "hook_callbacks",
+    "dialog_callbacks",
+    "edit_conversion_provider",
+    "control_entry_provider",
+    "dialog_keyboard_provider",
+    "dialog_finalization_provider",
+    "dialog_creation_provider",
+    "default_message_provider",
+    "control_state_provider"
+  ],
+  "dllmain_byte_text_identical": true
+}
