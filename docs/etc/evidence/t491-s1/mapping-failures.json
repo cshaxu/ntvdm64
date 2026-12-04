@@ -1,0 +1,26 @@
+{
+  "runs": [
+    {
+      "round": 1,
+      "elapsed_ms": 141.17,
+      "exit_code": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+      "stderr": ""
+    },
+    {
+      "round": 2,
+      "elapsed_ms": 17.908,
+      "exit_code": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+      "stderr": ""
+    },
+    {
+      "round": 3,
+      "elapsed_ms": 23.101,
+      "exit_code": 0,
+      "stdout": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n",
+      "stderr": ""
+    }
+  ],
+  "sha256": "9793bcc8ed32e8aa6e3c730781cbc8485414154b67d220caced61eeaf131cf1c"
+}

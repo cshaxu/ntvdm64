@@ -53,3 +53,5 @@ add_custom_target(thread-lifecycle DEPENDS nt-thread-alert-fixture
 fixture(physical-mapping-lifetime CL src/compat/host_context.c
   src/compat/physical_mapping.c test/compat/physical_mapping_lifetime_test.c)
 add_dependencies(thread-lifecycle physical-mapping-lifetime)
+target_compile_definitions(physical-mapping-lifetime_objects PRIVATE
+  calloc=mapping_test_calloc free=mapping_test_free)

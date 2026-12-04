@@ -1,3 +1,7 @@
+/* Allocation substitution is confined to this fixture target. */
+#undef calloc
+#undef free
+#include <stdlib.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -6,6 +10,63 @@
 
 /* B-only mapping lifetime contract. No product session or guest execution. */
 #define CHECK(x) do { if (!(x)) { fprintf(stderr, "line %d: %s\n", __LINE__, #x); return 1; } } while (0)
+
+static unsigned allocation_calls, live_allocations, fail_at;
+void *__cdecl mapping_test_calloc(size_t count, size_t size)
+{
+    void *result;
+    ++allocation_calls;
+    if (fail_at && allocation_calls == fail_at) return NULL;
+    result = calloc(count, size);
+    if (result) ++live_allocations;
+    return result;
+}
+void __cdecl mapping_test_free(void *memory)
+{
+    if (memory) --live_allocations;
+    free(memory);
+}
+static void unused_cleanup(void *context) { (void)context; }
+
+static int initialization_failures(void)
+{
+    compat_host_context owner = {0};
+    unsigned failure, i;
+    uint8_t normal[8192], *resolved;
+    owner.state = COMPAT_HOST_CONTEXT_ACTIVE;
+    CHECK(compat_host_context_bind(&owner));
+    for (failure = 1; failure <= 2; ++failure) {
+        allocation_calls = 0; fail_at = failure;
+        CHECK(!mvdm_softpc_physical_mapping_initialize(normal, sizeof(normal)));
+        CHECK(allocation_calls == failure && live_allocations == 0);
+        CHECK(owner.cleanup_count == 0);
+        CHECK(!mvdm_softpc_physical_mapping_resolve(0, &resolved));
+    }
+    fail_at = 0;
+    /* Resource-registration failure must roll back both allocated blocks. */
+    for (i = 0; i < COMPAT_HOST_CLEANUP_LIMIT; ++i)
+        CHECK(compat_host_context_register(&owner, unused_cleanup, &normal[i]));
+    allocation_calls = 0;
+    CHECK(!mvdm_softpc_physical_mapping_initialize(normal, sizeof(normal)));
+    CHECK(allocation_calls == 2 && live_allocations == 0);
+    CHECK(VdmMapDosMemory(0x100, 0x200, 1) == (int32_t)0xc0000001u);
+    CHECK(live_allocations == 0);
+    compat_host_context_release_resources(&owner);
+    CHECK(mvdm_softpc_physical_mapping_initialize(normal, sizeof(normal)));
+    CHECK(live_allocations == 2 && owner.cleanup_count == 1);
+    VdmSetPhysRecStructs((uint32_t)(uintptr_t)normal, 4096, 4096);
+    CHECK(mvdm_softpc_physical_mapping_resolve(4097, &resolved));
+    CHECK(resolved == normal + 1);
+    VdmSetPhysRecStructs((uint32_t)(uintptr_t)(normal + 4096), 4096, 4096);
+    CHECK(!mvdm_softpc_physical_mapping_resolve(4097, &resolved));
+    mvdm_softpc_physical_mapping_release();
+    CHECK(live_allocations == 0);
+    CHECK(compat_host_context_unbind(&owner));
+    compat_host_context_dispose(&owner);
+    CHECK(live_allocations == 0);
+    puts("MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1");
+    return 0;
+}
 
 static int translated(uint32_t input, uint32_t expected)
 {
@@ -17,6 +78,7 @@ int main(void)
 {
     compat_host_context owner = {0};
     uint32_t output;
+    CHECK(initialization_failures() == 0);
     owner.state = COMPAT_HOST_CONTEXT_ACTIVE;
     CHECK(compat_host_context_bind(&owner));
     CHECK(VdmMapDosMemory(0x100, 0x200, 2) == 0);
@@ -44,6 +106,7 @@ int main(void)
     CHECK(output == 0x100007 && owner.cleanup_count == 0);
     CHECK(compat_host_context_unbind(&owner));
     compat_host_context_dispose(&owner);
+    CHECK(live_allocations == 0);
     puts("MAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1");
     return 0;
 }
