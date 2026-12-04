@@ -1,0 +1,39 @@
+"""Read diagnostic EndPaint traces; never infer complete content from a sequence alone."""
+import csv
+from pathlib import Path
+
+FIELDS = "paint_qpc hash_done_qpc prior_cost_ticks frequency sequence_before sequence_after width height rgb_hash painted".split()
+
+def read_trace(path):
+    with Path(path).open(encoding="ascii", newline="") as stream:
+        rows = list(csv.reader(stream))
+    if not rows or rows[0] != FIELDS:
+        raise ValueError("unexpected trace schema")
+    if len(rows) < 2 or rows[-1][0] != "end" or len(rows[-1]) != 4:
+        raise ValueError("trace lacks complete close receipt")
+    footer = [int(x) for x in rows[-1][1:]]
+    if footer[0] != len(rows)-2 or footer[1] != 0:
+        raise ValueError("trace row count or I/O status failed")
+    valid, rejected = [], []
+    previous = -1
+    for raw in rows[1:-1]:
+        if len(raw) != len(FIELDS):
+            raise ValueError("truncated trace row")
+        row = dict(zip(FIELDS, map(int, raw)))
+        if row["paint_qpc"] < previous or row["hash_done_qpc"] < row["paint_qpc"] or row["frequency"] <= 0:
+            raise ValueError("invalid trace clock")
+        previous = row["paint_qpc"]
+        reason = None
+        if row["painted"] != 1: reason = "paint_failed"
+        elif not row["sequence_before"] or row["sequence_before"] != row["sequence_after"]: reason = "incoherent_sequence"
+        elif not (0 < row["width"] <= 4096 and 0 < row["height"] <= 4096): reason = "invalid_dimensions"
+        if reason: rejected.append({"reason": reason, **row})
+        else: valid.append(row)
+    return {"valid": valid, "rejected": rejected, "last_observer_cost_ticks": footer[2],
+            "complete_target_content_proven": False}
+
+def rgb_hash(pixels):
+    value = 14695981039346656037
+    for pixel in pixels:
+        value = ((value ^ (pixel & 0xffffff)) * 1099511628211) & ((1 << 64)-1)
+    return value

@@ -1,0 +1,16 @@
+#include <stdint.h>
+typedef uint32_t lib_u32;
+typedef int32_t lib_i32;
+typedef struct {lib_u32 sequence;} frame;
+typedef struct {frame *frame;lib_u32 *surface_pixels;lib_u32 surface_width,surface_height;} kvm_win32_window_context;
+#include "paint_trace.h"
+int main(void) {
+    lib_u32 pixels[4]={0x112233,0x445566,0x778899,0xaabbcc};
+    frame value={10}; kvm_win32_window_context context={&value,pixels,2,2};
+    LARGE_INTEGER at;unsigned failed;
+    QueryPerformanceCounter(&at);t491_note_paint(&context,10,1,at.QuadPart);
+    QueryPerformanceCounter(&at);t491_note_paint(&context,9,1,at.QuadPart);
+    QueryPerformanceCounter(&at);t491_note_paint(&context,10,0,at.QuadPart);
+    failed=t491_failed;t491_close_trace();
+    printf("logger_pid=%lu\n",GetCurrentProcessId());return failed?1:0;
+}

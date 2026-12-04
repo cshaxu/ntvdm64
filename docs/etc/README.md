@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T491 native paint diagnostic](evidence/t491-s1/paint-endpoint-prototype.md) records the isolated linked observer, rejection contracts, matched A/B packages and unmeasured observation overhead.
+
 [T491 initialized thread validation](evidence/t491-s1/thread-validation-implementation.md) records the zero-mirror production simplification, permanent error-precedence checks, owner/session verification and full build.
 
 [T491 cumulative delivery](evidence/t491-s1/cumulative-delivery.md) records identical independent packages, initial Full gate outcomes and the rebuild-backed FATADD receipt correction.
