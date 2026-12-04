@@ -24,6 +24,7 @@ active-packet transition does not change any candidate's proposed scope.
 | 7 | Host-rendered Win32 applications inside guest Windows — investigate host execution/rendering with guest Win3.1 window presentation and input forwarding, without Win32s or original guest modifications. | [Proposal](../proposals/proposal-win31-host-window-presentation-001.md) |
 | 8 | Win3.1 interactive performance root-cause recovery — repair the failed active-interaction measurement path, attribute actual input/IRQ/CCPU/VGA/presentation cost, then change only a proved project-owned bottleneck while retaining independently correct optimizations. | [Proposal](../proposals/proposal-win31-interactive-performance-root-cause-001.md) |
 | 9 | Hardware-virtualized guest CPU acceleration — investigate and implement a modern hardware-virtualization execution backend for 16/32-bit guest instructions, subject to demonstrated feasibility and compatibility. | [Proposal](../proposals/proposal-hardware-virtualized-guest-cpu-001.md) |
+| 10 | Project-wide PowerShell and Python script cleanup — retire obsolete scripts, consolidate required workflows into CMD/BAT and existing native tools, and remove direct/transitive interpreter dependencies across tests, audits, governance and maintenance as well as build/publication. | [Proposal](../proposals/proposal-project-powershell-python-cleanup-001.md) |
 
 The owner confirms the Windows 2.03 Setup patch package is complete and removes
 it from the queue. Its [proposal](../proposals/proposal-win203-setup-installation-001.md)
