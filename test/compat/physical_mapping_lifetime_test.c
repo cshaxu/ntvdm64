@@ -108,12 +108,54 @@ static int owner_isolation(void)
     return 0;
 }
 
+/* Retiring one owner must unlink head/middle/tail without disturbing peers. */
+static int interleaved_alias_release(void)
+{
+    compat_host_context owners[3] = {0};
+    unsigned i, owner;
+    uint32_t output;
+    for (owner = 0; owner < 3; ++owner)
+        owners[owner].state = COMPAT_HOST_CONTEXT_ACTIVE;
+    for (i = 0; i < 16; ++i) {
+        for (owner = 0; owner < 3; ++owner) {
+            CHECK(compat_host_context_bind(&owners[owner]));
+            CHECK(VdmMapDosMemory(0x100 + i, 0x200 + owner * 0x100 + i, 1) == 0);
+            CHECK(compat_host_context_unbind(&owners[owner]));
+        }
+    }
+    CHECK(live_allocations == 48);
+    /* Middle nodes first, then head nodes, then the remaining complete list. */
+    for (owner = 1; owner <= 3; ++owner) {
+        unsigned retired = owner % 3, peer;
+        CHECK(compat_host_context_bind(&owners[retired]));
+        mvdm_softpc_physical_mapping_release();
+        mvdm_softpc_physical_mapping_release();
+        CHECK(live_allocations == (3 - owner) * 16);
+        for (i = 0; i < 16; ++i)
+            CHECK(!mvdm_softpc_physical_mapping_translate((0x100 + i) * 4096, &output));
+        CHECK(compat_host_context_unbind(&owners[retired]));
+        compat_host_context_dispose(&owners[retired]);
+        for (peer = owner + 1; peer <= 3; ++peer) {
+            unsigned remaining = peer % 3;
+            CHECK(compat_host_context_bind(&owners[remaining]));
+            for (i = 0; i < 16; ++i)
+                CHECK(translated((0x100 + i) * 4096 + 7,
+                    (0x200 + remaining * 0x100 + i) * 4096 + 7));
+            CHECK(compat_host_context_unbind(&owners[remaining]));
+        }
+    }
+    CHECK(live_allocations == 0);
+    puts("MAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0");
+    return 0;
+}
+
 int main(void)
 {
     compat_host_context owner = {0};
     uint32_t output;
     CHECK(initialization_failures() == 0);
     CHECK(owner_isolation() == 0);
+    CHECK(interleaved_alias_release() == 0);
     owner.state = COMPAT_HOST_CONTEXT_ACTIVE;
     CHECK(compat_host_context_bind(&owner));
     CHECK(VdmMapDosMemory(0x100, 0x200, 2) == 0);

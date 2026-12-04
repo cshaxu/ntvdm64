@@ -58,11 +58,15 @@ static void release_owner(void *context)
         free(record);
     }
     {
-        physical_alias_record *alias = aliases;
-        while (alias != NULL) {
-            physical_alias_record *next = alias->next;
-            if (alias->owner == owner) remove_alias(alias);
-            alias = next;
+        physical_alias_record **cursor = &aliases;
+        while (*cursor != NULL) {
+            physical_alias_record *alias = *cursor;
+            if (alias->owner == owner) {
+                *cursor = alias->next;
+                free(alias);
+            } else {
+                cursor = &alias->next;
+            }
         }
     }
 }
