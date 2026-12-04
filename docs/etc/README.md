@@ -3225,3 +3225,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T490 S9 FATADD session-memory acceptance](evidence/t490-s9/README.md)
 
 - [T490 S10 Win95 Setup entry consolidation](evidence/t490-s10/README.md).
+
+- [T490 S11 runtime publication boundary cleanup](evidence/t490-s11/README.md).

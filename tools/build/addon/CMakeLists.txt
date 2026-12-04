@@ -52,7 +52,7 @@ foreach(id IN ITEMS cab grp hash ini lnk pif szdd winpath reg)
     list(APPEND ${id}_inputs "src/non-mvdm/public/internal/shell/inc/pif.h")
   endif()
   list(APPEND ${id}_inputs tools/build/addon/CMakeLists.txt tools/build/BuildTree.cmake
-    tools/build/addon/publish-addons.cmd.in)
+    tools/build/addon/publish-addons.cmd.in tools/build/addon/check-destination.cmd)
   foreach(input IN LISTS ${id}_inputs)
     addon_source("${NTVDM_REPO}/${input}")
   endforeach()

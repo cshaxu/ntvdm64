@@ -1,5 +1,24 @@
 # Execution Rules
 
+## Publication destination boundary
+
+Owner correction 2026-12-04: `O:\WINNT` is exclusively the host/guest runtime
+publication target. Do not publish or copy project `src/addon` products or
+`tools` packages into it, including SYSTEM32, a packages directory, or nested
+test/release copies. Do not recreate `O:\WINNT\packages`.
+`assets/winnt.zip` must likewise exclude authored addons and tool packages;
+same-named original guest files remain original, verified against the guest
+manifest, and must never be replaced by addon builds.
+
+Setup entrypoints remain under `tools/win*-setup`. Authored addon products
+remain in the repository's `assets/release`, consumed by those tools for
+explicitly selected installation PATCH directories outside `O:\WINNT`.
+The host dual-publication requirement does not apply to tools or addons.
+Their targeted delivery must not create a second runtime publication just
+to imitate the host five-step procedure. Historical receipts documenting
+such copies are not authorization to repeat them; S11 removed those copies.
+
+
 ## First-principles necessity of mirror adaptations
 
 Owner clarification 2026-12-03: a compilation or test failure after restoring

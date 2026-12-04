@@ -4,6 +4,8 @@ $repo=[IO.Path]::GetFullPath("$PSScriptRoot/../..")
 $root=[IO.Path]::GetFullPath($RunRoot)
 if(!$root.StartsWith("$repo\build\",[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned test directory required'}
 New-Item -ItemType Directory $root|Out-Null
+& "$repo/test/build/Test-PublicationBoundary.ps1" -Output "$root/boundary"
+if(!$?){throw 'Publication boundary checks failed'}
 $prior=Get-Content "$repo/assets/release/addon-manifest.json" -Raw|ConvertFrom-Json
 Copy-Item "$repo/assets/release/addon-manifest.json" $root
 foreach($driver in $prior.drivers){Copy-Item "$repo/assets/release/$($driver.file)" $root}

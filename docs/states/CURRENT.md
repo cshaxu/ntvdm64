@@ -4,16 +4,26 @@
 
 **No active M/T/S packet.**
 
+M0 T490 S11 is closed by P1: removed the mistaken O:/WINNT/packages destination,
+57 identified addon/tool files and DUMPBIN; restored original guest MOUSE.DRV.
+The guest ZIP remains unchanged, with 73 original file identities verified.
+Tools/addons may no longer be published into O:/WINNT or assets/winnt.zip.
+Setup entrypoints remain under tools; addon outputs remain in assets/release.
+Both addon publisher entries reject runtime destinations. Targeted checks passed;
+no host/guest binary rebuild, runtime publication or Full was required.
+[Cleanup and evidence](../etc/evidence/t490-s11/README.md).
+T490 remains open; no next S is admitted.
+
 M0 T490 S10 is closed by P1: Win95 Setup now uses one SETUP.CMD entry,
 automatically locates its media, integrates installed-Windows preparation,
 and uses direct host paths like the other setup packages. INSTALL.CMD is
 removed; no DATA directory was added; generated profiles live in TEMP.
-Seven targeted groups passed, package inputs and dual publication hashes match.
+Seven targeted groups passed. The mistaken packages publication was removed by S11 above.
 No host/guest code changed and mirror delta is 0 points/0 lines. No new Full
 or interactive two-stage installation is claimed for this script-only change.
 [Review and limits](../etc/evidence/t490-s10/README.md) and
 [receipt](../etc/evidence/t490-s10/result.json).
-T490 remains open; no next S is admitted.
+S10 publication history is superseded by the S11 boundary above.
 
 M0 T490 S9 is closed by P1: configuration-free session-memory FATADD, existing
 filesystem-provider exports and Run16 guest-path query are delivered. Cached

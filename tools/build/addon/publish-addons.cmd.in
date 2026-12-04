@@ -7,6 +7,8 @@ set "build=@publish_build@"
 set "output=%~1"
 if not defined output set "output=%repo%\assets\release"
 for %%I in ("%output%") do set "output=%%~fI"
+call "%repo%\tools\build\addon\check-destination.cmd" "%output%"
+if errorlevel 1 exit /b %errorlevel%
 if not exist "%output%\addon-manifest.json" exit /b 2
 set "stage=%build%\addon-publication"
 if not exist "%stage%" mkdir "%stage%"

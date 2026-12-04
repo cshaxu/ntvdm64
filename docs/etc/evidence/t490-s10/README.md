@@ -57,6 +57,11 @@ hashes are unchanged, so no host rebuild or Full was run.
 
 ## Delivery
 
+Correction: the owner rejected the O:/WINNT/packages destination after this
+delivery. [S11](../t490-s11/README.md) deleted that copy and permanently forbids
+tools/addon publication into the runtime. Use tools/win95-setup/APPLY.CMD;
+the following hash receipt records history, not the current allowed destination.
+
 The package is built by tools/win95-setup/PACKAGE.CMD. Its ZIP is published to
 assets/release/win95-setup.zip and O:/WINNT/packages/win95-setup.zip. The receipt
 records matching SHA256 and archive membership. Source script hashes are

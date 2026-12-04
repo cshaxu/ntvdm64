@@ -1,0 +1,19 @@
+{
+  "guestMembers": 73,
+  "destinationCases": 8,
+  "publisherChecks": 2,
+  "passed": true,
+  "archiveSha256": "619e5ce541ef8eb06aa4faf05fdd4ca5c8c273c3a22bcee108440c776c6c234d",
+  "deletedAddonToolFiles": 57,
+  "deletedCompilerTool": {
+    "Algorithm": "SHA256",
+    "Hash": "D9217BB97BADB3DFB217FD7CCFAFF810B6A27C9A4AF017E9CD50CD3BA6E0DD92",
+    "Path": "O:\\WINNT\\SYSTEM32\\dumpbin.exe"
+  },
+  "packagesDirectoryAbsent": true,
+  "restoredOriginalMouse": {
+    "Algorithm": "SHA256",
+    "Hash": "2FA5611BB18EDD9C0F35E0A6B479B9D9DB17549AED811AB692BD79C3E899F890",
+    "Path": "O:\\WINNT\\SYSTEM32\\MOUSE.DRV"
+  }
+}

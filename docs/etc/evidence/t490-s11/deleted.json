@@ -1,0 +1,344 @@
+[
+  {
+    "path": "O:\\WINNT\\builds\\pre-compat95-animation-20261025\\compat95.sys",
+    "sha256": "F918A0A068BF083049B84AEA5414454A741BDF943E9B083C375CEDEAA5B5359C",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-final\\release-control\\compat95.sys",
+    "sha256": "EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-final\\release-driver\\compat95.sys",
+    "sha256": "82FABB7888E74A0553643355B07D2F569781D473C5B12A23C1BE5CCC2E1AAEA5",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-final\\release-enabled\\compat95.sys",
+    "sha256": "82FABB7888E74A0553643355B07D2F569781D473C5B12A23C1BE5CCC2E1AAEA5",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r2\\release-control\\compat95.sys",
+    "sha256": "EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r2\\release-driver\\compat95.sys",
+    "sha256": "C7FFA6AC18B5ADC960C815E5038BBFD6381E8FEA9EF40355716D29224D18FFD4",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r2\\release-enabled\\compat95.sys",
+    "sha256": "C7FFA6AC18B5ADC960C815E5038BBFD6381E8FEA9EF40355716D29224D18FFD4",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r3\\release-control\\compat95.sys",
+    "sha256": "EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r3\\release-driver\\compat95.sys",
+    "sha256": "A0B01505D0E7EE991C60FF90D9405200455616C52D12AAF0C976037198CEBD05",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r3\\release-enabled\\compat95.sys",
+    "sha256": "A0B01505D0E7EE991C60FF90D9405200455616C52D12AAF0C976037198CEBD05",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r4\\release-control\\compat95.sys",
+    "sha256": "EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r4\\release-driver\\compat95.sys",
+    "sha256": "69232D46C7A6863F929A39F193408F9F04E6B1DAB1C75992822AA835AAF8AFD0",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r4\\release-enabled\\compat95.sys",
+    "sha256": "69232D46C7A6863F929A39F193408F9F04E6B1DAB1C75992822AA835AAF8AFD0",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r5\\release-control\\compat95.sys",
+    "sha256": "EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r5\\release-driver\\compat95.sys",
+    "sha256": "F6B6E67F723B1EDB56E5D26A37DF91CA3CA9651B14FEB867091FD30A0CEDA9A4",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r5\\release-enabled\\compat95.sys",
+    "sha256": "F6B6E67F723B1EDB56E5D26A37DF91CA3CA9651B14FEB867091FD30A0CEDA9A4",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r6\\release-control\\compat95.sys",
+    "sha256": "EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r6\\release-driver\\compat95.sys",
+    "sha256": "612F67716BF752DC04EE15859EAFCFE32BE2D06678197E90B08DA02C7FF59544",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r6\\release-enabled\\compat95.sys",
+    "sha256": "612F67716BF752DC04EE15859EAFCFE32BE2D06678197E90B08DA02C7FF59544",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r7\\release-control\\compat95.sys",
+    "sha256": "EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r7\\release-disabled\\compat95.sys",
+    "sha256": "BFD8E8D3AF62D4398BE414087B36E30EFF9798308387B5454C4B109ED4490D17",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r7\\release-driver\\compat95.sys",
+    "sha256": "BFD8E8D3AF62D4398BE414087B36E30EFF9798308387B5454C4B109ED4490D17",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r7\\release-enabled\\compat95.sys",
+    "sha256": "BFD8E8D3AF62D4398BE414087B36E30EFF9798308387B5454C4B109ED4490D17",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r7\\release-invalid\\compat95.sys",
+    "sha256": "BFD8E8D3AF62D4398BE414087B36E30EFF9798308387B5454C4B109ED4490D17",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\animation-r7\\release-missing\\compat95.sys",
+    "sha256": "BFD8E8D3AF62D4398BE414087B36E30EFF9798308387B5454C4B109ED4490D17",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\release-control\\compat95.sys",
+    "sha256": "EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-animation\\evidence\\release-driver\\compat95.sys",
+    "sha256": "C7FFA6AC18B5ADC960C815E5038BBFD6381E8FEA9EF40355716D29224D18FFD4",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-logo\\evidence\\final-control\\compat95.sys",
+    "sha256": "EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-logo\\evidence\\final-driver\\compat95.sys",
+    "sha256": "F918A0A068BF083049B84AEA5414454A741BDF943E9B083C375CEDEAA5B5359C",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-logo\\evidence\\final-mouse101\\MOUSE101.DRV",
+    "sha256": "DC01039B0FC2B7E9244F31A42A4AAA9ED10613291557B4B6E2695ECE1BA5666E",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-logo\\evidence\\final-mouse31\\MOUSE31.DRV",
+    "sha256": "186AD08C4E75BA528001D29C102797B05901BCD74C720334D5859EB53CF390C7",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-logo\\evidence\\release-control\\compat95.sys",
+    "sha256": "EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-compat-logo\\evidence\\release-driver\\compat95.sys",
+    "sha256": "F918A0A068BF083049B84AEA5414454A741BDF943E9B083C375CEDEAA5B5359C",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\logs\\win95-startmenu\\evidence\\lnk\\LNK.EXE",
+    "sha256": "B27F657281EB00BCA30314014AF20FE5D7E3ADB2E190934CB292A20F523E0B60",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\system32\\CAB.EXE",
+    "sha256": "45B9F7F547740386F7EB0052E76D8F2120B885CC21B42BACE7BC22454FEA59E4",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": true
+  },
+  {
+    "path": "O:\\WINNT\\system32\\compat95.sys",
+    "sha256": "2925CC0789E495B2BA62B6047E368D5502856A9BB69249948DA36F9EFCDA5048",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": true
+  },
+  {
+    "path": "O:\\WINNT\\system32\\FATADD.DLL",
+    "sha256": "2C63AB581CC4C4E9A3C9ECBAD27A4B0342DF870C05A1A2CAA3C48552E78875BF",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": true
+  },
+  {
+    "path": "O:\\WINNT\\system32\\FATADD.SYS",
+    "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": true
+  },
+  {
+    "path": "O:\\WINNT\\system32\\MOUSE.DRV",
+    "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": true
+  },
+  {
+    "path": "O:\\WINNT\\system32\\PIF.EXE",
+    "sha256": "960CA914C9BD33B69E166516EBE5345091B37542ABB00D99278C1031B3DD7B34",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\KX01\\KRNLEXEC.SYS",
+    "sha256": "0DCFBA07A15C24AE1D7185487036D52B6D84C8E4F497CEFAB8AD8C51B450B759",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\KX03\\KRNLEXEC.SYS",
+    "sha256": "0DCFBA07A15C24AE1D7185487036D52B6D84C8E4F497CEFAB8AD8C51B450B759",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\KX04\\KRNLEXEC.SYS",
+    "sha256": "0DCFBA07A15C24AE1D7185487036D52B6D84C8E4F497CEFAB8AD8C51B450B759",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\KX05\\KRNLEXEC.SYS",
+    "sha256": "0DCFBA07A15C24AE1D7185487036D52B6D84C8E4F497CEFAB8AD8C51B450B759",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\KXW31\\PATCH\\INI.EXE",
+    "sha256": "2E75CAF923B3C78036C54FA05527F2D33585C5CDCEBB940E8B2A81BB59C2ECC5",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\KXW31\\PATCH\\INSIGNIA.386",
+    "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": true
+  },
+  {
+    "path": "O:\\WINNT\\tests\\KXW31\\PATCH\\KRNLEXEC.SYS",
+    "sha256": "0DCFBA07A15C24AE1D7185487036D52B6D84C8E4F497CEFAB8AD8C51B450B759",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\KXW31\\PATCH\\NTVDM64.386",
+    "sha256": "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\KXW31\\PATCH\\PIF.EXE",
+    "sha256": "8004183DB06B6E28643B3110FFFB02CF8F564B146CE23B8E8FD0DA03163ECBD5",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\KXW31\\PATCH\\SFTCON.SYS",
+    "sha256": "BD2A21D22E12294EE21990752347C18201DFEBC3FA771C29243E99D6B457AE4D",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": true
+  },
+  {
+    "path": "O:\\WINNT\\tests\\KXW31\\SYSTEM\\MOUSE.DRV",
+    "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": true
+  },
+  {
+    "path": "O:\\WINNT\\tests\\SFT31\\PATCH\\INI.EXE",
+    "sha256": "2E75CAF923B3C78036C54FA05527F2D33585C5CDCEBB940E8B2A81BB59C2ECC5",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\SFT31\\PATCH\\INSIGNIA.386",
+    "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": true
+  },
+  {
+    "path": "O:\\WINNT\\tests\\SFT31\\PATCH\\NTVDM64.386",
+    "sha256": "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\SFT31\\PATCH\\PIF.EXE",
+    "sha256": "8004183DB06B6E28643B3110FFFB02CF8F564B146CE23B8E8FD0DA03163ECBD5",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": false
+  },
+  {
+    "path": "O:\\WINNT\\tests\\SFT31\\PATCH\\SFTCON.SYS",
+    "sha256": "BD2A21D22E12294EE21990752347C18201DFEBC3FA771C29243E99D6B457AE4D",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": true
+  },
+  {
+    "path": "O:\\WINNT\\tests\\SFT31\\SYSTEM\\MOUSE.DRV",
+    "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+    "action": "remove-addon-or-tool",
+    "currentAddonHash": true
+  }
+]
