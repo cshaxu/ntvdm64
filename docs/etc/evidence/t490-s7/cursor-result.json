@@ -1,7 +1,7 @@
 {
   "logs": "build/t490-s7/cursor-investigation",
   "binarySha256": "AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2",
-  "manualAcceptance": "Pending owner repetition of original case",
+  "manualAcceptance": "Passed: owner confirms manual repair and requests S7 closure, 2026-12-04",
   "installed": [
     {
       "path": "O:/W30/PATCH/NTVDM64.386",
@@ -93,5 +93,14 @@
     "binaryUnchanged": true,
     "fullRun": false,
     "limitation": "Synthetic delivery through real frontend sink; physical Raw Input not claimed"
+  },
+  "closure": {
+    "status": "closed",
+    "date": "2026-12-04",
+    "productCommit": "44aac9c33",
+    "ownerStatement": "手测修复了，请你收口本S",
+    "reason": "Documentation-only closure; existing final-package evidence plus owner manual acceptance",
+    "newBuildOrTests": false,
+    "frontendEvidenceCommit": "a4bd2b203"
   }
 }

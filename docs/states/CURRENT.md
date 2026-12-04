@@ -2,11 +2,11 @@
 
 ## Current Work
 
-**Active: M0 T490 S7 P3.** Correct DOS insertion-cursor handling; owner rejects rollback as completion.
+**No active M/T/S packet.** T490 S7 is owner-accepted and closed (2026-12-04).
 T490 remains open. The independent S5 Setup workflow remains separate and is
-not accepted or closed by this CAB-only delivery.
+not accepted or closed by this S7 addon delivery.
 
-## S7 P3 Active Repair
+## S7 Closure Record
 
 Cursor-neutral V86 text transfer implemented in the addon: no per-cell BIOS
 cursor motion or temporary hide; apply retains requested final cursor state.
@@ -14,8 +14,8 @@ One bounded capture/apply routine reuses instanced scratch memory. Original
 guest, mirrors and13 host components unchanged. Addon build/publication passed.
 Final isolated Win31 windowed editors passed read/write/save/close and ordinary
 mouse movement; finite samples show visible caret after movement. The previous
-persistent loss was not stably reproduced, so exact owner-case acceptance
-remains pending. Same-binary frontend-input follow-up also passed; timestamped
+persistent loss was not stably reproduced by automation; the owner now confirms
+the original manual case is fixed and explicitly authorizes S7 closure. Same-binary frontend-input follow-up also passed; timestamped
 post-movement frames prove caret visibility through the frontend sink. No Full.
 Published release and all four authorized PATCH
 locations share SHA256 AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2.
@@ -27,7 +27,7 @@ not final repair; P1's hide/restore approach is superseded. Mirror delta0.
 P1 cursor optimization superseded after owner reports disappearing cursor.
 All13 added ASM lines reverted to pre-P1 source; rebuilt and published to
 release plus W30/W31/WINDOWS/W31o PATCH directories, hashes matched.
-Tests not run under owner waiver; runtime reacceptance remains outstanding.
+Tests not run under owner waiver for this historical fallback; superseded by P3 and owner acceptance.
 [Rollback evidence](../etc/evidence/t490-s7/rollback.md). Mirror delta0.
 
 ## S7 Closure Record (P1 historical, superseded)
@@ -120,7 +120,7 @@ across13 mirrors; all current points remain in the remaining-diff register.
 
 ## Latest Delivery
 
-T490 S7 P3: cursor-neutral transfer built/published; focused diagnosis passed; owner reacceptance pending. See current P3 receipt above.
+T490 S7 P3: cursor-neutral transfer built/published; focused diagnosis and owner manual acceptance passed; S7 closed. See current P3 receipt above.
 
 Historical T490 S7 P1: NTVDM64 addon cursor preservation; built and published, tests
 explicitly waived by owner. [Receipt](../etc/evidence/t490-s7/result.json).

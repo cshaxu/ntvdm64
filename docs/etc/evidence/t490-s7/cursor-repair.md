@@ -57,7 +57,7 @@ All source installation hashes are checked unchanged by the runner.
 These are focused diagnosis/repair checks, not Full or physical Raw Input /
 normal Windows shutdown acceptance. P1's owner no-test delivery was historical;
 the subsequent correctness investigation does not retroactively change it.
-Final manual verification of the owner's exact interaction remains explicit.
+Final manual verification of the owner's exact interaction passed on 2026-12-04; see closure below.
 
 ## Published-binary frontend-input follow-up
 
@@ -71,5 +71,13 @@ Both editors read/write/save/close passed; original installation unchanged.
 Logs and all samples: build/t490-s7/cursor-investigation/movement-frontend,
 frontend-after-movement.json and frontend.stdout. No Full rerun. This proves
 the production frontend sink path for this movement; physical Raw Input and
-all possible owner interactions are not claimed. Manual acceptance remains
-pending and the outstanding owner question is not repeated.
+all possible owner interactions are not claimed. Manual acceptance subsequently passed; see closure below.
+
+## Owner acceptance and S7 closure — 2026-12-04
+
+Owner confirms: 手测修复了，请你收口本S。 The reported original interaction
+is manually accepted. S7 closes on product44aac9c33 and evidence a4bd2b203,
+with the unchanged published driver identity recorded in cursor-result.json.
+No new source, build, publication or test run is required for this documentation-only
+closure. T490 remains open; the independent S5 is not included. Historical
+limits of the automated diagnosis remain accurate; manual acceptance is separate evidence.
