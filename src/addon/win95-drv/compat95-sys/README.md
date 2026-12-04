@@ -71,6 +71,18 @@ IOSCMP95.386 and RMMCMP95.386 remain separate protected-mode adapters.
 
 ## Compatibility services
 
+The owner-requested Win95 profile registers WIN.COM, VMM32.VXD and WININIT.EXE
+as DOS 7.0 in NTDOS's original version table (DOSDATA:005D, the original
+SETVER registration boundary). DOS retains executable matching and PSP
+version assignment; COMPAT95 extends AX3306 only when the original AH30
+result for the current process is 7.0. COMMAND and unlisted applications
+retain their native versions. No SETVER executable or separate version wrapper
+is required. OEM/serial information, flags and other DOS services retain the
+underlying result. The table and hook are published in the same atomic commit
+as the existing vectors. An already registered table is rejected before any
+mutation; do not load SETVER alongside this profile. This is not complete
+DOS 7 API emulation.
+
 The retained providers implement the installation's system-registry pathname,
 BIOS/A20 callback, actual loaded-character-driver RMD description, keyboard
 return bridge, driver-owned disk-vector exchange, file-only physical-disk

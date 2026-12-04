@@ -565,6 +565,12 @@ copies may receive version-table data through the original utility's CLI;
 no SETVER instructions are patched. See the bounded
 [verification](../../evidence/setver-xp-launch-profiles.md).
 
+T490 S3 supersedes the Win95 launcher portion: owner-directed COMPAT95 version
+table registration replaces its private SETVER copy. The original released
+utility and guest archive remain unchanged for other consumers. This does not
+authorize modification or rebuilding of original DOS/Windows files. See the
+[S3 review](../../evidence/t490-s3/review.md).
+
 ### Owner-directed CurrentPDB external-adapter prototype (2026-12-03)
 
 Following the seven-site VMM32 research, the owner requests implementing and

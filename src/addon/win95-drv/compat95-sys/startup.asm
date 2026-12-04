@@ -8,6 +8,11 @@
 
 a_old_2f: dd 0
 a_old_21: dd 0
+a_versions:
+ db 7,'WIN.COM',7,0
+ db 9,'VMM32.VXD',7,0
+ db 11,'WININIT.EXE',7,0
+ db 0
 a_exit_record: dw 0,0,0,0       ; count, terminating AX, return IP, return CS
 a_startup_record: times 9 dw 0 ; count, CX in/out, AX out, DI in, BX/ES, SI/DS out
 a_query1612_record: dw 0,0      ; diagnostic count, unchanged underlying AX result
@@ -96,21 +101,38 @@ a_return_observed_flags:
     pop word [ss:bp+6]
     pop bp
     iret
-a_exit_observer:
+; DOS owns ordinary version selection from a_versions. Extend only its
+; selected 7.0 processes to the actual-version query; COMMAND retains NTDOS.
+a_version:
     pushf
-    cmp ah,4ch
-    jne a_exit_chain
+    cmp ax,3306h
+    jne .chain
+    popf
+    ; INT entry cleared IF. Forward the caller's saved FLAGS, not the
+    ; live handler FLAGS, so native AX3306 retains its original contract.
     push bp
     mov bp,sp
-    push ax
-    inc word [cs:a_exit_record]
-    mov [cs:a_exit_record+2],ax
-    mov ax,[ss:bp+4]
-    mov [cs:a_exit_record+4],ax
-    mov ax,[ss:bp+6]
-    mov [cs:a_exit_record+6],ax
-    pop ax
+    push word [ss:bp+6]
+    call far [cs:a_old_21]
     pop bp
-a_exit_chain:
+    pushf
+    push ax
+    push cx
+    push dx
+    push bx
+    mov ah,30h
+    pushf
+    call far [cs:a_old_21]
+    cmp ax,0007h
+    pop bx
+    jne .native
+    mov bx,0007h
+.native:
+    pop dx
+    pop cx
+    pop ax
+    popf
+    jmp a_return_observed_flags
+.chain:
     popf
     jmp far [cs:a_old_21]

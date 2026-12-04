@@ -34,10 +34,14 @@ if exist "%PATCH%LOGO.SYS" set "LOGO_OPTION= /LOGO=%PATCH%LOGO.SYS"
 >>"%WORK%\CONFIG.NT" echo dos=high, umb
 >>"%WORK%\CONFIG.NT" echo device=%%SystemRoot%%\system32\himem.sys
 >>"%WORK%\CONFIG.NT" echo device=%PATCH%KRNLEXEC.SYS
->>"%WORK%\CONFIG.NT" echo device=%PATCH%SETVER.EXE
 >>"%WORK%\CONFIG.NT" echo files=128
 >>"%WORK%\CONFIG.NT" echo device=%ROOT%\IFSHLP.SYS
 >>"%WORK%\CONFIG.NT" echo device=%PATCH%compat95.sys /ROOT=%ROOT%%LOGO_OPTION%
+if exist "%PATCH%FATADD.SYS" (
+  if not exist "%PATCH%FATADD.DLL" (echo Missing FATADD.DLL.& goto cleanup)
+  if not exist "%PATCH%FATADD.INI" (echo Missing FATADD.INI.& goto cleanup)
+  >>"%WORK%\CONFIG.NT" echo device=%PATCH%FATADD.SYS
+)
 if "%DOSMODE%"=="1" >>"%WORK%\CONFIG.NT" echo dosonly
 >"%WORK%\AUTOEXEC.NT" echo @echo off
 rem Keep Win95's DOS environment within the observed sound-compatible range.
@@ -70,6 +74,10 @@ if /i "%~1"=="--remove" exit /b 0
 set "TEMP=%PATCH%TEMP"
 set "TMP=%TEMP%"
 if not exist "%TEMP%\" mkdir "%TEMP%" || exit /b 4
+if exist "%PATCH%FATADD.SYS" (
+  set "NTVDM_FAT_CONFIG=%PATCH%FATADD.INI"
+  set "PATH=%PATCH%;%PATH%"
+)
 pushd "%ROOT%" || exit /b 3
 call run16 "%PATCH%WIN.PIF"
 set "RESULT=%errorlevel%"

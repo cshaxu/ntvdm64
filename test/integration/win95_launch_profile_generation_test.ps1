@@ -45,7 +45,8 @@ try {
   if($auto -match '(?im)^SET PROMPT='){throw 'Custom PROMPT cleared or replaced'}
   $config=Get-Content "$dest/CONFIG.NT" -Raw
   $krnl=$config.IndexOf("device=$install\PATCH\KRNLEXEC.SYS")
-  if($krnl -lt 0 -or $krnl -gt $config.IndexOf("device=$install\PATCH\SETVER.EXE")){throw 'Missing or misordered KRNLEXEC driver'}
+  if($krnl -lt 0 -or $krnl -gt $config.IndexOf("device=$install\PATCH\compat95.sys")){throw 'Missing or misordered KRNLEXEC driver'}
+  if($config -match '(?i)SETVER\.EXE'){throw 'Obsolete SETVER dependency'}
   $provider=$config.IndexOf("device=$install\PATCH\compat95.sys")
   if($provider -lt 0 -or $config -match '(?i)ioscmp95\.sys'){throw 'Expected unified COMPAT95 only'}
   $actual=[IO.File]::ReadAllText("$install/SYSTEM.INI")
@@ -57,6 +58,22 @@ try {
   if($unrelated.Replace("`r`n","`n") -cne $ini.Replace("`r`n","`n")){throw 'Unrelated INI changed'}
   if(Test-Path "$dest/WINCFG"){throw 'Staging retained'}
  }
+ # Optional FATADD must be complete before a profile can launch.
+ Copy-Item "$AddonRoot/FATADD.SYS" "$patch/FATADD.SYS"
+ $count=@(Get-Content "$root/launched.txt").Count
+ [IO.File]::WriteAllText("$root/input.txt","1`r`n0`r`n")
+ & cmd.exe /d /c "`"$dest/WIN.CMD`" < `"$root/input.txt`"" | Out-Null
+ if($LASTEXITCODE -ne 5 -or @(Get-Content "$root/launched.txt").Count -ne $count){throw 'Incomplete FATADD launched'}
+ Copy-Item "$AddonRoot/FATADD.DLL" "$patch/FATADD.DLL"
+ & cmd.exe /d /c "`"$dest/WIN.CMD`" < `"$root/input.txt`"" | Out-Null
+ if($LASTEXITCODE -ne 5 -or @(Get-Content "$root/launched.txt").Count -ne $count){throw 'FATADD without configuration launched'}
+ [IO.File]::WriteAllText("$patch/FATADD.INI","[Storage]`r`nDirectory=$root\state`r`n[Volumes]`r`nC=$root\volume`r`n")
+ [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %NTVDM_FAT_CONFIG%>`"$root/fat-config.txt`"`r`necho %PATH%>`"$root/fat-path.txt`"`r`nexit /b 0`r`n")
+ Invoke-CmdFile "$dest/WIN.CMD" "1`r`n0`r`n"
+ if((Get-Content "$root/fat-config.txt") -ne "$patch\FATADD.INI"){throw 'Wrong FATADD configuration environment'}
+ if(!(Get-Content "$root/fat-path.txt").StartsWith("$patch\;",[StringComparison]::OrdinalIgnoreCase)){throw 'FATADD DLL directory missing from child PATH'}
+ if((Get-Content "$dest/CONFIG.NT" -Raw) -notmatch [regex]::Escape("device=$patch\FATADD.SYS")){throw 'FATADD device missing'}
+ if($env:PATH -ne "$bin;$oldPath"){throw 'Launcher changed parent PATH'}
  # Valid choices preserve the selected child's exit status.
  [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`nexit /b 37`r`n")
  [IO.File]::WriteAllText("$root/input.txt","1`r`n0`r`n")

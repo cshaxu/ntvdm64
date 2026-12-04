@@ -5,7 +5,6 @@ $root=[IO.Path]::GetFullPath((Join-Path $repo $BuildRoot))
 if(!$root.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned root required'}
 $source=(Resolve-Path $Win95Source).Path
 $release=(Resolve-Path "$repo/assets/release").Path
-if((Get-FileHash "$repo/assets/release/SETVER.EXE").Hash -ne '3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB'){throw 'Released SETVER differs from the preserved original'}
 New-Item -ItemType Directory $root|Out-Null
 . "$repo/test/observation/isolated_package_cleanup.ps1"
 $copies=[Collections.Generic.List[string]]::new()
@@ -21,10 +20,9 @@ function New-LaunchProbe([string]$Case) {
  }
  return $target
 }
-$runtimeBin=Split-Path (Get-Command run16.exe -ErrorAction Stop).Source
 $oldPath=$env:PATH
 try {
- $env:PATH="$runtimeBin;$release;$oldPath"
+ $env:PATH="$release;$oldPath"
  # Active mouse selection is package policy; generic INI includes commented rows.
  foreach($case in 'commented-only','multiple-active'){
   $target=New-LaunchProbe $case
@@ -43,8 +41,11 @@ try {
   [IO.File]::WriteAllText("$target/SYSTEM.INI","[boot]`r`n;mouse.drv=backup.drv`r`nmouse.drv=MOUSE.DRV`r`n#mouse.drv=another.drv`r`n[386Enh]`r`n",[Text.Encoding]::ASCII)
   $ini=(Get-FileHash "$target/SYSTEM.INI").Hash
   [IO.File]::WriteAllText("$root/input.txt","$target`r`n",[Text.Encoding]::ASCII)
+  New-Item -ItemType Directory "$target/PATCH"|Out-Null
+  Copy-Item "$release/SETVER.EXE" "$target/PATCH/SETVER.EXE"
   & cmd.exe /d /c "`"$repo/tools/win95-launch/APPLY.CMD`" < `"$root/input.txt`"" *> "$root/apply$mode$drivers.log"
   if($LASTEXITCODE){throw "Profile $mode/$drivers apply failed; see apply$mode$drivers.log"}
+  if(Test-Path "$target/PATCH/SETVER.EXE"){throw 'Obsolete private SETVER retained'}
   $mouseAfter=[IO.File]::ReadAllText("$target/SYSTEM.INI")
   foreach($comment in ';mouse.drv=backup.drv','#mouse.drv=another.drv'){
    if(!$mouseAfter.Contains($comment+"`r`n")){throw 'Apply changed a commented mouse setting'}
@@ -57,9 +58,10 @@ try {
   [IO.File]::WriteAllText("$root/input.txt","$mode`r`n$driverChoice`r`n",[Text.Encoding]::ASCII)
   $env:PATH="$shim;$oldPath"
   & cmd.exe /d /c "`"$target/PATCH/WIN.CMD`" < `"$root/input.txt`"" *> "$root/select$mode$drivers.log"
-  $env:PATH="$runtimeBin;$release;$oldPath"
+  $env:PATH="$release;$oldPath"
   if($LASTEXITCODE){throw "Profile $mode/$drivers selection failed"}
   $config=Get-Content "$target/PATCH/CONFIG.NT" -Raw
+  if($config -match '(?i)SETVER\.EXE'){throw 'Obsolete SETVER configuration'}
   if(($config -match '(?im)^dosonly\s*$') -ne ($mode -eq 1)){throw "Incorrect mode $mode profile"}
   foreach($name in 'INSIGNIA.386','NTVDM64.386','rmmcmp95.386'){
    $present=Test-Path "$target/PATCH/$name"

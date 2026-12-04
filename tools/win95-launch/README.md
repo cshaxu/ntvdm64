@@ -17,10 +17,19 @@ COMPAT95.SYS also owns the real-mode IOS disk-vector adaptation; do not load
 the retired IOSCMP95.SYS. Regenerating a profile writes a single COMPAT95
 DEVICE entry. Protected-mode IOSCMP95.386 remains required.
 
-The released SETVER.EXE is the original XP SP3 file. APPLY copies it into a
-short-lived preparation directory and runs its own CLI through run16 to add
-WIN.COM 7.0 and VMM32.VXD 7.0, then installs the configured copy into PATCH.
-No SETVER binary patching is performed. CONFIG.NT loads that private copy.
+COMPAT95 registers WIN.COM, VMM32.VXD and WININIT.EXE as DOS 7.0 through
+the original DOS version-table mechanism. It also supplies the corresponding
+actual-version query for those selected processes. Other programs retain
+their native version. APPLY retires the former PATCH-owned SETVER.EXE;
+CONFIG.NT no longer loads it. The original released SETVER utility remains
+available for other launch packages.
+
+Optional FATADD support uses PATCH\\FATADD.SYS, FATADD.DLL and FATADD.INI.
+When the SYS exists, WIN.CMD requires both companion files, adds its DEVICE
+entry and passes the INI path through NTVDM_FAT_CONFIG to the launched worker.
+Its child PATH includes PATCH for the VDD. Configure Storage/Volumes using
+the [FATADD contract](../../src/addon/fatadd/README.md); these optional files
+and user state are not generated or removed by APPLY/UNAPPLY.
 
 Mouse support is loaded from PATCH\MOUSE.DRV through the SYSTEM.INI boot
 entry. The existing system mouse file is not overwritten. PATCH\MOUSE.REF

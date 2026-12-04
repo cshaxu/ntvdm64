@@ -21,6 +21,10 @@ init:
  mov ax,5200h
  int 21h
  mov [d_dos_segment],es
+ ; Original SETVER registers its table at DOSDATA:005D (AH52's ES).
+ ; Do not replace another driver's version table.
+ cmp dword [es:5dh],0
+ jne .duplicate
  mov ax,4310h
  int 2fh
  mov [a_xms_entry],bx
@@ -32,6 +36,15 @@ init:
  pushf
  cli
  call ios_commit
+ push es
+ mov es,[d_dos_segment]
+ mov word [es:5dh],a_versions
+ mov [es:5fh],cs
+ pop es
+ mov eax,[es:21h*4]
+ mov [a_old_21],eax
+ mov word [es:21h*4],a_version
+ mov [es:21h*4+2],cs
  mov eax,[es:13h*4]
  mov [d_old13],eax
  mov word [es:13h*4],d_int13

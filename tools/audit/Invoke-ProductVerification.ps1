@@ -253,6 +253,19 @@ try {
             }
         }
         if($desktopFailures.Count){throw ($desktopFailures -join [Environment]::NewLine)}
+        Invoke-Gate 'compat95-version' {
+            $manifest=Get-Content "$repo/assets/release/addon-manifest.json" -Raw|ConvertFrom-Json
+            $entry=@($manifest.drivers|Where-Object id -eq 'win95-compat')
+            if($entry.Count -ne 1){throw 'Missing COMPAT95 identity'}
+            foreach($input in $entry[0].sources){
+                $source=if($input.path){$input.path}else{Join-Path (Split-Path $entry[0].source) $input.name}
+                if((Get-IsolatedFileSha256 "$repo/$source") -ine $input.sha256){throw "Stale COMPAT95 input: $source"}
+            }
+            if((Get-IsolatedFileSha256 "$repo/assets/release/$($entry[0].file)") -ine $entry[0].sha256){throw 'Stale COMPAT95 image'}
+            & "$repo/tools/build-addon.cmd" compat95-tests *> "$log/compat95-version-build.txt"
+            if($LASTEXITCODE){throw 'DOS version fixture build failed'}
+            & "$repo/test/integration/private-drives/run-dos-version.ps1" -PackageRoot $sourceRuntime -Driver "$repo/assets/release/compat95.sys" -OutputRoot "$log/compat95-version" *> "$log/compat95-version.txt"
+        }
         Invoke-Gate 'fatadd' {
             $addonManifest=Get-Content "$repo/assets/release/addon-manifest.json" -Raw|ConvertFrom-Json
             foreach($id in 'fatadd','fatadd-vdd'){
