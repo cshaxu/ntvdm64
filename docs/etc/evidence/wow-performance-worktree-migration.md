@@ -10,7 +10,7 @@ The active source changes reproduce the corrected rowview candidate: scoped obse
 
 The prior demand-return, demand-identity, native-return-ablation, dirty-state and other experiments remain in the copied experiment directory with their original results. They are not silently combined into the active source candidate. In particular, native-return-ablation has demonstrated state-synchronization failures and is not an accepted repair.
 
-[Performance evidence](wow-dialog-performance-20261202.md) and the [proposal](../../proposals/proposal-wow-multiwindow-performance-recovery-001.md) retain the measured outcomes and unresolved architectural requirements. Historical timings apply to their recorded binaries, not automatically to this newly integrated checkout.
+[Performance evidence](wow-dialog-performance-20261202.md) and the [proposal](../../history/m0-td-retired-proposal-wow-multiwindow-performance-recovery-001.md) retain the measured outcomes and unresolved architectural requirements. Historical timings apply to their recorded binaries, not automatically to this newly integrated checkout.
 
 ## Reproduction and boundaries
 

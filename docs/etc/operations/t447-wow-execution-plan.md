@@ -1825,8 +1825,8 @@ window-graph audit records WRITE's improved startup and remaining contracts.
 
 The owner accepts/closes T446 and admits the former queue head. Current
 owns the sole active S2 brief after S1 delivery f950ffd38. This plan inherits W01 from the
-[candidate](../../proposals/proposal-wow32-message-task-execution-001.md)
-and the [WOW program](../../proposals/proposal-wow32-production-completion-002.md),
+[candidate](../../history/m0-td-retired-proposal-wow32-message-task-execution-001.md)
+and the [WOW program](../../history/m0-td-retired-proposal-wow32-production-completion-002.md),
 without resetting stable capability IDs or declaring inherited work complete.
 
 The released runtime still uses modern USER message/reply transport. Owner

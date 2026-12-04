@@ -3,7 +3,7 @@
 ## Authority and sequence
 
 Owner admitted W03 on 2026-10-24. [Current](../../states/CURRENT.md) alone
-owns active execution. The [candidate design](../../proposals/proposal-wow32-modules-memory-aliases-001.md)
+owns active execution. The [candidate design](../../history/m0-td-retired-proposal-wow32-modules-memory-aliases-001.md)
 and [minimum-diff gate](wow32-queue-minimal-diff-admission-governance.md)
 bound residual work. Inherited execution and EDIT/dialog DS work is not
 reimplemented. An OOM dialog is not itself allocator failure evidence.

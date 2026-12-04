@@ -4,7 +4,7 @@
 
 Owner requests a final S2 documentation P making checked-in executable tests
 and capability assertions mandatory, closing T422 as initial WINMINE/planning
-results and placing the [successor candidate](../../proposals/proposal-wow32-production-completion-002.md)
+results and placing the [successor candidate](../../history/m0-td-retired-proposal-wow32-production-completion-002.md)
 first in Queue. Former T422 S3--S22 map to successor S1--S20. S3 was admitted
 but incomplete. This supersedes earlier instructions below to resume S3 or
 keep T422 open. The [closure](../../history/m0-t422-initial-wow32-closure.md)
@@ -54,7 +54,7 @@ their roles. The old numbers below are historical, not current allocation.
 - C11/C12 apply to each new S's own implementation, tests and delivery;
   S21 owns final table reconciliation and three-application acceptance.
 - Original S3--S7 families are explicitly redistributed across S6--S20 in
-  the [proposal](../../proposals/proposal-wow32-complete-runtime-recovery-001.md)
+  the [proposal](../../history/m0-td-retired-proposal-wow32-complete-runtime-recovery-001.md)
   and [coverage ledger](../operations/wow32-recovery-coverage-ledger.md).
 - No C item becomes functionally passed by transfer. Original guest limits
   retain their approved register-only policy, not host-repair exemptions.

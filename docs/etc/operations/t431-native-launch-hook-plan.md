@@ -66,7 +66,7 @@ Current reproducible entries:
   is weakened to accept Hook implementation.
 
 CURRENT is the sole active packet. Owner admits the queue-head package after
-T430 acceptance on 2026-10-05; the [proposal](../../proposals/proposal-native-launch-hook-001.md)
+T430 acceptance on 2026-10-05; the [proposal](../../history/m0-td-retired-proposal-native-launch-hook-001.md)
 supplies the bounded sequence. No Hook production source root is created yet.
 
 The [detailed design](t431-native-launch-hook-design.md) specifies the shared

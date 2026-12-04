@@ -1,6 +1,6 @@
 # M0 T473 S13 — owner-directed closure and handoff
 
-The owner stopped the mirror-conditional work, closed S13 and then closed T473. No subsequent T was active at this closure. The uncompleted complete-file audit is transferred to the [queued proposal](../proposals/proposal-mirror-conditional-file-audit-001.md); it is not represented as completed.
+The owner stopped the mirror-conditional work, closed S13 and then closed T473. No subsequent T was active at this closure. The uncompleted complete-file audit is transferred to the [queued proposal](m0-td-retired-proposal-mirror-conditional-file-audit-001.md); it is not represented as completed.
 
 The S13 NTCON input handoff was published; prior evidence includes the selected Full gates, DOS/native frontend handoff and Win3.1 probes. Physical input and injected handoff-failure coverage remain unverified; see the [input handoff evidence](../etc/evidence/m0-t473-s13-input-handoff.md) and [test-failure recheck](../../docs/etc/evidence/historical-audits/mvdm-audit/s13-test-failure-recheck.md.txt). NIDDB multi-VM semantics remain unproved.
 

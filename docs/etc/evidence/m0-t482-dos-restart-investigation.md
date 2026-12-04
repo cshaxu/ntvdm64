@@ -2,7 +2,7 @@
 
 Owner disposition superseding earlier pending-scope notes: this investigation
 is closed and all unfinished capability/transition work is assigned to the
-[Windows XP baseline-upgrade package](../../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md).
+[Windows XP baseline-upgrade package](../../history/m0-td-retired-proposal-windows-xp-ntvdm-baseline-upgrade-001.md).
 See [closure](../../history/m0-t482-closure.md). Historical observations below
 remain unchanged; the feature is not claimed repaired.
 

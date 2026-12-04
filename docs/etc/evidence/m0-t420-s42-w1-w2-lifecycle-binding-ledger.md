@@ -2,7 +2,7 @@
 
 Owner-directed scope transfer, 2026-09-21: the
 [handoff record](m0-t420-s42-wow32-successor-handoff.md) and
-[WOW32 successor proposal](../../proposals/proposal-wow32-complete-runtime-recovery-001.md)
+[WOW32 successor proposal](../../history/m0-td-retired-proposal-wow32-complete-runtime-recovery-001.md)
 now own all remaining W1/W2 and broader WOW32 work. Statements below that
 require a repair before S42 closure describe the superseded implementation
 scope. The repair remains mandatory in the successor; S42 now closes only

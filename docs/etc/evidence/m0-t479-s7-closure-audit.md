@@ -27,7 +27,7 @@ queued and has no numeric admission yet.
 per-image/addon hashes, source comparison and retained Full receipt identity.
 [S6 closure](m0-t479-s6-closure-handoff.md),
 [resume guide](../../../docs/etc/evidence/historical-audits/t479-s6-handoff/README.md.txt) and the
-[successor proposal](../../proposals/proposal-guest-multitask-io-completion-001.md)
+[successor proposal](../../history/m0-td-retired-proposal-guest-multitask-io-completion-001.md)
 provide the durable implementation handoff. Future tasks must rebase/review it
 against their actual source and regenerate acceptance, not trust historical PIDs,
 paths, cached objects or candidate binaries.

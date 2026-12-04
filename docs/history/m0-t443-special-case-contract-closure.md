@@ -27,7 +27,7 @@ the [S16 closure audit](../etc/evidence/m0-t443-s16-special-case-closure-audit.m
 ## Deferred unique owner
 
 H08 has no remaining T443 implementation work.  The queued
-[WOW32 fonts, text and metafiles](../proposals/proposal-wow32-fonts-text-metafiles-001.md#t443-h08-transfer)
+[WOW32 fonts, text and metafiles](m0-td-retired-proposal-wow32-fonts-text-metafiles-001.md#t443-h08-transfer)
 package is the sole future owner of font search/tracking/provider behavior.
 It must establish actual font/path/lifetime behavior before changing that
 provider; T443 does not claim font capability completion.

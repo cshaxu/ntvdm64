@@ -67,7 +67,7 @@ The following pre-closure brief is archived evidence, not an active packet.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | M0 T434 S5; Ordinary Mode; read-only UI and integrated completion audit. |
-| Candidate Proposal | [Read-only worker task traces](../proposals/proposal-worker-task-trace-observation-001.md). |
+| Candidate Proposal | [Read-only worker task traces](m0-td-retired-proposal-worker-task-trace-observation-001.md). |
 | Admission And Approval | Owner requires pre-T T433 47d78555e UI basis, three time-ordered groups, block gaps/two-space children and WORKER TASKS popup with ID/METHOD/TYPE/ELAPSED/TASK and heading/footer gaps. Rejected candidates are retained as evidence; verified S5 r037 is now installed. |
 | Objective | Preserve the accepted frontend/worker text block; retain independent WOW worker/tasks; add native Direct/Hook program trees. Enter only on text-block workers opens a live-or-unconfirmed-dead task modal in entry order with ordinal, kind, elapsed and path. |
 | Non-goals | No scheduler, observed receipt/lifecycle/kill, Job/tree/member authority, new helper, guest/mirror mutation or internal WOW tracing. Ordinary tree/STACK/actions retain original semantics. |

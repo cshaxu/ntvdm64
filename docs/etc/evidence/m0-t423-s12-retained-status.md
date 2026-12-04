@@ -14,7 +14,7 @@ for the recorded runs; this is historical status, not a current packet.
 | Field | S13 closure brief |
 | --- | --- |
 | Identifier Mode | M0 T423 S13, Ordinary Mode; closed delivery record. |
-| Candidate Proposal | [Console/Window proposal](../../proposals/proposal-kvm-window-graphics-presentation-001.md) |
+| Candidate Proposal | [Console/Window proposal](../../history/m0-td-retired-proposal-kvm-window-graphics-presentation-001.md) |
 | Admission And Approval | Owner approval 2026-09-29: new S13 fixes text-size handoff; former product-experience S13 becomes S14, not admitted. |
 | Objective | Preserve logical text dimensions across DOS/native launch and return; eliminate hidden-Console viewport clipping and unintended Window scale changes. |
 | Non-goals | No guest/shared-lib modification, helper, ConPTY, new scheduler or S14 lifecycle expansion. |
@@ -136,7 +136,7 @@ from history. This closes S13 only, not T423. S14 awaits separate admission.
 
 Historical S12 handoff and subsequent supersession are retained in the
 [S12 ledger](m0-t423-s12-ntw32-backend.md) and
-[T423 proposal](../../proposals/proposal-kvm-window-graphics-presentation-001.md).
+[T423 proposal](../../history/m0-td-retired-proposal-kvm-window-graphics-presentation-001.md).
 
 ## Current Technical Baseline
 

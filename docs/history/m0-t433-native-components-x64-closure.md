@@ -79,7 +79,7 @@ the delivered baseline, superseded research and known limitations.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | M0 T433 S7; Ordinary Mode; mixed-width batch verification and approved nested-PIF parent-resume repair. |
-| Candidate Proposal | [Native component migration](../proposals/proposal-project-components-native-x64-001.md); [S7 plan](../etc/operations/t433-native-components-x64-plan.md#planned-s7-mixed-163264-bit-batch-verification). |
+| Candidate Proposal | [Native component migration](m0-td-retired-proposal-project-components-native-x64-001.md); [S7 plan](../etc/operations/t433-native-components-x64-plan.md#planned-s7-mixed-163264-bit-batch-verification). |
 | Admission And Approval | Owner admits COMMAND/CMD mixed-width batch tests and, after measured DOS7/resume1067 evidence, says “批准修复”. Extend S7 only to the existing parent-origin/lifetime/handoff defect, preserving NTSRV authority and original PIF execution. |
 | Objective | Reproducible mixed16/32/64 BAT execution from both DOS COMMAND and native CMD, proving actual target width, sequence, nested CALL/child return, results/branching, I/O and cleanup on the S6 package. |
 | Non-goals | No guest/original mirror modification, new hook/worker/helper/protocol/registry, error suppression, delay workaround, process-tree policy, universal BAT compatibility or automatic S8/T closure. |
@@ -151,7 +151,7 @@ records the delivered AMD64 launcher, publication and retained limitations.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | M0 T433 S5 closed; Ordinary Mode. Production P1 39fe1f8a93c855a59298877ec10a93d8dd8bb92d committed/pushed; documentation-only P2 records closure. |
-| Candidate Proposal | [Native x64 launcher/frontend/monitor](../proposals/proposal-project-components-native-x64-001.md). |
+| Candidate Proposal | [Native x64 launcher/frontend/monitor](m0-td-retired-proposal-project-components-native-x64-001.md). |
 | Admission And Approval | Owner admits S5, reviews the audited vdm/capture expression changes and requires x86/x64 compatibility, then says “好的，请你开始实施。” Implement the bounded native launcher and minimal registered local-ABI adaptations; preserve original x86 behavior and fixed wire/guest types. |
 | Objective | Migrate the single run16.exe to AMD64, preserving shared CWD/PATH COM/EXE/BAT/PIF discovery, original DOS/WOW classification/client/environment semantics, native image fallback, unchanged CLI and GUI startup/explicit wait/direct receipt/Console restoration behavior. Build/test, coherently publish, review/commit/push and report. |
 | Non-goals | No second launcher, classifier/search policy, new helper, worker-base/frontend renderer dependency, private PEB/TEB offset emulation, x64 MVDM/service/DLL migration, protocol redesign, guest patch, global WOW64-redirection disable or automatic S6 admission. |
@@ -201,7 +201,7 @@ records native monitor verification, coherent publication and retained limits.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | M0 T433 S4 closed; Ordinary Mode. Production P1 03456b24ce2616080fbb3bc84090939c42b71f22 committed/pushed; documentation-only P2 records closure. |
-| Candidate Proposal | [Native x64 launcher/frontend/monitor](../proposals/proposal-project-components-native-x64-001.md). |
+| Candidate Proposal | [Native x64 launcher/frontend/monitor](m0-td-retired-proposal-project-components-native-x64-001.md). |
 | Admission And Approval | Owner says “准入S四，给我汇报一下情况。” then “开始执行，帮我把NT Monitor做成原生64位EXE。” Admit and implement only S4 NTMON after delivered S3. |
 | Objective | Migrate the single ntmon.exe to AMD64 with architecture-local management/RPC dependencies, preserving service-only snapshots/tree selection, labels, existing hotkeys, explicit close authorization and disconnected-monitor behavior. Build/test, coherently publish, review/commit/push and report. |
 | Non-goals | No new monitor feature, task observation/registry, local process enumeration, worker-base dependency, helper, GUI frontend, protocol redesign, original mirror change or x64 run16/NTSRV/NTVDM/WOW32/VDMREDIR. S5 is not admitted. |
@@ -226,7 +226,7 @@ including the retained scope and default-desktop limitations.
 | Field | Required record |
 | --- | --- |
 | Identifier Mode | M0 T433 S3 closed; Ordinary Mode. Production P1 245d3ac120cc060b04189bfa5118e08b34fd2a76 committed/pushed; this documentation-only P2 records closure. |
-| Candidate Proposal | [Native x64 launcher/frontend/monitor](../proposals/proposal-project-components-native-x64-001.md). |
+| Candidate Proposal | [Native x64 launcher/frontend/monitor](m0-td-retired-proposal-project-components-native-x64-001.md). |
 | Admission And Approval | After verified/published/pushed S2 NTVWM delivery, owner says “准入下一个” then “批准 开始执行”; admit only S3 NTCON in the owner-fixed S2 NTVWM / S3 NTCON / S4 NTMON / S5 RUN16 sequence. |
 | Objective | Migrate the unique ntcon.exe visible frontend to AMD64 with architecture-local common/Console/Window/RPC dependencies; preserve worker-neutral rendering/input, zero-or-one authorized I/O pipe, broker-owned association/lifecycle, actual caller Console attachment and final restoration ACK. Verify, coherently publish, review/commit/push and report. |
 | Non-goals | No x64 run16/NTMON in S3, no x64 NTSRV/NTVDM/WOW32/VDMREDIR, no second frontend/worker, private helper, guest/original mirror rewrite, protocol redesign, renderer duplication, frontend task registry or autonomous worker lifecycle. |

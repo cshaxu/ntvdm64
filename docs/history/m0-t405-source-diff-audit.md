@@ -44,14 +44,14 @@ They own implementation plus verification, not a repeat report-only audit.
 
 | Findings | Receiver |
 | --- | --- |
-| U02 | [Physical mapping](../proposals/proposal-physical-memory-mapping-restoration-001.md). |
-| D35-D37; U03/U04; U07-M | [DPMI/XMS](../proposals/proposal-dpmi-xms-contract-restoration-001.md). |
-| D11-D16, D26; U07-E | [RTL/encoding](../proposals/proposal-rtl-character-conversion-restoration-001.md). |
-| D08, D31-D33; U07-F | [DOS file services](../proposals/proposal-dos-file-service-restoration-001.md). |
-| D09, D23-D25, D28-D30, D34; U05/U08-C | [Console/resources](../proposals/proposal-console-input-display-resource-restoration-001.md). |
-| U01; U07-T/U08-W | [CCPU40 C-VID/events](../proposals/proposal-ccpu40-cvid-event-path-restoration-001.md). |
+| U02 | [Physical mapping](m0-td-retired-proposal-physical-memory-mapping-restoration-001.md). |
+| D35-D37; U03/U04; U07-M | [DPMI/XMS](m0-td-retired-proposal-dpmi-xms-contract-restoration-001.md). |
+| D11-D16, D26; U07-E | [RTL/encoding](m0-td-retired-proposal-rtl-character-conversion-restoration-001.md). |
+| D08, D31-D33; U07-F | [DOS file services](m0-td-retired-proposal-dos-file-service-restoration-001.md). |
+| D09, D23-D25, D28-D30, D34; U05/U08-C | [Console/resources](m0-td-retired-proposal-console-input-display-resource-restoration-001.md). |
+| U01; U07-T/U08-W | [CCPU40 C-VID/events](m0-td-retired-proposal-ccpu40-cvid-event-path-restoration-001.md). |
 | D01-D07, D10; U07-B/U08-B | [Broker/Base lifecycle](m0-td-retired-proposal-cross-process-broker-closure-001.md). |
-| D17-D22, D27; U06/U07-C/U08-S | [MVDM runtime package completion](../proposals/proposal-mvdm-runtime-package-completion-001.md). |
+| D17-D22, D27; U06/U07-C/U08-S | [MVDM runtime package completion](m0-td-retired-proposal-mvdm-runtime-package-completion-001.md). |
 | Integrated WRITE/release proof | [withdrawn WOW16 workload proposal](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/archive/2026-09-17-withdrawn-proposals/proposal-wow16-single-process-lifecycle-recovery-001.md.txt), now absorbed by T420 S41; the former [release-matrix proposal](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/archive/2026-09-17-withdrawn-proposals/proposal-multiprocess-release-matrix-001.md.txt) was withdrawn because the product already provides the intended multi-worker architecture. |
 
 Each D identifier has one receiver group. U07/U08 subitems have unique owners

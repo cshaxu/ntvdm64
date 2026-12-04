@@ -75,7 +75,7 @@ BaseSrv RPC operation semantics and NTCON-worker frames remain in common.
 
 ## Approved lifecycle target boundary
 
-[T448 lifecycle design](../proposals/proposal-ntsrv-lifecycle-authority-001.md)
+[T448 lifecycle design](../history/m0-td-retired-proposal-ntsrv-lifecycle-authority-001.md)
 is the approved target, not a claim that the current checkpoint implements it.
 NTSRV owns managed admission, frontend association, handoff and final exit
 decisions. Admitted Run16, worker-base and NTCON receive control only from

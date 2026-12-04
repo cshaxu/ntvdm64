@@ -7,7 +7,7 @@ assigned U03, U04 and shared U07-M dependencies; which duplicate an available
 OpenNT algorithm; and what is the smallest safe restoration sequence?
 
 This is an admission-stage source/build audit, not runtime-failure diagnosis
-or repair authorization.  It covers the admitted [DPMI/XMS proposal](../../proposals/proposal-dpmi-xms-contract-restoration-001.md), not every
+or repair authorization.  It covers the admitted [DPMI/XMS proposal](../../history/m0-td-retired-proposal-dpmi-xms-contract-restoration-001.md), not every
 changed line in the broad DPMI32 package.
 
 ## Inputs and procedure

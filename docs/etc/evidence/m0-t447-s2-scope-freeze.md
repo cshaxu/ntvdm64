@@ -132,7 +132,7 @@ caller and acceptance case, not a new open-ended foundation project.
 
 Authorities: [Current](../../states/CURRENT.md),
 [execution rules](../../rules/EXECUTION.md),
-[proposal](../../proposals/proposal-wow32-message-task-execution-001.md),
+[proposal](../../history/m0-td-retired-proposal-wow32-message-task-execution-001.md),
 [plan](../operations/t447-wow-execution-plan.md),
 [original boundary census](m0-t447-s2-message-boundary-audit.md), and
 [graph evidence](m0-t447-s2-window-graph-audit.md).

@@ -28,7 +28,7 @@ and transfers rather than being marked functionally passed.
 
 ## Full transfer
 
-The queue-head [production completion candidate](../proposals/proposal-wow32-production-completion-002.md)
+The queue-head [production completion candidate](m0-td-retired-proposal-wow32-production-completion-002.md)
 inherits every former S3--S22 package as S1--S20, all C/source/slot IDs and
 research/code/tests. Its capability tests must be repository deliverables
 with exact entrypoints and assertions against production paths. Partial native

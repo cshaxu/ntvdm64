@@ -105,7 +105,7 @@ stop here for owner testing. No T424 closure or next T admission is authorized.
 | Field | Admitted record |
 | --- | --- |
 | Identifier Mode | M0 T424 S11, Ordinary Mode. |
-| Candidate Proposal | [Admitted proposal](../proposals/proposal-native-worker-frontend-renaming-001.md), ordered working plan S11. |
+| Candidate Proposal | [Admitted proposal](m0-td-retired-proposal-native-worker-frontend-renaming-001.md), ordered working plan S11. |
 | Admission And Approval | Owner: execute naming, build/test, close/commit/push, then wait for instructions. Preserve other-session changes, including pending S12 planning documents. |
 | Objective | Rename the visible Console/Window frontend component/product/project symbols to NTCON, update every production consumer, build/test/package identity and current documentation; no duplicate alias. |
 | Non-goals | No original mirror/guest/shared-library content change, worker rename, logical-surface implementation, launch syntax/polling cleanup, new process/helper/scheduler, Job/Observed graph or lifecycle policy. Native worker remains NTVWM. |
@@ -168,7 +168,7 @@ version and retained WOW gates plus coherent publication are recorded there.
 | Field | Admitted record |
 | --- | --- |
 | Identifier Mode | M0 T424 S7, Ordinary Mode. |
-| Candidate Proposal | [Admitted naming/control proposal](../proposals/proposal-native-worker-frontend-renaming-001.md). |
+| Candidate Proposal | [Admitted naming/control proposal](m0-td-retired-proposal-native-worker-frontend-renaming-001.md). |
 | Admission And Approval | Standing automatic sequential admission after verified S6 delivery; explicit owner approval for bounded common/static-library organization, provenance-based NTSRV split and maximum suitable worker-base/consumer reuse. Preserve other-session changes. |
 | Objective | Inventory affected provenance and ownership; eliminate extra native/frontend control pipes so service control uses authenticated RPC and NTCON-worker I/O retains its direct pipe; organize suitable shared RPC, protocol, codec and transport mechanisms in common. Complete service block review and NTSRV-private physical split transfer to next S8 by owner direction. |
 | Non-goals | No GUI/UNBOUND routing, worker/frontend rename, guest/shared-lib change, helper/scheduler/observer, authentication weakening, launch-syntax or original scheduling change. Retain approved polling and specialist ownership. |
@@ -350,7 +350,7 @@ pre-migration baseline in its sealed inventory and S1 Git revision.
 ## Admitted T plan
 
 The [T424 working plan](../etc/operations/t424-worker-frontend-renaming-plan.md)
-and [proposal](../proposals/proposal-native-worker-frontend-renaming-001.md)
+and [proposal](m0-td-retired-proposal-native-worker-frontend-renaming-001.md)
 retain thirteen stages. S1 audits names; S2 delivers the native worker
 as NTW32 and Win32Record while retaining NTCON frontend. Added S3 delivers the
 approved broker-owned abnormal-exit/re-launch repair before further renaming.

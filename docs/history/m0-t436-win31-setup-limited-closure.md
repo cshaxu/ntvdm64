@@ -50,7 +50,7 @@ the guest boundary nor change the hand-test result.
 
 ## Deferred package
 
-[Windows 3.1 ordinary-Setup protected-mode transition recovery](../proposals/proposal-win31-ordinary-setup-protected-mode-transition-001.md)
+[Windows 3.1 ordinary-Setup protected-mode transition recovery](m0-td-retired-proposal-win31-ordinary-setup-protected-mode-transition-001.md)
 is appended at the queue tail. It must first restore a valid reproducible
 normal Setup witness, then identify the exact source-owned DOSX/first-Windows
 handoff condition. It may not use `/I`, modify retail media or Setup files, or

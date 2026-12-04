@@ -78,3 +78,14 @@ aliases; they do not allocate or redefine current T tasks. `STATUS.md` owns
 the sole active numeric T/S packet, `QUEUE.md` owns only unnumbered candidate
 T packages, and a standalone documentation task uses `M<milestone> Td`
 without consuming T.
+
+## Proposal directory lifecycle
+
+Keep proposals only for candidates in Queue and the scope reference required
+by the active Current packet. After completion, cancellation, supersession or
+retirement from the current plan, move the proposal to a task-named history
+record, add its evidenced disposition and repair references. Retain unresolved
+obligations and historical rationale; absence from the queue is not proof of
+completion or cancellation. Historical umbrella plans must not constitute a
+second live queue. This rule preserves Current's required candidate-proposal
+link while a task is active; it does not duplicate the active packet there.

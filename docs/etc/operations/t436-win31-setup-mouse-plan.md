@@ -30,7 +30,7 @@ representation is retained because it proves that the two already-approved
 candidate images reach Setup before the first post-copy Windows load.  It does
 not prove that normal Setup crosses that load.  The remaining first
 DOSX/Windows protected-mode handoff is now a separate queue-tail candidate:
-[ordinary Setup protected-mode transition recovery](../../proposals/proposal-win31-ordinary-setup-protected-mode-transition-001.md).
+[ordinary Setup protected-mode transition recovery](../../history/m0-td-retired-proposal-win31-ordinary-setup-protected-mode-transition-001.md).
 
 ## Stage boundaries
 

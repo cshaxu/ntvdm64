@@ -2,7 +2,7 @@
 
 > Archived proposal: retained for historical rationale, not a current executable plan.
 
-> **Superseded by:** [No-external-dependency OpenNT BOP closure](../proposals/proposal-bop-low-dependency-source-closure-001.md). The owner-directed governance decision is that no/low-dependency leaves and all purely internal BOP/lifecycle chains are one candidate T, not two sequential candidate T packages. This retained record preserves the former boundary rationale and is not independently admissible.
+> **Superseded by:** [No-external-dependency OpenNT BOP closure](m0-td-retired-proposal-bop-low-dependency-source-closure-001.md). The owner-directed governance decision is that no/low-dependency leaves and all purely internal BOP/lifecycle chains are one candidate T, not two sequential candidate T packages. This retained record preserves the former boundary rationale and is not independently admissible.
 
 ## Purpose
 

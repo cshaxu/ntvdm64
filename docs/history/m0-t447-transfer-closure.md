@@ -11,11 +11,11 @@ coherent published package; remaining failures are carried, not waived as passes
 
 ## Complete ownership handoff
 
-1. [NTSRV lifecycle unification](../proposals/proposal-ntsrv-lifecycle-authority-001.md)
+1. [NTSRV lifecycle unification](m0-td-retired-proposal-ntsrv-lifecycle-authority-001.md)
    owns all outstanding managed-process control, final request completion,
    GUI/CUI separation, ten-second deadlines, service-loss cleanup and CAF
    Console return work, including the full latest source-audit findings.
-2. [WOW32 continuation](../proposals/proposal-wow32-execution-continuation-001.md)
+2. [WOW32 continuation](m0-td-retired-proposal-wow32-execution-continuation-001.md)
    owns every other unfinished T447 obligation: full M1--M6/C/W inventory,
    execution/control/dialog/menu dependencies, individual task termination,
    application/DOS gates, source minimization, inherited risks and final review.

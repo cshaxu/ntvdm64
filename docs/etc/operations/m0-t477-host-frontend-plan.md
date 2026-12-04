@@ -6,7 +6,7 @@ The owner admits the host foundation in an independent worktree from main
 869f001e6719cc77e35b44197a75dbd2d3addc72. The sole active S and its full
 execution brief are in [Current](../../states/CURRENT.md). This is a working
 sequence, not simultaneous S admission or completed implementation evidence.
-The [proposal](../../proposals/proposal-host-common-frontend-foundation-001.md)
+The [proposal](../../history/m0-td-retired-proposal-host-common-frontend-foundation-001.md)
 retains the approved requirements.
 
 ## Ownership and invariants

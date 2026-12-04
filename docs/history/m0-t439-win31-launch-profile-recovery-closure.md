@@ -13,7 +13,7 @@ the actual Standard-mode desktop and Program Manager result.
 
 No NTVDM or guest executable byte was changed. The remaining normal Windows
 3.1 Setup protected-mode transition is deliberately deferred to the queued
-[ordinary-Setup candidate](../proposals/proposal-win31-ordinary-setup-protected-mode-transition-001.md);
+[ordinary-Setup candidate](m0-td-retired-proposal-win31-ordinary-setup-protected-mode-transition-001.md);
 T439 does not claim enhanced-mode reliability.
 
 Detailed inputs, focused tool results, direct group-file validation, and the

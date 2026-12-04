@@ -3,7 +3,7 @@
 ## Successor transfer
 
 Owner closes T422 as an initial-stage milestone. This incomplete S3 record
-transfers intact to S1 of the [successor candidate](../../proposals/proposal-wow32-production-completion-002.md).
+transfers intact to S1 of the [successor candidate](../../history/m0-td-retired-proposal-wow32-production-completion-002.md).
 No S3 functional completion is claimed. Earlier resume/suspension wording
 below is historical; E92 and every unchecked obligation remain open.
 
@@ -37,7 +37,7 @@ known failure as the acceptable frontier. Documentation checks alone are not
 a new P delivery or runtime acceptance.
 
 - [ ] Before each production-code P: execute and record all three independent WINMINE/SOL/
-  WRITE frontier rows using the [proposal matrix](../../proposals/proposal-wow32-complete-runtime-recovery-001.md#mandatory-three-application-frontier-matrix-for-every-p).
+  WRITE frontier rows using the [proposal matrix](../../history/m0-td-retired-proposal-wow32-complete-runtime-recovery-001.md#mandatory-three-application-frontier-matrix-for-every-p).
   Compare against the previous P and historical best verified behavior;
   retain exact errors/waits, configuration and six-component identities.
   Known failures stay open; new regressions or unverified comparisons block

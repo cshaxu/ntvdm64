@@ -1,7 +1,7 @@
 # T424 ordered worker/frontend name migration
 
 Owner closed T423 and admitted the former queue-head package on 2026-10-02.
-Only CURRENT owns the active S. The [proposal](../../proposals/proposal-native-worker-frontend-renaming-001.md)
+Only CURRENT owns the active S. The [proposal](../../history/m0-td-retired-proposal-native-worker-frontend-renaming-001.md)
 retains the admitted scope and full gates; this record makes the ordered
 execution stages explicit, not a second status authority.
 

@@ -163,7 +163,7 @@ candidate identities and prior release backup are under `build/t475-s3-p7`.
 The owner confirmed that S3 covers source, headers and static links, with PE
 runtime import removal as a separate task. Final candidate PE inspection finds
 45 VDMREDIR and 153 WOW32 imports by ordinal from NTVDM; these runtime edges
-remain, and their [queued proposal](../../proposals/proposal-worker-runtime-import-boundary-001.md)
+remain, and their [queued proposal](../../history/m0-td-retired-proposal-worker-runtime-import-boundary-001.md)
 does not claim their removal. NTHook relationships remain outside S3. This is
 a worktree-local closure: the owner directs later cherry-pick and explicitly
 defers main-worktree integration, system32 publication and push.

@@ -3,7 +3,7 @@
 This is the authoritative ordered queue of unnumbered candidate packages.
 Only [Current](CURRENT.md) admits an active task. The lifecycle, USER-object,
 selected classic-DDE and sound/multimedia packages are owner-closed. Remaining candidates retain their relative scope; the table
-ordinal is recomputed for the remaining rows. The [WOW32 program](../proposals/proposal-wow32-production-completion-002.md)
+ordinal is recomputed for the remaining rows. The [WOW32 program](../history/m0-td-retired-proposal-wow32-production-completion-002.md)
 and its approved cross-package mappings remain inherited without dropped rows.
 
 The [WOW32 minimum-diff admission governance](../etc/operations/wow32-queue-minimal-diff-admission-governance.md)
@@ -23,12 +23,18 @@ active-packet transition does not change any candidate's proposed scope.
 | 6 | Hardware-virtualized guest CPU acceleration — investigate and implement a modern hardware-virtualization execution backend for 16/32-bit guest instructions, subject to demonstrated feasibility and compatibility. | [Proposal](../proposals/proposal-hardware-virtualized-guest-cpu-001.md) |
 | 7 | Project-wide PowerShell and Python script cleanup — retire obsolete scripts, consolidate required workflows into CMD/BAT and existing native tools, and remove direct/transitive interpreter dependencies across tests, audits, governance and maintenance as well as build/publication. | [Proposal](../proposals/proposal-project-powershell-python-cleanup-001.md) |
 
+## Historical dispositions
+
+The following dated admissions and queue removals are historical. They do not
+describe the current active task or add candidates to the table above. See the
+[proposal archive index](../history/m0-td-proposal-archive-reconciliation.md).
+
 The owner confirms the Windows 2.03 Setup patch package is complete and removes
-it from the queue. Its [proposal](../proposals/proposal-win203-setup-installation-001.md)
+it from the queue. Its [proposal](../history/m0-td-retired-proposal-win203-setup-installation-001.md)
 is retained for traceability, not pending work.
 
 The owner cancels the Windows 1.01 host-application launch candidate and removes
-it from the queue. Its [proposal](../proposals/proposal-win101-host-application-launch-001.md)
+it from the queue. Its [proposal](../history/m0-td-retired-proposal-win101-host-application-launch-001.md)
 is historical planning material, not pending work.
 
 The external system launch loader candidate was removed from the queue.
@@ -36,13 +42,13 @@ Its proposal remains as historical planning material; it is not pending.
 
 The owner accepts the original WOW32 and VDMREDIR PE runtime imports from
 NTVDM and removes their elimination candidate from the queue. Its
-[proposal](../proposals/proposal-worker-runtime-import-boundary-001.md) is
+[proposal](../history/m0-td-retired-proposal-worker-runtime-import-boundary-001.md) is
 retained as historical planning material and is not pending.
 
 The owner split the former multitasking frontend/VxD candidate into the host
 frontend foundation followed by the guest driver and NTVDM bridge. The split
 retains the remaining candidates' relative order. The host foundation is delivered in its
-[host foundation record](../proposals/proposal-host-common-frontend-foundation-001.md). The guest driver work was delivered within [closed multitask task](CURRENT.md#recent-m0-closures), with explicit retained boundaries.
+[host foundation record](../history/m0-td-retired-proposal-host-common-frontend-foundation-001.md). The guest driver work was delivered within [closed multitask task](CURRENT.md#recent-m0-closures), with explicit retained boundaries.
 
 On 2026-10-29 the owner moved further SOL Options and related WOW multi-window
 performance optimization out of the active task and directed its candidate to
@@ -55,7 +61,7 @@ queue order; historical positions do not add or reorder pending work.
 
 The owner confirms the former third candidate, Windows 3.1 ordinary-Setup
 post-copy protected-mode transition recovery, is complete and directs its
-removal. Its [proposal](../proposals/proposal-win31-ordinary-setup-protected-mode-transition-001.md)
+removal. Its [proposal](../history/m0-td-retired-proposal-win31-ordinary-setup-protected-mode-transition-001.md)
 is retained for traceability, not pending work. The owner reordered the remaining
 candidates and added the Windows XP NTVDM baseline upgrade; this planning
 update does not change the active packet.
@@ -87,7 +93,7 @@ baseline upgrade to the final candidate above; no successful repair is claimed.
 The implementation-minimization review is closed with [its closure](CURRENT.md#recent-m0-closures).
 
 The unified CMD-only build/release candidate is admitted through [Current](CURRENT.md).
-Its [proposal](../proposals/proposal-unified-build-cmd-release-001.md) is no longer pending; the remaining order is unchanged.
+Its [proposal](../history/m0-td-retired-proposal-unified-build-cmd-release-001.md) is no longer pending; the remaining order is unchanged.
 
 The redundant queue/state-machine cleanup is admitted through Current; its standalone candidate is no longer pending.
 

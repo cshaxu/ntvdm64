@@ -13,7 +13,7 @@ retains all S16-S20 and remaining migration/capability obligations.
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T485 S15, Ordinary Mode. |
-| Candidate Proposal | [XP baseline migration](../../../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
+| Candidate Proposal | [XP baseline migration](../../../history/m0-td-retired-proposal-windows-xp-ntvdm-baseline-upgrade-001.md). |
 | Admission And Approval | Owner continuous-execution approval; S14 P10 closes N004-N012 with runtime12 Full24/24 and admits this next directory cohort. |
 | Objective | Migrate existing N013-N026 owners to pinned XP SP1, preserving the selected product ABI, original algorithms and minimal evidenced host adaptations. |
 | Reference Baseline | S14 P10/runtime12; fixed XP commit a2f6d7c93aa4f11efc51147566d5961c59a8ef89; per-file registered OpenNT originals for not-yet-migrated files. |

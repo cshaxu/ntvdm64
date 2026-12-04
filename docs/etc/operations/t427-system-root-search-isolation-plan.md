@@ -1,7 +1,7 @@
 # T427 system-root and application-search isolation plan
 
 Owner admits this package on 2026-10-04 after accepting T426. The
-[proposal](../../proposals/proposal-ntvdm-system-root-path-isolation-001.md)
+[proposal](../../history/m0-td-retired-proposal-ntvdm-system-root-path-isolation-001.md)
 owns requirements; [Status](../../states/CURRENT.md) owns the only active S.
 
 ## Sequential stages

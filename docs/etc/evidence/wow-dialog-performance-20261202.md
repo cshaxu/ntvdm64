@@ -6,7 +6,7 @@ Owner requested investigation of SOL Options and WINMINE Custom / Best Scores
 in the main worktree, specifically including the time until every control is
 drawn. The owner subsequently permitted isolated experimental repairs, but
 not committing repairs to the main worktree. This is research supporting the
-[multi-window proposal](../../proposals/proposal-wow-multiwindow-performance-recovery-001.md),
+[multi-window proposal](../../history/m0-td-retired-proposal-wow-multiwindow-performance-recovery-001.md),
 not admission or closure of its implementation package. The active S25 audit
 is not displaced. No production source, original guest, installed package or
 release image was changed by this investigation. No candidate was published,

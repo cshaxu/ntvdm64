@@ -158,7 +158,7 @@ SHA-256 summaries, for later scratch disposition:
 
 ## Remaining work handoff
 
-The queued [WOW32 execution continuation](../../proposals/proposal-wow32-execution-continuation-001.md)
+The queued [WOW32 execution continuation](../../history/m0-td-retired-proposal-wow32-execution-continuation-001.md)
 owns WRITE editing/saving/exit, the separately reported SOL layout, and the
 intermittent direct WINMINE/SOL worker-and-game exit. S13's bounded successful
 runs do not explain or fix those reports. The unplanned real COM prerequisite,

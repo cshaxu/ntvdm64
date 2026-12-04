@@ -5,7 +5,7 @@
 On 2026-09-21 the owner directs all WOW32 research and remaining implementation
 to a new queue-head T proposal. S42 changes to preservation, review, regression
 and handoff closure. It no longer claims complete W1/W2 implementation.
-The [successor proposal](../../proposals/proposal-wow32-complete-runtime-recovery-001.md)
+The [successor proposal](../../history/m0-td-retired-proposal-wow32-complete-runtime-recovery-001.md)
 owns former T420 S42 unfinished W1/W2, S43 resources/DDE, S44 services and
 registration, S45 full-provider acceptance and S46 immutable WOW16/WRITE.
 All earlier research remains linked, including disproved hypotheses.

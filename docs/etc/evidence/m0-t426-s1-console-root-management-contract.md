@@ -9,7 +9,7 @@ T425 closure 8cbc1c997, unchanged published eight-file S9/r022 package;
 APP 0.0.425, service/RPC 37, worker I/O 25.
 
 Read AGENTS and its execution/design/rule/contribution set, source policy,
-Roadmap and the [approved proposal](../../proposals/proposal-ntmon-console-worker-tree-001.md).
+Roadmap and the [approved proposal](../../history/m0-td-retired-proposal-ntmon-console-worker-tree-001.md).
 Inspect current production owners, not historical component names:
 
 ```powershell

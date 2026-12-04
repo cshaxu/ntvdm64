@@ -186,7 +186,7 @@ The historical closure below does not prove HALT/RESET equivalence.
 | --- | --- |
 | Identifier Mode | M0 T411 S4, Ordinary Mode. |
 | Admission And Approval | Owner approved the admitted T411 to begin execution: “准入本t任务开始执行”. S2 is closed below; this is the second restoration group in its approved proposal. |
-| Candidate Proposal | [CCPU40 C-VID and event-path research and restoration](../../proposals/proposal-ccpu40-cvid-event-path-restoration-001.md). |
+| Candidate Proposal | [CCPU40 C-VID and event-path research and restoration](../../history/m0-td-retired-proposal-ccpu40-cvid-event-path-restoration-001.md). |
 | Objective | Audit every CCPU event producer and consumer, restore original acknowledgement ordering where source-proven, retaining only minimum thread-safe transport. |
 | Non-goals | No event-bitmap policy change, CPU instruction change, CPU30/MONITOR selection, broker work, arbitrary timing algorithm, or deletion of the C-VID binder. |
 | Reference Baseline | [S1 audit](../evidence/m0-t411-s1-ccpu40-cvid-event-audit.md) classifies C05 as the only quantified autonomous C-VID timing replacement; [S2 closure](../evidence/m0-t411-s2-cvidc-vector-closure.md) proves the binder is retained. |
@@ -359,7 +359,7 @@ No further T406 implementation is active.
 | --- | --- |
 | Identifier Mode | M0 T406 S2, Ordinary Mode, one agent executing then reviewing. |
 | Admission And Approval | Owner: “准入队列第一个T任务，完成彻底调研和设计，并报告可以减少多少不需要的diff；哪些diff和overlay或者自主实现是依然必要的、原始opennt代码无法提供准确内容的；理想情况是完全0自主实现，全面复通原始代码。” |
-| Candidate Proposal | [Physical mapping](../../proposals/proposal-physical-memory-mapping-restoration-001.md). |
+| Candidate Proposal | [Physical mapping](../../history/m0-td-retired-proposal-physical-memory-mapping-restoration-001.md). |
 | Objective | Implement approved original mapping contracts and grouped x86-width restoration; verify EMS/DIB/access boundaries and report retained lower mechanics honestly. |
 | Non-goals | No CPU instruction changes, kernel/CSR shell, broker or unrelated U03 redesign. No claim of full WRITE acceptance. |
 | Reference Baseline | f2646d80b; T405 audit and current proposal; source/runtime acceptance remain distinct. |

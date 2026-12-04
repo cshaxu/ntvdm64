@@ -36,7 +36,7 @@ Exact S11 product hashes and final-build observations remain in its evidence.
 
 - The prefilled 80x5 C-VID crash, complete accessor/VideoVector/GDP audit,
   source restoration and adjacent live-resize regression transfer to the
-  [new accessor proposal](../proposals/proposal-ccpu40-cvid-accessor-layout-restoration-001.md).
+  [new accessor proposal](m0-td-retired-proposal-ccpu40-cvid-accessor-layout-restoration-001.md).
   This is an unresolved defect, not an accepted passing test or a Broker fix.
 - Former S12's unverified patch remains at
   `build/M0-T412/S12/admission/accessor-research.patch`, SHA-256

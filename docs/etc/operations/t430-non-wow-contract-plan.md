@@ -78,17 +78,17 @@ policy, body identity and every affected profile test remain mandatory.
 
 ## Known WOW handoff
 
-The [WOW32 program](../../proposals/proposal-wow32-production-completion-002.md)
+The [WOW32 program](../../history/m0-td-retired-proposal-wow32-production-completion-002.md)
 retains its unique-owner order. This handoff does not admit those T packages
 or certify every WOW contract.
 
 | Boundary | Receiver | Required next evidence |
 | --- | --- | --- |
-| G03 BOP51/task/dispatch/callback return | [W01 execution](../../proposals/proposal-wow32-message-task-execution-001.md) | Actual production call/return, failure, reentry and cleanup; reuse T422 evidence only under matching inputs. |
-| G03/G13 guest USER/object shared view | [W02 shared view](../../proposals/proposal-wow32-user-objects-shared-view-001.md) | View ownership, identity, mutation and teardown; an unused publisher symbol proves nothing. |
-| W01 inherited WRITE initialization OOM; first provider unknown | [W03 modules/memory](../../proposals/proposal-wow32-modules-memory-aliases-001.md), initial diagnostic receiver | Original initialization's first failed load/allocation under pinned media. Diagnostic ownership is not heap attribution. Transfer to another existing owner only with exact first-interface evidence; do not patch WRITE. |
-| Resource discrepancy if proven as first WRITE failure | [W05 resources](../../proposals/proposal-wow32-resource-loading-001.md) | Actual resource-provider difference, not generic OOM dialog. |
-| O01 original SOUND six unimplemented ordinals | [W16 sound](../../proposals/proposal-wow32-sound-multimedia-001.md) | Actual ordinal/wCallID if reached; retain original limitation until admitted provider recovery. No claim WINMINE currently hits it. |
+| G03 BOP51/task/dispatch/callback return | [W01 execution](../../history/m0-td-retired-proposal-wow32-message-task-execution-001.md) | Actual production call/return, failure, reentry and cleanup; reuse T422 evidence only under matching inputs. |
+| G03/G13 guest USER/object shared view | [W02 shared view](../../history/m0-td-retired-proposal-wow32-user-objects-shared-view-001.md) | View ownership, identity, mutation and teardown; an unused publisher symbol proves nothing. |
+| W01 inherited WRITE initialization OOM; first provider unknown | [W03 modules/memory](../../history/m0-td-retired-proposal-wow32-modules-memory-aliases-001.md), initial diagnostic receiver | Original initialization's first failed load/allocation under pinned media. Diagnostic ownership is not heap attribution. Transfer to another existing owner only with exact first-interface evidence; do not patch WRITE. |
+| Resource discrepancy if proven as first WRITE failure | [W05 resources](../../history/m0-td-retired-proposal-wow32-resource-loading-001.md) | Actual resource-provider difference, not generic OOM dialog. |
+| O01 original SOUND six unimplemented ordinals | [W16 sound](../../history/m0-td-retired-proposal-wow32-sound-multimedia-001.md) | Actual ordinal/wCallID if reached; retain original limitation until admitted provider recovery. No claim WINMINE currently hits it. |
 
 Other WOW families stay with their assigned candidates; W20 acceptance cannot
 absorb unfinished implementations. Queue order is unchanged.

@@ -6,7 +6,7 @@ The owner directs S6 closure with recorded gaps, then supersedes the proposed
 S7 transfer: all uncompleted work becomes the next queued T. This is a bounded
 scope closure, not acceptance of complete VM I/O or a new production release.
 T479 S7 retains only review/closure of the delivered scope. The original feature
-obligations are preserved in the [queue-first successor](../../proposals/proposal-guest-multitask-io-completion-001.md).
+obligations are preserved in the [queue-first successor](../../history/m0-td-retired-proposal-guest-multitask-io-completion-001.md).
 
 ## Delivered and candidate evidence
 

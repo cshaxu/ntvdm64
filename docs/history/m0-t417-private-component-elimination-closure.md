@@ -28,7 +28,7 @@ S5 is source/build-relationship analysis only; its result is
 ## Handoff
 
 The follow-up is the queue-head
-[component-boundary normalization proposal](../proposals/proposal-component-boundary-normalization-001.md).
+[component-boundary normalization proposal](m0-td-retired-proposal-component-boundary-normalization-001.md).
 It must prove removal of the dead legacy broker archive before deleting it,
 then partition adapter build ownership and extract private adapter state only
 with the specified runtime regressions.  It may not introduce a mirror file or

@@ -2,7 +2,7 @@
 
 Planning cross-reference correction (2026-09-27): retained entries below that
 name S8 as the final audit reflect the sequence at the time of recording.
-The current [proposal](../../proposals/proposal-kvm-window-graphics-presentation-001.md)
+The current [proposal](../../history/m0-td-retired-proposal-kvm-window-graphics-presentation-001.md)
 inserts S8 GUI launch/wait and S9 ConPTY; final audit is S10. This does not
 change recorded S6 results or claim those later stages have completed.
 

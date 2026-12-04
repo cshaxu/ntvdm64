@@ -24,8 +24,8 @@ This is a bounded worker-host closure, not an assertion that `WRITE.EXE` runs.
 
 | Residual | Receiver |
 | --- | --- |
-| CCPU table/TR and worker event lifecycle | [CCPU40 C-VID/event restoration](../proposals/proposal-ccpu40-cvid-event-path-restoration-001.md) |
-| WOW callbacks, TEB/TD and debugger/resource boundaries | [MVDM runtime package completion](../proposals/proposal-mvdm-runtime-package-completion-001.md) |
+| CCPU table/TR and worker event lifecycle | [CCPU40 C-VID/event restoration](m0-td-retired-proposal-ccpu40-cvid-event-path-restoration-001.md) |
+| WOW callbacks, TEB/TD and debugger/resource boundaries | [MVDM runtime package completion](m0-td-retired-proposal-mvdm-runtime-package-completion-001.md) |
 | Integrated WRITE execution | [withdrawn WOW16 lifecycle proposal](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/archive/2026-09-17-withdrawn-proposals/proposal-wow16-single-process-lifecycle-recovery-001.md.txt), now absorbed by T420 S41 |
 
 These are assigned, unadmitted candidates. They may not use T407 closure as

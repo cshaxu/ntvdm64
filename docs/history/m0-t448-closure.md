@@ -17,5 +17,5 @@ the successor WOW32 execution continuation owns their investigation. The
 selected SoftPC library synchronization and its scope are recorded in the
 [S14 evidence](../etc/evidence/m0-t448-s8-shared-library-import.md#s14-synchronization-and-verification).
 Historical mirror declaration-carrier placement is owned by the queued
-[implementation-minimization review](../proposals/proposal-original-source-implementation-minimization-review-001.md),
+[implementation-minimization review](m0-td-retired-proposal-original-source-implementation-minimization-review-001.md),
 not represented as a runtime defect or silently erased.

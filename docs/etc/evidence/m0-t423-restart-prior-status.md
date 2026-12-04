@@ -8,7 +8,7 @@ This is not current admission or acceptance; CURRENT owns the new packet.
 Owner closes T422 as initial WINMINE capability and WOW32 research/planning
 results, not complete WOW32 or WRITE/SOL acceptance. The final S2 documentation
 P transfers all unfinished work, including admitted incomplete S3, to the
-queue-head [production completion candidate](../../proposals/proposal-wow32-production-completion-002.md).
+queue-head [production completion candidate](../../history/m0-td-retired-proposal-wow32-production-completion-002.md).
 That candidate is not admitted and has no allocated numeric T identifier.
 
 [Bounded T422 closure](../../history/m0-t422-initial-wow32-closure.md) preserves
@@ -100,7 +100,7 @@ and explicitly transferred. No guest media changed.
 
 ## WOW32 successor transfer
 
-The [successor proposal](../../proposals/proposal-wow32-complete-runtime-recovery-001.md)
+The [successor proposal](../../history/m0-td-retired-proposal-wow32-complete-runtime-recovery-001.md)
 inherits all unfinished WOW32 and WOW16/WRITE work. Historical receiver numbers
 in evidence remain chronology; the new proposal and current T420 plan own
 the live assignments. T420 S43 is debugger including OEM-DBG-PATH and S44 is
@@ -115,7 +115,7 @@ queue-head successor.
 S40 reaches its owner-revised research/planning conclusion, not a runtime
 capability pass. The [closure record](../../etc/evidence/m0-t420-s40-wow32-research-replan.md)
 assigns every earlier W1--W7 obligation and inherited implementation candidate.
-The [proposal](../../proposals/proposal-mvdm-runtime-package-completion-001.md)
+The [proposal](../../history/m0-td-retired-proposal-mvdm-runtime-package-completion-001.md)
 owns the historical 48-S sequence (now superseded by the WOW32 transfer); the [checklist](../../etc/operations/m0-t420-s40-wow32-closure-checklist.md)
 retains detailed obligations with the new receivers.
 
@@ -164,7 +164,7 @@ regressions pass. Guest media remain immutable. CP932 is mocked boundary
 evidence, not a claim of real DBCS-host or full Win16 acceptance.
 
 The owner explicitly transfers remaining real consumer acceptance to the
-[proposal's mandatory receiver matrix](../../proposals/proposal-mvdm-runtime-package-completion-001.md#mandatory-oemuni-consumer-acceptance-transferred-from-s37):
+[proposal's mandatory receiver matrix](../../history/m0-td-retired-proposal-mvdm-runtime-package-completion-001.md#mandatory-oemuni-consumer-acceptance-transferred-from-s37):
 the WOW32 successor S6/S8 owns OEM-WOW-DIR/DELETE and
 OEM-WIN16-INTEGRATION; T420 S43 owns OEM-DBG-PATH. These items are unverified, not excluded or passed;
 each receiver must name them in its admission and closure evidence.
@@ -592,7 +592,7 @@ active packet or an S4 closure claim.
 | Field | Record |
 | --- | --- |
 | Identifier Mode | M0 T423 S4, Ordinary Mode. |
-| Candidate Proposal | [Console/Window frontend](../../proposals/proposal-kvm-window-graphics-presentation-001.md). |
+| Candidate Proposal | [Console/Window frontend](../../history/m0-td-retired-proposal-kvm-window-graphics-presentation-001.md). |
 | Admission And Approval | Owner approved starting the revised plan after the migration report. S3 ends as preserved/replanned work, not hidden-Console functional acceptance; S4 migration is admitted. |
 | Objective | Move existing presentation and hidden backend to independent frontend.exe; make every run16 a direct-target launcher/client and verify character-session identity, lifetime and DOS/native interaction. |
 | Non-goals | No guest changes, new scheduler, process-tree kill, Window/display implementation or unverified publication. Reuse the preserved implementation and tests. |
@@ -821,7 +821,7 @@ the transitional run16 link is not a completed architecture or publishable P.
 O:/winnt remains unchanged. The following snapshot facts describe the handoff.
 
 The owner superseded all root-run16 frontend ownership below. The new
-[proposal](../../proposals/proposal-kvm-window-graphics-presentation-001.md) assigns
+[proposal](../../history/m0-td-retired-proposal-kvm-window-graphics-presentation-001.md) assigns
 visible/hidden Console, helper, Window and display to frontend.exe. run16 only
 classifies, starts/submits and waits for its direct result. Ordinary GUI segments
 do not join the character frontend; separate contiguous character segments have

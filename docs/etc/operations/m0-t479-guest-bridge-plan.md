@@ -14,7 +14,7 @@ as integrated. Reserve T478 and allocate T479 rather than reuse its number.
 
 ## Mainline contract
 
-Consume [the guest proposal](../../proposals/proposal-multitask-guest-vdm-frontends-001.md)
+Consume [the guest proposal](../../history/m0-td-retired-proposal-multitask-guest-vdm-frontends-001.md)
 and the delivered T477 foundation. A containing Win3.1 enhanced/Win95 payload
 keeps running and retains its upstream frontend when a DOS VM invokes either
 54:08 or 54:0A. The exact calling VM gets an independently authenticated
@@ -143,7 +143,7 @@ Automatic continuation admits S6 complete I/O. Win95 and S7 remain unchanged.
 ## Superseding S6 bounded closure and next-T transfer
 
 The owner closes S6 at its delivered checkpoint and moves all unfinished work
-into the [next queued T](../../proposals/proposal-guest-multitask-io-completion-001.md),
+into the [next queued T](../../history/m0-td-retired-proposal-guest-multitask-io-completion-001.md),
 not S7. This supersedes the complete-I/O-before-S7 grouping above. The
 [closure](../evidence/m0-t479-s6-closure-handoff.md) retains exact candidate and
 failure evidence. T479 S7 audits only delivered-scope closure; the successor

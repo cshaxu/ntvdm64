@@ -1,7 +1,7 @@
 # T412 S11 Console investigation handoff
 
 Subsequent owner decision closes T412 and transfers its former S12 to the
-independent [accessor proposal](../../proposals/proposal-ccpu40-cvid-accessor-layout-restoration-001.md).
+independent [accessor proposal](../../history/m0-td-retired-proposal-ccpu40-cvid-accessor-layout-restoration-001.md).
 The [T412 closure](../../history/m0-t412-broker-architecture-closure.md) owns
 that disposition; references to S12 below preserve the earlier handoff history.
 

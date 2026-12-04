@@ -5,7 +5,7 @@
 Owner request dated 2026-12-03: append this candidate to the end of the
 [Queue](../states/QUEUE.md). This is planning only, not task admission.
 Remove the project's operational dependency on PowerShell and Python scripts.
-The earlier [CMD build migration](proposal-unified-build-cmd-release-001.md)
+The earlier [CMD build migration](../history/m0-td-retired-proposal-unified-build-cmd-release-001.md)
 covered build/publication; this candidate also covers active tests, probes,
 audit/governance, preparation, maintenance and other project-owned workflows.
 

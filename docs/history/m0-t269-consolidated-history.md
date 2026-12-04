@@ -32,5 +32,5 @@ fixture that did not progress during S3.
 
 See [final conformance evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t269-s4-opennt-host-final-conformance-001.md.txt),
 [S3 PIF owner-edge evidence](../../docs/etc/evidence/historical-audits/documentation-archive/20260910/etc/evidence/m0-t269-s3-opennt-host-pif-owner-edge-001.md.txt)
-and the [T269 proposal](../proposals/proposal-opennt-host-mirror-overlay-convergence-001.md).
+and the [T269 proposal](m0-td-retired-proposal-opennt-host-mirror-overlay-convergence-001.md).
 

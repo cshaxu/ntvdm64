@@ -59,7 +59,7 @@ separate and is not claimed repaired here.
 
 The owner closed T436 as a limited delivery on 2026-10-08.  The normal Setup
 handoff remains unresolved and is transferred to the queue-tail
-[post-copy protected-mode transition proposal](../../proposals/proposal-win31-ordinary-setup-protected-mode-transition-001.md).
+[post-copy protected-mode transition proposal](../../history/m0-td-retired-proposal-win31-ordinary-setup-protected-mode-transition-001.md).
 The derived media is retained as that candidate's verified input baseline, not
 as proof of a completed installation. Two late observer attempts stopped
 before guest execution (`87` and `68` from invalid observer invocations), so

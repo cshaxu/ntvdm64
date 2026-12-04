@@ -1,7 +1,7 @@
 # T479 S6 VM I/O implementation audit
 
 Owner closes S6 and transfers every unfinished row and candidate to the
-[next queued T](../../proposals/proposal-guest-multitask-io-completion-001.md).
+[next queued T](../../history/m0-td-retired-proposal-guest-multitask-io-completion-001.md).
 The [bounded closure](../evidence/m0-t479-s6-closure-handoff.md) supersedes
 older active-S6 wording below; historical failures remain non-passes.
 

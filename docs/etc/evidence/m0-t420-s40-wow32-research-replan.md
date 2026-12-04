@@ -31,7 +31,7 @@ It makes their missing contracts and named receivers explicit.
 
 ## Complete handoff
 
-The [revised proposal](../../proposals/proposal-mvdm-runtime-package-completion-001.md)
+The [revised proposal](../../history/m0-td-retired-proposal-mvdm-runtime-package-completion-001.md)
 defines every new packet and acceptance gate. The
 [retained checklist](../operations/m0-t420-s40-wow32-closure-checklist.md)
 maps every W1--W7 item to its receiver. S41 owns data/domain, S42 owns the

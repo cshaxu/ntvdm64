@@ -3,7 +3,7 @@
 ## Role
 
 This checklist is live for admitted **M0 T422 S1** under the
-[WOW32 proposal](../../proposals/proposal-wow32-complete-runtime-recovery-001.md).
+[WOW32 proposal](../../history/m0-td-retired-proposal-wow32-complete-runtime-recovery-001.md).
 `docs/states/CURRENT.md` is the sole admission authority; this checklist
 records S1's audit gates and cannot itself claim audit or runtime completion.
 The [coverage ledger](wow32-recovery-coverage-ledger.md) owns stable IDs,

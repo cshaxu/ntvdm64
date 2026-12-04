@@ -56,3 +56,6 @@ fixed topology, authority/state separation, current-status size limit,
 supporting-record index, Markdown paths and anchors, and encoding integrity.
 It is structural; delivery review still decides whether retained authorities
 truthfully match the owner request and repository state.
+
+[Proposal archive reconciliation](history/m0-td-proposal-archive-reconciliation.md)
+separates current candidates from retained historical plans.

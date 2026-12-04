@@ -11,7 +11,7 @@ statements; current authority remains docs/states/CURRENT.md.
 
 Owner accepts [T446 closure](../history/m0-t446-carrier-visibility-closure.md)
 (ca0abb7c4) and admits T447:
-[WOW32 messages, callbacks and task execution](../proposals/proposal-wow32-message-task-execution-001.md).
+[WOW32 messages, callbacks and task execution](m0-td-retired-proposal-wow32-message-task-execution-001.md).
 The [working plan](../etc/operations/t447-wow-execution-plan.md) retains W01
 and S1--S6. S1 audit: f950ffd38; only S2 is active.
 Owner additionally approves NT Monitor per-Win16-task Delete alongside

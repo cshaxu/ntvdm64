@@ -36,7 +36,7 @@ Raw counts are integers; fractional values above are two-run averages. `captured
 
 The earlier visible SOL near-doubling does not reproduce under controlled populations. This rejects an inevitable doubling tradeoff, but does not prove measurement noise or identify the root cause. Follow-up must decompose transaction count and rows per transaction, identify fallback causes and desktop population, and explain the remaining 600-window close slowdown. The row-check benefit remains evidence worth retaining; overall time and space are still O(N), with no new retained cache.
 
-[Investigation proposal](../../proposals/proposal-wow-multiwindow-performance-recovery-001.md) retains earlier failures, mechanisms and full timing context. The [companion JSON](wow-performance-population-checkpoint.json) preserves the fixed-population run summaries.
+[Investigation proposal](../../history/m0-td-retired-proposal-wow-multiwindow-performance-recovery-001.md) retains earlier failures, mechanisms and full timing context. The [companion JSON](wow-performance-population-checkpoint.json) preserves the fixed-population run summaries.
 
 ## Message-window tree attribution follow-up
 

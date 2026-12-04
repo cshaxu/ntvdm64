@@ -531,7 +531,7 @@ assignment is not a claim that all failure paths have already been proved.
 | M6 and transferred applications | Probe modes and bounded T447/T448 receipts above; `verify-wow-mine-gameplay.ps1`, `verify-wow-sol-gameplay.ps1`, `verify-wow-write-frontier.ps1` and T448 integrated acceptance. | S4: seal and run current-package actual-guest/native integration and application regressions; WRITE editing/save/exit needs its own evidence. An intermittent game exit and the owner's SOL observation remain limitations unless actually attributed. |
 | Original guest/other project issues | Transfer reconciliation below and the T448 TODO dispositions. | Retain the approved guest limitation and separate queued COM/guest work; do not pull unrelated functionality into T449 or remove it. |
 
-The [continuation proposal](../../proposals/proposal-wow32-execution-continuation-001.md#dependency-ordered-implementation-and-delivery-plan)
+The [continuation proposal](../../history/m0-td-retired-proposal-wow32-execution-continuation-001.md#dependency-ordered-implementation-and-delivery-plan)
 defines the whole-group exits and publication requirements. An implementation
 must still trace each affected call and failure before changing it, retain the
 approved external-window and modern USER boundaries, and register necessary

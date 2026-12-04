@@ -41,9 +41,9 @@ because their fields resemble x86 structures.
 
 ## Receiver and T407 closure condition
 
-The [CCPU40 candidate](../../proposals/proposal-ccpu40-cvid-event-path-restoration-001.md)
+The [CCPU40 candidate](../../history/m0-td-retired-proposal-ccpu40-cvid-event-path-restoration-001.md)
 owns TR/TSS and table-register lifecycle acceptance. The
-[MVDM runtime package-completion candidate](../../proposals/proposal-mvdm-runtime-package-completion-001.md)
+[MVDM runtime package-completion candidate](../../history/m0-td-retired-proposal-mvdm-runtime-package-completion-001.md)
 owns FastWOW TEB/TD lifecycle acceptance. The final WOW16 package validates
 the integrated BOP 53:11/WRITE frontier. These are explicit unaccepted
 receivers, not successful T407 functionality claims.

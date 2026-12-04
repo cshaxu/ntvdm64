@@ -157,7 +157,7 @@ T429 remains open.
 | --- | --- |
 | Identifier Mode | M0 T429 S5; Ordinary Mode. |
 | Admission And Approval | Owner supersedes and requests reversal of the unpublished heartbeat/FIFO candidate. Explicitly approves a dedicated event-driven VGA publisher, latest-state coalescing, complete-state comparison against the last successful send, maximum50Hz (20ms), and mandatory final-state acknowledgement. Publish after build/focused checks for owner testing, then run the full suite. |
-| Candidate Proposal | [Execution-performance recovery](../proposals/proposal-ntvdm-execution-performance-recovery-001.md). |
+| Candidate Proposal | [Execution-performance recovery](m0-td-retired-proposal-ntvdm-execution-performance-recovery-001.md). |
 | Objective | Remove the proven mouse-update-to-video-tick deferral in software Window presentation while preserving original VGA/mouse algorithms and keeping frontend transport outside mouse IRQ handling. |
 | Non-goals | No guest/firmware, CCPU algorithm, heartbeat, lifecycle policy, wire, helper/channel/component or generic scheduler change. No dedup in NTCON/worker-base. NTVWM30ms sampling unchanged. One NTVDM-owned publication thread only, no intermediate-frame FIFO, no idle periodic polling. |
 | Reference Baseline | Production0654f5e0b; coherent S3 r006/runtime, r009 Console17/Window17/WOW and r010/r011 deployment/smoke. MSVC14.43/SDK22621/x86 /MT CCPU40; APP0.0.427/RPC38/I/O25. S3 matched EDIT200 commit median100350→5512us, scripted workload8924→7958ms. |

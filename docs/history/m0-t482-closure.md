@@ -3,7 +3,7 @@
 ## Owner decision
 
 The owner closes this task and transfers the unresolved Win95 restart-to-MS-DOS
-work to the queued [Windows XP baseline upgrade](../proposals/proposal-windows-xp-ntvdm-baseline-upgrade-001.md).
+work to the queued [Windows XP baseline upgrade](m0-td-retired-proposal-windows-xp-ntvdm-baseline-upgrade-001.md).
 This supersedes the prior pending scope question. Closure means investigation
 and explicit handoff accepted; it does not mean the requested feature is fixed.
 

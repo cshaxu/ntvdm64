@@ -97,7 +97,7 @@ records bounded source-role decisions and the evidence freshness limitations.
 S11 retains correctness triage of the observed SOL Options failure before
 assigning any proved DDE or USER defect to S16/S17. The owner moved further
 SOL and WOW multi-window performance optimization to the separate
-[queued proposal](../../proposals/proposal-wow-multiwindow-performance-recovery-001.md);
+[queued proposal](../../history/m0-td-retired-proposal-wow-multiwindow-performance-recovery-001.md);
 latency is no longer an S11 closure gate. S19 owns HUNTER and standalone tools/debuggers,
 with CPU prerequisites in S11 and launch/PIF integration in S14. S21 rebinds
 normal, failure and teardown evidence to the actual coherent release package.

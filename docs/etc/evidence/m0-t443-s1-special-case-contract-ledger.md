@@ -3,7 +3,7 @@
 ## Scope and method
 
 This record freezes the first production audit of the ten mechanisms listed in
-the admitted [proposal](../../proposals/proposal-project-special-case-contract-repair-001.md).
+the admitted [proposal](../../history/m0-td-retired-proposal-project-special-case-contract-repair-001.md).
 It is a source-and-build-graph audit, not a claim that every listed risk has
 already reproduced at runtime.  The inspected production package baseline is
 the published T442 lifecycle release, `44c25e138`.

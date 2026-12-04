@@ -165,7 +165,7 @@ retains delivery and scope. S5 subsequently moved the accepted core into DLLs.
 | Field | Record |
 | --- | --- |
 | Identifier Mode | `M0 T444 S2`, Ordinary Mode; single-person implementation and separate review passes. |
-| Candidate Proposal | [Native indexed-16 text contract](../proposals/proposal-native-indexed16-text-contract-001.md). |
+| Candidate Proposal | [Native indexed-16 text contract](m0-td-retired-proposal-native-indexed16-text-contract-001.md). |
 | Admission And Approval | On 2026-10-11 the owner directs “验收通过，准入S2”: accept delivered S1 and admit the proposal's next capability-discovery stage. |
 | Objective | Establish a truthful, discoverable indexed-16 colour contract for native CUI launches, based on actual application detection and the existing hidden Console rather than an invented compatibility claim. |
 | Non-goals | No S3-wide VT degradation implementation, arbitrary per-cell RGB, guest/mirror changes, ConPTY replacement, worker-type rendering branches, new helper or lifecycle redesign. No global user-environment mutation. |
@@ -251,7 +251,7 @@ The retained T443 S3 packet is indexed in the
 The owner accepted S3 after the published nested `run16 command` repair.
 The separately reported visible-Console-close
 residual is not attributed to S3 and is now the first unadmitted candidate:
-[borrowed Console close lifecycle recovery](../proposals/proposal-borrowed-console-close-lifecycle-recovery-001.md).
+[borrowed Console close lifecycle recovery](m0-td-retired-proposal-borrowed-console-close-lifecycle-recovery-001.md).
 
 ## S12 Closure Record
 
@@ -324,7 +324,7 @@ fixture passed with positive, repeat, failure, and recovery coverage. See
 | Field | Record |
 | --- | --- |
 | Identifier Mode | `M0 T437 S8`, Ordinary Mode; owner-approved follow-up to S7. |
-| Candidate Proposal | [Installed Windows 3.1 portable launch repair](../proposals/proposal-win31-installed-launch-portability-001.md). |
+| Candidate Proposal | [Installed Windows 3.1 portable launch repair](m0-td-retired-proposal-win31-installed-launch-portability-001.md). |
 | Admission And Approval | Owner directs: tools must not carry duplicate `PIF.EXE`, `HASH.EXE`, or `MOUSE31.DRV`; use `assets/release`, keep CMD as the orchestrator, make `PATCH386.EXE` only patch `KRNL386.EXE`/`WIN386.EXE`, and keep backup/configuration/mouse work in `APPLY.CMD`. |
 | Objective | Make `win101-setup` consume/redeploy the released utility originals and make `win31-launch` consume released utilities/driver while separating its binary transform from CMD orchestration. |
 | Non-goals | No new guest binary delta, Setup-transition recovery, path-repair change, host-product change, or alteration to PIF semantics. |
@@ -349,7 +349,7 @@ See [S8 evidence](../etc/evidence/m0-t437-s8-addon-utility-consolidation.md).
 | Field | Record |
 | --- | --- |
 | Identifier Mode | `M0 T437 S7`, Ordinary Mode; reopening after S6 closure. |
-| Candidate Proposal | [Windows 1.01 EGA/InPort runtime](../proposals/proposal-windows-101-ega-inport-runtime-001.md) — bounded Setup-return repair. |
+| Candidate Proposal | [Windows 1.01 EGA/InPort runtime](m0-td-retired-proposal-windows-101-ega-inport-runtime-001.md) — bounded Setup-return repair. |
 | Admission And Approval | Owner reports original Setup appears to close but `PATCH\SETUP.CMD` remains blocked until Ctrl+C; owner requests an S repair. |
 | Objective | Make an ordinary Win1.01 Setup PIF return through the existing run16/NTSRV/NTVDM completion contract after its guest process exits. |
 | Non-goals | Do not alter Setup guest media, treat Ctrl+C as success, change unrelated PIF/DOS completion semantics, or modify Win3.1 packaging. |

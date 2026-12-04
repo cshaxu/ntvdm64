@@ -2,7 +2,7 @@
 
 This retains the detailed obligations discovered during S40 research.
 
-Current owner: [WOW32 successor](../../proposals/proposal-wow32-complete-runtime-recovery-001.md).
+Current owner: [WOW32 successor](../../history/m0-td-retired-proposal-wow32-complete-runtime-recovery-001.md).
 The owner transferred all unfinished gates on 2026-09-21. Historical S40--S48
 references below describe earlier plans, not current task assignments. No
 unchecked item is accepted by the transfer.
@@ -20,7 +20,7 @@ failure placeholders are allowed only for identified unfinished owners.
 Aggregate acceptance requires replacing all selected placeholders. This
 supersedes the older W7-only-publication wording retained below.
 The owner superseded its single-S execution plan with five consecutive WOW32
-packets in the [proposal](../../proposals/proposal-mvdm-runtime-package-completion-001.md).
+packets in the [proposal](../../history/m0-td-retired-proposal-mvdm-runtime-package-completion-001.md).
 Only [Current](../../states/CURRENT.md) admits the active packet.
 The [source and test evidence](../evidence/m0-t420-s40-wow-user-profile.md)
 retains earlier recovery results. Historical fixture passes are inputs to this

@@ -3,7 +3,7 @@
 ## Successor numbering and continuing obligations
 
 T422 closes by owner direction as initial WINMINE/research/planning results.
-The [successor proposal](../../proposals/proposal-wow32-production-completion-002.md)
+The [successor proposal](../../history/m0-td-retired-proposal-wow32-production-completion-002.md)
 owns the live unadmitted plan. Former T422 S3--S22 in the post-S2 map below
 transfer to successor S1--S20 (subtract two). Earlier S1 source/table seeds
 remain historical: resolve through the post-S2 map before this translation.
@@ -16,7 +16,7 @@ and assertions, not merely research evidence.
 ## Role and baseline
 
 T422 coverage ledger for the admitted
-[WOW32 proposal](../../proposals/proposal-wow32-complete-runtime-recovery-001.md),
+[WOW32 proposal](../../history/m0-td-retired-proposal-wow32-complete-runtime-recovery-001.md),
 updated from the owner-requested 2026-09-22 planning seed. S numbers below
 refer only to that successor proposal, not historical T420 S numbers. The
 [S1 execution checklist](wow32-recovery-s1-checklist.md) is the live gate
