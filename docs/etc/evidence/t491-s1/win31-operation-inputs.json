@@ -1,0 +1,10 @@
+{
+  "runs": 10,
+  "nonconfiguration_guest_files": 216,
+  "normalized_inputs": {
+    "SYSTEM.INI": "60a634875df1957e36a8bf1e47f67f2987f4385b322c16fc3dd5ff7ec1ee307d",
+    "pif-profile.txt": "44c366d77cc994e346dabfd8b0bc61213c48e26ce72261ad93b155dfdcfcbf5c",
+    "normalized_probe": "582581774749cfbed63db84339d1809d97d9ef4a7cad3c99b9cf2ba44a5417c0"
+  },
+  "normalization": "replace the unique owned installation path only; generated probe code, SYSTEM.INI and PIF profile otherwise match"
+}

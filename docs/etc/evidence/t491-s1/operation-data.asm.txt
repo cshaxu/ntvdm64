@@ -1,0 +1,9 @@
+perf_app: db W31_EDITOR_DEST,'\NOTEPAD.EXE',0
+perf_class: db 'Notepad',0
+perf_path: db W31_EDITOR_DEST,'\PATCH\P'
+perf_digit: db '0'
+db '.BIN',0
+perf_file: dw 0
+perf_hwnd: dw 0
+perf_windows: dw 0
+perf_dirty: dw 0

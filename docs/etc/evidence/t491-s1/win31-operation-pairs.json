@@ -1,0 +1,712 @@
+{
+  "candidate_commit": "2a071116f",
+  "baseline": "161b7e9c7 mapping mechanism with current private ABI and all other current objects",
+  "runs": [
+    {
+      "visible_ms": 138.87050000000454,
+      "witness_sha256": "3E253D1DC049D78E8B4106FF18B865BF5E63E956A5D614E27C5E448F4ECC04FA",
+      "result": {
+        "matrixExit": 0,
+        "noUmb": false,
+        "guestFile": false,
+        "lowDos": false,
+        "firstVm": "A",
+        "startupOnly": true,
+        "nativePair": false,
+        "pairDone": false,
+        "passed": true,
+        "noMapping": true,
+        "vmPair": false,
+        "pagingDisabled": false,
+        "execParent": false
+      },
+      "variant": "baseline",
+      "visible_paint_coalesced": true,
+      "client_paint_ms": 140.38300000000163,
+      "directory": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-2220b1e8062f4aaeab81cb83c78e2174",
+      "phases": [
+        {
+          "windows": 0,
+          "ms": 41551.8137,
+          "wakes": 20,
+          "checks": 20,
+          "phase": 0
+        },
+        {
+          "windows": 0,
+          "ms": 41690.6842,
+          "wakes": 22,
+          "checks": 23,
+          "phase": 1
+        },
+        {
+          "windows": 2,
+          "ms": 41692.1967,
+          "wakes": 22,
+          "checks": 24,
+          "phase": 2
+        },
+        {
+          "windows": 2,
+          "ms": 41694.2714,
+          "wakes": 25,
+          "checks": 28,
+          "phase": 3
+        },
+        {
+          "windows": 2,
+          "ms": 41786.5529,
+          "wakes": 27,
+          "checks": 31,
+          "phase": 4
+        }
+      ],
+      "close_ms": 92.2815000000046,
+      "pair": 1
+    },
+    {
+      "visible_ms": 125.89390000000276,
+      "witness_sha256": "DB980199CCBF6D3838C68CAEAC2C967D232575119088B21F16F190190FAB0798",
+      "result": {
+        "lowDos": false,
+        "passed": true,
+        "execParent": false,
+        "noUmb": false,
+        "matrixExit": 0,
+        "firstVm": "A",
+        "pairDone": false,
+        "startupOnly": true,
+        "nativePair": false,
+        "vmPair": false,
+        "guestFile": false,
+        "noMapping": true,
+        "pagingDisabled": false
+      },
+      "variant": "candidate",
+      "visible_paint_coalesced": false,
+      "client_paint_ms": 128.01460000000225,
+      "directory": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-b2ef47c373a541ac91fb753a07f7111d",
+      "phases": [
+        {
+          "windows": 0,
+          "ms": 34264.251,
+          "wakes": 20,
+          "checks": 20,
+          "phase": 0
+        },
+        {
+          "windows": 0,
+          "ms": 34390.1449,
+          "wakes": 22,
+          "checks": 23,
+          "phase": 1
+        },
+        {
+          "windows": 2,
+          "ms": 34392.2656,
+          "wakes": 24,
+          "checks": 26,
+          "phase": 2
+        },
+        {
+          "windows": 2,
+          "ms": 34394.1936,
+          "wakes": 26,
+          "checks": 29,
+          "phase": 3
+        },
+        {
+          "windows": 2,
+          "ms": 34484.7907,
+          "wakes": 28,
+          "checks": 32,
+          "phase": 4
+        }
+      ],
+      "close_ms": 90.59709999999905,
+      "pair": 1
+    },
+    {
+      "visible_ms": 128.21929999999702,
+      "witness_sha256": "92BB3C3BC00B7B7EE7E290C0CB75A69BEE5F74C33DD26524299926EA182BC48F",
+      "result": {
+        "guestFile": false,
+        "firstVm": "A",
+        "execParent": false,
+        "pairDone": false,
+        "startupOnly": true,
+        "vmPair": false,
+        "passed": true,
+        "nativePair": false,
+        "noMapping": true,
+        "pagingDisabled": false,
+        "noUmb": false,
+        "lowDos": false,
+        "matrixExit": 0
+      },
+      "variant": "candidate",
+      "visible_paint_coalesced": false,
+      "client_paint_ms": 130.32749999999942,
+      "directory": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-d86ee71b5aef4263b7b6bed95f9eafa3",
+      "phases": [
+        {
+          "windows": 0,
+          "ms": 34926.874,
+          "wakes": 20,
+          "checks": 20,
+          "phase": 0
+        },
+        {
+          "windows": 0,
+          "ms": 35055.0933,
+          "wakes": 21,
+          "checks": 22,
+          "phase": 1
+        },
+        {
+          "windows": 2,
+          "ms": 35057.2015,
+          "wakes": 24,
+          "checks": 26,
+          "phase": 2
+        },
+        {
+          "windows": 2,
+          "ms": 35059.1101,
+          "wakes": 26,
+          "checks": 29,
+          "phase": 3
+        },
+        {
+          "windows": 2,
+          "ms": 35151.2892,
+          "wakes": 28,
+          "checks": 32,
+          "phase": 4
+        }
+      ],
+      "close_ms": 92.1791000000012,
+      "pair": 2
+    },
+    {
+      "visible_ms": 123.82770000000164,
+      "witness_sha256": "2F31CC70D949FAD6A741114937D2733DC22C02BD4048520E3E1B32502FFDC5FE",
+      "result": {
+        "nativePair": false,
+        "vmPair": false,
+        "lowDos": false,
+        "passed": true,
+        "guestFile": false,
+        "noUmb": false,
+        "pagingDisabled": false,
+        "noMapping": true,
+        "execParent": false,
+        "pairDone": false,
+        "startupOnly": true,
+        "firstVm": "A",
+        "matrixExit": 0
+      },
+      "variant": "baseline",
+      "visible_paint_coalesced": true,
+      "client_paint_ms": 125.37780000000203,
+      "directory": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-9f1af9d8412c42ef85426cb824f079a0",
+      "phases": [
+        {
+          "windows": 0,
+          "ms": 40274.894,
+          "wakes": 20,
+          "checks": 20,
+          "phase": 0
+        },
+        {
+          "windows": 0,
+          "ms": 40398.7217,
+          "wakes": 22,
+          "checks": 23,
+          "phase": 1
+        },
+        {
+          "windows": 2,
+          "ms": 40400.2718,
+          "wakes": 22,
+          "checks": 24,
+          "phase": 2
+        },
+        {
+          "windows": 2,
+          "ms": 40401.6663,
+          "wakes": 25,
+          "checks": 28,
+          "phase": 3
+        },
+        {
+          "windows": 2,
+          "ms": 40489.9119,
+          "wakes": 27,
+          "checks": 31,
+          "phase": 4
+        }
+      ],
+      "close_ms": 88.24560000000201,
+      "pair": 2
+    },
+    {
+      "visible_ms": 124.39029999999912,
+      "witness_sha256": "5274D2EA9D5B5624288BDD4EAADF1C65252BAD2063DE7A24D8651CF4DB5BFBBE",
+      "result": {
+        "execParent": false,
+        "noMapping": true,
+        "lowDos": false,
+        "pairDone": false,
+        "noUmb": false,
+        "matrixExit": 0,
+        "nativePair": false,
+        "guestFile": false,
+        "passed": true,
+        "startupOnly": true,
+        "pagingDisabled": false,
+        "firstVm": "A",
+        "vmPair": false
+      },
+      "variant": "baseline",
+      "visible_paint_coalesced": true,
+      "client_paint_ms": 125.9409999999989,
+      "directory": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-e29936725b154718b4c1bfa0e1820ee8",
+      "phases": [
+        {
+          "windows": 0,
+          "ms": 37100.477,
+          "wakes": 20,
+          "checks": 20,
+          "phase": 0
+        },
+        {
+          "windows": 0,
+          "ms": 37224.8673,
+          "wakes": 22,
+          "checks": 23,
+          "phase": 1
+        },
+        {
+          "windows": 2,
+          "ms": 37226.418,
+          "wakes": 22,
+          "checks": 24,
+          "phase": 2
+        },
+        {
+          "windows": 2,
+          "ms": 37227.1796,
+          "wakes": 22,
+          "checks": 25,
+          "phase": 3
+        },
+        {
+          "windows": 2,
+          "ms": 37315.0132,
+          "wakes": 26,
+          "checks": 30,
+          "phase": 4
+        }
+      ],
+      "close_ms": 87.83359999999811,
+      "pair": 3
+    },
+    {
+      "visible_ms": 125.91270000000077,
+      "witness_sha256": "4ED920618D90D2B318DC784FA12A0ACE03D5436F006C27D7627A5D47F1AC7300",
+      "result": {
+        "matrixExit": 0,
+        "firstVm": "A",
+        "pagingDisabled": false,
+        "noMapping": true,
+        "vmPair": false,
+        "pairDone": false,
+        "lowDos": false,
+        "startupOnly": true,
+        "nativePair": false,
+        "passed": true,
+        "guestFile": false,
+        "noUmb": false,
+        "execParent": false
+      },
+      "variant": "candidate",
+      "visible_paint_coalesced": true,
+      "client_paint_ms": 127.49230000000534,
+      "directory": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-e17c4716d1ae404a8ed25d34d7a782f2",
+      "phases": [
+        {
+          "windows": 0,
+          "ms": 36499.0358,
+          "wakes": 20,
+          "checks": 20,
+          "phase": 0
+        },
+        {
+          "windows": 0,
+          "ms": 36624.9485,
+          "wakes": 22,
+          "checks": 23,
+          "phase": 1
+        },
+        {
+          "windows": 2,
+          "ms": 36626.5281,
+          "wakes": 22,
+          "checks": 24,
+          "phase": 2
+        },
+        {
+          "windows": 2,
+          "ms": 36627.3387,
+          "wakes": 22,
+          "checks": 25,
+          "phase": 3
+        },
+        {
+          "windows": 2,
+          "ms": 36730.2538,
+          "wakes": 26,
+          "checks": 30,
+          "phase": 4
+        }
+      ],
+      "close_ms": 102.91509999999835,
+      "pair": 3
+    },
+    {
+      "visible_ms": 123.0630999999994,
+      "witness_sha256": "6DAD69ED676FB25C78A034471261A9841F01DD802D6375253216615A4509DAC8",
+      "result": {
+        "pagingDisabled": false,
+        "pairDone": false,
+        "vmPair": false,
+        "matrixExit": 0,
+        "noUmb": false,
+        "lowDos": false,
+        "startupOnly": true,
+        "firstVm": "A",
+        "passed": true,
+        "guestFile": false,
+        "nativePair": false,
+        "noMapping": true,
+        "execParent": false
+      },
+      "variant": "candidate",
+      "visible_paint_coalesced": true,
+      "client_paint_ms": 124.15000000000146,
+      "directory": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-9816a06273554192955d77eeac0527ce",
+      "phases": [
+        {
+          "windows": 0,
+          "ms": 41745.803,
+          "wakes": 20,
+          "checks": 20,
+          "phase": 0
+        },
+        {
+          "windows": 0,
+          "ms": 41868.8661,
+          "wakes": 22,
+          "checks": 23,
+          "phase": 1
+        },
+        {
+          "windows": 2,
+          "ms": 41869.953,
+          "wakes": 22,
+          "checks": 24,
+          "phase": 2
+        },
+        {
+          "windows": 2,
+          "ms": 41870.9769,
+          "wakes": 22,
+          "checks": 25,
+          "phase": 3
+        },
+        {
+          "windows": 2,
+          "ms": 41964.4958,
+          "wakes": 26,
+          "checks": 30,
+          "phase": 4
+        }
+      ],
+      "close_ms": 93.51889999999548,
+      "pair": 4
+    },
+    {
+      "visible_ms": 126.07390000000305,
+      "witness_sha256": "657CE4C4CA7638377CF66E50FB9260603A7C00D2A326F7D05A95225DC8AB67BA",
+      "result": {
+        "pagingDisabled": false,
+        "vmPair": false,
+        "guestFile": false,
+        "pairDone": false,
+        "firstVm": "A",
+        "lowDos": false,
+        "passed": true,
+        "noUmb": false,
+        "startupOnly": true,
+        "matrixExit": 0,
+        "nativePair": false,
+        "execParent": false,
+        "noMapping": true
+      },
+      "variant": "baseline",
+      "visible_paint_coalesced": true,
+      "client_paint_ms": 127.77649999999994,
+      "directory": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-38d9bbfa10974fcc8af9051b659e8e76",
+      "phases": [
+        {
+          "windows": 0,
+          "ms": 39415.5511,
+          "wakes": 20,
+          "checks": 20,
+          "phase": 0
+        },
+        {
+          "windows": 0,
+          "ms": 39541.625,
+          "wakes": 22,
+          "checks": 23,
+          "phase": 1
+        },
+        {
+          "windows": 2,
+          "ms": 39543.3276,
+          "wakes": 22,
+          "checks": 24,
+          "phase": 2
+        },
+        {
+          "windows": 2,
+          "ms": 39544.3652,
+          "wakes": 22,
+          "checks": 25,
+          "phase": 3
+        },
+        {
+          "windows": 2,
+          "ms": 39635.6857,
+          "wakes": 26,
+          "checks": 30,
+          "phase": 4
+        }
+      ],
+      "close_ms": 91.32050000000163,
+      "pair": 4
+    },
+    {
+      "visible_ms": 126.76570000000356,
+      "witness_sha256": "104CFAD0CD79A3A5B1427A806664C0F81E610DC7F6678F25F6CBA50B38ABA0D0",
+      "result": {
+        "startupOnly": true,
+        "passed": true,
+        "execParent": false,
+        "pairDone": false,
+        "noMapping": true,
+        "lowDos": false,
+        "guestFile": false,
+        "matrixExit": 0,
+        "noUmb": false,
+        "nativePair": false,
+        "pagingDisabled": false,
+        "firstVm": "A",
+        "vmPair": false
+      },
+      "variant": "baseline",
+      "visible_paint_coalesced": false,
+      "client_paint_ms": 129.19290000000183,
+      "directory": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-c25935b552074020962386d481754f01",
+      "phases": [
+        {
+          "windows": 0,
+          "ms": 41918.2867,
+          "wakes": 20,
+          "checks": 20,
+          "phase": 0
+        },
+        {
+          "windows": 0,
+          "ms": 42045.0524,
+          "wakes": 22,
+          "checks": 23,
+          "phase": 1
+        },
+        {
+          "windows": 2,
+          "ms": 42047.4796,
+          "wakes": 24,
+          "checks": 26,
+          "phase": 2
+        },
+        {
+          "windows": 2,
+          "ms": 42051.3534,
+          "wakes": 24,
+          "checks": 27,
+          "phase": 3
+        },
+        {
+          "windows": 2,
+          "ms": 42144.6804,
+          "wakes": 28,
+          "checks": 32,
+          "phase": 4
+        }
+      ],
+      "close_ms": 93.3269999999975,
+      "pair": 5
+    },
+    {
+      "visible_ms": 121.07730000000447,
+      "witness_sha256": "E12812F06DE8910B8A2AB720A64CA23E8E99292F43B8B5B2F6897AD12E0F30BB",
+      "result": {
+        "guestFile": false,
+        "nativePair": false,
+        "vmPair": false,
+        "execParent": false,
+        "lowDos": false,
+        "pairDone": false,
+        "noMapping": true,
+        "startupOnly": true,
+        "firstVm": "A",
+        "noUmb": false,
+        "pagingDisabled": false,
+        "matrixExit": 0,
+        "passed": true
+      },
+      "variant": "candidate",
+      "visible_paint_coalesced": true,
+      "client_paint_ms": 123.4372000000003,
+      "directory": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-95eb33daeb7f4f41a3eaf75663bd8480",
+      "phases": [
+        {
+          "windows": 0,
+          "ms": 41964.2141,
+          "wakes": 20,
+          "checks": 20,
+          "phase": 0
+        },
+        {
+          "windows": 0,
+          "ms": 42085.2914,
+          "wakes": 22,
+          "checks": 23,
+          "phase": 1
+        },
+        {
+          "windows": 2,
+          "ms": 42087.6513,
+          "wakes": 22,
+          "checks": 24,
+          "phase": 2
+        },
+        {
+          "windows": 2,
+          "ms": 42088.4172,
+          "wakes": 22,
+          "checks": 25,
+          "phase": 3
+        },
+        {
+          "windows": 2,
+          "ms": 42175.7747,
+          "wakes": 26,
+          "checks": 30,
+          "phase": 4
+        }
+      ],
+      "close_ms": 87.35749999999825,
+      "pair": 5
+    }
+  ],
+  "equivalence": {
+    "runs": 10,
+    "nonconfiguration_guest_files": 216,
+    "normalized_inputs": {
+      "SYSTEM.INI": "60a634875df1957e36a8bf1e47f67f2987f4385b322c16fc3dd5ff7ec1ee307d",
+      "pif-profile.txt": "44c366d77cc994e346dabfd8b0bc61213c48e26ce72261ad93b155dfdcfcbf5c",
+      "normalized_probe": "582581774749cfbed63db84339d1809d97d9ef4a7cad3c99b9cf2ba44a5417c0"
+    },
+    "normalization": "replace the unique owned installation path only; generated probe code, SYSTEM.INI and PIF profile otherwise match"
+  },
+  "endpoint": "host observation of guest marker following natural visible-window-tree client invalid-region checks; not host presentation",
+  "launch_context": "probe launches Notepad after Progman exists, during shell startup; not a separately stabilized idle session",
+  "coalesced_visible_paint": 7,
+  "summary": {
+    "visible_ms": {
+      "baseline": {
+        "median_ms": 126.07390000000305,
+        "min_ms": 123.82770000000164,
+        "max_ms": 138.87050000000454,
+        "n": 5
+      },
+      "candidate": {
+        "median_ms": 125.89390000000276,
+        "min_ms": 121.07730000000447,
+        "max_ms": 128.21929999999702,
+        "n": 5
+      },
+      "paired_percent": [
+        -9.344389197130676,
+        3.5465408789756347,
+        1.2238896441295388,
+        -2.3881231563421035,
+        -4.487333718820574
+      ]
+    },
+    "client_paint_ms": {
+      "baseline": {
+        "median_ms": 127.77649999999994,
+        "min_ms": 125.37780000000203,
+        "max_ms": 140.38300000000163,
+        "n": 5
+      },
+      "candidate": {
+        "median_ms": 127.49230000000534,
+        "min_ms": 123.4372000000003,
+        "max_ms": 130.32749999999942,
+        "n": 5
+      },
+      "paired_percent": [
+        -8.810468504020596,
+        3.947828084395577,
+        1.231767256101235,
+        -2.838158816369585,
+        -4.455120985751881
+      ]
+    },
+    "close_ms": {
+      "baseline": {
+        "median_ms": 91.32050000000163,
+        "min_ms": 87.83359999999811,
+        "max_ms": 93.3269999999975,
+        "n": 5
+      },
+      "candidate": {
+        "median_ms": 92.1791000000012,
+        "min_ms": 87.35749999999825,
+        "max_ms": 102.91509999999835,
+        "n": 5
+      },
+      "paired_percent": [
+        -1.8252845911753357,
+        4.457446036968515,
+        17.17053610463486,
+        2.407345557671947,
+        -6.396326893609993
+      ]
+    }
+  },
+  "probe_identities": {
+    "actions.inc": "2325586729e2747017a645122f7c971e9771b4a76697b531935f71e8f2cee456",
+    "data.inc": "fa542653f4b293354736888f42c3b5a615f1302d483e03d13d01e6249ca3dc11",
+    "routines.inc": "04ae054e315f1facfe07a8c95cb3358c0c984d0328ca35c2c383212c6fbdc388",
+    "run-win31-operation.ps1": "3c4c1875207acc2e7b905c4fb1263f9420b87b531de05d6887227dc093e440ba",
+    "watch.c": "dcd1ab907d70f5016fd2c1de22810bad2269ca35b661d27137d3b29c450d3821",
+    "watch.exe": "b450a57606bbdce7f79c91d6e9f5ebe2016b013537fb14a45de0da070ee17110"
+  }
+}

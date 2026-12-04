@@ -44,6 +44,8 @@ Implementation: [ordinary-address resolve](../etc/evidence/t491-s1/normal-resolv
 
 Verification: [cumulative product checks](../etc/evidence/t491-s1/cumulative-product-check.md): complete independent build and Win31 normal-exit smoke pass; Win95 readiness passes under its known exit1 boundary. Controlled A/B packages prepared; guest latency and Full remain pending.
 
+Verification: [operation measurements](../etc/evidence/t491-s1/operation-measurements.md): five Win31 pairs pass without consistent latency improvement; Win95 shutdown is intermittent in both variants. Local mapping benefits remain separately evidenced; V-01 remains open.
+
 ## Progress
 
 Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. Two project-owned B production files changed; no mirror changes. First native owner/mapping contract batch and runner repair passed; allocation/registration failure injection and retry also passed three repeated runs; see the linked P1 evidence. Heartbeat source-projection reproduction:5/5 returned before native tail completion under controlled public-handle retirement; exact proposed fix rejected by owner; necessity of production repair remains unproven. Production-file checkpoint count: 2; no T491 Full checkpoint.
