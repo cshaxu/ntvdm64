@@ -31,6 +31,8 @@ try {
     }
     $sources=@('src/compat/guest_memory_lease.c','src/ntvdm-exe/session/session.c',
         'src/compat/host_context.c','src/compat/physical_mapping.c',
+        'src/compat/mvdm_softpc_event_thread.c',
+        'test/compat/softpc_event_thread_shutdown_fixture.c',
         'test/compat/physical_mapping_lifetime_test.c','src/compat/thread_start.c','src/lib-win32/thread/thread.c',
         'test/adapter-mvdm-host-out/thread_start_session_fixture.c',
         'src/mvdm-host/softpc.new/host/src/nt_thred.c',
@@ -49,6 +51,10 @@ try {
             'THREAD_CPU_EXIT original_exit_body=1 cpu_before_unbind=1 once=1',
             'THREAD_SUSPENDED_OWNER pending_binding=0 retained_until_join=1 child_bound=1 retired=1')) {
         if (!$output.Contains($marker)) { throw "Missing assertion: $marker" }
+    }
+    $shutdownOutput=Get-Content "$root/shutdown.out" -Raw
+    if (!$shutdownOutput.Contains('EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1')) {
+        throw 'Missing event-thread admission assertions'
     }
     $sources | ForEach-Object { Get-FileHash "$repo/$_" -Algorithm SHA256 } |
         Select-Object Path,Hash | ConvertTo-Json | Set-Content "$root/inputs.json"

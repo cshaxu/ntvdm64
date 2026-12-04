@@ -1,4 +1,5 @@
 #include <windows.h>
+#include <stdio.h>
 
 #include "compat/include/mvdm_softpc_event_thread.h"
 
@@ -34,6 +35,11 @@ int main(void)
     HANDLE ready, join;
     DWORD exit_code;
 
+    /* A failed capture must not close admission or publish a retained handle. */
+    SetLastError(ERROR_SUCCESS);
+    if (mvdm_softpc_event_thread_resume(NULL) ||
+        GetLastError() != ERROR_INVALID_HANDLE) return 11;
+
     ready = CreateEvent(NULL, TRUE, FALSE, NULL);
     tail_entered = CreateEvent(NULL, TRUE, FALSE, NULL);
     tail_release = CreateEvent(NULL, TRUE, FALSE, NULL);
@@ -41,6 +47,10 @@ int main(void)
     worker = CreateThread(NULL, 0u, alertable_event_worker, ready, CREATE_SUSPENDED, NULL);
     if (worker == NULL) return 1;
     if (!mvdm_softpc_event_thread_resume(worker)) return 6;
+    /* A second resume must not consume an extra suspend count or replace
+     * the native completion reference retained by the first call. */
+    if (mvdm_softpc_event_thread_resume(worker) ||
+        GetLastError() != ERROR_ALREADY_EXISTS) return 12;
     if (WaitForSingleObject(ready, 1000) != WAIT_OBJECT_0) return 5;
     join = CreateThread(NULL, 0, join_worker, NULL, 0, NULL);
     if (!join || WaitForSingleObject(tail_entered, 1000) != WAIT_OBJECT_0) return 8;
@@ -48,6 +58,10 @@ int main(void)
     if (!SetEvent(tail_release) || WaitForSingleObject(join, 1000) != WAIT_OBJECT_0)
         return 10;
     if (!GetExitCodeThread(join, &exit_code) || exit_code || worker_result) return 3;
+    if (!mvdm_softpc_event_thread_alert_and_join()) return 13;
+    if (mvdm_softpc_event_thread_resume(NULL) ||
+        GetLastError() != ERROR_OPERATION_ABORTED) return 14;
+    puts("EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1");
     CloseHandle(join);
     CloseHandle(ready);
     CloseHandle(tail_entered);

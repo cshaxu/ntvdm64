@@ -1,0 +1,37 @@
+# Thread admission and native retirement review
+
+## Question and inputs
+
+Does T491 S-02 need a new generic pending-reference/closing state machine, or can the actual composition retain native lifetime responsibility? Source baseline75b33d350. Production remains unchanged. This bounded review covers the event-thread adapter and related ownership edges; it is not completion of all device, WOW or redirector thread retirement.
+
+## Findings by ownership boundary
+
+| Source | Contract and evidence | Disposition |
+| --- | --- | --- |
+| src/compat/thread_start.c:create_bound; src/lib-win32/thread/thread.c:win32_thread_thunk | Capture the current owner into an allocated start record. Binding/count begins only inside the child; normal return/explicit exit finishes the binding. Generic count excludes a suspended child. | Do not treat count as a native join. Owner storage must survive creation through native completion. No new reservation machinery justified solely by this observation. |
+| src/ntvdm-exe/softpc/mvdm_standalone_worker.c:worker_session and cleanup | Product owner storage is static. Cleanup rejects failed provider detach and session disposal; worker-memory cleanup is a distinct earlier edge. | No demonstrated heap-owner UAF from a suspended child; static storage does not prove resource lifetime safety. Keep resource/producer evidence separate. |
+| src/compat/mvdm_softpc_event_thread.c:resume and alert_and_join | Lock serializes resume against closing; a duplicated native handle survives the original public-handle close and final unbinding. A never-resumed suspended event thread is left suspended until process exit. | Existing closing bit is not redundant with a null retained handle: it rejects late admission after successful join. Existing retained handle is not redundant with binding count. Preserve both. |
+| src/mvdm-host/softpc.new/host/src/nt_event.c:nt_remove_event_thread | Delegates actual stop/join to the adapter and terminates on rejected join. | This source consumer already has the needed native lifetime boundary; no new mirror hook is needed for the verified path. |
+| src/ntvdm-exe/win32/worker_lifecycle.c:end | Drains its threadpool wait and input watcher. | This does not join every original guest/device worker. Do not use it as a universal producer-stop proof. |
+| src/mvdm-host/softpc.new/host/src/nt_thred.c:host_CreateThread | Original wrapper adds CCPU creation semantics and an original startup/exception boundary. | Its start record and the adapter's owner-binding record have different responsibilities. Do not remove one as an apparent duplicate allocation without preserving both contracts. |
+| src/mvdm-host/softpc.new/host/src/nt_com.c:host_com_close | Contains a bounded native RX wait followed by handle/resource closure. | Source inspection alone is insufficient to prove the wait result is always successful. Device-specific failure reachability remains to be established. |
+| src/mvdm-host/softpc.new/host/src/nt_sbdsp.c | Closes the native worker handle after resume; uses ThreadStarted/ThreadFinished device events. | Device completion is not automatically native thread/unbinding completion. No new heartbeat-style patch inferred or applied. |
+| src/compat/publication.c:destroy; src/compat/wow_shared_clock.c:stop | Each owns a distinct publication worker and retains its own native thread handle. | These are separate data owners, not extra bindings of the original CPU thread. No shared global thread manager is warranted by superficial similarity. |
+
+The heartbeat H1-H4 production candidate remains explicitly rejected. None of these observations revives it or establishes it as a performance prerequisite.
+
+## Deterministic verification
+
+Expanded test/compat/softpc_event_thread_shutdown_fixture.c against the actual adapter, not a copied state machine. A failed resume(NULL) must return ERROR_INVALID_HANDLE and allow a subsequent valid capture. Duplicate resume must return ERROR_ALREADY_EXISTS. A barrier holds the worker alive after it closes its original public handle; the joiner must remain blocked until the barrier is released. Repeated join must succeed. Late resume after terminal join must return ERROR_OPERATION_ABORTED, even though the retained handle is now null.
+
+The existing test/observation/verify-thread-start-boundary.ps1 now requires the new assertion marker and fingerprints both the provider and fixture. Command: pwsh -NoProfile -File test/observation/verify-thread-start-boundary.ps1 -BuildRoot build/t491-event-admission-check -Architecture x86 (absolute owned path supplied in the actual invocation). The integrated runner rebuilt only the changed fixture object/link and all four selected programs passed. The session fixture also covers the suspended child retained until join, rejected bind rollback, normal/explicit exit and cross-module binding.
+
+Five additional runs passed; [raw outputs, times and identities](event-admission.json). Process wall median 16.1253 ms, range 15.6279-133.2459 ms. These times include process startup and diagnostic synchronization, not guest latency or repair A/B.
+
+## Work and cost accounting
+
+Production file/mirror point/added/deleted-line delta:0/0/0/0. Production time/space complexity, query count, allocation count and performance benefit are unchanged. New tests issue four adapter resume requests (one invalid, one successful, one duplicate, one after closure) and two join requests, versus one successful resume and one join previously. Native helper thread creation remains two; added persistent product state is zero. Test work/space is bounded O(1). This evidence prevents redundant state from being introduced; it is not a speedup.
+
+## Remaining decision
+
+S-02 remains open for original device/WOW/redirector shutdown reachability and negative release paths. A general reservation gate is not admitted merely because a synthetic caller could violate ownership preconditions. A production repair needs a reachable composition defect and the smallest fix at its owner. Continue state/lifecycle review before broader decoupling or conditional algorithm changes. Full and T491 delivery remain pending.
