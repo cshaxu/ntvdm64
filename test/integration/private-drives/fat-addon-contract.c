@@ -3,7 +3,7 @@
 static BOOL fail_enumeration;
 static BOOL WINAPI checked_find_next(HANDLE search, LPWIN32_FIND_DATAW data);
 #define FindNextFileW checked_find_next
-#include "fat-addon.c"
+#include "../../../src/addon/fatadd/fatadd.c"
 #undef FindNextFileW
 static BOOL WINAPI checked_find_next(HANDLE search, LPWIN32_FIND_DATAW data)
 {
@@ -27,8 +27,6 @@ static BOOL WINAPI checked_find_next(HANDLE search, LPWIN32_FIND_DATAW data)
 static REQUEST request;
 static BYTE mapped_buffer[512];
 static BYTE packet[10];
-static unsigned path_reads;
-static BYTE path_character = 'X';
 static WORD WINAPI test_ds(void)
 {
     return 0x100;
@@ -40,11 +38,6 @@ static WORD WINAPI test_si(void)
 static BYTE *__cdecl test_map(ULONG address, ULONG size, BYTE mode)
 {
     (void)mode;
-    if ((address == 0x300fffe || address == 0x300ffff) && size == 1)
-    {
-        path_reads++;
-        return &path_character;
-    }
     if (address == 0x1000000 && size == sizeof(request))
         return (BYTE *)&request;
     if (address == 0x2000000 && size == 512)
@@ -123,6 +116,51 @@ static int check_refresh(VOLUME *v)
     return 0;
 }
 
+static int check_configuration(const WCHAR *directory)
+{
+    WCHAR root[MAX_PATH], config[MAX_PATH], state[MAX_PATH], path[MAX_PATH], normalized[MAX_PATH];
+    HANDLE file;
+    DWORD written;
+    BYTE byte = 0x42;
+    CHECK(GetFullPathNameW(directory, MAX_PATH, root, NULL) < MAX_PATH);
+    CHECK(swprintf_s(config, MAX_PATH, L"%s.ini", root) > 0);
+    CHECK(swprintf_s(state, MAX_PATH, L"%s-config-state", root) > 0);
+    CHECK(CreateDirectoryW(state, NULL));
+    CHECK(WritePrivateProfileStringW(L"Storage", L"Directory", state, config));
+    CHECK(WritePrivateProfileStringW(L"Volumes", L"C", root, config));
+    CHECK(!configured_directory(L"O:\\", normalized));
+    CHECK(!configured_directory(L"relative", normalized));
+    CHECK(!configured_directory(L"\\\\.\\PhysicalDrive0", normalized));
+    release_volumes();
+    CHECK(initialize_volumes(config)); /* No test marker, test path or log required. */
+    CHECK(volume_count == 1 && volumes[2] && !volumes[3]);
+    CHECK(!initialize_volumes(config)); /* Do not replace a live mount. */
+    CHECK(swprintf_s(path, MAX_PATH, L"%s\\fatadd.lock", state) > 0);
+    file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    CHECK(file == INVALID_HANDLE_VALUE && GetLastError() == ERROR_SHARING_VIOLATION);
+    volumes[2]->mbr[0] = byte;
+    CHECK(persist_boot(volumes[2], volumes[2]->mbr, volumes[2]->vbr));
+    release_volumes();
+    CHECK(initialize_volumes(config) && volumes[2]->mbr[0] == byte);
+    release_volumes();
+    CHECK(swprintf_s(path, MAX_PATH, L"%s\\C.boot", state) > 0);
+    file = CreateFileW(path, FILE_APPEND_DATA, 0, NULL, OPEN_EXISTING, 0, NULL);
+    CHECK(file != INVALID_HANDLE_VALUE);
+    CHECK(WriteFile(file, &byte, 1, &written, NULL) && written == 1);
+    CHECK(CloseHandle(file));
+    CHECK(!initialize_volumes(config));
+    CHECK(!volume_count && state_lock == INVALID_HANDLE_VALUE);
+    CHECK(DeleteFileW(path));
+    CHECK(WritePrivateProfileStringW(L"Volumes", L"D", L"O:\\", config));
+    CHECK(!initialize_volumes(config) && !volumes[2]);
+    CHECK(state_lock == INVALID_HANDLE_VALUE);
+    CHECK(WritePrivateProfileStringW(L"Volumes", L"D", NULL, config));
+    CHECK(initialize_volumes(config));
+    release_volumes();
+    puts("PASS: marker-free configuration, exclusive state lifetime, boot reload, invalid state/root rollback");
+    return 0;
+}
+
 int wmain(int argc, WCHAR **argv)
 {
     VOLUME *v;
@@ -131,7 +169,6 @@ int wmain(int argc, WCHAR **argv)
     HANDLE file;
     DWORD got, lba;
     unsigned n;
-    BOOL replaced = FALSE;
     WIN32_FIND_DATAW name = {0};
     char encoded[11];
     CHECK(argc == 2);
@@ -148,11 +185,11 @@ int wmain(int argc, WCHAR **argv)
     CHECK(!wcsncmp(argv[1], L"build\\private-drives\\fat-check-", 31));
     CHECK(!wcsstr(argv[1], L"..") && !wcschr(argv[1], L':'));
     CHECK(CreateDirectoryW(argv[1], NULL));
+    CHECK(swprintf_s(state_path, MAX_PATH, L"%s-state", argv[1]) > 0);
+    CHECK(CreateDirectoryW(state_path, NULL));
     CHECK(wcscpy_s(v->nodes[0].path, MAX_PATH, argv[1]) == 0);
     CHECK(swprintf_s(path, MAX_PATH, L"%s-trace", argv[1]) > 0);
-    CHECK(WideCharToMultiByte(CP_ACP, WC_NO_BEST_FIT_CHARS, path, -1, log_path, sizeof(log_path),
-                              NULL, &replaced) &&
-          !replaced);
+    CHECK(wcscpy_s(log_path, MAX_PATH, path) == 0);
     CHECK(swprintf_s(path, MAX_PATH, L"%s\\\x2591\x2593.DAT", argv[1]) > 0);
     memset(block, 0x5a, sizeof(block));
     file = CreateFileW(path, GENERIC_WRITE, 0, NULL, CREATE_NEW, 0, NULL);
@@ -230,7 +267,7 @@ int wmain(int argc, WCHAR **argv)
     block[3] = 'T';
     CHECK(write_sector(v, PART, block));
     CHECK(read_sector(v, PART, actual) && !memcmp(actual, block, 512));
-    CHECK(swprintf_s(path, MAX_PATH, L"%s-trace.C.boot", argv[1]) > 0);
+    CHECK(swprintf_s(path, MAX_PATH, L"%s\\C.boot", state_path) > 0);
     file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
     CHECK(file != INVALID_HANDLE_VALUE);
     CHECK(ReadFile(file, boot, sizeof(boot), &got, NULL) && got == sizeof(boot));
@@ -245,6 +282,13 @@ int wmain(int argc, WCHAR **argv)
     /* An unrepresentable OEM name is rejected, never silently substituted. */
     wcscpy_s(name.cFileName, MAX_PATH, L"\xD83D\xDE00.DAT");
     CHECK(!short_name(&name, encoded));
+    wcscpy_s(name.cFileName, MAX_PATH, L"MINI.CAB.BAK");
+    CHECK(!short_name(&name, encoded));
+    wcscpy_s(name.cAlternateFileName, 14, L"MINICA~1.BAK");
+    CHECK(short_name(&name, encoded) && !memcmp(encoded, "MINICA~1BAK", 11));
+    name.cAlternateFileName[0] = 0;
+    wcscpy_s(name.cFileName, MAX_PATH, L"\x03c3.DAT");
+    CHECK(short_name(&name, encoded) && (BYTE)encoded[0] == 0x05);
     /* A non-C DOS letter and a separate BIOS disk must share exactly one state. */
     {
         VOLUME *other = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*other));
@@ -277,7 +321,7 @@ int wmain(int argc, WCHAR **argv)
         request.ax = 5;
         FatDispatch();
         CHECK(!request.status && other->vbr[3] == 'F' && v->vbr[3] == 'T');
-        CHECK(swprintf_s(path, MAX_PATH, L"%s-trace.F.boot", argv[1]) > 0);
+        CHECK(swprintf_s(path, MAX_PATH, L"%s\\F.boot", state_path) > 0);
         file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
         CHECK(file != INVALID_HANDLE_VALUE);
         CHECK(ReadFile(file, boot, sizeof(boot), &got, NULL) && got == sizeof(boot));
@@ -308,8 +352,9 @@ int wmain(int argc, WCHAR **argv)
     request.ds = 0x300;
     request.dx = 0xfffe;
     FatDispatch();
-    CHECK(request.status == 0 && path_reads == 2);
+    CHECK(request.status != 0);
     CHECK(check_refresh(v) == 0);
+    CHECK(check_configuration(argv[1]) == 0);
     puts("PASS: multi-volume DOS/BIOS identity, unknown-drive rejection, separate boot "
          "persistence; OEM names, Unicode paths, real file write/readback, private boot "
          "persistence, rejected unsupported writes");

@@ -7,6 +7,7 @@
     "win31-standard": ["private-desktop"],
     "win31-enhanced": ["private-desktop"],
     "win95": ["private-desktop", "wave-output"],
+    "fatadd": ["private-desktop", "wave-output"],
     "rmm-original": ["private-desktop", "wave-output"],
     "guest-lfn": ["private-desktop"],
     "guest-audio": ["private-desktop", "wave-output", "midi-output"],

@@ -140,6 +140,24 @@ foreach(id IN ITEMS insignia ntvdm64 rmmcmp95 ioscmp95 pdbcmp95)
   add_custom_target(${id} ALL DEPENDS "${directory}/${filename}")
 endforeach()
 
+# The VDD is loaded in the x86 worker; native addon tools remain AMD64.
+set(fatadd_inputs src/addon/fatadd/fatadd.c tools/build/addon/fatadd/CMakeLists.txt
+  tools/build/addon/fatadd/build.cmd tools/build/BuildTree.cmake)
+set(fatadd_dependencies)
+foreach(input IN LISTS fatadd_inputs)
+  addon_source("${NTVDM_REPO}/${input}")
+  list(APPEND fatadd_dependencies "${NTVDM_REPO}/${input}")
+endforeach()
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/fatadd-vdd/FATADD.DLL"
+  COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/addon/fatadd/build.cmd" fatadd-vdd
+  DEPENDS ${fatadd_dependencies} VERBATIM)
+add_custom_target(fatadd-vdd ALL DEPENDS "${CMAKE_BINARY_DIR}/fatadd-vdd/FATADD.DLL")
+addon_binary(fatadd FATADD.SYS "${NTVDM_REPO}/src/addon/fatadd/fatadd.asm")
+add_dependencies(fatadd fatadd-vdd)
+add_custom_target(fatadd-tests
+  COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/addon/fatadd/build.cmd" fatadd-contract
+  DEPENDS fatadd VERBATIM)
+
 # Bind driver publication to the sources and tools actually built. HASH is
 # the existing native utility; no interpreted post-build metadata producer.
 function(driver_receipt id filename)
@@ -151,6 +169,10 @@ function(driver_receipt id filename)
   list(JOIN rows "," rows)
   set(tool_rows)
   set(driver_tools "${NTVDM_NASM}")
+  if(id STREQUAL "fatadd-vdd")
+    get_filename_component(compiler_directory "${CMAKE_C_COMPILER}" DIRECTORY)
+    set(driver_tools "${compiler_directory}/../x86/cl.exe" "${compiler_directory}/../x86/link.exe")
+  endif()
   if(id MATCHES "^(insignia|ntvdm64|rmmcmp95|ioscmp95|pdbcmp95)$")
     list(APPEND driver_tools ${wlink_dependencies})
   endif()
@@ -164,6 +186,10 @@ function(driver_receipt id filename)
   set(directory "${CMAKE_BINARY_DIR}/${id}")
   file(CONFIGURE OUTPUT "${directory}/source-inputs.json" CONTENT
     "{\"schema\":1,\"target\":\"${id}\",\"file\":\"${filename}\",\"sources\":[${rows}],\"tools\":[${tool_rows}]}\n" @ONLY)
+  # Imported files can retain older timestamps. A changed input identity must
+  # rebuild the image itself, not merely issue a receipt for an older image.
+  add_custom_command(OUTPUT "${directory}/${filename}" APPEND
+    DEPENDS "${directory}/source-inputs.json")
   add_custom_command(OUTPUT "${directory}/build.sha256" "${directory}/build.inputs.json"
     COMMAND cmd.exe /d /c "${NTVDM_REPO}/tools/build/Write-AddonReceipt.cmd"
       "${CMAKE_BINARY_DIR}/hash/hash.exe" "${directory}/${filename}"
@@ -187,6 +213,8 @@ driver_receipt(ioscmp95 ioscmp95.386 src/addon/win95-drv/ioscmp95-386/ioscmp95.a
 driver_receipt(pdbcmp95 pdbcmp95.386 src/addon/win95-drv/pdbcmp95-386/pdbcmp95.asm)
 driver_receipt(insignia insignia.386 src/addon/insignia-386/insignia.asm)
 driver_receipt(ntvdm64 ntvdm64.386 src/addon/ntvdm64-386/ntvdm64.asm)
+driver_receipt(fatadd FATADD.SYS src/addon/fatadd/fatadd.asm tools/build/addon/CMakeLists.txt)
+driver_receipt(fatadd-vdd FATADD.DLL ${fatadd_inputs})
 
 # Authored observation programs are separate, opt-in test targets. They are
 # never release inputs and do not rebuild any original guest component.
@@ -235,8 +263,8 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/source-manifest.json" CONTENT
 file(READ "${NTVDM_REPO}/assets/release/addon-manifest.json" release_manifest)
 string(JSON release_schema GET "${release_manifest}" schema)
 string(JSON driver_count LENGTH "${release_manifest}" drivers)
-if(NOT release_schema EQUAL 1 OR NOT driver_count EQUAL 9)
-  message(FATAL_ERROR "Expected schema1 nine-driver addon manifest")
+if(NOT release_schema EQUAL 1 OR NOT driver_count EQUAL 11)
+  message(FATAL_ERROR "Expected schema1 eleven-image addon driver manifest")
 endif()
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS
   "${NTVDM_REPO}/assets/release/addon-manifest.json")
@@ -244,10 +272,10 @@ file(TO_NATIVE_PATH "${NTVDM_REPO}" publish_repo)
 file(TO_NATIVE_PATH "${CMAKE_BINARY_DIR}" publish_build)
 set(driver_calls "")
 set(publish_files "")
-set(driver_targets mouse compat95 ntvdm64 insignia sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95)
-set(driver_ids mouse win95-compat ntvdm64 insignia-niddb sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95)
-set(driver_files MOUSE.DRV compat95.sys ntvdm64.386 insignia.386 SFTCON.SYS KRNLEXEC.SYS rmmcmp95.386 ioscmp95.386 pdbcmp95.386)
-foreach(index RANGE 8)
+set(driver_targets mouse compat95 ntvdm64 insignia sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95 fatadd fatadd-vdd)
+set(driver_ids mouse win95-compat ntvdm64 insignia-niddb sftcon krnlexec rmmcmp95 ioscmp95 pdbcmp95 fatadd fatadd-vdd)
+set(driver_files MOUSE.DRV compat95.sys ntvdm64.386 insignia.386 SFTCON.SYS KRNLEXEC.SYS rmmcmp95.386 ioscmp95.386 pdbcmp95.386 FATADD.SYS FATADD.DLL)
+foreach(index RANGE 10)
   list(GET driver_targets ${index} target)
   list(GET driver_ids ${index} expected_id)
   list(GET driver_files ${index} filename)
@@ -289,6 +317,17 @@ foreach(index RANGE 8)
       endif()
       string(JSON entry SET "${entry}" sources ${i}
         "{\"name\":\"${name}\",\"sha256\":\"${hash}\"}")
+    endforeach()
+  endif()
+  if(target MATCHES "^fatadd")
+    file(READ "${CMAKE_BINARY_DIR}/${target}/source-inputs.json" inputs)
+    foreach(field IN ITEMS sources tools)
+      string(JSON current GET "${inputs}" ${field})
+      string(JSON previous ERROR_VARIABLE missing GET "${entry}" ${field})
+      if(missing OR NOT previous STREQUAL current)
+        set(old_hash changed-source)
+      endif()
+      string(JSON entry SET "${entry}" ${field} "${current}")
     endforeach()
   endif()
   string(JSON entry REMOVE "${entry}" sha256)

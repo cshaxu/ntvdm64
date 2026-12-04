@@ -3202,3 +3202,6 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T490 S1 mapping integration](evidence/t490-s1/integration.md).
 
 - [T490 S1 imported private-drive scope](../history/m0-t486-private-drive-scope.md) — historical feature proposal, not a separate active or closed task.
+
+- [T490 S2 FATADD neighbor review](evidence/t490-s2/neighbor-review.json) — read-only source identities and selected productization improvements.
+- [Productization and current evidence](evidence/t490-s2/review.md).

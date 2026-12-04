@@ -1,6 +1,6 @@
-/* Independent test VDD, loaded through the existing BOP58 public ABI.
- * All native files are beneath the harness-owned root. No volume handles.
- * Read view derives from actual files. Unimplemented writes fail and are logged. */
+/* Directory-backed FAT16 view through the existing BOP58 VDD ABI.
+ * Only explicitly configured directories are exposed; no native volume handles.
+ * Unsupported allocation/metadata writes fail rather than pretending success. */
 #include <stdint.h>
 #include <stdio.h>
 #include <string.h>
@@ -46,7 +46,9 @@ typedef struct
 } VOLUME;
 static VOLUME *volumes[26];
 static unsigned volume_count;
-static char log_path[MAX_PATH];
+static WCHAR log_path[MAX_PATH];
+static WCHAR state_path[MAX_PATH];
+static HANDLE state_lock = INVALID_HANDLE_VALUE;
 static BOOL ready;
 static void word(BYTE *p, unsigned v)
 {
@@ -61,7 +63,7 @@ static void dword(BYTE *p, DWORD v)
 static void trace(const char *text)
 {
     FILE *f = NULL;
-    if (!fopen_s(&f, log_path, "ab"))
+    if (log_path[0] && !_wfopen_s(&f, log_path, L"ab"))
     {
         fprintf(f, "tick=%llu %s\n", GetTickCount64(), text);
         fclose(f);
@@ -83,11 +85,26 @@ static BOOL short_name(const WIN32_FIND_DATAW *f, char out[11])
     b = dot ? strlen(dot + 1) : 0;
     if (!a || a > 8 || b > 3)
         return FALSE;
+    for (i = 0; name[i]; i++)
+    {
+        if (IsDBCSLeadByteEx(CP_OEMCP, (BYTE)name[i]))
+        {
+            if (!name[i + 1])
+                return FALSE;
+            i++; /* A trail byte is not an ASCII letter or separator. */
+            continue;
+        }
+        if (name + i != dot && ((BYTE)name[i] < 32 || strchr(" .\"*+,/:;<=>?[\\]|", name[i])))
+            return FALSE;
+        if (name[i] >= 'a' && name[i] <= 'z')
+            name[i] = name[i] - 'a' + 'A';
+    }
     memset(out, ' ', 11);
-    for (i = 0; i < a; i++)
-        out[i] = (name[i] >= 'a' && name[i] <= 'z') ? name[i] - 'a' + 'A' : name[i];
-    for (i = 0; i < b; i++)
-        out[8 + i] = (dot[1 + i] >= 'a' && dot[1 + i] <= 'z') ? dot[1 + i] - 'a' + 'A' : dot[1 + i];
+    memcpy(out, name, a);
+    if (b)
+        memcpy(out + 8, dot + 1, b);
+    if ((BYTE)out[0] == 0xe5)
+        out[0] = 0x05; /* FAT escape for a live name beginning with OEM E5. */
     return TRUE;
 }
 static BOOL scan(VOLUME *v, unsigned parent, unsigned depth)
@@ -96,6 +113,7 @@ static BOOL scan(VOLUME *v, unsigned parent, unsigned depth)
     WIN32_FIND_DATAW f;
     HANDLE h;
     unsigned i;
+    char name[11];
     BOOL ok = TRUE;
     FILETIME local;
     if (depth > 24 || swprintf_s(pattern, MAX_PATH, L"%s\\*", v->nodes[parent].path) < 0)
@@ -114,6 +132,9 @@ static BOOL scan(VOLUME *v, unsigned parent, unsigned depth)
     do
     {
         if (!wcscmp(f.cFileName, L".") || !wcscmp(f.cFileName, L".."))
+            continue;
+        /* Omit names without a valid DOS name or an existing host 8.3 alias. */
+        if (!short_name(&f, name))
             continue;
         if (f.dwFileAttributes & FILE_ATTRIBUTE_REPARSE_POINT)
         {
@@ -142,12 +163,13 @@ static BOOL scan(VOLUME *v, unsigned parent, unsigned depth)
                 v->node_count++;
             wcscpy_s(v->nodes[i].path, MAX_PATH, path);
         }
-        if (!short_name(&f, v->nodes[i].name) || f.nFileSizeHigh)
+        if (f.nFileSizeHigh)
         {
             trace("SCAN name/size failure");
             ok = FALSE;
             break;
         }
+        memcpy(v->nodes[i].name, name, sizeof(name));
         v->nodes[i].live = TRUE;
         v->nodes[i].parent = parent;
         v->nodes[i].size = f.nFileSizeLow;
@@ -355,29 +377,53 @@ static BOOL read_sector(VOLUME *v, DWORD lba, BYTE *b)
 }
 static BOOL persist_boot(VOLUME *v, const BYTE *new_mbr, const BYTE *new_vbr)
 {
-    char path[MAX_PATH], temp[MAX_PATH];
+    WCHAR path[MAX_PATH], temp[MAX_PATH];
     HANDLE f;
     DWORD n;
     BOOL ok;
-    if (sprintf_s(path, sizeof(path), "%s.%c.boot", log_path, 'A' + v->letter) < 0 ||
-        sprintf_s(temp, sizeof(temp), "%s.tmp", path) < 0)
+    if (!state_path[0] ||
+        swprintf_s(path, MAX_PATH, L"%s\\%c.boot", state_path, L'A' + v->letter) < 0 ||
+        swprintf_s(temp, MAX_PATH, L"%s.tmp", path) < 0)
         return FALSE;
-    f = CreateFileA(temp, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    f = CreateFileW(temp, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (f == INVALID_HANDLE_VALUE)
         return FALSE;
     ok = WriteFile(f, new_mbr, 512, &n, NULL) && n == 512 && WriteFile(f, new_vbr, 512, &n, NULL) &&
          n == 512 && FlushFileBuffers(f);
     CloseHandle(f);
     if (ok)
-        ok = MoveFileExA(temp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
+        ok = MoveFileExW(temp, path, MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH);
     if (!ok)
-        DeleteFileA(temp);
+        DeleteFileW(temp);
     return ok;
+}
+static BOOL load_boot(VOLUME *v)
+{
+    WCHAR path[MAX_PATH];
+    BYTE data[1024];
+    LARGE_INTEGER size;
+    DWORD got;
+    HANDLE file;
+    BOOL ok;
+    if (swprintf_s(path, MAX_PATH, L"%s\\%c.boot", state_path, L'A' + v->letter) < 0)
+        return FALSE;
+    file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
+    if (file == INVALID_HANDLE_VALUE)
+        return GetLastError() == ERROR_FILE_NOT_FOUND;
+    ok = GetFileSizeEx(file, &size) && size.QuadPart == sizeof(data) &&
+         ReadFile(file, data, sizeof(data), &got, NULL) && got == sizeof(data);
+    CloseHandle(file);
+    if (!ok || memcmp(data + 446, v->mbr + 446, 66) ||
+        memcmp(data + 512 + 11, v->vbr + 11, 25) || data[1022] != 0x55 || data[1023] != 0xaa)
+        return FALSE;
+    memcpy(v->mbr, data, 512);
+    memcpy(v->vbr, data + 512, 512);
+    return TRUE;
 }
 static BOOL write_sector(VOLUME *v, DWORD lba, const BYTE *b)
 {
     BYTE old[512];
-    char path[MAX_PATH];
+    WCHAR path[MAX_PATH];
     FILE *f = NULL;
     DWORD relative, cluster, off, n, written;
     HANDLE file;
@@ -429,8 +475,8 @@ static BOOL write_sector(VOLUME *v, DWORD lba, const BYTE *b)
         }
     }
     /* Retain unsupported requests for investigation, without acknowledging them. */
-    if (sprintf_s(path, sizeof(path), "%s.%c.writes", log_path, 'A' + v->letter) > 0 &&
-        !fopen_s(&f, path, "ab"))
+    if (log_path[0] && swprintf_s(path, MAX_PATH, L"%s.%c.writes", log_path, L'A' + v->letter) > 0 &&
+        !_wfopen_s(&f, path, L"ab"))
     {
         fwrite(&lba, 4, 1, f);
         fwrite(b, 512, 1, f);
@@ -438,22 +484,80 @@ static BOOL write_sector(VOLUME *v, DWORD lba, const BYTE *b)
     }
     return FALSE;
 }
+static void release_volumes(void)
+{
+    unsigned letter;
+    ready = FALSE;
+    for (letter = 0; letter < 26; letter++)
+    {
+        if (volumes[letter])
+            HeapFree(GetProcessHeap(), 0, volumes[letter]);
+        volumes[letter] = NULL;
+    }
+    volume_count = 0;
+    if (state_lock != INVALID_HANDLE_VALUE)
+        CloseHandle(state_lock);
+    state_lock = INVALID_HANDLE_VALUE;
+}
+/* Accept local absolute subdirectories, not device names, drive roots or links. */
+static BOOL configured_directory(const WCHAR *path, WCHAR *full)
+{
+    DWORD length, attrs;
+    unsigned at;
+    if (!((path[0] >= L'A' && path[0] <= L'Z') || (path[0] >= L'a' && path[0] <= L'z')) ||
+        path[1] != L':' || (path[2] != L'\\' && path[2] != L'/') ||
+        wcschr(path + 2, L':'))
+        return FALSE;
+    length = GetFullPathNameW(path, MAX_PATH, full, NULL);
+    if (!length || length >= MAX_PATH)
+        return FALSE;
+    while (length > 3 && full[length - 1] == L'\\')
+        full[--length] = 0;
+    if (length <= 3)
+        return FALSE;
+    for (at = 3; at <= length; at++)
+    {
+        WCHAR saved = full[at];
+        if (saved && saved != L'\\')
+            continue;
+        full[at] = 0;
+        attrs = GetFileAttributesW(full);
+        full[at] = saved;
+        if (attrs == INVALID_FILE_ATTRIBUTES || !(attrs & FILE_ATTRIBUTE_DIRECTORY) ||
+            (attrs & FILE_ATTRIBUTE_REPARSE_POINT))
+            return FALSE;
+    }
+    return TRUE;
+}
 static BOOL initialize_volumes(const WCHAR *config)
 {
     unsigned letter;
-    WCHAR key[2] = {0}, root[MAX_PATH], marker[MAX_PATH];
+    WCHAR key[2] = {0}, input[MAX_PATH], root[MAX_PATH], lock_path[MAX_PATH];
     DWORD length;
     VOLUME *v;
+    if (volume_count || state_lock != INVALID_HANDLE_VALUE)
+        return FALSE;
+    length = GetPrivateProfileStringW(L"Storage", L"Directory", L"", input,
+                                      MAX_PATH, config);
+    if (!length || length >= MAX_PATH - 1 || !configured_directory(input, state_path))
+        return FALSE;
+    if (swprintf_s(lock_path, MAX_PATH, L"%s\\fatadd.lock", state_path) < 0)
+        return FALSE;
+    state_lock = CreateFileW(lock_path, GENERIC_READ | GENERIC_WRITE, 0, NULL,
+                             OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (state_lock == INVALID_HANDLE_VALUE)
+        return FALSE;
     for (letter = 0; letter < 26; letter++)
     {
         key[0] = (WCHAR)('A' + letter);
-        length = GetPrivateProfileStringW(L"Volumes", key, L"", root, MAX_PATH, config);
+        length = GetPrivateProfileStringW(L"Volumes", key, L"", input, MAX_PATH, config);
         if (!length)
             continue;
-        /* Test-only admission: owned isolated roots, never native volume/device paths. */
-        if (length >= MAX_PATH - 1 || wcsncmp(root, L"O:\\tmp\\n", 8) || wcsstr(root, L"..") ||
-            swprintf_s(marker, MAX_PATH, L"%s\\MARKER.TXT", root) < 0 ||
-            GetFileAttributesW(marker) == INVALID_FILE_ATTRIBUTES)
+        if (length >= MAX_PATH - 1 || !configured_directory(input, root))
+            goto fail;
+        length = (DWORD)wcslen(root);
+        if (!_wcsnicmp(state_path, root, length) &&
+            (!state_path[length] || state_path[length] == L'\\'))
             goto fail;
         v = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*v));
         if (!v)
@@ -494,22 +598,25 @@ static BOOL initialize_volumes(const WCHAR *config)
         v->vbr[36] = (BYTE)v->bios;
         v->vbr[38] = 0x29;
         dword(v->vbr + 39, 0x13a10000 + v->letter);
-        memcpy(v->vbr + 43, "TEST VOLUME", 11);
+        memcpy(v->vbr + 43, "FATADD     ", 11);
         memcpy(v->vbr + 54, "FAT16   ", 8);
         word(v->vbr + 510, 0xaa55);
-        if (!refresh(v))
+        if (!load_boot(v) || !refresh(v))
             goto fail;
     }
-    return volume_count != 0;
+    if (volume_count)
+        return TRUE;
 fail:
-    for (letter = 0; letter < 26; letter++)
-    {
-        if (volumes[letter])
-            HeapFree(GetProcessHeap(), 0, volumes[letter]);
-        volumes[letter] = NULL;
-    }
-    volume_count = 0;
+    release_volumes();
     return FALSE;
+}
+BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID reserved)
+{
+    (void)instance;
+    (void)reserved;
+    if (reason == DLL_PROCESS_DETACH)
+        release_volumes();
+    return TRUE;
 }
 void WINAPI FatInit(void)
 {
@@ -526,9 +633,14 @@ void WINAPI FatInit(void)
             g_cf(1);
         return;
     }
-    length = GetEnvironmentVariableW(L"NTVDM_TEST_FAT_VOLUMES", config, MAX_PATH);
-    if (!length || length >= MAX_PATH ||
-        !GetEnvironmentVariableA("NTVDM_TEST_FAT_LOG", log_path, sizeof(log_path)))
+    length = GetEnvironmentVariableW(L"NTVDM_FAT_CONFIG", config, MAX_PATH);
+    if (!length || length >= MAX_PATH)
+    {
+        g_cf(1);
+        return;
+    }
+    length = GetEnvironmentVariableW(L"NTVDM_FAT_LOG", log_path, MAX_PATH);
+    if (length >= MAX_PATH)
     {
         g_cf(1);
         return;
@@ -555,26 +667,6 @@ void WINAPI FatDispatch(void)
     input_ax = r->ax;
     input_dx = r->dx;
     r->status = 1;
-    if (r->kind == 0x21)
-    {
-        if ((r->ax >> 8) != 0x6c)
-        {
-            char name[181];
-            unsigned used;
-            for (used = 0; used < 180 && (DWORD)r->dx + used < 65536; used++)
-            {
-                BYTE *character = g_map(((DWORD)r->ds << 16) | (r->dx + used), 1, FALSE);
-                if (!character || !*character)
-                    break;
-                name[used] = (char)*character;
-            }
-            name[used] = 0;
-            sprintf_s(line, sizeof(line), "DOS ax=%04x path=%s", r->ax, name);
-            trace(line);
-        }
-        r->status = 0;
-        return;
-    }
     if (!ready)
         goto done;
     for (i = 0; i < 26; i++)

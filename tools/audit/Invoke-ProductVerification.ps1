@@ -253,6 +253,27 @@ try {
             }
         }
         if($desktopFailures.Count){throw ($desktopFailures -join [Environment]::NewLine)}
+        Invoke-Gate 'fatadd' {
+            $addonManifest=Get-Content "$repo/assets/release/addon-manifest.json" -Raw|ConvertFrom-Json
+            foreach($id in 'fatadd','fatadd-vdd'){
+                $entry=@($addonManifest.drivers|Where-Object id -eq $id)
+                if($entry.Count -ne 1){throw "Missing addon identity: $id"}
+                foreach($input in $entry[0].sources){
+                    if((Get-IsolatedFileSha256 "$repo/$($input.path)") -ine $input.sha256){throw "Stale addon input: $($input.path)"}
+                }
+                if((Get-IsolatedFileSha256 "$repo/assets/release/$($entry[0].file)") -ine $entry[0].sha256){throw "Stale addon image: $id"}
+            }
+            & "$repo/test/integration/private-drives/build-fat-addon.cmd" *> "$log/fatadd-build.txt"
+            if($LASTEXITCODE){throw 'FATADD fixture build failed'}
+            Push-Location $repo
+            try {
+                & "$repo/build/.ninja/addon-x86/fatadd-contract.exe" ('build\private-drives\fat-check-full-'+[Guid]::NewGuid().ToString('N')) *> "$log/fatadd-native.txt"
+                if($LASTEXITCODE){throw 'FATADD native contracts failed'}
+            } finally {Pop-Location}
+            & "$repo/test/integration/private-drives/run-multivol.ps1" -PackageRoot $sourceRuntime *> "$log/fatadd-dos.txt"
+            & "$repo/test/integration/private-drives/run-multivol.ps1" -PackageRoot $sourceRuntime -MissingDll *> "$log/fatadd-missing.txt"
+            & "$repo/test/integration/private-drives/run-win95.ps1" -PackageRoot $sourceRuntime -InstallSource $Win95InstallRoot -Fatadd *> "$log/fatadd-win95.txt"
+        }
         Invoke-Gate 'guest-lfn' {
             foreach($arch in 'x86','x64') {
                 & "$repo/tools/build-fixtures.cmd" $arch rtl-counted-oem

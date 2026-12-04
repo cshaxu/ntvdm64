@@ -124,9 +124,8 @@ cmp ax,mv_record_end-mv_record
 jne fatal
 push word [mv_file-data]
 api 1,81
-; Leave the installed desktop running; this witness is not shutdown acceptance.
-mov ax,4c00h
-int 21h
+; Complete the shared ready record and ExitWindows lifecycle after disk checks.
+jmp mv_done
 mv_read_lba:
 mov ax,[mv_lba-data]
 xor dx,dx
@@ -161,3 +160,4 @@ jc fatal
 test word [mv_regs+32-data],1
 jnz fatal
 ret
+mv_done:

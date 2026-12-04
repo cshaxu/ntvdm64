@@ -8,6 +8,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | Component | Sources and output | Build entry |
 | --- | --- | --- |
 | krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |
+| fatadd | fatadd.asm + fatadd.c -> FATADD.SYS + x86 FATADD.DLL | tools/build-addon.cmd fatadd |
 | sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon-sys/build.cmd [output-sys] |
 | compat95 | compat95.asm and functional ASM modules → compat95.sys (includes IOS real-mode layout) | tools/build-addon.cmd compat95 |
 | rmmcmp95-386 | rmmcmp95.asm -> rmmcmp95.386 | win95-drv/rmmcmp95-386/build.cmd [output-386] |
@@ -39,6 +40,9 @@ component to build all release outputs. It uses MSVC AMD64, NASM and Open Watcom
 WLINK through native CMake/Ninja targets in `build/.ninja/addon`. WLINK is
 resolved from PATH or `build/.tools/openwatcom/binnt64`; the linker DLL and
 configuration beside it are tracked inputs. No tools are downloaded.
+FATADD's x86 VDD uses `build/.ninja/addon-x86` through the same producer;
+the native utilities remain AMD64. Its [configuration and supported disk
+operations](fatadd/README.md) are separate from ordinary DOS drive mapping.
 
 The native `BUILD.CMD output-exe` entries delegate to this producer and
 copy the selected result; objects stay in the stable cache. Driver outputs

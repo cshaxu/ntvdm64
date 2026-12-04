@@ -2,36 +2,43 @@
 
 ## Current Work
 
-**Active: M0 T490 S1** — Directory-backed guest drive integration.
-Owner2026-12-03 closes T489 S1/T489 with five explicit boundary dispositions
-and admits the next queued package. [Closure](../history/m0-t489-closure.md).
-[Admission brief](../etc/evidence/t490-s1/admission.md). Ordinary Mode;
-Owner admits a4d536fe2 mapping and its unit/integration tests into S1.
-Merge source and tests, preserve current governance, then build/publish/test;
-no claim of a working Setup package or a newly authorized guest patch.
+**Active: M0 T490 S3** — COMPAT95 DOS7 version service and Win95 launcher integration.
+Owner explicitly requests S3 after FATADD S2, using the neighboring worktree's
+version-service implementation and removing Win95 Patch's SETVER dependency.
 
 ## Active Packet
 
 | Field | Value |
 | --- | --- |
 | Candidate Proposal | [Windows95 Setup](../proposals/proposal-win95-setup-installation-001.md) |
-| Identifier Mode | Numeric M0 T490 S1; Ordinary Mode; delivery verified. |
-| Admission And Approval | Owner2026-12-03 approves T489 closure, T490 admission, then explicitly assigns directory-backed drive integration to S1. |
-| Objective | Integrate the reviewed directory-backed guest drive implementation and its unit/integration coverage; deliver the final merged package before later Setup baseline work. |
-| Non-goals | No existing-install mutation, guest rebuild, unapproved binary patch, duplicate launcher or premature end-to-end acceptance. |
-| Reference Baseline | main 98918d263 plus feature a4d536fe2 (base c5969a1c2); previous accepted package BAB976BD-60C6-4DEA-B309-CCA6B2F07700 is not acceptance of this merge. |
-| Files And ABI Surface | B-owned guest filesystem and COMMAND preparation, C2 OEM/DEM/COMMAND bindings and raw-volume guards, F worker/NIDDB lifecycle composition, associated tests/build inputs. |
-| Applicable Rules | EXECUTION, source policy, architecture, coding, mirror-delta and documentation rules. |
-| Verification | Cached full build, dual publication, core resolver/OEM/concurrency tests, real DOS and guest-Windows mapping controls, Full on the merged package, governance, commit and push. |
-| Expected Markers | Mapped file identity, no host-drive fallback, per-VM cwd/SUBST and teardown, no-map regression, coherent published hashes and Full receipt. |
-| Asset Needs | Approved local Win95 media, current published package and released tools; preserve originals. |
-| Reporting Requirements | Current media/run counts, actual outcomes, reuse versus new work, remaining boundaries and necessary approvals. |
-| Stop Conditions | Unknown media identity, unsafe existing-target mutation, unapproved guest adaptation or unproved source attribution. |
-| Exit Criteria | Mapping and imported tests integrated and verified on the final merged package; Setup baseline/installation remains subsequent work, not claimed by this delivery. |
-| Original Owner Request | Bring directory-backed guest drive mapping and its unit/integration tests into main as S1. |
-| Similar-Issue Sweep | Guest filesystem, launch, raw-volume and instance-lifecycle consumers; FAT/Setup research remains explicitly separate. |
+| Identifier Mode | Numeric M0 T490 S3; Ordinary Mode; implementation admission. |
+| Admission And Approval | Owner-directed goal extension: finish S2, then import COMPAT95 DOS7 version support and remove Win95 Patch SETVER. Include the neighboring FATADD functionality and fixes. |
+| Objective | Register the bounded Win95 version table through the original DOS mechanism; preserve native behavior for unlisted processes; remove the launcher's SETVER dependency and integrate its optional FATADD loading. |
+| Non-goals | No original guest mutation/rebuild, global DOS7 API claim, mirror change, or unrelated neighboring Setup/CAB import. Preserve the original SETVER utility in assets and guest archive. |
+| Reference Baseline | Delivered T490 S2 P1; neighboring private-drive worktree inputs recorded before each selected import. |
+| Files And ABI Surface | COMPAT95 init/startup and provenance; Win95 launcher and related tests. Original DOS version-table registration and INT21 version queries, with preserved flags/registers and duplicate-provider rejection. |
+| Applicable Rules | EXECUTION, source policy, architecture, coding and document rules; one current packet. |
+| Verification | Original source-contract review, listed/unlisted process version and flags tests, duplicate-table rollback, launcher profile/optional FATADD tests, real Win95 lifecycle; cached full build, dual publication, Full at closure, governance, commit and push. |
+| Expected Markers | Correct AH30/AX3306 versions only for selected programs, unchanged native queries and state on rejection, no SETVER CONFIG entry, successful current Win95 and FATADD paths. |
+| Asset Needs | Existing approved original guest/media; no winnt.zip member or byte changes. |
+| Reporting Requirements | Imported versus excluded hunks, real consumers/lifetimes, source identities, verification and publication results; mirror delta remains zero unless separately justified and authorized. |
+| Stop Conditions | Original guest mutation, unapproved mirror change, unexplained flags/register changes or lost existing startup behavior. |
+| Exit Criteria | Final package passes targeted contracts and Full; documentation and release agree; commit/push and clean worktree. |
+| Original Owner Request | After S2, follow the neighboring COMPAT95 DOS7 version upgrade and withdraw Win95 Patch SETVER. |
+| Similar-Issue Sweep | Every active Win95 launch/test SETVER reference; listed/unlisted version queries; optional FATADD configuration and DLL lifetime. |
 
-## S1 integration result
+## S2 Closure Record
+
+S2 P1 productizes FATADD.SYS and its x86 VDD with the neighboring functional
+and short-name corrections, explicit Storage/Volumes configuration, validated
+boot-state reload and exclusive lifetime. Cached full build, dual30 publication,
+native/DOS/missing-DLL/Win95 contracts, addon publication checks and Full34/34
+passed; final Full combines33 unchanged gates with the revalidated FATADD gate after correcting stale-timestamp producer dependencies. [Review](../etc/evidence/t490-s2/review.md) and
+[receipt](../etc/evidence/t490-s2/result.json). The containing commit records
+this closure. No host mirror/original guest/archive change; mirror delta0.
+Optional Win95 launcher wiring is explicitly carried into S3, not silently
+claimed as part of S2's explicit CONFIG.NT/environment-interface acceptance.
+## S1 Closure Record
 
 Owner-directed feature a4d536fe2 is integrated with main98918d263; both histories
 are preserved. Cached full build, dual26 publication, native11 contracts,
@@ -47,21 +54,19 @@ across13 mirrors; all current points remain in the remaining-diff register.
 
 ## Latest Delivery
 
-T490 S1 P1 integrates directory-backed guest drives and the authored unit and
-integration tests, with both parent histories retained. Cached build, dual26
-publication and Full33/33 pass, along with11 native contracts,7 DOS cases and
-4 guest-Windows mapping cases. [Review](../etc/evidence/t490-s1/integration.md)
-and [receipt](../etc/evidence/t490-s1/result.json). The original guest/archive
-are unchanged; no Setup installation success is claimed. Three owner-approved
-proposal wording corrections are included. T487's accepted WOW evidence remains
-historical in its indexed closure; it was not relabelled as this merge's Full.
-
+T490 S2 P1: FATADD canonical addon producer and release, configuration/state
+lifecycle, native and real DOS/Windows acceptance; Full34/34. Both FATADD
+images and the13 host images match assets/release and O:/WINNT/SYSTEM32.
+[Receipt](../etc/evidence/t490-s2/result.json). The containing commit delivers
+S2. Win95's existing exit1 boundary remains explicit; no Setup success claim.
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Package 3B670739-DC57-4011-B061-615EE65517EF.
-Host images match at assets/release and O:/WINNT/SYSTEM32 (26 hashes).
-The previously accepted17 addon images and73-member guest archive are unchanged.
+VCDEX.DLL and VJOY.DLL. Last closed S1 package: 3B670739-DC57-4011-B061-615EE65517EF.
+Published S2 package: D5CD25A5-9F70-4BEC-805C-E81C6ED62301. Its host images
+match at assets/release and O:/WINNT/SYSTEM32 (26 hashes); FATADD.SYS/DLL also
+match both locations (4 hashes). The addon release now has19 images, including
+these2 additions. The73-member guest archive is unchanged. S2 Full34/34 passed.
 
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
 Non-guest mirrors:1417 files,878 byte-identical,1183 identical after evidenced

@@ -13,20 +13,22 @@ foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV','RMM
 & "$repo/tools/publish-addons.cmd" $root *> "$root/publication.log"
 if($LASTEXITCODE){throw 'CMD publication failed'}
 $current=Get-Content "$root/addon-manifest.json" -Raw|ConvertFrom-Json
-if($current.schema -ne 1 -or $current.utilities.Count -ne 8 -or $current.drivers.Count -ne 10){throw 'Incomplete addon manifest'}
+if($current.schema -ne 1 -or $current.utilities.Count -ne 8 -or $current.drivers.Count -ne 11){throw 'Incomplete addon manifest'}
 foreach($alias in 'MOUSE101.DRV','MOUSE30.DRV','MOUSE31.DRV','MOUSE203.DRV','RMMCOMP.386','PATH31.EXE','PATH95.EXE'){
  if(Test-Path "$root/$alias"){throw 'Superseded mouse image remains'}
 }
-function Assert-Equivalent($expected,$actual){
+function Assert-Equivalent($expected,$actual,$path='driver'){
  if($null -eq $expected){if($null -ne $actual){throw 'Unexpected metadata'};return}
  if($expected -is [pscustomobject]){
   $keys=@($expected.PSObject.Properties.Name);$actualKeys=@($actual.PSObject.Properties.Name)
   if((($keys|Sort-Object)-join ',') -cne (($actualKeys|Sort-Object)-join ',')){throw 'Metadata fields changed'}
-  foreach($key in $keys){Assert-Equivalent $expected.$key $actual.$key}
+  foreach($key in $keys){Assert-Equivalent $expected.$key $actual.$key "$path.$key"}
  }elseif($expected -is [array]){
   if($expected.Count -ne $actual.Count){throw 'Metadata count changed'}
-  for($i=0;$i -lt $expected.Count;$i++){Assert-Equivalent $expected[$i] $actual[$i]}
- }elseif($expected -cne $actual){throw 'Metadata value changed'}
+  for($i=0;$i -lt $expected.Count;$i++){Assert-Equivalent $expected[$i] $actual[$i] "$path[$i]"}
+ }elseif($path -match '(?i)sha256$'){
+  if($expected -ine $actual){throw "Hash changed at $path"}
+ }elseif($expected -cne $actual){throw "Metadata value changed at ${path}: expected '$expected', actual '$actual'"}
 }
 foreach($before in $prior.drivers){
  $expected=$before|ConvertTo-Json -Depth 8|ConvertFrom-Json
@@ -37,7 +39,8 @@ foreach($before in $prior.drivers){
  if($before.sources){
   $directory=Split-Path "$repo/$($before.source)"
   foreach($source in $expected.sources){
-   $hash=(Get-FileHash "$directory/$($source.name)").Hash
+   $inputPath=if($source.path){"$repo/$($source.path)"}else{"$directory/$($source.name)"}
+   $hash=(Get-FileHash $inputPath).Hash
    if($hash -ne $source.sha256){$changed=$true};$source.sha256=$hash
   }
  }

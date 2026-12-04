@@ -1,0 +1,40 @@
+{
+  "referenceCommit": "a4d536fe2e0f684b3aa12553c9b994c18c74c320",
+  "uncommittedInputs": [
+    {
+      "path": "src/addon/fatadd/fatadd.c",
+      "sha256": "6AEBAC0BCEAC623B28ACFC1F83A9544347B7AC960DDD856CF7F25D2099594BEA"
+    },
+    {
+      "path": "src/addon/fatadd/fatadd.asm",
+      "sha256": "05EAD66605007527ABE8E309D7350A168D459D7D8CE0208B80DD2605389184B1"
+    },
+    {
+      "path": "src/addon/fatadd/README.md",
+      "sha256": "52524EA7510B28938E15F85F8BFC4CA5093FBA939A863CA351A95B4732B242FF"
+    },
+    {
+      "path": "test/integration/private-drives/fat-addon-contract.c",
+      "sha256": "22D06FF199549A9DA663E7DC3B44834E4D274DF8D4A106C2030287796AF8F269"
+    }
+  ],
+  "review": "Complete baseline-to-neighbor FATADD review: source migration, Unicode file APIs, Storage/Volumes configuration, normalized directories, no unknown INT13 fallback, legal DOS names/host aliases and omission of names without aliases. Bounded INT2F trace ring retained. Main adds canonical build/publication, boot reload and state lifetime. No Setup/CAB/COMPAT95 implementation imported in S2.",
+  "previousRead": [
+    {
+      "path": "src/addon/fatadd/fatadd.c",
+      "sha256": "F618DFF1F5C2EA61EA91FB3DE9666EB06959A19CE171F7D6A5C23338D100F82C"
+    },
+    {
+      "path": "src/addon/fatadd/fatadd.asm",
+      "sha256": "05EAD66605007527ABE8E309D7350A168D459D7D8CE0208B80DD2605389184B1"
+    },
+    {
+      "path": "src/addon/fatadd/README.md",
+      "sha256": "F66286F24E3458BD9DBF8A9EE725A45B16ADF483EE6A8AC9BE15D7E1D07D51ED"
+    },
+    {
+      "path": "test/integration/private-drives/fat-addon-contract.c",
+      "sha256": "5E053EC73ECC9D3D35F51EFDA5208361B29F843852CB5C5DBCD2762B31A1EC90"
+    }
+  ]
+}

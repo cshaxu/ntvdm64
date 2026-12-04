@@ -43,6 +43,15 @@ start:
     pop ds
     push cs
     pop es
+    ; Unconfigured floppy requests must not reach a host disk handler.
+    mov ax,0201h
+    mov bx,buffer
+    mov cx,1
+    xor dx,dx
+    int 13h
+    jnc fail
+    cmp ah,0aah
+    jne fail
     mov byte [letter],2
     mov byte [disk],80h
 .loop:
@@ -180,6 +189,28 @@ start:
     mov dx,82h
     int 13h
     jnc fail
+    ; The released SYS must include the bounded request ring, not an older
+    ; presence-only image paired with a newer source receipt.
+    mov ax,0d7a1h
+    mov bx,134dh
+    int 2fh
+    cmp ax,4d13h
+    jne fail
+    cmp dword [es:di],'I13A'
+    jne fail
+    cmp word [es:di+4],2
+    jne fail
+    cmp word [es:di+6],32
+    jne fail
+    cmp cx,12
+    jbe fail
+    cmp cx,12+32*32
+    ja fail
+    sub cx,12
+    test cx,31
+    jnz fail
+    push cs
+    pop es
     mov dx,result
     xor cx,cx
     mov ah,3ch

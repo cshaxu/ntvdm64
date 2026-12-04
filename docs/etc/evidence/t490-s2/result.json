@@ -1,0 +1,694 @@
+{
+  "task": "T490 S2 P1",
+  "parent": "106e7dc09508d335101511c98219ae6c0edda832",
+  "packageId": "D5CD25A5-9F70-4BEC-805C-E81C6ED62301",
+  "cachedFullBuild": 0,
+  "addonBuild": 0,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "660304DCFF89FAA4E902C5ECD944FDC70FDED54A7B61C2B3CC33F9829C0D664C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "660304DCFF89FAA4E902C5ECD944FDC70FDED54A7B61C2B3CC33F9829C0D664C"
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "E9A3872C8B486DA32CE8433351EB3F8BEC46DD3D975F1B5AA798CF29327D9135"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "E9A3872C8B486DA32CE8433351EB3F8BEC46DD3D975F1B5AA798CF29327D9135"
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "67D14940054F9C19A644D5A17D7FFB6F78B5739CB239B4195A493A445BCD1595"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "67D14940054F9C19A644D5A17D7FFB6F78B5739CB239B4195A493A445BCD1595"
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "8FAB6029346B437355CD12AC5AAB0B0E00761DFA42B0A15DE136B2BA1105ED01"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "8FAB6029346B437355CD12AC5AAB0B0E00761DFA42B0A15DE136B2BA1105ED01"
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "19E99DBF570A38E7F6A27526551D42A60860C9FD391781AED79185E3F05F2577"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "19E99DBF570A38E7F6A27526551D42A60860C9FD391781AED79185E3F05F2577"
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "A279E818D7A0DC7FFBEDB107F32C34EC24FB6DCBE6664BDD9FA68A5292B6ED11"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "A279E818D7A0DC7FFBEDB107F32C34EC24FB6DCBE6664BDD9FA68A5292B6ED11"
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "8CDFA716AEF432AD9235926F147FD659BCD448993C928A1C40EDDB2E133C6C23"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "8CDFA716AEF432AD9235926F147FD659BCD448993C928A1C40EDDB2E133C6C23"
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "4857BBBEA0851039F5A340FA623C83D66722037A4DC5BAA21E72B87E40131C1C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "4857BBBEA0851039F5A340FA623C83D66722037A4DC5BAA21E72B87E40131C1C"
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "09E80530CA85AC4C1B1A52B226D73AC99AB31B0D219FB4D9DA861C7FD65AD477"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "09E80530CA85AC4C1B1A52B226D73AC99AB31B0D219FB4D9DA861C7FD65AD477"
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "C7C3EEA9E68C48F8CB61217F7D4D0F07ACDFC55DCEBA23648D33C575CB1B2A27"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "C7C3EEA9E68C48F8CB61217F7D4D0F07ACDFC55DCEBA23648D33C575CB1B2A27"
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "4F9F7EAF5DEB761F350D06A7729BF8A38C4B84EDBE34F6D09469D02CE17AEAFB"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "4F9F7EAF5DEB761F350D06A7729BF8A38C4B84EDBE34F6D09469D02CE17AEAFB"
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "31B55A9DE40279CC547B43722EA61CC1F2AD77A4064571013093BEC46773CAF4"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "31B55A9DE40279CC547B43722EA61CC1F2AD77A4064571013093BEC46773CAF4"
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "B19381AC71B8440753D716741ADF52DAFB926B5603E8296EC457E1249E599531"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "B19381AC71B8440753D716741ADF52DAFB926B5603E8296EC457E1249E599531"
+    },
+    {
+      "path": "assets\\release\\FATADD.SYS",
+      "sha256": "82517C4DEA5BE3BC706854B56FB1AE655B94B4A65A1974D58B5B6B26E7F2597C"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\FATADD.SYS",
+      "sha256": "82517C4DEA5BE3BC706854B56FB1AE655B94B4A65A1974D58B5B6B26E7F2597C"
+    },
+    {
+      "path": "assets\\release\\FATADD.DLL",
+      "sha256": "D69D80ADABFD12AD00D419DBCADC0EEA5E15AC9344A75C42BFA3BB9AB71626E7"
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\FATADD.DLL",
+      "sha256": "D69D80ADABFD12AD00D419DBCADC0EEA5E15AC9344A75C42BFA3BB9AB71626E7"
+    }
+  ],
+  "full": {
+    "passed": 34,
+    "total": 34,
+    "exit": 0,
+    "gates": [
+      {
+        "Gate": "guest-media",
+        "ElapsedMs": 1492,
+        "CleanupMs": 440,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win30-enhanced",
+        "ElapsedMs": 103399,
+        "CleanupMs": 410,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-standard",
+        "ElapsedMs": 61250,
+        "CleanupMs": 384,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 100008,
+        "CleanupMs": 350,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 150691,
+        "CleanupMs": 372,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "fatadd",
+        "ElapsedMs": 178001,
+        "CleanupMs": 427,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-lfn",
+        "ElapsedMs": 45617,
+        "CleanupMs": 384,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "guest-audio",
+        "ElapsedMs": 166555,
+        "CleanupMs": 458,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-wav",
+        "ElapsedMs": 98060,
+        "CleanupMs": 423,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win31-midi",
+        "ElapsedMs": 105545,
+        "CleanupMs": 353,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-wav",
+        "ElapsedMs": 121142,
+        "CleanupMs": 393,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95-midi",
+        "ElapsedMs": 122276,
+        "CleanupMs": 360,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-native-launch",
+        "ElapsedMs": 23540,
+        "CleanupMs": 388,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-sol-options",
+        "ElapsedMs": 24768,
+        "CleanupMs": 389,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "startup-presentation",
+        "ElapsedMs": 18411,
+        "CleanupMs": 393,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-font-restore",
+        "ElapsedMs": 17888,
+        "CleanupMs": 436,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "console-input-batch",
+        "ElapsedMs": 18203,
+        "CleanupMs": 451,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "ntvdm-export-ordinals",
+        "ElapsedMs": 261,
+        "CleanupMs": 394,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "wow-frontiers",
+        "ElapsedMs": 66065,
+        "CleanupMs": 472,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Console-17",
+        "ElapsedMs": 46592,
+        "CleanupMs": 424,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "Window-17",
+        "ElapsedMs": 46387,
+        "CleanupMs": 434,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rpc",
+        "ElapsedMs": 16102,
+        "CleanupMs": 453,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "native-gui",
+        "ElapsedMs": 10030,
+        "CleanupMs": 411,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "version-negatives",
+        "ElapsedMs": 2462,
+        "CleanupMs": 395,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "strict-dir",
+        "ElapsedMs": 12228,
+        "CleanupMs": 465,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "modern-edit-return",
+        "ElapsedMs": 37446,
+        "CleanupMs": 411,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "cooked-return",
+        "ElapsedMs": 40489,
+        "CleanupMs": 548,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "rapid-relaunch",
+        "ElapsedMs": 6880,
+        "CleanupMs": 608,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "interactive-relaunch",
+        "ElapsedMs": 7863,
+        "CleanupMs": 386,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "session-isolation",
+        "ElapsedMs": 9940,
+        "CleanupMs": 384,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "retirement-wiring",
+        "ElapsedMs": 4166,
+        "CleanupMs": 380,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "keyb-tsr-exit",
+        "ElapsedMs": 7424,
+        "CleanupMs": 418,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "nested-window-handoff",
+        "ElapsedMs": 8151,
+        "CleanupMs": 400,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "dos4gw-nesticle",
+        "ElapsedMs": 21615,
+        "CleanupMs": 466,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ],
+    "provenance": "33 unchanged gates from build/t490-s2/full; FATADD replaced by build/t490-s2/full-fatadd-final. Only FATADD SYS/DLL changed after the first Full."
+  },
+  "targetedEvidence": [
+    {
+      "path": "build/t490-s2/native.log",
+      "sha256": "1D98BC4345116BE64ABE560DE013809543A7FF55438A60BB2A869E3BF1B76F54"
+    },
+    {
+      "path": "build/t490-s2/dos.log",
+      "sha256": "7EBA25D46FAB91657CD41DFF9FD52BCA9791E87666CADA682CD7836A5BE9CFDC"
+    },
+    {
+      "path": "build/t490-s2/missing.log",
+      "sha256": "F5B04AD55BC3ABABC3A4A8754DD07E0D11EF86B07F43CACB56C963154DF86EFE"
+    },
+    {
+      "path": "build/t490-s2/addon-publication-test3.log",
+      "sha256": "433AFCA8E6A5B8887C690A1AE404B50C9C83A27C706AA0C134A7B49DDFD3CCF5"
+    },
+    {
+      "path": "build/private-drives/win95-1ce218ee5f1144d0b6febdf1e3c0d4df/result.json",
+      "sha256": "6D200CD0E9A9C119FD9B2B0172E9F9D2522B63C04E85EB0D559E0688D42B801E"
+    },
+    {
+      "path": "build/private-drives/win95-1ce218ee5f1144d0b6febdf1e3c0d4df/matrix/matrix-results.json",
+      "sha256": "4FC7FFBD6D809A723140B34264C4E4BF7769F9061C42AC688623E9210DF2181A"
+    }
+  ],
+  "neighborReview": "neighbor-review.json",
+  "mirrors": {
+    "files": 1417,
+    "byteEqual": 878,
+    "nonErrorEqual": 1183,
+    "different": 234,
+    "points": 1747,
+    "removed": 26376,
+    "added": 6278,
+    "lines": 32654,
+    "deltaPoints": 0,
+    "deltaLines": 0
+  },
+  "guestAndArchive": "unchanged; no original guest rebuilt",
+  "boundaries": [
+    "Bounded directory-backed FAT16 view, not arbitrary writable FAT allocation or BIOS boot.",
+    "Existing Win95 exit 1 accepted explicitly, not normal exit zero.",
+    "Optional neighboring Win95 launcher FATADD wiring continues in S3 with its version-service changes.",
+    "No neighboring Setup/CAB implementation imported."
+  ],
+  "evidenceHashes": [
+    {
+      "path": "build/t490-s2/build.log",
+      "sha256": "896A363BA8820165A8740483487036D4E1907F3733CBFB943472A8B0A42F2D01"
+    },
+    {
+      "path": "build/t490-s2/addon-build.log",
+      "sha256": "51CD68809C48CCCE7A82EA03F93D95126C6F90B828028352B804885530CA72D7"
+    },
+    {
+      "path": "build/t490-s2/publish.log",
+      "sha256": "4B9F36C6894C6DEADA0F784AA7858E293A9582241F363CF9AD44703B744069D3"
+    },
+    {
+      "path": "build/t490-s2/full/completed-gates.json",
+      "sha256": "CC67B9FB4F960DB16BB89A1DBDD1D283BD01190FE1579397166F8D9BD56087BA"
+    },
+    {
+      "path": "build/t490-s2/targeted-evidence.json",
+      "sha256": "0A9C7BA3F8DCEF743C6FA3871347AB3C5D82FD33205D701B397A387F38F00E40"
+    },
+    {
+      "path": "build/t490-s2/addon-publication-test3.log",
+      "sha256": "433AFCA8E6A5B8887C690A1AE404B50C9C83A27C706AA0C134A7B49DDFD3CCF5"
+    },
+    {
+      "path": "build/t490-s2/rebuild.log",
+      "sha256": "33B87EF0A0074B454DD74F4D6B0EA0007E3DE859C6EF3D8E47860D42E5BC62A4"
+    },
+    {
+      "path": "build/t490-s2/republish.log",
+      "sha256": "21E0EDA68F69FA53C57D6D191418F0E2040A78E9C4AEF1E6947F2FB51047C3C8"
+    },
+    {
+      "path": "build/t490-s2/backdated-inputs/result.json",
+      "sha256": "8A6A10771DE986BA3556DFF810F92A93B4A85C92E57B5784C72D991F2D84CC93"
+    },
+    {
+      "path": "build/t490-s2/backdated-inputs/backdated-build.log",
+      "sha256": "02B1A6C001B7AA9748D1B3D4358B3145ABB258761B72C5CF3C82301CF878956E"
+    },
+    {
+      "path": "build/t490-s2/backdated-inputs/restored-build.log",
+      "sha256": "F189DD48FC2A345FA161E3CD915421593674ABB670EECD7284514A885B8BAFF2"
+    },
+    {
+      "path": "build/t490-s2/full-fatadd-final/completed-gates.json",
+      "sha256": "EA7135D3FBCF7DF48D26AAB5C9DC79EA5C9152237DFA4805B61D2E813BDE729E"
+    },
+    {
+      "path": "build/t490-s2/full-fatadd-final/fatadd-native.txt",
+      "sha256": "1D98BC4345116BE64ABE560DE013809543A7FF55438A60BB2A869E3BF1B76F54"
+    },
+    {
+      "path": "build/t490-s2/full-fatadd-final/fatadd-dos.txt",
+      "sha256": "78F45D1C77AEABD97150DF781C80EC3E2322C2D45EA8054A74AEFBFBBEB2E9DE"
+    },
+    {
+      "path": "build/t490-s2/full-fatadd-final/fatadd-missing.txt",
+      "sha256": "DF593935FF7E33B2E6668D93D5B7904124ED6D69798DB91A06ED70277161B145"
+    },
+    {
+      "path": "build/t490-s2/full-fatadd-final/fatadd-win95.txt",
+      "sha256": "5022DDE6248BD47637CBBD1ADD629CCD856862548FB77C44EEC594FB1FB2C294"
+    },
+    {
+      "path": "build/t490-s2/final-publish.log",
+      "sha256": "21E0EDA68F69FA53C57D6D191418F0E2040A78E9C4AEF1E6947F2FB51047C3C8"
+    },
+    {
+      "path": "build/t490-s2/addon-publication-final.log",
+      "sha256": "433AFCA8E6A5B8887C690A1AE404B50C9C83A27C706AA0C134A7B49DDFD3CCF5"
+    }
+  ],
+  "producerCorrection": {
+    "initialSysBytes": 388,
+    "finalSysBytes": 1851,
+    "test": "test/build/Test-AddonBackdatedInputs.ps1",
+    "result": {
+      "published": false,
+      "sourcesRestored": true,
+      "cRecompiled": true,
+      "asmRebuilt": true
+    },
+    "sourceBytesRestored": true,
+    "hostAndOtherAddonHashesUnchanged": true
+  },
+  "finalBuildLog": "build/t490-s2/rebuild.log",
+  "finalPublicationTest": {
+    "invalidReceiptRejected": true,
+    "drivers": 11,
+    "retiredAliases": 7,
+    "changedDriverCandidate": true,
+    "utilities": 8,
+    "lockedAliasRejected": true,
+    "sourceHashes": true,
+    "missingDestinationRejected": true,
+    "driverMetadataPreserved": true
+  }
+}
