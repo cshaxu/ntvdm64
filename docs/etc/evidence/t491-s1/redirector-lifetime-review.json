@@ -1,0 +1,20 @@
+{
+  "exit_code": 0,
+  "elapsed_ms": 232,
+  "executable_sha256": "0CB05929023E1CBE6C854C9C69D7E5BD9DF8BB39EDEB62C2433C2B786CF23F32",
+  "scope": "Production async adapter/location/session/lease; controlled memory, not real pipe callback",
+  "assertions": 27,
+  "output": "PASS original request does not require Type2 extension\nPASS partial read completion succeeds\nPASS payload precedes error then count publication\nPASS partial read preserves actual bytes and error\nPASS release is idempotent and leases are closed\nPASS fresh LocalAlloc request needs no private-field initialization\nPASS destination failure rejects completion\nPASS failure does not publish later completion words\nPASS failed commit closes lease\nPASS destination failure rejects completion\nPASS failure does not publish later completion words\nPASS failed commit closes lease\nPASS destination failure rejects completion\nPASS failure does not publish later completion words\nPASS failed commit closes lease\nPASS Type2 rejects unreadable semaphore extension\nPASS oversized read publishes nothing\nPASS write completion does not copy staging back\nPASS zero read publishes only completion words\nPASS production thread bridge binds before direct completion\nPASS production thread bridge leaves parent binding unchanged\nPASS unbound thread cannot publish\nPASS failed completion does not bind caller\nPASS stale owner epoch rejected before publication\nPASS cancelled owner rejects original completion entry\nPASS ended guest memory cannot publish\nPASS final session cleanup succeeds\nassertions=27 failures=0\n\n",
+  "source_sha256": {
+    "src/compat/mvdm_redirector_async.c": "34b1696c2c31e1621f14bd54b02a953e85e82b725d43b8f25d65f52ab92a15cd",
+    "src/compat/wow_user_session_binding.c": "efcccd61453ac9d230f47da7af3606cf43de819014dbc7dc18ce99b22476a476",
+    "src/compat/guest_memory_lease.c": "0fa8fb0649198677feda3fca0a156158f4fd28fff7cec9b26f41dfaf660d4eb5",
+    "src/ntvdm-exe/softpc/mvdm_standalone_worker.c": "38716c88a33231f8aa6bd54ff7b2ddab814b852a7fba3d856fd917f8fff50640",
+    "src/mvdm-host/vdmredir/vrnmpipe.c": "23183dc7c99f46d7fb5a0dcb77d41671ae4e713930b12aee1d36920ecda9ce9b",
+    "src/mvdm-host/vdmredir/vrinit.c": "89064968c4b9340199a0692f2577cc6e23e4f09d1a83004e1bc24b4fb55ca756",
+    "src/mvdm-host/vdmredir/vrdisp.c": "9d015890c97b2cb6e2ff1112ed4adb4d707eb414f889726f3bf1d03b22edd919",
+    "src/mvdm-host/softpc.new/host/src/nt_bop.c": "b1b78c3132b901d8d7931f051e5700b33641d9bc9fd3b2b5449e30bc5e1ddd42",
+    "test/adapter-mvdm-host-out/thread_start_module_fixture.c": "1172f198d2c31b0d8229d0ee3831827928ab354279101fe3045f9eb69192f07b",
+    "test/mvdm-host/vdmredir/redirector_async_publication_test.c": "88624b01302adc7ddda284327203e5dab7679ad407f99b0c358bd17190872aee"
+  }
+}
