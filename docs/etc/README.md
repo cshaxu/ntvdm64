@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T491 quick-mode interval](evidence/t491-s1/quick-arm-interleaving.md) records actual-source replay, XP mechanism comparison and current device-thread link selection.
+
 [T491 thread admission review](evidence/t491-s1/thread-admission-review.md) distinguishes native completion from binding counts and verifies existing event-thread admission without new production state.
 
 [T491 operation measurements](evidence/t491-s1/operation-measurements.md) records five Win31 pairs, measurement limits and intermittent Win95 exit observations.

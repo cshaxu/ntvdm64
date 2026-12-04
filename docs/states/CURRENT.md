@@ -48,6 +48,8 @@ Verification: [operation measurements](../etc/evidence/t491-s1/operation-measure
 
 Verification: [thread admission review](../etc/evidence/t491-s1/thread-admission-review.md): event-thread failure/retry, duplicate and late admission, retained native tail and repeated join pass. No new production state; other S-02 retirement paths remain open.
 
+Verification: [quick-mode interval](../etc/evidence/t491-s1/quick-arm-interleaving.md): source replay confirms a pending event can coexist with a re-armed quick hint; the source-order gap also exists in the registered XP original. Actual guest delay and candidate cost remain unproven; no mirror change applied.
+
 ## Progress
 
 Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. Two project-owned B production files changed; no mirror changes. First native owner/mapping contract batch and runner repair passed; allocation/registration failure injection and retry also passed three repeated runs; see the linked P1 evidence. Heartbeat source-projection reproduction:5/5 returned before native tail completion under controlled public-handle retirement; exact proposed fix rejected by owner; necessity of production repair remains unproven. Production-file checkpoint count: 2; no T491 Full checkpoint.

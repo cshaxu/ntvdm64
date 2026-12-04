@@ -12,6 +12,7 @@ typedef long IS32;
 #define VOID void
 #define IFN0() (void)
 #define IFN1(t,n) (t n)
+#define IFN2(t,n,u,m) (t n, u m)
 
 static volatile LONG cpu_interrupt_map;
 static unsigned resets, ticks, sad, steps, io_calls;
@@ -63,7 +64,53 @@ static void do_intrupt(IU16 vector, int a, int b, IU16 c) {
 static void irq_consumer(void) {
 #include "event-irq.inc"
  }
+/* Serial replay of the producer interval after the consumer's snapshot.
+ * This proves the source-order counterexample, not its frequency in a guest
+ * or the maximum delay before a later quick-event tick. */
+typedef enum { CPU_HW_RESET, CPU_TIMER_TICK, CPU_SIGIO_EVENT,
+  CPU_HW_INT, CPU_SAD_INT } CPU_INT_TYPE;
+static BOOL quick_mode;
+static unsigned signals;
+static void mvdm_softpc_ccpu_wait_signal(void) { ++signals; }
+#include "event-producer.inc"
+static int publish_after_snapshot;
+static IUM32 controlled_snapshot(void) {
+  IUM32 observed = c_cpu_event_snapshot();
+  if (publish_after_snapshot) {
+    publish_after_snapshot = 0;
+    c_cpu_interrupt(CPU_TIMER_TICK, 0);
+  }
+  return observed;
+}
+static void quick_arm(void) {
+  int start_trap = 0, nr_inst_break = 0;
+#define c_cpu_event_snapshot controlled_snapshot
+#include "event-quick-arm.inc"
+#undef c_cpu_event_snapshot
+}
+static void quick_arm_interleaving(void) {
+  cpu_interrupt_map = 0; quick_mode = FALSE; signals = 0;
+  c_cpu_interrupt(CPU_TIMER_TICK, 0);
+  quick_arm();
+  assert(!quick_mode && signals == 1);
+  assert(c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK));
+  publish_after_snapshot = 1;
+  quick_arm();
+  assert(quick_mode && signals == 2);
+  assert(c_cpu_event_snapshot() & CPU_SIGALRM_EXCEPTION_MASK);
+  /* The event bit survives; the overwritten quick hint delays reaching
+   * the normal consumer rather than consuming or clearing the event. */
+  assert(c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK));
+  quick_mode = FALSE;
+  quick_arm();
+  assert(quick_mode);
+  c_cpu_interrupt(CPU_TIMER_TICK, 0);
+  assert(!quick_mode && signals == 3);
+  assert(c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK));
+  puts("QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1");
+}
 int main(void) {
+  quick_arm_interleaving();
   cpu_interrupt_map = 0; steps = 0;
   halt_consumer(); /* first tick raises RESET while halted */
   reset_consumer();

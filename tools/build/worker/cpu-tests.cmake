@@ -85,10 +85,16 @@ ntvdm_source_projection(event-timer.inc "${notification_source}"
   "   /* Action Insignia" "   /* INTEL inter instruction" "" FALSE)
 ntvdm_source_projection(event-irq.inc "${notification_source}"
   "   if (GET_IF() && c_cpu_take_event(CPU_HW_INT_MASK))" "#else\t/* SFELLOW */" "" FALSE)
+ntvdm_source_projection(event-quick-arm.inc "${notification_source}"
+  "   /* Determine if we can go into quick mode */"
+  "   goto DO_INST;\n   }\n\n#define MAP_BASE_ADDR" "" FALSE)
+ntvdm_source_projection(event-producer.inc "${notification_source}"
+  "   GLOBAL VOID\n   c_cpu_interrupt IFN2"
+  "   GLOBAL VOID\n   c_cpu_reset IFN0()" "" FALSE)
 worker_unit("obj/tests/ccpu-event-consumers.obj"
   "${NTVDM_REPO}/test/mvdm-host/ccpu_event_consumers.c"
   "/nologo /TC /MT /W3 /DPROD /I\"${CMAKE_BINARY_DIR}\""
-  "notification_body.inc" "event-halt.inc" "event-reset.inc" "event-timer.inc" "event-irq.inc")
+  "notification_body.inc" "event-halt.inc" "event-reset.inc" "event-timer.inc" "event-irq.inc" "event-quick-arm.inc" "event-producer.inc")
 worker_link("ccpu-event-consumers.exe" "/nologo /out:$out" "kernel32.lib"
   INPUTS "obj/tests/ccpu-event-consumers.obj")
 worker_group(ccpu-event-consumers "ccpu-event-consumers.exe")

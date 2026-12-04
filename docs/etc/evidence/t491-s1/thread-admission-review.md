@@ -35,3 +35,5 @@ Production file/mirror point/added/deleted-line delta:0/0/0/0. Production time/s
 ## Remaining decision
 
 S-02 remains open for original device/WOW/redirector shutdown reachability and negative release paths. A general reservation gate is not admitted merely because a synthetic caller could violate ownership preconditions. A production repair needs a reachable composition defect and the smallest fix at its owner. Continue state/lifecycle review before broader decoupling or conditional algorithm changes. Full and T491 delivery remain pending.
+
+Follow-up: [selected device and quick-mode evidence](quick-arm-interleaving.md) confirms the old DSP thread functions are absent from the current final link. The earlier DSP row is source-only and must not be treated as an active product thread defect.
