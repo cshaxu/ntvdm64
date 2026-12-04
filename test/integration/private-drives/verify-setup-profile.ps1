@@ -12,10 +12,12 @@ Copy-Item "$repo/tools/win95-setup/SETUP.CMD" $patch.FullName
 foreach($file in 'INI.EXE','PIF.EXE','HASH.EXE'){Copy-Item "$repo/assets/release/$file" $patch.FullName}
 foreach($file in 'FATADD.SYS','FATADD.DLL'){Copy-Item "$repo/assets/release/$file" $patch.FullName}
 # Presence-only placeholders: prepare-only must never execute any of them.
-foreach($file in @("$stage/media/SETUP.EXE","$bin/run16.exe","$bin/FORCEDOS.EXE","$patch/INSTALL.CMD","$patch/WIN.CMD","$patch/DRVCFG.CMD")){
+foreach($file in @("$stage/media/SETUP.EXE","$bin/FORCEDOS.EXE","$patch/INSTALL.CMD","$patch/WIN.CMD","$patch/DRVCFG.CMD")){
  [IO.File]::WriteAllText($file,'not executable')
 }
-[IO.File]::WriteAllText("$patch/FATADD.INI","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nF=$stage`r`n",[Text.Encoding]::ASCII)
+# Query-only production launcher; prepare-only must not launch a guest.
+Copy-Item "$repo/assets/release/run16.exe" "$bin/run16.exe"
+[IO.File]::WriteAllText("$stage/ntvdm64.ini","[Drives]"+[Environment]::NewLine+"F=$stage"+[Environment]::NewLine,[Text.Encoding]::ASCII)
 $oldPath=$env:PATH
 try {
  $env:PATH="$bin;$oldPath"

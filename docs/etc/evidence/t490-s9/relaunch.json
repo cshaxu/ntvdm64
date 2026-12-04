@@ -1,0 +1,42 @@
+{
+  "files": [
+    {
+      "path": "DESKBOOT.BIN",
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+    },
+    {
+      "path": "DESKRDY.BIN",
+      "bytes": 10,
+      "sha256": "11850C046B265A41EF86A7D77434B9FED1B4F273A538C5C4057C48EA91BCBFAC"
+    },
+    {
+      "path": "SETUPLOG.TXT",
+      "bytes": 35240,
+      "sha256": "F43D2ED8C218D56C225B9A2EA7C717CB031D05A753ED467B6B1EFEB82E70E622"
+    },
+    {
+      "path": "WINDOWS/WININIT.BAK",
+      "bytes": 3070,
+      "sha256": "8DD36389D2D4FB43DE895AF883F0E156BC369DF26B70E6513D15089C5C315E11"
+    },
+    {
+      "path": "WINDOWS/SYSTEM/COMMCTRL.DLL",
+      "bytes": 159648,
+      "sha256": "0DD3DA6049B4933DB5C9630219B64B63836C8F6658B63040C393DFE3E5FD99B2"
+    },
+    {
+      "path": "WINDOWS/SYSTEM/VMM32.VXD",
+      "bytes": 787918,
+      "sha256": "2E88D5D2FA6A8E5C61F0371A70065918C662FD0559DC813C530C9E9E72909C88"
+    }
+  ],
+  "scope": "Original setup completion plus fresh Win16 USER desktop witness; requires separate visible shell observation; excludes BIOS boot and normal guest exit",
+  "case": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\stage2-9d58555fe91f437397594092e15664a0",
+  "readyFile": "DESKRDY.BIN",
+  "packageProfile": true,
+  "initReceipt": null,
+  "passed": true,
+  "relaunch": true,
+  "desktopReceipt": "57-33-31-43-25-18-00-00-A0-00"
+}

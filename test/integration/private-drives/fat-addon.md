@@ -24,7 +24,7 @@ Use a new directory name; the fixture retains its files below build. Its
 named-byte assertions require OEM437. Coverage includes short-name legality and
 existing aliases, Unicode paths, resize/reuse and failed-scan rollback, sector
 read/write bounds, unsupported metadata changes, distinct DOS/BIOS identities,
-private boot writes/reload, invalid state rejection and mount-lock release.
+private boot readback, session reset, initialization failure and memory release.
 There is no required MARKER.TXT or fixed directory prefix in production.
 
 After publication, use the actual delivered package:
@@ -40,10 +40,9 @@ and INT13 volume identity and private MBR/VBR writes, rejects unconfigured
 floppy requests, and requires process return. The missing-DLL control verifies
 the SYS stays resident with an unavailable backend, owns the three disk
 vectors, returns not-ready errors for BIOS reads/writes and DOS absolute I/O,
-and leaves the caller buffer and boot state unchanged. `-InvalidConfig`
-exercises actual FatInit failure with the DLL present. `-DuplicateDriver`
+and leaves the caller buffer and boot state unchanged. `-DuplicateDriver`
 loads the SYS twice and requires the first instance to retain its working
-or unavailable behavior; it can be combined with either failure switch.
+or unavailable behavior; it can be combined with the missing-DLL control.
 The Windows test
 copies the current approved Win95 installation, runs the existing real desktop
 matrix, and tests the same two volumes through DPMI 0300 INT13 calls. It checks

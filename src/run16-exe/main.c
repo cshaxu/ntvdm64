@@ -14,6 +14,7 @@
 #include "common/base_srv/base_rpc_client.h"
 #include "frontend_scope.h"
 #include "launch_options.h"
+#include "guest_path_query.h"
 #include "image_classification.h"
 #include "compat/include/console_io.h"
 #include "compat/include/system_root.h"
@@ -441,6 +442,13 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
     (void)instance;
     (void)previous;
     (void)show;
+    arguments=CommandLineToArgvW(command,&count);
+    if(arguments && count && !wcscmp(arguments[0],L"--resolve-guest-path")){
+        result=count==2?run16_guest_path_query(arguments[1]):ERROR_INVALID_PARAMETER;
+        LocalFree(arguments);
+        return (int)result;
+    }
+    if(arguments)LocalFree(arguments);
     if (!run16_parse_launch_options(command,&options))
     {
         fputs("Usage: run16.exe [--wait] <binary> [arguments]\n", stderr);

@@ -1,0 +1,360 @@
+{
+  "publication": [
+    {
+      "sha256": "649840C9EBF3E414D004433E52355CB5BB18AAC7D5FC7207048D963464140C30",
+      "path": "assets/release/NTVDMD.DLL"
+    },
+    {
+      "sha256": "649840C9EBF3E414D004433E52355CB5BB18AAC7D5FC7207048D963464140C30",
+      "path": "O:/WINNT/system32\\NTVDMD.DLL"
+    },
+    {
+      "sha256": "3AE7E6592DAA931252DBE748DEC1D7326DFCC2B7F0EADEE6BC87D238BCC483FD",
+      "path": "assets/release/VJOY.DLL"
+    },
+    {
+      "sha256": "3AE7E6592DAA931252DBE748DEC1D7326DFCC2B7F0EADEE6BC87D238BCC483FD",
+      "path": "O:/WINNT/system32\\VJOY.DLL"
+    },
+    {
+      "sha256": "4D8DC4BAAF35A0332C566B8B77C7A35F46822214D6FAB9BECE981282900541FB",
+      "path": "assets/release/VCDEX.DLL"
+    },
+    {
+      "sha256": "4D8DC4BAAF35A0332C566B8B77C7A35F46822214D6FAB9BECE981282900541FB",
+      "path": "O:/WINNT/system32\\VCDEX.DLL"
+    },
+    {
+      "sha256": "9A91AC6A9A77A978C283A2EF4CD1900D3FEF00627211AB726165D74C63B46119",
+      "path": "assets/release/run16.exe"
+    },
+    {
+      "sha256": "9A91AC6A9A77A978C283A2EF4CD1900D3FEF00627211AB726165D74C63B46119",
+      "path": "O:/WINNT/system32\\run16.exe"
+    },
+    {
+      "sha256": "1D666DE003D9B92FD9BA022AF3B33ECFE77B409F2110383DCE2D39BE27545A3E",
+      "path": "assets/release/ntsrv.exe"
+    },
+    {
+      "sha256": "1D666DE003D9B92FD9BA022AF3B33ECFE77B409F2110383DCE2D39BE27545A3E",
+      "path": "O:/WINNT/system32\\ntsrv.exe"
+    },
+    {
+      "sha256": "18BCF2418F6B400413CFCBDC61348884DF036D46867C4DDB3B73CAE6E99992A4",
+      "path": "assets/release/ntcon.exe"
+    },
+    {
+      "sha256": "18BCF2418F6B400413CFCBDC61348884DF036D46867C4DDB3B73CAE6E99992A4",
+      "path": "O:/WINNT/system32\\ntcon.exe"
+    },
+    {
+      "sha256": "011B9AEFBBCFEC7F1BBFCF640F921B962E503DAB894ED16E87E3C47A028DDC54",
+      "path": "assets/release/ntvdm.exe"
+    },
+    {
+      "sha256": "011B9AEFBBCFEC7F1BBFCF640F921B962E503DAB894ED16E87E3C47A028DDC54",
+      "path": "O:/WINNT/system32\\ntvdm.exe"
+    },
+    {
+      "sha256": "580C2F86E0F22F1AEB5FA3AA3D8DC15739460455B8F104A61D53E62AE165418E",
+      "path": "assets/release/ntvwm.exe"
+    },
+    {
+      "sha256": "580C2F86E0F22F1AEB5FA3AA3D8DC15739460455B8F104A61D53E62AE165418E",
+      "path": "O:/WINNT/system32\\ntvwm.exe"
+    },
+    {
+      "sha256": "6FF5E80C8D40E5B7F1186B2C6CEDC8BCC4AE0C7B292BAF76C00A965FA5D3A3AC",
+      "path": "assets/release/ntmon.exe"
+    },
+    {
+      "sha256": "6FF5E80C8D40E5B7F1186B2C6CEDC8BCC4AE0C7B292BAF76C00A965FA5D3A3AC",
+      "path": "O:/WINNT/system32\\ntmon.exe"
+    },
+    {
+      "sha256": "458D52D7F5DF6E989AD04FE276A906D8B2A379AD9D3034A0B03C75461BA43C70",
+      "path": "assets/release/WOW32.DLL"
+    },
+    {
+      "sha256": "458D52D7F5DF6E989AD04FE276A906D8B2A379AD9D3034A0B03C75461BA43C70",
+      "path": "O:/WINNT/system32\\WOW32.DLL"
+    },
+    {
+      "sha256": "784F4C8DC48B8F165EE6AA94FA8CF7B5E90B9E3BA7501823C3039BD1B33C1322",
+      "path": "assets/release/VDMREDIR.DLL"
+    },
+    {
+      "sha256": "784F4C8DC48B8F165EE6AA94FA8CF7B5E90B9E3BA7501823C3039BD1B33C1322",
+      "path": "O:/WINNT/system32\\VDMREDIR.DLL"
+    },
+    {
+      "sha256": "198C847EF6D108DAAE49BC3E2B423E14EE20121353EC089876536C336AFCC4EB",
+      "path": "assets/release/nthook32.dll"
+    },
+    {
+      "sha256": "198C847EF6D108DAAE49BC3E2B423E14EE20121353EC089876536C336AFCC4EB",
+      "path": "O:/WINNT/system32\\nthook32.dll"
+    },
+    {
+      "sha256": "69768C7D1A77B35E8FE848518E24BDB0D3BE0146149F21E8EB60DA06EC5B035E",
+      "path": "assets/release/nthook64.dll"
+    },
+    {
+      "sha256": "69768C7D1A77B35E8FE848518E24BDB0D3BE0146149F21E8EB60DA06EC5B035E",
+      "path": "O:/WINNT/system32\\nthook64.dll"
+    },
+    {
+      "sha256": "2C63AB581CC4C4E9A3C9ECBAD27A4B0342DF870C05A1A2CAA3C48552E78875BF",
+      "path": "FATADD.DLL"
+    },
+    {
+      "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297",
+      "path": "FATADD.SYS"
+    }
+  ],
+  "originalGuestChanged": false,
+  "limitations": [
+    "Known Win95 exit 1; not normal exit 0",
+    "Stage2 and relaunch observers stopped after desktop evidence; not BIOS reboot or shutdown acceptance",
+    "Original timeout attempts retained; passing retries do not prove the earlier timeout cause"
+  ],
+  "cachedBuildExit": 0,
+  "installation": {
+    "relaunch": "relaunch.json",
+    "stage1": "stage1.json",
+    "stage2": "stage2.json"
+  },
+  "packageId": "14ACCF4E-725B-4FE6-A264-7507452C8BB4",
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "fullAttempts": [
+    {
+      "gate": "guest-media",
+      "status": "passed",
+      "source": "build/t490-s9/full/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "win30-enhanced",
+      "status": "passed",
+      "source": "build/t490-s9/full/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "win31-standard",
+      "status": "passed",
+      "source": "build/t490-s9/full/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "win31-enhanced",
+      "status": "passed",
+      "source": "build/t490-s9/full/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "win95",
+      "status": "failed",
+      "source": "build/t490-s9/full/completed-gates.json",
+      "passed": false
+    },
+    {
+      "gate": "win95",
+      "status": "passed",
+      "source": "build/t490-s9/full-resume/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "compat95-version",
+      "status": "passed",
+      "source": "build/t490-s9/full-resume/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "fatadd",
+      "status": "failed",
+      "source": "build/t490-s9/full-resume/completed-gates.json",
+      "passed": false
+    },
+    {
+      "gate": "guest-lfn",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "guest-audio",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "win31-wav",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "win31-midi",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "win95-wav",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "win95-midi",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "wow-native-launch",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "wow-sol-options",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "startup-presentation",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "console-font-restore",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "console-input-batch",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "ntvdm-export-ordinals",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "wow-frontiers",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "Console-17",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "Window-17",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "rpc",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "native-gui",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "version-negatives",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "strict-dir",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "modern-edit-return",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "cooked-return",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "rapid-relaunch",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "interactive-relaunch",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "session-isolation",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "retirement-wiring",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "keyb-tsr-exit",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "nested-window-handoff",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "dos4gw-nesticle",
+      "status": "passed",
+      "source": "build/t490-s9/full-remaining/completed-gates.json",
+      "passed": true
+    },
+    {
+      "gate": "fatadd",
+      "status": "passed on isolated retry; Win95 known exit 1",
+      "source": "build/private-drives/win95-554fba3042cc4f8c856116ff175cc397/result.json",
+      "passed": true
+    }
+  ],
+  "fullPassed": 35,
+  "task": "T490 S9 P1",
+  "setupZipSha256": "D1F74117341FB0C55B9C0DCAE966CDFC49E69BD04FF7A5E8F3607091AB0FFCD2"
+}

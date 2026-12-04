@@ -44,7 +44,6 @@ if exist "%PATCH%LOGO.SYS" set "LOGO_OPTION= /LOGO=%DOSPATCH%LOGO.SYS"
 >>"%WORK%\CONFIG.NT" echo device=%DOSPATCH%compat95.sys /ROOT=%DOSROOT%%LOGO_OPTION%
 if exist "%PATCH%FATADD.SYS" (
   if not exist "%PATCH%FATADD.DLL" (echo Missing FATADD.DLL.& goto cleanup)
-  if not exist "%PATCH%FATADD.INI" (echo Missing FATADD.INI.& goto cleanup)
   >>"%WORK%\CONFIG.NT" echo device=%DOSPATCH%FATADD.SYS
 )
 if "%DOSMODE%"=="1" >>"%WORK%\CONFIG.NT" echo dosonly
@@ -84,7 +83,6 @@ set "TEMP=%PATCH%TEMP"
 set "TMP=%TEMP%"
 if not exist "%TEMP%\" mkdir "%TEMP%" || exit /b 4
 if exist "%PATCH%FATADD.SYS" (
-  set "NTVDM_FAT_CONFIG=%PATCH%FATADD.INI"
   set "PATH=%PATCH%;%PATH%"
 )
 pushd "%ROOT%" || exit /b 3

@@ -116,51 +116,34 @@ static int check_refresh(VOLUME *v)
     return 0;
 }
 
-static int check_configuration(const WCHAR *directory)
+static DWORD WINAPI no_drives(void) { return 0; }
+static DWORD WINAPI test_drives(void) { return (1u << 2) | (1u << 5); }
+static UINT WINAPI test_drive_type(LPCWSTR root) { (void)root; return DRIVE_FIXED; }
+static int check_session(void)
 {
-    WCHAR root[MAX_PATH], config[MAX_PATH], state[MAX_PATH], path[MAX_PATH], normalized[MAX_PATH];
-    HANDLE file;
-    DWORD written;
-    BYTE byte = 0x42;
-    CHECK(GetFullPathNameW(directory, MAX_PATH, root, NULL) < MAX_PATH);
-    CHECK(swprintf_s(config, MAX_PATH, L"%s.ini", root) > 0);
-    CHECK(swprintf_s(state, MAX_PATH, L"%s-config-state", root) > 0);
-    CHECK(CreateDirectoryW(state, NULL));
-    CHECK(WritePrivateProfileStringW(L"Storage", L"Directory", state, config));
-    CHECK(WritePrivateProfileStringW(L"Volumes", L"C", root, config));
-    CHECK(!configured_directory(L"O:\\", normalized));
-    CHECK(!configured_directory(L"relative", normalized));
-    CHECK(!configured_directory(L"\\\\.\\PhysicalDrive0", normalized));
+    BYTE sector[512];
     release_volumes();
-    CHECK(initialize_volumes(config)); /* No test marker, test path or log required. */
-    CHECK(volume_count == 1 && volumes[2] && !volumes[3]);
-    CHECK(!initialize_volumes(config)); /* Do not replace a live mount. */
-    CHECK(swprintf_s(path, MAX_PATH, L"%s\\fatadd.lock", state) > 0);
-    file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-    CHECK(file == INVALID_HANDLE_VALUE && GetLastError() == ERROR_SHARING_VIOLATION);
-    volumes[2]->mbr[0] = byte;
-    CHECK(persist_boot(volumes[2], volumes[2]->mbr, volumes[2]->vbr));
+    g_drives = no_drives;
+    CHECK(!initialize_volumes() && !volume_count);
+    g_drives = test_drives;
+    g_drive_type = test_drive_type;
+    CHECK(initialize_volumes());
+    CHECK(volume_count == 2 && volumes[2] && volumes[5] && !volumes[3]);
+    CHECK(!wcscmp(volumes[2]->nodes[0].path,L"C:\\"));
+    CHECK(!initialize_volumes());
+    memcpy(sector,volumes[2]->mbr,512);
+    sector[0]=0x42;
+    CHECK(write_sector(volumes[2],0,sector));
+    CHECK(read_sector(volumes[2],0,sector) && sector[0]==0x42);
+    CHECK(volumes[5]->mbr[0]==0);
     release_volumes();
-    CHECK(initialize_volumes(config) && volumes[2]->mbr[0] == byte);
+    CHECK(initialize_volumes() && volumes[2]->mbr[0]==0);
+    CHECK(volume_count==2);
     release_volumes();
-    CHECK(swprintf_s(path, MAX_PATH, L"%s\\C.boot", state) > 0);
-    file = CreateFileW(path, FILE_APPEND_DATA, 0, NULL, OPEN_EXISTING, 0, NULL);
-    CHECK(file != INVALID_HANDLE_VALUE);
-    CHECK(WriteFile(file, &byte, 1, &written, NULL) && written == 1);
-    CHECK(CloseHandle(file));
-    CHECK(!initialize_volumes(config));
-    CHECK(!volume_count && state_lock == INVALID_HANDLE_VALUE);
-    CHECK(DeleteFileW(path));
-    CHECK(WritePrivateProfileStringW(L"Volumes", L"D", L"O:\\", config));
-    CHECK(!initialize_volumes(config) && !volumes[2]);
-    CHECK(state_lock == INVALID_HANDLE_VALUE);
-    CHECK(WritePrivateProfileStringW(L"Volumes", L"D", NULL, config));
-    CHECK(initialize_volumes(config));
-    release_volumes();
-    puts("PASS: marker-free configuration, exclusive state lifetime, boot reload, invalid state/root rollback");
+    CHECK(!volume_count && !ready && !volumes[2] && !volumes[5]);
+    puts("PASS: provider drive enumeration, in-memory boot read/write, session reset and release");
     return 0;
 }
-
 int wmain(int argc, WCHAR **argv)
 {
     VOLUME *v;
@@ -172,6 +155,8 @@ int wmain(int argc, WCHAR **argv)
     WIN32_FIND_DATAW name = {0};
     char encoded[11];
     CHECK(argc == 2);
+    g_find_first = FindFirstFileW;
+    g_open = CreateFileW;
     v = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, sizeof(*v));
     CHECK(v);
     v->node_count = 1;
@@ -185,8 +170,6 @@ int wmain(int argc, WCHAR **argv)
     CHECK(!wcsncmp(argv[1], L"build\\private-drives\\fat-check-", 31));
     CHECK(!wcsstr(argv[1], L"..") && !wcschr(argv[1], L':'));
     CHECK(CreateDirectoryW(argv[1], NULL));
-    CHECK(swprintf_s(state_path, MAX_PATH, L"%s-state", argv[1]) > 0);
-    CHECK(CreateDirectoryW(state_path, NULL));
     CHECK(wcscpy_s(v->nodes[0].path, MAX_PATH, argv[1]) == 0);
     CHECK(swprintf_s(path, MAX_PATH, L"%s-trace", argv[1]) > 0);
     CHECK(wcscpy_s(log_path, MAX_PATH, path) == 0);
@@ -267,12 +250,8 @@ int wmain(int argc, WCHAR **argv)
     block[3] = 'T';
     CHECK(write_sector(v, PART, block));
     CHECK(read_sector(v, PART, actual) && !memcmp(actual, block, 512));
-    CHECK(swprintf_s(path, MAX_PATH, L"%s\\C.boot", state_path) > 0);
-    file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-    CHECK(file != INVALID_HANDLE_VALUE);
-    CHECK(ReadFile(file, boot, sizeof(boot), &got, NULL) && got == sizeof(boot));
-    CHECK(CloseHandle(file));
-    CHECK(!memcmp(boot, v->mbr, 512) && !memcmp(boot + 512, v->vbr, 512));
+    memcpy(boot, v->mbr, 512);
+    memcpy(boot + 512, v->vbr, 512);
     block[11] ^= 1;
     CHECK(!write_sector(v, PART, block));
     memcpy(block, v->mbr, 512);
@@ -321,12 +300,6 @@ int wmain(int argc, WCHAR **argv)
         request.ax = 5;
         FatDispatch();
         CHECK(!request.status && other->vbr[3] == 'F' && v->vbr[3] == 'T');
-        CHECK(swprintf_s(path, MAX_PATH, L"%s\\F.boot", state_path) > 0);
-        file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, 0, NULL);
-        CHECK(file != INVALID_HANDLE_VALUE);
-        CHECK(ReadFile(file, boot, sizeof(boot), &got, NULL) && got == sizeof(boot));
-        CHECK(CloseHandle(file));
-        CHECK(!memcmp(boot, other->mbr, 512) && !memcmp(boot + 512, other->vbr, 512));
         request.kind = 0x13;
         request.ax = 0x0800;
         request.dx = 0x81;
@@ -354,9 +327,9 @@ int wmain(int argc, WCHAR **argv)
     FatDispatch();
     CHECK(request.status != 0);
     CHECK(check_refresh(v) == 0);
-    CHECK(check_configuration(argv[1]) == 0);
+    CHECK(check_session() == 0);
     puts("PASS: multi-volume DOS/BIOS identity, unknown-drive rejection, separate boot "
-         "persistence; OEM names, Unicode paths, real file write/readback, private boot "
-         "persistence, rejected unsupported writes");
+         "session state; OEM names, Unicode paths, real file write/readback, private boot "
+         "session state, rejected unsupported writes");
     return 0;
 }

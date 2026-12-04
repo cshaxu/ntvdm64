@@ -177,7 +177,7 @@ start:
     add al,'A'
     cmp [buffer+3],al
     jne fail
-    ; MBR write goes to this disk's private file.
+    ; MBR write goes to this disk's session memory.
     xor dh,dh
     mov ax,0201h
     int 13h
@@ -238,7 +238,7 @@ start:
     mov ax,0301h
     mov bx,buffer
     mov cx,1
-    mov dx,82h
+    mov dx,0feh
     int 13h
     jnc fail
     ; The released SYS must include the bounded request ring, not an older

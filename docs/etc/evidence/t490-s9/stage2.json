@@ -1,0 +1,42 @@
+{
+  "relaunch": false,
+  "desktopReceipt": "57-33-31-43-25-18-00-00-18-02",
+  "initReceipt": null,
+  "packageProfile": true,
+  "readyFile": "DESKRDY.BIN",
+  "case": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\stage2-ca12f2d044404397948f579ba31d0c37",
+  "passed": true,
+  "scope": "Original setup completion plus fresh Win16 USER desktop witness; requires separate visible shell observation; excludes BIOS boot and normal guest exit",
+  "files": [
+    {
+      "bytes": 0,
+      "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+      "path": "DESKBOOT.BIN"
+    },
+    {
+      "bytes": 10,
+      "sha256": "D63BB08B82B8EEDD16B7895707BF192218A84A8BE7AFE45F69F7E71AAA5F6AA3",
+      "path": "DESKRDY.BIN"
+    },
+    {
+      "bytes": 35240,
+      "sha256": "F43D2ED8C218D56C225B9A2EA7C717CB031D05A753ED467B6B1EFEB82E70E622",
+      "path": "SETUPLOG.TXT"
+    },
+    {
+      "bytes": 3070,
+      "sha256": "8DD36389D2D4FB43DE895AF883F0E156BC369DF26B70E6513D15089C5C315E11",
+      "path": "WINDOWS/WININIT.BAK"
+    },
+    {
+      "bytes": 159648,
+      "sha256": "0DD3DA6049B4933DB5C9630219B64B63836C8F6658B63040C393DFE3E5FD99B2",
+      "path": "WINDOWS/SYSTEM/COMMCTRL.DLL"
+    },
+    {
+      "bytes": 787918,
+      "sha256": "2E88D5D2FA6A8E5C61F0371A70065918C662FD0559DC813C530C9E9E72909C88",
+      "path": "WINDOWS/SYSTEM/VMM32.VXD"
+    }
+  ]
+}

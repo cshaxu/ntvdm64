@@ -3219,3 +3219,7 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [S7 historical fallback](evidence/t490-s7/rollback.md).
 
 - [T490 S8 actual two-stage installation and relaunch](evidence/t490-s8/p2-installation.md).
+
+- [T490 S9 FATADD session-memory and unified-drive cleanup](operations/t490-s9-fatadd-session-memory-plan.md).
+
+- [T490 S9 FATADD session-memory acceptance](evidence/t490-s9/README.md)

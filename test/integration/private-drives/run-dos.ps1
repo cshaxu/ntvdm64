@@ -50,7 +50,6 @@ $priorPath=$env:PATH
 $priorDesktop=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
 $priorTemp=$env:TEMP
 $priorTmp=$env:TMP
-$priorFatRoot=$env:NTVDM_FAT_CONFIG
 try {
     if($CancelOnReady){
         & "$PSScriptRoot/prepare-cancel.cmd" $stage (Resolve-Path "$repo/build/private-drives/$probe").Path
@@ -115,8 +114,6 @@ try {
         if(!$SetupAddon -or !$IsolateRawDisks){throw 'VDD requires isolated addon case'}
         Copy-Item -LiteralPath $SetupVdd -Destination "$stage/system32/FATADD.DLL"
         Copy-Item -LiteralPath $SetupVdd -Destination "$out/FATADD.DLL"
-        [IO.File]::WriteAllText("$out/fat-volumes.ini","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$drive`r`n",[Text.Encoding]::Unicode)
-        $env:NTVDM_FAT_CONFIG="$out/fat-volumes.ini"
     }
     if($SetupAddon){
         if([IO.Path]::GetExtension($SetupAddon) -ine '.sys'){throw 'Setup addon must be FATADD.SYS, loaded by CONFIG.NT'}
@@ -153,12 +150,10 @@ try {
     $env:PATH="$stage/system32;$env:SystemRoot/System32"
     if($SetupPayload){
         $payload=(Resolve-Path -LiteralPath $SetupPayload).Path
-        [IO.File]::WriteAllText("$out/fat-package.ini","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$drive`r`n",[Text.Encoding]::ASCII)
-        & $env:ComSpec /d /c "call `"$repo/tools/win95-setup/APPLY.CMD`" `"$drive/SETUPIN`" `"$payload`" `"$out/fat-package.ini`"" > "$out/apply.log" 2> "$out/apply.err"
+        & $env:ComSpec /d /c "call `"$repo/tools/win95-setup/APPLY.CMD`" `"$drive/SETUPIN`" `"$payload`"" > "$out/apply.log" 2> "$out/apply.err"
         if($LASTEXITCODE){throw 'Source package deployment failed'}
         $scan=if($SetupSkipScan){'--skip-scandisk'}else{''}
         $sourcePatch="$drive/SETUPIN/PATCH"
-        $env:NTVDM_FAT_CONFIG="$sourcePatch/FATADD.INI"
         $env:PATH="$sourcePatch;$env:PATH"
         Get-ChildItem -LiteralPath $sourcePatch -File|Get-FileHash|ConvertTo-Json|Set-Content "$out/source-patch.json"
     }
@@ -329,7 +324,6 @@ try {
     $env:MVDM_OBSERVER_PRIVATE_DESKTOP=$priorDesktop
     $env:TEMP=$priorTemp
     $env:TMP=$priorTmp
-    $env:NTVDM_FAT_CONFIG=$priorFatRoot
     Stop-IsolatedPackageScope $scope
     try {
         if($RetainSetup -and $drive -and (Test-Path -LiteralPath $drive)) {

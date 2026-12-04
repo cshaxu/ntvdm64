@@ -19,17 +19,16 @@ Copy-Item "$repo/assets/release/compat95.sys" $payload.FullName
 Copy-Item "$repo/assets/release/FATADD.SYS","$repo/assets/release/FATADD.DLL" $payload.FullName
 Copy-Item "$repo/tools/win95-setup/INSTALL.CMD" "$payload/INSTALL.CMD"
 Copy-Item "$repo/tools/win95-setup/WIN.CMD","$repo/tools/common/drvcfg.cmd" $payload.FullName
-[IO.File]::WriteAllText("$payload/FATADD.INI","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$drive`r`n",[Text.Encoding]::ASCII)
 $original=@{}
 foreach($file in 'WIN.COM','WININIT.EXE','SYSTEM/KRNL386.EXE','SYSTEM/VMM32.VXD'){
  $original[$file]=(Get-FileHash -LiteralPath "$drive/WINDOWS/$file").Hash
 }
 & $env:ComSpec /d /c "call `"$payload/INSTALL.CMD`" `"$drive/WINDOWS`" `"$payload`" C:\WINDOWS `"$payload\drvcfg.cmd`"" > "$out/install.log" 2> "$out/install.err"
-foreach($file in 'FATADD.SYS','FATADD.DLL','FATADD.INI'){Copy-Item "$payload/$file" "$drive/WINDOWS/PATCH/$file" -Force}
+foreach($file in 'FATADD.SYS','FATADD.DLL'){Copy-Item "$payload/$file" "$drive/WINDOWS/PATCH/$file" -Force}
 if($LASTEXITCODE){throw "Launch preparation failed: $LASTEXITCODE"}
 $patch="$drive/WINDOWS/PATCH"
 if(([IO.File]::ReadAllText("$patch/ROOT.DOS")).Trim() -ine 'C:\WINDOWS'){throw 'Guest root metadata mismatch'}
-[IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %*`r`necho FAT_CONFIG=%NTVDM_FAT_CONFIG%`r`nexit /b 0`r`n")
+[IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %*`r`nexit /b 0`r`n")
 [IO.File]::WriteAllText("$out/choices.txt","0`r`n0`r`n")
 $oldPath=$env:PATH
 try {

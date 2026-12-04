@@ -7,12 +7,7 @@ for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 set "PAYLOAD=%~2"
 if not defined PAYLOAD set "PAYLOAD=%~dp0..\..\assets\release"
 for %%I in ("%PAYLOAD%") do set "PAYLOAD=%%~fI"
-set "FATCONFIG=%~3"
-if not defined FATCONFIG set /p "FATCONFIG=FATADD INI describing guest volumes and private storage: "
-if not defined FATCONFIG exit /b 64
-for %%I in ("%FATCONFIG%") do set "FATCONFIG=%%~fI"
-if not exist "%FATCONFIG%" (echo Missing FATADD configuration.& exit /b 2)
-if not "%~4"=="" exit /b 64
+if not "%~3"=="" exit /b 64
 for %%F in (SETUP.EXE MINI.CAB PRECOPY1.CAB WIN95_03.CAB) do if not exist "%TARGET%\%%F" (echo Missing media file: %%F& exit /b 2)
 set "FILES=HASH.EXE MOUSE.DRV PIF.EXE INI.EXE KRNLEXEC.SYS compat95.sys INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 FATADD.SYS FATADD.DLL"
 for %%F in (CAB.EXE %FILES%) do if not exist "%PAYLOAD%\%%F" (echo Missing payload: %%F& exit /b 2)
@@ -28,7 +23,6 @@ for %%F in (SETUP.CMD UNAPPLY.CMD) do copy /b "%~dp0%%F" "%PATCH%\%%F" >nul || g
 copy /b "%~dp0INSTALL.CMD" "%PATCH%\INSTALL.CMD" >nul || goto fail
 copy /b "%~dp0WIN.CMD" "%PATCH%\WIN.CMD" >nul || goto fail
 copy /b "%~dp0..\common\DRVCFG.CMD" "%PATCH%\DRVCFG.CMD" >nul || goto fail
-copy /b "%FATCONFIG%" "%PATCH%\FATADD.INI" >nul || goto fail
 >"%PATCH%\CABORIG.TXT" type nul
 >"%PATCH%\CABNEW.TXT" type nul
 >"%WORK%\CHANGED.TXT" type nul

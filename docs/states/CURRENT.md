@@ -4,12 +4,27 @@
 
 **No active M/T/S packet.**
 
-M0 T490 S8 is closed after P2 actual final-package acceptance: original first
-stage and automatic target PATCH deployment, original second-stage WININIT
-and Explorer desktop, and independent ordinary relaunch all passed. Fresh
-Win16 USER witnesses and screenshots accompany the three phase verifiers.
-Owned observation ended after desktop evidence; normal guest shutdown and
-BIOS reboot are not claimed. T490 remains open; no next S is admitted.
+M0 T490 S9 is closed by P1: configuration-free session-memory FATADD, existing
+filesystem-provider exports and Run16 guest-path query are delivered. Cached
+full build, dual publication, 35/35 Full gates (retained attempts plus failed-only
+retries), real Win95 stage1/stage2 and ordinary relaunch passed. Known Win95
+exit1 remains explicit; bounded desktop observation is not normal shutdown.
+[Review and acceptance](../etc/evidence/t490-s9/README.md),
+[receipt](../etc/evidence/t490-s9/result.json), and
+[admitted plan](../etc/operations/t490-s9-fatadd-session-memory-plan.md).
+T490 remains open; no next S is admitted. Unrelated Win31 performance records
+are preserved outside this delivery. Mirror delta0 points/0 lines; no guest change.
+
+## S8 Closure Record
+
+Original two-stage installation and relaunch passed; see the
+[S8 P2 acceptance](../etc/evidence/t490-s8/p2-installation.md).
+
+## S5 Closure Record
+
+The installation predecessor is retained as inherited evidence by the
+[S8 review](../etc/evidence/t490-s8/review.md). S8 P2 supplies the subsequent
+actual final-package installation acceptance; no new S5 verification is claimed.
 
 [P2 installation acceptance](../etc/evidence/t490-s8/p2-installation.md) and
 [receipt](../etc/evidence/t490-s8/p2-result.json). P1 addon build/publication
@@ -174,13 +189,12 @@ Package7F1E1F63-06B8-47E6-8D48-4183CB4C9917 matches both publication locations.
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Published S3 package:
-7F1E1F63-06B8-47E6-8D48-4183CB4C9917. The13 host images, COMPAT95 and both
-FATADD images match assets/release and O:/WINNT/SYSTEM32 (32 hashes).
-The addon release has20 images after S6 adds CAB.EXE; S4 updates FATADD.SYS to1880 bytes, SHA256
-FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297.
-FATADD.DLL and the thirteen host images remain unchanged. The73-member guest archive is unchanged.
-S3 Full35/35 passed, including the permanent compat95-version gate.
+VCDEX.DLL and VJOY.DLL. Published S9 package:
+14ACCF4E-725B-4FE6-A264-7507452C8BB4. The13 host images and FATADD pair match
+assets/release and O:/WINNT/SYSTEM32. S9 Full35/35 has passing evidence;
+initial failed attempts and retry scopes remain explicit in the receipt.
+The73-member guest archive is unchanged. Setup ZIP is double-published to
+assets/release and O:/WINNT/packages; its executable members match acceptance.
 
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
 Non-guest mirrors:1417 files,878 byte-identical,1183 identical after evidenced

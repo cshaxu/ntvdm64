@@ -176,12 +176,12 @@
   "file" : "FATADD.DLL",
   "id" : "fatadd-vdd",
   "source" : "src/addon/fatadd/fatadd.c",
-  "sourceSha256" : "F067C7AB75A3CCA0D9A4603313E47EB47BBDA917A9F1A3E31B70AD0149C57591",
+  "sourceSha256" : "692FBF2DDF9672C305FB6C5A99D2945E0CD89A308F1DF680662774BDC4CE415C",
   "sources" :
   [
     {
       "path" : "src/addon/fatadd/fatadd.c",
-      "sha256" : "f067c7ab75a3cca0d9a4603313e47eb47bbda917a9f1a3e31b70ad0149c57591"
+      "sha256" : "692fbf2ddf9672c305fb6c5a99d2945e0cd89a308f1df680662774bdc4ce415c"
     },
     {
       "path" : "tools/build/addon/fatadd/CMakeLists.txt",
@@ -208,7 +208,7 @@
     }
   ]
 ,
-"sha256":"D69D80ADABFD12AD00D419DBCADC0EEA5E15AC9344A75C42BFA3BB9AB71626E7"}
+"sha256":"2C63AB581CC4C4E9A3C9ECBAD27A4B0342DF870C05A1A2CAA3C48552E78875BF"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"2c143430f34ea275e0894f66f0f79be5b894c5078938498f0732e3a594db5b4b"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"3e4a22e8297e33055a179fc891b35854cdf45681a18220bafa55de00db4df807"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"62d1aa8ac62804e7b1b16540536484a8cf6ec8e96ac7db5cc2e926c9076269d2"}],
 "sha256":"F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9"}

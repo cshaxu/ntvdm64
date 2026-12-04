@@ -20,7 +20,6 @@ Copy-Item "$repo/tools/win95-setup/INSTALL.CMD" "$patch/INSTALL.CMD"
 & "$patch/INI.EXE" "$drive/WINDOWS/SYSTEM.INI" "$out/system.ini" set boot mouse.drv mouse.drv
 if($LASTEXITCODE){throw 'Cannot prepare original mouse binding in fixture'}
 Move-Item "$out/system.ini" "$drive/WINDOWS/SYSTEM.INI" -Force
-[IO.File]::WriteAllText("$patch/FATADD.INI","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nF=$stage\source`r`nD=$drive`r`n")
 foreach($file in "$stage/source/SETUP.EXE","$bin/FORCEDOS.EXE"){
  [IO.File]::WriteAllText($file,'presence-only fixture; never executed')
 }
@@ -28,8 +27,15 @@ foreach($file in "$stage/source/SETUP.EXE","$bin/FORCEDOS.EXE"){
 @'
 using System;
 using System.IO;
+using System.Diagnostics;
 class SetupFixture {
  static int Main(string[] args) {
+  if(args.Length==2 && args[0]=="--resolve-guest-path") {
+   var start=new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"query.exe"));
+   start.UseShellExecute=false;
+   start.Arguments="--resolve-guest-path "+args[1];
+   using(var process=Process.Start(start)){process.WaitForExit();return process.ExitCode;}
+  }
   if(args.Length!=3 || args[0]!="--wait") return 64;
   File.Copy(Environment.GetEnvironmentVariable("SETUP_FIXTURE_INPUT"),
             Environment.GetEnvironmentVariable("SETUP_FIXTURE_LOG"),true);
@@ -39,6 +45,8 @@ class SetupFixture {
 '@ | Set-Content "$out/shim.cs"
 & "$env:SystemRoot/Microsoft.NET/Framework64/v4.0.30319/csc.exe" /nologo /target:exe "/out:$bin\run16.exe" "$out\shim.cs" > "$out/compile.log"
 if($LASTEXITCODE){throw 'Fixture compile failed'}
+Copy-Item "$repo/assets/release/run16.exe" "$bin/query.exe"
+[IO.File]::WriteAllText("$stage/ntvdm64.ini","[Drives]"+[Environment]::NewLine+"F=$stage\source"+[Environment]::NewLine+"D=$drive"+[Environment]::NewLine,[Text.Encoding]::ASCII)
 $saved=@{}
 foreach($key in 'PATH','SETUP_FIXTURE_INPUT','SETUP_FIXTURE_LOG'){$saved[$key]=[Environment]::GetEnvironmentVariable($key)}
 try {
@@ -53,7 +61,7 @@ try {
  [IO.File]::WriteAllText($env:SETUP_FIXTURE_INPUT,$log)
  Run 'complete' 0
  if(([IO.File]::ReadAllText("$drive/WINDOWS/PATCH/ROOT.DOS")).Trim() -cne 'D:\WINDOWS'){throw 'Wrong target drive'}
- foreach($name in 'FATADD.SYS','FATADD.DLL','FATADD.INI','WIN.CMD'){
+ foreach($name in 'FATADD.SYS','FATADD.DLL','WIN.CMD'){
   if((Get-FileHash "$drive/WINDOWS/PATCH/$name").Hash -ne (Get-FileHash "$patch/$name").Hash){throw "Target payload mismatch: $name"}
  }
  Run 'unchanged-old-log' 3

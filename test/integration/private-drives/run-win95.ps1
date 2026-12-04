@@ -15,7 +15,7 @@ if(!(Test-Path "$repo/build/private-drives/W31MAP.EXE")){throw 'Build the author
 if(!(Test-Path 'C:\Windows\win.ini')){throw 'Hidden-host-file control is absent'}
 New-Item -ItemType Directory $out|Out-Null
 $copy=$null;$process=$null
-$oldFatConfig=$env:NTVDM_FAT_CONFIG;$oldFatLog=$env:NTVDM_FAT_LOG
+$oldFatLog=$env:NTVDM_FAT_LOG
 try {
     $preflight=Start-Process $observer -ArgumentList @('--environment-check','9',"$out/environment.txt") -WindowStyle Hidden -PassThru
     try {
@@ -58,8 +58,7 @@ try {
         Copy-Item "$repo/assets/release/FATADD.DLL" "$stage/SYSTEM32/FATADD.DLL"
         Copy-Item "$repo/assets/release/FATADD.SYS" "$drive/FATADD.SYS"
         [IO.File]::AppendAllText("$install/PATCH/CONFIG.NT","`r`ndevice=C:\FATADD.SYS`r`n",[Text.Encoding]::ASCII)
-        [IO.File]::WriteAllText("$out/fatadd.ini","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$drive`r`nD=$driveD`r`n",[Text.Encoding]::Unicode)
-        $env:NTVDM_FAT_CONFIG="$out/fatadd.ini";$env:NTVDM_FAT_LOG="$out/fatadd.log"
+        $env:NTVDM_FAT_LOG="$out/fatadd.log"
         Copy-Item "$stage/ntvdm64.ini" "$out/ntvdm64.ini"
     }
     Copy-Item "$install/SYSTEM.INI" "$out/SYSTEM.INI"
@@ -81,11 +80,7 @@ try {
     if($process.ExitCode -ne 0 -or !$matrix.probeStarted -or !$matrix.progmanAndMode -or !$matrix.exitAccepted){
         throw "Win95 startup/lifecycle failed before disk assertions; inspect $out/matrix/matrix-results.json"
     }
-    if($Fatadd){foreach($letter in 'C','D'){
-        $boot=[IO.File]::ReadAllBytes("$out/$letter.boot")
-        # This probe reads the generated MBR and updates the VBR OEM byte.
-        if($boot.Length -ne 1024 -or $boot[515] -ne [byte]([int][char]$letter+30)){throw 'FATADD protected-mode VBR mismatch'}
-    }}
+    if(Get-ChildItem -LiteralPath $out -Filter *.boot){throw "Unexpected persistent boot state"}
     $passed=$process.ExitCode -eq 0 -and $matrix.probeStarted -and $matrix.progmanAndMode -and $matrix.exitAccepted -and $mapped
     @{passed=$passed;noMapping=[bool]$NoMapping;guestFile=$guestFile;normalExit=$matrix.normalExit;knownExitOne=$matrix.knownExitOne;matrixExit=$process.ExitCode}|ConvertTo-Json|Set-Content "$out/result.json"
     if(!$passed){throw "Win95 mapping assertions failed: $out"}
@@ -94,7 +89,7 @@ try {
     $_|Out-String|Set-Content "$out/failure.txt"
     throw
 } finally {
-    $env:NTVDM_FAT_CONFIG=$oldFatConfig;$env:NTVDM_FAT_LOG=$oldFatLog
+    $env:NTVDM_FAT_LOG=$oldFatLog
     if($process){if(!$process.HasExited){$process.Kill($true);$process.WaitForExit(5000)|Out-Null};$process.Dispose()}
     foreach($inputFile in Get-ChildItem "$out/matrix" -Filter '*.inputs.json' -ErrorAction SilentlyContinue){
         $physical=(Get-Content $inputFile.FullName -Raw|ConvertFrom-Json).stage

@@ -2,17 +2,17 @@
 
 The CAB.EXE workflow completed original first-stage copying, automatic target
 PATCH deployment, second-stage Explorer entry and ordinary relaunch using the
-supplied Chinese upgrade media in isolated directories. No host-core changes
-are required. Evidence is indexed under docs/etc/evidence/t490-s5 in the repo.
+supplied Chinese upgrade media in isolated directories. This version requires
+the S9 runtime filesystem exports and Run16 --resolve-guest-path support.
+FATADD has no separate configuration or persistent private boot-state files.
+Acceptance is indexed under docs/etc/evidence/t490-s9 in the repo.
 
 ## User workflow
 
 1. Copy the supplied flat Windows 95 installation media into an isolated
-   directory. Configure the runtime's ntvdm64.ini and FATADD.INI with matching
-   guest letters and host directories. FAT private storage must be outside
-   every projected volume.
-2. Run `APPLY.CMD media-copy payload-directory fatadd.ini`. Omitted arguments
-   prompt for the media/configuration and use assets/release for the payload.
+   directory. Configure guest letters in the runtime's ntvdm64.ini if directory mapping is needed. FATADD uses that runtime filesystem provider without its own INI.
+2. Run `APPLY.CMD media-copy payload-directory`. Omitted arguments
+   prompt for the media and use assets/release for the payload.
 3. Run the media's `PATCH\SETUP.CMD` with its guest path, for example
    `C:\SETUPIN --skip-scandisk`. Complete original Setup's first stage.
 4. Run the installed Windows directory's `PATCH\WIN.CMD` for the second stage
@@ -42,13 +42,13 @@ files cause refusal. No root SETUP.CMD wrapper is added or removed.
 `UNAPPLY.CMD` verifies every current cabinet and backup before restoring the
 original bytes. A corrupt backup or changed cabinet stops recovery. Failed
 preparation retains staging; interrupted recovery may require inspection of
-its retained hashes and backups. Unrelated PATCH files and private FAT storage
+its retained hashes and backups. Unrelated PATCH files
 are preserved. Use a media copy; never apply to the original external source.
 
 ## Installation handoff
 
 Source PATCH contains SETUP.CMD and the common installed-Windows deployment
-scripts. SETUP validates the guest source against FATADD's explicit Volumes,
+scripts. SETUP validates the guest source against the runtime's --resolve-guest-path query,
 creates CONFIG/AUTOEXEC/PIF, loads FATADD, and launches original FORCEDOS with
 `run16 --wait`. The third argument `--prepare-only` generates the profile
 without execution; pass an empty second argument for default Setup checks.
@@ -58,8 +58,8 @@ After the launcher returns it requires a changed log with FileCopy=Passed,
 RootFilesRenamed=OK and Restart=Passed, the matching source path and an
 unambiguous InstallDir. The launcher code is diagnostic: original Setup can
 disconnect it during restart. Required WININIT inputs must exist in the target. It resolves that guest
-directory through Volumes and invokes the same-package INSTALL.CMD to prepare
-its PATCH, including the FATADD pair and configuration. A launcher exit code
+directory through the same runtime query and invokes the same-package INSTALL.CMD to prepare
+its PATCH, including the FATADD pair. A launcher exit code
 alone, unchanged old log, failed copying or wrong source cannot select a target.
 
 Installed WIN.CMD runs original WININIT.EXE when WININIT.INI exists, then starts

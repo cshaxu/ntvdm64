@@ -24,9 +24,8 @@ function Run([string]$name,[string]$script,[string[]]$arguments){
 }
 $original=@{}
 foreach($file in $inputs){$original[$file.Name]=Hash $file.FullName}
-[IO.File]::WriteAllText("$out/fatadd.ini","[Storage]`r`nDirectory=$out\storage`r`n[Volumes]`r`nF=$media`r`n",[Text.Encoding]::ASCII)
-New-Item -ItemType Directory "$out/storage"|Out-Null
-if((Run 'apply' "$scriptsRoot/APPLY.CMD" @($media,$payloadRoot,"$out/fatadd.ini")) -ne 0){throw 'Apply failed'}
+
+if((Run 'apply' "$scriptsRoot/APPLY.CMD" @($media,$payloadRoot)) -ne 0){throw 'Apply failed'}
 foreach($file in 'FATADD.SYS','FATADD.DLL','compat95.sys','PIF.EXE','INI.EXE','MOUSE.DRV'){
  if((Hash "$media/PATCH/$file") -ne (Hash "$payloadRoot/$file")){throw "Deployment identity mismatch: $file"}
 }

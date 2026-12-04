@@ -24,7 +24,7 @@ $stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity -TestFiles @(
 $scope=New-IsolatedPackageScope $stage
 $child=$null;$c=$null
 $saved=@{}
-foreach($name in 'PATH','MVDM_OBSERVER_PRIVATE_DESKTOP','NTVDM_FAT_CONFIG'){
+foreach($name in 'PATH','MVDM_OBSERVER_PRIVATE_DESKTOP'){
  $saved[$name]=[Environment]::GetEnvironmentVariable($name)
 }
 try {
@@ -124,7 +124,6 @@ try {
   Copy-Item "$repo/tools/win95-setup/INSTALL.CMD" "$payload/INSTALL.CMD"
   Copy-Item "$repo/tools/win95-setup/WIN.CMD","$repo/tools/common/drvcfg.cmd","$repo/assets/release/FATADD.SYS","$repo/assets/release/FATADD.DLL" $payload.FullName
   }
-  [IO.File]::WriteAllText("$payload/FATADD.INI","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$c`r`n",[Text.Encoding]::ASCII)
   if($SourcePackage){
    foreach($name in 'WIN.CMD','ROOT.DOS','FATADD.SYS','FATADD.DLL'){
     if(!(Test-Path "$patch/$name")){throw "First stage did not deploy target PATCH/$name"}
@@ -134,7 +133,6 @@ try {
    if($LASTEXITCODE){throw 'Package installation preparation failed'}
    foreach($name in 'FATADD.SYS','FATADD.DLL'){Copy-Item "$payload/$name" "$patch/$name" -Force}
   }
-  Copy-Item "$payload/FATADD.INI" "$patch/FATADD.INI" -Force
 
  }
  $guestRoot=Join-Path $runtime $stage.Substring(3)
@@ -150,8 +148,6 @@ try {
  [IO.File]::WriteAllText("$stage/ntvdm64.ini",$ini,[Text.Encoding]::ASCII)
  Copy-Item "$stage/ntvdm64.ini" $out
  [IO.File]::WriteAllText("$c/MARKER.TXT",'C',[Text.Encoding]::ASCII)
- [IO.File]::WriteAllText("$out/volumes.ini","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$c`r`n",[Text.Encoding]::Unicode)
- $env:NTVDM_FAT_CONFIG=if($PackageProfile){"$patch/FATADD.INI"}else{"$out/volumes.ini"}
  $env:PATH="$stage/system32;$env:SystemRoot/System32";$env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
  if($PackageProfile){
   $env:PATH="$patch;$env:PATH"

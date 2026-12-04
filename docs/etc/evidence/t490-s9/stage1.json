@@ -1,0 +1,59 @@
+{
+  "passed": true,
+  "windowsFiles": 790,
+  "identities": [
+    {
+      "path": "IO.SYS",
+      "sha256": "325695A4B4022A6FB373263D41E51F8CA0947F449DBA61741EAFAABC8AD34673",
+      "bytes": 225046
+    },
+    {
+      "path": "MSDOS.SYS",
+      "sha256": "C81C14EFC0755BDCE9F11AA630A06D3979343E4AE5CACDC01D0F9522E3DED373",
+      "bytes": 1641
+    },
+    {
+      "path": "COMMAND.COM",
+      "sha256": "4F3104C0123B83C69B27D9D9E7CD95BB67056E8D4210B10906F90F2D8E37B25F",
+      "bytes": 93272
+    },
+    {
+      "path": "WINDOWS/WIN.COM",
+      "sha256": "56423F6C7328B3B587E400C4AB57E8FAC1C6A943563D96E04F9886A9D6D0CFCD",
+      "bytes": 22679
+    },
+    {
+      "path": "WINDOWS/WININIT.INI",
+      "sha256": "8DD36389D2D4FB43DE895AF883F0E156BC369DF26B70E6513D15089C5C315E11",
+      "bytes": 3070
+    },
+    {
+      "path": "WINDOWS/WININIT.EXE",
+      "sha256": "2BCDD1F8D53383AAC4302EACB4B50A30E41288708B82C6C2A4D5F7A514ED9602",
+      "bytes": 40801
+    },
+    {
+      "path": "WINDOWS/SYSTEM/KRNL386.EXE",
+      "sha256": "8DC06DD276B72A5C69558C649CFEB342398A4B05966D45BBB5CA33D1B8BE8A73",
+      "bytes": 125792
+    },
+    {
+      "path": "WINDOWS/SYSTEM/MOUSE.DRV",
+      "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+      "bytes": 2431
+    },
+    {
+      "path": "WINDOWS/SYSTEM/VMM32.VXD",
+      "sha256": "42EDA761B8CC3BC1FB89E56B0ACC4335D624A0BB4046D64026DFBD42FC40D8EC",
+      "bytes": 411132
+    },
+    {
+      "path": "WINDOWS/SYSTEM/KOMMCTRL.DLL",
+      "sha256": "0DD3DA6049B4933DB5C9630219B64B63836C8F6658B63040C393DFE3E5FD99B2",
+      "bytes": 159648
+    }
+  ],
+  "scope": "Original file-copy and detection completion; required installed files, original initializer/kernel and replacement mouse identities; not second-stage or normal guest exit",
+  "automaticTargetDeployment": true,
+  "case": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\dos-a880ccfed12e44269471e9fb35db1929"
+}

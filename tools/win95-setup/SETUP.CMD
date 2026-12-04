@@ -1,6 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
-rem Installed in the source PATCH. FATADD.INI describes the existing guest volumes.
+rem Installed in the source PATCH. Resolve paths through the runtime drive configuration.
 set "PATCH=%~dp0"
 for %%I in ("%PATCH%..") do set "MEDIA=%%~fI"
 set "GUEST=%~1"
@@ -17,15 +17,15 @@ if not "%~2"=="" (
 )
 if not "%~3"=="" if /i not "%~3"=="--prepare-only" exit /b 64
 if not "%~4"=="" exit /b 64
-for %%F in (PIF.EXE INI.EXE HASH.EXE INSTALL.CMD WIN.CMD DRVCFG.CMD FATADD.SYS FATADD.DLL FATADD.INI) do if not exist "%PATCH%%%F" (echo Missing setup payload: %%F& exit /b 2)
+for %%F in (PIF.EXE INI.EXE HASH.EXE INSTALL.CMD WIN.CMD DRVCFG.CMD FATADD.SYS FATADD.DLL) do if not exist "%PATCH%%%F" (echo Missing setup payload: %%F& exit /b 2)
 if not exist "%MEDIA%\SETUP.EXE" exit /b 2
-set "VOLUME="
-for /f "delims=" %%V in ('call "%PATCH%INI.EXE" get "%PATCH%FATADD.INI" Volumes "%GUEST:~0,1%" 2^>nul') do set "VOLUME=%%V"
-if not defined VOLUME (echo Source drive is not configured in FATADD.INI.& exit /b 2)
-for %%I in ("%VOLUME%\%GUEST:~3%\.") do if /i not "%%~fI"=="%MEDIA%" (echo Guest source path does not identify this media directory.& exit /b 2)
 set "RUN16="
 for /f "delims=" %%I in ('where run16.exe 2^>nul') do if not defined RUN16 set "RUN16=%%I"
 if not defined RUN16 (echo run16.exe must be available through PATH.& exit /b 2)
+set "SOURCE="
+for /f "delims=" %%V in ('call "%RUN16%" --resolve-guest-path "%GUEST%\." 2^>nul') do set "SOURCE=%%V"
+if not defined SOURCE (echo Cannot resolve guest source directory.& exit /b 2)
+for %%I in ("%MEDIA%") do if /i not "%%~sI"=="%SOURCE%" (echo Guest source path does not identify this media directory.& exit /b 2)
 for %%I in ("%RUN16%") do set "RUNTIME=%%~dpI"
 if not exist "%RUNTIME%FORCEDOS.EXE" (echo Missing original FORCEDOS.EXE in runtime.& exit /b 2)
 set "WORK=%PATCH%SETUPCFG"
@@ -49,7 +49,6 @@ for %%F in (CONFIG.NT AUTOEXEC.NT SETUP.PIF) do if exist "%WORK%\%%F" del /q "%W
 rmdir "%WORK%" 2>nul
 if not "%RESULT%"=="0" exit /b %RESULT%
 if /i "%~3"=="--prepare-only" exit /b 0
-set "NTVDM_FAT_CONFIG=%PATCH%FATADD.INI"
 set "PATH=%PATCH%;%PATH%"
 set "TEMP=%PATCH%TEMP"
 set "TMP=%TEMP%"
@@ -66,19 +65,19 @@ set "INSTALLED="
 for %%D in (%LETTERS%) do call :candidate %%D || exit /b 3
 if not defined INSTALLED (echo No fresh completed installation was identified.& exit /b 3)
 set "GUEST=%INSTALLED%"
-call :volume %GUEST:~0,1%
-if not defined VOLUME (echo Installed drive is not configured in FATADD.INI.& exit /b 3)
-for %%I in ("%VOLUME%\%GUEST:~3%") do set "TARGET=%%~fI"
+set "TARGET="
+for /f "delims=" %%V in ('call "%RUN16%" --resolve-guest-path "%GUEST%\." 2^>nul') do set "TARGET=%%V"
+if not defined TARGET (echo Cannot resolve installed guest directory.& exit /b 3)
 for %%F in (WININIT.EXE WININIT.INI) do if not exist "%TARGET%\%%F" (echo Incomplete first-stage installation: missing %%F.& exit /b 3)
 call "%PATCH%INSTALL.CMD" "%TARGET%" "%PATCH%." "%GUEST%" "%PATCH%DRVCFG.CMD" || exit /b 4
-for %%F in (FATADD.SYS FATADD.DLL FATADD.INI) do copy /b /y "%PATCH%%%F" "%TARGET%\PATCH\%%F" >nul || exit /b 4
+for %%F in (FATADD.SYS FATADD.DLL) do copy /b /y "%PATCH%%%F" "%TARGET%\PATCH\%%F" >nul || exit /b 4
 echo First-stage files and installed PATCH are ready.
 echo Run "%TARGET%\PATCH\WIN.CMD" to continue Windows Setup.
 exit /b 0
 
 :volume
 set "VOLUME="
-for /f "delims=" %%V in ('call "%PATCH%INI.EXE" get "%PATCH%FATADD.INI" Volumes "%~1" 2^>nul') do set "VOLUME=%%V"
+for /f "delims=" %%V in ('call "%RUN16%" --resolve-guest-path "%~1:\." 2^>nul') do set "VOLUME=%%V"
 exit /b 0
 
 :snapshot

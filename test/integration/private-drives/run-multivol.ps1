@@ -1,6 +1,6 @@
 #requires -Version 7.0
 param([Parameter(Mandatory)][string]$PackageRoot,[switch]$MissingDll,
- [switch]$InvalidConfig,[switch]$DuplicateDriver)
+ [switch]$DuplicateDriver)
 $ErrorActionPreference='Stop'
 Import-Module Microsoft.PowerShell.Utility
 $repo=(Resolve-Path "$PSScriptRoot/../../..").Path
@@ -10,13 +10,13 @@ New-Item -ItemType Directory $out|Out-Null
 $out|Set-Content "$repo/build/private-drives/latest-multivol.txt"
 $inputPackage=(Resolve-Path $PackageRoot).Path
 $bin="$repo/build/private-drives/setup-addon"
-$unavailable=$MissingDll -or $InvalidConfig
+$unavailable=$MissingDll
 $probe=if($unavailable){'MULTINOD.COM'}else{'MULTIDOS.COM'}
 $stage=New-PhysicalRuntimeStage $inputPackage -TestFiles @("$bin/$probe")
 $scope=New-IsolatedPackageScope $stage
 $child=$null
 $oldPath=$env:PATH;$oldDesktop=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
-$oldVolumes=$env:NTVDM_FAT_CONFIG;$oldLog=$env:NTVDM_FAT_LOG
+$oldLog=$env:NTVDM_FAT_LOG
 try {
  $stage|Set-Content "$out/stage.txt"
  Save-IsolatedPackageManifest $stage "$out/components.json"
@@ -44,9 +44,7 @@ try {
  Copy-Item "$stage/system32/CONFIG.NT" "$out/CONFIG.NT"
  if(!$MissingDll){Copy-Item "$repo/assets/release/FATADD.DLL" "$stage/system32/FATADD.DLL"}
  elseif(Test-Path "$stage/system32/FATADD.DLL"){Remove-Item -LiteralPath "$stage/system32/FATADD.DLL"}
- [IO.File]::WriteAllText("$out/volumes.ini","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$c`r`nD=$d`r`n",[Text.Encoding]::Unicode)
- if($InvalidConfig){[IO.File]::WriteAllText("$out/volumes.ini","[Storage]`r`nDirectory=$out`r`n[Volumes]`r`nC=$out/nonexistent`r`n",[Text.Encoding]::Unicode)}
- $env:NTVDM_FAT_CONFIG="$out/volumes.ini";$env:NTVDM_FAT_LOG="$out/fat.log"
+ $env:NTVDM_FAT_LOG="$out/fat.log"
  $env:PATH="$stage/system32;$env:SystemRoot/System32";$env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
  @("$repo/assets/release/FATADD.SYS","$repo/assets/release/FATADD.DLL","$bin/$probe") | ForEach-Object { @{path=$_;sha256=(Get-IsolatedFileSha256 $_)} } | ConvertTo-Json | Set-Content "$out/inputs.json"
  $observer="$repo/build/.ninja/fixtures-x64/console-startup-observer.exe"
@@ -70,22 +68,14 @@ try {
  foreach($name in 'NOADDON.TXT','MULTIDOS.TXT'){
   if(Test-Path "$c/$name"){Copy-Item "$c/$name" $out}
  }
- if(!$unavailable){foreach($letter in 'C','D'){
-  $boot=[IO.File]::ReadAllBytes("$out/$letter.boot")
-  if($boot.Length -ne 1024 -or $boot[0] -ne [byte][char]$letter){throw 'Private MBR identity mismatch'}
-  $expect=[byte][char]$letter
-  if($boot[515] -ne $expect){throw 'Private VBR identity mismatch'}
- }
- }
- if($unavailable -and ((Test-Path "$out/C.boot") -or (Test-Path "$out/D.boot"))){throw "Rejected driver wrote boot state"}
- if($InvalidConfig -and !(Select-String -LiteralPath "$out/fat.log" -SimpleMatch 'INIT FAILED' -Quiet)){throw 'FatInit failure was not reached'}
- @{missingDll=[bool]$MissingDll;invalidConfig=[bool]$InvalidConfig;duplicateDriver=[bool]$DuplicateDriver;passed=$passed;guestChecksPassed=$guestChecksPassed;normalExit=$normalExit;isolated=$true;hostCoreChanged=$false;out=$out}|ConvertTo-Json|Set-Content "$out/result.json"
+ if(Get-ChildItem -LiteralPath $out -Filter *.boot){throw "Unexpected persistent boot state"}
+ @{missingDll=[bool]$MissingDll;duplicateDriver=[bool]$DuplicateDriver;passed=$passed;guestChecksPassed=$guestChecksPassed;normalExit=$normalExit;isolated=$true;hostCoreChanged=$true;out=$out}|ConvertTo-Json|Set-Content "$out/result.json"
  if(!$passed -or !$normalExit){throw "Multi-volume witness incomplete: $out"}
  "PASS $out"
 } finally {
  if($child){if(!$child.HasExited){$child.Kill();$null=$child.WaitForExit(5000)};$child.Dispose()}
  $env:PATH=$oldPath;$env:MVDM_OBSERVER_PRIVATE_DESKTOP=$oldDesktop
- $env:NTVDM_FAT_CONFIG=$oldVolumes;$env:NTVDM_FAT_LOG=$oldLog
+ $env:NTVDM_FAT_LOG=$oldLog
  Stop-IsolatedPackageScope $scope
  Remove-PhysicalRuntimeStage $stage
  @{stageRemoved=(!(Test-Path $stage));scopeStopped=$true}|ConvertTo-Json|Set-Content "$out/cleanup.json"

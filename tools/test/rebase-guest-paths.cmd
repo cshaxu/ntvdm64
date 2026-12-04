@@ -31,6 +31,13 @@ for /r "%DEST%" %%F in (*.INI *.CMD *.NT) do if exist "%%F" if not defined FAILE
   )
 )
 if defined FAILED exit /b 1
+rem The installed launcher reads this text metadata when regenerating WIN.PIF.
+if "%~4"=="95" if exist "%DEST%\PATCH\ROOT.DOS" (
+  "%ROOT%\assets\release\WINPATH.EXE" replace-text "%DEST%\PATCH\ROOT.DOS" "%TASK%\path-rebase.candidate" "%SOURCE%" "%DEST%"
+  if errorlevel 1 exit /b 1
+  copy /b /y "%TASK%\path-rebase.candidate" "%DEST%\PATCH\ROOT.DOS" >nul || exit /b 1
+  del /q "%TASK%\path-rebase.candidate" || exit /b 1
+)
 if "%~4"=="31" for /r "%DEST%" %%F in (*.PIF) do if exist "%%F" if not defined FAILED (
   "%ROOT%\assets\release\WINPATH.EXE" relocate-file "%%F" "%SOURCE%" "%DEST%"
   if errorlevel 1 (echo Path preparation failed: relocate-file "%%F" 1>&2& set "FAILED=1")
