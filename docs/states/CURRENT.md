@@ -2,12 +2,50 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T487 S1, S2 and T487 are closed.
-The next candidate remains in the [queue](QUEUE.md); no next task is admitted.
+**Active: M0 T488 S1** — remaining WOW multi-window performance recovery.
+Owner admission:2026-12-03. Ordinary Mode; one active packet.
+Baseline main ae92aac2f; accepted T487 product and package remain unchanged.
+[Proposal](../proposals/proposal-wow-multiwindow-performance-recovery-001.md)
+and [admission](../etc/evidence/t488-s1/admission.md) define the scope.
 
-Owner manual acceptance is confirmed on2026-12-03. The subsequent three-case
-performance measurement is recorded in the [acceptance receipt](../etc/evidence/t487-s1/performance-acceptance.json).
-S2 audited all24 CMD relocations and57 affected callers; seven related test groups passed. The [tool relocation receipt](../etc/evidence/t487-s2/result.json) records source hashes and results. Product binaries and prior Full33/33 evidence remain unchanged; no repeated Full.
+S1 reconciles existing research against the delivered A01–A15 code, establishes
+remaining reader/writer and reentry obligations, and addresses demonstrated
+redundant work. Reuse valid evidence; do not repeat completed integration or
+assume isolated drafts are approved product candidates. Compare SOL Options,
+WINMINE Custom and Best Scores using complete-paint/open/close timings and
+actual work counts. Do not invent another window registry, queue or lifetime
+state machine. No production change is made by this admission.
+
+Progress: admission only; remaining-cost reconciliation has not yet completed.
+Production-file checkpoint0; latest unchanged-product Full is T48733/33.
+Production batches require cached build, dual publication, related tests,
+commit and push; Full at the applicable checkpoint and S closure. Test/doc-only
+changes use affected checks and do not repeat unchanged-product Full.
+
+T487 S1/S2 and owner manual acceptance remain closed and preserved in the
+[closure](../history/m0-t487-closure.md). The remaining candidates retain their
+order in [Queue](QUEUE.md).
+
+## Active Packet
+
+| Field | Value |
+| --- | --- |
+| Candidate Proposal | [WOW remaining performance](../proposals/proposal-wow-multiwindow-performance-recovery-001.md) |
+| Identifier Mode | Numeric M0 T488 S1, Ordinary Mode; P1 admission. |
+| Admission And Approval | Owner2026-12-03 requests the queue and admission of its next task. |
+| Objective | Attribute and reduce remaining WOW multi-window overhead after delivered A01–A15. |
+| Non-goals | No repeat A01–A15 integration, guest edits, second registry/queue/lifetime manager or unrelated queue work. |
+| Reference Baseline | main ae92aac2f; T487 package BAB976BD-60C6-4DEA-B309-CCA6B2F07700; fixed XP source and retained original-owner evidence. |
+| Files And ABI Surface | First reconcile existing evidence and WOW entry/graph/page-domain consumers; exact production changes require owner/ABI/freshness review before editing. |
+| Applicable Rules | EXECUTION, ARCHITECTURE, CODING, DOCUMENT, source policy and WOW minimum-diff admission governance. |
+| Verification | Admission documentation gate; matched three-case timing/work counts and lifecycle tests for repairs; required build/publication/Full cadence. |
+| Expected Markers | Complete dialog controls, correct repeated open/close, valid nested callback/retirement behavior and explicit work-count/timing results. |
+| Asset Needs | Existing published package, immutable guest inputs and existing observers/fixtures; no new guest assets. |
+| Reporting Requirements | Distinguish inherited evidence, current measurements, actual repairs, complexity, memory and mirror delta; no unpaired speedup claim. |
+| Stop Conditions | Unproved identity/lifetime boundary, unexplained regression, required large mirror increment or external concurrent writes to the same files. Preserve evidence and resolve before delivery. |
+| Exit Criteria | Remaining obligations classified, justified repairs delivered and measured, functional gates passed, explicit limitations recorded; no assumed performance gain. |
+| Original Owner Request | Show queue and admit the next task; preserve already accepted T487 work. |
+| Similar-Issue Sweep | Check equivalent SOL/Custom/Scores entry, graph and retirement consumers without extending into unrelated families. |
 
 ## Latest Delivery
 
@@ -70,4 +108,4 @@ Git range. The source worktree/branch and unrelated symbol research remain.
 
 The product is committed/pushed. This documentation-only closure records its
 verified package and evidence; no additional product change or repeated Full.
-Broader WOW performance work remains a queued candidate, not an active packet.
+Broader WOW performance work is now admitted as T488 S1; T487 is not reopened.

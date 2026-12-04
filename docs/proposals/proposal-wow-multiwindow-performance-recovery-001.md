@@ -5,8 +5,7 @@
 On 2026-10-29 the owner directed that further SOL Options and related WOW
 multi-window performance optimization stop in T473 and be queued as a new T.
 The owner subsequently moved it directly after Win3.1 interactive performance.
-This unnumbered proposal is not an active task. Admit it only after the
-preceding candidates under the normal governance rules.
+Owner update2026-12-03: the remaining scope is admitted as T488 S1 through CURRENT. Earlier isolated-candidate restrictions below are historical evidence, not permission to import unverified drafts. A01–A15 integration remains closed under T486/T487.
 
 On 2026-12-02 the owner authorized isolated research, candidate repairs and
 measurements in this side investigation, while prohibiting product-code
