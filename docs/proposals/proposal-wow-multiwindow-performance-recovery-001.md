@@ -1013,6 +1013,6 @@ matrix-timings.json, visible-timings.json, visible-reviews.json and verification
 
 On 2026-12-03 the owner admits T486 S1 to integrate and accept the fixed A01–A14 range ending112586ecc. Earlier restrictions on main integration are superseded for that bounded range. A15 and broader performance research remain separate; CURRENT and the admission evidence own execution. This does not claim their completion.
 
-The bounded integration is now delivered and accepted; see [T486 closure](../history/m0-t486-closure.md). Remaining research, including A15, stays separate.
+The bounded integration is now delivered and accepted; see [T486 closure](../history/m0-t486-closure.md). At that delivery, A15 and broader research remained separate.
 
-The owner now admits full A15 takeover and acceptance in the main worktree; CURRENT and the T487 admission govern execution. Broader research remains outside that fixed scope.
+The owner-admitted A15 takeover is now delivered and accepted; see [T487 closure](../history/m0-t487-closure.md). Broader research remains outside that fixed scope and stays queued.
