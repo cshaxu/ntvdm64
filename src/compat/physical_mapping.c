@@ -7,6 +7,7 @@
 typedef struct physical_mapping_record {
     uintptr_t normal_base;
     uint32_t page_count;
+    uint32_t remapped_count;
     uint32_t *pages;
 } physical_mapping_record;
 
@@ -200,7 +201,7 @@ int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,
     physical_mapping_record *record = owner_mapping(compat_host_context_current());
     uint32_t host;
     if (host_byte_out != NULL) *host_byte_out = NULL;
-    if (record == NULL || host_byte_out == NULL ||
+    if (record == NULL || host_byte_out == NULL || record->remapped_count == 0 ||
         (intel_address >> 12) >= record->page_count) return 0;
     host = record->pages[intel_address >> 12];
     if (host == 0) return 0;
@@ -241,12 +242,19 @@ void VdmSetPhysRecStructs(uint32_t host_address, uint32_t intel_address,
     physical_mapping_record *record = owner_mapping(compat_host_context_current());
     uint32_t first = intel_address >> 12, count = byte_count >> 12, i;
     int normal;
+    uint32_t remapped;
 
     if (record == NULL || host_address == 0 || (intel_address & 4095u) ||
         (byte_count & 4095u) || count == 0 || first >= record->page_count ||
         count > record->page_count - first ||
         byte_count - 1u > UINT32_MAX - host_address) return;
     normal = (uintptr_t)host_address == record->normal_base + intel_address;
-    for (i = 0; i < count; ++i)
-        record->pages[first + i] = normal ? 0 : host_address + (i << 12);
+    remapped = record->remapped_count;
+    for (i = 0; i < count; ++i) {
+        uint32_t replacement = normal ? 0 : host_address + (i << 12);
+        remapped -= record->pages[first + i] != 0;
+        remapped += replacement != 0;
+        record->pages[first + i] = replacement;
+    }
+    record->remapped_count = remapped;
 }

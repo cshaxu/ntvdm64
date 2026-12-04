@@ -1,0 +1,31 @@
+#include <windows.h>
+#include <stdint.h>
+#include <stdio.h>
+#include "include/host_context.h"
+#include "include/physical_mapping_host.h"
+static volatile uintptr_t sink;
+#define CHECK(x) do{if(!(x))return __LINE__;}while(0)
+int main(void){
+ compat_host_context owner={0}; LARGE_INTEGER f,a,b; unsigned scenario,round,i;
+ uint32_t translated;uint8_t*out;QueryPerformanceFrequency(&f);
+ owner.state=COMPAT_HOST_CONTEXT_ACTIVE;CHECK(compat_host_context_bind(&owner));
+ CHECK(mvdm_softpc_physical_mapping_initialize((void*)0x10000000,0x800000));
+ for(scenario=0;scenario<6;++scenario){
+  VdmSetPhysRecStructs(0x10000000,0,0x800000);
+  if(scenario==1)VdmSetPhysRecStructs(0x20000000,0,4096);
+  if(scenario==2)VdmSetPhysRecStructs(0x20000000,0,0x800000);
+  if(scenario==3){VdmSetPhysRecStructs(0x20000000,0,4096);VdmSetPhysRecStructs(0x10000000,0,4096);}
+  for(round=0;round<5;++round){
+   QueryPerformanceCounter(&a);
+   if(scenario<4){for(i=0;i<10000000;++i){
+    mvdm_softpc_physical_mapping_translate(i&0x7fffff,&translated);
+    mvdm_softpc_physical_mapping_resolve(translated,&out);sink+=(uintptr_t)out;
+   }}else{unsigned bytes=scenario==4?4096:1048576;
+    for(i=0;i<10000;++i)VdmSetPhysRecStructs((i&1)?0x10000000:0x20000000,0,bytes);
+   }
+   QueryPerformanceCounter(&b);
+   printf("%u,%u,%.9f\n",scenario,round,1000.0*(b.QuadPart-a.QuadPart)/f.QuadPart);
+  }
+ }
+ CHECK(compat_host_context_unbind(&owner));compat_host_context_dispose(&owner);return 0;
+}

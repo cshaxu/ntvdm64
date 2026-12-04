@@ -186,6 +186,38 @@ static int alias_maintenance_contract(void)
     return 0;
 }
 
+static int remap_transitions(void)
+{
+    compat_host_context owner = {0};
+    uint32_t model[64] = {0}, random = 491, step, first, count, i, base;
+    uint8_t *out;
+    owner.state = COMPAT_HOST_CONTEXT_ACTIVE;
+    CHECK(compat_host_context_bind(&owner));
+    CHECK(mvdm_softpc_physical_mapping_initialize((void *)0x10000000, 64 * 4096));
+    for (step = 0; step < 1000; ++step) {
+        random = random * 1664525u + 1013904223u;
+        first = (random >> 8) % 64;
+        count = 1 + ((random >> 16) % (64 - first));
+        base = (step % 3) ? 0x20000000 : 0x10000000 + first * 4096;
+        VdmSetPhysRecStructs(base, first * 4096, count * 4096);
+        if (step % 5 == 0) VdmSetPhysRecStructs(base, first * 4096, count * 4096);
+        for (i = 0; i < count; ++i) model[first + i] = (step % 3) ? base + i * 4096 : 0;
+        for (i = 0; i < 64; ++i) {
+            CHECK(mvdm_softpc_physical_mapping_resolve(i * 4096 + 7, &out) == (model[i] != 0));
+            CHECK(out == (model[i] ? (uint8_t *)(uintptr_t)(model[i] + 7) : NULL));
+        }
+    }
+    VdmSetPhysRecStructs(0x10000000, 0, 64 * 4096);
+    for (i = 0; i < 64; ++i) CHECK(!mvdm_softpc_physical_mapping_resolve(i * 4096, &out) && out == NULL);
+    CHECK(!mvdm_softpc_physical_mapping_resolve(0, NULL));
+    CHECK(!mvdm_softpc_physical_mapping_resolve(64 * 4096, &out));
+    CHECK(compat_host_context_unbind(&owner));
+    compat_host_context_dispose(&owner);
+    CHECK(live_allocations == 0);
+    puts("MAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0");
+    return 0;
+}
+
 int main(void)
 {
     compat_host_context owner = {0};
@@ -194,6 +226,7 @@ int main(void)
     CHECK(owner_isolation() == 0);
     CHECK(interleaved_alias_release() == 0);
     CHECK(alias_maintenance_contract() == 0);
+    CHECK(remap_transitions() == 0);
     owner.state = COMPAT_HOST_CONTEXT_ACTIVE;
     CHECK(compat_host_context_bind(&owner));
     CHECK(VdmMapDosMemory(0x100, 0x200, 2) == 0);

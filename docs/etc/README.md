@@ -1,5 +1,7 @@
 # Supporting Material
 
+[T491 ordinary-address resolve](evidence/t491-s1/normal-resolve.md) records the zero-remap query reduction, state invariant, measured Set costs and storage tradeoff.
+
 [T491 alias maintenance](evidence/t491-s1/alias-maintenance.md) records shared unlinking, merged lookup, measured gains and update-path costs.
 
 [T491 single-pass alias retirement](evidence/t491-s1/alias-release.md) records linear cleanup, zero mirror delta and repeated measurements.

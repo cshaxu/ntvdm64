@@ -1,0 +1,750 @@
+{
+  "baseline": "7de2fba67",
+  "compiler": "MSVC Win32 x86 /O2 /MT; no LTO/counters",
+  "results": [
+    {
+      "samples": [
+        "0,0,71.611300000",
+        "0,1,71.863800000",
+        "0,2,88.682200000",
+        "0,3,78.346100000",
+        "0,4,75.312200000",
+        "1,0,91.622400000",
+        "1,1,72.770100000",
+        "1,2,71.275300000",
+        "1,3,73.172700000",
+        "1,4,75.820900000",
+        "2,0,76.596800000",
+        "2,1,75.474400000",
+        "2,2,74.356900000",
+        "2,3,73.349800000",
+        "2,4,72.200500000",
+        "3,0,82.459600000",
+        "3,1,78.320700000",
+        "3,2,71.920400000",
+        "3,3,73.739300000",
+        "3,4,74.717400000",
+        "4,0,0.047500000",
+        "4,1,0.047500000",
+        "4,2,0.047400000",
+        "4,3,0.047400000",
+        "4,4,0.047400000",
+        "5,0,1.715800000",
+        "5,1,1.717200000",
+        "5,2,1.720500000",
+        "5,3,1.720500000",
+        "5,4,1.720100000"
+      ],
+      "kind": "bench",
+      "exit": 0,
+      "pair": 1,
+      "variant": "baseline"
+    },
+    {
+      "samples": [
+        "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1",
+        "MAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0",
+        "MAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0",
+        "MAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0",
+        "MAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1"
+      ],
+      "kind": "contract",
+      "exit": 0,
+      "pair": 1,
+      "variant": "baseline"
+    },
+    {
+      "samples": [
+        "0,0,71.651000000",
+        "0,1,65.389900000",
+        "0,2,75.537400000",
+        "0,3,66.061700000",
+        "0,4,65.326000000",
+        "1,0,68.264800000",
+        "1,1,68.296300000",
+        "1,2,66.331700000",
+        "1,3,65.433500000",
+        "1,4,76.684500000",
+        "2,0,66.607500000",
+        "2,1,65.174700000",
+        "2,2,68.965900000",
+        "2,3,66.190500000",
+        "2,4,66.575300000",
+        "3,0,67.654500000",
+        "3,1,68.941000000",
+        "3,2,65.237200000",
+        "3,3,65.386600000",
+        "3,4,65.723100000",
+        "4,0,0.054800000",
+        "4,1,0.054600000",
+        "4,2,0.054600000",
+        "4,3,0.054600000",
+        "4,4,0.054600000",
+        "5,0,2.413000000",
+        "5,1,2.499400000",
+        "5,2,2.483100000",
+        "5,3,3.088600000",
+        "5,4,2.334500000"
+      ],
+      "kind": "bench",
+      "exit": 0,
+      "pair": 1,
+      "variant": "candidate"
+    },
+    {
+      "samples": [
+        "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1",
+        "MAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0",
+        "MAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0",
+        "MAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0",
+        "MAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1"
+      ],
+      "kind": "contract",
+      "exit": 0,
+      "pair": 1,
+      "variant": "candidate"
+    },
+    {
+      "samples": [
+        "0,0,71.524800000",
+        "0,1,68.971400000",
+        "0,2,73.692300000",
+        "0,3,67.192800000",
+        "0,4,75.312600000",
+        "1,0,67.683700000",
+        "1,1,73.086500000",
+        "1,2,69.231900000",
+        "1,3,79.637400000",
+        "1,4,73.726000000",
+        "2,0,71.112600000",
+        "2,1,69.760600000",
+        "2,2,65.443500000",
+        "2,3,68.797300000",
+        "2,4,85.590300000",
+        "3,0,65.303600000",
+        "3,1,70.316700000",
+        "3,2,66.936700000",
+        "3,3,69.117500000",
+        "3,4,67.029400000",
+        "4,0,0.054600000",
+        "4,1,0.054500000",
+        "4,2,0.054500000",
+        "4,3,0.054500000",
+        "4,4,0.054400000",
+        "5,0,2.389900000",
+        "5,1,2.515100000",
+        "5,2,3.015500000",
+        "5,3,2.484700000",
+        "5,4,2.392600000"
+      ],
+      "kind": "bench",
+      "exit": 0,
+      "pair": 2,
+      "variant": "candidate"
+    },
+    {
+      "samples": [
+        "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1",
+        "MAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0",
+        "MAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0",
+        "MAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0",
+        "MAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1"
+      ],
+      "kind": "contract",
+      "exit": 0,
+      "pair": 2,
+      "variant": "candidate"
+    },
+    {
+      "samples": [
+        "0,0,72.136500000",
+        "0,1,79.178900000",
+        "0,2,93.893800000",
+        "0,3,72.883400000",
+        "0,4,79.261500000",
+        "1,0,80.739500000",
+        "1,1,86.382100000",
+        "1,2,79.885200000",
+        "1,3,83.841400000",
+        "1,4,78.517600000",
+        "2,0,71.512600000",
+        "2,1,73.500600000",
+        "2,2,79.908000000",
+        "2,3,71.834300000",
+        "2,4,71.672000000",
+        "3,0,89.522900000",
+        "3,1,77.931900000",
+        "3,2,73.439200000",
+        "3,3,71.995700000",
+        "3,4,76.316600000",
+        "4,0,0.047500000",
+        "4,1,0.047400000",
+        "4,2,0.047300000",
+        "4,3,0.047300000",
+        "4,4,0.047200000",
+        "5,0,1.717600000",
+        "5,1,1.746600000",
+        "5,2,1.719100000",
+        "5,3,1.716000000",
+        "5,4,1.726500000"
+      ],
+      "kind": "bench",
+      "exit": 0,
+      "pair": 2,
+      "variant": "baseline"
+    },
+    {
+      "samples": [
+        "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1",
+        "MAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0",
+        "MAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0",
+        "MAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0",
+        "MAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1"
+      ],
+      "kind": "contract",
+      "exit": 0,
+      "pair": 2,
+      "variant": "baseline"
+    },
+    {
+      "samples": [
+        "0,0,73.765500000",
+        "0,1,71.001400000",
+        "0,2,71.530500000",
+        "0,3,79.504900000",
+        "0,4,73.643600000",
+        "1,0,71.791700000",
+        "1,1,73.739900000",
+        "1,2,73.390700000",
+        "1,3,72.941600000",
+        "1,4,71.996600000",
+        "2,0,73.670400000",
+        "2,1,72.498700000",
+        "2,2,71.282500000",
+        "2,3,73.091800000",
+        "2,4,70.614300000",
+        "3,0,73.434400000",
+        "3,1,84.213400000",
+        "3,2,70.143700000",
+        "3,3,75.616700000",
+        "3,4,74.772100000",
+        "4,0,0.047500000",
+        "4,1,0.047300000",
+        "4,2,0.047400000",
+        "4,3,0.047300000",
+        "4,4,0.047300000",
+        "5,0,1.719600000",
+        "5,1,1.719400000",
+        "5,2,1.828000000",
+        "5,3,1.718800000",
+        "5,4,1.836500000"
+      ],
+      "kind": "bench",
+      "exit": 0,
+      "pair": 3,
+      "variant": "baseline"
+    },
+    {
+      "samples": [
+        "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1",
+        "MAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0",
+        "MAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0",
+        "MAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0",
+        "MAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1"
+      ],
+      "kind": "contract",
+      "exit": 0,
+      "pair": 3,
+      "variant": "baseline"
+    },
+    {
+      "samples": [
+        "0,0,69.015100000",
+        "0,1,66.885400000",
+        "0,2,65.535400000",
+        "0,3,66.988500000",
+        "0,4,85.675600000",
+        "1,0,67.826200000",
+        "1,1,70.309400000",
+        "1,2,71.798500000",
+        "1,3,71.511300000",
+        "1,4,66.570700000",
+        "2,0,69.530500000",
+        "2,1,66.630100000",
+        "2,2,91.750100000",
+        "2,3,90.532500000",
+        "2,4,66.703700000",
+        "3,0,70.029600000",
+        "3,1,67.872000000",
+        "3,2,69.593500000",
+        "3,3,66.194000000",
+        "3,4,69.403200000",
+        "4,0,0.054700000",
+        "4,1,0.054500000",
+        "4,2,0.054400000",
+        "4,3,0.054400000",
+        "4,4,0.054400000",
+        "5,0,2.954000000",
+        "5,1,2.424900000",
+        "5,2,2.424000000",
+        "5,3,2.420500000",
+        "5,4,2.428000000"
+      ],
+      "kind": "bench",
+      "exit": 0,
+      "pair": 3,
+      "variant": "candidate"
+    },
+    {
+      "samples": [
+        "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1",
+        "MAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0",
+        "MAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0",
+        "MAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0",
+        "MAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1"
+      ],
+      "kind": "contract",
+      "exit": 0,
+      "pair": 3,
+      "variant": "candidate"
+    },
+    {
+      "samples": [
+        "0,0,65.835300000",
+        "0,1,65.894000000",
+        "0,2,70.015000000",
+        "0,3,69.290200000",
+        "0,4,67.378100000",
+        "1,0,68.452400000",
+        "1,1,68.847300000",
+        "1,2,72.394700000",
+        "1,3,66.601600000",
+        "1,4,66.012600000",
+        "2,0,78.741800000",
+        "2,1,72.177100000",
+        "2,2,71.222500000",
+        "2,3,67.313400000",
+        "2,4,67.115000000",
+        "3,0,65.569200000",
+        "3,1,70.467400000",
+        "3,2,66.281700000",
+        "3,3,66.295200000",
+        "3,4,69.799000000",
+        "4,0,0.054500000",
+        "4,1,0.054400000",
+        "4,2,0.054300000",
+        "4,3,0.054400000",
+        "4,4,0.146500000",
+        "5,0,2.370200000",
+        "5,1,2.430000000",
+        "5,2,2.423600000",
+        "5,3,2.634500000",
+        "5,4,2.451000000"
+      ],
+      "kind": "bench",
+      "exit": 0,
+      "pair": 4,
+      "variant": "candidate"
+    },
+    {
+      "samples": [
+        "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1",
+        "MAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0",
+        "MAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0",
+        "MAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0",
+        "MAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1"
+      ],
+      "kind": "contract",
+      "exit": 0,
+      "pair": 4,
+      "variant": "candidate"
+    },
+    {
+      "samples": [
+        "0,0,77.165500000",
+        "0,1,82.823600000",
+        "0,2,77.949500000",
+        "0,3,71.887700000",
+        "0,4,76.261900000",
+        "1,0,71.259800000",
+        "1,1,72.019600000",
+        "1,2,79.410800000",
+        "1,3,74.128100000",
+        "1,4,76.106300000",
+        "2,0,74.316000000",
+        "2,1,71.505900000",
+        "2,2,73.629600000",
+        "2,3,71.475600000",
+        "2,4,71.030000000",
+        "3,0,74.898200000",
+        "3,1,76.702000000",
+        "3,2,73.444000000",
+        "3,3,73.288500000",
+        "3,4,71.738000000",
+        "4,0,0.047500000",
+        "4,1,0.047400000",
+        "4,2,0.047400000",
+        "4,3,0.047400000",
+        "4,4,0.047400000",
+        "5,0,1.732700000",
+        "5,1,1.713200000",
+        "5,2,1.918000000",
+        "5,3,1.718900000",
+        "5,4,1.737900000"
+      ],
+      "kind": "bench",
+      "exit": 0,
+      "pair": 4,
+      "variant": "baseline"
+    },
+    {
+      "samples": [
+        "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1",
+        "MAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0",
+        "MAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0",
+        "MAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0",
+        "MAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1"
+      ],
+      "kind": "contract",
+      "exit": 0,
+      "pair": 4,
+      "variant": "baseline"
+    },
+    {
+      "samples": [
+        "0,0,76.458700000",
+        "0,1,71.303200000",
+        "0,2,76.175900000",
+        "0,3,75.644400000",
+        "0,4,76.630600000",
+        "1,0,73.138500000",
+        "1,1,84.354400000",
+        "1,2,79.841500000",
+        "1,3,70.798800000",
+        "1,4,117.208400000",
+        "2,0,84.768700000",
+        "2,1,83.383900000",
+        "2,2,79.455900000",
+        "2,3,74.767000000",
+        "2,4,71.558800000",
+        "3,0,76.768300000",
+        "3,1,75.813900000",
+        "3,2,72.964300000",
+        "3,3,83.478700000",
+        "3,4,75.737800000",
+        "4,0,0.047600000",
+        "4,1,0.047500000",
+        "4,2,0.047400000",
+        "4,3,0.047300000",
+        "4,4,0.047400000",
+        "5,0,1.792000000",
+        "5,1,1.823100000",
+        "5,2,1.788500000",
+        "5,3,1.790700000",
+        "5,4,1.793500000"
+      ],
+      "kind": "bench",
+      "exit": 0,
+      "pair": 5,
+      "variant": "baseline"
+    },
+    {
+      "samples": [
+        "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1",
+        "MAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0",
+        "MAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0",
+        "MAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0",
+        "MAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1"
+      ],
+      "kind": "contract",
+      "exit": 0,
+      "pair": 5,
+      "variant": "baseline"
+    },
+    {
+      "samples": [
+        "0,0,66.049000000",
+        "0,1,65.444700000",
+        "0,2,71.360500000",
+        "0,3,68.811800000",
+        "0,4,69.617500000",
+        "1,0,67.906400000",
+        "1,1,70.818700000",
+        "1,2,68.751500000",
+        "1,3,65.903600000",
+        "1,4,78.734800000",
+        "2,0,75.126200000",
+        "2,1,67.205000000",
+        "2,2,71.546600000",
+        "2,3,68.747000000",
+        "2,4,71.713700000",
+        "3,0,67.395300000",
+        "3,1,71.643400000",
+        "3,2,65.941400000",
+        "3,3,66.521300000",
+        "3,4,72.299500000",
+        "4,0,0.054500000",
+        "4,1,0.054500000",
+        "4,2,0.147000000",
+        "4,3,0.054300000",
+        "4,4,0.054400000",
+        "5,0,2.344400000",
+        "5,1,2.414900000",
+        "5,2,2.409500000",
+        "5,3,3.350100000",
+        "5,4,3.343200000"
+      ],
+      "kind": "bench",
+      "exit": 0,
+      "pair": 5,
+      "variant": "candidate"
+    },
+    {
+      "samples": [
+        "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1",
+        "MAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0",
+        "MAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0",
+        "MAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0",
+        "MAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1"
+      ],
+      "kind": "contract",
+      "exit": 0,
+      "pair": 5,
+      "variant": "candidate"
+    }
+  ],
+  "identities": {
+    "baseline-contract.exe": "7fa3de7380d72b4840b983a4910061e00df81c6ceaa13756bb76124297455b6e",
+    "baseline.c": "973575be078e0d6fc18c878b360c1c7b974c85b2655d80dd5da9019e0fe63cbf",
+    "baseline.exe": "e022dd92f417c8b5643ee3035700bffd1263c776e45339124afcc4bada20304b",
+    "bench.c": "78d7cb1591854d1d4d803319eee46634457ca052b4a7574019c82e11046a9151",
+    "candidate-contract.exe": "75604800c3ac4d3859d9311b75a8e40f5ef88c6cd39afcdddf685491f8037d72",
+    "candidate.c": "20f9f5f280de8f9a0962aea85c706fa3c5514f77c6180a4945d8c45ce7d8b66a",
+    "candidate.exe": "506ff9eb66b152f38f79165afed2a269739d8752e6c87c66407d8b7eeb857165",
+    "contract.c": "bbd2e980cd3d7ad57f58fea76ec7deafeeb1b7f00dc58cf2e88479a267516d34"
+  },
+  "summary": [
+    {
+      "scenario": 0,
+      "paired_medians": [
+        {
+          "baseline": 75.3122,
+          "candidate": 66.0617
+        },
+        {
+          "baseline": 79.1789,
+          "candidate": 71.5248
+        },
+        {
+          "baseline": 73.6436,
+          "candidate": 66.9885
+        },
+        {
+          "baseline": 77.1655,
+          "candidate": 67.3781
+        },
+        {
+          "baseline": 76.1759,
+          "candidate": 68.8118
+        }
+      ],
+      "baseline": {
+        "median_ms": 76.1759,
+        "min_ms": 71.0014,
+        "max_ms": 93.8938,
+        "samples": 25
+      },
+      "candidate": {
+        "median_ms": 68.8118,
+        "min_ms": 65.326,
+        "max_ms": 85.6756,
+        "samples": 25
+      }
+    },
+    {
+      "scenario": 1,
+      "paired_medians": [
+        {
+          "baseline": 73.1727,
+          "candidate": 68.2648
+        },
+        {
+          "baseline": 80.7395,
+          "candidate": 73.0865
+        },
+        {
+          "baseline": 72.9416,
+          "candidate": 70.3094
+        },
+        {
+          "baseline": 74.1281,
+          "candidate": 68.4524
+        },
+        {
+          "baseline": 79.8415,
+          "candidate": 68.7515
+        }
+      ],
+      "baseline": {
+        "median_ms": 74.1281,
+        "min_ms": 70.7988,
+        "max_ms": 117.2084,
+        "samples": 25
+      },
+      "candidate": {
+        "median_ms": 68.7515,
+        "min_ms": 65.4335,
+        "max_ms": 79.6374,
+        "samples": 25
+      }
+    },
+    {
+      "scenario": 2,
+      "paired_medians": [
+        {
+          "baseline": 74.3569,
+          "candidate": 66.5753
+        },
+        {
+          "baseline": 71.8343,
+          "candidate": 69.7606
+        },
+        {
+          "baseline": 72.4987,
+          "candidate": 69.5305
+        },
+        {
+          "baseline": 71.5059,
+          "candidate": 71.2225
+        },
+        {
+          "baseline": 79.4559,
+          "candidate": 71.5466
+        }
+      ],
+      "baseline": {
+        "median_ms": 73.3498,
+        "min_ms": 70.6143,
+        "max_ms": 84.7687,
+        "samples": 25
+      },
+      "candidate": {
+        "median_ms": 68.9659,
+        "min_ms": 65.1747,
+        "max_ms": 91.7501,
+        "samples": 25
+      }
+    },
+    {
+      "scenario": 3,
+      "paired_medians": [
+        {
+          "baseline": 74.7174,
+          "candidate": 65.7231
+        },
+        {
+          "baseline": 76.3166,
+          "candidate": 67.0294
+        },
+        {
+          "baseline": 74.7721,
+          "candidate": 69.4032
+        },
+        {
+          "baseline": 73.444,
+          "candidate": 66.2952
+        },
+        {
+          "baseline": 75.8139,
+          "candidate": 67.3953
+        }
+      ],
+      "baseline": {
+        "median_ms": 74.8982,
+        "min_ms": 70.1437,
+        "max_ms": 89.5229,
+        "samples": 25
+      },
+      "candidate": {
+        "median_ms": 67.3953,
+        "min_ms": 65.2372,
+        "max_ms": 72.2995,
+        "samples": 25
+      }
+    },
+    {
+      "scenario": 4,
+      "paired_medians": [
+        {
+          "baseline": 0.0474,
+          "candidate": 0.0546
+        },
+        {
+          "baseline": 0.0473,
+          "candidate": 0.0545
+        },
+        {
+          "baseline": 0.0473,
+          "candidate": 0.0544
+        },
+        {
+          "baseline": 0.0474,
+          "candidate": 0.0544
+        },
+        {
+          "baseline": 0.0474,
+          "candidate": 0.0545
+        }
+      ],
+      "baseline": {
+        "median_ms": 0.0474,
+        "min_ms": 0.0472,
+        "max_ms": 0.0476,
+        "samples": 25
+      },
+      "candidate": {
+        "median_ms": 0.0545,
+        "min_ms": 0.0543,
+        "max_ms": 0.147,
+        "samples": 25
+      }
+    },
+    {
+      "scenario": 5,
+      "paired_medians": [
+        {
+          "baseline": 1.7201,
+          "candidate": 2.4831
+        },
+        {
+          "baseline": 1.7191,
+          "candidate": 2.4847
+        },
+        {
+          "baseline": 1.7196,
+          "candidate": 2.4249
+        },
+        {
+          "baseline": 1.7327,
+          "candidate": 2.43
+        },
+        {
+          "baseline": 1.792,
+          "candidate": 2.4149
+        }
+      ],
+      "baseline": {
+        "median_ms": 1.7205,
+        "min_ms": 1.7132,
+        "max_ms": 1.918,
+        "samples": 25
+      },
+      "candidate": {
+        "median_ms": 2.428,
+        "min_ms": 2.3345,
+        "max_ms": 3.3501,
+        "samples": 25
+      }
+    }
+  ]
+}
