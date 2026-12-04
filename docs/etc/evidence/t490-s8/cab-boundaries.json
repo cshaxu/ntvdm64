@@ -1,0 +1,549 @@
+[
+  {
+    "bytes": 930304,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 49,
+        "compression": 1,
+        "offset": 358
+      }
+    ],
+    "cab": "MINI.CAB",
+    "index": 0,
+    "continuedFiles": 1
+  },
+  {
+    "bytes": 1045152,
+    "targets": [
+      {
+        "name": "MOUSE.DRV",
+        "folder": 1,
+        "size": 10672,
+        "offset": 255456
+      }
+    ],
+    "folders": [
+      {
+        "blocks": 27,
+        "compression": 1,
+        "offset": 705
+      },
+      {
+        "blocks": 31,
+        "compression": 1,
+        "offset": 504617
+      }
+    ],
+    "cab": "MINI1.CAB",
+    "index": 1,
+    "continuedFiles": 1
+  },
+  {
+    "bytes": 412160,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 23,
+        "compression": 1,
+        "offset": 288
+      }
+    ],
+    "cab": "PRECOPY1.CAB",
+    "index": 0,
+    "continuedFiles": 1
+  },
+  {
+    "bytes": 1402829,
+    "targets": [
+      {
+        "name": "layout.inf",
+        "folder": 1,
+        "size": 54567,
+        "offset": 4406382
+      }
+    ],
+    "folders": [
+      {
+        "blocks": 2,
+        "compression": 1,
+        "offset": 4073
+      },
+      {
+        "blocks": 137,
+        "compression": 1,
+        "offset": 19910
+      }
+    ],
+    "cab": "PRECOPY2.CAB",
+    "index": 1,
+    "continuedFiles": 1
+  },
+  {
+    "bytes": 628224,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 39,
+        "compression": 1,
+        "offset": 790
+      }
+    ],
+    "cab": "WIN95_03.CAB",
+    "index": 2,
+    "continuedFiles": 1
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 8,
+        "compression": 1,
+        "offset": 3515
+      },
+      {
+        "blocks": 147,
+        "compression": 1,
+        "offset": 113238
+      }
+    ],
+    "cab": "WIN95_04.CAB",
+    "index": 3,
+    "continuedFiles": 3
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 2,
+        "compression": 1,
+        "offset": 1707
+      },
+      {
+        "blocks": 113,
+        "compression": 1,
+        "offset": 9506
+      }
+    ],
+    "cab": "WIN95_05.CAB",
+    "index": 4,
+    "continuedFiles": 4
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 3,
+        "compression": 1,
+        "offset": 3687
+      },
+      {
+        "blocks": 152,
+        "compression": 1,
+        "offset": 19602
+      }
+    ],
+    "cab": "WIN95_06.CAB",
+    "index": 5,
+    "continuedFiles": 3
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 4,
+        "compression": 1,
+        "offset": 3728
+      },
+      {
+        "blocks": 167,
+        "compression": 1,
+        "offset": 39768
+      }
+    ],
+    "cab": "WIN95_07.CAB",
+    "index": 6,
+    "continuedFiles": 2
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 10,
+        "compression": 1,
+        "offset": 1904
+      },
+      {
+        "blocks": 122,
+        "compression": 1,
+        "offset": 182360
+      }
+    ],
+    "cab": "WIN95_08.CAB",
+    "index": 7,
+    "continuedFiles": 2
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 3,
+        "compression": 1,
+        "offset": 4205
+      },
+      {
+        "blocks": 171,
+        "compression": 1,
+        "offset": 32050
+      }
+    ],
+    "cab": "WIN95_09.CAB",
+    "index": 8,
+    "continuedFiles": 3
+  },
+  {
+    "bytes": 2048000,
+    "targets": [
+      {
+        "name": "mouse.drv",
+        "folder": 1,
+        "size": 7696,
+        "offset": 1435199
+      }
+    ],
+    "folders": [
+      {
+        "blocks": 2,
+        "compression": 1,
+        "offset": 3225
+      },
+      {
+        "blocks": 142,
+        "compression": 1,
+        "offset": 12540
+      }
+    ],
+    "cab": "WIN95_10.CAB",
+    "index": 9,
+    "continuedFiles": 3
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 3,
+        "compression": 1,
+        "offset": 7598
+      },
+      {
+        "blocks": 200,
+        "compression": 1,
+        "offset": 19043
+      }
+    ],
+    "cab": "WIN95_11.CAB",
+    "index": 10,
+    "continuedFiles": 4
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 3,
+        "compression": 1,
+        "offset": 2521
+      },
+      {
+        "blocks": 138,
+        "compression": 1,
+        "offset": 24929
+      }
+    ],
+    "cab": "WIN95_12.CAB",
+    "index": 11,
+    "continuedFiles": 5
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 5,
+        "compression": 1,
+        "offset": 4714
+      },
+      {
+        "blocks": 141,
+        "compression": 1,
+        "offset": 46757
+      }
+    ],
+    "cab": "WIN95_13.CAB",
+    "index": 12,
+    "continuedFiles": 4
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 2,
+        "compression": 1,
+        "offset": 1826
+      },
+      {
+        "blocks": 117,
+        "compression": 1,
+        "offset": 11865
+      }
+    ],
+    "cab": "WIN95_14.CAB",
+    "index": 13,
+    "continuedFiles": 3
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 11,
+        "compression": 1,
+        "offset": 2053
+      },
+      {
+        "blocks": 174,
+        "compression": 1,
+        "offset": 307470
+      }
+    ],
+    "cab": "WIN95_15.CAB",
+    "index": 14,
+    "continuedFiles": 2
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 15,
+        "compression": 1,
+        "offset": 632
+      },
+      {
+        "blocks": 162,
+        "compression": 1,
+        "offset": 64283
+      }
+    ],
+    "cab": "WIN95_16.CAB",
+    "index": 15,
+    "continuedFiles": 2
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 6,
+        "compression": 1,
+        "offset": 453
+      },
+      {
+        "blocks": 120,
+        "compression": 1,
+        "offset": 61506
+      }
+    ],
+    "cab": "WIN95_17.CAB",
+    "index": 16,
+    "continuedFiles": 2
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 113,
+        "compression": 1,
+        "offset": 103
+      }
+    ],
+    "cab": "WIN95_18.CAB",
+    "index": 17,
+    "continuedFiles": 1
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 117,
+        "compression": 1,
+        "offset": 138
+      },
+      {
+        "blocks": 8,
+        "compression": 1,
+        "offset": 1902967
+      }
+    ],
+    "cab": "WIN95_19.CAB",
+    "index": 18,
+    "continuedFiles": 2
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 120,
+        "compression": 1,
+        "offset": 103
+      }
+    ],
+    "cab": "WIN95_20.CAB",
+    "index": 19,
+    "continuedFiles": 1
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 98,
+        "compression": 1,
+        "offset": 139
+      },
+      {
+        "blocks": 25,
+        "compression": 1,
+        "offset": 1561759
+      }
+    ],
+    "cab": "WIN95_21.CAB",
+    "index": 20,
+    "continuedFiles": 2
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 49,
+        "compression": 1,
+        "offset": 139
+      },
+      {
+        "blocks": 55,
+        "compression": 1,
+        "offset": 935923
+      }
+    ],
+    "cab": "WIN95_22.CAB",
+    "index": 21,
+    "continuedFiles": 2
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 24,
+        "compression": 1,
+        "offset": 2426
+      },
+      {
+        "blocks": 90,
+        "compression": 1,
+        "offset": 451960
+      }
+    ],
+    "cab": "WIN95_23.CAB",
+    "index": 22,
+    "continuedFiles": 2
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 2,
+        "compression": 1,
+        "offset": 1790
+      },
+      {
+        "blocks": 96,
+        "compression": 1,
+        "offset": 16296
+      }
+    ],
+    "cab": "WIN95_24.CAB",
+    "index": 23,
+    "continuedFiles": 2
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 5,
+        "compression": 1,
+        "offset": 1215
+      },
+      {
+        "blocks": 79,
+        "compression": 1,
+        "offset": 92496
+      }
+    ],
+    "cab": "WIN95_25.CAB",
+    "index": 24,
+    "continuedFiles": 3
+  },
+  {
+    "bytes": 2048000,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 10,
+        "compression": 1,
+        "offset": 1887
+      },
+      {
+        "blocks": 320,
+        "compression": 1,
+        "offset": 245928
+      }
+    ],
+    "cab": "WIN95_26.CAB",
+    "index": 25,
+    "continuedFiles": 5
+  },
+  {
+    "bytes": 1459451,
+    "targets": [],
+    "folders": [
+      {
+        "blocks": 2,
+        "compression": 1,
+        "offset": 1480
+      },
+      {
+        "blocks": 149,
+        "compression": 1,
+        "offset": 21422
+      }
+    ],
+    "cab": "WIN95_27.CAB",
+    "index": 26,
+    "continuedFiles": 3
+  }
+]

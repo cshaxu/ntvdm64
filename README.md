@@ -89,7 +89,7 @@ CMD toolkits provide reversible preparation workflows:
 | --- | --- |
 | [win101-setup](tools/win101-setup) | Prepare Windows 1.01 installation media and launch profiles. |
 | [win31-setup](tools/win31-setup) | Prepare Windows 3.1 media, run the original installer, and generate installed launch profiles. |
-| [win95-launch](tools/win95-launch) | Prepare a supported **existing** Windows 95 installation for launch. |
+| [win95-setup](tools/win95-setup) | Prepare Windows 95 media copies, complete setup, or configure an existing installation for launch. |
 
 Start with the toolkit's instructions and `APPLY.CMD`; keep the original media
 intact. Installation paths in the screenshots are local test copies, not

@@ -24,7 +24,7 @@ exist. Read the script before reuse. Its helper scripts and native observers
 are expected in O:/assets/win95-launch-investigation-20261129; its guest witness
 and WAV are expected in the build directories named in that script. Source and
 built-input identities must match before using existing binaries. The compact
-launcher in the research tree was verified identical to tools/win95-launch/WIN.CMD.
+launcher in the research tree was verified identical to tools/win95-setup/WIN.CMD.
 
 The successful invocation uses verify-audio-frequency.ps1 with PackageRoot
 build/win95-softpc-delivery/runtime, InstallSource O:/tmp/q94, Observer

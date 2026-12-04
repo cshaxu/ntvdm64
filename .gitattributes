@@ -3,7 +3,7 @@
 # CMD label scanning requires CRLF for the guest launch packages.
 tools/win30-setup/*.CMD text eol=crlf
 tools/win31-setup/*.CMD text eol=crlf
-tools/win95-launch/*.CMD text eol=crlf
+tools/win95-setup/*.CMD text eol=crlf
 tools/win101-setup/APPLY.CMD text eol=crlf
 tools/reapply-win95-test-launch.cmd text eol=crlf
 

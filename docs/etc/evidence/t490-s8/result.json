@@ -1,0 +1,321 @@
+{
+  "task": "M0 T490 S8 P1",
+  "baseline": "fd2a5fb84",
+  "neighbor": "d89692b1f",
+  "imports": [
+    {
+      "source": "tools/win95-setup/APPLY.CMD",
+      "sourceSha256": "D0133012D849E30219EB0887D1DAD6F2D945763A2338D01C41EB00AE92CC5016",
+      "targetSha256": "32113AA317DC30BE2984CDDECF579F493D1F92D974C36B6DF1EC72B770365227",
+      "target": "tools/win95-setup/APPLY.CMD"
+    },
+    {
+      "source": "tools/win95-setup/UNAPPLY.CMD",
+      "sourceSha256": "DEBD383B98499F49A8217B593272B6B34E7D007C423B014CC78095886490329C",
+      "targetSha256": "16BDBA12D8FEE8CFB931890AA19A4E77DAE889059D036B78A2B827B5782EBADA",
+      "target": "tools/win95-setup/UNAPPLY.CMD"
+    },
+    {
+      "source": "tools/win95-setup/PREPARE-CABS.CMD",
+      "sourceSha256": "D5D1158BB428C6CF416AA6AB223665266DD6EC1D176AB49C019841B8CE74FA14",
+      "targetSha256": "91A0B14D9BAD934615B40D7D048502F92062BC56014E94E6E0CE7F4FCBDBFB80",
+      "target": "tools/win95-setup/PREPARE-CABS.CMD"
+    },
+    {
+      "source": "tools/win95-setup/SETUP.CMD",
+      "sourceSha256": "A15A4A9E3789336D6CC0C1D32DFFA863C7086F5B59CD1950F918BEC5B4822A0A",
+      "targetSha256": "D751FDA44F5DE83308CB6BF1F5DD84E23A31CF67E0DEF358F84B2799F7F1D9CD",
+      "target": "tools/win95-setup/SETUP.CMD"
+    },
+    {
+      "source": "tools/win95-setup/PACKAGE.CMD",
+      "sourceSha256": "775B5A88B8A98CCA7437FC29F70BB3166BF89311D255BBF2B2E673AD9D9D5ADF",
+      "targetSha256": "D352FE42481A38E85D62A4118A5662E81A5C807661B1F6B1D98F8380A89AE066",
+      "target": "tools/win95-setup/PACKAGE.CMD"
+    },
+    {
+      "source": "tools/win95-setup/README.md",
+      "sourceSha256": "71268C9258511D615054672EFFCD4838E90AC8ED8103A4DD65BA79F13CC53E4B",
+      "targetSha256": "370ABE77D570925ACDB3C84B258783F2DF9AACDECF4C043B481233B7AF63E570",
+      "target": "tools/win95-setup/README.md"
+    },
+    {
+      "source": "tools/win95-launch/APPLY.CMD",
+      "sourceSha256": "3D29FC7F3CA77E447C85CF84A5807B37F93B2E1555E892E536C28BF59DCBC310",
+      "targetSha256": "3D29FC7F3CA77E447C85CF84A5807B37F93B2E1555E892E536C28BF59DCBC310",
+      "target": "tools/win95-setup/INSTALL.CMD"
+    },
+    {
+      "source": "tools/win95-launch/UNAPPLY.CMD",
+      "sourceSha256": "8800792A0FA04A1072C826F38B8D80FF5CA71E1DAB8303C0A8E47FB4BA9F2432",
+      "targetSha256": "8800792A0FA04A1072C826F38B8D80FF5CA71E1DAB8303C0A8E47FB4BA9F2432",
+      "target": "tools/win95-setup/REMOVE.CMD"
+    },
+    {
+      "source": "tools/win95-launch/WIN.CMD",
+      "sourceSha256": "C240C49217A5FCA5A05D0CB3C5CF668C839496BA7660B791B41B3B7950056FFD",
+      "targetSha256": "C240C49217A5FCA5A05D0CB3C5CF668C839496BA7660B791B41B3B7950056FFD",
+      "target": "tools/win95-setup/WIN.CMD"
+    }
+  ],
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "hostComponentsChanged": 0,
+  "guestChanged": false,
+  "fullRun": false,
+  "fullReason": "Addon/tool-only scope; no host changes",
+  "archive": {
+    "publishedSha256": "EFE2D2CD2D620F16E199A3FA1F217A0A66A2EF677980E3C8825456CEDE39BE33",
+    "published": "O:/WINNT/packages/win95-setup.zip",
+    "path": "assets/release/win95-setup.zip",
+    "sha256": "EFE2D2CD2D620F16E199A3FA1F217A0A66A2EF677980E3C8825456CEDE39BE33"
+  },
+  "verification": {
+    "media": {
+      "unrelatedPatchPreserved": true,
+      "badCurrentRejected": true,
+      "files": 45,
+      "badBackupRejected": true,
+      "unchangedCabinets": 26,
+      "changedNames": [
+        "MINI1.CAB",
+        "WIN95_10.CAB",
+        "PRECOPY2.CAB"
+      ],
+      "passed": true,
+      "cabinets": 3,
+      "sourceUnchanged": true
+    },
+    "package": {
+      "passed": true,
+      "scope": "Complete manifest, current released payload identity, self-contained scripts and CMD line endings",
+      "members": 24
+    },
+    "completion": {
+      "stage": "O:\\tmp\\s8-cf6e5a2e",
+      "scope": "Script-only completion fixture with source F and target D; no guest installation",
+      "passed": true
+    },
+    "initialization": {
+      "scope": "Actual first-stage tree, package deployment and profile generation; run16 is a test shim, no guest execution",
+      "originals": {
+        "SYSTEM/VMM32.VXD": "42EDA761B8CC3BC1FB89E56B0ACC4335D624A0BB4046D64026DFBD42FC40D8EC",
+        "SYSTEM/KRNL386.EXE": "8DC06DD276B72A5C69558C649CFEB342398A4B05966D45BBB5CA33D1B8BE8A73",
+        "WININIT.EXE": "2BCDD1F8D53383AAC4302EACB4B50A30E41288708B82C6C2A4D5F7A514ED9602",
+        "WIN.COM": "56423F6C7328B3B587E400C4AB57E8FAC1C6A943563D96E04F9886A9D6D0CFCD"
+      },
+      "passed": true,
+      "stage": "O:\\tmp\\s8-0bba8eb3"
+    },
+    "buildExit": 0,
+    "selector": "6 cases passed",
+    "installRemove": "safety2.log: WIN95_LAUNCH_COMMAND_SAFETY_OK",
+    "profiles": "profiles3.log and profiles-mapped2.log: PASS",
+    "setupProfile": {
+      "stage": "O:\\tmp\\s8-45b032f6",
+      "passed": true,
+      "scope": "Real PIF generation on guest F; explicit scan option and mismatched-source refusal; no guest execution"
+    }
+  },
+  "limits": [
+    "Prior S5 real installation evidence is inherited, not a fresh S8 full guest installation",
+    "No arbitrary Win95 media/BIOS reboot/normal guest shutdown claim",
+    "Other session Win31 performance documents excluded"
+  ],
+  "deliveryState": "S8 complete: final addon build, dual publication, targeted tests; committed and pushed by containing delivery",
+  "priorCandidate": {
+    "media": {
+      "passed": true,
+      "badBackupRejected": true,
+      "unrelatedPatchPreserved": true,
+      "sourceUnchanged": true,
+      "cabinets": 29,
+      "files": 45
+    },
+    "deliveryState": "Integrated candidate published and targeted-tested; not committed or closed; minimum CAB replacement audit pending",
+    "archive": {
+      "publishedSha256": "EFE2D2CD2D620F16E199A3FA1F217A0A66A2EF677980E3C8825456CEDE39BE33",
+      "published": "O:/WINNT/packages/win95-setup.zip",
+      "path": "assets/release/win95-setup.zip",
+      "sha256": "EFE2D2CD2D620F16E199A3FA1F217A0A66A2EF677980E3C8825456CEDE39BE33"
+    }
+  },
+  "finalCab": {
+    "prior19AddonsUnchanged": true,
+    "sourceSha256": "B615DF5B3428CF946F7BA72D13A0213D7D6732E4F436740041AE6D99E473BE10",
+    "remainingLimits": [
+      "No fixed floppy capacity guarantee",
+      "Continued replacement members and single-folder through-CAB refused",
+      "Original replaced compressed bytes retained unreferenced"
+    ],
+    "logs": "build/t490-s8/final-targeted.log and final-addon.log",
+    "generic": {
+      "scope": "Generic pack/repack/replace, multiple local replacements, exact identity no-op, spanning refusal, continuation extraction and CLI refusal",
+      "passed": true,
+      "toolSha256": "45B9F7F547740386F7EB0052E76D8F2120B885CC21B42BACE7BC22454FEA59E4",
+      "cabinets": 9
+    },
+    "publication": {
+      "source": "assets/release/CAB.EXE",
+      "destination": "O:\\WINNT\\SYSTEM32\\CAB.EXE",
+      "sha256": "45B9F7F547740386F7EB0052E76D8F2120B885CC21B42BACE7BC22454FEA59E4"
+    },
+    "memberCount": 1968,
+    "buildExit": 0,
+    "targetedExit": 0,
+    "cabinets": [
+      {
+        "changed": false,
+        "name": "MINI.CAB",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": true,
+        "name": "mini1.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "WIN95_03.CAB",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_04.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_05.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_06.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_07.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_08.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_09.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": true,
+        "name": "win95_10.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_11.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_12.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_13.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_14.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_15.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_16.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_17.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_18.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_19.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_20.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_21.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_22.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_23.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_24.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_25.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_26.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "win95_27.cab",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": false,
+        "name": "PRECOPY1.CAB",
+        "originalCompressedBytesPreserved": true
+      },
+      {
+        "changed": true,
+        "name": "PRECOPY2.CAB",
+        "originalCompressedBytesPreserved": true
+      }
+    ]
+  },
+  "governance": {
+    "diffCheck": 0,
+    "documentation": 0,
+    "relativeLinks": 0
+  }
+}

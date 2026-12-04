@@ -170,9 +170,9 @@ build receipt and all assembly input hashes before staging. A changed
 image publishes as a candidate until runtime evidence qualifies it. The
 add-on manifest is separate from the host release manifest.
 
-Follow the [Win95 launch instructions](../../../../tools/win95-launch/README.md)
+Follow the [Win95 launch instructions](../../../../tools/win95-setup/README.md)
 to apply the released driver to a recoverable Win95 copy with
-`tools/win95-launch/APPLY.CMD`. The installed `PATCH\WIN.CMD` uses the artwork
+`tools/win95-setup/INSTALL.CMD`. The installed `PATCH\WIN.CMD` uses the artwork
 when `PATCH\LOGO.SYS` exists and launches without artwork when that file is
 absent. The apply and unapply tools own installation and restoration.
 

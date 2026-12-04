@@ -48,7 +48,7 @@ foreach($dos in 0){foreach($multitask in 0){
    $pattern='(?im)^device='+[regex]::Escape("$dest\PATCH\$file")+'\s*$'
    if([regex]::IsMatch($ini,$pattern) -ne [bool]($file -eq 'INSIGNIA.386' -or $multitask)){throw "Unexpected enabled driver: $file"}
   }
-  Copy-Item -LiteralPath 'O:/assets/ntvdm64-win95-sound-research/tools/win95-launch/WIN.CMD' -Destination "$dest/PATCH/WIN.CMD"
+  Copy-Item -LiteralPath 'O:/assets/ntvdm64-win95-sound-research/tools/win95-setup/WIN.CMD' -Destination "$dest/PATCH/WIN.CMD"
   $candidatePath=$env:PATH
   try {
    $env:PATH="$task/selector;$candidatePath"

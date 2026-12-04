@@ -1,12 +1,19 @@
-param([Parameter(Mandatory)][string]$BuildRoot,[string]$AddonRoot)
+param([Parameter(Mandatory)][string]$BuildRoot,[string]$AddonRoot,[string]$GuestRoot)
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 if(!$AddonRoot){$AddonRoot=Join-Path $repo 'assets/release'}
 $root=[IO.Path]::GetFullPath((Join-Path $repo $BuildRoot))
 if(!$root.StartsWith((Join-Path $repo 'build')+'\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build fixture required'}
-$bin=Join-Path $root 'bin';$install=Join-Path $root 'W';$patch=Join-Path $install 'PATCH'
+$bin=Join-Path $root 'bin'
+# PIF path fields are bounded; keep the fake installed tree on a short owned path.
+$install=Join-Path 'O:\tmp' ('w95p-'+[guid]::NewGuid().ToString('N').Substring(0,8))
+if(Test-Path -LiteralPath $install){throw 'Installation fixture must be new'}
+$patch=Join-Path $install 'PATCH'
 New-Item -ItemType Directory -Path $patch,$bin,(Join-Path $install 'SYSTEM'),(Join-Path $install 'Start Menu')|Out-Null
-Copy-Item "$repo/tools/win95-launch/WIN.CMD" "$patch/WIN.CMD"
+$install|Set-Content "$root/installation.txt"
+$guest=if($GuestRoot){$GuestRoot}else{$install}
+if($GuestRoot){[IO.File]::WriteAllText("$patch/ROOT.DOS",$GuestRoot+"`r`n")}
+Copy-Item "$repo/tools/win95-setup/WIN.CMD" "$patch/WIN.CMD"
 Copy-Item "$repo/tools/common/drvcfg.cmd" "$patch/DRVCFG.CMD"
 foreach($n in 'PIF.EXE','INI.EXE','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386','KRNLEXEC.SYS','compat95.sys'){Copy-Item "$AddonRoot/$n" "$patch/$n"}
 [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`necho %*>>`"$root/launched.txt`"`r`nexit /b 0`r`n")
@@ -39,20 +46,19 @@ try {
   Invoke-CmdFile "$dest/WIN.CMD" $inputText
   $text=(& "$patch/PIF.EXE" show "$dest/WIN.PIF"|Out-String)
   if($LASTEXITCODE){throw 'Invalid PIF'}
-  foreach($v in @("PROGRAM=$install\WIN.COM","DIRECTORY=$install","ARGUMENTS=","CONFIG=$install\PATCH\CONFIG.NT","AUTOEXEC=$install\PATCH\AUTOEXEC.NT",'W386.FLAGS=0x00001003','NT31.FLAGS=0x00000001')){if(!$text.Contains($v)){throw "Missing PIF field $v"}}
+  foreach($v in @("PROGRAM=$guest\WIN.COM","DIRECTORY=$guest","ARGUMENTS=","CONFIG=$install\PATCH\CONFIG.NT","AUTOEXEC=$install\PATCH\AUTOEXEC.NT",'W386.FLAGS=0x00001003','NT31.FLAGS=0x00000001')){if(!$text.Contains($v)){throw "Missing PIF field $v"}}
   if(((Get-Content "$dest/CONFIG.NT" -Raw) -match '(?im)^dosonly\s*$') -ne ($dos -eq 1)){throw 'DOSONLY mismatch'}
   $auto=Get-Content "$dest/AUTOEXEC.NT" -Raw
   if($auto -match '(?im)^SET PROMPT='){throw 'Custom PROMPT cleared or replaced'}
   $config=Get-Content "$dest/CONFIG.NT" -Raw
-  $krnl=$config.IndexOf("device=$install\PATCH\KRNLEXEC.SYS")
-  if($krnl -lt 0 -or $krnl -gt $config.IndexOf("device=$install\PATCH\compat95.sys")){throw 'Missing or misordered KRNLEXEC driver'}
-  if($config -match '(?i)SETVER\.EXE'){throw 'Obsolete SETVER dependency'}
-  $provider=$config.IndexOf("device=$install\PATCH\compat95.sys")
+  $krnl=$config.IndexOf("device=$guest\PATCH\KRNLEXEC.SYS")
+  if($krnl -lt 0 -or $krnl -gt $config.IndexOf("device=$guest\PATCH\compat95.sys") -or $config -match '(?i)setver'){throw 'Missing or misordered KRNLEXEC, or stale SETVER'}
+  $provider=$config.IndexOf("device=$guest\PATCH\compat95.sys")
   if($provider -lt 0 -or $config -match '(?i)ioscmp95\.sys'){throw 'Expected unified COMPAT95 only'}
   $actual=[IO.File]::ReadAllText("$install/SYSTEM.INI")
   foreach($n in 'INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386'){
    $prefix=if($n -ne 'NTVDM64.386' -or $drivers){''}else{';'}
-   if(@([regex]::Matches($actual,[regex]::Escape($n))).Count -ne 1 -or ![regex]::IsMatch($actual,'(?m)^'+[regex]::Escape("${prefix}device=$install\PATCH\$n")+'\r?$')){throw "Duplicate/wrong driver state $n"}
+   if(@([regex]::Matches($actual,[regex]::Escape($n))).Count -ne 1 -or ![regex]::IsMatch($actual,'(?m)^'+[regex]::Escape("${prefix}device=$guest\PATCH\$n")+'\r?$')){throw "Duplicate/wrong driver state $n"}
   }
   $unrelated=[regex]::Replace($actual,'(?im)^;?device=.*(?:INSIGNIA|NTVDM64|rmmcmp95|ioscmp95|pdbcmp95)\.386\r?\n','')
   if($unrelated.Replace("`r`n","`n") -cne $ini.Replace("`r`n","`n")){throw 'Unrelated INI changed'}
@@ -72,7 +78,7 @@ try {
  Invoke-CmdFile "$dest/WIN.CMD" "1`r`n0`r`n"
  if((Get-Content "$root/fat-config.txt") -ne "$patch\FATADD.INI"){throw 'Wrong FATADD configuration environment'}
  if(!(Get-Content "$root/fat-path.txt").StartsWith("$patch\;",[StringComparison]::OrdinalIgnoreCase)){throw 'FATADD DLL directory missing from child PATH'}
- if((Get-Content "$dest/CONFIG.NT" -Raw) -notmatch [regex]::Escape("device=$patch\FATADD.SYS")){throw 'FATADD device missing'}
+ if((Get-Content "$dest/CONFIG.NT" -Raw) -notmatch [regex]::Escape("device=$guest\PATCH\FATADD.SYS")){throw 'FATADD device missing'}
  if($env:PATH -ne "$bin;$oldPath"){throw 'Launcher changed parent PATH'}
  # Valid choices preserve the selected child's exit status.
  [IO.File]::WriteAllText("$bin/run16.cmd","@echo off`r`nexit /b 37`r`n")
@@ -104,17 +110,17 @@ try {
  Move-Item "$install/WIN.COM" "$root/WIN.COM.saved"
  $failureIni=(Get-FileHash "$install/SYSTEM.INI").Hash
  [IO.File]::WriteAllText("$root/input.txt","$install`r`n")
- & cmd.exe /d /c "`"$repo/tools/win95-launch/APPLY.CMD`" < `"$root/input.txt`"" | Out-Null
+ & cmd.exe /d /c "`"$repo/tools/win95-setup/INSTALL.CMD`" < `"$root/input.txt`"" | Out-Null
  if($LASTEXITCODE -ne 2 -or (Get-FileHash "$install/SYSTEM.INI").Hash -ne $failureIni){throw 'Missing core preflight mutated installation'}
  Move-Item "$root/WIN.COM.saved" "$install/WIN.COM"
  foreach($f in $before.Keys){if((Get-FileHash $f).Hash -ne $before[$f]){throw 'Failed APPLY changed core or backup'}}
  [IO.File]::WriteAllText("$patch/MOUSE.REF",'mouse.drv')
  [IO.File]::WriteAllText("$patch/KEEP.TXT",'owner content')
  [IO.File]::WriteAllText("$patch/TEMP/KEEP.TXT",'nested owner')
- & "$patch/INI.EXE" "$install/SYSTEM.INI" "$root/mouse.ini" set boot mouse.drv "$patch\MOUSE.DRV"
+ & "$patch/INI.EXE" "$install/SYSTEM.INI" "$root/mouse.ini" set boot mouse.drv "$guest\PATCH\MOUSE.DRV"
  if($LASTEXITCODE){throw 'Cannot prepare installed mouse reference'}
  Move-Item "$root/mouse.ini" "$install/SYSTEM.INI" -Force
- Invoke-CmdFile "$repo/tools/win95-launch/UNAPPLY.CMD" "$install`r`n"
+ Invoke-CmdFile "$repo/tools/win95-setup/REMOVE.CMD" "$install`r`n"
  foreach($f in $before.Keys){if((Get-FileHash $f).Hash -ne $before[$f]){throw "Uninstall changed original or old backup: $f"}}
  if(([IO.File]::ReadAllText("$install/SYSTEM.INI")).Replace("`r`n","`n") -cne $ini.Replace("`r`n","`n")){throw 'Uninstall did not restore mouse selection'}
  foreach($name in 'INI.EXE','WIN.CMD','DRVCFG.CMD','MOUSE.REF','PIF.EXE','INSIGNIA.386','NTVDM64.386','CONFIG.NT','AUTOEXEC.NT','WIN.PIF'){
@@ -122,7 +128,7 @@ try {
  }
  if((Get-Content "$patch/KEEP.TXT" -Raw) -cne 'owner content' -or (Get-Content "$patch/TEMP/KEEP.TXT" -Raw) -cne 'nested owner'){throw 'Uninstall removed unrelated content'}
  [IO.File]::WriteAllText("$root/input.txt","$install`r`n")
- & cmd.exe /d /c "`"$repo/tools/win95-launch/UNAPPLY.CMD`" < `"$root/input.txt`"" | Out-Null
+ & cmd.exe /d /c "`"$repo/tools/win95-setup/REMOVE.CMD`" < `"$root/input.txt`"" | Out-Null
  if($LASTEXITCODE -ne 5){throw 'Missing uninstall metadata not rejected'}
  foreach($f in $before.Keys){if((Get-FileHash $f).Hash -ne $before[$f]){throw 'Repeated uninstall changed core'}}
  'PASS dynamic four-profile selection, repeated driver toggle, generated PIF/NT files, preserved INI/guest and failure without launch; run16 is a shim'

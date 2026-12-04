@@ -15,5 +15,5 @@ if exist "%TASK%\apply-input.txt" exit /b 2
 >"%TASK%\apply-input.txt" echo %DEST%
 if errorlevel 1 exit /b 1
 set "PATH=%PACKAGE%\SYSTEM32;%SystemRoot%\System32;%SystemRoot%"
-call "%~dp0..\win95-launch\APPLY.CMD" <"%TASK%\apply-input.txt"
+call "%~dp0..\win95-setup\INSTALL.CMD" <"%TASK%\apply-input.txt"
 exit /b %errorlevel%

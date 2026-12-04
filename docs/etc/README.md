@@ -3212,3 +3212,8 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T490 S6 generic CAB import](evidence/t490-s6/review.md).
 
 - [T490 S7 NTVDM64 cursor preservation delivery](evidence/t490-s7/review.md).
+
+- [T490 S8 unified Win95 Setup package](evidence/t490-s8/review.md).
+
+- [S7 final cursor-neutral repair](evidence/t490-s7/cursor-repair.md).
+- [S7 historical fallback](evidence/t490-s7/rollback.md).

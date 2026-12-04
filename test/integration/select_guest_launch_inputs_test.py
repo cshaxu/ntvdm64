@@ -17,7 +17,7 @@ def main():
     evidence = Path(tempfile.mkdtemp(prefix="select95-", dir=REPO / "build"))
     tools = evidence / "tools"
     release = evidence / "assets/release"
-    (tools / "win95-launch").mkdir(parents=True)
+    (tools / "win95-setup").mkdir(parents=True)
     (tools / "common").mkdir()
     (tools / "test").mkdir()
     release.mkdir(parents=True)
@@ -25,7 +25,7 @@ def main():
     shutil.copyfile(helper, tools / "test/prepare-test-inputs.cmd")
     (tools / "common/drvcfg.cmd").write_bytes(b"fixture driver config\r\n")
     # Stop at the launcher boundary; this test checks preparation, not Windows.
-    (tools / "win95-launch/WIN.CMD").write_bytes(b"@echo off\r\nexit /b 0\r\n")
+    (tools / "win95-setup/WIN.CMD").write_bytes(b"@echo off\r\nexit /b 0\r\n")
     for name in (*DRIVERS, "PIF.EXE", "INI.EXE", "KRNLEXEC.SYS"):
         (release / name).write_bytes(("published:" + name).encode("ascii"))
     rows = []

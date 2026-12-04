@@ -602,3 +602,13 @@ file. It must not rewrite VMM32, KRNL386 or RMM. Runtime external adapters
 remain separately owned; their existing qualified service hooks are unchanged.
 The obsolete private RMM provider with no current consumer is removed too.
 See [retirement and PROMPT diagnosis](../../evidence/win95-patcher-retirement.md).
+
+### Owner-directed Win95 Setup integration (2026-12-04)
+
+T490 S8 imports the neighboring d89692b1f Win95 Setup scripts. The single
+win95-setup package replaces win95-launch, including its installed-system
+workflow. Owner authorization covers independent MOUSE.DRV replacement in
+recoverable installation-media copies and matching CAB catalog metadata;
+original media and other guest executable instructions remain unchanged.
+Adjacent backups and hash-verified recovery are retained. See the
+[bounded integration](../../evidence/t490-s8/review.md).

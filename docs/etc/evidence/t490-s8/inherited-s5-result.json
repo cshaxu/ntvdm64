@@ -1,0 +1,665 @@
+{
+  "main": "a61b97077",
+  "relinks": [
+    {
+      "name": "FATADD.DLL",
+      "oldSha256": "d69d80adabfd12ad00d419dbcadc0eea5e15ac9344a75c42bfa3bb9ab71626e7",
+      "newSha256": "da11a3e2d7d94e49152e419c37a567aca3cf75a60fd26b9e70109715f8648f6a",
+      "oldBytes": 139776,
+      "newBytes": 139776,
+      "changedBytes": 4,
+      "onlyTimestamps": true,
+      "otherDifferences": []
+    },
+    {
+      "name": "GRP.EXE",
+      "oldSha256": "d3a8a2d521dd974dda6ce40d4890242fe954cf2a8ce4a3e8b87ba66b0caac292",
+      "newSha256": "a6daa91195dbc756a6e1bf789e6d49e574e3904ac0d737625b3566a4817d2644",
+      "oldBytes": 150016,
+      "newBytes": 150016,
+      "changedBytes": 4,
+      "onlyTimestamps": true,
+      "otherDifferences": []
+    },
+    {
+      "name": "HASH.EXE",
+      "oldSha256": "f7b4d07617dd8137ffbdb166087a45ca50a18e7ba7cf84731810939cce3786b9",
+      "newSha256": "086e2f8a2a28c48ea0a05901a1ac3c3304efe127581175ba6c2a61fad1713222",
+      "oldBytes": 136192,
+      "newBytes": 136192,
+      "changedBytes": 6,
+      "onlyTimestamps": true,
+      "otherDifferences": []
+    },
+    {
+      "name": "INI.EXE",
+      "oldSha256": "cd255d90ba8b8b9d016f4ca37636812420c1b110ac839cc16a3e514b7944b805",
+      "newSha256": "436ed04e79a07ec12af1fcd9597c56ee5bef7b952b11c29cc78a1f6a01ee0568",
+      "oldBytes": 147968,
+      "newBytes": 147968,
+      "changedBytes": 4,
+      "onlyTimestamps": true,
+      "otherDifferences": []
+    },
+    {
+      "name": "LNK.EXE",
+      "oldSha256": "12b676436f8b5adcd0a7cffa8b130f856dd63dee57f11d06b2469540550de651",
+      "newSha256": "343e7e4e363e4916bdf327ce40144803d669f6f3368b4cf3c23541caab77edd1",
+      "oldBytes": 155136,
+      "newBytes": 155136,
+      "changedBytes": 4,
+      "onlyTimestamps": true,
+      "otherDifferences": []
+    },
+    {
+      "name": "PIF.EXE",
+      "oldSha256": "31f2793179a96aa36ca8419ea9053b8df59a5c0aa47c77067e39771f3fdee13a",
+      "newSha256": "cf027e4f956b2aa9d3c9c862b40dda40f1e9cd968a2ca6318c527a2b2933a550",
+      "oldBytes": 151552,
+      "newBytes": 151552,
+      "changedBytes": 4,
+      "onlyTimestamps": true,
+      "otherDifferences": []
+    },
+    {
+      "name": "SZDD.EXE",
+      "oldSha256": "ee463e6c83388435b1ee04d085338a1788a0ed0ee38e8a92a896133a50c30027",
+      "newSha256": "1fb91b41041d3130e38e28f76a00a3759b51efebb891f98e4fa1d2bab1bb26c5",
+      "oldBytes": 137216,
+      "newBytes": 137216,
+      "changedBytes": 6,
+      "onlyTimestamps": true,
+      "otherDifferences": []
+    },
+    {
+      "name": "reg.exe",
+      "oldSha256": "9f9aa91dab049cca30abfb8f8610432662b3d8ad07f0bee17d28fed663de68f3",
+      "newSha256": "2cfc44fb17d36a9772c2bbb57a84b4273893655aa2877794588b2e24faa65f48",
+      "oldBytes": 171520,
+      "newBytes": 171520,
+      "changedBytes": 4,
+      "onlyTimestamps": true,
+      "otherDifferences": []
+    },
+    {
+      "name": "winpath.exe",
+      "oldSha256": "11c5438bdcc7a5e8cf0c3f8b763024b0d15ff90b8d406f00b3ce0d6473769f80",
+      "newSha256": "67a623c6ce5214257d268ce85dfd990fe6b4cc58c42bffa1c9a843ce0eb11674",
+      "oldBytes": 192000,
+      "newBytes": 192000,
+      "changedBytes": 4,
+      "onlyTimestamps": true,
+      "otherDifferences": []
+    }
+  ],
+  "fixtures": [
+    {
+      "passed": true,
+      "scope": "Generic non-Windows pack, continuation, list, extract, multiple replacements, unchanged members and CLI refusal",
+      "name": "fixture2",
+      "resultSha256": "96FFE2EC41E1B33B3CF6D3709B3B6B18AFA27123C85300A3BBAEDD4CC5F31029"
+    },
+    {
+      "passed": true,
+      "scope": "Generic non-Windows pack, continuation, list, extract, multiple replacements, unchanged members and CLI refusal",
+      "name": "published-cab",
+      "resultSha256": "01560868C601585123621B6C3674B5212E8C5D39481FCEC5C5B2E60D3195F459"
+    },
+    {
+      "passed": true,
+      "scope": "Native FDI extraction and every member identity; guest installation is separately required",
+      "name": "media1-verify",
+      "resultSha256": "BA51280CB6A096CDEDAF50A644063842F96DA38C64E75E5F087E43953DD0E1BC"
+    },
+    {
+      "passed": true,
+      "scope": null,
+      "name": "media-roundtrip1",
+      "resultSha256": "D1250A56FDA03DDB254E8C261A4D62C7EC6EDE6C41F6468FAF94865BA6E239B4"
+    },
+    {
+      "passed": true,
+      "scope": "Real PIF generation on guest F; explicit scan option and mismatched-source refusal; no guest execution",
+      "name": "profile3",
+      "resultSha256": "FDFB0C644948110FB28129E9C7FC4E509AF02F7FB77CEEE6F82DD04F63362F7F"
+    },
+    {
+      "passed": true,
+      "scope": "Actual first-stage tree, package deployment and profile generation; run16 is a test shim, no guest execution",
+      "name": "init2",
+      "resultSha256": "89BEC61D82F5194751D6392E47BBA2D5AC9AD9E3EB11239A6F353A52E25A2467"
+    },
+    {
+      "passed": true,
+      "scope": "Script-only completion fixture with source F and target D; no guest installation",
+      "name": "workflow8",
+      "resultSha256": "D6440AEB676072818D69C2B68C6E840922C1ADC0F8FEDE5EE482906D0FF27551"
+    }
+  ],
+  "limits": [
+    "Chinese upgrade media; C destination; explicit /IS; no SMC skip",
+    "No BIOS boot, normal guest shutdown, full writable FAT or arbitrary media claim",
+    "F source / D target is script fixture only",
+    "No O:/WINNT modifications or process interference"
+  ],
+  "cabSha256": "C195877B6D7C23C9AC104B5576C185A95256FD250556A88D86600BBA7CD716F4",
+  "baseline": "120ee70a5",
+  "hostCoreChanged": false,
+  "full": {
+    "reason": "Owner addon-only override; thirteen host components unchanged",
+    "run": false
+  },
+  "package": {
+    "bytes": 430929,
+    "path": "build/private-drives/cab-generic/win95-setup.zip",
+    "unchangedTestedPayload": true,
+    "sha256": "AAE5DA3DC9EF19EDC37CD1A3DA30A91972E09EF333F4B75D24157A1D8B008273",
+    "manifest": [
+      "C195877B6D7C23C9AC104B5576C185A95256FD250556A88D86600BBA7CD716F4|assets\\release\\CAB.EXE",
+      "086E2F8A2A28C48EA0A05901A1AC3C3304EFE127581175BA6C2A61FAD1713222|assets\\release\\HASH.EXE",
+      "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0|assets\\release\\MOUSE.DRV",
+      "CF027E4F956B2AA9D3C9C862B40DDA40F1E9CD968A2CA6318C527A2B2933A550|assets\\release\\PIF.EXE",
+      "436ED04E79A07EC12AF1FCD9597C56EE5BEF7B952B11C29CC78A1F6A01EE0568|assets\\release\\INI.EXE",
+      "1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9|assets\\release\\KRNLEXEC.SYS",
+      "2925CC0789E495B2BA62B6047E368D5502856A9BB69249948DA36F9EFCDA5048|assets\\release\\compat95.sys",
+      "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B|assets\\release\\INSIGNIA.386",
+      "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB|assets\\release\\NTVDM64.386",
+      "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663|assets\\release\\rmmcmp95.386",
+      "F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D|assets\\release\\ioscmp95.386",
+      "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27|assets\\release\\pdbcmp95.386",
+      "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297|assets\\release\\FATADD.SYS",
+      "DA11A3E2D7D94E49152E419C37A567ACA3CF75A60FD26B9E70109715F8648F6A|assets\\release\\FATADD.DLL",
+      "36A4F8FFF81B45911F635384A0D7236D7BED09FEB038C6A61BB06D2B08D99A1F|tools\\win95-setup\\APPLY.CMD",
+      "16BDBA12D8FEE8CFB931890AA19A4E77DAE889059D036B78A2B827B5782EBADA|tools\\win95-setup\\UNAPPLY.CMD",
+      "76C567939CE6F3A47F88F4D3856862744F7392209409F089174BF41C7B8A7CD1|tools\\win95-setup\\PREPARE-CABS.CMD",
+      "D751FDA44F5DE83308CB6BF1F5DD84E23A31CF67E0DEF358F84B2799F7F1D9CD|tools\\win95-setup\\SETUP.CMD",
+      "2069C6D86DE330AAE9E9EF8DCB67AF2F7636ECE337490E352819805113DB8A63|tools\\win95-setup\\README.md",
+      "3D29FC7F3CA77E447C85CF84A5807B37F93B2E1555E892E536C28BF59DCBC310|tools\\win95-launch\\APPLY.CMD",
+      "C240C49217A5FCA5A05D0CB3C5CF668C839496BA7660B791B41B3B7950056FFD|tools\\win95-launch\\WIN.CMD",
+      "1487B58C09957A1D4B995FFE3DB5ABBEA2767E285EC29E3A1D818D61F0F374BA|tools\\common\\DRVCFG.CMD"
+    ]
+  },
+  "installations": [
+    {
+      "components": [
+        {
+          "Name": "NTVDMD.DLL",
+          "RelativePath": "system32\\NTVDMD.DLL",
+          "Sha256": "CEEE11A6EE3D8EA85AB4D43BEA672F55E507779C7658E5D2E40C0959BAEB90CB",
+          "Machine": 332,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "F0A468BCC8433EBC16CBA5D877423594D7D6AF2FCEB500676B27C6E6338149EC"
+        },
+        {
+          "Name": "VJOY.DLL",
+          "RelativePath": "system32\\VJOY.DLL",
+          "Sha256": "9C4F960546C711CD720135D091C6FD0F95C12232A1EB38F28B4449AA6E4D5473",
+          "Machine": 332,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "DBC90767D53F9AF1F2B5FB4645C72B71EBF57BFCC97B2D44EEB0C91D665CE22A"
+        },
+        {
+          "Name": "VCDEX.DLL",
+          "RelativePath": "system32\\VCDEX.DLL",
+          "Sha256": "D61B0E91A327F88189131F1875EBA75DC6AA165F42A961AF9A3615E2079642E1",
+          "Machine": 332,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "01582EC2E109C83208DA1BC0204D92BD020A37897FAF3CE0AD3A254DA3F08655"
+        },
+        {
+          "Name": "run16.exe",
+          "RelativePath": "system32\\run16.exe",
+          "Sha256": "2FEBC083DC814CD3C31DB5756A8924123388B25234E90CD8A7FB1BF451F2BBBE",
+          "Machine": 34404,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "82C15931B82187071FA1410F31680BBA07476678EA56BD141BF644FA00A4004D"
+        },
+        {
+          "Name": "ntsrv.exe",
+          "RelativePath": "system32\\ntsrv.exe",
+          "Sha256": "919EA89529FD12E7121EF84B666F00A282EA2B8FD33DC7F0E1B4D32163AB2229",
+          "Machine": 34404,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "A2F4FAA6AFB291A9D6960F8D9F5E5CF4A32D0C3B44E264F63247066112A99973"
+        },
+        {
+          "Name": "ntcon.exe",
+          "RelativePath": "system32\\ntcon.exe",
+          "Sha256": "35D8F66E85A5409832AA95D603D8359DE44AF639269BD5DACBA6B0C7E00727C1",
+          "Machine": 34404,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "A413301CF0CBBBB5BB37FDB1BB2D71847EB84E7E0CE170FE64D4FA23D88F37F4"
+        },
+        {
+          "Name": "ntvdm.exe",
+          "RelativePath": "system32\\ntvdm.exe",
+          "Sha256": "74C114C64EC83D2D795D59B774C112443C4E796199AEA26F47074BA161ED05C0",
+          "Machine": 332,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "789EBF321223B133EF6D47DA688487A9E1D981A216079771391A92E514BD3EDF"
+        },
+        {
+          "Name": "ntvwm.exe",
+          "RelativePath": "system32\\ntvwm.exe",
+          "Sha256": "EF2425F65DF9C38C77539DB5D9D9CA1306A28CEACA38CCBB6614FB81A6491CE1",
+          "Machine": 34404,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "D604F38BD3CC03C7B23C28C5BACF93B78C4123140F5F69857CA5167D0B6590CB"
+        },
+        {
+          "Name": "ntmon.exe",
+          "RelativePath": "system32\\ntmon.exe",
+          "Sha256": "9662914C2DD73AEBB6E9A952FAF1D34149C96DE3B85BEA5C99F866F8116FC1C5",
+          "Machine": 34404,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+        },
+        {
+          "Name": "WOW32.DLL",
+          "RelativePath": "system32\\WOW32.DLL",
+          "Sha256": "1C0DF8730F30C9120C5DA40021F6613237EF02DA3996E5609E6BD4B74A1EC7C9",
+          "Machine": 332,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "FFCB31D621A14883CB7F5C4A36462B2E04B3B554F328D8C8015DABA11AE341C4"
+        },
+        {
+          "Name": "VDMREDIR.DLL",
+          "RelativePath": "system32\\VDMREDIR.DLL",
+          "Sha256": "E7550CD7D9A5095A7F0A69FA5CC25296028BA124023D9C3176F514A4001DCC64",
+          "Machine": 332,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "66FC130BAC76FD8E8FBEAB6C02D53DF70A08E5026B1A827200B2770241AF1906"
+        },
+        {
+          "Name": "nthook32.dll",
+          "RelativePath": "system32\\nthook32.dll",
+          "Sha256": "DC6D2CCC283B301D813A668A02BCEA7E93C6512650719E3D41CFF70BD6D505F4",
+          "Machine": 332,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "32514CBB46BC6C7FB00473AE4DF3761422FC79D89E80AA1540E78E68A80A2002"
+        },
+        {
+          "Name": "nthook64.dll",
+          "RelativePath": "system32\\nthook64.dll",
+          "Sha256": "68468BE480464173EA2E3E4DDCFC987764D5C3FA3F474E3C4BD84216B5699C56",
+          "Machine": 34404,
+          "PackageId": "6E73F7DC-D9C7-4755-B1A3-95F80B587FF4",
+          "InputSha256": "35D7FCB6D8F36387E08AE9B425EA073E941985614E111CB9A205A3CE5A4581EA"
+        }
+      ],
+      "result": {
+        "scope": "Original file-copy and detection completion; required installed files, original initializer/kernel and replacement mouse identities; not second-stage or normal guest exit",
+        "passed": true,
+        "automaticTargetDeployment": true,
+        "case": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\dos-01a16a01605b420c8a5c40e4a27d4317",
+        "windowsFiles": 810,
+        "identities": [
+          {
+            "path": "IO.SYS",
+            "sha256": "325695A4B4022A6FB373263D41E51F8CA0947F449DBA61741EAFAABC8AD34673",
+            "bytes": 225046
+          },
+          {
+            "path": "MSDOS.SYS",
+            "sha256": "C81C14EFC0755BDCE9F11AA630A06D3979343E4AE5CACDC01D0F9522E3DED373",
+            "bytes": 1641
+          },
+          {
+            "path": "COMMAND.COM",
+            "sha256": "4F3104C0123B83C69B27D9D9E7CD95BB67056E8D4210B10906F90F2D8E37B25F",
+            "bytes": 93272
+          },
+          {
+            "path": "WINDOWS/WIN.COM",
+            "sha256": "56423F6C7328B3B587E400C4AB57E8FAC1C6A943563D96E04F9886A9D6D0CFCD",
+            "bytes": 22679
+          },
+          {
+            "path": "WINDOWS/WININIT.INI",
+            "sha256": "8DD36389D2D4FB43DE895AF883F0E156BC369DF26B70E6513D15089C5C315E11",
+            "bytes": 3070
+          },
+          {
+            "path": "WINDOWS/WININIT.EXE",
+            "sha256": "2BCDD1F8D53383AAC4302EACB4B50A30E41288708B82C6C2A4D5F7A514ED9602",
+            "bytes": 40801
+          },
+          {
+            "path": "WINDOWS/SYSTEM/KRNL386.EXE",
+            "sha256": "8DC06DD276B72A5C69558C649CFEB342398A4B05966D45BBB5CA33D1B8BE8A73",
+            "bytes": 125792
+          },
+          {
+            "path": "WINDOWS/SYSTEM/MOUSE.DRV",
+            "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+            "bytes": 2431
+          },
+          {
+            "path": "WINDOWS/SYSTEM/VMM32.VXD",
+            "sha256": "42EDA761B8CC3BC1FB89E56B0ACC4335D624A0BB4046D64026DFBD42FC40D8EC",
+            "bytes": 411132
+          },
+          {
+            "path": "WINDOWS/SYSTEM/KOMMCTRL.DLL",
+            "sha256": "0DD3DA6049B4933DB5C9630219B64B63836C8F6658B63040C393DFE3E5FD99B2",
+            "bytes": 159648
+          }
+        ]
+      },
+      "case": "dos-01a16a01605b420c8a5c40e4a27d4317"
+    },
+    {
+      "components": [
+        {
+          "Name": "NTVDMD.DLL",
+          "RelativePath": "system32\\NTVDMD.DLL",
+          "Sha256": "F5148E27A435C92EE1276B30E2D294D5BC694AB2900562E194E23D04EDE27FEA",
+          "Machine": 332,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "F0A468BCC8433EBC16CBA5D877423594D7D6AF2FCEB500676B27C6E6338149EC"
+        },
+        {
+          "Name": "VJOY.DLL",
+          "RelativePath": "system32\\VJOY.DLL",
+          "Sha256": "709F6D8CB6DA887F330B842B350A650591757DACEF4E44AF51A7F65CA3C0E056",
+          "Machine": 332,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "DBC90767D53F9AF1F2B5FB4645C72B71EBF57BFCC97B2D44EEB0C91D665CE22A"
+        },
+        {
+          "Name": "VCDEX.DLL",
+          "RelativePath": "system32\\VCDEX.DLL",
+          "Sha256": "D5E4C7C5CB6BAB2820D92D2F4131A154B2106DE0C490C6C87B3D03FB686915CE",
+          "Machine": 332,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "01582EC2E109C83208DA1BC0204D92BD020A37897FAF3CE0AD3A254DA3F08655"
+        },
+        {
+          "Name": "run16.exe",
+          "RelativePath": "system32\\run16.exe",
+          "Sha256": "F5954035CB832032F3C57512723F6CB5EA1F2AC9247F28BC8B8E4631A552EF0F",
+          "Machine": 34404,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "82C15931B82187071FA1410F31680BBA07476678EA56BD141BF644FA00A4004D"
+        },
+        {
+          "Name": "ntsrv.exe",
+          "RelativePath": "system32\\ntsrv.exe",
+          "Sha256": "065EF955C4B3B0F2C5F3E30CFF0018E819F9A4ED1EA1002C9427A650E45BFE9F",
+          "Machine": 34404,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "A2F4FAA6AFB291A9D6960F8D9F5E5CF4A32D0C3B44E264F63247066112A99973"
+        },
+        {
+          "Name": "ntcon.exe",
+          "RelativePath": "system32\\ntcon.exe",
+          "Sha256": "397624C87A8C2C7CB1CF9141DFC4815997F231BC3C95FAEEE03BD235A4AA7C8C",
+          "Machine": 34404,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "A413301CF0CBBBB5BB37FDB1BB2D71847EB84E7E0CE170FE64D4FA23D88F37F4"
+        },
+        {
+          "Name": "ntvdm.exe",
+          "RelativePath": "system32\\ntvdm.exe",
+          "Sha256": "89ED1D45E888ADE561CEB8D66E1A1D13812BF500B3D17EAD9FCCC70434F63F0C",
+          "Machine": 332,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "789EBF321223B133EF6D47DA688487A9E1D981A216079771391A92E514BD3EDF"
+        },
+        {
+          "Name": "ntvwm.exe",
+          "RelativePath": "system32\\ntvwm.exe",
+          "Sha256": "11B10BC8E74CD3780CFC60EF41CDDE18442B2DB47B2DA8726F4C2469AA983A1A",
+          "Machine": 34404,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "D604F38BD3CC03C7B23C28C5BACF93B78C4123140F5F69857CA5167D0B6590CB"
+        },
+        {
+          "Name": "ntmon.exe",
+          "RelativePath": "system32\\ntmon.exe",
+          "Sha256": "5BC48BE72478F06F52AF87F9DC45D4A421120E5DB7EC2ABFA23B4E251BCF917F",
+          "Machine": 34404,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+        },
+        {
+          "Name": "WOW32.DLL",
+          "RelativePath": "system32\\WOW32.DLL",
+          "Sha256": "627E55D9AFD3C374D35FE913B3879DDA575D4392012D71DB48940F7C19078259",
+          "Machine": 332,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "FFCB31D621A14883CB7F5C4A36462B2E04B3B554F328D8C8015DABA11AE341C4"
+        },
+        {
+          "Name": "VDMREDIR.DLL",
+          "RelativePath": "system32\\VDMREDIR.DLL",
+          "Sha256": "47DDA8F16C58121068A100AB03BF5C361B7AB9C6C4FB8A6B8E3CB655EC222BF3",
+          "Machine": 332,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "66FC130BAC76FD8E8FBEAB6C02D53DF70A08E5026B1A827200B2770241AF1906"
+        },
+        {
+          "Name": "nthook32.dll",
+          "RelativePath": "system32\\nthook32.dll",
+          "Sha256": "9AB9D0F48E448484B5ACEAD2AA3D224650691A39622BBB3CD29638C5BC537A8C",
+          "Machine": 332,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "32514CBB46BC6C7FB00473AE4DF3761422FC79D89E80AA1540E78E68A80A2002"
+        },
+        {
+          "Name": "nthook64.dll",
+          "RelativePath": "system32\\nthook64.dll",
+          "Sha256": "9070A55785A657966076ED637E253395AC3EBE48B823E3B17123E38FC5D5E14B",
+          "Machine": 34404,
+          "PackageId": "7FC8AE09-85DB-43C6-8968-4A043AA093E9",
+          "InputSha256": "35D7FCB6D8F36387E08AE9B425EA073E941985614E111CB9A205A3CE5A4581EA"
+        }
+      ],
+      "result": {
+        "relaunch": false,
+        "case": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\stage2-592bd23c365c421f8e641f62a33a360d",
+        "passed": true,
+        "files": [
+          {
+            "path": "DESKBOOT.BIN",
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "bytes": 0
+          },
+          {
+            "path": "DESKRDY.BIN",
+            "sha256": "9477BF6A29AF9AC826C069B0A9ECC420B50BFA3888F216BAA9CA6F35B3EE0369",
+            "bytes": 10
+          },
+          {
+            "path": "SETUPLOG.TXT",
+            "sha256": "CC9256836D879CE885B5F910917A698E462E7A5369662635ED01A0C00E76B630",
+            "bytes": 36030
+          },
+          {
+            "path": "WINDOWS/WININIT.BAK",
+            "sha256": "8DD36389D2D4FB43DE895AF883F0E156BC369DF26B70E6513D15089C5C315E11",
+            "bytes": 3070
+          },
+          {
+            "path": "WINDOWS/SYSTEM/COMMCTRL.DLL",
+            "sha256": "0DD3DA6049B4933DB5C9630219B64B63836C8F6658B63040C393DFE3E5FD99B2",
+            "bytes": 159648
+          },
+          {
+            "path": "WINDOWS/SYSTEM/VMM32.VXD",
+            "sha256": "2E88D5D2FA6A8E5C61F0371A70065918C662FD0559DC813C530C9E9E72909C88",
+            "bytes": 787918
+          }
+        ],
+        "desktopReceipt": "57-33-31-43-25-18-00-00-80-00",
+        "readyFile": "DESKRDY.BIN",
+        "scope": "Original setup completion plus fresh Win16 USER desktop witness; requires separate visible shell observation; excludes BIOS boot and normal guest exit",
+        "initReceipt": null,
+        "packageProfile": true
+      },
+      "case": "stage2-592bd23c365c421f8e641f62a33a360d"
+    },
+    {
+      "components": [
+        {
+          "Name": "NTVDMD.DLL",
+          "RelativePath": "system32\\NTVDMD.DLL",
+          "Sha256": "EFE94BF2597B8DA07015C6A399ABF88CE8F026088E722BFE80AA065BB29BF9A1",
+          "Machine": 332,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "F0A468BCC8433EBC16CBA5D877423594D7D6AF2FCEB500676B27C6E6338149EC"
+        },
+        {
+          "Name": "VJOY.DLL",
+          "RelativePath": "system32\\VJOY.DLL",
+          "Sha256": "F162A01CCF83EEABAFF972C425B7519E06518C997547D723B87DAA3ADE858EEF",
+          "Machine": 332,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "DBC90767D53F9AF1F2B5FB4645C72B71EBF57BFCC97B2D44EEB0C91D665CE22A"
+        },
+        {
+          "Name": "VCDEX.DLL",
+          "RelativePath": "system32\\VCDEX.DLL",
+          "Sha256": "E347C22CB1AF4332AF685FFE5DE1D2F93F8AD62B41BEFCC658124AA4CAE1BAA9",
+          "Machine": 332,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "01582EC2E109C83208DA1BC0204D92BD020A37897FAF3CE0AD3A254DA3F08655"
+        },
+        {
+          "Name": "run16.exe",
+          "RelativePath": "system32\\run16.exe",
+          "Sha256": "FCCF83DF0B161AE6BBDB6DF6B236DCEB7ACE6F35898214B242F111A17EC0B9D7",
+          "Machine": 34404,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "82C15931B82187071FA1410F31680BBA07476678EA56BD141BF644FA00A4004D"
+        },
+        {
+          "Name": "ntsrv.exe",
+          "RelativePath": "system32\\ntsrv.exe",
+          "Sha256": "A589CA5E286AC36D26B888B247399451B3EE2F6AD8E1F9FC8D27D23029B11802",
+          "Machine": 34404,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "A2F4FAA6AFB291A9D6960F8D9F5E5CF4A32D0C3B44E264F63247066112A99973"
+        },
+        {
+          "Name": "ntcon.exe",
+          "RelativePath": "system32\\ntcon.exe",
+          "Sha256": "F092852392503523930F6D5D61A70640608BF296C48658A35C5ED9B0133C323D",
+          "Machine": 34404,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "A413301CF0CBBBB5BB37FDB1BB2D71847EB84E7E0CE170FE64D4FA23D88F37F4"
+        },
+        {
+          "Name": "ntvdm.exe",
+          "RelativePath": "system32\\ntvdm.exe",
+          "Sha256": "306E8C30B7AC212731100F009C5E3D4950957DD992B2B3227756C03E30DDA990",
+          "Machine": 332,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "789EBF321223B133EF6D47DA688487A9E1D981A216079771391A92E514BD3EDF"
+        },
+        {
+          "Name": "ntvwm.exe",
+          "RelativePath": "system32\\ntvwm.exe",
+          "Sha256": "48C4F843C9E4FA6A832186378F44CAF2310C79C0222FC9DB5E2FBA61B3551B0F",
+          "Machine": 34404,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "D604F38BD3CC03C7B23C28C5BACF93B78C4123140F5F69857CA5167D0B6590CB"
+        },
+        {
+          "Name": "ntmon.exe",
+          "RelativePath": "system32\\ntmon.exe",
+          "Sha256": "948A4118AF4A4CA96249045964E7695914B97DB0A103D554940CFC18803EDB0A",
+          "Machine": 34404,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+        },
+        {
+          "Name": "WOW32.DLL",
+          "RelativePath": "system32\\WOW32.DLL",
+          "Sha256": "EAA9FA8F05CBF2FA744FEE76E38107808365B279A7D4B8FC466B428674F94019",
+          "Machine": 332,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "FFCB31D621A14883CB7F5C4A36462B2E04B3B554F328D8C8015DABA11AE341C4"
+        },
+        {
+          "Name": "VDMREDIR.DLL",
+          "RelativePath": "system32\\VDMREDIR.DLL",
+          "Sha256": "5354B7FF3F82BF00233CB7D01DB81FA0926F37F25E50CE0783C16745325F28A6",
+          "Machine": 332,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "66FC130BAC76FD8E8FBEAB6C02D53DF70A08E5026B1A827200B2770241AF1906"
+        },
+        {
+          "Name": "nthook32.dll",
+          "RelativePath": "system32\\nthook32.dll",
+          "Sha256": "E1AE9108769FAAE5419B26FBB497C40D734C487410E6F8C2712A3C13F4B47C0D",
+          "Machine": 332,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "32514CBB46BC6C7FB00473AE4DF3761422FC79D89E80AA1540E78E68A80A2002"
+        },
+        {
+          "Name": "nthook64.dll",
+          "RelativePath": "system32\\nthook64.dll",
+          "Sha256": "FE0E32527BE3C856FBFC017456B1F5231C997EDF6CB376127DCB050AD177C8D3",
+          "Machine": 34404,
+          "PackageId": "8C67CF23-F0A4-4051-AB0D-C7E6C4C34C86",
+          "InputSha256": "35D7FCB6D8F36387E08AE9B425EA073E941985614E111CB9A205A3CE5A4581EA"
+        }
+      ],
+      "result": {
+        "scope": "Original setup completion plus fresh Win16 USER desktop witness; requires separate visible shell observation; excludes BIOS boot and normal guest exit",
+        "passed": true,
+        "relaunch": true,
+        "initReceipt": null,
+        "desktopReceipt": "57-33-31-43-25-18-00-00-80-00",
+        "packageProfile": true,
+        "case": "O:\\.codex\\worktrees\\ntvdm64-private-drives\\ntvdm64\\build\\private-drives\\stage2-e193c77007c94696bad96c459aa67a31",
+        "readyFile": "DESKRDY.BIN",
+        "files": [
+          {
+            "sha256": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+            "path": "DESKBOOT.BIN",
+            "bytes": 0
+          },
+          {
+            "sha256": "9477BF6A29AF9AC826C069B0A9ECC420B50BFA3888F216BAA9CA6F35B3EE0369",
+            "path": "DESKRDY.BIN",
+            "bytes": 10
+          },
+          {
+            "sha256": "CC9256836D879CE885B5F910917A698E462E7A5369662635ED01A0C00E76B630",
+            "path": "SETUPLOG.TXT",
+            "bytes": 36030
+          },
+          {
+            "sha256": "8DD36389D2D4FB43DE895AF883F0E156BC369DF26B70E6513D15089C5C315E11",
+            "path": "WINDOWS/WININIT.BAK",
+            "bytes": 3070
+          },
+          {
+            "sha256": "0DD3DA6049B4933DB5C9630219B64B63836C8F6658B63040C393DFE3E5FD99B2",
+            "path": "WINDOWS/SYSTEM/COMMCTRL.DLL",
+            "bytes": 159648
+          },
+          {
+            "sha256": "2E88D5D2FA6A8E5C61F0371A70065918C662FD0559DC813C530C9E9E72909C88",
+            "path": "WINDOWS/SYSTEM/VMM32.VXD",
+            "bytes": 787918
+          }
+        ]
+      },
+      "case": "stage2-e193c77007c94696bad96c459aa67a31"
+    }
+  ],
+  "localOnly": true,
+  "governance": {
+    "passed": true,
+    "log": "build/private-drives/cab-generic/governance-final2.log",
+    "sha256": "CFD597275399951EA25568FAAE268FE21175399CA22C178221C702249AF14D45"
+  },
+  "cleanup": {
+    "sharedInstallationTouched": false,
+    "ownedProcessesRemaining": 0,
+    "successfulRuntimeStagesRemoved": true
+  }
+}

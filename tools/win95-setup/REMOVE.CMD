@@ -7,6 +7,8 @@ for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 for %%I in ("%TARGET%") do set "TARGET=%%~sI"
 set "SYSTEM=%TARGET%\SYSTEM"
 set "PATCH=%TARGET%\PATCH"
+set "DOSROOT=%TARGET%"
+if exist "%PATCH%\ROOT.DOS" set /p "DOSROOT="<"%PATCH%\ROOT.DOS"
 if not exist "%TARGET%\SYSTEM.INI" exit /b 2
 for %%F in (INI.EXE WIN.CMD DRVCFG.CMD MOUSE.REF) do if not exist "%PATCH%\%%F" (echo Missing package metadata: %%F.& exit /b 5)
 call :find_active_mouse || exit /b 5
@@ -18,7 +20,7 @@ if /i "%MOUSE_PATH%"=="%PATCH%\MOUSE.DRV" (
 call "%PATCH%\WIN.CMD" --remove || exit /b 5
 rem This package owns no original-file backups. Never restore older backups.
 rem Delete only its named payloads; keep user logo, logs and other PATCH files.
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.sys ioscmp95.386 pdbcmp95.386 KRNLEXEC.SYS SETVER.EXE CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD DRVCFG.CMD compat95.sys MOUSE.DRV MOUSE.REF) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F"
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.sys ioscmp95.386 pdbcmp95.386 KRNLEXEC.SYS SETVER.EXE CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD DRVCFG.CMD compat95.sys MOUSE.DRV MOUSE.REF ROOT.DOS FATADD.SYS FATADD.DLL FATADD.INI) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F"
 if exist "%PATCH%\TEMP\" rmdir "%PATCH%\TEMP" 2>nul
 rmdir "%PATCH%" 2>nul
 echo External Win95 adapters removed; original core files retained.
@@ -57,4 +59,5 @@ if /i "%MOUSE_REF:~0,7%"=="SYSTEM\" (
 ) else (
   for %%I in ("%MOUSE_REF%") do set "MOUSE_PATH=%%~fI"
 )
+if /i "%MOUSE_REF%"=="%DOSROOT%\PATCH\MOUSE.DRV" set "MOUSE_PATH=%PATCH%\MOUSE.DRV"
 exit /b 0

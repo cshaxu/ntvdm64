@@ -14,7 +14,7 @@ New-Item -ItemType Directory $base|Out-Null
 . "$repo/test/observation/isolated_package_cleanup.ps1"
 Assert-TestEnvironment "$repo/build/.ninja/fixtures-x64/console-startup-observer.exe" @('private-desktop','wave-output') "$base/environment.txt"
 Copy-Item "$repo/assets/release/rmmcmp95.386" "$install/PATCH/rmmcmp95.386" -Force
-Copy-Item "$repo/tools/win95-launch/WIN.CMD" "$install/PATCH/WIN.CMD" -Force
+Copy-Item "$repo/tools/win95-setup/WIN.CMD" "$install/PATCH/WIN.CMD" -Force
 Copy-Item "$repo/tools/common/drvcfg.cmd" "$install/PATCH/DRVCFG.CMD" -Force
 Copy-Item "$repo/assets/release/INI.EXE" "$install/PATCH/INI.EXE" -Force
 & cmd.exe /d /c "`"$install\PATCH\WIN.CMD`" --install"

@@ -2,10 +2,32 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T490 S7 is owner-accepted and closed (2026-12-04).
-T490 remains open. The independent S5 Setup workflow remains separate and is
-not accepted or closed by this S7 addon delivery.
+**No active M/T/S packet.** Owner-directed T490 S8 is closed; T490 remains
+open pending the next admission. No next S is admitted by this closure.
 
+## S8 Closure Record
+
+Unified win95-setup now owns media APPLY/UNAPPLY/SETUP and installed
+INSTALL/REMOVE/WIN; standalone win95-launch is retired and callers updated.
+CAB replace changes only MINI1.CAB, WIN95_10.CAB and PRECOPY2.CAB in qualified
+media. Other26 CABs and all original compressed streams remain byte-identical;
+only the three changed CABs receive backups. Existing compressed bytes for
+replaced members remain unreferenced; flat-media CAB sizes may grow. Unsafe
+continued replacements are refused, never silently repacked.
+
+Canonical cached addon build, dual CAB/package publication, final published
+CAB/member preservation and recovery tests, generic local/identity/spanning
+cases and24-member package identity checks passed. Unchanged profile and
+completion evidence is retained. Real S5 installation evidence remains
+explicitly inherited, not a fresh S8 guest installation. No Full under the
+addon-only rule; mirror delta0 points/0 lines, original guest and13 host images
+unchanged. Only CAB.EXE changes among20 addon binaries.
+
+[Review](../etc/evidence/t490-s8/review.md) and
+[receipt](../etc/evidence/t490-s8/result.json) record the containing delivery.
+Published: assets/release/CAB.EXE and O:/WINNT/SYSTEM32/CAB.EXE;
+assets/release/win95-setup.zip and O:/WINNT/packages/win95-setup.zip.
+Unrelated Win31 performance documents remain owned by their session.
 ## S7 Closure Record
 
 Cursor-neutral V86 text transfer implemented in the addon: no per-cell BIOS
@@ -54,8 +76,7 @@ positive/negative controls passed. No host rebuild or Full under the owner's
 addon-only override. The13 host images and prior19 addon binaries are unchanged;
 CAB.EXE is the20th addon image (9 utilities plus11 drivers). Mirror delta0.
 [Review](../etc/evidence/t490-s6/review.md) and
-[receipt](../etc/evidence/t490-s6/result.json). The containing commit records
-delivery; unrelated Win31 performance documents remain owned by their session.
+[receipt](../etc/evidence/t490-s6/result.json). Its containing delivery was committed and pushed.
 
 ## S4 Closure Record
 

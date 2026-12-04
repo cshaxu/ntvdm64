@@ -17,9 +17,9 @@ try {
  $env:PATH="$RuntimeRoot/system32;$env:SystemRoot/system32"
  $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
  [IO.File]::WriteAllText("$out/input.txt","$root`r`n")
- foreach($step in 'APPLY','REAPPLY','UNAPPLY','FINALAPPLY') {
-  $action=if($step -eq 'UNAPPLY'){'UNAPPLY'}else{'APPLY'}
-  [IO.File]::WriteAllText("$out/$step.cmd","@echo off`r`ncall `"$PackageRoot\tools\win95-launch\$action.CMD`" < `"$out\input.txt`"`r`nexit /b %errorlevel%`r`n")
+ foreach($step in 'INSTALL','REAPPLY','REMOVE','FINALAPPLY') {
+  $action=if($step -eq 'REMOVE'){'REMOVE'}else{'INSTALL'}
+  [IO.File]::WriteAllText("$out/$step.cmd","@echo off`r`ncall `"$PackageRoot\tools\win95-setup\$action.CMD`" < `"$out\input.txt`"`r`nexit /b %errorlevel%`r`n")
   & $Observer $env:COMSPEC $RuntimeRoot "$out/$step.txt" /d /c "$out/$step.cmd" --observation-timeout-ms 60000
   if($LASTEXITCODE -or [IO.File]::ReadAllText("$out/$step.txt") -notmatch 'exit=0x00000000'){throw "$step failed"}
   foreach($name in $names){if((Get-FileHash "$root/$name").Hash -ne $before[$name]){throw "$step modified $name"}}
@@ -29,9 +29,9 @@ try {
    if(!$backupBefore.ContainsKey($file.FullName) -or (Get-FileHash $file.FullName).Hash -ne $backupBefore[$file.FullName]){throw "$step changed an existing backup"}
   }
   $vmm=(Get-FileHash "$root/SYSTEM/VMM32.VXD").Hash
-  if($step -eq 'APPLY'){$originalVmm=$vmm}else{if($vmm -ne $originalVmm){throw "$step changed untouched VMM32"}}
+  if($step -eq 'INSTALL'){$originalVmm=$vmm}else{if($vmm -ne $originalVmm){throw "$step changed untouched VMM32"}}
   $ini=[IO.File]::ReadAllText("$root/SYSTEM.INI")
-  if($step -eq 'UNAPPLY') {
+  if($step -eq 'REMOVE') {
    if($ini -notmatch '(?im)^mouse.drv=MOUSE.DRV\s*$' -or $ini -match '(?im)^device=.*pdbcmp95\.386'){throw 'Incomplete unapply'}
    if(Test-Path "$root/PATCH/PDBCMP95.386"){throw 'Driver remains'}
   } else {
@@ -42,7 +42,7 @@ try {
    if($ini -notmatch '(?im)^device=.*pdbcmp95\.386' -or $ini -notmatch '(?im)^mouse.drv=.*PATCH\\MOUSE.DRV'){throw 'External bindings missing'}
   }
  }
- @{result='pass';vmm32=$originalVmm;preserved=$before;backupFiles=$backupBefore.Count;preservedBackups=$backupBefore;steps=@('APPLY','REAPPLY','UNAPPLY','FINALAPPLY')}|ConvertTo-Json -Depth 4|Set-Content "$out/result.json"
+ @{result='pass';vmm32=$originalVmm;preserved=$before;backupFiles=$backupBefore.Count;preservedBackups=$backupBefore;steps=@('INSTALL','REAPPLY','REMOVE','FINALAPPLY')}|ConvertTo-Json -Depth 4|Set-Content "$out/result.json"
  'PASS repeated APPLY without SETVER; UNAPPLY; original files and existing backups preserved; no new backups'
 } finally {$env:PATH=$oldPath;$env:MVDM_OBSERVER_PRIVATE_DESKTOP=$oldDesktop}
 exit 0
