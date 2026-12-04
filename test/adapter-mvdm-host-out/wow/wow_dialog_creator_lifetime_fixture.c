@@ -38,6 +38,9 @@ static void retire(enum edge at)
     target = child_only ? &child : &root.wnd;
     SetWF(target, WFDESTROYED); target->fnid |= FNID_CLEANEDUP_BIT;
     CHECK(DestroyWindow(child_only ? native_child : native_root));
+    SetLastError(ERROR_ACCESS_DENIED);
+    CHECK(wow_window_client_revalidate_window(target->head.h) == NULL);
+    CHECK(GetLastError() == ERROR_ACCESS_DENIED);
     if (!child_only) {
         if (data.hUserFont) {
             transferred_font = data.hUserFont;
@@ -62,6 +65,16 @@ int WINAPI wow_edit_native_GetTextFaceAliasW(HDC dc, int count, LPWSTR face)
 }
 PWND WINAPI wow_window_client_validate_window(HWND w)
 { return !IsWindow(w) ? NULL : w == native_root ? &root.wnd : w == native_child ? &child : NULL; }
+/* Identity-only continuation: no graph refresh, and never revive a retired
+ * retained view. This fixture owns one HWND lifetime, not HWND reuse. */
+PWND WINAPI wow_window_client_revalidate_window(HWND w)
+{
+    DWORD saved = GetLastError();
+    PWND value = wow_window_client_validate_window(w);
+    if (value && (dead(value) || value->head.h != w)) value = NULL;
+    SetLastError(saved); /* Ordinary invalid-handle continuation is NoRip. */
+    return value;
+}
 PWND WINAPI wow_window_client_validate_window_no_rip(HWND w)
 { return wow_window_client_validate_window(w); }
 BOOL ValidateDialogPwnd(PWND w)

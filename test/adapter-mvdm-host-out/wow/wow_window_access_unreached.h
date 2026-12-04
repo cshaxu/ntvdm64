@@ -36,6 +36,9 @@ static VOID WINAPI unexpected_publish_links(struct tagWND * a0, struct tagCLS * 
 static WCHAR *WINAPI unexpected_state_name(struct tagWND * a0)
 {(void)a0; ++failures; return NULL;}
 
+static BOOL WINAPI unexpected_name_equal(struct tagWND *window, const WCHAR *name, ULONG length)
+{ (void)window; (void)name; (void)length; ++failures; return FALSE; }
+
 static WORD WINAPI unexpected_state_fnid(struct tagWND * a0)
 {(void)a0; ++failures; return 0;}
 
@@ -48,6 +51,6 @@ static BOOL WINAPI unexpected_creation_class_name(const struct _LARGE_STRING * a
 static const wow_window_access_provider access_provider = {
     xxxSetWindowLong, _GetWindowLong, _SetWindowLong, unexpected_menu,
     fixture_window_handle, FNID_DEFWINDOWPROC, unexpected_restore_words,
-    unexpected_layout, unexpected_capture_words, unexpected_initialize_state, unexpected_state_extent, unexpected_promote_state, unexpected_initialize_resource, unexpected_refresh_state, unexpected_publish_links, unexpected_state_name, unexpected_state_fnid, unexpected_mark_destroyed, unexpected_creation_class_name
+    unexpected_layout, unexpected_capture_words, unexpected_initialize_state, unexpected_state_extent, unexpected_promote_state, unexpected_initialize_resource, unexpected_refresh_state, unexpected_publish_links, unexpected_state_name, unexpected_name_equal, unexpected_state_fnid, unexpected_mark_destroyed, unexpected_creation_class_name
 };
 #endif

@@ -8,10 +8,14 @@ Do not reconfigure a running installation.
 APPLY does not inspect, hash, validate, rewrite or replace Windows kernel
 files. VMM32.VXD, KRNL386.EXE and RMM.PDR remain entirely caller-owned.
 Use the original installed Windows files with the external adapters.
-External KRNLEXEC.SYS, rmmcmp95.386, ioscmp95.sys/386 and pdbcmp95.386 supply
+External KRNLEXEC.SYS, COMPAT95.SYS, rmmcmp95.386, ioscmp95.386 and pdbcmp95.386 supply
 the corresponding compatibility. INSIGNIA.386 is always enabled;
 NTVDM64.386 is independently selectable. The other compatibility VxDs are
 always enabled. No external IOS.VXD is needed.
+
+COMPAT95.SYS also owns the real-mode IOS disk-vector adaptation; do not load
+the retired IOSCMP95.SYS. Regenerating a profile writes a single COMPAT95
+DEVICE entry. Protected-mode IOSCMP95.386 remains required.
 
 The released SETVER.EXE is the original XP SP3 file. APPLY copies it into a
 short-lived preparation directory and runs its own CLI through run16 to add
@@ -32,7 +36,8 @@ preserved and used by WIN.CMD when present.
 
 WIN.CMD generates CONFIG.NT, AUTOEXEC.NT and WIN.PIF for each selection.
 It preserves unrelated SYSTEM.INI entries and DOS Prompt/Start menu PIFs.
-KRNLEXEC loads after HIMEM; IOSCMP95.SYS loads after COMPAT95.SYS.
+KRNLEXEC loads after HIMEM. COMPAT95.SYS includes the resident IOS adapter;
+the separate IOSCMP95.SYS is no longer installed or loaded.
 The package uses CMD and released native tools only. Build/publish PDBCMP95
 with `src/addon/win95-drv/pdbcmp95-386/build.cmd`.
 

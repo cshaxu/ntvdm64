@@ -13,6 +13,9 @@ static unsigned failures, callbacks, terminal_callbacks;
 static BOOL suppress_terminal;
 static unsigned native_depth;
 static DIALOG recovered;
+/* Original mapper reads a host SERVERINFO, never a guest address token. */
+static SERVERINFO server_info;
+PSERVERINFO fixture_server_info = &server_info;
 ULONG_PTR gHighestUserAddress = ~(ULONG_PTR)0;
 static DLG recovered_data;
 #define CHECK(c) do { if (!(c)) { ++failures; printf("FAIL line=%d error=%lu\n", __LINE__, GetLastError()); } } while (0)

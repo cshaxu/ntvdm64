@@ -25,6 +25,7 @@ static BOOL rewrite_fields(const wchar_t *,BOOL);
 static BOOL rewrite_group(const wchar_t *);
 
 #include "ini-values.h"
+#include "registry-values.h"
 
 static BOOL path(wchar_t *out,const wchar_t *a,const wchar_t *b){return *a?join_path(out,MAX_PATH,a,b):wcscpy_s(out,MAX_PATH,b)==0;}
 static BOOL digest(const wchar_t *name,BYTE hash[32])
@@ -40,7 +41,7 @@ done:if(h)BCryptDestroyHash(h);if(alg)BCryptCloseAlgorithmProvider(alg,0);if(f!=
 }
 static BOOL journal(BOOL write)
 {
-    wchar_t name[MAX_PATH];HANDLE f;DWORD n;Journal header={0x31505457,entry_count,(DWORD)version,cp};BOOL ok=FALSE;
+    wchar_t name[MAX_PATH];HANDLE f;DWORD n;LARGE_INTEGER length;Journal header={0x31505457,entry_count,(DWORD)version,cp};BOOL ok=FALSE;
     if(!path(name,stage,L"JOURNAL"))return FALSE;
     f=CreateFileW(name,write?GENERIC_WRITE:GENERIC_READ,0,NULL,write?CREATE_NEW:OPEN_EXISTING,FILE_ATTRIBUTE_NORMAL,NULL);
     if(f==INVALID_HANDLE_VALUE)return FALSE;
@@ -51,7 +52,9 @@ static BOOL journal(BOOL write)
     }else{
         DWORD i;
         if(!ReadFile(f,&header,sizeof(header),&n,NULL)||n!=sizeof(header)||header.magic!=0x31505457||header.count>MAX_FILES ||
-           (header.version!=31&&header.version!=95) || GetFileSize(f,NULL)!=sizeof(header)+header.count*sizeof(Entry))goto done;
+           (header.version!=30&&header.version!=31&&header.version!=32&&header.version!=95) ||
+           header.version!=(DWORD)version || !GetFileSizeEx(f,&length) ||
+           length.QuadPart!=(LONGLONG)(sizeof(header)+header.count*sizeof(Entry)))goto done;
         entry_count=header.count;version=(int)header.version;cp=header.codepage;
         if(!ReadFile(f,entries,entry_count*sizeof(Entry),&n,NULL)||n!=entry_count*sizeof(Entry))goto done;
         for(i=0;i<entry_count;i++){
@@ -95,16 +98,14 @@ static BOOL undo(void)
 }
 static BOOL apply(void)
 {
-    wchar_t file[MAX_PATH];DWORD i;BYTE hash[32];char found[1024];const wchar_t *args[2];
+    wchar_t file[MAX_PATH];DWORD i;BYTE hash[32];
     if(GetFileAttributesW(stage)!=INVALID_FILE_ATTRIBUTES){fwprintf(stderr,L"WINPATH: existing journal; use undo before applying again\n");return FALSE;}
-    if(version==31){
-        char old[MAX_PATH];if(!discover_old_root(root,old)||!MultiByteToWideChar(cp,MB_ERR_INVALID_CHARS,old,-1,old_root,MAX_PATH))return FALSE;
+    if(version!=95){
+        char old[MAX_PATH];if(!discover_old_root(root,old,cp)||!MultiByteToWideChar(cp,MB_ERR_INVALID_CHARS,old,-1,old_root,MAX_PATH))return FALSE;
     }else{
-        if(!path(file,root,L"SYSTEM.DAT"))return FALSE;args[0]=L"root";args[1]=file;
-        if(!run(L"REG.EXE",args,2,found,sizeof(found))||strncmp(found,"OLD_ROOT=",9))return FALSE;
-        found[strcspn(found,"\r\n")]=0;if(!MultiByteToWideChar(cp,MB_ERR_INVALID_CHARS,found+9,-1,old_root,MAX_PATH))return FALSE;
+        if(!path(file,root,L"SYSTEM.DAT")||!registry_root(file,old_root))return FALSE;
     }
-    if(!_wcsicmp(old_root,root)){wprintf(L"UNCHANGED: %ls\n",root);return TRUE;}
+    if(CompareStringOrdinal(old_root,-1,root,-1,TRUE)==CSTR_EQUAL){wprintf(L"UNCHANGED: %ls\n",root);return TRUE;}
     if(!CreateDirectoryW(stage,NULL))return FALSE;
     if(!enumerate(L"")){discard_prepared();return FALSE;}
     if(!entry_count){discard_prepared();return TRUE;}
@@ -124,9 +125,10 @@ int wmain(int argc,wchar_t **argv)
     cp=GetACP();
     n=GetModuleFileNameW(NULL,siblings,MAX_PATH);if(!n||n>=MAX_PATH||!(last=wcsrchr(siblings,L'\\')))return 2;*last=0;
 
-    if(argc==4 && !wcscmp(argv[1],L"discover") && !wcscmp(argv[2],L"31")){
+    if((argc==4||argc==6) && !wcscmp(argv[1],L"discover") && (!wcscmp(argv[2],L"30") || !wcscmp(argv[2],L"31") || !wcscmp(argv[2],L"32"))){
         char old[MAX_PATH];wchar_t installed[MAX_PATH];DWORD length=GetFullPathNameW(argv[3],MAX_PATH,installed,NULL);
-        if(!length||length>=MAX_PATH||!discover_old_root(installed,old))return 2;
+        if(argc==6){wchar_t *end;unsigned long value=wcstoul(argv[5],&end,10);if(wcscmp(argv[4],L"--codepage")||!*argv[5]||*end||value>65535||!IsValidCodePage((UINT)value))return 64;cp=(UINT)value;}
+        if(!length||length>=MAX_PATH||!discover_old_root(installed,old,cp))return 2;
         printf("OLD_ROOT=%s\n",old);return 0;
     }
     if(argc==5 && !wcscmp(argv[1],L"relocate-file")){
@@ -139,12 +141,17 @@ int wmain(int argc,wchar_t **argv)
         return 64;
     }
     if(argc==6 && (!wcscmp(argv[1],L"replace-text")||!wcscmp(argv[1],L"replace-equal"))){
-        const wchar_t *args[7];
-        if(!wcscmp(argv[1],L"replace-equal")){for(i=1;i<6;i++)args[i-1]=argv[i];return run(L"REG.EXE",args,5,NULL,0)?0:1;}
+        if(!wcscmp(argv[1],L"replace-equal")){
+            char before[1024],after[1024];
+            if(wcscpy_s(old_root,MAX_PATH,argv[4])||wcscpy_s(root,MAX_PATH,argv[5])||
+               !path_encode(cp,old_root,before,sizeof(before))||!path_encode(cp,root,after,sizeof(after))||
+               strlen(before)!=strlen(after))return 64;
+            return rewrite_registry(argv[2],argv[3])?0:1;
+        }
         return replace_text_file(argv[2],argv[3],argv[4],argv[5],TRUE)?0:1;
     }
-    if(argc!=4 && argc!=6){fwprintf(stderr,L"WINPATH.EXE apply|undo 31|95 INSTALLED_ROOT [--codepage N]\n");return 64;}
-    version=!wcscmp(argv[2],L"31")?31:!wcscmp(argv[2],L"95")?95:0;
+    if(argc!=4 && argc!=6){fwprintf(stderr,L"WINPATH.EXE apply|undo 30|31|32|95 INSTALLED_ROOT [--codepage N]\n");return 64;}
+    version=!wcscmp(argv[2],L"30")?30:!wcscmp(argv[2],L"31")?31:!wcscmp(argv[2],L"32")?32:!wcscmp(argv[2],L"95")?95:0;
     if(!version || (wcscmp(argv[1],L"apply")&&wcscmp(argv[1],L"undo")))return 64;
     if(argc==6){wchar_t *end;unsigned long value=wcstoul(argv[5],&end,10);if(wcscmp(argv[4],L"--codepage")||!*argv[5]||*end||value>65535||!IsValidCodePage((UINT)value))return 64;cp=(UINT)value;}
     n=GetFullPathNameW(argv[3],MAX_PATH,root,NULL);if(!n||n>=MAX_PATH||n<4)return 64;
@@ -188,7 +195,11 @@ static BOOL run(const wchar_t *tool,const wchar_t **args,DWORD count,char *captu
     if(!CreateProcessW(exe,command,NULL,NULL,capture!=NULL,CREATE_NO_WINDOW,NULL,siblings,&si,&pi))goto done;
     WaitForSingleObject(pi.hProcess,INFINITE);GetExitCodeProcess(pi.hProcess,&code);
     if(code)goto done;
-    if(capture){if(GetFileSize(output,NULL)>=capacity)goto done;SetFilePointer(output,0,NULL,FILE_BEGIN);if(!ReadFile(output,capture,capacity-1,&n,NULL))goto done;capture[n]=0;}
+    if(capture){LARGE_INTEGER length;
+        if(!GetFileSizeEx(output,&length)||length.QuadPart<0||length.QuadPart>=capacity)goto done;
+        if(SetFilePointer(output,0,NULL,FILE_BEGIN)==INVALID_SET_FILE_POINTER||
+           !ReadFile(output,capture,(DWORD)length.QuadPart,&n,NULL)||n!=(DWORD)length.QuadPart)goto done;
+        capture[n]=0;}
     ok=TRUE;
 done:if(pi.hThread)CloseHandle(pi.hThread);if(pi.hProcess)CloseHandle(pi.hProcess);if(output!=INVALID_HANDLE_VALUE)CloseHandle(output);return ok;
 }
@@ -218,7 +229,8 @@ static BOOL rewrite_fields(const wchar_t *file,BOOL link)
             wchar_t *old;size_t length;
             if(found[i])goto done;found[i]=TRUE;old=ini_wide(line+strlen(names[i]));if(!old)goto done;
             length=wcslen(old);
-            if(length>=prefix&&!_wcsnicmp(old,old_root,prefix)&&(length==prefix||old[prefix]==L'\\'||old[prefix]==L'/')){
+            if(length>=prefix&&CompareStringOrdinal(old,(int)prefix,old_root,(int)prefix,TRUE)==CSTR_EQUAL&&
+               (length==prefix||old[prefix]==L'\\'||old[prefix]==L'/')){
                 size_t size=wcslen(root)+length-prefix+1;values[i]=calloc(size,sizeof(wchar_t));
                 if(!values[i]){free(old);goto done;}
                 wcscpy_s(values[i],size,root);wcscat_s(values[i],size,old+prefix);
@@ -259,12 +271,10 @@ static BOOL rewrite_group(const wchar_t *file)
 }
 static BOOL rewrite(const wchar_t *input,const wchar_t *output,const wchar_t *extension)
 {
-    wchar_t codepage[16];const wchar_t *args[10];swprintf_s(codepage,16,L"%u",cp);
     if(!_wcsicmp(extension,L".INI"))return replace_ini_values(input,output);
     if(!_wcsicmp(extension,L".CMD")||!_wcsicmp(extension,L".NT"))return replace_text_file(input,output,old_root,root,FALSE);
     if(!_wcsicmp(extension,L".DAT")){
-        args[0]=L"replace";args[1]=input;args[2]=output;args[3]=old_root;args[4]=root;args[5]=L"--codepage";args[6]=codepage;
-        return run(L"REG.EXE",args,7,NULL,0);
+        return rewrite_registry(input,output);
     }
     if(!CopyFileW(input,output,TRUE)||!SetFileAttributesW(output,FILE_ATTRIBUTE_NORMAL))return FALSE;
     if(!_wcsicmp(extension,L".PIF"))return rewrite_fields(output,FALSE);
@@ -289,7 +299,7 @@ static BOOL enumerate(const wchar_t *relative)
         ext=wcsrchr(data.cFileName,L'.');if(!ext)continue;
         selected=!_wcsicmp(ext,L".INI")||!_wcsicmp(ext,L".PIF")||!_wcsicmp(ext,L".GRP")||!_wcsicmp(ext,L".CMD")||!_wcsicmp(ext,L".NT")||
             (version==95&&!_wcsicmp(ext,L".LNK"))||
-            (version==31&&!_wcsicmp(data.cFileName,L"REG.DAT"))||
+            (version!=95&&!_wcsicmp(data.cFileName,L"REG.DAT"))||
             (version==95&&(!_wcsicmp(data.cFileName,L"SYSTEM.DAT")||!_wcsicmp(data.cFileName,L"USER.DAT")));
         if(!selected)continue;
         if(entry_count==MAX_FILES||!slot(candidate,entry_count,L"new")){ok=FALSE;break;}

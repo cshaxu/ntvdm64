@@ -57,3 +57,26 @@ if count>1:
  assert run('get',sparsefile,2,'program')==run('get',f,2,'program')
  assert sparsefile.read_bytes()==sparse
 print('PASS GRP fields, tags, malformed pointers, empty/sparse slots, no-op identity, checksum, bounds and existing temporary preservation')
+
+# A valid low-DWORD prefix must not make a >4 GiB input look bounded.
+large = output / 'large.grp'
+payload = source.read_bytes()
+large.write_bytes(payload)
+try:
+ marked = subprocess.run(['fsutil', 'sparse', 'setflag', str(large)], capture_output=True)
+ assert marked.returncode == 0, (marked.stdout, marked.stderr)
+ full_size = (1 << 32) + len(payload)
+ with large.open('r+b') as stream:
+  stream.seek(full_size - 1); stream.write(b'Z')
+ directory_before = set(large.parent.iterdir())
+ for arguments in [('count',large),('get',large,1,'program'),('set',large,1,'program','x')]:
+  result = subprocess.run([str(exe), *map(str, arguments)], capture_output=True, timeout=20)
+  assert result.returncode == 1 and result.stdout == b'', (arguments, result.returncode, result.stdout, result.stderr)
+  assert large.stat().st_size == full_size
+  with large.open('rb') as stream:
+   assert stream.read(len(payload)) == payload
+   stream.seek(full_size - 1); assert stream.read(1) == b'Z'
+  assert set(large.parent.iterdir()) == directory_before
+finally:
+ large.unlink(missing_ok=True)
+print('PASS sparse >4 GiB valid-prefix input rejected without truncation or output')

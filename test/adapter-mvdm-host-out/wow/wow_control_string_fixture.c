@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <wchar.h>
 #include <string.h>
+#include <stdlib.h>
 #include "wow_edit_native_bindings.h"
 #include "compat/include/wow_user_client_view_layout.h"
 VOID RtlInitLargeUnicodeString(PLARGE_UNICODE_STRING, LPCWSTR, UINT);
@@ -19,7 +20,7 @@ void WINAPI wow_original_text_capture(wow_native_text_descriptor *, const LARGE_
 static int failures;
 #define CHECK(x) do { if (!(x)) { printf("FAIL line %d: %s\n", __LINE__, #x); ++failures; } } while (0)
 /* Compile the real provider with only native discovery calls substituted.
- * The input language deliberately differs from the layout-file language. */
+ * Verify locale extraction from ordinary and variant layout-file names. */
 static unsigned layout_case, charset_calls;
 static BOOL WINAPI fixture_layout_name(LPWSTR name)
 {
@@ -27,11 +28,6 @@ static BOOL WINAPI fixture_layout_name(LPWSTR name)
     if (layout_case == 2) return FALSE;
     wcscpy(name, layout_case == 1 ? L"00010419" : L"00000409");
     return TRUE;
-}
-static HKL WINAPI fixture_input_layout(DWORD thread)
-{
-    (void)thread;
-    return (HKL)(ULONG_PTR)0x04090409;
 }
 static BOOL WINAPI fixture_charset(DWORD *source, LPCHARSETINFO result, DWORD flags)
 {
@@ -45,18 +41,12 @@ static BOOL WINAPI fixture_charset(DWORD *source, LPCHARSETINFO result, DWORD fl
     return TRUE;
 }
 #define GetKeyboardLayoutNameW fixture_layout_name
-#define GetKeyboardLayout fixture_input_layout
 #define TranslateCharsetInfo fixture_charset
 #define OpenNtUserThreadCodePage fixture_thread_codepage
-#define OpenNtUserRtlAllocMem fixture_alloc_mem
-#define OpenNtUserRtlFreeMem fixture_free_mem
-#include "../../../src/compat/ntuser_rtl_compat.c"
+#include "thread-codepage-original.inc"
 #undef GetKeyboardLayoutNameW
-#undef GetKeyboardLayout
 #undef TranslateCharsetInfo
 #undef OpenNtUserThreadCodePage
-#undef OpenNtUserRtlAllocMem
-#undef OpenNtUserRtlFreeMem
 static void layout_codepage_contract(void)
 {
     static const USHORT expected[] = {1252, 1251, CP_ACP, CP_ACP, CP_ACP};

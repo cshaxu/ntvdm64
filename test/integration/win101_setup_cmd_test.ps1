@@ -196,6 +196,8 @@ try {
  if($process.ExitCode -ne 4 -or (Get-FileHash "$install/PATCH/WIN.PIF").Hash -ne $beforeInvalid){throw 'Invalid choice changed the launch profile'}
 } finally {$env:PATH=$savedPath}
 [IO.File]::WriteAllText((Join-Path $patch 'KEEP.TXT'), 'owner content', [Text.Encoding]::ASCII)
+New-Item -ItemType Directory "$patch/TEMP" -Force|Out-Null
+[IO.File]::WriteAllText("$patch/TEMP/KEEP.TXT", 'nested owner', [Text.Encoding]::ASCII)
 $unapplyOutput = Invoke-Unapply $media
 if (!$unapplyOutput.Contains("Windows $displayVersion media restored.")) { throw 'UNAPPLY completion missing' }
 if ((Get-FileHash -LiteralPath (Join-Path $media 'MOUSE.DRV')).Hash -ne $originalMouse) {
@@ -205,10 +207,18 @@ if (Test-Path -LiteralPath (Join-Path $media 'MOUSE.DRV.BAK')) { throw 'UNAPPLY.
 foreach ($name in @('SETUP.CMD','PIF.EXE','HASH.EXE','SETVER.EXE')) {
     if (Test-Path -LiteralPath (Join-Path $patch $name)) { throw "UNAPPLY.CMD retained helper $name" }
 }
-if($Version -eq '101') {
- if (Test-Path -LiteralPath $patch) { throw 'UNAPPLY.CMD retained PATCH directory' }
-} elseif((Get-Content "$patch/KEEP.TXT" -Raw) -cne 'owner content') {throw 'Win2.03 UNAPPLY removed unrelated owner file'}
+if((Get-Content "$patch/KEEP.TXT" -Raw) -cne 'owner content' -or
+   (Get-Content "$patch/TEMP/KEEP.TXT" -Raw) -cne 'nested owner'){throw 'UNAPPLY removed owner content'}
 Invoke-Unapply $media 2
+if((Get-FileHash "$media/MOUSE.DRV").Hash -ne $originalMouse -or
+   (Get-Content "$patch/TEMP/KEEP.TXT" -Raw) -cne 'nested owner'){throw 'Repeated UNAPPLY changed restored media'}
+# APPLY permits an existing PATCH; use a separate media fixture so exact-helper checks above stay meaningful.
+$preexisting=New-Media 'p'
+New-Item -ItemType Directory "$preexisting/PATCH"|Out-Null
+[IO.File]::WriteAllText("$preexisting/PATCH/KEEP.TXT",'preexisting owner')
+Invoke-Apply $preexisting
+Invoke-Unapply $preexisting
+if((Get-Content "$preexisting/PATCH/KEEP.TXT" -Raw) -cne 'preexisting owner'){throw 'Existing PATCH owner file lost'}
 
 $failedMedia = New-Media 'f'
 Invoke-Apply $failedMedia

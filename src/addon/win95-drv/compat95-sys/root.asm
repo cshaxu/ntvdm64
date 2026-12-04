@@ -1,4 +1,4 @@
-; Independent root receiver, appended to preserve the IOS vector-slot ABI.
+; Independent SYSTEM.DAT root receiver and bounded launch option parser.
 root_path db 'O:\WINDOWS\SYSTEM.DAT',0
  times 128-($-root_path) db 0
 root_length dw 22

@@ -33,11 +33,40 @@ for version in ('31','95'):
   for name in ('SYSTEM.DAT','USER.DAT'):
    shutil.copy2(pathlib.Path(args.win95_source)/name,root/name)
   (root/'SYSTEM.INI').write_bytes(b'[boot]\r\nshell=O:\\WINDOWS\\EXPLORER.EXE\r\n')
+ def registry_rows(hive):
+  cursor='0';rows=[]
+  while True:
+   p=subprocess.run([str(release/'reg.exe'),'list',str(hive),cursor,'128'],capture_output=True)
+   assert p.returncode==0,(p.stdout,p.stderr)
+   lines=p.stdout.decode('ascii').splitlines()
+   rows.extend([line.split('\t') for line in lines[1:-1]])
+   cursor=lines[-1].split('\t')[1]
+   if cursor=='END':return rows
+ if version=='95':
+  system_rows=registry_rows(root/'SYSTEM.DAT')
+  system_root=next(bytes.fromhex(row[5]).rstrip(b'\0') for row in system_rows
+                   if bytes.fromhex(row[3]).lower()==b'software\\microsoft\\windows\\currentversion'
+                   and bytes.fromhex(row[4]).lower()==b'systemroot')
+  user_rows=registry_rows(root/'USER.DAT')
+  user_value=next(row for row in user_rows if row[2]=='1' and
+                  bytes.fromhex(row[5]).lower().startswith(system_root.lower()+b'\\'))
  before={p.relative_to(root):hashlib.sha256(p.read_bytes()).digest() for p in root.rglob('*') if p.is_file()}
- def run(name):
-  return subprocess.run(['cmd','/d','/c',str(package/name),str(root)],capture_output=True)
- apply=run('APPLY.CMD');assert apply.returncode==0,(apply.stdout,apply.stderr)
+ def run(name,*options):
+  return subprocess.run(['cmd','/d','/c',str(package/name),str(root),*options],capture_output=True)
+ assert run('APPLY.CMD','1252','extra').returncode!=0
+ apply=run('APPLY.CMD','1252');assert apply.returncode==0,(apply.stdout,apply.stderr)
  assert (root/'.WINPATH'/'JOURNAL').is_file()
+ if version=='95':
+  system_rows=registry_rows(root/'SYSTEM.DAT')
+  migrated=next(bytes.fromhex(row[5]).rstrip(b'\0') for row in system_rows
+                if bytes.fromhex(row[3]).lower()==b'software\\microsoft\\windows\\currentversion'
+                and bytes.fromhex(row[4]).lower()==b'systemroot')
+  assert migrated==str(root).encode('ascii')
+  new_rows=registry_rows(root/'USER.DAT')
+  matches=[row for row in new_rows if row[2:5]==user_value[2:5]]
+  assert len(matches)==1
+  expected=str(root).encode('ascii')+bytes.fromhex(user_value[5])[len(system_root):]
+  assert bytes.fromhex(matches[0][5])==expected
  repeat=run('APPLY.CMD');assert repeat.returncode!=0
  changed=root/'SYSTEM.INI';installed=changed.read_bytes()
  changed.write_bytes(installed+b'\r\n; user edit\r\n')

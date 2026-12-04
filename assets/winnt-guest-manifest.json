@@ -722,7 +722,7 @@
       "path": "WINNT/SYSTEM32/VCDEX.DLL",
       "bytes": 22016,
       "sha256": "3679db6245b7717d3e58c19b19097c8031d6c5a94df773b5c01e5ca7ed98ebde",
-      "source": "src/mvdm-host/vdd/samples/mscdex/vdd/obj/i386/vcdex.dll",
+      "source": "opennt-src-2@5e4619ab61c2aa76151e03973cce340be2933e61:nt/private/mvdm/vdd/samples/mscdex/vdd/obj/i386/vcdex.dll (Git blob 0f26054f5371dd7eb0a8167f8a6513ff5a038ac9; historical NT4 host archive input; runtime staging overlays the current XP-source-built VCDEX.DLL)",
       "format": "PE",
       "module": null,
       "imports": []

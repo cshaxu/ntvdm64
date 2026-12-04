@@ -35,9 +35,9 @@ static wchar_t *decode(const BYTE *b,DWORD n,BOOL unicode,UINT cp){
 static wchar_t *cstring(const BYTE *b,DWORD n,DWORD at,UINT cp){DWORD end=at;if(at>=n)return NULL;while(end<n&&b[end])end++;return end<n?decode(b+at,end-at,FALSE,cp):NULL;}
 static wchar_t *wstring(const BYTE *b,DWORD n,DWORD at,UINT cp){DWORD end=at;if(at>=n)return NULL;while(end+1<n&&u16(b+end))end+=2;return end+1<n?decode(b+at,end-at,TRUE,cp):NULL;}
 static BOOL load(const wchar_t *path,LINK *v,UINT cp){
- HANDLE f;BYTE *b=NULL;DWORD n,got,at=76,flags,i;BOOL ok=FALSE;
+ HANDLE f;BYTE *b=NULL;DWORD n,got,at=76,flags,i;BOOL ok=FALSE;LARGE_INTEGER file_size;
  f=CreateFileW(path,GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL);if(f==INVALID_HANDLE_VALUE)return FALSE;
- n=GetFileSize(f,NULL);if(n<76||n>LIMIT)goto done;b=alloc(n);if(!b||!ReadFile(f,b,n,&got,NULL)||got!=n)goto done;
+ if(!GetFileSizeEx(f,&file_size)||file_size.QuadPart<76||file_size.QuadPart>LIMIT)goto done;n=(DWORD)file_size.QuadPart;b=alloc(n);if(!b||!ReadFile(f,b,n,&got,NULL)||got!=n)goto done;
  if(u32(b)!=76||memcmp(b+4,clsid,16))goto done;memcpy(v->header,b,76);flags=u32(b+20);v->writable=!(flags&~0xffu);
  if(flags&1){DWORD end,j;WORD size;if(!take(&at,n,2))goto done;end=at+u16(b+at-2);if(end>n)goto done;j=at;
   for(;;){if(j+2>end)goto done;size=u16(b+j);if(!size){if(j+2!=end)goto done;break;}if(size<2||size>end-j)goto done;j+=size;}at=end;}

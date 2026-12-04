@@ -8,8 +8,6 @@
 * History:
 * 12-Feb-1992 MikeKe    Moved Drawtext to the client side
 \***************************************************************************/
-#include "precomp.h"
-#line 11
 
 
 CONST WCHAR szRadio[] = L"nmlkji";

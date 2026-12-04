@@ -1,5 +1,3 @@
-#include "precomp.h"
-#line 1
 /****************************** Module Header ******************************\
 * Module Name: drawtext.c
 *

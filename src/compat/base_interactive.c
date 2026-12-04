@@ -44,3 +44,9 @@ NTSTATUS NtUserTestForInteractiveUser(PLUID caller)
         return (NTSTATUS)0xc0000022L;
     return 0;
 }
+
+/* The original caller consumes NT_SUCCESS; modern SoundSentry returns BOOL. */
+NTSTATUS NtUserSoundSentry(VOID)
+{
+    return SoundSentry() ? (NTSTATUS)0 : (NTSTATUS)0xC0000001L;
+}

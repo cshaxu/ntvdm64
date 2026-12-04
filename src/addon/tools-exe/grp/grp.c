@@ -23,14 +23,18 @@ static BOOL read_file(const wchar_t *path, BYTE **out, DWORD *length)
 {
     HANDLE file;
     DWORD read = 0;
+    LARGE_INTEGER size;
 
     *out = NULL;
     file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                        FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) return FALSE;
-    *length = GetFileSize(file, NULL);
-    if (*length == INVALID_FILE_SIZE || *length < 0x22 || *length > 0xffffu ||
-        !(*out = HeapAlloc(GetProcessHeap(), 0, *length)) ||
+    if (!GetFileSizeEx(file, &size) || size.QuadPart < 0x22 || size.QuadPart > 0xffffu) {
+        CloseHandle(file);
+        return FALSE;
+    }
+    *length = (DWORD)size.QuadPart;
+    if (!(*out = HeapAlloc(GetProcessHeap(), 0, *length)) ||
         !ReadFile(file, *out, *length, &read, NULL) || read != *length) {
         CloseHandle(file);
         if (*out) HeapFree(GetProcessHeap(), 0, *out);

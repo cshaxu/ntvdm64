@@ -7,6 +7,9 @@
  * CPD resolution, process authority and native style writes are explicit
  * doubles, not evidence of product service closure or guest acceptance. */
 static DIALOG window;
+/* Original mapper reads a host SERVERINFO, never a guest address token. */
+static SERVERINFO server_info;
+PSERVERINFO fixture_server_info = &server_info;
 ULONG_PTR gHighestUserAddress = ~(ULONG_PTR)0;
 static PWND selected = &window.wnd;
 static DLG data;
@@ -202,6 +205,11 @@ int main(void)
     if (!wow_window_access_bind(&access_provider)) return 3;
     unsigned before;
     LONG result;
+    ((ULONG_PTR *)&server_info.apfnClientW)[0] = 0x11110001;
+    ((ULONG_PTR *)&server_info.apfnClientA)[FNID_WNDPROCEND - FNID_WNDPROCSTART] = 0x22220002;
+    CHECK(MapClientToServerPfn(0x11110001) == (ULONG_PTR)STOCID(FNID_WNDPROCSTART));
+    CHECK(MapClientToServerPfn(0x22220002) == (ULONG_PTR)STOCID(FNID_WNDPROCEND));
+    CHECK(MapClientToServerPfn(0x33330003) == 0);
     window.wnd.fnid = FNID_DIALOG;
     window.wnd.head.h = FIXTURE_WINDOW;
     window.wnd.cbwndExtra = DLGWINDOWEXTRA;

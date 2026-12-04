@@ -1,0 +1,23 @@
+[
+  {
+    "started": "2026-12-04T01:40:25.8528136Z",
+    "passed": true,
+    "gate": "startup",
+    "log": "O:/repos.hobby/ntvdm64/build/t485-s27/p27/old-addon/corrected/startup.log",
+    "finished": "2026-12-04T01:42:40.6266591Z"
+  },
+  {
+    "started": "2026-12-04T01:42:40.6281264Z",
+    "passed": true,
+    "gate": "wav",
+    "log": "O:/repos.hobby/ntvdm64/build/t485-s27/p27/old-addon/corrected/wav.log",
+    "finished": "2026-12-04T01:44:43.2372560Z"
+  },
+  {
+    "started": "2026-12-04T01:44:43.2390154Z",
+    "passed": true,
+    "gate": "midi",
+    "log": "O:/repos.hobby/ntvdm64/build/t485-s27/p27/old-addon/corrected/midi.log",
+    "finished": "2026-12-04T01:46:56.5153951Z"
+  }
+]

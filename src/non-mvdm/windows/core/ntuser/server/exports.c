@@ -20,7 +20,14 @@
 * History:
 * 08-02-93 GregoryW         Created.
 \***************************************************************************/
-#line 31
+BOOL
+_UserSoundSentry(
+    UINT uVideoMode)
+{
+    UNREFERENCED_PARAMETER(uVideoMode);
+
+    return NT_SUCCESS(NtUserSoundSentry());
+}
 
 /***************************************************************************\
 * _UserTestTokenForInteractive

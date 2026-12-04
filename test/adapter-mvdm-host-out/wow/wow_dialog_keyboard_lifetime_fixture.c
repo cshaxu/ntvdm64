@@ -61,6 +61,9 @@ static void callback(enum fault_point point)
     if (fault != point) return;
     w = kill_dialog ? &dialog : point == SOURCE_QUERY ? &source : &target.wnd;
     SetWF(w, WFDESTROYED); w->fnid |= FNID_CLEANEDUP_BIT;
+    SetLastError(ERROR_ACCESS_DENIED);
+    CHECK(wow_window_client_revalidate_window(w->head.h) == NULL);
+    CHECK(GetLastError() == ERROR_ACCESS_DENIED);
     if (kill_dialog || w == &target.wnd) dialog.spwndChild = NULL;
     if ((kill_dialog || w == &target.wnd) && IsWindow(native_target))
         CHECK(DestroyWindow(native_target));
@@ -75,6 +78,16 @@ PWND WINAPI wow_window_client_validate_window(HWND w)
     if (w == source.head.h) return dead(&source) || dead(&dialog) ? NULL : &source;
     if (w == target.wnd.head.h) return IsWindow(native_target) ? &target.wnd : NULL;
     return NULL;
+}
+/* Identity-only continuation: no graph refresh, and never revive a retired
+ * retained view. This fixture owns one HWND lifetime, not HWND reuse. */
+PWND WINAPI wow_window_client_revalidate_window(HWND w)
+{
+    DWORD saved = GetLastError();
+    PWND value = wow_window_client_validate_window(w);
+    if (value && (dead(value) || value->head.h != w)) value = NULL;
+    SetLastError(saved); /* Ordinary invalid-handle continuation is NoRip. */
+    return value;
 }
 PWND WINAPI wow_window_client_validate_window_no_rip(HWND w)
 { return wow_window_client_validate_window(w); }

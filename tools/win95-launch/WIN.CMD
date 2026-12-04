@@ -4,7 +4,7 @@ for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "PATCH=%~dp0"
 set "INI=%ROOT%\SYSTEM.INI"
 for %%F in (WIN.COM SYSTEM.INI) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
-for %%F in (PIF.EXE INI.EXE DRVCFG.CMD KRNLEXEC.SYS INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.sys ioscmp95.386 pdbcmp95.386) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
+for %%F in (PIF.EXE INI.EXE DRVCFG.CMD KRNLEXEC.SYS compat95.sys INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "DOSMODE=0"
 set "MULTITASK=0"
 if /i "%~1"=="--install" goto configure
@@ -38,7 +38,6 @@ if exist "%PATCH%LOGO.SYS" set "LOGO_OPTION= /LOGO=%PATCH%LOGO.SYS"
 >>"%WORK%\CONFIG.NT" echo files=128
 >>"%WORK%\CONFIG.NT" echo device=%ROOT%\IFSHLP.SYS
 >>"%WORK%\CONFIG.NT" echo device=%PATCH%compat95.sys /ROOT=%ROOT%%LOGO_OPTION%
->>"%WORK%\CONFIG.NT" echo device=%PATCH%ioscmp95.sys
 if "%DOSMODE%"=="1" >>"%WORK%\CONFIG.NT" echo dosonly
 >"%WORK%\AUTOEXEC.NT" echo @echo off
 rem Keep Win95's DOS environment within the observed sound-compatible range.

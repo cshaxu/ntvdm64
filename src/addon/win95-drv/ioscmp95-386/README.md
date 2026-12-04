@@ -11,7 +11,7 @@ initialization code. Hook-install failure reports failure without publication.
 
 The table supports this file-level profile with no recorded disk/IRQ TSRs;
 it is not an inventory implementation for arbitrary real-mode TSR histories.
-No IOS disk file or runtime instruction is changed. `ioscmp95.sys` separately
+No IOS disk file or runtime instruction is changed. `compat95.sys`
 provides the DOS disk-vector view required by original IOS real-mode startup.
 
 INT 2F/AX=1684, BX=7FE2 obtains the diagnostic entry point. Its result is

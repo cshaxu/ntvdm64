@@ -1,5 +1,11 @@
 # Supporting Material
 
+[COMPAT95 consolidation](evidence/compat95-consolidation.md) records the
+unified real-mode driver, module boundaries and existing-installation tests.
+
+[Generic REG and WINPATH validation](evidence/reg-winpath-generic.md) records
+the parallel addon tooling work and its format and relocation verification.
+
 [Generic addon format tools](evidence/addon-format-tools-audit.md) records the INI delivery, caller verification and audit of remaining migration policies in GRP, LNK, PIF and REG.
 
 [Win16 dialog performance investigation](evidence/wow-dialog-performance-20261202.md) records complete-control painting measurements, synchronization cost attribution and isolated unaccepted candidate comparisons for SOL and WINMINE.
@@ -3122,3 +3128,10 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T485 S27 P25 original Local defaults](evidence/t485-s27/p25-review.md), [receipt](evidence/t485-s27/p25-result.json).
 
 - [S27 P26 review](evidence/t485-s27/p26-review.md): DIR199-223 original-unit restoration and final delivery status.
+
+- [T485 S27 P27 final DIR source review](evidence/t485-s27/p27-review.md).
+- [T485 S27 P27 guest/package/tools reconciliation](evidence/t485-s27/p27-package-tools.md).
+
+- [T485 S27 P27 fixture reconciliation](evidence/t485-s27/p27-fixture-reconciliation.md).
+
+- [T485 S27 closure readiness](evidence/t485-s27/closure-readiness.md): requirement-by-requirement final reconciliation and remaining delivery checks.

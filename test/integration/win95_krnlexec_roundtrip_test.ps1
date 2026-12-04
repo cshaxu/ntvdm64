@@ -28,7 +28,7 @@ try {
    if($ini -notmatch '(?im)^mouse.drv=MOUSE.DRV\s*$' -or $ini -match '(?im)^device=.*pdbcmp95\.386'){throw 'Incomplete unapply'}
    if(Test-Path "$root/PATCH/PDBCMP95.386"){throw 'Driver remains'}
   } else {
-   foreach($name in 'PDBCMP95.386','KRNLEXEC.SYS','rmmcmp95.386','ioscmp95.386','ioscmp95.sys','MOUSE.DRV') {
+   foreach($name in 'PDBCMP95.386','KRNLEXEC.SYS','rmmcmp95.386','ioscmp95.386','MOUSE.DRV') {
     if((Get-FileHash "$root/PATCH/$name").Hash -ne (Get-FileHash "$PackageRoot/assets/release/$name").Hash){throw "Wrong $name"}
    }
    if($ini -notmatch '(?im)^device=.*pdbcmp95\.386' -or $ini -notmatch '(?im)^mouse.drv=.*PATCH\\MOUSE.DRV'){throw 'External bindings missing'}

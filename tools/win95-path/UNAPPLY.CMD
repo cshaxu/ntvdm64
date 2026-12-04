@@ -1,5 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
+if not "%~2"=="" exit /b 64
 set "TARGET=%~1"
 if not defined TARGET set /p "TARGET=Target Windows 95 directory: "
 if not defined TARGET exit /b 64

@@ -3,7 +3,7 @@ setlocal EnableExtensions DisableDelayedExpansion
 if not "%~2"=="" exit /b 2
 set "publishing="
 set "repo=@publish_repo@"
-set "build=%repo%\build\.ninja\addon"
+set "build=@publish_build@"
 set "output=%~1"
 if not defined output set "output=%repo%\assets\release"
 for %%I in ("%output%") do set "output=%%~fI"
@@ -35,13 +35,13 @@ for %%I in (@publish_files@) do (
   if errorlevel 1 goto fail
 )
 rem Retire superseded addon names after the current images are copied.
-for %%I in (MOUSE101.DRV MOUSE30.DRV MOUSE31.DRV MOUSE203.DRV RMMCOMP.386 PATH31.EXE PATH95.EXE) do if exist "%output%\%%I" (
+for %%I in (MOUSE101.DRV MOUSE30.DRV MOUSE31.DRV MOUSE203.DRV RMMCOMP.386 PATH31.EXE PATH95.EXE IOSCMP95.SYS) do if exist "%output%\%%I" (
   del /q "%output%\%%I"
   if exist "%output%\%%I" goto fail
 )
 copy /b /y "%pending%" "%output%\addon-manifest.json" >nul
 if errorlevel 1 goto fail
-echo PASS published ten drivers and eight AMD64 addon utilities
+echo PASS published nine drivers and eight AMD64 addon utilities
 exit /b 0
 :driver
 fc /b "%build%\%~1\source-inputs.json" "%build%\%~1\build.inputs.json" >nul
@@ -61,11 +61,16 @@ if errorlevel 1 exit /b 1
 set "comma=,"
 exit /b 0
 :utility
+call "%build%\%~1\verify-inputs.cmd" "%hash%" "%stage%\input-hash.txt"
+if errorlevel 1 exit /b 1
 "%identity%" --machine x64 "%build%\%~1\%~1.exe"
 if errorlevel 1 exit /b 1
 call :stage "%build%\%~1\%~1.exe" "%~2"
 if errorlevel 1 exit /b 1
->>"%pending%" echo %comma%{"id":"%~1","file":"%~2","architecture":"amd64","sha256":"%digest%","source":"%~4","sourceSha256":"%~3"}
+if defined comma >>"%pending%" echo ,
+type "%build%\%~1\release-utility.json" >>"%pending%"
+if errorlevel 1 exit /b 1
+>>"%pending%" echo "sha256":"%digest%"}
 if errorlevel 1 exit /b 1
 set "comma=,"
 exit /b 0

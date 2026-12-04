@@ -13,8 +13,6 @@
 * 05-14-92 GregoryW      Modified to use the Rtl translation routines.
 \***************************************************************************/
 
-#include "compat/include/wow_char_conversion_abi.h"
-#include "compat/include/wow_native_text_descriptor.h"
 /* DIVERGENCE: retain original counted-string interpretation at its owner. */
 C_ASSERT(sizeof(LARGE_STRING) == 12);
 C_ASSERT(sizeof(LARGE_UNICODE_STRING) == sizeof(LARGE_STRING));

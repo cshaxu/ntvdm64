@@ -1,0 +1,284 @@
+{
+  "status": "validated addon; joint P27 Git delivery pending",
+  "driverSha256": "B40BFBE00E5C2D6A135A3D7D328D3453AA279BF668381894C2E47262F865A8A1",
+  "inputs": {
+    "schema": 1,
+    "target": "compat95",
+    "file": "compat95.sys",
+    "sources": [
+      {
+        "path": "src/addon/win95-drv/compat95-sys/compat95.asm",
+        "sha256": "145ba5ff515248df98a12ba88fe55ba8e415eb942616510cb8722b73c63c01fb"
+      },
+      {
+        "path": "src/addon/win95-drv/compat95-sys/dispatch.asm",
+        "sha256": "d31d029fb0251eb8956b687f052c17473a9a18e1e376db636e6b69031307525a"
+      },
+      {
+        "path": "src/addon/win95-drv/compat95-sys/startup.asm",
+        "sha256": "1da55771b37da4260aedac479e45fbe52b70626d247212a0cef718a0d66b89a3"
+      },
+      {
+        "path": "src/addon/win95-drv/compat95-sys/rmd.asm",
+        "sha256": "a79389b6318d41fdfc41af22f38ad4f723eef021128906d5aa76951ea61498f7"
+      },
+      {
+        "path": "src/addon/win95-drv/compat95-sys/keyboard.asm",
+        "sha256": "d8ea56a84e25a9cae45041aead16f30f78f263a36444cd1cba91d58e13eba902"
+      },
+      {
+        "path": "src/addon/win95-drv/compat95-sys/disk.asm",
+        "sha256": "0e0a4d9f681e1baf9b61e17c419aef95a92125f724e530d10e4017db4bbd1a6a"
+      },
+      {
+        "path": "src/addon/win95-drv/compat95-sys/ios.asm",
+        "sha256": "efa287763593a09740367a89e8679421124acb33950527c15cf29dcc6339f772"
+      },
+      {
+        "path": "src/addon/win95-drv/compat95-sys/bootlogo.asm",
+        "sha256": "21db3db939a0d8fd14939063d70d1ac6089d4f025642740003a07702bb318fd7"
+      },
+      {
+        "path": "src/addon/win95-drv/compat95-sys/root.asm",
+        "sha256": "e408b86d8d0c89e186d7dbce99113614433657fcd7430a276b1be3971b4928ba"
+      },
+      {
+        "path": "src/addon/win95-drv/compat95-sys/init.asm",
+        "sha256": "4da27822a5ac02d446386dd424adf6c7ae4f34ae2fa17b6c43ee9f7b88add56f"
+      },
+      {
+        "path": "src/addon/win95-drv/compat95-sys/ios-init.asm",
+        "sha256": "a9df06c0a127481cd537b172d5b7a66b1ce1a5ac3746011a07e82a0dfd43cdc2"
+      }
+    ],
+    "tools": [
+      {
+        "path": "C:/Users/neko/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/nasm.exe",
+        "sha256": "08ad4879e8e327f7b5f830a76df6a6418ffa9aea50febfd399efff747ad32ef8"
+      }
+    ]
+  },
+  "realModeCases": {
+    "result": "pass",
+    "scope": "real instructions, synthetic DOS data",
+    "cases": [
+      {
+        "case": "good",
+        "status": "0x100"
+      },
+      {
+        "case": "open-lpt3",
+        "status": "0x810c"
+      },
+      {
+        "case": "open-com2",
+        "status": "0x810c"
+      },
+      {
+        "case": "wrong-name",
+        "status": "0x810c"
+      },
+      {
+        "case": "wrong-attribute",
+        "status": "0x810c"
+      },
+      {
+        "case": "wrong-strategy",
+        "status": "0x810c"
+      },
+      {
+        "case": "cycle",
+        "status": "0x810c"
+      },
+      {
+        "case": "missing-predecessor",
+        "status": "0x810c"
+      },
+      {
+        "case": "duplicate-ios",
+        "status": "0x810c"
+      },
+      {
+        "case": "duplicate-compat",
+        "status": "0x810c"
+      },
+      {
+        "case": "unbounded-sft",
+        "status": "0x810c"
+      },
+      {
+        "case": "invalid-root",
+        "status": "0x810c"
+      }
+    ]
+  },
+  "noLogoCases": {
+    "result": "pass",
+    "scope": "real instructions, synthetic DOS data",
+    "cases": [
+      {
+        "case": "good",
+        "status": "0x100"
+      },
+      {
+        "case": "open-lpt3",
+        "status": "0x810c"
+      },
+      {
+        "case": "open-com2",
+        "status": "0x810c"
+      },
+      {
+        "case": "wrong-name",
+        "status": "0x810c"
+      },
+      {
+        "case": "wrong-attribute",
+        "status": "0x810c"
+      },
+      {
+        "case": "wrong-strategy",
+        "status": "0x810c"
+      },
+      {
+        "case": "cycle",
+        "status": "0x810c"
+      },
+      {
+        "case": "missing-predecessor",
+        "status": "0x810c"
+      },
+      {
+        "case": "duplicate-ios",
+        "status": "0x810c"
+      },
+      {
+        "case": "duplicate-compat",
+        "status": "0x810c"
+      },
+      {
+        "case": "unbounded-sft",
+        "status": "0x810c"
+      },
+      {
+        "case": "invalid-root",
+        "status": "0x810c"
+      }
+    ]
+  },
+  "protectedModeFixture": {
+    "result": "pass",
+    "scope": "authored machine instructions with synthetic nested entries; not proof of Windows interrupt scheduling",
+    "nested_entry_instruction_points": [
+      "0x200026",
+      "0x200027",
+      "0x200028",
+      "0x20002f",
+      "0x200035",
+      "0x200038",
+      "0x20003e",
+      "0x200042",
+      "0x200044",
+      "0x200046",
+      "0x20004c",
+      "0x200052",
+      "0x200054",
+      "0x20005a",
+      "0x200060",
+      "0x200062",
+      "0x200068",
+      "0x20006a",
+      "0x200071",
+      "0x200073",
+      "0x20007a",
+      "0x20007c",
+      "0x200082",
+      "0x200084",
+      "0x20008e",
+      "0x200090",
+      "0x20009a",
+      "0x20009c",
+      "0x2000a3",
+      "0x2000a5",
+      "0x2000aa",
+      "0x2000ac",
+      "0x2000df"
+    ],
+    "interrupt_disabled_instruction_points": [
+      "0x2000ad",
+      "0x2000b4",
+      "0x2000b6",
+      "0x2000bc",
+      "0x2000c1",
+      "0x2000c7",
+      "0x2000cd",
+      "0x2000d3",
+      "0x2000dd",
+      "0x2000de"
+    ],
+    "discarded_icode_after_one_shot": "pass",
+    "hook_install": [
+      {
+        "failed": false,
+        "carry": false
+      },
+      {
+        "failed": true,
+        "carry": true
+      }
+    ],
+    "patched_query_rejected": true
+  },
+  "runtime": [
+    {
+      "profile": "dos0-multi1",
+      "driverSha256": "B40BFBE00E5C2D6A135A3D7D328D3453AA279BF668381894C2E47262F865A8A1",
+      "fileOperationsMask": 63,
+      "started": true,
+      "desktopAndMode": true,
+      "passed": true,
+      "knownExitOne": true,
+      "survivors": 0
+    },
+    {
+      "profile": "dos0-multi0",
+      "driverSha256": "B40BFBE00E5C2D6A135A3D7D328D3453AA279BF668381894C2E47262F865A8A1",
+      "fileOperationsMask": 63,
+      "started": true,
+      "desktopAndMode": true,
+      "passed": true,
+      "knownExitOne": true,
+      "survivors": 0
+    },
+    {
+      "profile": "dos1-multi1",
+      "driverSha256": "B40BFBE00E5C2D6A135A3D7D328D3453AA279BF668381894C2E47262F865A8A1",
+      "fileOperationsMask": 63,
+      "started": true,
+      "desktopAndMode": true,
+      "passed": true,
+      "knownExitOne": true,
+      "survivors": 0
+    },
+    {
+      "profile": "dos1-multi0",
+      "driverSha256": "B40BFBE00E5C2D6A135A3D7D328D3453AA279BF668381894C2E47262F865A8A1",
+      "fileOperationsMask": 63,
+      "started": true,
+      "desktopAndMode": true,
+      "passed": true,
+      "knownExitOne": true,
+      "survivors": 0
+    }
+  ],
+  "originalInstallation": {
+    "files": 1179,
+    "changed": [],
+    "guestCopyRemoved": true
+  },
+  "oldFileBytes": 6172,
+  "newFileBytes": 5741,
+  "oldResidentBytes": 5277,
+  "newResidentBytes": 5105,
+  "publishedOldSysAbsent": true
+}

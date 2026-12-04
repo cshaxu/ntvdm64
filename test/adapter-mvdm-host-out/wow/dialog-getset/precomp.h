@@ -9,6 +9,10 @@
 /* Actual original layouts; only unavailable transports are test doubles.
  * CBFNID's adapter calls the production canonical registration query, not
  * sizeof(EDITWND) or the tested window's allocation capacity. */
+#undef gpsi
+extern PSERVERINFO fixture_server_info;
+#define gpsi fixture_server_info
+ULONG_PTR MapClientToServerPfn(ULONG_PTR);
 BOOL fixture_same_process(PWND);
 DWORD WINAPI GetCPD(PVOID, DWORD, DWORD);
 DWORD WINAPI wow_edit_native_NtUserGetCPD(HWND, DWORD, DWORD);

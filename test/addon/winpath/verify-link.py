@@ -15,4 +15,8 @@ def prefix(b):
  return b[76:at]
 assert prefix(before)==prefix(f.read_bytes())
 after=f.read_bytes();call(tool,'relocate-file',f,r'Z:\NOTFOUND',r'D:\NEW');assert f.read_bytes()==after
-print('PASS LNK independent fields, prefix boundary, target structure and no-op identity')
+accent=out/'ACCENT.LNK'
+call(lnk,'create',accent,'--target',r'C:\OTHER\APP.EXE','--directory','C:\\ÄLD\\DIR')
+call(tool,'relocate-file',accent,'C:\\äld','D:\\NEW')
+assert r'DIRECTORY=D:\NEW\DIR' in call(lnk,'show',accent)
+print('PASS LNK independent fields, Unicode case, prefix boundary, target structure and no-op identity')

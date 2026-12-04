@@ -132,7 +132,19 @@ foreach(path IN ITEMS src/compat/include src/non-mvdm/public/sdk/inc
     src/non-mvdm/public/internal/base/inc)
   target_include_directories(vdm_control_fixture_objects PRIVATE "${NTVDM_REPO}/${path}")
 endforeach()
-add_custom_target(system-fixtures DEPENDS ntioapi_facade_fixture vdm_control_fixture)
+fixture(base_sound_sentry_fixture CL src/compat/base_interactive.c
+  src/non-mvdm/windows/core/ntuser/server/exports.c test/compat/base_sound_sentry_test.c)
+target_include_directories(base_sound_sentry_fixture_objects PRIVATE
+  "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc")
+target_compile_options(base_sound_sentry_fixture_objects PRIVATE /we4013
+  "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
+# Substitute only the modern public signal provider, not either tested body.
+target_compile_definitions(base_sound_sentry_fixture_objects PRIVATE
+  WINUSERAPI= SoundSentry=TestSoundSentry)
+set_property(TARGET base_sound_sentry_fixture_objects PROPERTY FIXTURE_LIBRARIES
+  user32.lib advapi32.lib ntdll.lib)
+add_custom_target(system-fixtures DEPENDS ntioapi_facade_fixture vdm_control_fixture
+  base_sound_sentry_fixture)
 if(NTVDM_ARCH STREQUAL "x86")
   # Exercise the same FM object linked into the cached product, not a copy.
   set(fm_product_object "${NTVDM_REPO}/build/.ninja/msvc-x86-release/worker/obj/host/nt_sbfm.obj")

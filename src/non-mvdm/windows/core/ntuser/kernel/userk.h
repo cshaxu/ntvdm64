@@ -4526,11 +4526,8 @@ LONG CalculateMouseSensitivity(LONG lSens);
 PDEVICEINFO FreeDeviceInfo(PDEVICEINFO pMouseInfo);
 
 
-#line 4559
 
-#line 4567
 
-#line 4576
 
 #line 4584
 
@@ -7494,7 +7491,6 @@ BOOL xxxHotTrack(PWND pwnd, int htEx, BOOL fDraw);
 void xxxResetTooltip(PTOOLTIPWND pttwnd);
 void xxxCancelMouseMoveTracking (DWORD dwDTFlags, PWND pwndTrack, int htEx, DWORD dwDTCancel);
 
-#line 7555
 
 #line 7564
 
@@ -8121,7 +8117,6 @@ __inline VOID RequestKeyboardRateUpdate(
 /*
  * Keep some capture state visible from user-mode for performance.
  */
-#line 8196
 
 #line 8213
 
@@ -8556,7 +8551,6 @@ VOID HideMouseTrails(PWND pwnd, UINT message, UINT_PTR nID, LPARAM lParam);
  * These must go after globals.h is #include'd, as they're inline functions and
  * they use gptiCurrent (indirectly, by way of ThreadLock()).
  */
-#line 8653
 
 #line 8662
 

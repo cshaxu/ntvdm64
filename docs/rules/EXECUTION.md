@@ -860,9 +860,10 @@ instructions for this audit:
 6. Complete restoration and necessary-adaptation minimization together within
    each file. Do not move equal complexity to autonomous code or a shim merely
    to lower the mirror count.
-7. Minimization is not approval to retain the remainder. Keep residual
-   differences in the pending decision backlog with their current size,
-   necessity evidence and proposed disposition.
+7. Minimization is not approval to retain the remainder. The existing pending
+   backlog inventories every actual residual difference, including approved
+   retention; it is not a queue of items awaiting permission. Keep current
+   size, evidence, investigation state and authorization separately.
 8. Obtain approval before increasing the original-relative mirror difference.
    This measures differences from original, not total source line count.
    Owner standing approval (2026-11-19) covers an implementation batch with
@@ -880,8 +881,10 @@ instructions for this audit:
     runtime results and publication separately.
 12. Preserve excluded-branch #error directives and correct original #line
     mapping. Do not modify or rebuild original guest components.
-13. Synchronize the main register and pending backlog. Only fully restored
-    points leave the backlog; partial restoration is not whole-point recovery.
+13. Synchronize the main register and pending backlog as one registration
+    system; do not create a third register. Only differences that have actually
+    disappeared leave the backlog. Partial reduction updates the remaining
+    size/evidence; approval to retain never removes a surviving difference.
 14. Before each point report ID, file/location, added/deleted size, problem,
     whether the original rationale is evidenced, and restoration impact.
 15. After each point report disposition, actual edits, diff delta, #error/#line
@@ -972,8 +975,16 @@ original-code restoration. No arbitrary target diff total replaces correctness.
 Every file-end report lists restored code units, remaining adaptations and
 omissions, concrete necessity/minimality evidence, before/after points and
 added/deleted lines, cumulative/global totals and verification/delivery state.
-Unresolved investigation prevents file completion. Pending decisions contain
-only proved non-restorable, minimized residuals. Audit completion is neither
+Unresolved investigation prevents file completion, but does not remove an
+actual difference from the residual inventory. Owner clarification: every
+actual residual remains in the existing pending list, whether approved,
+under investigation or awaiting an actual decision. Only evidenced and
+minimized items qualify as retention proposals; inventory membership is not
+proof of necessity. Evidence-backed bug fixes already within explicit or
+standing authorization do not require repeated approval. Material changes
+outside that authorization still require approval under the existing rules;
+this clarification does not change mirror-increment thresholds.
+Audit completion is neither
 restoration delivery nor approval to retain. Report fully restored register
 points separately from partial reduction or merged alignment blocks.
 

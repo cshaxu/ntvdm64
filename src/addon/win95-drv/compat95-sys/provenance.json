@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "role": "project-owned independently authored Win95 compatibility add-on",
-  "sourceSnapshot": "T473 S10 owner-renamed source layout; executable source bytes unchanged",
+  "sourceSnapshot": "Owner-approved unified COMPAT95/IOS real-mode modules, 2026-12-03",
   "externalSourceImported": true,
   "runtimeExternalSourceImported": false,
   "runtimeDependency": false,
@@ -9,11 +9,47 @@
   "redistributableSources": [
     {
       "path": "compat95.asm",
-      "sha256": "0B6690F7D9351B4E5C6B6614C2C47555A98B1486528896E45BFC60B636D8BBF7"
+      "sha256": "145BA5FF515248DF98A12BA88FE55BA8E415EB942616510CB8722B73C63C01FB"
     },
     {
-      "path": "bootlogo.inc",
+      "path": "dispatch.asm",
+      "sha256": "D31D029FB0251EB8956B687F052C17473A9A18E1E376DB636E6B69031307525A"
+    },
+    {
+      "path": "startup.asm",
+      "sha256": "1DA55771B37DA4260AEDAC479E45FBE52B70626D247212A0CEF718A0D66B89A3"
+    },
+    {
+      "path": "rmd.asm",
+      "sha256": "A79389B6318D41FDFC41AF22F38AD4F723EEF021128906D5AA76951EA61498F7"
+    },
+    {
+      "path": "keyboard.asm",
+      "sha256": "D8EA56A84E25A9CAE45041AEAD16F30F78F263A36444CD1CBA91D58E13EBA902"
+    },
+    {
+      "path": "disk.asm",
+      "sha256": "0E0A4D9F681E1BAF9B61E17C419AEF95A92125F724E530D10E4017DB4BBD1A6A"
+    },
+    {
+      "path": "ios.asm",
+      "sha256": "EFA287763593A09740367A89E8679421124ACB33950527C15CF29DCC6339F772"
+    },
+    {
+      "path": "bootlogo.asm",
       "sha256": "21DB3DB939A0D8FD14939063D70D1AC6089D4F025642740003A07702BB318FD7"
+    },
+    {
+      "path": "root.asm",
+      "sha256": "E408B86D8D0C89E186D7DBCE99113614433657FCD7430A276B1BE3971B4928BA"
+    },
+    {
+      "path": "init.asm",
+      "sha256": "4DA27822A5AC02D446386DD424ADF6C7AE4F34AE2FA17B6C43EE9F7B88ADD56F"
+    },
+    {
+      "path": "ios-init.asm",
+      "sha256": "A9DF06C0A127481CD537B172D5B7A66B1CE1A5AC3746011A07E82A0DFD43CDC2"
     }
   ],
   "thirdPartyNotices": [

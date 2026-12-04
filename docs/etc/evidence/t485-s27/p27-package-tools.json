@@ -1,0 +1,789 @@
+{
+  "packet": "T485 S27 P27",
+  "status": "Final host/addon publication, scoped tool verification and final Windows8/8 complete; joint commit/push pending",
+  "host": {
+    "package_id": "81B6DFB4-B976-47CD-8766-EC9A5F375580",
+    "build_exit": 0,
+    "publication": [
+      {
+        "path": "assets\\release\\NTVDMD.DLL",
+        "sha256": "73DBE5DA52D86E259EC9E86F4A988D8E08D4B92F3C7987D4399ACD213D346C40",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+        "sha256": "73DBE5DA52D86E259EC9E86F4A988D8E08D4B92F3C7987D4399ACD213D346C40",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\VJOY.DLL",
+        "sha256": "793DA5DB67C15B259AB56E8C6CE983BCF81CF63F0E1168EC1B7635D9DA4AD7AC",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+        "sha256": "793DA5DB67C15B259AB56E8C6CE983BCF81CF63F0E1168EC1B7635D9DA4AD7AC",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\VCDEX.DLL",
+        "sha256": "3F4CC1D3EF32FA51D93E7C9B68A57F6E8EB9CA823AC4CFEA0AFD7E7DA3221F14",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+        "sha256": "3F4CC1D3EF32FA51D93E7C9B68A57F6E8EB9CA823AC4CFEA0AFD7E7DA3221F14",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\run16.exe",
+        "sha256": "342F93F0B5D8D85A0FFC3A76DE628589CD491CAFCBA6A9F4AA0527B6C5D4320C",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+        "sha256": "342F93F0B5D8D85A0FFC3A76DE628589CD491CAFCBA6A9F4AA0527B6C5D4320C",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\ntsrv.exe",
+        "sha256": "C2030F022ECB3767E62E80D1250CBD2CAEFC67C6EC0F8B7A03A4E01C04B4E994",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+        "sha256": "C2030F022ECB3767E62E80D1250CBD2CAEFC67C6EC0F8B7A03A4E01C04B4E994",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\ntcon.exe",
+        "sha256": "78B267930F2EEDB6E8A4CA7047756EFCAA2275CA66D00D7FCA0B402ECB47854D",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+        "sha256": "78B267930F2EEDB6E8A4CA7047756EFCAA2275CA66D00D7FCA0B402ECB47854D",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\ntvdm.exe",
+        "sha256": "4315649A17EED8BFA291193F1323934DAA44EE4ADF55A2E269230FBCB5F1CC19",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+        "sha256": "4315649A17EED8BFA291193F1323934DAA44EE4ADF55A2E269230FBCB5F1CC19",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\ntvwm.exe",
+        "sha256": "A2C477130E8ECED1A369EF0F4DB129E84C089794F5DA344B69B2FA41E75EA8BA",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+        "sha256": "A2C477130E8ECED1A369EF0F4DB129E84C089794F5DA344B69B2FA41E75EA8BA",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\ntmon.exe",
+        "sha256": "690171283CFA9AE0BB610CB8923FEF78679641A21344718789C5BFE5E394AADB",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+        "sha256": "690171283CFA9AE0BB610CB8923FEF78679641A21344718789C5BFE5E394AADB",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\WOW32.DLL",
+        "sha256": "EAE67BDE420ADBF6022DD25F5089A21EEF483793EAA39C2D55BB6B0CD3C6B49F",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+        "sha256": "EAE67BDE420ADBF6022DD25F5089A21EEF483793EAA39C2D55BB6B0CD3C6B49F",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\VDMREDIR.DLL",
+        "sha256": "778296061BEF550DF8690CB14AADA4F7F350C7058E3A50435647BF859EE7E5EF",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+        "sha256": "778296061BEF550DF8690CB14AADA4F7F350C7058E3A50435647BF859EE7E5EF",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\nthook32.dll",
+        "sha256": "2FC55A79A553408DF904F7226D2C99B3144EC56B2B03BF30F4F7E8D16AF424F9",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+        "sha256": "2FC55A79A553408DF904F7226D2C99B3144EC56B2B03BF30F4F7E8D16AF424F9",
+        "matches_current": true
+      },
+      {
+        "path": "assets\\release\\nthook64.dll",
+        "sha256": "3513EAAF91E08480E067FD879088BB25380E7FE1CE4AB84EDA17BE04CBA6247B",
+        "matches_current": true
+      },
+      {
+        "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+        "sha256": "3513EAAF91E08480E067FD879088BB25380E7FE1CE4AB84EDA17BE04CBA6247B",
+        "matches_current": true
+      }
+    ],
+    "verification": "Current26 hashes rechecked against P27publication.json; P26host snapshot retained only as historical evidence",
+    "full": "Not asserted by this receipt"
+  },
+  "unapply": {
+    "changes": [
+      {
+        "path": "tools/win101-setup/UNAPPLY.CMD",
+        "sha256": "edb091a95c952a4a95df09a23c6f7a3de274cf077aa69f319b42fd63a1f51f81",
+        "matches_current": true
+      },
+      {
+        "path": "tools/win30-setup/UNAPPLY.CMD",
+        "sha256": "4b37ce047a2e899426a6d0876c220a2e700b122632b8f499198b3dc29c82bd82",
+        "matches_current": true
+      },
+      {
+        "path": "tools/win31-setup/UNAPPLY.CMD",
+        "sha256": "fbad54f73284cafda9552e3c3d9cf0f04424bf61e592e8bcb758935dcc5a8bad",
+        "matches_current": true
+      },
+      {
+        "path": "test/integration/win101_setup_cmd_test.ps1",
+        "sha256": "7bd28611629fa12c094b54759c8ac807c838a23a09641d6fbed8974818242cd2",
+        "matches_current": true
+      },
+      {
+        "path": "test/integration/win30_setup_cmd_roundtrip_test.ps1",
+        "sha256": "baa2c115a0e82d707ffec625649c11332438f4d680c0f7bedb33a1b14d65ad96",
+        "matches_current": true
+      },
+      {
+        "path": "test/integration/win31_setup_cmd_roundtrip_test.ps1",
+        "sha256": "26c6083238476db4faa384bf316514a01ee9050f0be8c08eb272f7520136d955",
+        "matches_current": true
+      },
+      {
+        "path": "test/integration/win95_launch_profile_generation_test.ps1",
+        "sha256": "882fd06b24f981471a3b76108bb661b649303bf0161fee9cbb9a936bc5840b7b",
+        "matches_current": true
+      }
+    ],
+    "tests": [
+      {
+        "name": "win101",
+        "exit": 0,
+        "log": "build/t485-s27/p27/unapply/win101.log",
+        "errors": "build/t485-s27/p27/unapply/win101.err"
+      },
+      {
+        "name": "win203",
+        "exit": 0,
+        "log": "build/t485-s27/p27/unapply/win203.log",
+        "errors": "build/t485-s27/p27/unapply/win203.err"
+      },
+      {
+        "name": "win30",
+        "exit": 0,
+        "log": "build/t485-s27/p27/unapply/win30.log",
+        "errors": "build/t485-s27/p27/unapply/win30.err"
+      },
+      {
+        "name": "win31",
+        "exit": 0,
+        "log": "build/t485-s27/p27/unapply/win31.log",
+        "errors": "build/t485-s27/p27/unapply/win31.err"
+      },
+      {
+        "name": "win95",
+        "exit": 0,
+        "log": "build/t485-s27/p27/unapply/win95.log",
+        "errors": "build/t485-s27/p27/unapply/win95.err"
+      }
+    ],
+    "retired": [
+      {
+        "path": "test/integration/win95_launch_unapply_test.cmd",
+        "sha256": "943C4DEB3814AA1CD6DC662FB0DAC79B314DA88804392C3462ABBEA2345D81C5",
+        "size": 1727
+      },
+      {
+        "path": "test/integration/win95_launch_failed_prepare_test.cmd",
+        "sha256": "CAA76AA806A68E8F1D41B8E38EDB4179229E3FC56C44046EDCE2221D3A0E6899",
+        "size": 1449
+      }
+    ],
+    "coverage": [
+      "Restore original mouse bytes before consuming backup",
+      "Remove named package payload including new DRVCFG",
+      "Preserve PATCH/KEEP.TXT and PATCH/TEMP/KEEP.TXT",
+      "Win101/31 preexisting PATCH owner content",
+      "Repeat uninstall rejects missing backup/metadata without mutating originals",
+      "Win95 keeps original RMM/VMM/mouse and old backups, restores active mouse reference",
+      "Missing WIN.COM rejects before mutation"
+    ],
+    "media": {
+      "operation": "Read source files only; all APPLY/UNAPPLY act on owned build copies",
+      "win31": "O:/assets/mswindos/ewin31",
+      "win30": "O:/assets/mswindos/ewin30"
+    },
+    "limits": [
+      "Setup and run16 shims; no Windows boot or desktop acceptance",
+      "No core production or guest image modification",
+      "No host build, release or Full invocation",
+      "Reserved payload names remain package-owned"
+    ],
+    "input_identity_evidence": "build/t485-s27/p27/tools-review-inputs.json",
+    "reuse_boundary": "Five exit-0 results preserve their recorded input identities. The Win95 profile fixture/driver set subsequently changed for COMPAT95 consolidation; its prior result does not validate those later changes. Reuse unchanged Win101/203/30/31 results only with matching consumed inputs."
+  },
+  "guest": {
+    "files": 1746,
+    "byte_and_fixed_object_matches": 1746,
+    "unregistered_tracked_files": 0,
+    "source_reference": "winxpscodes@a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "evidence": "build/t485-s27/p27/final-package-audit/result.json",
+    "binary_scope": "Authenticated original media and approved SP3 inputs; no claim of SP1 source reproducing SP3 binaries"
+  },
+  "archive": {
+    "members": 73,
+    "hash": "619e5ce541ef8eb06aa4faf05fdd4ca5c8c273c3a22bcee108440c776c6c234d",
+    "member_hash_length_and_scope_matches": 73,
+    "changed_archive_bytes": false,
+    "manifest_change": "Only VCDEX source string corrected to fixed historical NT4 host Git object; all member identities unchanged",
+    "runtime_provider": "Current XP-source-built VCDEX overwrites historical native archive member during staging"
+  },
+  "materials": {
+    "declarations": 37,
+    "missing": 0,
+    "addon_images": 18,
+    "old_snapshot": "All18 image hashes matched at readonly audit; WINPATHsource had P27 changes. Not a claim generic REG/WINPATH is finally published.",
+    "current_reg_winpath": "Length-boundary fix rebuilt and published; final scoped tests passed, superseding side-session earlier binary identities",
+    "drvcfg": "P26 rename remains byte-identical and correctly referenced; modified UNAPPLY explicitly removes DRVCFG.CMD",
+    "current_addon_plan": {
+      "images": 17,
+      "drivers": 9,
+      "utilities": 8,
+      "status": "Published to canonical assets/release; source and artifact hashes verified; joint P27 Full acceptance not asserted",
+      "previous_images": 18,
+      "previous_scope": "P26-era historical audit only; not final P27 addon acceptance"
+    },
+    "compat95": {
+      "change": "IOSCMP95.SYS merged into COMPAT95.SYS; IOSCMP95.386 and RMMCMP95.386 retained",
+      "publication": "Final COMPAT95 B40BFBE00E5C2D6A135A3D7D328D3453AA279BF668381894C2E47262F865A8A1 published; all eleven source and provenance hashes match; no PENDING; obsolete IOSCMP95.SYS absent",
+      "input_gap": "select-guest-launch.cmd install95 did not stage current COMPAT95.SYS although new WIN.CMD stopped loading separate IOSCMP95.SYS; copied old installations therefore cannot validate the consolidation",
+      "repair_status": "Selector source now stages COMPAT95.SYS plus IOSCMP95.386/PDBCMP95.386/RMMCMP95.386; final main P27 gate execution pending",
+      "affected_full_gates": [
+        "win95",
+        "win95-wav",
+        "win95-midi"
+      ],
+      "targeted": [
+        "both COMPAT95 logo profiles and refusal instruction cases",
+        "Win95 profile generation and KRNLEXEC roundtrip",
+        "final 17-addon publication identity"
+      ],
+      "evidence": "build/t485-s27/p27/final-addon-review.md"
+    },
+    "final_publication": {
+      "images": 17,
+      "image_and_primary_source_matches": 17,
+      "compat95_additional_sources_match": 11,
+      "provenance_sources_match": 11,
+      "build_manifest_sources": 50,
+      "build_manifest_source_mismatches": 0,
+      "manifest_sha256": "4E7A57D26858FE3219C4D5C9B2E099650A84EC7B7870F65042E426CEDCED7449",
+      "entries": [
+        {
+          "file": "MOUSE.DRV",
+          "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+          "image_match": true,
+          "source": "src/addon/mouse-drv/mouse.asm",
+          "source_match": true
+        },
+        {
+          "file": "compat95.sys",
+          "sha256": "B40BFBE00E5C2D6A135A3D7D328D3453AA279BF668381894C2E47262F865A8A1",
+          "image_match": true,
+          "source": "src/addon/win95-drv/compat95-sys/compat95.asm",
+          "source_match": true
+        },
+        {
+          "file": "ntvdm64.386",
+          "sha256": "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB",
+          "image_match": true,
+          "source": "src/addon/ntvdm64-386/ntvdm64.asm",
+          "source_match": true
+        },
+        {
+          "file": "insignia.386",
+          "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B",
+          "image_match": true,
+          "source": "src/addon/insignia-386/insignia.asm",
+          "source_match": true
+        },
+        {
+          "file": "SFTCON.SYS",
+          "sha256": "BD2A21D22E12294EE21990752347C18201DFEBC3FA771C29243E99D6B457AE4D",
+          "image_match": true,
+          "source": "src/addon/sftcon-sys/sftcon.asm",
+          "source_match": true
+        },
+        {
+          "file": "KRNLEXEC.SYS",
+          "sha256": "1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9",
+          "image_match": true,
+          "source": "src/addon/krnlexec-sys/krnlexec.asm",
+          "source_match": true
+        },
+        {
+          "file": "rmmcmp95.386",
+          "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663",
+          "image_match": true,
+          "source": "src/addon/win95-drv/rmmcmp95-386/rmmcmp95.asm",
+          "source_match": true
+        },
+        {
+          "file": "ioscmp95.386",
+          "sha256": "F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D",
+          "image_match": true,
+          "source": "src/addon/win95-drv/ioscmp95-386/ioscmp95.asm",
+          "source_match": true
+        },
+        {
+          "file": "pdbcmp95.386",
+          "sha256": "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27",
+          "image_match": true,
+          "source": "src/addon/win95-drv/pdbcmp95-386/pdbcmp95.asm",
+          "source_match": true
+        },
+        {
+          "file": "HASH.EXE",
+          "sha256": "F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9",
+          "image_match": true,
+          "source": "src/addon/tools-exe/hash/hash.c",
+          "source_match": true
+        },
+        {
+          "file": "GRP.EXE",
+          "sha256": "D3A8A2D521DD974DDA6CE40D4890242FE954CF2A8CE4A3E8B87BA66B0CAAC292",
+          "image_match": true,
+          "source": "src/addon/tools-exe/grp/grp.c",
+          "source_match": true
+        },
+        {
+          "file": "INI.EXE",
+          "sha256": "CD255D90BA8B8B9D016F4CA37636812420C1B110AC839CC16A3E514B7944B805",
+          "image_match": true,
+          "source": "src/addon/tools-exe/ini/ini.c",
+          "source_match": true
+        },
+        {
+          "file": "LNK.EXE",
+          "sha256": "12B676436F8B5ADCD0A7CFFA8B130F856DD63DEE57F11D06B2469540550DE651",
+          "image_match": true,
+          "source": "src/addon/tools-exe/lnk/lnk.c",
+          "source_match": true
+        },
+        {
+          "file": "SZDD.EXE",
+          "sha256": "EE463E6C83388435B1EE04D085338A1788A0ED0EE38E8A92A896133A50C30027",
+          "image_match": true,
+          "source": "src/addon/tools-exe/szdd/szdd.c",
+          "source_match": true
+        },
+        {
+          "file": "PIF.EXE",
+          "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A",
+          "image_match": true,
+          "source": "src/addon/tools-exe/pif/pif.c",
+          "source_match": true
+        },
+        {
+          "file": "winpath.exe",
+          "sha256": "11C5438BDCC7A5E8CF0C3F8B763024B0D15FF90B8D406F00B3CE0D6473769F80",
+          "image_match": true,
+          "source": "src/addon/winpath-exe/winpath.c",
+          "source_match": true
+        },
+        {
+          "file": "reg.exe",
+          "sha256": "9F9AA91DAB049CCA30ABFB8F8610432662B3D8AD07F0BEE17D28FED663DE68F3",
+          "image_match": true,
+          "source": "src/addon/tools-exe/reg/reg.c",
+          "source_match": true
+        }
+      ],
+      "identity_evidence": "build/t485-s27/p27/file-length/final-identities.json",
+      "side_acceptance": [
+        "docs/etc/evidence/compat95-consolidation.json",
+        "docs/etc/evidence/reg-winpath-generic.md"
+      ],
+      "scope": "Driver side four profiles use frozen build/pdb-external-study/current-package, not P27 Full. Old P26 gate runs remain separate evidence.",
+      "deployment": "Canonical addon destination assets/release; tool consumers stage owned PATCH copies. No requirement to mirror all addon utilities/drivers into O:/WINNT/SYSTEM32."
+    }
+  },
+  "documentation": {
+    "files": [
+      {
+        "path": "assets/winnt-guest-manifest.json",
+        "sha256": "2ffeacb86a8024ec9bbe3d24567c2b0698a7306bed8bc70c2d653381736ded75"
+      },
+      {
+        "path": "src/addon/winpath-exe/README.md",
+        "sha256": "e7eb142b093ee82e8702ee1063345c50bd4874d772508504f4f727d041378627"
+      }
+    ],
+    "archive_sha256": "619e5ce541ef8eb06aa4faf05fdd4ca5c8c273c3a22bcee108440c776c6c234d",
+    "archive_unchanged": true,
+    "manifest_change": "One source string only; all paths/bytes/SHA256 and scope unchanged; no new schema keys",
+    "winpath_change": "Document implemented30/32 selectors and unchanged31/95 package callers; no expanded runtime acceptance claim",
+    "validation": [
+      "ConvertFrom-Json valid; compare all file path/bytes/hash before and after; archive hash unchanged",
+      "git diff --check -- assets/winnt-guest-manifest.json src/addon/winpath-exe/README.md exit0"
+    ],
+    "source_proof": "Git blob0f26054f5371dd7eb0a8167f8a6513ff5a038ac9 exact SHA3679db6245b7717d3e58c19b19097c8031d6c5a94df773b5c01e5ca7ed98ebde"
+  },
+  "remaining": [
+    "Launch README corrected by root: COMPAT95 owns resident IOS adapter; separate IOSCMP95.SYS is no longer installed or loaded",
+    "Verify final P27 gate inputs and affected Win95 acceptance; retain side and historical passes under actual identities",
+    "Root integrate residual ledger, complete final-package closure evidence, commit/push and clean worktree"
+  ],
+  "file_length_boundary": {
+    "status": "cached addon build, constrained canonical publication and scoped verification complete",
+    "build_exit": 0,
+    "publisher_exit": 0,
+    "old_reg_failure": "Old published REG accepted valid SHCC prefix in sparse file larger than 4GiB, return0",
+    "old_winpath_failure": "Old published WINPATH discover accepted oversized PROGMAN.INI prefix, return0",
+    "old_logs": [
+      "build/t485-s27/p27/file-length/old.err",
+      "build/t485-s27/p27/file-length/old-discovery.err"
+    ],
+    "new_tests": [
+      {
+        "exit": 0,
+        "name": "malformed"
+      },
+      {
+        "exit": 0,
+        "name": "batch"
+      },
+      {
+        "exit": 0,
+        "name": "shared"
+      },
+      {
+        "exit": 0,
+        "name": "hash"
+      },
+      {
+        "exit": 0,
+        "name": "space"
+      },
+      {
+        "exit": 0,
+        "name": "large"
+      },
+      {
+        "exit": 0,
+        "name": "registry"
+      },
+      {
+        "exit": 0,
+        "name": "multisz"
+      },
+      {
+        "exit": 1,
+        "name": "packages"
+      }
+    ],
+    "package_retry": {
+      "out": "build/rp27",
+      "historical_failure": "Initial output directory was too long for unchanged PIF field; kept failure and reran only affected suite",
+      "maximum_config_autoexec_path_characters": 55,
+      "log": "build/t485-s27/p27/file-length/packages-short.log",
+      "exit": 0
+    },
+    "publication_changed_files": [
+      "addon-manifest.json",
+      "reg.exe",
+      "winpath.exe"
+    ],
+    "final_identities": {
+      "input_mismatches": 0,
+      "input_count": 46,
+      "manifest_sha256": "8CDACF1440706F0BC5FC45DCFD03331BA7CAC8F5AAF1BAE9E3BD7643B7EA2777",
+      "images": [
+        {
+          "file": "MOUSE.DRV",
+          "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+          "image_match": true,
+          "source": "src/addon/mouse-drv/mouse.asm",
+          "source_match": true
+        },
+        {
+          "file": "compat95.sys",
+          "sha256": "B40BFBE00E5C2D6A135A3D7D328D3453AA279BF668381894C2E47262F865A8A1",
+          "image_match": true,
+          "source": "src/addon/win95-drv/compat95-sys/compat95.asm",
+          "source_match": true
+        },
+        {
+          "file": "ntvdm64.386",
+          "sha256": "A2D689BAD411B09AF02B8D8BB0DCEF7F0217BFA23BD1E4A3203758249D8665BB",
+          "image_match": true,
+          "source": "src/addon/ntvdm64-386/ntvdm64.asm",
+          "source_match": true
+        },
+        {
+          "file": "insignia.386",
+          "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B",
+          "image_match": true,
+          "source": "src/addon/insignia-386/insignia.asm",
+          "source_match": true
+        },
+        {
+          "file": "SFTCON.SYS",
+          "sha256": "BD2A21D22E12294EE21990752347C18201DFEBC3FA771C29243E99D6B457AE4D",
+          "image_match": true,
+          "source": "src/addon/sftcon-sys/sftcon.asm",
+          "source_match": true
+        },
+        {
+          "file": "KRNLEXEC.SYS",
+          "sha256": "1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9",
+          "image_match": true,
+          "source": "src/addon/krnlexec-sys/krnlexec.asm",
+          "source_match": true
+        },
+        {
+          "file": "rmmcmp95.386",
+          "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663",
+          "image_match": true,
+          "source": "src/addon/win95-drv/rmmcmp95-386/rmmcmp95.asm",
+          "source_match": true
+        },
+        {
+          "file": "ioscmp95.386",
+          "sha256": "F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D",
+          "image_match": true,
+          "source": "src/addon/win95-drv/ioscmp95-386/ioscmp95.asm",
+          "source_match": true
+        },
+        {
+          "file": "pdbcmp95.386",
+          "sha256": "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27",
+          "image_match": true,
+          "source": "src/addon/win95-drv/pdbcmp95-386/pdbcmp95.asm",
+          "source_match": true
+        },
+        {
+          "file": "HASH.EXE",
+          "sha256": "F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9",
+          "image_match": true,
+          "source": "src/addon/tools-exe/hash/hash.c",
+          "source_match": true
+        },
+        {
+          "file": "GRP.EXE",
+          "sha256": "5F86397A6713BB25337EB8E2C36D21F9292DD16EE50A9FD12E1E115C96321C3C",
+          "image_match": true,
+          "source": "src/addon/tools-exe/grp/grp.c",
+          "source_match": true
+        },
+        {
+          "file": "INI.EXE",
+          "sha256": "CD255D90BA8B8B9D016F4CA37636812420C1B110AC839CC16A3E514B7944B805",
+          "image_match": true,
+          "source": "src/addon/tools-exe/ini/ini.c",
+          "source_match": true
+        },
+        {
+          "file": "LNK.EXE",
+          "sha256": "9ADAA115E72AAB495A00249BEABFF96966FFED7EF5977644B22BEFA9B1FBC184",
+          "image_match": true,
+          "source": "src/addon/tools-exe/lnk/lnk.c",
+          "source_match": true
+        },
+        {
+          "file": "SZDD.EXE",
+          "sha256": "EE463E6C83388435B1EE04D085338A1788A0ED0EE38E8A92A896133A50C30027",
+          "image_match": true,
+          "source": "src/addon/tools-exe/szdd/szdd.c",
+          "source_match": true
+        },
+        {
+          "file": "PIF.EXE",
+          "sha256": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A",
+          "image_match": true,
+          "source": "src/addon/tools-exe/pif/pif.c",
+          "source_match": true
+        },
+        {
+          "file": "winpath.exe",
+          "sha256": "4FC6616D875442E9B31ECBEEA7995E4925E1209E01C3AD0B7714AC91FED03FB8",
+          "image_match": true,
+          "source": "src/addon/winpath-exe/winpath.c",
+          "source_match": true
+        },
+        {
+          "file": "reg.exe",
+          "sha256": "9F9AA91DAB049CCA30ABFB8F8610432662B3D8AD07F0BEE17D28FED663DE68F3",
+          "image_match": true,
+          "source": "src/addon/tools-exe/reg/reg.c",
+          "source_match": true
+        }
+      ]
+    },
+    "source_changes": [
+      "src/addon/common/file-helpers.h",
+      "src/addon/winpath-exe/discover31.h"
+    ],
+    "test_change": "test/addon/reg/verify-malformed.py",
+    "limits": "No host/driver build or publication; no guest/Full run; other 15addon and host bytes unchanged"
+  },
+  "additional_length_boundaries": {
+    "status": "Final canonical publication and GRP/LNK/WINPATH scoped tests completed; eight Windows gates still running, no pass claimed",
+    "winpath": {
+      "build_project": "tools/build/addon",
+      "build_directory": "build/.ninja/t485-s27-p27-winpath",
+      "build_exit": 0,
+      "target": "winpath",
+      "old_image": "4FC6616D875442E9B31ECBEEA7995E4925E1209E01C3AD0B7714AC91FED03FB8",
+      "candidate_image": "355A80CE23B883AFA5E008FA6B9ED30E36D75D42E1DAE316B87DA3EE50E9BA20",
+      "published_unchanged": true,
+      "old_text_regression_assertion_exit": 1,
+      "old_journal_regression_assertion_exit": 1,
+      "new_test_exit": 0,
+      "old_observation": "Both old replace-text and old undo returned0 for >4GiB valid prefix; tests expected refusal and failed",
+      "journal_diagnostic_selection": "verify-journal-only.py copies the existing final verify-ini test with earlier text block omitted only to reach journal assertion; repo fixed main root; no assertion weakened",
+      "sources": [
+        {
+          "path": "src/addon/winpath-exe/winpath.c",
+          "sha256": "78867AAC1C8FA1A8A7527D8DC6C42614E4D481D0B220682F385A87A096FC2B1A"
+        },
+        {
+          "path": "src/addon/winpath-exe/ini-values.h",
+          "sha256": "D7AC1EEF03BC8A9F5DA9FC5A310CB69CEDBACECD22CC34A03EE583E784961118"
+        },
+        {
+          "path": "src/addon/winpath-exe/discover31.h",
+          "sha256": "FA443C9133AD817B181027FA1EA94CE0D717B64E3A907CFCBC23503A9729ADD0"
+        },
+        {
+          "path": "test/addon/winpath/verify-ini.py",
+          "sha256": "EF9D315B868C2FE98B4FBE2A4744C9A10611D3E4AB2B10B20E35E3245C35BD93"
+        }
+      ],
+      "coverage": [
+        "small replace-text exact output",
+        "sparse >4GiB text refusal with no output",
+        "sparse >4GiB text refusal preserving existing output and input",
+        "real apply then oversized journal refusal preserving live files and journal",
+        "restore small journal and exact normal undo"
+      ],
+      "limit": "Sibling capture oversized output path fixed source-side; no generated oversized child-output case executed",
+      "publication": "None; root to build/publish canonical after active Full",
+      "evidence": "build/t485-s27/p27/winpath-native"
+    },
+    "grp_lnk": {
+      "build_root": "build/.ninja/t485-s27-p27-grplnk",
+      "canonical_build": true,
+      "build_exit": 0,
+      "initial_build_exit": 2,
+      "initial_build_cause": "LNK file_size local initially named size shadowed existing locals under /WX; renamed only",
+      "source_hashes": {
+        "src/addon/tools-exe/grp/grp.c": "c7425f44d3f6615e783f752b673714847c33672faf9eab492c6d43e60033ff1d",
+        "src/addon/tools-exe/lnk/lnk.c": "2a66aef8f4b384587e2056ac2d851d67dcf6b7631ece151b74ddb14533ca7ae9",
+        "test/addon/grp-fields.py": "de4a36d75860b54d93442800c486ab61d7cf60a622e2d2cb41b71ea21d96f69b",
+        "test/addon/lnk-fields.py": "420414ca83aa0fafdb98b87655fbe1c529698039154d1af27a2c7205c984c029",
+        "tools/build/addon/CMakeLists.txt": "d8c7a695f3e0b6e3d7c3727d1a2fe13bd208e0da16c2d13f762bb5a40c2dd29d"
+      },
+      "binaries": {
+        "old_grp": "5f86397a6713bb25337eb8e2c36d21f9292dd16ee50a9fd12e1e115c96321c3c",
+        "old_lnk": "9adaa115e72aab495a00249beabff96966ffed7ef5977644b22befa9b1fbc184",
+        "new_grp": "37b3f9011c42bdf70e63578e27ed77d0cd6def56e9b206ba601748d15f65a849",
+        "new_lnk": "41ff568e009be9698e205778b328c9f5d9879b3a7f809f9089f03c1ca319df4b"
+      },
+      "tests": {
+        "old-grp": {
+          "exit": 1,
+          "log": "old-grp.log"
+        },
+        "old-lnk": {
+          "exit": 1,
+          "log": "old-lnk.log"
+        },
+        "old-lnk-r2": {
+          "exit": 1,
+          "log": "old-lnk-r2.log"
+        },
+        "new-grp": {
+          "exit": 0,
+          "log": "new-grp.log"
+        },
+        "new-lnk": {
+          "exit": 0,
+          "log": "new-lnk.log"
+        }
+      },
+      "old_grp": "Small cases pass; oversized count incorrectly returns0 and13 items",
+      "old_lnk": "First oversized show timed out20s; retained. Unchanged-input retry show returns0 and decoded fields, independently proving oversized acceptance; timeout cause not inferred.",
+      "new_results": "Both complete existing suites pass0. Actual sparse >4GiB read and mutation requests reject with exit1/stdout empty, unchanged full length/prefix/tail and no new temporary output.",
+      "sparse_inputs_cleaned": true,
+      "published": false,
+      "process_ids": {
+        "build": 13308,
+        "build_retry": 32784,
+        "tests": 24348,
+        "old_lnk_retry": 22516
+      }
+    },
+    "scan": "No GetFileSize( calls remain in src/addon C/header source. Existing INI/PIF/SZDD already use GetFileSizeEx; REG shared helper and WINPATH discovery were corrected in preceding publication.",
+    "source_hash_recheck": "All candidate receipt source/test/build hashes match current working tree at review",
+    "publication_recheck": "Supersedes earlier candidate-only snapshot: final hashes are in materials.final_publication.entries",
+    "remaining_boundary_test": "Oversized sibling tool stdout capture corrected to full-width size/complete read; no dedicated oversized-output child case executed",
+    "final_tools": {
+      "evidence": "build/t485-s27/p27/tools-final",
+      "build_exit": 0,
+      "publish_exit": 0,
+      "grp_exit": 0,
+      "lnk_exit": 0,
+      "winpath_initial_exit": 1,
+      "winpath_short_exit": 0,
+      "winpath_retry": "Initial output paths CONFIG71/AUTOEXEC73 exceed unchanged PIF field; retry build/wp27f gives44/46 chars and passes; failure retained",
+      "windows_gates": "Eight final Windows gates running under root; not accepted here"
+    }
+  },
+  "deleted_entry_review": {
+    "count": 11,
+    "active_stale_references": 0,
+    "scope": "Deleted tools/test/source paths scanned across tools,test,src,.github; provenance/history excluded as historical records",
+    "groups": [
+      "REG shcc.h replaced by catalog/list/batch with recorded generic and shared SHCC tests",
+      "COMPAT95 bootlogo.inc/root.inc reorganized into ASM modules; source receipt owns11 modules",
+      "IOSCMP95.SYS source/build/readme/release retired into unified COMPAT95; protected-mode .386 retained",
+      "old IOS machine and fixed-prefix tests replaced by actual unified instruction residency/refusal/ordering tests",
+      "two obsolete Win95 CMD recovery tests retired after valid assertions migrated to retained profile test"
+    ],
+    "evidence": [
+      "docs/etc/evidence/compat95-consolidation.md",
+      "docs/etc/evidence/reg-winpath-generic.md",
+      "build/t485-s27/package-final-review/tests-mapping.md"
+    ]
+  },
+  "final_windows": {
+    "post_input_check": 0,
+    "passed": 8,
+    "wrapper_exit": 0,
+    "required": 8,
+    "evidence": "build/t485-s27/p27/windows-final2/completed-gates.json"
+  }
+}

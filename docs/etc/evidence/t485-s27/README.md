@@ -1167,3 +1167,14 @@ build/publication/runtime run. Next DIR c_main.c. [P14 record](p14-result.json).
 [P25 review](p25-review.md), [receipt](p25-result.json): DIR198 original native Local defaults restored; earlier missing-provider conclusion corrected.
 
 [P26 review](p26-review.md), [receipt](p26-result.json): DIR199-223 complete-unit review; cached build, dual26, targeted checks and consolidated Full33/33 passed.
+
+[P27 review](p27-review.md): final DIR224-237 complete-file review and original
+compilation-context/helper recovery. Source census is final; delivery and
+closure verification remain in progress as recorded in CURRENT.
+[P27 package/tools audit](p27-package-tools.md),
+[identity receipt](p27-package-tools.json): guest/ZIP identity, UNAPPLY protection
+and explicit pending REG/WINPATH verification; not a final Full claim.
+
+[Closure readiness](closure-readiness.md): requirements, exact evidence, admitted boundaries and remaining final delivery checks.
+
+[P27 final receipt](p27-result.json): cached build, dual26, final17-addon publication, targeted checks and consolidated Full33/33 passed; joint Git delivery recorded by the closing revision.

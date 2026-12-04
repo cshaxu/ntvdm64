@@ -9,10 +9,6 @@
 * 23-May-95 BradG   Created for Kernel mode
 \***************************************************************************/
 
-#include "wow_user_client_view_layout.h"
-#include "wow_window_client_state_bindings.h"
-#include "userrtl.h"
-#line 12
 BOOL FIsParentDude(PWND pwnd)
 {
     return(TestWF(pwnd, WEFCONTROLPARENT) || TestWF(pwnd, WFDIALOGWINDOW) ||

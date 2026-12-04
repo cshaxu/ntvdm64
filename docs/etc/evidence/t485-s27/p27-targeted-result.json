@@ -1,0 +1,100 @@
+{
+  "status": "PASS 14 targeted runtime cases; initial compile/provider/working-directory failures retained",
+  "count": 14,
+  "logs": [
+    {
+      "name": "sound-x86",
+      "exit": 0,
+      "log": "build/t485-s27/p27/sound-x86.log",
+      "sha256": "17F58501EAB9785635293759737947C7E3B5732E0AF35C62288722C073CAB90A"
+    },
+    {
+      "name": "sound-x64",
+      "exit": 0,
+      "log": "build/t485-s27/p27/sound-x64.log",
+      "sha256": "17F58501EAB9785635293759737947C7E3B5732E0AF35C62288722C073CAB90A"
+    },
+    {
+      "name": "wow_control_string_fixture",
+      "exit": 0,
+      "log": "build/t485-s27/p27/wow_control_string_fixture.log",
+      "sha256": "1EFDABBF7AADCBA861771DA3FE7077C54FE5DD89C34567831C2CA312A5A16697"
+    },
+    {
+      "name": "wow_text_measure_failure_fixture",
+      "exit": 0,
+      "log": "build/t485-s27/p27/wow_text_measure_failure_fixture.log",
+      "sha256": "C4E16BF2E3EF54FB874D517D12BC178DB28492CC4BD2FE44311B14922ECA3297"
+    },
+    {
+      "name": "wow_control_draw_state_fixture",
+      "exit": 0,
+      "log": "build/t485-s27/p27/wow_control_draw_state_fixture.log",
+      "sha256": "03FC5B2DD93F160E9AFDBC81C5339C980BFABDCC24B7C8AAC06D310A0272340A"
+    },
+    {
+      "name": "wow_button_drawing_fixture",
+      "exit": 0,
+      "log": "build/t485-s27/p27/wow_button_drawing_fixture.log",
+      "sha256": "4FF4DC7A4386E0F1275FE4F887D7156C4C7DCD8F42513853CCD39C3C19B4649C"
+    },
+    {
+      "name": "wow_dialog_navigation_fixture",
+      "exit": 0,
+      "log": "build/t485-s27/p27/wow_dialog_navigation_fixture.log",
+      "sha256": "1D4B5828599F49010C6E852813319B737C01AE1C450727543215CC187A05DC52"
+    },
+    {
+      "name": "wow_edit_view_fixture",
+      "exit": 0,
+      "log": "build/t485-s27/p27/wow_edit_view_fixture.log",
+      "sha256": "15A499A70B076F56122285A9F327543BEA406BE0D9FFAA76C25B155E3881A251"
+    },
+    {
+      "name": "wow_dialog_getset_fixture",
+      "exit": 0,
+      "log": "build/t485-s27/p27/wow_dialog_getset_fixture.log",
+      "sha256": "BF24DF6E787786B5FB3979209D128D9BE2D8DE041A65D81D6D85938699CB87BF"
+    },
+    {
+      "name": "wow_window_client_message_fixture",
+      "exit": 0,
+      "log": "build/t485-s27/p27/wow_window_client_message_fixture.log",
+      "sha256": "3BE2D892CB8E44BB3CC75CB442CBA798557EFE79224D5CBF48E2B07E38144E39"
+    },
+    {
+      "name": "wow_dialog_native_owner_probe",
+      "exit": 0,
+      "log": "build/t485-s27/p27/wow_dialog_native_owner_probe.log",
+      "sha256": "E72834DE41999117FFC605B5A9081FB97091EC1FD3F97BCEC8FD4936F5A4B091"
+    },
+    {
+      "name": "wow_dialog_keyboard_lifetime_fixture",
+      "exit": 0,
+      "log": "build/t485-s27/p27/wow_dialog_keyboard_lifetime_fixture.log",
+      "sha256": "B10A04317E64EFA1DBEAB60ACB7DCD8096713EBFB61343881BF3AEA2394E32B1"
+    },
+    {
+      "name": "wow_dialog_creator_lifetime_fixture",
+      "exit": 0,
+      "log": "build/t485-s27/p27/wow_dialog_creator_lifetime_fixture.log",
+      "sha256": "011ACA7F15C02310E86957DC35A065C8A18EAA3CAE8A75487BFB6786D80F8A26"
+    },
+    {
+      "name": "lifecycle",
+      "exit": 0,
+      "log": "build/t485-s27/p27/lifecycle.log",
+      "sha256": "8203CE6C3FF267C4BF637C92ADCABD915D0F6E5F574BC43A04DA0DAEE4A7C063"
+    }
+  ],
+  "publishedPackage": "81B6DFB4-B976-47CD-8766-EC9A5F375580",
+  "publication": "publication.json",
+  "nonerrorCensus": "ledger-review/final-validation.json",
+  "initialFailures": [
+    "controls-build-missing-provider.log",
+    "controls-build-stale-fixtures.log",
+    "targeted-getset-bind.exit",
+    "lifecycle-wrong-working-directory.log"
+  ],
+  "sourceScope": "Final P27 product source and corrected source-owning fixtures. No product source change after publication."
+}

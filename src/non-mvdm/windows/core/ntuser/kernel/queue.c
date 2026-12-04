@@ -43,7 +43,9 @@ VOID SetAppStarting(PPROCESSINFO ppi);
  */
 #define ACCESS_SOUND_RANGE 1
 #endif
-#line 42
+
+#pragma alloc_text(INIT, InitQEntryLookaside)
+
 PW32PROCESS gpwpCalcFirst;
 
 PPAGED_LOOKASIDE_LIST QLookaside;

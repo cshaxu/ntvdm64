@@ -189,7 +189,15 @@ host. Re-audit already reviewed files under that rule. Preserve correct
 diagnostic locations while recovering original code; where an excluded body
 can retain its original line extent with #error and blank lines, remove the
 external line directives and verify all retained bytes and line positions.
-Do not classify bookkeeping alone as an evidence-backed pending decision.
+Bookkeeping alone is not evidence that a difference must be retained.
+The existing main register and pending list form one system: pending records
+all actual residual differences, not just unapproved ones. Approved retention
+remains recorded; partial reduction updates its scope; only actual complete
+removal takes a difference out. Record unresolved investigation honestly,
+without treating its inclusion as a retention justification. Do not create
+a third list. Already authorized, evidenced bug fixes need no repeated
+approval; materially unauthorized changes still follow the existing approval
+rules and unchanged mirror-increment thresholds.
 
 Owner standing approval (2026-11-21) permits a necessary mirror adaptation
 whose non-`#error` diff increment is exactly one point and fewer than 100 lines,

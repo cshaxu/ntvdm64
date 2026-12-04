@@ -32,24 +32,56 @@ nasm -f bin -I ./ compat95.asm -o <build-output>/compat95.sys -l <build-output>/
 ```
 
 `tools\build-addon.cmd compat95-control` defines `COMPAT95_NO_LOGO=1`.
-The historical pre-RMM control was a 2435-byte binary: SHA-256
-`EDA2454FD4A356D42FA2D6ABB432E0E3F4B944B436E4B823CC045C981E7C1156`.
-That historical identity is source-migration evidence, not the current output
-identity: the RMM provider is included in both current profiles.
+Both profiles contain the same real-mode services; only artwork is optional.
+Build receipts include all eleven assembly source files.
+
+## Source ownership
+
+One flat SYS is assembled through NASM includes; no new linker or module ABI.
+
+| File | Responsibility |
+| --- | --- |
+| compat95.asm | DOS device entry, module composition and resident boundary |
+| init.asm | Validate first, then commit all hooks and return resident size |
+| dispatch.asm | INT 2F diagnostics and service routing |
+| startup.asm | Win95 startup and DOS7 callback descriptor |
+| root.asm | SYSTEM.DAT root and bounded /ROOT option parsing |
+| keyboard.asm | BIOS INT 16 chain and VKD return hook |
+| disk.asm | BIOS/A20 callback, raw-disk refusal, vector exchange and reboot |
+| ios.asm | Resident device-header forwarders and atomic IOS slot commit |
+| ios-init.asm | Discardable IOS preflight; no resident hook references it |
+| rmd.asm | Deferred snapshot of real resident character-driver metadata |
+| bootlogo.asm | Optional artwork, timer animation and display handoff |
+
+IOSCMP95.SYS is retired. COMPAT95 validates the exact supported NTDOS
+LPT3/COM2 headers, device-chain reachability and absence of open SFT references
+before relocating them. Their original strategy/interrupt handlers remain
+the owners of device behavior. Only the detached slots at 0070:00B0/B4 are
+reused. Keyboard state at 0070:0106 is untouched.
+
+One interrupt-disabled commit publishes the relocated headers, vector slots
+and hooks, with no failing DOS calls inside it. Failed preflight leaves the
+device chain, slots and IVT untouched and returns DOS status 810C.
+The disk callback, AH=13 exchange and reboot use these same slots directly;
+there is no second vector copy, E7A4 provider query or inter-SYS reboot bridge.
+E7A3/BX=4956 remains a diagnostic returning AX=4956, ES=resident segment,
+DI=version/publication-count words, DX=LPT3 and BX=COM2 header offsets.
+RMD is collected only at first query, after CONFIG loading and relocation.
+IOSCMP95.386 and RMMCMP95.386 remain separate protected-mode adapters.
 
 ## Compatibility services
 
 The retained providers implement the installation's system-registry pathname,
 BIOS/A20 callback, actual loaded-character-driver RMD description, keyboard
 return bridge, driver-owned disk-vector exchange, file-only physical-disk
-refusal and bounded TSR state. They query original NTDOS data rather than
-patching its instructions or reserved data. Existing private diagnostic
+refusal and bounded TSR state. They preserve original NTDOS instructions;
+the validated device-layout data adaptation is described above. Private diagnostic
 queries E795/E797/E798/E799/E79A/E79B are preserved. Hardware disk boot,
 arbitrary DOS 7 callers and full reboot/TSR history are not supplied.
 
 The obsolete private RMM E79C provider has been removed with the offline
 patching workflow. Original RMM uses the separate rmmcmp95.386 provider.
-The existing E79C/95AB boot-logo diagnostic remains owned by bootlogo.inc.
+The existing E79C/95AB boot-logo diagnostic remains owned by bootlogo.asm.
 
 ## Optional startup artwork
 
@@ -78,9 +110,9 @@ The V7 extension register gate is enabled before bank writes. Original BIOS
 text bookkeeping is saved/restored around the hardware image, so DOS and
 WIN.COM retain the original startup mode. This is distinct from restoring
 the hardware mode: the picture remains until Windows takes the display.
-New code/data is appended after the original resident prefix. The adapted
-IOS consumer's existing data offsets must not shift; the prefix regression
-permits only relocation of the branch to discardable INIT.
+Private resident offsets are not an external ABI. Consumers use the original
+IOS slots or the driver's diagnostic queries. The VKD return-hook instruction
+signature is preserved.
 
 DX=0 deliberately declines WIN.COM's native planar-checksum takeover; no
 planar checksum or successful native-logo ownership is fabricated. The next
@@ -122,7 +154,7 @@ Errors: 1 capability, 2 file/header, 3 pixel-read/mode failure.
 ## Obtain the image locally
 
 Publish through `tools/publish-addons.cmd`. The publisher checks the driver
-build receipt and all four assembly input hashes before staging. A changed
+build receipt and all assembly input hashes before staging. A changed
 image publishes as a candidate until runtime evidence qualifies it. The
 add-on manifest is separate from the host release manifest.
 

@@ -9,8 +9,10 @@ Microsoft guest sources, installed systems and media are not build targets.
 | --- | --- | --- |
 | krnlexec-sys | krnlexec.asm -> KRNLEXEC.SYS | krnlexec-sys/BUILD.CMD [output-sys] |
 | sftcon-sys | sftcon.asm -> SFTCON.SYS | sftcon-sys/build.cmd [output-sys] |
-| compat95 | compat95.asm plus bootlogo.inc and root.inc → compat95.sys | tools/build-addon.cmd compat95 |
+| compat95 | compat95.asm and functional ASM modules → compat95.sys (includes IOS real-mode layout) | tools/build-addon.cmd compat95 |
 | rmmcmp95-386 | rmmcmp95.asm -> rmmcmp95.386 | win95-drv/rmmcmp95-386/build.cmd [output-386] |
+| ioscmp95-386 | ioscmp95.asm -> ioscmp95.386 (protected-mode IOS adapter) | tools/build-addon.cmd ioscmp95 |
+| pdbcmp95-386 | pdbcmp95.asm -> pdbcmp95.386 (DOS VM process bookkeeping adapter) | tools/build-addon.cmd pdbcmp95 |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | ntvdm64-386 | ntvdm64.asm → ntvdm64.386 | tools/build-addon.cmd ntvdm64 |
 | grp | grp.c → GRP.EXE | tools-exe/grp/BUILD.CMD |
@@ -19,7 +21,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | lnk | lnk.c → LNK.EXE | tools-exe/lnk/BUILD.CMD |
 | mouse-drv | mouse.asm -> MOUSE.DRV (all supported Windows modes) | tools/build-addon.cmd mouse |
 | winpath | winpath.c → WINPATH.EXE | winpath-exe/build.cmd [output-exe] |
-| reg | reg.c → REG.EXE (migration prototype; general interface deferred) | tools/build-addon.cmd reg |
+| reg | reg.c → REG.EXE (offline SHCC/CREG pagination and batch updates) | tools/build-addon.cmd reg |
 | pif | pif.c → PIF.EXE | tools-exe/pif/BUILD.CMD |
 | szdd | szdd.c → SZDD.EXE | tools-exe/szdd/BUILD.CMD |
 

@@ -16,14 +16,17 @@ static BOOL read_text(const wchar_t *path, char **out)
 {
     HANDLE file;
     DWORD length, read = 0;
+    LARGE_INTEGER size;
 
     *out = NULL;
     file = CreateFileW(path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
                        FILE_ATTRIBUTE_NORMAL, NULL);
     if (file == INVALID_HANDLE_VALUE) return FALSE;
-    length = GetFileSize(file, NULL);
-    if (length == INVALID_FILE_SIZE || length > 1024u * 1024u ||
-        !(*out = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, (SIZE_T)length + 1)) ||
+    if (!GetFileSizeEx(file, &size) || size.QuadPart < 0 || size.QuadPart > 1024u * 1024u) {
+        CloseHandle(file); return FALSE;
+    }
+    length = (DWORD)size.QuadPart;
+    if (!(*out = HeapAlloc(GetProcessHeap(), HEAP_ZERO_MEMORY, (SIZE_T)length + 1)) ||
         !ReadFile(file, *out, length, &read, NULL) || read != length) {
         CloseHandle(file);
         if (*out) HeapFree(GetProcessHeap(), 0, *out);
@@ -34,7 +37,7 @@ static BOOL read_text(const wchar_t *path, char **out)
     return TRUE;
 }
 
-static BOOL existing_relative_path(const wchar_t *root, const char *suffix)
+static BOOL existing_relative_path(const wchar_t *root, const char *suffix, UINT codepage)
 {
     char ansi[MAX_PATH];
     wchar_t relative[MAX_PATH], candidate[MAX_PATH];
@@ -49,12 +52,12 @@ static BOOL existing_relative_path(const wchar_t *root, const char *suffix)
     if (length <= 1) return FALSE;
     CopyMemory(ansi, suffix + 1, length - 1);
     ansi[length - 1] = '\0';
-    if (!MultiByteToWideChar(CP_ACP, 0, ansi, -1, relative, MAX_PATH) ||
+    if (!MultiByteToWideChar(codepage, MB_ERR_INVALID_CHARS, ansi, -1, relative, MAX_PATH) ||
         !join_path(candidate, MAX_PATH, root, relative)) return FALSE;
     return GetFileAttributesW(candidate) != INVALID_FILE_ATTRIBUTES;
 }
 
-static BOOL discover_old_root(const wchar_t *root, char old_root[MAX_PATH])
+static BOOL discover_old_root(const wchar_t *root, char old_root[MAX_PATH], UINT codepage)
 {
     wchar_t program_manager[MAX_PATH];
     char *contents = NULL, *line;
@@ -64,17 +67,29 @@ static BOOL discover_old_root(const wchar_t *root, char old_root[MAX_PATH])
         !ordinary_file(program_manager) || !read_text(program_manager, &contents)) return FALSE;
     for (line = contents; line && *line;) {
         char *line_end = strpbrk(line, "\r\n");
-        char *equals, *slash;
+        char *equals, *slash = NULL, *scan;
         char saved = 0;
         if (line_end) { saved = *line_end; *line_end = '\0'; }
         equals = strchr(line, '=');
-        if (equals && isalpha((unsigned char)equals[1]) && equals[2] == ':' &&
-            (slash = strrchr(equals + 1, '\\')) && existing_relative_path(root, slash)) {
+        if (equals) {
+            for (scan = equals + 1; *scan; ++scan) {
+                if (IsDBCSLeadByteEx(codepage, (BYTE)*scan) && scan[1]) { ++scan; continue; }
+                if (*scan == '\\') slash = scan;
+            }
+        }
+        if (equals && ((equals[1] >= 'A' && equals[1] <= 'Z') ||
+                       (equals[1] >= 'a' && equals[1] <= 'z')) && equals[2] == ':' &&
+            slash && existing_relative_path(root, slash, codepage)) {
             *slash = '\0';
             if (!found) { strncpy_s(old_root, MAX_PATH, equals + 1, _TRUNCATE); found = TRUE; }
-            else if (_stricmp(old_root, equals + 1)) {
-                *slash = '\\'; if (line_end) *line_end = saved;
-                HeapFree(GetProcessHeap(), 0, contents); return FALSE;
+            else {
+                wchar_t a[MAX_PATH], b[MAX_PATH];
+                if (!MultiByteToWideChar(codepage, MB_ERR_INVALID_CHARS, old_root, -1, a, MAX_PATH) ||
+                    !MultiByteToWideChar(codepage, MB_ERR_INVALID_CHARS, equals + 1, -1, b, MAX_PATH) ||
+                    CompareStringOrdinal(a, -1, b, -1, TRUE) != CSTR_EQUAL) {
+                    *slash = '\\'; if (line_end) *line_end = saved;
+                    HeapFree(GetProcessHeap(), 0, contents); return FALSE;
+                }
             }
             *slash = '\\';
         }

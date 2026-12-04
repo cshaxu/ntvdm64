@@ -31,30 +31,41 @@ difference, guest source/binary correspondence, assets/tools and registers.
 
 ## S27 Progress
 
-P20 pushed277ca306a: owner-directed small delivery including approved zip retirement.
-P21 pushedeb5cfc6e8: WOW performance integration, cached build,dual26,
+Owner-directed addon consolidation: IOSCMP95.SYS is folded into authored
+COMPAT95.SYS; original guest/mirror bytes unchanged. Both builds,24 instruction
+cases,launch checks and four Win95 profiles pass; nine drivers published.
+Original installation1179 files unchanged; owned copy removed. Joint Git
+pending. [Evidence](../etc/evidence/compat95-consolidation.md).
+P20 pushed277ca306a: approved ZIP retirement delivered.
+P21 pushedeb5cfc6e8: WOW integration,build,dual26,
 13lifecycle/3dialogs and consolidated Full33/33. P22 pushed386728d32.
 P23 pushede85d00214: original OLE alias/IID restoration, build/dual26,
 2OLE conversions and Full33/33 passed;187/237files delivered.
-P24 DIR188-197:197/237reviewed,1526/1809initial points;40files remain.
-Three original internal class functions restored; redundant header anchors removed.
-Cached build0,dual26,5class fixtures/3actualWin16 flows pass.
-Owner-requested19file addon relocation audited: root/build/manifest/links fixed,
-5driver binaries unchanged,4wrappers/four-profile test pass. Failures retained.
-Global1417nonguest:879byte-identical,1186nonerror-identical,231different;
-1732points/32674lines; P24delta0/-222,cumulative reduction77points/422lines.
-Guest1746exact. P24 added five production files.
+P24 DIR188-197:197/237reviewed,1526/1809points. Three original class functions
+restored; cached build0,dual26,5class/3Win16 flows and addon relocation checks pass.
+Global1417/879/1186/231,1732points/32674lines;delta0/-222,cumulative-77/-422.
+Guest1746exact; five production files changed. Details and retained failures:
 [P24 review](../etc/evidence/t485-s27/p24-review.md),
 [receipt](../etc/evidence/t485-s27/p24-result.json). P24 pushed55272dd97; next DIR198.
-P25 DIR198 clglobal:6/163 to4/154; six original Local defaults restored.
-Cached build0,dual26,5class fixtures/registration/3Win16 flows pass.
-198/237files,1532/1809initial points;39remain. Global1730points/32665lines,
-file census1417/879/1186/231 unchanged; cumulative reduction79points/431lines.
-Nine content-modified production files since P23 Full; no new Full.
+P25 DIR198:clglobal6/163→4/154; six original Local defaults restored.
+Build0,dual26,class/registration/Win16flows pass;198/237,1532/1809points.
+Global1730/32665,cumulative-79/-431;nine production files since P23Full.
 [Review](../etc/evidence/t485-s27/p25-review.md),
 [receipt](../etc/evidence/t485-s27/p25-result.json). Pushed05c66632c; next DIR199.
-S27 P26 delivery: 223/237 files, 1691/1809 admission points; 14 files remain. Mirror global 1417 files / 879 byte-identical / 1186 exclusion-identical / 231 different / 1728 points / 32623 lines. Batch -2 points / -42 lines; cumulative -81 / -473 (previously delivered −79 / −431). Cached build0,dual26,5class/registration/3Win16 flows pass. Full33/33,INI/GRP and final DRVCFG binding checks pass; delivery recorded by P26 commit.
-[Review](../etc/evidence/t485-s27/p26-review.md). Eleven content-modified production files since P23 Full.
+P26 pushed10ccabc50:223/237files,1691/1809 admission points; global1417/879/1186/231,
+1728points/32623lines. Delta-2/-42,cumulative-81/-473. Cached build0,dual26,
+targeted checks and Full33/33 pass. [Review](../etc/evidence/t485-s27/p26-review.md).
+P27 verified237/237files,1809/1809 admission points; joint commit/push pending.
+Nine mirror files restore original pragma/helper and compilation context.
+Final census1417/879/1187/230,1722points/32591lines;delta-6/-32,cumulative-87/-505.
+Cached full build0,dual26;14 targeted cases pass; fixture omissions corrected.
+Full independent25/25 pass,exit0. Owner requests P26 Win95 driver/path
+inputs first; corrected startup/roundtrip,WAV,MIDI3/3 pass; SETVER preserved.
+UNAPPLY preserves unrelated files; five affected tool checks pass.
+GRP/LNK/WINPATH full-size fixes built/published; final binary targeted checks pass.
+Final-input Windows8/8 plus unchanged independent25/25: Full33/33 passed.
+Residual list retains all1722 current points; approval never removes a live diff.
+[P27 review](../etc/evidence/t485-s27/p27-review.md), [receipt](../etc/evidence/t485-s27/p27-result.json).
 
 P16 pushedab874ed56: archive AUTOEXEC.NT/CONFIG.NT/EGA.CPI now approved XP
 originals, other72files unchanged; cached build,dual26,default BLASTER/SFT40,
@@ -89,19 +100,11 @@ Unrelated shared-worktree addon/tools and performance work remains separate.
 
 [Closure](../etc/evidence/t485-s25/closure.md),
 [P63 final receipt](../etc/evidence/t485-s25/p63-result.json).
-Production1873/1873 and non-production1902/1902 source-reviewed in frozen DIR
-order. Non-production:179 verified repairs,151 retirements,63 archive rows,
-2 owner-accepted historical-boundary rows; all other dispositions recorded.
-No pending migration disposition. The nine stale tags missed by the earlier
-pending-only filter were reconciled in P63, including XP pipe syntax and
-Win95 path rollback fixes. Existing independent product diagnostic debts remain
-in TODO, not silently marked fixed.
-
-P63 cached full build0,dual26,Full33/33 and targeted checks passed. Published
-package29DDA0F6-E4ED-438B-B087-C9C5A8317FAC; isolated Full changes only the one
-package GUID in each of13 images. Production-file Full counter resets to0.
-P63 mirror source delta0. Original guest remains unchanged.
-Unrelated concurrent performance-proposal/evidence edits are preserved separately.
+Production1873/1873 and non-production1902/1902 reviewed; all migration
+dispositions closed in P63. Independent diagnostic debts remain in TODO.
+P63 cached build0,dual26,Full33/33 and targeted checks passed; mirror delta0,
+guest unchanged. Exact package identity, dispositions and preserved side work
+are in the closure/receipt above.
 
 ## Owner-directed PCM dependency repair
 
@@ -197,7 +200,7 @@ multimedia/timer/MCIOLE and Full25/25 passed; guest XP diff0.
 [186-entry inventory](../etc/evidence/t485-s1/s17-closure-inventory.json),
 [final receipt](../etc/evidence/t485-s1/g044-g048-result.json).
 15/15 directories delivered. Runtime3 build,dual32,71 media identities,
-utilities and Full25/25 passed. Original guest preserved; Win95 exit bounded.
+utilities and Full25/25 passed. Guest preserved; Win95 exit bounded.
 
 ## S16 Closure Record
 
@@ -299,5 +302,5 @@ Approved RMM runtime17bytes remains separate. See [P22 integration](../etc/evide
 
 ## Recent Governance
 
-No separate governance task is active. P19 preserves the required status sections
+No separate governance task. P19 preserves required status sections
 and records mirror census and final-package verification in its delivery receipt.

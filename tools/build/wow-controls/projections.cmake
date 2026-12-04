@@ -105,3 +105,10 @@ control_slice(template_entry "${template_source}" "INT_PTR WINAPI DialogBoxIndir
   "/***************************************************************************\\\n* CreateDialogIndirectParamA (API)" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-template-original.c"
   CONTENT "#include \"control-client/precomp.h\"\n#line ${template_walk_line} \"${template_source}\"\n${template_walk}\n#line ${template_entry_line} \"${template_source}\"\n${template_entry}" @ONLY)
+
+# Isolate native layout discovery without duplicating the linked Local defaults.
+set(codepage_source "${NTVDM_REPO}/src/compat/ntuser_rtl_compat.c")
+control_slice(thread_codepage "${codepage_source}" "USHORT WINAPI OpenNtUserThreadCodePage(VOID)"
+  "PVOID WINAPI OpenNtUserRtlAllocMem(" FALSE)
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/thread-codepage-original.inc"
+  CONTENT "#line ${thread_codepage_line} \"${codepage_source}\"\n${thread_codepage}" @ONLY)

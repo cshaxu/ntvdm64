@@ -7,6 +7,8 @@ for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 for %%F in (MOUSE.DR_) do if not exist "%TARGET%\%%F.BAK" (echo Missing backup: %%F.BAK& exit /b 2)
 for %%F in (MOUSE.DR_) do copy /y "%TARGET%\%%F.BAK" "%TARGET%\%%F" >nul || exit /b 5
 for %%F in (MOUSE.DR_) do del /q "%TARGET%\%%F.BAK" || exit /b 5
-if exist "%TARGET%\PATCH\" rmdir /s /q "%TARGET%\PATCH" || exit /b 5
+for %%F in (SETUP.CMD WIN.CMD DRVCFG.CMD PIF.EXE HASH.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS SFTCON.SYS) do if exist "%TARGET%\PATCH\%%F" del /q "%TARGET%\PATCH\%%F" || exit /b 5
+if exist "%TARGET%\PATCH\TEMP\" rmdir "%TARGET%\PATCH\TEMP" 2>nul
+if exist "%TARGET%\PATCH\" rmdir "%TARGET%\PATCH" 2>nul
 echo Windows 3.1 media restored.
 exit /b 0

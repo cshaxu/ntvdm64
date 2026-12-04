@@ -16,7 +16,6 @@
 * History:
 * 11-09-90 DavidPe      Ported.
 \***************************************************************************/
-#include "precomp.h"
 #undef gpsi
 #define gpsi (&wow_default_current->server)
 #line 315
