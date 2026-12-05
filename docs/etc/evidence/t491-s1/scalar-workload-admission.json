@@ -1,0 +1,22 @@
+{
+  "status": "candidate_retained_pending_real_workload_attribution",
+  "supersedes_decision_only": "scalar-current-review.json",
+  "owner_question": "Why not admit it, and does it preserve original logic?",
+  "correction": "Cross-page microbenchmark regressions alone do not establish a net guest regression; same-page gains are also real. Retain both results and determine real workload mix before final production disposition. No minimum speedup threshold.",
+  "original_contract": "Original scalar loop resolves each byte independently. Candidate reuses the high-byte pointer only within one 4KiB page, preserving read/write byte order in controlled tests. This is an algorithmic optimization rather than original-source restoration; exhaustive equivalence is not established by the current fixture.",
+  "missing_evidence": [
+    "Actual counts of RAM/default phyR byte, same-page word, cross-page word and dword paths in Win31 and Win95 workloads.",
+    "Actual same-page/cross-page write_word counts; startup and measured interaction intervals must be distinguished.",
+    "Dword overhead was not isolated in the six-mode microbenchmark; do not weight only word cases or add independent marginal medians as a guest-time forecast.",
+    "An uninstrumented candidate comparison is needed before claiming actual guest speedup; diagnostic counters perturb execution."
+  ],
+  "diagnostic_boundary": "Owner blanket diagnostic approval only. Use independent source copies and package; no production mirror change. Counters only at two scalar function paths plus bounded teardown snapshot; no new production state.",
+  "production_approval": "W1/W2 remain unapplied and individually unapproved; EMS E1/E2 approval does not cover them.",
+  "original_design_note": {
+    "path": "O:\\repos.external\\winxpscodes\\Source\\XPSP1\\NT\\base\\mvdm\\softpc.new\\base\\ccpu386\\ccpusas4.c",
+    "sha256": "2802840ef84106ae0f99c6f17af370da66c9381a1355570f5998039fbb33534e",
+    "lines": "563-568",
+    "observation": "Original phyR comment explicitly allows optimization but retains a simple byte loop for BACK_M, endianness and RISC misalignment concerns.",
+    "implication": "A selected x86-only optimization is not inherently contrary to original design; original comments neither prove this candidate equivalent nor settle its net performance. Preserve selected branch/address-order contracts."
+  }
+}
