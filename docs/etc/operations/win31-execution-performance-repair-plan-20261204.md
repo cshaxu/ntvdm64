@@ -8,6 +8,8 @@
 
 ## Applicable rules and resolved conflicts
 
+Owner clarification: no new state machine is permitted, including supposedly safer error recovery. Prefer reducing mirror diff, adaptation source size and architectural complexity. Do not introduce recovery queues, retirement phases, retry frameworks or a generic lifecycle manager. Existing invariants and ownership boundaries may be repaired or simplified; a conditional defect does not by itself admit more machinery. New/expanded mirror points still require specific approval. COM and redirector investigation must obey this constraint.
+
 | 规范/用户要求 | 本方案落地结论 |
 | --- | --- |
 | [架构规则](../../rules/ARCHITECTURE.md)、[架构设计](../../design/ARCHITECTURE.md)：依赖向内、单一所有者 | B compat 管映射资源；F session/组成层管准入和退出政策；A lib-win32 只保留通用线程机制。禁止 A 识别 compat owner，也不能借 callback 隐藏反向依赖。 |
