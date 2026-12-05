@@ -1,0 +1,38 @@
+{
+  "production_changed": false,
+  "runs": 3,
+  "seven_copy_exchange_paths": "pass each run",
+  "cross_16KiB_window_copy": "pass each run",
+  "ordinary_overlap_8192": "pass each run",
+  "same_logical_ems_page_overlap_8192": "pass each run",
+  "linked_units": [
+    "candidate nt_mem",
+    "candidate nt_emm with original copy functions",
+    "candidate physical_mapping",
+    "actual host_context"
+  ],
+  "switch_ms_unpaired": [
+    9.917,
+    7.7487,
+    9.4861
+  ],
+  "scope_limits": [
+    "Harness CPU address facade and error stubs remain",
+    "No full guest service/status or endpoint measurement",
+    "Previously recorded hidden-alias characterization remains; not superseded"
+  ],
+  "frame_disposition": {
+    "selected_CCPU": "Retain original discovery and SAS_RAM connection; do not add MONITOR holder loop solely for architecture resemblance",
+    "evidence": [
+      "nt_msscs.c:178-184 discovery after VDD installation",
+      "nt_msscs.c:575 get_lim_page_frames reserves UMB and builds original page table",
+      "emm_mngr.c:149 lim_page_frame_init owns physical_page and mapping register allocations",
+      "emm_mngr.c:270 invokes host_initialise_EM before mapping register setup and SAS_RAM connection",
+      "original x86_emm.c:230 holder loop explicitly prevents access faults before mappings",
+      "selected nt_emm host_initialise_EM has no holder loop; nt_mem commits low memory"
+    ],
+    "new_state_fields": 0,
+    "additional_initial_holder_mapping_calls": 0,
+    "remaining_gate": "Full isolated product startup, guest frame discovery and EMS service validation"
+  }
+}
