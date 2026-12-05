@@ -6,7 +6,7 @@
  
 +		/* Diagnostic candidate: same-page word preserves alias/remap offsets. */
 +		if (typeSize == 2 && (addr & 4095u) != 4095u) {
-+			IU8 *last = c_GetPhyAdd(addr + 1);
++			unsigned char *last = c_GetPhyAdd(addr + 1);
 +			retVal = ((IUM32)*last) << 8;
 +			retVal += *(last - 1);
 +			return retVal;
@@ -22,7 +22,7 @@
 +
 +	/* Diagnostic candidate: no borrowed pointer crosses a callback. */
 +	if ((addr & 4095u) != 4095u) {
-+		IU8 *last = c_GetPhyAdd(addr + 1);
++		unsigned char *last = c_GetPhyAdd(addr + 1);
 +		*last = hi;
 +		*(last - 1) = lo;
 +		return;

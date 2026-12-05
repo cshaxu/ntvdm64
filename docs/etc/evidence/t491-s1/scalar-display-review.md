@@ -62,3 +62,23 @@ The prepared candidate now passes a bounded x86 /O2 /MT differential fixture usi
 For this coverage mixture, queries originating inside the tested bodies decrease2284→2044,240 fewer (10.51%). Setup and verification queries are excluded. This is an exact test-work count, not a guest workload prediction. Read results, recorded video callback requests and written bytes agree; video is a controlled provider, write caller classification is not executed, and actual byte-access ordering is supported by the source rather than hardware tracing. No concurrent mapping mutation or owner change is injected inside the synchronous access. Time remains O(B), persistent storage0 and branch-local pointer storage O(1); exact optimized stack use is not yet measured.
 
 No production change or mirror approval follows from this test. Full candidate translation-unit integration, emitted-code inspection and byte/word/cross-page timing remain required before recommending the16-line/two-site patch. The three recorded process durations include startup and are fixture execution receipts, not measured optimization speedup.
+
+
+## Corrected full-TU compilation and local cost check
+
+The latest [diagnostic patch](scalar-span-diagnostic.patch) supersedes its earlier IU8-pointer draft without changing the two-site/+16-line count. The actual base_def.h macro maps byte to IU8; phyR's original local byte consequently hides the typedef, which the first miniature fixture had missed. Full-TU compilation caught this. The candidate now spells the branch-local pointer unsigned char, and the differential fixture includes that real macro;2040 reads/68 writes still pass. Both complete baseline and candidate TUs compile with the extracted production command and isolated object/PDB/assembly paths. Production source, normal ccpusas4.obj and NTVDM hashes remain unchanged. [Identities, counts, code generation and timings](scalar-span-cost.json), [raw logs, exact commands, fixture and assembly excerpts](scalar-span-cost.zip).
+
+Five alternating pairs,10000000 operations per row per run, ordinary RAM and current mapping provider:
+
+| Workload | Baseline median ms | Candidate median ms | Faster pairs | Mapping query count before→after |
+| --- | --- | --- | --- | --- |
+| Byte read | 120.0944 | 116.7065 | 5/5 | 10000000→10000000 |
+| Same-page word read | 223.2548 | 132.2110 | 5/5 | 20000000→10000000 |
+| Cross-page word read | 215.5801 | 202.6394 | 4/5 | 20000000→20000000 |
+| 75% byte /25% word read | 126.9716 | 115.1083 | 4/5 | 12500000→10000000 |
+| Same-page word write | 184.8051 | 93.5985 | 5/5 | 20000000→10000000 |
+| Cross-page word write | 213.5767 | 153.9144 | 5/5 | 20000000→20000000 |
+
+All paired checksums agree. Counts are source-derived for these uncontended workloads, not dynamically instrumented guest counts. Byte/cross-page paths have no query saving and retain additional guard work; their observed improvements cannot be attributed to query elimination. Compiler inlining/code layout and host variation remain possible contributors. The production-command TU itself has altered inlining: candidate phyR includes an out-of-line c_GetPhyAdd call as well as its loop's inlined query. Therefore the projected-body microbenchmark is not a whole-TU runtime or guest performance result.
+
+Asymptotic work remains O(B), with O(1) temporary space and no new persistent state/allocation. Exact object code-section bytes increase9172→9280 (+108), total object40116→40258 (+142). Source guards and code-size growth are costs even though these local timings favor the candidate. Current LF-normalized whole-file Git comparison against original blob57aa76d5 gives+321/-54,29 mechanical hunks; candidate+337/-54,31 hunks. This Git segmentation differs from the earlier combined-query accounting; do not reinterpret that as a source change or raw full-population census. The invariant current patch delta is two new semantic regions, each+8/-0, requiring approval. No product link, guest acceptance or production approval is claimed.
