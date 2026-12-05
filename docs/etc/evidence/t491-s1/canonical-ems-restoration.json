@@ -1,0 +1,1779 @@
+{
+  "question": "Can original EMS guest-address backing be restored with minimal native host control bindings?",
+  "status": "restoration_candidate_functional_contracts_passed_production_approval_and_product_acceptance_pending",
+  "owner_admission": "Correct restoration is primary; comparable performance or any improvement admits restoration subject to required correctness/approval. Only repeatable material regression around10-20 percent requires tradeoff discussion.",
+  "integration": {
+    "status": "original_allocator_integration_passed_not_production_approved",
+    "changes": [
+      {
+        "source": "src/compat/physical_mapping.c",
+        "baseline_sha256": "273f2cb17f04c5d2744ece81d787b8b6d3325c00788e0cb64843b37b2acd6182",
+        "candidate_sha256": "794933df508500d2b0dc178073367b7934c712535d9ff9de11cf54d9270f4796",
+        "added": 48,
+        "removed": 13,
+        "hunks": 6
+      },
+      {
+        "source": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+        "baseline_sha256": "7a0a2e1628c97b76c6b2837b5b2d9bb0cfd51e4b891a835e61585537dc51cde1",
+        "candidate_sha256": "da7b94808de2d7f93744ce9f852aeb598521bddfbabe10f8bcf2ea78444842e8",
+        "added": 8,
+        "removed": 14,
+        "hunks": 3
+      }
+    ],
+    "runs": [
+      {
+        "scope": "Build plus functional fixture, not performance comparison",
+        "elapsed_ms": 6284.4132,
+        "exit_code": 0
+      },
+      {
+        "scope": "Build plus functional fixture, not performance comparison",
+        "elapsed_ms": 5999.745800000001,
+        "exit_code": 0
+      }
+    ],
+    "established": [
+      "Original provider compilation flags used for nt_mem in second run.",
+      "EMS address equals base+guest and has no explicit external mapping record.",
+      "Original SAS crossed/reversed pages, DPMI, external DIB bidirectional sharing pass.",
+      "EMS live low-frame zero, recreation, handle balance and original allocation accounting pass.",
+      "Four shifted allocator positions followed by grow/shrink across retired EMS boundaries preserve bytes and return original free total."
+    ],
+    "budget": {
+      "registration": "2P external page-record writes removed per EMS create/destroy, P=size/4096",
+      "hot_lookup": "No extra interval branch or new hot-path state. EMS-only remapped_count stays0, so resolver skips page table. Other external remaps still require existing lookup. c_GetPhyAdd is unchanged.",
+      "control": "Commit/decommit traverse K native regions O(K), O(1) temporary space; no persistent state added. Fragmentation can increase K; measured host probe shows2..5 native calls.",
+      "time": "5.9997458 seconds build plus extended function test, not A/B latency or guest speedup."
+    },
+    "remaining": [
+      "Review partial multi-region commit failure semantics against original caller contracts.",
+      "Inject pool preparation failures to prove allocator/region cleanup.",
+      "Micro/guest workload comparison and package acceptance pending.",
+      "Four production mirror semantic points require explicit approval; candidate remains only under build."
+    ],
+    "production_modified": false
+  },
+  "failure_and_performance": {
+    "status": "five_preparation_failures_passed_micro_no_consistent_speedup",
+    "failure_test": {
+      "result": {
+        "scope": "Build plus functional fixture, not performance comparison",
+        "elapsed_ms": 6071.9767,
+        "exit_code": 0
+      },
+      "log": "original disk-buffer alignment PASS (no disk I/O)\nword-fill 132 alignment/length cases digest=91153575\nbefore sas_init\nafter sas_init\ninitial wrap upper boundary and first external registration PASS\noriginal low-region free/reallocate rejection and boundary PASS\noriginal DPMI allocation outside reserved XMS span PASS\nafter original add\nexternal crossing=00110ffe direct=11,12,13,14\nexternal SAS=11,12,13,14\noriginal SAS external reversed-page loads/stores/move PASS\noriginal allocation grow/shrink content PASS\noriginal memory exported name/ordinal query and reallocate PASS\ncanonical EMS direct address, original allocator, coexistence, zero, recreate and cross-reservation reuse PASS\nfour original allocator shifted EMS cycles plus grow/shrink across retired boundaries PASS\nfive pool preparation failures restore allocator capacity, handles and successful retry PASS\nnative EMS original copy across 16KiB windows and handle balance PASS\nreal DIB GDI/guest bidirectional sharing PASS\noriginal add/remove unaligned sharing and normal-backing PASS\n",
+      "mapping_sha256": "311965b4445f8665830bdff858f2568f5e8c5e2cc96d3d5b81be0cacf18af4ba",
+      "scope": "Diagnostic failure before conversion, before coalescing and during placeholder splitting; allocator total, handle total and subsequent successful retry. Does not inject actual host commit exhaustion."
+    },
+    "performance": {
+      "scope": "Actual-linked local micro, not guest throughput; modes0 EMS only,1 EMS+external,2 neither,3 external only,4 lifecycle100x256KiB",
+      "rows": [
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.8907
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.5984
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 67.1684
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 68.0169
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 24.7485
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.7889
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 72.6271
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 68.1254
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 21.4791
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.6995
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 72.6115
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 68.1357
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 27.2898
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.0517
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 67.034
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 69.8059
+        },
+        {
+          "pair": 1,
+          "variant": "baseline",
+          "mode": 4,
+          "kind": 0,
+          "count": 100,
+          "ms": 7.0019
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.0291
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.2251
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 83.0659
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 75.062
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.4687
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.3212
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 72.6176
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 72.0148
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 22.4064
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 21.8528
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 92.3787
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 73.0327
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 23.1676
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 22.2003
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 69.405
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 95.501
+        },
+        {
+          "pair": 1,
+          "variant": "candidate",
+          "mode": 4,
+          "kind": 0,
+          "count": 100,
+          "ms": 10.1939
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.1193
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.0122
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 80.3843
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 68.759
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 21.5941
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.7015
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 72.959
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 68.0684
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.1092
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.2033
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 71.6875
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 85.0896
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 28.7749
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 25.2429
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 70.0478
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 74.4087
+        },
+        {
+          "pair": 2,
+          "variant": "baseline",
+          "mode": 4,
+          "kind": 0,
+          "count": 100,
+          "ms": 9.0799
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 26.6134
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 27.3076
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 84.1361
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 67.0618
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 25.0067
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 25.0406
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 83.8876
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 66.0544
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 22.1509
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 31.351
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 69.5834
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 69.217
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 26.4097
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 25.4685
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 70.2001
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 78.9168
+        },
+        {
+          "pair": 2,
+          "variant": "candidate",
+          "mode": 4,
+          "kind": 0,
+          "count": 100,
+          "ms": 7.4117
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 23.6567
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.7502
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 69.031
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 66.9615
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 22.272
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.3464
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 66.6641
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 70.5224
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.5329
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 22.2254
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 69.3531
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 68.8576
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 27.4647
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 21.4964
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 66.7307
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 70.7971
+        },
+        {
+          "pair": 3,
+          "variant": "baseline",
+          "mode": 4,
+          "kind": 0,
+          "count": 100,
+          "ms": 6.8989
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.7634
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 22.3915
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 67.4086
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 69.7058
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 25.0
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 26.228
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 71.9769
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 69.4595
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.0299
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.0127
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 73.8011
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 65.4835
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 22.0524
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.0137
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 73.2964
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 69.1754
+        },
+        {
+          "pair": 3,
+          "variant": "candidate",
+          "mode": 4,
+          "kind": 0,
+          "count": 100,
+          "ms": 8.0402
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.0894
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.7558
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 73.1718
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 70.6055
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 23.2759
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.5408
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 69.3528
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 78.0961
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.6717
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.0224
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 70.1702
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 80.8011
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 23.5219
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 21.2583
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 68.7737
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 66.5099
+        },
+        {
+          "pair": 4,
+          "variant": "baseline",
+          "mode": 4,
+          "kind": 0,
+          "count": 100,
+          "ms": 7.0855
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.1158
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.2233
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 71.1067
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 65.8715
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 25.5462
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 25.9639
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 69.0444
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 66.5339
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.3103
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 23.1784
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 67.5955
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 68.8242
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 24.4857
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 27.3105
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 74.8898
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 71.9134
+        },
+        {
+          "pair": 4,
+          "variant": "candidate",
+          "mode": 4,
+          "kind": 0,
+          "count": 100,
+          "ms": 7.2898
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.0966
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.0186
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 75.8181
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 0,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 70.8354
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.6191
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.0431
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 68.2689
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 1,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 71.8757
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.3073
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.8173
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 68.3002
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 2,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 69.5147
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 28.6105
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.2952
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 69.0749
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 3,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 65.8951
+        },
+        {
+          "pair": 5,
+          "variant": "baseline",
+          "mode": 4,
+          "kind": 0,
+          "count": 100,
+          "ms": 7.3769
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.0254
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.0163
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 75.4834
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 0,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 68.516
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 21.4704
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.7818
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 73.0871
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 1,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 72.5402
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 20.755
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 27.5616
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 76.2198
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 2,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 74.4093
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 0,
+          "count": 10000000,
+          "ms": 25.1511
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 1,
+          "count": 10000000,
+          "ms": 20.8509
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 2,
+          "count": 10000000,
+          "ms": 81.7969
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 3,
+          "kind": 3,
+          "count": 10000000,
+          "ms": 66.0723
+        },
+        {
+          "pair": 5,
+          "variant": "candidate",
+          "mode": 4,
+          "kind": 0,
+          "count": 100,
+          "ms": 7.4684
+        }
+      ],
+      "summary": [
+        {
+          "mode": 0,
+          "kind": 0,
+          "baseline_ms": 20.1193,
+          "candidate_ms": 20.1158,
+          "change_percent": -0.01739623147921643,
+          "faster_pairs": 3
+        },
+        {
+          "mode": 0,
+          "kind": 1,
+          "baseline_ms": 20.5984,
+          "candidate_ms": 20.2251,
+          "change_percent": -1.8122766816840108,
+          "faster_pairs": 3
+        },
+        {
+          "mode": 0,
+          "kind": 2,
+          "baseline_ms": 73.1718,
+          "candidate_ms": 75.4834,
+          "change_percent": 3.1591405432147335,
+          "faster_pairs": 3
+        },
+        {
+          "mode": 0,
+          "kind": 3,
+          "baseline_ms": 68.759,
+          "candidate_ms": 68.516,
+          "change_percent": -0.3534082810977446,
+          "faster_pairs": 3
+        },
+        {
+          "mode": 1,
+          "kind": 0,
+          "baseline_ms": 22.272,
+          "candidate_ms": 25.0,
+          "change_percent": 12.248563218390807,
+          "faster_pairs": 1
+        },
+        {
+          "mode": 1,
+          "kind": 1,
+          "baseline_ms": 20.5408,
+          "candidate_ms": 25.0406,
+          "change_percent": 21.90664433712417,
+          "faster_pairs": 1
+        },
+        {
+          "mode": 1,
+          "kind": 2,
+          "baseline_ms": 69.3528,
+          "candidate_ms": 72.6176,
+          "change_percent": 4.707524425834286,
+          "faster_pairs": 2
+        },
+        {
+          "mode": 1,
+          "kind": 3,
+          "baseline_ms": 70.5224,
+          "candidate_ms": 69.4595,
+          "change_percent": -1.5071806971969193,
+          "faster_pairs": 3
+        },
+        {
+          "mode": 2,
+          "kind": 0,
+          "baseline_ms": 20.5329,
+          "candidate_ms": 20.755,
+          "change_percent": 1.0816786717901428,
+          "faster_pairs": 2
+        },
+        {
+          "mode": 2,
+          "kind": 1,
+          "baseline_ms": 20.6995,
+          "candidate_ms": 23.1784,
+          "change_percent": 11.975651585787084,
+          "faster_pairs": 1
+        },
+        {
+          "mode": 2,
+          "kind": 2,
+          "baseline_ms": 70.1702,
+          "candidate_ms": 73.8011,
+          "change_percent": 5.174418770361222,
+          "faster_pairs": 2
+        },
+        {
+          "mode": 2,
+          "kind": 3,
+          "baseline_ms": 69.5147,
+          "candidate_ms": 69.217,
+          "change_percent": -0.42825474324136303,
+          "faster_pairs": 3
+        },
+        {
+          "mode": 3,
+          "kind": 0,
+          "baseline_ms": 27.4647,
+          "candidate_ms": 24.4857,
+          "change_percent": -10.846650427639837,
+          "faster_pairs": 4
+        },
+        {
+          "mode": 3,
+          "kind": 1,
+          "baseline_ms": 21.2583,
+          "candidate_ms": 22.2003,
+          "change_percent": 4.431210397821084,
+          "faster_pairs": 1
+        },
+        {
+          "mode": 3,
+          "kind": 2,
+          "baseline_ms": 68.7737,
+          "candidate_ms": 73.2964,
+          "change_percent": 6.576205729806595,
+          "faster_pairs": 0
+        },
+        {
+          "mode": 3,
+          "kind": 3,
+          "baseline_ms": 69.8059,
+          "candidate_ms": 71.9134,
+          "change_percent": 3.019085779282271,
+          "faster_pairs": 1
+        },
+        {
+          "mode": 4,
+          "kind": 0,
+          "baseline_ms": 7.0855,
+          "candidate_ms": 7.4684,
+          "change_percent": 5.403994072401397,
+          "faster_pairs": 1
+        }
+      ],
+      "verified_address_checksums": 160
+    },
+    "interpretation": [
+      "No stable overall local speedup established. Canonical address restoration removes EMS page registration, not the resolver call/TLS access or the OS mapping operations.",
+      "Unchanged low/wrap paths also show sizable timing variation. Do not attribute all observed percent changes to candidate instructions.",
+      "Current c_GetPhyAdd remains unchanged, invokes generic resolver above0x110000; do not describe this as universal addition-only execution.",
+      "Lifecycle introduces region discovery and in-arena placeholder restoration; measured maintenance cost must be retained as tradeoff."
+    ],
+    "failure_contract": {
+      "source": "src/mvdm-host/suballoc/suballoc.c::CommitChunk",
+      "observation": "Original XMS commits blocks sequentially and returns FALSE on later failure, with explicit unimplemented rollback comment. No all-or-nothing guarantee at that caller layer.",
+      "limits": "This is not proof of identical single VirtualAlloc atomicity; do not silently claim that. EMS commits one16KiB section and remains separate. Original allocation/reallocation failure behavior and accepted retry behavior must be documented before production admission."
+    },
+    "next": "Do not add a rollback state machine. Attribute remaining resolver call overhead and cold segmentation cost; architecture restoration may be admitted for semantics/simplification only with costs disclosed, after mirror approval and product acceptance. No new production change applied."
+  },
+  "mirror_points": {
+    "file": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+    "semantic_points": 4,
+    "patch_hunks": 3,
+    "added_vs_current": 8,
+    "removed_vs_current": 14,
+    "note": "Net code reduction is NOT a reduction in original-relative mirror differences. New four points remain unapproved."
+  },
+  "archive": "canonical-ems-restoration.zip",
+  "limits": [
+    "No candidate product package/Full or guest timing acceptance yet.",
+    "Actual XMS sequential failure contract does not prove identical atomicity of a single native commit.",
+    "Candidate source includes no new persistent state, but adapter code grows35 lines; necessity/minimality review remains part of admission."
+  ],
+  "files": [
+    {
+      "path": "t491-canonical-ems/mapping.c",
+      "sha256": "794933df508500d2b0dc178073367b7934c712535d9ff9de11cf54d9270f4796"
+    },
+    {
+      "path": "t491-canonical-ems/nt_mem.c",
+      "sha256": "da7b94808de2d7f93744ce9f852aeb598521bddfbabe10f8bcf2ea78444842e8"
+    },
+    {
+      "path": "t491-canonical-ems/test.c",
+      "sha256": "610c397cfa17188677e54423f0ea0262122a82537103472ae9c1c2d22a756368"
+    },
+    {
+      "path": "t491-canonical-ems/contract-build.cmd",
+      "sha256": "84c3c597b397d3b8e2973bffe2f4d5bbb48b94f0f24364fee3053f44248fb751"
+    },
+    {
+      "path": "t491-canonical-ems/verify.ps1",
+      "sha256": "a7f4cc09eae809add824baf306420fd95d9faa4f8952c818b08af89bf9050bd7"
+    },
+    {
+      "path": "t491-canonical-ems/initial-run.log",
+      "sha256": "483abe3dd937de92d2aacdc8f6ce3e1447d14b4bccb3a2cf9c56bd2c0fe71701"
+    },
+    {
+      "path": "t491-canonical-ems/run.log",
+      "sha256": "794faef320cbebe08bff86b751511bee2681ab28915dfe824de4e0b70c390938"
+    },
+    {
+      "path": "t491-canonical-ems/initial-result.json",
+      "sha256": "f4dc6237c1fd128dcb23b350d5f30d4f34aaae88096575ef99046ae8f77c78aa"
+    },
+    {
+      "path": "t491-canonical-ems/result.json",
+      "sha256": "c0c9c7732c6d6e9d619fa9c9e873caee507cd7c120d68b3321af177e3dbfc10c"
+    },
+    {
+      "path": "t491-canonical-ems/mapping.c.patch",
+      "sha256": "7e8915000480a773d67f41d03904f04bec52d8d1cfa3bae57c3954f15952942e"
+    },
+    {
+      "path": "t491-canonical-ems/nt_mem.c.patch",
+      "sha256": "a865a5a42dff878dc44063c737dfd0e70e716a7e34fa63c687c63d5a059cce96"
+    },
+    {
+      "path": "t491-canonical-ems/integration-result.json",
+      "sha256": "16888732979ae69eec2a4c1b58505c8f9239abd9126779ff80011411bd87bcd1"
+    },
+    {
+      "path": "t491-canonical-ems/failure-and-micro-result.json",
+      "sha256": "2b107a0e43f4dee658d67c343652c87eef87cc076441009beb1ab144b8d01190"
+    },
+    {
+      "path": "t491-canonical-ems-failure/mapping.c",
+      "sha256": "311965b4445f8665830bdff858f2568f5e8c5e2cc96d3d5b81be0cacf18af4ba"
+    },
+    {
+      "path": "t491-canonical-ems-failure/test.c",
+      "sha256": "4bc6460aa775fee37c998951fe39fbc0aa219f2e0416c85a5f06af3f6814f16a"
+    },
+    {
+      "path": "t491-canonical-ems-failure/run.log",
+      "sha256": "815dc10ddbd37e20f1d52f0a7663fde9af30346504a339bb79d9844f78d5128f"
+    },
+    {
+      "path": "t491-canonical-ems-failure/result.json",
+      "sha256": "c7c06029b9c983fe70cd77fadcf6cd1bf937928d299f50138ada133a6b5eb0d3"
+    },
+    {
+      "path": "t491-native-reservation-probe/probe-v3.c",
+      "sha256": "94dba0aa8efc42a06462d44662abf0bbbf54ccc4494627b3ced9f49d57aa8300"
+    },
+    {
+      "path": "t491-native-reservation-probe/probe-v4.c",
+      "sha256": "977680ebbf42235eed2bf4dd024bbc10e523b6ae5d2a4970ae2a1fe5c6b022d7"
+    },
+    {
+      "path": "t491-native-reservation-probe/run-v3.log",
+      "sha256": "785db99c3b2bbf15086148b6611a90ce36666a01b89b7fd2f5b8c3cc37659211"
+    },
+    {
+      "path": "t491-native-reservation-probe/run-v4.log",
+      "sha256": "c31f095d6d12f8d1f0c48be0a8c41d4843eacda33ff88562e13f039f50b8bab1"
+    },
+    {
+      "path": "t491-native-reservation-probe/findings-v3.json",
+      "sha256": "2cb530c61a2318c2d3d2a232792fbe2f836292e918dbbbe31edf48d3f93182d9"
+    },
+    {
+      "path": "t491-native-reservation-probe/canonical-control-bindings.patch",
+      "sha256": "94ff2c7e6a70f25294b4760815f67233b1dd74808c172a3fb52d64c10d2ffd78"
+    },
+    {
+      "path": "t491-native-reservation-probe/canonical-control-bindings.json",
+      "sha256": "8951d0d90ac1c69c7f751ff0836bb11183dca51aa051adc8286f25fe8701bb64"
+    },
+    {
+      "path": "t491-canonical-ems-micro/results.json",
+      "sha256": "7ccaa672d93b4df6c90e2929271433b496948aa37233fc46b200402de0159004"
+    },
+    {
+      "path": "t491-canonical-ems-micro/run-micro.ps1",
+      "sha256": "6a5cfedad9d3a07828439677b4593ad1b8be348044db1b9933e5bd3f2a856db5"
+    },
+    {
+      "path": "t491-canonical-ems-micro/pair-1-baseline.log",
+      "sha256": "a72129b1f60ab101bf45ce0d5ffcfe6203333e3217ea61d94fe88bb38f4ad5bd"
+    },
+    {
+      "path": "t491-canonical-ems-micro/pair-1-candidate.log",
+      "sha256": "acb19a45f53e91a0cf1c9c4ccbb7a34a93f89e21daaace070a84ab8f5816303e"
+    },
+    {
+      "path": "t491-canonical-ems-micro/pair-2-baseline.log",
+      "sha256": "87fdf6bac738d1e22106e4c3498b0861c0f6b72e6d3908b539371cb2ac3349da"
+    },
+    {
+      "path": "t491-canonical-ems-micro/pair-2-candidate.log",
+      "sha256": "50d4b0e3a3e0a7b1f2d347d5ca9098aebee2801b3576b540c22b9a2099006e26"
+    },
+    {
+      "path": "t491-canonical-ems-micro/pair-3-baseline.log",
+      "sha256": "fa50cd3eb4c46dc556730d212937ca82626472d528e93b28792590724e457931"
+    },
+    {
+      "path": "t491-canonical-ems-micro/pair-3-candidate.log",
+      "sha256": "974640813576790baf19501377d6e24353ee81352dbe79b6dee9e8df529f3aba"
+    },
+    {
+      "path": "t491-canonical-ems-micro/pair-4-baseline.log",
+      "sha256": "fe806974559134408208b5eab2885743d428635b96ba3c9ddaaaa68e7865137a"
+    },
+    {
+      "path": "t491-canonical-ems-micro/pair-4-candidate.log",
+      "sha256": "c995646fe49d22f85775b2221c0377e59329aed4ca6716857d30edd97f88c3ce"
+    },
+    {
+      "path": "t491-canonical-ems-micro/pair-5-baseline.log",
+      "sha256": "bd8c549786e2158deed3c7657faf2e65c39b7d3e6658077b1143abff674b65f6"
+    },
+    {
+      "path": "t491-canonical-ems-micro/pair-5-candidate.log",
+      "sha256": "ecfcd577e290d2259f87c8825bd227e5868d89d890a27c6e00391a254a417dbd"
+    },
+    {
+      "path": "t491-canonical-ems-micro/baseline/mapping.c",
+      "sha256": "273f2cb17f04c5d2744ece81d787b8b6d3325c00788e0cb64843b37b2acd6182"
+    },
+    {
+      "path": "t491-canonical-ems-micro/baseline/nt_mem.c",
+      "sha256": "7a0a2e1628c97b76c6b2837b5b2d9bb0cfd51e4b891a835e61585537dc51cde1"
+    },
+    {
+      "path": "t491-canonical-ems-micro/baseline/test.c",
+      "sha256": "5f9401b54a8086b6e75600e7fc60308377ca973f56cf87bb2816f900ed0aaf46"
+    },
+    {
+      "path": "t491-canonical-ems-micro/baseline/build.cmd",
+      "sha256": "1b4156b84142bfbcc0b7a11f7abd5c41556411995b17a32a91c4ca153e12e417"
+    },
+    {
+      "path": "t491-canonical-ems-micro/candidate/mapping.c",
+      "sha256": "794933df508500d2b0dc178073367b7934c712535d9ff9de11cf54d9270f4796"
+    },
+    {
+      "path": "t491-canonical-ems-micro/candidate/nt_mem.c",
+      "sha256": "da7b94808de2d7f93744ce9f852aeb598521bddfbabe10f8bcf2ea78444842e8"
+    },
+    {
+      "path": "t491-canonical-ems-micro/candidate/test.c",
+      "sha256": "5f9401b54a8086b6e75600e7fc60308377ca973f56cf87bb2816f900ed0aaf46"
+    },
+    {
+      "path": "t491-canonical-ems-micro/candidate/build.cmd",
+      "sha256": "22054c0a38d67508e9cf1fcc7704166c79e58fb86efb87e7ecd20d3a52086fff"
+    }
+  ]
+}

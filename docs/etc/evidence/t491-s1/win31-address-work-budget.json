@@ -1,0 +1,55 @@
+{
+  "question": "Where is repeated address-resolution work in the actual Win31 run?",
+  "status": "two_content_complete_win31_samples_win95_pending_correct_observer",
+  "baseline": "Production fea04deb0 with diagnostic counters; no scalar or canonical EMS candidate applied",
+  "scope": "Whole guest invocation including startup and operations; no phase attribution and no latency acceptance",
+  "observations": [
+    {
+      "repeat": 1,
+      "counter_pid": 2428,
+      "c_get_calls": 516492187,
+      "high_owner_queries": 468952573,
+      "page_table_reads": 0,
+      "same_high_word_entries": 226807509,
+      "same_native_word_entries": 19514961,
+      "cross_page_word_entries": 37,
+      "read_byte_entries": 14070962,
+      "potential_owner_queries_removed": 226807509,
+      "potential_owner_queries_remaining": 242145064,
+      "potential_owner_query_reduction_percent": 48.36470083724223,
+      "potential_all_address_call_reduction_percent": 47.691422290575716
+    },
+    {
+      "repeat": 2,
+      "counter_pid": 3468,
+      "c_get_calls": 518336847,
+      "high_owner_queries": 470657320,
+      "page_table_reads": 0,
+      "same_high_word_entries": 227872143,
+      "same_native_word_entries": 19580263,
+      "cross_page_word_entries": 37,
+      "read_byte_entries": 13635568,
+      "potential_owner_queries_removed": 227872143,
+      "potential_owner_queries_remaining": 242785177,
+      "potential_owner_query_reduction_percent": 48.41572271732648,
+      "potential_all_address_call_reduction_percent": 47.73969040252313
+    }
+  ],
+  "interpretation": [
+    "Both runs have zero external page-table reads; native high-address owner lookup dominates address function calls.",
+    "Scalar same-page candidate could remove approximately48 percent of measured high owner queries; this is a source-work budget, not predicted speedup.",
+    "Cross-page entries are37 in each run; prior cross-page micro regression alone cannot reject the candidate. Account for byte and native-word guard cost too.",
+    "Parent dword counters overlap these word subcalls and are not added again.",
+    "Canonical EMS restoration proceeds separately; this workload does not establish EMS access frequency or its guest benefit."
+  ],
+  "limits": [
+    "Counters perturb instruction throughput, timer scheduling and elapsed time.",
+    "Two runs are repeat evidence for this fixed scenario, not all Win31 applications.",
+    "Production scalar mirror points W1/W2 remain unapproved."
+  ],
+  "raw_source_files": [
+    "build/t491-address-counts/guest-counts-retry/win31-1.json",
+    "build/t491-address-counts/guest-counts-retry/win31-2.json"
+  ],
+  "win95_failure": "Initial Win95 diagnostic used Win31 unmasked observer against existing Win95 clock-masked oracle; no complete endpoint accepted. Correct family observer retry is running."
+}
