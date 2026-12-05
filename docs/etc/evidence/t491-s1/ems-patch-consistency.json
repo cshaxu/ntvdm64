@@ -1,0 +1,61 @@
+{
+  "head_before_check": "3f66385c7fff497b9601da0fb6e3023ef2c934d3",
+  "patch_sha256": "7a5168f8e3b215726db02556b462d1a6c954aaff5cc8cb0ab78d53b7c899e680",
+  "git_apply_check": "passed",
+  "applied_location": "build/t491-ems-patch-consistency only; production untouched",
+  "comparisons": [
+    {
+      "file": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "patch_output_sha256": "b2376d9aa2657898bcba4693da759c3af0a860a4040f822098a095ffac80e482",
+      "diagnostic_sha256": "b2376d9aa2657898bcba4693da759c3af0a860a4040f822098a095ffac80e482",
+      "comparison": "equal after universal newline normalization"
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "patch_output_sha256": "7a0a2e1628c97b76c6b2837b5b2d9bb0cfd51e4b891a835e61585537dc51cde1",
+      "diagnostic_sha256": "00884789a78a53542da1a2d2060461d8b34cde5cb9e0b0bcd1489912edfa6ed1",
+      "comparison": "equal after removing exactly two diagnostic-only leading declarations; formal header supplies them"
+    },
+    {
+      "file": "src/compat/physical_mapping.c",
+      "patch_output_sha256": "273f2cb17f04c5d2744ece81d787b8b6d3325c00788e0cb64843b37b2acd6182",
+      "diagnostic_sha256": "273f2cb17f04c5d2744ece81d787b8b6d3325c00788e0cb64843b37b2acd6182",
+      "comparison": "equal after universal newline normalization"
+    },
+    {
+      "file": "src/compat/mvdm_cpu_access.c",
+      "patch_output_sha256": "f8fd09ba23bb33cf1f7f57a07304cf94108d450f1e83e88c3d6c2a304c0a2595",
+      "diagnostic_sha256": "f8fd09ba23bb33cf1f7f57a07304cf94108d450f1e83e88c3d6c2a304c0a2595",
+      "comparison": "equal after universal newline normalization"
+    },
+    {
+      "file": "src/compat/include/mvdm_cpu_access.h",
+      "patch_output_sha256": "7cef2e967fd55ac84c6ea441d74a4355f4437aff52b8e2f0e638ff9b221984de",
+      "diagnostic_sha256": "7cef2e967fd55ac84c6ea441d74a4355f4437aff52b8e2f0e638ff9b221984de",
+      "comparison": "equal after universal newline normalization"
+    },
+    {
+      "file": "src/ntvdm-exe/softpc/mvdm_dpmi_binding.c",
+      "patch_output_sha256": "5966577ca65fb1c2cf3adabe56930338541012f71f0eca40afcd391264041214",
+      "diagnostic_sha256": "5966577ca65fb1c2cf3adabe56930338541012f71f0eca40afcd391264041214",
+      "comparison": "equal after universal newline normalization"
+    }
+  ],
+  "formal_header_compile": {
+    "exit": 0,
+    "unit": "nt_mem.c",
+    "temporary_diagnostic_declarations": 0,
+    "warnings": "Existing SDK/selected source warnings retained in compile.log; not a warning-free build claim."
+  },
+  "archive": {
+    "name": "ems-patch-consistency.zip",
+    "bytes": 33005,
+    "sha256": "cc28fe90f16e291cc7b8ea4e6ed5e02c6d854b36852a142d8f02b2794d62e28b"
+  },
+  "remaining": [
+    "Owner E1/E2 approval before production application.",
+    "Formal full product build and applicable integrated verification after approval."
+  ],
+  "production_delta": 0,
+  "measured_runtime_gain": "None: source/compile consistency check only."
+}
