@@ -1,0 +1,155 @@
+{
+  "package_id": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+  "production_commit": "fea04deb0",
+  "status": "7 continuation passes retained; Win95 WAV environment changed and MIDI environment blocked;22 remaining gates running separately",
+  "prior_current_package_passes": 4,
+  "continuation_gates": [
+    {
+      "Gate": "win30-enhanced",
+      "ElapsedMs": 101353,
+      "CleanupMs": 384,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "compat95-version",
+      "ElapsedMs": 93103,
+      "CleanupMs": 421,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "fatadd",
+      "ElapsedMs": 197246,
+      "CleanupMs": 401,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "guest-lfn",
+      "ElapsedMs": 53350,
+      "CleanupMs": 360,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "guest-audio",
+      "ElapsedMs": 194697,
+      "CleanupMs": 286,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-wav",
+      "ElapsedMs": 121850,
+      "CleanupMs": 373,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-midi",
+      "ElapsedMs": 122565,
+      "CleanupMs": 281,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95-wav",
+      "ElapsedMs": 244598,
+      "CleanupMs": 326,
+      "Passed": false,
+      "Status": "environment-changed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": "Win31 runtime matrix did not pass all selected cases",
+      "EnvironmentFailure": "ENVIRONMENT_BLOCKED [private-desktop,wave-output]: inspect O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-initial-wrap\\full-remaining/win95-wav.environment-after-failure.txt; restore desktop/Clipboard/audio capabilities, then retry only this gate. No product verdict."
+    },
+    {
+      "Gate": "win95-midi",
+      "ElapsedMs": 61,
+      "CleanupMs": 349,
+      "Passed": false,
+      "Status": "environment-blocked",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": "ENVIRONMENT_BLOCKED [private-desktop,wave-output,midi-output]: inspect O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-initial-wrap\\full-remaining/win95-midi.environment.txt; restore desktop/Clipboard/audio capabilities, then retry only this gate. No product verdict.",
+      "EnvironmentFailure": null
+    }
+  ],
+  "audio_preflight": "session=4 remote-session=1 required=25\nprivate-desktop=1 error=0\nwave-devices=0 compatible-wave-devices=0\nmidi-devices=1\nmissing=8 result=environment-blocked\n",
+  "wav_audio_witness": "audio-output metrics peak-rms=0.000000 audible-windows=0 peak-ratio-500=0.000000 peak-ratio-1000=0.000000\naudio-output result=FAIL hresult=0x80070490 tones=0 first-windows=0 second-windows=0\n",
+  "matrix": {
+    "case": "386-dosonly0",
+    "dosonly": false,
+    "enhanced": true,
+    "probeStarted": true,
+    "progmanAndMode": false,
+    "flags": null,
+    "hwnd": null,
+    "observedDosOnly": 0,
+    "normalExit": false,
+    "serviceLoss": false,
+    "workerClose": false,
+    "consoleClose": false,
+    "exitAccepted": false,
+    "knownExitOne": false,
+    "passed": false,
+    "error": "Runtime observer timed out",
+    "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-initial-wrap\\full-remaining\\win95-wav\\runtime\\386-dosonly0.observer.txt"
+  },
+  "product_verdict": "No product regression or repair established from this environment loss; retain failed run and retry only affected/unexecuted gates.",
+  "input_identity": {
+    "status": "both_13_component_packages_match_frozen_inputs_and_both_run_manifests_match",
+    "package_id": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+    "coverage": "Identity check during ongoing Full; not a completed Full pass",
+    "source_commit": "fea04deb0",
+    "manifest_entries": 13,
+    "component_checks": 26
+  }
+}
