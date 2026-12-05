@@ -32,7 +32,7 @@ Owner clarification: no new state machine is permitted, including supposedly saf
 | S-02 | 适配入口合同通过；剩余退休路径仍开放 | event retained join、suspended/count 边界和原始线程盘点已有证据；通用 reservation 不实施。初始化后去重复校验已实施，64组合及真实 owner/session 集成验收通过，完整产品构建通过；新包完整 Full35/35 已通过；性能终点验收仍未完成。原版 spool/redirector 等退休风险仍按真实可达性和镜像审批单独处理。 |
 | S-03 | 映射合同通过；释放/维护优化已提交 | 初始化分配/注册失败、幂等释放、alias-only、owner重用及源 remap 合同通过；线性 alias 退休和维护去重已提交。未据此声称任意并发映射修改安全；nt_mem/sim32 原版复位未擅改。 |
 | S-04 | 事件及 quick-arm 合同已有证据；真实影响未定 | notification/consumer、HALT/RESET、回调重新置位及 snapshot→producer→quick arm 的受控源码交错已验证；事件位未丢，实际触发率和退出 quick 的延迟界仍未证明。保留现有生产状态；不把空取局部收益当作状态修复，镜像修改仍需逐点审批。 |
-| S-05 | 入口及 tick 合同已通过；实际重入未证明 | 原函数投影覆盖失效回调、布局依赖和 pending/debounce/apply/flush；注入只证明 clear-after-apply，不能冒充真实生产重入。保留既有状态；generation 仅在真实可达丢请求后申请，生产镜像仍需审批。 |
+| S-05 | 入口及 tick 合同已通过；实际重入未证明 | 原函数投影覆盖失效回调、布局依赖和 pending/debounce/apply/flush；注入只证明 clear-after-apply，不能冒充真实生产重入。保留既有状态；generation/新增模式状态机不实施；如证明真实可达丢请求，优先修正现有调用顺序或所有权边界，新增镜像点仍需审批。 |
 | S-06 | 生命周期证据保留；H1–H4 已拒绝 | retained handle、未 resume、重复 stop、APC/失败和尾部 unbind；H1–H4 心跳候选已被用户明确拒绝，不应用、不再次请求该候选审批；未证明真实资源过早释放，不阻塞独立性能工作。 |
 | D-01 | 已提交1407b9b39 | B owner 私有 mapping state，公共 translate/resolve ABI 不变；owner查找O(R)→O(1)。对应合同、空间净值和重复实测见 owner-mapping；累计客体验收归V-01。 |
 | D-02 | 可实施依赖表/外部差分；抽取需审批 | 完整 descriptor 覆盖 chain/stride/wrap/split/plane/回调选择；生产算法保留 C 所有者。未覆盖输入继续原路径。 |

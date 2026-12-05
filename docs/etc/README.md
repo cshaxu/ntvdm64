@@ -1,4 +1,5 @@
 # Supporting Material
+[T491 state minimality](evidence/t491-s1/state-minimality-audit.md) distinguishes existing display obligations and excludes additional generation/recovery state machines.
 [T491 COM retirement](evidence/t491-s1/com-retirement.md) records actual close control flow under successful and failed waits.
 [T491 redirector retirement](evidence/t491-s1/redirector-retirement-source.md) identifies the worker/critical-section lifetime conflict and real-guest reachability gap.
 [T491 combined mapping query](evidence/t491-s1/combined-query.md) records model contracts, mirror reduction and paired local timing.
