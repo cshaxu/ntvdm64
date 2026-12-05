@@ -47,21 +47,23 @@ Current original-first conditional-candidate decisions: [explicit dispositions a
 | ID | 当前准入 | 可执行范围及明确解除条件 |
 | --- | --- | --- |
 | S-01 | 固定输入及合同基础已实施 | 独立构建、原版/源码身份及诊断口径已记录；当前累计双包已核验。V-01 的完整显示终点仍须补齐，不能用客户端空 invalid region 替代。 |
-| S-02 | 适配入口合同通过；剩余退休路径仍开放 | event retained join、suspended/count 边界和原始线程盘点已有证据；通用 reservation 不实施。初始化后去重复校验已实施，64组合及真实 owner/session 集成验收通过，完整产品构建通过；新包完整 Full35/35 已通过；性能终点验收仍未完成。原版 spool/redirector 等退休风险仍按真实可达性和镜像审批单独处理。 |
-| S-03 | 原生 EMS 机制已提交 f3528eab3；累计验收继续 | 原生共享视图替代软件 alias；原版页框发现、外部登记和位图职责保留。失败分配、登记满额、幂等释放、owner 复用、共享视图及保留 backing 已验证；不声称任意并发切换安全。最终接口版 Win31/Win95 映射断言通过，Win95 保留已记录退出码1分类；Full 另行验收。 |
+| S-02 | 已实施适配校验简化；原版风险候选不实施 | 初始化后重复校验删除及线程合同保留。COM/spool 等未证明适配致因的原版退休候选按 original-conditional-dispositions 明确不实施，不再把它们表述成必须修完的开放生产缺陷。累计包验收归 V-01。 |
+| S-03 | 原生共享视图已实施；逐页生命周期恢复待批 | 当前整池提交与所选原版按页提交/撤销不一致。具体 E1/E2 补丁恢复原版分配/释放顺序；组成层退出合同候选无新增状态，真实 INT67 重用清零通过。旧版 Win31/Win95 验收不能转给新版本；独立组成层候选 Full 正在执行。生产镜像未应用，参见 ems-lifecycle-production-approval。 |
 | S-04 | 事件及 quick-arm 合同已有证据；真实影响未定 | notification/consumer、HALT/RESET、回调重新置位及 snapshot→producer→quick arm 的受控源码交错已验证；事件位未丢，实际触发率和退出 quick 的延迟界仍未证明。保留现有生产状态；不把空取局部收益当作状态修复，镜像修改仍需逐点审批。 |
 | S-05 | 入口及 tick 合同已通过；实际重入未证明 | 原函数投影覆盖失效回调、布局依赖和 pending/debounce/apply/flush；注入只证明 clear-after-apply，不能冒充真实生产重入。保留既有状态；generation/新增模式状态机不实施；如证明真实可达丢请求，优先修正现有调用顺序或所有权边界，新增镜像点仍需审批。 |
 | S-06 | 生命周期证据保留；H1–H4 已拒绝 | retained handle、未 resume、重复 stop、APC/失败和尾部 unbind；H1–H4 心跳候选已被用户明确拒绝，不应用、不再次请求该候选审批；未证明真实资源过早释放，不阻塞独立性能工作。 |
-| D-01 | 已提交1407b9b39 | B owner 私有 mapping state，公共 translate/resolve ABI 不变；owner查找O(R)→O(1)。对应合同、空间净值和重复实测见 owner-mapping；累计客体验收归V-01。 |
+| D-01 | owner 直接所有权已实施 | owner 查找 O(R)→O(1)，资源归属保留；旧软件 alias/translate 接口已被 native EMS 方案取代，不能继续宣称这些退休接口仍存在。当前 resolve 外部页查询和 owner 生命周期证据保留，累计验收归 V-01。 |
 | D-02 | 调用链与外部合同已记录；本批不抽取 | 模式选择有布局、回调恢复和宿主缓冲区副作用，check_win_size 已负责尺寸去重；不增加第二套 descriptor/cache，保留 C 所有者。 |
 | D-03 | 服务入口合同已验证；保留既有职责边界 | time_tick/RtcTick 与图形、idle、串并口、软驱、DEM、声音逐项列输入输出和顺序；不新建服务框架。 |
 | A-01 | 已提交2a071116f | 零remap时跳过页槽读；+4B/mapping，Set维护额外工作及实测代价已披露。重写/恢复/区间与1000步模型合同通过；已有空alias快路未重复申领。 |
-| A-02 | 原生映射已提交 f3528eab3；不新增软件页索引 | 删除 alias 链表及逐访存扫描，宿主共享视图承担映射；原版 map_page/activate_altreg_set 已去除同页重复映射，不在适配层复制缓存。局部查询改善、映射切换和固定页池提交代价均已记录；真实查询/有效切换比例与端到端收益待量化。 |
+| A-02 | 软件 alias 查询已消除；稀疏 backing 候选待批 | 不新增软件索引或同页缓存。逐页候选读热路径不增查询，提交/撤销扫描固定64页框关系，增加原生 section/view 操作以恢复原版释放和清零。资源元数据及代码增长均披露；实际端到端提速未证明，不将语义恢复冒充速度提升。 |
 | A-03 | 需生产镜像逐点审批 | 普通 RAM 标量范围解析；先准备 phyR/write_word 等真实 patch、跨页/A20/MMIO/故障顺序测试，不跨回调留指针。 |
 | A-04 | 诊断候选已验证局部收益；生产暂缓 | acquire汇编、争用合同和独立包均有证据；Win31改善不一致、Win95结果混合，事件状态准入和镜像审批未完成。候选已停测并清理旧二进制，不能阻塞已验证适配层修复。 |
 | A-05 | 整次应用跳过不实施；独立前端重复校验修复已提交 | Q 未证明，尺寸相同不代表回调恢复等副作用等价；不建缓存。resizeWindow 重复尺寸请求另列条件机会，尚未修改该路径。已提交前端 palette 校验替代一次 decoded-pixel 扫描的独立适配修复；640×480每帧减少306944检查，完整绘制收益仍待验收。 |
 | A-06 | 整体 deadline 改写不实施；消费者特定候选另行准入 | 完成 D-03 消费者合同及 S-06 的不改变既有停启语义审查后，才申请 deadline 相位改动；已拒绝的心跳 H1–H4 不是前置依赖；明确合并、暂停/恢复、溢出及设备时序，不能拿回放当 UI 提速。 |
-| V-01 | 六修复双包 Full35/35 已通过；完整绘制计时未完成 | 已有逐项提交和重复局部/客体数据；当前冻结包单次 Full35/35 通过，双包26个镜像哈希保持不变。稳定操作、菜单及内容与EndPaint关联的完整绘制终点仍开放，帧消费确认不能替代；未获批镜像点不进入发布。 |
+| V-01 | 历史 Full 保留；新组成层候选 Full 执行中 | 历史35/35不是当前候选验收。当前独立 Full 的输入/状态见 ems-composition-full-start；生产审批、正式构建及源码差异核算尚未完成。Win31 完整绘制五对有回归方向；Win95 校准复测首对候选三终点不匹配，补充截图成功不能替换失败样本。内容差异及可比性能验收仍开放。 |
+
+Current checkpoints: [E1/E2 and exact candidate](../evidence/t491-s1/ems-lifecycle-production-approval.json), [composition-owned failure contract](../evidence/t491-s1/ems-failure-composition-boundary.json), [candidate Full input](../evidence/t491-s1/ems-composition-full-start.json), [Win95 retained failure](../evidence/t491-s1/display-win95-recheck-stopped.json), [supplement limits](../evidence/t491-s1/display-win95-mismatch-supplement.json). These update the table without converting diagnostic validation into production acceptance.
 
 ## Historical first implementation batches and commit order
 
