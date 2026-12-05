@@ -52,11 +52,103 @@
     "timing_claim": false
   },
   "timing_protocol": {
-    "status": "compiled_not_run",
+    "status": "five_alternating_pairs_completed_after_Full",
     "cases": "640x480,1bpp and8bpp",
     "warmup_frames": 8,
     "measured_frames_per_case": 1000,
     "path": "actual decoder -> kvm_window_frame_commit -> exchange take/finish; existing native frontend library",
     "limits": "No window rendering or guest instruction workload; runtime A/B awaits Full termination"
+  },
+  "timing_results": {
+    "raw": [
+      {
+        "pair": 1,
+        "kind": "baseline",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=940.035400 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=719.261200 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 1,
+        "kind": "candidate",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=616.229100 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=542.611800 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 2,
+        "kind": "candidate",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=616.203600 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=540.121400 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 2,
+        "kind": "baseline",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=957.823300 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=712.868000 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 3,
+        "kind": "baseline",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=945.255300 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=705.789600 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 3,
+        "kind": "candidate",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=596.635800 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=545.107500 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 4,
+        "kind": "candidate",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=611.835900 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=568.720700 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 4,
+        "kind": "baseline",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=981.407300 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=729.821100 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 5,
+        "kind": "baseline",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=958.484700 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=753.963600 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 5,
+        "kind": "candidate",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=633.852200 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=553.515400 checksum=8326038357"
+        ]
+      }
+    ],
+    "median_ms": {
+      "baseline-1": 957.8233,
+      "baseline-8": 719.2612,
+      "candidate-1": 616.2036,
+      "candidate-8": 545.1075
+    },
+    "all_checksums_match": true,
+    "scope": "local decode/commit, not guest or actual window rendering"
   }
 }
