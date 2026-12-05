@@ -1318,7 +1318,7 @@ c_GetPhyAdd IFN1(PHY_ADDR, addr)
 	IU8 *retVal;
 
 	/* MVDM-HOST-DIV-036: resolve original external host remaps. */
-	if (mvdm_softpc_physical_mapping_resolve(addr, &retVal))
+	if (addr >= 0x100000u && mvdm_softpc_physical_mapping_resolve(addr, &retVal))
 		return(retVal);
 #line 1313
 #ifdef BACK_M

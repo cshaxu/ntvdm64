@@ -115,6 +115,18 @@ int main(void)
     report("after sas_init\n");
     CHECK(mvdm_softpc_guest_memory_begin(&owner));
     setup_vga_globals();
+    {
+        ULONG before, after, largest, result = 0xdeadbeef;
+        uint8_t *base = c_GetPhyAdd(0);
+        CHECK(VdmQueryFreeVirtualMemory(&before, &largest) == 0);
+        CHECK(VdmFreeVirtualMemory(0) < 0);
+        CHECK(VdmReallocateVirtualMemory(0, &result, 4096) < 0);
+        CHECK(VdmQueryFreeVirtualMemory(&after, &largest) == 0);
+        CHECK(before == after && c_GetPhyAdd(0) == base);
+        CHECK(c_GetPhyAdd(0xfffff) == base + 0xfffff);
+        CHECK(c_GetPhyAdd(0x100000) == base + 0x100000);
+        report("original low-region free/reallocate rejection and boundary PASS\n");
+    }
     /* External guest allocations are above 1MiB; preserve SAS A20 semantics. */
     CHECK(c_sas_twenty_bit_wrapping_enabled());
     c_sas_disable_20_bit_wrapping();
