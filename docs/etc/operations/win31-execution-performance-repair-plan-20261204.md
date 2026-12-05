@@ -61,7 +61,7 @@ Current original-first conditional-candidate decisions: [explicit dispositions a
 | A-04 | 诊断候选已验证局部收益；生产暂缓 | acquire汇编、争用合同和独立包均有证据；Win31改善不一致、Win95结果混合，事件状态准入和镜像审批未完成。候选已停测并清理旧二进制，不能阻塞已验证适配层修复。 |
 | A-05 | 整次应用跳过不实施；独立前端重复校验修复已提交 | Q 未证明，尺寸相同不代表回调恢复等副作用等价；不建缓存。resizeWindow 重复尺寸判断已核实原版同形，等尺寸适配路径已有零网格复制分支；本T不改该原版判断、不加缓存。已提交前端 palette 校验替代一次 decoded-pixel 扫描的独立适配修复；640×480每帧减少306944检查，Win95新版精确判定五对10/10完整，中位数下降但逐对混合；不宣称稳定整体提速，保留已证明的局部去重收益。 |
 | A-06 | 整体 deadline 改写不实施；消费者特定候选另行准入 | 完成 D-03 消费者合同及 S-06 的不改变既有停启语义审查后，才申请 deadline 相位改动；已拒绝的心跳 H1–H4 不是前置依赖；明确合并、暂停/恢复、溢出及设备时序，不能拿回放当 UI 提速。 |
-| V-01 | 359f61867新包四项通过，余31项及性能验收待完成 | 新包见[address-class-guest-gates](../evidence/t491-s1/address-class-guest-gates.json)，不得继承旧Full。以下为前序EMS版本记录：独立候选 Full 35/35、1664.166秒，13组件身份一致，见 ems-composition-full；E1/E2已批准，正式构建通过；正式生产Full35/35通过，全部镜像差异净减少1点/5行，原始中断保留。Win31 完整绘制五对有回归方向；Win95 首对三终点不匹配已归因为任务栏棋盘格相位；精确画面判定v2离线复核该对完整，保留旧结果，单对耗时有升有降。新五对10/10终点匹配、无替换；各项中位数更低但逐对混合，收口本轮测量，不宣称稳定端到端提速。 |
+| V-01 | 359f61867双包Full35/35通过；性能归因与任务最终收口仍开放 | 新包见[address-class-full](../evidence/t491-s1/address-class-full.json)，4+31项去重及13组件身份已核验，不继承旧包Full。以下为前序EMS版本记录：独立候选 Full 35/35、1664.166秒，13组件身份一致，见 ems-composition-full；E1/E2已批准，正式构建通过；正式生产Full35/35通过，全部镜像差异净减少1点/5行，原始中断保留。Win31 完整绘制五对有回归方向；Win95 首对三终点不匹配已归因为任务栏棋盘格相位；精确画面判定v2离线复核该对完整，保留旧结果，单对耗时有升有降。新五对10/10终点匹配、无替换；各项中位数更低但逐对混合，收口本轮测量，不宣称稳定端到端提速。 |
 
 Current resize disposition: [original predicate and existing adapter fast paths](../evidence/t491-s1/resize-original-disposition.json).
 
