@@ -578,3 +578,8 @@ The [integration receipt](ems-original-lifecycle.json) and [source archive](ems-
 ## Receiver entry excludes a long frontend lock wait in one run
 
 [Receiver-entry timestamps](display-receiver-entry.json) and [independent diagnostic sources/logs](display-receiver-entry.zip) show the final menu frame reaches the pre-I/O-lock point at394.3273ms, acquires the lock after0.0392ms including trace cost, and logically commits at394.4349ms; full EndPaint is397.0669ms. All five content endpoints match. The long wait precedes this receiver dispatch point, not this lock acquisition. This one-run attribution does not explain the prior paired regression or distinguish guest rendering from capture/transport; source-side timestamps are next. No production or mirror changes.
+
+
+## Joint source and receiver trace moves investigation before source invalidation
+
+[One joint diagnostic](display-source-stages.json) and [raw evidence](display-source-stages.zip) pass all content endpoints. Final source invalidation is378.0198ms after the menu marker; capture starts0.1234ms later, bitmap copy takes0.0242ms and wire transaction0.6881ms. Complete EndPaint is381.0025ms, only2.9827ms after invalidation. This sample points upstream of source invalidation, not at a need for transport redesign. Guest drawing, original VGA flush scheduling, painter execution and the source lock before the hook remain distinguishable hypotheses; do not infer SoftPC or adapter blame yet. No production or mirror code changed.
