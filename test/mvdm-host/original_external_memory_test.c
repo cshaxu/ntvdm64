@@ -9,6 +9,8 @@
 /* Link the formal CCPU40/nt_mem libraries, never replacement memory bodies. */
 extern void sas_init(uint32_t);
 extern void sas_term(void);
+extern void c_sas_disable_20_bit_wrapping(void);
+extern int c_sas_twenty_bit_wrapping_enabled(void);
 extern void *setup_global_data_ptr(void);
 extern void setup_vga_globals(void);
 extern uint8_t *c_GetPhyAdd(uint32_t);
@@ -113,6 +115,10 @@ int main(void)
     report("after sas_init\n");
     CHECK(mvdm_softpc_guest_memory_begin(&owner));
     setup_vga_globals();
+    /* External guest allocations are above 1MiB; preserve SAS A20 semantics. */
+    CHECK(c_sas_twenty_bit_wrapping_enabled());
+    c_sas_disable_20_bit_wrapping();
+    CHECK(!c_sas_twenty_bit_wrapping_enabled());
     {
         ULONG reserved = 0, size = 4096, new_size = 8192;
         ULONG before_free, after_free, largest;
@@ -147,51 +153,46 @@ int main(void)
     external[4096] = 0xa5;
     CHECK(*c_GetPhyAdd(guest + 4095) == 0xa5);
     CHECK(c_GetPhyAdd((guest & ~4095u) + 8191) == external + 8191);
-    CHECK(VdmMapDosMemory(0x100, guest >> 12, 2) == 0);
-    CHECK(c_GetPhyAdd(0x100001) == external + 1);
-    *c_GetPhyAdd(0x101000) = 0x7e;
-    CHECK(external[4096] == 0x7e);
-    CHECK(VdmUnmapDosMemory(0x100, 2) == 0);
     {
         uint8_t bytes[4] = {0};
         uint8_t replacement[4] = {0x31, 0x32, 0x33, 0x34};
-        /* Adjacent guest pages deliberately point to reversed host pages. */
-        CHECK(VdmMapDosMemory(0x80, (guest >> 12) + 1, 1) == 0);
-        CHECK(VdmMapDosMemory(0x81, guest >> 12, 1) == 0);
+        ULONG page_base = guest & ~4095u;
+        ULONG crossing = page_base + 4094;
+        /* External-page registration is independent of native 16KiB EMS.
+         * Exercise noncontiguous adjacent external records directly instead
+         * of the retired software-alias interpretation of VdmMapDosMemory. */
+        VdmSetPhysRecStructs((ULONG)(uintptr_t)(external + 4096), page_base, 4096);
+        VdmSetPhysRecStructs((ULONG)(uintptr_t)external, page_base + 4096, 4096);
         external[8190] = 0x11;
         external[8191] = 0x12;
         external[0] = 0x13;
         external[1] = 0x14;
-        c_sas_loads(0x80ffe, bytes, 4);
+        {
+            char message[200];
+            wsprintfA(message, "external crossing=%08lx direct=%02x,%02x,%02x,%02x\n",
+                crossing, *c_GetPhyAdd(crossing), *c_GetPhyAdd(crossing + 1),
+                *c_GetPhyAdd(crossing + 2), *c_GetPhyAdd(crossing + 3));
+            report(message);
+        }
+        c_sas_loads(crossing, bytes, 4);
+        {
+            char message[100];
+            wsprintfA(message, "external SAS=%02x,%02x,%02x,%02x\n",
+                bytes[0], bytes[1], bytes[2], bytes[3]);
+            report(message);
+        }
         CHECK(bytes[0] == 0x11 && bytes[1] == 0x12 &&
             bytes[2] == 0x13 && bytes[3] == 0x14);
-        c_sas_stores(0x80ffe, replacement, 4);
+        c_sas_stores(crossing, replacement, 4);
         CHECK(external[8190] == 0x31 && external[8191] == 0x32 &&
             external[0] == 0x33 && external[1] == 0x34);
-        c_sas_move_bytes_forward(0x80ffe, 0x70000, 4);
+        c_sas_move_bytes_forward(crossing, 0x70000, 4);
         c_sas_loads(0x70000, bytes, 4);
         CHECK(bytes[0] == 0x31 && bytes[1] == 0x32 &&
             bytes[2] == 0x33 && bytes[3] == 0x34);
-        /* Original EMS dispatch reaches nt_emm's lease binding only because
-         * this conventional span crosses independently mapped alias pages. */
-        external[8190] = 0x41;
-        external[8191] = 0x42;
-        external[0] = 0x43;
-        external[1] = 0x44;
-        CHECK(host_copy_con_to_con(4, 0x8000, 0x0ffe, 0x7000, 0) == 0);
-        c_sas_loads(0x70000, bytes, 4);
-        CHECK(bytes[0] == 0x41 && bytes[1] == 0x42 &&
-            bytes[2] == 0x43 && bytes[3] == 0x44);
-        bytes[0] = 0x51; bytes[1] = 0x52; bytes[2] = 0x53; bytes[3] = 0x54;
-        c_sas_stores(0x70000, bytes, 4);
-        CHECK(host_copy_con_to_con(4, 0x7000, 0, 0x8000, 0x0ffe) == 0);
-        CHECK(external[8190] == 0x51 && external[8191] == 0x52 &&
-            external[0] == 0x53 && external[1] == 0x54);
-        report("EMS cross-window original nt_emm lease copy PASS\n");
-        CHECK(VdmUnmapDosMemory(0x80, 1) == 0);
-        CHECK(VdmUnmapDosMemory(0x81, 1) == 0);
+        VdmSetPhysRecStructs((ULONG)(uintptr_t)external, page_base, 8192);
         external[1] = 0x5a;
-        report("original SAS reversed-page loads/stores/move PASS\n");
+        report("original SAS external reversed-page loads/stores/move PASS\n");
     }
     normal = guest & ~4095u;
     CHECK(VdmRemoveVirtualMemory(guest) == 0);
@@ -229,6 +230,42 @@ int main(void)
         report("original memory exported name/ordinal query and reallocate PASS\n");
     }
     CHECK(VdmFreeVirtualMemory(normal) == 0);
+    {
+        ULONG pool = 0;
+        DWORD handles_before, handles_after;
+        uint8_t bytes[4] = {0};
+        uint8_t *base = c_GetPhyAdd(0);
+        uint8_t *first, *second;
+        CHECK(GetProcessHandleCount(GetCurrentProcess(), &handles_before));
+        CHECK(mvdm_softpc_ems_pool_create(&pool, 32768) == 0);
+        CHECK(mvdm_softpc_physical_commit(base + pool, 16384) != NULL);
+        CHECK(mvdm_softpc_physical_commit(base + pool + 16384, 16384) != NULL);
+        first = c_GetPhyAdd(pool);
+        second = c_GetPhyAdd(pool + 16384);
+        /* Native EMS maps 16KiB windows; raw external registration above
+         * independently exercises the 4KiB pointer-table contract. */
+        CHECK(VdmMapDosMemory(0x80, (pool >> 12) + 4, 4) == 0);
+        CHECK(VdmMapDosMemory(0x84, pool >> 12, 4) == 0);
+        CHECK(c_GetPhyAdd(0x83ffe) == base + 0x83ffe);
+        CHECK(c_GetPhyAdd(0x84000) == base + 0x84000);
+        second[16382] = 0x41; second[16383] = 0x42;
+        first[0] = 0x43; first[1] = 0x44;
+        CHECK(host_copy_con_to_con(4, 0x8000, 0x3ffe, 0x7000, 0) == 0);
+        c_sas_loads(0x70000, bytes, 4);
+        CHECK(bytes[0] == 0x41 && bytes[1] == 0x42 &&
+            bytes[2] == 0x43 && bytes[3] == 0x44);
+        bytes[0] = 0x51; bytes[1] = 0x52; bytes[2] = 0x53; bytes[3] = 0x54;
+        c_sas_stores(0x70000, bytes, 4);
+        CHECK(host_copy_con_to_con(4, 0x7000, 0, 0x8000, 0x3ffe) == 0);
+        CHECK(second[16382] == 0x51 && second[16383] == 0x52 &&
+            first[0] == 0x53 && first[1] == 0x54);
+        CHECK(VdmUnmapDosMemory(0x80, 4) == 0);
+        CHECK(VdmUnmapDosMemory(0x84, 4) == 0);
+        mvdm_softpc_ems_pool_destroy(pool);
+        CHECK(GetProcessHandleCount(GetCurrentProcess(), &handles_after));
+        CHECK(handles_after == handles_before);
+        report("native EMS original copy across 16KiB windows and handle balance PASS\n");
+    }
     {
         BITMAPINFO info = {0};
         void *bits = NULL;
