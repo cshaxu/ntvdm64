@@ -26,6 +26,8 @@
 
 [两次Win31真实工作量预算](../evidence/t491-s1/win31-address-work-budget.json)确认外部页表读取为0、高地址owner解析约4.69/4.71亿次；同页标量候选的查询减少预算约48%，不是耗时预测。[四份完整客体采样](../evidence/t491-s1/guest-address-work-counts.json)现已完成；Win95也无页表读取，保留观察器配置失败与正确重试。
 
+[恢复候选产品准备](../evidence/t491-s1/canonical-ems-product-preparation.json)：独立构建、打包和媒体验收通过；控制缓存准备失败保留，客体执行另行验收，生产镜像仍未应用。
+
 ## Scope and authority
 
 本次方案一致性与实施准入审查已完成；这不等于尚未编写的生产修复已经验证通过。本文是本专题唯一的执行顺序和准入清单，不替代仓库 CURRENT/QUEUE。[任务卡](win31-performance-task-cards-20261204.md)负责具体机制和定量预算，[S01 源码规格](../evidence/win31-performance-s01-implementation-spec-20261204.md)负责状态、生命周期和并发证据，[测量报告](../evidence/win31-execution-performance-recheck-20261204.md)负责历史观察。旧 R 编号仅为索引，不是另一套执行顺序。
@@ -65,13 +67,13 @@ Current original-first conditional-candidate decisions: [explicit dispositions a
 | D-01 | owner 直接所有权已实施 | owner 查找 O(R)→O(1)，资源归属保留；旧软件 alias/translate 接口已被 native EMS 方案取代，不能继续宣称这些退休接口仍存在。当前 resolve 外部页查询和 owner 生命周期证据保留，累计验收归 V-01。 |
 | D-02 | 调用链与外部合同已记录；本批不抽取 | 模式选择有布局、回调恢复和宿主缓冲区副作用，check_win_size 已负责尺寸去重；不增加第二套 descriptor/cache，保留 C 所有者。 |
 | D-03 | 服务入口合同已验证；保留既有职责边界 | time_tick/RtcTick 与图形、idle、串并口、软驱、DEM、声音逐项列输入输出和顺序；不新建服务框架。 |
-| A-01 | 已提交0x110000保留区原生直接寻址；后续表示候选已裁决 | fea04deb0覆盖原版初始分配及wrap区域，免owner及页表查询；零新增状态或镜像点/行。当前包33项通过、两项音频验收待环境恢复。EMS区间候选省掉2P维护但增加部分热路径成本，暂不纳入，见[完整裁决](../evidence/t491-s1/ems-range-disposition.json)。真实工作负载计数器合同已通过，客体计数仍待环境；不以微测推断整机收益。 |
+| A-01 | 已提交0x110000保留区原生直接寻址；后续表示候选已裁决 | fea04deb0覆盖原版初始分配及wrap区域，免owner及页表查询；零新增状态或镜像点/行。当前包34项通过，MIDI因WAV端点再次消失待恢复。EMS区间候选省掉2P维护但增加部分热路径成本，暂不纳入，见[完整裁决](../evidence/t491-s1/ems-range-disposition.json)。真实工作负载计数器合同已通过，客体计数仍待环境；不以微测推断整机收益。 |
 | A-02 | 软件 alias 查询已消除；稀疏 backing 已集成，正式集成验收通过 | 不新增软件索引或同页缓存。逐页候选读热路径不增查询，提交/撤销扫描固定64页框关系，增加原生 section/view 操作以恢复原版释放和清零。资源元数据及代码增长均披露；实际端到端提速未证明，不将语义恢复冒充速度提升。 |
 | A-03 | 候选保留；待真实工作负载归因后决定准入 | 历史合同及同页收益、跨页代价保留；fea04deb0后低于0x110000的地址已无外部查询，旧微测不能作为当前组合验收，见[更新预算](../evidence/t491-s1/scalar-after-native-low-budget.json)。不能仅据跨页回退否定净收益。补测真实 byte/word/dword 及跨页分布，区分启动和交互；生产镜像审批尚未取得，见 [准入更正](../evidence/t491-s1/scalar-workload-admission.json)及[当前微测](../evidence/t491-s1/scalar-current-review.json)。 |
 | A-04 | 诊断候选已验证局部收益；生产暂缓 | acquire汇编、争用合同和独立包均有证据；Win31改善不一致、Win95结果混合，事件状态准入和镜像审批未完成。候选已停测并清理旧二进制，不能阻塞已验证适配层修复。 |
 | A-05 | 整次应用跳过不实施；独立前端重复校验修复已提交 | Q 未证明，尺寸相同不代表回调恢复等副作用等价；不建缓存。resizeWindow 重复尺寸判断已核实原版同形，等尺寸适配路径已有零网格复制分支；本T不改该原版判断、不加缓存。已提交前端 palette 校验替代一次 decoded-pixel 扫描的独立适配修复；640×480每帧减少306944检查，Win95新版精确判定五对10/10完整，中位数下降但逐对混合；不宣称稳定整体提速，保留已证明的局部去重收益。 |
 | A-06 | 整体 deadline 改写不实施；消费者特定候选另行准入 | 完成 D-03 消费者合同及 S-06 的不改变既有停启语义审查后，才申请 deadline 相位改动；已拒绝的心跳 H1–H4 不是前置依赖；明确合并、暂停/恢复、溢出及设备时序，不能拿回放当 UI 提速。 |
-| V-01 | 当前fea04deb0包33/35通过；音频及最终性能收口开放 | [当前部分验收](../evidence/t491-s1/initial-wrap-full-partial.json)核对4+7+22项去重及双包26组件哈希；Win95 WAV环境变化和MIDI环境阻塞保留，恢复后只重试这两项。359f61867的[Full35/35](../evidence/t491-s1/address-class-full.json)仍属历史版本。Win31/Win95已有完整画面重复测量无稳定整体提速；真实地址/标量工作量、待审候选裁决、诊断清理及最终交付仍未完成。 |
+| V-01 | 当前fea04deb0包34/35通过；MIDI及最终性能收口开放 | [当前部分验收](../evidence/t491-s1/initial-wrap-full-partial-34.json)核对34项去重及双包26组件哈希；WAV已通过，MIDI运行中WAV端点丢失，恢复后只重试MIDI。359f61867的[Full35/35](../evidence/t491-s1/address-class-full.json)仍属历史版本。Win31/Win95已有完整画面重复测量无稳定整体提速；真实地址/标量工作量、待审候选裁决、诊断清理及最终交付仍未完成。 |
 
 Current resize disposition: [original predicate and existing adapter fast paths](../evidence/t491-s1/resize-original-disposition.json).
 

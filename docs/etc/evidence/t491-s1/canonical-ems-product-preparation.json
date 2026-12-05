@@ -1,0 +1,312 @@
+{
+  "status": "candidate_product_media_and_three_non_audio_execution_gates_passed",
+  "package_id": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+  "production_source_applied": false,
+  "mirror_approval": "Four nt_mem semantic points remain unapproved",
+  "manifest": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "240608A1C0629C54A30645BA4CFBA2158607EEE0F15CCA522AF0D9D0D62CF1C7",
+      "Machine": 332,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "5173DCBE20BE15879EA80894B367A960B0CC27CAACC649619890AE4FBFACC072"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "E6C574B2987EB99D5B4C519B86D93B7A8C728BD95198B2715B03EF492713563F",
+      "Machine": 332,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "4B53F1C34C8514E583CC577BA5A5833670D6C6678842177A6457AAC91E80C220"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "FC2A8362281AB1124F23B755C09E12D9DABDD9BB2805FC97F0EB4F9BDF27235F",
+      "Machine": 332,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "425689E480ABF6848F5CE7113BC63EF8FAE0EA07EB91E1229E9DEBD9CEFBFA23"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "F41BB4EEA047DFE33094EF0568CE35AA1B8DF22FEB3FC45997E001C0944F344B",
+      "Machine": 34404,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "AADF74DEEDCAB1A33113515EAEDC1BC73839A1264D510E1870D5172089095831"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "D490A159F299F4CC9AB87DFDA92B12A51701CF9A38F055C8BDD05A92AED46983",
+      "Machine": 34404,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "73A26CEFE9B938519F6E2C7F8564F325059652520FB26060483479D16215E671"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "3910AA00D055912A8E810E40C514B1A4D790E21CB9960D313A96E3C18963549B",
+      "Machine": 34404,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "57C35D395ABDCDED1362E8CCE51CD064159B4001167F7C5B839F477B8B3ED992"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "EFAD9BB104A2398A81FF460AF23DC5E40796CD3AC1F50C0150143DE455916250",
+      "Machine": 332,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "E607985AA027DE9AC74CE0D27B028E7A6648B97AB781F93B49C107A8D59118E7"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "13CE2138BBA28652407EE291FE1D33D208C1FAD33D6F4C8EA4C939EF1B970BF3",
+      "Machine": 34404,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "FFE11255FE6F4C44F2DD8AAB43D2AD9FAFBE8EBD21CB861210DDF3081BAFCA0C"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "688367BC27EBE6983BAF96B3812671096723C776FE6F9D36A59C48C20C0C1E75",
+      "Machine": 34404,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "C2D7710B48D04E30A1AC36973F99B6FFB276F3FD03547225FA2F6A668BE2F1E4"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "67AF1EDCC79CCCC61C9D3A0CEDD652E941BD1D91CAFB3925D858EC20261FE803",
+      "Machine": 332,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "25CFC42D76F0F3ED050F48205277CDCD6586F0EB169DB180C12B8F71F96029D6"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "DB8993BCB48984B9F6C79B77EEF7455195A2A89D8DCAAF098D6011362464C34B",
+      "Machine": 332,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "99CD989F28CFCD2A8DEAA0814C1ADBE597B9D99653B1234CABBE32DA351A4F56"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "4E039DBE3EE91BA06C35D81688F1FE33C018EFB93CB816A8BC25F4439064E392",
+      "Machine": 332,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "2B290664DCB95BF23155A4085C731E3495C25254A574BD2686AB2283B29FF673"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "011CA73ECC4BA82A1C27E2C587199D6B817F891DBEA4A153940AE5CB360FC2AC",
+      "Machine": 34404,
+      "PackageId": "7B6CEDD3-133A-4032-8122-78E0E0AB0E24",
+      "InputSha256": "8E7C4AC803D60271CFBE990AF0BA0CED1B8F5289A945322DC9776EBDCC0B936D"
+    }
+  ],
+  "comparison_cache_matches_13": true,
+  "build_exit": 0,
+  "stage_exit": 0,
+  "media_gate": {
+    "Gate": "guest-media",
+    "ElapsedMs": 1584,
+    "CleanupMs": 434,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  "preserved_preparation_failures": [
+    "guest-gates: prior frozen baseline comparison cache did not match candidate package; rejected before guest.",
+    "guest-gates-retry: fresh candidate comparison cache lacked inherited control fixtures; rejected before guest."
+  ],
+  "current_execution": "Console-17, Window-17 and dos4gw-nesticle completed successfully; Win31/Win95 candidate gates remain pending compatible WAV endpoint.",
+  "environment": "Current WAV endpoint missing; Win31 installed driver profile and Win95 guest acceptance remain pending. Do not disable guest drivers to bypass preflight.",
+  "source_hashes": {
+    "mapping.c": "794933df508500d2b0dc178073367b7934c712535d9ff9de11cf54d9270f4796",
+    "nt_mem.c": "da7b94808de2d7f93744ce9f852aeb598521bddfbabe10f8bcf2ea78444842e8",
+    "product-build.cmd": "271d066d59ef4e68020210653e1b797e0100eeea620ad4326932f729af6948ef",
+    "product-stage.cmd": "463772c48f4fea58eac8b0e6cdc53775fb268e7538571d8643eb49dca9b266a9"
+  },
+  "archive": "canonical-ems-product-preparation.zip",
+  "non_audio_gates": [
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 41565,
+      "CleanupMs": 393,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 37150,
+      "CleanupMs": 413,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "dos4gw-nesticle",
+      "ElapsedMs": 20963,
+      "CleanupMs": 396,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "cleanup": {
+    "bytes": 6950389,
+    "files": [
+      {
+        "bytes": 114688,
+        "sha256": "08074C1B8F5307D781BDBF0FCFC24C9BFFECE13F21571F46C272F881BC4F57C7",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-native-reservation-probe\\probe-v2.exe"
+      },
+      {
+        "bytes": 7271,
+        "sha256": "248E4D86B840607CCC2A53146B1D71757636EB533C70454CD273AB24A14BB5A9",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-native-reservation-probe\\probe-v2.obj"
+      },
+      {
+        "bytes": 114688,
+        "sha256": "8059CE6241431001BFB1BA5F0DE7A400B1BEF656418802268F7D46592F78B002",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-native-reservation-probe\\probe-v3.exe"
+      },
+      {
+        "bytes": 8185,
+        "sha256": "0AD16AAC52CD9243F43F0B44B8D1EB314294945F3D5AE3B4338B158C289A2349",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-native-reservation-probe\\probe-v3.obj"
+      },
+      {
+        "bytes": 113664,
+        "sha256": "CB9531FF42D1738EF6151F00B7BD1B0C5868E79DB63E20275ACF5CC12895289B",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-native-reservation-probe\\probe-v4.exe"
+      },
+      {
+        "bytes": 6701,
+        "sha256": "6625849CD5387CF941A46B519973BFF84CE4FD8F6BBC92695CC68C2CC611B858",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-native-reservation-probe\\probe-v4.obj"
+      },
+      {
+        "bytes": 113664,
+        "sha256": "F868A97DFF9AC815F84FCD72F1A4096C6DB254723567B96DC4BF157273CDC3EC",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-native-reservation-probe\\probe.exe"
+      },
+      {
+        "bytes": 5398,
+        "sha256": "AA2FD14151DE4BA45A8A47A29657E967E77646E261EC473BD53DD28C928396D3",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-native-reservation-probe\\probe.obj"
+      },
+      {
+        "bytes": 2080256,
+        "sha256": "69052738F7B8DEEC0F94B3D62E884A3B88948A5D5103524B315F6DCD24AA9243",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\baseline\\integration.exe"
+      },
+      {
+        "bytes": 1044,
+        "sha256": "E4BE94E21F63C4571B87F4041242F53AA36C8A81F9AD119BFD6A101A6F8F5A1E",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\baseline\\integration.exp"
+      },
+      {
+        "bytes": 2086,
+        "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\baseline\\integration.lib"
+      },
+      {
+        "bytes": 12254,
+        "sha256": "B6137E31B449EF7C1E85E9D6454EE92BD3DB4602B276B586CE0CB0C84BC31A81",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\baseline\\mapping.obj"
+      },
+      {
+        "bytes": 10545,
+        "sha256": "42D390E3184E8AB5D6F1B09802C199774C99C36536DDDA5E989AB1A8A5439F2A",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\baseline\\nt_mem.obj"
+      },
+      {
+        "bytes": 45696,
+        "sha256": "85D796160BA09CE8479D3A68F42FC0CCFFCC69DD33ABD6F80AA03C69EFC3CF9E",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\baseline\\test.obj"
+      },
+      {
+        "bytes": 2080768,
+        "sha256": "29B0D897121A0FB9830AF7215EC504386EB6DBB4867ABDA9A7732DC64F3EAC06",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\candidate\\integration.exe"
+      },
+      {
+        "bytes": 1045,
+        "sha256": "B6DFCD0938A6E022DDDCDC92346CFF0943C3F82CF7BC6A17B81C9B67102B3377",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\candidate\\integration.exp"
+      },
+      {
+        "bytes": 2086,
+        "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\candidate\\integration.lib"
+      },
+      {
+        "bytes": 13928,
+        "sha256": "6C16D8DA87A899626C683A7428DA82573351A36B206D4BECF360650449DB5C01",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\candidate\\mapping.obj"
+      },
+      {
+        "bytes": 10526,
+        "sha256": "DBFAB69266936DFCB7F0487C302B6E1AFF0CDCE3C847716D306B22708395B827",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\candidate\\nt_mem.obj"
+      },
+      {
+        "bytes": 45700,
+        "sha256": "B7A0B64936D6ADAD223647982B85F8B1DB993AEA0977063306613CA0CFCE87D4",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-micro\\candidate\\test.obj"
+      },
+      {
+        "bytes": 2082304,
+        "sha256": "6D05019F6B3D6B4B6842C96472F299B0F9891128DCFAC09FD1FA9CB58935FE19",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-failure\\integration.exe"
+      },
+      {
+        "bytes": 1037,
+        "sha256": "41ACAA204E8DEA331C2006E105AD21E9D78AFB6859C498F81B13C4E7C5C9D736",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-failure\\integration.exp"
+      },
+      {
+        "bytes": 2086,
+        "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-failure\\integration.lib"
+      },
+      {
+        "bytes": 14743,
+        "sha256": "931818DC5FBBD951278F79306F8BE0A66D34E0797B8E2D4DFC8E8E2F5A3F35D0",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-failure\\mapping.obj"
+      },
+      {
+        "bytes": 10518,
+        "sha256": "B3A5634F67344ACCAE9F649B9A824537B308E37C247AE462D30B92BC19DA02D9",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-failure\\nt_mem.obj"
+      },
+      {
+        "bytes": 49508,
+        "sha256": "79711AD02EC2E760578CD50634725A0632360D33B3055EDE2828EB16B6A7C8FD",
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-canonical-ems-failure\\test.obj"
+      }
+    ],
+    "scope": "Completed native host probes, microbenchmarks and failure fixtures only; sources/logs archived; active canonical product and counters retained"
+  }
+}

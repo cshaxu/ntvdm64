@@ -4,7 +4,7 @@
 
 **Active: M0 T491 S1**. P1 in progress. Win3.1/Win95 performance state and lifetime contracts in an isolated worktree.
 
-Native addressing covers0x110000. [Current33/35](../etc/evidence/t491-s1/initial-wrap-full-partial.json): two audio retries running after environment recovery. [Four guest counts](../etc/evidence/t491-s1/guest-address-work-counts.json) show no external page reads; ordinary owner queries dominate. [Canonical EMS restoration](../etc/evidence/t491-s1/canonical-ems-restoration.json) awaits product acceptance and approval.
+Native addressing covers0x110000. [Current34/35](../etc/evidence/t491-s1/initial-wrap-full-partial-34.json): WAV passed; MIDI lost the WAV endpoint and awaits recovery. [Four guest counts](../etc/evidence/t491-s1/guest-address-work-counts.json) show no external page reads; ordinary owner queries dominate. [Canonical EMS restoration](../etc/evidence/t491-s1/canonical-ems-restoration.json) awaits product acceptance and approval.
 
 Owner objective: re-audit all16 items and committed repairs under the [original-first plan](../etc/operations/win31-execution-performance-repair-plan-20261204.md#owner-directed-objective-reset-original-first-restoration). Minimize host adaptation; tests do not justify changing working original code. Spool request withdrawn after direct-native-thread attribution; no production patch. Heartbeat H1-H4 remains rejected.
 
