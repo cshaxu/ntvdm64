@@ -643,3 +643,7 @@ Latest same-package [Win31 operation/normal-exit evidence](ems-lifecycle-win31-l
 ## Supplemental Win95 capture does not reproduce or erase the mismatch
 
 [Supplemental result](display-win95-mismatch-supplement.json) and [screenshots/traces](display-win95-mismatch-supplement.zip) match all existing references; reviewed snapshot8 contains the full Notepad File menu. Original failed candidate emitted stable alternate open/cancel/menu hashes, but no contemporaneous screenshots establish their pixel difference. This supplemental sample is not substituted, no new hash is admitted, and mouse/focus remains a hypothesis. Further performance repetition is conditional on controlling or capturing the actual content variability. No production or mirror change.
+
+## Candidate cumulative acceptance and retired diagnostic cleanup
+
+[Full input/start receipt](ems-composition-full-start.json) freezes the composition-owned candidate and comparison cache; running does not mean acceptance or production integration. [Five retired diagnostic packages](retired-display-package-cleanup.json) were removed after path, component-hash, archive and inactive-process checks, reclaiming50909233 bytes. Sources/logs remain; current candidate and A/B inputs are retained.

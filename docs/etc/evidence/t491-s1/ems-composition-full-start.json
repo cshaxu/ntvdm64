@@ -1,0 +1,90 @@
+{
+  "status": "running_not_accepted",
+  "runner": "build/t491-ems-integration-seam/composition-boundary/run-full.ps1",
+  "log_root": "build/t491-ems-integration-seam/composition-boundary/full",
+  "runtime_root": "build/t491-ems-integration-seam/composition-boundary/package",
+  "scope": "Full suite against frozen independent diagnostic candidate; not formal production source integration/build. New mirror sites still awaiting approval.",
+  "cache_inputs": [
+    {
+      "name": "broker-frontend-bootstrap-test.exe",
+      "sha256": "5500b4fca752633f20d11afe0f484b00bc89e296093945b67e4d11418244b711",
+      "bytes": 327680
+    },
+    {
+      "name": "frontend-request-client-test.exe",
+      "sha256": "1cc9b6103aa8816aefb746224e76c4a10cef6c9f9dc6baaf6b2b8a90206ab417",
+      "bytes": 129024
+    },
+    {
+      "name": "native-gui-startup-probe.exe",
+      "sha256": "95f59a0d3459e04634e4edae58f3c95526d7c3727fad2abbd0fab94f5dab2cb6",
+      "bytes": 107520
+    },
+    {
+      "name": "ntcon.exe",
+      "sha256": "12cded091fd0277309ed089ae134c9acbd16156ccc85c58362d01e189156f29f",
+      "bytes": 424448
+    },
+    {
+      "name": "nthook32.dll",
+      "sha256": "49652b4588a024c5371c211d4840175ccf5884b8895d4ad8ce75cb284b203d9c",
+      "bytes": 289280
+    },
+    {
+      "name": "nthook64.dll",
+      "sha256": "f00fe7b27b62c9c08418ff8727f0ea898234c4064affb17fd6ee7cd70d5d9030",
+      "bytes": 337408
+    },
+    {
+      "name": "ntmon.exe",
+      "sha256": "0532cad0856829e53b1e318d01b2fde17deafb62bc0714dd5fee71028fdee7e8",
+      "bytes": 169984
+    },
+    {
+      "name": "ntsrv.exe",
+      "sha256": "066e22844dda4f386ba697830658eabe97fe72a80ba7f69cc335dd10745cd52b",
+      "bytes": 483840
+    },
+    {
+      "name": "ntvdm.exe",
+      "sha256": "ec2b95793cd75860215fa6c332197825150a0c15f9d7ef9134a4182e5d0311e3",
+      "bytes": 2405376
+    },
+    {
+      "name": "NTVDMD.DLL",
+      "sha256": "a6ec2e8b9bccacf01ad36a6763cfc88d029e3b31281dcc31f164a49461f1b17a",
+      "bytes": 16896
+    },
+    {
+      "name": "ntvwm.exe",
+      "sha256": "92051130cf3e7e5e21cf0f81ac2d29a7bd321fd6fa7d00e345953a25f44319cf",
+      "bytes": 395264
+    },
+    {
+      "name": "run16.exe",
+      "sha256": "8fcd1f1cf4e7f1cb86156b88cd0a90d6f8304256bf188c2a0e8ec04ed815ea34",
+      "bytes": 378368
+    },
+    {
+      "name": "VCDEX.DLL",
+      "sha256": "27150bcd3ffe67aeb64c31a58a9f845e7b24655215c968ceacd390102c22fb08",
+      "bytes": 10752
+    },
+    {
+      "name": "VDMREDIR.DLL",
+      "sha256": "3b1de948f1fd3aa6c76500d85a0d885b1b37fc18447e214215a9b9fd2c985188",
+      "bytes": 276480
+    },
+    {
+      "name": "VJOY.DLL",
+      "sha256": "a86ddc28ebd9bafba43933de24958c7c8301a0eaae2f329de80edda284ae7582",
+      "bytes": 6144
+    },
+    {
+      "name": "WOW32.DLL",
+      "sha256": "30fdbbba4bc6b252adf069f0306108688ef9aafcc2e51d4821139780161f0492",
+      "bytes": 982528
+    }
+  ],
+  "runner_sha256": "318d26afdec4f849d8e431706e1db77bb3d10c2328fbe7359f40517b48206d5e"
+}
