@@ -1,0 +1,239 @@
+{
+  "status": "build_contracts_media_wow_passed_guest_audio_environment_blocked",
+  "build": {
+    "elapsed_ms": 89888.6879,
+    "exit": 0
+  },
+  "package": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "8DF2E7BA5F182381A4AC19FA691E3D895C7E218D56B439B501FE6901B67EFB1D",
+      "Machine": 332,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "5173DCBE20BE15879EA80894B367A960B0CC27CAACC649619890AE4FBFACC072"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "5761706DCAEA7F3F5E514B0D1DFCC10045C0E2E9345C73BA8557EFC60B086496",
+      "Machine": 332,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "4B53F1C34C8514E583CC577BA5A5833670D6C6678842177A6457AAC91E80C220"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "7060F0F331F84CCB916DB4517FAFD8691D9D512C56709F55E138DBB2706CAC1D",
+      "Machine": 332,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "425689E480ABF6848F5CE7113BC63EF8FAE0EA07EB91E1229E9DEBD9CEFBFA23"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "458943A90410ACFE52C30D7D84FDDDD987B59785E9295894EB0A535F203AD6D5",
+      "Machine": 34404,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "AADF74DEEDCAB1A33113515EAEDC1BC73839A1264D510E1870D5172089095831"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "16B22058C59E7C2ECD57D06D816FD7B62D51F1F450028BC3D0ECA96BE866CCDB",
+      "Machine": 34404,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "73A26CEFE9B938519F6E2C7F8564F325059652520FB26060483479D16215E671"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "7280415A663A0B2625A24CCD19BA5AD0E034996153AA2109E708C2AEAEDEA410",
+      "Machine": 34404,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "57C35D395ABDCDED1362E8CCE51CD064159B4001167F7C5B839F477B8B3ED992"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "49F94DE644F8B1B8A43947685965A44D481F03F24C2D0F5736A812E9920084D9",
+      "Machine": 332,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "56804DC5C52D0BF9C005D60B5DDCE066307D134729C530C7F3C5E48D62DDA9D9"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "499B430DEA0AF1015191A5C6E8A7B253B1EA19BFA8163940660C2B290C771FB0",
+      "Machine": 34404,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "FFE11255FE6F4C44F2DD8AAB43D2AD9FAFBE8EBD21CB861210DDF3081BAFCA0C"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "D2ACE940F8763C7CF3277D2B3A7695E8C26CFCE287DC444D1D6C28FA9990D635",
+      "Machine": 34404,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "C2D7710B48D04E30A1AC36973F99B6FFB276F3FD03547225FA2F6A668BE2F1E4"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "A46E7B080B8D261EE4256786365BFB094A35C4B24F3440DB7BF8C8E2E2F88FD4",
+      "Machine": 332,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "25CFC42D76F0F3ED050F48205277CDCD6586F0EB169DB180C12B8F71F96029D6"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "B4AF3A88944AD426AA2ABE77861C90FA96BE0CE593413A39E4380DD589AA9BDA",
+      "Machine": 332,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "99CD989F28CFCD2A8DEAA0814C1ADBE597B9D99653B1234CABBE32DA351A4F56"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "E7B99FF845EC68AFAC3183F036A69482A1C1AD22926FF1F4AB0EEEBD09DE6689",
+      "Machine": 332,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "2B290664DCB95BF23155A4085C731E3495C25254A574BD2686AB2283B29FF673"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "62E3F6614F030065A8800F9746F944E3391FA4A8C0410D5D084E92CD14D1C6A6",
+      "Machine": 34404,
+      "PackageId": "1236ED89-A01B-4F35-996E-CA754FE3B43E",
+      "InputSha256": "8E7C4AC803D60271CFBE990AF0BA0CED1B8F5289A945322DC9776EBDCC0B936D"
+    }
+  ],
+  "machine_code": {
+    "getphy_calls": 1,
+    "resolver_calls": 0,
+    "per_high_query_removed_calls": 1,
+    "per_ten_million_high_queries_removed_calls": 10000000,
+    "low_address": "Below0x110000 branches directly to base addition, without adapter call",
+    "owner_TLS_selection": "retained in resolver, no owner cache"
+  },
+  "complexity": {
+    "query_time": "O(1)",
+    "page_table_space": "O(P)",
+    "new_state_bytes": 0
+  },
+  "baseline_bytes": 2405376,
+  "candidate_bytes": 2405888,
+  "checks": {
+    "library_boundary": 0,
+    "query_model": 0,
+    "original_external_contract": 0
+  },
+  "query_count": 131000,
+  "source_groups_equal_HEAD": true,
+  "build_script_failure": "Initial relative cmd stage path did not launch; corrected to absolute path, original failure retained.",
+  "targeted_gates": [
+    "guest-media",
+    "win31-enhanced",
+    "win95",
+    "wow-sol-options"
+  ],
+  "final_full": "Required after candidate admission; no historical Full transferred.",
+  "ccpu_compiler_flags": "/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /FI \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/non-mvdm/public/sdk/inc/nt.h\" /Dterminate=mvdm_softpc_terminate /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/lib-nxvm\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/non-mvdm/ds/netapi/xactsrv\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/compat/include\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/mvdm-host/softpc.new/base/inc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/non-mvdm/public/sdk/inc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/non-mvdm/public/internal/base/inc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/non-mvdm/public/internal/windows/inc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/non-mvdm/public/internal/ds/inc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/non-mvdm/ds/inc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/non-mvdm/ds/netapi/inc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/non-mvdm/public/internal/net/inc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/non-mvdm/public/ddk/inc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/mvdm-host/inc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/compat/include/generated/x86/prod\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/mvdm-host/xms.486\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/mvdm-host/dpmi32\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/mvdm-host/vdmredir\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/mvdm-host/softpc.new/host/inc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/mvdm-host/softpc.new/base/cvidc\" /I \"O:/.codex/worktrees/t491-win31-performance/ntvdm64/src/mvdm-host/dos/dem\" /O2",
+  "ccpu_lto_enabled": false,
+  "targeted_attempt": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1673,
+      "CleanupMs": 396,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-enhanced",
+      "ElapsedMs": 80,
+      "CleanupMs": 416,
+      "Passed": false,
+      "Status": "environment-blocked",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": "ENVIRONMENT_BLOCKED [private-desktop,wave-output]: inspect O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-adapter-lto-production\\guest-gates/win31-enhanced.environment.txt; restore desktop/Clipboard/audio capabilities, then retry only this gate. No product verdict.",
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95",
+      "ElapsedMs": 58,
+      "CleanupMs": 409,
+      "Passed": false,
+      "Status": "environment-blocked",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": "ENVIRONMENT_BLOCKED [private-desktop,wave-output]: inspect O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-adapter-lto-production\\guest-gates/win95.environment.txt; restore desktop/Clipboard/audio capabilities, then retry only this gate. No product verdict.",
+      "EnvironmentFailure": null
+    }
+  ],
+  "wow_followup": {
+    "Gate": "wow-sol-options",
+    "ElapsedMs": 25752,
+    "CleanupMs": 391,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [
+      "private-desktop"
+    ],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  "environment": "session=4 remote-session=1 required=9\nprivate-desktop=1 error=0\nwave-devices=0 compatible-wave-devices=0\nmidi-devices=1\nmissing=8 result=environment-blocked\n",
+  "performance": "Not started: prerequisite guest preflight blocked on no WAV output. No adapter-only end-to-end timing claim.",
+  "cleanup": {
+    "total_bytes": 35607352.0,
+    "scope": "Completed three-unit A/B staged package copies only; observers, formal baseline and candidate images retained",
+    "removed": [
+      {
+        "bytes": 8901326.0,
+        "hashes_verified": true,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-guest\\win31\\baseline\\package"
+      },
+      {
+        "bytes": 8901838.0,
+        "hashes_verified": true,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-guest\\win31\\candidate\\package"
+      },
+      {
+        "bytes": 8901838.0,
+        "hashes_verified": true,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-guest\\win95\\baseline\\package"
+      },
+      {
+        "bytes": 8902350.0,
+        "hashes_verified": true,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-guest\\win95\\candidate\\package"
+      }
+    ]
+  },
+  "source_delta": {
+    "build_files": 1,
+    "added": 3,
+    "removed": 3,
+    "runtime_source_lines": 0,
+    "mirror_points": 0,
+    "mirror_lines": 0,
+    "state_bytes": 0
+  },
+  "ready_resume": "Independent t491-adapter-lto-guest protocol prepared. Preserve failed preflight and use a fresh retry log; resume only after preflight is ready.",
+  "archive_sha256": "4f534a061bd5b8cc1fed7fd056bf44746342fb39d1293c4b37d41b4d301029dd",
+  "environment_recheck": "session=4 remote-session=1 required=9\nprivate-desktop=1 error=0\nwave-devices=0 compatible-wave-devices=0\nmidi-devices=1\nmissing=8 result=environment-blocked\n",
+  "documentation_checks": {
+    "docs-governance": 0,
+    "docs-links": 0
+  }
+}
