@@ -1,0 +1,275 @@
+--- a/src/compat/physical_mapping.c
++++ b/src/compat/physical_mapping.c
+@@ -1,6 +1,7 @@
+ #include "include/physical_mapping_host.h"
+ 
+ #include <stdlib.h>
++#include <string.h>
+ 
+ #include "include/host_context.h"
+ 
+@@ -11,26 +12,30 @@
+     uint32_t *pages;
+ } physical_mapping_record;
+ 
+-typedef struct physical_alias_record {
+-    compat_host_context *owner;
+-    uint32_t destination_base;
+-    uint32_t source_base;
+-    uint32_t byte_count;
+-    struct physical_alias_record *next;
+-} physical_alias_record;
+-
+-static physical_alias_record *aliases;
++/* Diagnostic scope: four-page nonoverlapping EMS windows below 1 MiB. */
++#define EMS_PAGES 256u
++#define EMS_WINDOW_PAGES 4u
++#define EMS_WINDOWS (EMS_PAGES / EMS_WINDOW_PAGES)
++typedef struct physical_alias_window { uint32_t destination, source; } physical_alias_window;
++typedef struct physical_alias_table {
++    uint32_t count;
++    physical_alias_window windows[EMS_WINDOWS];
++} physical_alias_table;
++
++static uint32_t lower_bound(const physical_alias_table *table,uint32_t page)
++{
++    uint32_t first=0,last=table->count;
++    while(first<last) {
++        uint32_t middle=first+(last-first)/2;
++        if(table->windows[middle].destination<page) first=middle+1;
++        else last=middle;
++    }
++    return first;
++}
+ 
+ static physical_mapping_record *owner_mapping(compat_host_context *owner)
+ {
+     return owner ? owner->physical_mapping : NULL;
+-}
+-
+-static void remove_alias(physical_alias_record **cursor)
+-{
+-    physical_alias_record *target = *cursor;
+-    *cursor = target->next;
+-    free(target);
+ }
+ 
+ static int page_span(uint32_t page, uint32_t count, uint32_t *base_out,
+@@ -57,17 +62,8 @@
+         free(record->pages);
+         free(record);
+     }
+-    {
+-        physical_alias_record **cursor = &aliases;
+-        while (*cursor != NULL) {
+-            physical_alias_record *alias = *cursor;
+-            if (alias->owner == owner) {
+-                remove_alias(cursor);
+-            } else {
+-                cursor = &alias->next;
+-            }
+-        }
+-    }
++    free(owner->physical_aliases);
++    owner->physical_aliases = NULL;
+ }
+ 
+ /* The original void setter cannot report allocation failure. Allocate all
+@@ -103,90 +99,62 @@
+     if (owner != NULL) release_owner(owner);
+ }
+ 
+-int32_t VdmMapDosMemory(uint32_t dos_intel_page, uint32_t vdm_intel_page,
+-    uint32_t page_count)
+-{
+-    compat_host_context *owner = compat_host_context_current();
+-    physical_alias_record *record;
+-    uint32_t destination_base;
+-    uint32_t source_base;
+-    uint32_t byte_count;
+-    int teardown_registered = 0;
+-
+-
+-    if (!compat_host_context_valid(owner) ||
+-        !page_span(dos_intel_page, page_count, &destination_base, &byte_count) ||
+-        !page_span(vdm_intel_page, page_count, &source_base, NULL))
+-        return (int32_t)0xc000000du; /* STATUS_INVALID_PARAMETER */
+-    for (record = aliases; record != NULL; record = record->next) {
+-        if (record->owner != owner) continue;
+-        if (record->destination_base == destination_base && record->byte_count == byte_count) {
+-            record->source_base = source_base;
+-            return 0;
++int32_t VdmMapDosMemory(uint32_t dst,uint32_t src,uint32_t count)
++{
++    compat_host_context *owner=compat_host_context_current();
++    physical_alias_table *table;uint32_t at;
++    if(!compat_host_context_valid(owner) || count!=EMS_WINDOW_PAGES ||
++       dst>EMS_PAGES-EMS_WINDOW_PAGES || !page_span(src,count,NULL,NULL))
++        return (int32_t)0xc000000du;
++    table=owner->physical_aliases;
++    if(!table) {
++        table=calloc(1,sizeof(*table));
++        if(!table) return (int32_t)0xc0000017u;
++        if(!owner->physical_mapping && !compat_host_context_register(owner,release_owner,owner)) {
++            free(table);return (int32_t)0xc0000001u;
+         }
+-        teardown_registered = 1;
+-    }
+-    teardown_registered = teardown_registered || owner->physical_mapping != NULL;
+-    record = (physical_alias_record *)calloc(1u, sizeof(*record));
+-    if (record == NULL) return (int32_t)0xc0000017u; /* STATUS_NO_MEMORY */
+-    record->owner = owner;
+-    record->destination_base = destination_base;
+-    record->source_base = source_base;
+-    record->byte_count = byte_count;
+-    record->next = aliases;
+-    aliases = record;
+-    if (!teardown_registered &&
+-        !compat_host_context_register(owner, release_owner, owner)) {
+-        remove_alias(&aliases);
+-        return (int32_t)0xc0000001u; /* STATUS_UNSUCCESSFUL */
+-    }
+-
++        owner->physical_aliases=table;
++    }
++    at=lower_bound(table,dst);
++    if(at<table->count && table->windows[at].destination==dst) {
++        table->windows[at].source=src;return 0;
++    }
++    if((at && table->windows[at-1].destination+EMS_WINDOW_PAGES>dst) ||
++       (at<table->count && dst+EMS_WINDOW_PAGES>table->windows[at].destination) ||
++       table->count==EMS_WINDOWS) return (int32_t)0xc000000du;
++    memmove(table->windows+at+1,table->windows+at,(table->count-at)*sizeof(*table->windows));
++    table->windows[at].destination=dst;table->windows[at].source=src;++table->count;
+     return 0;
+ }
+ 
+-int32_t VdmUnmapDosMemory(uint32_t dos_intel_page, uint32_t page_count)
+-{
+-    compat_host_context *owner = compat_host_context_current();
+-    physical_alias_record **cursor;
+-    uint32_t destination_base;
+-    uint32_t byte_count;
+-
+-    if (!compat_host_context_valid(owner) ||
+-        !page_span(dos_intel_page, page_count, &destination_base, &byte_count))
+-        return (int32_t)0xc000000du; /* STATUS_INVALID_PARAMETER */
+-    for (cursor = &aliases; *cursor != NULL; cursor = &(*cursor)->next) {
+-        physical_alias_record *record = *cursor;
+-        if (record->owner == owner && record->destination_base == destination_base &&
+-            record->byte_count == byte_count) {
+-            remove_alias(cursor);
+-
+-            return 0;
+-        }
+-    }
+-
+-    return (int32_t)0xc0000225u; /* STATUS_NOT_FOUND */
+-}
+-
+-static int translate_for_owner(compat_host_context *owner, uint32_t intel_address,
+-    uint32_t *translated_address_out)
+-{
+-    physical_alias_record *record;
+-
+-    /* Callers provide an initialized output. An empty list cannot match. */
+-    if (aliases == NULL) return 0;
+-    if (!compat_host_context_valid(owner))
+-        return 0;
+-    for (record = aliases; record != NULL; record = record->next) {
+-        uint32_t offset;
+-        if (record->owner != owner || intel_address < record->destination_base)
+-            continue;
+-        offset = intel_address - record->destination_base;
+-        if (offset >= record->byte_count) continue;
+-        *translated_address_out = record->source_base + offset;
+-
+-        return 1;
+-    }
++int32_t VdmUnmapDosMemory(uint32_t dst,uint32_t count)
++{
++    compat_host_context *owner=compat_host_context_current();
++    physical_alias_table *table;uint32_t at;
++    if(!compat_host_context_valid(owner) || count!=EMS_WINDOW_PAGES || dst>EMS_PAGES-EMS_WINDOW_PAGES)
++        return (int32_t)0xc000000du;
++    table=owner->physical_aliases;
++    if(!table) return (int32_t)0xc0000225u;
++    at=lower_bound(table,dst);
++    if(at==table->count || table->windows[at].destination!=dst) return (int32_t)0xc0000225u;
++    --table->count;
++    memmove(table->windows+at,table->windows+at+1,(table->count-at)*sizeof(*table->windows));
+     return 0;
++}
++
++static int translate_for_owner(compat_host_context *owner,uint32_t address,uint32_t *out)
++{
++    physical_alias_table *table;uint32_t page=address>>12,at;
++    if(!owner || !(table=owner->physical_aliases) || !table->count || page>=EMS_PAGES ||
++       !compat_host_context_valid(owner)) return 0;
++    at=lower_bound(table,page);
++    if(at==table->count || table->windows[at].destination!=page) {
++        if(!at) return 0;
++        --at;
++    }
++    if(page-table->windows[at].destination>=EMS_WINDOW_PAGES) return 0;
++    *out=((table->windows[at].source+page-table->windows[at].destination)<<12)|(address&4095u);
++    return 1;
+ }
+ 
+ static int resolve_for_owner(compat_host_context *owner, uint32_t intel_address,
+@@ -208,7 +176,7 @@
+     uint32_t *translated_address_out)
+ {
+     if (translated_address_out != NULL) *translated_address_out = intel_address;
+-    if (aliases == NULL || translated_address_out == NULL) return 0;
++    if (translated_address_out == NULL) return 0;
+     return translate_for_owner(compat_host_context_current(), intel_address,
+         translated_address_out);
+ }
+@@ -230,27 +198,15 @@
+     return resolve_for_owner(owner, translated, host_byte_out);
+ }
+ 
+-int mvdm_softpc_physical_mapping_span_is_aliased(uint32_t intel_address,
+-    uint32_t byte_count)
+-{
+-    compat_host_context *owner = compat_host_context_current();
+-    physical_alias_record *record;
+-    uint32_t end;
+-
+-    if (!compat_host_context_valid(owner) || byte_count == 0u ||
+-        byte_count > UINT32_MAX - intel_address) return 0;
+-    end = intel_address + byte_count;
+-    for (record = aliases; record != NULL; record = record->next) {
+-        uint32_t alias_end;
+-
+-        if (record->owner != owner ||
+-            record->byte_count > UINT32_MAX - record->destination_base)
+-            continue;
+-        alias_end = record->destination_base + record->byte_count;
+-        if (intel_address < alias_end && record->destination_base < end)
+-            return 1;
+-    }
+-    return 0;
++int mvdm_softpc_physical_mapping_span_is_aliased(uint32_t address,uint32_t bytes)
++{
++    compat_host_context *owner=compat_host_context_current();
++    physical_alias_table *table;uint32_t at;
++    if(!compat_host_context_valid(owner) || !(table=owner->physical_aliases) || !table->count ||
++       !bytes || bytes>UINT32_MAX-address || address>=EMS_PAGES*4096u) return 0;
++    at=lower_bound(table,address>>12);
++    if(at && (table->windows[at-1].destination+EMS_WINDOW_PAGES)*4096u>address) return 1;
++    return at<table->count && table->windows[at].destination*4096u<address+bytes;
+ }
+ 
+ /* Original nt_mem passes a DWORD-aligned host start and a page-rounded span.
+--- a/src/compat/include/host_context.h
++++ b/src/compat/include/host_context.h
+@@ -65,6 +65,7 @@
+     struct guest_memory_lease_context *guest_memory;
+     /* Owned resource, cleared by its registered cleanup before release. */
+     struct physical_mapping_record *physical_mapping;
++    struct physical_alias_table *physical_aliases; /* Owned sorted EMS windows. */
+     struct mvdm_mouse_bridge *mouse; /* Borrowed until the composing owner detaches. */
+     /* Internal storage for the original SoftPC 80x50 character/attribute
+      * text plane.  Only the source-facing adapter may acquire a writable

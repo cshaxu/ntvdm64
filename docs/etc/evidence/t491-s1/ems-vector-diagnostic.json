@@ -1,0 +1,396 @@
+{
+  "runs": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "process_ms": 1263.718600035645,
+      "values_ms": [
+        74.1961,
+        112.1005,
+        478.2863,
+        477.7169,
+        8.4189,
+        86.2325
+      ],
+      "stdout": "TIME query0 74.196100 digest=47f0d4c0\nTIME query4 112.100500 digest=43e1a980\nTIME query46 478.286300 digest=78127e40\nTIME query46 477.716900 digest=12d681c0\nTIME mutation 8.418900\nTIME empty_after 86.232500 digest=9b17d680\n"
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "process_ms": 871.332100010477,
+      "values_ms": [
+        55.957,
+        142.784,
+        267.6075,
+        303.2548,
+        3.3166,
+        66.153
+      ],
+      "stdout": "TIME query0 55.957000 digest=47f0d4c0\nTIME query4 142.784000 digest=43e1a980\nTIME query46 267.607500 digest=78127e40\nTIME query46 303.254800 digest=12d681c0\nTIME mutation 3.316600\nTIME empty_after 66.153000 digest=9b17d680\n"
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "process_ms": 910.5318000074476,
+      "values_ms": [
+        55.6706,
+        157.8858,
+        277.2811,
+        335.4818,
+        3.0546,
+        61.9675
+      ],
+      "stdout": "TIME query0 55.670600 digest=47f0d4c0\nTIME query4 157.885800 digest=43e1a980\nTIME query46 277.281100 digest=78127e40\nTIME query46 335.481800 digest=12d681c0\nTIME mutation 3.054600\nTIME empty_after 61.967500 digest=9b17d680\n"
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "process_ms": 1255.001400015317,
+      "values_ms": [
+        79.5343,
+        143.5447,
+        467.8203,
+        460.7719,
+        9.2372,
+        75.2972
+      ],
+      "stdout": "TIME query0 79.534300 digest=47f0d4c0\nTIME query4 143.544700 digest=43e1a980\nTIME query46 467.820300 digest=78127e40\nTIME query46 460.771900 digest=12d681c0\nTIME mutation 9.237200\nTIME empty_after 75.297200 digest=9b17d680\n"
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "process_ms": 1252.111000008881,
+      "values_ms": [
+        75.5166,
+        136.4224,
+        459.6508,
+        471.6799,
+        9.9354,
+        77.5197
+      ],
+      "stdout": "TIME query0 75.516600 digest=47f0d4c0\nTIME query4 136.422400 digest=43e1a980\nTIME query46 459.650800 digest=78127e40\nTIME query46 471.679900 digest=12d681c0\nTIME mutation 9.935400\nTIME empty_after 77.519700 digest=9b17d680\n"
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "process_ms": 910.3536999318749,
+      "values_ms": [
+        58.5394,
+        147.688,
+        314.3107,
+        300.6842,
+        3.4467,
+        66.8246
+      ],
+      "stdout": "TIME query0 58.539400 digest=47f0d4c0\nTIME query4 147.688000 digest=43e1a980\nTIME query46 314.310700 digest=78127e40\nTIME query46 300.684200 digest=12d681c0\nTIME mutation 3.446700\nTIME empty_after 66.824600 digest=9b17d680\n"
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "process_ms": 879.2509000049904,
+      "values_ms": [
+        63.8482,
+        164.2684,
+        271.0247,
+        288.1344,
+        2.303,
+        70.6493
+      ],
+      "stdout": "TIME query0 63.848200 digest=47f0d4c0\nTIME query4 164.268400 digest=43e1a980\nTIME query46 271.024700 digest=78127e40\nTIME query46 288.134400 digest=12d681c0\nTIME mutation 2.303000\nTIME empty_after 70.649300 digest=9b17d680\n"
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "process_ms": 1263.6090000160038,
+      "values_ms": [
+        74.2658,
+        111.9869,
+        484.8399,
+        491.6159,
+        8.8232,
+        72.3769
+      ],
+      "stdout": "TIME query0 74.265800 digest=47f0d4c0\nTIME query4 111.986900 digest=43e1a980\nTIME query46 484.839900 digest=78127e40\nTIME query46 491.615900 digest=12d681c0\nTIME mutation 8.823200\nTIME empty_after 72.376900 digest=9b17d680\n"
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "process_ms": 1235.5209999950603,
+      "values_ms": [
+        75.2204,
+        119.3811,
+        445.4859,
+        483.1221,
+        10.759,
+        81.41
+      ],
+      "stdout": "TIME query0 75.220400 digest=47f0d4c0\nTIME query4 119.381100 digest=43e1a980\nTIME query46 445.485900 digest=78127e40\nTIME query46 483.122100 digest=12d681c0\nTIME mutation 10.759000\nTIME empty_after 81.410000 digest=9b17d680\n"
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "process_ms": 860.2030000183731,
+      "values_ms": [
+        56.395,
+        141.7435,
+        276.367,
+        301.1014,
+        2.305,
+        62.1408
+      ],
+      "stdout": "TIME query0 56.395000 digest=47f0d4c0\nTIME query4 141.743500 digest=43e1a980\nTIME query46 276.367000 digest=78127e40\nTIME query46 301.101400 digest=12d681c0\nTIME mutation 2.305000\nTIME empty_after 62.140800 digest=9b17d680\n"
+    }
+  ],
+  "summary": [
+    {
+      "case": "query-empty",
+      "baseline_median_ms": 75.2204,
+      "candidate_median_ms": 56.395,
+      "faster_pairs": 5
+    },
+    {
+      "case": "query-4",
+      "baseline_median_ms": 119.3811,
+      "candidate_median_ms": 147.688,
+      "faster_pairs": 0
+    },
+    {
+      "case": "query-46",
+      "baseline_median_ms": 467.8203,
+      "candidate_median_ms": 276.367,
+      "faster_pairs": 5
+    },
+    {
+      "case": "query-46-remapped",
+      "baseline_median_ms": 477.7169,
+      "candidate_median_ms": 301.1014,
+      "faster_pairs": 5
+    },
+    {
+      "case": "100k-map-unmap",
+      "baseline_median_ms": 9.2372,
+      "candidate_median_ms": 3.0546,
+      "faster_pairs": 5
+    },
+    {
+      "case": "query-empty-after-map",
+      "baseline_median_ms": 77.5197,
+      "candidate_median_ms": 66.153,
+      "faster_pairs": 5
+    }
+  ],
+  "paired_digests_match": true,
+  "span": {
+    "runs": [
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "stdout": "SPAN 0 6.431200 0\nSPAN 1 6.514700 1000000\nSPAN 2 6.188900 2000000\nSPAN 3 6.507300 2000000\nSPAN 4 7.056700 3000000\nSPAN 5 6.312000 3000000\n",
+        "ms": [
+          6.4312,
+          6.5147,
+          6.1889,
+          6.5073,
+          7.0567,
+          6.312
+        ]
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "stdout": "SPAN 0 8.677900 0\nSPAN 1 8.616800 1000000\nSPAN 2 8.709000 2000000\nSPAN 3 9.028300 2000000\nSPAN 4 9.090200 3000000\nSPAN 5 6.544700 3000000\n",
+        "ms": [
+          8.6779,
+          8.6168,
+          8.709,
+          9.0283,
+          9.0902,
+          6.5447
+        ]
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "stdout": "SPAN 0 11.326300 0\nSPAN 1 10.607000 1000000\nSPAN 2 8.517900 2000000\nSPAN 3 11.575000 2000000\nSPAN 4 10.760000 3000000\nSPAN 5 8.367700 3000000\n",
+        "ms": [
+          11.3263,
+          10.607,
+          8.5179,
+          11.575,
+          10.76,
+          8.3677
+        ]
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "stdout": "SPAN 0 7.264700 0\nSPAN 1 8.589200 1000000\nSPAN 2 8.591400 2000000\nSPAN 3 7.237600 2000000\nSPAN 4 7.203400 3000000\nSPAN 5 7.473800 3000000\n",
+        "ms": [
+          7.2647,
+          8.5892,
+          8.5914,
+          7.2376,
+          7.2034,
+          7.4738
+        ]
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "stdout": "SPAN 0 7.204500 0\nSPAN 1 8.555600 1000000\nSPAN 2 8.615900 2000000\nSPAN 3 8.370700 2000000\nSPAN 4 6.676800 3000000\nSPAN 5 6.016500 3000000\n",
+        "ms": [
+          7.2045,
+          8.5556,
+          8.6159,
+          8.3707,
+          6.6768,
+          6.0165
+        ]
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "stdout": "SPAN 0 10.058400 0\nSPAN 1 12.297900 1000000\nSPAN 2 11.005400 2000000\nSPAN 3 11.975600 2000000\nSPAN 4 10.618100 3000000\nSPAN 5 8.478700 3000000\n",
+        "ms": [
+          10.0584,
+          12.2979,
+          11.0054,
+          11.9756,
+          10.6181,
+          8.4787
+        ]
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "stdout": "SPAN 0 9.070800 0\nSPAN 1 9.900900 1000000\nSPAN 2 8.720600 2000000\nSPAN 3 9.029600 2000000\nSPAN 4 8.823600 3000000\nSPAN 5 6.522300 3000000\n",
+        "ms": [
+          9.0708,
+          9.9009,
+          8.7206,
+          9.0296,
+          8.8236,
+          6.5223
+        ]
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "stdout": "SPAN 0 6.270100 0\nSPAN 1 6.423500 1000000\nSPAN 2 6.283800 2000000\nSPAN 3 6.584400 2000000\nSPAN 4 6.514800 3000000\nSPAN 5 6.232100 3000000\n",
+        "ms": [
+          6.2701,
+          6.4235,
+          6.2838,
+          6.5844,
+          6.5148,
+          6.2321
+        ]
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "stdout": "SPAN 0 6.023900 0\nSPAN 1 6.994800 1000000\nSPAN 2 6.473000 2000000\nSPAN 3 6.520700 2000000\nSPAN 4 6.468300 3000000\nSPAN 5 6.013700 3000000\n",
+        "ms": [
+          6.0239,
+          6.9948,
+          6.473,
+          6.5207,
+          6.4683,
+          6.0137
+        ]
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "stdout": "SPAN 0 8.469200 0\nSPAN 1 8.524700 1000000\nSPAN 2 10.800300 2000000\nSPAN 3 13.167200 2000000\nSPAN 4 11.831500 3000000\nSPAN 5 6.316500 3000000\n",
+        "ms": [
+          8.4692,
+          8.5247,
+          10.8003,
+          13.1672,
+          11.8315,
+          6.3165
+        ]
+      }
+    ],
+    "summary": [
+      {
+        "case": 0,
+        "baseline_ms": 6.4312,
+        "candidate_ms": 9.0708,
+        "faster_pairs": 0
+      },
+      {
+        "case": 1,
+        "baseline_ms": 6.9948,
+        "candidate_ms": 9.9009,
+        "faster_pairs": 0
+      },
+      {
+        "case": 2,
+        "baseline_ms": 6.473,
+        "candidate_ms": 8.7206,
+        "faster_pairs": 1
+      },
+      {
+        "case": 3,
+        "baseline_ms": 6.5844,
+        "candidate_ms": 11.575,
+        "faster_pairs": 0
+      },
+      {
+        "case": 4,
+        "baseline_ms": 6.6768,
+        "candidate_ms": 10.6181,
+        "faster_pairs": 0
+      },
+      {
+        "case": 5,
+        "baseline_ms": 6.2321,
+        "candidate_ms": 6.5447,
+        "faster_pairs": 0
+      }
+    ]
+  },
+  "contracts": [
+    {
+      "binary": "baseline.exe",
+      "stdout": "CONTRACT mutations=1000 queries=1024000 owners=2 digest=4e0a3126 PASS\n",
+      "process_ms": 134.1051000636071
+    },
+    {
+      "binary": "candidate.exe",
+      "stdout": "CONTRACT mutations=1000 queries=1024000 owners=2 digest=4e0a3126 PASS\n",
+      "process_ms": 44.114100048318505
+    },
+    {
+      "binary": "lifetime.exe",
+      "stdout": "LIFETIME alias_allocation_failure=1 registration_failure=1 backing_failures=2 retry=1 alias_then_backing=1 repeated_release=1 source_zero=1 rejected_overlap_unchanged=1 live_blocks=0 PASS\n",
+      "process_ms": 20.494100055657327
+    }
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "binary_search_comparisons": {
+    "4": 23133440,
+    "46": 56366848
+  },
+  "table_bytes_x86": 516,
+  "owner_pointer_bytes_x86": 4,
+  "capacity": 64,
+  "limits": [
+    "Diagnostic replacement only; narrowed four-page nonoverlap contract not product-admitted.",
+    "No real guest distribution, concurrency or full integration evidence.",
+    "Mutation benchmark uses one warm window; does not measure worst-case array movement.",
+    "Span scenarios have one window; no multiwindow randomized span oracle yet."
+  ],
+  "sha256": {
+    "candidate/physical_mapping.c": "4797e47ca8936a7ac22c148f168110fdd1750e6a71d1336c3046c25488fe2150",
+    "candidate/include/host_context.h": "7a0fb61ff1d79e0bfdc3e5402f001cc0a2c89d90c47bfdad2d048d1ddf0f12c9",
+    "contract.c": "0ab794aaccc4b16e9126ab5e77a56e2ebf9fbe0fbf614c7c05f2df8d0dec1266",
+    "lifetime.c": "b3757d133804a0e2cb4bac64ff3cc28819b04705f1ed558823c8612c77d9e6b6",
+    "span.c": "3e3d1181ee9294bb99bb6cf6ce176cab57741ff50c5ddd78036ba935845d1451",
+    "baseline.exe": "522beabcb6dbd00319e96c8187ac7857a7cad9f41118ce86c376f19269a0dd8c",
+    "candidate.exe": "c3106cbd06dd382b73ac297b8b9bf3826cdd39d63eee41e0b5188203bf4546e4"
+  }
+}
