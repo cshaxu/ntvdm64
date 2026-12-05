@@ -588,3 +588,8 @@ The [integration receipt](ems-original-lifecycle.json) and [source archive](ems-
 ## VGA mode countdown and two-tick flush observed during menu open
 
 [Original tick diagnostic](display-vga-tick-stages.json) and [source/trace archive](display-vga-tick-stages.zip) pass all content endpoints. The menu interval enters mode-change deferral on its first tick, consumes the countdown on the second, then accumulates two ordinary ticks before calc_update. Final calculation takes0.3475ms; complete menu is381.1142ms. Observed tick intervals are64–112ms. Original source retains this countdown and TICKS_PER_FLUSH2, so do not remove them speculatively. Determine the setter/caller causing mode-change-required during ordinary menu use and distinguish timer delivery from CPU event handling. No production or mirror change applied.
+
+
+## Mode flags originate in the guest OUT8 chain
+
+[Runtime caller evidence](display-mode-caller.json) and [diagnostic/map archive](display-mode-caller.zip) identify38 flag invocations during one menu interval, all with return RVA0x14EF63. The preceding relative call targets original CCPU OUT8 at preferred VA0x5521D0. Tail calls remove the intermediate VGA handler, so no register identity is claimed. Absolute-address first attempt is preserved; ASLR-corrected evidence uses module-relative offsets. Next measure VGA port/data or direct flag call-site IDs. This does not prove an adaptation defect and does not authorize changing the original mode policy.
