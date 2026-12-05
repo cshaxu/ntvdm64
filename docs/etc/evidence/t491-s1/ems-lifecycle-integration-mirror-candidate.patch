@@ -1,0 +1,66 @@
+--- a/src/mvdm-host/softpc.new/host/src/nt_emm.c
++++ b/src/mvdm-host/softpc.new/host/src/nt_emm.c
+@@ -469,6 +469,7 @@
+ 					/* pagemap			*/
+ 	short i;			/* index into 32 bit section	*/
+ 
++	NTSTATUS status;
+ 
+ 	ptr = (long *)EM_pagemap_address;
+ 	i =0;
+@@ -492,6 +493,13 @@
+ 	 */
+ 	*ptr = *ptr | (MSB >> --i);
+ 
++	/* commit memory to the page */
++	status = VdmCommitVirtualMemory(EM_PAGE_ADDRESS(EM_page_no),
++					EMM_PAGE_SIZE
++					);
++
++	if (!NT_SUCCESS(status))
++	    return FAILURE;
+ 	return(EM_page_no);	
+ }
+ 
+@@ -530,6 +538,14 @@
+ 	short i;			/* index into 32 bit section	*/
+ 
+ 
++	NTSTATUS    status;
++
++	status = VdmDeCommitVirtualMemory(EM_PAGE_ADDRESS(EM_page_no),
++					  EMM_PAGE_SIZE
++					  );
++
++	if (!NT_SUCCESS(status))
++	    return FAILURE;
+ 	/*
+ 	 * Set pointer to correct 32 bit section and index to correct bit
+ 	 */
+--- a/src/mvdm-host/softpc.new/host/src/nt_mem.c
++++ b/src/mvdm-host/softpc.new/host/src/nt_mem.c
+@@ -476,10 +476,8 @@
+ #error Unsupported excluded original configuration
+ #endif
+ 
+-    retAddr = VirtualAlloc((LPVOID) (intelMem + INTELAddress),
+-			   (DWORD) Size,
+-			   (DWORD) MEM_COMMIT,
+-			   (DWORD) PAGE_READWRITE);
++    retAddr = mvdm_softpc_physical_commit((LPVOID) (intelMem + INTELAddress),
++			   (DWORD) Size);
+ 
+     if(retAddr != (intelMem + INTELAddress))
+     {
+@@ -514,9 +512,8 @@
+ 
+ 
+     sas_overwrite_memory(INTELAddress, Size);
+-	if (!VirtualFree((LPVOID) (intelMem + INTELAddress),
+-			 (DWORD) Size,
+-                         (DWORD) MEM_DECOMMIT))
++	if (!mvdm_softpc_physical_decommit((LPVOID) (intelMem + INTELAddress),
++			 (DWORD) Size))
+         {
+             always_trace2("Could not decommit %dK at addr %#x",
+ 			  Size / ONE_K, INTELAddress);

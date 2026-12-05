@@ -1,0 +1,32 @@
+{
+  "status": "Concrete mirror seam candidate only; unapplied, helper implementation and product validation pending",
+  "files": {
+    "src/mvdm-host/softpc.new/host/src/nt_emm.c": {
+      "added": 16,
+      "removed": 0
+    },
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": {
+      "added": 4,
+      "removed": 7
+    }
+  },
+  "restoration": "Restore exact original host_alloc_page and host_free_page definitions modulo line endings. Original bitmap scan, commit failure bit retention and decommit-before-bit-clear order retained.",
+  "new_points": [
+    "nt_mem VdmCommitVirtualMemory native commit call",
+    "nt_mem VdmDeCommitVirtualMemory native decommit call"
+  ],
+  "helper_contract": {
+    "normal_address": "Delegate directly to VirtualAlloc MEM_COMMIT/PAGE_READWRITE or VirtualFree MEM_DECOMMIT. Preserve pointer/BOOL results and last error.",
+    "ems_address": "Classify within the owner pool guest range using normal_base + pool_guest, without dereferencing the synthetic address. Map per-page native section to external pool and each retained frame association. Return the caller-expected synthetic address on commit success.",
+    "ownership": "Original EM bitmap owns allocation; adapter retains only native resource handles and fixed frame associations. No second allocation bitmap, retry state or reader cache.",
+    "failure": "Pre-mutation native allocation failure returns failure to original code. Partial native remap failure requires explicit terminal-policy review consistent with existing replace_window, not a rollback FSM."
+  },
+  "budget": {
+    "hot_read": "Unchanged O(1), zero added queries",
+    "commit_free": "O(F+A) per page; F<=64 frame associations, A affected views",
+    "storage": "x86 4P+128 bytes resource handles and associations plus fixed holder resource; replaces whole-pool handle, no state machine",
+    "backing": "Live pages L use approximately L*16KiB instead of P*16KiB, plus holder; kernel object costs require measurement",
+    "time": "No integrated timing yet; standalone original-body witness median5.6879ms is not product evidence"
+  },
+  "admission": "No production application. Two new/expanded mirror call sites need owner approval after helper implementation and concrete checks. Diagnostic integration is already authorized."
+}
