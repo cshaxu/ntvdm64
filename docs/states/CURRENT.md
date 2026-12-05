@@ -130,3 +130,5 @@ Latest query-package functional coverage is now complete across explicit invocat
 
 
 T491 native EMS implementation checkpoint: [formal integration evidence](../etc/evidence/t491-s1/original-ems-production-integration.json). Shared native views replace software aliases, five original copy/exchange functions are restored, and formal build, adapter tests, selected CCPU/WOW lifecycle checks and independent Win31/Win95 mapping probes pass. Win95 retains its recorded known exit-one classification; no clean exit, endpoint speedup or new Full completion is claimed. Mirror difference lines decrease291 to270 while mechanical blocks increase53 to61. Overall task and V-01 remain active.
+
+Latest base: main4f851d107;89 T491 commits rebased, production edits preserved. [Rebase receipt](../etc/evidence/t491-s1/rebase-main-4f851d107.json). Prior Full continuation stopped before checkout changes; it is not acceptance of this new base.
