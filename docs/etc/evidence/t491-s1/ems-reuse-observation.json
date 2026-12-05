@@ -1,5 +1,5 @@
 {
-  "status": "prepared_not_executed",
+  "status": "executed_two_independent_guests_six_trials",
   "source_head": "3f702b414c904e2c59178468a90ddd201106489e",
   "question": "Observe guest-visible EMS page reuse after unmap/free/reallocate/map; distinguish selected CCPU decommit/recommit from current committed shared pool.",
   "probe": {
@@ -25,14 +25,185 @@
     "url": "https://github.com/OpenRakis/Spice86/wiki/LIM-4.0-Specs-(EMS)",
     "scope": "Rehosted original specification; searched allocation and initialization wording. No authoritative statement establishing zero-on-reallocation was located. Absence is not proof of equivalence."
   },
-  "execution_constraint": "Wait for active Full session57600 before guest observation; do not overlap timing workloads. Fresh independent package identity, isolated cleanup and original guest media required.",
+  "execution_constraint": "Functional-only runs overlapped Full using fresh isolated package identities/private desktops; no performance timing claimed. Both owned stages removed.",
   "production_change": 0,
   "mirror_change": 0,
   "runtime_gain_claim": 0,
   "artifacts": {
     "reuse.asm": "81c83cfed25bc4976fe3cdc0416349f504691930570a5a41389cbf4dd9879fe5",
     "build.cmd": "b6deec8c32921fb6d9243f7ffd58708322511f2c9d3bf4a6773a502a580fd12e",
-    "observe-reuse.ps1": "61a4cfc9d9b69aef3e792008417b8aaf085f0add5c0b425af9c27c8fff6e1a23",
+    "observe-reuse.ps1": "74c1a392aac3a09d38c5ce4735b813ea18ab21f0030237abb09d1f8ed1b148a8",
     "REUSE.COM": "56c37741f4ef6787ee31f292d4c93ff7ba5b044fa7082ad90b33f44a382c4474"
-  }
+  },
+  "runs": [
+    {
+      "name": "run1",
+      "exit": 0,
+      "trials": [
+        {
+          "trial": 1,
+          "zeroBytes": 0,
+          "retainedPatternBytes": 16384,
+          "otherBytes": 0
+        },
+        {
+          "trial": 2,
+          "zeroBytes": 0,
+          "retainedPatternBytes": 16384,
+          "otherBytes": 0
+        },
+        {
+          "trial": 3,
+          "zeroBytes": 0,
+          "retainedPatternBytes": 16384,
+          "otherBytes": 0
+        }
+      ],
+      "stage_removed": "O:\\tmp\\nEFA",
+      "runtime_inputs": [
+        {
+          "Algorithm": "SHA256",
+          "Hash": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE",
+          "Path": "O:\\tmp\\nEFA\\SYSTEM32\\COMMAND.COM"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "ABC40AC68D1ECDC6089092720E405253B7892DD25F2BABF6CEBCD97B6A61B376",
+          "Path": "O:\\tmp\\nEFA\\SYSTEM32\\ntcon.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "E2D3A778BB92D5246C6EE1B9DF97613D3B66AAD349E712A5D29CB15EE0857F0D",
+          "Path": "O:\\tmp\\nEFA\\SYSTEM32\\nthook32.dll"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "A7140EF9775FC98E2D50F2B421B731B058B94D2AB02F6EBD48D90C8DD08396F8",
+          "Path": "O:\\tmp\\nEFA\\SYSTEM32\\nthook64.dll"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "2D4460422121093850C00A9B6B345C968A7545268EC905185942DEC11CEBD3BC",
+          "Path": "O:\\tmp\\nEFA\\SYSTEM32\\ntmon.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "9FC684328BC98EA4704D6DCE50A6AEC01A90049E72B907EFDA8EB0EEA3B45F41",
+          "Path": "O:\\tmp\\nEFA\\SYSTEM32\\ntsrv.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "7FDC12DC6CECD5EAFC37697D7217F60D082B5517D82D437FACB325D57944043E",
+          "Path": "O:\\tmp\\nEFA\\SYSTEM32\\ntvdm.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "B3CEACC050ECCA349CB531F247BBE9DF3365E58154903676E70D5AD50CEE390F",
+          "Path": "O:\\tmp\\nEFA\\SYSTEM32\\ntvwm.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "03779760156AC8FEC2415EA787B412040400EEDB18A71F959B944B1ACD1F1784",
+          "Path": "O:\\tmp\\nEFA\\SYSTEM32\\run16.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "9C32A2D7FC154165FB9EAF0AC56DDCF6BBE3795EB136CB2314F6615C49F3E0AF",
+          "Path": "O:\\tmp\\nEFA\\SYSTEM32\\VDMREDIR.DLL"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "689641644FD4E269BB2B7A2039CA932C4A9607E1D55738E861C23AE777A265FE",
+          "Path": "O:\\tmp\\nEFA\\SYSTEM32\\WOW32.DLL"
+        }
+      ],
+      "result_sha256": "9f5cb8eada738eeb68082fc06432040f7b893c61185f97980439a6e32129c389"
+    },
+    {
+      "name": "run2",
+      "exit": 0,
+      "trials": [
+        {
+          "trial": 1,
+          "zeroBytes": 0,
+          "retainedPatternBytes": 16384,
+          "otherBytes": 0
+        },
+        {
+          "trial": 2,
+          "zeroBytes": 0,
+          "retainedPatternBytes": 16384,
+          "otherBytes": 0
+        },
+        {
+          "trial": 3,
+          "zeroBytes": 0,
+          "retainedPatternBytes": 16384,
+          "otherBytes": 0
+        }
+      ],
+      "stage_removed": "O:\\tmp\\nA0F",
+      "runtime_inputs": [
+        {
+          "Algorithm": "SHA256",
+          "Hash": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE",
+          "Path": "O:\\tmp\\nA0F\\SYSTEM32\\COMMAND.COM"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "19D6BA0729FB25A02C9FF6B6CA969219179212327098DD7CB6A3D1DA485E3320",
+          "Path": "O:\\tmp\\nA0F\\SYSTEM32\\ntcon.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "85E0506CB1644FDF43F523050A45FA2D4619CAADD9F6C337306E8AD9DF5DCAB2",
+          "Path": "O:\\tmp\\nA0F\\SYSTEM32\\nthook32.dll"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "A550C6778268DCB97975DE6EB1F7F7C21C5DBD12A6F1E29D9F0A1525B351D41E",
+          "Path": "O:\\tmp\\nA0F\\SYSTEM32\\nthook64.dll"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "22FF5FC56D09147A88B3DC89B9A0EAA1989AFBDB722B66313E2A803FDE841231",
+          "Path": "O:\\tmp\\nA0F\\SYSTEM32\\ntmon.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "4F36E1524B01CBFA0C1A5DB55103B65CFB652CBC00164067199464055568856F",
+          "Path": "O:\\tmp\\nA0F\\SYSTEM32\\ntsrv.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "9A4C67E0053FB485412CF51CB56A239DC7B5CB2BB538F868418F58E2714B3F8A",
+          "Path": "O:\\tmp\\nA0F\\SYSTEM32\\ntvdm.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "A445A1231FE44BD60E03C14BE2A7B111A92ACC1404EF75983B047FE833AD0179",
+          "Path": "O:\\tmp\\nA0F\\SYSTEM32\\ntvwm.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "AF207EBE2667217B69C938180874D4F1B042E63BD5E1B703FA49BD55DA732F2D",
+          "Path": "O:\\tmp\\nA0F\\SYSTEM32\\run16.exe"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "BCE92B3A4D6972F729E656DBFCF6824A0220E812D568872FD1A4F2D438B5F8BE",
+          "Path": "O:\\tmp\\nA0F\\SYSTEM32\\VDMREDIR.DLL"
+        },
+        {
+          "Algorithm": "SHA256",
+          "Hash": "8630FF8C8F79CDF4A07C3C199B5F699BB589C82E8B0A3BCDEFF6A7046897DBD0",
+          "Path": "O:\\tmp\\nA0F\\SYSTEM32\\WOW32.DLL"
+        }
+      ],
+      "result_sha256": "9f5cb8eada738eeb68082fc06432040f7b893c61185f97980439a6e32129c389"
+    }
+  ],
+  "findings": "All6 trials retain all16384 pattern bytes after explicit unmap/free/reallocate/map. Guest-visible retention confirmed. This is not a run of original XP, nor proof of guest regression; selected CCPU source decommit/recommit contrast remains separately evidenced.",
+  "next_decision": "Do not close S-03/A-02 as semantic restoration. Evaluate restoring original allocation/free interfaces at the minimal backing boundary; native mapped-section decommit limitation prevents mechanical restoration. No zeroing workaround or per-page recovery state is authorized by this result.",
+  "runner_correction": "First invocation rejected mixed slash root before launch; normalize repo with GetFullPath, then both runs completed."
 }
