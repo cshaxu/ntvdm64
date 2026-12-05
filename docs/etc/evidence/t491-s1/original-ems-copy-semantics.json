@@ -1,0 +1,18 @@
+{
+  "exit": 0,
+  "stdout": "COPY seven_paths=pass cross_window=pass hidden_alias_native_mismatches=267 hidden_alias_current_chunk_algorithm_mismatches=1 (characterization_not_acceptance)\nNT_EMM bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=1 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.795900 PASS\nCOPY seven_paths=pass cross_window=pass hidden_alias_native_mismatches=267 hidden_alias_current_chunk_algorithm_mismatches=1 (characterization_not_acceptance)\nNT_EMM bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=2 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=2.025500 PASS\n",
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "limits": [
+    "Seven nt_emm copy/exchange bodies and three span wrappers projected into native candidate, with macro bindings to host CRT; not original XP binary execution.",
+    "Fallback guest copies abort if unexpectedly reached for native-path checks.",
+    "Comparison projects current 4096-byte move algorithm; leaf copies use already coherent native pointers rather than full CCPU access machinery.",
+    "Hidden overlap snapshot comparison is characterization, not a proven EMS specification requirement.",
+    "No real guest performance benchmark."
+  ],
+  "hashes": {
+    "copy-paths.c": "b596b008c227031721958a8e1bfec286171b619f42399516f340ddc96b059279",
+    "build-copy-paths.cmd": "a807e32501ab80e3cc1b762de12cf11b8027e0bcc0ac252e4e1b9274acec7a57",
+    "copy-paths-x86.exe": "df8de602191d6633eb0e185447d55e5f2d4a3543afe8333932086e483a3c8645"
+  }
+}
