@@ -2,28 +2,22 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T490 S18 completed automatic LFN trio deployment,
-removal and original XP COMMAND replacement in the Win95 Setup package.
-[Review](../etc/evidence/t490-s18/review.md) and [T490 history](../history/m0-t490-closure.md)
-record targeted acceptance. No next S is admitted.
-
-S18 reopened correction: tools patch delivery now uses tools/win95-setup directly: PACKAGE.CMD and the
-ZIP are retired, as is the owner-declined installed-Windows REMOVE.CMD entry.
-UNAPPLY remains installation-media recovery. The deployment/profile targeted
-check passed after cleanup; historical S18 removal/ZIP results remain history.
-
-Addon publication is assets/release only. Media restore, installation handoff,
-four launch profiles and real installed-Win95 LFN passed. This is not a new
-full two-stage installation or Windows shutdown acceptance. Host/guest archive
-and mirror totals below remain unchanged; no new Full was required.
+**No active M/T/S packet.** T490 S19 shared original DOS/LFN
+file-time repair completed verification. No next S is admitted automatically.
+The [review](../etc/evidence/t490-s19/review.md) and
+[receipt](../etc/evidence/t490-s19/result.json) record original-provider reuse,
+real guest time equality, native/error contracts and final-package Full35/35
+(6 initial plus29 failed/unexecuted retry). Initial lifecycle timeouts remain
+recorded; unchanged-code retries passed, without an asserted cause.
+Reviewed commit/push completes delivery. See [T490 closure](../history/m0-t490-closure.md).
 
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Final T490 S16 package:
-0AB60695-0C22-431D-8282-ED8140AB203D. All13 host images match assets/release
+VCDEX.DLL and VJOY.DLL. Final T490 S19 package:
+A6CAAD70-85E2-45A8-9E1A-5844975A7122. All13 host images match assets/release
 and O:/WINNT/SYSTEM32 (26 hashes). Full35/35 is supported by the final-package
-initial12 and retry23. Earlier failed attempts are
+initial6 and retry29. Earlier failed attempts are
 retained; no source or acceptance change was used to obtain the retry pass.
 The73-member guest archive is unchanged. Under S11, addons and setup tools
 are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
@@ -66,8 +60,8 @@ Git range. The source worktree/branch and unrelated symbol research remain.
 
 ## Recent Governance
 
-T490 S18 publishes the updated win95-setup package in assets/release only,
-with the unchanged S17 trio and original XP COMMAND. Deployment/removal, CAB
-member/stream preservation, package identity and actual Win95 LFN evidence
-are recorded. Host/guest archive and mirror inventories remain unchanged.
+T490 S19 reuses the original DOS time provider and guest conversion service;
+the host export and coherent LFN pair are verified together. S18's direct
+tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
+entrypoint. Host/guest archive and mirror inventories remain unchanged.
 Queue order is unchanged.

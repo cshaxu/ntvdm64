@@ -17,7 +17,7 @@ guest_probe(win16 MMTPROB-no-timer.EXE win16_multimedia_timer_probe.asm -DNO_TIM
 get_property(outputs GLOBAL PROPERTY guest_win16)
 foreach(pair IN ITEMS "PDCANCEL|win16_printdlg_cancel_probe" "PDGPROBE|win16_printdlg_default_probe"
     "RAWPROBE|win16_raw_spool_probe" "THPROBE|win16_toolhelp_probe"
-    "WOACALL|win16_native_launch_probe" "DISCOVER|win16_discovery_probe" "DCPROBE|win16_dc_probe"
+    "TIME95|win95_filetime_probe" "WOACALL|win16_native_launch_probe" "DISCOVER|win16_discovery_probe" "DCPROBE|win16_dc_probe"
     "DLGPROBE|win16_dialog_probe" "CDLPROBE|win16_common_dialog_probe")
   string(REPLACE "|" ";" parts "${pair}")
   list(GET parts 0 name)

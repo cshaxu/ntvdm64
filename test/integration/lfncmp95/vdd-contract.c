@@ -3,6 +3,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "../../../src/addon/lfncmp95-vdd/lfncmp95.c"
+/* Exact original source is projected by CMake; initialize its DOS epoch as
+ * DemInit does. These macros reproduce demlfn.h's status representation. */
+#define dtfDos 1
+#define dtfWin32 0
+#define STATUS_SUCCESS 0
+#define NT_STATUS_FROM_WIN32(e) (0x80070000u | (e))
+#define GET_LAST_STATUS() NT_STATUS_FROM_WIN32(GetLastError())
+static FILETIME gFileTimeDos0;
+#pragma warning(push)
+#pragma warning(disable:4701) /* Original API-success guard; keep source unchanged. */
+#include "dem-time-original.inc"
+#pragma warning(pop)
 static WCHAR root[MAX_PATH];
 static HANDLE associated;
 static DWORD owner, open_calls, access_seen, share_seen, flags_seen;
@@ -51,13 +63,20 @@ VOID __cdecl VDDAssociateNtHandle(PVOID sft,HANDLE file,WORD mode)
 {test_associate(sft,file,mode);}
 
 static HANDLE search_associated=INVALID_HANDLE_VALUE;
-static BOOL search_exhausted;
+static BOOL search_exhausted, invalid_search_time;
 HANDLE WINAPI compat_fs_FindFirstFileW(LPCWSTR name,LPWIN32_FIND_DATAW found)
 {
     WCHAR path[MAX_PATH];
     CHECK(!wcsncmp(name,L"C:\\",3));
     CHECK(swprintf_s(path,MAX_PATH,L"%s\\%s",root,name+3)>0);
-    return FindFirstFileW(path,found);
+    {
+        HANDLE result=FindFirstFileW(path,found);
+        if(result!=INVALID_HANDLE_VALUE && invalid_search_time) {
+            found->ftLastWriteTime.dwLowDateTime=0xffffffff;
+            found->ftLastWriteTime.dwHighDateTime=0x7fffffff;
+        }
+        return result;
+    }
 }
 ULONG __cdecl demWOWLFNAllocateSearchHandle(HANDLE search)
 {
@@ -112,7 +131,9 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
     file=CreateFileW(child,GENERIC_WRITE,0,NULL,CREATE_NEW,0,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE);
     CHECK(WriteFile(file,"LFN-data",8,&n,NULL) && n==8);CHECK(CloseHandle(file));
-    wire=names(5,old,long_name);dispatch();CHECK(!observed_cf && !wire.error);
+    wire=names(5,old,long_name);dispatch();
+    if(observed_cf) fprintf(stderr,"rename error %u\n",wire.error);
+    CHECK(!observed_cf && !wire.error);
     /* The prior DOS name must still reach the same child after Unicode rename. */
     file=CreateFileW(child,GENERIC_READ,0,NULL,OPEN_EXISTING,0,NULL);
     CHECK(file!=INVALID_HANDLE_VALUE);
@@ -139,6 +160,19 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
     dispatch();CHECK(!observed_cf && wire.handle==0x4001);
     CHECK(!wcscmp((LPCWSTR)wire.path,long_name+3));
     CHECK(!wcscmp((LPCWSTR)wire.second_path,L"ABCDEF~1"));
+    {
+        DWORD native_times[6];
+        FILETIME expected;
+        unsigned i;
+        memcpy(native_times,wire.find_metadata+1,sizeof(native_times));
+        wire=names(10,L"C:\\",NULL);wire.mode=0x4001;dispatch();CHECK(!observed_cf);
+        wire=names(8,long_name,NULL);wire.attributes=0x16;wire.action=1;
+        dispatch();CHECK(!observed_cf && wire.handle==0x4001);
+        for(i=0;i<3;i++) {
+            CHECK(!dempLFNConvertFileTime(&expected,(FILETIME *)(native_times+2*i),1));
+            CHECK(!memcmp(wire.find_metadata+1+2*i,&expected,sizeof(expected)));
+        }
+    }
     wire=names(9,L"C:\\",NULL);wire.mode=0x4001;
     dispatch();CHECK(observed_cf && wire.error==ERROR_NO_MORE_FILES);
     wire=names(10,L"C:\\",NULL);wire.mode=0x4001;
@@ -147,6 +181,11 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
     CHECK(search_associated==INVALID_HANDLE_VALUE);
 
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
+    invalid_search_time=TRUE;
+    wire=names(8,long_name,NULL);wire.attributes=0x16;wire.action=1;
+    dispatch();CHECK(observed_cf && wire.error && wire.handle==0);
+    CHECK(search_associated==INVALID_HANDLE_VALUE);
+    invalid_search_time=FALSE;
     search_exhausted=TRUE;
     for(n=0;n<32;++n){
         wire=names(8,long_name,NULL);wire.attributes=0x16;
@@ -181,6 +220,22 @@ int wmain(int argc,WCHAR **argv)
     CHECK(wcslen(argv[1])<MAX_PATH);
     wcscpy_s(root,MAX_PATH,argv[1]);
     CHECK(GetFileAttributesW(root)!=INVALID_FILE_ATTRIBUTES);
+    {
+        SYSTEMTIME epoch={1980,1,0,1,0,0,0,0};
+        SYSTEMTIME input={1995,12,0,8,9,50,1,230};
+        FILETIME local, utc, packed, zero={0};
+        WORD date, clock;
+        CHECK(SystemTimeToFileTime(&epoch,&gFileTimeDos0));
+        CHECK(SystemTimeToFileTime(&input,&local));
+        CHECK(LocalFileTimeToFileTime(&local,&utc));
+        CHECK(dempLFNConvertFileTime(&packed,&utc,1)==0);
+        CHECK(FileTimeToDosDateTime(&local,&date,&clock));
+        CHECK(packed.dwLowDateTime==((DWORD)date<<16|clock) && !packed.dwHighDateTime);
+        CHECK(dempLFNConvertFileTime(&packed,&zero,1)==0);
+        CHECK(packed.dwLowDateTime==0x00210000 && !packed.dwHighDateTime);
+        CHECK(dempLFNConvertFileTime(&packed,&utc,0)==0 && !memcmp(&packed,&utc,sizeof(utc)));
+        CHECK(dempLFNConvertFileTime(&packed,&utc,2)!=0);
+    }
     open_guest=test_open;allocate_dos=test_allocate;associate_dos=test_associate;
     r=request();CHECK(open_request(&r)==0);CHECK(r.handle==7 && r.taken==2);
     CHECK(owner==r.pdb && mode_seen==r.mode);

@@ -2,7 +2,7 @@
 
 This x86 VDD is the host half of the independently authored LFNCMP95 adapter.
 The owner approved it on 2026-12-04. It is not one of the thirteen host images.
-No host core or Microsoft guest code is changed. Candidate builds are not releases.
+The worker exports the existing DEM time provider; original algorithms and guest code remain unchanged. Candidate builds are not releases.
 
 ## Boundary
 
@@ -83,3 +83,16 @@ chain to the original guest provider. Failed initial result delivery closes
 the allocated search. Task cleanup is checked separately from explicit close.
 The bounded protocol does not claim complete DOS7 LFN coverage, concurrent
 reentry, all DOS VMs, fresh Setup acceptance or shutdown-to-DOS support.
+
+## Enumeration time ownership
+
+The public search selection remains Win32 FILETIME (SI=0). Private action1
+requests the worker's original dempLFNConvertFileTime(dtfDos); the VDD owns
+no alternative date clamp, rounding or hundredths algorithm. The VxD then
+uses the original guest AX71A7 DOS-to-FILETIME conversion, preserving the
+guest timezone policy. This follows original DOS enumeration precision,
+including its two-second rounding and minimum-date handling, rather than
+promising host filesystem precision that the original path does not retain.
+All three fields use the same provider. First-result conversion failure
+closes its allocated search; subsequent failure retains the caller's search.
+The DLL refuses loading against an older worker without that export.

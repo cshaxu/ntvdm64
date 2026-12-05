@@ -66,3 +66,16 @@ No Full or repeated complete installation is claimed for this tools-only S.
 S18 was reopened at owner direction to retire ZIP/PACKAGE and installed-Windows
 REMOVE delivery. Direct tools deployment/profile checks pass; media UNAPPLY
 remains. The linked S18 review records this superseding delivery boundary.
+
+## S19 shared original DOS/LFN time semantics
+
+LFN enumeration reuses the existing original worker dempLFNConvertFileTime
+and guest AX71A7 instead of importing a second date algorithm. Cached build,
+dual host publication, native contracts, real Win95 time equality and LFN
+file/directory/path/lifecycle checks passed. Final-package Full35/35 combines
+six initial and29 retry passes. Initial CreateProcess and FATADD exit timeouts
+remain recorded; unchanged-code retries passed, without proven attribution.
+No mirror or original guest changes: delta0 points/0 lines. Addons remain in
+assets/release, not O:/WINNT or winnt.zip. See the
+[review](../etc/evidence/t490-s19/review.md) and
+[receipt](../etc/evidence/t490-s19/result.json).

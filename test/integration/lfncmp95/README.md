@@ -83,6 +83,24 @@ independent mapped directories, not arbitrary network/reparse/multi-VM support.
 
 Current results and the exact package/addon identities are in
 [the S17 review](../../../docs/etc/evidence/t490-s17/review.md).
+
+## Shared original DOS time contract (S19)
+
+The native DLL contract projects the actual `dempLFNConvertFileTime` function
+from the current DEM source during CMake configuration. It does not maintain
+a second date algorithm. Checks cover all three enumeration fields, original
+DOS precision, the DOS epoch, native-format preservation and failed first
+search cleanup. Missing worker-provider loads must fail.
+
+The existing Win16 probe build also produces `TIME95.EXE` from
+`test/observation/win95_filetime_probe.asm`. Run it as the witness in an
+isolated Win95 installation with the matching published LFN pair, then run
+`read-filetime-result.py DRIVE_ROOT`. This compares enumeration FILETIME and
+guest-local conversion against original DOS file-time and AX71A7 results for
+three files. API success alone does not pass; both representations must agree.
+It verifies the original DOS enumeration contract, not preservation of host
+sub-second precision. See the [S19 review](../../../docs/etc/evidence/t490-s19/review.md).
+
 The witness exits its Win32 process, not Windows itself. Observer timeout and
 owned-instance cleanup are recorded separately; never report that timeout as
 normal Windows shutdown or as a successful witness assertion.

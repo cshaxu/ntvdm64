@@ -352,6 +352,8 @@ exec_pm:
  mov edi,[path_buffer]
  call copy_path
  jc .error
+ call convert_find_times
+ jc .error
  mov ax,[conversion_flags]
  mov [ebp+18h],ax
  mov dword [search_created],0
@@ -599,7 +601,7 @@ prepare_request:
  mov ax,[ebp+14h]
  cmp dword [operation],8
  jb .action
- mov ax,[ebp+4]
+ mov ax,1                    ; Original DEM DOS-date representation.
 .action:
  mov [edi+10],ax
  ret
@@ -672,6 +674,62 @@ encode_path:
 .unsupported:
  mov eax,87
  stc
+ ret
+
+; The original protected-mode DOS service owns guest timezone rules.
+; The entire 318-byte output was checked and copied before these three calls.
+; Restore the original client frame (including search handle/flags) afterwards.
+convert_find_times:
+ pushad
+ sub esp,116
+ mov edi,esp
+ vmm_call 8dh
+ mov dword [esp+108],4       ; FILETIME offsets4,12,20 in find data.
+ mov dword [esp+112],0
+.next:
+ mov esi,[path_buffer]
+ add esi,[esp+108]
+ mov eax,[esi]
+ test eax,eax
+ jz .advance
+ mov [ebp+18h],ax            ; CX = DOS time.
+ shr eax,16
+ mov [ebp+14h],ax            ; DX = DOS date.
+ mov eax,1
+ mov [ebp+10h],ax            ; BL1, BH0: original DEM DOS enumeration has no hundredths.
+ mov word [ebp+1ch],71a7h
+ mov ax,[client_selector]
+ mov [ebp+38h],ax
+ mov eax,[client_offset]
+ add eax,[esp+108]
+ mov [ebp],eax               ; ES:DI = caller's checked FILETIME field.
+ or dword [ebp+2ch],1
+ pushad
+ mov eax,21h
+ call [previous_pm]
+ popad
+ test dword [ebp+2ch],1
+ jz .advance
+ movzx eax,word [ebp+1ch]
+ mov [esp+112],eax
+ jmp .restore
+.advance:
+ add dword [esp+108],8
+ cmp dword [esp+108],28
+ jb .next
+.restore:
+ mov esi,esp
+ vmm_call 8eh
+ mov eax,[esp+112]
+ mov [esp+116+28],eax        ; Result through saved EAX.
+ add esp,116
+ popad
+ test eax,eax
+ jz .ok
+ stc
+ ret
+.ok:
+ clc
  ret
 
 ; Serialize only the DOS ABI's 318 bytes, never host structure padding.

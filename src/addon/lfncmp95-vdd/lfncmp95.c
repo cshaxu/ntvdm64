@@ -30,6 +30,8 @@ static FIND find_guest;
 static SEARCH_ALLOCATE allocate_search;
 static SEARCH_GET get_search;
 static SEARCH_CLOSE close_search;
+typedef DWORD (__cdecl *CONVERT_TIME)(FILETIME *, FILETIME *, UINT);
+static CONVERT_TIME convert_time;
 static BOOL ready;
 typedef char request_size_is_1156[sizeof(LFN_REQUEST) == 1156 ? 1 : -1];
 
@@ -438,7 +440,7 @@ static DWORD search_request(LFN_REQUEST *r)
     r->taken = 0; r->handle = 0;
     if (r->operation == 10)
         return close_search(r->mode) ? 0 : ERROR_INVALID_HANDLE;
-    if (r->action) return ERROR_INVALID_PARAMETER; /* Win32 FILETIME format. */
+    if (r->action > 1) return ERROR_INVALID_PARAMETER;
     if (r->operation == 8) {
         if (!valid_path(r->path,r->chars) || (r->attributes&0xff00) ||
             (r->attributes&0x16)!=0x16) return ERROR_INVALID_PARAMETER;
@@ -456,6 +458,19 @@ static DWORD search_request(LFN_REQUEST *r)
         if (!FindNextFileW(search,&found)) return GetLastError();
         r->handle = 0;
     } else return ERROR_INVALID_FUNCTION;
+    if (r->action == 1) {
+        FILETIME times[3];
+        DWORD status = convert_time(&times[0], &found.ftCreationTime, 1);
+        if (!status) status = convert_time(&times[1], &found.ftLastAccessTime, 1);
+        if (!status) status = convert_time(&times[2], &found.ftLastWriteTime, 1);
+        if (status) {
+            if (r->operation == 8) { close_search(r->handle); r->handle = 0; }
+            return native_error((NTSTATUS)status);
+        }
+        found.ftCreationTime = times[0];
+        found.ftLastAccessTime = times[1];
+        found.ftLastWriteTime = times[2];
+    }
     memcpy(r->find_metadata,&found,offsetof(WIN32_FIND_DATAW,cFileName));
     r->chars = (WORD)wcslen(found.cFileName);
     memcpy(r->path,found.cFileName,(r->chars+1)*sizeof(WCHAR));
@@ -481,7 +496,8 @@ static BOOL bind_worker(void)
     allocate_search = (SEARCH_ALLOCATE)GetProcAddress(worker, "demWOWLFNAllocateSearchHandle");
     get_search = (SEARCH_GET)GetProcAddress(worker, "demWOWLFNGetSearchHandle");
     close_search = (SEARCH_CLOSE)GetProcAddress(worker, "demWOWLFNCloseSearchHandle");
-    ready = find_guest && allocate_search && get_search && close_search && get_ds && get_si && set_cf && set_ax && map_guest && open_guest &&
+    convert_time = (CONVERT_TIME)GetProcAddress(worker, "dempLFNConvertFileTime");
+    ready = convert_time && find_guest && allocate_search && get_search && close_search && get_ds && get_si && set_cf && set_ax && map_guest && open_guest &&
             allocate_dos && associate_dos;
     return ready;
 }

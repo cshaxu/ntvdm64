@@ -221,10 +221,10 @@
   "id" : "lfncmp95",
   "kind" : "static-vxd",
   "source" : "src/addon/win95-drv/lfncmp95-386/lfncmp95.asm",
-  "sourceSha256" : "14B50471D5E2D8F8212286F45300DB8DBD1E7B71C2B47AF2E2E263DDE77FC1CD",
+  "sourceSha256" : "D27A2A4DED8E7638EFE861B35862E5C733173DAF79FD3723EED4F035984BFE2A",
   "validation" : "T492 S1 candidate; exact published package guest verification pending; no complete LFN claim"
 ,
-"sha256":"58399CF26A38B87182328959C7555C017B753186C1489B6E9CECCD52E8633C96"}
+"sha256":"CE9D0509C4131EF0E56D5AF305A82843CAF33D54E7B4B11020CD13A4241E7D65"}
 ,
 {
   "acceptance" : "candidate",
@@ -232,20 +232,20 @@
   "file" : "LFNCMP95.DLL",
   "id" : "lfncmp95-vdd",
   "source" : "src/addon/lfncmp95-vdd/lfncmp95.c",
-  "sourceSha256" : "EBBF1F97C9CB930029C90787793D613E167A9713B156CA97F8841A1788A29162",
+  "sourceSha256" : "6E3D3F7FF8FB68D025D53718292CB5578D5B28D0143EBFB8D16B3ED9F3BED75B",
   "sources" :
   [
     {
       "path" : "src/addon/lfncmp95-vdd/lfncmp95.c",
-      "sha256" : "ebbf1f97c9cb930029c90787793d613e167a9713b156ca97f8841a1788a29162"
+      "sha256" : "6e3d3f7ff8fb68d025d53718292cb5578d5b28d0143ebfb8d16b3ed9f3bed75b"
     },
     {
       "path" : "src/addon/lfncmp95-vdd/request.h",
-      "sha256" : "c04d2dd61ec7b3c91d02661d7b9fb1262094a1df81fcac544e1ca1e690c1b0c5"
+      "sha256" : "07e09d80173aa710d112e4c58f9afaefdc34ce12542de2d7f93b2478b2799702"
     },
     {
       "path" : "tools/build/addon/lfncmp95/CMakeLists.txt",
-      "sha256" : "6e1884d8d0e77e83586dcb9837bebaefbef3a9068391451c1842d993fce36851"
+      "sha256" : "d5a699c749ff89953376179a456f113f0b0b57f5eb28cbdeab9a3f55cb77e902"
     },
     {
       "path" : "tools/build/addon/lfncmp95/build.cmd",
@@ -269,7 +269,7 @@
   ],
   "validation" : "Initialization load-rejection native tests passed; final guest verification pending"
 ,
-"sha256":"B65F0DDEE4AC8BACFBD5C1C3DF0F9E9AD209447E0A2BB69D0D1DC5AB4748A76E"}
+"sha256":"5B453190FEC7E289069EF50B508A6ECD7F1FF3C522A25B4B354775CDD73A13C3"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"2c143430f34ea275e0894f66f0f79be5b894c5078938498f0732e3a594db5b4b"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"6b01f5cac096203bbe6f185b8a6200f6934c71b189798873099c6c61fd24121c"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"d4d23a84e1899699346f4cefa8accc724b081f7c37c509e4016c5e505844e7d1"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9"}

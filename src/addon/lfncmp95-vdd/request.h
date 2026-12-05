@@ -14,6 +14,7 @@ typedef struct lfn_request {
     uint16_t second_path[LFN_PATH_CHARS];
     uint32_t volume_flags, maximum_component, maximum_path;
     char filesystem[32]; /* ASCII filesystem type, not a guest filename. */
+    /* Search action0: native FILETIME; action1: original DEM DOS date fields. */
     uint32_t find_metadata[11]; /* WIN32_FIND_DATA prefix, no pointers. */
 } LFN_REQUEST;
 #pragma pack(pop)
