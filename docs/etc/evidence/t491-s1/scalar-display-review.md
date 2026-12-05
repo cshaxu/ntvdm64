@@ -512,3 +512,7 @@ EMS reuse observation executed: two fresh isolated guest instances, three trials
 ### Selected CCPU release responsibility boundary
 
 [Responsibility and source identities](ems-lifecycle-responsibility.json) separate original logical ownership, backing commitment and compiled-code invalidation. The last is a no-op in selected CCPU (`c_sas_overwrite_memory`), so no cache tracking is needed. The unresolved contract is native backing release and reallocation, not an additional invalidation state machine. Restoring calls that address `intelMem + guest` cannot release externally registered section backing; clearing bytes cannot restore commit-charge release. No production change or measured performance gain is claimed.
+
+### S18 test-input reconciliation
+
+[Failure and repaired profile-selection evidence](win95-test-input-repair.json): new-base display gates passed both Win31 modes, then stopped before Win95 startup because the shared test selector omitted two LFN payloads newly required by WIN.CMD. The existing owned-input staging call now includes both files. Repeated install/profile selection succeeds; guest and remaining display gates are still pending. This is a test-preparation repair, with zero production or mirror delta and no performance claim.
