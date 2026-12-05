@@ -1,0 +1,7 @@
+{
+  "src/mvdm-host/softpc.new/base/video/vga_mode.c": "0cb8a9a7bb56cbf747a7507b13234cb9f374dbeb3dac9b2cc2fbe38bd27e6bed",
+  "src/mvdm-host/softpc.new/base/video/gfx_updt.c": "7c3c92c0fcc01472f812c6fd12fdc09966e97a5e7131e7faad438cebbcca0c59",
+  "src/mvdm-host/softpc.new/base/inc/gfx_upd.h": "f19c041ea7001209de009a5376190cc1ff8b01be79bc4798c1bf0329b76052bd",
+  "src/mvdm-host/softpc.new/host/src/nt_graph.c": "1e55acd5714c011a6965c7959a345ade140e595cc95fc206210af52a9db5294d",
+  "src/mvdm-host/softpc.new/host/src/nt_cga.c": "be797a69061946572382946749c034b24382f801a46f53a35decdf4b658bc9e7"
+}
