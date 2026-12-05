@@ -8,7 +8,7 @@ Owner objective: re-audit all16 items and committed repairs under the [original-
 
 EMS review: whole-pool commitment differs from selected CCPU per-page semantics; S-03/A-02 remain open. Two unused alias interfaces removed (+2/-14, zero mirror delta), three fixtures pass. [Source/cost review](../etc/evidence/t491-s1/scalar-display-review.md#original-first-re-audit-allocation-policy-remains-a-distinct-contract).
 
-Latest base is main2c12d1c49; [rebase receipt](../etc/evidence/t491-s1/rebase-main-2c12d1c49.json) records100 replayed commits and34 unchanged T491 source/test/tool files. Production code had no conflicts. The previous display run was stopped before rebase after two passed gates; eight affected gates now run with frozen host inputs and the updated test scripts. This is not completed new-base acceptance.
+Latest base is main2c12d1c49; [rebase receipt](../etc/evidence/t491-s1/rebase-main-2c12d1c49.json) records100 replayed commits and34 unchanged T491 source/test/tool files. Production code had no conflicts. The previous display run was stopped before rebase. [Eight distinct display gates](../etc/evidence/t491-s1/display-validation-gates.json) now pass across two invocations on the new base with unchanged frozen hosts. Initial Win95 preparation failed on missing S18 LFN inputs;0415feafe repairs the test selector, and all six retry gates pass. This is targeted acceptance, not a new35-gate Full.
 
 [Direct resolver repair](../etc/evidence/t491-s1/resolve-restoration-production.json) removes the identity-output wrapper (+2/-12 production, mirror changed lines -2). Its [frozen-package Full](../etc/evidence/t491-s1/resolve-restoration-full.json) completed35/35 in1878.661s on the preceding base; this remains historical package evidence.
 
