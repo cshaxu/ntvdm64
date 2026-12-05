@@ -1,0 +1,15 @@
+{
+  "old_head": "2f4445a0f1811981b43e17add5f0d9a854a32f09",
+  "new_head": "2d8865cd5ca5c39375ccebd9293c0249e29e29b0",
+  "base": "2c12d1c49f9b3604898e4d2584ab55d20fbc4a07",
+  "replayed_commits": 100,
+  "t491_source_test_tool_files_identical": 34,
+  "conflicts": [
+    "docs/states/CURRENT.md",
+    "docs/etc/README.md"
+  ],
+  "prior_display_run": "Stopped for rebase after win31-standard and win31-enhanced passes; not completed acceptance.",
+  "frozen_host_files_verified": 16,
+  "scope": "All 8 display gates repeated because launch/setup test inputs changed; production src unchanged by rebase.",
+  "status": "running_not_accepted"
+}
