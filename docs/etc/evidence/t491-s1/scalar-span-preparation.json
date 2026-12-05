@@ -1,0 +1,70 @@
+{
+  "supersedes_preparation": {
+    "source_sha256": "710c3b2dfffcaaf7b8d8b21f11e3d27ca8e878187704363a5bcc82f6b193ec70",
+    "candidate_lf_sha256": "468026c34a4acbbd1cc16b9f2ab05b8041f60cfaf9d2464f84ca5ac7e13dd7d7",
+    "production_applied": false,
+    "compiled": false,
+    "runtime_verified": false,
+    "mirror_approval": false,
+    "semantic_sites": [
+      "phyR RAM/ROM/default same-page word read",
+      "write_word same-page word write"
+    ],
+    "unused_read_word_excluded": true,
+    "patch_added": 16,
+    "patch_deleted": 0,
+    "eligible_read_write_pairs": {
+      "c_GetPhyAdd": {
+        "before": 4,
+        "after": 2
+      },
+      "translate": {
+        "before": 4,
+        "after": 2
+      },
+      "resolve": {
+        "before": 4,
+        "after": 2
+      }
+    },
+    "byte_read_cost": "one added typeSize comparison; no saved mapping work",
+    "cross_page_cost": "original query/access path plus guard comparisons",
+    "space": "one temporary native pointer on admitted branch; no persistent fields or allocation",
+    "complexity": "O(bytes) unchanged; constant query count reduction for eligible words",
+    "tests_required": [
+      "actual selected bodies against real mapping adapter",
+      "same-page and boundary byte order",
+      "A20 and original readSelfMod classification/callback behavior",
+      "overlapping alias priority and single translation",
+      "remapped source pages and ordinary fallback",
+      "owner changes and permitted pointer lifetime/mapping mutation contract",
+      "byte/word/cross-page mixed benchmarks and actual generated code"
+    ],
+    "guest_net_benefit": "unmeasured; no production or performance admission claimed"
+  },
+  "source_sha256": "9a9915df26c61d5c58f9b63a8d7cc4dd03d28543cba4b07c85c08403b2e87dd6",
+  "candidate_sha256": "0d08b1d1f552272768c45b02de5770275640dd1dad14d2c6540f3a6c0fe59c7a",
+  "compiled": false,
+  "runtime_verified": false,
+  "production_applied": false,
+  "production_approval": false,
+  "sites": [
+    "phyR same-page word branch",
+    "write_word same-page branch"
+  ],
+  "patch_added": 16,
+  "patch_deleted": 0,
+  "eligible_word_read_write": {
+    "c_GetPhyAdd_before": 4,
+    "c_GetPhyAdd_after": 2,
+    "combined_query_before": 4,
+    "combined_query_after": 2,
+    "owner_query_before": 4,
+    "owner_query_after": 2
+  },
+  "unproven": "Actual body differential tests, live backing and alias/remap coverage, generated code, mixed-width cost and guest eligible counts; no performance claim",
+  "memory": "One branch-local pointer; no persistent state or allocation; exact compiled stack usage unmeasured",
+  "cost": "Extra typeSize comparison on phyR byte reads and page-offset guard on words; cross-page keeps old accesses plus guard",
+  "complexity": "O(B) byte work unchanged, O(1) temporary space",
+  "mirror": "Two new semantic regions, +16/-0 versus current file; no reduction in existing points offsets this approval need"
+}

@@ -78,7 +78,7 @@
 T491 更新：当前 TerminateHeartBeat 原函数投影在公共 handle 关闭、native tail 未退出的确定性交错下，5/5 次无效等待后提前返回。[复现证据](../evidence/t491-s1/contracts.md#heartbeat-stop-controlled-reproduction)。这是受控合同缺陷，未证明真实客体发生 UAF；所提 H1–H4 正式接入已被用户拒绝。
 
 位置：适配层 retained handle helper、现有 event-thread shutdown fixture；接入原 nt_timer/nt_reset 的 H1–H4 已拒绝，不再作为审批候选。验证公开 handle 提前关闭但线程尾部未退出、APC/失败/超时、重复 stop、未 resume、自线程终止。只有成功 join 后才能释放相关资源。
-预算：1 个 retained HANDLE + 生命周期状态 O(1)/worker；x86 handle 4 B，完整结构按选型实报。每次启动最多 1 次 DuplicateHandle，退出 1 次有效 join+Close；稳态新增工作 **0**，加速预算 **0 ms**。有错误时可能等待更久，是正确性成本。HeartbeatResumes 注释/语义不等价也不能借清理擅改原版。
+当前实施预算：新增 HANDLE、生命周期状态、同步调用和生产镜像差异均 **0**，加速预算 **0 ms**。旧 retained-handle 候选的存储和调用成本仅保留在已拒绝的 [H1–H4 历史证据](../evidence/t491-s1/heartbeat-approval.md)，不是当前实施要求；不新增共用生命周期 helper 或恢复状态来绕过拒绝。HeartbeatResumes 注释/语义不等价也不能借清理擅改原版。
 
 ### D-01 / R01：内存维护与解析解耦
 
