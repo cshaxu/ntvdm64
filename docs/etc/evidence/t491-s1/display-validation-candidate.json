@@ -26,9 +26,9 @@
   "initial_failure": "Diagnostic build omitted required C11 switch; corrected command passed. Not a product defect.",
   "limits": [
     "No timing run during active Full",
-    "Complete existing frontend fixtures and product integration pending",
     "Unused invalid palette entry now rejected earlier; receiver already rejects all256 entries",
-    "Library commit validation deliberately remains"
+    "Library commit validation deliberately remains",
+    "Product integration and guest timing pending"
   ],
   "artifacts": {
     "baseline.c": "eeea681c95f6c7ce76c0435617b1b8b2c32c3fac36dbf5648cc56f1a0d238b04",
@@ -36,6 +36,16 @@
     "candidate.patch": "6b3ee13b6616e530bd8ecd97e51ec728be30ef1ec247f72ba1a2e6963c795cda",
     "verify.c": "044ca0d22a06b957e38af1d1a2a2072948e065925369df6b50e5368e3c215b9d",
     "verify.cmd": "c36f3d62b5993ae0c5bb4ab390464d71a06dc0eee0ba9e7263604d38d264cc84",
-    "verify.log": "4bdb9f6c66de1200ff3e05f5a00a887556528155e4673e31b91b859004af3664"
+    "verify.log": "4bdb9f6c66de1200ff3e05f5a00a887556528155e4673e31b91b859004af3664",
+    "library-contract.cmd": "254ce5ef524e37dd5845463a9ddb0a18a16b8d2470a5b9ba3245aa1d297e7712",
+    "library-contract.log": "8bf85608ab4d8c3f7ba4271bae5e43f9e1698257f0956983cc4a22bc55864554"
+  },
+  "existing_frontend_contract": {
+    "baseline_exit": 0,
+    "candidate_exit": 0,
+    "identical_pass_markers": 14,
+    "scope": "Unmodified frontend_window_library_test.c linked against actual frontend libraries and each isolated decoder object",
+    "diagnostic_link_failure": "Missing native_console_text_frame object in cache; compiled actual source locally and relinked; both passed.",
+    "timing_claim": false
   }
 }
