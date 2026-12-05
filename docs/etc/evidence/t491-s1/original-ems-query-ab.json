@@ -1,0 +1,303 @@
+{
+  "scope": "Actual separate implementation objects, synthetic query workload; not product or guest speedup",
+  "pairs": 5,
+  "queries_per_case": 10000000,
+  "median_ms": {
+    "no_pool": {
+      "baseline": 78.6548,
+      "native": 62.0371,
+      "speed_ratio": 1.2678671311199265
+    },
+    "idle_pool": {
+      "baseline": 91.7503,
+      "native": 58.5592,
+      "speed_ratio": 1.5667956529460785
+    },
+    "four_windows": {
+      "baseline": 156.2082,
+      "native": 64.0513,
+      "speed_ratio": 2.4387982757570885
+    }
+  },
+  "1000_switches_median_ms": {
+    "baseline": 0.0116,
+    "native": 6.234
+  },
+  "limitations": [
+    "Guest mapping frequency and end-to-end benefit not measured",
+    "Native pool commits fixed backing up front; baseline commits allocated pages",
+    "Mirror production points not approved"
+  ],
+  "raw_runs": [
+    {
+      "pair": 1,
+      "version": "baseline",
+      "exit": 0,
+      "samples": [
+        {
+          "case": "no_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 78.6548
+        },
+        {
+          "case": "idle_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 101.5524
+        },
+        {
+          "case": "four_windows",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 156.2082
+        }
+      ],
+      "switch_ms": 0.0116,
+      "stdout": "BENCH case=no_pool queries=10000000 checksum=1274999872 ms=78.654800\nBENCH case=idle_pool queries=10000000 checksum=1274999872 ms=101.552400\nBENCH case=four_windows queries=10000000 checksum=1274999872 ms=156.208200\nSWITCH count=1000 ms=0.011600\n"
+    },
+    {
+      "pair": 1,
+      "version": "native",
+      "exit": 0,
+      "samples": [
+        {
+          "case": "no_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 60.2452
+        },
+        {
+          "case": "idle_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 58.5592
+        },
+        {
+          "case": "four_windows",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 67.42
+        }
+      ],
+      "switch_ms": 5.4334,
+      "stdout": "BENCH case=no_pool queries=10000000 checksum=1274999872 ms=60.245200\nBENCH case=idle_pool queries=10000000 checksum=1274999872 ms=58.559200\nBENCH case=four_windows queries=10000000 checksum=1274999872 ms=67.420000\nSWITCH count=1000 ms=5.433400\n"
+    },
+    {
+      "pair": 2,
+      "version": "native",
+      "exit": 0,
+      "samples": [
+        {
+          "case": "no_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 62.3569
+        },
+        {
+          "case": "idle_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 55.1131
+        },
+        {
+          "case": "four_windows",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 64.0513
+        }
+      ],
+      "switch_ms": 5.4798,
+      "stdout": "BENCH case=no_pool queries=10000000 checksum=1274999872 ms=62.356900\nBENCH case=idle_pool queries=10000000 checksum=1274999872 ms=55.113100\nBENCH case=four_windows queries=10000000 checksum=1274999872 ms=64.051300\nSWITCH count=1000 ms=5.479800\n"
+    },
+    {
+      "pair": 2,
+      "version": "baseline",
+      "exit": 0,
+      "samples": [
+        {
+          "case": "no_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 81.3272
+        },
+        {
+          "case": "idle_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 101.9583
+        },
+        {
+          "case": "four_windows",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 155.1335
+        }
+      ],
+      "switch_ms": 0.0181,
+      "stdout": "BENCH case=no_pool queries=10000000 checksum=1274999872 ms=81.327200\nBENCH case=idle_pool queries=10000000 checksum=1274999872 ms=101.958300\nBENCH case=four_windows queries=10000000 checksum=1274999872 ms=155.133500\nSWITCH count=1000 ms=0.018100\n"
+    },
+    {
+      "pair": 3,
+      "version": "baseline",
+      "exit": 0,
+      "samples": [
+        {
+          "case": "no_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 77.8026
+        },
+        {
+          "case": "idle_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 91.7503
+        },
+        {
+          "case": "four_windows",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 158.2498
+        }
+      ],
+      "switch_ms": 0.0115,
+      "stdout": "BENCH case=no_pool queries=10000000 checksum=1274999872 ms=77.802600\nBENCH case=idle_pool queries=10000000 checksum=1274999872 ms=91.750300\nBENCH case=four_windows queries=10000000 checksum=1274999872 ms=158.249800\nSWITCH count=1000 ms=0.011500\n"
+    },
+    {
+      "pair": 3,
+      "version": "native",
+      "exit": 0,
+      "samples": [
+        {
+          "case": "no_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 62.5415
+        },
+        {
+          "case": "idle_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 68.4292
+        },
+        {
+          "case": "four_windows",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 70.032
+        }
+      ],
+      "switch_ms": 6.741,
+      "stdout": "BENCH case=no_pool queries=10000000 checksum=1274999872 ms=62.541500\nBENCH case=idle_pool queries=10000000 checksum=1274999872 ms=68.429200\nBENCH case=four_windows queries=10000000 checksum=1274999872 ms=70.032000\nSWITCH count=1000 ms=6.741000\n"
+    },
+    {
+      "pair": 4,
+      "version": "native",
+      "exit": 0,
+      "samples": [
+        {
+          "case": "no_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 62.0371
+        },
+        {
+          "case": "idle_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 61.0523
+        },
+        {
+          "case": "four_windows",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 59.2235
+        }
+      ],
+      "switch_ms": 6.611,
+      "stdout": "BENCH case=no_pool queries=10000000 checksum=1274999872 ms=62.037100\nBENCH case=idle_pool queries=10000000 checksum=1274999872 ms=61.052300\nBENCH case=four_windows queries=10000000 checksum=1274999872 ms=59.223500\nSWITCH count=1000 ms=6.611000\n"
+    },
+    {
+      "pair": 4,
+      "version": "baseline",
+      "exit": 0,
+      "samples": [
+        {
+          "case": "no_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 80.3351
+        },
+        {
+          "case": "idle_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 88.4189
+        },
+        {
+          "case": "four_windows",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 171.2066
+        }
+      ],
+      "switch_ms": 0.0194,
+      "stdout": "BENCH case=no_pool queries=10000000 checksum=1274999872 ms=80.335100\nBENCH case=idle_pool queries=10000000 checksum=1274999872 ms=88.418900\nBENCH case=four_windows queries=10000000 checksum=1274999872 ms=171.206600\nSWITCH count=1000 ms=0.019400\n"
+    },
+    {
+      "pair": 5,
+      "version": "baseline",
+      "exit": 0,
+      "samples": [
+        {
+          "case": "no_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 74.8031
+        },
+        {
+          "case": "idle_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 81.3107
+        },
+        {
+          "case": "four_windows",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 152.0375
+        }
+      ],
+      "switch_ms": 0.011,
+      "stdout": "BENCH case=no_pool queries=10000000 checksum=1274999872 ms=74.803100\nBENCH case=idle_pool queries=10000000 checksum=1274999872 ms=81.310700\nBENCH case=four_windows queries=10000000 checksum=1274999872 ms=152.037500\nSWITCH count=1000 ms=0.011000\n"
+    },
+    {
+      "pair": 5,
+      "version": "native",
+      "exit": 0,
+      "samples": [
+        {
+          "case": "no_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 55.9539
+        },
+        {
+          "case": "idle_pool",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 55.8396
+        },
+        {
+          "case": "four_windows",
+          "queries": 10000000,
+          "checksum": 1274999872,
+          "ms": 59.6184
+        }
+      ],
+      "switch_ms": 6.234,
+      "stdout": "BENCH case=no_pool queries=10000000 checksum=1274999872 ms=55.953900\nBENCH case=idle_pool queries=10000000 checksum=1274999872 ms=55.839600\nBENCH case=four_windows queries=10000000 checksum=1274999872 ms=59.618400\nSWITCH count=1000 ms=6.234000\n"
+    }
+  ]
+}

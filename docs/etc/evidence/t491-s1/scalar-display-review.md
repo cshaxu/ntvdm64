@@ -390,3 +390,12 @@ The complete current candidate patch includes both mirror units, the compatibili
 Performance boundary:1000-switch timings are local native costs, not a baseline speedup. In particular, registering the fixed EMS pool makes remapped_count nonzero even with no active EMS aliases, so ordinary accesses now inspect existing external-page slots. The earlier Win31 prefix had zero active aliases; this common case needs paired baseline/candidate measurement before claiming the architecture improves that workload. No endpoint benefit is inferred from eliminating a list which the workload did not traverse.
 
 Next gates: paired no-pool/idle-pool/active-window query costs, original discovered-frame initialization, full product link and isolated guest runs, complete mirror register point accounting and explicit production approval. All production files remain unchanged.
+
+
+### Paired query measurements: native views move cost to mapping changes
+
+[Five-pair receipt](original-ems-query-ab.json), [harness and commands](original-ems-query-ab.zip) compare actual separate baseline/candidate objects with the same synthetic loop. All30 query samples return checksum1274999872. Each case performs10 million queries; alternating-order pair medians in milliseconds are no-pool78.6548 to62.0371, idle-pool91.7503 to58.5592, four-windows156.2082 to64.0513. Every candidate query case wins in all5 pairs. These are local measurements, not guest or system speedups.
+
+Query work changes from software alias-list O(A) worst case to native identity plus existing external-table O(1); no extra alias-search structure is introduced. Existing external translation storage stays O(P). The candidate owner adds28 bytes for five resource fields and two host API pointers, while removing20 bytes per software alias record. Fixed4MiB EMS backing plus16KiB holder is committed up front, unlike baseline per-page commitment; commitment is not resident memory.
+
+Mapping changes become more expensive:1000 switches take median0.0116ms baseline versus6.234ms native. For this four-window query distribution, roughly675 queries amortize the additional cost of one switch. This estimate depends on this workload and machine and is not an acceptance threshold. Actual guest query-to-switch ratios, original discovered-frame holder initialization, full product linkage and guest validation remain open. Preserve the original section/bitmap design as the candidate, but do not claim its host binding is free or ready for production approval.
