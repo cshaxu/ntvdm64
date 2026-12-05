@@ -1,4 +1,5 @@
 # Supporting Material
+[T491 redirector retirement](evidence/t491-s1/redirector-retirement-source.md) identifies the worker/critical-section lifetime conflict and real-guest reachability gap.
 [T491 combined mapping query](evidence/t491-s1/combined-query.md) records model contracts, mirror reduction and paired local timing.
 [T491 Win95 complete paint](evidence/t491-s1/win95-complete-paint.md) retains all ten samples, missing endpoints and the adverse open/menu direction.
 [T491 Win31 complete paint](evidence/t491-s1/win31-complete-paint.md) records five alternating pairs, reviewed content endpoints and the mixed timing result.

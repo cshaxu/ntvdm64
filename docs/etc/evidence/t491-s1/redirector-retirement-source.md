@@ -1,0 +1,15 @@
+# Redirector asynchronous worker and retirement boundary
+
+## Source finding
+
+The selected redirector dispatch table exposes VrUninitialize as service01; nt_bop passes the guest service byte to VrDispatch after successful library load. DLL process detach also calls VrUninitialize. The service path is a source-level callable edge, not proof that a particular installed guest actually invokes it while a request is active.
+
+VrReadWriteAsyncNmPipe creates VrpAsyncNmPipeThread on the first asynchronous request, holding its native handle in a static local variable. The worker loops forever: it snapshots the queue under VrNmpRequestQueueCritSec, waits on the work event and request events, and on completion can queue a disposition under AsyncEventQueueCritSec. VrUninitialize deletes these critical sections and two others without stopping or joining that worker. VrTerminateNamedPipes is empty. Thus if uninitialization executes after worker creation while the process continues, the next wake/snapshot or completion can access a deleted critical section. This is a conditional source-order conflict, not a demonstrated guest crash or measured frequency. Process termination detach must be distinguished from an in-process service request; waiting under loader lock would be a separate deadlock risk.
+
+## Responsibility and admission
+
+The request-local handle cannot be reached by the uninitializer. The guest-memory lease adapter validates owner epoch and publication access, but cannot retire the original worker or protect the original critical sections. A correct stop protocol needs the original worker owner to close admission, cancel/drain outstanding I/O with defined completion ownership, wake and join outside locks, then delete sections; reinitialization must reset handles and queues. It must not wait under loader lock or silently drop completions. The current source has no stop signal, so simply waiting or freeing the event is unsafe. Such a change crosses original mirror points and requires an exact patch and per-point approval. No production change is admitted solely on this source argument.
+
+Next decisive check: an isolated real guest or faithful actual-dispatch fixture must drive a real async request to a barrier after worker start, invoke service01 while the process stays alive, and observe the next queue access with appropriate instrumentation. Verify whether the shipped guest invokes that service and whether a legal request is outstanding. Model or substituted memory tests are not evidence of real named-pipe reachability. Keep process termination separate. If actual service is unavailable, retain the condition and explicit test gap rather than inventing a generic lifecycle gate.
+
+This read-only round adds zero runtime calls, allocations, persistent space, complexity changes or mirror diff; no performance timing is claimed. [Source identities](redirector-retirement-source.json). Existing27 adapter lease assertions cover publication ownership but do not exercise this thread/critical-section retirement.
