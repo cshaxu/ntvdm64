@@ -80,6 +80,8 @@ typedef struct mvdm_cpu_access {
     int (__cdecl *release_memory)(guest_memory_lease *, int);
     int (__cdecl *copy_memory_from)(uint32_t, uint8_t *, uint32_t);
     int (__cdecl *copy_memory_to)(uint32_t, const uint8_t *, uint32_t);
+    /* Original terminal-error reporting for native mapping failures. */
+    int (__cdecl *display_error_term)(int, DWORD, char *, int);
 } mvdm_cpu_access;
 BOOL mvdm_cpu_access_install(const mvdm_cpu_access *provider);
 const mvdm_cpu_access *mvdm_cpu_access_current(void);

@@ -5,14 +5,13 @@
 
 /* Source-shaped replacement for the NT4 PhysicalPageREC remap seam. The
  * original Win32/x86 ABI carries its process-local HostAddress directly. */
-int mvdm_softpc_physical_mapping_initialize(void *normal_base, uint32_t size);
 void mvdm_softpc_physical_mapping_release(void);
 /* Keep the historical external seam spelling and fixed-width argument ABI.
  * The selected SoftPC host calls it after its original SAS reservation; the
  * adapter binds or retires the session-owned physical-page mapping. */
 void VdmSetPhysRecStructs(uint32_t host_address, uint32_t intel_address,
     uint32_t byte_count);
-/* Source-shaped replacement for the NT4 kernel-VDM EMS page alias services.
+/* Bind the original EMS mapping call ABI to native shared views.
  * These page numbers always name guest physical 4 KiB pages; they are not
  * host pointers and therefore do not use an identity service. */
 int32_t VdmMapDosMemory(uint32_t dos_intel_page, uint32_t vdm_intel_page,
@@ -31,5 +30,11 @@ int mvdm_softpc_physical_mapping_query(uint32_t intel_address,
 int mvdm_softpc_physical_mapping_span_is_aliased(uint32_t intel_address,
     uint32_t byte_count);
 
+
+/* Arena and pool resources belong to the mapping owner. */
+void *mvdm_softpc_physical_arena_allocate(uint32_t size);
+void *mvdm_softpc_physical_arena_initial_commit(void *base, uint32_t size);
+int32_t mvdm_softpc_ems_pool_create(unsigned long *guest_address, uint32_t size);
+void mvdm_softpc_ems_pool_destroy(uint32_t guest_address);
 
 #endif

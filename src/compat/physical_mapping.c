@@ -1,192 +1,149 @@
+/* Original EMS section mechanism bound to native placeholder views. */
 #include "include/physical_mapping_host.h"
-
-#include <stdlib.h>
-
 #include "include/host_context.h"
-
+#include "include/mvdm_cpu_access.h"
+#include <windows.h>
+#include <stdlib.h>
+#ifndef MEM_RESERVE_PLACEHOLDER
+#define MEM_RESERVE_PLACEHOLDER 0x40000
+#define MEM_REPLACE_PLACEHOLDER 0x4000
+#define MEM_PRESERVE_PLACEHOLDER 2
+#define MEM_COALESCE_PLACEHOLDERS 1
+#endif
+#define EMS_WINDOW 16384u
+#define LOW_MEMORY 1048576u
+typedef PVOID (WINAPI *reserve_api)(HANDLE,PVOID,SIZE_T,ULONG,ULONG,PVOID,ULONG);
+typedef PVOID (WINAPI *map_api)(HANDLE,HANDLE,PVOID,ULONG64,SIZE_T,ULONG,ULONG,PVOID,ULONG);
+typedef BOOL (WINAPI *unmap_api)(HANDLE,PVOID,ULONG);
 typedef struct physical_mapping_record {
     uintptr_t normal_base;
-    uint32_t page_count;
-    uint32_t remapped_count;
+    uint32_t page_count, remapped_count;
     uint32_t *pages;
+    HANDLE low_section, pool_section;
+    uint8_t *pool_view;
+    uint32_t pool_guest, pool_bytes;
+    map_api map;
+    unmap_api unmap;
 } physical_mapping_record;
-
-typedef struct physical_alias_record {
-    compat_host_context *owner;
-    uint32_t destination_base;
-    uint32_t source_base;
-    uint32_t byte_count;
-    struct physical_alias_record *next;
-} physical_alias_record;
-
-static physical_alias_record *aliases;
-
-static physical_mapping_record *owner_mapping(compat_host_context *owner)
-{
-    return owner ? owner->physical_mapping : NULL;
+static physical_mapping_record *owner_mapping(compat_host_context *owner) { return owner?owner->physical_mapping:NULL; }
+static int32_t mapping_error(DWORD error) {
+    mvdm_cpu_access_current()->display_error_term(0,error,__FILE__,__LINE__);
+    return (int32_t)0xc0000001u;
 }
-
-static void remove_alias(physical_alias_record **cursor)
-{
-    physical_alias_record *target = *cursor;
-    *cursor = target->next;
-    free(target);
+/* Terminal cleanup follows the original best-effort release contract.
+ * No retry/retirement state is retained. Unexpected errors remain observable. */
+static void release_checked(BOOL success) {
+    if(!success) OutputDebugStringA("EMS native resource release failed\n");
 }
-
-static int page_span(uint32_t page, uint32_t count, uint32_t *base_out,
-    uint32_t *size_out)
-{
-    uint32_t base;
-    uint32_t size;
-    if (page > UINT32_MAX / UINT32_C(4096) || count == 0u ||
-        count > UINT32_MAX / UINT32_C(4096)) return 0;
-    base = page * UINT32_C(4096);
-    size = count * UINT32_C(4096);
-    if (base > UINT32_MAX - size) return 0;
-    if (base_out != NULL) *base_out = base;
-    if (size_out != NULL) *size_out = size;
-    return 1;
-}
-
-static void release_owner(void *context)
-{
-    compat_host_context *owner = (compat_host_context *)context;
-    physical_mapping_record *record = owner->physical_mapping;
-    owner->physical_mapping = NULL;
-    if (record != NULL) {
-        free(record->pages);
-        free(record);
-    }
-    {
-        physical_alias_record **cursor = &aliases;
-        while (*cursor != NULL) {
-            physical_alias_record *alias = *cursor;
-            if (alias->owner == owner) {
-                remove_alias(cursor);
-            } else {
-                cursor = &alias->next;
-            }
+static void release_owner(void *context) {
+    compat_host_context *owner=(compat_host_context *)context;
+    physical_mapping_record *record=owner->physical_mapping;
+    uint32_t i;uint8_t *base;
+    owner->physical_mapping=NULL;
+    if(!record)return;
+    base=(uint8_t *)record->normal_base;
+    if(record->pool_view)release_checked(UnmapViewOfFile(record->pool_view));
+    if(record->pool_section)release_checked(CloseHandle(record->pool_section));
+    for(i=0;i<LOW_MEMORY;i+=EMS_WINDOW) {
+        uint8_t *window=base+i;
+        if(!record->unmap(GetCurrentProcess(),window,MEM_PRESERVE_PLACEHOLDER)) {
+            MEMORY_BASIC_INFORMATION info;
+            release_checked(VirtualQuery(window,&info,sizeof info)!=0 &&
+                info.State==MEM_RESERVE && info.AllocationBase==window && info.RegionSize==EMS_WINDOW);
         }
     }
+    release_checked(CloseHandle(record->low_section));
+    release_checked(VirtualFree(base+LOW_MEMORY,0,MEM_RELEASE));
+    release_checked(VirtualFree(base,LOW_MEMORY,MEM_RELEASE|MEM_COALESCE_PLACEHOLDERS));
+    release_checked(VirtualFree(base,0,MEM_RELEASE));
+    free(record->pages);free(record);
 }
-
-/* The original void setter cannot report allocation failure. Allocate all
- * translation slots before InitIntelMemory publishes success. This is the
- * bounded substitute for the unavailable PhysicalPageREC implementation,
- * not an extra protocol imposed on VdmAddVirtualMemory callers. */
-int mvdm_softpc_physical_mapping_initialize(void *normal_base, uint32_t size)
-{
-    compat_host_context *owner = compat_host_context_current();
-    physical_mapping_record *record;
-    if (!compat_host_context_valid(owner) || normal_base == NULL ||
-        size == 0 || (size & 4095u) != 0 || owner_mapping(owner) != NULL)
-        return 0;
-    record = (physical_mapping_record *)calloc(1, sizeof(*record));
-    if (record == NULL) return 0;
-    record->pages = (uint32_t *)calloc(size >> 12, sizeof(*record->pages));
-    if (record->pages == NULL) { free(record); return 0; }
-    record->normal_base = (uintptr_t)normal_base;
-    record->page_count = size >> 12;
-    if (!compat_host_context_register(owner, release_owner, owner)) {
-        free(record->pages);
-        free(record);
-        return 0;
-    }
-    owner->physical_mapping = record;
-
-    return 1;
+void mvdm_softpc_physical_mapping_release(void) {
+    compat_host_context *owner=compat_host_context_current();
+    if(owner)release_owner(owner);
 }
-
-void mvdm_softpc_physical_mapping_release(void)
-{
-    compat_host_context *owner = compat_host_context_current();
-    if (owner != NULL) release_owner(owner);
+void *mvdm_softpc_physical_arena_allocate(uint32_t size) {
+    compat_host_context *owner=compat_host_context_current();
+    physical_mapping_record *record=NULL;
+    HMODULE kernel=GetModuleHandleW(L"kernelbase.dll");
+    reserve_api reserve;map_api map;unmap_api unmap;
+    uint8_t *base=NULL;HANDLE section=NULL;uint32_t i,mapped=0,parts=1;
+    int split=0;DWORD error;
+    if(!compat_host_context_valid(owner)||owner->physical_mapping||size<=LOW_MEMORY||(size&4095u))return NULL;
+    reserve=(reserve_api)GetProcAddress(kernel,"VirtualAlloc2");
+    map=(map_api)GetProcAddress(kernel,"MapViewOfFile3");
+    unmap=(unmap_api)GetProcAddress(kernel,"UnmapViewOfFile2");
+    if(!reserve||!map||!unmap){SetLastError(ERROR_CALL_NOT_IMPLEMENTED);return NULL;}
+    record=(physical_mapping_record *)calloc(1,sizeof *record);
+    if(!record)return NULL;
+    record->pages=(uint32_t *)calloc(size>>12,sizeof(uint32_t));
+    if(!record->pages)goto failed;
+    base=(uint8_t *)reserve(GetCurrentProcess(),NULL,size,MEM_RESERVE|MEM_RESERVE_PLACEHOLDER,PAGE_NOACCESS,NULL,0);
+    if(!base)goto failed;
+    if(!VirtualFree(base,LOW_MEMORY,MEM_RELEASE|MEM_PRESERVE_PLACEHOLDER))goto failed;
+    split=1;
+    if(reserve(GetCurrentProcess(),base+LOW_MEMORY,size-LOW_MEMORY,MEM_RESERVE|MEM_REPLACE_PLACEHOLDER,PAGE_READWRITE,NULL,0)!=base+LOW_MEMORY)goto failed;
+    section=CreateFileMappingW(INVALID_HANDLE_VALUE,NULL,PAGE_READWRITE,0,LOW_MEMORY,NULL);
+    if(!section)goto failed;
+    for(i=0;i<LOW_MEMORY;i+=EMS_WINDOW) {
+        if(i+EMS_WINDOW<LOW_MEMORY){if(!VirtualFree(base+i,EMS_WINDOW,MEM_RELEASE|MEM_PRESERVE_PLACEHOLDER))goto failed;++parts;}
+        if(map(section,GetCurrentProcess(),base+i,i,EMS_WINDOW,MEM_REPLACE_PLACEHOLDER,PAGE_READWRITE,NULL,0)!=base+i)goto failed;
+        ++mapped;
+    }
+    record->normal_base=(uintptr_t)base;record->page_count=size>>12;
+    record->low_section=section;record->map=map;record->unmap=unmap;
+    if(!compat_host_context_register(owner,release_owner,owner))goto failed;
+    owner->physical_mapping=record;return base;
+failed:
+    error=GetLastError();
+    for(i=0;i<mapped;i++)release_checked(unmap(GetCurrentProcess(),base+i*EMS_WINDOW,MEM_PRESERVE_PLACEHOLDER));
+    if(section)release_checked(CloseHandle(section));
+    if(base){if(split){for(i=0;i<parts;i++)release_checked(VirtualFree(base+i*EMS_WINDOW,0,MEM_RELEASE));release_checked(VirtualFree(base+LOW_MEMORY,0,MEM_RELEASE));}else release_checked(VirtualFree(base,0,MEM_RELEASE));}
+    free(record->pages);free(record);SetLastError(error);return NULL;
 }
-
-int32_t VdmMapDosMemory(uint32_t dos_intel_page, uint32_t vdm_intel_page,
-    uint32_t page_count)
-{
-    compat_host_context *owner = compat_host_context_current();
-    physical_alias_record *record;
-    uint32_t destination_base;
-    uint32_t source_base;
-    uint32_t byte_count;
-    int teardown_registered = 0;
-
-
-    if (!compat_host_context_valid(owner) ||
-        !page_span(dos_intel_page, page_count, &destination_base, &byte_count) ||
-        !page_span(vdm_intel_page, page_count, &source_base, NULL))
-        return (int32_t)0xc000000du; /* STATUS_INVALID_PARAMETER */
-    for (record = aliases; record != NULL; record = record->next) {
-        if (record->owner != owner) continue;
-        if (record->destination_base == destination_base && record->byte_count == byte_count) {
-            record->source_base = source_base;
-            return 0;
-        }
-        teardown_registered = 1;
-    }
-    teardown_registered = teardown_registered || owner->physical_mapping != NULL;
-    record = (physical_alias_record *)calloc(1u, sizeof(*record));
-    if (record == NULL) return (int32_t)0xc0000017u; /* STATUS_NO_MEMORY */
-    record->owner = owner;
-    record->destination_base = destination_base;
-    record->source_base = source_base;
-    record->byte_count = byte_count;
-    record->next = aliases;
-    aliases = record;
-    if (!teardown_registered &&
-        !compat_host_context_register(owner, release_owner, owner)) {
-        remove_alias(&aliases);
-        return (int32_t)0xc0000001u; /* STATUS_UNSUCCESSFUL */
-    }
-
+void *mvdm_softpc_physical_arena_initial_commit(void *base,uint32_t size) {
+    physical_mapping_record *record=owner_mapping(compat_host_context_current());
+    if(!record || record->normal_base!=(uintptr_t)base || size<LOW_MEMORY || size>((uint64_t)record->page_count<<12))return NULL;
+    if(size==LOW_MEMORY)return base;
+    return VirtualAlloc((uint8_t *)base+LOW_MEMORY,size-LOW_MEMORY,MEM_COMMIT,PAGE_READWRITE)?base:NULL;
+}
+int32_t mvdm_softpc_ems_pool_create(unsigned long *guest_address,uint32_t size) {
+    physical_mapping_record *record=owner_mapping(compat_host_context_current());
+    HANDLE section;uint8_t *view;ULONG guest=0;LONG status;
+    if(!record||!guest_address||!size||size>32u*LOW_MEMORY||(size&(EMS_WINDOW-1))||record->pool_section)return (int32_t)0xc000000du;
+    section=CreateFileMappingW(INVALID_HANDLE_VALUE,NULL,PAGE_READWRITE,0,size+EMS_WINDOW,NULL);
+    if(!section)return (int32_t)0xc0000017u;
+    view=(uint8_t *)MapViewOfFile(section,FILE_MAP_ALL_ACCESS,0,0,size+EMS_WINDOW);
+    if(!view){CloseHandle(section);return (int32_t)0xc0000017u;}
+    status=mvdm_cpu_access_current()->add_virtual_memory((ULONG)(uintptr_t)view,size,&guest);
+    if(status<0){UnmapViewOfFile(view);CloseHandle(section);return status;}
+    record->pool_section=section;record->pool_view=view;record->pool_guest=guest;record->pool_bytes=size;
+    *guest_address=guest;return 0;
+}
+void mvdm_softpc_ems_pool_destroy(uint32_t guest_address) {
+    physical_mapping_record *record=owner_mapping(compat_host_context_current());
+    if(!record||!record->pool_section)return;
+    if(guest_address!=record->pool_guest || mvdm_cpu_access_current()->remove_virtual_memory(guest_address)<0){mapping_error(ERROR_INVALID_ADDRESS);return;}
+    release_checked(UnmapViewOfFile(record->pool_view));release_checked(CloseHandle(record->pool_section));
+    record->pool_view=NULL;record->pool_section=NULL;record->pool_guest=0;record->pool_bytes=0;
+}
+static int32_t replace_window(physical_mapping_record *record,uint32_t destination,HANDLE section,uint32_t offset) {
+    uint8_t *target=(uint8_t *)record->normal_base+destination;
+    if(!record->unmap(GetCurrentProcess(),target,MEM_PRESERVE_PLACEHOLDER))return mapping_error(GetLastError());
+    if(record->map(section,GetCurrentProcess(),target,offset,EMS_WINDOW,MEM_REPLACE_PLACEHOLDER,PAGE_READWRITE,NULL,0)!=target)return mapping_error(GetLastError());
     return 0;
 }
-
-int32_t VdmUnmapDosMemory(uint32_t dos_intel_page, uint32_t page_count)
-{
-    compat_host_context *owner = compat_host_context_current();
-    physical_alias_record **cursor;
-    uint32_t destination_base;
-    uint32_t byte_count;
-
-    if (!compat_host_context_valid(owner) ||
-        !page_span(dos_intel_page, page_count, &destination_base, &byte_count))
-        return (int32_t)0xc000000du; /* STATUS_INVALID_PARAMETER */
-    for (cursor = &aliases; *cursor != NULL; cursor = &(*cursor)->next) {
-        physical_alias_record *record = *cursor;
-        if (record->owner == owner && record->destination_base == destination_base &&
-            record->byte_count == byte_count) {
-            remove_alias(cursor);
-
-            return 0;
-        }
-    }
-
-    return (int32_t)0xc0000225u; /* STATUS_NOT_FOUND */
+int32_t VdmMapDosMemory(uint32_t destination,uint32_t source,uint32_t count) {
+    physical_mapping_record *record=owner_mapping(compat_host_context_current());uint32_t offset;
+    if(!record||!record->pool_section||count!=4||(destination&3)||destination>252||source<record->pool_guest/4096)return (int32_t)0xc000000du;
+    offset=source-record->pool_guest/4096;
+    if((offset&3)||offset>=record->pool_bytes/4096)return (int32_t)0xc000000du;
+    return replace_window(record,destination*4096,record->pool_section,offset*4096);
 }
-
-static int translate_for_owner(compat_host_context *owner, uint32_t intel_address,
-    uint32_t *translated_address_out)
-{
-    physical_alias_record *record;
-
-    /* Callers provide an initialized output. An empty list cannot match. */
-    if (aliases == NULL) return 0;
-    if (!compat_host_context_valid(owner))
-        return 0;
-    for (record = aliases; record != NULL; record = record->next) {
-        uint32_t offset;
-        if (record->owner != owner || intel_address < record->destination_base)
-            continue;
-        offset = intel_address - record->destination_base;
-        if (offset >= record->byte_count) continue;
-        *translated_address_out = record->source_base + offset;
-
-        return 1;
-    }
-    return 0;
+int32_t VdmUnmapDosMemory(uint32_t destination,uint32_t count) {
+    physical_mapping_record *record=owner_mapping(compat_host_context_current());
+    if(!record||!record->pool_section||count!=4||(destination&3)||destination>252)return (int32_t)0xc000000du;
+    return destination<160?replace_window(record,destination*4096,record->low_section,destination*4096):replace_window(record,destination*4096,record->pool_section,record->pool_bytes);
 }
 
 static int resolve_for_owner(compat_host_context *owner, uint32_t intel_address,
@@ -204,58 +161,19 @@ static int resolve_for_owner(compat_host_context *owner, uint32_t intel_address,
     return 1;
 }
 
-int mvdm_softpc_physical_mapping_translate(uint32_t intel_address,
-    uint32_t *translated_address_out)
-{
-    if (translated_address_out != NULL) *translated_address_out = intel_address;
-    if (aliases == NULL || translated_address_out == NULL) return 0;
-    return translate_for_owner(compat_host_context_current(), intel_address,
-        translated_address_out);
+int mvdm_softpc_physical_mapping_translate(uint32_t address,uint32_t *translated) {
+    if(translated)*translated=address;return 0;
 }
-
-int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,
-    uint8_t **host_byte_out)
-{
-    return resolve_for_owner(compat_host_context_current(), intel_address,
-        host_byte_out);
+int mvdm_softpc_physical_mapping_resolve(uint32_t address,uint8_t **host) {
+    return resolve_for_owner(compat_host_context_current(),address,host);
 }
-
-int mvdm_softpc_physical_mapping_query(uint32_t intel_address,
-    uint32_t *translated_address_out, uint8_t **host_byte_out)
-{
-    compat_host_context *owner = compat_host_context_current();
-    uint32_t translated = intel_address;
-    translate_for_owner(owner, intel_address, &translated);
-    if (translated_address_out != NULL) *translated_address_out = translated;
-    return resolve_for_owner(owner, translated, host_byte_out);
+int mvdm_softpc_physical_mapping_query(uint32_t address,uint32_t *translated,uint8_t **host) {
+    if(translated)*translated=address;
+    return resolve_for_owner(compat_host_context_current(),address,host);
 }
-
-int mvdm_softpc_physical_mapping_span_is_aliased(uint32_t intel_address,
-    uint32_t byte_count)
-{
-    compat_host_context *owner = compat_host_context_current();
-    physical_alias_record *record;
-    uint32_t end;
-
-    if (!compat_host_context_valid(owner) || byte_count == 0u ||
-        byte_count > UINT32_MAX - intel_address) return 0;
-    end = intel_address + byte_count;
-    for (record = aliases; record != NULL; record = record->next) {
-        uint32_t alias_end;
-
-        if (record->owner != owner ||
-            record->byte_count > UINT32_MAX - record->destination_base)
-            continue;
-        alias_end = record->destination_base + record->byte_count;
-        if (intel_address < alias_end && record->destination_base < end)
-            return 1;
-    }
-    return 0;
+int mvdm_softpc_physical_mapping_span_is_aliased(uint32_t address,uint32_t size) {
+    (void)address;(void)size;return 0;
 }
-
-/* Original nt_mem passes a DWORD-aligned host start and a page-rounded span.
- * Removal supplies the ordinary backing address, not a magic zero identity.
- * All slots already exist: this operation cannot fail from heap exhaustion. */
 void VdmSetPhysRecStructs(uint32_t host_address, uint32_t intel_address,
     uint32_t byte_count)
 {

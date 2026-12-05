@@ -1,0 +1,33 @@
+{
+  "formal_product_build_exit": 0,
+  "selected_ccpu_cases": [
+    {
+      "case": 12,
+      "exit": 0,
+      "elapsedMs": 200.3307
+    },
+    {
+      "case": 21,
+      "exit": 0,
+      "elapsedMs": 69.121
+    },
+    {
+      "case": 84,
+      "exit": 0,
+      "elapsedMs": 46.5538
+    },
+    {
+      "case": 119,
+      "exit": 0,
+      "elapsedMs": 42.4022
+    }
+  ],
+  "provider_change": "Existing immutable mvdm_cpu_access reuses add/remove callbacks; appends one original terminal-error callback, 4 bytes in x86 provider table. No new state machine or per-query provider call.",
+  "fixture_change": "One session owns SAS arena and CPU execution. External 4KiB registration no longer misrepresented as 16KiB EMS mapping.",
+  "limitations": [
+    "Old software-alias-only unit fixtures not yet migrated",
+    "Formal provider-bound binary guest checks pending; previous native direct-import diagnostic passed Win31/Win95",
+    "No timing speedup inferred from unpaired fixture duration"
+  ],
+  "production_commit": false
+}
