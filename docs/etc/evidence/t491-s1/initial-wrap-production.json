@@ -1,0 +1,1147 @@
+{
+  "status": "Production applied; full build, actual linked contract and four guest gates passed; current-package complete Full remains pending",
+  "change": {
+    "file": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+    "added": 1,
+    "removed": 1,
+    "threshold": "0x100000 ->0x110000",
+    "test_added_lines": 14,
+    "persistent_bytes_added": 0
+  },
+  "original_contract": "Initial header owns page-rounded1MiB+0xfff0 =0x110000 bytes. External Add uses original free-list after this span; initial free/resize rejected. Actual first external mapping at0x110000 and removal verified.",
+  "source_budget_per_N_wrap_accesses": {
+    "owner_queries": "N ->0",
+    "page_reads_when_remapped": "N ->0",
+    "extra_comparisons": 0,
+    "time": "O(1), unchanged",
+    "space": "O(1), unchanged"
+  },
+  "micro": {
+    "scope": "Isolated pointer-resolution benchmark, not guest speedup; all80 checksum rows verified against independent offset-sum formula",
+    "summary": [
+      {
+        "remap": 0,
+        "kind": "native_low",
+        "baseline_ms": [
+          11.1844,
+          10.6884,
+          10.9714,
+          10.6147,
+          10.9096
+        ],
+        "candidate_ms": [
+          16.5472,
+          10.3718,
+          10.2157,
+          15.4507,
+          10.2392
+        ],
+        "baseline_median_ms": 10.9096,
+        "candidate_median_ms": 10.3718,
+        "change_percent": -4.929603285180018,
+        "candidate_faster_pairs": 3
+      },
+      {
+        "remap": 0,
+        "kind": "reserved_wrap",
+        "baseline_ms": [
+          66.2781,
+          51.5204,
+          52.7408,
+          50.989,
+          50.3774
+        ],
+        "candidate_ms": [
+          14.9569,
+          10.0593,
+          10.195,
+          10.0821,
+          10.1666
+        ],
+        "baseline_median_ms": 51.5204,
+        "candidate_median_ms": 10.1666,
+        "change_percent": -80.26684575430315,
+        "candidate_faster_pairs": 5
+      },
+      {
+        "remap": 0,
+        "kind": "ordinary_high",
+        "baseline_ms": [
+          53.7192,
+          53.2185,
+          52.731,
+          53.6778,
+          51.0243
+        ],
+        "candidate_ms": [
+          55.2478,
+          54.1177,
+          52.7967,
+          50.9808,
+          51.3901
+        ],
+        "baseline_median_ms": 53.2185,
+        "candidate_median_ms": 52.7967,
+        "change_percent": -0.7925815271005332,
+        "candidate_faster_pairs": 1
+      },
+      {
+        "remap": 0,
+        "kind": "external_high",
+        "baseline_ms": [
+          54.2401,
+          54.4448,
+          53.7005,
+          54.8056,
+          51.924
+        ],
+        "candidate_ms": [
+          55.9616,
+          52.1426,
+          50.8579,
+          50.379,
+          51.1706
+        ],
+        "baseline_median_ms": 54.2401,
+        "candidate_median_ms": 51.1706,
+        "change_percent": -5.659097236177657,
+        "candidate_faster_pairs": 4
+      },
+      {
+        "remap": 1,
+        "kind": "native_low",
+        "baseline_ms": [
+          11.2813,
+          10.4507,
+          10.5149,
+          10.3104,
+          11.0557
+        ],
+        "candidate_ms": [
+          12.5466,
+          10.4085,
+          10.0524,
+          10.6965,
+          10.5391
+        ],
+        "baseline_median_ms": 10.5149,
+        "candidate_median_ms": 10.5391,
+        "change_percent": 0.23014959723819395,
+        "candidate_faster_pairs": 3
+      },
+      {
+        "remap": 1,
+        "kind": "reserved_wrap",
+        "baseline_ms": [
+          56.9947,
+          55.01,
+          51.3662,
+          54.9521,
+          54.5229
+        ],
+        "candidate_ms": [
+          12.6504,
+          10.2562,
+          10.3143,
+          10.013,
+          10.3563
+        ],
+        "baseline_median_ms": 54.9521,
+        "candidate_median_ms": 10.3143,
+        "change_percent": -81.23038064059426,
+        "candidate_faster_pairs": 5
+      },
+      {
+        "remap": 1,
+        "kind": "ordinary_high",
+        "baseline_ms": [
+          53.4644,
+          52.3612,
+          51.5135,
+          50.5369,
+          52.2343
+        ],
+        "candidate_ms": [
+          58.3521,
+          53.4884,
+          51.3039,
+          53.5519,
+          56.5929
+        ],
+        "baseline_median_ms": 52.2343,
+        "candidate_median_ms": 53.5519,
+        "change_percent": 2.5224804390984623,
+        "candidate_faster_pairs": 1
+      },
+      {
+        "remap": 1,
+        "kind": "external_high",
+        "baseline_ms": [
+          59.0743,
+          53.289,
+          51.0497,
+          52.8431,
+          53.0894
+        ],
+        "candidate_ms": [
+          53.4239,
+          60.0584,
+          54.4201,
+          52.7403,
+          53.3915
+        ],
+        "baseline_median_ms": 53.0894,
+        "candidate_median_ms": 53.4239,
+        "change_percent": 0.6300692793665075,
+        "candidate_faster_pairs": 2
+      }
+    ],
+    "records": [
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 11.1844,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 66.2781,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 53.7192,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 54.2401,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 11.2813,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 56.9947,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 53.4644,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 59.0743,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 16.5472,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 14.9569,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 55.2478,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 55.9616,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 12.5466,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 12.6504,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 58.3521,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 53.4239,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.3718,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 10.0593,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 54.1177,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 52.1426,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.4085,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 10.2562,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 53.4884,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 60.0584,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.6884,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 51.5204,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 53.2185,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 54.4448,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.4507,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 55.01,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 52.3612,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 53.289,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.9714,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 52.7408,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 52.731,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 53.7005,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.5149,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 51.3662,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 51.5135,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 51.0497,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.2157,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 10.195,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 52.7967,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 50.8579,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.0524,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 10.3143,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 51.3039,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 54.4201,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 15.4507,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 10.0821,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 50.9808,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 50.379,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.6965,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 10.013,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 53.5519,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 52.7403,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.6147,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 50.989,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 53.6778,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 54.8056,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.3104,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 54.9521,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 50.5369,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 52.8431,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.9096,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 50.3774,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 51.0243,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "remap": 0,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 51.924,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 11.0557,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 54.5229,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 52.2343,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "remap": 1,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 53.0894,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.2392,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 10.1666,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 51.3901,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "remap": 0,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 51.1706,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 10.5391,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 10.3563,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 56.5929,
+        "offset_sum": 3293107392
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "remap": 1,
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 53.3915,
+        "offset_sum": 3293107392
+      }
+    ]
+  },
+  "micro_limit": "Isolated pointer calculation can be compiler-simplified; no whole-guest gain claimed. Other address classes retained.",
+  "package_id": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+  "raw_component_changes": [
+    "ntvdm.exe"
+  ],
+  "frozen_components": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "8325BF8DFA006755F8BE7D3B6066CE6E51400716F7A1D4DDC8AF8F2EF25DE9B2",
+      "Machine": 332,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "5173DCBE20BE15879EA80894B367A960B0CC27CAACC649619890AE4FBFACC072"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "F0100659CDB8895C14209450E00265EF94E4AD3F70FA23E2AEB8DD635A1F0616",
+      "Machine": 332,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "4B53F1C34C8514E583CC577BA5A5833670D6C6678842177A6457AAC91E80C220"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "D88722C136F65FFA73AC5A0A8E1198272675CD925CEE954BEA045B7F21EE907A",
+      "Machine": 332,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "425689E480ABF6848F5CE7113BC63EF8FAE0EA07EB91E1229E9DEBD9CEFBFA23"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "FF3E0C67F32B2030F14536B52091868A6CD2C4D363ED5051C9C135D45AB7D1FE",
+      "Machine": 34404,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "AADF74DEEDCAB1A33113515EAEDC1BC73839A1264D510E1870D5172089095831"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "D8059D8FDB71BBFB65CDD5D6557F842E026FAB6E00DE80D53E6ACF90F137AAC0",
+      "Machine": 34404,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "73A26CEFE9B938519F6E2C7F8564F325059652520FB26060483479D16215E671"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "077A574972F53C44323040276102A4D1D0FAE8F7CA9D649CB2788024604F72AB",
+      "Machine": 34404,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "57C35D395ABDCDED1362E8CCE51CD064159B4001167F7C5B839F477B8B3ED992"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "4A147DD835D0757EF6F0CCE79A02EC7AB39DC4040D5AAD3C950FF53201A2AB1A",
+      "Machine": 332,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "C1EDD0BCEF67790F813571725E81132A4FD9B0C6FA0DA6D1DB4C7F834ACB4242"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "E08453D9325F84A49809066F128E7677B557102E3845774859701D73E2094DFA",
+      "Machine": 34404,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "FFE11255FE6F4C44F2DD8AAB43D2AD9FAFBE8EBD21CB861210DDF3081BAFCA0C"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "012E9121D5C6C10FF990BD6BF2ECEC38DC1E0A14BB3FF42F83C02645315E3438",
+      "Machine": 34404,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "C2D7710B48D04E30A1AC36973F99B6FFB276F3FD03547225FA2F6A668BE2F1E4"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "C0B5EF7C5F1973AF8890083CA04C806D7E0C1F36C9284E95B70A28E1B44388DB",
+      "Machine": 332,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "25CFC42D76F0F3ED050F48205277CDCD6586F0EB169DB180C12B8F71F96029D6"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "EEC0CA525AFEF817B14734FDB2E5762D3373E8C211069B6DB0CA65CF639912ED",
+      "Machine": 332,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "99CD989F28CFCD2A8DEAA0814C1ADBE597B9D99653B1234CABBE32DA351A4F56"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "C59FD65141E7C5991A5E1C16BD812150573EABA82A76BA826C30E0B7952498A4",
+      "Machine": 332,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "2B290664DCB95BF23155A4085C731E3495C25254A574BD2686AB2283B29FF673"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "3A4953BB9C465AB9FCECA8A07CF02722EBD3FC55D150A810C5AF3531D9356DD7",
+      "Machine": 34404,
+      "PackageId": "574AF1FA-C84D-4E01-8742-95A7528132E2",
+      "InputSha256": "8E7C4AC803D60271CFBE990AF0BA0CED1B8F5289A945322DC9776EBDCC0B936D"
+    }
+  ],
+  "gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1443,
+      "CleanupMs": 409,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-standard",
+      "ElapsedMs": 58838,
+      "CleanupMs": 371,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-enhanced",
+      "ElapsedMs": 99575,
+      "CleanupMs": 368,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95",
+      "ElapsedMs": 142644,
+      "CleanupMs": 421,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "win95": "Known non-normal exit accepted; not clean exit",
+  "census_before": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 900,
+      "nonerror_points": 1332,
+      "nonerror_lines": 6317
+    },
+    "src/non-mvdm": {
+      "files": 344,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 427,
+      "nonerror_lines": 26320
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "census_after": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 900,
+      "nonerror_points": 1332,
+      "nonerror_lines": 6317
+    },
+    "src/non-mvdm": {
+      "files": 344,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 427,
+      "nonerror_lines": 26320
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "nonguest_totals": {
+    "files": 1417,
+    "byte_identical": 878,
+    "post_exclusion_identical": 1181,
+    "post_exclusion_differing": 236,
+    "points": 1759,
+    "lines": 32637
+  },
+  "census_delta_points": 0,
+  "census_delta_lines": 0,
+  "archive_sha256": "0a1594f9e663297cc313bdfb2e75b90027d6f3bc2f21f5bf619f0af60cc15781",
+  "remaining": [
+    "Current-package Full and final task delivery",
+    "Startup wait attribution",
+    "Scalar workload/admission and final task dispositions"
+  ]
+}

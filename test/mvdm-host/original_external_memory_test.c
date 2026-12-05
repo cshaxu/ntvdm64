@@ -125,6 +125,20 @@ int main(void)
         CHECK(before == after && c_GetPhyAdd(0) == base);
         CHECK(c_GetPhyAdd(0xfffff) == base + 0xfffff);
         CHECK(c_GetPhyAdd(0x100000) == base + 0x100000);
+        CHECK(c_GetPhyAdd(0x10ffff) == base + 0x10ffff);
+        CHECK(c_GetPhyAdd(0x110000) == base + 0x110000);
+        {
+            ULONG first = 0;
+            CHECK(VdmAddVirtualMemory((ULONG)(uintptr_t)external,4096,&first)==0);
+            CHECK(first==0x110000);
+            CHECK(c_GetPhyAdd(first)==external);
+            CHECK(c_GetPhyAdd(first+4095)==external+4095);
+            CHECK(c_GetPhyAdd(0x10ffff)==base+0x10ffff);
+            CHECK(VdmRemoveVirtualMemory(first)==0);
+            CHECK(c_GetPhyAdd(first)==base+first);
+            CHECK(VdmQueryFreeVirtualMemory(&after,&largest)==0 && before==after);
+            report("initial wrap upper boundary and first external registration PASS\n");
+        }
         report("original low-region free/reallocate rejection and boundary PASS\n");
     }
     /* External guest allocations are above 1MiB; preserve SAS A20 semantics. */

@@ -4,7 +4,7 @@
 
 **Active: M0 T491 S1**. P1 in progress. Win3.1/Win95 performance state and lifetime contracts in an isolated worktree.
 
-Current359f61867 adds native-low-address dispatch with zero mirror-point/line increase. Build/contracts and [Full35/35](../etc/evidence/t491-s1/address-class-full.json) pass on identical independent dual packages. Win95 five pairs are complete with mixed latency. Win31 five pairs show slower startup/open and faster close; attribution remains open. Earlier Full receipts below apply to earlier packages.
+Current native-address dispatch now covers the original reserved0x110000 span: [build/contracts, four guest gates and census](../etc/evidence/t491-s1/initial-wrap-production.json) pass with zero mirror-point/line increase. New-package Full remains pending. Prior0x100000 package [Full35/35](../etc/evidence/t491-s1/address-class-full.json) and mixed Win31/Win95 latency remain version-scoped. Startup attribution and overall task closure remain open.
 
 Owner objective: re-audit all16 items and committed repairs under the [original-first plan](../etc/operations/win31-execution-performance-repair-plan-20261204.md#owner-directed-objective-reset-original-first-restoration). Minimize host adaptation; tests do not justify changing working original code. Spool request withdrawn after direct-native-thread attribution; no production patch. Heartbeat H1-H4 remains rejected.
 
