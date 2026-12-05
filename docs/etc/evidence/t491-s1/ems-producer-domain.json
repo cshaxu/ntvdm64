@@ -1,0 +1,43 @@
+{
+  "cases": 78,
+  "page_checks": 7488,
+  "max_windows": 46,
+  "max_page": 239,
+  "runs": [
+    {
+      "process_ms": 22.178899962455034,
+      "exit": 0,
+      "stdout": "EMS_DOMAIN cases=78 checked_pages=7488 max_windows=46 max_page=239 overlaps=0 PASS\n"
+    },
+    {
+      "process_ms": 16.23250008560717,
+      "exit": 0,
+      "stdout": "EMS_DOMAIN cases=78 checked_pages=7488 max_windows=46 max_page=239 overlaps=0 PASS\n"
+    },
+    {
+      "process_ms": 17.506100004538894,
+      "exit": 0,
+      "stdout": "EMS_DOMAIN cases=78 checked_pages=7488 max_windows=46 max_page=239 overlaps=0 PASS\n"
+    }
+  ],
+  "sha256": {
+    "src/mvdm-host/softpc.new/host/src/nt_msscs.c": "bbf5176bd3fb637a8a3689e14e57df5519b4d1591c4e4c017698845122b42119",
+    "src/mvdm-host/softpc.new/host/src/nt_umb.c": "d2f52e791fdf1588614825045c17fa684a5f0733a3a15007533765be3f1f177f",
+    "src/mvdm-host/softpc.new/base/dos/emm_mngr.c": "d26e185386a1c23a17d611ba4b7e4ac005814cdb424743817e235d630cf5c8d6",
+    "src/mvdm-host/softpc.new/base/inc/emm.h": "58711d5301c30f75d91938b0ede14b1a2e24f03831a4b98b92df0f6564662f3e",
+    "src/mvdm-host/softpc.new/base/inc/umb.h": "c59d1f35512a9e58009abf5bf398903eec16a04d3ce646bccf89d113e629484d",
+    "build/.ninja/msvc-x86-release/worker/ntvdm.exe.map": "696b3a57845976c1c162214c41a359a59b14c0e979b0d778d5141d4fffd08513",
+    "build\\t491-mapping-architecture\\producer.c": "2e80f9f2b0f39eccf3c89eabb16c75368de6f85b27643c717ba22cee9b49769a",
+    "build\\t491-mapping-architecture\\producer.exe": "6f52ad6807c2961a6801eb9cae5533a5ac3854f5d4a887577f538ac4c73b0736"
+  },
+  "limits": [
+    "Actual get_lim_page_frames and SpliceUMB bodies; only EMM case of ReserveUMB projected.",
+    "Fixture defines ABI types/constants and config shape; not full translation-unit integration.",
+    "Controlled free UMB layouts C8000..EFFFF, C8000..DFFFF, C8000..CFFFF; other original callers and failures are not executed.",
+    "13 parsed/aligned backfill bases times 2 use_all_umb settings times 3 layouts.",
+    "Initial extraction chose a forward declaration and failed compilation; corrected to final function definition; no failed runtime sample.",
+    "Process timings include startup; no candidate performance comparison."
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0
+}
