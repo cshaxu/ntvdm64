@@ -30,7 +30,7 @@ Owner clarification: no new state machine is permitted, including supposedly saf
 | --- | --- | --- |
 | S-01 | 固定输入及合同基础已实施 | 独立构建、原版/源码身份及诊断口径已记录；当前累计双包已核验。V-01 的完整显示终点仍须补齐，不能用客户端空 invalid region 替代。 |
 | S-02 | 适配入口合同通过；剩余退休路径仍开放 | event retained join、suspended/count 边界和原始线程盘点已有证据；通用 reservation 不实施。初始化后去重复校验已实施，64组合及真实 owner/session 集成验收通过，完整产品构建通过；新包完整 Full35/35 已通过；性能终点验收仍未完成。原版 spool/redirector 等退休风险仍按真实可达性和镜像审批单独处理。 |
-| S-03 | 映射合同通过；释放/维护优化已提交 | 初始化分配/注册失败、幂等释放、alias-only、owner重用及源 remap 合同通过；线性 alias 退休和维护去重已提交。未据此声称任意并发映射修改安全；nt_mem/sim32 原版复位未擅改。 |
+| S-03 | 原生 EMS 机制已提交 f3528eab3；累计验收继续 | 原生共享视图替代软件 alias；原版页框发现、外部登记和位图职责保留。失败分配、登记满额、幂等释放、owner 复用、共享视图及保留 backing 已验证；不声称任意并发切换安全。最终接口版 Win31/Win95 映射断言通过，Win95 保留已记录退出码1分类；Full 另行验收。 |
 | S-04 | 事件及 quick-arm 合同已有证据；真实影响未定 | notification/consumer、HALT/RESET、回调重新置位及 snapshot→producer→quick arm 的受控源码交错已验证；事件位未丢，实际触发率和退出 quick 的延迟界仍未证明。保留现有生产状态；不把空取局部收益当作状态修复，镜像修改仍需逐点审批。 |
 | S-05 | 入口及 tick 合同已通过；实际重入未证明 | 原函数投影覆盖失效回调、布局依赖和 pending/debounce/apply/flush；注入只证明 clear-after-apply，不能冒充真实生产重入。保留既有状态；generation/新增模式状态机不实施；如证明真实可达丢请求，优先修正现有调用顺序或所有权边界，新增镜像点仍需审批。 |
 | S-06 | 生命周期证据保留；H1–H4 已拒绝 | retained handle、未 resume、重复 stop、APC/失败和尾部 unbind；H1–H4 心跳候选已被用户明确拒绝，不应用、不再次请求该候选审批；未证明真实资源过早释放，不阻塞独立性能工作。 |
@@ -38,7 +38,7 @@ Owner clarification: no new state machine is permitted, including supposedly saf
 | D-02 | 调用链与外部合同已记录；本批不抽取 | 模式选择有布局、回调恢复和宿主缓冲区副作用，check_win_size 已负责尺寸去重；不增加第二套 descriptor/cache，保留 C 所有者。 |
 | D-03 | 服务入口合同已验证；保留既有职责边界 | time_tick/RtcTick 与图形、idle、串并口、软驱、DEM、声音逐项列输入输出和顺序；不新建服务框架。 |
 | A-01 | 已提交2a071116f | 零remap时跳过页槽读；+4B/mapping，Set维护额外工作及实测代价已披露。重写/恢复/区间与1000步模型合同通过；已有空alias快路未重复申领。 |
-| A-02 | 本批不建新页索引；维护去重已提交 | 八次已测普通客体运行alias/remap命中为0，无当前查询收益证据，不引入额外页表。释放O(A²)→O(A)及Map/Unmap扫描去重已独立保留。出现真实alias搜索成本时，按重叠优先级和空间代价重新准入索引。 |
+| A-02 | 原生映射已提交 f3528eab3；不新增软件页索引 | 删除 alias 链表及逐访存扫描，宿主共享视图承担映射；原版 map_page/activate_altreg_set 已去除同页重复映射，不在适配层复制缓存。局部查询改善、映射切换和固定页池提交代价均已记录；真实查询/有效切换比例与端到端收益待量化。 |
 | A-03 | 需生产镜像逐点审批 | 普通 RAM 标量范围解析；先准备 phyR/write_word 等真实 patch、跨页/A20/MMIO/故障顺序测试，不跨回调留指针。 |
 | A-04 | 诊断候选已验证局部收益；生产暂缓 | acquire汇编、争用合同和独立包均有证据；Win31改善不一致、Win95结果混合，事件状态准入和镜像审批未完成。候选已停测并清理旧二进制，不能阻塞已验证适配层修复。 |
 | A-05 | 本批不实施整次应用跳过 | Q 未证明，尺寸相同不代表回调恢复等副作用等价；不建缓存。resizeWindow 重复尺寸请求另列条件机会，真实发生次数和副作用尚未验证，未修改生产。 |
@@ -94,3 +94,5 @@ Owner clarification: no new state machine is permitted, including supposedly saf
 执行证据入口：[映射所有权](../evidence/t491-s1/owner-mapping.md)、[普通地址快路](../evidence/t491-s1/normal-resolve.md)、[线程合同及初始化校验候选](../evidence/t491-s1/thread-admission-review.md)、[累计交付](../evidence/t491-s1/cumulative-delivery.md)、[操作计时与宿主绘制终点](../evidence/t491-s1/operation-measurements.md)。本表是现有任务的执行裁决，不新增另一套任务编号或缩小T491目标。
 
 V-01 更新：[Win31 完整绘制五对](../evidence/t491-s1/win31-complete-paint.md)有混合收益；[Win95 十次收口](../evidence/t491-s1/win95-complete-paint.md)仅3次全部终点匹配，打开/菜单有效配对均偏慢。保留所有失败终点；缺失原因、累计回归信号和无插桩对照仍开放，Full通过不等于性能验收通过。
+
+T491 f3528eab3 后续验收：独立冻结包 Full 正在运行于 build/t491-native-candidate/full；状态以该调用终态与逐门结果为准，不预报通过。下一组无插桩五对交替 Win31/Win95 操作测量已准备，67个输入镜像仅 NTVDM.EXE 不同；文件标记终点仍不替代完整绘制终点。四份已完成测试的重复发布包经镜像身份和无进程检查后删除，原始结果保留。生产实现与验收依据见[正式集成记录](../evidence/t491-s1/original-ems-production-integration.json)。
