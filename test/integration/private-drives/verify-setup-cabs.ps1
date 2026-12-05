@@ -1,6 +1,7 @@
 param([Parameter(Mandatory)][string]$Prepared,
       [Parameter(Mandatory)][string]$Cab,
       [Parameter(Mandatory)][string]$Mouse,
+      [Parameter(Mandatory)][string]$Command,
       [Parameter(Mandatory)][string]$Output,
       [string]$Source)
 $ErrorActionPreference='Stop'
@@ -22,13 +23,15 @@ foreach($group in @(@('mini','MINI.CAB','mouse.drv'),
     if($actual.Count -ne $originals.Count){throw "Member count changed: $name"}
     foreach($file in $originals){
         $expected=$file.FullName
-        if($file.Name -ieq $replacement){
+        $isCommand=($name -eq 'precopy' -and $file.Name -ieq 'command.com')
+        if($isCommand){$expected=(Resolve-Path $Command).Path}
+        elseif($file.Name -ieq $replacement){
             $expected=if($name -eq 'precopy'){"$preparedRoot/main/layout.inf"}else{$mousePath}
         }
         $candidate=Join-Path "$out/$name/files" $file.Name
         $sha=Hash $candidate
         if($sha -ne (Hash $expected)){throw "Member identity changed: $name/$($file.Name)"}
-        $records+=@{set=$name;member=$file.Name;sha256=$sha;replaced=($file.Name -ieq $replacement)}
+        $records+=@{set=$name;member=$file.Name;sha256=$sha;replaced=($isCommand -or $file.Name -ieq $replacement)}
     }
 }
 $cabinets=@()
@@ -67,7 +70,7 @@ if($Source){
   }
  }
  $changedNames=@($cabinets|Where-Object changed|ForEach-Object name|Sort-Object)
- if(($changedNames -join ',') -ne 'MINI1.CAB,PRECOPY2.CAB,WIN95_10.CAB'){throw 'Unexpected changed cabinet set'}
+ if(($changedNames -join ',') -ne 'MINI1.CAB,PRECOPY1.CAB,PRECOPY2.CAB,WIN95_10.CAB'){throw 'Unexpected changed cabinet set'}
  if($cabinets.Count -ne 29){throw 'Unexpected total cabinet set'}
 }
 @{passed=$true;cabinets=$cabinets;members=$records;scope='Native FDI extraction and every member identity; guest installation is separately required'} |

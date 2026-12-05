@@ -26,7 +26,7 @@ $original=@{}
 foreach($file in $inputs){$original[$file.Name]=Hash $file.FullName}
 
 if((Run 'apply' "$scriptsRoot/APPLY.CMD" @($media,$payloadRoot)) -ne 0){throw 'Apply failed'}
-foreach($file in 'FATADD.SYS','FATADD.DLL','compat95.sys','PIF.EXE','INI.EXE','MOUSE.DRV'){
+foreach($file in 'FATADD.SYS','FATADD.DLL','compat95.sys','lfncmp95.386','LFNCMP95.DLL','PIF.EXE','INI.EXE','MOUSE.DRV'){
  if((Hash "$media/PATCH/$file") -ne (Hash "$payloadRoot/$file")){throw "Deployment identity mismatch: $file"}
 }
 foreach($file in 'SETUP.CMD'){
@@ -37,8 +37,8 @@ foreach($entry in 'FINISH.CMD','INSTALL.CMD','DATA'){
 }
 if(Test-Path "$media/PATCH/CABWORK"){throw 'Successful apply retained staging'}
 $backups=@(Get-ChildItem -LiteralPath $media -Filter '*.BAK' -File)
-$expected=@('MINI1.CAB','WIN95_10.CAB','PRECOPY2.CAB')
-if($backups.Count -ne 3){throw 'Expected only three changed cabinet backups'}
+$expected=@('MINI1.CAB','WIN95_10.CAB','PRECOPY1.CAB','PRECOPY2.CAB')
+if($backups.Count -ne 4){throw 'Expected only four changed cabinet backups'}
 foreach($file in Get-ChildItem -LiteralPath $media -Filter '*.CAB' -File){
  $changed=(Hash $file.FullName) -ne $original[$file.Name]
  if($changed -ne ($expected -contains $file.Name)){throw "Unexpected cabinet change: $($file.Name)"}
@@ -70,5 +70,5 @@ if([IO.File]::ReadAllText("$media/PATCH/USER.TXT") -cne 'keep'){throw 'Unrelated
 if(Test-Path "$media/SETUP.CMD"){throw 'Root setup entry was not retired'}
 if(@(Get-ChildItem "$media/PATCH" -File).Count -ne 1){throw 'Owned payload was not retired'}
 foreach($name in $original.Keys){if((Hash "$sourceRoot/$name") -ne $original[$name]){throw 'Source was modified'}}
-@{passed=$true;files=$original.Count;cabinets=$backups.Count;unchangedCabinets=26;changedNames=$expected;badCurrentRejected=$true;badBackupRejected=$true;sourceUnchanged=$true;unrelatedPatchPreserved=$true}|
+@{passed=$true;files=$original.Count;cabinets=$backups.Count;unchangedCabinets=25;changedNames=$expected;badCurrentRejected=$true;badBackupRejected=$true;sourceUnchanged=$true;unrelatedPatchPreserved=$true}|
     ConvertTo-Json|Set-Content "$out/result.json"

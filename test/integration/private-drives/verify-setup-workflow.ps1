@@ -10,7 +10,7 @@ $drive=(New-Item -ItemType Directory "$stage/target").FullName
 $bin=(New-Item -ItemType Directory "$stage/bin").FullName
 $stage|Set-Content "$out/stage.txt"
 Copy-Item -LiteralPath "$InstalledRoot/WINDOWS" -Destination $drive -Recurse
-foreach($name in 'HASH.EXE','PIF.EXE','INI.EXE','FATADD.SYS','FATADD.DLL','compat95.sys','KRNLEXEC.SYS','MOUSE.DRV','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386'){
+foreach($name in 'HASH.EXE','PIF.EXE','INI.EXE','FATADD.SYS','FATADD.DLL','compat95.sys','KRNLEXEC.SYS','MOUSE.DRV','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386','lfncmp95.386','LFNCMP95.DLL'){
  Copy-Item "$repo/assets/release/$name" $patch
 }
 Copy-Item "$repo/tools/win95-setup/SETUP.CMD","$repo/tools/win95-setup/WIN.CMD","$repo/tools/common/DRVCFG.CMD" $patch
@@ -58,7 +58,7 @@ try {
  [IO.File]::WriteAllText("$stage/target/SETUPLOG.TXT","InstallDir=D:\WINDOWS,1,0`r`nFileCopy=Passed`r`n")
  Run 'complete-host-target' $target 0
  if(([IO.File]::ReadAllText("$target/PATCH/ROOT.DOS")).Trim() -ine $target){throw 'Wrong host target'}
- foreach($name in 'FATADD.SYS','FATADD.DLL','WIN.CMD'){
+ foreach($name in 'FATADD.SYS','FATADD.DLL','WIN.CMD','compat95.sys','lfncmp95.386','LFNCMP95.DLL'){
   if((Get-FileHash "$target/PATCH/$name").Hash -ne (Get-FileHash "$patch/$name").Hash){throw "Target payload mismatch: $name"}
  }
  if(!(Select-String -LiteralPath "$out/complete-host-target.log" -SimpleMatch 'directory on the host')){throw 'Missing explicit host prompt'}

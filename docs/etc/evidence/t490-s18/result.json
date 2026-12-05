@@ -1,0 +1,660 @@
+{
+  "task": "M0 T490 S18",
+  "baseline": "4f851d107",
+  "scope": "tools-only deployment and immutable XP COMMAND CAB substitution",
+  "mirrorDelta": {
+    "lines": 0,
+    "points": 0
+  },
+  "tests": {
+    "deployment": {
+      "passed": true,
+      "scope": "Real deployment/INI/PIF with launcher stub; no guest execution",
+      "cases": [
+        "missing-member",
+        "install",
+        "reinstall",
+        "four-profiles",
+        "missing-launch",
+        "remove-missing-trio",
+        "preserve-user-original"
+      ]
+    },
+    "media": {
+      "changedNames": [
+        "MINI1.CAB",
+        "WIN95_10.CAB",
+        "PRECOPY1.CAB",
+        "PRECOPY2.CAB"
+      ],
+      "sourceUnchanged": true,
+      "unchangedCabinets": 25,
+      "cabinets": 4,
+      "badCurrentRejected": true,
+      "unrelatedPatchPreserved": true,
+      "badBackupRejected": true,
+      "passed": true,
+      "files": 45
+    },
+    "profile": {
+      "stage": "O:\\tmp\\s8-bfc17b82",
+      "passed": true,
+      "scope": "Real PIF generation using automatic host media path; default and explicit /IS, invalid-option refusal; no guest execution"
+    },
+    "workflow": {
+      "cases": [
+        "empty-target",
+        "missing-target",
+        "incomplete-target",
+        "complete-host-target"
+      ],
+      "stage": "O:\\tmp\\s8-ec1961ed",
+      "passed": true,
+      "scope": "Actual CMD/PIF/INI configuration with mocked original launcher return233 and explicit host-directory input; no guest installation"
+    },
+    "launch": {
+      "stage": "O:\\tmp\\s8-e9158e1a",
+      "originals": {
+        "SYSTEM/KRNL386.EXE": "8DC06DD276B72A5C69558C649CFEB342398A4B05966D45BBB5CA33D1B8BE8A73",
+        "WININIT.EXE": "2BCDD1F8D53383AAC4302EACB4B50A30E41288708B82C6C2A4D5F7A514ED9602",
+        "SYSTEM/VMM32.VXD": "42EDA761B8CC3BC1FB89E56B0ACC4335D624A0BB4046D64026DFBD42FC40D8EC",
+        "WIN.COM": "56423F6C7328B3B587E400C4AB57E8FAC1C6A943563D96E04F9886A9D6D0CFCD"
+      },
+      "passed": true,
+      "scope": "Actual first-stage tree, package deployment and profile generation; run16 is a test shim, no guest execution"
+    },
+    "files": {
+      "reportBytes": 7204,
+      "reportSha256": "125e1b6e49566f8a8d7d3822f5ed25cb992b3c9bc6542c2691bcf72fbecf0fb9",
+      "guestACP": 936,
+      "guestOEM": 936,
+      "charsetFixtureApplicable": true,
+      "cases": [
+        {
+          "opened": 1,
+          "error": 0,
+          "wrote": 1,
+          "writeCount": 8,
+          "seek": 0,
+          "read": 1,
+          "readCount": 8,
+          "matched": 1,
+          "closed": 1,
+          "duplicateClose": 0,
+          "duplicateError": 6,
+          "reopened": 1,
+          "expectedName": "LFNSHORT.TMP",
+          "exactNameExists": true,
+          "actualBytesMatch": true,
+          "apiPassed": true,
+          "passed": true
+        },
+        {
+          "opened": 1,
+          "error": 0,
+          "wrote": 1,
+          "writeCount": 8,
+          "seek": 0,
+          "read": 1,
+          "readCount": 8,
+          "matched": 1,
+          "closed": 1,
+          "duplicateClose": 0,
+          "duplicateError": 6,
+          "reopened": 1,
+          "expectedName": "Long file name.tmp",
+          "exactNameExists": true,
+          "actualBytesMatch": true,
+          "apiPassed": true,
+          "passed": true
+        },
+        {
+          "opened": 1,
+          "error": 0,
+          "wrote": 1,
+          "writeCount": 8,
+          "seek": 0,
+          "read": 1,
+          "readCount": 8,
+          "matched": 1,
+          "closed": 1,
+          "duplicateClose": 0,
+          "duplicateError": 6,
+          "reopened": 1,
+          "expectedName": " LEAD.TMP",
+          "exactNameExists": true,
+          "actualBytesMatch": true,
+          "apiPassed": true,
+          "passed": true
+        },
+        {
+          "opened": 1,
+          "error": 0,
+          "wrote": 1,
+          "writeCount": 8,
+          "seek": 0,
+          "read": 1,
+          "readCount": 8,
+          "matched": 1,
+          "closed": 1,
+          "duplicateClose": 0,
+          "duplicateError": 6,
+          "reopened": 1,
+          "expectedName": "中文 long.tmp",
+          "exactNameExists": true,
+          "actualBytesMatch": true,
+          "apiPassed": true,
+          "passed": true
+        },
+        {
+          "opened": 0,
+          "error": 3,
+          "wrote": 0,
+          "writeCount": 0,
+          "seek": 0,
+          "read": 0,
+          "readCount": 0,
+          "matched": 0,
+          "closed": 0,
+          "duplicateClose": 0,
+          "duplicateError": 0,
+          "reopened": 0,
+          "passed": true
+        },
+        {
+          "opened": 0,
+          "error": 2,
+          "wrote": 0,
+          "writeCount": 0,
+          "seek": 0,
+          "read": 0,
+          "readCount": 0,
+          "matched": 0,
+          "closed": 0,
+          "duplicateClose": 0,
+          "duplicateError": 0,
+          "reopened": 0,
+          "passed": true
+        },
+        {
+          "opened": 1,
+          "error": 0,
+          "wrote": 1,
+          "writeCount": 8,
+          "seek": 0,
+          "read": 1,
+          "readCount": 8,
+          "matched": 1,
+          "closed": 1,
+          "duplicateClose": 0,
+          "duplicateError": 6,
+          "reopened": 1,
+          "expectedName": "Euro .tmp",
+          "exactNameExists": true,
+          "actualBytesMatch": true,
+          "apiPassed": true,
+          "passed": true
+        }
+      ],
+      "bounds": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "boundsPassed": false,
+      "originalGuestNls": [
+        2,
+        20013,
+        25991,
+        1,
+        128,
+        0,
+        1,
+        128
+      ],
+      "originalGuestNlsConfirmed": true,
+      "protectionUnchanged": true,
+      "ordinaryBuild": true,
+      "fileCasesPassed": true,
+      "allPassed": true
+    },
+    "directory": {
+      "rows": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        16,
+        1,
+        18,
+        0,
+        145,
+        1,
+        1,
+        11,
+        1,
+        1,
+        0,
+        22,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1179652,
+        3,
+        1
+      ],
+      "checks": {
+        "0": true,
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true,
+        "6": true,
+        "7": true,
+        "8": true,
+        "9": true,
+        "10": true,
+        "11": true,
+        "12": true,
+        "13": true,
+        "14": true,
+        "15": true,
+        "16": true,
+        "17": true,
+        "19": true,
+        "20": true,
+        "21": true,
+        "23": true,
+        "24": true,
+        "25": true,
+        "26": true,
+        "27": true,
+        "28": true,
+        "30": true,
+        "31": true,
+        "shortPathLength": true,
+        "currentDirectoryLength": true,
+        "enumerationEnd": true,
+        "enumerationCount": true,
+        "exactDirectoryName": true,
+        "exactChildren": true,
+        "payload": true,
+        "shortAliasPayload": true,
+        "intermediateAbsent": true
+      },
+      "passed": true
+    },
+    "paths": {
+      "previousDirectoryLength": 3,
+      "setDirectory": 1,
+      "cases": [
+        {
+          "name": "Relative long.tmp",
+          "fields": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "exactName": true,
+          "bytesMatch": true,
+          "passed": true
+        },
+        {
+          "name": "Drive relative.tmp",
+          "fields": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "exactName": true,
+          "bytesMatch": true,
+          "passed": true
+        },
+        {
+          "name": "Root relative.tmp",
+          "fields": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "exactName": true,
+          "bytesMatch": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    "lifetime": {
+      "cases": [
+        {
+          "mode": "normal exit",
+          "fields": [
+            1,
+            0,
+            32,
+            1,
+            0,
+            36,
+            1,
+            1,
+            1,
+            1
+          ],
+          "passed": true
+        },
+        {
+          "mode": "terminated",
+          "fields": [
+            1,
+            0,
+            32,
+            1,
+            0,
+            99,
+            1,
+            1,
+            1,
+            1
+          ],
+          "passed": true
+        }
+      ],
+      "exactName": true,
+      "bytesMatch": true,
+      "passed": true
+    },
+    "mapping": {
+      "passed": true,
+      "values": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "d": "D",
+      "c": "C"
+    }
+  },
+  "cab": {
+    "memberCount": 1968,
+    "cabinets": [
+      {
+        "name": "MINI.CAB",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "mini1.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": true
+      },
+      {
+        "name": "WIN95_03.CAB",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_04.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_05.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_06.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_07.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_08.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_09.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_10.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": true
+      },
+      {
+        "name": "win95_11.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_12.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_13.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_14.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_15.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_16.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_17.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_18.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_19.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_20.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_21.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_22.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_23.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_24.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_25.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_26.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "win95_27.cab",
+        "originalCompressedBytesPreserved": true,
+        "changed": false
+      },
+      {
+        "name": "PRECOPY1.CAB",
+        "originalCompressedBytesPreserved": true,
+        "changed": true
+      },
+      {
+        "name": "PRECOPY2.CAB",
+        "originalCompressedBytesPreserved": true,
+        "changed": true
+      }
+    ],
+    "resultSha256": "920575EF527659D0CB0A6016E4EBB74D0DE25D9B19BFCAD314FDD18F74871714",
+    "passed": true
+  },
+  "runtimeInputs": [
+    {
+      "sha256": "1AAB3245FDFB6AF9C9BB1CA8B7B89BDE3AB7D8ED08EADC49BF0C4763F2DD2BC9",
+      "name": "KRNLEXEC.SYS"
+    },
+    {
+      "sha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+      "name": "compat95.sys"
+    },
+    {
+      "sha256": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B",
+      "name": "INSIGNIA.386"
+    },
+    {
+      "sha256": "AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2",
+      "name": "NTVDM64.386"
+    },
+    {
+      "sha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663",
+      "name": "rmmcmp95.386"
+    },
+    {
+      "sha256": "F568C71E14E0024EC24E77250B43728C44E97D1364F97938DF62348B867FFD4D",
+      "name": "ioscmp95.386"
+    },
+    {
+      "sha256": "A78BDAB0AB6295EEA0BFD0BDE2B9D418B8ED2BCC98726DE24DCE8895F1E20E27",
+      "name": "pdbcmp95.386"
+    },
+    {
+      "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+      "name": "MOUSE.DRV"
+    },
+    {
+      "sha256": "58399CF26A38B87182328959C7555C017B753186C1489B6E9CECCD52E8633C96",
+      "name": "lfncmp95.386"
+    },
+    {
+      "sha256": "B65F0DDEE4AC8BACFBD5C1C3DF0F9E9AD209447E0A2BB69D0D1DC5AB4748A76E",
+      "name": "LFNCMP95.DLL"
+    },
+    {
+      "sha256": "2A0E7B6F1404ADB2A4A3ECCB72C754569A2E07EE7C9DF58EFE33A65EA0BAC88A",
+      "name": "AGAIN95.COM"
+    }
+  ],
+  "cleanup": {
+    "completionNotInferred": true,
+    "stageRemoved": true,
+    "scopeStopped": true
+  },
+  "command": {
+    "bytes": 50620,
+    "member": "WINNT/SYSTEM32/COMMAND.COM",
+    "sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE",
+    "archive": "assets/winnt.zip"
+  },
+  "limitations": [
+    "Guest observer timeout is owned cleanup, not Windows shutdown.",
+    "No Full or fresh complete two-stage install for these tooling changes.",
+    "Initial real-guest stall retained; restored qualified S17 VxD order passes, internal cause not fully proved."
+  ],
+  "publication": {
+    "passed": true,
+    "members": 27,
+    "zip": "C016B25C4CBC493CFDDE7765985E8537D166D7EF018E18B70DA76212A28C30F8"
+  },
+  "fixtureCleanup": [
+    {
+      "removed": true,
+      "case": "deployment3",
+      "path": "O:\\tmp\\lf19ef3"
+    },
+    {
+      "removed": true,
+      "case": "deployment4",
+      "path": "O:\\tmp\\l94b39e"
+    },
+    {
+      "removed": true,
+      "case": "deployment-final",
+      "path": "O:\\tmp\\l3b7933"
+    },
+    {
+      "removed": true,
+      "case": "profile",
+      "path": "O:\\tmp\\s8-bfc17b82"
+    },
+    {
+      "removed": true,
+      "case": "workflow",
+      "path": "O:\\tmp\\s8-ec1961ed"
+    },
+    {
+      "removed": true,
+      "case": "launch",
+      "path": "O:\\tmp\\s8-e9158e1a"
+    }
+  ]
+}

@@ -2,15 +2,15 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T490 S17 completed the atomic COMPAT95/LFNCMP95 addon core
-import and targeted acceptance. See [S17 review](../etc/evidence/t490-s17/review.md)
-and [T490 history](../history/m0-t490-closure.md). No next S is admitted.
+**No active M/T/S packet.** T490 S18 completed automatic LFN trio deployment,
+removal and original XP COMMAND replacement in the Win95 Setup package.
+[Review](../etc/evidence/t490-s18/review.md) and [T490 history](../history/m0-t490-closure.md)
+record targeted acceptance. No next S is admitted.
 
-The trio is published only to assets/release. Native contracts and actual
-Win95 file/path/charset/directory, handle/search and C/D mapping checks pass;
-three unavailable-provider cases reject readiness. All owned runs are cleaned.
-Timeout cleanup is not claimed as normal Windows shutdown. Setup deployment
-and full DOS7 LFN behavior are outside this core-only delivery.
+Publication is assets/release only. Media restore, installation handoff,
+four launch profiles and real installed-Win95 LFN passed. This is not a new
+full two-stage installation or Windows shutdown acceptance. Host/guest archive
+and mirror totals below remain unchanged; no new Full was required.
 
 ## Current Technical Baseline
 
@@ -61,4 +61,8 @@ Git range. The source worktree/branch and unrelated symbol research remain.
 
 ## Recent Governance
 
-T490 S17 publishes the cooperating addon trio and updated source-input identities through the canonical publisher. The S16 host package and guest archive remain unchanged. Targeted addon acceptance and governance accompany the reviewed delivery; no Full was rerun. Queue order is unchanged.
+T490 S18 publishes the updated win95-setup package in assets/release only,
+with the unchanged S17 trio and original XP COMMAND. Deployment/removal, CAB
+member/stream preservation, package identity and actual Win95 LFN evidence
+are recorded. Host/guest archive and mirror inventories remain unchanged.
+Queue order is unchanged.

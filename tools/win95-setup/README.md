@@ -1,11 +1,13 @@
 # Windows 95 setup preparation
 
-The CAB.EXE workflow completed original first-stage copying, user-selected target
+The earlier CAB.EXE workflow completed original first-stage copying, user-selected target
 PATCH deployment, second-stage Explorer entry and ordinary relaunch using the
 supplied Chinese upgrade media in isolated directories. This version requires
 the S9 runtime filesystem exports.
 FATADD has no separate configuration or persistent private boot-state files.
 Acceptance is indexed under docs/etc/evidence/t490-s9 in the repo.
+S18 adds deployment/CAB recovery and real installed-Win95 LFN verification;
+those targeted checks are not a repeat of the complete two-stage installation.
 
 ## User workflow
 
@@ -32,15 +34,15 @@ Other media layouts require their own verification.
 
 ## Cabinet preparation
 
-`PREPARE-CABS.CMD media new-work cab.exe mouse.drv ini.exe` extracts the
+`PREPARE-CABS.CMD media new-work cab.exe mouse.drv ini.exe command.com` extracts the
 original catalog, replaces mouse.drv in MINI and WIN95_03 continuation sets,
 and updates SourceDisksFiles cabinet indices and the replaced member's size
 in LAYOUT.INF. It replaces that catalog within the PRECOPY continuation set.
 This Win95-specific policy resides in CMD, using generic CAB.EXE and INI.EXE.
 CAB.EXE handles Cabinet metadata and continuation records, not INF contents.
-No original guest executable instructions are modified.
+The original XP COMMAND.COM from assets/winnt.zip replaces the Win95 COMMAND.COM member in PRECOPY1.CAB. Its bytes are not modified or rebuilt. The layout size is updated and its obsolete checksum cleared.
 
-CAB.EXE replace preserves existing compressed streams and continuation links, adding a separate compressed folder only in a cabinet with changed members. Unchanged cabinets retain their exact original bytes. Replaced members leave unreferenced old compressed data; flat-media CAB sizes may grow. Continued replacement members and unsafe through-folder layouts are rejected, never silently repacked. The qualified media changes only MINI1.CAB, WIN95_10.CAB and PRECOPY2.CAB; the other 26 cabinets remain byte-identical.
+CAB.EXE replace preserves existing compressed streams and continuation links, adding a separate compressed folder only in a cabinet with changed members. Unchanged cabinets retain their exact original bytes. Replaced members leave unreferenced old compressed data; flat-media CAB sizes may grow. Continued replacement members and unsafe through-folder layouts are rejected, never silently repacked. The qualified media changes only MINI1.CAB, WIN95_10.CAB, PRECOPY1.CAB and PRECOPY2.CAB; the other 25 cabinets remain byte-identical.
 
 All native preparation outputs are new directories. APPLY finishes preparation
 before replacing media and preserves only actually changed original CABs as adjacent `.CAB.BAK`
@@ -77,7 +79,7 @@ bounded DOS-version compatibility; SETVER and INIT95 are not required.
 
 `tools/build-addon.cmd cab` builds the generic utility. `PACKAGE.CMD new-output
 built-payload` copies the explicitly selected tools, scripts and drivers and
-records their hashes. It includes no Windows installation media or host runtime.
+records their hashes. It includes only the original XP COMMAND.COM guest replacement, not the other Windows installation media or host runtime. assets/release/COMMAND.COM must match WINNT/SYSTEM32/COMMAND.COM in assets/winnt.zip; acceptance verifies this byte identity.
 The installation paths must be visible unchanged to the selected runtime.
 
 Tests separately cover generic Cabinet files, every repacked media member,
@@ -100,3 +102,22 @@ REMOVE.CMD removes those installed adapters; UNAPPLY.CMD restores installation
 media instead. WIN.CMD retains the DOSONLY and multitask choices, with INSIGNIA
 always loaded. ROOT.DOS records the direct installation path for WIN.CMD.
 No separate win95-launch package is required.
+
+## Long filenames
+
+The package carries COMPAT95.SYS, LFNCMP95.386 and LFNCMP95.DLL together.
+APPLY places them in the media PATCH; SETUP's installed-directory step (also
+used by --install) copies the trio and registers LFNCMP95.386 in [386Enh].
+Reapplying leaves one registration, before the other package VxDs, preserving the qualified S17 loading order. All four DOSONLY/multitask choices retain
+LFN support. WIN.CMD prepends the installed host PATCH to its child PATH so
+the existing VDD loader can find LFNCMP95.DLL, even without FATADD. It rejects
+missing members before changing the launch profile. No additional user choice,
+configuration file or Run16 option is introduced.
+
+REMOVE.CMD removes the registration and all three deployed members, restoring
+the mouse reference and preserving unrelated PATCH contents. It can remove
+the configuration even if runtime driver files have already been deleted;
+the INI tools and removal metadata must still be present. UNAPPLY removes the
+media payload while restoring only the originally replaced cabinets. Original
+Windows core binaries are not replaced by these LFN adapters. No LFN files
+are inserted into the original cabinets, O:/WINNT or winnt.zip.

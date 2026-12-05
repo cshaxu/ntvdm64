@@ -623,3 +623,13 @@ This does not authorize original guest modifications, a new mapping provider,
 Setup/CAB/COMMAND changes, or addon publication into O:/WINNT or winnt.zip.
 Main-tree verification supersedes historical candidate acceptance claims.
 See the [S17 review](../../evidence/t490-s17/review.md).
+
+### Owner-directed LFN deployment and original COMMAND (2026-12-04)
+
+T490 S18 admits automatic deployment/removal of the S17 trio in win95-setup.
+The owner additionally directs replacement of the media CAB COMMAND.COM by
+the unchanged original XP COMMAND.COM in the current assets/winnt.zip.
+The package carries that exact member; no recompilation or authored instruction
+patch is authorized. Existing CAB-local replacement and adjacent-backup recovery
+apply. This scope does not authorize other guest replacements or publication
+of tools/addons into O:/WINNT.

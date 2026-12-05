@@ -12,7 +12,7 @@ $payload=New-Item -ItemType Directory -Path "$stage/payload"
 $bin=New-Item -ItemType Directory -Path "$stage/bin"
 $stage|Set-Content "$out/stage.txt"
 Get-ChildItem -LiteralPath $source -Force|Copy-Item -Destination $drive.FullName -Recurse
-foreach($name in 'PIF.EXE','INI.EXE','KRNLEXEC.SYS','MOUSE.DRV','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386'){
+foreach($name in 'PIF.EXE','INI.EXE','KRNLEXEC.SYS','MOUSE.DRV','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386','lfncmp95.386','LFNCMP95.DLL'){
  Copy-Item "$repo/assets/release/$name" $payload.FullName
 }
 Copy-Item "$repo/assets/release/compat95.sys" $payload.FullName
@@ -45,7 +45,7 @@ $auto=[IO.File]::ReadAllText("$patch/AUTOEXEC.NT")
 if(!$config.Contains("device=$drive\WINDOWS\PATCH\FATADD.SYS") -or $config -match '(?i)SETVER'){throw 'Wrong disk/version devices'}
 if(!$auto.Contains("$drive\WINDOWS\WININIT.EXE")){throw 'Original initializer is not scheduled'}
 foreach($file in $original.Keys){if((Get-FileHash -LiteralPath "$drive/WINDOWS/$file").Hash -ne $original[$file]){throw "Original changed: $file"}}
-foreach($file in 'FATADD.SYS','FATADD.DLL','compat95.sys'){
+foreach($file in 'FATADD.SYS','FATADD.DLL','compat95.sys','lfncmp95.386','LFNCMP95.DLL'){
  if((Get-FileHash "$patch/$file").Hash -ne (Get-FileHash "$payload/$file").Hash){throw "Payload mismatch: $file"}
 }
 # A completed WININIT removes/renames its INI; normal launch must then omit it.

@@ -53,3 +53,12 @@ is0 points/0 lines. Addon-only delivery rules apply; no new Full was run.
 [S17 review and limitations](../etc/evidence/t490-s17/review.md) and
 [receipt](../etc/evidence/t490-s17/result.json) preserve inputs and attempts.
 No subsequent S is automatically admitted.
+
+## S18 automatic LFN deployment
+
+The S17 trio now deploys and removes through win95-setup. The owner-requested
+original XP COMMAND.COM replaces its PRECOPY1.CAB member;4 changed cabinets
+are backed up and25 remain original. Targeted package/deployment/recovery
+and actual installed-Win95 LFN checks passed; no host/guest source changed.
+[Review and qualification boundaries](../etc/evidence/t490-s18/review.md).
+No Full or repeated complete installation is claimed for this tools-only S.

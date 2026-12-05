@@ -3,14 +3,16 @@ setlocal EnableExtensions DisableDelayedExpansion
 rem Internal media preparation: all outputs belong to a new staging directory.
 if "%~4"=="" goto usage
 if "%~5"=="" goto usage
-if not "%~6"=="" goto usage
+if "%~6"=="" goto usage
+if not "%~7"=="" goto usage
 for %%I in ("%~1") do set "MEDIA=%%~fI"
 for %%I in ("%~2") do set "WORK=%%~fI"
 for %%I in ("%~3") do set "CAB=%%~fI"
 for %%I in ("%~4") do set "MOUSE=%%~fI"
 for %%I in ("%~5") do set "INI=%%~fI"
+for %%I in ("%~6") do set "COMMAND=%%~fI"
 for %%F in (MINI.CAB PRECOPY1.CAB PRECOPY2.CAB WIN95_03.CAB) do if not exist "%MEDIA%\%%F" (echo Missing media file: %%F& exit /b 2)
-for %%F in ("%CAB%" "%MOUSE%" "%INI%") do if not exist "%%~F" (echo Missing input: %%~F& exit /b 2)
+for %%F in ("%CAB%" "%MOUSE%" "%INI%" "%COMMAND%") do if not exist "%%~F" (echo Missing input: %%~F& exit /b 2)
 if exist "%WORK%" (echo Staging destination must not exist.& exit /b 3)
 mkdir "%WORK%" || exit /b 3
 rem Read the entire original chain; a later cabinet may start with a continuation.
@@ -20,14 +22,16 @@ if not exist "%WORK%\catalog\files\LAYOUT.INF" goto fail
 "%CAB%" replace "%MEDIA%\WIN95_03.CAB" "%WORK%\main" --replace mouse.drv "%MOUSE%" || goto fail
 copy /b "%WORK%\catalog\files\LAYOUT.INF" "%WORK%\main\layout.inf" >nul || goto fail
 for /f "usebackq tokens=1-7 delims=	" %%A in ("%WORK%\main\members.tsv") do call :layout "%%B" "%%C" "%%E" "%%F" "%%G" || goto fail
-"%CAB%" replace "%MEDIA%\PRECOPY1.CAB" "%WORK%\precopy" --replace layout.inf "%WORK%\main\layout.inf" || goto fail
+rem COMMAND is in the first PRECOPY cabinet of this qualified media.
+for %%F in ("%COMMAND%") do call :layout "command.com" "%%~zF" "0" "0" "1" || goto fail
+"%CAB%" replace "%MEDIA%\PRECOPY1.CAB" "%WORK%\precopy" --replace layout.inf "%WORK%\main\layout.inf" --replace command.com "%COMMAND%" || goto fail
 echo Prepared CAB sets in %WORK%
 exit /b 0
 :fail
 echo Preparation failed. Original media is unchanged; staging is retained for inspection.
 exit /b 4
 :usage
-echo Usage: PREPARE-CABS media-directory new-staging-directory cab.exe mouse.drv ini.exe
+echo Usage: PREPARE-CABS media-directory new-staging-directory cab.exe mouse.drv ini.exe command.com
 exit /b 64
 
 :layout
@@ -42,8 +46,8 @@ for /f "tokens=1 delims=," %%D in ("%VALUE%") do if not "%%D"=="%OLD%" exit /b 1
 set "TAIL=%VALUE:*,=%"
 if "%TAIL%"=="%VALUE%" exit /b 1
 if "%~5"=="0" goto write_layout
-rem The replaced mouse entry in this qualified layout has no subdirectory.
-if /i not "%~1"=="mouse.drv" exit /b 1
+rem Qualified replacement entries have no subdirectory; clear the old checksum.
+if /i not "%~1"=="mouse.drv" if /i not "%~1"=="command.com" exit /b 1
 if not "%TAIL:~0,1%"=="," exit /b 1
 set "SIZECHECK=%TAIL:~1%"
 set "CHECK=%SIZECHECK:*,=%"

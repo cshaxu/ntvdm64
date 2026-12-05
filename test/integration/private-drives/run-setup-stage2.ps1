@@ -45,6 +45,7 @@ try {
  New-Item -ItemType Directory "$patch/TEMP" -Force|Out-Null
  $release="$repo/assets/release"
  $names=@('KRNLEXEC.SYS','SETVER.EXE','compat95.sys','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386','MOUSE.DRV')
+ if($PackageProfile -and !$SourcePackage){$names+=@('lfncmp95.386','LFNCMP95.DLL')}
  if($SourcePackage){
   foreach($name in 'WIN.CMD','ROOT.DOS','FATADD.SYS','FATADD.DLL','INI.EXE','PIF.EXE','DRVCFG.CMD','compat95.sys'){
    if(!(Test-Path "$patch/$name")){throw "First-stage target deployment missing: $name"}
@@ -177,9 +178,7 @@ try {
  Copy-Item "$stage/ntvdm64.ini" $out
  [IO.File]::WriteAllText("$c/MARKER.TXT",'C',[Text.Encoding]::ASCII)
  $env:PATH="$stage/system32;$env:SystemRoot/System32";$env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
- if($PackageProfile){
-  $env:PATH="$patch;$env:PATH"
- }else{
+ if(!$PackageProfile){
   & "$release/PIF.EXE" create "$stage/tests/BOOT95.PIF" --title 'Win95 Setup' --program "C:\WINDOWS\PATCH\$probe" --directory 'C:\WINDOWS' --arguments ' ' --config "$stage/system32/CONFIG.NT" --autoexec "$stage/system32/AUTOEXEC.NT" --close-on-exit --w386-max-xms 65535 --w386-flags 0x1003 --nt31-flags 1
   if($LASTEXITCODE){throw 'PIF generation failed'}
   Copy-Item "$stage/tests/BOOT95.PIF" "$guestRoot/tests/BOOT95.PIF"

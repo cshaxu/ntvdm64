@@ -20,7 +20,7 @@ if /i "%MOUSE_PATH%"=="%PATCH%\MOUSE.DRV" (
 call "%PATCH%\WIN.CMD" --remove || exit /b 5
 rem This package owns no original-file backups. Never restore older backups.
 rem Delete only its named payloads; keep user logo, logs and other PATCH files.
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.sys ioscmp95.386 pdbcmp95.386 KRNLEXEC.SYS SETVER.EXE CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD DRVCFG.CMD compat95.sys MOUSE.DRV MOUSE.REF ROOT.DOS FATADD.SYS FATADD.DLL FATADD.INI) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F"
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.sys ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL KRNLEXEC.SYS SETVER.EXE CONFIG.NT AUTOEXEC.NT WIN.PIF WIN.CMD DRVCFG.CMD compat95.sys MOUSE.DRV MOUSE.REF ROOT.DOS FATADD.SYS FATADD.DLL FATADD.INI) do if exist "%PATCH%\%%F" del /q "%PATCH%\%%F"
 if exist "%PATCH%\TEMP\" rmdir "%PATCH%\TEMP" 2>nul
 rmdir "%PATCH%" 2>nul
 echo External Win95 adapters removed; original core files retained.
