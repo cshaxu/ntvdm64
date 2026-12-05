@@ -79,3 +79,9 @@ No mirror or original guest changes: delta0 points/0 lines. Addons remain in
 assets/release, not O:/WINNT or winnt.zip. See the
 [review](../etc/evidence/t490-s19/review.md) and
 [receipt](../etc/evidence/t490-s19/result.json).
+
+S19 P2 fixes the test runner's disabled-driver control across WIN.CMD profile
+regeneration and synchronizes three source hashes in two provenance records.
+The prior runner fails the actual configuration regression; six final cases
+pass. No product code/binary changes and no Full rerun. The S19 review/receipt
+retain the targeted evidence and explicit no-guest-execution boundary.

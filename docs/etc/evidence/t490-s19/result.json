@@ -721,5 +721,70 @@
     ],
     "matched": 26
   },
-  "status": "verification-complete-ready-for-reviewed-commit"
+  "status": "verification-complete-ready-for-reviewed-commit",
+  "followupP2": {
+    "scope": "Test-only DisabledVxd profile correction and three authored-source provenance hashes",
+    "fullRerun": false,
+    "baseline": "d8eac5606",
+    "productCodeChanged": false,
+    "targeted": {
+      "scope": "Actual runner control block and WIN.CMD --install regeneration, no guest execution",
+      "cases": [
+        {
+          "expectedRefusal": null,
+          "case": "direct",
+          "passed": true
+        },
+        {
+          "expectedRefusal": null,
+          "case": "profile",
+          "passed": true
+        },
+        {
+          "expectedRefusal": null,
+          "case": "multiple",
+          "passed": true
+        },
+        {
+          "expectedRefusal": "Disabled VxD requires exactly one launcher setting",
+          "case": "missing-setting",
+          "passed": true
+        },
+        {
+          "expectedRefusal": "Disabled VxD requires exactly one launcher setting",
+          "case": "duplicate-setting",
+          "passed": true
+        },
+        {
+          "expectedRefusal": "Disabled VxD needs an 8.3 name",
+          "case": "invalid-name",
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    "mirrorDelta": {
+      "lines": 0,
+      "points": 0
+    },
+    "provenance": [
+      {
+        "path": "src/addon/lfncmp95-vdd/lfncmp95.c",
+        "sha256": "6E3D3F7FF8FB68D025D53718292CB5578D5B28D0143EBFB8D16B3ED9F3BED75B",
+        "matched": true
+      },
+      {
+        "path": "src/addon/lfncmp95-vdd/request.h",
+        "sha256": "07E09D80173AA710D112E4C58F9AFAEFDC34CE12542DE2D7F93B2478B2799702",
+        "matched": true
+      },
+      {
+        "path": "src\\addon\\win95-drv\\lfncmp95-386\\lfncmp95.asm",
+        "sha256": "D27A2A4DED8E7638EFE861B35862E5C733173DAF79FD3723EED4F035984BFE2A",
+        "matched": true
+      }
+    ],
+    "productBinariesChanged": false,
+    "regressionBefore": "Old runner failed: Driver re-enabled: LFNCMP95.386"
+  }
 }

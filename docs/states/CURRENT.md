@@ -2,14 +2,14 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T490 S19 shared original DOS/LFN
-file-time repair completed verification. No next S is admitted automatically.
-The [review](../etc/evidence/t490-s19/review.md) and
-[receipt](../etc/evidence/t490-s19/result.json) record original-provider reuse,
-real guest time equality, native/error contracts and final-package Full35/35
-(6 initial plus29 failed/unexecuted retry). Initial lifecycle timeouts remain
-recorded; unchanged-code retries passed, without an asserted cause.
-Reviewed commit/push completes delivery. See [T490 closure](../history/m0-t490-closure.md).
+**No active M/T/S packet.** T490 S19 P2 completes the owner-approved test-control
+and provenance follow-up. The actual runner/launcher configuration regression
+fails on the old runner and passes all six final cases. Three authored-source
+hashes are synchronized. No product binary/source or original guest changed;
+no build, publication or Full rerun. S19 Full35/35 remains the host baseline.
+See the [review](../etc/evidence/t490-s19/review.md),
+[receipt](../etc/evidence/t490-s19/result.json) and
+[T490 closure](../history/m0-t490-closure.md). No next S is admitted automatically.
 
 ## Current Technical Baseline
 

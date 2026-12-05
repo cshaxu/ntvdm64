@@ -214,6 +214,13 @@ try {
   $pattern='(?im)^device\s*=\s*(?:[^\r\n]*[\\/])?'+[regex]::Escape($disabled)+'\s*\r?\n'
   $matches=[regex]::Matches($sys,$pattern)
   if($matches.Count -ne 1){throw 'Disabled VxD control requires exactly one existing entry'}
+  if($PackageProfile){
+   # WIN.CMD regenerates SYSTEM.INI; disable the same entry in its owned copy.
+   $launcher=[IO.File]::ReadAllText("$patch/WIN.CMD",[Text.Encoding]::ASCII)
+   $setting='(?i)\bon='+[regex]::Escape($disabled)+'(?=[;"])'
+   if([regex]::Matches($launcher,$setting).Count -ne 1){throw 'Disabled VxD requires exactly one launcher setting'}
+   [IO.File]::WriteAllText("$patch/WIN.CMD",([regex]::Replace($launcher,$setting,('off='+$disabled))),[Text.Encoding]::ASCII)
+  }
   [IO.File]::WriteAllText("$c/WINDOWS/SYSTEM.INI",([regex]::Replace($sys,$pattern,'')),[Text.Encoding]::GetEncoding(1252))
  }
  if($DisabledVxd.Count){$DisabledVxd|ConvertTo-Json|Set-Content "$out/disabled-vxd.json"}

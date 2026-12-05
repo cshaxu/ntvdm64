@@ -130,3 +130,26 @@ Final26 host publication hashes were rechecked after Full. Addons remain only
 in assets/release; no authored addon/tool is installed into O:/WINNT or the
 original guest archive. S19 completes with governance, reviewed commit and
 push. No next task is admitted automatically.
+
+## P2 remaining-worktree follow-up
+
+Owner approved only the useful DisabledVxd runner correction and current
+authored-source provenance synchronization. Neighbor has no unmerged commits;
+its separate date algorithm, historical probes and diagnostic logging are not
+imported. The runner now updates the owned WIN.CMD setting as well as removing
+the SYSTEM.INI entry, so regeneration cannot undo the negative control. It
+requires exactly one matching launcher setting, accepts case-insensitive names
+and refuses ambiguous/missing controls. Direct mode leaves the launcher alone.
+
+`test/integration/private-drives/verify-disabled-vxd.ps1` executes the actual
+runner control block and real WIN.CMD --install/DRVCFG/INI configuration chain
+in owned fixtures. The prior runner fails with "Driver re-enabled:
+LFNCMP95.386". Final direct/profile/multiple-driver and missing/duplicate/
+invalid-name cases all pass, preserving unrelated drivers. No guest executes;
+this proves configuration semantics, not new guest runtime acceptance.
+Raw outputs: build/t490-s19/p2-before.log and p2-control/result.json.
+
+The VDD source/header and VxD source hashes in the two provenance records now
+match the current S19 source. No product source/binary, original guest or mirror
+changes; delta0 points/0 lines. Targeted tests and governance suffice for this
+test/metadata-only follow-up; prior host Full35/35 is not rerun or relabeled.
