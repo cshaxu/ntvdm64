@@ -1,0 +1,29 @@
+{
+  "functions": [
+    {
+      "signature": "c_sas_overwrite_memory IFN2",
+      "original_equal": true,
+      "sha256_lf": "5a65111ab326f96f2f943bf5340d7b260315410a989dfc83a8abcebc04c25d9b"
+    },
+    {
+      "signature": "c_sas_enable_20_bit_wrapping IFN0",
+      "original_equal": true,
+      "sha256_lf": "1bc8421498fa02e900ff8e50e115a2e40e651ee96cf23c326969cbf770ba7f69"
+    },
+    {
+      "signature": "c_sas_disable_20_bit_wrapping IFN0",
+      "original_equal": true,
+      "sha256_lf": "8bfbe0f82d51123a13d566c5555557bfca76935413f71ba2ffaeafb87c45a688"
+    },
+    {
+      "signature": "c_sas_twenty_bit_wrapping_enabled IFN0",
+      "original_equal": true,
+      "sha256_lf": "892069404f7de2cdecf67439f6d52a7800affa4cbcf3141039b8787ac1daa712"
+    }
+  ],
+  "current_source": "src\\mvdm-host\\softpc.new\\base\\ccpu386\\ccpusas4.c",
+  "original_source": "O:\\repos.external\\winxpscodes\\Source\\XPSP1\\NT\\base\\mvdm\\softpc.new\\base\\ccpu386\\ccpusas4.c",
+  "scope": "Source identity and dispatch review, not runtime integration",
+  "production_delta": 0,
+  "mirror_delta": 0
+}
