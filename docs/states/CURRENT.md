@@ -4,6 +4,8 @@
 
 **Active: M0 T491 S1**. P1 in progress. Win3.1/Win95 performance state and lifetime contracts in an isolated worktree.
 
+Owner objective reset: re-audit all16 T491 checklist items and already committed changes under the [original-first restoration objective](../etc/operations/win31-execution-performance-repair-plan-20261204.md#owner-directed-objective-reset-original-first-restoration). Original contracts govern minimal host adaptation; tests do not justify changing working original code. Spool mirror implementation is not approved; its request is withdrawn. Source/object attribution records direct native thread imports and unchanged original allocation/free; no production spool change is warranted on current evidence. Existing Full continues. The active MTSP phase remains M0 T491 S1.
+
 ## Active Packet
 
 | Field | Record |
@@ -12,7 +14,7 @@
 | Candidate Proposal | [Win3.1 performance](../proposals/proposal-win31-interactive-performance-root-cause-001.md) |
 | Identifier Mode | M0 T491 S1; Ordinary Mode. P1 in progress, not accepted. |
 | Admission And Approval | Owner admits the queued Win3.1 interactive performance package as T491 on 2026-12-04, based on latest main, and directs independent execution. |
-| Objective | Establish owner/mapping lifecycle contracts and implement evidenced zero-mirror minimum repairs before decoupling and algorithm changes. |
+| Objective | Re-audit all 16 checklist items and committed repairs against original semantics, algorithms, structures and interfaces; simplify state/lifetimes, minimize host boundaries, then remove algorithmic waste and complete cumulative acceptance. |
 | Non-goals | No O:/WINNT changes, shared build/publication, speculative lifecycle framework, guest patching or unapproved production mirror increments. |
 | Reference Baseline | main fd2a5fb84c89b0e57193278d37f987cc0ef70e56; independent t491-win31-performance checkout. Main T490 continues separately. |
 | Files And ABI Surface | compat host_context/thread_start/physical_mapping/publication, product session, bounded fixtures and their build selection; existing public mapping ABI preserved; additive synchronous query and reduced existing c_GetPhyAdd bridge admitted under owner direction to reduce mirror diff. |

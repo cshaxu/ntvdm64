@@ -1,0 +1,731 @@
+{
+  "production_applied": false,
+  "production_approval": "request withdrawn; not approved; no production implementation on current attribution evidence",
+  "compile_exit": 0,
+  "scope": "Full actual wspool translation unit with selected WOW32 x86/CCPU/PROD flags; not product link or live spooler failure acceptance",
+  "variants": {
+    "baseline": {
+      "object_bytes": 10350,
+      "warnings": [
+        [
+          "C4005",
+          "'STATUS_WAIT_0': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_SEVERITY_WARNING': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ABANDONED_WAIT_0': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_USER_APC': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_TIMEOUT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_PENDING': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_EXCEPTION_HANDLED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_CONTINUE': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_SEGMENT_NOTIFICATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FATAL_APP_EXIT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_REPLY_LATER': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_TERMINATE_THREAD': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_TERMINATE_PROCESS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_CONTROL_C': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_PRINTEXCEPTION_C': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_RIPEXCEPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_CONTROL_BREAK': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_COMMAND_EXCEPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_PRINTEXCEPTION_WIDE_C': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_GUARD_PAGE_VIOLATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_DATATYPE_MISALIGNMENT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_BREAKPOINT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_SINGLE_STEP': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_LONGJUMP': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_UNWIND_CONSOLIDATE': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_EXCEPTION_NOT_HANDLED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ACCESS_VIOLATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_IN_PAGE_ERROR': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INVALID_HANDLE': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INVALID_PARAMETER': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_NO_MEMORY': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ILLEGAL_INSTRUCTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_NONCONTINUABLE_EXCEPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INVALID_DISPOSITION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ARRAY_BOUNDS_EXCEEDED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_DENORMAL_OPERAND': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_DIVIDE_BY_ZERO': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_INEXACT_RESULT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_INVALID_OPERATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_OVERFLOW': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_STACK_CHECK': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_UNDERFLOW': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INTEGER_DIVIDE_BY_ZERO': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INTEGER_OVERFLOW': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_PRIVILEGED_INSTRUCTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_STACK_OVERFLOW': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_DLL_NOT_FOUND': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ORDINAL_NOT_FOUND': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ENTRYPOINT_NOT_FOUND': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_CONTROL_C_EXIT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_DLL_INIT_FAILED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_CONTROL_STACK_VIOLATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_MULTIPLE_FAULTS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_MULTIPLE_TRAPS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_REG_NAT_CONSUMPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_HEAP_CORRUPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_STACK_BUFFER_OVERRUN': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INVALID_CRUNTIME_PARAMETER': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ASSERTION_FAILURE': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ENCLAVE_VIOLATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INTERRUPTED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_THREAD_NOT_RUNNING': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ALREADY_REGISTERED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_SXS_EARLY_DEACTIVATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_SXS_INVALID_DEACTIVATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'PROCESS_ALL_ACCESS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'MAXIMUM_PROCESSORS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'THREAD_ALL_ACCESS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'JOB_OBJECT_ALL_ACCESS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'JOB_OBJECT_EXTENDED_LIMIT_VALID_FLAGS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'JOB_OBJECT_UILIMIT_ALL': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'JOB_OBJECT_UI_VALID_FLAGS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'REG_LEGAL_OPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'REG_LEGAL_CHANGE_FILTER': macro redefinition"
+        ],
+        [
+          "C4273",
+          "'RtlInitializeSListHead': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlFirstEntrySList': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlInterlockedPopEntrySList': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlInterlockedPushEntrySList': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlInterlockedFlushSList': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlQueryDepthSList': inconsistent dll linkage"
+        ],
+        [
+          "C4005",
+          "'ASSERT': macro redefinition"
+        ],
+        [
+          "C4273",
+          "'RtlCaptureContext': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlCaptureStackBackTrace': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlPcToFileHeader': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlCompareMemory': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'VerSetConditionMask': inconsistent dll linkage"
+        ],
+        [
+          "C4028",
+          "formal parameter 1 different from declaration"
+        ],
+        [
+          "C4005",
+          "'FASTCALL': macro redefinition"
+        ],
+        [
+          "C4996",
+          "'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details."
+        ]
+      ]
+    },
+    "candidate": {
+      "object_bytes": 10377,
+      "warnings": [
+        [
+          "C4005",
+          "'STATUS_WAIT_0': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_SEVERITY_WARNING': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ABANDONED_WAIT_0': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_USER_APC': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_TIMEOUT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_PENDING': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_EXCEPTION_HANDLED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_CONTINUE': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_SEGMENT_NOTIFICATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FATAL_APP_EXIT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_REPLY_LATER': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_TERMINATE_THREAD': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_TERMINATE_PROCESS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_CONTROL_C': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_PRINTEXCEPTION_C': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_RIPEXCEPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_CONTROL_BREAK': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_COMMAND_EXCEPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_PRINTEXCEPTION_WIDE_C': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_GUARD_PAGE_VIOLATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_DATATYPE_MISALIGNMENT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_BREAKPOINT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_SINGLE_STEP': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_LONGJUMP': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_UNWIND_CONSOLIDATE': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'DBG_EXCEPTION_NOT_HANDLED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ACCESS_VIOLATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_IN_PAGE_ERROR': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INVALID_HANDLE': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INVALID_PARAMETER': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_NO_MEMORY': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ILLEGAL_INSTRUCTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_NONCONTINUABLE_EXCEPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INVALID_DISPOSITION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ARRAY_BOUNDS_EXCEEDED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_DENORMAL_OPERAND': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_DIVIDE_BY_ZERO': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_INEXACT_RESULT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_INVALID_OPERATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_OVERFLOW': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_STACK_CHECK': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_UNDERFLOW': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INTEGER_DIVIDE_BY_ZERO': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INTEGER_OVERFLOW': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_PRIVILEGED_INSTRUCTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_STACK_OVERFLOW': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_DLL_NOT_FOUND': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ORDINAL_NOT_FOUND': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ENTRYPOINT_NOT_FOUND': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_CONTROL_C_EXIT': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_DLL_INIT_FAILED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_CONTROL_STACK_VIOLATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_MULTIPLE_FAULTS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_FLOAT_MULTIPLE_TRAPS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_REG_NAT_CONSUMPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_HEAP_CORRUPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_STACK_BUFFER_OVERRUN': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INVALID_CRUNTIME_PARAMETER': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ASSERTION_FAILURE': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ENCLAVE_VIOLATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_INTERRUPTED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_THREAD_NOT_RUNNING': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_ALREADY_REGISTERED': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_SXS_EARLY_DEACTIVATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'STATUS_SXS_INVALID_DEACTIVATION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'PROCESS_ALL_ACCESS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'MAXIMUM_PROCESSORS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'THREAD_ALL_ACCESS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'JOB_OBJECT_ALL_ACCESS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'JOB_OBJECT_EXTENDED_LIMIT_VALID_FLAGS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'JOB_OBJECT_UILIMIT_ALL': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'JOB_OBJECT_UI_VALID_FLAGS': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'REG_LEGAL_OPTION': macro redefinition"
+        ],
+        [
+          "C4005",
+          "'REG_LEGAL_CHANGE_FILTER': macro redefinition"
+        ],
+        [
+          "C4273",
+          "'RtlInitializeSListHead': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlFirstEntrySList': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlInterlockedPopEntrySList': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlInterlockedPushEntrySList': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlInterlockedFlushSList': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlQueryDepthSList': inconsistent dll linkage"
+        ],
+        [
+          "C4005",
+          "'ASSERT': macro redefinition"
+        ],
+        [
+          "C4273",
+          "'RtlCaptureContext': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlCaptureStackBackTrace': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlPcToFileHeader': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'RtlCompareMemory': inconsistent dll linkage"
+        ],
+        [
+          "C4273",
+          "'VerSetConditionMask': inconsistent dll linkage"
+        ],
+        [
+          "C4028",
+          "formal parameter 1 different from declaration"
+        ],
+        [
+          "C4005",
+          "'FASTCALL': macro redefinition"
+        ],
+        [
+          "C4996",
+          "'strcpy': This function or variable may be unsafe. Consider using strcpy_s instead. To disable deprecation, use _CRT_SECURE_NO_WARNINGS. See online help for details."
+        ]
+      ]
+    }
+  },
+  "same_warning_signatures": true
+}
