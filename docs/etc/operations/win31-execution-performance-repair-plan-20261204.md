@@ -29,7 +29,7 @@
 | S-01 | 固定输入及合同基础已实施 | 独立构建、原版/源码身份及诊断口径已记录；当前累计双包已核验。V-01 的完整显示终点仍须补齐，不能用客户端空 invalid region 替代。 |
 | S-02 | 适配入口合同通过；剩余退休路径仍开放 | event retained join、suspended/count 边界和原始线程盘点已有证据；通用 reservation 不实施。初始化后去重复校验已实施，64组合及真实 owner/session 集成验收通过，完整产品构建通过；新包完整 Full35/35 已通过；性能终点验收仍未完成。原版 spool/redirector 等退休风险仍按真实可达性和镜像审批单独处理。 |
 | S-03 | 映射合同通过；释放/维护优化已提交 | 初始化分配/注册失败、幂等释放、alias-only、owner重用及源 remap 合同通过；线性 alias 退休和维护去重已提交。未据此声称任意并发映射修改安全；nt_mem/sim32 原版复位未擅改。 |
-| S-04 | 缺合同测试；生产需审批 | snapshot→producer→quick arm、IF、RESET、HALT 和回调重新置位。确认缺陷及实际 acquire 代码生成后提交 c_main 逐点补丁。 |
+| S-04 | 事件及 quick-arm 合同已有证据；真实影响未定 | notification/consumer、HALT/RESET、回调重新置位及 snapshot→producer→quick arm 的受控源码交错已验证；事件位未丢，实际触发率和退出 quick 的延迟界仍未证明。保留现有生产状态；不把空取局部收益当作状态修复，镜像修改仍需逐点审批。 |
 | S-05 | 入口及 tick 合同已通过；实际重入未证明 | 原函数投影覆盖失效回调、布局依赖和 pending/debounce/apply/flush；注入只证明 clear-after-apply，不能冒充真实生产重入。保留既有状态；generation 仅在真实可达丢请求后申请，生产镜像仍需审批。 |
 | S-06 | 生命周期证据保留；H1–H4 已拒绝 | retained handle、未 resume、重复 stop、APC/失败和尾部 unbind；H1–H4 心跳候选已被用户明确拒绝，不应用、不再次请求该候选审批；未证明真实资源过早释放，不阻塞独立性能工作。 |
 | D-01 | 已提交1407b9b39 | B owner 私有 mapping state，公共 translate/resolve ABI 不变；owner查找O(R)→O(1)。对应合同、空间净值和重复实测见 owner-mapping；累计客体验收归V-01。 |
@@ -90,3 +90,5 @@
 执行审查：[标量与显示应用的具体准入边界](../evidence/t491-s1/scalar-display-review.md)。A-03 的解析按 translate/resolve 对计数；A-05 必须覆盖失效时已替换的回调恢复，尺寸相同不是充分条件。
 
 执行证据入口：[映射所有权](../evidence/t491-s1/owner-mapping.md)、[普通地址快路](../evidence/t491-s1/normal-resolve.md)、[线程合同及初始化校验候选](../evidence/t491-s1/thread-admission-review.md)、[累计交付](../evidence/t491-s1/cumulative-delivery.md)、[操作计时与宿主绘制终点](../evidence/t491-s1/operation-measurements.md)。本表是现有任务的执行裁决，不新增另一套任务编号或缩小T491目标。
+
+V-01 更新：[Win31 完整绘制五对](../evidence/t491-s1/win31-complete-paint.md)有混合收益；[Win95 十次收口](../evidence/t491-s1/win95-complete-paint.md)仅3次全部终点匹配，打开/菜单有效配对均偏慢。保留所有失败终点；缺失原因、累计回归信号和无插桩对照仍开放，Full通过不等于性能验收通过。

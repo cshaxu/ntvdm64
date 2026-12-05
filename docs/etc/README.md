@@ -1,4 +1,5 @@
 # Supporting Material
+[T491 Win95 complete paint](evidence/t491-s1/win95-complete-paint.md) retains all ten samples, missing endpoints and the adverse open/menu direction.
 [T491 Win31 complete paint](evidence/t491-s1/win31-complete-paint.md) records five alternating pairs, reviewed content endpoints and the mixed timing result.
 [T491 spool retirement contract](evidence/t491-s1/spool-retirement-contract.md) records the inherited lifetime counterexample and unapplied mirror candidate.
 
