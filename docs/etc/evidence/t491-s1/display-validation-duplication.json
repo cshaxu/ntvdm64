@@ -1,0 +1,42 @@
+{
+  "status": "source_confirmed_candidate_not_applied",
+  "chain": [
+    "frontend_video_begin checks256 palette entries",
+    "frontend_window_decode_frame expands WH indices into RGB",
+    "decoder calls kvm_window_frame_validate scanning WH RGB values",
+    "frontend_window_present calls kvm_window_frame_commit, which scans WH RGB values again before publication"
+  ],
+  "per_640x480_frame": {
+    "palette_checks": 256,
+    "palette_lookups": 307200,
+    "rgb_output_bytes": 1228800,
+    "rgb_high_byte_checks_current": 614400,
+    "proposed_adapter_only_removal": 307200,
+    "remaining_library_commit_checks": 307200
+  },
+  "candidate": "Remove only redundant post-decode graphics validation in adapter; retain text behavior and generic library commit validation. No library trusted-path API or cache.",
+  "correctness_checks_required": [
+    "Verify sole production caller always commits under io_lock without mutable external alias",
+    "Reject malformed dimensions/stride/depth before conversion",
+    "Keep receiver palette rejection and generic commit invalid-RGB rejection",
+    "Check direct decoder tests and define decoder output contract explicitly",
+    "Repeat complete decode-plus-commit timing and compare bytes at both1bpp and8bpp"
+  ],
+  "complexity": {
+    "time": "O(WH) remains; pixel validation scans2 ->1",
+    "persistent_space_delta": 0,
+    "mirror_diff_delta": 0
+  },
+  "limitations": [
+    "No implementation or measured gain yet",
+    "Removal of both scans is not authorized by this analysis",
+    "Static counts exclude renderer and OS costs"
+  ],
+  "source_hashes": {
+    "src/compat/console_video_buffer.c": "4166abe7144311d5a64f764b3cc2769daedb08f3c5d7230d5eb2774fc59c1724",
+    "src/ntcon-exe/window_frame.c": "22b5776b2ade7e7f2552a86826ec6659ad95f8c2ad471111f24d6fca8ba33ad0",
+    "src/ntcon-exe/frontend_session.c": "afe16f9401e6879b495da05b06ba5f6063f923f29c8ec1721a0a194f683bc87c",
+    "src/ntcon-exe/window_controller.c": "802245803e79a60ef58fdff05a540d2628847b4325be75f5343a2ec8c35f1835",
+    "src/lib-nxvm/lib/kvm-window/frame_interface.h": "52516f8ad8d4b301c0855c3c1a94184c685c9ea4295b597aa8e951567cb4d4e0"
+  }
+}
