@@ -2,12 +2,12 @@
 
 ## Current Work
 
-**No active M/T/S packet.** M0 T490 S1–S14 is closed after owner-requested final audit
+**No active M/T/S packet.** M0 T490 S1–S15 is closed after owner-requested final audit
 and big five-step delivery. Cached build and dual publication passed; all35
 Full gates have passing final-package evidence, with the failed MIDI attempts
 retained. [T490 closure](../history/m0-t490-closure.md) and
 [final receipt](../etc/evidence/t490-s14/result.json) record the exact limits.
-No next T is admitted. Unrelated Win31 performance documents are preserved.
+The owner-directed S15 follow-up fixes explicit host-directory PATCH deployment; targeted script/profile tests pass, O:/pwin95 and O:/drived/WINDOWS/PATCH are updated. [S15 receipt](../etc/evidence/t490-s15/result.json). Host binaries are unchanged; no Full repeat. No next T is admitted. Unrelated performance documents are preserved.
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,

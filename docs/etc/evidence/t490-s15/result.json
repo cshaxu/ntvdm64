@@ -1,0 +1,36 @@
+{
+  "profile": {
+    "stage": "O:\\tmp\\s8-4edd18ed",
+    "scope": "Real PIF generation using automatic host media path; default and explicit /IS, invalid-option refusal; no guest execution",
+    "passed": true
+  },
+  "archiveSha256": "86BDFED306A17D9DAF0E589B2F9B40BA39AD8FCBA7CE63943B0772FB3B706626",
+  "scriptSha256": "B87405F824E7A87CC482D6D99456D612D1BAC77396DF82AAAACD3D588C8727DF",
+  "workflow": {
+    "scope": "Actual CMD/PIF/INI configuration with mocked original launcher return233 and explicit host-directory input; no guest installation",
+    "cases": [
+      "empty-target",
+      "missing-target",
+      "incomplete-target",
+      "complete-host-target"
+    ],
+    "stage": "O:\\tmp\\s8-f9b504a3",
+    "passed": true
+  },
+  "fullRun": false,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "rawEvidence": "build/t490-s15",
+  "deployment": {
+    "payloadFiles": 12,
+    "originalGuestModified": false,
+    "mediaScriptMatches": true,
+    "zipFiles": 24,
+    "wininitUnchanged": true,
+    "installed": "O:/drived/WINDOWS/PATCH"
+  },
+  "task": "T490 S15 P1",
+  "hostSourcesChanged": false
+}

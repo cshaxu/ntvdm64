@@ -3233,3 +3233,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T490 S13 CPU40 video dispatch repair](evidence/t490-s13/README.md).
 
 - [T490 final audit and delivery](evidence/t490-s14/README.md).
+
+- [T490 S15 explicit host installation target](evidence/t490-s15/README.md).

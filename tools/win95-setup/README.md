@@ -1,6 +1,6 @@
 # Windows 95 setup preparation
 
-The CAB.EXE workflow completed original first-stage copying, automatic target
+The CAB.EXE workflow completed original first-stage copying, user-selected target
 PATCH deployment, second-stage Explorer entry and ordinary relaunch using the
 supplied Chinese upgrade media in isolated directories. This version requires
 the S9 runtime filesystem exports.
@@ -18,7 +18,10 @@ Acceptance is indexed under docs/etc/evidence/t490-s9 in the repo.
 3. Run the media's `PATCH\SETUP.CMD` without arguments. It finds the media in
    its parent directory and skips ScanDisk. `--skip-scandisk` remains accepted
    for existing callers but is no longer necessary.
-   Complete original Setup's first stage.
+   Complete original Setup's first stage. After Setup returns, enter the Windows
+   installation directory as a host path, for example O:\drived\WINDOWS.
+   SETUP.CMD validates it and deploys PATCH inside that directory; do not enter
+   the guest D:\WINDOWS path or the PATCH subdirectory itself.
 4. Run the installed Windows directory's `PATCH\WIN.CMD` for the second stage
    and later ordinary launches. There is no FINISH.CMD step.
 
@@ -59,15 +62,13 @@ step. Generated CONFIG/AUTOEXEC/PIF files and logs live in the existing TEMP
 directory. SETUP loads FATADD and launches original FORCEDOS with `run16 --wait`.
 The optional `--prepare-only` generates the profile without execution.
 
-Before launch it records hashes of existing Setup logs on host volumes.
-After the launcher returns it requires a changed log with FileCopy=Passed,
-RootFilesRenamed=OK and Restart=Passed, the matching source path and an
-unambiguous InstallDir. The launcher code is diagnostic: original Setup can
-disconnect it during restart. Required WININIT inputs must exist in the target.
-The same SETUP.CMD configures the installed directory's PATCH, including the
-FATADD pair, using that directory directly. A launcher exit code
-alone, unchanged old log, failed copying or wrong source cannot select a target.
-
+After the launcher returns, SETUP.CMD asks for the installed Windows directory
+on the host, just like win31-setup. The launcher code remains diagnostic:
+original Setup may disconnect it during restart. The explicit target must
+contain WININIT.EXE, WININIT.INI, WIN.COM and SYSTEM.INI before deployment.
+An empty or incomplete target is rejected. The same configuration routine
+writes PATCH there, including the FATADD pair. No host-volume log scan,
+guest drive translation, InstallDir inference or Run16 query is used.
 Installed WIN.CMD runs original WININIT.EXE when WININIT.INI exists, then starts
 WIN.COM. It does not need a setup-specific option. COMPAT95 supplies the
 bounded DOS-version compatibility; SETVER and INIT95 are not required.

@@ -15,7 +15,7 @@ if /i "%~1"=="--prepare-only" (set "PREPARE_ONLY=1"& shift& goto options)
 echo Unknown Setup option: %1
 exit /b 64
 :options_done
-for %%F in (PIF.EXE INI.EXE HASH.EXE WIN.CMD DRVCFG.CMD FATADD.SYS FATADD.DLL) do if not exist "%PATCH%%%F" (echo Missing setup payload: %%F& exit /b 2)
+for %%F in (PIF.EXE INI.EXE WIN.CMD DRVCFG.CMD FATADD.SYS FATADD.DLL) do if not exist "%PATCH%%%F" (echo Missing setup payload: %%F& exit /b 2)
 if not exist "%MEDIA%\SETUP.EXE" exit /b 2
 set "RUN16="
 for /f "delims=" %%I in ('where run16.exe 2^>nul') do if not defined RUN16 set "RUN16=%%I"
@@ -46,59 +46,21 @@ if defined PREPARE_ONLY exit /b 0
 set "PATH=%PATCH%;%PATH%"
 set "TEMP=%PATCH%TEMP"
 set "TMP=%TEMP%"
-rem Capture existing logs so a canceled run cannot select an unchanged old install.
-set "LETTERS=A B C D E F G H I J K L M N O P Q R S T U V W X Y Z"
-for %%D in (%LETTERS%) do call :snapshot %%D || exit /b 3
 pushd "%MEDIA%" || exit /b 3
 "%RUN16%" --wait "%RUNTIME%FORCEDOS.EXE" "%PATCH%TEMP\SETUP.PIF"
 set "RESULT=%errorlevel%"
 popd
 echo Setup launcher returned %RESULT%. This alone does not establish completed file copying.
 rem Original Setup's restart can disconnect the launcher; its code is diagnostic.
-set "INSTALLED="
-for %%D in (%LETTERS%) do call :candidate %%D || exit /b 3
-if not defined INSTALLED (echo No fresh completed installation was identified.& exit /b 3)
-set "TARGET=%INSTALLED%"
+set "TARGET="
+set /p "TARGET=Installed Windows 95 directory on the host (for example O:\drived\WINDOWS): "
+if not defined TARGET (echo No installation directory supplied. No PATCH was generated.& exit /b 3)
+for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 for %%F in (WININIT.EXE WININIT.INI) do if not exist "%TARGET%\%%F" (echo Incomplete first-stage installation: missing %%F.& exit /b 3)
 call :configure_installed "%TARGET%" "%PATCH%." "%PATCH%DRVCFG.CMD" || exit /b 4
 for %%F in (FATADD.SYS FATADD.DLL) do copy /b /y "%PATCH%%%F" "%TARGET%\PATCH\%%F" >nul || exit /b 4
 echo First-stage files and installed PATCH are ready.
 echo Run "%TARGET%\PATCH\WIN.CMD" to continue Windows Setup.
-exit /b 0
-
-:volume
-set "VOLUME="
-if exist "%~1:\" set "VOLUME=%~1:"
-exit /b 0
-
-:snapshot
-call :volume %1
-if not defined VOLUME exit /b 0
->"%TEMP%\setup-before-%1.txt" echo absent
-if exist "%VOLUME%\SETUPLOG.TXT" "%PATCH%HASH.EXE" "%VOLUME%\SETUPLOG.TXT" >"%TEMP%\setup-before-%1.txt" || exit /b 1
-exit /b 0
-
-:candidate
-call :volume %1
-if not defined VOLUME exit /b 0
-if not exist "%VOLUME%\SETUPLOG.TXT" exit /b 0
-"%PATCH%HASH.EXE" "%VOLUME%\SETUPLOG.TXT" >"%TEMP%\setup-after-%1.txt" || exit /b 1
-fc /b "%TEMP%\setup-before-%1.txt" "%TEMP%\setup-after-%1.txt" >nul
-if not errorlevel 1 exit /b 0
-for %%M in ("FileCopy=Passed" "RootFilesRenamed=OK" "Restart=Passed") do "%SystemRoot%\System32\findstr.exe" /x /c:"%%~M" "%VOLUME%\SETUPLOG.TXT" >nul || exit /b 0
-set "SOURCE_MATCH="
-for /f "tokens=1,* delims==" %%K in ('call "%SystemRoot%\System32\findstr.exe" /b /c:"FilePath=" "%VOLUME%\SETUPLOG.TXT"') do if /i "%%L"=="%DOSMEDIA%\" set "SOURCE_MATCH=1"
-if not defined SOURCE_MATCH exit /b 0
-set "FOUND="
-for /f "tokens=2 delims==," %%I in ('call "%SystemRoot%\System32\findstr.exe" /b /c:"InstallDir=" "%VOLUME%\SETUPLOG.TXT"') do (
-  if defined FOUND (echo Ambiguous installation directory in Setup log.& exit /b 1)
-  set "FOUND=%%I"
-)
-if not defined FOUND exit /b 1
-if not "%FOUND:~1,2%"==":\" exit /b 1
-if not "%FOUND: =%"=="%FOUND%" exit /b 1
-if defined INSTALLED if /i not "%INSTALLED%"=="%FOUND%" (echo Multiple completed installations found.& exit /b 1)
-set "INSTALLED=%FOUND%"
 exit /b 0
 
 :install_existing

@@ -32,3 +32,6 @@ queued capability. S12 skips ScanDisk; it does not claim an internal ScanDisk
 repair. Unrelated performance documents are preserved outside this closure.
 Final documentation governance, reviewed commit and push complete delivery;
 no next task is admitted automatically.
+## S15 owner-directed follow-up
+
+The mapped-D installation exposed a gap in the old automatic host-volume scan. [S15](../etc/evidence/t490-s15/README.md) replaces it with the explicit host installation directory prompt requested by the owner, matching Win31 Setup. Final script/profile checks and package/deployment hashes pass; the owner's installed PATCH is repaired without repeating installation. Tools-only delivery leaves host Full35/35 and mirror totals unchanged. Earlier S14 closure did not establish this mapped installation workflow.
