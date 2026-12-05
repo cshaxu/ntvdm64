@@ -68,6 +68,8 @@ DWORD frontend_window_decode_frame(const frontend_video *video,kvm_window_frame_
         if(stride!=d->stride || stride*d->height!=d->bytes)return ERROR_INVALID_DATA;
         status=kvm_window_frame_prepare_graphics(storage,d->width,d->height,d->width);
         if(status!=LIB_STATUS_OK)return status==LIB_STATUS_NO_MEMORY ? ERROR_NOT_ENOUGH_MEMORY : ERROR_INVALID_DATA;
+        for(x=0;x<256;++x)
+            if(d->palette[x]&0xff000000u)return ERROR_INVALID_DATA;
         /* Wire: top-down, DWORD-padded palette indices. Library: RGB pixels. */
         for(y=0;y<d->height;++y) {
             const BYTE *source=video->pixels+(SIZE_T)y*d->stride;
@@ -77,5 +79,6 @@ DWORD frontend_window_decode_frame(const frontend_video *video,kvm_window_frame_
         }
     }
     storage->frame.sequence=video->published_serial;
+    if(d->kind==CONSOLE_VIDEO_DIB)return ERROR_SUCCESS;
     return kvm_window_frame_validate(&storage->frame)==LIB_STATUS_OK ? ERROR_SUCCESS : ERROR_INVALID_DATA;
 }
