@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "role": "project-owned independently authored experimental Win95 LFN bridge",
+  "externalSourceImported": false,
+  "runtimeExternalSourceImported": false,
+  "redistributableSources": [
+    {
+      "path": "lfncmp95.asm",
+      "sha256": "14B50471D5E2D8F8212286F45300DB8DBD1E7B71C2B47AF2E2E263DDE77FC1CD"
+    }
+  ]
+}

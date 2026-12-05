@@ -1,0 +1,578 @@
+{
+  "schema": 1,
+  "task": "M0 T490 S17",
+  "baseline": "2b178e5fe0bbd0a310cbcaf5700a492c4e471897",
+  "scope": "atomic addon LFN core only",
+  "publishedInputs": [
+    {
+      "Algorithm": "SHA256",
+      "Hash": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+      "Path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\compat95.sys"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "59C93FB9E1A0C6ED2177123B2B03A7A5DE44E510E97CA987468C3B4E7D134F6E",
+      "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\win95-lfncmp95\\LFNTEST.EXE"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "58399CF26A38B87182328959C7555C017B753186C1489B6E9CECCD52E8633C96",
+      "Path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\lfncmp95.386"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "B65F0DDEE4AC8BACFBD5C1C3DF0F9E9AD209447E0A2BB69D0D1DC5AB4748A76E",
+      "Path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\LFNCMP95.DLL"
+    }
+  ],
+  "runtimeComponents": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "284134D142EC6DD0659745C3FC1BCC782C9179FF265B89A3DF3F65A08A3C1743",
+      "Machine": 332,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "575209F02ABF6DB9F3CECC059213F90B730A7533B649986B8D71CEEDEF5448C2"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "8A5C86BEDF38438C87E231B6E1894E44715D80D5082AD3B2CBA0FDDE0C919D7A",
+      "Machine": 332,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "F702F9FDECE6F9D9EC4871EE14BF62CC120D3EA111DF31E8146C8D9036A52B74"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "81AEE70BEC731E55696DD648ADA6AA9C50C8B426F5F8EA7032E5E7BC03A08BCB",
+      "Machine": 332,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "D97244F5E1D7605F32A46BCE5295D8BB1BE1C64B1049834D4C69531C4081EFCE"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "BDD36F5C1033F85BEB6D99E92A3AD29FCC662DD538D647FA6A63C74AA99B2B39",
+      "Machine": 34404,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "4747B134D583F1EA39AB358AD0271272B208ED66F185996A3E3C0DA0A8D35FE5"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "54B24A1B6A48A07202F7FDEEC0A3A186C5E016FF607B705F38F4CF2E55E7BF34",
+      "Machine": 34404,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "A2F4FAA6AFB291A9D6960F8D9F5E5CF4A32D0C3B44E264F63247066112A99973"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "298EDAEDB22104928A4CDC66C190AD39CDAE00E8F8ECB5FD0E6408CE0BF864E2",
+      "Machine": 34404,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "A413301CF0CBBBB5BB37FDB1BB2D71847EB84E7E0CE170FE64D4FA23D88F37F4"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "93870F38ED2DF98491A73A4928C32E193794DBA3DA11D39F63714564EAF5AFFA",
+      "Machine": 332,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "A5F19DE38FA54A84D3971A12EF922970C42B89B718544DA6391EAB33C6E935B6"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "9F00953A0A44096206588DFF27BC36E1F6042F6BD4514B44DFBDAD30CE726DBB",
+      "Machine": 34404,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "D604F38BD3CC03C7B23C28C5BACF93B78C4123140F5F69857CA5167D0B6590CB"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "FDF4CABF1E44B6A329D824EA49EAFB8B24F89F1F18FFF29632E78BCEF9583A95",
+      "Machine": 34404,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "84EE819A2B89CAB7EC87E2B51334C45269D8DEC5F4B6C9B28EA231C5CD2728D2",
+      "Machine": 332,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "F487318A8A8E96C1B022DD8D19EAB870D9ABD1165758CCCBE3C269EFB48C89F5"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "C21CA9B203C007265015E726770A728BC47C395BC4F72D7AB97A4A457BBD034F",
+      "Machine": 332,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "0FF153FAFEA66C592ED6BB2721C1EAE6E148CB9E281998C717C2D1FB526A6843"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "4E8A4A54C9C7AEF008BD85B5098948364B8ED3AF030CE6A6D903C0F05FA1C2AA",
+      "Machine": 332,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "32514CBB46BC6C7FB00473AE4DF3761422FC79D89E80AA1540E78E68A80A2002"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "C7CB96892A09A1783EEA1D252C92FBE0B6200911C28C5DDDB8A9B8CF73BA1D2E",
+      "Machine": 34404,
+      "PackageId": "5AA691F6-3DAD-4933-8FD9-12EFF0BAEB83",
+      "InputSha256": "35D7FCB6D8F36387E08AE9B425EA073E941985614E111CB9A205A3CE5A4581EA"
+    }
+  ],
+  "checks": {
+    "files": {
+      "reportBytes": 7204,
+      "reportSha256": "2d6a550ce99be3242698031fcb2122971bf784834716119ebf1c1ddb9275a23e",
+      "guestACP": 936,
+      "guestOEM": 936,
+      "charsetFixtureApplicable": true,
+      "cases": [
+        {
+          "opened": 1,
+          "error": 0,
+          "wrote": 1,
+          "writeCount": 8,
+          "seek": 0,
+          "read": 1,
+          "readCount": 8,
+          "matched": 1,
+          "closed": 1,
+          "duplicateClose": 0,
+          "duplicateError": 6,
+          "reopened": 1,
+          "expectedName": "LFNSHORT.TMP",
+          "exactNameExists": true,
+          "actualBytesMatch": true,
+          "apiPassed": true,
+          "passed": true
+        },
+        {
+          "opened": 1,
+          "error": 0,
+          "wrote": 1,
+          "writeCount": 8,
+          "seek": 0,
+          "read": 1,
+          "readCount": 8,
+          "matched": 1,
+          "closed": 1,
+          "duplicateClose": 0,
+          "duplicateError": 6,
+          "reopened": 1,
+          "expectedName": "Long file name.tmp",
+          "exactNameExists": true,
+          "actualBytesMatch": true,
+          "apiPassed": true,
+          "passed": true
+        },
+        {
+          "opened": 1,
+          "error": 0,
+          "wrote": 1,
+          "writeCount": 8,
+          "seek": 0,
+          "read": 1,
+          "readCount": 8,
+          "matched": 1,
+          "closed": 1,
+          "duplicateClose": 0,
+          "duplicateError": 6,
+          "reopened": 1,
+          "expectedName": " LEAD.TMP",
+          "exactNameExists": true,
+          "actualBytesMatch": true,
+          "apiPassed": true,
+          "passed": true
+        },
+        {
+          "opened": 1,
+          "error": 0,
+          "wrote": 1,
+          "writeCount": 8,
+          "seek": 0,
+          "read": 1,
+          "readCount": 8,
+          "matched": 1,
+          "closed": 1,
+          "duplicateClose": 0,
+          "duplicateError": 6,
+          "reopened": 1,
+          "expectedName": "中文 long.tmp",
+          "exactNameExists": true,
+          "actualBytesMatch": true,
+          "apiPassed": true,
+          "passed": true
+        },
+        {
+          "opened": 0,
+          "error": 3,
+          "wrote": 0,
+          "writeCount": 0,
+          "seek": 0,
+          "read": 0,
+          "readCount": 0,
+          "matched": 0,
+          "closed": 0,
+          "duplicateClose": 0,
+          "duplicateError": 0,
+          "reopened": 0,
+          "passed": true
+        },
+        {
+          "opened": 0,
+          "error": 2,
+          "wrote": 0,
+          "writeCount": 0,
+          "seek": 0,
+          "read": 0,
+          "readCount": 0,
+          "matched": 0,
+          "closed": 0,
+          "duplicateClose": 0,
+          "duplicateError": 0,
+          "reopened": 0,
+          "passed": true
+        },
+        {
+          "opened": 1,
+          "error": 0,
+          "wrote": 1,
+          "writeCount": 8,
+          "seek": 0,
+          "read": 1,
+          "readCount": 8,
+          "matched": 1,
+          "closed": 1,
+          "duplicateClose": 0,
+          "duplicateError": 6,
+          "reopened": 1,
+          "expectedName": "Euro .tmp",
+          "exactNameExists": true,
+          "actualBytesMatch": true,
+          "apiPassed": true,
+          "passed": true
+        }
+      ],
+      "bounds": [
+        4294967295,
+        4294967295,
+        4294967295,
+        4294967295
+      ],
+      "boundsPassed": false,
+      "originalGuestNls": [
+        2,
+        20013,
+        25991,
+        1,
+        128,
+        0,
+        1,
+        128
+      ],
+      "originalGuestNlsConfirmed": true,
+      "protectionUnchanged": true,
+      "ordinaryBuild": true,
+      "fileCasesPassed": true,
+      "allPassed": true
+    },
+    "directory": {
+      "rows": [
+        1,
+        0,
+        1,
+        1,
+        1,
+        0,
+        1,
+        0,
+        1,
+        1,
+        1,
+        16,
+        1,
+        18,
+        0,
+        145,
+        1,
+        1,
+        11,
+        1,
+        1,
+        0,
+        22,
+        1,
+        1,
+        0,
+        1,
+        0,
+        0,
+        1179652,
+        3,
+        1
+      ],
+      "checks": {
+        "0": true,
+        "1": true,
+        "2": true,
+        "3": true,
+        "4": true,
+        "5": true,
+        "6": true,
+        "7": true,
+        "8": true,
+        "9": true,
+        "10": true,
+        "11": true,
+        "12": true,
+        "13": true,
+        "14": true,
+        "15": true,
+        "16": true,
+        "17": true,
+        "19": true,
+        "20": true,
+        "21": true,
+        "23": true,
+        "24": true,
+        "25": true,
+        "26": true,
+        "27": true,
+        "28": true,
+        "30": true,
+        "31": true,
+        "shortPathLength": true,
+        "currentDirectoryLength": true,
+        "enumerationEnd": true,
+        "enumerationCount": true,
+        "exactDirectoryName": true,
+        "exactChildren": true,
+        "payload": true,
+        "shortAliasPayload": true,
+        "intermediateAbsent": true
+      },
+      "passed": true
+    },
+    "path": {
+      "previousDirectoryLength": 3,
+      "setDirectory": 1,
+      "cases": [
+        {
+          "name": "Relative long.tmp",
+          "fields": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "exactName": true,
+          "bytesMatch": true,
+          "passed": true
+        },
+        {
+          "name": "Drive relative.tmp",
+          "fields": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "exactName": true,
+          "bytesMatch": true,
+          "passed": true
+        },
+        {
+          "name": "Root relative.tmp",
+          "fields": [
+            1,
+            0,
+            1,
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "exactName": true,
+          "bytesMatch": true,
+          "passed": true
+        }
+      ],
+      "passed": true
+    },
+    "lifetime": {
+      "cases": [
+        {
+          "mode": "normal exit",
+          "fields": [
+            1,
+            0,
+            32,
+            1,
+            0,
+            36,
+            1,
+            1,
+            1,
+            1
+          ],
+          "passed": true
+        },
+        {
+          "mode": "terminated",
+          "fields": [
+            1,
+            0,
+            32,
+            1,
+            0,
+            99,
+            1,
+            1,
+            1,
+            1
+          ],
+          "passed": true
+        }
+      ],
+      "exactName": true,
+      "bytesMatch": true,
+      "passed": true
+    },
+    "mapping": {
+      "values": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "passed": true,
+      "c": "C",
+      "d": "D"
+    }
+  },
+  "negativeLoads": [
+    {
+      "case": "missing",
+      "reportSha256": "4C53A100E6F113212CE049E90AC650CDCC47DBE3707511C22F87C89221E647DF",
+      "header": [
+        827213388,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "guestWitnessRan": true,
+      "ready": false,
+      "cleanup": {
+        "scopeStopped": true,
+        "completionNotInferred": true,
+        "stageRemoved": true
+      }
+    },
+    {
+      "case": "missing-init",
+      "reportSha256": "4C53A100E6F113212CE049E90AC650CDCC47DBE3707511C22F87C89221E647DF",
+      "header": [
+        827213388,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "guestWitnessRan": true,
+      "ready": false,
+      "cleanup": {
+        "stageRemoved": true,
+        "completionNotInferred": true,
+        "scopeStopped": true
+      }
+    },
+    {
+      "case": "init-failed",
+      "reportSha256": "4C53A100E6F113212CE049E90AC650CDCC47DBE3707511C22F87C89221E647DF",
+      "header": [
+        827213388,
+        7,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "guestWitnessRan": true,
+      "ready": false,
+      "cleanup": {
+        "stageRemoved": true,
+        "completionNotInferred": true,
+        "scopeStopped": true
+      }
+    }
+  ],
+  "cleanup": {
+    "stageRemoved": true,
+    "completionNotInferred": true,
+    "scopeStopped": true
+  },
+  "nativeExit": 0,
+  "publicationExit": 0,
+  "mirror": {
+    "files": 1417,
+    "byteIdentical": 878,
+    "nonerrorIdentical": 1181,
+    "nonerrorDifferent": 236,
+    "points": 1752,
+    "lines": 32666,
+    "deltaPoints": 0,
+    "deltaLines": 0
+  },
+  "limitations": [
+    "First guest CreateProcess failure retained; cause unproven.",
+    "Bounded observer timeout and cleanup, not normal Windows shutdown.",
+    "No Setup/COMMAND/DOS-return import or claim of complete DOS7 LFN.",
+    "No arbitrary concurrent DOS VM ownership or network/reparse qualification."
+  ]
+}

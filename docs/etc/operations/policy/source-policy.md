@@ -612,3 +612,14 @@ recoverable installation-media copies and matching CAB catalog metadata;
 original media and other guest executable instructions remain unchanged.
 Adjacent backups and hash-verified recovery are retained. See the
 [bounded integration](../../evidence/t490-s8/review.md).
+
+### Owner-directed Win95 LFN core import (2026-12-04)
+
+T490 S17 admits the independently authored COMPAT95 SYS extension and
+LFNCMP95 VxD/VDD from the local win95-lfn-adapter worktree. Preserve its source
+identity snapshot and contract references. The three cooperating addons form
+one delivery, reusing existing worker filesystem and DOS ownership APIs.
+This does not authorize original guest modifications, a new mapping provider,
+Setup/CAB/COMMAND changes, or addon publication into O:/WINNT or winnt.zip.
+Main-tree verification supersedes historical candidate acceptance claims.
+See the [S17 review](../../evidence/t490-s17/review.md).

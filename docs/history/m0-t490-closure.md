@@ -40,3 +40,16 @@ The mapped-D installation exposed a gap in the old automatic host-volume scan. [
 ## S16 owner-directed follow-up
 
 Run16 now accepts only --wait as a launcher option; the guest path query was removed. Win95 Setup prompts for the host installation directory without a machine-specific example. Cached build, dual publication and final-package Full35/35 passed, preserving the first MIDI timeout and subsequent passing retry. See [S16 evidence](../etc/evidence/t490-s16/README.md).
+
+## S17 owner-directed LFN core import
+
+The cooperating COMPAT95 extension, LFNCMP95.386 and LFNCMP95.DLL are imported
+and published together to assets/release. Native contracts, unavailable-provider
+cases and real Win95 file/path/character/directory/handle/search/mapped-drive
+checks passed on the final trio. All owned stages were cleaned. The observer
+uses bounded timeout cleanup; this is not normal Windows shutdown acceptance.
+No Setup/CAB/COMMAND workflow, host image or guest binary changed. Mirror delta
+is0 points/0 lines. Addon-only delivery rules apply; no new Full was run.
+[S17 review and limitations](../etc/evidence/t490-s17/review.md) and
+[receipt](../etc/evidence/t490-s17/result.json) preserve inputs and attempts.
+No subsequent S is automatically admitted.

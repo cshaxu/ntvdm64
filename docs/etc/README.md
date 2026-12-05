@@ -3245,3 +3245,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T490 S15 explicit host installation target](evidence/t490-s15/README.md).
 
 - [T490 S16 Run16 and Win95 Setup](evidence/t490-s16/README.md).
+
+- [T490 S17 LFN core import](evidence/t490-s17/review.md).

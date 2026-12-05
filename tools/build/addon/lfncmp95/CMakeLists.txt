@@ -1,0 +1,39 @@
+cmake_minimum_required(VERSION 3.25)
+set(NTVDM_BINARY_DIR "${CMAKE_BINARY_DIR}")
+include("${CMAKE_CURRENT_LIST_DIR}/../../BuildTree.cmake")
+project(ntvdm_lfncmp95 LANGUAGES C)
+if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 4)
+  message(FATAL_ERROR "LFNCMP95 VDD requires MSVC x86")
+endif()
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
+set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}")
+set(CMAKE_C_FLAGS "" CACHE STRING "Explicit addon profile" FORCE)
+set(CMAKE_C_FLAGS_RELEASE "/O2" CACHE STRING "Explicit addon profile" FORCE)
+add_library(lfncmp95-vdd SHARED "${NTVDM_REPO}/src/addon/lfncmp95-vdd/lfncmp95.c")
+set(lfn_identity "${NTVDM_REPO}/build/.ninja/addon/lfncmp95-vdd/source-inputs.json")
+set_source_files_properties("${NTVDM_REPO}/src/addon/lfncmp95-vdd/lfncmp95.c"
+  PROPERTIES OBJECT_DEPENDS "${lfn_identity}")
+target_compile_options(lfncmp95-vdd PRIVATE /TC /W4 /WX /wd4191)
+target_link_options(lfncmp95-vdd PRIVATE /EXPORT:LfnInit=_LfnInit@0 /EXPORT:LfnDispatch=_LfnDispatch@0)
+set_target_properties(lfncmp95-vdd PROPERTIES OUTPUT_NAME LFNCMP95
+  RUNTIME_OUTPUT_DIRECTORY "${NTVDM_REPO}/build/.ninja/addon/lfncmp95-vdd")
+add_executable(lfncmp95-contract EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/integration/lfncmp95/vdd-contract.c")
+set_source_files_properties("${NTVDM_REPO}/test/integration/lfncmp95/vdd-contract.c"
+  PROPERTIES OBJECT_DEPENDS "${lfn_identity}")
+target_compile_options(lfncmp95-contract PRIVATE /TC /W4 /WX /wd4191)
+
+target_link_options(lfncmp95-contract PRIVATE
+  /EXPORT:getDS=_getDS@0 /EXPORT:getSI=_getSI@0
+  /EXPORT:setCF /EXPORT:setAX=_setAX@4
+  /EXPORT:MGetVdmPointer
+  /EXPORT:compat_fs_CreateFileW=_compat_fs_CreateFileW@28
+  /EXPORT:VDDAllocateDosHandle
+  /EXPORT:VDDAssociateNtHandle
+  /EXPORT:compat_fs_FindFirstFileW=_compat_fs_FindFirstFileW@8
+  /EXPORT:demWOWLFNAllocateSearchHandle /EXPORT:demWOWLFNGetSearchHandle
+  /EXPORT:demWOWLFNCloseSearchHandle)
+
+add_executable(lfncmp95-load-failure EXCLUDE_FROM_ALL
+  "${NTVDM_REPO}/test/integration/lfncmp95/vdd-load-failure.c")
+target_compile_options(lfncmp95-load-failure PRIVATE /TC /W4 /WX)
+add_dependencies(lfncmp95-contract lfncmp95-load-failure)

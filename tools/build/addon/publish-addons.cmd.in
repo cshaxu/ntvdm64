@@ -43,7 +43,7 @@ for %%I in (MOUSE101.DRV MOUSE30.DRV MOUSE31.DRV MOUSE203.DRV RMMCOMP.386 PATH31
 )
 copy /b /y "%pending%" "%output%\addon-manifest.json" >nul
 if errorlevel 1 goto fail
-echo PASS published eleven driver images and nine AMD64 addon utilities
+echo PASS published @driver_count@ driver images and nine AMD64 addon utilities
 exit /b 0
 :driver
 fc /b "%build%\%~1\source-inputs.json" "%build%\%~1\build.inputs.json" >nul

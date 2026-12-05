@@ -1,0 +1,1022 @@
+; Independently authored guest bridge for Unicode file and namespace requests.
+bits 32
+; Win95 DDK TCB.extErr, corroborated by the installed VWIN32 read/write
+; failure return. VMM owns this storage and its thread lifetime.
+TCB_EXTERR equ 34h
+%macro vmm_call 1
+ int 20h
+ dd 10000h + %1
+%endmacro
+segment _LTEXT public align=16 class=CODE use32
+control:
+ cmp eax,1
+ je initialize
+ cmp eax,23h
+ je ioctl
+ clc
+ ret
+initialize:
+ pushad
+ sub esp,108
+ mov edi,esp
+ vmm_call 8dh
+ vmm_call 1                 ; Get_Cur_VM_Handle, never use a Win32 task as a VM.
+ vmm_call 82h
+ mov word [ebp+1ch],0e7a5h
+ mov word [ebp+10h],4c46h
+ mov word [ebp+18h],2
+ mov eax,2fh
+ vmm_call 84h
+ cmp word [ebp+1ch],4c46h
+ jne .restore
+ cmp word [ebp+18h],2
+ jne .restore
+ mov ax,[ebp+10h]
+ mov [dos_entry],ax
+ mov ax,[ebp+14h]
+ mov [dos_entry+2],ax
+.restore:
+ vmm_call 86h
+ mov esi,esp
+ vmm_call 8eh
+ add esp,108
+ cmp word [dos_entry+2],0
+ je .fail
+ push dword 4
+ push dword 4096
+ vmm_call 0a8h
+ add esp,8
+ test eax,eax
+ jz .fail
+ cmp eax,0f0000h
+ ja .fail
+ mov [path_buffer],eax
+ mov eax,10154h
+ mov esi,exec_pm
+ vmm_call 90h
+ jc .fail
+ mov [previous_pm],esi
+ mov dword [ready],1
+ popad
+ clc
+ ret
+.fail:
+ popad
+ stc
+ ret
+exec_pm:
+%ifdef LFNCMP95_TEST_GATE
+ cmp dword [test_armed],0
+ je .chain
+%endif
+ cmp eax,21h
+ jne .chain
+ cmp word [ebp+1ch],716ch
+ je .selected
+ cmp word [ebp+1ch],7160h
+ jne .not_path_query
+ cmp byte [ebp+18h],2
+ ja .chain
+ test byte [ebp+19h],7fh
+ jnz .chain
+ jmp .selected
+.not_path_query:
+ cmp word [ebp+1ch],7139h
+ je .selected
+ cmp word [ebp+1ch],713ah
+ je .selected
+ cmp word [ebp+1ch],7143h
+ je .selected
+ cmp word [ebp+1ch],7156h
+ je .selected
+ cmp word [ebp+1ch],71a0h
+ je .selected
+ cmp word [ebp+1ch],714eh
+ jne .search_next
+ cmp word [ebp+4],0           ; Win32 FILETIME, no DOS-time conversion here.
+ jne .chain
+ test word [ebp+18h],0ff00h
+ jnz .chain
+ test word [ebp+18h],2
+ jz .chain
+ test word [ebp+18h],4
+ jz .chain
+ test word [ebp+18h],10h
+ jz .chain
+ jmp .selected
+.search_next:
+ cmp word [ebp+1ch],714fh
+ jne .search_close
+ cmp word [ebp+4],0
+ jne .chain
+ jmp .search_handle
+.search_close:
+ cmp word [ebp+1ch],71a1h
+ jne .chain
+.search_handle:
+ test word [ebp+10h],4000h      ; Original DEM search-handle namespace.
+ jz .chain
+.selected:
+ pushfd
+ pushad
+ cmp dword [busy],0
+ jne .busy
+ mov dword [busy],1
+ mov dword [search_created],0
+ mov dword [client_binary],0
+ mov dword [force_oem],0
+ inc dword [requests]
+%ifdef LFNCMP95_TEST_GATE
+ mov eax,[requests]
+ dec eax
+ and eax,15
+ imul eax,384
+ add eax,trace
+ mov [trace_current],eax
+ mov edi,eax
+ mov esi,ebp
+ mov ecx,20
+ cld
+ rep movsd
+%endif
+ vmm_call 1
+%ifdef LFNCMP95_TEST_GATE
+ mov eax,3c04h
+ vmm_call 1ch
+ mov edi,[trace_current]
+ mov [edi+352],eax
+ mov eax,[ebx+4]
+ mov [edi+356],eax
+%endif
+ ; Capture inputs before any nested transition changes the client frame.
+ mov dword [operation],1
+ mov esi,[ebp+4]
+ cmp word [ebp+1ch],716ch
+ je .first_path
+ mov dword [operation],7
+ cmp word [ebp+1ch],7160h
+ je .first_path
+ mov esi,[ebp+14h]
+ mov dword [operation],2
+ cmp word [ebp+1ch],7139h
+ je .first_path
+ mov dword [operation],3
+ cmp word [ebp+1ch],713ah
+ je .first_path
+ mov dword [operation],4
+ cmp word [ebp+1ch],7143h
+ je .first_path
+ mov dword [operation],5
+ cmp word [ebp+1ch],7156h
+ je .first_path
+ mov dword [operation],6
+ cmp word [ebp+1ch],71a0h
+ je .first_path
+ mov dword [operation],8
+ cmp word [ebp+1ch],714eh
+ je .first_path
+ mov dword [operation],9
+ cmp word [ebp+1ch],714fh
+ je .no_path
+ mov dword [operation],10
+.no_path:
+ call prepare_request
+ jmp .enter_dos
+.first_path:
+ mov [client_offset],esi
+ mov ax,[ebp+3ch]
+ mov [client_selector],ax
+ mov dword [client_extent],260
+ mov dword [client_write],0
+ mov dword [path_index],0
+ ; Descriptor lookup must name the guest VM, not use the VxD's LDTR.
+ call map_client_path
+ jc .bad_pointer
+%ifdef LFNCMP95_TEST_GATE
+ mov edi,[trace_current]
+ mov [edi+360],esi
+%endif
+ ; Page validation uses VMM address services; no nested mode transition.
+ mov edi,[path_buffer]
+ call copy_path
+ jc .error
+ jmp .invoke
+.bad_pointer:
+ mov eax,87
+ jmp .error
+.invoke:
+%ifdef LFNCMP95_TEST_GATE
+ mov edi,[trace_current]
+ add edi,80
+ mov esi,[path_buffer]
+ mov ecx,65
+ rep movsd
+%endif
+ call prepare_request
+ call encode_path
+ jc .error
+ cmp dword [operation],5
+ jne .enter_dos
+ mov ax,[ebp+38h]
+ mov [client_selector],ax
+ mov eax,[ebp]
+ mov [client_offset],eax
+ call map_client_path
+ jc .bad_pointer
+ mov edi,[path_buffer]
+ add edi,260
+ call copy_path
+ jc .error
+ mov dword [path_index],1
+ call encode_path
+ jc .error
+.enter_dos:
+ cmp dword [operation],7
+ jne .dispatch
+ mov edi,[path_buffer]
+ mov word [edi+1028],11
+ call dispatch_request
+ test eax,eax
+ jnz .failed
+ mov edi,[path_buffer]
+ mov ax,[edi+1044]
+ mov [edi+1034],ax             ; Selected drive, 1-based, from DOS.
+ lea esi,[edi+1572]
+ add edi,260
+ mov ecx,260
+ cld
+.cwd_copy:
+ lodsb
+ stosb
+ test al,al
+ jz .cwd_copied
+ loop .cwd_copy
+ mov eax,206
+ jmp .error
+.cwd_copied:
+ mov dword [path_index],1
+ mov dword [force_oem],1
+ call encode_path
+ mov dword [force_oem],0
+ jc .error
+ mov edi,[path_buffer]
+ mov word [edi+1028],7
+.dispatch:
+ call dispatch_request
+ test eax,eax
+ jnz .failed
+ cmp dword [operation],7
+ je .path_output
+ cmp dword [operation],8
+ jne .not_first_search
+ mov dword [search_created],1
+.not_first_search:
+ cmp dword [operation],8
+ je .search_output
+ cmp dword [operation],9
+ je .search_output
+ cmp dword [operation],6
+ jne .success
+ ; Output selector and pages are independently checked for write access.
+ mov ax,[ebp+38h]
+ mov [client_selector],ax
+ mov eax,[ebp]
+ mov [client_offset],eax
+ mov eax,[volume_capacity]
+ cmp eax,32
+ jbe .capacity
+ mov eax,32
+.capacity:
+ test eax,eax
+ jz .bad_pointer
+ mov [client_extent],eax
+ mov dword [client_write],1
+ call map_client_path
+ jc .bad_pointer
+ mov edi,[path_buffer]
+ add edi,2104                 ; request.filesystem at 1024+1080.
+ call copy_path
+ jc .error
+ mov edi,[path_buffer]
+ mov ax,[edi+2092]            ; flags, component and path lengths.
+ mov [ebp+10h],ax
+ mov ax,[edi+2096]
+ mov [ebp+18h],ax
+ mov ax,[edi+2100]
+ mov [ebp+14h],ax
+ jmp .success
+.path_output:
+ vmm_call 108h
+ mov eax,[edi]
+ shr eax,16
+ and eax,3
+ cmp eax,1
+ ja .bad_pointer
+ mov [output_charset],eax
+ mov esi,[path_buffer]
+ movzx ecx,word [esi+1568]
+ shl ecx,1
+ add esi,1572
+ mov edi,[path_buffer]
+ mov edx,260
+ call unicode_output
+ jc .error
+ test edx,1
+ jnz .bad_pointer
+ mov ax,[ebp+38h]
+ mov [client_selector],ax
+ mov eax,[ebp]
+ mov [client_offset],eax
+ mov dword [client_extent],260
+ mov dword [client_write],1
+ call map_client_path
+ jc .bad_pointer
+ mov edi,[path_buffer]
+ call copy_path
+ jc .error
+ jmp .success
+.search_output:
+ call format_find_data
+ jc .error
+ mov ax,[ebp+38h]
+ mov [client_selector],ax
+ mov eax,[ebp]
+ mov [client_offset],eax
+ mov dword [client_extent],318
+ mov dword [client_write],1
+ mov dword [client_binary],1
+ call map_client_path
+ jc .bad_pointer
+ cmp ecx,318
+ jne .bad_pointer
+ mov edi,[path_buffer]
+ call copy_path
+ jc .error
+ mov ax,[conversion_flags]
+ mov [ebp+18h],ax
+ mov dword [search_created],0
+.success:
+ inc dword [successes]
+ jmp .done
+.error:
+ cmp dword [search_created],0
+ je .publish
+ push eax
+ mov edi,[path_buffer]
+ mov word [edi+1028],10
+ mov ax,[edi+1044]
+ mov [edi+1030],ax
+ call dispatch_request
+ pop eax
+ mov dword [search_created],0
+.publish:
+ mov [ebp+1ch],ax
+ mov [last_ax],ax
+ or dword [ebp+2ch],1
+ mov dword [last_cf],1
+.failed:
+ call publish_error
+ inc dword [failures]
+.done:
+%ifdef LFNCMP95_TEST_GATE
+ mov edi,[trace_current]
+ mov eax,[last_ax]
+ mov [edi+344],eax
+ mov eax,[last_cf]
+ mov [edi+348],eax
+%endif
+ mov dword [busy],0
+ popad
+ popfd
+ ret
+.busy:
+ inc dword [reentries]
+ mov word [ebp+1ch],5
+ or dword [ebp+2ch],1
+ call publish_error
+ popad
+ popfd
+ ret
+.chain:
+%ifdef LFNCMP95_TEST_GATE
+ cmp dword [test_armed],0
+ je .plain_chain
+ cmp eax,21h
+ jne .plain_chain
+ pushfd
+ pushad
+ mov eax,[chain_count]
+ inc dword [chain_count]
+ and eax,127
+ movzx edx,word [ebp+1ch]
+ movzx ecx,word [ebp+18h]
+ shl ecx,16
+ or edx,ecx
+ mov [chain_codes+eax*4],edx
+ popad
+ popfd
+ cmp word [ebp+1ch],5900h
+ jne .plain_chain
+ call [previous_pm]
+ pushfd
+ pushad
+ mov esi,ebp
+ mov edi,error_frame
+ mov ecx,20
+ cld
+ rep movsd
+ popad
+ popfd
+ ret
+.plain_chain:
+%endif
+ jmp [previous_pm]
+dispatch_request:
+ sub esp,120
+ mov edi,esp
+ vmm_call 8dh
+ vmm_call 82h
+ mov eax,[path_buffer]
+ shr eax,4
+ mov [ebp+3ch],ax
+ mov word [ebp+4],1024
+ movzx ecx,word [dos_entry+2]
+ movzx edx,word [dos_entry]
+ vmm_call 4ch              ; Build_Int_Stack_Frame enters the registered SYS callback.
+ vmm_call 85h
+ mov ax,[ebp+1ch]
+ mov [esp+108],ax
+ mov ax,[ebp+18h]
+ mov [esp+112],ax
+ mov eax,[ebp+2ch]
+ mov [esp+116],eax
+ vmm_call 86h
+ mov esi,esp
+ vmm_call 8eh
+ mov ax,[esp+108]
+ mov [ebp+1ch],ax
+ mov [last_ax],ax
+ mov ax,[esp+112]
+ mov [ebp+18h],ax
+ mov eax,[esp+116]
+ and eax,1
+ and dword [ebp+2ch],0fffffffeh
+ or [ebp+2ch],eax
+ mov [last_cf],eax
+ add esp,120
+ ret
+
+ ; Map the caller's CS width and DS extent from VMM-owned descriptors.
+map_client_path:
+ push dword 0
+ push ebx
+ movzx eax,word [ebp+28h]
+ push eax
+ vmm_call 7bh              ; _GetDescriptor(selector, VM, flags).
+ add esp,12
+ mov ecx,edx
+ and ecx,9800h             ; Present application code descriptor.
+ cmp ecx,9800h
+ jne .invalid
+ mov esi,[client_offset]
+ test edx,00400000h
+ jnz .wide
+ movzx esi,si
+.wide:
+ push dword 0
+ push ebx
+ movzx eax,word [client_selector]
+ push eax
+ vmm_call 7bh
+ add esp,12
+ mov ecx,edx
+ and ecx,9000h             ; Present application segment.
+ cmp ecx,9000h
+ jne .invalid
+ test edx,0800h
+ jz .readable
+ test edx,0200h            ; Code segments must be readable.
+ jz .invalid
+.readable:
+ cmp dword [client_write],0
+ je .access_ready
+ mov ecx,edx
+ and ecx,0a00h
+ cmp ecx,0200h              ; Writable data, never code.
+ jne .invalid
+.access_ready:
+ mov edi,edx
+ shr edi,13
+ and edi,3
+ movzx ecx,word [ebp+28h]
+ and ecx,3
+ cmp edi,ecx
+ jb .invalid
+ movzx ecx,word [client_selector]
+ and ecx,3
+ cmp edi,ecx
+ jb .invalid
+ mov ecx,eax
+ and ecx,0ffffh
+ mov edi,edx
+ and edi,000f0000h
+ or ecx,edi
+ test edx,00800000h
+ jz .limit_ready
+ shl ecx,12
+ or ecx,0fffh
+.limit_ready:
+ mov edi,edx
+ and edi,0c00h
+ cmp edi,0400h             ; Expand-down data has an inverted lower bound.
+ jne .expand_up
+ cmp esi,ecx
+ jbe .invalid
+ mov ecx,0ffffh
+ test edx,00400000h
+ jz .expand_up
+ mov ecx,-1
+.expand_up:
+ cmp esi,ecx
+ ja .invalid
+ sub ecx,esi
+ mov edi,[client_extent]
+ dec edi
+ cmp ecx,edi
+ jb .short_extent
+ mov ecx,edi
+.short_extent:
+ inc ecx
+ ; Descriptor bounds are logical; VMM owns the VM-specific linear mapping.
+ ; In particular, low DOS memory may be exposed through the VM high alias.
+ push ecx
+ movzx eax,word [client_selector]
+ push dword 0
+ push eax
+ push ebx
+ vmm_call 6eh              ; _SelectorMapFlat(VM, selector, flags).
+ add esp,12
+ pop ecx
+ cmp eax,-1
+ je .invalid
+ add esi,eax
+ jc .invalid
+ clc
+ ret
+.invalid:
+ stc
+ ret
+
+ ; Preserve the caller charset; IFSMGR owns guest code-page tables.
+; Scratch: byte string at +0, fixed VDD request at +1024, UTF16 at +1048.
+prepare_request:
+ mov edi,[path_buffer]
+ add edi,1024
+ push edi
+ xor eax,eax
+ mov ecx,289
+ cld
+ rep stosd
+ pop edi
+ mov word [edi],1156
+ mov word [edi+2],2
+ mov eax,[operation]
+ mov [edi+4],ax
+ mov ax,[ebp+10h]
+ cmp dword [operation],7
+ jne .not_path_mode
+ movzx ax,byte [ebp+18h]
+.not_path_mode:
+ cmp dword [operation],4
+ jne .mode
+ movzx ax,al                  ; 7143 subfunction is BL, not the full BX.
+.mode:
+ mov [edi+6],ax
+ mov ax,[ebp+18h]
+ mov [edi+8],ax
+ movzx eax,ax
+ mov [volume_capacity],eax
+ mov ax,[ebp+14h]
+ cmp dword [operation],8
+ jb .action
+ mov ax,[ebp+4]
+.action:
+ mov [edi+10],ax
+ ret
+
+encode_path:
+ vmm_call 108h
+ mov eax,[edi]
+ shr eax,16
+ and eax,3
+ cmp dword [force_oem],0
+ je .charset_ready
+ mov eax,1
+.charset_ready:
+%ifdef LFNCMP95_TEST_GATE
+ mov edi,[trace_current]
+ mov [edi+364],eax
+%endif
+ cmp eax,1
+ ja .unsupported
+ mov esi,[path_buffer]
+ mov edi,esi
+ add edi,1048
+ cmp dword [path_index],0
+ je .first
+ add esi,260
+ add edi,524
+.first:
+ xor ecx,ecx
+.length:
+ cmp byte [esi+ecx],0
+ je .convert
+ inc ecx
+ jmp .length
+.convert:
+ push eax
+ push ecx
+ push esi
+ push edi
+ int 20h
+ dd 00400042h                ; BCSToUni(dst, src, inputBytes, charset).
+ add esp,16
+%ifdef LFNCMP95_TEST_GATE
+ mov ecx,[trace_current]
+ mov [ecx+368],eax
+ mov [ecx+372],edx
+%endif
+ test edx,3
+ jnz .lossy
+ test eax,1
+ jnz .lossy
+ cmp eax,518
+ ja .lossy
+ shr eax,1
+ mov edi,[path_buffer]
+ cmp dword [path_index],0
+ jne .second
+ mov [edi+1040],ax
+ mov word [edi+1048+eax*2],0
+ clc
+ ret
+.second:
+ mov [edi+1568],ax
+ mov word [edi+1572+eax*2],0
+ clc
+ ret
+.lossy:
+ mov eax,123
+ stc
+ ret
+.unsupported:
+ mov eax,87
+ stc
+ ret
+
+; Serialize only the DOS ABI's 318 bytes, never host structure padding.
+format_find_data:
+ vmm_call 108h
+ mov eax,[edi]
+ shr eax,16
+ and eax,3
+ cmp eax,1
+ ja .bad
+ mov [output_charset],eax
+ mov dword [conversion_flags],0
+ mov edi,[path_buffer]
+ xor eax,eax
+ mov ecx,80
+ cld
+ rep stosd
+ mov edi,[path_buffer]
+ lea esi,[edi+2136]          ; request.find_metadata.
+ mov ecx,11
+ rep movsd
+ mov esi,[path_buffer]
+ movzx ecx,word [esi+1040]
+ shl ecx,1
+ add esi,1048
+ mov edi,[path_buffer]
+ add edi,44
+ mov edx,260
+ call unicode_output
+ jc .return
+ and edx,1
+ mov [conversion_flags],edx
+ mov esi,[path_buffer]
+ movzx ecx,word [esi+1568]
+ shl ecx,1
+ add esi,1572
+ mov edi,[path_buffer]
+ add edi,304
+ mov edx,14
+ call unicode_output
+ jc .return
+ and edx,1
+ shl edx,1
+ or [conversion_flags],edx
+ clc
+.return:
+ ret
+.bad:
+ mov eax,87
+ stc
+ ret
+
+; IFSMGR owns ANSI/OEM output, including its original 1995 code-page tables.
+unicode_output:
+ push edi
+ push edx
+ push dword [output_charset]
+ push edx
+ push ecx
+ push esi
+ push edi
+ int 20h
+ dd 00400040h             ; UniToBCS(dst, src, inputBytes, capacity, charset).
+ add esp,20
+ pop ecx
+ pop edi
+ cmp eax,ecx
+ jae .large
+ mov byte [edi+eax],0
+ clc
+ ret
+.large:
+ mov eax,206
+ stc
+ ret
+
+; ESI linear source, EDI scratch destination, ECX descriptor-bounded maximum.
+; Validate and lock only the page currently being read: a valid short string
+; at the end of an allocation must not require another mapped page.
+copy_path:
+ push ebx
+ push ebp
+ push ecx
+ mov ebx,ecx
+.page:
+ call readable_page
+ jc .invalid
+ mov eax,esi
+ shr eax,12
+ push dword 0
+ push dword 1
+ push eax
+ vmm_call 67h              ; _PageCheckLinRange(page, 1, 0).
+ add esp,12
+ cmp eax,1
+ jne .invalid
+ mov eax,esi
+ shr eax,12
+ push dword 0
+ push dword 1
+ push eax
+ vmm_call 63h              ; _LinPageLock(page, 1, 0).
+ add esp,12
+ test eax,eax
+ jz .invalid
+ mov ebp,esi
+ shr ebp,12
+ cld
+.byte:
+ cmp dword [client_write],0
+ jne .output
+ lodsb
+ stosb
+ jmp .copied
+.output:
+ mov al,[edi]
+ mov [esi],al
+ inc edi
+ inc esi
+.copied:
+ cmp dword [client_binary],0
+ jne .counted
+ test al,al
+ jz .terminated
+.counted:
+ dec ebx
+ jnz .remaining
+ cmp dword [client_binary],0
+ jne .terminated
+ jmp .exhausted
+.remaining:
+ test esi,0fffh
+ jnz .byte
+ call .unlock
+ test esi,esi
+ jnz .page
+ jmp .invalid
+.terminated:
+ call .unlock
+ xor eax,eax
+ clc
+ jmp .return
+.exhausted:
+ call .unlock
+ mov eax,206
+ cmp dword [esp],260
+ je .failure
+.invalid:
+ mov eax,87
+.failure:
+ stc
+.return:
+ lea esp,[esp+4]
+ pop ebp
+ pop ebx
+ ret
+.unlock:
+ push dword 0
+ push dword 1
+ push ebp
+ vmm_call 64h              ; _LinPageUnLock(page, 1, 0).
+ add esp,12
+ ret
+; VMM PageQuery uses the current address context and MEMORY_BASIC_INFORMATION.
+; Reservation and lockability alone do not grant caller read permission.
+readable_page:
+ sub esp,28
+ mov eax,esp
+ push dword 28
+ push eax
+ push esi
+ vmm_call 134h             ; _PageQuery(address, info, sizeof(info)).
+ add esp,12
+ cmp eax,28
+ jne .invalid
+ cmp dword [esp+16],10000h ; No Win32 allocation metadata (e.g. DOS memory).
+ je .mapped_page
+ cmp dword [esp+16],1000h  ; MEM_COMMIT.
+ jne .invalid
+ mov eax,[esp+20]
+ test eax,101h            ; PAGE_NOACCESS or PAGE_GUARD.
+ jnz .invalid
+ test eax,0eeh            ; Readable data/code protections.
+ jz .invalid
+ cmp dword [client_write],0
+ je .permitted
+ test eax,0cch             ; Writable or copy-on-write data/code.
+ jz .invalid
+.permitted:
+ clc
+ jmp .return
+.mapped_page:
+ ; A missing Win32 allocation record is not proof that a VMM page is absent.
+ ; Accept only an existing user-readable mapping; do not fault in a free page.
+ mov eax,esi
+ shr eax,12
+ mov edx,esp
+ push dword 0
+ push edx
+ push dword 1
+ push eax
+ vmm_call 61h              ; _CopyPageTable(page, 1, entry, 0).
+ add esp,16
+ test eax,eax
+ jz .invalid
+ mov eax,[esp]
+ cmp dword [client_write],0
+ je .read_mapping
+ test eax,2
+ jz .invalid
+.read_mapping:
+ and eax,5                ; Present and user-accessible (x86 read permission).
+ cmp eax,5
+ jne .invalid
+ clc
+ jmp .return
+.invalid:
+ stc
+.return:
+ lea esp,[esp+28]
+ ret
+publish_error:
+ ; Match the original VWIN32 failure contract: AX/CF alone are not
+ ; sufficient because the caller subsequently queries INT21/5900.
+ vmm_call 108h             ; Get_Cur_Thread_Handle -> EDI.
+ mov ax,[ebp+1ch]
+ mov [edi+TCB_EXTERR],ax
+ ret
+ioctl:
+ mov eax,[esi+12]
+ test eax,eax
+ jz .ok
+ cmp eax,-1
+ je .ok
+%ifdef LFNCMP95_TEST_GATE
+ cmp eax,2
+ jne .not_arm
+ mov dword [test_armed],1
+ jmp .ok
+.not_arm:
+ cmp eax,3
+ jne .not_trace
+ cmp dword [esi+28],6740
+ jb .bad
+ pushad
+ mov edx,[esi+32]
+ mov edi,[esi+24]
+ mov esi,trace
+ mov ecx,1685
+ rep movsd
+ mov dword [edx],6740
+ popad
+ jmp .ok
+.not_trace:
+ cmp eax,4
+ jne .not_bounds
+ cmp dword [esi+20],4
+ jne .bad
+ cmp dword [esi+28],4
+ jb .bad
+ cmp dword [busy],0
+ jne .bad
+ pushad
+ mov dword [busy],1
+ push esi
+ mov eax,[esi+16]
+ mov esi,[eax]
+ mov edi,[path_buffer]
+ mov ecx,260
+ mov dword [client_write],0
+ mov dword [client_binary],0
+ call copy_path
+ pop esi
+ mov edi,[esi+24]
+ mov [edi],eax
+ mov edi,[esi+32]
+ mov dword [edi],4
+ mov dword [busy],0
+ popad
+ jmp .ok
+.not_bounds:
+%endif
+ cmp eax,1
+ jne .bad
+ cmp dword [esi+28],40
+ jb .bad
+ pushad
+ mov edx,[esi+32]
+ mov edi,[esi+24]
+ mov esi,stats
+ mov ecx,10
+ cld
+ rep movsd
+ mov dword [edx],40
+ popad
+.ok:
+ xor eax,eax
+ clc
+ ret
+.bad:
+ mov eax,87
+ clc
+ ret
+segment _LDATA public align=16 class=DATA use32
+global lfncmp95_ddb
+lfncmp95_ddb:
+ dd 0
+ dw 300h,7fe4h
+ db 0,1
+ dw 0
+ db 'LFNCMP95'
+ dd 010000000h
+ dd control,0,0,0,0,0,0,0
+previous_pm dd 0
+path_buffer dd 0
+stats:
+ dd 314e464ch
+ready dd 0
+requests dd 0
+successes dd 0
+failures dd 0
+reentries dd 0
+busy dd 0
+last_ax dd 0
+last_cf dd 0
+dos_entry dd 0
+operation dd 0
+path_index dd 0
+client_offset dd 0
+client_extent dd 260
+client_write dd 0
+client_selector dw 0
+align 4
+volume_capacity dd 0
+client_binary dd 0
+output_charset dd 0
+conversion_flags dd 0
+search_created dd 0
+force_oem dd 0
+
+%ifdef LFNCMP95_TEST_GATE
+test_armed dd 0
+trace_current dd 0
+trace times 6144 db 0
+chain_count dd 0
+chain_codes times 128 dd 0
+error_frame times 80 db 0
+%endif

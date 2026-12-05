@@ -1,0 +1,88 @@
+# LFNCMP95 Win95 witness
+
+Build the authored Win32 witness with `tools/build-fixtures.cmd x86 win95-lfncmp95`.
+Its output is `build/.ninja/fixtures-x86/win95-lfncmp95/LFNTEST.EXE`.
+The existing Win95 fixture linker flow sets OS/subsystem4.0; no original
+Windows binary is patched. Build the ordinary driver with
+`tools/build-addon.cmd lfncmp95` and COMPAT95 with target `compat95`.
+
+Run builds/tests as owned background jobs according to EXECUTION.md.
+Use `test/integration/private-drives/run-setup-stage2.ps1` with an immutable
+installed-copy input, an isolated package, `-PackageProfile -Relaunch`,
+`-CompatDriver` identifying the built COMPAT95, `-WitnessExe` identifying the
+fixture above, `-ExtraVxd` identifying LFNCMP95.386, `-ExtraVdd` identifying
+the built LFNCMP95.DLL, `-EarlyCompat`, a fresh
+`-OutputRoot` under this worktree's build directory, and `-TimeoutMs 600000`.
+Never use the shared installation as a writable stage. The runner records
+component and selected-addon hashes and retains the copied drive for review.
+EarlyCompat reorders only the copied launch script so COMPAT95 captures DOS
+before IFSHLP. Omitting EarlyCompat is a load-order comparison (current Unicode run46
+passes; old byte-path versions failed); omitting
+ExtraVxd is the provider-absence negative. Neither negative is a positive
+capability test. Native observer handling of known COM prompts is separately
+recorded and must target the exact owned worker.
+
+`python test/integration/lfncmp95/read-result.py DRIVE_ROOT [--ordinary]` reads LFNTEST.BIN
+and checks exact host filenames and file contents as well as Win32 results.
+Exit1 is a test failure, including success with a corrupted filename.
+The current seven-case witness has three ASCII positives, a CP936 Chinese
+positive, missing-directory/file errors3/2, and CP936 byte80 (historically labeled Euro in the fixture). Every positive
+requires create, eight-byte write, seek, read/compare, close, error6 for repeated
+close, and reopen. Charset tests apply to guest ACP936; GetACP/GetOEMCP are
+included in the report. It does not infer guest encoding from the host locale.
+
+Diagnostic LFNCMP95_TEST_GATE additionally enables delayed activation, bounded
+traces and DIOC4 helper checks for page-end NUL, PAGE_NOACCESS crossing, invalid
+address and unterminated260-byte input. DIOC4 is not an ordinary-driver API,
+and helper results do not establish malformed-pointer coverage of all Win32
+call paths. Ordinary builds activate during initialization and expose DIOC1
+statistics only. Their missing diagnostic fields are not passing bounds tests.
+
+The old byte-path backend corrupted guest936 names under host437. The new
+Unicode VDD candidate passes Chinese names. Original guest MultiByteToWideChar
+now writes the independent LFNCP.BIN oracle: this installed Win95 maps byte80
+to U+0080 in both ANSI and OEM, not U+20AC. The parser requires this exact oracle
+for the corrected byte80 expectation; older runs without it retain their old
+expectation and are not retroactively upgraded. Chinese stays independently
+fixed to U+4E2D/U+6587. No driver language/byte80 special case was added.
+--ordinary requires unavailable diagnostic fields; default requires all four
+bounds results and unchanged PAGE_NOACCESS protection. Both require exact
+file names, bytes, all handle results and the independent guest NLS oracle.
+
+The volume/directory witness writes LFNVOL.BIN (12 DWORDs followed by a
+32-byte filesystem name) and LFNVTR.BIN. The latter contains six DWORD
+returned-byte counts followed by six 6740-byte diagnostic snapshots, taken
+before volume query, after volume query, after Shell IsLFNDrive, after mkdir,
+after rename, and after attributes/removal. Each snapshot has the chained
+INT21 count at byte6144 and a128-entry DWORD ring at6148. Difference adjacent
+counts; reject more than128 intervening calls as overwritten evidence. These
+are function numbers, not argument/return traces or proof of where a pathname
+was changed. Ordinary drivers expose no trace; zero returned-byte counts must
+not be interpreted as no DOS calls.
+
+The relative-path follow-up writes LFNPATH.BIN (26 DWORDs): original cwd length,
+SetCurrentDirectory result, and three eight-field open/write/close/reopen/read
+results. It sets C:\WINDOWS and tests relative, C:drive-relative, and root-relative
+names. Run read-path-result.py DRIVE_ROOT to verify original Win32 results
+against exact filenames and bytes under the isolated WINDOWS directory.
+This does not establish current-directory isolation between concurrent tasks.
+
+## Main-tree S17 acceptance additions
+
+`vdd-contract.c` also checks 32 failed enumeration-table allocations without
+host handle-count growth, EOF and repeated close. `win32-lifetime.h` leaves a
+file and eight searches open in each child, covering ordinary ExitProcess and
+TerminateProcess; CreateProcess failures now retain GetLastError in the record.
+
+`LFNMAP.BIN` contains eight DWORD assertions: create/write on C and D, then
+read back their distinct one-byte contents and close both files. All eight
+must equal1. Before the isolated runner removes its stage, also verify
+`drivec/Mapped 中文.tmp` contains C and `empty/Mapped 中文.tmp` contains D.
+The runner's ntvdm64.ini is the sole mapping input. This establishes two
+independent mapped directories, not arbitrary network/reparse/multi-VM support.
+
+Current results and the exact package/addon identities are in
+[the S17 review](../../../docs/etc/evidence/t490-s17/review.md).
+The witness exits its Win32 process, not Windows itself. Observer timeout and
+owned-instance cleanup are recorded separately; never report that timeout as
+normal Windows shutdown or as a successful witness assertion.

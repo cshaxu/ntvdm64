@@ -2,7 +2,15 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T490 S16 is closed with Run16 CLI cleanup, Win95 Setup correction, cached build, dual publication and Full35/35. [S16 receipt](../etc/evidence/t490-s16/result.json). No next task is admitted.
+**No active M/T/S packet.** T490 S17 completed the atomic COMPAT95/LFNCMP95 addon core
+import and targeted acceptance. See [S17 review](../etc/evidence/t490-s17/review.md)
+and [T490 history](../history/m0-t490-closure.md). No next S is admitted.
+
+The trio is published only to assets/release. Native contracts and actual
+Win95 file/path/charset/directory, handle/search and C/D mapping checks pass;
+three unavailable-provider cases reject readiness. All owned runs are cleaned.
+Timeout cleanup is not claimed as normal Windows shutdown. Setup deployment
+and full DOS7 LFN behavior are outside this core-only delivery.
 
 ## Current Technical Baseline
 
@@ -53,8 +61,4 @@ Git range. The source worktree/branch and unrelated symbol research remain.
 
 ## Recent Governance
 
-T490 final audit corrects stale addon manifest build-input identities through
-the canonical publisher; all20 addon binaries remain unchanged. Publication
-boundary, guest/Setup identities, documentation governance and diff checks
-apply. Reviewed final delivery is committed and pushed; unrelated performance
-work remains preserved separately. Queue order is unchanged.
+T490 S17 publishes the cooperating addon trio and updated source-input identities through the canonical publisher. The S16 host package and guest archive remain unchanged. Targeted addon acceptance and governance accompany the reviewed delivery; no Full was rerun. Queue order is unchanged.

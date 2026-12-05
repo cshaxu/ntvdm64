@@ -40,6 +40,7 @@ interrupt_return:
  retf
 
 ; One flat SYS image: all hooks and referenced state remain resident.
+%include "lfn.asm"
 %include "dispatch.asm"
 %include "startup.asm"
 %include "rmd.asm"

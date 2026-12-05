@@ -14,6 +14,8 @@ Microsoft guest sources, installed systems and media are not build targets.
 | rmmcmp95-386 | rmmcmp95.asm -> rmmcmp95.386 | win95-drv/rmmcmp95-386/build.cmd [output-386] |
 | ioscmp95-386 | ioscmp95.asm -> ioscmp95.386 (protected-mode IOS adapter) | tools/build-addon.cmd ioscmp95 |
 | pdbcmp95-386 | pdbcmp95.asm -> pdbcmp95.386 (DOS VM process bookkeeping adapter) | tools/build-addon.cmd pdbcmp95 |
+| lfncmp95-386 | lfncmp95.asm -> lfncmp95.386 (Win95 Unicode request bridge) | tools/build-addon.cmd lfncmp95 |
+| lfncmp95-vdd | lfncmp95.c -> x86 LFNCMP95.DLL (existing mapped filesystem and DOS ownership APIs) | tools/build-addon.cmd lfncmp95-vdd |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | ntvdm64-386 | ntvdm64.asm → ntvdm64.386 | tools/build-addon.cmd ntvdm64 |
 | grp | grp.c → GRP.EXE | tools-exe/grp/BUILD.CMD |

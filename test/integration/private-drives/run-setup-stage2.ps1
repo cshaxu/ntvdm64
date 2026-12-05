@@ -1,8 +1,11 @@
 param([Parameter(Mandatory)][string]$InstalledRoot,
       [Parameter(Mandatory)][string]$PackageRoot,
       [string]$CompatDriver='',
+      [string]$WitnessExe='', [string]$ExtraVxd='', [string]$ExtraVdd='', [string[]]$DisabledVxd=@(), [switch]$EarlyCompat,
+      [string]$OutputRoot='', [switch]$IgnoreSerialWarnings,
       [switch]$PackageProfile,
       [switch]$SourcePackage,
+      [ValidateSet('0','1')][string]$DosMode='0',
       [switch]$Relaunch,[switch]$SetverControl,[ValidateRange(60000,3600000)][int]$TimeoutMs=900000)
 $ErrorActionPreference='Stop'
 if($Relaunch -and $SetverControl){throw 'Select relaunch or SETVER control, not both'}
@@ -12,9 +15,10 @@ $repo=(Resolve-Path "$PSScriptRoot/../../..").Path
 $inputRoot=(Resolve-Path $InstalledRoot).Path
 if(!(Test-Path "$inputRoot/WINDOWS/WIN.COM")){throw 'Requires a retained C drive with WINDOWS installed'}
 . "$repo/test/observation/isolated_package_cleanup.ps1"
-$out=Join-Path $repo ('build/private-drives/stage2-'+[guid]::NewGuid().ToString('N'))
+$out=if($OutputRoot){[IO.Path]::GetFullPath($OutputRoot)}else{Join-Path $repo ('build/private-drives/stage2-'+[guid]::NewGuid().ToString('N'))}
+if(!$out.StartsWith([IO.Path]::GetFullPath("$repo/build/"),[StringComparison]::OrdinalIgnoreCase)){throw 'Output must be below this worktree build root'}
 New-Item -ItemType Directory $out|Out-Null
-$out|Set-Content "$repo/build/private-drives/latest-stage2.txt"
+if(!$OutputRoot){$out|Set-Content "$repo/build/private-drives/latest-stage2.txt"}
 $bin="$repo/build/private-drives/setup-addon"
 $probe=if($SetverControl){'SETTEST.COM'}elseif($Relaunch){'AGAIN95.COM'}elseif($CompatDriver){'DIRECT.COM'}else{'BOOT95.COM'}
 foreach($name in @($probe,'DESKTOP.EXE')){
@@ -24,7 +28,7 @@ $stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity -TestFiles @(
 $scope=New-IsolatedPackageScope $stage
 $child=$null;$c=$null
 $saved=@{}
-foreach($name in 'PATH','MVDM_OBSERVER_PRIVATE_DESKTOP'){
+foreach($name in 'PATH','MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_SERIAL_NTVDM'){
  $saved[$name]=[Environment]::GetEnvironmentVariable($name)
 }
 try {
@@ -32,7 +36,11 @@ try {
  Save-IsolatedPackageManifest $stage "$out/components.json"
  $c=Join-Path $stage 'drivec';$empty=Join-Path $stage 'empty';$runtime=Join-Path $stage 'driveroot'
  New-Item -ItemType Directory $c,$empty,$runtime|Out-Null
+ & python "$repo/test/observation/copy_guest_metadata.py" capture $inputRoot "$out/input-metadata.json"
+ if($LASTEXITCODE){throw 'Input file-metadata capture failed'}
  Get-ChildItem -LiteralPath $inputRoot -Force|Copy-Item -Destination $c -Recurse
+ & python "$repo/test/observation/copy_guest_metadata.py" restore $c "$out/input-metadata.json"
+ if($LASTEXITCODE){throw 'Input file-metadata restoration failed'}
  $patch=Join-Path $c 'WINDOWS\PATCH'
  New-Item -ItemType Directory "$patch/TEMP" -Force|Out-Null
  $release="$repo/assets/release"
@@ -80,7 +88,8 @@ try {
  if($LASTEXITCODE){throw 'Driver configuration failed'}
  Copy-Item "$out/system.ini" "$c/WINDOWS/SYSTEM.INI" -Force
  }
- & "$release/INI.EXE" "$c/WINDOWS/WIN.INI" "$out/win.ini" set windows run 'C:\DESKTOP.EXE'
+ $witnessRun=if($WitnessExe){'C:\WITNESS.EXE'}else{'C:\DESKTOP.EXE'}
+ & "$release/INI.EXE" "$c/WINDOWS/WIN.INI" "$out/win.ini" set windows run $witnessRun
  if($LASTEXITCODE){throw 'Desktop witness configuration failed'}
  Copy-Item "$out/win.ini" "$c/WINDOWS/WIN.INI" -Force
  $bytes=[IO.File]::ReadAllBytes("$bin/DESKTOP.EXE")
@@ -97,6 +106,7 @@ try {
  }
  $config="dos=high, umb`r`ndevice=%SystemRoot%\system32\himem.sys`r`ndevice=C:\WINDOWS\PATCH\KRNLEXEC.SYS`r`ndevice=C:\WINDOWS\PATCH\SETVER.EXE`r`nfiles=128`r`ndevice=C:\WINDOWS\IFSHLP.SYS`r`ndevice=C:\WINDOWS\PATCH\compat95.sys /ROOT=C:\WINDOWS`r`ndevice=C:\FATADD.SYS`r`n"
  if($CompatDriver){$config=$config.Replace("device=C:\WINDOWS\PATCH\SETVER.EXE`r`n",'')}
+ if($DosMode -eq '1'){$config+="dosonly"+[Environment]::NewLine}
  $auto="@echo off`r`n"
  foreach($name in (Get-ChildItem Env:).Name){
   if($name -match '^[a-zA-Z_][a-zA-Z_0-9()]*$' -and $name -notin @('COMSPEC','SYSTEMROOT','BLASTER','SOUND')){$auto+="SET $name=`r`n"}
@@ -179,11 +189,49 @@ try {
  $arguments=@("$stage\system32\run16.exe",$stage,"$out/observer.txt",'--wait',"$stage/tests/BOOT95.PIF",'--observation-timeout-ms',"$TimeoutMs")
  if($PackageProfile){
   $arguments=@($env:ComSpec,$stage,"$out/observer.txt",'/d','/c',"$patch\WIN.CMD",'--observation-timeout-ms',"$TimeoutMs",
-    '--observe-console-input-marker','"DOSONLY"','--observe-console-input-escaped','0\r',
+    '--observe-console-input-marker','"DOSONLY"','--observe-console-input-escaped',($DosMode+'\r'),
     '--observe-console-input-next-marker','"Enable NTVDM64.386"','--observe-console-input-next-escaped','0\r')
  }
+ if($ExtraVdd){
+  Copy-Item -LiteralPath $ExtraVdd -Destination (Join-Path $patch ([IO.Path]::GetFileName($ExtraVdd)))
+  $env:PATH="$patch;$env:PATH"
+ }
+ if($WitnessExe){Copy-Item -LiteralPath $WitnessExe -Destination "$c/WITNESS.EXE"}
+ if($ExtraVxd){
+  $extraName=[IO.Path]::GetFileName($ExtraVxd)
+  if($extraName -notmatch '^[a-zA-Z0-9_]{1,8}\.386$'){throw 'VxD needs an 8.3 name'}
+  Copy-Item -LiteralPath $ExtraVxd -Destination "$patch/$extraName"
+  $sys=[IO.File]::ReadAllText("$c/WINDOWS/SYSTEM.INI",[Text.Encoding]::GetEncoding(1252))
+  if($sys -notmatch '(?im)^\[386Enh\]'){throw 'Missing 386Enh section'}
+  $entry='device=C:\WINDOWS\PATCH\'+$extraName
+  if($sys -notmatch ('(?im)^'+[regex]::Escape($entry)+'\s*$')){
+   $sys=$sys -replace '(?im)^\[386Enh\]',("[386Enh]`r`n"+$entry)
+  }
+  [IO.File]::WriteAllText("$c/WINDOWS/SYSTEM.INI",$sys,[Text.Encoding]::GetEncoding(1252))
+ }
+ foreach($disabled in $DisabledVxd){
+  if($disabled -notmatch '^[a-zA-Z0-9_]{1,8}\.386$'){throw 'Disabled VxD needs an 8.3 name'}
+  $sys=[IO.File]::ReadAllText("$c/WINDOWS/SYSTEM.INI",[Text.Encoding]::GetEncoding(1252))
+  $pattern='(?im)^device\s*=\s*(?:[^\r\n]*[\\/])?'+[regex]::Escape($disabled)+'\s*\r?\n'
+  $matches=[regex]::Matches($sys,$pattern)
+  if($matches.Count -ne 1){throw 'Disabled VxD control requires exactly one existing entry'}
+  [IO.File]::WriteAllText("$c/WINDOWS/SYSTEM.INI",([regex]::Replace($sys,$pattern,'')),[Text.Encoding]::GetEncoding(1252))
+ }
+ if($DisabledVxd.Count){$DisabledVxd|ConvertTo-Json|Set-Content "$out/disabled-vxd.json"}
+ if($EarlyCompat){
+  if(!$PackageProfile){throw 'Early COMPAT requires package profile'}
+  $wc=[IO.File]::ReadAllText("$patch/WIN.CMD",[Text.Encoding]::ASCII)
+  $first='>>"%WORK%\CONFIG.NT" echo device=%DOSROOT%\IFSHLP.SYS'
+  $second='>>"%WORK%\CONFIG.NT" echo device=%DOSPATCH%compat95.sys /ROOT=%DOSROOT%%LOGO_OPTION%'
+  $wc=$wc.Replace("`r`n","`n")
+  if(!$wc.Contains($first+"`n"+$second)){throw 'Unexpected CONFIG order'}
+  $wc=$wc.Replace($first+"`n"+$second,$second+"`n"+$first)
+  [IO.File]::WriteAllText("$patch/WIN.CMD",$wc.Replace("`n","`r`n"),[Text.Encoding]::ASCII)
+ }
+ @($CompatDriver,$WitnessExe,$ExtraVxd,$ExtraVdd)|Where-Object {$_}|Get-FileHash|ConvertTo-Json|Set-Content "$out/selected-prototype-inputs.json"
+ if($IgnoreSerialWarnings){$env:MVDM_OBSERVER_SERIAL_NTVDM=[IO.Path]::GetFullPath("$stage/system32/ntvdm.exe")}
  $child=Start-Process $observer -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput "$out/observer.log" -RedirectStandardError "$out/observer.err"
- @{pid=$child.Id;start=$child.StartTime;arguments=$arguments;relaunch=[bool]$Relaunch;setverControl=[bool]$SetverControl;compatVersion=[bool]$CompatDriver;packageProfile=[bool]$PackageProfile;sourcePackage=[bool]$SourcePackage}|ConvertTo-Json|Set-Content "$out/run.json"
+ @{pid=$child.Id;start=$child.StartTime;arguments=$arguments;relaunch=[bool]$Relaunch;setverControl=[bool]$SetverControl;compatVersion=[bool]$CompatDriver;packageProfile=[bool]$PackageProfile;sourcePackage=[bool]$SourcePackage;dosMode=$DosMode}|ConvertTo-Json|Set-Content "$out/run.json"
  if(!$child.WaitForExit($TimeoutMs+15000)){throw 'Owned stage2 observer deadline'}
  $child.WaitForExit()
  if($PackageProfile){foreach($name in 'CONFIG.NT','AUTOEXEC.NT','WIN.PIF'){if(Test-Path "$patch/$name"){Copy-Item "$patch/$name" $out -Force}}}
@@ -191,7 +239,13 @@ try {
  if($child){if(!$child.HasExited){$child.Kill();$null=$child.WaitForExit(5000)};$child.Dispose()}
  foreach($name in $saved.Keys){[Environment]::SetEnvironmentVariable($name,$saved[$name])}
  Stop-IsolatedPackageScope $scope
- try {if($c -and (Test-Path $c)){Copy-Item -LiteralPath $c -Destination "$out/retained-drivec" -Recurse}}
+ try {if($c -and (Test-Path $c)){
+  & python "$repo/test/observation/copy_guest_metadata.py" capture $c "$out/file-metadata.json"
+  if($LASTEXITCODE){throw 'Retained file-metadata capture failed'}
+  Copy-Item -LiteralPath $c -Destination "$out/retained-drivec" -Recurse
+  & python "$repo/test/observation/copy_guest_metadata.py" restore "$out/retained-drivec" "$out/file-metadata.json"
+  if($LASTEXITCODE){throw 'Retained file-metadata restoration failed'}
+ }}
  finally {Remove-PhysicalRuntimeStage $stage}
  @{stageRemoved=(!(Test-Path $stage));scopeStopped=$true;completionNotInferred=$true}|ConvertTo-Json|Set-Content "$out/cleanup.json"
 }

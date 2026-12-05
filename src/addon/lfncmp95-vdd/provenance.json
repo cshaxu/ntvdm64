@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "role": "owner-approved independently authored x86 Unicode VDD",
+  "externalSourceImported": false,
+  "runtimeExternalSourceImported": false,
+  "sources": [
+    {
+      "path": "src/addon/lfncmp95-vdd/lfncmp95.c",
+      "sha256": "EBBF1F97C9CB930029C90787793D613E167A9713B156CA97F8841A1788A29162"
+    },
+    {
+      "path": "src/addon/lfncmp95-vdd/request.h",
+      "sha256": "C04D2DD61EC7B3C91D02661D7B9FB1262094A1DF81FCAC544E1CA1E690C1B0C5"
+    }
+  ],
+  "readOnlyContractReferences": [
+    {
+      "path": "src/mvdm-host/dos/dem/demlfn.c",
+      "sha256": "08e14ebd50ccf560667443abd9e31f5f4c9051d906ee947905a1209f54be4548"
+    },
+    {
+      "path": "src/mvdm-host/dos/dem/demfile.c",
+      "sha256": "d768d3d531c2ffa73693934207ac9fcd3418229a388e2c628717661850b3ab53"
+    },
+    {
+      "path": "src/non-mvdm/public/sdk/inc/nt_vdd.h",
+      "sha256": "6d0ab4c8f546c7351ed74ed50f454e0b06059616c8cd6e47af373191fe7d642a"
+    },
+    {
+      "path": "src/compat/guest_fs.c",
+      "sha256": "ac9f51651b93770f18ebe2924bdcf2e6be71599e77aaa0062b8b4f63d49a4e5d"
+    },
+    {
+      "path": "src/mvdm-host/wow32/wkfileio.c",
+      "sha256": "3d4fa436d65bbe2ed39cb6ee0b8c5741bd01490b4cd5e01c63d1068ca1691cde"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+[
+  {
+    "path": "src/addon/lfncmp95-vdd/lfncmp95.c",
+    "sha256": "EBBF1F97C9CB930029C90787793D613E167A9713B156CA97F8841A1788A29162",
+    "bytes": 22250
+  },
+  {
+    "path": "src/addon/lfncmp95-vdd/provenance.json",
+    "sha256": "C281AC1877FDAD1EA922CDC45BEC2FC0F8ECADC94D2A6A49C035E96DCA5397BA",
+    "bytes": 1230
+  },
+  {
+    "path": "src/addon/lfncmp95-vdd/README.md",
+    "sha256": "8599E508AE3B0B5FF3426EE84831A1892AC00A1CF1D4E5A0B025A78E9878131D",
+    "bytes": 8170
+  },
+  {
+    "path": "src/addon/lfncmp95-vdd/request.h",
+    "sha256": "C04D2DD61EC7B3C91D02661D7B9FB1262094A1DF81FCAC544E1CA1E690C1B0C5",
+    "bytes": 857
+  },
+  {
+    "path": "src/addon/win95-drv/lfncmp95-386/lfncmp95.asm",
+    "sha256": "14B50471D5E2D8F8212286F45300DB8DBD1E7B71C2B47AF2E2E263DDE77FC1CD",
+    "bytes": 18704
+  },
+  {
+    "path": "src/addon/win95-drv/lfncmp95-386/provenance.json",
+    "sha256": "8F528C54C754088B519A0D49A1CDBF8FCD645D6BA4EB901BC47648A72C5FCE0F",
+    "bytes": 335
+  },
+  {
+    "path": "src/addon/win95-drv/lfncmp95-386/README.md",
+    "sha256": "E52F4C23823A6B5152C0C23AE1F874A3ACA6EB83299C104F4FAE8EA3E080F7F8",
+    "bytes": 3694
+  },
+  {
+    "path": "src/addon/win95-drv/compat95-sys/lfn.asm",
+    "sha256": "3CDD72745EFB76EC2155DB2AAA89ECCE1BB5799B66FFEF79B1EEEE6BABA12718",
+    "bytes": 2372
+  },
+  {
+    "path": "src/addon/win95-drv/compat95-sys/compat95.asm",
+    "sha256": "68CA9F834C7454798FFF7B6A616D3F92CA9307CA632A33AAE7C4C886EAC89A25",
+    "bytes": 1078
+  },
+  {
+    "path": "src/addon/win95-drv/compat95-sys/dispatch.asm",
+    "sha256": "401BF594516016CBAA002FF721892DA1AD251C5FD7B398147E701DF13231E3E0",
+    "bytes": 980
+  },
+  {
+    "path": "test/integration/lfncmp95/build-dos-command.cmd",
+    "sha256": "02A971F65587C447FAAD6683C6A2D456BFFD8A501EC3EF79CE7D345B44F9285B",
+    "bytes": 123
+  },
+  {
+    "path": "test/integration/lfncmp95/directory-contract.c",
+    "sha256": "EFE86623403F2381EF34EB5DE372CDAFD66ADFE03447545D975C6A0A5754A636",
+    "bytes": 5665
+  },
+  {
+    "path": "test/integration/lfncmp95/dos-command-version.asm",
+    "sha256": "EFAB640FB4AD84A48EE95DC8A1089F2213E1601E7AB81AF81614592DAE206492",
+    "bytes": 1657
+  },
+  {
+    "path": "test/integration/lfncmp95/read-directory-result.py",
+    "sha256": "9EB848C86243A023D6BD293C2A28FAEDE899BC5F3A19097E4852BB8332FF0768",
+    "bytes": 1544
+  },
+  {
+    "path": "test/integration/lfncmp95/read-lifetime-result.py",
+    "sha256": "F1FD221CC02DAD49684C96DCA8B4CDDBC3C6FCEA0AC284A12FF6D17A8B2F5EE3",
+    "bytes": 948
+  },
+  {
+    "path": "test/integration/lfncmp95/read-path-result.py",
+    "sha256": "FD128F18577F96D22C5B92CB52E369DA3374CE32A1343B8BA6210BA5683206BD",
+    "bytes": 1084
+  },
+  {
+    "path": "test/integration/lfncmp95/read-result.py",
+    "sha256": "E790E9535A15E5D4773E93ABFB9781ABA07CA2AEE701C3214C8AD5EB59A54B96",
+    "bytes": 3130
+  },
+  {
+    "path": "test/integration/lfncmp95/README.md",
+    "sha256": "1763FE05EDF293F047C1EAC00BA6880A1AF008D259A758241693A234F7053EC6",
+    "bytes": 4539
+  },
+  {
+    "path": "test/integration/lfncmp95/run-dos-command.ps1",
+    "sha256": "A4269FE502ED66B9BFA85E0C8AA769C80E95315D9FCFB80E7440F07215D87A2C",
+    "bytes": 3341
+  },
+  {
+    "path": "test/integration/lfncmp95/vdd-contract.c",
+    "sha256": "A274C4C5F6725433E899ACAB1FCF758435B4219833140AA5311E137D95510C5B",
+    "bytes": 11127
+  },
+  {
+    "path": "test/integration/lfncmp95/vdd-load-failure.c",
+    "sha256": "24524BD11BAAFC1A5BC6925EA920F01A2E7F81392584FD205BBFB7D3E2F2E6AC",
+    "bytes": 823
+  },
+  {
+    "path": "test/integration/lfncmp95/vdd-unavailable.c",
+    "sha256": "4C5BF643BDDF499D052DDC871300D1C195E4912A39CEB2631B8A0F33F8C1E52A",
+    "bytes": 543
+  },
+  {
+    "path": "test/integration/lfncmp95/win32-directory.h",
+    "sha256": "01E6BD96448CA1E06769A314058C0BA76DA12FE9BAF3A47E42BB10546FB8F89F",
+    "bytes": 2851
+  },
+  {
+    "path": "test/integration/lfncmp95/win32-files.c",
+    "sha256": "6E27DCA24BC4EC738CCBDB2D8FCFB394292EF6595617DEFE8B2DB916AB4329C3",
+    "bytes": 7348
+  },
+  {
+    "path": "test/integration/lfncmp95/win32-lifetime.h",
+    "sha256": "FA8728B761BD21ED6386CB041656788D7FE9984DB17E4E845BB1CD61C97535B6",
+    "bytes": 3141
+  },
+  {
+    "path": "tools/build/addon/lfncmp95/build.cmd",
+    "sha256": "05B7C0725FAEF8D2CA64E4A5A30475979601CCC869226635D1E51A62F3D860AB",
+    "bytes": 589
+  },
+  {
+    "path": "tools/build/addon/lfncmp95/CMakeLists.txt",
+    "sha256": "6E1884D8D0E77E83586DCB9837BEBAEFBEF3A9068391451C1842D993FCE36851",
+    "bytes": 2148
+  }
+]
