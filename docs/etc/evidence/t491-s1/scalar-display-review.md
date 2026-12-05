@@ -625,3 +625,5 @@ The [integration receipt](ems-original-lifecycle.json) and [source archive](ems-
 ## Two production mirror sites prepared for owner approval
 
 [Concrete four-file patch](ems-lifecycle-production-candidate.patch) and [point-by-point approval scope](ems-lifecycle-production-approval.json) restore16 original nt_emm lines and introduce11 changed lines across two nt_mem native-call sites, a net five-line reduction in that scoped original diff. Adapter implementation grows53 lines plus four header lines for required per-page resources; no extra read query or state machine. [Latest rebuilt image and Win95 raw evidence](ems-lifecycle-win95-latest.zip) pass Win95 mapping assertions under the existing known-exit-one classification, not normal exit. Latest Win31 and full delivery remain pending. Patch applies cleanly but is not applied to production.
+
+Latest same-package [Win31 operation/normal-exit evidence](ems-lifecycle-win31-latest.zip) now passes too, with input identities in the run receipt. This is not complete-paint or matched performance acceptance. Owner approval of E1/E2 and formal full delivery remain pending.

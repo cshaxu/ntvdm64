@@ -63,5 +63,21 @@
   "win95_run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-d8810e0279e74cfda9fce564ce0bb9e5",
   "cost": "Adapter implementation grows53 lines; header grows4. P resource handles plus128-byte frame associations, no new allocation bitmap/FSM. Each commit/free scans64 associations plus affected views. Reads have zero new queries.",
   "benefit": "Restore demand commitment/decommit, zero-filled reuse and original error ordering. Prior package guest reuse6/6 zero, latest package Win95 mapping passed. No proven guest speedup.",
-  "remaining": "Latest-package Win31 test, full build/Full, final source/mirror census, additional resource failure tests as needed. No production application until approval."
+  "remaining": "Owner two-site approval; formal full build/Full, final source/mirror census and remaining lifecycle acceptance. No production application until approval.",
+  "win31_latest": {
+    "firstVm": "A",
+    "nativePair": false,
+    "lowDos": false,
+    "vmPair": false,
+    "guestFile": false,
+    "passed": true,
+    "matrixExit": 0,
+    "execParent": false,
+    "noMapping": true,
+    "pairDone": false,
+    "startupOnly": false,
+    "noUmb": false,
+    "pagingDisabled": false
+  },
+  "win31_run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-1853a0583f404073bc47c1de5d63f9a0"
 }
