@@ -43,8 +43,20 @@
       "removed": 7
     },
     "src/compat/physical_mapping.c": {
-      "added": 90,
-      "removed": 37
+      "added": 91,
+      "removed": 38
+    },
+    "src/compat/mvdm_cpu_access.c": {
+      "added": 1,
+      "removed": 1
+    },
+    "src/compat/include/mvdm_cpu_access.h": {
+      "added": 2,
+      "removed": 1
+    },
+    "src/ntvdm-exe/softpc/mvdm_dpmi_binding.c": {
+      "added": 5,
+      "removed": 2
     },
     "src/compat/include/physical_mapping_host.h": {
       "added": 4,
@@ -63,7 +75,7 @@
   "win95_run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-d8810e0279e74cfda9fce564ce0bb9e5",
   "cost": "Adapter implementation grows53 lines; header grows4. P resource handles plus128-byte frame associations, no new allocation bitmap/FSM. Each commit/free scans64 associations plus affected views. Reads have zero new queries.",
   "benefit": "Restore demand commitment/decommit, zero-filled reuse and original error ordering. Prior package guest reuse6/6 zero, latest package Win95 mapping passed. No proven guest speedup.",
-  "remaining": "Owner two-site approval; formal full build/Full, final source/mirror census and remaining lifecycle acceptance. No production application until approval.",
+  "remaining": "E1/E2 owner approval; composition-version Win31/Win95 and formal full build/Full; source/mirror census. Production unapplied.",
   "win31_latest": {
     "firstVm": "A",
     "nativePair": false,
@@ -80,5 +92,6 @@
     "pagingDisabled": false
   },
   "win31_run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-1853a0583f404073bc47c1de5d63f9a0",
-  "adapter_revision_notice": "Direct-exit adapter patch is superseded for production admission by composition-boundary revision; mirror E1/E2 unchanged. Full patch refresh and product rebuild required before applying any production change."
+  "adapter_revision_notice": "Patch refreshed to explicit nonreturning composition-owned fatal callback. Same callback slot, no new state. E1/E2 mirror changes unchanged. Product link and three guest reuse trials pass; earlier Win31/Win95 receipts remain older candidate evidence.",
+  "composition_product_sha256": "ca2da87e12442e48c5d1be30e569fdda24ee9c5812ab39828e29106515a48e7c"
 }

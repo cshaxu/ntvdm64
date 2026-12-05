@@ -635,3 +635,11 @@ Latest same-package [Win31 operation/normal-exit evidence](ems-lifecycle-win31-l
 ## Win95 calibrated complete-paint recheck stops on first candidate mismatch
 
 [Retained first pair](display-win95-recheck-stopped.json) and [raw traces/inputs](display-win95-recheck-stopped.zip) use the frozen display-only comparison. Baseline matches all five endpoints; candidate matches startup/close but no open/menu/cancel reference hash. Collector stopped as specified and removed hash-verified copied packages. Missing hashes do not prove missing controls or a hang. No sample is replaced, no oracle widened and no full-paint gain is claimed; inspect concrete content/input differences before continuation.
+
+## Composition-owned EMS failure contract links into the product
+
+[Actual binding build/link and guest evidence](ems-composition-product-reuse.zip) includes two retained diagnostic include-path build failures and the corrected product. The explicit fatal callback replaces the existing slot; actual composing ntvdm_dpmi_binding and mvdm_cpu_access units are linked. Three original INT67 reuse trials again return16384 zero bytes each. The [complete production candidate](ems-lifecycle-production-candidate.patch) is refreshed to this boundary; E1/E2 are unchanged. Prior Win31/Win95 evidence remains scoped to the older direct-exit binary. No production application or guest timing improvement is claimed.
+
+## Supplemental Win95 capture does not reproduce or erase the mismatch
+
+[Supplemental result](display-win95-mismatch-supplement.json) and [screenshots/traces](display-win95-mismatch-supplement.zip) match all existing references; reviewed snapshot8 contains the full Notepad File menu. Original failed candidate emitted stable alternate open/cancel/menu hashes, but no contemporaneous screenshots establish their pixel difference. This supplemental sample is not substituted, no new hash is admitted, and mouse/focus remains a hypothesis. Further performance repetition is conditional on controlling or capturing the actual content variability. No production or mirror change.

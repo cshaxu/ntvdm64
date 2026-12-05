@@ -3,15 +3,15 @@
 @@ -469,6 +469,7 @@
  					/* pagemap			*/
  	short i;			/* index into 32 bit section	*/
- 
+
 +	NTSTATUS status;
- 
+
  	ptr = (long *)EM_pagemap_address;
  	i =0;
 @@ -492,6 +493,13 @@
  	 */
  	*ptr = *ptr | (MSB >> --i);
- 
+
 +	/* commit memory to the page */
 +	status = VdmCommitVirtualMemory(EM_PAGE_ADDRESS(EM_page_no),
 +					EMM_PAGE_SIZE
@@ -21,10 +21,10 @@
 +	    return FAILURE;
  	return(EM_page_no);	
  }
- 
+
 @@ -530,6 +538,14 @@
  	short i;			/* index into 32 bit section	*/
- 
+
  
 +	NTSTATUS    status;
 +
@@ -42,18 +42,18 @@
 @@ -476,10 +476,8 @@
  #error Unsupported excluded original configuration
  #endif
- 
+
 -    retAddr = VirtualAlloc((LPVOID) (intelMem + INTELAddress),
 -			   (DWORD) Size,
 -			   (DWORD) MEM_COMMIT,
 -			   (DWORD) PAGE_READWRITE);
 +    retAddr = mvdm_softpc_physical_commit((LPVOID) (intelMem + INTELAddress),
 +			   (DWORD) Size);
- 
+
      if(retAddr != (intelMem + INTELAddress))
      {
 @@ -514,9 +512,8 @@
- 
+
  
      sas_overwrite_memory(INTELAddress, Size);
 -	if (!VirtualFree((LPVOID) (intelMem + INTELAddress),
@@ -66,8 +66,12 @@
  			  Size / ONE_K, INTELAddress);
 --- a/src/compat/physical_mapping.c
 +++ b/src/compat/physical_mapping.c
-@@ -4,6 +4,7 @@
- #include "include/mvdm_cpu_access.h"
+@@ -1,9 +1,10 @@
+ /* Original EMS section mechanism bound to native placeholder views. */
+ #include "include/physical_mapping_host.h"
+ #include "include/host_context.h"
+-#include "include/mvdm_cpu_access.h"
++#include "compat/include/mvdm_cpu_access.h"
  #include <windows.h>
  #include <stdlib.h>
 +#include <string.h>
@@ -90,8 +94,8 @@
 -    mvdm_cpu_access_current()->display_error_term(0,error,__FILE__,__LINE__);
 -    return (int32_t)0xc0000001u;
 +__declspec(noreturn) static void mapping_error(DWORD error) {
-+    /* A partial native remap cannot be resumed through an Ignore dialog. */
-+    ExitProcess(error ? error : ERROR_INVALID_ADDRESS);
++    mvdm_cpu_access_current()->fatal_mapping_error(error);
++    __assume(0); /* Immutable provider contract: composition does not return. */
  }
  /* Terminal cleanup follows the original best-effort release contract.
   * No retry/retirement state is retained. Unexpected errors remain observable. */
@@ -243,14 +247,60 @@
 +    for(f=0;f<64;f++)if(r->frame_page[f]!=65535&&!r->page_handles[r->frame_page[f]])map_page(r,r->pool_section,(uint8_t *)r->normal_base+f*EMS_WINDOW,0);
 +    memset(r->frame_page,0xff,sizeof r->frame_page);release_pool(r);
  }
- 
+
  static int resolve_for_owner(compat_host_context *owner, uint32_t intel_address,
+--- a/src/compat/mvdm_cpu_access.c
++++ b/src/compat/mvdm_cpu_access.c
+@@ -60,7 +60,7 @@
+         !provider->acquire_memory ||
+         !provider->release_memory ||
+         !provider->copy_memory_from ||
+-        !provider->copy_memory_to || !provider->display_error_term) {
++        !provider->copy_memory_to || !provider->fatal_mapping_error) {
+         SetLastError(ERROR_INVALID_PARAMETER);
+         return FALSE;
+     }
+--- a/src/compat/include/mvdm_cpu_access.h
++++ b/src/compat/include/mvdm_cpu_access.h
+@@ -81,7 +81,8 @@
+     int (__cdecl *copy_memory_from)(uint32_t, uint8_t *, uint32_t);
+     int (__cdecl *copy_memory_to)(uint32_t, const uint8_t *, uint32_t);
+     /* Original terminal-error reporting for native mapping failures. */
+-    int (__cdecl *display_error_term)(int, DWORD, char *, int);
++    /* The composing worker must terminate; partial mapping cannot resume. */
++    void (__cdecl *fatal_mapping_error)(DWORD);
+ } mvdm_cpu_access;
+ BOOL mvdm_cpu_access_install(const mvdm_cpu_access *provider);
+ const mvdm_cpu_access *mvdm_cpu_access_current(void);
+--- a/src/ntvdm-exe/softpc/mvdm_dpmi_binding.c
++++ b/src/ntvdm-exe/softpc/mvdm_dpmi_binding.c
+@@ -68,7 +68,10 @@
+ extern void __cdecl c_setIP(USHORT);
+ extern void __cdecl CALLF(unsigned long [2]);
+
+-extern int __cdecl DisplayErrorTerm(int, DWORD, char *, int);
++__declspec(noreturn) static void __cdecl ntvdm_fatal_mapping_error(DWORD error)
++{
++    ExitProcess(error ? error : ERROR_INVALID_ADDRESS);
++}
+
+ BOOL ntvdm_dpmi_initialize(void)
+ {
+@@ -91,7 +94,7 @@
+         c_getESI, c_getEBX, c_getPE,
+         c_setEAX, c_setEBX, c_setEDX,
+         c_setESI, c_setCF, virtual_device_trap,
+-        host_ica_lock, host_ica_unlock, VDDReserveIrqLine, VDDReleaseIrqLine, RegisterEOIHook, RemoveEOIHook, ica_hw_interrupt, BiosKeyToInputRecord, c_getIP, c_setIP, CALLF, mvdm_softpc_guest_memory_acquire, mvdm_softpc_guest_memory_release, mvdm_softpc_guest_memory_copy_from, mvdm_softpc_guest_memory_copy_to, DisplayErrorTerm
++        host_ica_lock, host_ica_unlock, VDDReserveIrqLine, VDDReleaseIrqLine, RegisterEOIHook, RemoveEOIHook, ica_hw_interrupt, BiosKeyToInputRecord, c_getIP, c_setIP, CALLF, mvdm_softpc_guest_memory_acquire, mvdm_softpc_guest_memory_release, mvdm_softpc_guest_memory_copy_from, mvdm_softpc_guest_memory_copy_to, ntvdm_fatal_mapping_error
+     };
+     static const compat_dpmi_services services = {
+         ThreadSetDebugContext, mvdm_debugger_read_debug_registers,
 --- a/src/compat/include/physical_mapping_host.h
 +++ b/src/compat/include/physical_mapping_host.h
 @@ -27,4 +27,8 @@
  int32_t mvdm_softpc_ems_pool_create(unsigned long *guest_address, uint32_t size);
  void mvdm_softpc_ems_pool_destroy(uint32_t guest_address);
- 
+
 +/* Commit/decommit preserve the native result contract for the original manager. */
 +void *mvdm_softpc_physical_commit(void *address, uint32_t size);
 +int mvdm_softpc_physical_decommit(void *address, uint32_t size);
