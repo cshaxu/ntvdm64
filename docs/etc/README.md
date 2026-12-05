@@ -1,5 +1,13 @@
 # Supporting Material
 
+[Full performance task cards and budgets](operations/win31-performance-task-cards-20261204.md) covers every state, decoupling and algorithm task with measured cost budgets, mirror constraints and acceptance gates.
+
+[S01 implementation specification](evidence/win31-performance-s01-implementation-spec-20261204.md) maps state ownership, lifecycle, concurrency, first patches and counterexample tests for Win3.1/Win95 performance cleanup.
+
+[Win3.1 / Win95 actionable repair plan](operations/win31-execution-performance-repair-plan-20261204.md) defines source ownership, memory and display architecture changes, ordered implementation, and correctness/performance gates.
+
+[Win3.1 / Win95 execution performance recheck](evidence/win31-execution-performance-recheck-20261204.md) records repeated application timing, software CPU and mapping costs, observer controls, and prioritized follow-up.
+
 [COMPAT95 consolidation](evidence/compat95-consolidation.md) records the
 unified real-mode driver, module boundaries and existing-installation tests.
 
@@ -3235,3 +3243,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T490 final audit and delivery](evidence/t490-s14/README.md).
 
 - [T490 S15 explicit host installation target](evidence/t490-s15/README.md).
+
+- [T490 S16 Run16 and Win95 Setup](evidence/t490-s16/README.md).

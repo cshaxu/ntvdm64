@@ -53,7 +53,7 @@ popd
 echo Setup launcher returned %RESULT%. This alone does not establish completed file copying.
 rem Original Setup's restart can disconnect the launcher; its code is diagnostic.
 set "TARGET="
-set /p "TARGET=Installed Windows 95 directory on the host (for example O:\drived\WINDOWS): "
+set /p "TARGET=Installed Windows 95 directory on the host: "
 if not defined TARGET (echo No installation directory supplied. No PATCH was generated.& exit /b 3)
 for %%I in ("%TARGET%") do set "TARGET=%%~fI"
 for %%F in (WININIT.EXE WININIT.INI) do if not exist "%TARGET%\%%F" (echo Incomplete first-stage installation: missing %%F.& exit /b 3)

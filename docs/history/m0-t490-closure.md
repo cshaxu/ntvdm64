@@ -35,3 +35,8 @@ no next task is admitted automatically.
 ## S15 owner-directed follow-up
 
 The mapped-D installation exposed a gap in the old automatic host-volume scan. [S15](../etc/evidence/t490-s15/README.md) replaces it with the explicit host installation directory prompt requested by the owner, matching Win31 Setup. Final script/profile checks and package/deployment hashes pass; the owner's installed PATCH is repaired without repeating installation. Tools-only delivery leaves host Full35/35 and mirror totals unchanged. Earlier S14 closure did not establish this mapped installation workflow.
+
+
+## S16 owner-directed follow-up
+
+Run16 now accepts only --wait as a launcher option; the guest path query was removed. Win95 Setup prompts for the host installation directory without a machine-specific example. Cached build, dual publication and final-package Full35/35 passed, preserving the first MIDI timeout and subsequent passing retry. See [S16 evidence](../etc/evidence/t490-s16/README.md).

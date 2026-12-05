@@ -26,8 +26,7 @@ int run16_parse_launch_options(const wchar_t *command, run16_launch_options *opt
             if (options->wait) return 0;
             options->wait = 1;
             target = skip_space(target + 6);
-        } else if (prefix_token(target, L"--win16-style") ||
-                   prefix_token(target, L"--win16-style-all")) return 0;
+        } else if (target[0] == L'-' && target[1] == L'-') return 0;
         else break;
     }
     if (!*target) return 0;

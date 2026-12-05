@@ -2,19 +2,15 @@
 
 ## Current Work
 
-**No active M/T/S packet.** M0 T490 S1–S15 is closed after owner-requested final audit
-and big five-step delivery. Cached build and dual publication passed; all35
-Full gates have passing final-package evidence, with the failed MIDI attempts
-retained. [T490 closure](../history/m0-t490-closure.md) and
-[final receipt](../etc/evidence/t490-s14/result.json) record the exact limits.
-The owner-directed S15 follow-up fixes explicit host-directory PATCH deployment; targeted script/profile tests pass, O:/pwin95 and O:/drived/WINDOWS/PATCH are updated. [S15 receipt](../etc/evidence/t490-s15/result.json). Host binaries are unchanged; no Full repeat. No next T is admitted. Unrelated performance documents are preserved.
+**No active M/T/S packet.** T490 S16 is closed with Run16 CLI cleanup, Win95 Setup correction, cached build, dual publication and Full35/35. [S16 receipt](../etc/evidence/t490-s16/result.json). No next task is admitted.
+
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Final T490 S14 package:
-4A8AAB73-D078-4262-93C5-5C04AB6B5544. All13 host images match assets/release
+VCDEX.DLL and VJOY.DLL. Final T490 S16 package:
+0AB60695-0C22-431D-8282-ED8140AB203D. All13 host images match assets/release
 and O:/WINNT/SYSTEM32 (26 hashes). Full35/35 is supported by the final-package
-first26, remaining8 and final Win95 MIDI control. Earlier failed attempts are
+initial12 and retry23. Earlier failed attempts are
 retained; no source or acceptance change was used to obtain the retry pass.
 The73-member guest archive is unchanged. Under S11, addons and setup tools
 are excluded from O:/WINNT and winnt.zip; their release artifacts remain in

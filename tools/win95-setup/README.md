@@ -19,9 +19,9 @@ Acceptance is indexed under docs/etc/evidence/t490-s9 in the repo.
    its parent directory and skips ScanDisk. `--skip-scandisk` remains accepted
    for existing callers but is no longer necessary.
    Complete original Setup's first stage. After Setup returns, enter the Windows
-   installation directory as a host path, for example O:\drived\WINDOWS.
+   installation directory as a host path.
    SETUP.CMD validates it and deploys PATCH inside that directory; do not enter
-   the guest D:\WINDOWS path or the PATCH subdirectory itself.
+   a guest drive path or the PATCH subdirectory itself.
 4. Run the installed Windows directory's `PATCH\WIN.CMD` for the second stage
    and later ordinary launches. There is no FINISH.CMD step.
 

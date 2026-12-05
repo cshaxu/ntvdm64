@@ -11,14 +11,6 @@ hidden Console helpers, a guest executor or BaseSrv DOS/WOW record policy.
 run16 [--wait] <binary> [arguments]
 ```
 
-`run16 --resolve-guest-path <absolute-existing-directory>` is a query-only
-Setup interface. It uses the same product-root `ntvdm64.ini` reader as the
-worker and returns the existing local host short path on stdout. It starts no
-broker or guest, retains no mapping, and returns a nonzero Windows error for
-invalid configuration or an unavailable/unrepresentable path. Unmapped drives
-use normal host filesystem resolution. Quote paths ending at a drive root as
-`"C:\."` rather than ending a quoted command-line argument with a backslash.
-
 `launch_options.c` consumes only leading launcher options; the remaining
 command text retains target arguments. DOS and native Console targets remain
 synchronous. Native GUI targets return the actual creation result by default;
