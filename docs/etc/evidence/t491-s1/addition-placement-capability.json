@@ -1,0 +1,42 @@
+{
+  "question": "Can an x86 host keep guest base-plus-address access while changing backing at 4KiB registration boundaries?",
+  "status": "bounded_host_capability_passed_not_product_integration",
+  "runs": 3,
+  "observed": [
+    "A 4KiB section view at the middle page of one contiguous64KiB address reservation succeeds at section offset4096.",
+    "Both write directions remain coherent with a second section view; two adjacent private-page sentinels survive replacement.",
+    "Private-page decommit/recommit zeroes prior data; cleanup coalesces placeholders and balances process handles.",
+    "Section offset4100 is rejected with1132; page alignment is a real requirement.",
+    "One VirtualAlloc MEM_COMMIT spanning two separate private reservations is rejected with487; per-region commit calls are required in this tested layout."
+  ],
+  "initial_error": "First probe reached cleanup but returned87 when private replacement was retired with zero size. Specifying exact4096 range completed all three runs. Initial log retained; no production defect inferred.",
+  "original_contract_constraints": [
+    "nt_mem.c headerTable is a separate allocation indexed per4KiB: backing placement need not overwrite guest allocation metadata.",
+    "VdmAllocateVirtualMemory still directly calls VirtualAlloc for normal chunk commitment; existing VdmCommitVirtualMemory adapter is not the only commit entry. Audit allocation/free/reallocation paths before changing high-arena layout.",
+    "VdmAddVirtualMemory currently DWORD-aligns host pointer; general DIB offset semantics require a separate design. Native page-aligned success does not establish arbitrary-pointer alias capability."
+  ],
+  "preimplementation_budget": {
+    "read_target": "Original address addition; eliminate per-byte owner/translation queries only after every admitted registration contract is accounted for.",
+    "mapping_cost": "Region split/map/unmap/restore operations occur at lifecycle boundaries; not free. This probe is functional, not a latency benchmark.",
+    "commit_cost": "If a requested range spans K separately reserved host regions, adapting commitment may require O(K) host operations versus the current single call. Must preserve failure and partial-commit behavior without new recovery FSM.",
+    "space": "No production state introduced; original header table remains allocation authority. Do not infer need for a second page bitmap from this probe."
+  },
+  "next": "Design the complete arena/registration/commit/free boundary including direct original VirtualAlloc calls, external pointer offsets and DIB lifetime before a production patch. Keep resolver and scalar tuning suspended.",
+  "sources": [
+    "https://learn.microsoft.com/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile3",
+    "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualfree",
+    "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc2"
+  ],
+  "inputs": {
+    "probe_sha256": "35bf0f0478580772fa5c52eabdefc242147a976c1dbd86b06332d1a64d9f156c",
+    "exe_sha256": "75f13aa2b17c7181c874e54ec4fcba9cc288a91600c5c291da56087d570ce91a",
+    "source_nt_mem_sha256": "7a0a2e1628c97b76c6b2837b5b2d9bb0cfd51e4b891a835e61585537dc51cde1"
+  },
+  "archive": {
+    "name": "addition-placement-capability.zip",
+    "sha256": "3a68341719fb28fe844e6654f8e4f87db08790243542ca2bc624e3e5b6fc7ba6",
+    "bytes": 2099
+  },
+  "production_changes": 0,
+  "measured_speedup": null
+}
