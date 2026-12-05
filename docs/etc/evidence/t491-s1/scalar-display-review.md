@@ -136,3 +136,23 @@ Five alternating pairs, MSVC x86 /O2 /MT, ten million queries per read scenario:
 For N queries and A aliases, search changes from O(N*A) worst case to O(N) with one slot read on eligible nonempty-table addresses. Exact comparison totals for these deterministic workloads are stored in the result JSON; each mapped workload has10000000 slot reads and zero linked-record comparisons after the change. Map/unmap touch four slots each, O(1) for the fixed window. In the warm100000-pair maintenance benchmark, old per-pair allocation/free occurs100000 times each; candidate performs none during the timed interval (its table was allocated earlier). Candidate still writes800000 slots and100000 head flags. This is not zero maintenance cost.
 
 Storage replaces20A logical x86 alias-record bytes plus allocator overhead with1024 bytes per owner that has mapped EMS, plus one4-byte owner pointer; the old global4-byte list pointer disappears. The table remains until cleanup even when all windows are unmapped. Four records80bytes become1024 table bytes;46 records920 become1024. This is a deliberate space/time tradeoff, not a space reduction. Span-overlap queries may inspect up to256 slots rather than A ranges and are not timed here. Before production application, resolve that cost, exact failure/lifecycle behavior, narrowed domain admission and real EMS/Win31/Win95 acceptance. W1/W2 remain unapplied. No product publication changed.
+
+
+## Index follow-up: lifetime passes, long spans expose representation cost
+
+[Failure/lifetime and five-pair span receipts](ems-index-followup.json), [reproducible follow-up fixtures](ems-index-followup.zip). The actual candidate provider is compiled into a standalone allocator-substitution fixture; alias allocation failure, full cleanup registry, retry, alias-only initialization followed by both backing allocation failures, successful later backing initialization, source page0, rejected partial overlap preserving prior mapping, exact unmap, repeated release and dispose/reuse pass with0 outstanding mapping allocations. This does not prove concurrent mutation or full guest integration. Span builds have a signed/unsigned test-comparison warning; both compile/run successfully.
+
+One million span checks per row, one existing window at pages224..227, five alternating pairs:
+
+| Span | Baseline median ms | Index median ms | Candidate slot reads/call | Baseline record tests/call |
+| --- | --- | --- | --- | --- |
+| [0,224*4096), miss | 7.4134 | 146.5186 | 224 | 1 |
+| Two bytes crossing window start, hit | 7.3297 | 6.5281 | 2 | 1 |
+| One byte at window start, hit | 6.5166 | 7.1396 | 1 | 1 |
+| Pages228..255, miss | 6.5208 | 20.2771 | 28 | 1 |
+| [0,UINT32_MAX), hit | 6.5388 | 179.1154 | 225 | 1 |
+| Overflowing span, rejected | 6.4536 | 6.1660 | 0 | 0 |
+
+The long-span adverse direction occurs in all five pairs. The source count rises from1000000 record tests to224000000 slot reads for the first row; small point-query improvement cannot hide this independent cost. This is bounded O(K) span work versus O(A) records, with K<=256, not an unbounded scan, and the microbenchmark does not establish guest frequency or end-to-end harm. The candidate remains diagnostic, with the earlier point-query benefits still valid for their measured workloads.
+
+Do not add a second occupancy bitmap/list merely to repair this regression: that would duplicate the authoritative mapping representation and its maintenance. Compare a single sorted window array as the next representation: each entry is a destination/source pair for the proven fixed four-page domain, with ordered predecessor search supporting point queries and a predecessor/next test supporting spans in O(log A). Mutation moves O(A) entries; structural count is array length, not an error-recovery state machine. A bounded64-window vector would use512bytes of entries plus length/owner bookkeeping instead of1024 page slots, and remove per-window allocation. These are design budgets, not measured or implemented benefits. Exact unmap, source0, alias-only owner, failed allocation publication, multi-owner cleanup and the narrowed-domain decision remain mandatory. No production code, new mirror point or published image changes in this follow-up.

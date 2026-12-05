@@ -1,0 +1,209 @@
+{
+  "runs": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "stdout": "SPAN 0 7.413400 0\nSPAN 1 7.329700 1000000\nSPAN 2 6.506300 2000000\nSPAN 3 6.516500 2000000\nSPAN 4 6.538800 3000000\nSPAN 5 6.648300 3000000\n",
+      "ms": [
+        7.4134,
+        7.3297,
+        6.5063,
+        6.5165,
+        6.5388,
+        6.6483
+      ]
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "stdout": "SPAN 0 142.961300 0\nSPAN 1 6.527000 1000000\nSPAN 2 8.226800 2000000\nSPAN 3 20.640700 2000000\nSPAN 4 178.646300 3000000\nSPAN 5 6.166000 3000000\n",
+      "ms": [
+        142.9613,
+        6.527,
+        8.2268,
+        20.6407,
+        178.6463,
+        6.166
+      ]
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "stdout": "SPAN 0 143.819400 0\nSPAN 1 6.818200 1000000\nSPAN 2 6.408800 2000000\nSPAN 3 20.187200 2000000\nSPAN 4 181.634600 3000000\nSPAN 5 6.174300 3000000\n",
+      "ms": [
+        143.8194,
+        6.8182,
+        6.4088,
+        20.1872,
+        181.6346,
+        6.1743
+      ]
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "stdout": "SPAN 0 7.974500 0\nSPAN 1 6.977000 1000000\nSPAN 2 7.189500 2000000\nSPAN 3 6.529000 2000000\nSPAN 4 6.308900 3000000\nSPAN 5 6.023100 3000000\n",
+      "ms": [
+        7.9745,
+        6.977,
+        7.1895,
+        6.529,
+        6.3089,
+        6.0231
+      ]
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "stdout": "SPAN 0 6.283600 0\nSPAN 1 8.091400 1000000\nSPAN 2 6.516600 2000000\nSPAN 3 6.529300 2000000\nSPAN 4 6.541300 3000000\nSPAN 5 6.634200 3000000\n",
+      "ms": [
+        6.2836,
+        8.0914,
+        6.5166,
+        6.5293,
+        6.5413,
+        6.6342
+      ]
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "stdout": "SPAN 0 146.518600 0\nSPAN 1 6.510400 1000000\nSPAN 2 6.736900 2000000\nSPAN 3 20.277100 2000000\nSPAN 4 179.115400 3000000\nSPAN 5 6.848800 3000000\n",
+      "ms": [
+        146.5186,
+        6.5104,
+        6.7369,
+        20.2771,
+        179.1154,
+        6.8488
+      ]
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "stdout": "SPAN 0 149.174400 0\nSPAN 1 6.528100 1000000\nSPAN 2 7.139600 2000000\nSPAN 3 22.115900 2000000\nSPAN 4 192.476100 3000000\nSPAN 5 6.038600 3000000\n",
+      "ms": [
+        149.1744,
+        6.5281,
+        7.1396,
+        22.1159,
+        192.4761,
+        6.0386
+      ]
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "stdout": "SPAN 0 6.161500 0\nSPAN 1 6.462600 1000000\nSPAN 2 6.019300 2000000\nSPAN 3 6.330400 2000000\nSPAN 4 6.526700 3000000\nSPAN 5 6.453600 3000000\n",
+      "ms": [
+        6.1615,
+        6.4626,
+        6.0193,
+        6.3304,
+        6.5267,
+        6.4536
+      ]
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "stdout": "SPAN 0 7.804700 0\nSPAN 1 8.736700 1000000\nSPAN 2 7.050800 2000000\nSPAN 3 6.520800 2000000\nSPAN 4 6.541800 3000000\nSPAN 5 6.108900 3000000\n",
+      "ms": [
+        7.8047,
+        8.7367,
+        7.0508,
+        6.5208,
+        6.5418,
+        6.1089
+      ]
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "stdout": "SPAN 0 147.022700 0\nSPAN 1 9.759400 1000000\nSPAN 2 7.343000 2000000\nSPAN 3 20.101600 2000000\nSPAN 4 174.381700 3000000\nSPAN 5 6.016900 3000000\n",
+      "ms": [
+        147.0227,
+        9.7594,
+        7.343,
+        20.1016,
+        174.3817,
+        6.0169
+      ]
+    }
+  ],
+  "summary": [
+    {
+      "case": 0,
+      "baseline_ms": 7.4134,
+      "candidate_ms": 146.5186,
+      "faster_pairs": 0
+    },
+    {
+      "case": 1,
+      "baseline_ms": 7.3297,
+      "candidate_ms": 6.5281,
+      "faster_pairs": 3
+    },
+    {
+      "case": 2,
+      "baseline_ms": 6.5166,
+      "candidate_ms": 7.1396,
+      "faster_pairs": 1
+    },
+    {
+      "case": 3,
+      "baseline_ms": 6.5208,
+      "candidate_ms": 20.2771,
+      "faster_pairs": 0
+    },
+    {
+      "case": 4,
+      "baseline_ms": 6.5388,
+      "candidate_ms": 179.1154,
+      "faster_pairs": 0
+    },
+    {
+      "case": 5,
+      "baseline_ms": 6.4536,
+      "candidate_ms": 6.166,
+      "faster_pairs": 3
+    }
+  ],
+  "lifetime": {
+    "exit_code": 0,
+    "process_ms": 33.212700043804944,
+    "stdout": "LIFETIME alias_allocation_failure=1 registration_failure=1 backing_failures=2 retry=1 alias_then_backing=1 repeated_release=1 source_zero=1 rejected_overlap_unchanged=1 live_blocks=0 PASS\n"
+  },
+  "queries_per_span_case": 1000000,
+  "slot_reads_per_call": [
+    224,
+    2,
+    1,
+    28,
+    225,
+    0
+  ],
+  "baseline_record_tests_per_call": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    0
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "limits": [
+    "Controlled one-alias spans, not measured guest frequency.",
+    "Allocator failure injection is confined to actual candidate provider in standalone fixture.",
+    "No concurrent mutation or full-product/guest acceptance."
+  ],
+  "sha256": {
+    "lifetime.c": "b3757d133804a0e2cb4bac64ff3cc28819b04705f1ed558823c8612c77d9e6b6",
+    "lifetime.exe": "854a806cb0f17c6520c802ca43b1429539b11b182a5599ddf395dfc900dfbdde",
+    "span.c": "3e3d1181ee9294bb99bb6cf6ce176cab57741ff50c5ddd78036ba935845d1451",
+    "span-baseline.exe": "e03fdc1ccb9f3fdce369bf47be81cca9b5bc3c67fe436f6d5a5e539967f44920",
+    "span-candidate.exe": "06e622ead41ec9d7c35052f2f204f222c8b48d845648ddd3a90f981e76f31b7f",
+    "candidate/physical_mapping.c": "0ab20a9b69bbcd2d2562e07c211cb4c3dd750f0f09c8239c4feb086b5a0efab0"
+  }
+}
