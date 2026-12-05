@@ -3,5 +3,12 @@
   "src/mvdm-host/softpc.new/base/video/gfx_updt.c": "7c3c92c0fcc01472f812c6fd12fdc09966e97a5e7131e7faad438cebbcca0c59",
   "src/mvdm-host/softpc.new/base/inc/gfx_upd.h": "f19c041ea7001209de009a5376190cc1ff8b01be79bc4798c1bf0329b76052bd",
   "src/mvdm-host/softpc.new/host/src/nt_graph.c": "1e55acd5714c011a6965c7959a345ade140e595cc95fc206210af52a9db5294d",
-  "src/mvdm-host/softpc.new/host/src/nt_cga.c": "be797a69061946572382946749c034b24382f801a46f53a35decdf4b658bc9e7"
+  "src/mvdm-host/softpc.new/host/src/nt_cga.c": "be797a69061946572382946749c034b24382f801a46f53a35decdf4b658bc9e7",
+  "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "97df65027ecf66ffc4a286244e8ddbb7fb82df7e4cad96a284b78428fae815c0",
+  "src/mvdm-host/softpc.new/host/src/nt_timer.c": "6f36507f85ee462fd940bd3e735c32e4d4d4323dacb707c4f2730ea41887a23c",
+  "src/compat/console_graphics.c": "3d2a2ce694fc78beff34fca05c027d953a2e90f6ed675e0ce398c0b05272364a",
+  "src/compat/console_services.c": "3a61f3f153eed086a3c48d579834ee6f421d751c07a96ef2663b19c3a2fd9c84",
+  "src/compat/console_grid.c": "22bfe031ab93824aa0bf0a4f16a42571fa7bd853d4daa098860ea98efdef9dc4",
+  "src/compat/mvdm_vm_text.c": "df186bc7276d968fd648617d9f5b08fb43d39e9abc0269d6b4b9b1cd27a9acde",
+  "src/ntcon-exe/console_frontend.c": "068f8b1dde7edfbbebf91a9bbbbdc602b56f6c40862c1083b9b8cd88bbfbbf2f"
 }
