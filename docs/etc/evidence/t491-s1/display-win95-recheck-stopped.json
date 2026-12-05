@@ -1,0 +1,157 @@
+{
+  "status": "stopped_on_first_candidate_unmatched_content; no sample replacement",
+  "samples": [
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-16462654669d4cc08cbfc50d0d573006",
+      "variant": "baseline",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 16318.2647,
+          "first": {
+            "paint_qpc": 9010101345265,
+            "hash_done_qpc": 9010101354782,
+            "prior_cost_ticks": 9312,
+            "frequency": 10000000,
+            "sequence_before": 31,
+            "sequence_after": 31,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 862.3803,
+          "first": {
+            "paint_qpc": 9010136962634,
+            "hash_done_qpc": 9010136969743,
+            "prior_cost_ticks": 7582,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 336.8741,
+          "first": {
+            "paint_qpc": 9010166244940,
+            "hash_done_qpc": 9010166253734,
+            "prior_cost_ticks": 7824,
+            "frequency": 10000000,
+            "sequence_before": 39,
+            "sequence_after": 39,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 333.0315,
+          "first": {
+            "paint_qpc": 9010196421021,
+            "hash_done_qpc": 9010196429273,
+            "prior_cost_ticks": 9225,
+            "frequency": 10000000,
+            "sequence_before": 40,
+            "sequence_after": 40,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12926753902766333737,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 372.7028,
+          "first": {
+            "paint_qpc": 9010227056609,
+            "hash_done_qpc": 9010227064274,
+            "prior_cost_ticks": 8593,
+            "frequency": 10000000,
+            "sequence_before": 46,
+            "sequence_after": 46,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "valid_paints": 50,
+      "complete": true,
+      "pixel_hash_iterations": 14592000,
+      "observer_total_ms": 50.3092,
+      "pair": 1
+    },
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-985f7dcb839e4273aba2d1c5f4708146",
+      "variant": "candidate",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 16631.2861,
+          "first": {
+            "paint_qpc": 9011131717041,
+            "hash_done_qpc": 9011131724224,
+            "prior_cost_ticks": 7633,
+            "frequency": 10000000,
+            "sequence_before": 32,
+            "sequence_after": 32,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "3": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "4": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 492.0232,
+          "first": {
+            "paint_qpc": 9011259158051,
+            "hash_done_qpc": 9011259165256,
+            "prior_cost_ticks": 7552,
+            "frequency": 10000000,
+            "sequence_before": 48,
+            "sequence_after": 48,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "valid_paints": 48,
+      "complete": false,
+      "pixel_hash_iterations": 13926400,
+      "observer_total_ms": 46.6081,
+      "pair": 1
+    }
+  ],
+  "interpretation": "Baseline matches all five endpoints; candidate startup/close match, open/menu/cancel do not. No complete-pair performance conclusion. Null means no reference hash observed, not proven missing controls or a hang.",
+  "next": "Inspect unmatched content and input/cursor/focus differences before changing oracle or resuming collection. Preserve all samples.",
+  "cost": "No production change; checksum observer iterations/time in each sample are observation overhead, not guest computations."
+}

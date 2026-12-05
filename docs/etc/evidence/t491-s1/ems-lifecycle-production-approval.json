@@ -79,5 +79,6 @@
     "noUmb": false,
     "pagingDisabled": false
   },
-  "win31_run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-1853a0583f404073bc47c1de5d63f9a0"
+  "win31_run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-1853a0583f404073bc47c1de5d63f9a0",
+  "adapter_revision_notice": "Direct-exit adapter patch is superseded for production admission by composition-boundary revision; mirror E1/E2 unchanged. Full patch refresh and product rebuild required before applying any production change."
 }

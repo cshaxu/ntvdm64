@@ -1,0 +1,63 @@
+{
+  "status": "composition-boundary candidate native tests passed; full product rebuild pending",
+  "reason": "Task architecture assigns process exit policy to composition, not the physical resource adapter. Direct ExitProcess in the previous adapter candidate violates that allocation of responsibility.",
+  "change": "Replace the existing display_error_term provider slot by explicit void fatal_mapping_error(DWORD). F ntvdm_dpmi_binding owns ExitProcess; B invokes the immutable nonreturning contract. Same number of slots, no new state. __assume(0) expresses provider contract, not a runtime proof.",
+  "coverage": {
+    "normal": "32 cycles,524288 zero bytes,ordinary memory delegation and handle balance;4.1849ms fixture cost",
+    "negative": [
+      {
+        "position": 1,
+        "kind": "map",
+        "exit": 8
+      },
+      {
+        "position": 2,
+        "kind": "map",
+        "exit": 8
+      },
+      {
+        "position": 3,
+        "kind": "map",
+        "exit": 8
+      },
+      {
+        "position": 1,
+        "kind": "unmap",
+        "exit": 487
+      },
+      {
+        "position": 2,
+        "kind": "unmap",
+        "exit": 487
+      },
+      {
+        "position": 3,
+        "kind": "unmap",
+        "exit": 487
+      }
+    ]
+  },
+  "limits": [
+    "Native fixture uses a matching provider stub; modified real composition unit not yet linked/tested.",
+    "Previous Win31/Win95 package belongs to direct-exit candidate; cannot transfer acceptance to this revision.",
+    "E1/E2 mirror approval scope unchanged; complete adapter patch must be refreshed before production application."
+  ],
+  "cost": {
+    "production_delta": 0,
+    "mirror_delta": 0,
+    "added_callback_slots": 0,
+    "added_state_bytes": 0,
+    "hot_read_queries_added": 0,
+    "algorithm": "Same fixed64 frame scan; one existing callback on fatal path only."
+  },
+  "hashes": {
+    "build.cmd": "ea29ed2f8944f98fa0d84991957d58616ce145270ce50ec5270710393c96f8d9",
+    "failure_fixture.h": "500a723d7bbcd9ab8beda5f3bc427c0fe7be223285461bb3a23b31fb97040aae",
+    "failure_test.c": "5bda2056fc04679fd1c9202b8295743eae0d978cfdb40e837ef45624a7652700",
+    "integration_test.c": "f9afea5da1967de8e012e4d4b79ca2800d3b260569855fbe6db99f1b758735e7",
+    "mvdm_cpu_access.c": "f8fd09ba23bb33cf1f7f57a07304cf94108d450f1e83e88c3d6c2a304c0a2595",
+    "mvdm_dpmi_binding.c": "5966577ca65fb1c2cf3adabe56930338541012f71f0eca40afcd391264041214",
+    "physical_mapping.c": "273f2cb17f04c5d2744ece81d787b8b6d3325c00788e0cb64843b37b2acd6182",
+    "physical_mapping_fixture.h": "500a723d7bbcd9ab8beda5f3bc427c0fe7be223285461bb3a23b31fb97040aae"
+  }
+}

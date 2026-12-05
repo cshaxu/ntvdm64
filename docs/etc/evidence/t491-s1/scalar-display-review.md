@@ -627,3 +627,11 @@ The [integration receipt](ems-original-lifecycle.json) and [source archive](ems-
 [Concrete four-file patch](ems-lifecycle-production-candidate.patch) and [point-by-point approval scope](ems-lifecycle-production-approval.json) restore16 original nt_emm lines and introduce11 changed lines across two nt_mem native-call sites, a net five-line reduction in that scoped original diff. Adapter implementation grows53 lines plus four header lines for required per-page resources; no extra read query or state machine. [Latest rebuilt image and Win95 raw evidence](ems-lifecycle-win95-latest.zip) pass Win95 mapping assertions under the existing known-exit-one classification, not normal exit. Latest Win31 and full delivery remain pending. Patch applies cleanly but is not applied to production.
 
 Latest same-package [Win31 operation/normal-exit evidence](ems-lifecycle-win31-latest.zip) now passes too, with input identities in the run receipt. This is not complete-paint or matched performance acceptance. Owner approval of E1/E2 and formal full delivery remain pending.
+
+## Fatal policy belongs to composition, not mapping resources
+
+[Boundary correction](ems-failure-composition-boundary.json) and [candidate sources/tests](ems-failure-composition-boundary.zip) supersede direct ExitProcess in the adapter for production admission. Replace the existing error callback slot with an explicit nonreturning mapping-failure contract; the composing worker owns termination. Callback count and persistent state do not grow. Native32-cycle and six failure-position tests pass, but actual composition link/runtime acceptance and refreshed complete patch remain pending. E1/E2 mirror scope is unchanged; earlier package acceptance cannot transfer to this revision.
+
+## Win95 calibrated complete-paint recheck stops on first candidate mismatch
+
+[Retained first pair](display-win95-recheck-stopped.json) and [raw traces/inputs](display-win95-recheck-stopped.zip) use the frozen display-only comparison. Baseline matches all five endpoints; candidate matches startup/close but no open/menu/cancel reference hash. Collector stopped as specified and removed hash-verified copied packages. Missing hashes do not prove missing controls or a hang. No sample is replaced, no oracle widened and no full-paint gain is claimed; inspect concrete content/input differences before continuation.
