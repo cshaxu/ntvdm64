@@ -1,4 +1,5 @@
 # Supporting Material
+[T491 Win31 complete paint](evidence/t491-s1/win31-complete-paint.md) records five alternating pairs, reviewed content endpoints and the mixed timing result.
 [T491 spool retirement contract](evidence/t491-s1/spool-retirement-contract.md) records the inherited lifetime counterexample and unapplied mirror candidate.
 
 [T491 native paint diagnostic](evidence/t491-s1/paint-endpoint-prototype.md) records the isolated linked observer, rejection contracts, matched A/B packages and unmeasured observation overhead.
