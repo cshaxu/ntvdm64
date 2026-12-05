@@ -1,0 +1,1048 @@
+{
+  "status": "both_calibration_runs_match_all_five_complete_content_endpoints",
+  "purpose": "Calibration with screenshots, not repeated performance samples",
+  "packages": {
+    "win31": {
+      "host_components": 13,
+      "different_images": [
+        "ntcon.exe"
+      ],
+      "manifests": {
+        "baseline": {
+          "ntvdmd.dll": {
+            "Name": "NTVDMD.DLL",
+            "RelativePath": "system32\\NTVDMD.DLL",
+            "Sha256": "A6EC2E8B9BCCACF01AD36A6763CFC88D029E3B31281DCC31F164A49461F1B17A",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "FCC61CEFF427A7E2147643162AF046679B890F825DA6DBFD087CCEF229D30FE8"
+          },
+          "vjoy.dll": {
+            "Name": "VJOY.DLL",
+            "RelativePath": "system32\\VJOY.DLL",
+            "Sha256": "A86DDC28EBD9BAFBA43933DE24958C7C8301A0EAAE2F329DE80EDDA284AE7582",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "FE413E504F60CFA3F2F003DD51A9C778C216F019E2E1009D9BCFAB65E4D312CB"
+          },
+          "vcdex.dll": {
+            "Name": "VCDEX.DLL",
+            "RelativePath": "system32\\VCDEX.DLL",
+            "Sha256": "27150BCD3FFE67AEB64C31A58A9F845E7B24655215C968CEACD390102C22FB08",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "133AE63FA9814FA186D1D13CCF6F1C0A45499FB976ABD513158D938DCC443B15"
+          },
+          "run16.exe": {
+            "Name": "run16.exe",
+            "RelativePath": "system32\\run16.exe",
+            "Sha256": "8FCD1F1CF4E7F1CB86156B88CD0A90D6F8304256BF188C2A0E8EC04ED815EA34",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "4B6CBA81C36BB5B0F308667048C826D61B8BFD8AE80AA7F74E3650D0DDC55A2D"
+          },
+          "ntsrv.exe": {
+            "Name": "ntsrv.exe",
+            "RelativePath": "system32\\ntsrv.exe",
+            "Sha256": "066E22844DDA4F386BA697830658EABE97FE72A80BA7F69CC335DD10745CD52B",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "B442D9152544752E70A36AF679DC9410DBD4E52FFAFD904259951AD720D691A0"
+          },
+          "ntcon.exe": {
+            "Name": "ntcon.exe",
+            "RelativePath": "system32\\ntcon.exe",
+            "Sha256": "C22BEDC719858573D823B431D3A6326829D04D04C256DD507DDAAC9800530038",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "786FCBA4E236A4FC5D7EF9E3B12CB752BAB05EE2600A786F3FEEE9ABC1436D21"
+          },
+          "ntvdm.exe": {
+            "Name": "ntvdm.exe",
+            "RelativePath": "system32\\ntvdm.exe",
+            "Sha256": "4F1C394B9C2E3540ED810E3126319E3CB5ACD4E1C7D3EF8B951FA55D619D5089",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "46152DD46687917C9932DA68D111FAB407570A1FBB7E4586502C9CE2CAE52F73"
+          },
+          "ntvwm.exe": {
+            "Name": "ntvwm.exe",
+            "RelativePath": "system32\\ntvwm.exe",
+            "Sha256": "92051130CF3E7E5E21CF0F81AC2D29A7BD321FD6FA7D00E345953A25F44319CF",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "3443981027E06E21AF87D41FCAB3736B3B8D72B7DAB2679D0B889965A3F65CBE"
+          },
+          "ntmon.exe": {
+            "Name": "ntmon.exe",
+            "RelativePath": "system32\\ntmon.exe",
+            "Sha256": "0532CAD0856829E53B1E318D01B2FDE17DEAFB62BC0714DD5FEE71028FDEE7E8",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "4AEE72FF34855A217CBA7F1D3495EEBFA31DB8BCC8D5197E24DE2F78681F4F3C"
+          },
+          "wow32.dll": {
+            "Name": "WOW32.DLL",
+            "RelativePath": "system32\\WOW32.DLL",
+            "Sha256": "30FDBBBA4BC6B252ADF069F0306108688EF9AAFCC2E51D4821139780161F0492",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "E52DAA865E3A833847386674CA14FF6D078AAF25B26A3A854C2FBB6E4667011C"
+          },
+          "vdmredir.dll": {
+            "Name": "VDMREDIR.DLL",
+            "RelativePath": "system32\\VDMREDIR.DLL",
+            "Sha256": "3B1DE948F1FD3AA6C76500D85A0D885B1B37FC18447E214215A9B9FD2C985188",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "1CA1759DEB973C36F51211381EC21884F2C511B95B8F29BEDFBFE03944187231"
+          },
+          "nthook32.dll": {
+            "Name": "nthook32.dll",
+            "RelativePath": "system32\\nthook32.dll",
+            "Sha256": "49652B4588A024C5371C211D4840175CCF5884B8895D4AD8CE75CB284B203D9C",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "BF86D9ECB206B9844C2A798C0BE6663BE892F6BE291ABA1CB5684D323A43725B"
+          },
+          "nthook64.dll": {
+            "Name": "nthook64.dll",
+            "RelativePath": "system32\\nthook64.dll",
+            "Sha256": "F00FE7B27B62C9C08418FF8727F0EA898234C4064AFFB17FD6EE7CD70D5D9030",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "2715519B8C9D8B842B8FEDF139490B04FE913E3A5AD1DA09097041E24C91D6E8"
+          }
+        },
+        "candidate": {
+          "ntvdmd.dll": {
+            "Name": "NTVDMD.DLL",
+            "RelativePath": "system32\\NTVDMD.DLL",
+            "Sha256": "A6EC2E8B9BCCACF01AD36A6763CFC88D029E3B31281DCC31F164A49461F1B17A",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "FCC61CEFF427A7E2147643162AF046679B890F825DA6DBFD087CCEF229D30FE8"
+          },
+          "vjoy.dll": {
+            "Name": "VJOY.DLL",
+            "RelativePath": "system32\\VJOY.DLL",
+            "Sha256": "A86DDC28EBD9BAFBA43933DE24958C7C8301A0EAAE2F329DE80EDDA284AE7582",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "FE413E504F60CFA3F2F003DD51A9C778C216F019E2E1009D9BCFAB65E4D312CB"
+          },
+          "vcdex.dll": {
+            "Name": "VCDEX.DLL",
+            "RelativePath": "system32\\VCDEX.DLL",
+            "Sha256": "27150BCD3FFE67AEB64C31A58A9F845E7B24655215C968CEACD390102C22FB08",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "133AE63FA9814FA186D1D13CCF6F1C0A45499FB976ABD513158D938DCC443B15"
+          },
+          "run16.exe": {
+            "Name": "run16.exe",
+            "RelativePath": "system32\\run16.exe",
+            "Sha256": "8FCD1F1CF4E7F1CB86156B88CD0A90D6F8304256BF188C2A0E8EC04ED815EA34",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "4B6CBA81C36BB5B0F308667048C826D61B8BFD8AE80AA7F74E3650D0DDC55A2D"
+          },
+          "ntsrv.exe": {
+            "Name": "ntsrv.exe",
+            "RelativePath": "system32\\ntsrv.exe",
+            "Sha256": "066E22844DDA4F386BA697830658EABE97FE72A80BA7F69CC335DD10745CD52B",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "B442D9152544752E70A36AF679DC9410DBD4E52FFAFD904259951AD720D691A0"
+          },
+          "ntcon.exe": {
+            "Name": "ntcon.exe",
+            "RelativePath": "system32\\ntcon.exe",
+            "Sha256": "8694EA3977A97945EB5381A35D016DCE406574DA697C960429DE338AF5BECC4C",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "5E4C396A3B6D980C52F6583503010B483C2D1B3DDA692739B6ABD30E0E849D2B"
+          },
+          "ntvdm.exe": {
+            "Name": "ntvdm.exe",
+            "RelativePath": "system32\\ntvdm.exe",
+            "Sha256": "4F1C394B9C2E3540ED810E3126319E3CB5ACD4E1C7D3EF8B951FA55D619D5089",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "46152DD46687917C9932DA68D111FAB407570A1FBB7E4586502C9CE2CAE52F73"
+          },
+          "ntvwm.exe": {
+            "Name": "ntvwm.exe",
+            "RelativePath": "system32\\ntvwm.exe",
+            "Sha256": "92051130CF3E7E5E21CF0F81AC2D29A7BD321FD6FA7D00E345953A25F44319CF",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "3443981027E06E21AF87D41FCAB3736B3B8D72B7DAB2679D0B889965A3F65CBE"
+          },
+          "ntmon.exe": {
+            "Name": "ntmon.exe",
+            "RelativePath": "system32\\ntmon.exe",
+            "Sha256": "0532CAD0856829E53B1E318D01B2FDE17DEAFB62BC0714DD5FEE71028FDEE7E8",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "4AEE72FF34855A217CBA7F1D3495EEBFA31DB8BCC8D5197E24DE2F78681F4F3C"
+          },
+          "wow32.dll": {
+            "Name": "WOW32.DLL",
+            "RelativePath": "system32\\WOW32.DLL",
+            "Sha256": "30FDBBBA4BC6B252ADF069F0306108688EF9AAFCC2E51D4821139780161F0492",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "E52DAA865E3A833847386674CA14FF6D078AAF25B26A3A854C2FBB6E4667011C"
+          },
+          "vdmredir.dll": {
+            "Name": "VDMREDIR.DLL",
+            "RelativePath": "system32\\VDMREDIR.DLL",
+            "Sha256": "3B1DE948F1FD3AA6C76500D85A0D885B1B37FC18447E214215A9B9FD2C985188",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "1CA1759DEB973C36F51211381EC21884F2C511B95B8F29BEDFBFE03944187231"
+          },
+          "nthook32.dll": {
+            "Name": "nthook32.dll",
+            "RelativePath": "system32\\nthook32.dll",
+            "Sha256": "49652B4588A024C5371C211D4840175CCF5884B8895D4AD8CE75CB284B203D9C",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "BF86D9ECB206B9844C2A798C0BE6663BE892F6BE291ABA1CB5684D323A43725B"
+          },
+          "nthook64.dll": {
+            "Name": "nthook64.dll",
+            "RelativePath": "system32\\nthook64.dll",
+            "Sha256": "F00FE7B27B62C9C08418FF8727F0EA898234C4064AFFB17FD6EE7CD70D5D9030",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "2715519B8C9D8B842B8FEDF139490B04FE913E3A5AD1DA09097041E24C91D6E8"
+          }
+        }
+      }
+    },
+    "win95": {
+      "host_components": 13,
+      "different_images": [
+        "ntcon.exe"
+      ],
+      "manifests": {
+        "baseline": {
+          "ntvdmd.dll": {
+            "Name": "NTVDMD.DLL",
+            "RelativePath": "system32\\NTVDMD.DLL",
+            "Sha256": "A6EC2E8B9BCCACF01AD36A6763CFC88D029E3B31281DCC31F164A49461F1B17A",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "FCC61CEFF427A7E2147643162AF046679B890F825DA6DBFD087CCEF229D30FE8"
+          },
+          "vjoy.dll": {
+            "Name": "VJOY.DLL",
+            "RelativePath": "system32\\VJOY.DLL",
+            "Sha256": "A86DDC28EBD9BAFBA43933DE24958C7C8301A0EAAE2F329DE80EDDA284AE7582",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "FE413E504F60CFA3F2F003DD51A9C778C216F019E2E1009D9BCFAB65E4D312CB"
+          },
+          "vcdex.dll": {
+            "Name": "VCDEX.DLL",
+            "RelativePath": "system32\\VCDEX.DLL",
+            "Sha256": "27150BCD3FFE67AEB64C31A58A9F845E7B24655215C968CEACD390102C22FB08",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "133AE63FA9814FA186D1D13CCF6F1C0A45499FB976ABD513158D938DCC443B15"
+          },
+          "run16.exe": {
+            "Name": "run16.exe",
+            "RelativePath": "system32\\run16.exe",
+            "Sha256": "8FCD1F1CF4E7F1CB86156B88CD0A90D6F8304256BF188C2A0E8EC04ED815EA34",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "4B6CBA81C36BB5B0F308667048C826D61B8BFD8AE80AA7F74E3650D0DDC55A2D"
+          },
+          "ntsrv.exe": {
+            "Name": "ntsrv.exe",
+            "RelativePath": "system32\\ntsrv.exe",
+            "Sha256": "066E22844DDA4F386BA697830658EABE97FE72A80BA7F69CC335DD10745CD52B",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "B442D9152544752E70A36AF679DC9410DBD4E52FFAFD904259951AD720D691A0"
+          },
+          "ntcon.exe": {
+            "Name": "ntcon.exe",
+            "RelativePath": "system32\\ntcon.exe",
+            "Sha256": "CCA274D97289D46E8B01C205C50C1887375B9FB1982D31657B7A2F1E882EA070",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "31265786333FDDBF6D7B550324C56F99F29612D8100252DAB7FC91C3F025583F"
+          },
+          "ntvdm.exe": {
+            "Name": "ntvdm.exe",
+            "RelativePath": "system32\\ntvdm.exe",
+            "Sha256": "4F1C394B9C2E3540ED810E3126319E3CB5ACD4E1C7D3EF8B951FA55D619D5089",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "46152DD46687917C9932DA68D111FAB407570A1FBB7E4586502C9CE2CAE52F73"
+          },
+          "ntvwm.exe": {
+            "Name": "ntvwm.exe",
+            "RelativePath": "system32\\ntvwm.exe",
+            "Sha256": "92051130CF3E7E5E21CF0F81AC2D29A7BD321FD6FA7D00E345953A25F44319CF",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "3443981027E06E21AF87D41FCAB3736B3B8D72B7DAB2679D0B889965A3F65CBE"
+          },
+          "ntmon.exe": {
+            "Name": "ntmon.exe",
+            "RelativePath": "system32\\ntmon.exe",
+            "Sha256": "0532CAD0856829E53B1E318D01B2FDE17DEAFB62BC0714DD5FEE71028FDEE7E8",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "4AEE72FF34855A217CBA7F1D3495EEBFA31DB8BCC8D5197E24DE2F78681F4F3C"
+          },
+          "wow32.dll": {
+            "Name": "WOW32.DLL",
+            "RelativePath": "system32\\WOW32.DLL",
+            "Sha256": "30FDBBBA4BC6B252ADF069F0306108688EF9AAFCC2E51D4821139780161F0492",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "E52DAA865E3A833847386674CA14FF6D078AAF25B26A3A854C2FBB6E4667011C"
+          },
+          "vdmredir.dll": {
+            "Name": "VDMREDIR.DLL",
+            "RelativePath": "system32\\VDMREDIR.DLL",
+            "Sha256": "3B1DE948F1FD3AA6C76500D85A0D885B1B37FC18447E214215A9B9FD2C985188",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "1CA1759DEB973C36F51211381EC21884F2C511B95B8F29BEDFBFE03944187231"
+          },
+          "nthook32.dll": {
+            "Name": "nthook32.dll",
+            "RelativePath": "system32\\nthook32.dll",
+            "Sha256": "49652B4588A024C5371C211D4840175CCF5884B8895D4AD8CE75CB284B203D9C",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "BF86D9ECB206B9844C2A798C0BE6663BE892F6BE291ABA1CB5684D323A43725B"
+          },
+          "nthook64.dll": {
+            "Name": "nthook64.dll",
+            "RelativePath": "system32\\nthook64.dll",
+            "Sha256": "F00FE7B27B62C9C08418FF8727F0EA898234C4064AFFB17FD6EE7CD70D5D9030",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "2715519B8C9D8B842B8FEDF139490B04FE913E3A5AD1DA09097041E24C91D6E8"
+          }
+        },
+        "candidate": {
+          "ntvdmd.dll": {
+            "Name": "NTVDMD.DLL",
+            "RelativePath": "system32\\NTVDMD.DLL",
+            "Sha256": "A6EC2E8B9BCCACF01AD36A6763CFC88D029E3B31281DCC31F164A49461F1B17A",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "FCC61CEFF427A7E2147643162AF046679B890F825DA6DBFD087CCEF229D30FE8"
+          },
+          "vjoy.dll": {
+            "Name": "VJOY.DLL",
+            "RelativePath": "system32\\VJOY.DLL",
+            "Sha256": "A86DDC28EBD9BAFBA43933DE24958C7C8301A0EAAE2F329DE80EDDA284AE7582",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "FE413E504F60CFA3F2F003DD51A9C778C216F019E2E1009D9BCFAB65E4D312CB"
+          },
+          "vcdex.dll": {
+            "Name": "VCDEX.DLL",
+            "RelativePath": "system32\\VCDEX.DLL",
+            "Sha256": "27150BCD3FFE67AEB64C31A58A9F845E7B24655215C968CEACD390102C22FB08",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "133AE63FA9814FA186D1D13CCF6F1C0A45499FB976ABD513158D938DCC443B15"
+          },
+          "run16.exe": {
+            "Name": "run16.exe",
+            "RelativePath": "system32\\run16.exe",
+            "Sha256": "8FCD1F1CF4E7F1CB86156B88CD0A90D6F8304256BF188C2A0E8EC04ED815EA34",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "4B6CBA81C36BB5B0F308667048C826D61B8BFD8AE80AA7F74E3650D0DDC55A2D"
+          },
+          "ntsrv.exe": {
+            "Name": "ntsrv.exe",
+            "RelativePath": "system32\\ntsrv.exe",
+            "Sha256": "066E22844DDA4F386BA697830658EABE97FE72A80BA7F69CC335DD10745CD52B",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "B442D9152544752E70A36AF679DC9410DBD4E52FFAFD904259951AD720D691A0"
+          },
+          "ntcon.exe": {
+            "Name": "ntcon.exe",
+            "RelativePath": "system32\\ntcon.exe",
+            "Sha256": "ACCA12C8EE3A0E09F16743308D7BF2A23ACFD8419BE1F08B06EE6580CF019813",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "2881ACA3DE7C616BCA4954579C2F94F1BDCD20C6F592DDF0FEAD62DF1C276B6B"
+          },
+          "ntvdm.exe": {
+            "Name": "ntvdm.exe",
+            "RelativePath": "system32\\ntvdm.exe",
+            "Sha256": "4F1C394B9C2E3540ED810E3126319E3CB5ACD4E1C7D3EF8B951FA55D619D5089",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "46152DD46687917C9932DA68D111FAB407570A1FBB7E4586502C9CE2CAE52F73"
+          },
+          "ntvwm.exe": {
+            "Name": "ntvwm.exe",
+            "RelativePath": "system32\\ntvwm.exe",
+            "Sha256": "92051130CF3E7E5E21CF0F81AC2D29A7BD321FD6FA7D00E345953A25F44319CF",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "3443981027E06E21AF87D41FCAB3736B3B8D72B7DAB2679D0B889965A3F65CBE"
+          },
+          "ntmon.exe": {
+            "Name": "ntmon.exe",
+            "RelativePath": "system32\\ntmon.exe",
+            "Sha256": "0532CAD0856829E53B1E318D01B2FDE17DEAFB62BC0714DD5FEE71028FDEE7E8",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "4AEE72FF34855A217CBA7F1D3495EEBFA31DB8BCC8D5197E24DE2F78681F4F3C"
+          },
+          "wow32.dll": {
+            "Name": "WOW32.DLL",
+            "RelativePath": "system32\\WOW32.DLL",
+            "Sha256": "30FDBBBA4BC6B252ADF069F0306108688EF9AAFCC2E51D4821139780161F0492",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "E52DAA865E3A833847386674CA14FF6D078AAF25B26A3A854C2FBB6E4667011C"
+          },
+          "vdmredir.dll": {
+            "Name": "VDMREDIR.DLL",
+            "RelativePath": "system32\\VDMREDIR.DLL",
+            "Sha256": "3B1DE948F1FD3AA6C76500D85A0D885B1B37FC18447E214215A9B9FD2C985188",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "1CA1759DEB973C36F51211381EC21884F2C511B95B8F29BEDFBFE03944187231"
+          },
+          "nthook32.dll": {
+            "Name": "nthook32.dll",
+            "RelativePath": "system32\\nthook32.dll",
+            "Sha256": "49652B4588A024C5371C211D4840175CCF5884B8895D4AD8CE75CB284B203D9C",
+            "Machine": 332,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "BF86D9ECB206B9844C2A798C0BE6663BE892F6BE291ABA1CB5684D323A43725B"
+          },
+          "nthook64.dll": {
+            "Name": "nthook64.dll",
+            "RelativePath": "system32\\nthook64.dll",
+            "Sha256": "F00FE7B27B62C9C08418FF8727F0EA898234C4064AFFB17FD6EE7CD70D5D9030",
+            "Machine": 34404,
+            "PackageId": "7BAA5EFB-8215-4078-BAE8-5133ADD23B86",
+            "InputSha256": "2715519B8C9D8B842B8FEDF139490B04FE913E3A5AD1DA09097041E24C91D6E8"
+          }
+        }
+      }
+    }
+  },
+  "preparation": {
+    "status": "prepared_not_built_or_run",
+    "observer_matches_current_component_except_six_diagnostic_insertions": true,
+    "candidate_frame_byte_exact_production": true,
+    "baseline_frame_git_source": "backup/t491-before-rebase-2f4445a0f^",
+    "build_after_live_performance_series": true,
+    "inputs": {
+      "win31/baseline": {
+        "component-diagnostic.c": "269f54ce58c5bb33d21b97f3c3ee9d40187a9517a5efc554634fadc5f6720fe9",
+        "paint_trace.h": "7f0cbebc977905d6718738143dd94c4bab54a70a69e488bc9bbaa4d425a9c0ab",
+        "window_frame.c": "22b5776b2ade7e7f2552a86826ec6659ad95f8c2ad471111f24d6fca8ba33ad0",
+        "build.cmd": "3a6647384a0a8edb8ee589322904bc8a936530455aadffbbe11b85f1b7410bbc"
+      },
+      "win31/candidate": {
+        "component-diagnostic.c": "269f54ce58c5bb33d21b97f3c3ee9d40187a9517a5efc554634fadc5f6720fe9",
+        "paint_trace.h": "17762f4c37403125c14e2276370483d71174821da9f1e63f005c75bb79b943bb",
+        "window_frame.c": "9bfb959d1cc04df8ef1d8f81f180e1ae15ad6c7f8f4ca6396ae8bbe16c240f46",
+        "build.cmd": "33a98ac50162c6ce17387863e3ed1789c45a3ec99ab00a1b98f37c3f76dd6fe5"
+      },
+      "win95/baseline": {
+        "component-diagnostic.c": "269f54ce58c5bb33d21b97f3c3ee9d40187a9517a5efc554634fadc5f6720fe9",
+        "paint_trace.h": "1dee07b1ef93e199ab94e468b178efabc05e1971d9e0fc8c733c6a9e035edfa9",
+        "window_frame.c": "22b5776b2ade7e7f2552a86826ec6659ad95f8c2ad471111f24d6fca8ba33ad0",
+        "build.cmd": "431c31d413ff6b479ccff985a1009b5b270cc9a9fbf7576556436b63d796816f"
+      },
+      "win95/candidate": {
+        "component-diagnostic.c": "269f54ce58c5bb33d21b97f3c3ee9d40187a9517a5efc554634fadc5f6720fe9",
+        "paint_trace.h": "80b14bb4ba2118e9e0704a4b5ba22eaab486db35c71a1d2a40ff6b1e59bd5034",
+        "window_frame.c": "9bfb959d1cc04df8ef1d8f81f180e1ae15ad6c7f8f4ca6396ae8bbe16c240f46",
+        "build.cmd": "0a757663f7aeee812b7c907556fad3796f9c95e8838dc1ef15aeeba034d398db"
+      }
+    },
+    "analyzer_sha256": "741a50dd2421b736cd45caa6dead1d7349ecf8070b13571e091168fbe0fd4a9d",
+    "oracle_policy": "Reuse reviewed family-specific content hashes; preserve unmatched endpoints and rejected paints. Record observer work, do not subtract it from elapsed times."
+  },
+  "desktop_difference": {
+    "old_hash": 13353371165203681669,
+    "new_hash": 11959105023488109193,
+    "changed_pixels_outside_existing_clock_mask": 62,
+    "bbox": [
+      12,
+      38,
+      63,
+      49
+    ],
+    "all_changes_on_rectangle_perimeter": true,
+    "old_to_new_rgb_pairs": [
+      [
+        "FC0000",
+        "008080"
+      ],
+      [
+        "000000",
+        "FCFCFC"
+      ]
+    ],
+    "interpretation": "Observed two full desktop states differ only by alternating pixels on My Computer label border, consistent with indexed-colour focus rectangle variation. Not RGB bitwise complement; no proof of exact guest drawing call.",
+    "visual_review": "Original archived reference14 and current snapshot15 both contain the complete desktop and restored taskbar; no Notepad window/task button remains.",
+    "snapshot_hashes": {
+      "1": 11959105023488109193,
+      "2": 11959105023488109193,
+      "3": 11959105023488109193,
+      "13": 18422330294685817013,
+      "14": 11959105023488109193,
+      "15": 11959105023488109193
+    }
+  },
+  "win95_initial_analysis": {
+    "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-900729d9aa8a4b25a34b03b0f47559d1",
+    "matrix": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 6181,
+      "hwnd": 168,
+      "observedDosOnly": 0,
+      "normalExit": false,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "passed": true,
+      "error": null,
+      "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-900729d9aa8a4b25a34b03b0f47559d1\\matrix\\386-dosonly0.observer.txt"
+    },
+    "markers": {
+      "0": {
+        "phase": "0",
+        "elapsed_ms": "51674.921700",
+        "windows": "0",
+        "wakes": "18",
+        "checks": "18",
+        "qpc": "8932438958539",
+        "frequency": "10000000"
+      },
+      "1": {
+        "phase": "1",
+        "elapsed_ms": "51950.503600",
+        "windows": "0",
+        "wakes": "20",
+        "checks": "21",
+        "qpc": "8932441714358",
+        "frequency": "10000000"
+      },
+      "2": {
+        "phase": "2",
+        "elapsed_ms": "51952.498800",
+        "windows": "2",
+        "wakes": "22",
+        "checks": "24",
+        "qpc": "8932441734310",
+        "frequency": "10000000"
+      },
+      "3": {
+        "phase": "3",
+        "elapsed_ms": "54924.534700",
+        "windows": "2",
+        "wakes": "25",
+        "checks": "28",
+        "qpc": "8932471454669",
+        "frequency": "10000000"
+      },
+      "4": {
+        "phase": "4",
+        "elapsed_ms": "57941.388700",
+        "windows": "2",
+        "wakes": "27",
+        "checks": "31",
+        "qpc": "8932501623209",
+        "frequency": "10000000"
+      },
+      "5": {
+        "phase": "5",
+        "elapsed_ms": "60956.746000",
+        "windows": "2",
+        "wakes": "29",
+        "checks": "34",
+        "qpc": "8932531776782",
+        "frequency": "10000000"
+      },
+      "6": {
+        "phase": "6",
+        "elapsed_ms": "61111.209100",
+        "windows": "2",
+        "wakes": "31",
+        "checks": "37",
+        "qpc": "8932533321413",
+        "frequency": "10000000"
+      }
+    },
+    "intervals": {
+      "-1": {
+        "matched": false,
+        "observed_interval_ms": null,
+        "first": null
+      },
+      "2": {
+        "matched": true,
+        "observed_interval_ms": 599.884,
+        "first": {
+          "paint_qpc": 8932444957379,
+          "hash_done_qpc": 8932444964689,
+          "prior_cost_ticks": 8868,
+          "frequency": 10000000,
+          "sequence_before": 33,
+          "sequence_after": 33,
+          "width": 640,
+          "height": 480,
+          "rgb_hash": 18036362652082138713,
+          "painted": 1
+        }
+      },
+      "3": {
+        "matched": true,
+        "observed_interval_ms": 316.0497,
+        "first": {
+          "paint_qpc": 8932474615166,
+          "hash_done_qpc": 8932474622359,
+          "prior_cost_ticks": 7917,
+          "frequency": 10000000,
+          "sequence_before": 38,
+          "sequence_after": 38,
+          "width": 640,
+          "height": 480,
+          "rgb_hash": 12680350425104143597,
+          "painted": 1
+        }
+      },
+      "4": {
+        "matched": true,
+        "observed_interval_ms": 488.41,
+        "first": {
+          "paint_qpc": 8932506507309,
+          "hash_done_qpc": 8932506514919,
+          "prior_cost_ticks": 7712,
+          "frequency": 10000000,
+          "sequence_before": 39,
+          "sequence_after": 39,
+          "width": 640,
+          "height": 480,
+          "rgb_hash": 18036362652082138713,
+          "painted": 1
+        }
+      },
+      "6": {
+        "matched": false,
+        "observed_interval_ms": null,
+        "first": null
+      }
+    },
+    "valid_paint_records": 48,
+    "pixel_hash_iterations": 13926400,
+    "traces": [
+      "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-display-paint\\win95\\baseline\\traces\\paint-27848-1712-8932343646354.csv",
+      "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-display-paint\\win95\\baseline\\traces\\paint-27848-17304-8932267459263.csv",
+      "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-display-paint\\win95\\baseline\\traces\\paint-27848-29996-8932606395544.csv"
+    ],
+    "complete": false,
+    "clock": "host-observed file notifications, not exact guest instruction; no scanout proof",
+    "observer_enabled": true,
+    "rejected_paints": [],
+    "observer_total_ticks": 425624,
+    "observer_total_ms": 42.5624,
+    "observer_cost_not_subtracted_from_endpoints": true
+  },
+  "pilots": {
+    "win31": {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-94530bd0a08b4523b6f7a4155c5bd12c",
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-94530bd0a08b4523b6f7a4155c5bd12c\\matrix\\386-dosonly0.observer.txt"
+      },
+      "markers": {
+        "0": {
+          "phase": "0",
+          "elapsed_ms": "51615.086500",
+          "windows": "0",
+          "wakes": "19",
+          "checks": "19",
+          "qpc": "8931253898112",
+          "frequency": "10000000"
+        },
+        "1": {
+          "phase": "1",
+          "elapsed_ms": "51723.599300",
+          "windows": "0",
+          "wakes": "22",
+          "checks": "23",
+          "qpc": "8931254983240",
+          "frequency": "10000000"
+        },
+        "2": {
+          "phase": "2",
+          "elapsed_ms": "51725.055600",
+          "windows": "2",
+          "wakes": "22",
+          "checks": "24",
+          "qpc": "8931254997803",
+          "frequency": "10000000"
+        },
+        "3": {
+          "phase": "3",
+          "elapsed_ms": "54800.425800",
+          "windows": "2",
+          "wakes": "26",
+          "checks": "29",
+          "qpc": "8931285751505",
+          "frequency": "10000000"
+        },
+        "4": {
+          "phase": "4",
+          "elapsed_ms": "57883.262100",
+          "windows": "2",
+          "wakes": "28",
+          "checks": "32",
+          "qpc": "8931316579868",
+          "frequency": "10000000"
+        },
+        "5": {
+          "phase": "5",
+          "elapsed_ms": "60953.662500",
+          "windows": "2",
+          "wakes": "30",
+          "checks": "35",
+          "qpc": "8931347283872",
+          "frequency": "10000000"
+        },
+        "6": {
+          "phase": "6",
+          "elapsed_ms": "61042.428900",
+          "windows": "2",
+          "wakes": "32",
+          "checks": "38",
+          "qpc": "8931348171536",
+          "frequency": "10000000"
+        }
+      },
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 10770.8675,
+          "first": {
+            "paint_qpc": 8931155086470,
+            "hash_done_qpc": 8931155093616,
+            "prior_cost_ticks": 7998,
+            "frequency": 10000000,
+            "sequence_before": 11,
+            "sequence_after": 11,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 270.6223,
+          "first": {
+            "paint_qpc": 8931256604335,
+            "hash_done_qpc": 8931256610826,
+            "prior_cost_ticks": 7380,
+            "frequency": 10000000,
+            "sequence_before": 14,
+            "sequence_after": 14,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 272.67229999999995,
+          "first": {
+            "paint_qpc": 8931288478228,
+            "hash_done_qpc": 8931288485340,
+            "prior_cost_ticks": 7498,
+            "frequency": 10000000,
+            "sequence_before": 22,
+            "sequence_after": 22,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 382.8182,
+          "first": {
+            "paint_qpc": 8931320408050,
+            "hash_done_qpc": 8931320415222,
+            "prior_cost_ticks": 7505,
+            "frequency": 10000000,
+            "sequence_before": 25,
+            "sequence_after": 25,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 281.207,
+          "first": {
+            "paint_qpc": 8931350095942,
+            "hash_done_qpc": 8931350102928,
+            "prior_cost_ticks": 7500,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "valid_paint_records": 36,
+      "pixel_hash_iterations": 11059200,
+      "traces": [
+        "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-display-paint\\win31\\baseline\\traces\\paint-11992-10120-8931147047331.csv",
+        "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-display-paint\\win31\\baseline\\traces\\paint-11992-26684-8931116789966.csv"
+      ],
+      "complete": true,
+      "clock": "host-observed file notifications, not exact guest instruction; no scanout proof",
+      "observer_enabled": true,
+      "rejected_paints": [],
+      "observer_total_ticks": 293890,
+      "observer_total_ms": 29.389,
+      "observer_cost_not_subtracted_from_endpoints": true
+    },
+    "win95": {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-900729d9aa8a4b25a34b03b0f47559d1",
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 6181,
+        "hwnd": 168,
+        "observedDosOnly": 0,
+        "normalExit": false,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": true,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-900729d9aa8a4b25a34b03b0f47559d1\\matrix\\386-dosonly0.observer.txt"
+      },
+      "markers": {
+        "0": {
+          "phase": "0",
+          "elapsed_ms": "51674.921700",
+          "windows": "0",
+          "wakes": "18",
+          "checks": "18",
+          "qpc": "8932438958539",
+          "frequency": "10000000"
+        },
+        "1": {
+          "phase": "1",
+          "elapsed_ms": "51950.503600",
+          "windows": "0",
+          "wakes": "20",
+          "checks": "21",
+          "qpc": "8932441714358",
+          "frequency": "10000000"
+        },
+        "2": {
+          "phase": "2",
+          "elapsed_ms": "51952.498800",
+          "windows": "2",
+          "wakes": "22",
+          "checks": "24",
+          "qpc": "8932441734310",
+          "frequency": "10000000"
+        },
+        "3": {
+          "phase": "3",
+          "elapsed_ms": "54924.534700",
+          "windows": "2",
+          "wakes": "25",
+          "checks": "28",
+          "qpc": "8932471454669",
+          "frequency": "10000000"
+        },
+        "4": {
+          "phase": "4",
+          "elapsed_ms": "57941.388700",
+          "windows": "2",
+          "wakes": "27",
+          "checks": "31",
+          "qpc": "8932501623209",
+          "frequency": "10000000"
+        },
+        "5": {
+          "phase": "5",
+          "elapsed_ms": "60956.746000",
+          "windows": "2",
+          "wakes": "29",
+          "checks": "34",
+          "qpc": "8932531776782",
+          "frequency": "10000000"
+        },
+        "6": {
+          "phase": "6",
+          "elapsed_ms": "61111.209100",
+          "windows": "2",
+          "wakes": "31",
+          "checks": "37",
+          "qpc": "8932533321413",
+          "frequency": "10000000"
+        }
+      },
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 16058.3383,
+          "first": {
+            "paint_qpc": 8932412106198,
+            "hash_done_qpc": 8932412114418,
+            "prior_cost_ticks": 8934,
+            "frequency": 10000000,
+            "sequence_before": 31,
+            "sequence_after": 31,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11959105023488109193,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 599.884,
+          "first": {
+            "paint_qpc": 8932444957379,
+            "hash_done_qpc": 8932444964689,
+            "prior_cost_ticks": 8868,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 316.0497,
+          "first": {
+            "paint_qpc": 8932474615166,
+            "hash_done_qpc": 8932474622359,
+            "prior_cost_ticks": 7917,
+            "frequency": 10000000,
+            "sequence_before": 38,
+            "sequence_after": 38,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 488.41,
+          "first": {
+            "paint_qpc": 8932506507309,
+            "hash_done_qpc": 8932506514919,
+            "prior_cost_ticks": 7712,
+            "frequency": 10000000,
+            "sequence_before": 39,
+            "sequence_after": 39,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 557.1214,
+          "first": {
+            "paint_qpc": 8932537347996,
+            "hash_done_qpc": 8932537354507,
+            "prior_cost_ticks": 8403,
+            "frequency": 10000000,
+            "sequence_before": 45,
+            "sequence_after": 45,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11959105023488109193,
+            "painted": 1
+          }
+        }
+      },
+      "valid_paint_records": 48,
+      "pixel_hash_iterations": 13926400,
+      "traces": [
+        "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-display-paint\\win95\\baseline\\traces\\paint-27848-1712-8932343646354.csv",
+        "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-display-paint\\win95\\baseline\\traces\\paint-27848-17304-8932267459263.csv",
+        "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-display-paint\\win95\\baseline\\traces\\paint-27848-29996-8932606395544.csv"
+      ],
+      "complete": true,
+      "clock": "host-observed file notifications, not exact guest instruction; no scanout proof",
+      "observer_enabled": true,
+      "rejected_paints": [],
+      "observer_total_ticks": 425624,
+      "observer_total_ms": 42.5624,
+      "observer_cost_not_subtracted_from_endpoints": true
+    }
+  },
+  "limitations": [
+    "EndPaint/content oracle, not DWM scanout",
+    "Observer and screenshot overhead present; no speedup conclusion",
+    "First Win95 missing endpoints retained; new exact full-image desktop reference reviewed, existing clock mask unchanged",
+    "Candidate calibration and repeated pairs remain pending",
+    "No production or mirror changes"
+  ]
+}
