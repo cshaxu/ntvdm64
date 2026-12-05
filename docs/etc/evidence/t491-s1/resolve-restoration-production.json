@@ -1,0 +1,190 @@
+{
+  "production_applied": true,
+  "base": "a92033f028dbb1ef9717f2f00dec42e8d7534b08",
+  "production_delta": {
+    "files": 3,
+    "added": 2,
+    "deleted": 12,
+    "persistent_bytes": 0
+  },
+  "correctness": {
+    "model_queries_per_run": 131000,
+    "model_updates_per_run": 1000,
+    "owners": 2,
+    "repeats": 3,
+    "native_views_repeats": 3,
+    "full_ccpu_translation_units_compiled": 2,
+    "same_warning_multiset": true,
+    "warnings_per_tu": 204,
+    "cached_full_product_build_exit": 0
+  },
+  "operation_delta": {
+    "identity_output_writes_per_resolution": "1 -> 0",
+    "owner_queries": "1 -> 1",
+    "external_page_lookup": "unchanged",
+    "outgoing_arguments_bytes_x86": "12 -> 8",
+    "caller_local_plus_saved_register_bytes": "8 -> 8",
+    "time_complexity": "O(1) -> O(1)",
+    "space_complexity": "O(1) -> O(1)"
+  },
+  "benchmark": {
+    "pairs": 5,
+    "queries_per_case": 10000000,
+    "modes": "0 ordinary RAM; 1 adds 16KiB external span within 1MiB address distribution",
+    "timing_scope": "Extracted actual caller plus actual adapter/owner; includes independent per-result oracle. Concurrent census; no guest workload. Not product speedup.",
+    "medians_ms": {
+      "baseline-0": 78.8927,
+      "baseline-1": 79.4201,
+      "candidate-0": 75.3538,
+      "candidate-1": 78.5013
+    },
+    "raw": [
+      {
+        "pair": 1,
+        "kind": "baseline",
+        "output": [
+          "mode=0 queries=10000000 ms=78.328500 checksum=2676006080",
+          "mode=1 queries=10000000 ms=80.748300 checksum=1057044864"
+        ]
+      },
+      {
+        "pair": 1,
+        "kind": "candidate",
+        "output": [
+          "mode=0 queries=10000000 ms=74.993100 checksum=2676006080",
+          "mode=1 queries=10000000 ms=75.197800 checksum=1057044864"
+        ]
+      },
+      {
+        "pair": 2,
+        "kind": "candidate",
+        "output": [
+          "mode=0 queries=10000000 ms=75.127000 checksum=2676006080",
+          "mode=1 queries=10000000 ms=78.501300 checksum=1057044864"
+        ]
+      },
+      {
+        "pair": 2,
+        "kind": "baseline",
+        "output": [
+          "mode=0 queries=10000000 ms=93.392300 checksum=2676006080",
+          "mode=1 queries=10000000 ms=79.420100 checksum=1057044864"
+        ]
+      },
+      {
+        "pair": 3,
+        "kind": "baseline",
+        "output": [
+          "mode=0 queries=10000000 ms=92.945900 checksum=2676006080",
+          "mode=1 queries=10000000 ms=80.635600 checksum=1057044864"
+        ]
+      },
+      {
+        "pair": 3,
+        "kind": "candidate",
+        "output": [
+          "mode=0 queries=10000000 ms=85.324300 checksum=2676006080",
+          "mode=1 queries=10000000 ms=83.956400 checksum=1057044864"
+        ]
+      },
+      {
+        "pair": 4,
+        "kind": "candidate",
+        "output": [
+          "mode=0 queries=10000000 ms=84.784100 checksum=2676006080",
+          "mode=1 queries=10000000 ms=80.116000 checksum=1057044864"
+        ]
+      },
+      {
+        "pair": 4,
+        "kind": "baseline",
+        "output": [
+          "mode=0 queries=10000000 ms=78.892700 checksum=2676006080",
+          "mode=1 queries=10000000 ms=77.550500 checksum=1057044864"
+        ]
+      },
+      {
+        "pair": 5,
+        "kind": "baseline",
+        "output": [
+          "mode=0 queries=10000000 ms=76.055600 checksum=2676006080",
+          "mode=1 queries=10000000 ms=79.400500 checksum=1057044864"
+        ]
+      },
+      {
+        "pair": 5,
+        "kind": "candidate",
+        "output": [
+          "mode=0 queries=10000000 ms=75.353800 checksum=2676006080",
+          "mode=1 queries=10000000 ms=75.878300 checksum=1057044864"
+        ]
+      }
+    ]
+  },
+  "tests": [
+    {
+      "test": "query",
+      "repeat": 1,
+      "elapsed_s_including_process_start": 0.03966910007875413,
+      "stdout": "NATIVE_MAPPING_MODEL owners=2 steps=1000 queries=131000 PASS"
+    },
+    {
+      "test": "query",
+      "repeat": 2,
+      "elapsed_s_including_process_start": 0.025510499952360988,
+      "stdout": "NATIVE_MAPPING_MODEL owners=2 steps=1000 queries=131000 PASS"
+    },
+    {
+      "test": "query",
+      "repeat": 3,
+      "elapsed_s_including_process_start": 0.02558869996573776,
+      "stdout": "NATIVE_MAPPING_MODEL owners=2 steps=1000 queries=131000 PASS"
+    },
+    {
+      "test": "views",
+      "repeat": 1,
+      "elapsed_s_including_process_start": 0.027043999987654388,
+      "stdout": "NATIVE_EMS aliases=2 owners=2 lower_restore=1 holder=1 backing_retained=1 handle_balance=1 PASS"
+    },
+    {
+      "test": "views",
+      "repeat": 2,
+      "elapsed_s_including_process_start": 0.01731519994791597,
+      "stdout": "NATIVE_EMS aliases=2 owners=2 lower_restore=1 holder=1 backing_retained=1 handle_balance=1 PASS"
+    },
+    {
+      "test": "views",
+      "repeat": 3,
+      "elapsed_s_including_process_start": 0.01712269999552518,
+      "stdout": "NATIVE_EMS aliases=2 owners=2 lower_restore=1 holder=1 backing_retained=1 handle_balance=1 PASS"
+    }
+  ],
+  "mirror_census": {
+    "before": {
+      "files": 1417,
+      "byte_identical": 878,
+      "nonerror_identical": 1181,
+      "nonerror_points": 1760,
+      "nonerror_lines": 32644,
+      "nonerror_differing": 236
+    },
+    "after": {
+      "files": 1417,
+      "byte_identical": 878,
+      "nonerror_identical": 1181,
+      "nonerror_points": 1760,
+      "nonerror_lines": 32642,
+      "nonerror_differing": 236
+    },
+    "file_change": "ccpusas4.c:14 points unchanged;287 -> 285 changed lines excluding supported error bodies. Only this measured file changed.",
+    "unresolved_before": 0,
+    "unresolved_after": 0
+  },
+  "remaining": "New-base package Full and guest performance acceptance remain open.",
+  "source_hashes": {
+    "src/compat/physical_mapping.c": "b30e9537811f0bf9df6a532907a6132ce0870a9c77703298de1a0ce63934fdf3",
+    "src/compat/include/physical_mapping_host.h": "e3cd7a333e74b7fb4c332b184f6879d33ad80fce2db4439d612409e7d0d5e441",
+    "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c": "44b885df2d20d958ab53e0213dd0e39e5b921f6e09e7e12226037cabeaad1794"
+  },
+  "package_id": "0F5D9B8B-11F3-468A-BD40-606321969D15"
+}

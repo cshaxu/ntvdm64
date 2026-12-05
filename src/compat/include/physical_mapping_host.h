@@ -19,10 +19,6 @@ int32_t VdmMapDosMemory(uint32_t dos_intel_page, uint32_t vdm_intel_page,
 int32_t VdmUnmapDosMemory(uint32_t dos_intel_page, uint32_t page_count);
 int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,
     uint8_t **host_byte_out);
-/* Resolve external host memory with one captured current owner. Native EMS
- * views preserve the input physical address for ordinary RAM fallback. */
-int mvdm_softpc_physical_mapping_query(uint32_t intel_address,
-    uint32_t *translated_address_out, uint8_t **host_byte_out);
 
 
 /* Arena and pool resources belong to the mapping owner. */

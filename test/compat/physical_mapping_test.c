@@ -4,7 +4,6 @@ int main(void)
     compat_host_context owners[2] = {{0}};
     uint8_t *base[2], *out;
     unsigned long pool[2];
-    uint32_t translated;
     DWORD handles_before, handles_after;
     unsigned i;
     CHECK(GetProcessHandleCount(GetCurrentProcess(), &handles_before));
@@ -20,8 +19,8 @@ int main(void)
         CHECK(VdmMapDosMemory(224, pool[i] >> 12, 4) == 0);
         base[i][0x40011] = (uint8_t)(0x75 + i);
         CHECK(((volatile uint8_t *)base[i])[0xe0011] == 0x75 + i);
-        CHECK(!mvdm_softpc_physical_mapping_query(0x40011, &translated, &out));
-        CHECK(translated == 0x40011 && out == NULL);
+        CHECK(!mvdm_softpc_physical_mapping_resolve(0x40011, &out));
+        CHECK(out == NULL);
         CHECK(VdmMapDosMemory(65, pool[i] >> 12, 4) < 0);
         CHECK(VdmMapDosMemory(256, pool[i] >> 12, 4) < 0);
         CHECK(VdmMapDosMemory(64, pool[i] >> 12, 1) < 0);

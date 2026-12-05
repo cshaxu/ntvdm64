@@ -4,14 +4,13 @@
 static unsigned queries;
 static int verify(const uint32_t *pages, uint32_t address)
 {
-    uint32_t translated = 0;
     uint8_t *out = (void *)1;
     uintptr_t expected = 0;
     if ((address >> 12) < 64 && pages[address >> 12])
         expected = pages[address >> 12] + (address & 4095u);
     SetLastError(12345); errno = EDOM;
-    CHECK(mvdm_softpc_physical_mapping_query(address, &translated, &out) == (expected != 0));
-    CHECK(translated == address && (uintptr_t)out == expected);
+    CHECK(mvdm_softpc_physical_mapping_resolve(address, &out) == (expected != 0));
+    CHECK((uintptr_t)out == expected);
     CHECK(GetLastError() == 12345 && errno == EDOM);
     ++queries;
     return 0;
@@ -19,11 +18,11 @@ static int verify(const uint32_t *pages, uint32_t address)
 int main(void)
 {
     compat_host_context owners[2] = {{0}};
-    uint32_t pages[2][64] = {{0}}, random = 37, translated;
+    uint32_t pages[2][64] = {{0}}, random = 37;
     uint8_t *base[2], *out;
     unsigned i, step, owner;
-    CHECK(!mvdm_softpc_physical_mapping_query(UINT32_MAX, &translated, &out));
-    CHECK(translated == UINT32_MAX && out == NULL);
+    CHECK(!mvdm_softpc_physical_mapping_resolve(UINT32_MAX, &out));
+    CHECK(out == NULL);
     for (i = 0; i < 2; ++i) {
         owners[i].state = COMPAT_HOST_CONTEXT_ACTIVE;
         CHECK(compat_host_context_bind(&owners[i]));
@@ -55,8 +54,8 @@ int main(void)
         CHECK(compat_host_context_bind(&owners[owner]));
         mvdm_softpc_physical_mapping_release();
         mvdm_softpc_physical_mapping_release();
-        CHECK(!mvdm_softpc_physical_mapping_query(0, &translated, &out));
-        CHECK(translated == 0 && out == NULL);
+        CHECK(!mvdm_softpc_physical_mapping_resolve(0, &out));
+        CHECK(out == NULL);
         CHECK(compat_host_context_unbind(&owners[owner]));
         compat_host_context_dispose(&owners[owner]);
     }
