@@ -1,0 +1,183 @@
+{
+  "question": "Does native-low-address dispatch improve complete-content Win95 latency?",
+  "commit": "359f61867",
+  "pairs": 5,
+  "complete_samples": 10,
+  "summary": {
+    "startup_complete": {
+      "baseline_ms": [
+        16615.8237,
+        16884.8397,
+        17550.8181,
+        17119.9133,
+        16758.6032
+      ],
+      "candidate_ms": [
+        16827.444199999998,
+        16611.1806,
+        16780.2745,
+        17213.5709,
+        17070.2945
+      ],
+      "baseline_median_ms": 16884.8397,
+      "candidate_median_ms": 16827.444199999998,
+      "baseline_range_ms": [
+        16615.8237,
+        17550.8181
+      ],
+      "candidate_range_ms": [
+        16611.1806,
+        17213.5709
+      ],
+      "candidate_faster_pairs": 2,
+      "median_change_percent": -0.3399232744862979
+    },
+    "open_complete": {
+      "baseline_ms": [
+        612.4165,
+        641.5338,
+        553.7103,
+        505.87579999999997,
+        615.2502
+      ],
+      "candidate_ms": [
+        600.0596,
+        602.8377,
+        662.5324,
+        768.1802,
+        1053.1485
+      ],
+      "baseline_median_ms": 612.4165,
+      "candidate_median_ms": 662.5324,
+      "baseline_range_ms": [
+        505.87579999999997,
+        641.5338
+      ],
+      "candidate_range_ms": [
+        600.0596,
+        1053.1485
+      ],
+      "candidate_faster_pairs": 2,
+      "median_change_percent": 8.183303356457582
+    },
+    "menu_complete": {
+      "baseline_ms": [
+        376.1449,
+        378.0362,
+        221.3202,
+        439.123,
+        378.7934
+      ],
+      "candidate_ms": [
+        283.34569999999997,
+        808.6148,
+        393.5534,
+        391.7522,
+        326.5564
+      ],
+      "baseline_median_ms": 378.0362,
+      "candidate_median_ms": 391.7522,
+      "baseline_range_ms": [
+        221.3202,
+        439.123
+      ],
+      "candidate_range_ms": [
+        283.34569999999997,
+        808.6148
+      ],
+      "candidate_faster_pairs": 3,
+      "median_change_percent": 3.6282239637368097
+    },
+    "cancel_menu_complete": {
+      "baseline_ms": [
+        396.9176,
+        328.1841,
+        390.0224,
+        283.0636,
+        444.0119
+      ],
+      "candidate_ms": [
+        394.4029,
+        330.77869999999996,
+        255.1402,
+        377.4145,
+        268.6715
+      ],
+      "baseline_median_ms": 390.0224,
+      "candidate_median_ms": 330.77869999999996,
+      "baseline_range_ms": [
+        283.0636,
+        444.0119
+      ],
+      "candidate_range_ms": [
+        255.1402,
+        394.4029
+      ],
+      "candidate_faster_pairs": 3,
+      "median_change_percent": -15.189819866756382
+    },
+    "close_desktop_complete": {
+      "baseline_ms": [
+        442.6714,
+        613.2491,
+        491.4574,
+        564.6245,
+        330.63169999999997
+      ],
+      "candidate_ms": [
+        392.39259999999996,
+        397.3138,
+        393.99739999999997,
+        612.8692,
+        541.6231
+      ],
+      "baseline_median_ms": 491.4574,
+      "candidate_median_ms": 397.3138,
+      "baseline_range_ms": [
+        330.63169999999997,
+        613.2491
+      ],
+      "candidate_range_ms": [
+        392.39259999999996,
+        612.8692
+      ],
+      "candidate_faster_pairs": 3,
+      "median_change_percent": -19.156004162313966
+    }
+  },
+  "observer_work": {
+    "baseline": {
+      "paint_records": 225,
+      "observer_pixel_hash_iterations": 65587200,
+      "observer_total_ms": 172.8295
+    },
+    "candidate": {
+      "paint_records": 230,
+      "observer_pixel_hash_iterations": 67174400,
+      "observer_total_ms": 177.6936
+    }
+  },
+  "scope": "Instrumented successful EndPaint with exact reviewed full-content hashes; no screenshots in these pairs; not DWM scanout.",
+  "limitations": [
+    "Paint counts do not equal all decoded/committed frames; mailbox can supersede frames.",
+    "No dynamic EMS/event/query instrumentation in these samples.",
+    "Do not subtract independent medians to infer a stage time."
+  ],
+  "source_budget": {
+    "owner_queries_per_low_access": "1 -> 0",
+    "page_reads_per_low_access_when_remapped": "1 -> 0",
+    "added_integer_comparisons": 1,
+    "time": "O(1), unchanged",
+    "space": "O(1), unchanged",
+    "persistent_bytes_added": 0,
+    "dynamic_guest_queries": "not measured"
+  },
+  "interpretation": "Mixed endpoints; no stable whole-guest speedup established. Startup nearly unchanged, open slower, cancel/close lower medians. Keep all samples; investigate causal stages rather than revert from one metric.",
+  "known_exit_boundary": "Win95 known exit-one accepted; not clean normal exit",
+  "archive_sha256": "e2f39828791cb617bf2235f5fbda5ac4a7e1c12507259b5f7855ec9515e888fe",
+  "remaining": [
+    "Win31 startup phase attribution",
+    "31 remaining Full gates on current package",
+    "Task disposition, diagnostic cleanup and final delivery"
+  ]
+}
