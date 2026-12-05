@@ -1,0 +1,41 @@
+/* Diagnostic only: actual B provider, fabricated addresses never dereferenced. */
+#include <windows.h>
+#include <stdint.h>
+#include <stdio.h>
+#include "compat/include/host_context.h"
+#include "compat/include/physical_mapping_host.h"
+#define CHECK(x) do { if(!(x)) { printf("FAIL line=%d\n",__LINE__); return 1; } } while(0)
+static unsigned queries;
+static int expect(unsigned page,unsigned translated,uintptr_t host) {
+ uint32_t t=0;uint8_t *p=NULL;int result=mvdm_softpc_physical_mapping_query(page*4096+7,&t,&p);
+ ++queries;
+ if(t!=translated*4096+7 || (uintptr_t)p!=host || result!=(host!=0))return 0;
+ printf("QUERY page=%u translated=%u external=%08lx\n",page,translated,(unsigned long)(uintptr_t)p);return 1;
+}
+int main(void) {
+ compat_host_context owner={0};owner.state=COMPAT_HOST_CONTEXT_ACTIVE;
+ CHECK(compat_host_context_bind(&owner));
+ CHECK(mvdm_softpc_physical_mapping_initialize((void*)0x10000000,64*4096));
+ CHECK(expect(1,1,0));
+ CHECK(VdmMapDosMemory(1,8,2)==0);
+ CHECK(expect(1,8,0)); /* base+input now differs from base+translated */
+ VdmSetPhysRecStructs(0x30000004,8*4096,4096);
+ CHECK(expect(1,8,0x3000000b)); /* external host backing is only DWORD aligned */
+ VdmSetPhysRecStructs(0x40000004,8*4096,4096);
+ CHECK(expect(1,8,0x4000000b)); /* aliases must see a source remap immediately */
+ CHECK(VdmMapDosMemory(8,12,1)==0);
+ CHECK(expect(1,8,0x4000000b)); /* exactly one alias translation */
+ CHECK(expect(8,12,0));
+ CHECK(VdmMapDosMemory(2,20,1)==0);
+ CHECK(VdmMapDosMemory(1,24,2)==0);
+ CHECK(expect(2,20,0)); /* update of an old range does not promote it */
+ CHECK(VdmUnmapDosMemory(2,1)==0);
+ CHECK(expect(2,25,0)); /* older range is revealed */
+ CHECK(VdmUnmapDosMemory(1,2)==0);
+ CHECK(expect(1,1,0));
+
+ mvdm_softpc_physical_mapping_release();
+ CHECK(expect(1,1,0));
+ CHECK(compat_host_context_unbind(&owner));compat_host_context_dispose(&owner);
+ printf("ARCHITECTURE_WITNESSES queries=%u PASS\n",queries);return 0;
+}

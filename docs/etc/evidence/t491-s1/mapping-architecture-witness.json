@@ -1,0 +1,41 @@
+{
+  "question": "Can base+address or one overwritten host-page table replace current mapping query?",
+  "kind": "actual-provider controlled semantic witnesses; not a candidate speed benchmark",
+  "queries_per_run": 10,
+  "runs": [
+    {
+      "exit_code": 0,
+      "process_ms": 22.533199982717633,
+      "stdout": "QUERY page=1 translated=1 external=00000000\nQUERY page=1 translated=8 external=00000000\nQUERY page=1 translated=8 external=3000000b\nQUERY page=1 translated=8 external=4000000b\nQUERY page=1 translated=8 external=4000000b\nQUERY page=8 translated=12 external=00000000\nQUERY page=2 translated=20 external=00000000\nQUERY page=2 translated=25 external=00000000\nQUERY page=1 translated=1 external=00000000\nQUERY page=1 translated=1 external=00000000\nARCHITECTURE_WITNESSES queries=10 PASS\n",
+      "stderr": ""
+    },
+    {
+      "exit_code": 0,
+      "process_ms": 14.031800092197955,
+      "stdout": "QUERY page=1 translated=1 external=00000000\nQUERY page=1 translated=8 external=00000000\nQUERY page=1 translated=8 external=3000000b\nQUERY page=1 translated=8 external=4000000b\nQUERY page=1 translated=8 external=4000000b\nQUERY page=8 translated=12 external=00000000\nQUERY page=2 translated=20 external=00000000\nQUERY page=2 translated=25 external=00000000\nQUERY page=1 translated=1 external=00000000\nQUERY page=1 translated=1 external=00000000\nARCHITECTURE_WITNESSES queries=10 PASS\n",
+      "stderr": ""
+    },
+    {
+      "exit_code": 0,
+      "process_ms": 13.127499958500266,
+      "stdout": "QUERY page=1 translated=1 external=00000000\nQUERY page=1 translated=8 external=00000000\nQUERY page=1 translated=8 external=3000000b\nQUERY page=1 translated=8 external=4000000b\nQUERY page=1 translated=8 external=4000000b\nQUERY page=8 translated=12 external=00000000\nQUERY page=2 translated=20 external=00000000\nQUERY page=2 translated=25 external=00000000\nQUERY page=1 translated=1 external=00000000\nQUERY page=1 translated=1 external=00000000\nARCHITECTURE_WITNESSES queries=10 PASS\n",
+      "stderr": ""
+    }
+  ],
+  "sha256": {
+    "src/compat/physical_mapping.c": "49ad805a6a9032ae10506cb4be3aad86e2ea16a933e8c1ee95aa98f6c7068ef8",
+    "src/compat/host_context.c": "c2b4e5292c5908a956b4bada786424827de12a8c435d377c75d07d7cdfa015de",
+    "src/compat/include/physical_mapping_host.h": "0ca57edcf4df3178b5246236b56305087151d810c1a01e4d59adcf8c6e661213",
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": "b36b312023db886d176398909dad3f3dc0d8859db4e9aaa7bd1f3d69100fb90c",
+    "build\\t491-mapping-architecture\\witness.c": "28a3f96603776144f1742c146a200f1d345afb9641b9350cadb4e158a0690157",
+    "build\\t491-mapping-architecture\\witness.exe": "bc5ca4b57993928277d24c6b904777bc9797f06d1d6e8ccd5a5cb0ec0103b2d7"
+  },
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "limitations": [
+    "Fabricated addresses are compared, never dereferenced.",
+    "Serialized one-owner fixture; does not establish actual guest incidence or concurrency.",
+    "Timing includes process launch; no A/B performance inference.",
+    "Demonstrates current provider contracts, not necessity of every historical compatibility extension."
+  ]
+}
