@@ -1,0 +1,259 @@
+{
+  "scope": "One real guest diagnostic; all content endpoints match",
+  "menu_ms": 273.8647,
+  "mode_flags": [
+    {
+      "ms": 3.4662,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 3.9068,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 5.211,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 5.2672,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 15.6244,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 17.2081,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 17.3879,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 17.4165,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 17.4965,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 17.5238,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 17.5987,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 17.8852,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 17.9684,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 18.2455,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 18.4416,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 18.469,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 18.58,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 18.8478,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 19.0606,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 19.2633,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 19.8975,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 19.9251,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 21.4289,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 21.463,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 22.4795,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 22.5327,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 23.8035,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 23.8354,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 24.8107,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 24.8497,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 26.3008,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 26.349,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 27.7138,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 27.7531,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 27.9436,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 27.9748,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    },
+    {
+      "ms": 28.5571,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 6
+    },
+    {
+      "ms": 28.5759,
+      "event": "mode_flag",
+      "port": 965,
+      "data": 14
+    }
+  ],
+  "counts": {
+    "0x3c5:0x6": 19,
+    "0x3c5:0xe": 19
+  },
+  "confirmed": "38 flag calls associate with port0x3c5,19 value0x06 and19 value0x0e. OUT8/OUT16 diagnostic context cleared after dispatch; no stale persistent production context.",
+  "inference_not_yet_proof": "These values differ in chain4 bit0x08 of sequencer memory-mode register4. vga_seq_mem_mode flags changes on this transition. Selected sequencer index is not recorded, so do not claim the register is dynamically identified yet.",
+  "original_comparison": {
+    "function": "vga_seq_mem_mode",
+    "local": "src\\mvdm-host\\softpc.new\\base\\video\\vga_prts.c",
+    "original": "O:\\repos.external\\winxpscodes\\Source\\XPSP1\\NT\\base\\mvdm\\softpc.new\\base\\video\\vga_prts.c",
+    "byte_equal": true,
+    "local_sha256": "0edcc29605bbce15ea4a2f09d3697b48be9dc1a64bb91f087bf76280a11c5ad8",
+    "original_sha256": "0edcc29605bbce15ea4a2f09d3697b48be9dc1a64bb91f087bf76280a11c5ad8",
+    "lf_normalized_equal": true,
+    "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "comparison_scope": "Function definition through whitespace before vga_seq_inb; only CRLF/LF differs, raw differences remain counted."
+  },
+  "next": "Record sequencer selected index or the direct vga_seq_mem_mode handler entry; separately quantify heartbeat event delivery versus graphics tick. Do not skip the original mode flag or its callback restoration.",
+  "cost": {
+    "production_delta": 0,
+    "mirror_delta": 0,
+    "diagnostic_state": "Two thread-local unsigned longs (8 bytes) carrying port/data only during dispatch; absent from production.",
+    "diagnostic_calls": "Two helper calls per OUT8/OUT16 plus one log per mode flag. Instrumented absolute time is not a speed benchmark.",
+    "pixel_scans_added": 0
+  }
+}

@@ -593,3 +593,7 @@ The [integration receipt](ems-original-lifecycle.json) and [source archive](ems-
 ## Mode flags originate in the guest OUT8 chain
 
 [Runtime caller evidence](display-mode-caller.json) and [diagnostic/map archive](display-mode-caller.zip) identify38 flag invocations during one menu interval, all with return RVA0x14EF63. The preceding relative call targets original CCPU OUT8 at preferred VA0x5521D0. Tail calls remove the intermediate VGA handler, so no register identity is claimed. Absolute-address first attempt is preserved; ASLR-corrected evidence uses module-relative offsets. Next measure VGA port/data or direct flag call-site IDs. This does not prove an adaptation defect and does not authorize changing the original mode policy.
+
+## Menu mode flags correlate with sequencer data writes
+
+[Port-context evidence](display-vga-port-trigger.json) and [raw diagnostic archive](display-vga-port-trigger.zip) find38 flag invocations, all port0x3C5 with0x06/0x0E written19 times each. These differ by bit0x08; original vga_seq_mem_mode treats that as chain4 change and requests mode re-selection. Its complete function definition matches pinned XP after CRLF/LF normalization only; raw bytes differ and remain part of the mirror census. Because the selected sequencer index was not logged, chain4 remains an inference pending direct handler/index confirmation. No production policy or mirror code changed; diagnostic context overhead is explicitly separate from performance acceptance.
