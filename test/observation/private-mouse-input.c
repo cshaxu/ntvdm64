@@ -30,7 +30,7 @@ LRESULT CALLBACK MouseInputHook(int code, WPARAM removed, LPARAM value)
             }
             accepted=0;message->message=WM_NULL;
         }
-        if (message->message == WM_APP + 0x5f0 || message->message == WM_APP + 0x5f2) {
+        if (message->message == WM_APP + 0x5f0 || message->message == WM_APP + 0x5f2 || message->message == WM_APP + 0x5f3) {
             /* Pinned win32/component.c context starts with kvm_window*. */
             kvm_window **context = (kvm_window **)GetWindowLongPtrW(message->hwnd, GWLP_USERDATA);
             if (context && *context) {
@@ -56,6 +56,16 @@ LRESULT CALLBACK MouseInputHook(int code, WPARAM removed, LPARAM value)
                 if (component->input_sink &&
                     component->input_sink(component->input_context, &event)) {
                     WCHAR name[96];HANDLE delivered;
+                    if (message->message == WM_APP + 0x5f3) {
+                        /* Both transitions in one UI dispatch: no pacing that
+                         * could hide a worker callback ordering failure. */
+                        event.data.mouse.buttons = 0;
+                        event.data.mouse.delta_x = event.data.mouse.delta_y = 0;
+                        if (!component->input_sink(component->input_context, &event)) {
+                            message->message = WM_NULL;
+                            return CallNextHookEx(NULL, code, removed, value);
+                        }
+                    }
                     ++accepted;
                     /* A single input can retire this HWND before a later
                      * acknowledgment message. Confirm acceptance here. The

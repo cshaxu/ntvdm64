@@ -115,3 +115,22 @@ source contract, runtime evidence, limits and cleanup. The
 P2 changes documentation only: unchanged product/guest, mirror delta0 points
 and0 lines, existing final S19 Full35/35 reused without rerunning.
 CURRENT returns to intermission; no next task is automatically admitted.
+
+## S21 mouse callback ordering repair
+
+Owner reopened T490 on2026-12-05. A pending mouse IRQ could reenter the consumer
+after physical EOI, letting RELEASE finish before its preceding PRESS. The
+six-line guard respects the existing callback suspension under the ICA lock;
+queued input remains untouched until the original resume/EOI path delivers it.
+No new queue/state, synthetic release, guest change or lib-nxvm modification.
+
+Cached full build and dual publication passed for package
+10EEA8C1-7F6C-4226-9F8F-8CBF4E3E9817; all26 hashes match. Full36/36 actual gates
+passed through recorded targeted continuations. DOSONLY0/1 each passed six
+rapid and one held calculator click, with actual7777777 output and released
+button states. Native removal of the guard fails the focused regression.
+Initial environment and harness failures remain in the receipts; normalized
+input testing is not claimed to be raw RDP coverage. Win95's approved exit1
+boundary remains. Non#error mirror delta0 points/+6 lines; no original guest
+or archive change. [S21 review and receipts](../etc/evidence/t490-s21/review.md).
+S21 and reopened T490 close with P1 delivery; no next task is admitted.

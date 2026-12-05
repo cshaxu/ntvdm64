@@ -1,0 +1,56 @@
+[
+  {
+    "cleanup": {
+      "stageRemoved": true,
+      "scopeStopped": true,
+      "completionNotInferred": true
+    },
+    "sourceInputHashesMatch": 13,
+    "package": "A6EBF095-8FBC-4F57-BF5E-E47E1215D58F",
+    "evidence": "build/t490-s21/mouse-final5",
+    "worker": {
+      "Algorithm": "SHA256",
+      "Hash": "7D34ADC246250ADEA981BE3DD6A53670FDA6CA4340492085A14D29FE6F6C59B6",
+      "Path": "O:\\tmp\\n5B7\\system32\\ntvdm.exe"
+    },
+    "screenshot": {
+      "sha256": "FED43B0B51614ABAF844C8D00AEC8FC32C9F5DDE46B0A7E123FE272C9552C71F",
+      "path": "build/t490-s21/mouse-final5/held-up.bmp"
+    },
+    "result": {
+      "dosMode": "1",
+      "passed": true,
+      "quickPairs": 6,
+      "display": "7777777",
+      "scope": "Normalized input; real calculator; not raw RDP or normal shutdown",
+      "heldPairs": 1
+    }
+  },
+  {
+    "cleanup": {
+      "stageRemoved": true,
+      "scopeStopped": true,
+      "completionNotInferred": true
+    },
+    "sourceInputHashesMatch": 13,
+    "package": "856CA9D0-8ACE-41F1-88EF-E93FACF8DA1A",
+    "evidence": "build/t490-s21/mouse-final6",
+    "worker": {
+      "Algorithm": "SHA256",
+      "Hash": "BEE521E229E96CF20CE4A9911A0882CA9EBF4676EDD3974EAA507AD6B7CEDB82",
+      "Path": "O:\\tmp\\n1F8\\system32\\ntvdm.exe"
+    },
+    "screenshot": {
+      "sha256": "23740426E97FDB0032AD2C79F2D2F9AA631C2F3F37B05EB20031F1972F68DC0B",
+      "path": "build/t490-s21/mouse-final6/held-up.bmp"
+    },
+    "result": {
+      "display": "7777777",
+      "quickPairs": 6,
+      "scope": "Normalized input; real calculator; not raw RDP or normal shutdown",
+      "heldPairs": 1,
+      "dosMode": "0",
+      "passed": true
+    }
+  }
+]

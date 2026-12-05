@@ -44,6 +44,7 @@ static void die(const char *msg){puts(msg);exit(1);}
 static void verify(const word *expected,const char *where){
  int i; for(i=AX;i<=DS;i++)if(reg[i]!=expected[i]){printf("%s: reg %d expected %04x got %04x\n",where,i,expected[i],reg[i]);exit(1);}
 }
+void verify_mouse_consume(void);
 int main(void){
  word outer[9],inner[9]; int i; memset(mem,0,sizeof(mem));
 const word frame_size=24;
@@ -62,5 +63,6 @@ const word frame_size=24;
  if(reg[SP]!=(word)(8-24))die("wrapped frame placement");
  reg[SP]+=4;mouse_int2();verify(outer,"wrapped single");
  if(reg[SP]!=8||draws!=1||flushes!=3||resumes!=3)die("wrapped return effects");
+ verify_mouse_consume();
  puts("PASS: original callback bodies preserve independent nested guest frames");return 0;
 }

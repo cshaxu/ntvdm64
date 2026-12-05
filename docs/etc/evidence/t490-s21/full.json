@@ -1,0 +1,198 @@
+{
+  "required": 36,
+  "package": "10EEA8C1-7F6C-4226-9F8F-8CBF4E3E9817",
+  "gates": [
+    {
+      "evidence": "build/t490-s21/full/completed-gates.json",
+      "passed": true,
+      "gate": "guest-media"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry2/completed-gates.json",
+      "passed": true,
+      "gate": "mouse-callback-reentry"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry2/completed-gates.json",
+      "passed": true,
+      "gate": "win30-enhanced"
+    },
+    {
+      "evidence": "build/t490-s21/full-audio2/completed-gates.json",
+      "passed": true,
+      "gate": "win31-standard"
+    },
+    {
+      "evidence": "build/t490-s21/full-audio2/completed-gates.json",
+      "passed": true,
+      "gate": "win31-enhanced"
+    },
+    {
+      "evidence": "build/t490-s21/full-audio2/completed-gates.json",
+      "passed": true,
+      "gate": "win95"
+    },
+    {
+      "evidence": "build/t490-s21/full-audio2/completed-gates.json",
+      "passed": true,
+      "gate": "fatadd"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "compat95-version"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "guest-lfn"
+    },
+    {
+      "evidence": "build/t490-s21/full-audio2/completed-gates.json",
+      "passed": true,
+      "gate": "guest-audio"
+    },
+    {
+      "evidence": "build/t490-s21/full-audio2/completed-gates.json",
+      "passed": true,
+      "gate": "win31-wav"
+    },
+    {
+      "evidence": "build/t490-s21/full-audio2/completed-gates.json",
+      "passed": true,
+      "gate": "win31-midi"
+    },
+    {
+      "evidence": "build/t490-s21/full-audio2/completed-gates.json",
+      "passed": true,
+      "gate": "win95-wav"
+    },
+    {
+      "evidence": "build/t490-s21/full-audio2/completed-gates.json",
+      "passed": true,
+      "gate": "win95-midi"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "wow-native-launch"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "wow-sol-options"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "startup-presentation"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "console-font-restore"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "console-input-batch"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "ntvdm-export-ordinals"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "wow-frontiers"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "Console-17"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "Window-17"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "rpc"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "native-gui"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "version-negatives"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "strict-dir"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "modern-edit-return"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "cooked-return"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "rapid-relaunch"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "interactive-relaunch"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "session-isolation"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "retirement-wiring"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "keyb-tsr-exit"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "nested-window-handoff"
+    },
+    {
+      "evidence": "build/t490-s21/full-retry3/completed-gates.json",
+      "passed": true,
+      "gate": "dos4gw-nesticle"
+    }
+  ],
+  "isolation": "Package identity restamped; original published byte identity is separately checked",
+  "unexecutedRequired": [],
+  "attempts": [
+    "full: missing new gate environment classification; fixed",
+    "full-retry: transient runner substitution error; owned copy cleaned",
+    "full-retry2: audio capability unavailable",
+    "full-audio: concurrent owned broker conflict",
+    "full-audio2: nine actual gates passed; wrapper requested two obsolete names and failed final selection check"
+  ],
+  "sourceInputHashesMatch": 13,
+  "isolatedPackage": "E1EC088C-4195-424A-9C53-2F82B514BAE2",
+  "passed": 36
+}

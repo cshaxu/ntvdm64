@@ -1,0 +1,45 @@
+{
+  "delta": {
+    "lines": 6,
+    "points": 0
+  },
+  "before": {
+    "nonerrorIdentical": 1181,
+    "files": 1417,
+    "byteIdentical": 878,
+    "points": 1752,
+    "lines": 32666,
+    "different": 236
+  },
+  "unresolved": 0,
+  "guest": {
+    "byteIdentical": 1746,
+    "files": 1746
+  },
+  "rawEvidence": "build/t490-s21/census",
+  "after": {
+    "nonerrorIdentical": 1181,
+    "files": 1417,
+    "byteIdentical": 878,
+    "points": 1752,
+    "lines": 32672,
+    "different": 236
+  },
+  "baseline": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "changedFile": {
+    "order": 769,
+    "path": "src/mvdm-host/softpc.new/host/src/nt_mouse.c",
+    "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_mouse.c",
+    "original_blob": "745764812667cc615c45e226439b8b35b30ffc2f",
+    "original_sha256": "bced46897b9cbbb2923ed0a25e8e65af9543eb546679c81ef014875b00e5301c",
+    "current_sha256": "c3344adbe8d365156ef2d9a9bfb8ee35b61f30dbaf1a3dedb60fc8e8294c7f3b",
+    "byte_identical": false,
+    "prior_hash_matches": false,
+    "raw_points": 103,
+    "raw_lines": 1329,
+    "nonerror_points": 7,
+    "nonerror_lines": 67,
+    "exclusions": 18,
+    "unresolved_exclusions": 0
+  }
+}

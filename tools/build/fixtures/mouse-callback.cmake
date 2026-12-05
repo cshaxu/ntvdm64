@@ -8,6 +8,14 @@ if(NTVDM_ARCH STREQUAL "x86")
   ntvdm_source_projection(mouse-callback-enter.inc "${mouse}"
     "LOCAL void jump_to_user_subroutine IFN3(MOUSE_CALL_MASK,condition_mask,word,segment,word,offset)"
     "" "" TRUE)
-  fixture(mouse-callback-reentry CL test/observation/fixtures/mouse_callback_reentry.c)
+  set(hostmouse "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_mouse.c")
+  set(consume "")
+  foreach(name IN ITEMS host_os_mouse_pointer SuspendMouseInterrupts ResumeMouseInterrupts)
+    ntvdm_function_body(body "${hostmouse}" "${name}")
+    string(APPEND consume "${body}\n")
+  endforeach()
+  file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/mouse-consume.inc" CONTENT "${consume}" @ONLY)
+  fixture(mouse-callback-reentry CL test/observation/fixtures/mouse_callback_reentry.c
+    test/observation/fixtures/mouse_consume_reentry.c)
   target_include_directories(mouse-callback-reentry_objects PRIVATE "${CMAKE_BINARY_DIR}")
 endif()

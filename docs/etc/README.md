@@ -3254,3 +3254,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T490 S20 actual installed Win95 matrix](evidence/t490-s20/actual-install-review.md)
 
 - [T490 S20 final closure evidence](evidence/t490-s20/closure.md)
+
+- [T490 S21 mouse callback ordering](evidence/t490-s21/review.md).

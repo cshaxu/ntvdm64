@@ -1,0 +1,132 @@
+[
+  {
+    "matches": true,
+    "path": "assets/release/NTVDMD.DLL",
+    "sha256": "3CEC79DBFA5683B8E3CA70E557AC8FD9E937B58A8908BA41DE05E57ED5D04646"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/NTVDMD.DLL",
+    "sha256": "3CEC79DBFA5683B8E3CA70E557AC8FD9E937B58A8908BA41DE05E57ED5D04646"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/VJOY.DLL",
+    "sha256": "AAD1933EC53F537CC0EC89EBB9F6DD3F4ED13F97C3C9D424CFAF3C2A7FE4036C"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/VJOY.DLL",
+    "sha256": "AAD1933EC53F537CC0EC89EBB9F6DD3F4ED13F97C3C9D424CFAF3C2A7FE4036C"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/VCDEX.DLL",
+    "sha256": "614D1C0E2F36FC6266DD7A80BC4F6EEA8FE44179C0C255B40DDAFCB71490B32B"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/VCDEX.DLL",
+    "sha256": "614D1C0E2F36FC6266DD7A80BC4F6EEA8FE44179C0C255B40DDAFCB71490B32B"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/run16.exe",
+    "sha256": "70D0F7CEB22A00A196F7EBED4D3825F679F602D7F577CCFC28C22B26CA728EE3"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/run16.exe",
+    "sha256": "70D0F7CEB22A00A196F7EBED4D3825F679F602D7F577CCFC28C22B26CA728EE3"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/ntsrv.exe",
+    "sha256": "1B7C4851C6B584F9A0C43D0676882E790101D0B608D54193729690F1E66EEDEA"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/ntsrv.exe",
+    "sha256": "1B7C4851C6B584F9A0C43D0676882E790101D0B608D54193729690F1E66EEDEA"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/ntcon.exe",
+    "sha256": "682016BF9DE76D4C766C2529D83884FEAAA14E48DB96A4DE73BA747230647EE6"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/ntcon.exe",
+    "sha256": "682016BF9DE76D4C766C2529D83884FEAAA14E48DB96A4DE73BA747230647EE6"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/ntvdm.exe",
+    "sha256": "653F966FB2931E2A73A7CFE71D35D11812A16AED6B1EC72F2229AA622682290A"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/ntvdm.exe",
+    "sha256": "653F966FB2931E2A73A7CFE71D35D11812A16AED6B1EC72F2229AA622682290A"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/ntvwm.exe",
+    "sha256": "F6CB45CE97D06A16C877A69CA30FCC5A9EBCA3D3779430DCF800DADE24203618"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/ntvwm.exe",
+    "sha256": "F6CB45CE97D06A16C877A69CA30FCC5A9EBCA3D3779430DCF800DADE24203618"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/ntmon.exe",
+    "sha256": "2224CC0BF600EFA83F5B685D5265D731C677E604DA790F9494D4037E4F242FCD"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/ntmon.exe",
+    "sha256": "2224CC0BF600EFA83F5B685D5265D731C677E604DA790F9494D4037E4F242FCD"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/WOW32.DLL",
+    "sha256": "0CC724EA262E9FE3945EA4186818FBAA04CAA0F08C868BC2317F77CDB24C6FEB"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/WOW32.DLL",
+    "sha256": "0CC724EA262E9FE3945EA4186818FBAA04CAA0F08C868BC2317F77CDB24C6FEB"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/VDMREDIR.DLL",
+    "sha256": "AC73F7811D1252EA1F0FB68A2278320DC3E85132B66837D2417FFEE4ABFCCC6E"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/VDMREDIR.DLL",
+    "sha256": "AC73F7811D1252EA1F0FB68A2278320DC3E85132B66837D2417FFEE4ABFCCC6E"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/nthook32.dll",
+    "sha256": "1605953211BE8B36A8700221299ADF521822F7EF162CBBDDFA75930D09D60CFD"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/nthook32.dll",
+    "sha256": "1605953211BE8B36A8700221299ADF521822F7EF162CBBDDFA75930D09D60CFD"
+  },
+  {
+    "matches": true,
+    "path": "assets/release/nthook64.dll",
+    "sha256": "292E81AD57F17A61EC04AE604E53FC22DC2099F2F07048E61C5B2F20F97CA2B6"
+  },
+  {
+    "matches": true,
+    "path": "O:/WINNT/SYSTEM32/nthook64.dll",
+    "sha256": "292E81AD57F17A61EC04AE604E53FC22DC2099F2F07048E61C5B2F20F97CA2B6"
+  }
+]

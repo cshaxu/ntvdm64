@@ -2,6 +2,7 @@
   "schema": 1,
   "gates": {
     "guest-media": [],
+    "mouse-callback-reentry": [],
     "win30-enhanced": ["private-desktop"],
     "private-drives-win31": ["private-desktop", "wave-output"],
     "win31-standard": ["private-desktop"],

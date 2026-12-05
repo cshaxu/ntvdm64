@@ -17,6 +17,7 @@ int main(int argc,char **argv){
     HANDLE target,ack;WCHAR event[96];int result=1;FILE *report;
     BOOL console_key=argc==10 && !strcmp(argv[4],"--console-key");
     BOOL keyboard=argc==10 && (!strcmp(argv[4],"--key") || console_key);
+    BOOL click=argc==8 && !strcmp(argv[4],"--click");
     BOOL frame=argc==5 && !strcmp(argv[3],"--frame");
     if(argc!=8 && !keyboard && !frame)return 64;
     wanted=strtoul(argv[1],NULL,10);
@@ -76,11 +77,11 @@ int main(int argc,char **argv){
     swprintf_s(event,96,L"Local\\NTVDM-Mouse-Probe-%lu-%lu-Input",pid,thread);
     ack=CreateEventW(NULL,TRUE,FALSE,event);
     if(!ack || GetLastError()==ERROR_ALREADY_EXISTS) {if(ack)CloseHandle(ack);goto done;}
-    UINT message=keyboard?WM_APP+0x5f2:WM_APP+0x5f0;
+    UINT message=keyboard?WM_APP+0x5f2:click?WM_APP+0x5f3:WM_APP+0x5f0;
     WPARAM value=keyboard?strtoul(argv[6],NULL,0):strtoul(argv[6],NULL,10);
     LPARAM position=keyboard?(LPARAM)(strtoul(argv[5],NULL,0) |
         (strtoul(argv[7],NULL,0)<<16) | (strtoul(argv[8],NULL,0)<<24)):
-        MAKELPARAM((SHORT)strtol(argv[4],NULL,10),(SHORT)strtol(argv[5],NULL,10));
+        click?0:MAKELPARAM((SHORT)strtol(argv[4],NULL,10),(SHORT)strtol(argv[5],NULL,10));
     if(PostMessageW(window,message,value,position) &&
        WaitForSingleObject(ack,10000)==WAIT_OBJECT_0)result=0;
     if(keyboard)fprintf(report,"frontend=%lu thread=%lu sink-accepted=%d scan=%s key=%s down=%s modifiers=%s\n",pid,thread,!result,argv[5],argv[6],argv[7],argv[8]);

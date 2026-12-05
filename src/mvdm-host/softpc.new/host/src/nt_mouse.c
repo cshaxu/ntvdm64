@@ -581,6 +581,12 @@ VOID host_os_mouse_pointer(MOUSE_CURSOR_STATUS *mcs,MOUSE_CALL_MASK *call_mask,
 
 host_ica_lock(); // synch with the event thread
 
+if(bSuspendMouseInterrupts) {
+    mcs->button_status=os_pointer_data.button_l | os_pointer_data.button_r<<1;
+    *call_mask=0;
+    host_ica_unlock();
+    return;
+}
 if(!mvdm_softpc_mouse_apply(mcs,counter,&old_x,&old_y,&bPointerInSamePlace,
                           bFunctionZeroReset,&bFunctionFour,&newF4x,&newF4y))
 {

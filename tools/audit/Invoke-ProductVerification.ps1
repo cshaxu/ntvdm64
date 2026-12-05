@@ -239,6 +239,9 @@ try {
         }
     }
     if ($Suite -eq 'Full') {
+        Invoke-Gate 'mouse-callback-reentry' {
+            & "$repo/test/observation/verify-mouse-callback-reentry.ps1" -BuildRoot "$log/mouse-callback-reentry"
+        }
         $desktopFailures=@()
         foreach ($desktop in 'win30-enhanced','win31-standard','win31-enhanced','win95') {
             try {

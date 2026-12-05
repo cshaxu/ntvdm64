@@ -8,5 +8,5 @@ $null=New-Item -ItemType Directory $out
 if($LASTEXITCODE){throw 'Mouse callback fixture build failed'}
 & "$repo/build/.ninja/fixtures-x86/mouse-callback-reentry.exe" *> "$out/result.txt"
 if($LASTEXITCODE){throw 'Mouse callback frame regression'}
-Get-FileHash "$repo/src/mvdm-host/softpc.new/base/keymouse/mouse_io.c","$PSScriptRoot/fixtures/mouse_callback_reentry.c","$repo/build/.ninja/fixtures-x86/mouse-callback-return.inc","$repo/build/.ninja/fixtures-x86/mouse-callback-enter.inc"|Export-Csv -NoTypeInformation "$out/inputs.csv"
+Get-FileHash "$repo/src/mvdm-host/softpc.new/host/src/nt_mouse.c","$PSScriptRoot/fixtures/mouse_consume_reentry.c","$repo/build/.ninja/fixtures-x86/mouse-consume.inc","$repo/src/mvdm-host/softpc.new/base/keymouse/mouse_io.c","$PSScriptRoot/fixtures/mouse_callback_reentry.c","$repo/build/.ninja/fixtures-x86/mouse-callback-return.inc","$repo/build/.ninja/fixtures-x86/mouse-callback-enter.inc"|Export-Csv -NoTypeInformation "$out/inputs.csv"
 Get-Content "$out/result.txt"

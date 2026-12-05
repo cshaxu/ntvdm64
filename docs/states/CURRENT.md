@@ -2,29 +2,28 @@
 
 ## Current Work
 
-**No active M/T/S packet.** Task intermission. The owner closes T490 S20 and T490.
-DOSONLY=0 bare WIN re-entry remains an accepted boundary, not a passing test
-or a fixed defect. No further repair is requested for this case.
-See [final closure](../history/m0-t490-closure.md) and
-[S20 evidence](../etc/evidence/t490-s20/closure.md).
-The five queued candidates retain their order; none is admitted automatically.
+**No active M/T/S packet.** M0 T490 S21 closes the owner-approved mouse callback
+ordering repair. Full36/36 and DOSONLY0/1 real calculator checks passed;
+see [S21 review](../etc/evidence/t490-s21/review.md) and
+[T490 closure](../history/m0-t490-closure.md). The five queue candidates
+retain their order; no next task is admitted.
 
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Final T490 S19 package:
-72AE6E7F-EE5C-409A-A2CD-5CF842ADDDC5. All13 host images match assets/release
-and O:/WINNT/SYSTEM32 (26 hashes). Full35/35 is supported by the final-package
-initial21 and retry14. Earlier failed attempts are
-retained; no source or acceptance change was used to obtain the retry pass.
-Window-17 initially timed out after partial scripted input; attribution remains
-unproved.
+VCDEX.DLL and VJOY.DLL. Final T490 S21 package:
+10EEA8C1-7F6C-4226-9F8F-8CBF4E3E9817. All13 host images match assets/release
+and O:/WINNT/SYSTEM32 (26 hashes). Full36/36 actual gates passed through
+recorded continuations; earlier failures remain in the S21 receipt. Real
+Win95 CALC fast/held clicks pass with DOSONLY0 and1. This is normalized
+frontend input coverage, not raw RDP capture. Only ntvdm.exe's source-input
+hash changed; isolated identities are restamped for independent tests.
 The73-member guest archive is unchanged. Under S11, addons and setup tools
 are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
 assets/release and entrypoints under tools.
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
 Non-guest mirrors:1417 files,878 byte-identical,1181 identical after evidenced
-#error exclusions,236 different,1752 points/32666 changed lines.
+#error exclusions,236 different,1752 points/32672 changed lines (S21 +0 points/+6 lines).
 Raw newline, EOF and #line differences count. S13 measured delta +4 points/+8
 lines; separately corrected stale ntstubs.c accounting by +1 point/+4 lines.
 T490 S1 mirror delta0 total files/+25 points/+61 lines (13 changed mirrors). The
@@ -47,7 +46,7 @@ Git range. The source worktree/branch and unrelated symbol research remain.
 
 ## Recent M0 Closures
 
-- [T490](../history/m0-t490-closure.md): mapping, FATADD, CAB, Setup, cursor/video repair and final Full35/35.
+- [T490](../history/m0-t490-closure.md): mapping, FATADD, CAB, Setup, mouse ordering and final Full36/36.
 
 - [T489](../history/m0-t489-closure.md): five issues dispositioned; no production repair; Shell test runner corrected.
 - [T488](../history/m0-t488-closure.md):10/10 preserved guest I/O reconciliation; no missing changes.
@@ -64,4 +63,4 @@ T490 S19 reuses the original DOS time provider and guest conversion service;
 the host export and coherent LFN pair are verified together. S18's direct
 tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
-S20 and T490 are owner-closed; the other five candidates retain their order.
+S20 was owner-closed; the approved S21 reopening is complete. The five candidates retain their order.
