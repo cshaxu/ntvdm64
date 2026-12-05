@@ -1,0 +1,20 @@
+{
+  "question": "How must scalar workload counts represent original dword reads?",
+  "source": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+  "sha256": "7F0DB2C19E3871FEBFFB5134A680599F8696CDCFEA933826C1D901FC3FB72E6E",
+  "findings": [
+    "phy_r8 calls phyR with sizeof(IU8)",
+    "phy_r16 calls phyR with sizeof(IU16)",
+    "phy_r32 calls phyR twice with sizeof(IU16), at addr and addr+2",
+    "phyR mixed-memory recursion uses byte reads; do not count recursive operations as independent guest requests"
+  ],
+  "budget": [
+    "Ordinary RAM dword currently performs four c_GetPhyAdd calls through two word loops",
+    "Same-page word candidate would perform two resolutions for a dword when both word halves individually stay within a 4KiB page",
+    "A dword crossing a page boundary on a word boundary can still have two same-page word halves; classifying all cross-page dwords as slow is wrong",
+    "A page boundary inside either word half requires that half to retain independent byte resolution"
+  ],
+  "diagnostic_plan": "Count public byte/word/dword requests separately from default-RAM byte/word subcalls and write_word. Never sum both levels as guest operations. Classify each word half by its own starting address.",
+  "production_changes": 0,
+  "new_runtime_measurements": 0
+}
