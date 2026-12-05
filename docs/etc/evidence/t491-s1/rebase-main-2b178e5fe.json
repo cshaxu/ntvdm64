@@ -348,6 +348,38 @@
     "recorded_gates": 17,
     "last_gate": "console-font-restore",
     "failure": "Presentation fixture build failed",
-    "interpretation": "Presentation fixture build failed; failure retained. Runtime package was frozen but live fixture/tool sources changed during rebase. Neither new-base acceptance nor product regression is established by this run."
+    "interpretation": "Frozen runtime, but live fixture sources were temporarily absent during rebase. Run failed; completed gates remain historical only. Targeted post-rebase font/startup positive and negative controls pass."
+  },
+  "presentation_failure_attribution": {
+    "failure": "CMake could not find four T491 fixture sources during commit replay; build script also reported a malformed command while files were changing.",
+    "cause": "Verification used live worktree build sources concurrently with rebase. This is an orchestration error, not evidence of a guest/product failure.",
+    "files": {
+      "test/mvdm-host/heartbeat_stop_interleaving.c": {
+        "exists_after_rebase": true,
+        "sha256": "4e339b37a1c93565ab020ac740c3896052d4b2d06615702153bbecb7769c9a7a"
+      },
+      "test/compat/physical_mapping_query_test.c": {
+        "exists_after_rebase": true,
+        "sha256": "f481962ba3f4820886fbf59efcfba7c3f4e259769f44697ce44461f4163012c2"
+      },
+      "test/observation/publication_dirty_epoch_fixture.c": {
+        "exists_after_rebase": true,
+        "sha256": "cafbe7ff789157b64c1eb5d32cdb7c1a43caf7d7545e66728db96edd6b901a89"
+      },
+      "test/observation/timer_service_order_fixture.c": {
+        "exists_after_rebase": true,
+        "sha256": "ef9d95a8070f51102352d06bd72e1b07a3e6364fa6f4ae8388cebe777eb3a480"
+      }
+    },
+    "rerun": "pwsh -NoProfile -File test/ntvdm-exe/softpc/verify-presentation-contracts.ps1 -OutputRoot build/t491-native-candidate/presentation-after-rebase -Kind all",
+    "rerun_exit": 0,
+    "outputs": {
+      "font-fixed.txt": "PASS font restoration and same-height downloaded glyph preservation\n",
+      "font-regression-control.txt": "",
+      "startup-fixed.txt": "PASS native Window, frame-only VM, disabled option and startup errors\n",
+      "startup-regression-control.txt": ""
+    },
+    "initial_retry_error": "Windows PowerShell lacks the required GetFullPath(path,base) overload; corrected to PowerShell 7, no production edit.",
+    "prevention": "Keep production and test source inputs stable throughout build and Full; a frozen runtime package alone does not freeze dynamically built fixtures."
   }
 }
