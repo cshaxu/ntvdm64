@@ -1,0 +1,44 @@
+--- a/src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c
++++ b/src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c
+@@ -525,6 +525,7 @@
+ {
+ 	IUM8	byte;
+ 	IUM32	retVal;
++	unsigned char *word_base;
+ 
+ 	addr &= SasWrapMask;
+ 
+@@ -576,10 +577,12 @@
+ 
+ 		addr = addr + typeSize - 1; /* move to last byte */
+ 		retVal = 0;
++		word_base = typeSize == 2 && (addr & 4095u) != 0
++			? c_GetPhyAdd(addr) - 1 : NULL;
+ 
+ 		while (typeSize > 0) {
+ 			retVal = retVal << 8;
+-			retVal += *(c_GetPhyAdd(addr));
++			retVal += word_base ? word_base[typeSize - 1] : *(c_GetPhyAdd(addr));
+ 			addr -= 1;
+ 			typeSize -= 1;
+ 		}
+@@ -1212,6 +1215,7 @@
+ IFN2(sys_addr, addr, IU16, wrd)
+ {
+ 	IU8       hi, lo;
++	unsigned char *last;
+ 
+ 	/* split the word */
+ 	hi = (IU8) ((wrd >> 8) & 0xff);
+@@ -1219,8 +1223,9 @@
+ 
+ 
+ 
+-	*(c_GetPhyAdd(addr + 1)) = hi;
+-	*(c_GetPhyAdd(addr)) = lo;
++	last = c_GetPhyAdd(addr + 1);
++	*last = hi;
++	*((addr & 4095u) == 4095u ? c_GetPhyAdd(addr) : last - 1) = lo;
+ }
+ 
+ /* read a word from M */

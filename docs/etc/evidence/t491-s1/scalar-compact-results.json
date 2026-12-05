@@ -1,0 +1,1019 @@
+{
+  "preparation": {
+    "source_sha256": "9a9915df26c61d5c58f9b63a8d7cc4dd03d28543cba4b07c85c08403b2e87dd6",
+    "candidate_sha256": "30eed12f77ad32622f2eda5ddf84afcf25c71cd11db4e0bf01d25834c549283a",
+    "added": 8,
+    "deleted": 3,
+    "hypothesis": "Reuse original read loop and one write path; same word-only eligibility/query ordering as earlier candidate; remove duplicated return/write branches.",
+    "space": "No persistent state/allocation, same bounded local pointer.",
+    "production_applied": false,
+    "approved": false
+  },
+  "timing": {
+    "rows": [
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 116.8248,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 180.8207,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 184.5654,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 136.5159,
+        "checksum": 310621248
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 161.9136,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 162.7552,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 114.8072,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 134.7966,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 191.2514,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 111.6176,
+        "checksum": 310621248
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 97.5378,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 152.7125,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 113.435,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 191.9155,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 178.0765,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 129.3654,
+        "checksum": 310621248
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 166.0887,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 181.5814,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 117.8607,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 148.9463,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 187.9161,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 116.6336,
+        "checksum": 310621248
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 105.1526,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 142.8751,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 103.9816,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 185.2849,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 184.888,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 122.6764,
+        "checksum": 310621248
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 168.4523,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 198.3538,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 106.2917,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 138.0535,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 182.688,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 115.2782,
+        "checksum": 310621248
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 93.251,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 148.5811,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 114.0393,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 187.2843,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 184.7703,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 153.6388,
+        "checksum": 310621248
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 170.6789,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 186.155,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 111.1912,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 134.9968,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 186.9771,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 123.4505,
+        "checksum": 310621248
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 107.421,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 144.2376,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 113.9732,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 192.5627,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 189.3566,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 129.0572,
+        "checksum": 310621248
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 173.9963,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 170.3875,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 103.2849,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 130.9956,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 203.7543,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 116.5059,
+        "checksum": 310621248
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 98.6451,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 152.2626,
+        "checksum": 1274991808
+      }
+    ],
+    "summary": [
+      {
+        "kind": 0,
+        "baseline_median_ms": 113.9732,
+        "candidate_median_ms": 111.1912,
+        "baseline_range": [
+          103.9816,
+          116.8248
+        ],
+        "candidate_range": [
+          103.2849,
+          117.8607
+        ],
+        "faster_pairs": 3
+      },
+      {
+        "kind": 1,
+        "baseline_median_ms": 187.2843,
+        "candidate_median_ms": 134.9968,
+        "baseline_range": [
+          180.8207,
+          192.5627
+        ],
+        "candidate_range": [
+          130.9956,
+          148.9463
+        ],
+        "faster_pairs": 5
+      },
+      {
+        "kind": 2,
+        "baseline_median_ms": 184.7703,
+        "candidate_median_ms": 187.9161,
+        "baseline_range": [
+          178.0765,
+          189.3566
+        ],
+        "candidate_range": [
+          182.688,
+          203.7543
+        ],
+        "faster_pairs": 1
+      },
+      {
+        "kind": 3,
+        "baseline_median_ms": 129.3654,
+        "candidate_median_ms": 116.5059,
+        "baseline_range": [
+          122.6764,
+          153.6388
+        ],
+        "candidate_range": [
+          111.6176,
+          123.4505
+        ],
+        "faster_pairs": 5
+      },
+      {
+        "kind": 4,
+        "baseline_median_ms": 168.4523,
+        "candidate_median_ms": 98.6451,
+        "baseline_range": [
+          161.9136,
+          173.9963
+        ],
+        "candidate_range": [
+          93.251,
+          107.421
+        ],
+        "faster_pairs": 5
+      },
+      {
+        "kind": 5,
+        "baseline_median_ms": 181.5814,
+        "candidate_median_ms": 148.5811,
+        "baseline_range": [
+          162.7552,
+          198.3538
+        ],
+        "candidate_range": [
+          142.8751,
+          152.7125
+        ],
+        "faster_pairs": 5
+      }
+    ],
+    "objects": {
+      "baseline": {
+        "object_bytes": 40120,
+        "code_bytes": 9172
+      },
+      "candidate": {
+        "object_bytes": 40201,
+        "code_bytes": 9243
+      }
+    }
+  },
+  "package": {
+    "verifiedLocalLinkFiles": 201,
+    "candidate": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-compact\\package",
+    "baseline": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-query-delivery\\package",
+    "manifest": [
+      {
+        "Name": "NTVDMD.DLL",
+        "RelativePath": "system32\\NTVDMD.DLL",
+        "Sha256": "2C2D4978801938A3F835572140EB441E91749C3D90681730185EEC33FE52DE74",
+        "Machine": 332,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "2C2D4978801938A3F835572140EB441E91749C3D90681730185EEC33FE52DE74"
+      },
+      {
+        "Name": "VJOY.DLL",
+        "RelativePath": "system32\\VJOY.DLL",
+        "Sha256": "1D518F14B898AF57A0BFA6036436D3C0DF7329424B9D755B5869EB8613BD9D1F",
+        "Machine": 332,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "1D518F14B898AF57A0BFA6036436D3C0DF7329424B9D755B5869EB8613BD9D1F"
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "RelativePath": "system32\\VCDEX.DLL",
+        "Sha256": "DE76B38FFA4540495D2606F1C71E876C712854CA7D42EF59EF6EEEDE77EEA505",
+        "Machine": 332,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "DE76B38FFA4540495D2606F1C71E876C712854CA7D42EF59EF6EEEDE77EEA505"
+      },
+      {
+        "Name": "run16.exe",
+        "RelativePath": "system32\\run16.exe",
+        "Sha256": "B8D63B316FBEA379D46E738C9E565E25D8ABDEF04EFCBB741F0895B461DE9D9B",
+        "Machine": 34404,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "B8D63B316FBEA379D46E738C9E565E25D8ABDEF04EFCBB741F0895B461DE9D9B"
+      },
+      {
+        "Name": "ntsrv.exe",
+        "RelativePath": "system32\\ntsrv.exe",
+        "Sha256": "0386569319843F83421606A907BE143CC3E48FD18C62B12C2BBC6A28D4A7CEBB",
+        "Machine": 34404,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "0386569319843F83421606A907BE143CC3E48FD18C62B12C2BBC6A28D4A7CEBB"
+      },
+      {
+        "Name": "ntcon.exe",
+        "RelativePath": "system32\\ntcon.exe",
+        "Sha256": "5850B8CBD74A474DE1731654383283846CB540602621C4F78D44DD8E9009055E",
+        "Machine": 34404,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "5850B8CBD74A474DE1731654383283846CB540602621C4F78D44DD8E9009055E"
+      },
+      {
+        "Name": "ntvdm.exe",
+        "RelativePath": "system32\\ntvdm.exe",
+        "Sha256": "03FB760B718B3404A3C18EF4B6E092F2DB7D74EBEC05C2392805BEDFE4AFF75F",
+        "Machine": 332,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "9E58CBDCA8EC73078F939F7220D81460DDDB91F6FEA956F912727BFE11B215FE"
+      },
+      {
+        "Name": "ntvwm.exe",
+        "RelativePath": "system32\\ntvwm.exe",
+        "Sha256": "30D87C4FFFE4E4057331F02F9F4BC84EBFAB27E54436CC8FB28883BAB832E708",
+        "Machine": 34404,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "30D87C4FFFE4E4057331F02F9F4BC84EBFAB27E54436CC8FB28883BAB832E708"
+      },
+      {
+        "Name": "ntmon.exe",
+        "RelativePath": "system32\\ntmon.exe",
+        "Sha256": "6F65240EAE66F534B2F8AC94697A5CFCD5C0EAF8ADE3206ACD04D374EB5CD0ED",
+        "Machine": 34404,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "6F65240EAE66F534B2F8AC94697A5CFCD5C0EAF8ADE3206ACD04D374EB5CD0ED"
+      },
+      {
+        "Name": "WOW32.DLL",
+        "RelativePath": "system32\\WOW32.DLL",
+        "Sha256": "6304A43C3218DF5D609652C3A8E19EA0513D04DE074D13982F20DCECD80757EB",
+        "Machine": 332,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "6304A43C3218DF5D609652C3A8E19EA0513D04DE074D13982F20DCECD80757EB"
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "RelativePath": "system32\\VDMREDIR.DLL",
+        "Sha256": "27805AFD68BA6C0054AEBDEB23430FF659B88D99F337015CEECD2AEAF038C1BF",
+        "Machine": 332,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "27805AFD68BA6C0054AEBDEB23430FF659B88D99F337015CEECD2AEAF038C1BF"
+      },
+      {
+        "Name": "nthook32.dll",
+        "RelativePath": "system32\\nthook32.dll",
+        "Sha256": "AFBBAE7B01F49E2936A4516C27F2525A55DF820836222A00B8FCCD199B79A760",
+        "Machine": 332,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "AFBBAE7B01F49E2936A4516C27F2525A55DF820836222A00B8FCCD199B79A760"
+      },
+      {
+        "Name": "nthook64.dll",
+        "RelativePath": "system32\\nthook64.dll",
+        "Sha256": "F7483640D7F661483E5A6181EC7C61A78E8C30224070F842B7B40D4E494077A4",
+        "Machine": 34404,
+        "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+        "InputSha256": "F7483640D7F661483E5A6181EC7C61A78E8C30224070F842B7B40D4E494077A4"
+      }
+    ],
+    "different": [
+      "ntvdm.exe"
+    ],
+    "packageId": "167A318B-AE77-4533-91DC-7172DC98613A"
+  },
+  "verified_local_files": 201,
+  "link_input_hashes": {
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.43.34808\\bin\\Hostx64\\x86\\lib.exe": "a0f59ee809acdcd87427579638db3ff7f63f4b6fda0f74c33b3069cadec646b2",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\aaa.obj": "d9f08439ea54dcb50eea7ed62f8d06c266c6bd3805e57badcf620f709d889567",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\aad.obj": "d1201a1f37137ff01fc31bb6145ca0c0f86fbddaeb2bc82f51dadd64e9ef97fb",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\aam.obj": "399f4291a3c54d623d1f9d0964678c65118d1646838b8fc88f3771d669394666",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\aas.obj": "7da5d1ff4b1162aafcd23703eda84b51225fc50d56fcbe0a351c924770b8c268",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\adc.obj": "0f404bcc1af99d2deb6bcf111dea1f0ac6633a405f8ad91563e48e75a3cf1d25",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\add.obj": "782966a84475f58954350d0e77771a6ea134cfada8f4e85f74246bb2b60f5b7f",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\and.obj": "5aa421301cf88e08bcdf4d438048a8b374fc0b55a9922ba2f22d7c5b5dfece32",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\arpl.obj": "c00a004e11ab3d251a65b0a9210e02b1be43d139c862b9e051703ed60dd9f43b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\bound.obj": "b49ed2c640843fe046fd9165293c8469f285d27a49b73d9377072172754e8c38",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\bsf.obj": "0accb317af5ba6a977c455bc43c64ba88ad167035c9a2d4eb65927ded2dd73c0",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\bsr.obj": "b9acec743d5d4dda6b19e3a379c93cf1fb0b1fbfa9b23ccaf49b3440ec20367c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\bswap.obj": "9616c25277ec1f1c28f9439ac113c965db40d27821e793b6c7d3df1b6757ea1a",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\bt.obj": "256811428a90eda0a7f06b87a4531278df5d95f963ee976f621b1ec396bac209",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\btc.obj": "31884ad50081d38ae38e83fafcc7b717bee1bbb319c76f474c4fc25502390d5f",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\btr.obj": "9844ac01c602eb6108385b29b736a6e5d3aaec84fc933e5acedc99e2d516484b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\bts.obj": "69bcb4a191ead1d01da1a7c8315392ed3cd7fe553e4335aad750cc5f9ae9aaae",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\call.obj": "4ef920674a8f2528d236fc071e93321ae42cb478d80ee42cc62a680b0294d12f",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\cbw.obj": "cc55eadfa14ebbd3dd6768be25b21a27cd7b242884529c366c10615af7245f21",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\ccpupig.obj": "4deaa7e1c3505ea6e79200750ce18399f1f501da7cb2f95b0cfd44c6f5e9bd4b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\ccpusas4.obj": "fa1c5ec284aa02c685cd5b6a6945624077cc98244d0eb97701fb4cb0ad54b8c1",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\cdq.obj": "e0cf91191f40d04cbe7f7a4302bc1f836ee1364879b609f833cee1b7bbb65d96",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\clc.obj": "5cc8ea0e0634db37b5854b22e72c0ec9cc490f011506f19c253b8e85879c8c6b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\cld.obj": "534a7912286ffb5669b88e1a14201d2f52229b367ff45f0370647c8666d6917b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\cli.obj": "d601b8788741fe243bfc9639b8ee9bad2448d44915551c3c6771b3fc27995f67",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\clts.obj": "0f0775c05498b2ffc0dd018b4fd9247da63a3469e787ba363eb55ef27b173732",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\cmc.obj": "301c5fc9cb38a1abbb173e78c51a6644ad2eeac6ed569f6e5fcec37ad6c07364",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\cmp.obj": "9ec40e5bd435568f3d8d645566f93ceb850826cd44d247c78110571e5089955a",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\cmpxchg.obj": "fbeaaab84b0ed5dd92a52498a5126baa68398d6410d1f8488f1e0f9c702b32ec",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\cwd.obj": "3f0974119b791fbecc5f3e46965bd2137cfe5fc58176e594de63d1b0ca692179",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\cwde.obj": "303f3820305764da72018e18993acec5385d09661651a8d0a34df7e0d8605ce1",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_addr.obj": "88990df4823ccfa574f463c445fd3ac15f588d93a1026e99169f893d6625b277",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_bsic.obj": "04e77eee9363d31187b7f00570b3a4144ba13ce3010185748312b82458d710b3",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_debug.obj": "0809af0f32541d5a2fa00fb14eb4d344a2b49cc39304656f35fac7f379dde06b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_div64.obj": "f2f84b89606fe1b9f960cf27d3e0035297f26f0610fb4e201576755d65a7bbd7",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_getset.obj": "53698ec43b4840521455c433657b50baf9a70d576d83211ac7c039a2cdb3db89",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_intr.obj": "57b0ad3ff1e4f3e99fba21d005e49bccbed241f31a257fc6e2325238d3b416eb",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_main.obj": "f637fd8585c49a15e209c9fa1ee75902607011bfbaaae8e96d2b73c9486651b1",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_mul64.obj": "d5bfdedf022cd32b7cd2a1a298319b68acad6e32dd423695933ddc6bbfc6d3de",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_neg64.obj": "ffca86039f8050864130bea43831c6a3cb44e83c52ce239a1e0a0f488f04f34b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_page.obj": "ba444aa2a1fae75b52beaed486168ac9844b6b1f1cbe71331cc7e314ef046ddb",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_prot.obj": "e2180cbd8494a33221e2e9f9b940144838af3693c0b38a078443c506eed22d14",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_reg.obj": "810555cb749832bd6f3dd6c724151857dae2314c2e4101698557961683aa7f1d",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_seg.obj": "a3d641bdc5b5122fc1903b02091021fd4583a361ccf96ba4a104aeda806593c5",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_stack.obj": "e103bb3a242559af82b853f73fd6372699502817120bfd892a7db46f54bd48a8",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_tlb.obj": "f1f97048f1546542110abc307c60d6d03349fd881cd350ae6fa39425441675c9",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_tsksw.obj": "39170224b4a9266c51d0a306eee78095adffc5c21d515ccc5175b04b108a1e32",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_xcptn.obj": "94e9828160ed190db9c0b360b1668ca71c11c58cd7ff185c5789dd2c1b51670c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_xfer.obj": "3e41e9ee0ba40c9278743122383fb00b84d541942fe4fadb6a5ddec2b4ec0d5c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_xtrn.obj": "457509c6b68e0ae59bb6eb36bc056dd1f7837978f801843d613ab86d0958994f",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\daa.obj": "014c5319ff9a6e145e3831e758eae90fe2443627d9b116170a9d34543d3fcb75",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\das.obj": "173e440d98751268d60e094e00add9e99aabdd72ab1d6856b12989d636ce3e6c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\dec.obj": "17bbac65d3aed555f46a14c54bc0eebbb513fee9bca3bc432230f767fea1de34",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\div.obj": "7fbe994fdeee2c4aa3341491dc22cea53b8dac09ae6f5bb926c2f0f65bd10b39",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\enter.obj": "6ba6d051713789d09d67d618434d909c4490cbec7c29f1d25429e41342620a76",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\fpu.obj": "ad560f7e958495abf10699a5051391555afe5192944ba0a80429d02d89af301b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\idiv.obj": "613e67bae62e008aa06238d1c6703f73a07388f8d078b0121ae5076e8e7d56f8",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\imul.obj": "dabf80d12048993d417619a43ce49b38bf78c224824ce7e3d12687e124f6534e",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\in.obj": "a4aed41a2639441510c200b9a1b30a6dc8bfc4c0b5596a5e79e92da917580d94",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\inc.obj": "5721be9fd87e1f6f64db0c77bf516e5119fd084be6e32d1480ab96dcd9028e9c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\into.obj": "08e97f2f917085d92df9c0b2453ace97f416ecc3122503819cb778f1ac54d7a5",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\intx.obj": "4955442af74c2f0fd06be65f71029f3487e3226b12f4fc08e22d97c303cb145e",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\invd.obj": "0fd238e374fe34cc086af3460a62b6bd5d2d848afee193eff672d5462bd93769",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\invlpg.obj": "15346b93f4259f01bedc8876b943e52a23358998e43a2970fa1ff9d01efb9a90",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\iret.obj": "931e4996fd69373eeb9966179ffd85b88d4ff2def1b9f6aa2ae54930ac150360",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\jcxz.obj": "65c4c33c404a56e6eac900afa25b8c5be79616304170e7597da62e1de5969af9",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\jmp.obj": "6021ff46186429b23c97e1c0ac6e188f50eac18f3cedcd36d4f0f1bd2c729d7d",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\jxx.obj": "077fbcef7b33c3508ba3f9a1a6d903825d6d8d7e8bd74690bd6e611582a423b3",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\lahf.obj": "4e62c0624f0856400a5a540158c169521389a8dd2e9055e70f1d342fcde79760",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\lar.obj": "854e4670c7d59af9da01d2622dc7a9665fc765e315c25b8929d4ee74b9a2e59f",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\lea.obj": "c67a4580476e64f3a37301574c325ef2d83e32f1ee3fd1f50676aa43578601f3",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\leave.obj": "c72ead64f6e5654cdacd50f94c02a3e3bdc10b95250b2230b5cc4cc296bad442",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\lgdt.obj": "c73d39ca4ac281525f594d0be28c9496062d1fcc97eee793b312b96c8aae9039",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\lidt.obj": "c831c8eb66c3eb13175958619797b557ed68ca79e91af8cbe283a1a5467dbf52",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\lldt.obj": "7c075fe5dd74b3929e53450d33c0bb83d79372a4e8b9c1a37e006f5417307186",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\lmsw.obj": "23e0b6b7d79b52f4138e10e083a8a9cc640007f01db02d96cfdd02cc41d54ed7",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\loopxx.obj": "fa6e07bfeacbffb7f983ad29b9c6b3ad66ad5c942a47938307d99f8c99c794ad",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\lsl.obj": "c7ed3f46684136c3a463ea11d2ec901bb3b9d9adcdc6092be30131963e46de9f",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\ltr.obj": "ab3fbb119e97212fd33df4ff7154e3bf4d8831748cfd3e38c2c9634f04b5e120",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\lxs.obj": "4184708359a79387c8259e5192adae849434a6b41fa51038fa55b8d52cc38a3e",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\mov.obj": "400ac73bba5a54203ca012d14c97ec428d6d184082e1405fcbedc00c5cfe907d",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\movsx.obj": "cff968734fcefda7c8a90e37661f2cf3a072badd34c181d3faa634b2dafe2bbe",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\mul.obj": "38a32b3323835bc98d1838b2c0b67b5fa531f4c99614ad07d5379473263ef640",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\neg.obj": "c06ab0139c4c1aef7adc8a33756ca97cebc1db78bc362b19c78dea0da08887f3",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\nop.obj": "5510c017a0fb7988a740ada3f31adebc024267ce8007721891366e392b30007a",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\not.obj": "9ea598488cbd05fd5be5a88b285514e232d78e17de8058d313d0779a2432e71e",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\or.obj": "d1f4ef343aa4da08292ec282e4fe5faf8948bc48373c9dd27d80768482cdb971",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\out.obj": "4a3c85a25dbd5c4993421cf89c125703c2e80325fb67a2e1417de0dfeb7d970f",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\pop.obj": "9ecc564bd824330ab90201302da8b752ca85093815b45a4c21228caff02d3bf1",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\popa.obj": "8701d1617fe8dcf3ba9f77ba269a1f91305267f48dabb4ef3b1995fe4ca4d2cc",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\popf.obj": "264b40186daba54ce51a5afe7c616f407394df3041c588b61ef3c2fc3ccd9ee5",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\push.obj": "252929d279c43d2b945191ef9e1ff03a8d10caa6d562a07d4bb10d5e8b1a8a9c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\pusha.obj": "2df1d1579234a37874c90b25f046c9cdbaa7f2ecaf70cf2f0aeb064fec2b9913",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\pushf.obj": "5c309ca136f928fd98808fa4f66f5096b4c57570271cda944d7138794c952c2d",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\rcl.obj": "eb81a209dbb6d47b22ab12a7945fe817a60fcc324f86cd45f1699adf525ec96a",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\rcr.obj": "ac22819974c444400c3415642a517aa8b9104d5b2b0192f044722614cfbe6f5d",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\ret.obj": "06ec8f6ab192c3ee2cf9f961aa98bf6238cc537fd70a6b85f4731ba21367aab4",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\rol.obj": "b0e457635c28302e37aa4cd73d63ad3e36c32cd2075c5f58c6f9f3dae6fdd0db",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\ror.obj": "bc0ef8fc1cd66cabc098cd02c19547a41a643c88d1ee957c8223b56a69117667",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\rsrvd.obj": "b10fcdefb3ef0951edc42b7a5b225a9a08bb77f8be3cd67af036dd9ae0356c2b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\sahf.obj": "f2cceeda7db36db50c83ed66a795befef1b965096b52ce3d229bbcb778429d2b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\sar.obj": "52d0d9433e33765e05127a4417ebd8e4aacdad29da415df4e5cc52befb6d75cd",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\sbb.obj": "c9d1b474b757d34d3fd1b3e1328bd396900776291258c21ccb85b1d106485039",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\setxx.obj": "b70607ced26d59caf94a203620f40b935965309654cec06ab42ed406f9f3fd73",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\sgdt.obj": "23256eb927dbf38e0de7d9c35ed0c0ff08ccd5ae4daee8abb8b289e7feffad8b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\shl.obj": "ca885d639d2fe5c815b32a9c711fdb70549d035df7eb7b3e91a7ef1ab048c6f8",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\shld.obj": "4a8f3bee1158a8c576e86307c72ca807aabc7b340e1a3b065714ddb6892bb220",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\shr.obj": "1dbd089ec5b2ad4452f986f293027f574c9321e8bbdc329e199c4bb8eb64204e",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\shrd.obj": "df3a72eafde1da2d840638dab5edde655690ac1f02799d68d0d240624d844e9c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\sidt.obj": "a78f2990f5ae62ce8d979ebeed9a9ebbb9fdb9060af2e7c6540f6049fc3da01c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\sldt.obj": "9a7e547be7afbf87beefa806ecacb4ad13538e8e7e790dad91e92400ecd286b6",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\smsw.obj": "f31f8964906b3efe1238a738daf1d41f5031ea007a9b65374fe036a3f833b89c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\stc.obj": "37ff23098e2b24d66c89d2d56b21d6530a6bd783393be3900f8abd2dd4e34a00",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\std.obj": "7d33a9a10a8427a3c6a1b07ba0dfe962224629d6d822d7ba3aff93a7c517f713",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\sti.obj": "68c7700b21650bf92f9ff85ae1a1f9d40233060819348b43356485d90dfd77e2",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\str.obj": "6965bdd5b7c9e264c231a3a3ecef2a9babcea416712a972ea332740fa10ff9b7",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\stubs.obj": "f0fa2adaa79d003661b6d8c6caad9daf58ecb06ef165a914e2a9ba83d9fa6dd3",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\sub.obj": "667e498973b5eb12e4c80fc8e18b3b1554fed217e2959d8465afefe6759c91f4",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\test.obj": "7f8c81745c27b023e70d12146aa4885e1126ccd9f8aa69287bdd660a1ccc9486",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\verr.obj": "bea8567a73f75879518faf719e9731945acfb38a5365797b2f76a8a014416cf3",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\verw.obj": "ff0ac4a3b57e72c89a07472c03e85fea6670067907e7ed3285e354d1a16d7518",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\wait.obj": "aa08104d0e96199574b02cb9262d687795a6020069153bb5370fa9660b688e74",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\wbinvd.obj": "5cbdd0ecbcb0f4f04b668a1950617f58a7a7bd5726b4273507a0c407425033cd",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\xadd.obj": "f781a0ff74625852c1480ab011953ea01774f81406b7f55ad2e6a4a632247f0a",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\xchg.obj": "2498748a9561dba4f6be6e48ec22711725f0aa0970e65c52aa1969aa2386d74d",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\xlat.obj": "0caf2492fe0a066f66a4168a420190900ee5fc7501a64a71e84e3cd1ca61198e",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\xor.obj": "de1677c553b086c553bdee7a81f4ac6f81f4798decbe10d1775e47e4d8a314ce",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\zfrsrvd.obj": "9b0d04912250dbd737e076c32829c739ded4ccb227100c308656d01152da565e",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\sasCdef.obj": "0e3c1607ddc87fc57f0bd212014ccc01862598c254056a6d1c7930618f53f6b2",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\ntthread.obj": "b95847dff791a635c733672214bcdcf380953a4ef6ff35d18dfc2470d72d1904",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\localfm.obj": "0a151f6622f8c1ddeea0e35c5048a68cf2e8eda8aee8c689fffa999e44385a21",
+    "C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\VC\\Tools\\MSVC\\14.43.34808\\bin\\Hostx64\\x86\\link.exe": "b56e474990a7042e3da861afe958bc592d22ea4df00dbe1fd453617c9c840244",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\generated\\ntvdm-wow32-provider.def": "ce00b1c4350f1a91c4bf79fdb61a2c3b1accf720e2e239a7ac9ae0a5deccdf25",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\softpc-sb-pcm.lib": "0259a2306b981446a7e5f5f744573e6f6038f4eb3179b48b8ef8d17c3df4ac02",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\softpc-pcm.lib": "b41a8886eeba5c7812b3679a0cd1ceae35ab4127181f8a40830b9cd7622aff87",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\worker-base.lib": "f19d8c7522565d144d8992f4dfe32f3629e51a0a05971c28320cefcf4953e1a5",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\ntvdm-vm-frontend.lib": "9d5049fbeeb7dbfd8a96e05659994c27ce89a4c8381fae71a9a0fa51fc38c463",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\frontend-base.lib": "8824280e2667b249f372cefdb0ed53b30fdcb39e07d80d3c11a7cae53760ed85",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\lib-pipe.lib": "ef10cab738f66f9dcd9382bae3a64187f9a4b4513b889ea6898dc7b18a03abb1",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\common-native-hook-installer.lib": "e5a35d7f5b66fd7aaa7f847ae17ce1a066395625780ed19eac02967a6e67d88f",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\common-native-hook-context.lib": "d3252d1a12abb99b904506e575476e9d52f51bf7cc852ede2d1b0bb331cb9440",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\base-rpc-client-core.lib": "47a36b07c4daa163b47e8658fe591d51010fc2a888b29f79177215f2fd2bb934",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\base-rpc-client-launch.lib": "47e7c23c7964ba9c4959d2eb591b00169503c3d24c50ae4224b790cff160f5a6",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\worker\\stub.obj": "2a5fb5eabe158af3343660a0b0a5ea54206033baf7a68efb00a015989eed4c49",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\adapter-redir\\mvdm_redirector_worker_copy.obj": "76b514bbda45a6f8a487a24b6bc460f9a69dcca48462348c7765f81b2e7bbe92",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\compat\\mvdm_redirector_async.obj": "d1491d7ce0455b21d4f9cd1231d73d7bf4d37458250b9b317b5deeabc7b2e618",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\adapter-wow-worker\\wow_gdi_alias.obj": "402a94d0d08f5a15beb7b5589376450ab2d41595a3ef829c10ce63a6a2c15fad",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\adapter-wow-worker\\wow_user_session_binding.obj": "c4a471d391fb0fd656a982384a9cacd3c4fcb25b3e74d0729f105a4cde43a8d6",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\worker-shell.lib": "6d660f1149265594987ef5fe823eb5d7999222cb015b66dc82db8790e9fd3400",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\worker-command-bindings.lib": "62eecd98925b22f6febf30d9efdf90dcd227197d6ab79b29ca3af37a4e3fd0a8",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-host-roots.lib": "d09f004c9e56476a3c7ab93e143e3217d4a78c90f67cf3ce2e70cd20a42a958c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-support.lib": "fc87f1d7afdd272ddc2d445845b4891142ccbf3882227b9086134b80161a6e93",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-bios.lib": "6edb158456a940155eb98d3aa5c562c1bd6f1e5c339f6aff89a4a91af15bb829",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-keymouse.lib": "fa46d3886b7ccb0ac0e907d0e876afafcf694cbb439e8269fa9cb023bd5df7bf",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-system.lib": "75963a5fd9c61e482eae4bea3f9dc945ccc91ea805e29954f716162fef9aa44a",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-disks.lib": "11ee3e6aa598d6a952762ea386b4ea5ad5c8a6b4a45b08e1fd1a6aae575996e9",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-video.lib": "7182328cf0bac817d36de4956a1fd04e5a42fa819838fc269f1e977cd51ea694",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-cvidc.lib": "8003f796b36cf6fc24bfec438aca7b7c9532160524b049179eaf6e9b1ad13928",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-comms.lib": "33fff83326cbd1c956fe41542a04c0f383d79cc8b77cfe6844ec7e70d053eca0",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-dos.lib": "fe98fd17dfb1a95dbe5eaad9a7bdf9d54de62945666ab00b49ece930f44dccff",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-mvdm-dem.lib": "c7dee800a39983c5f64a88fcb954226b0e0fedec3abe5d70fa5a1a13a685c628",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-mvdm-command.lib": "c4dd2881977bbacaf6dc47a5a841488fa1a0b30b792ef25974383459c47c5cba",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-mvdm-xms.lib": "ecda8be01c83d0f3365d1f86829ba651d90c64dd23fac3768e32c704b5410bfc",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-mvdm-dpmi32.lib": "6c944419364a494de12af4865f65c9631915850e01b74af4193a222ed723eee9",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-mvdm-host-suballoc.lib": "e64b6c7d6347cc01c1a38938dc0a3ca780d10635be6c3ad086e2a040e07ab591",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-mvdm-host-oemuni.lib": "5c87858a1a3ec1d55321a2e4d93ff57df58d5fdb68af266cf256ce1743faa6e5",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-base-trace.lib": "c6b36361cbe4dd9ce48a97f8f3bcbfae80d1907c59d16f79831fbc7d29421dcf",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-opennt-base-vdm.lib": "204a01902cd0253f08cfa63e41cc9b9623a14e19ee7a30df33e5087f84675fa9",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\opennt-base-client.lib": "59291fc5e4501bd6ca42d31baf5cbb39c1523db8f0722a35adcfe347a8377d59",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\common-base-srv-bindings.lib": "d9fe0b50441b3fffdca05034d9a237c247fa25c49476ff72df4f2938b9e1b74f",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-opennt-rtl-x86.lib": "9b2f0dd58cab9c84cb9f2ff840022080b4258e80dc3768737a92a821ad92cb14",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\softpc-bindings.lib": "b6fe946235a3eddbe8e56304bcaf50ee49a5d4ab1183d038a9f4e2c2e0a85429",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\softpc-win32-bindings.lib": "cb740fcfbab80384c7179d77f344858330755f300b71dc51d2372aec919e642d",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\monitor-bindings.lib": "886c4fb24e93870873176713f73820d0e8fd52dbc3ba838d6b5787c81f6d7102",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\kernel-vdm-printer.lib": "2dac4fd5ad69adf552f6394ad738f8ccf13b9544cc306199618a3b02d0b80db2",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\debugger-bindings.lib": "a5985455978e3b3882eb1bcc931669e38432f9d29a30b3a1b19b9fb460084237",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\session.lib": "87c0f6a4bdfbd7036f6136612a6b3c0b9917e8fd335d3a6311343cba35da840f",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\common-base-srv-transport.lib": "812ce8718f508ae0f3a921f80d5c8145fa56d7c898c6802414cc007c7610611c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\mvdm-softpc-effective-address.lib": "f5927a66a7b8b0d6882961f18df1c5a5e9657dc569d428ba1d40c11529e174e7",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\softpc-ccpu-vector-defaults.lib": "3727c82d25c8b2864a0afacc0281169ab45946247277b1abf6aae6553031d3ad",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\softpc-activity-check.lib": "59855619915cf9ac675bbdc17318eb317197800dc5d274a5ce8f7a056ba24c40",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\host\\softpc-resource.res": "a852c93972e9b2d96abbff4f7505a1c32631eab273fb772c1aa7e6c15c4ad243",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\common-root.lib": "1bb4cb5f16e755eb48f109a8409a67359960dd2829086ec10745f8b83fd6df87",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\common-rpc.lib": "95d41f32b8aeb3cd9b458e69d4f5a95668fd11fde021540800bcd2e739499cf1",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\lib-rpc.lib": "911fa841030b6b8e6b69a8dafa776e224f0a5f89e9c2d9644be1fcab8e85d115",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\lib-process-observation.lib": "9104b5c55369efd0d75e60c3e20310b162c58f8b9968136e19c59528ebcccb24",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\lib-file.lib": "2ccacb19505f76e8a5129e22f07b04dd5193b6dfffc7c299ae21ac46f67df142",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\common-codec.lib": "1c38cec6ffb13072d940a07d6cde951c0c8802f92003f17c505f6e51c0850ead",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\common-console.lib": "d205fabcbb4c25845fca40b06d71d5492f7d6d1d5bc2adcfe0c28ecfdb6f1cc6",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\lib-process-launch.lib": "191d72e4b44e37e2d04e2c4eaf2b044d6a8e2344c9df3a9917118f35857ebc61",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\lib-crt-compat.lib": "f86f3e47ae2d7baa5a690e81164a8e09c2324e63d784a96627c8fcfcd9fe1861",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\compat-worker-thread.lib": "0065c1154437d9e738ff6ef66e11964492f33854455b57711801bdab9986edf1",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\lib-thread.lib": "2da2a3da665ba51baa9292a7f1d72af9b3a6632a9adc576fe559b27698f0c5fe",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\lib-process-hook.lib": "2e8752064bb1a2bab30e46a3132be9ff7293734a8d4bd431726ecdcf2feeef43",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\lib-process-image.lib": "95723d3d82b009980b77f35ce593caba8d1e885850fd142203c3f82c34e1a0cc",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\lib-handle.lib": "335a26a19863cdd2f702e3a9dc48415cd887ae0e14a224d367c6ac5bd3e6c266",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\build-tools\\ntvdm-tib.exe": "fe5e7209fc39d435ff0a08a001eecdfb158a4f93207049d41283af3f3cfdc76e",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\dpmi\\dpmiint.obj": "9e91df7e2ab15f4fb489129acbccd45047f95c08215cd9e2c723b1083b099d2a",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\ntvdm.exe": "3da13ad38e611c72687c077a28edc0eaae0590dcda202327c62e90e9ed98a784",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-ccpu386.lib": "1671c16523b02bd9848389c45071c7d41e18366711bad9f1c870189f7da32073",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-compact\\ccpusas4-candidate.obj": "455306cda3d7e6009d97fe17f591295afe9a04458303ae615b87e8e9591b96fa"
+  },
+  "contract": {
+    "reads": 2040,
+    "writes": 68,
+    "assertions": 16233,
+    "baseline_body_queries": 2284,
+    "candidate_body_queries": 2044
+  },
+  "mirror": {
+    "semantic_functions": 2,
+    "context3_patch_hunks": 4,
+    "added": 8,
+    "deleted": 3,
+    "prior_draft_added": 16,
+    "prior_draft_deleted": 0,
+    "note": "Fewer changed lines and duplicate bodies, but more mechanical hunks than the earlier draft. Still an unapproved production mirror increment."
+  },
+  "limitations": [
+    "Microbenchmarks use projected bodies, not full guest workload",
+    "Cross-page read median regresses about1.7%,4/5 pairs slower",
+    "No production edit/approval",
+    "One functional pilot per guest, not repeated paired guest performance or complete paint acceptance; Win95 retains known exit1."
+  ],
+  "pilots": [
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-362cbce0d416463c99bc5d38de5a5a6a",
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-362cbce0d416463c99bc5d38de5a5a6a\\matrix\\386-dosonly0.observer.txt"
+      },
+      "markers": "phase=0 elapsed_ms=58849.989400 windows=0 wakes=20 checks=20 qpc=8739788452809 frequency=10000000\nphase=1 elapsed_ms=58965.291800 windows=0 wakes=22 checks=23 qpc=8739789605833 frequency=10000000\nphase=2 elapsed_ms=58966.694200 windows=2 wakes=22 checks=24 qpc=8739789619857 frequency=10000000\nphase=3 elapsed_ms=62026.483900 windows=2 wakes=26 checks=29 qpc=8739820217754 frequency=10000000\nphase=4 elapsed_ms=65101.365100 windows=2 wakes=28 checks=32 qpc=8739850966566 frequency=10000000\nphase=5 elapsed_ms=68176.874700 windows=2 wakes=30 checks=35 qpc=8739881721662 frequency=10000000\nphase=6 elapsed_ms=68272.589500 windows=2 wakes=32 checks=38 qpc=8739882678810 frequency=10000000\n"
+    },
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-dc615d08fd984c248554831c846cc4d4",
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 6181,
+        "hwnd": 168,
+        "observedDosOnly": 0,
+        "normalExit": false,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": true,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-dc615d08fd984c248554831c846cc4d4\\matrix\\386-dosonly0.observer.txt"
+      },
+      "markers": "phase=0 elapsed_ms=50276.369000 windows=0 wakes=18 checks=18 qpc=8742323878929 frequency=10000000\nphase=1 elapsed_ms=50592.285600 windows=0 wakes=20 checks=21 qpc=8742327038095 frequency=10000000\nphase=2 elapsed_ms=50593.825300 windows=2 wakes=20 checks=22 qpc=8742327053492 frequency=10000000\nphase=3 elapsed_ms=53563.615300 windows=2 wakes=24 checks=27 qpc=8742356751392 frequency=10000000\nphase=4 elapsed_ms=56584.992300 windows=2 wakes=26 checks=30 qpc=8742386965162 frequency=10000000\nphase=5 elapsed_ms=59613.064600 windows=2 wakes=28 checks=33 qpc=8742417245885 frequency=10000000\nphase=6 elapsed_ms=59746.295600 windows=2 wakes=30 checks=36 qpc=8742418578195 frequency=10000000\n"
+    }
+  ],
+  "approval_sites": [
+    {
+      "id": "W1",
+      "function": "phyR",
+      "added": 4,
+      "deleted": 1,
+      "purpose": "Resolve eligible same-page word once while retaining the original read loop"
+    },
+    {
+      "id": "W2",
+      "function": "write_word",
+      "added": 4,
+      "deleted": 2,
+      "purpose": "Reuse high-byte pointer for low byte only when the word stays within one page"
+    }
+  ],
+  "compat95_sha256": "2925CC0789E495B2BA62B6047E368D5502856A9BB69249948DA36F9EFCDA5048",
+  "latest_main_compat95_matches": true,
+  "cleanup": [
+    {
+      "bytes": 8893646.0,
+      "verifiedImages": 13,
+      "removed": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-362cbce0d416463c99bc5d38de5a5a6a\\package",
+      "activeProcesses": 0
+    },
+    {
+      "bytes": 8893646.0,
+      "verifiedImages": 13,
+      "removed": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-dc615d08fd984c248554831c846cc4d4\\package",
+      "activeProcesses": 0
+    },
+    {
+      "bytes": 6174208.0,
+      "verifiedImages": 13,
+      "removed": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-compact\\input-cache",
+      "activeProcesses": 0
+    }
+  ]
+}
