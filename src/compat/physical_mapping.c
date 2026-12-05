@@ -249,15 +249,16 @@ static int resolve_for_owner(compat_host_context *owner, uint32_t intel_address,
     uint8_t **host_byte_out)
 {
     physical_mapping_record *record = owner_mapping(owner);
-    uint32_t host;
-    if (host_byte_out != NULL) *host_byte_out = NULL;
-    if (record == NULL || host_byte_out == NULL || record->remapped_count == 0 ||
-        (intel_address >> 12) >= record->page_count) return 0;
-    host = record->pages[intel_address >> 12];
-    if (host == 0) return 0;
-    *host_byte_out = (uint8_t *)((uintptr_t)host + (intel_address & 4095u));
-
-    return 1;
+    uint8_t *result = NULL;
+    if (host_byte_out == NULL) return 0;
+    if (record != NULL && record->remapped_count != 0 &&
+        (intel_address >> 12) < record->page_count) {
+        uint32_t host = record->pages[intel_address >> 12];
+        if (host != 0)
+            result = (uint8_t *)((uintptr_t)host + (intel_address & 4095u));
+    }
+    *host_byte_out = result;
+    return result != NULL;
 }
 
 int mvdm_softpc_physical_mapping_resolve(uint32_t address,uint8_t **host) {
