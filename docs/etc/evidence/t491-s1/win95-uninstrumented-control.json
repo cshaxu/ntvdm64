@@ -1,0 +1,131 @@
+{
+  "scope": "Frozen six-repair uninstrumented control; markers not complete paint",
+  "planned_pairs": 5,
+  "completed_pairs": 1,
+  "successful_samples": 3,
+  "attempted_samples": 4,
+  "samples": [
+    {
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "baseline",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 30767.1567,
+        "open_visible_ms": 378.7142,
+        "open_guest_invalid_regions_empty_ms": 380.452,
+        "close_guest_window_gone_ms": 173.46020000000001
+      },
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-25533343b7764d65a7673f93288182d1",
+      "pair": 1,
+      "complete": true
+    },
+    {
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "candidate",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 29213.495600000002,
+        "open_visible_ms": 496.3406,
+        "open_guest_invalid_regions_empty_ms": 562.1948,
+        "close_guest_window_gone_ms": 226.159
+      },
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-46665c4091eb41b5ba700af4fe8a138f",
+      "pair": 1,
+      "complete": true
+    },
+    {
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "candidate",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 24292.814700000003,
+        "open_visible_ms": 340.99429999999995,
+        "open_guest_invalid_regions_empty_ms": 343.3738,
+        "close_guest_window_gone_ms": 146.7058
+      },
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-6ec64f9ec85242c499872a2b99620609",
+      "pair": 2,
+      "complete": true
+    }
+  ],
+  "failure": {
+    "pair": 2,
+    "variant": "baseline",
+    "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-2aafb039d891448eacaec495c4b6c70f",
+    "matrix": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": true,
+      "progmanAndMode": true,
+      "flags": 6181,
+      "hwnd": 168,
+      "observedDosOnly": 0,
+      "normalExit": false,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": false,
+      "knownExitOne": false,
+      "passed": false,
+      "error": "Runtime observer timed out",
+      "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-2aafb039d891448eacaec495c4b6c70f\\matrix\\386-dosonly0.observer.txt"
+    },
+    "preflight": "session=4 remote-session=1 required=9\nprivate-desktop=1 error=0\nwave-devices=1 compatible-wave-devices=1\nmidi-devices=1\nmissing=0 result=ready\n",
+    "partial": {
+      "markers": [
+        {
+          "phase": "0",
+          "elapsed_ms": "149199.424900",
+          "windows": "0",
+          "wakes": "18",
+          "checks": "18",
+          "qpc": "8721932711812",
+          "frequency": "10000000"
+        },
+        {
+          "phase": "1",
+          "elapsed_ms": "149586.708600",
+          "windows": "0",
+          "wakes": "20",
+          "checks": "21",
+          "qpc": "8721936584649",
+          "frequency": "10000000"
+        },
+        {
+          "phase": "2",
+          "elapsed_ms": "149588.593100",
+          "windows": "2",
+          "wakes": "22",
+          "checks": "24",
+          "qpc": "8721936603494",
+          "frequency": "10000000"
+        }
+      ],
+      "launch_to_p0_ms": 119217.2753,
+      "open_visible_ms": 387.2837,
+      "open_invalid_regions_empty_ms": 389.1682
+    },
+    "note": "Partial opening is retained but not admitted to complete-run paired summary. No replacement or extended deadline."
+  },
+  "remaining_samples": "Not executed after fail-fast stop",
+  "single_complete_pair": {
+    "launch_to_settled_shell_marker_ms": {
+      "baseline": 30767.1567,
+      "candidate": 29213.495600000002
+    },
+    "open_visible_ms": {
+      "baseline": 378.7142,
+      "candidate": 496.3406
+    },
+    "open_guest_invalid_regions_empty_ms": {
+      "baseline": 380.452,
+      "candidate": 562.1948
+    },
+    "close_guest_window_gone_ms": {
+      "baseline": 173.46020000000001,
+      "candidate": 226.159
+    }
+  },
+  "production_change": 0,
+  "operation_counts": "21 markers from three completed runs plus 3 from failed run; no pixel hashing, guest event/mapping counts unmeasured",
+  "complexity": "No production time/space complexity change; no new state or mirror edit",
+  "environment": "Another runtime under O:/tmp/n168 was observed after series termination; ownership not attributed and it was not touched. No exclusive-host claim."
+}

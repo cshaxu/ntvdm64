@@ -39,3 +39,19 @@ Each measured run's redundant copied package was hash-verified, checked for live
 To avoid comparing unlike endpoints when evaluating observation overhead, the existing ten instrumented runs were reanalyzed using the same guest file markers available without paint instrumentation. [Raw per-run intervals, medians and input hashes](win31-common-markers.json) are derived evidence, not additional guest executions. The five baseline/candidate median pairs are: launch to settled-shell marker16872.4697/17972.8243ms; open to visible142.7026/124.0106ms; open to guest invalid-regions-empty144.4034/125.4016ms; close to guest window gone102.4449/116.9914ms. The first includes the probe's intentional10000ms shell-settling wait, not an exact startup-to-complete-paint endpoint. Menu/cancel markers include fixed waits and are not reported as completion latency.
 
 The visible-open median improves while guest-window-close becomes slower, although complete-paint close became faster. Therefore guest operation completion and host content completion must remain separate; neither invalid-region emptiness nor a destroyed guest window proves host painting complete. This does not attribute the discrepancy to instrumentation. The independently prepared five-pair uninstrumented control will use these exact marker definitions and frozen earlier six-repair inputs; it must not be described as acceptance of the newer combined-query package. Full currently runs separately, so no control guest is started concurrently. No new production work, state, mirror delta or measured performance benefit is introduced by this reanalysis.
+
+
+## Uninstrumented control: incomplete series retained
+
+The independent five-pair alternating control stopped after three complete pairs and the fourth pair's candidate failed startup. [All successful intervals and failure identity](win31-uninstrumented-control.json), [raw inputs, scripts and run records](win31-uninstrumented-control.zip). This uses the frozen six-repair pair7190A026, not the later combined-query package. No failed or slow sample was replaced. The failed guest produced no operation marker or probe-start witness before the90000ms runtime deadline; the subsequent watcher wait reported incomplete markers. Its initial desktop preflight passed. Neither reconnection nor product regression is established as the cause. The remaining three scheduled samples were not executed.
+
+| Guest marker endpoint | Baseline median ms | Candidate median ms | Faster pairs |
+| --- | --- | --- | --- |
+| Launch to settled shell, including intentional10s wait | 26159.5775 | 27186.8505 | 2/3 |
+| Open visible | 113.7721 | 113.7574 | 2/3 |
+| Open invalid regions empty | 115.2296 | 114.9210 | 2/3 |
+| Close window gone | 105.0271 | 97.2566 | 3/3 |
+
+Opening medians are nearly unchanged; closing improves7.40% on the three valid pairs. Startup varies substantially and the incomplete series cannot satisfy the planned five-pair acceptance. These are guest markers, not complete painting. The earlier instrumented full-content observations remain separate; this control does not explain or dismiss their Win95 adverse direction. A concurrently existing O:/WINNT instance was not touched; two read-only CPU observations27.136s apart increased by0.03125s, insufficient to characterize the entire run environment.
+
+Production changes0; no new state, mirror delta or algorithm/storage change. Six successful runs yield42 marker observations and no pixel-checksum observations. Mapping/query/event absolute counts were intentionally not instrumented and cannot be inferred from timings. Existing repair-specific counts and maintenance costs remain in their respective records. All raw failures and slow samples are retained. Continue the independent Win95 series rather than repeatedly replacing this candidate's failing startup.
