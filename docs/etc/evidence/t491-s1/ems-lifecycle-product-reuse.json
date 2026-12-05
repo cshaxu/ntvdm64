@@ -1,0 +1,88 @@
+{
+  "status": "complete original translation units linked and DOS INT67 probe passed twice; Win31/Win95 and Full pending",
+  "inputs": {
+    "ntvdm.exe": "0ffecbe865967e3d05cadc3d349b8cd733e8c1bbb0d5a9e8f9e99bcd55857762",
+    "ntvdm.exe.map": "99070b2a86851e04e071b066fb2a26a812b253f563696887e1f6041d3bacaad4",
+    "nt_emm.c": "b2376d9aa2657898bcba4693da759c3af0a860a4040f822098a095ffac80e482",
+    "nt_mem.c": "00884789a78a53542da1a2d2060461d8b34cde5cb9e0b0bcd1489912edfa6ed1",
+    "physical_mapping.c": "43e36fff1f012c9aebbdd13ba57d81068bdd17126a363dad099dee5c0f8708a2",
+    "build-product.cmd": "384c387da90d375296241c32744c200b7e1ac314aea2ba657bcfde0516b255d6",
+    "stage-product.cmd": "4cef67e56153c81a4a48de888499b28e1222c0080457e08680701445af7b0e14"
+  },
+  "link_owners": {
+    "host_alloc_page": "nt_emm.obj",
+    "host_free_page": "nt_emm.obj",
+    "VdmCommitVirtualMemory": "nt_mem.obj",
+    "mvdm_softpc_physical_commit": "physical_mapping.obj"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "trials": [
+        {
+          "trial": 1,
+          "zeroBytes": 16384,
+          "retainedPatternBytes": 0,
+          "otherBytes": 0
+        },
+        {
+          "trial": 2,
+          "zeroBytes": 16384,
+          "retainedPatternBytes": 0,
+          "otherBytes": 0
+        },
+        {
+          "trial": 3,
+          "zeroBytes": 16384,
+          "retainedPatternBytes": 0,
+          "otherBytes": 0
+        }
+      ],
+      "guest_exit": 0
+    },
+    {
+      "run": 2,
+      "trials": [
+        {
+          "trial": 1,
+          "zeroBytes": 16384,
+          "retainedPatternBytes": 0,
+          "otherBytes": 0
+        },
+        {
+          "trial": 2,
+          "zeroBytes": 16384,
+          "retainedPatternBytes": 0,
+          "otherBytes": 0
+        },
+        {
+          "trial": 3,
+          "zeroBytes": 16384,
+          "retainedPatternBytes": 0,
+          "otherBytes": 0
+        }
+      ],
+      "guest_exit": 0
+    }
+  ],
+  "absolute_guest_work_per_run": {
+    "trials": 3,
+    "allocations": 6,
+    "maps": 6,
+    "unmaps": 6,
+    "frees": 6,
+    "pattern_bytes_written": 49152,
+    "reallocated_bytes_classified": 49152
+  },
+  "comparison": "Historical production observation retained16384 pattern bytes per trial; candidate yields16384 zero bytes in all6 trials across2 processes. Same unchanged COM source/probe. Not a contemporaneous performance A/B.",
+  "complexity": "Original first-free bitmap scan unchanged; native commit/decommit scans fixed64 frame relations; no new read-path query. Resource storage as prior adapter receipt.",
+  "timing": "This observer does not record operation duration; shell invocation wall time includes setup/cleanup and is not a performance metric. No guest speedup claimed.",
+  "limits": [
+    "DOS EMS reuse probe, not Win31 or Win95 application acceptance.",
+    "Native link succeeded with warnings retained; no fresh full build/gate claim.",
+    "Partial-map failure and concurrency boundary still pending.",
+    "Mirror prototype includes diagnostic declarations; final production header placement and two-site approval remain pending.",
+    "Production files untouched."
+  ],
+  "cleanup": "Observer removes both physical runtime stages in its existing finally path; staged candidate retained for subsequent integration tests."
+}
