@@ -526,3 +526,7 @@ EMS reuse observation executed: two fresh isolated guest instances, three trials
 ### Display repair: uninstrumented Win31 operation markers
 
 [Five alternating pairs and all samples](display-win31-markers.json), [raw evidence and scripts](display-win31-markers.zip). Ten runs complete. Open-visible median110.0679→112.0643ms and invalid-regions-empty111.5061→113.8015ms; candidate is slower in all five pairs for both endpoints. Close-window-gone85.4884→86.7636ms, candidate faster in3/5. Preserve the adverse opening direction; do not dismiss it as noise or claim overall speedup from local scan savings. Startup-to-settled includes the intentional10s wait and is not pure boot timing. These markers do not prove full painting; Win95 and complete-paint acceptance remain open. Ten duplicate packages were hash-verified and removed.
+
+### Display repair: uninstrumented Win95 operation markers
+
+[Five alternating pairs](display-win95-markers.json), [raw evidence](display-win95-markers.zip): all ten runs complete under the known Win95 exit classification. Open-visible292.4888→313.3854ms (+7.14%, faster2/5); invalid-regions-empty297.6086→315.9127ms (+6.15%, faster2/5); close-window-gone170.4895→151.3539ms (-11.22%, faster3/5). Startup-to-settled19483.2889→19107.9768ms includes intentional settling. Mixed guest-marker results do not establish whole-system acceleration. Do not discard adverse opening direction; complete-paint diagnosis remains necessary. All ten duplicate run packages were hash-verified and removed.
