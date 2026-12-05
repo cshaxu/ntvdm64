@@ -161,18 +161,12 @@ static int resolve_for_owner(compat_host_context *owner, uint32_t intel_address,
     return 1;
 }
 
-int mvdm_softpc_physical_mapping_translate(uint32_t address,uint32_t *translated) {
-    if(translated)*translated=address;return 0;
-}
 int mvdm_softpc_physical_mapping_resolve(uint32_t address,uint8_t **host) {
     return resolve_for_owner(compat_host_context_current(),address,host);
 }
 int mvdm_softpc_physical_mapping_query(uint32_t address,uint32_t *translated,uint8_t **host) {
     if(translated)*translated=address;
     return resolve_for_owner(compat_host_context_current(),address,host);
-}
-int mvdm_softpc_physical_mapping_span_is_aliased(uint32_t address,uint32_t size) {
-    (void)address;(void)size;return 0;
 }
 void VdmSetPhysRecStructs(uint32_t host_address, uint32_t intel_address,
     uint32_t byte_count)

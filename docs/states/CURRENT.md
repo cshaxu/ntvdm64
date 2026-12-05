@@ -6,6 +6,8 @@
 
 Owner objective reset: re-audit all16 T491 checklist items and already committed changes under the [original-first restoration objective](../etc/operations/win31-execution-performance-repair-plan-20261204.md#owner-directed-objective-reset-original-first-restoration). Original contracts govern minimal host adaptation; tests do not justify changing working original code. Spool mirror implementation is not approved; its request is withdrawn. Source/object attribution records direct native thread imports and unchanged original allocation/free; no production spool change is warranted on current evidence. Existing Full continues. The active MTSP phase remains M0 T491 S1.
 
+Original-first EMS review: selected CCPU per-page commit/decommit is not equivalent to the adopted MONITOR-style whole-pool commitment; the external-backing boundary prevents blindly restoring those calls. This remains an S-03/A-02 design obligation. Removed two unused software-alias adapter interfaces (+2/-14, zero mirror delta); existing three mapping fixtures pass. See [source and cost review](../etc/evidence/t491-s1/scalar-display-review.md#original-first-re-audit-allocation-policy-remains-a-distinct-contract). Existing Full targets the earlier frozen image, not this later cleanup.
+
 ## Active Packet
 
 | Field | Record |
