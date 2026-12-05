@@ -548,3 +548,8 @@ The [source and cost decision](ems-alias-bound.json) and [native witness](ems-al
 ## EMS resource-only lifecycle candidate
 
 The [isolated candidate receipt](ems-lifecycle-candidate.json) and [source/results archive](ems-lifecycle-candidate.zip) exercise absent-view unmapping, redirecting, retained aliases and fresh zero backing. Five native x86 runs pass32 cycles each, median5.2316ms including validation. View presence derives from the associated backing handle; no mapped flag or recovery phase is added. Original BOP dispatch is synchronous, but that alone does not establish exclusion of DMA/device/host readers. Production concurrency and partial-failure integration remain unproved; no production or mirror patch is applied.
+
+
+## EMS concurrency admission boundary
+
+The [source trace](ems-concurrency-boundary.json) rejects global serialization inferred from synchronous BOP dispatch. Original FDC worker and exported VDD DMA paths can reach physical memory; timer blocking is not a lock, and context binding does not serialize a whole worker. This is inherited topology, not an observed adaptation bug. No global lock, read-path bookkeeping or recovery state is introduced. Candidate admission now requires distinguishing added alias-recreation exposure under normal guest lifecycle from the existing unmap/remap window and invalid freed-page access; the diagnostic lifecycle pass is not a production concurrency proof.

@@ -1,0 +1,99 @@
+{
+  "status": "source_boundary_established_no_production_change",
+  "question": "Does synchronous EMS BOP dispatch prove all guest-memory consumers are serialized?",
+  "answer": "No. Original asynchronous device paths exist; no global serialization proof is available from BOP dispatch. This does not demonstrate an actual supported guest failure.",
+  "evidence": [
+    {
+      "file": "src/mvdm-host/softpc.new/host/src/nt_rflop.c",
+      "lines": [
+        1056,
+        1450,
+        1469,
+        1508,
+        1617,
+        1664,
+        1732
+      ],
+      "finding": "Bound native worker calls fdc_read_write, which reaches dma_request; synchronous callers also exist."
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/src/nt_vdd.c",
+      "lines": [
+        707,
+        753
+      ],
+      "finding": "VDDRequestDMA enters dma_request under SEH; no local ICA lock in this body."
+    },
+    {
+      "file": "src/ntvdm-exe/ntvdm-export-ordinals.csv",
+      "lines": [
+        64
+      ],
+      "finding": "VDDRequestDMA retained as export ordinal63."
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/src/nt_unix.c",
+      "lines": [
+        434,
+        440
+      ],
+      "finding": "host_block_timer/host_release_timer only alter block_level, not a native mutex or execution stop."
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/host/src/nt_cpu.c",
+      "lines": [
+        88,
+        106
+      ],
+      "finding": "host_simulate asserts ICA is not held around cpu_simulate; taking ICA only in mapping writer would not prove reader exclusion."
+    },
+    {
+      "file": "src/mvdm-host/softpc.new/base/system/at_dma.c",
+      "lines": [
+        929,
+        963
+      ],
+      "finding": "DMA transfers invoke physical SAS write/read helpers."
+    },
+    {
+      "file": "src/compat/thread_start.c",
+      "finding": "Thread wrapper binds context then invokes original worker, no whole-worker serialization lock."
+    }
+  ],
+  "original_comparison": "Pinned XP nt_rflop.c also creates the fdc_thread and calls fdc_read_write; original nt_vdd.c contains VDDRequestDMA. Async topology is inherited, not evidence of an adaptation-introduced concurrency bug.",
+  "link_evidence": {
+    "path": "build/t491-native-candidate/ntvdm.exe.map",
+    "scope": "Historical package only, not a fresh latest-base link proof",
+    "symbols": [
+      "fdc_read_write",
+      "fdc_thread",
+      "VDDRequestDMA",
+      "dma_request"
+    ]
+  },
+  "decisions": [
+    "Do not add a global lock or reader bookkeeping to c_GetPhyAdd from this evidence.",
+    "Do not claim the isolated single-thread lifecycle fixture proves production concurrency.",
+    "Require normal guest lifecycle observation of allocation/free/map ordering and device overlap before deciding whether candidate creates an observable additional window.",
+    "Compare with existing production replace_window, which already unmaps then remaps a frame; distinguish inherited concurrent-remap exposure from new alias recreation exposure.",
+    "Freed-page illegal access is not by itself justification to repair original guest/device semantics.",
+    "Keep candidate unapplied pending integration and exact mirror-delta approval; continue independent task work rather than expanding into general original-code concurrency repair."
+  ],
+  "cost": {
+    "production_lines_changed": 0,
+    "new_mirror_points": 0,
+    "new_locks": 0,
+    "new_persistent_state_bytes": 0,
+    "runtime_timing": "Not applicable to source audit; no performance claim."
+  },
+  "inputs": {
+    "src/mvdm-host/softpc.new/host/src/nt_rflop.c": "62a3c5e573052efb0fe380fec8f86d7eb9d05fc1aacbc44a56bf393100c34e5d",
+    "src/mvdm-host/softpc.new/host/src/nt_vdd.c": "73d422299014231d4cb81464027406e79de1ad241c4f8d77f11c0dcd1d15a4df",
+    "src/mvdm-host/softpc.new/host/src/nt_unix.c": "8a5456d98810a9fe78ef96a61162795fd6a254872cc8f1bc3bc6b3d1d8745233",
+    "src/mvdm-host/softpc.new/host/src/nt_cpu.c": "fedf6c3180ca4272fe1a76d9d49b8ce8ee5a087db134f89ef8474be991de58f1",
+    "src/mvdm-host/softpc.new/base/system/at_dma.c": "cd724bf89d2efd5a49ba2897a595b95e3df4e7cba3227c33162e0d7528bd5389",
+    "src/compat/thread_start.c": "446ac0f0cafd397dbfe1d3b56b3de621a3a93f24e92fa58e7a42d6317f6738ad",
+    "src/compat/host_context.c": "c2b4e5292c5908a956b4bada786424827de12a8c435d377c75d07d7cdfa015de",
+    "src/ntvdm-exe/ntvdm-export-ordinals.csv": "b83658c4f221fbe6d7a1fd22c220794df2cc50a05360c997ea2d2abcf0deb5f1"
+  }
+}
