@@ -4,7 +4,7 @@
 
 **Active: M0 T491 S1**. P1 in progress. Win3.1/Win95 performance state and lifetime contracts in an isolated worktree.
 
-Current native-address dispatch now covers the original reserved0x110000 span: [build/contracts, four guest gates and census](../etc/evidence/t491-s1/initial-wrap-production.json) pass with zero mirror-point/line increase. New-package [Full is partial](../etc/evidence/t491-s1/initial-wrap-full-interruption.json): four prior and seven continuation passes; two Win95 audio gates lost their endpoint, while22 unexecuted non-audio gates continue. Prior0x100000 package [Full35/35](../etc/evidence/t491-s1/address-class-full.json) and mixed Win31/Win95 latency remain version-scoped. Startup attribution and overall task closure remain open.
+Native-address dispatch covers the reserved0x110000 span with zero mirror-point/line increase. [Current package33/35](../etc/evidence/t491-s1/initial-wrap-full-partial.json) has33 distinct passes; Win95 WAV/MIDI await audio-environment recovery. [EMS interval candidate](../etc/evidence/t491-s1/ems-range-disposition.json) is not applied: maintenance falls but measured fallback costs rise. Guest workload counts and overall closure remain open.
 
 Owner objective: re-audit all16 items and committed repairs under the [original-first plan](../etc/operations/win31-execution-performance-repair-plan-20261204.md#owner-directed-objective-reset-original-first-restoration). Minimize host adaptation; tests do not justify changing working original code. Spool request withdrawn after direct-native-thread attribution; no production patch. Heartbeat H1-H4 remains rejected.
 
@@ -16,7 +16,7 @@ Latest base is main d8eac5606 (T490 S19); [latest rebase receipt](../etc/evidenc
 
 [Display validation repair](../etc/evidence/t491-s1/display-validation-production.json) is committed: replace the adapter's decoded-pixel scan with256 palette checks while retaining library commit validation. At640x480 this removes306944 checks/frame; no persistent storage or mirror increment. Time and existing frame-space complexity remain O(WH). Five alternating local decode/commit pairs improve medians from957.8233 to616.2036ms (1bpp) and719.2612 to545.1075ms (8bpp),1000 frames each. Independent pixel/negative contracts and14 existing frontend markers pass. [Win95 five-pair full-paint measurement](../etc/evidence/t491-s1/display-win95-five-pairs-v2.json) now completes10/10 endpoints with lower marginal medians but mixed paired changes; no stable whole-guest speedup is claimed. Earlier Win31 adverse-direction evidence remains.
 
-[EMS reuse observation](../etc/evidence/t491-s1/ems-reuse-observation.json) confirms all16KiB retained in6 trials across2 guests. Selected CCPU decommit/recommit equivalence remains open; no original-XP runtime equivalence is claimed.
+Historical [EMS reuse observation](../etc/evidence/t491-s1/ems-reuse-observation.json) records the earlier retained-content behavior. The accepted lifecycle restoration and formal reuse evidence above supersede that version's unresolved decommit/recommit claim.
 
 ## Active Packet
 

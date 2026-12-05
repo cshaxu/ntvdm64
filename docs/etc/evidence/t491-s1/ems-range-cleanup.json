@@ -1,0 +1,131 @@
+{
+  "reclaimed_bytes": 10699835.0,
+  "files": [
+    {
+      "bytes": 2078208,
+      "sha256": "23D04BF3A1F20958934549DF59E6A169F9530155D9986796070176A9B490AF17",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\integration.exe"
+    },
+    {
+      "bytes": 1025,
+      "sha256": "4AFEB453D8A8C289487BCCEF1C7C4FB830A19D68C37ACF33504915B78D04DB54",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\integration.exp"
+    },
+    {
+      "bytes": 2086,
+      "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\integration.lib"
+    },
+    {
+      "bytes": 12345,
+      "sha256": "4B641D12656A28F3ADE91D3F44EDB6DCF1067846E0835B39EE3583CEF138A461",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\mapping.obj"
+    },
+    {
+      "bytes": 42505,
+      "sha256": "68C0E412DBD16190C76E4E33FE0504F948F21A0D9FC44C68F04424BBABFA94FF",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\test.obj"
+    },
+    {
+      "bytes": 2079744,
+      "sha256": "B6D44CB82DD57489C3A897C0BDD85554440B821D868D3EA811A6918FE79091B8",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\baseline\\integration.exe"
+    },
+    {
+      "bytes": 1034,
+      "sha256": "01F31F75CFB630EA91484929E8E8DCBD74D30380FCCC08E6CBDAFA9B57679749",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\baseline\\integration.exp"
+    },
+    {
+      "bytes": 2086,
+      "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\baseline\\integration.lib"
+    },
+    {
+      "bytes": 12246,
+      "sha256": "4A23B39DBC38B23D1DB75EA4AB8F005A0D21A5D374630D95AA42D09D688877B0",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\baseline\\mapping.obj"
+    },
+    {
+      "bytes": 45297,
+      "sha256": "A355B8651D7AE7738582620BB860E41C9144EDFE58210F1D3721C1E2205FC997",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\baseline\\test.obj"
+    },
+    {
+      "bytes": 2079744,
+      "sha256": "B6E588ECD56F56E566EE1927C01484EB887BA1A32075B19FF468979DC914A1CD",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\candidate\\integration.exe"
+    },
+    {
+      "bytes": 1035,
+      "sha256": "511AF21EFC839FA939B780DA0FD881E9042B8A24A987A6CA47A62B80996EDAA3",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\candidate\\integration.exp"
+    },
+    {
+      "bytes": 2086,
+      "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\candidate\\integration.lib"
+    },
+    {
+      "bytes": 12357,
+      "sha256": "D8B9F39C493E3BD884BD75DF21A275D1E5BE4FA98DBED42F6BA88BFE779360E7",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\candidate\\mapping.obj"
+    },
+    {
+      "bytes": 45297,
+      "sha256": "818A70ED93876A7018F819A4FA61E88960FA450AA3AC4B7E0AC3FF82524E3001",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range\\candidate\\test.obj"
+    },
+    {
+      "bytes": 2080256,
+      "sha256": "37738A499535F00C9AD2BF2BF264A47A3F75C0D818D403633AB2F83899D52F36",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range-refined\\baseline\\integration.exe"
+    },
+    {
+      "bytes": 1042,
+      "sha256": "83234A79EA7A67FAA851FADE2CF3D87701C0496E13FA6095045127D3FBED8D15",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range-refined\\baseline\\integration.exp"
+    },
+    {
+      "bytes": 2086,
+      "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range-refined\\baseline\\integration.lib"
+    },
+    {
+      "bytes": 12254,
+      "sha256": "6B37EC486ECCD0EDFA38B03C2055A9DC863925335A1DB3D96EE3562655EA4FA1",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range-refined\\baseline\\mapping.obj"
+    },
+    {
+      "bytes": 45696,
+      "sha256": "4DF3A7B782C9CB760E0641FA2D8E152CD8A7B7FA6A9D3CC75BF846FB73CC7397",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range-refined\\baseline\\test.obj"
+    },
+    {
+      "bytes": 2080256,
+      "sha256": "91254A8AA6A69F7E5F2FE3632FC97569D11EFE5CBB428A43EFF43B6F639ACB99",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range-refined\\candidate\\integration.exe"
+    },
+    {
+      "bytes": 1043,
+      "sha256": "746CCDB26DC044B66133E9FDA1DEFCEEB958B188FA97F9D8CB23F325B167B0EC",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range-refined\\candidate\\integration.exp"
+    },
+    {
+      "bytes": 2086,
+      "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range-refined\\candidate\\integration.lib"
+    },
+    {
+      "bytes": 12325,
+      "sha256": "EE9699BBF8DA7E0DED2E5FC11049918765A7EF9E47E77921CEAFF19C335FBBA5",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range-refined\\candidate\\mapping.obj"
+    },
+    {
+      "bytes": 45696,
+      "sha256": "DE341814DDF1E9891D7824DF2D89BB314237A7BB48BFBFE9DE39CE1FA46BD410",
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-ems-range-refined\\candidate\\test.obj"
+    }
+  ],
+  "scope": "Completed EMS interval candidates only; source/log/archive retained; formal and address-count packages untouched"
+}
