@@ -1,0 +1,85 @@
+GLOBAL CPU void host_com_close IFN1(int, adapter)
+{
+    CURRENT_ADAPTER();
+    int i;
+
+    /*:::::::::::::::::::::::::::::::::::::::: Dealing with NULL adapter ? */
+
+    if(current->type != ADAPTER_NULL)
+    {
+	always_trace1("Closing comms port %d\n",adapter);
+
+	/*....... Flush any delayed writes and wait for writes to complete */
+
+	if(current->no_tx_chars) FlushTXBuffer(adapter,CLOSE_TRIGGER);
+
+	WaitForMultipleObjects(MAX_PENDING_WRITES,current->TXEvent,TRUE,INFINITE);
+
+	/*........................................ Reset base comms adatper */
+
+	com_init(adapter);		/* Initialise base comms adapter */
+
+	/*................................................. Close RX thread */
+
+	if(current->RXThreadHandle)
+	{
+	    /*................................. Tell RX thread to terminate */
+
+	    current->TerminateRXThread = TRUE;	// Tell RX thread to terminate
+	    current->RX_in_Control = TRUE;
+	    SetEvent(current->RXControlObject);
+
+	    /* Wait for RX thread to close itself, max wait 30 seconds */
+
+	    WaitForSingleObject(current->RXThreadHandle,30000);
+	    CloseHandle(current->RXThreadHandle);
+
+	    current->RXThreadHandle = NULL;  // Mark thread as closed
+	}
+
+	/*............... Delete RX critical section and RX control objects */
+
+	DeleteCriticalSection(&current->CSEvent);
+	DeleteCriticalSection(&current->AdapterLock);
+
+	/*............................................. Close event objects */
+
+	CloseHandle(current->ModemEvent);
+	CloseHandle(current->RXControlObject);
+	CloseHandle(current->RXEvent);	    // Overlapped read wait object
+	for(i=0; i < MAX_PENDING_WRITES; i++)
+	{
+	    CloseHandle(current->TXEvent[i]); // Overlapped write wait object
+	    current->TXEvent[i] = NULL;
+	}
+
+	CloseHandle(current->EvtHandle);    // WaitCommEvent wait object
+	CloseHandle(current->XOFFEvent);
+
+	current->XOFFEvent = current->RXEvent = current->EvtHandle = NULL;
+
+	/*.............................................. Close Comms device */
+
+	/* reset DCB to whatever it was before open */
+	if (current->dcbValid) {
+	    SetCommState(current->handle, &current->dcbBeforeOpen);
+	    current->dcbValid = FALSE;
+	}
+	CloseHandle(current->handle); current->handle = NULL;
+
+	/*.......................... Disable IRET hooks for comms interrupt */
+
+#ifdef MONITOR
+#error DIVERGENCE MVDM-HOST-DIV-579: hardware monitor IRET hooks are not selected
+#endif
+
+	/*. This makes sure that the next access to the port will reopen it */
+	current->ReOpenCounter = 0;
+
+	free(current->buffer);
+	current->buffer = NULL;
+	current->type = ADAPTER_NULL;	/* Mark adapter as closed */
+     }
+}
+
+/*::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::::*/

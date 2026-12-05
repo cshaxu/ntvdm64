@@ -1,0 +1,31 @@
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+typedef struct {int type,no_tx_chars,TerminateRXThread,RX_in_Control,dcbValid,ReOpenCounter;HANDLE RXThreadHandle,RXControlObject,ModemEvent,RXEvent,TXEvent[2],EvtHandle,XOFFEvent,handle;CRITICAL_SECTION CSEvent,AdapterLock; DCB dcbBeforeOpen;void *buffer;} adapter_state;
+static adapter_state state;static DWORD injected;static int closed,deleted,freed,waits,signalled;
+#define GLOBAL
+#define CPU
+#define IFN1(t,n) (t n)
+#define CURRENT_ADAPTER() adapter_state *current=&state
+#define ADAPTER_NULL 0
+#define CLOSE_TRIGGER 0
+#define MAX_PENDING_WRITES 2
+#define always_trace1(...) ((void)0)
+#define FlushTXBuffer(a,b) ((void)0)
+#define com_init(a) ((void)0)
+#define SetCommState(a,b) (TRUE)
+static DWORD fake_multi(DWORD n,const HANDLE *h,BOOL all,DWORD ms){(void)n;(void)h;(void)all;(void)ms;return WAIT_OBJECT_0;}
+static DWORD fake_wait(HANDLE h,DWORD ms){(void)h;if(ms!=30000)exit(99);waits++;return injected;}
+static BOOL fake_set(HANDLE h){(void)h;signalled++;return TRUE;}
+static BOOL fake_close(HANDLE h){(void)h;closed++;return TRUE;}
+static void fake_delete(CRITICAL_SECTION *p){(void)p;deleted++;}
+static void fake_free(void *p){(void)p;freed++;}
+#define WaitForMultipleObjects fake_multi
+#define WaitForSingleObject fake_wait
+#define SetEvent fake_set
+#define CloseHandle fake_close
+#define DeleteCriticalSection fake_delete
+#define free fake_free
+#include "close.inc"
+static int run(DWORD result){ZeroMemory(&state,sizeof(state));state.type=1;state.RXThreadHandle=(HANDLE)1;state.buffer=(void*)1;injected=result;closed=deleted=freed=waits=signalled=0;host_com_close(0);printf("wait=%lu waits=%d signal=%d locks_deleted=%d handles_closed=%d buffer_freed=%d\n",result,waits,signalled,deleted,closed,freed);return waits==1&&signalled==1&&deleted==2&&freed==1&&state.type==0;}
+int main(void){return !(run(WAIT_OBJECT_0)&&run(WAIT_TIMEOUT)&&run(WAIT_FAILED));}
