@@ -1,0 +1,375 @@
+{
+  "status": "one_original_tick_diagnostic_guest_pass",
+  "complete": true,
+  "menu_total_ms": 381.1142,
+  "events": [
+    {
+      "qpc": 8979122470298,
+      "ms": -3.1491,
+      "event": "tick_begin",
+      "value": 1,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 845
+    },
+    {
+      "qpc": 8979122471768,
+      "ms": -3.0021,
+      "event": "calc_begin",
+      "value": 2,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 352
+    },
+    {
+      "qpc": 8979122475166,
+      "ms": -2.6623,
+      "event": "invalidate",
+      "value": 1,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 768
+    },
+    {
+      "qpc": 8979122476617,
+      "ms": -2.5172,
+      "event": "calc_end",
+      "value": 2,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 774
+    },
+    {
+      "qpc": 8979122476707,
+      "ms": -2.5082,
+      "event": "tick_end",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 84
+    },
+    {
+      "qpc": 8979122476765,
+      "ms": -2.5024,
+      "event": "capture_begin",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 71
+    },
+    {
+      "qpc": 8979122477036,
+      "ms": -2.4753,
+      "event": "bitmap_copy_begin",
+      "value": 307200,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 183
+    },
+    {
+      "qpc": 8979122477357,
+      "ms": -2.4432,
+      "event": "bitmap_copy_end",
+      "value": 307200,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 84
+    },
+    {
+      "qpc": 8979122477437,
+      "ms": -2.4352,
+      "event": "capture_end",
+      "value": 308248,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 73
+    },
+    {
+      "qpc": 8979122477502,
+      "ms": -2.4287,
+      "event": "send_before_lock",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 79
+    },
+    {
+      "qpc": 8979122477629,
+      "ms": -2.416,
+      "event": "send_locked",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 123
+    },
+    {
+      "qpc": 8979122477689,
+      "ms": -2.41,
+      "event": "wire_begin",
+      "value": 21,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 148
+    },
+    {
+      "qpc": 8979122485242,
+      "ms": -1.6547,
+      "event": "wire_done",
+      "value": 21,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 108
+    },
+    {
+      "qpc": 8979122485409,
+      "ms": -1.638,
+      "event": "send_done",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 58
+    },
+    {
+      "qpc": 8979122686849,
+      "ms": 18.506,
+      "event": "capture_begin",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 58
+    },
+    {
+      "qpc": 8979122687623,
+      "ms": 18.5834,
+      "event": "bitmap_copy_begin",
+      "value": 307200,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 671
+    },
+    {
+      "qpc": 8979122687974,
+      "ms": 18.6185,
+      "event": "bitmap_copy_end",
+      "value": 307200,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 83
+    },
+    {
+      "qpc": 8979122688049,
+      "ms": 18.626,
+      "event": "capture_end",
+      "value": 308248,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 68
+    },
+    {
+      "qpc": 8979122688113,
+      "ms": 18.6324,
+      "event": "send_before_lock",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 82
+    },
+    {
+      "qpc": 8979122688239,
+      "ms": 18.645,
+      "event": "send_locked",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 120
+    },
+    {
+      "qpc": 8979122688296,
+      "ms": 18.6507,
+      "event": "wire_begin",
+      "value": 22,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 163
+    },
+    {
+      "qpc": 8979122695602,
+      "ms": 19.3813,
+      "event": "wire_done",
+      "value": 22,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 122
+    },
+    {
+      "qpc": 8979122695765,
+      "ms": 19.3976,
+      "event": "send_done",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 51
+    },
+    {
+      "qpc": 8979123577472,
+      "ms": 107.5683,
+      "event": "tick_begin",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 62
+    },
+    {
+      "qpc": 8979123578680,
+      "ms": 107.6891,
+      "event": "tick_end",
+      "value": 0,
+      "mode_change_now_or_error": 1,
+      "prior_trace_cost_ticks": 363
+    },
+    {
+      "qpc": 8979124519758,
+      "ms": 201.7969,
+      "event": "tick_begin",
+      "value": 0,
+      "mode_change_now_or_error": 1,
+      "prior_trace_cost_ticks": 285
+    },
+    {
+      "qpc": 8979124521340,
+      "ms": 201.9551,
+      "event": "tick_end",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 303
+    },
+    {
+      "qpc": 8979125160866,
+      "ms": 265.9077,
+      "event": "tick_begin",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 89
+    },
+    {
+      "qpc": 8979125162963,
+      "ms": 266.1174,
+      "event": "tick_end",
+      "value": 1,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 293
+    },
+    {
+      "qpc": 8979126277513,
+      "ms": 377.5724,
+      "event": "tick_begin",
+      "value": 1,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 1057
+    },
+    {
+      "qpc": 8979126279283,
+      "ms": 377.7494,
+      "event": "calc_begin",
+      "value": 2,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 423
+    },
+    {
+      "qpc": 8979126281797,
+      "ms": 378.0008,
+      "event": "invalidate",
+      "value": 1,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 1005
+    },
+    {
+      "qpc": 8979126282758,
+      "ms": 378.0969,
+      "event": "calc_end",
+      "value": 2,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 328
+    },
+    {
+      "qpc": 8979126282837,
+      "ms": 378.1048,
+      "event": "tick_end",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 75
+    },
+    {
+      "qpc": 8979126282944,
+      "ms": 378.1155,
+      "event": "capture_begin",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 55
+    },
+    {
+      "qpc": 8979126283201,
+      "ms": 378.1412,
+      "event": "bitmap_copy_begin",
+      "value": 307200,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 180
+    },
+    {
+      "qpc": 8979126283451,
+      "ms": 378.1662,
+      "event": "bitmap_copy_end",
+      "value": 307200,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 75
+    },
+    {
+      "qpc": 8979126283534,
+      "ms": 378.1745,
+      "event": "capture_end",
+      "value": 308248,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 74
+    },
+    {
+      "qpc": 8979126283599,
+      "ms": 378.181,
+      "event": "send_before_lock",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 84
+    },
+    {
+      "qpc": 8979126283730,
+      "ms": 378.1941,
+      "event": "send_locked",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 125
+    },
+    {
+      "qpc": 8979126283794,
+      "ms": 378.2005,
+      "event": "wire_begin",
+      "value": 23,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 157
+    },
+    {
+      "qpc": 8979126293194,
+      "ms": 379.1405,
+      "event": "wire_done",
+      "value": 23,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 122
+    },
+    {
+      "qpc": 8979126293635,
+      "ms": 379.1846,
+      "event": "send_done",
+      "value": 0,
+      "mode_change_now_or_error": 0,
+      "prior_trace_cost_ticks": 60
+    }
+  ],
+  "tick_intervals_ms": [
+    110.7174,
+    94.2286,
+    64.1108,
+    111.6647
+  ],
+  "final_calc_update_ms": 0.3475,
+  "interpretation": "At107.5683ms tick begins with flush_count0/mode_change_now0 and exits with mode_change_now1. At201.7969ms the next tick consumes this countdown. At265.9077ms flush_count advances0 to1; at377.5724ms the next tick calculates the update and invalidates the final menu. Thus source scheduling/mode-change deferral, not calc_update execution duration, dominates this observed interval.",
+  "original_contract": "Pinned original nt_graph.c also has TICKS_PER_FLUSH2, get_mode_change_required deferral and choose_display_mode countdown. No production scheduling changes justified merely by observing the mechanism.",
+  "unknowns": [
+    "Which guest register write or adaptation event sets mode_change_required during a menu operation?",
+    "Why are observed graphics tick intervals64.1108 to111.6647ms in this sample? Distinguish heartbeat delivery, CPU event coalescing and original mode policy.",
+    "One trace does not establish the five-pair candidate regression cause.",
+    "Diagnostic logging adds work and records prior-call cost only; not a performance acceptance result."
+  ],
+  "next": "Trace setter/caller of mode_change_required and compare selected original register/mode logic; timestamp timer delivery versus graphics tick before considering any production patch.",
+  "work": {
+    "production_changes": 0,
+    "mirror_changes": 0,
+    "diagnostic_mirror": "Independent nt_graph.c copy only, original tick body called once per original entry; two tick records plus two records per calc_update. Logging body separately compiled to preserve original header environment.",
+    "extra_pixel_scans": 0,
+    "mode_or_tick_algorithm_changed": false
+  },
+  "source_sha256": "ba7cd651b34a55fcf498afd7945906df2fafd684f4b32f31f29ba286f3808937"
+}

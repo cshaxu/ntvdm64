@@ -583,3 +583,8 @@ The [integration receipt](ems-original-lifecycle.json) and [source archive](ems-
 ## Joint source and receiver trace moves investigation before source invalidation
 
 [One joint diagnostic](display-source-stages.json) and [raw evidence](display-source-stages.zip) pass all content endpoints. Final source invalidation is378.0198ms after the menu marker; capture starts0.1234ms later, bitmap copy takes0.0242ms and wire transaction0.6881ms. Complete EndPaint is381.0025ms, only2.9827ms after invalidation. This sample points upstream of source invalidation, not at a need for transport redesign. Guest drawing, original VGA flush scheduling, painter execution and the source lock before the hook remain distinguishable hypotheses; do not infer SoftPC or adapter blame yet. No production or mirror code changed.
+
+
+## VGA mode countdown and two-tick flush observed during menu open
+
+[Original tick diagnostic](display-vga-tick-stages.json) and [source/trace archive](display-vga-tick-stages.zip) pass all content endpoints. The menu interval enters mode-change deferral on its first tick, consumes the countdown on the second, then accumulates two ordinary ticks before calc_update. Final calculation takes0.3475ms; complete menu is381.1142ms. Observed tick intervals are64–112ms. Original source retains this countdown and TICKS_PER_FLUSH2, so do not remove them speculatively. Determine the setter/caller causing mode-change-required during ordinary menu use and distinguish timer delivery from CPU event handling. No production or mirror change applied.
