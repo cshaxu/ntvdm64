@@ -1,0 +1,22 @@
+{
+  "question": "Does the observed startup delay precede entry into the original CPU?",
+  "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-bedeee61797243bd8cbd43dec3fbe79d",
+  "phase_ms_after_observer_launch": {
+    "main.enter": 1474.6415,
+    "begin.leave": 1499.6177,
+    "prepare.enter": 1499.9387,
+    "prepare.leave": 1550.2934,
+    "cpu.enter": 1550.7618
+  },
+  "first_paint_ms": 8644.6301,
+  "full_desktop_ms": 13009.2731,
+  "cpu_entry_to_first_paint_ms": 7093.868299999999,
+  "cpu_entry_to_full_desktop_ms": 11458.5113,
+  "scope": "One diagnostic candidate run, not a paired performance measurement; successful EndPaint is not scanout.",
+  "interpretation": "Initialization before original CPU entry is short in this sample. Delay occurs after CPU entry, but guest execution, waits, scheduling and presentation remain distinct unmeasured causes.",
+  "budget": "Five emitted boundary records; five QPC and five frequency queries plus five open/write/close operations; zero per-access instrumentation and no persistent product state.",
+  "production_delta": 0,
+  "build": "Initial diagnostic link failed on _snprintf_s; retry uses existing sprintf_s provider, no product link dependency changes.",
+  "normal_exit": true,
+  "archive_sha256": "54bad0841ff8fd016ebf6777c0afec2657c6edbff2a7ebe5265cc53f165f5e70"
+}
