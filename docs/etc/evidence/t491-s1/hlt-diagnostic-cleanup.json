@@ -1,0 +1,886 @@
+{
+  "scope": "Completed HLT diagnostic package copies only; sources and raw traces retained; current Full package untouched",
+  "reclaimed_bytes": 20365928.0,
+  "files": [
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\EDIT.COM",
+      "bytes": 413,
+      "sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\EDIT.HLP",
+      "bytes": 17898,
+      "sha256": "DEB09A378B88F46A5BA3C755AFE03B9B2B0E18C929D9CDB24003B6BF0CAEE631"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\product-system32-manifest.json",
+      "bytes": 3701,
+      "sha256": "3AE3C400E20C555C9B3DEE3A38037D469B4E20E1A64E53C030D31C1E075D11C8"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\QBASIC.EXE",
+      "bytes": 254799,
+      "sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\QBASIC.HLP",
+      "bytes": 130810,
+      "sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SOL.EXE",
+      "bytes": 180688,
+      "sha256": "68B196C6FD496BAC0E2F30F162EE0B4B4D6EB5BFEC1AF086C8EA759222211F31"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SOL.HLP",
+      "bytes": 13753,
+      "sha256": "B752C9BBC96CF71DFEA0F8A51E3EB6563A55478C87C9125E610CCF9B062EC775"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM.INI",
+      "bytes": 253,
+      "sha256": "F20A94235712C26B0499D61E7CC080B612BBFE230DE0C65A6832494FDBB1ACAA"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\TASKMAN.EXE",
+      "bytes": 3744,
+      "sha256": "57979D822CA64138C8F8DA38CE02916F814DD452491541E9F11C8021A1102B44"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\WINMINE.EXE",
+      "bytes": 27776,
+      "sha256": "633C1328922B4092351E0019B1BA1C6D56C0F0FEA83824CC8B7E2E731B15E80B"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\WINMINE.HLP",
+      "bytes": 12754,
+      "sha256": "FB1B770A9B7DD83C76294F1B38B9769E253A8A8FA334BCE3A81EC7C882D6E089"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\WINVER.EXE",
+      "bytes": 3904,
+      "sha256": "4CDDD144DDA2526A446FAC5956F9E604D0D7B101CF6DC37A674E90E63007A03B"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\WRITE.EXE",
+      "bytes": 244976,
+      "sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\WRITE.HLP",
+      "bytes": 36971,
+      "sha256": "C9606BF99B6E5CE0A72F7336ADB593E3A7080A191D9428D01955CDB0B5824F11"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM\\COMMDLG.DLL",
+      "bytes": 32816,
+      "sha256": "53FA15F8A75DBCBA6C4FC51BDB8059D468DF62B99622DA1381CC0A4798C29E40"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM\\LZEXPAND.DLL",
+      "bytes": 9936,
+      "sha256": "FAF467CE496DD59655CCD91C26C8EA694551F54FA6BBF5F480F398FC54D12FDD"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM\\MMSYSTEM.DLL",
+      "bytes": 68768,
+      "sha256": "4A7378585884E392496C0B62D8FF0C629864204F698CE03B868100A2096F7BDB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM\\OLECLI.DLL",
+      "bytes": 82944,
+      "sha256": "C4D49A1E05CF3E79A2937393AAD24C4F50CD5473590542FE4BB9C6D82C913061"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM\\OLESVR.DLL",
+      "bytes": 24064,
+      "sha256": "E0CC3F3B516537F4D6A2F0CF70E129B7A39E87D1B53705D6D60A1CC69D0B1D4E"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM\\TIMER.DRV",
+      "bytes": 4048,
+      "sha256": "8219968DD335FED31F617EC146D65FBF9D5C10681076D3F762B7D1EC264EBDBF"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM\\VER.DLL",
+      "bytes": 9008,
+      "sha256": "6D03CF1E31748149B6D34725E293C5EE4F3BD7DDEBE526285FE7BA41A1D1F5B4"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM\\WFWNET.DRV",
+      "bytes": 13600,
+      "sha256": "1BA8DF58077BA09B7E3087CCD0503A494D6A6270C046B1E25F2A39331797759E"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\ANSI.SYS",
+      "bytes": 9029,
+      "sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\autoexec.nt",
+      "bytes": 1688,
+      "sha256": "730F91694EEAA5043E6BF4E999F6CC4324CCE87799FA35DAA037D50827FA5193"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\BACKUP.EXE",
+      "bytes": 36092,
+      "sha256": "E9F79FFE2E982259A4296E735485453FA86D5045861EEF8078B63066D652DC3C"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\COMM.DRV",
+      "bytes": 10544,
+      "sha256": "EE589C26791B66742F7B5E183A44C56A13053DC584B0DCA3FCC20CD87BDCA69E"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\COMMAND.COM",
+      "bytes": 50620,
+      "sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\config.nt",
+      "bytes": 2577,
+      "sha256": "EBC37F53E865370B569FA2D6E7F864FBACB625B0033E91215D1AC8CBE30E715F"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\COUNTRY.SYS",
+      "bytes": 27097,
+      "sha256": "C20BF3630FB9DEEE8AE444209B1442652961922E78B4C00E64B9A538A06E2792"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\CTL3DV2.DLL",
+      "bytes": 27200,
+      "sha256": "3387135A5075439B9238D6C486B047D4DBA8D9A6D1DAD6BB74050347C70616DB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\DEBUG.EXE",
+      "bytes": 20634,
+      "sha256": "9C230AA1CAFF2FF9D845514017B3E4BBE7B308AD26AD88740967651F7955CD60"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\DOSX.EXE",
+      "bytes": 53840,
+      "sha256": "C336B2011C8A4DCF46C6BC6B5A15ADDA536F48E92958D5EE078208D78B5645C8"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\EDLIN.EXE",
+      "bytes": 12642,
+      "sha256": "9D835A8A46406FCB01F4509550CC86EA2755C3084C95C744CBEC79D8D94C0477"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\EGA.CPI",
+      "bytes": 127213,
+      "sha256": "4317C053623996DAFC98666CB388F067C1C46264C293E42D107FD491C580A9C5"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\EXE2BIN.EXE",
+      "bytes": 8424,
+      "sha256": "EDF4009A2AB45A30AE3291B0F8C9585DE9A15B6A1262288AE6694D4693CB737E"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\FASTOPEN.EXE",
+      "bytes": 882,
+      "sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\FORCEDOS.EXE",
+      "bytes": 7680,
+      "sha256": "5F664B38D90FC7BA9FF2B0D80B66D7241D85BA865918ADBAC4ED20DB64DB26F9"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\GDI.EXE",
+      "bytes": 24576,
+      "sha256": "4B9BFEADC6EF5DAA48B4861D109355E6BC57E3754B3EC96A5690400CD97E6431"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\GRAFTABL.COM",
+      "bytes": 26112,
+      "sha256": "78C5D4D5F36216A4868C23EC6E8406166C3BEDB21335E3F9ADB2D31E379696C2"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\GRAPHICS.COM",
+      "bytes": 19694,
+      "sha256": "989B38806EC1E1BDD30DA3DC6B41CC85BDC81DDA74F870FCC7DF399876EB2756"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\GRAPHICS.PRO",
+      "bytes": 21232,
+      "sha256": "B734F750A473F83D33AA773FE3D6C7BCDD209D97339F37B03B8C5F3F8EED890B"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\HIMEM.SYS",
+      "bytes": 4768,
+      "sha256": "08AA2C47D835460ED3067FA7D6F8A3B37EDECA524AD102B0588FDD1BF389CE08"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\KB16.COM",
+      "bytes": 14710,
+      "sha256": "0D14994DBB29BBD231F7F6887311BFCB55078A38B9AB0E7C14E1744DDB2751F4"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\KEYBOARD.DRV",
+      "bytes": 2000,
+      "sha256": "7A5740602EF47292583B3EF7F9CC39CB43D3E430CD7B472A84198C6FE3FDD3D4"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\KEYBOARD.SYS",
+      "bytes": 42537,
+      "sha256": "659E4E60A48BA8022740537C2918FCADD935B8B98DCD778BF7A6C1099FE71446"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\KRNL386.EXE",
+      "bytes": 92224,
+      "sha256": "ED5F8AFA0F1DBAC7AF8FBB4EA95F622BB0E85C95FA81D6533145E692D9C4AA38"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\LANMAN.DRV",
+      "bytes": 221600,
+      "sha256": "60204F58744D38E9201BA958D45C483CE7989B216B98A67CE5AA355AF37DEC02"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\LOADFIX.COM",
+      "bytes": 1131,
+      "sha256": "8E62654A49BD88C784C53F25E9FBA13C641624D6A02214385115F66CCF1ECFDB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\MCIOLE16.DLL",
+      "bytes": 8192,
+      "sha256": "D8B2BD99EF7ECBA30CA5DD705C7A01EE4487BB7CA042EC8AA815BE82F4B71EF0"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\MEM.EXE",
+      "bytes": 39274,
+      "sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\MOUSE.DRV",
+      "bytes": 2032,
+      "sha256": "2FA5611BB18EDD9C0F35E0A6B479B9D9DB17549AED811AB692BD79C3E899F890"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\mscdexnt.exe",
+      "bytes": 817,
+      "sha256": "76D61639A4178896C62373109F1B1AE2AE28EAB472ADAFBA8246FF6254787B08"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\NETAPI.DLL",
+      "bytes": 108464,
+      "sha256": "30A8ED7453779195AD196D2E0A024E05619688C6A101E6B5AE8C6647608BBB1A"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\NLSFUNC.EXE",
+      "bytes": 7052,
+      "sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\ntcon.exe",
+      "bytes": 429568,
+      "sha256": "C1E348265F0AB38F383D54996B090CC65C5842DE896A39B1774D86D6066C5958"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\NTDOS.SYS",
+      "bytes": 27866,
+      "sha256": "66CDD0AB42E21058926A946DED7F19E080404DD703F801B4003DEAFEAC93BE85"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\nthook32-LICENSE.txt",
+      "bytes": 5446,
+      "sha256": "F968C2D86BA2A2F483E47431C7CD8D78878B239A47B34CBB792AC7FE5FCD04BE"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\nthook32.dll",
+      "bytes": 289280,
+      "sha256": "666D976773D3486BC16475D0D7BD63FF1B4B756FE2E028BDD4738DA9ED0197DE"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\nthook64.dll",
+      "bytes": 337408,
+      "sha256": "C71DADB14795D16147EBE3768DA18AD59170ED9F69CA64B17AB9916529F83CF3"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\NTIO.SYS",
+      "bytes": 33840,
+      "sha256": "560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\ntmon.exe",
+      "bytes": 169984,
+      "sha256": "42C6E389D369A068A1DD58CF37065E1D03A7A96BE0C7BA06EB88B751B793C2E7"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\ntsrv.exe",
+      "bytes": 483840,
+      "sha256": "D6760BD08DAF9D002D91DE21060D621BF2E76637B65CA196B881D1995288D0D0"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\ntvdm.exe",
+      "bytes": 2405888,
+      "sha256": "4E7EEF059103FEFEFFC96C7859F3EC3F5B16D3ED5E188ABA45FF89F0E6A3CA49"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\ntvdm.exe.map",
+      "bytes": 1281125,
+      "sha256": "E186F91455B1B512CAA51F670D3077380479F0DC8383152DBD1FD6490A3335B0"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\NTVDMD.DLL",
+      "bytes": 16896,
+      "sha256": "F8529C052D5F5C36596EE21FA2AA41E85A12E7583C9BCA1B22B5E8F8215188F7"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\ntvwm.exe",
+      "bytes": 395264,
+      "sha256": "21DE1356F77F92EE7A5C4548DF51306A03CE485858A46DA834D8A742A0CA296D"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\PMSPL.DLL",
+      "bytes": 46592,
+      "sha256": "6CCFE02DC29219851B11E64BE907B8394F9CD0D5C26F319CB1CFB1F42601BF2C"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\REDIR.EXE",
+      "bytes": 3338,
+      "sha256": "8ECF05026EC3B12B93A0809040E45A43902B16F4A392305BE21B2A8417850126"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\run16.exe",
+      "bytes": 378368,
+      "sha256": "FC8DD50DF9A501ADA6D0278A7F1BF15FFE0557CA9010158BB1E5D87D706981C9"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\SETVER.EXE",
+      "bytes": 11753,
+      "sha256": "3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\SHARE.EXE",
+      "bytes": 882,
+      "sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\SHELL.DLL",
+      "bytes": 5120,
+      "sha256": "988E406AD8DFA8EBAFAE9FF86C9631CEF97045892813FAD570F85F9BBEB44F71"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\SOUND.DRV",
+      "bytes": 1744,
+      "sha256": "4133E6095CDC2A17BD98DC8A845F3738670DFD1A1DC8FCB9BA900B77D9B18EFB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\SYSTEM.DRV",
+      "bytes": 3360,
+      "sha256": "104B6BA95431995BC808768819926246078C2353B2EF10BAFF99AB07ECDBA1C9"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\TOOLHELP.DLL",
+      "bytes": 13888,
+      "sha256": "B673812FDD612B786E89C9A9C23BB4D9F5838444BE6D6BB75BC38EECDD00F32D"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\USER.EXE",
+      "bytes": 47872,
+      "sha256": "F7323A28EA709FF05EA0F57268A4BC69400627A7912599FC4BEB1EA3F67FCD06"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\VCDEX.DLL",
+      "bytes": 10752,
+      "sha256": "E1AE48F85C1EF11F336C28412BB7FA651A807AB90321178DD97A337820A75A9B"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\VDMREDIR.DLL",
+      "bytes": 276480,
+      "sha256": "927AF10C4DDCACCEF655D35C3EC80EE81906FFA000A508BDBFC23C9D8F7D44DC"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\VGA.DRV",
+      "bytes": 2176,
+      "sha256": "4AA6B6F6598829BA9A02C0ABF2DE1B622D43B8944824407FC8B03C78B72522E8"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\VJOY.DLL",
+      "bytes": 6144,
+      "sha256": "47DC347D11C7CBEC45F306A42CC5B1997425B2D660543595D3B86061CA00944C"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\WIN.COM",
+      "bytes": 18432,
+      "sha256": "064AB9987F2781BD77A63C2FB27D046CCEB21BFDE3EEE7C7703B5C79948AACD3"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\WIN87EM.DLL",
+      "bytes": 13312,
+      "sha256": "D3A72576176CA90C8A45512EC68F2A19A715FF0B935886531A3954F90A85C43D"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\WINHELP.EXE",
+      "bytes": 256192,
+      "sha256": "7AD523A8F7183DDD809F6F3251E0E2E6ADFC969FAB5484ED13C497D92C7ABBC6"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\WINOLDAP.MOD",
+      "bytes": 2080,
+      "sha256": "506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\WINSOCK.DLL",
+      "bytes": 2864,
+      "sha256": "2B22A58572BB65F3FA3BE137337613531D192759C48BDC4A8E37BA1911962212"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\WINSPOOL.EXE",
+      "bytes": 2112,
+      "sha256": "B54AF935980E4FC146DEABDC34CFE62AEB931D4571F35F9DCFCF4EA3D332973B"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\WOW32.DLL",
+      "bytes": 982528,
+      "sha256": "2E94C8306C3D209EE0CA5B494DB579176107FF483D6ADAD9B4375CA16976AB61"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits\\package\\SYSTEM32\\WOWEXEC.EXE",
+      "bytes": 10368,
+      "sha256": "AB405391D6FC7FE8B1770F4EF95B3191642CE6885A5672E7CE6554AB7BACD562"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\EDIT.COM",
+      "bytes": 413,
+      "sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\EDIT.HLP",
+      "bytes": 17898,
+      "sha256": "DEB09A378B88F46A5BA3C755AFE03B9B2B0E18C929D9CDB24003B6BF0CAEE631"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\product-system32-manifest.json",
+      "bytes": 3701,
+      "sha256": "57DB04B3A587FB6DA019F99B8461654E739F60DC619597678D37270090BE1359"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\QBASIC.EXE",
+      "bytes": 254799,
+      "sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\QBASIC.HLP",
+      "bytes": 130810,
+      "sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SOL.EXE",
+      "bytes": 180688,
+      "sha256": "68B196C6FD496BAC0E2F30F162EE0B4B4D6EB5BFEC1AF086C8EA759222211F31"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SOL.HLP",
+      "bytes": 13753,
+      "sha256": "B752C9BBC96CF71DFEA0F8A51E3EB6563A55478C87C9125E610CCF9B062EC775"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM.INI",
+      "bytes": 253,
+      "sha256": "F20A94235712C26B0499D61E7CC080B612BBFE230DE0C65A6832494FDBB1ACAA"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\TASKMAN.EXE",
+      "bytes": 3744,
+      "sha256": "57979D822CA64138C8F8DA38CE02916F814DD452491541E9F11C8021A1102B44"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\WINMINE.EXE",
+      "bytes": 27776,
+      "sha256": "633C1328922B4092351E0019B1BA1C6D56C0F0FEA83824CC8B7E2E731B15E80B"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\WINMINE.HLP",
+      "bytes": 12754,
+      "sha256": "FB1B770A9B7DD83C76294F1B38B9769E253A8A8FA334BCE3A81EC7C882D6E089"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\WINVER.EXE",
+      "bytes": 3904,
+      "sha256": "4CDDD144DDA2526A446FAC5956F9E604D0D7B101CF6DC37A674E90E63007A03B"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\WRITE.EXE",
+      "bytes": 244976,
+      "sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\WRITE.HLP",
+      "bytes": 36971,
+      "sha256": "C9606BF99B6E5CE0A72F7336ADB593E3A7080A191D9428D01955CDB0B5824F11"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM\\COMMDLG.DLL",
+      "bytes": 32816,
+      "sha256": "53FA15F8A75DBCBA6C4FC51BDB8059D468DF62B99622DA1381CC0A4798C29E40"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM\\LZEXPAND.DLL",
+      "bytes": 9936,
+      "sha256": "FAF467CE496DD59655CCD91C26C8EA694551F54FA6BBF5F480F398FC54D12FDD"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM\\MMSYSTEM.DLL",
+      "bytes": 68768,
+      "sha256": "4A7378585884E392496C0B62D8FF0C629864204F698CE03B868100A2096F7BDB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM\\OLECLI.DLL",
+      "bytes": 82944,
+      "sha256": "C4D49A1E05CF3E79A2937393AAD24C4F50CD5473590542FE4BB9C6D82C913061"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM\\OLESVR.DLL",
+      "bytes": 24064,
+      "sha256": "E0CC3F3B516537F4D6A2F0CF70E129B7A39E87D1B53705D6D60A1CC69D0B1D4E"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM\\TIMER.DRV",
+      "bytes": 4048,
+      "sha256": "8219968DD335FED31F617EC146D65FBF9D5C10681076D3F762B7D1EC264EBDBF"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM\\VER.DLL",
+      "bytes": 9008,
+      "sha256": "6D03CF1E31748149B6D34725E293C5EE4F3BD7DDEBE526285FE7BA41A1D1F5B4"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM\\WFWNET.DRV",
+      "bytes": 13600,
+      "sha256": "1BA8DF58077BA09B7E3087CCD0503A494D6A6270C046B1E25F2A39331797759E"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\ANSI.SYS",
+      "bytes": 9029,
+      "sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\autoexec.nt",
+      "bytes": 1688,
+      "sha256": "730F91694EEAA5043E6BF4E999F6CC4324CCE87799FA35DAA037D50827FA5193"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\BACKUP.EXE",
+      "bytes": 36092,
+      "sha256": "E9F79FFE2E982259A4296E735485453FA86D5045861EEF8078B63066D652DC3C"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\COMM.DRV",
+      "bytes": 10544,
+      "sha256": "EE589C26791B66742F7B5E183A44C56A13053DC584B0DCA3FCC20CD87BDCA69E"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\COMMAND.COM",
+      "bytes": 50620,
+      "sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\config.nt",
+      "bytes": 2577,
+      "sha256": "EBC37F53E865370B569FA2D6E7F864FBACB625B0033E91215D1AC8CBE30E715F"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\COUNTRY.SYS",
+      "bytes": 27097,
+      "sha256": "C20BF3630FB9DEEE8AE444209B1442652961922E78B4C00E64B9A538A06E2792"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\CTL3DV2.DLL",
+      "bytes": 27200,
+      "sha256": "3387135A5075439B9238D6C486B047D4DBA8D9A6D1DAD6BB74050347C70616DB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\DEBUG.EXE",
+      "bytes": 20634,
+      "sha256": "9C230AA1CAFF2FF9D845514017B3E4BBE7B308AD26AD88740967651F7955CD60"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\DOSX.EXE",
+      "bytes": 53840,
+      "sha256": "C336B2011C8A4DCF46C6BC6B5A15ADDA536F48E92958D5EE078208D78B5645C8"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\EDLIN.EXE",
+      "bytes": 12642,
+      "sha256": "9D835A8A46406FCB01F4509550CC86EA2755C3084C95C744CBEC79D8D94C0477"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\EGA.CPI",
+      "bytes": 127213,
+      "sha256": "4317C053623996DAFC98666CB388F067C1C46264C293E42D107FD491C580A9C5"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\EXE2BIN.EXE",
+      "bytes": 8424,
+      "sha256": "EDF4009A2AB45A30AE3291B0F8C9585DE9A15B6A1262288AE6694D4693CB737E"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\FASTOPEN.EXE",
+      "bytes": 882,
+      "sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\FORCEDOS.EXE",
+      "bytes": 7680,
+      "sha256": "5F664B38D90FC7BA9FF2B0D80B66D7241D85BA865918ADBAC4ED20DB64DB26F9"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\GDI.EXE",
+      "bytes": 24576,
+      "sha256": "4B9BFEADC6EF5DAA48B4861D109355E6BC57E3754B3EC96A5690400CD97E6431"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\GRAFTABL.COM",
+      "bytes": 26112,
+      "sha256": "78C5D4D5F36216A4868C23EC6E8406166C3BEDB21335E3F9ADB2D31E379696C2"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\GRAPHICS.COM",
+      "bytes": 19694,
+      "sha256": "989B38806EC1E1BDD30DA3DC6B41CC85BDC81DDA74F870FCC7DF399876EB2756"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\GRAPHICS.PRO",
+      "bytes": 21232,
+      "sha256": "B734F750A473F83D33AA773FE3D6C7BCDD209D97339F37B03B8C5F3F8EED890B"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\HIMEM.SYS",
+      "bytes": 4768,
+      "sha256": "08AA2C47D835460ED3067FA7D6F8A3B37EDECA524AD102B0588FDD1BF389CE08"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\KB16.COM",
+      "bytes": 14710,
+      "sha256": "0D14994DBB29BBD231F7F6887311BFCB55078A38B9AB0E7C14E1744DDB2751F4"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\KEYBOARD.DRV",
+      "bytes": 2000,
+      "sha256": "7A5740602EF47292583B3EF7F9CC39CB43D3E430CD7B472A84198C6FE3FDD3D4"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\KEYBOARD.SYS",
+      "bytes": 42537,
+      "sha256": "659E4E60A48BA8022740537C2918FCADD935B8B98DCD778BF7A6C1099FE71446"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\KRNL386.EXE",
+      "bytes": 92224,
+      "sha256": "ED5F8AFA0F1DBAC7AF8FBB4EA95F622BB0E85C95FA81D6533145E692D9C4AA38"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\LANMAN.DRV",
+      "bytes": 221600,
+      "sha256": "60204F58744D38E9201BA958D45C483CE7989B216B98A67CE5AA355AF37DEC02"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\LOADFIX.COM",
+      "bytes": 1131,
+      "sha256": "8E62654A49BD88C784C53F25E9FBA13C641624D6A02214385115F66CCF1ECFDB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\MCIOLE16.DLL",
+      "bytes": 8192,
+      "sha256": "D8B2BD99EF7ECBA30CA5DD705C7A01EE4487BB7CA042EC8AA815BE82F4B71EF0"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\MEM.EXE",
+      "bytes": 39274,
+      "sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\MOUSE.DRV",
+      "bytes": 2032,
+      "sha256": "2FA5611BB18EDD9C0F35E0A6B479B9D9DB17549AED811AB692BD79C3E899F890"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\mscdexnt.exe",
+      "bytes": 817,
+      "sha256": "76D61639A4178896C62373109F1B1AE2AE28EAB472ADAFBA8246FF6254787B08"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\NETAPI.DLL",
+      "bytes": 108464,
+      "sha256": "30A8ED7453779195AD196D2E0A024E05619688C6A101E6B5AE8C6647608BBB1A"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\NLSFUNC.EXE",
+      "bytes": 7052,
+      "sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\ntcon.exe",
+      "bytes": 429568,
+      "sha256": "C1E348265F0AB38F383D54996B090CC65C5842DE896A39B1774D86D6066C5958"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\NTDOS.SYS",
+      "bytes": 27866,
+      "sha256": "66CDD0AB42E21058926A946DED7F19E080404DD703F801B4003DEAFEAC93BE85"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\nthook32-LICENSE.txt",
+      "bytes": 5446,
+      "sha256": "F968C2D86BA2A2F483E47431C7CD8D78878B239A47B34CBB792AC7FE5FCD04BE"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\nthook32.dll",
+      "bytes": 289280,
+      "sha256": "666D976773D3486BC16475D0D7BD63FF1B4B756FE2E028BDD4738DA9ED0197DE"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\nthook64.dll",
+      "bytes": 337408,
+      "sha256": "C71DADB14795D16147EBE3768DA18AD59170ED9F69CA64B17AB9916529F83CF3"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\NTIO.SYS",
+      "bytes": 33840,
+      "sha256": "560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\ntmon.exe",
+      "bytes": 169984,
+      "sha256": "42C6E389D369A068A1DD58CF37065E1D03A7A96BE0C7BA06EB88B751B793C2E7"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\ntsrv.exe",
+      "bytes": 483840,
+      "sha256": "D6760BD08DAF9D002D91DE21060D621BF2E76637B65CA196B881D1995288D0D0"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\ntvdm.exe",
+      "bytes": 2405888,
+      "sha256": "F8ABD0509B42CB8104A015B8588647D1DE19D0D0D87679A0B246F18232EA2928"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\ntvdm.exe.map",
+      "bytes": 1281127,
+      "sha256": "A04F15C91249876EA5AA45039AF8F159F04E37E5C1B703014B31F9E7A300CB15"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\NTVDMD.DLL",
+      "bytes": 16896,
+      "sha256": "F8529C052D5F5C36596EE21FA2AA41E85A12E7583C9BCA1B22B5E8F8215188F7"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\ntvwm.exe",
+      "bytes": 395264,
+      "sha256": "21DE1356F77F92EE7A5C4548DF51306A03CE485858A46DA834D8A742A0CA296D"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\PMSPL.DLL",
+      "bytes": 46592,
+      "sha256": "6CCFE02DC29219851B11E64BE907B8394F9CD0D5C26F319CB1CFB1F42601BF2C"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\REDIR.EXE",
+      "bytes": 3338,
+      "sha256": "8ECF05026EC3B12B93A0809040E45A43902B16F4A392305BE21B2A8417850126"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\run16.exe",
+      "bytes": 378368,
+      "sha256": "FC8DD50DF9A501ADA6D0278A7F1BF15FFE0557CA9010158BB1E5D87D706981C9"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\SETVER.EXE",
+      "bytes": 11753,
+      "sha256": "3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\SHARE.EXE",
+      "bytes": 882,
+      "sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\SHELL.DLL",
+      "bytes": 5120,
+      "sha256": "988E406AD8DFA8EBAFAE9FF86C9631CEF97045892813FAD570F85F9BBEB44F71"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\SOUND.DRV",
+      "bytes": 1744,
+      "sha256": "4133E6095CDC2A17BD98DC8A845F3738670DFD1A1DC8FCB9BA900B77D9B18EFB"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\SYSTEM.DRV",
+      "bytes": 3360,
+      "sha256": "104B6BA95431995BC808768819926246078C2353B2EF10BAFF99AB07ECDBA1C9"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\TOOLHELP.DLL",
+      "bytes": 13888,
+      "sha256": "B673812FDD612B786E89C9A9C23BB4D9F5838444BE6D6BB75BC38EECDD00F32D"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\USER.EXE",
+      "bytes": 47872,
+      "sha256": "F7323A28EA709FF05EA0F57268A4BC69400627A7912599FC4BEB1EA3F67FCD06"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\VCDEX.DLL",
+      "bytes": 10752,
+      "sha256": "E1AE48F85C1EF11F336C28412BB7FA651A807AB90321178DD97A337820A75A9B"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\VDMREDIR.DLL",
+      "bytes": 276480,
+      "sha256": "927AF10C4DDCACCEF655D35C3EC80EE81906FFA000A508BDBFC23C9D8F7D44DC"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\VGA.DRV",
+      "bytes": 2176,
+      "sha256": "4AA6B6F6598829BA9A02C0ABF2DE1B622D43B8944824407FC8B03C78B72522E8"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\VJOY.DLL",
+      "bytes": 6144,
+      "sha256": "47DC347D11C7CBEC45F306A42CC5B1997425B2D660543595D3B86061CA00944C"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\WIN.COM",
+      "bytes": 18432,
+      "sha256": "064AB9987F2781BD77A63C2FB27D046CCEB21BFDE3EEE7C7703B5C79948AACD3"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\WIN87EM.DLL",
+      "bytes": 13312,
+      "sha256": "D3A72576176CA90C8A45512EC68F2A19A715FF0B935886531A3954F90A85C43D"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\WINHELP.EXE",
+      "bytes": 256192,
+      "sha256": "7AD523A8F7183DDD809F6F3251E0E2E6ADFC969FAB5484ED13C497D92C7ABBC6"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\WINOLDAP.MOD",
+      "bytes": 2080,
+      "sha256": "506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\WINSOCK.DLL",
+      "bytes": 2864,
+      "sha256": "2B22A58572BB65F3FA3BE137337613531D192759C48BDC4A8E37BA1911962212"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\WINSPOOL.EXE",
+      "bytes": 2112,
+      "sha256": "B54AF935980E4FC146DEABDC34CFE62AEB931D4571F35F9DCFCF4EA3D332973B"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\WOW32.DLL",
+      "bytes": 982528,
+      "sha256": "2E94C8306C3D209EE0CA5B494DB579176107FF483D6ADAD9B4375CA16976AB61"
+    },
+    {
+      "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-halt-waits-stream\\package\\SYSTEM32\\WOWEXEC.EXE",
+      "bytes": 10368,
+      "sha256": "AB405391D6FC7FE8B1770F4EF95B3191642CE6885A5672E7CE6554AB7BACD562"
+    }
+  ]
+}

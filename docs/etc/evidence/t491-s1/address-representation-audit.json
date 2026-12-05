@@ -1,0 +1,63 @@
+{
+  "schema": 1,
+  "commit": "fea04deb0fc53423d3f17fc23ebfbd094d9e1a74",
+  "scope": "Source-derived address representation audit; no new guest timing or production modification",
+  "findings": [
+    {
+      "id": "native",
+      "source": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c:1321",
+      "result": "Below 0x110000 bypasses context and page lookup; includes native low EMS frame and initial reserved wrap span"
+    },
+    {
+      "id": "ems-backing",
+      "source": "src/compat/physical_mapping.c:127-143",
+      "result": "EMS pool is independently reserved then registered through original add_virtual_memory; this increments external remapped_count and can require lookup for ordinary high addresses even without DIB"
+    },
+    {
+      "id": "arena",
+      "source": "src/compat/physical_mapping.c:84-87",
+      "result": "Above LOW_MEMORY current arena is replaced with one ordinary reservation; placing independently mapped pool views there needs reservation-layout and original allocation/decommit contract work, not only a resolver edit"
+    },
+    {
+      "id": "dib",
+      "source": "src/mvdm-host/wow32/wdib.c:267-303,640-660; src/mvdm-host/softpc.new/host/src/nt_mem.c:942-973",
+      "result": "DIB driver provides section-backed view with small alignment adjustment; CreateDIBSection path passes NULL section and registers returned pointer. Generic Add preserves only DWORD alignment plus returned residual, not mandatory page-aligned backing. One universal direct-map assumption is unsupported"
+    },
+    {
+      "id": "original",
+      "source": "src/mvdm-host/dpmi32/dpmiselr.c:318-337",
+      "result": "Original RISC DIB contract explicitly describes host pointer differing from Intel base plus address. Original CCPU c_GetPhyAdd simple addition alone does not establish full external-memory support in that configuration"
+    }
+  ],
+  "budget": {
+    "current": "N valid high accesses with any remapped pages: N owner resolutions and N page table reads; O(N) total/O(1) per access. Persistent table 4*page_count bytes.",
+    "conditional": "If EMS backing is placed directly and no DIB external remaps remain, existing remapped_count check removes N page table reads but NOT N owner resolutions. If DIB remains, high ordinary lookup remains. No whole-guest speedup predicted without actual access mix.",
+    "excluded": "No second allocator, per-access linked-list walk, new recovery FSM, implicit copy synchronization, or unapproved mirror changes."
+  },
+  "next": "Prove whether original guest allocation and host placeholder lifecycle can share the EMS backing address without increasing persistent state or mirror diff; separately retain arbitrary external DIB semantics.",
+  "host_boundary_review": {
+    "sources": [
+      "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualfree",
+      "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc2",
+      "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile3"
+    ],
+    "constraints": [
+      "Current high arena is a single private replacement, not individually replaceable placeholders. MapViewOfFile3 requires exact placeholder base and size.",
+      "EMS initialization is reached by original emm_init BOP and init_expanded_memory; cannot assume pool placement occurs before all guest memory use.",
+      "Original VdmFreeVirtualMemory performs native MEM_DECOMMIT before merging allocator headers. Direct section-backed pool must restore a compatible backing reservation before original free; do not bypass original ownership.",
+      "Current owner lookup is plain TLS read plus owner->physical_mapping, not traversal or locking."
+    ],
+    "review_order": [
+      "Determine initial address-space layout that admits EMS native backing while preserving ordinary allocation commit/decommit without per-access classification.",
+      "Check direct pool allocation through existing allocate_virtual_memory/free_virtual_memory provider, keeping original allocator as sole owner.",
+      "Preserve arbitrary DIB pointers, alignment residual and immediate bidirectional GDI/guest sharing; no copy fallback."
+    ],
+    "rejected_shortcuts": [
+      "Changing only pool_view to base+guest within the current private reservation",
+      "Releasing live whole high reservation to insert pool mappings",
+      "Assuming a fixed high-address external range",
+      "Using all-section memory without proving original decommit/recommit zero semantics"
+    ],
+    "status": "Design constraint established; no new production candidate applied, no speedup claimed."
+  }
+}
