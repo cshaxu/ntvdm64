@@ -116,3 +116,10 @@ Event lifecycle source, generic thread thunk, nt_event, nt_com and wspool are by
 The COM30-second call is an existing bounded WaitForSingleObject on the RX thread after setting the termination request and signaling RXControlObject. It is not an unconditional30-second sleep or periodic polling introduced by T491. The unchecked timeout remains a conditional original-path risk, not a demonstrated adapter regression or justification for the rejected heartbeat-style redesign. No new COM/spool/error-recovery patch is admitted from this review. Real device-specific failures, if established, require attribution before reopening.
 
 This checkpoint changes no production code or runtime work; no new timing gain is claimed. It completes the bounded audit for newly introduced recovery state machines, not every lifecycle obligation or the whole T491 objective. Existing native EMS semantic questions, selected conditional paths, complete-paint timing and cumulative acceptance remain explicit work.
+
+
+## Rebased acceptance input correction
+
+The new Full stopped at FATADD after six successful gates because the inherited addon receipt hashed CRLF CMake input while this checkout uses LF. [Publisher/equivalence receipt](rebased-addon-receipt.json) records a canonical independent addon rebuild, all20 published images and12 source-entry corrections (three distinct source hashes). Ten rebuilt PE images differ only in parsed COFF/debug/export timestamp fields; the other ten are byte-identical. Existing release binaries are retained; only source-input hashes in addon-manifest.json are corrected to the independently generated current receipt. All current source entries and20 published binary hashes validate; frozen host package files remain unchanged. No runtime verification is bypassed.
+
+The failed run is preserved. A filtered continuation covers29 missing gates including FATADD. Six passes plus that continuation, if successful, are multi-invocation35-gate coverage, not an uninterrupted Full pass. This receipt correction changes no runtime computation, complexity, memory or mirror code.
