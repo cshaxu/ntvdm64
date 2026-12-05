@@ -1,0 +1,47 @@
+{
+  "status": "isolated_resource_candidate_passed_not_production_integration",
+  "question": "Can aliases be unmapped or redirected while backing is absent, and retained aliases survive recommit without extra mapped flags or recovery phases?",
+  "cases": [
+    "Two live pages with coherent aliases",
+    "Free a page while three aliases still refer to it",
+    "Unmap an alias whose old native view is already absent",
+    "Redirect another absent alias to a different live page",
+    "Associate a new alias with the uncommitted page",
+    "Recommit restores both retained and newly associated aliases without explicit manager remap",
+    "Recommit gives zero contents and leaves unrelated page contents unchanged",
+    "Release and shutdown with all backing handles closed"
+  ],
+  "iterations_per_run": 32,
+  "repeated_runs_ms": [
+    6.5312,
+    5.3441,
+    5.2316,
+    4.9656,
+    5.0784
+  ],
+  "median_ms": 5.2316,
+  "per_run": {
+    "page_sections_created": 96,
+    "page_sections_closed": 96,
+    "native_maps": 452,
+    "native_unmaps": 452,
+    "association_checks": 768,
+    "zero_bytes_checked": 1572864
+  },
+  "representation": "Two page resource handles, one holder, four16-bit frame associations; view presence derived from the associated page handle. No additional mapped flag, allocation bitmap, generation or recovery state. Fixed addresses and API pointers are native resources.",
+  "complexity": "Lifecycle O(F+A), map/unmap O(1), ownership O(P+F). Fixture uses P=2,F=4; prior upper-bound witness covers64 aliases.",
+  "source_call_evidence": [
+    "base/bios/bios.c registers emm_init/emm_io as BOP66/67",
+    "base/bios/emm_fncs.c::emm_io invokes emm_func dispatch synchronously",
+    "base/dos/emm_mngr.c delegates physical operations to nt_emm.c",
+    "No local lock found in EMS manager; this is not proof that all memory consumers are serialized."
+  ],
+  "limits": [
+    "Standalone candidate uses real native mappings but does not compile production physical_mapping.c or original manager bodies.",
+    "CHECK aborts a failed diagnostic; production allocation/partial-map failures are not validated or given a new error policy here.",
+    "CCPU/DMA/device/host consumers during alias recreation still require actual concurrency-path proof.",
+    "Timing includes validation and setup, is not A/B or guest latency.",
+    "No production or mirror changes applied."
+  ],
+  "source_sha256": "bf449df84f23974896a7ce6cb86f38f59ff98bc195a4b8b32a4c58f64cf0c41b"
+}

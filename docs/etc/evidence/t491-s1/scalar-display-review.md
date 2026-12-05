@@ -543,3 +543,8 @@ EMS reuse observation executed: two fresh isolated guest instances, three trials
 ## EMS fixed-frame alias lifetime bound
 
 The [source and cost decision](ems-alias-bound.json) and [native witness](ems-alias-bound.zip) cover all64 adapter-supported frame aliases. Five x86 repetitions pass, median66.6634ms including byte validation. Original free clears only the first mapping metadata match, and same-page map can bypass the host; retained aliases must therefore be recreated with a new backing. Do not overload the ordinary address-translation table with alias identifiers. A bounded resource-association table and per-live-page section handles are a candidate, not an approved production state machine or a demonstrated guest speedup. The receipt quantifies both potential committed-backing savings and additional lifecycle calls; serialization and partial-failure integration remain explicit gates. No production or mirror change was applied.
+
+
+## EMS resource-only lifecycle candidate
+
+The [isolated candidate receipt](ems-lifecycle-candidate.json) and [source/results archive](ems-lifecycle-candidate.zip) exercise absent-view unmapping, redirecting, retained aliases and fresh zero backing. Five native x86 runs pass32 cycles each, median5.2316ms including validation. View presence derives from the associated backing handle; no mapped flag or recovery phase is added. Original BOP dispatch is synchronous, but that alone does not establish exclusion of DMA/device/host readers. Production concurrency and partial-failure integration remain unproved; no production or mirror patch is applied.
