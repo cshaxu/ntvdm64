@@ -1,0 +1,53 @@
+{
+  "source_and_binary_hashes": {
+    "src\\compat\\physical_mapping.c": "49ad805a6a9032ae10506cb4be3aad86e2ea16a933e8c1ee95aa98f6c7068ef8",
+    "src\\compat\\host_context.c": "c2b4e5292c5908a956b4bada786424827de12a8c435d377c75d07d7cdfa015de",
+    "src\\mvdm-host\\softpc.new\\base\\ccpu386\\ccpusas4.c": "9a9915df26c61d5c58f9b63a8d7cc4dd03d28543cba4b07c85c08403b2e87dd6",
+    "build\\t491-scalar-span\\contract.exe": "81288cb30b5c64966ca43354ebddc078e40be454545716eedd62177f2ff1b4b1"
+  },
+  "runs": [
+    {
+      "run": 1,
+      "exit": 0,
+      "output": "PASS reads=2040 writes=68 assertions=16233 queries=2284/2044",
+      "elapsedMs": 66.8103
+    },
+    {
+      "run": 2,
+      "exit": 0,
+      "output": "PASS reads=2040 writes=68 assertions=16233 queries=2284/2044",
+      "elapsedMs": 26.551
+    },
+    {
+      "run": 3,
+      "exit": 0,
+      "output": "PASS reads=2040 writes=68 assertions=16233 queries=2284/2044",
+      "elapsedMs": 28.0699
+    }
+  ],
+  "reads": 2040,
+  "writes": 68,
+  "assertions": 16233,
+  "baseline_body_queries": 2284,
+  "candidate_body_queries": 2044,
+  "saved_body_queries": 240,
+  "counts_scope": "Projected phyR/write_word calls only; fixture preparation/verification direct queries excluded. Fixed coverage mix, not guest workload frequency.",
+  "coverage": [
+    "Actual source readSelfMod and c_GetPhyAdd with real current B mapping provider",
+    "RAM/ROM/video/inaccessible/mixed-page reads, widths1/2/4",
+    "A20 mask on/off, page boundaries",
+    "Overlapping alias priority, one-step alias, remap, unmap and ordinary restoration",
+    "Actual write_word same-page/cross-page payload comparison"
+  ],
+  "limitations": [
+    "No native byte-access order instrumentation; source retains high then low accesses",
+    "No concurrent mutation or arbitrary owner switch inside a call",
+    "Video callback is a recording stub; full MMIO/write caller not executed",
+    "Whole candidate translation unit, generated code and mixed-width timing unvalidated",
+    "Test durations include process startup, not baseline/candidate timing comparison"
+  ],
+  "first_build_failure": "Fixture lacked IBOOL declaration; corrected fixture typedef and signed comparison. Production source unchanged.",
+  "production_applied": false,
+  "production_approval": false,
+  "persistent_candidate_storage": 0
+}
