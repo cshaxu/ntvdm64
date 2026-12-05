@@ -1,0 +1,99 @@
+{
+  "result": {
+    "result": "pass",
+    "version": "95",
+    "kind": "midi",
+    "mciOperations": 8,
+    "midiPort": -1,
+    "reopenRounds": 2,
+    "endpoint": "500Hz then1000Hz",
+    "probeSha256": "D98FDC5E03B41B68B6F1A418E6BF4EA654F554C379F3FF4163FF1B8C746A1699",
+    "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+    "normalExit": false,
+    "knownExitOne": true,
+    "scope": "actual installed guest MCI and render endpoint; not physical speakers or process-exclusive audio capture"
+  },
+  "operations": [
+    {
+      "guestElapsedMs": 166,
+      "phase": 1,
+      "round": 1
+    },
+    {
+      "guestElapsedMs": 0,
+      "phase": 2,
+      "round": 1
+    },
+    {
+      "guestElapsedMs": 2307,
+      "phase": 3,
+      "round": 1
+    },
+    {
+      "guestElapsedMs": 0,
+      "phase": 4,
+      "round": 1
+    },
+    {
+      "guestElapsedMs": 110,
+      "phase": 1,
+      "round": 2
+    },
+    {
+      "guestElapsedMs": 0,
+      "phase": 2,
+      "round": 2
+    },
+    {
+      "guestElapsedMs": 2692,
+      "phase": 3,
+      "round": 2
+    },
+    {
+      "guestElapsedMs": 0,
+      "phase": 4,
+      "round": 2
+    }
+  ],
+  "owner_report": "Owner reports a recent session disconnection (\u6389\u7ebf\u4e86\u521a\u624d); exact start/end timestamps are not independently established.",
+  "interpretation": "Consistent with earlier endpoint HRESULT0x80070490; original failed result retained. Reconnected native control and targeted guest repeat pass. Do not claim a production fix or an uninterrupted Full pass.",
+  "remaining_gates": [
+    "wow-native-launch",
+    "wow-sol-options",
+    "startup-presentation",
+    "console-font-restore",
+    "console-input-batch",
+    "ntvdm-export-ordinals",
+    "wow-frontiers",
+    "Console-17",
+    "Window-17",
+    "rpc",
+    "native-gui",
+    "version-negatives",
+    "strict-dir",
+    "modern-edit-return",
+    "cooked-return",
+    "rapid-relaunch",
+    "interactive-relaunch",
+    "session-isolation",
+    "retirement-wiring",
+    "keyb-tsr-exit",
+    "nested-window-handoff",
+    "dos4gw-nesticle"
+  ],
+  "archive": "query-midi-targeted.zip",
+  "archive_sha256": "ccdc624ac00f2028183756f32c54d766a14fea9332dce94261351f2bb4f3916f",
+  "members": {
+    "win95-midi-targeted.log": "366c1d6ce33c4f2096c570da28f55b9753043085fae2be1701464fdc6d8e1fb4",
+    "win95-midi-targeted.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+    "win95-midi-targeted/result.json": "ea2f6e0fc8b81d8989273be3b176afac128e96d6858204b8da0427d5936a5710",
+    "win95-midi-targeted/operations.json": "3dccf3ba9077123fcc40b400fb33723f222cba7c3738a341913f15709dba1d98",
+    "win95-midi-targeted/inputs.json": "e8d638ae53a083a7517a9366fc49a9ebea516292b87aed9e38ba7987424bb8f8",
+    "win95-midi-targeted/environment.txt": "436069769fe18264ed9aaef03176e9629a9d7d29f9936fd6e0a4bca32edb8c9e",
+    "win95-midi-targeted/audio-output.txt": "7fb6cab23bee2336b601257edf1169a2859253ce69bf6f2c4007f5a0a5548cd7",
+    "win95-midi-targeted/runtime/matrix-results.json": "a0f4d1268490dad7b0dd25782c733f7219315dbf046599a7c099d94b8998830a",
+    "win95-midi-targeted/MCI.BIN": "a79eda9751c0c7ad315f32bb273ac3b77da36f73d7562f04ff53e68e9daefb6e",
+    "win95-midi-targeted/MIDIDEV.BIN": "9eac802a95ce0696cfd0f8fa19f862736ea6af3c14fe0ed443a9cb0d15aac47f",
+    "win95-midi-targeted/MIDIACK.BIN": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  }
+}
