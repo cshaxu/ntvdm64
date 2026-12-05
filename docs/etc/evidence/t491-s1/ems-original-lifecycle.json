@@ -1,0 +1,53 @@
+{
+  "status": "original_two_function_integration_passed_product_integration_pending",
+  "inputs": {
+    "original_path": "O:\\repos.external\\winxpscodes\\Source\\XPSP1\\NT\\base\\mvdm\\softpc.new\\host\\src\\nt_emm.c",
+    "original_sha256": "1ca3174b706d11b2d408a9b603a0fcbaece2db51ea106cfb5aecdb3f94361ee6",
+    "bodies_sha256": [
+      "518b0f44229f0fdfcf51eeee758b609c26909f769cffe8305b32ba13601c5f38",
+      "ae2ed51ea530d06347901bf8a46329dce28e78512e378e69a5e9b8410d23713e"
+    ],
+    "scope": "Exact original two function bodies; diagnostic dispatch into native candidate. Not full nt_mem or product integration."
+  },
+  "method": "Extract original host_alloc_page and host_free_page complete bodies without edits; compile with real native backing candidate and diagnostic VdmCommit/DeCommit dispatch. Inject failure only before any native mutation.",
+  "runs_ms": [
+    5.6879,
+    4.9872,
+    5.0103,
+    5.7082,
+    5.7189
+  ],
+  "median_ms": 5.6879,
+  "per_run": {
+    "cycles": 32,
+    "commit_failure_cases": 1,
+    "decommit_failure_cases": 32,
+    "creates": 96,
+    "closes": 96,
+    "maps": 452,
+    "unmaps": 452,
+    "association_checks": 768,
+    "zero_bytes_checked": 1572864
+  },
+  "original_semantics": [
+    "Allocation chooses first clear bitmap bit and sets it before native commit.",
+    "Injected commit failure returns FAILURE with bit retained; no invented rollback. Fixture clears bitmap only to reset an independent subsequent test.",
+    "Injected decommit failure returns FAILURE before clearing the bit and leaves backing live.",
+    "Successful free clears the original bit; following allocation selects the original first-free index again.",
+    "Retained frame associations see new zero backing without explicit remap; redirected aliases still name their distinct live backing."
+  ],
+  "budget": {
+    "original_bitmap_scan": "Unchanged O(P) worst-case; no substitute allocator introduced.",
+    "native_lifecycle": "O(F+A), fixed frame bound64; read hot path unchanged.",
+    "storage": "Resource handles and frame associations only, as prior budget. No additional persistent state in this integration.",
+    "interpretation": "Native operation counts identical to prior standalone lifecycle witness; timing includes original bitmap work and diagnostic checks. Separate runs, not randomized A/B; no performance delta claim."
+  },
+  "limits": [
+    "Full original manager, nt_mem dispatch, product build and real guests remain untested for this candidate.",
+    "Partial native-map failure after mutation is not covered by pre-mutation failure injection.",
+    "No concurrency guarantee from this fixture.",
+    "Production mirror approval still required before applying new or expanded points."
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0
+}

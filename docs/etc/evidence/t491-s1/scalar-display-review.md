@@ -553,3 +553,8 @@ The [isolated candidate receipt](ems-lifecycle-candidate.json) and [source/resul
 ## EMS concurrency admission boundary
 
 The [source trace](ems-concurrency-boundary.json) rejects global serialization inferred from synchronous BOP dispatch. Original FDC worker and exported VDD DMA paths can reach physical memory; timer blocking is not a lock, and context binding does not serialize a whole worker. This is inherited topology, not an observed adaptation bug. No global lock, read-path bookkeeping or recovery state is introduced. Candidate admission now requires distinguishing added alias-recreation exposure under normal guest lifecycle from the existing unmap/remap window and invalid freed-page access; the diagnostic lifecycle pass is not a production concurrency proof.
+
+
+## Original EMS allocation bodies with native backing candidate
+
+The [integration receipt](ems-original-lifecycle.json) and [source archive](ems-original-lifecycle.zip) preserve the two original allocation/free function bodies byte-for-byte, using diagnostic dispatch into real native mappings. Five runs pass32 lifecycle cycles, one pre-mutation commit failure and32 pre-mutation decommit failures each. Median5.6879ms includes checks, not a speedup result. Original bitmap ordering and failure behavior are preserved, including the set bit after failed commit. No rollback state or production patch was added. Full manager/nt_mem/product integration, partial-mapping failure and concurrency remain separate gates.
