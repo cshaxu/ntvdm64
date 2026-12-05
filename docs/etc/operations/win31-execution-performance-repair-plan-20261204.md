@@ -59,11 +59,13 @@ Current original-first conditional-candidate decisions: [explicit dispositions a
 | A-02 | 原生映射已提交 f3528eab3；不新增软件页索引 | 删除 alias 链表及逐访存扫描，宿主共享视图承担映射；原版 map_page/activate_altreg_set 已去除同页重复映射，不在适配层复制缓存。局部查询改善、映射切换和固定页池提交代价均已记录；真实查询/有效切换比例与端到端收益待量化。 |
 | A-03 | 需生产镜像逐点审批 | 普通 RAM 标量范围解析；先准备 phyR/write_word 等真实 patch、跨页/A20/MMIO/故障顺序测试，不跨回调留指针。 |
 | A-04 | 诊断候选已验证局部收益；生产暂缓 | acquire汇编、争用合同和独立包均有证据；Win31改善不一致、Win95结果混合，事件状态准入和镜像审批未完成。候选已停测并清理旧二进制，不能阻塞已验证适配层修复。 |
-| A-05 | 本批不实施整次应用跳过 | Q 未证明，尺寸相同不代表回调恢复等副作用等价；不建缓存。resizeWindow 重复尺寸请求另列条件机会，真实发生次数和副作用尚未验证，未修改生产。 |
+| A-05 | 整次应用跳过不实施；独立前端重复校验修复已提交 | Q 未证明，尺寸相同不代表回调恢复等副作用等价；不建缓存。resizeWindow 重复尺寸请求另列条件机会，尚未修改该路径。已提交前端 palette 校验替代一次 decoded-pixel 扫描的独立适配修复；640×480每帧减少306944检查，完整绘制收益仍待验收。 |
 | A-06 | 整体 deadline 改写不实施；消费者特定候选另行准入 | 完成 D-03 消费者合同及 S-06 的不改变既有停启语义审查后，才申请 deadline 相位改动；已拒绝的心跳 H1–H4 不是前置依赖；明确合并、暂停/恢复、溢出及设备时序，不能拿回放当 UI 提速。 |
 | V-01 | 六修复双包 Full35/35 已通过；完整绘制计时未完成 | 已有逐项提交和重复局部/客体数据；当前冻结包单次 Full35/35 通过，双包26个镜像哈希保持不变。稳定操作、菜单及内容与EndPaint关联的完整绘制终点仍开放，帧消费确认不能替代；未获批镜像点不进入发布。 |
 
-## First implementation batches and commit order
+## Historical first implementation batches and commit order
+
+以下保留初始实施顺序，不是当前待执行清单。已完成项及替代设计以本文准入表、CURRENT 和提交证据为准；特别是旧 alias 列表／软件页索引预算不得用于当前 native EMS。当前 S-03/A-02 的按页 backing 候选以[原版函数集成](../evidence/t491-s1/ems-original-lifecycle.json)、[资源预算](../evidence/t491-s1/ems-alias-bound.json)和[并发边界](../evidence/t491-s1/ems-concurrency-boundary.json)为准，尚未进入生产。
 
 1. **状态合同：owner 与映射。** 扩展 [thread_start_session_fixture.c](../../../test/adapter-mvdm-host-out/thread_start_session_fixture.c)：创建 suspended 子线程→父解绑→dispose→恢复；在 bind 检查与计数之间插入仅测试屏障；创建失败必须归还持有；退出 helper 不得被关闭准入自锁。该组合测试覆盖 F/B/A，不把 F 依赖塞入 B 单元。扩展 [physical_mapping_test.c](../../../test/compat/physical_mapping_test.c) 的纯 B 测试，剥离/外置其外层 session 组装依赖：初始化每个分配失败、alias-only、同范围更新、重叠撤销、一次翻译、源 remap、不同 owner、地址重用、重复 release+cleanup、LastError/errno。测试只固定合法合同，不把旧缺陷作为期望。先提交合同；证明缺陷的负例与对应修复同批转绿，不以失败 gate 宣告完成。
 2. **剩余状态合同。** 扩展 [ccpu_event_consumers.c](../../../test/mvdm-host/ccpu_event_consumers.c) 的确定性交错；扩展 [softpc_event_thread_shutdown_fixture.c](../../../test/compat/softpc_event_thread_shutdown_fixture.c) 的 retained-handle/尾部退出合同，以及 [softpc_delay_heartbeat_fixture.c](../../../test/mvdm-host/softpc_delay_heartbeat_fixture.c) 的暂停/恢复输入。显示外部 fixture 放 test/mvdm-host，覆盖实际生产分支，禁止复制原函数维护第二套实现。需要 hook 时用独立诊断副本并清理。仅模型测试不得冒充生产并发验证。
@@ -79,7 +81,7 @@ Current original-first conditional-candidate decisions: [explicit dispositions a
 - S 类：记录权威字段/状态、管理同步与分配/释放次数、bytes/owner、失败/停止耗时；不要求伪造稳态提速。没有缺陷则以合同收口，不强加状态。
 - D-01：owner 搜索 O(R)→O(1)，当前 R=1；每 resolve 目标减少1个节点，x86 私有引用约4 B，实际净空间按删除字段核算；公共 API 次数不变。
 - A-01：普通 resolve 页槽查询1→0；控制路径仍 O(K) 并增加计数维护；额外约4 B/owner。空 alias 快路已经存在。
-- A-02：查询 O(A+R)→O(1)，控制路径初版 O(KA)，64 MiB 例额外64–192 KiB；当前真实目标负载收益预算0，不能隐藏启动/切换成本。
+- A-02：已提交 native EMS 移除软件 alias 查询，普通解析 O(1)，页框切换为一次 unmap 加一次 map；不再使用初版软件页索引的64–192 KiB预算。当前按页 backing 候选保持读取路径不变，生命周期 O(F+A)，F≤64；x86 资源元数据预算4P+128字节（P=256时1152字节，未计结构对齐和内核资源），释放空闲 backing 的潜在节约为(P-L)×16 KiB。额外 section/view 调用是明确代价，尚无端到端提速结论。
 - A-03：合格 word RMW 解析4→2，1000万次目标4000万→2000万；O(B)不变、空间O(1)。与 D-01/A-01 同一成本池，不能重复加收益。
 - A-04：空取 E 次 RMW→E 次 acquire 读，H 次命中另加读；S-04 可能增加的每指令读必须计入。O(E+H)、O(1)。
 - A-05：应用 M→M-Q；Q 未知时不虚填；固定字段比较 O(F)/O(F)，像素/复制减少另测。

@@ -558,3 +558,8 @@ The [source trace](ems-concurrency-boundary.json) rejects global serialization i
 ## Original EMS allocation bodies with native backing candidate
 
 The [integration receipt](ems-original-lifecycle.json) and [source archive](ems-original-lifecycle.zip) preserve the two original allocation/free function bodies byte-for-byte, using diagnostic dispatch into real native mappings. Five runs pass32 lifecycle cycles, one pre-mutation commit failure and32 pre-mutation decommit failures each. Median5.6879ms includes checks, not a speedup result. Original bitmap ordering and failure behavior are preserved, including the set bit after failed commit. No rollback state or production patch was added. Full manager/nt_mem/product integration, partial-mapping failure and concurrency remain separate gates.
+
+
+## Win31 fixed-input complete-paint comparison
+
+[Five alternating pairs](display-win31-fixed-cursor.json) and [raw evidence](display-win31-fixed-cursor.zip) all match the original exact full-content hashes after explicit guest cursor320,240 setup. This series uses frozen historical diagnostic packages, not latest-base acceptance. Median milliseconds: open319.8508→333.5322; menu268.5068→338.2386 (all five pairs slower); menu cancel287.7585→383.2752; close386.296→420.3718. Startup7374.2647→12891.7471 has large variation in both arms. No end-to-end gain is established. Observer pixel-hash work is60,825,600→54,681,600 iterations and163.5589→155.1247ms across five runs per arm; this is observer work, not product computations. Keep local decoder savings separately evidenced and investigate the repeatable menu signal. Prior uncontrolled failure remains retained and is not pooled or replaced.
