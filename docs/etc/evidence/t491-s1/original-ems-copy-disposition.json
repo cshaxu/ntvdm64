@@ -1,0 +1,22 @@
+{
+  "exit": 0,
+  "stdout": "SPEC_CASE ordinary_overlap=pass same_logical_page_overlap=pass bytes=8192\nCOPY seven_paths=pass cross_window=pass hidden_alias_native_mismatches=267 hidden_alias_current_chunk_algorithm_mismatches=1 (characterization_not_acceptance)\nNT_EMM bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=1 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.483400 PASS\nSPEC_CASE ordinary_overlap=pass same_logical_page_overlap=pass bytes=8192\nCOPY seven_paths=pass cross_window=pass hidden_alias_native_mismatches=267 hidden_alias_current_chunk_algorithm_mismatches=1 (characterization_not_acceptance)\nNT_EMM bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=2 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.321200 PASS\n",
+  "specification_transcription": "https://github.com/OpenRakis/Spice86/wiki/LIM-4.0-Specs-%28EMS%29",
+  "sections": [
+    "Function24 Move Memory Region, purpose and source_memory_type; statuses92h/94h",
+    "Function24 Exchange Memory Region, dest_memory_type and status97h"
+  ],
+  "decision": "Retain original native copy mechanism; do not add general hidden-alias snapshot semantics absent a demonstrated in-contract requirement. Preserve counterexample.",
+  "limits": [
+    "Transcription of original specification, not a scanned original.",
+    "No blanket undefined-behavior conclusion for every low conventional alias.",
+    "Same-page overlap tests do not prove multi-page guest service or status-code behavior."
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "hashes": {
+    "copy-contract.c": "84028c20ec9e93ac907c7077249b66348eaab8ce08c240395efa11ca2cc784b6",
+    "build-copy-contract.cmd": "5f30a8091787c9af8de283e451f0901cd2f17b42caf09c63a14eb1be13068be0",
+    "copy-contract-x86.exe": "aaaa1428815ee9fde1fcfd66728f7818d849ca13ab0b4769959523a85279de8c"
+  }
+}
