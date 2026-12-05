@@ -1319,10 +1319,9 @@ c_GetPhyAdd IFN1(PHY_ADDR, addr)
 
 	/* MVDM-HOST-DIV-036/097: resolve original host remaps and EMS aliases. */
 	uint32_t translated_address;
-	mvdm_softpc_physical_mapping_translate(addr, &translated_address);
-	addr = (PHY_ADDR)translated_address;
-	if (mvdm_softpc_physical_mapping_resolve(addr, &retVal))
+	if (mvdm_softpc_physical_mapping_query(addr, &translated_address, &retVal))
 		return(retVal);
+	addr = (PHY_ADDR)translated_address;
 #line 1313
 #ifdef BACK_M
 #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.

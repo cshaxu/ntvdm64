@@ -62,3 +62,7 @@ ntvdm_source_projection(heartbeat-stop.inc
 fixture(heartbeat-stop-interleaving CL test/mvdm-host/heartbeat_stop_interleaving.c)
 target_include_directories(heartbeat-stop-interleaving_objects PRIVATE "${CMAKE_BINARY_DIR}")
 add_dependencies(thread-lifecycle heartbeat-stop-interleaving)
+
+fixture(physical-mapping-query CL src/compat/host_context.c
+  src/compat/physical_mapping.c test/compat/physical_mapping_query_test.c)
+add_dependencies(thread-lifecycle physical-mapping-query)

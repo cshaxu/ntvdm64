@@ -15,10 +15,10 @@
 | Objective | Establish owner/mapping lifecycle contracts and implement evidenced zero-mirror minimum repairs before decoupling and algorithm changes. |
 | Non-goals | No O:/WINNT changes, shared build/publication, speculative lifecycle framework, guest patching or unapproved production mirror increments. |
 | Reference Baseline | main fd2a5fb84c89b0e57193278d37f987cc0ef70e56; independent t491-win31-performance checkout. Main T490 continues separately. |
-| Files And ABI Surface | compat host_context/thread_start/physical_mapping/publication, product session, bounded fixtures and their build selection; public mapping ABI preserved. |
+| Files And ABI Surface | compat host_context/thread_start/physical_mapping/publication, product session, bounded fixtures and their build selection; existing public mapping ABI preserved; additive synchronous query and reduced existing c_GetPhyAdd bridge admitted under owner direction to reduce mirror diff. |
 | Applicable Rules | ARCHITECTURE, CODING, EXECUTION, DOCUMENT and owner overrides in the implementation admission plan. |
 | Verification | Deterministic suspended-create/retirement and mapping lifetime contracts; focused x86 CCPU40-compatible fixtures; independent outputs; library boundary and documentation checks. |
-| Expected Markers | Contract assertions, input hashes, actual measured duration, operation/space accounting, zero production mirror delta. |
+| Expected Markers | Contract assertions, input hashes, actual measured duration, operation/space accounting, zero new production mirror points; any existing-point reduction is recorded against the registered original. |
 | Asset Needs | Existing local MSVC tools and repository sources; independent package only if real guest validation is needed. |
 | Reporting Requirements | Per-change correctness, complexity, space, absolute operations, measured time and limitations; no minimum speedup requirement. |
 | Stop Conditions | New/expanded production mirror point requires specific patch approval; diagnostic hooks approved with cleanup. |
@@ -51,6 +51,8 @@ Verification: [thread admission review](../etc/evidence/t491-s1/thread-admission
 Verification: [quick-mode interval](../etc/evidence/t491-s1/quick-arm-interleaving.md): source replay confirms a pending event can coexist with a re-armed quick hint; the source-order gap also exists in the registered XP original. Actual guest delay and candidate cost remain unproven; no mirror change applied.
 
 Diagnostic: [empty-event read candidate](../etc/evidence/t491-s1/event-empty-read.md) reduces uncontended empty atomic takes to reads; five paired benchmarks and twelve component fixture runs pass. Independent package link and five Win31 pairs pass; four valid Win95 pairs show mixed operation times, with one additional baseline exit timeout retained. Production mirror approval and event-state admission remain pending.
+
+Verification: [combined mapping query](../etc/evidence/t491-s1/combined-query.md) has a model and lifetime contracts, local paired timing and x64/x86 product build; guest validation remains open. Existing mirror bridge shrinks one line.
 
 ## Progress
 

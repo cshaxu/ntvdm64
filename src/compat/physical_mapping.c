@@ -167,10 +167,9 @@ int32_t VdmUnmapDosMemory(uint32_t dos_intel_page, uint32_t page_count)
     return (int32_t)0xc0000225u; /* STATUS_NOT_FOUND */
 }
 
-int mvdm_softpc_physical_mapping_translate(uint32_t intel_address,
+static int translate_for_owner(compat_host_context *owner, uint32_t intel_address,
     uint32_t *translated_address_out)
 {
-    compat_host_context *owner;
     physical_alias_record *record;
 
     if (translated_address_out != NULL) *translated_address_out = intel_address;
@@ -179,7 +178,6 @@ int mvdm_softpc_physical_mapping_translate(uint32_t intel_address,
      * lookup still uses every original owner/session/range check below. */
     if (aliases == NULL || translated_address_out == NULL)
         return 0;
-    owner = compat_host_context_current();
     if (!compat_host_context_valid(owner))
         return 0;
     for (record = aliases; record != NULL; record = record->next) {
@@ -195,10 +193,10 @@ int mvdm_softpc_physical_mapping_translate(uint32_t intel_address,
     return 0;
 }
 
-int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,
+static int resolve_for_owner(compat_host_context *owner, uint32_t intel_address,
     uint8_t **host_byte_out)
 {
-    physical_mapping_record *record = owner_mapping(compat_host_context_current());
+    physical_mapping_record *record = owner_mapping(owner);
     uint32_t host;
     if (host_byte_out != NULL) *host_byte_out = NULL;
     if (record == NULL || host_byte_out == NULL || record->remapped_count == 0 ||
@@ -208,6 +206,32 @@ int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,
     *host_byte_out = (uint8_t *)((uintptr_t)host + (intel_address & 4095u));
 
     return 1;
+}
+
+int mvdm_softpc_physical_mapping_translate(uint32_t intel_address,
+    uint32_t *translated_address_out)
+{
+    if (translated_address_out != NULL) *translated_address_out = intel_address;
+    if (aliases == NULL || translated_address_out == NULL) return 0;
+    return translate_for_owner(compat_host_context_current(), intel_address,
+        translated_address_out);
+}
+
+int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,
+    uint8_t **host_byte_out)
+{
+    return resolve_for_owner(compat_host_context_current(), intel_address,
+        host_byte_out);
+}
+
+int mvdm_softpc_physical_mapping_query(uint32_t intel_address,
+    uint32_t *translated_address_out, uint8_t **host_byte_out)
+{
+    compat_host_context *owner = compat_host_context_current();
+    uint32_t translated;
+    translate_for_owner(owner, intel_address, &translated);
+    if (translated_address_out != NULL) *translated_address_out = translated;
+    return resolve_for_owner(owner, translated, host_byte_out);
 }
 
 int mvdm_softpc_physical_mapping_span_is_aliased(uint32_t intel_address,
