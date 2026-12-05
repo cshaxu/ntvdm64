@@ -1,0 +1,353 @@
+{
+  "old_base": "fd2a5fb84c89b0e57193278d37f987cc0ef70e56",
+  "old_tip": "16e1df85385a65eac728d1c80fc4ea7a3874f786",
+  "new_base": "2b178e5fe0bbd0a310cbcaf5700a492c4e471897",
+  "rebased_tip": "dd7678b9dbaac30e76df26906a8abf1d4c3b0d3d",
+  "replayed_commits": 83,
+  "t491_source_test_tool_files_compared": 33,
+  "t491_file_content_changes": [],
+  "conflict_policy": "Retain T491 active packet and preserved evidence paths; retain main T490 history/index and newer addon manifest. No production conflicts.",
+  "commit_mapping": [
+    {
+      "old": "7d9078549ffad8f16887dafc64b830d1e887b2a0",
+      "new": "ab2c88d4782658053dc5830ce4439038bf448e63"
+    },
+    {
+      "old": "ce8d508d2210b96b4e0f259959e669e799b3ce39",
+      "new": "c878826a5624483362a9408875cce5fb43cc765c"
+    },
+    {
+      "old": "22235eee1c3b1cc9a5e7b5f0513d471b5fbb4e6a",
+      "new": "2bbb4c23ee2ebfb3f9ee8261bdf74c20a8045f2c"
+    },
+    {
+      "old": "6c92af19b197a2b3bd0a6992b7a8ef0022b08136",
+      "new": "68e9daf7396d13221bc6acac9a5f5b6f2c054e9f"
+    },
+    {
+      "old": "161b7e9c7f0e1ecaec6ffdb3c9aacf2570a057df",
+      "new": "fe2a42ead2f8eaf80b7db2607e16e0014e3cbaf1"
+    },
+    {
+      "old": "1407b9b3932167f76b92bee7889f48c72d420dfb",
+      "new": "4c00c7e2e2f359a485be5278ec5c236c11136f21"
+    },
+    {
+      "old": "54565df9db055faecb459e8c18b2bb6152271946",
+      "new": "7e97893aa1ff29094bf0c2a8cc2a6c74878bd02b"
+    },
+    {
+      "old": "7de2fba674eb6486eed205e9bff8c9675a65623d",
+      "new": "57c2ad95cd27e8b336629dee8052506a1b076c53"
+    },
+    {
+      "old": "2a071116ffd5689756d7d2e3ef4ac135b81e55a8",
+      "new": "6956df7f76b1c81f2c5cfb334bfca36efaa2195f"
+    },
+    {
+      "old": "3c756d2a35e2cc6549e9c05adad17a2e457c125b",
+      "new": "7db644c68d9adde68290766be75b7fdd4a1307f6"
+    },
+    {
+      "old": "75b33d350f27fe24a5f04a2276c26739d9ceec04",
+      "new": "1661e106154505c4639df8171bf89e4b135f1703"
+    },
+    {
+      "old": "44506868bc9d57113af5d6ffe985e4db9fe21b07",
+      "new": "6b4223664f67c85ed44dd0f161403be7cb7c9132"
+    },
+    {
+      "old": "ae07e7f27b02a66c4ec63911d5c43902df62d0e6",
+      "new": "ee219bace917d8645e5a16d92dc86a51e138b7dc"
+    },
+    {
+      "old": "dead44eaee50e52b5ac4d55ee7e9b6a3532a7b3f",
+      "new": "b081506adfeff0a373691a38111be621439b7b89"
+    },
+    {
+      "old": "7efc150e540d9f19b877d0f2f489dec15cb6ab03",
+      "new": "d41cfbe533a5da025395ff95bafcacf4e31f95ca"
+    },
+    {
+      "old": "f6b0f4d5be59ccafe15e6f5e5c38e6f86c05eb54",
+      "new": "0918e0df8ac87cd3a50a0da88c9cec659097dd4e"
+    },
+    {
+      "old": "7d299507289c804d4598f463f90ac1b88fc167fc",
+      "new": "c8620e2e0d02cc9bb54b5f1da9b97ef1d2ad6fb2"
+    },
+    {
+      "old": "99dd273f5323353b02727b2f44f876249fdf07cc",
+      "new": "62ae972ceb513d8ed129f5a8997efbd24b88d2d2"
+    },
+    {
+      "old": "9c82862ab330fa4c46432d6c42944a7e54919136",
+      "new": "6e17b93bd4e1eb1482dac8c45db1e5cc52fa7212"
+    },
+    {
+      "old": "28b03e73a80e03fc85091f2e0e935e9a11b1de2a",
+      "new": "cf7e8d204f05b3b7b1f7720ac8841a9608c3cd27"
+    },
+    {
+      "old": "f3091e236572f29f38f442f4b58b944a917bccc5",
+      "new": "91d3c5f47efc1f7ee77be9d0d44af7524cbababe"
+    },
+    {
+      "old": "26dbe13a5c78ba0a702010bb9e9354ad653ebee4",
+      "new": "1977b2b5d2cc918653eb4e407024b16317ad3689"
+    },
+    {
+      "old": "62dc71cc631b946d43537406b68b5dc15ddd4b0d",
+      "new": "b70ffd81345e833728816871943ceedc1780fcb3"
+    },
+    {
+      "old": "307d52025abca6b09d9f794e514418b5092b5710",
+      "new": "251affc8b81637fae7714b16b260d2d9455adadc"
+    },
+    {
+      "old": "46234d09110ef4dda53d9576deefe96676b352c9",
+      "new": "cf6093b64d83428cd982e65eb841e53e2f4406c9"
+    },
+    {
+      "old": "e11718e04c96b80ce1c052eea09b2a419b35bee4",
+      "new": "9db9964b2d08d445e90e24bf899f720cb997736a"
+    },
+    {
+      "old": "f8eb2eb5b3c6e7b06c9fe3063d21bc3a96c40da0",
+      "new": "f38fc37ed9fedc6c112669b6a5d14e2e2f205f29"
+    },
+    {
+      "old": "067ec1693a065ab4aa47071c51a9875876671a10",
+      "new": "fc374a356dae618808f8dd09152104ef70d0523a"
+    },
+    {
+      "old": "809f70a3c038392c5f2470871e2a3f4457359431",
+      "new": "919b6a1fec0bbab48432f3e17b55bedd87518965"
+    },
+    {
+      "old": "a6bf30e5a5d463b565ea1e844a953526325664a1",
+      "new": "596b2fa23734743c7cc252ca7570ea2810ae9166"
+    },
+    {
+      "old": "d280fd46398639b4c74ba58efa7ae1fbb6cec6a0",
+      "new": "4403c12a0b72969d4240b3549e7d52b01df084fb"
+    },
+    {
+      "old": "eaa672c58e470903691b61077e74f6c298be29ed",
+      "new": "1a2680fba30fba98b8850f5a6b7b4a0cda180ee9"
+    },
+    {
+      "old": "166216dd4a8fde7922c4d9969b02759316390ba7",
+      "new": "fe7d41df86fcfd3451f28f90fdd673594c4be51e"
+    },
+    {
+      "old": "cdd610aa1d9060ef12ffac7f3ca7efee2dcafeb7",
+      "new": "799522939d8741eb08602ec96bcff2174da47e64"
+    },
+    {
+      "old": "3f44a4f24ec5943f49977ad6e301c0c364d539af",
+      "new": "1bf22001af78fe790d42343bbfb680c5a17f68c1"
+    },
+    {
+      "old": "1161635a18dae33cc70b0cc7532b9d625e7724fe",
+      "new": "b7d58a01692135a2590c3a601d2bb035aa026fdf"
+    },
+    {
+      "old": "66786ba42f788d7ae7a1ecfa24e5e65f9dd48cc9",
+      "new": "4f16f0eedd16e748af98525f11bd06ed8b57276c"
+    },
+    {
+      "old": "3fed22184e01b5bbf2cdb5f26a53f6a613c2057b",
+      "new": "cc1aea8f7d10838c4a3c554436afddef9112d601"
+    },
+    {
+      "old": "4ab310ad1327ab1c84b12aac42ea00b2d9e397d8",
+      "new": "af93a30b6865b8b7eb4a585632b18cc5e2041473"
+    },
+    {
+      "old": "d2b7a39baab021c0e94cb7746e173c0efda51658",
+      "new": "430af3aa7aa269c4231787b1b91d638873562f19"
+    },
+    {
+      "old": "e2bf0994693cbfd3ca6334f3c77f0fc54f197e63",
+      "new": "994a8177243cd3b8fc065053d1468fc99c2accc6"
+    },
+    {
+      "old": "a15db8b533e17e87b1618416046c2655a1841ac1",
+      "new": "0a209e4df8780c546d8f897f2e80cf10347d6c97"
+    },
+    {
+      "old": "45df46fe0f9f749bd5bea4d21887cbc9dd874357",
+      "new": "1c48ba3aba30ccc8360089ff4d6facc6906f6f46"
+    },
+    {
+      "old": "e9910b3fbae904e7a4c029675f5d366aec9f49fd",
+      "new": "8f83649a655798531ed8562ad62d022e7b878c72"
+    },
+    {
+      "old": "ad23d9777c1a0049a8087d7825e8a5c6ebe73cd7",
+      "new": "d711a6227a6ee0148adafb7fcf081dd132df0989"
+    },
+    {
+      "old": "9f96ad6cdc2d89deaf567135d0d89d5d32a855f5",
+      "new": "a98e4cdb8abff9c25547decd06a6c5523f523e71"
+    },
+    {
+      "old": "489e427fd14e12d3abd87b64ba21d1f8742d5fbf",
+      "new": "e44d10ce82d6293cbd4e53a9c2bc3fc473bf3316"
+    },
+    {
+      "old": "cdb526b101d7a84022ccae955ea0820f51d6a44d",
+      "new": "535b34d8917511a074f522628f4e22a1a01d635b"
+    },
+    {
+      "old": "fedf114a261a225472fcb46e457aea710c004840",
+      "new": "698c8c1e0df634928c55743073b38318045e2905"
+    },
+    {
+      "old": "ebc8c0e984f3450c60ed2094398aff169397c4c2",
+      "new": "48d8e088ac8501d104194b18ac52ee3398a99c00"
+    },
+    {
+      "old": "45fe67fffc86a3240e7c6c6032587059bc7cf53e",
+      "new": "0c99578a8579dd3000fa6b51c610102044da9b5e"
+    },
+    {
+      "old": "1acf7fcb786ff62014c47cbb02a3321cca6628dc",
+      "new": "66b912d93399a0fbe5a45d626065cde5cad68228"
+    },
+    {
+      "old": "6d3c3a3f4565f67f5c7a4981f4a6e3468fbf5254",
+      "new": "5462c0e5b10552ca26cf7b5151f059126cd3fc0b"
+    },
+    {
+      "old": "5c61707142b46c32686a751b8977dd1cd39e09b8",
+      "new": "9e441bdf260620205371319c507fdb3e4df32660"
+    },
+    {
+      "old": "2d1cd9aa6c1b64db4c79e2257aae7d19404f768e",
+      "new": "b53c27437bb4eef16f9054fc0faef135fe65ac21"
+    },
+    {
+      "old": "84e0d9cb1851d3f9f742212323a8d86ca63a29a9",
+      "new": "573f99d9f6f6697cc1c7fa2f3b24be662d824c37"
+    },
+    {
+      "old": "fb7db80f41abf2ec617b49501a25c9d3dc4dc2c2",
+      "new": "c7157aff4c72f4d13ada55faececeb8c7613c26a"
+    },
+    {
+      "old": "7ba1e5ec67381a8bef9aede7429e3a5c85cb531b",
+      "new": "95728317af68b0112a281143f6f8eb195fd39d63"
+    },
+    {
+      "old": "2d4c528a5b756dd8b1ea69884f26023e9b26b7a2",
+      "new": "5371b365b97b22c54dbc98eb0c916e47b93931e5"
+    },
+    {
+      "old": "bc53ff9819b23b8b912e63281020ebcc033f6633",
+      "new": "b71f4cffcdf0dd3664fc9462948140476373c605"
+    },
+    {
+      "old": "b4640240c3840939d81a08a2bfc6c596c36bcf1f",
+      "new": "a49d77ae80f590b7972c0a730bd2017d5bf96eb3"
+    },
+    {
+      "old": "6d2ee62899dcccfc8ae7c1d930cd7f0631f8837d",
+      "new": "14599a67d6123a32b6db172dc9690b6c8537fd22"
+    },
+    {
+      "old": "f0aeb344d3cc663c2d46df5dd4f5492966437a6f",
+      "new": "c552e525af18181f3835e8b0c1a6452f84802a2b"
+    },
+    {
+      "old": "91f499314d7d5ad2989d74093dfa027efc49956b",
+      "new": "eab6f37960c3b3e059b4e30bfc7cd7064ab1b4d6"
+    },
+    {
+      "old": "b1540a33bccbce0ed269b3a529d88542a4f0ca44",
+      "new": "3114f4af434276ae4a4f9ff81e0c6b6a75015c64"
+    },
+    {
+      "old": "01e4be094404a163e5bc3b714850b580f223819b",
+      "new": "3e513116a32ae9e99e0d7b8572edf70901ac3b8f"
+    },
+    {
+      "old": "3776a0c894475f1e250d2c9968162456c026424e",
+      "new": "b2439d0a9c95500fb4f9afab56275327a4e01fae"
+    },
+    {
+      "old": "14432e48b8556644a1747683a66ef12ad14b3d86",
+      "new": "464298597b55703efaa20855d961c6872a91cdf6"
+    },
+    {
+      "old": "17b9c50fa4e5ef7577e986b37080496a48cd0a31",
+      "new": "3f510c29a08ecdcf229a047d06eeb9bd70f95b77"
+    },
+    {
+      "old": "0332a411ea7dfce8235674ae886e046cab9cbc18",
+      "new": "222703521e562f390f9248eaea4044abec65fca8"
+    },
+    {
+      "old": "3cf6df9cad1c1f3e1a8d698e7f2c066696d21cd6",
+      "new": "98c4a2dea671fa6995e7691e461912291da27032"
+    },
+    {
+      "old": "0b554eb934d1d637aa1ab7597550822eb6ad0251",
+      "new": "e31b1410f3da08e491065ea9a9453787e4245dee"
+    },
+    {
+      "old": "d5d3fdea5032ac27f552e57dbb77af56dbeb1aae",
+      "new": "5907ef290ad728866613761efbe9e3b80c9eb7b9"
+    },
+    {
+      "old": "3e5914969939d753202a98826ffc58b4c66e22ce",
+      "new": "4ff91878c3cafcd89eb62cf3487c8762ce8f6528"
+    },
+    {
+      "old": "34df0cc180427e3885c4eb5aab57c8a16dce7389",
+      "new": "44c38d51e969b5874b59531f402970f92b9f16d3"
+    },
+    {
+      "old": "095c2c5c8c388793e93c03c4adf57c551f479152",
+      "new": "d97604cef43abc16d21bdf9eef4f160dd921559e"
+    },
+    {
+      "old": "7bd85ee4db9265eac91bf4ec08c3c65eb6850a91",
+      "new": "74a1c4080d0f095ff84700e5736d1007f9eee548"
+    },
+    {
+      "old": "8b7a30bc1ce477b420d1d6a616678acf483e941f",
+      "new": "372df7ae4e7fa7d8c796b8ae1ea3829544576baf"
+    },
+    {
+      "old": "bfb7f737f454aa87f1299955e56844d70b27bf2b",
+      "new": "ade355b9d4a59fd1efd9728e3eea8ce9a7d6f62a"
+    },
+    {
+      "old": "f3528eab301ecfd392a6990d6abe0cfa9fd284f5",
+      "new": "c07ba324efd131e4e7b251092b3241663c2d8caf"
+    },
+    {
+      "old": "9c6fb011bb02de8223b4b1c3f9d3427b2886dc55",
+      "new": "830a7a2cd9618d66aeb2db86c8b3adcf932e91f5"
+    },
+    {
+      "old": "b41964488e859e477d2ae34b0f0f70a0fec16435",
+      "new": "a5e6510baba9706d73c5e5dd8268fd6c3591df7c"
+    },
+    {
+      "old": "16e1df85385a65eac728d1c80fc4ea7a3874f786",
+      "new": "dd7678b9dbaac30e76df26906a8abf1d4c3b0d3d"
+    }
+  ],
+  "validation_scope": "Rebase integrity, not product/runtime acceptance. Existing Full uses frozen pre-rebase package.",
+  "concurrent_full": {
+    "terminal_exit": 1,
+    "passed_gates": 16,
+    "recorded_gates": 17,
+    "last_gate": "console-font-restore",
+    "failure": "Presentation fixture build failed",
+    "interpretation": "Presentation fixture build failed; failure retained. Runtime package was frozen but live fixture/tool sources changed during rebase. Neither new-base acceptance nor product regression is established by this run."
+  }
+}

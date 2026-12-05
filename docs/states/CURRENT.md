@@ -8,17 +8,19 @@ Owner objective reset: re-audit all16 T491 checklist items and already committed
 
 Original-first EMS review: selected CCPU per-page commit/decommit is not equivalent to the adopted MONITOR-style whole-pool commitment; the external-backing boundary prevents blindly restoring those calls. This remains an S-03/A-02 design obligation. Removed two unused software-alias adapter interfaces (+2/-14, zero mirror delta); existing three mapping fixtures pass. See [source and cost review](../etc/evidence/t491-s1/scalar-display-review.md#original-first-re-audit-allocation-policy-remains-a-distinct-contract). Existing Full targets the earlier frozen image, not this later cleanup.
 
+Rebase receipt: [83 preserved commits and source comparison](../etc/evidence/t491-s1/rebase-main-2b178e5fe.json). All T491-modified source/test/tool files retain their pre-rebase bytes; main changes are inherited separately. Frozen-package Full and earlier timings are historical inputs, not acceptance of this new base. That Full terminated with a presentation-fixture build failure (console-font-restore); completed gates are preserved, and cause attribution remains open.
+
 ## Active Packet
 
 | Field | Record |
 | --- | --- |
-| Parallel Task Reservation | M0 T490; remains active in main, not closed by this worktree. |
+| Parallel Task Reservation | Main work is independently owned; this worktree does not change its task state or uncommitted files. |
 | Candidate Proposal | [Win3.1 performance](../proposals/proposal-win31-interactive-performance-root-cause-001.md) |
 | Identifier Mode | M0 T491 S1; Ordinary Mode. P1 in progress, not accepted. |
 | Admission And Approval | Owner admits the queued Win3.1 interactive performance package as T491 on 2026-12-04, based on latest main, and directs independent execution. |
 | Objective | Re-audit all 16 checklist items and committed repairs against original semantics, algorithms, structures and interfaces; simplify state/lifetimes, minimize host boundaries, then remove algorithmic waste and complete cumulative acceptance. |
 | Non-goals | No O:/WINNT changes, shared build/publication, speculative lifecycle framework, guest patching or unapproved production mirror increments. |
-| Reference Baseline | main fd2a5fb84c89b0e57193278d37f987cc0ef70e56; independent t491-win31-performance checkout. Main T490 continues separately. |
+| Reference Baseline | Rebased onto main 2b178e5fe0bbd0a310cbcaf5700a492c4e471897 (T490 S16); original experiment base fd2a5fb84 remains historical. Independent t491-win31-performance checkout; main uncommitted work is excluded. |
 | Files And ABI Surface | compat host_context/thread_start/physical_mapping/publication, product session, bounded fixtures and their build selection; existing public mapping ABI preserved; additive synchronous query and reduced existing c_GetPhyAdd bridge admitted under owner direction to reduce mirror diff. |
 | Applicable Rules | ARCHITECTURE, CODING, EXECUTION, DOCUMENT and owner overrides in the implementation admission plan. |
 | Verification | Deterministic suspended-create/retirement and mapping lifetime contracts; focused x86 CCPU40-compatible fixtures; independent outputs; library boundary and documentation checks. |
