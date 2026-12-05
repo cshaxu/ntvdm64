@@ -2,44 +2,12 @@
 
 ## Current Work
 
-**Active: M0 T490 S20 — Win95 shutdown to DOS and Windows re-entry.**
-Ordinary mode. Owner reopens T490 and admits the former queue-head scope as
-S20, without allocating another T. S19 remains closed. The retained
-[scope proposal](../proposals/proposal-win95-restart-msdos-investigation-001.md)
-is now this packet's scope reference, not a queued candidate.
-
-## Active Packet
-
-| Field | Current admission |
-| --- | --- |
-| Identifier Mode | Ordinary M0 T490 S20; P1 records the actual-install matrix; next delivery P2. |
-| Admission And Approval | Owner explicitly removes the queue head and admits it as S20 within reopened T490. |
-| Objective | Verify and, only where a real gap is proved, repair real localized Exit-to-DOS creation, interactive DOS return and intended Windows re-entry across all four launch profiles. |
-| Non-goals | No new T, original guest rebuilding/patching, synthetic successful shutdown, new command-line options or unrelated imports. |
-| Reference Baseline | main ea158ba8a; final S19 package72AE6E7F-EE5C-409A-A2CD-5CF842ADDDC5; Full35/35. |
-| Files And ABI Surface | Existing win95-setup WIN.CMD, COMPAT95/LFNCMP95, original shutdown/COMMAND and host/frontend lifecycle chain; existing integration runners. No production edit presumed. |
-| Applicable Rules | Original guest immutability, current architecture, minimal evidence-backed mirror changes, isolated package identity, direct tools/addon publication boundaries. |
-| Verification | DOSONLY0/1 crossed with NTVDM64.386 off/on; keep INSIGNIA and required LFN providers installed. Use actual Explorer shutdown third option, real commands, Windows re-entry and normal-shutdown control. |
-| Expected Markers | Actual localized PIF creation and identity; interactive DOS prompt/version/file operation; fresh Windows desktop after re-entry; exact process ownership and cleanup; frontend destination recorded. |
-| Asset Needs | Current published package and retained fresh S19 installation copied into owned runtimes; original guest media unchanged. |
-| Reporting Requirements | Four-row matrix, exact package/driver settings, screenshots and command evidence, distinction between DOS return/restart/process exit, real gap attribution and mirror delta for any repair. |
-| Stop Conditions | Missing environment prerequisite, shared-state mutation, guest changes or scope expansion requiring owner decision; preserve passed cases and failure evidence. |
-| Exit Criteria | All four rows and re-entry/control obligations have explicit results; any admitted repair verified and delivered, governance and applicable closure checks pass, commit/push and clean tree. Failures cannot be relabeled as passes. |
-| Original Owner Request | Remove the queue-head T candidate and admit it as S20 in this T. |
-| Similar-Issue Sweep | Localized/ASCII long-name PIF paths, mapped volumes, DOS input/output, CAF Console/window handoff, task/process retirement and existing exit1 boundary. |
-
-Prior evidence: S19 verified DOSONLY=1 with NTVDM64.386 on returned interactive
-DOS and created the localized PIF. That check used the prior package identity;
-it does not establish all four profiles or Windows re-entry. Reuse its valid
-findings and preserved installation; do not restart the earlier LFN investigation
-from assumptions now disproved. Begin with read-only profile/lifecycle tests.
-
-Actual owner installation matrix is now tested: four profiles return to the
-command prompt and execute commands; DOSONLY1 with either driver setting also
-re-enters Windows. Both DOSONLY0 rows exit255 on WIN re-entry. S20 is not closed.
-An Internat startup error occurred in the DOSONLY1/driver-off row. Startup
-configuration was restored by hash and all owned runtimes cleaned. No product
-or guest binary edits. [Actual-install evidence](../etc/evidence/t490-s20/actual-install-review.md).
+**No active M/T/S packet.** Task intermission. The owner closes T490 S20 and T490.
+DOSONLY=0 bare WIN re-entry remains an accepted boundary, not a passing test
+or a fixed defect. No further repair is requested for this case.
+See [final closure](../history/m0-t490-closure.md) and
+[S20 evidence](../etc/evidence/t490-s20/closure.md).
+The five queued candidates retain their order; none is admitted automatically.
 
 ## Current Technical Baseline
 
@@ -96,4 +64,4 @@ T490 S19 reuses the original DOS time provider and guest conversion service;
 the host export and coherent LFN pair are verified together. S18's direct
 tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
-The former queue head is admitted here as S20; the other five candidates retain their order.
+S20 and T490 are owner-closed; the other five candidates retain their order.

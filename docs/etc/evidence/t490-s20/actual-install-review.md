@@ -56,6 +56,9 @@ blindly rolled back. No original guest binary, authored addon, host source or
 published product changed. All four owned package stages/process scopes were
 cleaned. No Full rerun is needed for this evidence-only check.
 
-S20 remains active: investigate actual WIN resolution, host launch/re-entry
+Historical P1 next work was to investigate actual WIN resolution, host launch/re-entry
 and exit255 in DOSONLY0 before proposing the smallest repair. A successful
 return to DOS must not be substituted for successful Windows re-entry.
+
+
+Subsequent [S20 closure](closure.md) supersedes that next-work statement; original failures remain recorded.

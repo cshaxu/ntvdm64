@@ -98,3 +98,20 @@ continuation passes. The first Window-17 partial-input timeout is preserved.
 All26 publication hashes match and13 source-input hashes are unchanged.
 Native CMD mapped-CWD and original startup observations are retained in TODO,
 not claimed fixed. [P3 receipt](../etc/evidence/t490-s19/p3-result.json).
+
+
+## S20 final owner-directed closure
+
+All four actual-install profiles returned to interactive DOS. DOSONLY=1 bare
+WIN re-entry passed with either driver setting; DOSONLY=0 bare WIN exited255
+and remains an owner-accepted boundary, not a fixed defect. EXIT returned to
+Windows in the owner's DOSONLY=0/driver-on test and an isolated follow-up.
+The owner requests no change to original environment semantics or surrounding
+configuration and explicitly closes S20 and T490.
+
+[Final S20 evidence](../etc/evidence/t490-s20/closure.md) records the original
+source contract, runtime evidence, limits and cleanup. The
+[archived scope](m0-t490-s20-dos-restart-scope.md) is not pending work.
+P2 changes documentation only: unchanged product/guest, mirror delta0 points
+and0 lines, existing final S19 Full35/35 reused without rerunning.
+CURRENT returns to intermission; no next task is automatically admitted.

@@ -2,12 +2,10 @@
 
 ## Status and owner request
 
-The owner now admits this scope as S20 in reopened T490 and removes it from
-[Queue](../states/QUEUE.md), without allocating a new T. The sole active packet
-and execution obligations are in [Current](../states/CURRENT.md). This file
-remains its scope reference. The earlier investigation closed with evidence,
-not a repair; its implementation was transferred out of T485 on 2026-11-29.
-[Historical closure](../history/m0-t482-closure.md) remains unchanged.
+The owner closed S20 and T490 after accepting the remaining bare WIN boundary.
+This archived scope is not an active packet or a queued repair. The
+[closure evidence](../etc/evidence/t490-s20/closure.md) supersedes the original
+repair obligations below. Earlier investigation remains historical.
 
 S19 subsequently verified real localized PIF creation and interactive DOS
 return with DOSONLY=1 and NTVDM64.386 enabled. Its [receipt](../etc/evidence/t490-s19/return-dos-result.json)

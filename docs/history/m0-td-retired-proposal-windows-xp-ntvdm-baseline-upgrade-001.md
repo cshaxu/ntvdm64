@@ -56,7 +56,7 @@ rules apply unless the owner separately authorizes a specific change.
 
 On 2026-11-29 the owner removes both Win95 restart-to-DOS obligations from
 this package and places them at the end of [Queue](../states/QUEUE.md).
-The [restart proposal](../proposals/proposal-win95-restart-msdos-investigation-001.md)
+The [restart proposal](../history/m0-t490-s20-dos-restart-scope.md)
 retains real localized Exit-to-DOS PIF creation and the separate interactive
 DOS-return/re-entry transition, with prior evidence and constraints intact.
 Neither is a T485 or S20 exit criterion; neither is claimed repaired.

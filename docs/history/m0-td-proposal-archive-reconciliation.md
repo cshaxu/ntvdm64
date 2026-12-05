@@ -28,7 +28,7 @@ queue. This archive does not claim full runtime coverage of those families.
 - Queued: [proposal-win31-bidirectional-launch-routing-001.md](../proposals/proposal-win31-bidirectional-launch-routing-001.md).
 - Queued: [proposal-win31-host-window-presentation-001.md](../proposals/proposal-win31-host-window-presentation-001.md).
 - Queued: [proposal-win31-interactive-performance-root-cause-001.md](../proposals/proposal-win31-interactive-performance-root-cause-001.md).
-- Queued: [proposal-win95-restart-msdos-investigation-001.md](../proposals/proposal-win95-restart-msdos-investigation-001.md).
+- Queued: [proposal-win95-restart-msdos-investigation-001.md](../history/m0-t490-s20-dos-restart-scope.md).
 - Queued: [proposal-win95-setup-installation-001.md](../proposals/proposal-win95-setup-installation-001.md).
 
 ## Archived records

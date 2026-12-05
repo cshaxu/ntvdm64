@@ -3,7 +3,7 @@
 Owner disposition superseding earlier pending-scope notes: this investigation
 is closed. Owner update 2026-11-29 moves all unfinished capability/transition
 work out of T485 to the final [Queue](../../states/QUEUE.md) candidate, whose
-[proposal](../../proposals/proposal-win95-restart-msdos-investigation-001.md)
+[proposal](../../history/m0-t490-s20-dos-restart-scope.md)
 retains both obligations.
 See [closure](../../history/m0-t482-closure.md). Historical observations below
 remain unchanged; the feature is not claimed repaired.
