@@ -4,6 +4,8 @@
 
 **Active: M0 T491 S1**. P1 in progress. Win3.1/Win95 performance state and lifetime contracts in an isolated worktree.
 
+Current359f61867 adds native-low-address dispatch with zero mirror-point/line increase. Build/contracts and [four guest gates](../etc/evidence/t491-s1/address-class-guest-gates.json) pass; remaining31 Full gates and Win95 timing are pending. Win31 five pairs show slower startup/open and faster close; attribution remains open. Earlier Full receipts below apply to earlier packages.
+
 Owner objective: re-audit all16 items and committed repairs under the [original-first plan](../etc/operations/win31-execution-performance-repair-plan-20261204.md#owner-directed-objective-reset-original-first-restoration). Minimize host adaptation; tests do not justify changing working original code. Spool request withdrawn after direct-native-thread attribution; no production patch. Heartbeat H1-H4 remains rejected.
 
 EMS review: approved E1/E2 restores selected CCPU per-page commitment and release. Formal x64/x86 build and four mapping contracts pass; [formal Full35/35](../etc/evidence/t491-s1/ems-production-full.json) combines retained6 and remaining29 gates with13 matching components across both independent packages. [Formal guest reuse](../etc/evidence/t491-s1/ems-production-reuse.json) returns three zeroed16KiB pages. No new recovery state; composition owns fatal policy. Mirror census decreases1 point/5 lines; lifecycle mapping costs remain disclosed. [Approval](../etc/evidence/t491-s1/ems-lifecycle-production-approval.json) and [source/cost review](../etc/evidence/t491-s1/scalar-display-review.md) retain earlier version-scoped evidence. Overall T491 acceptance remains open.

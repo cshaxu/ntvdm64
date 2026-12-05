@@ -1,0 +1,264 @@
+{
+  "scope": "Two diagnostic runs; existing process queries reused, not replacements for frozen timing samples. CPU counts are cumulative quantized100ns values sampled on observer cadence; report brackets, not exact endpoint CPU cost.",
+  "rows": [
+    {
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-8597e1408b504b3e96a0aeab8802edb5",
+      "first_paint_ms": 2294.4302,
+      "desktop_ms": 7884.9838,
+      "processes": {
+        "5356": {
+          "name": "run16.exe",
+          "created_ms": 960.083,
+          "cpu_brackets": {
+            "first_paint": {
+              "before": {
+                "at_ms": 1700.4281999999998,
+                "kernel_ms": 0.0,
+                "user_ms": 0.0
+              },
+              "after": {
+                "at_ms": 2526.1035,
+                "kernel_ms": 0.0,
+                "user_ms": 0.0
+              }
+            },
+            "desktop": {
+              "before": {
+                "at_ms": 7409.3515,
+                "kernel_ms": 0.0,
+                "user_ms": 0.0
+              },
+              "after": {
+                "at_ms": 8143.009299999999,
+                "kernel_ms": 0.0,
+                "user_ms": 0.0
+              }
+            }
+          }
+        },
+        "29876": {
+          "name": "ntsrv.exe",
+          "created_ms": 1061.803,
+          "cpu_brackets": {
+            "first_paint": {
+              "before": {
+                "at_ms": 1700.4281999999998,
+                "kernel_ms": 0.0,
+                "user_ms": 31.25
+              },
+              "after": {
+                "at_ms": 2526.1035,
+                "kernel_ms": 0.0,
+                "user_ms": 31.25
+              }
+            },
+            "desktop": {
+              "before": {
+                "at_ms": 7409.3515,
+                "kernel_ms": 0.0,
+                "user_ms": 31.25
+              },
+              "after": {
+                "at_ms": 8143.009299999999,
+                "kernel_ms": 0.0,
+                "user_ms": 31.25
+              }
+            }
+          }
+        },
+        "21904": {
+          "name": "ntcon.exe",
+          "created_ms": 1212.588,
+          "cpu_brackets": {
+            "first_paint": {
+              "before": {
+                "at_ms": 1700.4281999999998,
+                "kernel_ms": 46.875,
+                "user_ms": 15.625
+              },
+              "after": {
+                "at_ms": 2526.1035,
+                "kernel_ms": 62.5,
+                "user_ms": 46.875
+              }
+            },
+            "desktop": {
+              "before": {
+                "at_ms": 7409.3515,
+                "kernel_ms": 687.5,
+                "user_ms": 359.375
+              },
+              "after": {
+                "at_ms": 8143.009299999999,
+                "kernel_ms": 687.5,
+                "user_ms": 359.375
+              }
+            }
+          }
+        },
+        "3912": {
+          "name": "ntvdm.exe",
+          "created_ms": 1455.1419999999998,
+          "cpu_brackets": {
+            "first_paint": {
+              "before": {
+                "at_ms": 1700.4281999999998,
+                "kernel_ms": 15.625,
+                "user_ms": 31.25
+              },
+              "after": {
+                "at_ms": 2526.1035,
+                "kernel_ms": 125.0,
+                "user_ms": 312.5
+              }
+            },
+            "desktop": {
+              "before": {
+                "at_ms": 7409.3515,
+                "kernel_ms": 1734.375,
+                "user_ms": 2140.625
+              },
+              "after": {
+                "at_ms": 8143.009299999999,
+                "kernel_ms": 1765.625,
+                "user_ms": 2812.5
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-9792d9a950854855be9208e9246aee55",
+      "first_paint_ms": 5818.1561,
+      "desktop_ms": 14239.44,
+      "processes": {
+        "26400": {
+          "name": "run16.exe",
+          "created_ms": 908.162,
+          "cpu_brackets": {
+            "first_paint": {
+              "before": {
+                "at_ms": 4700.9963,
+                "kernel_ms": 31.25,
+                "user_ms": 15.625
+              },
+              "after": {
+                "at_ms": 5827.9483,
+                "kernel_ms": 31.25,
+                "user_ms": 15.625
+              }
+            },
+            "desktop": {
+              "before": {
+                "at_ms": 13988.7075,
+                "kernel_ms": 31.25,
+                "user_ms": 15.625
+              },
+              "after": {
+                "at_ms": 14748.8563,
+                "kernel_ms": 31.25,
+                "user_ms": 15.625
+              }
+            }
+          }
+        },
+        "28380": {
+          "name": "ntsrv.exe",
+          "created_ms": 1038.103,
+          "cpu_brackets": {
+            "first_paint": {
+              "before": {
+                "at_ms": 4700.9963,
+                "kernel_ms": 15.625,
+                "user_ms": 15.625
+              },
+              "after": {
+                "at_ms": 5827.9483,
+                "kernel_ms": 15.625,
+                "user_ms": 15.625
+              }
+            },
+            "desktop": {
+              "before": {
+                "at_ms": 13988.7075,
+                "kernel_ms": 15.625,
+                "user_ms": 15.625
+              },
+              "after": {
+                "at_ms": 14748.8563,
+                "kernel_ms": 15.625,
+                "user_ms": 15.625
+              }
+            }
+          }
+        },
+        "17440": {
+          "name": "ntcon.exe",
+          "created_ms": 1198.064,
+          "cpu_brackets": {
+            "first_paint": {
+              "before": {
+                "at_ms": 4700.9963,
+                "kernel_ms": 15.625,
+                "user_ms": 46.875
+              },
+              "after": {
+                "at_ms": 5827.9483,
+                "kernel_ms": 15.625,
+                "user_ms": 46.875
+              }
+            },
+            "desktop": {
+              "before": {
+                "at_ms": 13988.7075,
+                "kernel_ms": 46.875,
+                "user_ms": 46.875
+              },
+              "after": {
+                "at_ms": 14748.8563,
+                "kernel_ms": 46.875,
+                "user_ms": 46.875
+              }
+            }
+          }
+        },
+        "6904": {
+          "name": "ntvdm.exe",
+          "created_ms": 1412.372,
+          "cpu_brackets": {
+            "first_paint": {
+              "before": {
+                "at_ms": 4700.9963,
+                "kernel_ms": 265.625,
+                "user_ms": 468.75
+              },
+              "after": {
+                "at_ms": 5827.9483,
+                "kernel_ms": 265.625,
+                "user_ms": 468.75
+              }
+            },
+            "desktop": {
+              "before": {
+                "at_ms": 13988.7075,
+                "kernel_ms": 718.75,
+                "user_ms": 1562.5
+              },
+              "after": {
+                "at_ms": 14748.8563,
+                "kernel_ms": 750.0,
+                "user_ms": 2312.5
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "interpretation": "Both NTVDM processes created about1.4s and frontends1.2s after observer launch. Candidate CPU totals are unchanged between observations at4.701s and5.828s before/at first paint; this interval does not show extra sustained computation. Waiting/descheduling is a hypothesis, not a located wait site. No arithmetic-cause, scheduler-cause or host-load attribution yet.",
+  "next": "Locate active thread/phase during the quiet interval using bounded diagnostics; retain original five-pair data. Win95 and remaining Full gates still pending.",
+  "archive_sha256": "f75b388e937eb95ea8fdb6b04c811bf6d221b0970d23079b6cf9e348695c6f89"
+}
