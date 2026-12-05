@@ -1,0 +1,38 @@
+{
+  "status": "prepared_not_executed",
+  "source_head": "3f702b414c904e2c59178468a90ddd201106489e",
+  "question": "Observe guest-visible EMS page reuse after unmap/free/reallocate/map; distinguish selected CCPU decommit/recommit from current committed shared pool.",
+  "probe": {
+    "guest_interface": "INT67 functions40h/41h/43h/44h/45h",
+    "trials": 3,
+    "bytes_written_per_trial": 16384,
+    "bytes_observed_per_trial": 16384,
+    "pattern": 90,
+    "output": "26-byte ER01 record; status, completed count and per-trial zero/pattern/other census",
+    "verdict": "Reports content only; neither zero nor retention is predeclared correct.",
+    "compiled_bytes": 291,
+    "assembly_exit": 0,
+    "runner_powershell_parse": "passed"
+  },
+  "contract_gap": "Selected original nt_emm host_free_page invokes VdmDeCommitVirtualMemory; next host_alloc_page invokes VdmCommitVirtualMemory. Current shared pool omits both. Mere guest success does not establish equivalence.",
+  "source_evidence": {
+    "src/mvdm-host/softpc.new/base/dos/emm_mngr.c": "d26e185386a1c23a17d611ba4b7e4ac005814cdb424743817e235d630cf5c8d6",
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": "6e7dc2c8899fed1279ba08b52751aaa4dcdadd4ca68ca73333c929574e690449",
+    "src/mvdm-host/softpc.new/host/src/nt_emm.c": "ee6295950d83e02609bdb8f39fdc35b8bb5369800f381716228f0c3ce9e75bd4",
+    "src/compat/physical_mapping.c": "b30e9537811f0bf9df6a532907a6132ce0870a9c77703298de1a0ce63934fdf3"
+  },
+  "spec_review": {
+    "url": "https://github.com/OpenRakis/Spice86/wiki/LIM-4.0-Specs-(EMS)",
+    "scope": "Rehosted original specification; searched allocation and initialization wording. No authoritative statement establishing zero-on-reallocation was located. Absence is not proof of equivalence."
+  },
+  "execution_constraint": "Wait for active Full session57600 before guest observation; do not overlap timing workloads. Fresh independent package identity, isolated cleanup and original guest media required.",
+  "production_change": 0,
+  "mirror_change": 0,
+  "runtime_gain_claim": 0,
+  "artifacts": {
+    "reuse.asm": "81c83cfed25bc4976fe3cdc0416349f504691930570a5a41389cbf4dd9879fe5",
+    "build.cmd": "b6deec8c32921fb6d9243f7ffd58708322511f2c9d3bf4a6773a502a580fd12e",
+    "observe-reuse.ps1": "61a4cfc9d9b69aef3e792008417b8aaf085f0add5c0b425af9c27c8fff6e1a23",
+    "REUSE.COM": "56c37741f4ef6787ee31f292d4c93ff7ba5b044fa7082ad90b33f44a382c4474"
+  }
+}
