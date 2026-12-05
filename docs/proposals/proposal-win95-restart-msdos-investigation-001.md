@@ -2,10 +2,18 @@
 
 ## Status and owner request
 
-The earlier investigation closed with evidence, not a repair. On 2026-11-29
-the owner removes its implementation from T485 and places this candidate
-at the end of [Queue](../states/QUEUE.md). It is not an active numeric task.
+The owner now admits this scope as S20 in reopened T490 and removes it from
+[Queue](../states/QUEUE.md), without allocating a new T. The sole active packet
+and execution obligations are in [Current](../states/CURRENT.md). This file
+remains its scope reference. The earlier investigation closed with evidence,
+not a repair; its implementation was transferred out of T485 on 2026-11-29.
 [Historical closure](../history/m0-t482-closure.md) remains unchanged.
+
+S19 subsequently verified real localized PIF creation and interactive DOS
+return with DOSONLY=1 and NTVDM64.386 enabled. Its [receipt](../etc/evidence/t490-s19/return-dos-result.json)
+does not prove the other three combinations or Windows re-entry. The old
+provider failures below are historical observations to reconcile with the
+current coherent LFN trio, not current failures to assume or recreate.
 
 ## Objective
 
@@ -43,7 +51,7 @@ This candidate inherits the unresolved work removed from T485. See
 Carry both obligations without dropping either:
 
 1. Trace and supply the filesystem capability required by the real Win95 Shell
-   to create/open its localized Exit-to-DOS PIF. Current guest volume reports
+   to create/open its localized Exit-to-DOS PIF. The earlier guest volume reported
    maximum component 12, flags 0; long paths fail before DEM CreateFileOem,
    short-name controls succeed. A host-precreated long-name PIF is insufficient.
 2. Trace and repair the downstream transition independently. A short-name test
