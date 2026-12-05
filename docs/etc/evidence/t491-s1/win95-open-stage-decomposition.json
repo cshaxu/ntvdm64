@@ -1,0 +1,243 @@
+{
+  "runs": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "open_visible_ms": 414.439,
+      "open_content_ms": 877.418,
+      "visible_marker_to_content_ms": 462.979
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "open_visible_ms": 621.2662,
+      "open_content_ms": 1255.2644,
+      "visible_marker_to_content_ms": 633.9982
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "open_visible_ms": 338.5509,
+      "open_content_ms": 771.7174,
+      "visible_marker_to_content_ms": 433.1665
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "open_visible_ms": 406.8732,
+      "open_content_ms": 657.0637,
+      "visible_marker_to_content_ms": 250.19050000000004
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "open_visible_ms": 476.7289,
+      "open_content_ms": null,
+      "visible_marker_to_content_ms": null
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "open_visible_ms": 470.2482,
+      "open_content_ms": 692.0631999999999,
+      "visible_marker_to_content_ms": 221.81499999999994
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "open_visible_ms": 367.4062,
+      "open_content_ms": 756.1084999999999,
+      "visible_marker_to_content_ms": 388.7022999999999
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "open_visible_ms": 476.38710000000003,
+      "open_content_ms": 704.0828,
+      "visible_marker_to_content_ms": 227.6957
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "open_visible_ms": 496.0462,
+      "open_content_ms": null,
+      "visible_marker_to_content_ms": null
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "open_visible_ms": 376.2526,
+      "open_content_ms": 955.1121999999999,
+      "visible_marker_to_content_ms": 578.8596
+    }
+  ],
+  "paired_content_available": [
+    1,
+    2,
+    4
+  ],
+  "paired_medians": {
+    "baseline": {
+      "open_visible_ms": 414.439,
+      "open_content_ms": 704.0828,
+      "visible_marker_to_content_ms": 250.19050000000004
+    },
+    "candidate": {
+      "open_visible_ms": 367.4062,
+      "open_content_ms": 771.7174,
+      "visible_marker_to_content_ms": 433.1665
+    }
+  },
+  "caution": "Same old instrumented samples, host-observed file-marker to EndPaint interval. Not proof that publication alone caused the difference; includes guest residual drawing, scheduling and observer work.",
+  "common_markers": {
+    "runs": [
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-dc04eb69ad24458586e3f93497878aeb",
+        "intervals": {
+          "launch_to_settled_shell_marker_ms": 21011.4377,
+          "open_visible_ms": 414.439,
+          "open_guest_invalid_regions_empty_ms": 416.7464,
+          "close_guest_window_gone_ms": 184.974
+        }
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-11ad5c7175214a8ab1bdcad8e829a51f",
+        "intervals": {
+          "launch_to_settled_shell_marker_ms": 23434.8859,
+          "open_visible_ms": 621.2662,
+          "open_guest_invalid_regions_empty_ms": 623.8896000000001,
+          "close_guest_window_gone_ms": 176.4808
+        }
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-b2fd542ed0a74c868945a8e7406427c7",
+        "intervals": {
+          "launch_to_settled_shell_marker_ms": 23640.0094,
+          "open_visible_ms": 338.5509,
+          "open_guest_invalid_regions_empty_ms": 340.93919999999997,
+          "close_guest_window_gone_ms": 174.2072
+        }
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-113362fa7d864772a2139abc72f8ab51",
+        "intervals": {
+          "launch_to_settled_shell_marker_ms": 23284.9562,
+          "open_visible_ms": 406.8732,
+          "open_guest_invalid_regions_empty_ms": 408.57009999999997,
+          "close_guest_window_gone_ms": 239.104
+        }
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-3f679e46c03b47c18921b652b9b25cde",
+        "intervals": {
+          "launch_to_settled_shell_marker_ms": 23204.0286,
+          "open_visible_ms": 476.7289,
+          "open_guest_invalid_regions_empty_ms": 479.1458,
+          "close_guest_window_gone_ms": 235.5131
+        }
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-c5aaa2cc96024390ac0ef82251491e6f",
+        "intervals": {
+          "launch_to_settled_shell_marker_ms": 23613.0044,
+          "open_visible_ms": 470.2482,
+          "open_guest_invalid_regions_empty_ms": 472.6448,
+          "close_guest_window_gone_ms": 237.87249999999997
+        }
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4",
+        "intervals": {
+          "launch_to_settled_shell_marker_ms": 23379.4977,
+          "open_visible_ms": 367.4062,
+          "open_guest_invalid_regions_empty_ms": 370.86980000000005,
+          "close_guest_window_gone_ms": 183.9159
+        }
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-413f583a45ad4c7396e4d06eb9f280ae",
+        "intervals": {
+          "launch_to_settled_shell_marker_ms": 23626.3049,
+          "open_visible_ms": 476.38710000000003,
+          "open_guest_invalid_regions_empty_ms": 477.8792,
+          "close_guest_window_gone_ms": 198.656
+        }
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-98008ae639d5429ca2e28d54630811e6",
+        "intervals": {
+          "launch_to_settled_shell_marker_ms": 20954.1737,
+          "open_visible_ms": 496.0462,
+          "open_guest_invalid_regions_empty_ms": 497.5345,
+          "close_guest_window_gone_ms": 230.8809
+        }
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-a5b2386442a944999127ba67e464dea2",
+        "intervals": {
+          "launch_to_settled_shell_marker_ms": 21811.4929,
+          "open_visible_ms": 376.2526,
+          "open_guest_invalid_regions_empty_ms": 426.7359,
+          "close_guest_window_gone_ms": 210.097
+        }
+      }
+    ],
+    "medians": {
+      "baseline": {
+        "launch_to_settled_shell_marker_ms": 23204.0286,
+        "open_visible_ms": 476.38710000000003,
+        "open_guest_invalid_regions_empty_ms": 477.8792,
+        "close_guest_window_gone_ms": 230.8809
+      },
+      "candidate": {
+        "launch_to_settled_shell_marker_ms": 23434.8859,
+        "open_visible_ms": 376.2526,
+        "open_guest_invalid_regions_empty_ms": 426.7359,
+        "close_guest_window_gone_ms": 183.9159
+      }
+    },
+    "scope": "Reanalysis of existing instrumented Win95 runs, common guest markers; not complete paint or new samples."
+  },
+  "raw_input_hashes": {
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-dc04eb69ad24458586e3f93497878aeb\\operation-times.txt": "e032467fd168b6fc64bceb28fb2aca58d48d6d2c6634de8b5d91ef50af7578f0",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-dc04eb69ad24458586e3f93497878aeb\\paint-analysis.json": "5183b775afa0d6a7afce3644a1a51d610fc772b8b13a5a0c04ff7bb6d0bf6392",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-11ad5c7175214a8ab1bdcad8e829a51f\\operation-times.txt": "920edc49173d0c156444fcb1f9005a44d4f6ee0152f6bda47a02a91dbd69781a",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-11ad5c7175214a8ab1bdcad8e829a51f\\paint-analysis.json": "f0dee2f5973db6efee0a062b8c0725f1c097088479a1e39a99da2bf2a8f2c94c",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-b2fd542ed0a74c868945a8e7406427c7\\operation-times.txt": "7876cbe769d88bc65a5af0fabe48a3fd6c0ed6e58bae9e62b62f4256ccc15cda",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-b2fd542ed0a74c868945a8e7406427c7\\paint-analysis.json": "ab3ac53c4ba7e386925b904d1a0a041e3c32650804197e0a9e3961916b0e91ed",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-113362fa7d864772a2139abc72f8ab51\\operation-times.txt": "0580ce23cc2862c76b35dd0fcdd4b660938516353a5fc644427173e208ecd11f",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-113362fa7d864772a2139abc72f8ab51\\paint-analysis.json": "413107a0081fdb0eab5429199868bcbe6edad8a6045411217e062d02fbd76a39",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-3f679e46c03b47c18921b652b9b25cde\\operation-times.txt": "922556479d80119cad8b35370214a3632c9de127afa59a927baab4fc3a45cdd4",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-3f679e46c03b47c18921b652b9b25cde\\paint-analysis.json": "7aed00eed5e871764a350330010e1a4ac09d25daa317d119e7a619ea0f84cba6",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-c5aaa2cc96024390ac0ef82251491e6f\\operation-times.txt": "e134367b7ee7bf7db1c9fcf21a9e8110fd58cfbec33d6bb88c02fceb535cb317",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-c5aaa2cc96024390ac0ef82251491e6f\\paint-analysis.json": "05bcfbaac5643fc6bb38fd75555954d7ebc3cd0231b73d668dd894b1cb3db1f7",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4\\operation-times.txt": "f167fe0849bb43da3a745c6e177aef7da568bfc8d703459aa42fea5613e86837",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4\\paint-analysis.json": "9ac2e9d2ec4a0e599ec0052b967c17850e045c7ad3c09b100af2e3d0f5642385",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-413f583a45ad4c7396e4d06eb9f280ae\\operation-times.txt": "4e2550929a2c4434bf26a688ed61457c7aee5a69c4b7d2b58fc3e6dd266ab6f1",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-413f583a45ad4c7396e4d06eb9f280ae\\paint-analysis.json": "c9e997563b176a46a62fed5c03ee4c77913f3e8e075693a4010381c2f232e66b",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-98008ae639d5429ca2e28d54630811e6\\operation-times.txt": "784d4229310b6fcaf0a03547bb71df7b1972d9e4b5967740b2901f0a9cea93d8",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-98008ae639d5429ca2e28d54630811e6\\paint-analysis.json": "18b9c8610c27ac1a09ba2cf9f3302f6b25478ccef3fd40be8b4702f1df918b9a",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-a5b2386442a944999127ba67e464dea2\\operation-times.txt": "ba42aead485b1010dbc36dabf18faf78927bf1150f09cc34376238f4a23762b9",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-a5b2386442a944999127ba67e464dea2\\paint-analysis.json": "ee4e11254aad54c9decbf0d6751e99842c96ad70570cc0d8af33c786187ad135"
+  }
+}
