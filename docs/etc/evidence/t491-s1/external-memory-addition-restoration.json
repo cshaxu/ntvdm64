@@ -1,0 +1,89 @@
+{
+  "question": "What concretely prevents restoring c_GetPhyAdd to original base+address, and which causes belong to adaptation?",
+  "status": "source_and_link_attribution_no_new_experiment",
+  "scope": "Four in-repository direct registration sites in three responsibility groups. Exported API/dynamic external consumers are not proven exhausted by source search.",
+  "rows": [
+    {
+      "class": "native EMS pool",
+      "registration": "src/compat/physical_mapping.c:141",
+      "origin": "adapter",
+      "ownership": "mapping owner holds native pool views/page section handles; selected original allocator owns guest allocation bitmap",
+      "finding": "Low-memory EMS windows have native aliases, but pool view itself is registered through external-memory API. Eliminating alias-list lookup did not remove all EMS-origin external records.",
+      "next": "Establish whether pool backing can be placed at the original reserved guest allocation while preserving original headers, per-page commit/decommit, frame aliases and release order; prove arena reservation compatibility first."
+    },
+    {
+      "class": "WOW shared clock",
+      "registration": "src/compat/mvdm_softpc_wow_page_domain.c:616",
+      "origin": "adapter",
+      "ownership": "clock allocates private host page; domain registers guest physical address and read-only guest PTE; publisher stopped at domain dispose line335 before unregister line364 and host page disposal line365",
+      "finding": "Separate host allocation/registration is local design, not demonstrated original requirement. Only one production allocation consumer exists.",
+      "next": "Evaluate original guest-owned page allocation or native shared backing with explicit stable publisher lifetime. Do not add an ownership flag/FSM or pass an unbounded borrowed guest pointer to asynchronous work."
+    },
+    {
+      "class": "DIB driver",
+      "registration": "src/mvdm-host/wow32/wdib.c:300",
+      "origin": "selected original non-i386 path",
+      "ownership": "W32HandleDibDrv owns file/section, creates DIB and a host view; cleanup unregisters guest memory before unmap and section close",
+      "finding": "Existing backing section is available at creator, but VdmAddVirtualMemory receives only pointer/size. Host view includes nAlignmentSpace; original registration guarantees DWORD alignment, not a section-offset contract.",
+      "next": "Trace section/offset through existing lifetime and descriptor mapping; determine minimal registration-time alias binding without changing original coherence or cleanup semantics."
+    },
+    {
+      "class": "WinG CreateDIBSection",
+      "registration": "src/mvdm-host/wow32/wdib.c:658",
+      "origin": "selected original non-i386 path",
+      "ownership": "Original CreateDIBSection call passes NULL section and returns GDI-owned bits; selector callback and VdmAddDescriptorMapping preserve guest/native addresses; cleanup unregisters then DeleteObject",
+      "finding": "No explicit section handle is carried here. Cannot reuse the DIB-driver alias design by assuming an existing caller-owned section.",
+      "next": "Inspect actual GDI binding and supported section creation arrangement; do not substitute copying for shared direct writes or assert impossibility merely from the existing pointer-only API."
+    }
+  ],
+  "original_evidence": {
+    "c_GetPhyAdd": "Selected original forward-memory branch is Start_of_M_area+addr.",
+    "external_registration": "Pinned XP nt_mem.c:946 aligns HostAddress to DWORD;968 registers PhysicalPageREC translation. dpmiselr.c describes intentionally distinct guest linear and native DIB addresses on RISC.",
+    "missing_provider": "Only declaration and calls of VdmSetPhysRecStructs found in the inspected XP mvdm C/H sources; this is not proof of original CCPU external-memory implementation equivalence."
+  },
+  "production_link": "Formal WOW32 map contains W32HandleDibDrv, WG32CreateDIBSection and imported VdmAddVirtualMemory; these are not dismissed as unused source.",
+  "preexperiment_cost_model": {
+    "target": "Move necessary translation establishment to allocation/registration/map changes; restore addition-only read path if all supported external-memory contracts can be represented there.",
+    "potential_per_byte": "Remove one resolver call, one current-owner lookup and external-table decision per byte; byte/word/dword original loops unchanged.",
+    "work_relocation": "Registration or mapping may need native view operations; account for count and timing rather than assume they are free.",
+    "partial_limit": "Removing clock or pool registrations alone does not prove the generic resolver can be deleted or establish a whole-guest gain. WOW-clock results do not automatically apply to standalone Win31/Win95 guests.",
+    "current_changes": "Zero production changes, zero measured runtime savings in this audit."
+  },
+  "priority": "Suspend pointer-result interface tuning and W1/W2 runtime-distribution work until the registration/placement architecture has a concrete disposition. Keep all earlier candidate evidence.",
+  "inputs": [
+    {
+      "path": "src/compat/physical_mapping.c",
+      "sha256": "273f2cb17f04c5d2744ece81d787b8b6d3325c00788e0cb64843b37b2acd6182"
+    },
+    {
+      "path": "src/compat/mvdm_softpc_wow_page_domain.c",
+      "sha256": "b0c52cc2783f05703273cd042075d71df04e68fd5aec5eba79361a5af09c9c07"
+    },
+    {
+      "path": "src/compat/wow_shared_clock.c",
+      "sha256": "94a3e3757c496ba3526b7cfa0bccba2690eb8dfb0072e8cd109199181935adde"
+    },
+    {
+      "path": "src/mvdm-host/wow32/wdib.c",
+      "sha256": "b0ec201e050c2c437c1f48487312d92f81232d60d2011a01c5ebf828f07c7381"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "sha256": "7a0a2e1628c97b76c6b2837b5b2d9bb0cfd51e4b891a835e61585537dc51cde1"
+    },
+    {
+      "path": "src/mvdm-host/dpmi32/dpmiselr.c",
+      "sha256": "2df014fc78864f6ff229b76bb593488fd61a9bf1f5ca922373fe9ca81cb3ca7a"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/wow32/wow32.dll.map",
+      "sha256": "48059d9db2700ce81d84eb7fdf906843727ccca2c090dc694a5f9fc2be5f1ce4"
+    }
+  ],
+  "current_arena_constraint": {
+    "source": "src/compat/physical_mapping.c:83-88,107-112",
+    "observed": "Initializer reserves full arena as placeholders, then replaces the whole region above1MiB with one ordinary reserved region. Initial and ordinary commit paths use VirtualAlloc on that region. Later EMS pool gets a separate placeholder/view and is externally registered.",
+    "consequence": "Restoring same-address backing requires reviewing allocation/reservation/commit placement together, not only deleting read-side resolver calls.",
+    "not_proven": "This does not prove modern host impossibility or admit a second allocation bitmap. Need bounded capability evidence and preservation of original SECTION_HEADER ownership, reuse, partial commit/decommit and failure contracts before implementation."
+  }
+}
