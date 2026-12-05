@@ -1,0 +1,301 @@
+{
+  "status": "five_pairs_passed_correctness_low_reads_regress_high_accesses_improve",
+  "plan": {
+    "scope": "Actual unchanged c_sas_w_at/c_sas_storew linked from original CCPU source, baseline /O2 vs selected three-unit /GL + /LTCG",
+    "baseline": "25afd37e6; identical runtime source in both sides",
+    "pairs": 5,
+    "iterations_per_case": 1000000,
+    "cases": {
+      "0": "low native RAM same-page word at 0x70002",
+      "1": "low native RAM cross-4KiB-page word at 0x70fff",
+      "2": "original allocated high RAM same-page word +2",
+      "3": "high RAM cross-4KiB-page word +4095",
+      "4": "high RAM last complete same-page word +4094",
+      "5": "high RAM cross-64KiB-boundary word +65535"
+    },
+    "checks": [
+      "high block >=0x110000",
+      "read checksum for every loop",
+      "final word value after each loop",
+      "original allocation/free and existing complete DIB/EMS integration contracts"
+    ],
+    "source_expectation": "No new word shortcut; original high-byte/low-byte ordering retained. Original word accesses still logically translate two byte addresses. Compiler removes call boundaries and may hoist TLS loads; low word writes now have a hoisted TLS-array load, so low path must be measured too.",
+    "correctness_limit": "RAM benchmark is not MMIO or complete guest workload; full guest acceptance remains separate.",
+    "isolation": "Waits for live formal 26-gate validation process to terminate successfully before compiling or timing."
+  },
+  "measurements": [
+    {
+      "mode": 0,
+      "kind": "read",
+      "operations": 1000000,
+      "baseline_ms": [
+        10.4055,
+        9.3219,
+        9.4282,
+        9.2124,
+        11.4114
+      ],
+      "baseline_median_ms": 9.4282,
+      "candidate_ms": [
+        12.563,
+        11.8187,
+        11.5418,
+        11.7048,
+        11.4231
+      ],
+      "candidate_median_ms": 11.7048,
+      "percent": 24.146708809740993
+    },
+    {
+      "mode": 0,
+      "kind": "write",
+      "operations": 1000000,
+      "baseline_ms": [
+        16.92,
+        11.2375,
+        11.4306,
+        12.8015,
+        12.2391
+      ],
+      "baseline_median_ms": 12.2391,
+      "candidate_ms": [
+        8.3104,
+        10.1615,
+        7.3835,
+        8.9402,
+        7.0845
+      ],
+      "candidate_median_ms": 8.3104,
+      "percent": -32.09958248564029
+    },
+    {
+      "mode": 1,
+      "kind": "read",
+      "operations": 1000000,
+      "baseline_ms": [
+        18.3413,
+        16.1702,
+        16.0261,
+        21.9647,
+        16.7285
+      ],
+      "baseline_median_ms": 16.7285,
+      "candidate_ms": [
+        23.3191,
+        24.9056,
+        23.4353,
+        23.933,
+        23.0389
+      ],
+      "candidate_median_ms": 23.4353,
+      "percent": 40.092058463101885
+    },
+    {
+      "mode": 1,
+      "kind": "write",
+      "operations": 1000000,
+      "baseline_ms": [
+        23.3946,
+        19.476,
+        19.7492,
+        21.0943,
+        19.9575
+      ],
+      "baseline_median_ms": 19.9575,
+      "candidate_ms": [
+        18.4986,
+        22.1674,
+        18.1286,
+        19.0986,
+        18.1391
+      ],
+      "candidate_median_ms": 18.4986,
+      "percent": -7.3100338218714755
+    },
+    {
+      "mode": 2,
+      "kind": "read",
+      "operations": 1000000,
+      "baseline_ms": [
+        21.7131,
+        20.9452,
+        20.3918,
+        24.0367,
+        21.8225
+      ],
+      "baseline_median_ms": 21.7131,
+      "candidate_ms": [
+        11.7536,
+        12.2801,
+        11.901,
+        11.3655,
+        11.3289
+      ],
+      "candidate_median_ms": 11.7536,
+      "percent": -45.868623089287105
+    },
+    {
+      "mode": 2,
+      "kind": "write",
+      "operations": 1000000,
+      "baseline_ms": [
+        22.594,
+        21.5509,
+        22.2894,
+        23.8271,
+        30.6835
+      ],
+      "baseline_median_ms": 22.594,
+      "candidate_ms": [
+        10.1428,
+        11.4988,
+        9.7956,
+        9.2991,
+        9.9907
+      ],
+      "candidate_median_ms": 9.9907,
+      "percent": -55.78162343985129
+    },
+    {
+      "mode": 3,
+      "kind": "read",
+      "operations": 1000000,
+      "baseline_ms": [
+        30.0912,
+        26.3925,
+        27.6781,
+        34.371,
+        30.7841
+      ],
+      "baseline_median_ms": 30.0912,
+      "candidate_ms": [
+        23.5363,
+        25.1825,
+        23.1315,
+        23.1605,
+        23.1721
+      ],
+      "candidate_median_ms": 23.1721,
+      "percent": -22.993765619184348
+    },
+    {
+      "mode": 3,
+      "kind": "write",
+      "operations": 1000000,
+      "baseline_ms": [
+        32.4754,
+        35.82,
+        29.8091,
+        32.6055,
+        33.0508
+      ],
+      "baseline_median_ms": 32.6055,
+      "candidate_ms": [
+        22.445,
+        19.5757,
+        18.1022,
+        18.5656,
+        17.9585
+      ],
+      "candidate_median_ms": 18.5656,
+      "percent": -43.0599132048274
+    },
+    {
+      "mode": 4,
+      "kind": "read",
+      "operations": 1000000,
+      "baseline_ms": [
+        25.5475,
+        24.2023,
+        19.8808,
+        26.3392,
+        22.7598
+      ],
+      "baseline_median_ms": 24.2023,
+      "candidate_ms": [
+        11.7067,
+        12.7767,
+        11.7909,
+        11.6408,
+        12.1156
+      ],
+      "candidate_median_ms": 11.7909,
+      "percent": -51.281902959636064
+    },
+    {
+      "mode": 4,
+      "kind": "write",
+      "operations": 1000000,
+      "baseline_ms": [
+        23.7316,
+        22.4514,
+        22.3796,
+        27.685,
+        26.1033
+      ],
+      "baseline_median_ms": 23.7316,
+      "candidate_ms": [
+        8.9662,
+        10.9811,
+        11.4117,
+        10.4462,
+        9.2044
+      ],
+      "candidate_median_ms": 10.4462,
+      "percent": -55.98189755431577
+    },
+    {
+      "mode": 5,
+      "kind": "read",
+      "operations": 1000000,
+      "baseline_ms": [
+        26.7046,
+        26.8257,
+        26.8893,
+        35.3379,
+        28.9517
+      ],
+      "baseline_median_ms": 26.8893,
+      "candidate_ms": [
+        24.0848,
+        24.2212,
+        23.7973,
+        24.0006,
+        23.3827
+      ],
+      "candidate_median_ms": 24.0006,
+      "percent": -10.74293492206937
+    },
+    {
+      "mode": 5,
+      "kind": "write",
+      "operations": 1000000,
+      "baseline_ms": [
+        33.3413,
+        32.5888,
+        30.8001,
+        37.2835,
+        30.6987
+      ],
+      "baseline_median_ms": 32.5888,
+      "candidate_ms": [
+        23.4722,
+        17.9984,
+        19.7747,
+        18.7466,
+        17.7394
+      ],
+      "candidate_median_ms": 18.7466,
+      "percent": -42.47532894736842
+    }
+  ],
+  "run_exit": 0,
+  "machine_code_findings": [
+    "Baseline phyR already inlines c_GetPhyAdd threshold and avoids TLS for low addresses.",
+    "Three-unit LTO inlines mapping and owner resolution into phyR, hoists TLS-array read before its byte loop and changes register allocation/prologue.",
+    "Both baseline and candidate phy_r16 call phyR; lost phyR inlining is disproven.",
+    "These instruction changes identify a mechanism to isolate, not a quantified proof of the entire 24%/40% low-read regression."
+  ],
+  "next": "Two-adapter-only LTO diagnostic keeps CCPU compilation as baseline; tests whether one remaining eliminated adapter call gives gains without changing low-word path. No production rollback or mirror patch.",
+  "archive_sha256": "7a5fe44682785b353163f03ba73f0483ef8f3c29f219df977cd027f97ad4cee1"
+}

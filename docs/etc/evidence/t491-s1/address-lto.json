@@ -1,0 +1,3213 @@
+{
+  "baseline": "80a216cbf plus pending resolver single-output simplification",
+  "hypothesis": "Cross-translation-unit optimization may inline c_GetPhyAdd -> physical_mapping_resolve -> compat_host_context_current without changing original source, state ownership or external sharing semantics.",
+  "expected_work": {
+    "before_high_normal": "Two out-of-line adapter calls below c_GetPhyAdd; TLS owner load and remap predicate; no page-table read when count zero.",
+    "after_target": "Eliminate adapter call/return boundaries if optimizer inlines. Owner selection and remap predicate remain required; no claim that all addresses become addition-only.",
+    "complexity": "O(1) time per query and existing O(P) table space remain; no added persistent state.",
+    "mirror_diff": "0 points/lines; original source unchanged."
+  },
+  "scope": [
+    "ccpusas4.c",
+    "physical_mapping.c",
+    "host_context.c"
+  ],
+  "non_goals": [
+    "No TLS cache or exported duplicate owner pointer",
+    "No special address interval cache",
+    "No assumed absence of DIB",
+    "No change to CCPU instruction algorithm"
+  ],
+  "falsification": [
+    "Linked machine code retains both adapter calls",
+    "Complete original allocator/DIB contract differs",
+    "Repeated relevant workloads materially regress",
+    "Build boundary evidence cannot validate the selected objects"
+  ],
+  "admission": "Do not commit three-unit production flags yet. Preserve positive Win95 startup/query evidence and adverse Win31 cancel/close evidence. Next controlled scope excludes CCPU from /GL; committed original-restoration repairs remain retained.",
+  "baseline_commit": "25afd37e6b5a82595ec798ba9ac603f3d7939ad6",
+  "source_sha256": {
+    "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c": "76ac12a3ec4422c51b1a516ebc727ff6347984e662a01fbe8ebde14351cc5e32",
+    "src/compat/physical_mapping.c": "fcd5fe691f88fd2ca7b2472ca6d020804e5df12cef5d19cb634a97fd3b0c8b63",
+    "src/compat/host_context.c": "c2b4e5292c5908a956b4bada786424827de12a8c435d377c75d07d7cdfa015de"
+  },
+  "measurements": [
+    {
+      "mode": 0,
+      "kind": 0,
+      "baseline_ms": [
+        25.2838,
+        22.39,
+        20.2429,
+        20.0508,
+        20.3141
+      ],
+      "baseline_median": 20.3141,
+      "candidate_ms": [
+        22.4375,
+        20.2616,
+        21.1192,
+        20.2177,
+        21.281
+      ],
+      "candidate_median": 21.1192,
+      "percent": 3.9632570480602203
+    },
+    {
+      "mode": 0,
+      "kind": 1,
+      "baseline_ms": [
+        21.2581,
+        20.3909,
+        20.0672,
+        20.717,
+        20.4845
+      ],
+      "baseline_median": 20.4845,
+      "candidate_ms": [
+        20.7061,
+        20.5546,
+        20.4979,
+        20.2932,
+        22.1625
+      ],
+      "candidate_median": 20.5546,
+      "percent": 0.34220996363103495
+    },
+    {
+      "mode": 0,
+      "kind": 2,
+      "baseline_ms": [
+        67.5028,
+        71.8947,
+        68.5661,
+        67.9178,
+        82.5166
+      ],
+      "baseline_median": 68.5661,
+      "candidate_ms": [
+        26.8011,
+        26.63,
+        24.0469,
+        24.4113,
+        25.5866
+      ],
+      "candidate_median": 25.5866,
+      "percent": -62.68330851543256
+    },
+    {
+      "mode": 0,
+      "kind": 3,
+      "baseline_ms": [
+        65.3701,
+        69.1183,
+        67.1938,
+        85.6633,
+        100.8053
+      ],
+      "baseline_median": 69.1183,
+      "candidate_ms": [
+        25.488,
+        22.8013,
+        25.26,
+        25.3926,
+        26.4382
+      ],
+      "candidate_median": 25.3926,
+      "percent": -63.26211726850921
+    },
+    {
+      "mode": 1,
+      "kind": 0,
+      "baseline_ms": [
+        23.156,
+        23.5643,
+        22.7871,
+        25.0891,
+        23.312
+      ],
+      "baseline_median": 23.312,
+      "candidate_ms": [
+        20.2685,
+        20.1489,
+        20.1959,
+        20.382,
+        22.3467
+      ],
+      "candidate_median": 20.2685,
+      "percent": -13.055507892930684
+    },
+    {
+      "mode": 1,
+      "kind": 1,
+      "baseline_ms": [
+        20.173,
+        24.961,
+        20.8043,
+        28.4328,
+        20.099
+      ],
+      "baseline_median": 20.8043,
+      "candidate_ms": [
+        20.2463,
+        20.3752,
+        21.7502,
+        21.9544,
+        21.443
+      ],
+      "candidate_median": 21.443,
+      "percent": 3.0700384055219354
+    },
+    {
+      "mode": 1,
+      "kind": 2,
+      "baseline_ms": [
+        69.279,
+        75.7582,
+        71.9414,
+        92.3779,
+        74.1687
+      ],
+      "baseline_median": 74.1687,
+      "candidate_ms": [
+        31.3294,
+        31.0997,
+        31.6023,
+        28.3303,
+        28.2117
+      ],
+      "candidate_median": 31.0997,
+      "percent": -58.068969794535974
+    },
+    {
+      "mode": 1,
+      "kind": 3,
+      "baseline_ms": [
+        66.5041,
+        73.4345,
+        69.152,
+        75.9283,
+        92.7834
+      ],
+      "baseline_median": 73.4345,
+      "candidate_ms": [
+        28.1752,
+        31.8648,
+        29.3685,
+        28.5752,
+        27.7229
+      ],
+      "candidate_median": 28.5752,
+      "percent": -61.087499744670424
+    },
+    {
+      "mode": 2,
+      "kind": 0,
+      "baseline_ms": [
+        20.1087,
+        20.2605,
+        22.3537,
+        20.2039,
+        20.9363
+      ],
+      "baseline_median": 20.2605,
+      "candidate_ms": [
+        21.865,
+        20.6327,
+        22.0247,
+        20.3815,
+        21.1182
+      ],
+      "candidate_median": 21.1182,
+      "percent": 4.233360479751247
+    },
+    {
+      "mode": 2,
+      "kind": 1,
+      "baseline_ms": [
+        20.2979,
+        20.0268,
+        24.7611,
+        20.0966,
+        20.1807
+      ],
+      "baseline_median": 20.1807,
+      "candidate_ms": [
+        28.1224,
+        20.6354,
+        20.8421,
+        22.0213,
+        20.2176
+      ],
+      "candidate_median": 20.8421,
+      "percent": 3.2773887922618927
+    },
+    {
+      "mode": 2,
+      "kind": 2,
+      "baseline_ms": [
+        75.9654,
+        75.8611,
+        73.594,
+        68.6501,
+        70.1597
+      ],
+      "baseline_median": 73.594,
+      "candidate_ms": [
+        25.7704,
+        32.0277,
+        25.4829,
+        32.8383,
+        24.1561
+      ],
+      "candidate_median": 25.7704,
+      "percent": -64.98301491969454
+    },
+    {
+      "mode": 2,
+      "kind": 3,
+      "baseline_ms": [
+        66.7364,
+        76.6319,
+        66.2859,
+        81.2183,
+        73.1285
+      ],
+      "baseline_median": 73.1285,
+      "candidate_ms": [
+        24.9291,
+        31.2611,
+        25.6094,
+        33.705,
+        24.0012
+      ],
+      "candidate_median": 25.6094,
+      "percent": -64.98027444840247
+    },
+    {
+      "mode": 3,
+      "kind": 0,
+      "baseline_ms": [
+        23.1643,
+        20.363,
+        22.0493,
+        25.71,
+        25.6363
+      ],
+      "baseline_median": 23.1643,
+      "candidate_ms": [
+        22.8072,
+        27.2291,
+        20.2258,
+        32.078,
+        20.5188
+      ],
+      "candidate_median": 22.8072,
+      "percent": -1.5415963357407692
+    },
+    {
+      "mode": 3,
+      "kind": 1,
+      "baseline_ms": [
+        20.3531,
+        20.1142,
+        21.3666,
+        20.7019,
+        20.3801
+      ],
+      "baseline_median": 20.3801,
+      "candidate_ms": [
+        20.2992,
+        23.8162,
+        22.2321,
+        20.1685,
+        20.8931
+      ],
+      "candidate_median": 20.8931,
+      "percent": 2.517161348570429
+    },
+    {
+      "mode": 3,
+      "kind": 2,
+      "baseline_ms": [
+        70.7395,
+        69.8225,
+        70.3757,
+        69.7777,
+        70.0774
+      ],
+      "baseline_median": 70.0774,
+      "candidate_ms": [
+        27.8434,
+        31.1072,
+        34.4069,
+        27.877,
+        29.7201
+      ],
+      "candidate_median": 29.7201,
+      "percent": -57.58960806194293
+    },
+    {
+      "mode": 3,
+      "kind": 3,
+      "baseline_ms": [
+        73.1264,
+        71.1389,
+        73.753,
+        80.0359,
+        75.509
+      ],
+      "baseline_median": 73.753,
+      "candidate_ms": [
+        40.9124,
+        37.7242,
+        29.9964,
+        29.2986,
+        30.2468
+      ],
+      "candidate_median": 30.2468,
+      "percent": -58.98905807221402
+    }
+  ],
+  "product_link_exit": 0,
+  "product_bytes": {
+    "baseline": 2405376,
+    "candidate": 2406400
+  },
+  "machine_code": "Product c_GetPhyAdd 0x402160..0x4021b1 contains no call instruction; TLS owner selection and remap checks remain. Out-of-line adapter calls 2->0 and result-pointer stack handoff eliminated.",
+  "status": "three_unit_round_complete_not_admitted_adapter_only_scope_next",
+  "formal_build": {
+    "scope": "official cached x64+x86 build after three /GL flags and ntvdm /LTCG",
+    "elapsed_ms": 78378.9928,
+    "exit": 0
+  },
+  "library_boundary_exit": 0,
+  "diagnostic_gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1366,
+      "CleanupMs": 398,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 40085,
+      "CleanupMs": 399,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 40822,
+      "CleanupMs": 425,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "dos4gw-nesticle",
+      "ElapsedMs": 20699,
+      "CleanupMs": 382,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "production_gate_selection": {
+    "selected": [
+      "Console-17",
+      "Window-17",
+      "compat95-version",
+      "console-font-restore",
+      "console-input-batch",
+      "cooked-return",
+      "dos4gw-nesticle",
+      "guest-lfn",
+      "guest-media",
+      "interactive-relaunch",
+      "keyb-tsr-exit",
+      "modern-edit-return",
+      "native-gui",
+      "nested-window-handoff",
+      "ntvdm-export-ordinals",
+      "rapid-relaunch",
+      "retirement-wiring",
+      "rpc",
+      "session-isolation",
+      "startup-presentation",
+      "strict-dir",
+      "version-negatives",
+      "win30-enhanced",
+      "wow-frontiers",
+      "wow-native-launch",
+      "wow-sol-options"
+    ],
+    "pending": [
+      "fatadd",
+      "guest-audio",
+      "win31-standard",
+      "win31-enhanced",
+      "win31-wav",
+      "win31-midi",
+      "win95",
+      "win95-wav",
+      "win95-midi"
+    ],
+    "reason": "Last preflight wave=0; desktop available; no gate bypass or guest driver change"
+  },
+  "official_executable_bytes": {
+    "baseline": 2405376,
+    "optimized": 2405888
+  },
+  "production_source_changes": {
+    "mirror_points": 0,
+    "mirror_lines": 0,
+    "runtime_source_lines": 0,
+    "build_files": 2,
+    "build_added": 6,
+    "build_removed": 3,
+    "new_state_bytes": 0
+  },
+  "absolute_budget": {
+    "per_high_query_adapter_calls": "2 -> 0 in actual final c_GetPhyAdd machine code",
+    "per_10000000_high_queries_removed_calls": 20000000,
+    "owner_selection": "Retained: no new cache or second authority",
+    "output_stack_handoff": "Eliminated inside c_GetPhyAdd",
+    "external_page_queries": "Unchanged semantically: zero if no remaps, at most one per valid high query otherwise",
+    "time_complexity": "O(1) query remains; constant call and stack overhead reduced",
+    "space_complexity": "O(P) external page table unchanged; O(1) per query; official file +512 bytes",
+    "limits": "Five paired local timings; not end-to-end guest latency. Compiler optimizes other functions in three units too; full guest validation required. No claim all ordinary addresses are addition-only."
+  },
+  "package_manifest": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "ECF4C693A905E9D8CE4C9385441E26A05A7BAC01E88EE1C0308CC07E0180D1AA",
+      "Machine": 332,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "5173DCBE20BE15879EA80894B367A960B0CC27CAACC649619890AE4FBFACC072"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "827BFFC5B502FF0B4C75D9E5B7CFCC51B369DB25DF4FF3C5A5F2DD6E7D870442",
+      "Machine": 332,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "4B53F1C34C8514E583CC577BA5A5833670D6C6678842177A6457AAC91E80C220"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "391CB57FB2A4A15314859A6507642C745E007C698210E473734A6DACEC45328C",
+      "Machine": 332,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "425689E480ABF6848F5CE7113BC63EF8FAE0EA07EB91E1229E9DEBD9CEFBFA23"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "3BC523087312C3F024E0E684F1AB6D794F931B320C3E164D96D67F26D0262075",
+      "Machine": 34404,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "AADF74DEEDCAB1A33113515EAEDC1BC73839A1264D510E1870D5172089095831"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "F5FF37AFC1A20074C3529FF59B9086D38635B7E58EADF0E3F1E85DCF87CD0169",
+      "Machine": 34404,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "73A26CEFE9B938519F6E2C7F8564F325059652520FB26060483479D16215E671"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "2869C65D9AABBC7E379FD8F0C8E5F9D1193DCC83308D6812C61102C922E04F70",
+      "Machine": 34404,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "57C35D395ABDCDED1362E8CCE51CD064159B4001167F7C5B839F477B8B3ED992"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "CEB875716F3096F1DB282F6E798EFF9D16D1755A37110B813DFA7DCBA73D0F47",
+      "Machine": 332,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "DCC13D2A9BC7C034018B6BCB0D721DB3B33E7FCB8B6F1A74D184EB683D24C31E"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "CBA08D5E2273FFD7265A8A676D596B67D903D11FCDA32AE81D9A026F3993103C",
+      "Machine": 34404,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "FFE11255FE6F4C44F2DD8AAB43D2AD9FAFBE8EBD21CB861210DDF3081BAFCA0C"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "24E0EB472856EB62064A238D60F009DBD6E40A6BC9767ED5F482301E3CFFBE19",
+      "Machine": 34404,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "C2D7710B48D04E30A1AC36973F99B6FFB276F3FD03547225FA2F6A668BE2F1E4"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "13971A053104BD903E3507230178519E9655A55EC943D437F632C66EC4605354",
+      "Machine": 332,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "25CFC42D76F0F3ED050F48205277CDCD6586F0EB169DB180C12B8F71F96029D6"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "5AFB0F9BC5A1D95B18F29C1890F61051F2D8E055A35297A94E16574BC9EDAEFD",
+      "Machine": 332,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "99CD989F28CFCD2A8DEAA0814C1ADBE597B9D99653B1234CABBE32DA351A4F56"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "8FBE25472A38F3AD4FD2B2CBC777A6ED70C1B4B17EDF05F17CA8B89BFFE98B34",
+      "Machine": 332,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "2B290664DCB95BF23155A4085C731E3495C25254A574BD2686AB2283B29FF673"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "82A443A7E21B74BB2582DC68463B7572470AC9D5C177891913A0E304ABD1BC9C",
+      "Machine": 34404,
+      "PackageId": "2A1028CC-5799-4A32-9007-19D54F362B88",
+      "InputSha256": "8E7C4AC803D60271CFBE990AF0BA0CED1B8F5289A945322DC9776EBDCC0B936D"
+    }
+  ],
+  "archive_sha256": "9b152f09b0b2b2828a1acdafafb19f7f3f8d684054da995b2c42932c4b34519c",
+  "optimized_model": {
+    "owners": 2,
+    "mapping_changes": 1000,
+    "queries": 131000,
+    "exit": 0,
+    "scope": "Actual production mapping and owner source compiled /O2 /GL and linked /LTCG; model oracle checks results, output clearing, owner switching, retirement, LastError and errno"
+  },
+  "production_gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1341,
+      "CleanupMs": 390,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win30-enhanced",
+      "ElapsedMs": 94082,
+      "CleanupMs": 389,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "compat95-version",
+      "ElapsedMs": 72401,
+      "CleanupMs": 378,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "guest-lfn",
+      "ElapsedMs": 51963,
+      "CleanupMs": 386,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-native-launch",
+      "ElapsedMs": 25106,
+      "CleanupMs": 345,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-sol-options",
+      "ElapsedMs": 24919,
+      "CleanupMs": 360,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 20707,
+      "CleanupMs": 405,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 19380,
+      "CleanupMs": 381,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-input-batch",
+      "ElapsedMs": 19723,
+      "CleanupMs": 424,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "ntvdm-export-ordinals",
+      "ElapsedMs": 359,
+      "CleanupMs": 405,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "wow-frontiers",
+      "ElapsedMs": 65502,
+      "CleanupMs": 363,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 41871,
+      "CleanupMs": 365,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 38746,
+      "CleanupMs": 357,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "rpc",
+      "ElapsedMs": 14601,
+      "CleanupMs": 395,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "native-gui",
+      "ElapsedMs": 8835,
+      "CleanupMs": 366,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "version-negatives",
+      "ElapsedMs": 1553,
+      "CleanupMs": 344,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "strict-dir",
+      "ElapsedMs": 12074,
+      "CleanupMs": 361,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "modern-edit-return",
+      "ElapsedMs": 34432,
+      "CleanupMs": 431,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "cooked-return",
+      "ElapsedMs": 39775,
+      "CleanupMs": 436,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "rapid-relaunch",
+      "ElapsedMs": 3745,
+      "CleanupMs": 371,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "interactive-relaunch",
+      "ElapsedMs": 7432,
+      "CleanupMs": 353,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "session-isolation",
+      "ElapsedMs": 9318,
+      "CleanupMs": 370,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "retirement-wiring",
+      "ElapsedMs": 3022,
+      "CleanupMs": 303,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "keyb-tsr-exit",
+      "ElapsedMs": 6943,
+      "CleanupMs": 310,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "nested-window-handoff",
+      "ElapsedMs": 6877,
+      "CleanupMs": 363,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "dos4gw-nesticle",
+      "ElapsedMs": 20689,
+      "CleanupMs": 343,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "production_validation_exit": 0,
+  "checks": {
+    "formal-build": 0,
+    "library-boundary": 0,
+    "query-run": 0,
+    "docs-governance": 0,
+    "docs-links": 0
+  },
+  "environment_recovery": {
+    "probe": "build/t491-lto-layout/environment.txt",
+    "text": "session=4 remote-session=0 required=25\nprivate-desktop=1 error=0\nwave-devices=2 compatible-wave-devices=2\nmidi-devices=1\nmissing=0 result=ready\n",
+    "status": "Eight of nine passed. Win95 MIDI MCI operations succeeded, but rendered tone sequence check failed; original failure retained."
+  },
+  "completed_diagnostic_cleanup": {
+    "scope": "Completed local microbenchmarks only; archives retain source, checksums, logs and relevant disassembly",
+    "bytes": 24033361.0,
+    "files": [
+      {
+        "sha256": "043227EEA0B9A2BC9DBB34563A31C930A509E863F089768FA61DC26ECC22AC4C",
+        "bytes": 40090,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\baseline\\ccpusas4.obj"
+      },
+      {
+        "sha256": "4311A0487655F421A2CF293A80A7C582FBB5CFF552A22B7B67E1C2C9B74AD42A",
+        "bytes": 9839,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\baseline\\host_context.obj"
+      },
+      {
+        "sha256": "37C01BC621A5441652912D78A5263F68189071CEFB4CCA0BEE0DCA11076E5CB5",
+        "bytes": 2081280,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\baseline\\integration.exe"
+      },
+      {
+        "sha256": "87D7DA44551C2992A69ADFEF6DAC9D4EB6979EB6E738EAF8354FC7798DA99F08",
+        "bytes": 1036,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\baseline\\integration.exp"
+      },
+      {
+        "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+        "bytes": 2086,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\baseline\\integration.lib"
+      },
+      {
+        "sha256": "DEFBE267ADA43D6690AC09FBFD1DCD1886C240FEB164B9339E384E396BE5B7A6",
+        "bytes": 1130085,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\baseline\\integration.map"
+      },
+      {
+        "sha256": "AF0D9EC786F5AF50FEAD9F07B3694F32AE0FE97984D87D7E9400083E83601385",
+        "bytes": 15503,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\baseline\\mapping.obj"
+      },
+      {
+        "sha256": "D676BB4609FD044C83C91B2AB8068E7B321E57E89CDC208C4259C9702681926A",
+        "bytes": 10466,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\baseline\\nt_mem.obj"
+      },
+      {
+        "sha256": "E0102E6159BC1780EA496B54E7E0E2079EABA885A41ACB8F9BE1534CA8D02EAD",
+        "bytes": 45688,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\baseline\\test.obj"
+      },
+      {
+        "sha256": "32B16CEFDEF08E50AFD07D66F3CAE8A73B6DF29C64F4EE119CF0FD386456B393",
+        "bytes": 170559,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\candidate\\ccpusas4.obj"
+      },
+      {
+        "sha256": "1541E1B4A9C8DC130C9D87F79BCB7477E56C7075434AEAA2D6186462947AA317",
+        "bytes": 34784,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\candidate\\host_context.obj"
+      },
+      {
+        "sha256": "08FA01CAF0D532CF7947CE5F8DB59FD907C488355FBDDCAAC4337681F16EF9A6",
+        "bytes": 2080768,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\candidate\\integration.exe"
+      },
+      {
+        "sha256": "5A795F68B37A5367E2C1F4201DE88DDBCE885327F7367AA05526EA4A5859078F",
+        "bytes": 1037,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\candidate\\integration.exp"
+      },
+      {
+        "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+        "bytes": 2086,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\candidate\\integration.lib"
+      },
+      {
+        "sha256": "9121250220F6ACE0C8988D7E78455DA84C2D63258FACF010841FD8C427DB8A69",
+        "bytes": 1129939,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\candidate\\integration.map"
+      },
+      {
+        "sha256": "BD3B9BD788BB7FF59E2BF12929FA051A6251CB881B6D1B393C890A1833050261",
+        "bytes": 150226,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\candidate\\mapping.obj"
+      },
+      {
+        "sha256": "7DB92EA5834C89E73BA5290029BD2D79FA5A72DBC9642F76556C294B6B42D8EC",
+        "bytes": 10466,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\candidate\\nt_mem.obj"
+      },
+      {
+        "sha256": "F55FF394688F0AF5ABB14661948AD2C12C586BA16618DB943ADCBADB952D6D6B",
+        "bytes": 45692,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-address-lto\\candidate\\test.obj"
+      },
+      {
+        "sha256": "C5AA1CE8C324AB0813D20A7CA3C3FF17FE89B2B791DE575EBF0B8FD57956656B",
+        "bytes": 40090,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\baseline\\ccpusas4.obj"
+      },
+      {
+        "sha256": "D8E6A4513B477A8AA31DBDBB697858BD0849963F56DD8761895E42D9CCBA1536",
+        "bytes": 9839,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\baseline\\host_context.obj"
+      },
+      {
+        "sha256": "0F68FD6A78D2BC32EE95A429450BB1985B5F7ED285AF3A5829625ECA498D6F2E",
+        "bytes": 2083328,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\baseline\\integration.exe"
+      },
+      {
+        "sha256": "E8CFC4C5D08EEA88FC903542C302D0D25D4AEACB347F1327509C8100C3D2EB9D",
+        "bytes": 1035,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\baseline\\integration.exp"
+      },
+      {
+        "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+        "bytes": 2086,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\baseline\\integration.lib"
+      },
+      {
+        "sha256": "E59F4644E91CA4A90E14532BEB0365864144755467DD0F0F7C559C529B319DFF",
+        "bytes": 1132455,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\baseline\\integration.map"
+      },
+      {
+        "sha256": "2DDE8E059375C0B7D6CE72ACED307D587CDEE9ED8752D2BBAB4EE297EC6AA901",
+        "bytes": 15503,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\baseline\\mapping.obj"
+      },
+      {
+        "sha256": "CFFFBE12881E72B2AD0F290BE0BAC89720CFDF7F87F123971FDFB84F757287A9",
+        "bytes": 10466,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\baseline\\nt_mem.obj"
+      },
+      {
+        "sha256": "455210300F420B334650D63A0B75591288E6F4661E41CAE74FD52A5F4A87DB3B",
+        "bytes": 52222,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\baseline\\test.obj"
+      },
+      {
+        "sha256": "E37EE30D9A10B24295353290CB216B71BEF1A6D8881F09071D539D5B01FB3586",
+        "bytes": 170558,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\candidate\\ccpusas4.obj"
+      },
+      {
+        "sha256": "9991E0A65736BCB0134EEC7DF0EC23C238B0EF8A898A7A2DDE31BA7830582BC7",
+        "bytes": 34783,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\candidate\\host_context.obj"
+      },
+      {
+        "sha256": "D1E4727C8F908DFC7A4CE2D9D6CF22A4E140AD73B4B632A8148500FC881387D8",
+        "bytes": 2083328,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\candidate\\integration.exe"
+      },
+      {
+        "sha256": "C6CE13A84F8DE0075736CACD09745EEB5D29FBAE2ECA9A38377250FBD1F4E065",
+        "bytes": 1036,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\candidate\\integration.exp"
+      },
+      {
+        "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+        "bytes": 2086,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\candidate\\integration.lib"
+      },
+      {
+        "sha256": "2B7579D422C513351DE225813C52DF6D77B7236A7BAF610A89024D112A7BC475",
+        "bytes": 1132309,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\candidate\\integration.map"
+      },
+      {
+        "sha256": "8BEA3077D357BEDEA11B812925605CB542A1844992EC6635F3554B9B3D57FCF8",
+        "bytes": 150222,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\candidate\\mapping.obj"
+      },
+      {
+        "sha256": "512559A0B281B1D4D1574AFD256230A7718E15B1F2B6DE2F1D813021ADE7E6D8",
+        "bytes": 10466,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\candidate\\nt_mem.obj"
+      },
+      {
+        "sha256": "789D1460CE410E717E26CEE8EC13EA257B081FAE81B5CB7A7E22525C82B3B893",
+        "bytes": 52222,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-scalar\\candidate\\test.obj"
+      },
+      {
+        "sha256": "409F30290B586158822EBE010BBE5564DF6D91AFD7643D407523C08B273E8293",
+        "bytes": 40098,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\baseline\\ccpusas4.obj"
+      },
+      {
+        "sha256": "8C8DF095A6814DF632C9BDA06EB6F81AD7E207A3C17EFAF3B77802194DE3ECE4",
+        "bytes": 9847,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\baseline\\host_context.obj"
+      },
+      {
+        "sha256": "A3C3B3262E6AFB5114624FACE1091196D9D33A0831ED816DDCBFAAC38AC982FB",
+        "bytes": 2083328,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\baseline\\integration.exe"
+      },
+      {
+        "sha256": "93D4B354E82BA5494D8DCF59F3A47CD53EF55A81BA1FC4E053304BCEC28078C8",
+        "bytes": 1042,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\baseline\\integration.exp"
+      },
+      {
+        "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+        "bytes": 2086,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\baseline\\integration.lib"
+      },
+      {
+        "sha256": "CEB651ECBDCB54C2C8A3D56CDC1244BC1283262C43EBA885F8CB5D77255144AD",
+        "bytes": 1132455,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\baseline\\integration.map"
+      },
+      {
+        "sha256": "9ECDCC2CA3D6C0AE4D5C2D729791B8A190716107EED8C9F97349FF15DD9F1616",
+        "bytes": 15511,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\baseline\\mapping.obj"
+      },
+      {
+        "sha256": "2267AB7C76408968CDBF5DFE1E191950EBB133A89603F0F61A914817340859F5",
+        "bytes": 10470,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\baseline\\nt_mem.obj"
+      },
+      {
+        "sha256": "036D8C2304485C5B90D336703B1EF07285D33E7A7360D542B686D06CD2D3F6E0",
+        "bytes": 52230,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\baseline\\test.obj"
+      },
+      {
+        "sha256": "286DE506224EA902D5E2A22FBF9C783BC0069BAAFD79B3F6313A0848C974EF67",
+        "bytes": 40098,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\candidate\\ccpusas4.obj"
+      },
+      {
+        "sha256": "C7C630DB5893BEFE7C69B5968E7BC451F210ADEA07AB42CB9104DE6CF16DC13D",
+        "bytes": 34790,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\candidate\\host_context.obj"
+      },
+      {
+        "sha256": "B7E82FA8F715E5A91389064D63294D7E9E6CEBACD9C617DEF479A4B49AEB01AD",
+        "bytes": 2083840,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\candidate\\integration.exe"
+      },
+      {
+        "sha256": "1D1CA84D2DB6605F5425D83E01802399E6E6A8724033866C28BD6159DEB0CF66",
+        "bytes": 1043,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\candidate\\integration.exp"
+      },
+      {
+        "sha256": "17121EF87FB59C1B1ECE7725A734757237E493EB033493FA27F5B6DB1F1C0E2C",
+        "bytes": 2086,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\candidate\\integration.lib"
+      },
+      {
+        "sha256": "A2DB33783CB276A7817C1CB0BAA5432B0100CCFEF116F3B5D2080BBB9EA107EE",
+        "bytes": 1132455,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\candidate\\integration.map"
+      },
+      {
+        "sha256": "03BC8C17C68C6A6E55CF648D4BCEC69DE166447AA22B4FD479280A847A223843",
+        "bytes": 150254,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\candidate\\mapping.obj"
+      },
+      {
+        "sha256": "A7367B1767E78486ECF1420E79DC62193AEF4053ED6B7B4A41836CA37EA31B07",
+        "bytes": 10474,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\candidate\\nt_mem.obj"
+      },
+      {
+        "sha256": "F883526C792C225A0EC3E0752DA6154CABE960F5CA94ACBFB21F53619A3194F0",
+        "bytes": 52230,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-adapters-only\\candidate\\test.obj"
+      },
+      {
+        "sha256": "5D6DB35C4853263BFB89F5E2D80CD596FBFCDE2D51092B8BE246ECB2E772AD2B",
+        "bytes": 2090496,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-layout\\padded.exe"
+      },
+      {
+        "sha256": "22DEC6F6BA5511236F32971C4722710F422B4D23E954B06A84BADE4430CEF074",
+        "bytes": 1015,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-layout\\padded.exp"
+      },
+      {
+        "sha256": "949721D8FF9A57CE9659BC309F821A345A97B138378BF56B48B8491F373CB2AC",
+        "bytes": 2022,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-layout\\padded.lib"
+      },
+      {
+        "sha256": "1E07E0ED1A679F9D95607FF8DA59BED1EDA16C96264F70ED1DADDD7CA1AE1D76",
+        "bytes": 1132415,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-layout\\padded.map"
+      },
+      {
+        "sha256": "106846AA46D50151EC48184EBE8D28630D4571C963B80884992A00210BA43119",
+        "bytes": 7412,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-lto-layout\\padding.obj"
+      }
+    ]
+  },
+  "restored_environment_gates": [
+    {
+      "Gate": "win31-standard",
+      "ElapsedMs": 69621,
+      "CleanupMs": 456,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-enhanced",
+      "ElapsedMs": 97524,
+      "CleanupMs": 349,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95",
+      "ElapsedMs": 153874,
+      "CleanupMs": 358,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "fatadd",
+      "ElapsedMs": 147957,
+      "CleanupMs": 321,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "guest-audio",
+      "ElapsedMs": 157101,
+      "CleanupMs": 358,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-wav",
+      "ElapsedMs": 94065,
+      "CleanupMs": 361,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-midi",
+      "ElapsedMs": 97083,
+      "CleanupMs": 394,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95-wav",
+      "ElapsedMs": 122491,
+      "CleanupMs": 372,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95-midi",
+      "ElapsedMs": 171647,
+      "CleanupMs": 365,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": "Expected rendered 500Hz/1000Hz sequence was not observed",
+      "EnvironmentFailure": null
+    }
+  ],
+  "midi_attribution": {
+    "process_record": "build/t491-address-lto-production/midi-attribution-process.json",
+    "protocol": "One baseline then one candidate original audio contract, unchanged thresholds; different formal package stamps disclosed. A single pass will not erase the original failure.",
+    "original_failure": "audio-restored-gates/win95-midi/audio-output.txt",
+    "mci_records": 8,
+    "mci_errors": 0,
+    "endpoint_result": "FAIL",
+    "observed_peak_ratios": {
+      "500Hz": 0.833023,
+      "1000Hz": 0.57031
+    },
+    "limitation": "Peak frequency ratios alone do not satisfy consecutive-window/order contract.",
+    "observer_contract": {
+      "source": "test/observation/audio_output_observer.c",
+      "window_ms": 100,
+      "consecutive_windows_required": 2,
+      "target_power_fraction_min_exclusive": 0.4,
+      "target_to_other_power_min_exclusive": 4,
+      "order_hz": [
+        500,
+        1000
+      ]
+    },
+    "baseline_result": {
+      "variant": "baseline",
+      "elapsedMs": 128895,
+      "package": "O:/.codex/worktrees/t491-win31-performance/ntvdm64/build/t491-address-hotpath/package",
+      "passed": true
+    },
+    "window_comparison": {
+      "initial_candidate": {
+        "first_ten_audible_windows": [
+          {
+            "index": 1,
+            "rms": 0.035833,
+            "ratio500": 0.651559,
+            "ratio1000": 0.000177
+          },
+          {
+            "index": 2,
+            "rms": 0.015143,
+            "ratio500": 0.177706,
+            "ratio1000": 0.018117
+          },
+          {
+            "index": 3,
+            "rms": 0.030454,
+            "ratio500": 0.821338,
+            "ratio1000": 0.000747
+          },
+          {
+            "index": 4,
+            "rms": 0.016367,
+            "ratio500": 0.043624,
+            "ratio1000": 0.018687
+          },
+          {
+            "index": 5,
+            "rms": 0.036248,
+            "ratio500": 0.833023,
+            "ratio1000": 0.00061
+          },
+          {
+            "index": 6,
+            "rms": 0.020267,
+            "ratio500": 0.056167,
+            "ratio1000": 0.022417
+          },
+          {
+            "index": 7,
+            "rms": 0.042754,
+            "ratio500": 0.822614,
+            "ratio1000": 0.00077
+          },
+          {
+            "index": 8,
+            "rms": 0.02706,
+            "ratio500": 0.191376,
+            "ratio1000": 0.017485
+          },
+          {
+            "index": 9,
+            "rms": 0.04945,
+            "ratio500": 0.793517,
+            "ratio1000": 0.001049
+          },
+          {
+            "index": 10,
+            "rms": 0.037438,
+            "ratio500": 0.353257,
+            "ratio1000": 0.008975
+          }
+        ],
+        "endpoint_result": "audio-output result=FAIL hresult=0x00000000 tones=0 first-windows=0 second-windows=0"
+      },
+      "baseline": {
+        "first_ten_audible_windows": [
+          {
+            "index": 1,
+            "rms": 0.035857,
+            "ratio500": 0.651608,
+            "ratio1000": 0.000177
+          },
+          {
+            "index": 2,
+            "rms": 0.015165,
+            "ratio500": 0.177634,
+            "ratio1000": 0.018124
+          },
+          {
+            "index": 3,
+            "rms": 0.030518,
+            "ratio500": 0.821329,
+            "ratio1000": 0.000747
+          },
+          {
+            "index": 4,
+            "rms": 0.016405,
+            "ratio500": 0.043616,
+            "ratio1000": 0.018687
+          },
+          {
+            "index": 5,
+            "rms": 0.036335,
+            "ratio500": 0.833023,
+            "ratio1000": 0.00061
+          },
+          {
+            "index": 6,
+            "rms": 0.020317,
+            "ratio500": 0.056168,
+            "ratio1000": 0.022417
+          },
+          {
+            "index": 7,
+            "rms": 0.04286,
+            "ratio500": 0.822615,
+            "ratio1000": 0.00077
+          },
+          {
+            "index": 8,
+            "rms": 0.027127,
+            "ratio500": 0.191376,
+            "ratio1000": 0.017485
+          },
+          {
+            "index": 9,
+            "rms": 0.049573,
+            "ratio500": 0.79352,
+            "ratio1000": 0.001048
+          },
+          {
+            "index": 10,
+            "rms": 0.037532,
+            "ratio500": 0.353258,
+            "ratio1000": 0.008975
+          }
+        ],
+        "endpoint_result": "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2"
+      }
+    },
+    "finding": "First ten baseline and initial candidate windows share alternating 500/490Hz peaks and near-identical normalized tone ratios. Baseline later passes during second playback; initial candidate does not. This establishes shared modulation, not proof of no timing regression. Candidate attribution run still pending. Both dedicated attribution runs passed unchanged checks. Initial failure remains unresolved intermittent evidence; do not claim a clean uninterrupted Full.",
+    "paired_results": [
+      {
+        "variant": "baseline",
+        "elapsedMs": 128895,
+        "package": "O:/.codex/worktrees/t491-win31-performance/ntvdm64/build/t491-address-hotpath/package",
+        "passed": true
+      },
+      {
+        "variant": "candidate",
+        "elapsedMs": 122214,
+        "package": "O:/.codex/worktrees/t491-win31-performance/ntvdm64/build/t491-address-lto-production/package",
+        "passed": true
+      }
+    ]
+  },
+  "guest_measurement_preparation": {
+    "first_attempt": "Did not sample: waiting for Full prerequisite, which failed MIDI.",
+    "second_attempt": "Did not sample: formal baseline was mistakenly passed through diagnostic entry requiring absent link map.",
+    "correction": "Use formal BuildCache input for frozen baseline; standard current worker input for candidate; no baseline rebuild, no fabricated map.",
+    "retained_log": "build/t491-lto-guest/win31/baseline/stage-failed-diagnostic-map.log",
+    "win31_package_differences": [
+      "product-system32-manifest.json",
+      "SYSTEM32\\ntvdm.exe"
+    ],
+    "current_process_record": "build/t491-lto-guest/performance-normal-input-process.json",
+    "win95_package_differences": [
+      "product-system32-manifest.json",
+      "SYSTEM32\\ntvdm.exe"
+    ]
+  },
+  "current_functional_coverage": {
+    "formal_full_gate_passes": 34,
+    "formal_full_gate_failures": [
+      {
+        "Gate": "win95-midi",
+        "ElapsedMs": 171647,
+        "CleanupMs": 365,
+        "Passed": false,
+        "Status": "failed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": "Expected rendered 500Hz/1000Hz sequence was not observed",
+        "EnvironmentFailure": null
+      }
+    ],
+    "unchanged_candidate_midi_followup": {
+      "result": "pass",
+      "version": "95",
+      "kind": "midi",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "DB60ACE6E2F3755DCFA6BA96F29C0D3128BA0DAA1D04962FB9E8D84D1A463499",
+      "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+      "normalExit": false,
+      "knownExitOne": true,
+      "scope": "actual installed guest MCI and render endpoint; not physical speakers or process-exclusive audio capture"
+    },
+    "all_named_gates_have_a_pass_record": true,
+    "uninterrupted_clean_full": false,
+    "package_hashes_verified": 13,
+    "limitation": "Targeted followup proves the endpoint can pass on this package, not that initial intermittent failure has no regression cause."
+  },
+  "guest_measurement_status": {
+    "status": "complete",
+    "endpoint": "host-observed operation marker to matched complete EndPaint, not scanout",
+    "observer_cost_subtracted": false,
+    "families": {
+      "win31": {
+        "sample_count": 10,
+        "complete_samples": 10,
+        "paired_count": 5,
+        "phases": {
+          "-1": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 29385.4057,
+                "candidate_ms": 28904.3031,
+                "candidate_minus_baseline_ms": -481.10259999999835,
+                "change_percent": -1.6372161232403815
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 25458.9687,
+                "candidate_ms": 28847.044700000002,
+                "candidate_minus_baseline_ms": 3388.076000000001,
+                "change_percent": 13.307986037941898
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 25459.0884,
+                "candidate_ms": 28838.5787,
+                "candidate_minus_baseline_ms": 3379.4902999999977,
+                "change_percent": 13.274199951322686
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 31437.248,
+                "candidate_ms": 26603.7267,
+                "candidate_minus_baseline_ms": -4833.5213,
+                "change_percent": -15.375141297355288
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 30706.9503,
+                "candidate_ms": 30580.3374,
+                "candidate_minus_baseline_ms": -126.61290000000008,
+                "change_percent": -0.41232652139994164
+              }
+            ],
+            "baseline_median_ms": 29385.4057,
+            "candidate_median_ms": 28847.044700000002,
+            "paired_change_median_percent": -0.41232652139994164,
+            "faster_pairs": 3
+          },
+          "2": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 218.15460000000002,
+                "candidate_ms": 331.1933,
+                "candidate_minus_baseline_ms": 113.0387,
+                "change_percent": 51.815868196224145
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 391.214,
+                "candidate_ms": 381.4612,
+                "candidate_minus_baseline_ms": -9.75279999999998,
+                "change_percent": -2.492957818482977
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 388.1753,
+                "candidate_ms": 280.65909999999997,
+                "candidate_minus_baseline_ms": -107.51620000000003,
+                "change_percent": -27.697846823329574
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 555.6126,
+                "candidate_ms": 380.9375,
+                "candidate_minus_baseline_ms": -174.67510000000004,
+                "change_percent": -31.438289916391394
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 540.6047000000001,
+                "candidate_ms": 528.4211,
+                "candidate_minus_baseline_ms": -12.18360000000007,
+                "change_percent": -2.253698497256884
+              }
+            ],
+            "baseline_median_ms": 391.214,
+            "candidate_median_ms": 380.9375,
+            "paired_change_median_percent": -2.492957818482977,
+            "faster_pairs": 4
+          },
+          "3": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 441.78299999999996,
+                "candidate_ms": 283.9267,
+                "candidate_minus_baseline_ms": -157.85629999999998,
+                "change_percent": -35.7316374781284
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 437.10510000000005,
+                "candidate_ms": 442.6532,
+                "candidate_minus_baseline_ms": 5.548099999999977,
+                "change_percent": 1.2692828338081608
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 281.62559999999996,
+                "candidate_ms": 398.469,
+                "candidate_minus_baseline_ms": 116.84340000000003,
+                "change_percent": 41.48891293973276
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 438.1815,
+                "candidate_ms": 330.181,
+                "candidate_minus_baseline_ms": -108.00050000000005,
+                "change_percent": -24.647434909963117
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 445.661,
+                "candidate_ms": 695.8073,
+                "candidate_minus_baseline_ms": 250.14630000000005,
+                "change_percent": 56.129277634794164
+              }
+            ],
+            "baseline_median_ms": 438.1815,
+            "candidate_median_ms": 398.469,
+            "paired_change_median_percent": 1.2692828338081608,
+            "faster_pairs": 2
+          },
+          "4": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 338.19500000000005,
+                "candidate_ms": 233.6663,
+                "candidate_minus_baseline_ms": -104.52870000000004,
+                "change_percent": -30.90781945327401
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 440.1314,
+                "candidate_ms": 381.17420000000004,
+                "candidate_minus_baseline_ms": -58.95719999999994,
+                "change_percent": -13.395363293779983
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 279.4923,
+                "candidate_ms": 430.79,
+                "candidate_minus_baseline_ms": 151.29770000000002,
+                "change_percent": 54.13304767251192
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 174.7988,
+                "candidate_ms": 476.6472,
+                "candidate_minus_baseline_ms": 301.84839999999997,
+                "change_percent": 172.68333649887757
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 268.6613,
+                "candidate_ms": 436.4799,
+                "candidate_minus_baseline_ms": 167.8186,
+                "change_percent": 62.46474650424159
+              }
+            ],
+            "baseline_median_ms": 279.4923,
+            "candidate_median_ms": 430.79,
+            "paired_change_median_percent": 54.13304767251192,
+            "faster_pairs": 2
+          },
+          "6": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 284.634,
+                "candidate_ms": 391.7934,
+                "candidate_minus_baseline_ms": 107.1594,
+                "change_percent": 37.64813760829697
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 441.4078,
+                "candidate_ms": 284.05330000000004,
+                "candidate_minus_baseline_ms": -157.35449999999997,
+                "change_percent": -35.64832791808391
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 284.63100000000003,
+                "candidate_ms": 449.7777,
+                "candidate_minus_baseline_ms": 165.14669999999995,
+                "change_percent": 58.021332883628254
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 393.2394,
+                "candidate_ms": 481.6479,
+                "candidate_minus_baseline_ms": 88.4085,
+                "change_percent": 22.48210631996692
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 498.7432,
+                "candidate_ms": 441.4219,
+                "candidate_minus_baseline_ms": -57.32130000000001,
+                "change_percent": -11.493149179778294
+              }
+            ],
+            "baseline_median_ms": 393.2394,
+            "candidate_median_ms": 441.4219,
+            "paired_change_median_percent": 22.48210631996692,
+            "faster_pairs": 2
+          }
+        },
+        "observer_ms": {
+          "baseline": [
+            28.510299999999997,
+            29.9206,
+            29.3923,
+            25.5862,
+            22.9735
+          ],
+          "candidate": [
+            25.898899999999998,
+            28.214,
+            23.3736,
+            29.899700000000003,
+            22.7049
+          ]
+        },
+        "complete_protocol": true
+      },
+      "win95": {
+        "sample_count": 10,
+        "complete_samples": 10,
+        "paired_count": 5,
+        "phases": {
+          "-1": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 27220.1095,
+                "candidate_ms": 25312.6685,
+                "candidate_minus_baseline_ms": -1907.440999999999,
+                "change_percent": -7.007469973623726
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 26484.126,
+                "candidate_ms": 25591.2122,
+                "candidate_minus_baseline_ms": -892.9137999999984,
+                "change_percent": -3.3715056332234594
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 26648.8188,
+                "candidate_ms": 25682.2465,
+                "candidate_minus_baseline_ms": -966.5722999999998,
+                "change_percent": -3.627073707296924
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 25719.8235,
+                "candidate_ms": 24410.610800000002,
+                "candidate_minus_baseline_ms": -1309.2126999999964,
+                "change_percent": -5.090286486608264
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 26604.4035,
+                "candidate_ms": 25351.5503,
+                "candidate_minus_baseline_ms": -1252.8532000000014,
+                "change_percent": -4.709194851897358
+              }
+            ],
+            "baseline_median_ms": 26604.4035,
+            "candidate_median_ms": 25351.5503,
+            "paired_change_median_percent": -4.709194851897358,
+            "faster_pairs": 5
+          },
+          "2": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 587.3289000000001,
+                "candidate_ms": 554.4671,
+                "candidate_minus_baseline_ms": -32.86180000000013,
+                "change_percent": -5.595127363901231
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 569.7577,
+                "candidate_ms": 560.4752,
+                "candidate_minus_baseline_ms": -9.282500000000027,
+                "change_percent": -1.629201325405527
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 561.1950999999999,
+                "candidate_ms": 610.9419,
+                "candidate_minus_baseline_ms": 49.74680000000012,
+                "change_percent": 8.864439479247089
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 638.1274,
+                "candidate_ms": 610.0649,
+                "candidate_minus_baseline_ms": -28.0625,
+                "change_percent": -4.397632823790354
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 719.4228,
+                "candidate_ms": 559.9529,
+                "candidate_minus_baseline_ms": -159.46990000000005,
+                "change_percent": -22.16636725997564
+              }
+            ],
+            "baseline_median_ms": 587.3289000000001,
+            "candidate_median_ms": 560.4752,
+            "paired_change_median_percent": -4.397632823790354,
+            "faster_pairs": 4
+          },
+          "3": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 328.0277,
+                "candidate_ms": 435.13210000000004,
+                "candidate_minus_baseline_ms": 107.10440000000006,
+                "change_percent": 32.65102306908838
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 327.2206,
+                "candidate_ms": 327.5315,
+                "candidate_minus_baseline_ms": 0.31090000000000373,
+                "change_percent": 0.09501235557907162
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 389.1689,
+                "candidate_ms": 287.6048,
+                "candidate_minus_baseline_ms": -101.5641,
+                "change_percent": -26.097691773417665
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 327.46009999999995,
+                "candidate_ms": 233.9155,
+                "candidate_minus_baseline_ms": -93.54459999999995,
+                "change_percent": -28.56671698322939
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 440.7414,
+                "candidate_ms": 392.95439999999996,
+                "candidate_minus_baseline_ms": -47.787000000000035,
+                "change_percent": -10.842412353366404
+              }
+            ],
+            "baseline_median_ms": 328.0277,
+            "candidate_median_ms": 327.5315,
+            "paired_change_median_percent": -10.842412353366404,
+            "faster_pairs": 3
+          },
+          "4": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 693.9588,
+                "candidate_ms": 611.2644,
+                "candidate_minus_baseline_ms": -82.69439999999997,
+                "change_percent": -11.916327021143037
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 328.863,
+                "candidate_ms": 283.70410000000004,
+                "candidate_minus_baseline_ms": -45.15889999999996,
+                "change_percent": -13.731827539127227
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 340.37669999999997,
+                "candidate_ms": 326.3808,
+                "candidate_minus_baseline_ms": -13.99589999999995,
+                "change_percent": -4.111885449268405
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 407.435,
+                "candidate_ms": 852.7908,
+                "candidate_minus_baseline_ms": 445.3558,
+                "change_percent": 109.30720237583911
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 215.5155,
+                "candidate_ms": 435.8313,
+                "candidate_minus_baseline_ms": 220.3158,
+                "change_percent": 102.22735719704615
+              }
+            ],
+            "baseline_median_ms": 340.37669999999997,
+            "candidate_median_ms": 435.8313,
+            "paired_change_median_percent": -4.111885449268405,
+            "faster_pairs": 3
+          },
+          "6": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 437.0239,
+                "candidate_ms": 729.1636,
+                "candidate_minus_baseline_ms": 292.13969999999995,
+                "change_percent": 66.84753396782187
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 436.48150000000004,
+                "candidate_ms": 438.0876,
+                "candidate_minus_baseline_ms": 1.6060999999999694,
+                "change_percent": 0.36796519440112085
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 499.9204,
+                "candidate_ms": 434.2954,
+                "candidate_minus_baseline_ms": -65.625,
+                "change_percent": -13.127089832701365
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 655.1373,
+                "candidate_ms": 329.6757,
+                "candidate_minus_baseline_ms": -325.4616,
+                "change_percent": -49.67838039446082
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 392.40380000000005,
+                "candidate_ms": 806.562,
+                "candidate_minus_baseline_ms": 414.15819999999997,
+                "change_percent": 105.54388107352679
+              }
+            ],
+            "baseline_median_ms": 437.0239,
+            "candidate_median_ms": 438.0876,
+            "paired_change_median_percent": 0.36796519440112085,
+            "faster_pairs": 2
+          }
+        },
+        "observer_ms": {
+          "baseline": [
+            34.877199999999995,
+            32.438500000000005,
+            31.911099999999998,
+            34.837399999999995,
+            40.3696
+          ],
+          "candidate": [
+            34.560599999999994,
+            34.3153,
+            32.5836,
+            32.2365,
+            37.6961
+          ]
+        },
+        "complete_protocol": true
+      }
+    }
+  },
+  "production_validation_exit_scope": "Earlier 26 selected gates only; not the combined Full invocation exit.",
+  "win31_five_pair_interpretation": {
+    "valid_samples": 10,
+    "labels": {
+      "-1": "startup",
+      "2": "open Notepad",
+      "3": "open File menu",
+      "4": "cancel menu",
+      "6": "close and restore desktop"
+    },
+    "decision": "No overall speedup or production admission claim. Preserve candidate while investigating material cancel/close adverse medians; continue already planned Win95 pairs. Do not automatically revert based on a subset.",
+    "limitations": "Five pairs show wide variation; marginal and paired medians differ. These are complete-paint intervals, not CPU-only time. Micro low-read regressions and shared layout effects are possible contributors, not proven causes."
+  },
+  "win31_paint_decomposition": {
+    "question": "Where does the observed Win31 complete-paint latency occur?",
+    "method": "Reuse completed traces; no new guest run or observer change. First observed paint may be old content. Marginal medians are not additive.",
+    "summary": {
+      "2": {
+        "baseline": {
+          "total_ms": 391.214,
+          "first_observed_paint_ms": 100.72449999999999,
+          "first_to_complete_ms": 292.00350000000003,
+          "observed_paints_to_complete": 3
+        },
+        "candidate": {
+          "total_ms": 380.9375,
+          "first_observed_paint_ms": 100.48219999999999,
+          "first_to_complete_ms": 272.875,
+          "observed_paints_to_complete": 3
+        }
+      },
+      "3": {
+        "baseline": {
+          "total_ms": 438.1815,
+          "first_observed_paint_ms": 19.0226,
+          "first_to_complete_ms": 418.08250000000004,
+          "observed_paints_to_complete": 2
+        },
+        "candidate": {
+          "total_ms": 398.469,
+          "first_observed_paint_ms": 2.8274,
+          "first_to_complete_ms": 327.35360000000003,
+          "observed_paints_to_complete": 3
+        }
+      },
+      "4": {
+        "baseline": {
+          "total_ms": 279.4923,
+          "first_observed_paint_ms": 11.1702,
+          "first_to_complete_ms": 266.6751,
+          "observed_paints_to_complete": 3
+        },
+        "candidate": {
+          "total_ms": 430.79,
+          "first_observed_paint_ms": 9.6815,
+          "first_to_complete_ms": 421.828,
+          "observed_paints_to_complete": 3
+        }
+      },
+      "6": {
+        "baseline": {
+          "total_ms": 393.2394,
+          "first_observed_paint_ms": 83.7235,
+          "first_to_complete_ms": 202.674,
+          "observed_paints_to_complete": 3
+        },
+        "candidate": {
+          "total_ms": 441.4219,
+          "first_observed_paint_ms": 78.65990000000001,
+          "first_to_complete_ms": 371.1178,
+          "observed_paints_to_complete": 3
+        }
+      }
+    },
+    "rows": [
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "phase": "2",
+        "total_ms": 218.15460000000002,
+        "first_observed_paint_ms": 100.72449999999999,
+        "first_to_complete_ms": 117.4301,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 9881.1991
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "phase": "3",
+        "total_ms": 441.78299999999996,
+        "first_observed_paint_ms": 20.9937,
+        "first_to_complete_ms": 420.78929999999997,
+        "observed_paints_to_complete": 2,
+        "preceding_paint_age_ms": 0.31139999999999995
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "phase": "4",
+        "total_ms": 338.19500000000005,
+        "first_observed_paint_ms": 10.3851,
+        "first_to_complete_ms": 327.80989999999997,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 2629.4924
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "phase": "6",
+        "total_ms": 284.634,
+        "first_observed_paint_ms": 94.5925,
+        "first_to_complete_ms": 190.0415,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 595.9236999999999
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "phase": "2",
+        "total_ms": 331.1933,
+        "first_observed_paint_ms": 100.48219999999999,
+        "first_to_complete_ms": 230.71110000000002,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 9991.5153
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "phase": "3",
+        "total_ms": 283.9267,
+        "first_observed_paint_ms": 2.1353,
+        "first_to_complete_ms": 281.7914,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 595.4182999999999
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "phase": "4",
+        "total_ms": 233.6663,
+        "first_observed_paint_ms": 9.1755,
+        "first_to_complete_ms": 224.49079999999998,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 2788.1196
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "phase": "6",
+        "total_ms": 391.7934,
+        "first_observed_paint_ms": 0.7024,
+        "first_to_complete_ms": 391.091,
+        "observed_paints_to_complete": 4,
+        "preceding_paint_age_ms": 659.3357
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "phase": "2",
+        "total_ms": 381.4612,
+        "first_observed_paint_ms": 92.3274,
+        "first_to_complete_ms": 289.1338,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 10045.6343
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "phase": "3",
+        "total_ms": 442.6532,
+        "first_observed_paint_ms": 20.4319,
+        "first_to_complete_ms": 422.22130000000004,
+        "observed_paints_to_complete": 2,
+        "preceding_paint_age_ms": 0.32420000000000004
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "phase": "4",
+        "total_ms": 381.17420000000004,
+        "first_observed_paint_ms": 14.2737,
+        "first_to_complete_ms": 366.9005,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 2636.4757999999997
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "phase": "6",
+        "total_ms": 284.05330000000004,
+        "first_observed_paint_ms": 80.7584,
+        "first_to_complete_ms": 203.2949,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 46.1805
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "phase": "2",
+        "total_ms": 391.214,
+        "first_observed_paint_ms": 99.2105,
+        "first_to_complete_ms": 292.00350000000003,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 9934.189699999999
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "phase": "3",
+        "total_ms": 437.10510000000005,
+        "first_observed_paint_ms": 19.0226,
+        "first_to_complete_ms": 418.08250000000004,
+        "observed_paints_to_complete": 2,
+        "preceding_paint_age_ms": 1.4083999999999999
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "phase": "4",
+        "total_ms": 440.1314,
+        "first_observed_paint_ms": 9.0152,
+        "first_to_complete_ms": 431.1162,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 2637.9517
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "phase": "6",
+        "total_ms": 441.4078,
+        "first_observed_paint_ms": 0.7945,
+        "first_to_complete_ms": 440.6133,
+        "observed_paints_to_complete": 4,
+        "preceding_paint_age_ms": 441.20320000000004
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "phase": "2",
+        "total_ms": 388.1753,
+        "first_observed_paint_ms": 108.0148,
+        "first_to_complete_ms": 280.16049999999996,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 9936.5306
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "phase": "3",
+        "total_ms": 281.62559999999996,
+        "first_observed_paint_ms": 2.0035000000000003,
+        "first_to_complete_ms": 279.6221,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 156.5604
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "phase": "4",
+        "total_ms": 279.4923,
+        "first_observed_paint_ms": 12.817200000000001,
+        "first_to_complete_ms": 266.6751,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 2798.7736999999997
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "phase": "6",
+        "total_ms": 284.63100000000003,
+        "first_observed_paint_ms": 81.95700000000001,
+        "first_to_complete_ms": 202.674,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 599.9847000000001
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "phase": "2",
+        "total_ms": 280.65909999999997,
+        "first_observed_paint_ms": 101.4028,
+        "first_to_complete_ms": 179.2563,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 9988.108199999999
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "phase": "3",
+        "total_ms": 398.469,
+        "first_observed_paint_ms": 396.78000000000003,
+        "first_to_complete_ms": 1.689,
+        "observed_paints_to_complete": 2,
+        "preceding_paint_age_ms": 545.513
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "phase": "4",
+        "total_ms": 430.79,
+        "first_observed_paint_ms": 8.962,
+        "first_to_complete_ms": 421.828,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 2676.151
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "phase": "6",
+        "total_ms": 449.7777,
+        "first_observed_paint_ms": 78.65990000000001,
+        "first_to_complete_ms": 371.1178,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 0.1074
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "phase": "2",
+        "total_ms": 380.9375,
+        "first_observed_paint_ms": 108.0625,
+        "first_to_complete_ms": 272.875,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 9832.375
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "phase": "3",
+        "total_ms": 330.181,
+        "first_observed_paint_ms": 2.8274,
+        "first_to_complete_ms": 327.35360000000003,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 46.972300000000004
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "phase": "4",
+        "total_ms": 476.6472,
+        "first_observed_paint_ms": 10.172,
+        "first_to_complete_ms": 466.4752,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 2761.4703
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "phase": "6",
+        "total_ms": 481.6479,
+        "first_observed_paint_ms": 73.2217,
+        "first_to_complete_ms": 408.4262,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 0.1999
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "phase": "2",
+        "total_ms": 555.6126,
+        "first_observed_paint_ms": 99.6108,
+        "first_to_complete_ms": 456.0018,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 9945.3888
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "phase": "3",
+        "total_ms": 438.1815,
+        "first_observed_paint_ms": 20.3851,
+        "first_to_complete_ms": 417.7964,
+        "observed_paints_to_complete": 2,
+        "preceding_paint_age_ms": 0.3968
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "phase": "4",
+        "total_ms": 174.7988,
+        "first_observed_paint_ms": 135.37560000000002,
+        "first_to_complete_ms": 39.4232,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 2630.3885999999998
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "phase": "6",
+        "total_ms": 393.2394,
+        "first_observed_paint_ms": 83.7235,
+        "first_to_complete_ms": 309.5159,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 488.53970000000004
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "phase": "2",
+        "total_ms": 540.6047000000001,
+        "first_observed_paint_ms": 102.5884,
+        "first_to_complete_ms": 438.0163,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 9985.0082
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "phase": "3",
+        "total_ms": 445.661,
+        "first_observed_paint_ms": 3.0382000000000002,
+        "first_to_complete_ms": 442.6228,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 551.4173999999999
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "phase": "4",
+        "total_ms": 268.6613,
+        "first_observed_paint_ms": 11.1702,
+        "first_to_complete_ms": 257.49109999999996,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 2630.9237
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "phase": "6",
+        "total_ms": 498.7432,
+        "first_observed_paint_ms": 495.085,
+        "first_to_complete_ms": 3.6582,
+        "observed_paints_to_complete": 2,
+        "preceding_paint_age_ms": 550.8297
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "phase": "2",
+        "total_ms": 528.4211,
+        "first_observed_paint_ms": 95.53250000000001,
+        "first_to_complete_ms": 432.8886,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 9935.6607
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "phase": "3",
+        "total_ms": 695.8073,
+        "first_observed_paint_ms": 2.6673999999999998,
+        "first_to_complete_ms": 693.1399,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 543.9027
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "phase": "4",
+        "total_ms": 436.4799,
+        "first_observed_paint_ms": 9.6815,
+        "first_to_complete_ms": 426.7984,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 2389.7434
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "phase": "6",
+        "total_ms": 441.4219,
+        "first_observed_paint_ms": 79.90469999999999,
+        "first_to_complete_ms": 361.5172,
+        "observed_paints_to_complete": 3,
+        "preceding_paint_age_ms": 0.2766
+      }
+    ],
+    "limitations": [
+      "Does not separate guest CPU, guest rendering, transport publication, frontend scheduling or marker delay.",
+      "No CPU timestamp at operation execution; no direct proof of a scalar-path regression cause."
+    ]
+  },
+  "win31_paint_trajectory": {
+    "question": "Are additional identical paints responsible for adverse cancel/close intervals?",
+    "summary": {
+      "4": {
+        "baseline": {
+          "max_gap_median_ms": 246.1689,
+          "identical_adjacent_paints_total": 0
+        },
+        "candidate": {
+          "max_gap_median_ms": 401.2814,
+          "identical_adjacent_paints_total": 0
+        }
+      },
+      "6": {
+        "baseline": {
+          "max_gap_median_ms": 288.7196,
+          "identical_adjacent_paints_total": 0
+        },
+        "candidate": {
+          "max_gap_median_ms": 342.9115,
+          "identical_adjacent_paints_total": 0
+        }
+      }
+    },
+    "trajectories": [
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "phase": "4",
+        "steps": [
+          {
+            "since_marker_ms": 10.3851,
+            "gap_ms": 10.3851,
+            "published_serial": 23,
+            "rgb_hash": 9623636574063985521,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 30.7062,
+            "gap_ms": 20.3211,
+            "published_serial": 24,
+            "rgb_hash": 1137857238883628919,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 338.195,
+            "gap_ms": 307.4888,
+            "published_serial": 25,
+            "rgb_hash": 13621844496375809034,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 307.4888,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "phase": "6",
+        "steps": [
+          {
+            "since_marker_ms": 94.5925,
+            "gap_ms": 94.5925,
+            "published_serial": 30,
+            "rgb_hash": 712157139250316756,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 115.2365,
+            "gap_ms": 20.644,
+            "published_serial": 31,
+            "rgb_hash": 719254888774073206,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 284.634,
+            "gap_ms": 169.3975,
+            "published_serial": 32,
+            "rgb_hash": 10904673201555045514,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 169.3975,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "phase": "4",
+        "steps": [
+          {
+            "since_marker_ms": 9.1755,
+            "gap_ms": 9.1755,
+            "published_serial": 22,
+            "rgb_hash": 9623636574063985521,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 30.1785,
+            "gap_ms": 21.003,
+            "published_serial": 23,
+            "rgb_hash": 1137857238883628919,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 233.6663,
+            "gap_ms": 203.4878,
+            "published_serial": 24,
+            "rgb_hash": 13621844496375809034,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 203.4878,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "phase": "6",
+        "steps": [
+          {
+            "since_marker_ms": 0.7024,
+            "gap_ms": 0.7024,
+            "published_serial": 29,
+            "rgb_hash": 11105299415616342924,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 74.0702,
+            "gap_ms": 73.3678,
+            "published_serial": 30,
+            "rgb_hash": 14437486609704873398,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 94.762,
+            "gap_ms": 20.6918,
+            "published_serial": 31,
+            "rgb_hash": 14466340255455142488,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 391.7934,
+            "gap_ms": 297.0314,
+            "published_serial": 32,
+            "rgb_hash": 10904673201555045514,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 297.0314,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "phase": "4",
+        "steps": [
+          {
+            "since_marker_ms": 14.2737,
+            "gap_ms": 14.2737,
+            "published_serial": 23,
+            "rgb_hash": 9623636574063985521,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 35.1358,
+            "gap_ms": 20.8621,
+            "published_serial": 24,
+            "rgb_hash": 1137857238883628919,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 381.1742,
+            "gap_ms": 346.0384,
+            "published_serial": 25,
+            "rgb_hash": 13621844496375809034,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 346.0384,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "phase": "6",
+        "steps": [
+          {
+            "since_marker_ms": 80.7584,
+            "gap_ms": 80.7584,
+            "published_serial": 31,
+            "rgb_hash": 14437486609704873398,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 101.3389,
+            "gap_ms": 20.5805,
+            "published_serial": 32,
+            "rgb_hash": 14466340255455142488,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 284.0533,
+            "gap_ms": 182.7144,
+            "published_serial": 33,
+            "rgb_hash": 10904673201555045514,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 182.7144,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "phase": "4",
+        "steps": [
+          {
+            "since_marker_ms": 9.0152,
+            "gap_ms": 9.0152,
+            "published_serial": 23,
+            "rgb_hash": 9623636574063985521,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 29.4455,
+            "gap_ms": 20.4303,
+            "published_serial": 24,
+            "rgb_hash": 1137857238883628919,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 440.1314,
+            "gap_ms": 410.6859,
+            "published_serial": 25,
+            "rgb_hash": 13621844496375809034,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 410.6859,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "phase": "6",
+        "steps": [
+          {
+            "since_marker_ms": 0.7945,
+            "gap_ms": 0.7945,
+            "published_serial": 30,
+            "rgb_hash": 11105299415616342924,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 81.0605,
+            "gap_ms": 80.266,
+            "published_serial": 31,
+            "rgb_hash": 14437486609704873398,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 100.9475,
+            "gap_ms": 19.887,
+            "published_serial": 32,
+            "rgb_hash": 14466340255455142488,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 441.4078,
+            "gap_ms": 340.4603,
+            "published_serial": 33,
+            "rgb_hash": 10904673201555045514,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 340.4603,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "phase": "4",
+        "steps": [
+          {
+            "since_marker_ms": 12.8172,
+            "gap_ms": 12.8172,
+            "published_serial": 24,
+            "rgb_hash": 9623636574063985521,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 33.3234,
+            "gap_ms": 20.5062,
+            "published_serial": 25,
+            "rgb_hash": 1137857238883628919,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 279.4923,
+            "gap_ms": 246.1689,
+            "published_serial": 26,
+            "rgb_hash": 13621844496375809034,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 246.1689,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "phase": "6",
+        "steps": [
+          {
+            "since_marker_ms": 81.957,
+            "gap_ms": 81.957,
+            "published_serial": 31,
+            "rgb_hash": 712157139250316756,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 102.2294,
+            "gap_ms": 20.2724,
+            "published_serial": 32,
+            "rgb_hash": 719254888774073206,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 284.631,
+            "gap_ms": 182.4016,
+            "published_serial": 33,
+            "rgb_hash": 10904673201555045514,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 182.4016,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "phase": "4",
+        "steps": [
+          {
+            "since_marker_ms": 8.962,
+            "gap_ms": 8.962,
+            "published_serial": 22,
+            "rgb_hash": 9623636574063985521,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 29.5086,
+            "gap_ms": 20.5466,
+            "published_serial": 23,
+            "rgb_hash": 1137857238883628919,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 430.79,
+            "gap_ms": 401.2814,
+            "published_serial": 24,
+            "rgb_hash": 13621844496375809034,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 401.2814,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "phase": "6",
+        "steps": [
+          {
+            "since_marker_ms": 78.6599,
+            "gap_ms": 78.6599,
+            "published_serial": 30,
+            "rgb_hash": 14437486609704873398,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 447.0866,
+            "gap_ms": 368.4267,
+            "published_serial": 31,
+            "rgb_hash": 14466340255455142488,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 449.7777,
+            "gap_ms": 2.6911,
+            "published_serial": 32,
+            "rgb_hash": 10904673201555045514,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 368.4267,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "phase": "4",
+        "steps": [
+          {
+            "since_marker_ms": 10.172,
+            "gap_ms": 10.172,
+            "published_serial": 24,
+            "rgb_hash": 9623636574063985521,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 30.2845,
+            "gap_ms": 20.1125,
+            "published_serial": 25,
+            "rgb_hash": 1137857238883628919,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 476.6472,
+            "gap_ms": 446.3627,
+            "published_serial": 26,
+            "rgb_hash": 13621844496375809034,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 446.3627,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "phase": "6",
+        "steps": [
+          {
+            "since_marker_ms": 73.2217,
+            "gap_ms": 73.2217,
+            "published_serial": 32,
+            "rgb_hash": 14437486609704873398,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 94.5059,
+            "gap_ms": 21.2842,
+            "published_serial": 33,
+            "rgb_hash": 14466340255455142488,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 481.6479,
+            "gap_ms": 387.142,
+            "published_serial": 34,
+            "rgb_hash": 10904673201555045514,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 387.142,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "phase": "4",
+        "steps": [
+          {
+            "since_marker_ms": 135.3756,
+            "gap_ms": 135.3756,
+            "published_serial": 23,
+            "rgb_hash": 9623636574063985521,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 136.7638,
+            "gap_ms": 1.3882,
+            "published_serial": 24,
+            "rgb_hash": 1137857238883628919,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 174.7988,
+            "gap_ms": 38.035,
+            "published_serial": 25,
+            "rgb_hash": 13621844496375809034,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 135.3756,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "phase": "6",
+        "steps": [
+          {
+            "since_marker_ms": 83.7235,
+            "gap_ms": 83.7235,
+            "published_serial": 30,
+            "rgb_hash": 712157139250316756,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 104.5198,
+            "gap_ms": 20.7963,
+            "published_serial": 31,
+            "rgb_hash": 719254888774073206,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 393.2394,
+            "gap_ms": 288.7196,
+            "published_serial": 32,
+            "rgb_hash": 10904673201555045514,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 288.7196,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "phase": "4",
+        "steps": [
+          {
+            "since_marker_ms": 11.1702,
+            "gap_ms": 11.1702,
+            "published_serial": 23,
+            "rgb_hash": 9623636574063985521,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 31.2877,
+            "gap_ms": 20.1175,
+            "published_serial": 24,
+            "rgb_hash": 1137857238883628919,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 268.6613,
+            "gap_ms": 237.3736,
+            "published_serial": 25,
+            "rgb_hash": 13621844496375809034,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 237.3736,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "phase": "6",
+        "steps": [
+          {
+            "since_marker_ms": 495.085,
+            "gap_ms": 495.085,
+            "published_serial": 30,
+            "rgb_hash": 712157139250316756,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 498.7432,
+            "gap_ms": 3.6582,
+            "published_serial": 32,
+            "rgb_hash": 10904673201555045514,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 495.085,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "phase": "4",
+        "steps": [
+          {
+            "since_marker_ms": 9.6815,
+            "gap_ms": 9.6815,
+            "published_serial": 22,
+            "rgb_hash": 9623636574063985521,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 30.6659,
+            "gap_ms": 20.9844,
+            "published_serial": 23,
+            "rgb_hash": 1137857238883628919,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 436.4799,
+            "gap_ms": 405.814,
+            "published_serial": 24,
+            "rgb_hash": 13621844496375809034,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 405.814,
+        "identical_adjacent_paints": 0
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "phase": "6",
+        "steps": [
+          {
+            "since_marker_ms": 79.9047,
+            "gap_ms": 79.9047,
+            "published_serial": 30,
+            "rgb_hash": 14437486609704873398,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 98.5104,
+            "gap_ms": 18.6057,
+            "published_serial": 31,
+            "rgb_hash": 14466340255455142488,
+            "same_pixels_as_previous": false
+          },
+          {
+            "since_marker_ms": 441.4219,
+            "gap_ms": 342.9115,
+            "published_serial": 32,
+            "rgb_hash": 10904673201555045514,
+            "same_pixels_as_previous": false
+          }
+        ],
+        "max_paint_gap_ms": 342.9115,
+        "identical_adjacent_paints": 0
+      }
+    ],
+    "limits": "Observed EndPaint records and their published serials cannot locate producer execution vs transport vs consumer scheduling. No per-CPU-time claim."
+  },
+  "regression_attribution_plan": {
+    "priority": "Finish the already fixed Win95 five-pair sequence before changing binaries. Preserve original-first repairs independently of this compiler candidate.",
+    "established": [
+      "Three-unit LTO removes two adapter calls in inspected high-address c_GetPhyAdd code.",
+      "It also changes original CCPU scalar generated code; low-read micro regressions are recorded.",
+      "Win31 five-pair adverse cancel/close intervals mainly occur after the first observed paint.",
+      "No adjacent identical-pixel paint duplication was found in the examined cancel/close trajectories.",
+      "Two-adapter diagnostic retained CCPU object text identity; linked layout still changed."
+    ],
+    "source_inference": [
+      "publication.c schedules a one-shot relative to last send at nominal 20ms spacing, only while dirty; new signals do not restart its deadline. This is not a measured latency bound.",
+      "console_graphics.c captures after update_depth reaches zero, acquires graphics state and bitmap locks, then transfers copied data. Blocking duration remains unmeasured."
+    ],
+    "unproven": [
+      "Whether scalar generated-code changes account for guest end-to-end adverse measurements.",
+      "Producer vs transport vs frontend scheduling contributions.",
+      "Whether two-adapter LTO improves final guest latency.",
+      "Cause of the initial intermittent Win95 MIDI endpoint failure."
+    ],
+    "next_if_material_regression_persists": "Use existing two-adapter scope as a controlled compiler-boundary comparison with unchanged CCPU code shape; compare final linked code, workload and complete paint. If publication timing remains unexplained, timestamp existing producer/capture/send/receive boundaries only in a diagnostic copy. No new production state or mirror changes.",
+    "rejected_shortcuts": [
+      "Do not convert query micro speedup into guest speedup.",
+      "Do not change timer cadence or add caches based only on EndPaint gaps.",
+      "Do not drop adverse samples or lower audio/image thresholds.",
+      "Do not undo committed original-semantics restoration merely because this later compiler candidate has mixed latency."
+    ]
+  },
+  "guest_evidence": "address-lto-guest.json",
+  "decision_reason": "Five-pair Win31 adverse complete-paint medians plus demonstrated low-address scalar code-generation cost justify compiler-boundary isolation, not a rollback of original semantic restoration. Neither proves the scalar change caused the UI delay."
+}
