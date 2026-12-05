@@ -538,3 +538,8 @@ EMS reuse observation executed: two fresh isolated guest instances, three trials
 ### Native page-granular release/recommit capability
 
 [Actual x86/x64 results and scope](ems-page-recommit.json), [diagnostic source and logs](ems-page-recommit.zip): a16KiB section can be retired from fixed pool/two-frame addresses and recreated there with zeroed contents and shared writes. Each architecture passes32 allocations/releases,96 fixed-address maps and96 placeholder-preserving unmaps;96 post-release address checks show reserved state. Elapsed3.2419/3.4199ms includes correctness loops and cleanup, not a speedup benchmark. This establishes a host mechanism beyond whole-pool commitment, not a production integration. Original bitmap ownership, alias associations across free/reuse, dispatch through original interfaces and any required mirror approval remain explicit; no recovery state machine is proposed.
+
+
+## EMS fixed-frame alias lifetime bound
+
+The [source and cost decision](ems-alias-bound.json) and [native witness](ems-alias-bound.zip) cover all64 adapter-supported frame aliases. Five x86 repetitions pass, median66.6634ms including byte validation. Original free clears only the first mapping metadata match, and same-page map can bypass the host; retained aliases must therefore be recreated with a new backing. Do not overload the ordinary address-translation table with alias identifiers. A bounded resource-association table and per-live-page section handles are a candidate, not an approved production state machine or a demonstrated guest speedup. The receipt quantifies both potential committed-backing savings and additional lifecycle calls; serialization and partial-failure integration remain explicit gates. No production or mirror change was applied.

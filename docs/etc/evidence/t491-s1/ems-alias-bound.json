@@ -1,0 +1,53 @@
+{
+  "status": "native_upper_bound_passed_integration_not_implemented",
+  "base": "d8eac5606",
+  "question": "Can one fresh 16KiB backing preserve the entire adapter-supported 64 frame aliases without a recovery state machine?",
+  "source_evidence": {
+    "src/mvdm-host/softpc.new/base/dos/emm_mngr.c:952": "free_page clears first matching metadata entry only; no host unmap call before host_free_page.",
+    "src/mvdm-host/softpc.new/base/dos/emm_mngr.c:1111": "same-page map returns SUCCESS before host_map_page.",
+    "src/compat/physical_mapping.c:138": "destination limit252 in4KiB units with4-page alignment permits64 distinct16KiB windows.",
+    "src/compat/physical_mapping.c:158": "pages[] values are host translation addresses consumed by ordinary resolve; do not overload entries with alias page identifiers."
+  },
+  "runs_ms": [
+    66.6634,
+    66.072,
+    64.7379,
+    69.2859,
+    71.3527
+  ],
+  "median_ms": 66.6634,
+  "per_run": {
+    "backing_allocations": 32,
+    "backing_releases": 32,
+    "maps": 2080,
+    "unmaps": 2080,
+    "zero_bytes_checked": 34078720,
+    "coherence_bytes_checked": 34078720,
+    "reserve_checks": 2080
+  },
+  "design_decision": {
+    "logical_owner": "Keep original allocation bitmap and manager map semantics. Do not add a second allocation bitmap.",
+    "native_owner": "A handle per committed16KiB backing plus fixed64-entry native frame association table; association survives decommit until actual remap/unmap. This is resource identity, not recovery phases.",
+    "ordinary_read": "Keep direct fixed host addresses. Zero additional queries or maintenance on c_GetPhyAdd hot path.",
+    "free": "Scan64 frame associations, unmap matching A aliases and pool view, close page section; retain associations.",
+    "recommit": "Create fresh section, map pool view and all retained matching aliases before returning. No guest access during partial mapping is permitted; actual caller serialization remains to prove.",
+    "unmap": "Must also work when the frame is already a reserved placeholder after decommit; current unconditional UnmapViewOfFile2 is insufficient.",
+    "error_boundary": "Preserve original recoverable allocation failure before publication. Partial view failure contract still requires source-path proof; no rollback FSM is authorized."
+  },
+  "budget": {
+    "time": "Per-page lifecycle O(F+A), F=64 bounded frame slots, A<=64; normal read and explicit map remain O(1).",
+    "metadata_x86": "For P pages, P*4 bytes handle slots plus64*2 bytes associations (P<=2048 permits16-bit indices and sentinel). Retaining existing holder handle gives proposed additional4P+128 bytes before struct alignment. P=256:1152 bytes.",
+    "backing": "Configured4MiB pool currently commits257*16KiB including holder. Proposed committed backing (L+1)*16KiB for L live pages; saving(256-L)*16KiB excludes OS handle/view overhead and does not claim working-set reduction.",
+    "host_calls": "Each successful free A+1 unmaps+1 close; each successful commit1 create+A+1 maps. Across original native whole-pool design these are added calls, not removed work.",
+    "no_latency_claim": "Measured native witness includes68,157,440 byte checks per run plus setup/cleanup; no guest or A/B performance claim."
+  },
+  "next_required": [
+    "Implement isolated adapter candidate with resource-only ownership, no production mirror change yet.",
+    "Exercise map/unmap while decommitted, same-page manager shortcut, allocation failure and shutdown.",
+    "Prove supported caller serialization before adopting alias recreation.",
+    "Prepare exact restoration/dispatch mirror patch and line/point delta for required owner approval."
+  ],
+  "production_changes": 0,
+  "mirror_changes": 0,
+  "source_sha256": "7155dffa9ad7018454a39a7440aefe48cad7c3c956a845f5a3e0aec7a60b10c4"
+}
