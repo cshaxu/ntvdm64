@@ -42,6 +42,29 @@ int main(int argc,char **argv)
         if(output==INVALID_HANDLE_VALUE)return 76;
         write_console_snapshot(output,argv[3]);CloseHandle(output);FreeConsole();return 0;
     }
+    if(!strcmp(argv[4],"console-typefile")){
+        char path[MAX_PATH],text[256];FILE *f=NULL;size_t n,i;
+        HANDLE input;DWORD written;BOOL ok=TRUE;
+        if(snprintf(path,sizeof(path),"%s.input.txt",argv[3])<0 || fopen_s(&f,path,"rb"))return 77;
+        n=fread(text,1,sizeof(text),f);fclose(f);
+        if(n==sizeof(text))return 77;
+        FreeConsole();if(!AttachConsole(pid))return 75;
+        input=CreateFileA("CONIN$",GENERIC_WRITE,FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,OPEN_EXISTING,0,NULL);
+        if(input==INVALID_HANDLE_VALUE)return 76;
+        for(i=0;i<n && ok;i++){
+            SHORT vk=VkKeyScanA(text[i]);
+            if(vk==-1){ok=FALSE;break;}
+            ZeroMemory(keys,sizeof(keys));
+            keys[0].EventType=KEY_EVENT;keys[0].Event.KeyEvent.bKeyDown=TRUE;
+            keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode=(WORD)(vk&255);
+            keys[0].Event.KeyEvent.wVirtualScanCode=(WORD)MapVirtualKeyW(vk&255,MAPVK_VK_TO_VSC);
+            keys[0].Event.KeyEvent.uChar.AsciiChar=text[i];
+            keys[0].Event.KeyEvent.dwControlKeyState=(vk&256)?SHIFT_PRESSED:0;
+            keys[1]=keys[0];keys[1].Event.KeyEvent.bKeyDown=FALSE;
+            ok=WriteConsoleInputA(input,keys,2,&written) && written==2;
+        }
+        CloseHandle(input);FreeConsole();return ok?0:70;
+    }
     if(argc==6){
         if(strncmp(argv[5],"NTVDMConsoleTest-",17))return 67;
         strcpy_s(desktop_name,sizeof(desktop_name),argv[5]);
@@ -124,16 +147,29 @@ int main(int argc,char **argv)
     else if(!strcmp(argv[4],"up"))key=VK_UP;
     else if(!strcmp(argv[4],"shiftend"))key=VK_END;
     else if(!strcmp(argv[4],"escape"))key=VK_ESCAPE;
+    else if(!strcmp(argv[4],"ctrlescape"))key=VK_ESCAPE;
     else if(!strcmp(argv[4],"altf4"))key=VK_F4;
+    else if(!strcmp(argv[4],"alttab"))key=VK_TAB;
     else if(strlen(argv[4])==4 && !strncmp(argv[4],"alt",3) && argv[4][3]>='A' && argv[4][3]<='Z')key=(WORD)argv[4][3];
     else if(strlen(argv[4])==1 && argv[4][0]>='A' && argv[4][0]<='Z')key=(WORD)argv[4][0];
     else return 69;
     keys[0].EventType=KEY_EVENT;keys[0].Event.KeyEvent.bKeyDown=TRUE;
     keys[0].Event.KeyEvent.wRepeatCount=1;keys[0].Event.KeyEvent.wVirtualKeyCode=key;
     keys[0].Event.KeyEvent.wVirtualScanCode=(WORD)MapVirtualKeyW(key,MAPVK_VK_TO_VSC);
-    keys[0].Event.KeyEvent.dwControlKeyState=NUMLOCK_ON|(!strcmp(argv[4],"shiftend")?SHIFT_PRESSED:0)|(!strncmp(argv[4],"alt",3)?LEFT_ALT_PRESSED:0)|((key==VK_DOWN || key==VK_UP)?ENHANCED_KEY:0);
+    keys[0].Event.KeyEvent.dwControlKeyState=NUMLOCK_ON|(!strcmp(argv[4],"shiftend")?SHIFT_PRESSED:0)|(!strcmp(argv[4],"ctrlescape")?LEFT_CTRL_PRESSED:0)|(!strncmp(argv[4],"alt",3)?LEFT_ALT_PRESSED:0)|((key==VK_DOWN || key==VK_UP)?ENHANCED_KEY:0);
     keys[1]=keys[0];keys[1].Event.KeyEvent.bKeyDown=FALSE;
-    if(!write_window_key_records(keys,2))return 70;
+    if(!strcmp(argv[4],"ctrlescape") || !strncmp(argv[4],"alt",3)){
+        INPUT_RECORD chord[4]={0};unsigned i;
+        BOOL alt=!strncmp(argv[4],"alt",3);
+        chord[0]=keys[0];chord[0].Event.KeyEvent.wVirtualKeyCode=alt?VK_MENU:VK_CONTROL;
+        chord[0].Event.KeyEvent.wVirtualScanCode=alt?0x38:0x1d;
+        chord[1]=keys[0];chord[2]=keys[1];chord[3]=chord[0];
+        chord[3].Event.KeyEvent.bKeyDown=FALSE;chord[3].Event.KeyEvent.dwControlKeyState=NUMLOCK_ON;
+        for(i=0;i<4;i++){
+            if(!write_window_key_records(&chord[i],1))return 70;
+            Sleep(100);
+        }
+    }else if(!write_window_key_records(keys,2))return 70;
     Sleep(1000);
     captured=observer_capture_window_graphics(argv[3],"after");
     printf("input-delivered=1 after-frame=%d\n",captured);

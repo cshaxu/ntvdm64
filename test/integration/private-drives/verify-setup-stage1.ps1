@@ -1,7 +1,8 @@
 param([Parameter(Mandatory)][string]$CaseRoot,
       [Parameter(Mandatory)][string]$Prepared,
       [Parameter(Mandatory)][string]$Mouse,
-      [switch]$RequirePreparedTarget)
+      [switch]$RequirePreparedTarget,
+      [string]$Command="$PSScriptRoot/../../../assets/release/COMMAND.COM")
 $ErrorActionPreference='Stop'
 $case=(Resolve-Path -LiteralPath $CaseRoot).Path
 $source=(Resolve-Path -LiteralPath $Prepared).Path
@@ -17,7 +18,9 @@ function Hash([string]$path){(Get-FileHash -LiteralPath $path -Algorithm SHA256)
 $checks=@(
  @('WINDOWS/WININIT.EXE',"$source/main/files/wininit.exe"),
  @('WINDOWS/SYSTEM/KRNL386.EXE',"$source/main/files/krnl386.exe"),
- @('WINDOWS/SYSTEM/MOUSE.DRV',$mousePath))
+ @('WINDOWS/SYSTEM/MOUSE.DRV',$mousePath),
+ @('COMMAND.COM',$Command),
+ @('WINDOWS/COMMAND.COM',$Command))
 foreach($pair in $checks){
  if((Hash "$drive/$($pair[0])") -ne (Hash $pair[1])){throw "Installed/source identity mismatch: $($pair[0])"}
 }
@@ -28,7 +31,7 @@ if($RequirePreparedTarget){
  $expectedRoot='C:\WINDOWS'
  if(Test-Path "$case/setup-host-drive.txt"){$expectedRoot=(Get-Content "$case/setup-host-drive.txt" -Raw).Trim()+'\WINDOWS'}
  if(([IO.File]::ReadAllText("$drive/WINDOWS/PATCH/ROOT.DOS")).Trim() -cne $expectedRoot){throw 'Target guest root mismatch'}
- foreach($name in 'WIN.CMD','DRVCFG.CMD','PIF.EXE','INI.EXE','MOUSE.DRV','KRNLEXEC.SYS','compat95.sys','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386','FATADD.SYS','FATADD.DLL'){
+ foreach($name in 'WIN.CMD','DRVCFG.CMD','PIF.EXE','INI.EXE','MOUSE.DRV','KRNLEXEC.SYS','compat95.sys','lfncmp95.386','LFNCMP95.DLL','INSIGNIA.386','NTVDM64.386','rmmcmp95.386','ioscmp95.386','pdbcmp95.386','FATADD.SYS','FATADD.DLL'){
   if((Hash "$drive/WINDOWS/PATCH/$name") -ne (Hash "$drive/SETUPIN/PATCH/$name")){throw "Automatic deployment mismatch: $name"}
  }
  if(Test-Path "$drive/SETUPIN/PATCH/FINISH.CMD"){throw 'Unexpected separate FINISH entry'}

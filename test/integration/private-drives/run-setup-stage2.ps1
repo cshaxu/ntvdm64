@@ -2,7 +2,7 @@ param([Parameter(Mandatory)][string]$InstalledRoot,
       [Parameter(Mandatory)][string]$PackageRoot,
       [string]$CompatDriver='',
       [string]$WitnessExe='', [string]$ExtraVxd='', [string]$ExtraVdd='', [string[]]$DisabledVxd=@(), [switch]$EarlyCompat,
-      [string]$OutputRoot='', [switch]$IgnoreSerialWarnings,
+      [string]$OutputRoot='', [switch]$IgnoreSerialWarnings, [switch]$ManualWitness,
       [switch]$PackageProfile,
       [switch]$SourcePackage,
       [ValidateSet('0','1')][string]$DosMode='0',
@@ -89,7 +89,15 @@ try {
  if($LASTEXITCODE){throw 'Driver configuration failed'}
  Copy-Item "$out/system.ini" "$c/WINDOWS/SYSTEM.INI" -Force
  }
- $witnessRun=if($WitnessExe){'C:\WITNESS.EXE'}else{'C:\DESKTOP.EXE'}
+ # SourcePackage can be installed on a drive other than C. Start the witness
+ # through that installation drive rather than an extra harness alias.
+ $witnessDrive=if($SourcePackage){
+  $root=([IO.File]::ReadAllText("$patch/ROOT.DOS")).Trim()
+  if($root -notmatch '^[A-Z]:\\WINDOWS$'){throw 'Unsupported retained installation root'}
+  $root.Substring(0,2)
+ }else{'C:'}
+ $witnessRun=if($WitnessExe){"$witnessDrive\WITNESS.EXE"}else{"$witnessDrive\DESKTOP.EXE"}
+ if($ManualWitness){$witnessRun=''}
  & "$release/INI.EXE" "$c/WINDOWS/WIN.INI" "$out/win.ini" set windows run $witnessRun
  if($LASTEXITCODE){throw 'Desktop witness configuration failed'}
  Copy-Item "$out/win.ini" "$c/WINDOWS/WIN.INI" -Force
@@ -237,7 +245,7 @@ try {
  @($CompatDriver,$WitnessExe,$ExtraVxd,$ExtraVdd)|Where-Object {$_}|Get-FileHash|ConvertTo-Json|Set-Content "$out/selected-prototype-inputs.json"
  if($IgnoreSerialWarnings){$env:MVDM_OBSERVER_SERIAL_NTVDM=[IO.Path]::GetFullPath("$stage/system32/ntvdm.exe")}
  $child=Start-Process $observer -ArgumentList $arguments -WindowStyle Hidden -PassThru -RedirectStandardOutput "$out/observer.log" -RedirectStandardError "$out/observer.err"
- @{pid=$child.Id;start=$child.StartTime;arguments=$arguments;relaunch=[bool]$Relaunch;setverControl=[bool]$SetverControl;compatVersion=[bool]$CompatDriver;packageProfile=[bool]$PackageProfile;sourcePackage=[bool]$SourcePackage;dosMode=$DosMode}|ConvertTo-Json|Set-Content "$out/run.json"
+ @{pid=$child.Id;start=$child.StartTime;arguments=$arguments;relaunch=[bool]$Relaunch;setverControl=[bool]$SetverControl;compatVersion=[bool]$CompatDriver;packageProfile=[bool]$PackageProfile;sourcePackage=[bool]$SourcePackage;dosMode=$DosMode;manualWitness=[bool]$ManualWitness}|ConvertTo-Json|Set-Content "$out/run.json"
  if(!$child.WaitForExit($TimeoutMs+15000)){throw 'Owned stage2 observer deadline'}
  $child.WaitForExit()
  if($PackageProfile){foreach($name in 'CONFIG.NT','AUTOEXEC.NT','WIN.PIF'){if(Test-Path "$patch/$name"){Copy-Item "$patch/$name" $out -Force}}}

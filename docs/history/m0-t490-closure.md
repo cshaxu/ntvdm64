@@ -85,3 +85,16 @@ regeneration and synchronizes three source hashes in two provenance records.
 The prior runner fails the actual configuration regression; six final cases
 pass. No product code/binary changes and no Full rerun. The S19 review/receipt
 retain the targeted evidence and explicit no-guest-execution boundary.
+
+S19 P3 completes the owner-requested fresh patched Win95 installation: actual
+first stage, installed WIN.CMD second stage, real Program Files long directory,
+localized DOS shortcut commands and return to desktop. One extra shutdown
+third-option check (DOSONLY=1, NTVDM64 enabled) returned an interactive DOS
+Console; four profiles and Windows re-entry are not claimed. Test-only input
+and witness-drive corrections retain original product and guest semantics.
+The requested new cached build/dual publication/Full checkpoint passed35/35
+on package72AE6E7F-EE5C-409A-A2CD-5CF842ADDDC5, using21 initial plus14 targeted
+continuation passes. The first Window-17 partial-input timeout is preserved.
+All26 publication hashes match and13 source-input hashes are unchanged.
+Native CMD mapped-CWD and original startup observations are retained in TODO,
+not claimed fixed. [P3 receipt](../etc/evidence/t490-s19/p3-result.json).

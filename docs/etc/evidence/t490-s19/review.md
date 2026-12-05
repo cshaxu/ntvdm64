@@ -153,3 +153,97 @@ The VDD source/header and VxD source hashes in the two provenance records now
 match the current S19 source. No product source/binary, original guest or mirror
 changes; delta0 points/0 lines. Targeted tests and governance suffice for this
 test/metadata-only follow-up; prior host Full35/35 is not rerun or relabeled.
+
+## P3 fresh installation acceptance
+
+Actual current APPLY/SETUP prepared copied original pwin95 media. The original
+installer completed first-stage file copying and hardware detection into
+the WINDOWS directory on isolated guest drive Z:. COM4/COM1/COM2 warnings were explicitly ignored
+using their real dialog buttons, as authorized. The raw setup launcher returned
+1067; this is not described as a normal reboot. The enclosing SETUP.CMD accepted
+the host installation directory, deployed target PATCH and returned zero.
+The strengthened stage1 verifier passed: original COMMAND.COM in both locations,
+original kernel/WININIT and every required target addon matched their selected
+inputs, including the coherent COMPAT95/LFNCMP95 pair.
+
+Installed PATCH/WIN.CMD then performed the actual original second stage.
+WININIT processing and hardware initialization completed and Explorer appeared.
+Program Files existed as a real long directory with Accessories, Microsoft
+Exchange and The Microsoft Network; Explorer opened the quoted full path.
+The original Chinese MS-DOS shortcut was created and exercised. DOSONLY=1
+executed guest commands, wrote FINAL_GUEST_OK, reported DOS 5.00.500 and exited
+back to the desktop. Stage2 and the clean relaunch verifiers passed.
+
+Raw inputs and receipts: build/private-drives/dos-c9c461b7be5e41d89ada1b59e2bec837
+and build/t490-s19/p3-install/{stage2,relaunch,clean-start}. Safe visual evidence:
+install-47.before.ppm (first-stage completion), lfn-08.before.ppm (Program Files),
+clean-01.before.ppm (original Welcome), clean-14.before.ppm (guest DOS commands)
+and clean-16.before.ppm (returned desktop). Installation-key inputs and their
+screenshots remain private, untracked local material.
+
+Retained safe screenshots: [stage1 completion](installation-stage1.png),
+[Program Files](installation-program-files.png), and
+[interactive localized DOS prompt](installation-dos-prompt.png).
+
+Two observations remain outside the proved installation assertions. With
+DOSONLY=0, host CMD rejected the extended GLOBALROOT current directory; an owned
+host SUBST made the target file writable but did not remove that warning. An
+automatic test witness also coincided with a Welcome startup error; the same
+original Welcome ran manually, and clean startup without automatic witness
+displayed it normally. Exact attribution is not claimed. The later DOS-return
+run recorded a startup-folder access error separately. These are not silently
+converted to passes or claimed repaired.
+
+The test runner now derives witness drive from the installed ROOT.DOS and can
+defer witness launch until original startup completes. The test controller
+delivers explicit modifier transitions and console input to its verified owned
+process. Original guest and all production sources remain unchanged. Retained
+installations were preserved before scoped cleanup; stopping the observer does
+not assert normal guest shutdown.
+
+## P3 actual shutdown-to-DOS check
+
+The owner requested an actual check after fresh two-stage installation.
+Using the unchanged published S19 package and the retained stage2 installation,
+an independent runtime selected DOSONLY=1 with NTVDM64.386 enabled. The original
+shutdown dialog third option created the localized ` 退出到 Dos.PIF` (967 bytes),
+closed the graphical frontend and reached the DOS prompt in WINDOWS on guest
+drive Z:, displayed in the host Console.
+`ver` returned `MS-DOS Version 5.00.500`; guest `echo` created RETURND.OK with
+`RETURN_DOS_OK`. This is an interactive DOS return, not inferred from a vanished
+window or balanced process count. No production or guest changes were made.
+
+[Receipt](return-dos-result.json). Raw evidence is under
+build/t490-s19/p3-install: dos-07.after.ppm records the selected third option;
+dos-return-verified.console.txt records actual commands and output;
+return-dos contains the runner input identities and retained installation.
+The later graphics capture returned68 because the graphical window had closed;
+its absent image is not evidence, and the preceding cached preview is excluded.
+
+Limits: only this DOSONLY/driver combination was tested, and Windows re-entry
+was not tested. The original startup first displayed a Startup-folder access
+error; it was recorded and dismissed before Welcome appeared. This observation
+remains separate from successful DOS return. KVM-window persistence across the
+return is not claimed: this run returned to Console. Cleanup uses the scoped
+runner after evidence capture, not a claim of natural guest/worker shutdown.
+The broader four-combination/re-entry queue candidate is not closed by this
+single check.
+
+## P3 final closure checkpoint
+
+Owner explicitly requested a new complete five-step checkpoint. Cached full
+build and final controller build passed. The new package identity is
+72AE6E7F-EE5C-409A-A2CD-5CF842ADDDC5; 26 dual-publication hashes match. All thirteen
+source-input hashes equal the previous installation-test package. The new
+package itself passed Full35/35: 21 initial passes plus14 failed/unexecuted
+gate passes on an unchanged-package targeted continuation. Window-17 initially
+timed out after only `comm` reached its prompt; the same assertions passed on
+retry. Preserve that input failure; no product fix or root-cause attribution
+is claimed. NESticle rendered the actual menu and responded to Escape.
+
+[P3 receipt](p3-result.json) records the two Full runs, exact publications,
+installation verifiers, cleanup and test inputs. Raw closure logs are under
+build/t490-s19/p3-closure. Production code, guest inputs and mirror population
+are unchanged: 1417/878/1181/236 files and1752 points/32666 lines; delta0/0.
+The queue's broader DOS-return/re-entry candidate remains unclosed by the
+single extra shutdown check. Host-path/startup observations remain in TODO.

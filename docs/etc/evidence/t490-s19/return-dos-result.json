@@ -1,0 +1,19 @@
+{
+  "frontend": "Console; KVM graphics window closed",
+  "marker": "RETURN_DOS_OK\r\n",
+  "version": "MS-DOS Version 5.00.500",
+  "startupObservation": "Startup folder access denied dialog dismissed; original Welcome then appeared",
+  "selection": "Shutdown third option: restart in MS-DOS mode",
+  "package": "A6CAAD70-85E2-45A8-9E1A-5844975A7122",
+  "prompt": "Z:\\WINDOWS>",
+  "scope": "One combination only; no Windows re-entry assertion",
+  "ntvdm64": true,
+  "pif": [
+    {
+      "Path": "O:\\tmp\\n13C\\drivec\\WINDOWS\\ 退出到 Dos.PIF",
+      "Hash": "5163DA313154C288FC39EFFCCDA7C7A6E4F989D6421460B64D65FED99233A46A"
+    }
+  ],
+  "sourceChanged": false,
+  "dosonly": 1
+}

@@ -2,23 +2,26 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T490 S19 P2 completes the owner-approved test-control
-and provenance follow-up. The actual runner/launcher configuration regression
-fails on the old runner and passes all six final cases. Three authored-source
-hashes are synchronized. No product binary/source or original guest changed;
-no build, publication or Full rerun. S19 Full35/35 remains the host baseline.
-See the [review](../etc/evidence/t490-s19/review.md),
-[receipt](../etc/evidence/t490-s19/result.json) and
-[T490 closure](../history/m0-t490-closure.md). No next S is admitted automatically.
+**No active M/T/S packet.** T490 S19 P3 has completed the owner-requested installation
+acceptance and final closure checkpoint. Fresh Win95 stages1/2, Program Files
+and localized DOS shortcut operations passed. One shutdown-third-option case
+also returned interactive DOS (DOSONLY=1 with NTVDM64.386); no four-profile or
+Windows re-entry claim. [Closure](../history/m0-t490-closure.md) and
+[P3 evidence](../etc/evidence/t490-s19/review.md#p3-final-closure-checkpoint).
+Unresolved host-path/startup observations remain in [TODO](TODO.md); the broader
+DOS-return/re-entry candidate remains in [Queue](QUEUE.md). No next task is
+admitted automatically.
 
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Final T490 S19 package:
-A6CAAD70-85E2-45A8-9E1A-5844975A7122. All13 host images match assets/release
+72AE6E7F-EE5C-409A-A2CD-5CF842ADDDC5. All13 host images match assets/release
 and O:/WINNT/SYSTEM32 (26 hashes). Full35/35 is supported by the final-package
-initial6 and retry29. Earlier failed attempts are
+initial21 and retry14. Earlier failed attempts are
 retained; no source or acceptance change was used to obtain the retry pass.
+Window-17 initially timed out after partial scripted input; attribution remains
+unproved.
 The73-member guest archive is unchanged. Under S11, addons and setup tools
 are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
 assets/release and entrypoints under tools.
