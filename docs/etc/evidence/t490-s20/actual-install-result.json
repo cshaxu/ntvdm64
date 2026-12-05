@@ -1,0 +1,236 @@
+{
+  "productionEdits": 0,
+  "guestBinaryEdits": 0,
+  "task": "M0 T490 S20",
+  "installedInputs": [
+    {
+      "Algorithm": "SHA256",
+      "Hash": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+      "Path": "O:\\drived\\windows\\PATCH\\compat95.sys"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "CE9D0509C4131EF0E56D5AF305A82843CAF33D54E7B4B11020CD13A4241E7D65",
+      "Path": "O:\\drived\\windows\\PATCH\\LFNCMP95.386"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "5B453190FEC7E289069EF50B508A6ECD7F1FF3C522A25B4B354775CDD73A13C3",
+      "Path": "O:\\drived\\windows\\PATCH\\LFNCMP95.DLL"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2",
+      "Path": "O:\\drived\\windows\\PATCH\\NTVDM64.386"
+    },
+    {
+      "Algorithm": "SHA256",
+      "Hash": "56423F6C7328B3B587E400C4AB57E8FAC1C6A943563D96E04F9886A9D6D0CFCD",
+      "Path": "O:\\drived\\windows\\WIN.COM"
+    }
+  ],
+  "source": "O:/drived/windows/patch/win.cmd",
+  "basePackage": "72AE6E7F-EE5C-409A-A2CD-5CF842ADDDC5",
+  "status": "Return and interaction4/4; WIN re-entry2/4; not closed",
+  "restoredConfig": [
+    {
+      "sha256": "1F5ECD7FA49AD460DD7E226B02C0282AB35F170C522D8AAE61EFE2F365B18761",
+      "path": "SYSTEM.INI"
+    },
+    {
+      "sha256": "9BAE41748DC0FD99D4B0B714F6309440547ACAE600EB3BA65A1F6A961F2E9779",
+      "path": "PATCH/CONFIG.NT"
+    },
+    {
+      "sha256": "2AD4EE1CB0204475273B3116446EB0CA14FBA73997AD451509E81E5544F19321",
+      "path": "PATCH/AUTOEXEC.NT"
+    },
+    {
+      "sha256": "94C9A21BC35BFD3D78A97D6E0FEE180231227F88F5BFEFF0E73F2A353748B158",
+      "path": "PATCH/WIN.PIF"
+    }
+  ],
+  "rows": [
+    {
+      "cleanup": {
+        "scopeStopped": true,
+        "stageRemoved": true
+      },
+      "run": {
+        "dosonly": "1",
+        "multitaskMenu": "0",
+        "source": "O:/drived/windows/patch/win.cmd",
+        "arguments": [
+          "C:\\WINDOWS\\system32\\cmd.exe",
+          "O:\\tmp\\n641",
+          "O:\\repos.hobby\\ntvdm64/build/t490-s20/actual-install/dos1-mt0/observer.txt",
+          "/d",
+          "/c",
+          "O:\\drived\\windows\\patch\\win.cmd",
+          "--observation-timeout-ms",
+          "900000",
+          "--observe-console-input-marker",
+          "\"DOSONLY\"",
+          "--observe-console-input-escaped",
+          "1\\r",
+          "--observe-console-input-next-marker",
+          "\"Enable NTVDM64.386\"",
+          "--observe-console-input-next-escaped",
+          "0\\r"
+        ],
+        "pid": 33752,
+        "stage": "O:\\tmp\\n641"
+      },
+      "systemIniSha256": "416EF0CA89888D653FE1CCFEC273DAA9F634497A45A160D7E4F25E4DF39AA76E",
+      "console": "# buffer=39,9001 viewport=0,0,38,27\r\n[0] Microsoft(R) Windows DOS\r\n[1] (C)Copyright Microsoft Corp 1990-2001.\r\n[3] O:\\DRIVED\\WINDOWS>ver\r\n[5] MS-DOS Version 5.00.500\r\n[8] O:\\DRIVED\\WINDOWS>echo S20_DOS1_MT0\r\n[9] S20_DOS1_MT0\r\n[11] O:\\DRIVED\\WINDOWS>\r\n",
+      "case": "dos1-mt0",
+      "result": {
+        "naturalProcessExit": false,
+        "normalShutdown": "Original safe-to-turn-off screen; process still alive",
+        "ntvdm64": true,
+        "windowsReentry": true,
+        "dosReturn": true,
+        "source": "O:/drived/windows/patch/win.cmd",
+        "dosonly": 1,
+        "commands": true
+      }
+    },
+    {
+      "cleanup": {
+        "scopeStopped": true,
+        "stageRemoved": true
+      },
+      "run": {
+        "source": "O:/drived/windows/patch/win.cmd",
+        "stage": "O:\\tmp\\n0BF",
+        "arguments": [
+          "C:\\WINDOWS\\system32\\cmd.exe",
+          "O:\\tmp\\n0BF",
+          "O:\\repos.hobby\\ntvdm64/build/t490-s20/actual-install/dos1-mt1/observer.txt",
+          "/d",
+          "/c",
+          "O:\\drived\\windows\\patch\\win.cmd",
+          "--observation-timeout-ms",
+          "900000",
+          "--observe-console-input-marker",
+          "\"DOSONLY\"",
+          "--observe-console-input-escaped",
+          "1\\r",
+          "--observe-console-input-next-marker",
+          "\"Enable NTVDM64.386\"",
+          "--observe-console-input-next-escaped",
+          "1\\r"
+        ],
+        "dosonly": "1",
+        "pid": 22024,
+        "multitaskMenu": "1"
+      },
+      "systemIniSha256": "7F9705ED61659B0353E16F7E29B469D9C0DF5ADC6F830786792499F0AD438100",
+      "console": "# buffer=53,9001 viewport=0,0,52,14\r\n[0] Microsoft(R) Windows DOS\r\n[1] (C)Copyright Microsoft Corp 1990-2001.\r\n[3] O:\\DRIVED\\WINDOWS>ver\r\n[5] MS-DOS Version 5.00.500\r\n[8] O:\\DRIVED\\WINDOWS>echo S20_DOS1_MT1\r\n[9] S20_DOS1_MT1\r\n[11] O:\\DRIVED\\WINDOWS>\r\n",
+      "case": "dos1-mt1",
+      "result": {
+        "dosonly": 1,
+        "naturalProcessExit": false,
+        "startupObservation": "Internat illegal operation dialog dismissed before shutdown",
+        "normalShutdown": "Original safe-to-turn-off screen; process still alive",
+        "windowsReentry": true,
+        "commands": true,
+        "source": "O:/drived/windows/patch/win.cmd",
+        "ntvdm64": false,
+        "dosReturn": true
+      }
+    },
+    {
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      },
+      "run": {
+        "pid": 13008,
+        "stage": "O:\\tmp\\n9B9",
+        "source": "O:/drived/windows/patch/win.cmd",
+        "arguments": [
+          "C:\\WINDOWS\\system32\\cmd.exe",
+          "O:\\tmp\\n9B9",
+          "O:\\repos.hobby\\ntvdm64/build/t490-s20/actual-install/dos0-mt0/observer.txt",
+          "/d",
+          "/c",
+          "O:\\drived\\windows\\patch\\win.cmd",
+          "--observation-timeout-ms",
+          "900000",
+          "--observe-console-input-marker",
+          "\"DOSONLY\"",
+          "--observe-console-input-escaped",
+          "0\\r",
+          "--observe-console-input-next-marker",
+          "\"Enable NTVDM64.386\"",
+          "--observe-console-input-next-escaped",
+          "0\\r"
+        ],
+        "dosonly": "0",
+        "multitaskMenu": "0"
+      },
+      "systemIniSha256": "416EF0CA89888D653FE1CCFEC273DAA9F634497A45A160D7E4F25E4DF39AA76E",
+      "console": "# buffer=39,9001 viewport=0,0,38,27\r\n[0] Microsoft(R) Windows DOS\r\n[1] (C)Copyright Microsoft Corp 1990-2001.\r\n[3] O:\\DRIVED\\WINDOWS>ver\r\n[5] Microsoft Windows [Version 10.0.26300.1\r\n[7] O:\\DRIVED\\WINDOWS>echo S20_DOS0_MT0\r\n[8] S20_DOS0_MT0\r\n[10] O:\\DRIVED\\WINDOWS>\r\n",
+      "case": "dos0-mt0",
+      "result": {
+        "rootCause": "not yet attributed",
+        "exitCode": 255,
+        "dosReturn": true,
+        "dosonly": 0,
+        "source": "O:/drived/windows/patch/win.cmd",
+        "commands": true,
+        "windowsReentry": false,
+        "ntvdm64": true,
+        "commandVersion": "Host Windows10.0.26300.1, consistent with DOSONLY0",
+        "failure": "Executing win after DOS return ended launcher before a fresh desktop"
+      }
+    },
+    {
+      "cleanup": {
+        "scopeStopped": true,
+        "stageRemoved": true
+      },
+      "run": {
+        "stage": "O:\\tmp\\n7A6",
+        "multitaskMenu": "1",
+        "pid": 30092,
+        "arguments": [
+          "C:\\WINDOWS\\system32\\cmd.exe",
+          "O:\\tmp\\n7A6",
+          "O:\\repos.hobby\\ntvdm64/build/t490-s20/actual-install/dos0-mt1/observer.txt",
+          "/d",
+          "/c",
+          "O:\\drived\\windows\\patch\\win.cmd",
+          "--observation-timeout-ms",
+          "900000",
+          "--observe-console-input-marker",
+          "\"DOSONLY\"",
+          "--observe-console-input-escaped",
+          "0\\r",
+          "--observe-console-input-next-marker",
+          "\"Enable NTVDM64.386\"",
+          "--observe-console-input-next-escaped",
+          "1\\r"
+        ],
+        "source": "O:/drived/windows/patch/win.cmd",
+        "dosonly": "0"
+      },
+      "systemIniSha256": "7F9705ED61659B0353E16F7E29B469D9C0DF5ADC6F830786792499F0AD438100",
+      "console": "# buffer=39,9001 viewport=0,0,38,27\r\n[0] Microsoft(R) Windows DOS\r\n[1] (C)Copyright Microsoft Corp 1990-2001.\r\n[3] O:\\DRIVED\\WINDOWS>ver\r\n[5] Microsoft Windows [Version 10.0.26300.1\r\n[7] O:\\DRIVED\\WINDOWS>echo S20_DOS0_MT1\r\n[8] S20_DOS0_MT1\r\n[10] O:\\DRIVED\\WINDOWS>\r\n",
+      "case": "dos0-mt1",
+      "result": {
+        "failure": "Executing win after DOS return ended launcher before a fresh desktop",
+        "source": "O:/drived/windows/patch/win.cmd",
+        "commandVersion": "Host Windows10.0.26300.1, consistent with DOSONLY0",
+        "ntvdm64": false,
+        "rootCause": "not yet attributed",
+        "commands": true,
+        "dosReturn": true,
+        "dosonly": 0,
+        "exitCode": 255,
+        "windowsReentry": false
+      }
+    }
+  ]
+}

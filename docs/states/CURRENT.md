@@ -12,7 +12,7 @@ is now this packet's scope reference, not a queued candidate.
 
 | Field | Current admission |
 | --- | --- |
-| Identifier Mode | Ordinary M0 T490 S20; next delivery P1. |
+| Identifier Mode | Ordinary M0 T490 S20; P1 records the actual-install matrix; next delivery P2. |
 | Admission And Approval | Owner explicitly removes the queue head and admits it as S20 within reopened T490. |
 | Objective | Verify and, only where a real gap is proved, repair real localized Exit-to-DOS creation, interactive DOS return and intended Windows re-entry across all four launch profiles. |
 | Non-goals | No new T, original guest rebuilding/patching, synthetic successful shutdown, new command-line options or unrelated imports. |
@@ -33,6 +33,13 @@ DOS and created the localized PIF. That check used the prior package identity;
 it does not establish all four profiles or Windows re-entry. Reuse its valid
 findings and preserved installation; do not restart the earlier LFN investigation
 from assumptions now disproved. Begin with read-only profile/lifecycle tests.
+
+Actual owner installation matrix is now tested: four profiles return to the
+command prompt and execute commands; DOSONLY1 with either driver setting also
+re-enters Windows. Both DOSONLY0 rows exit255 on WIN re-entry. S20 is not closed.
+An Internat startup error occurred in the DOSONLY1/driver-off row. Startup
+configuration was restored by hash and all owned runtimes cleaned. No product
+or guest binary edits. [Actual-install evidence](../etc/evidence/t490-s20/actual-install-review.md).
 
 ## Current Technical Baseline
 
