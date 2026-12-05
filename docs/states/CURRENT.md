@@ -40,9 +40,9 @@ Implementation: [single-pass alias retirement](../etc/evidence/t491-s1/alias-rel
 
 Implementation: [alias maintenance](../etc/evidence/t491-s1/alias-maintenance.md) removes repeated Map/Unmap scans with zero mirror delta; insertion/deletion gains and small-case update regressions are both recorded.
 
-Implementation: [ordinary-address resolve](../etc/evidence/t491-s1/normal-resolve.md) skips page reads when remap count is zero; +4B per mapping and measured Set overhead disclosed. Zero mirror delta; guest/Full acceptance remains pending.
+Implementation: [ordinary-address resolve](../etc/evidence/t491-s1/normal-resolve.md) skips page reads when remap count is zero; +4B per mapping and measured Set overhead disclosed. Zero mirror delta; current cumulative Full passes35/35; complete-paint performance acceptance remains pending.
 
-Verification: [cumulative product checks](../etc/evidence/t491-s1/cumulative-product-check.md): complete independent build and Win31 normal-exit smoke pass; Win95 readiness passes under its known exit1 boundary. Controlled A/B packages prepared; guest latency and Full remain pending.
+Verification: [cumulative product checks](../etc/evidence/t491-s1/cumulative-product-check.md): complete independent build and Win31 normal-exit smoke pass; Win95 readiness passes under its known exit1 boundary. Controlled A/B packages prepared; current cumulative Full passes35/35; guest latency acceptance remains pending.
 
 Verification: [operation measurements](../etc/evidence/t491-s1/operation-measurements.md): five Win31 pairs pass without consistent latency improvement; Win95 shutdown is intermittent in both variants. Local mapping benefits remain separately evidenced; V-01 remains open.
 
@@ -54,7 +54,7 @@ Diagnostic: [empty-event read candidate](../etc/evidence/t491-s1/event-empty-rea
 
 ## Progress
 
-Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. Four project-owned B production files changed; no mirror changes. First native owner/mapping contract batch and runner repair passed; allocation/registration failure injection and retry also passed three repeated runs; see the linked P1 evidence. Heartbeat source-projection reproduction:5/5 returned before native tail completion under controlled public-handle retirement; exact proposed fix rejected by owner; necessity of production repair remains unproven. Production-file checkpoint count: 4. The previous five-repair frozen package completed35 distinct Full gates; the subsequent thread-validation repair still requires its new-package acceptance.
+Independent checkout created at the exact baseline. Queue candidate removed from this checkout's pending rows; remaining order preserved. Existing research copied without diagnostic binaries. Four project-owned B production files changed; no mirror changes. First native owner/mapping contract batch and runner repair passed; allocation/registration failure injection and retry also passed three repeated runs; see the linked P1 evidence. Heartbeat source-projection reproduction:5/5 returned before native tail completion under controlled public-handle retirement; exact proposed fix rejected by owner; necessity of production repair remains unproven. Production-file checkpoint count: 4. The six-repair frozen package60CF7C57-5C01-484C-9D4D-AE11E04CE0BB completed35 distinct Full gates in one invocation; all26 published images retain their recorded identity. Complete-paint performance and remaining task dispositions are not accepted.
 
 ## Current Technical Baseline
 
@@ -106,14 +106,8 @@ tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 Queue order is unchanged.
 
-Implementation verified by focused fixtures: [publication dirty-notification coalescing](../etc/evidence/t491-s1/publication-coalescing.md), zero mirror delta; repeated wake reduction and preservation of pending capture after a copied frame. Full/guest acceptance remains pending.
+Current cumulative delivery: [six-repair package Full receipts](../etc/evidence/t491-s1/thread-package-full.json), package60CF7C57-5C01-484C-9D4D-AE11E04CE0BB, one uninterrupted35/35 invocation and26 unchanged staged image hashes. Includes the [publisher repair](../etc/evidence/t491-s1/publication-coalescing.md) and [initialized-thread validation](../etc/evidence/t491-s1/thread-validation-implementation.md). V-01 performance endpoints and overall T491 closure remain open; no pending Full is implied by the earlier historical five-repair preparation failures.
 
-Verification: [timer service contracts](../etc/evidence/t491-s1/timer-service-contract.md), six original-body order cases pass; blanket A-06 deadline rewrite not admitted. Full cached independent product build after9c82862ab passed; publication/Full/guest acceptance remains pending.
+[Timer service contracts](../etc/evidence/t491-s1/timer-service-contract.md) retain six original-body order cases; blanket A-06 deadline rewrite is not admitted. [Display contracts](../etc/evidence/t491-s1/scalar-display-review.md) pass38 layout/invalidation and9 tick cases; actual reentry and complete rendering equivalence remain unproven, so no generation state or mirror change is admitted.
 
-Cumulative delivery: [independent package and Full receipts](../etc/evidence/t491-s1/cumulative-delivery.md). Two13-image locations verified; first six Full gates passed, then FATADD stopped on an inherited stale script hash. Identical SYS rebuild supports a one-hash metadata correction; remaining29 gates are running. Full/V-01 not accepted.
-
-Follow-up: FATADD runtime gate passed; LFN stopped for a missing test helper, now built. Remaining28 gates run with the same package; seven distinct gates passed, Full still open. Display entry-body contract passed38 checks with downstream stubs; actual debounce/reentry/full paint remain outside its coverage.
-
-Display follow-up: actual nt_graphics_tick projection now passes9 pending/debounce/apply/flush checks alongside38 mode/invalidation checks. Controlled callback invalidation is cleared after apply; real reentry is not proven, so no generation state or mirror change is admitted. LFN gate passed after helper preparation; Full remains active.
-
-Implementation: [initialized thread validation](../etc/evidence/t491-s1/thread-validation-implementation.md), one B file+4/-7, zero mirror delta. Error-precedence and real owner/session/cross-DLL boundary checks pass; complete independent x64/x86 build passes. New package and V-01 acceptance pending.
+[S-02 spool retirement evidence](../etc/evidence/t491-s1/spool-retirement-contract.md) reproduces an inherited XP lifetime counterexample in controlled native threads. Its diagnostic candidate is not applied; production mirror approval and integration remain separate. Full does not validate that unapplied candidate.

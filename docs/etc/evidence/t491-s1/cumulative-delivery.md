@@ -31,3 +31,7 @@ FATADD now passes its native, DOS positive/negative and Win95 checks (gate197758
 ## Completed frozen-package verification
 
 The third invocation terminated exit0. [Complete aggregate receipts](cumulative-full-completed.json) prove35 distinct required gates passed across the three invocations, with both earlier preparation failures retained. The final28 requested gates exactly match the28 passing gates in that invocation. The runner verifies identical13-file runtime identity at completion; an independent post-run check confirms all26 published files in package-a/package-b still match their saved hashes. This is complete gate coverage for the frozen five-repair package, not a single uninterrupted run or closure of T491. The subsequently applied thread-validation repair has not been staged or Full-verified by these results. Stable menu and complete-content/native-paint performance endpoints remain open.
+
+## Six-repair follow-up
+
+The later initialized-thread-validation repair now has its own successful dual-package Full: package60CF7C57-5C01-484C-9D4D-AE11E04CE0BB,35/35 distinct gates in one invocation, exit0,26 post-run hashes unchanged. [Current receipts](thread-package-full.json). Earlier interrupted five-repair invocations remain historical evidence, not the current acceptance status. Performance endpoints and all-task closure remain open.
