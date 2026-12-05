@@ -13,6 +13,13 @@ manifest, and must never be replaced by addon builds.
 Setup entrypoints remain under `tools/win*-setup`. Authored addon products
 remain in the repository's `assets/release`, consumed by those tools for
 explicitly selected installation PATCH directories outside `O:\WINNT`.
+Owner clarification: tools patch packages are delivered directly from their
+repository directories under tools. Do not create or publish ZIP archives
+for these packages, or maintain a separate package-copy entrypoint. Use the
+existing APPLY/SETUP entrypoints and repository assets/release payloads.
+Original guest archives and installation CAB media are outside this rule.
+Historical ZIP receipts describe past deliveries, not current instructions.
+
 The host dual-publication requirement does not apply to tools or addons.
 Their targeted delivery must not create a second runtime publication just
 to imitate the host five-step procedure. Historical receipts documenting

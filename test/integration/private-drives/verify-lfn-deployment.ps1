@@ -63,15 +63,7 @@ try {
  Run 'missing-launch' "call `"$patch/WIN.CMD`"" 2
  if((Get-FileHash "$patch/WIN.PIF").Hash -ne $before){throw 'Missing payload changed profile'}
 } finally {$env:PATH=$old}
-# Removal needs the INI tools, not the missing runtime members.
-Remove-Item "$patch/lfncmp95.386","$patch/compat95.sys"
-[IO.File]::WriteAllText("$patch/USER.TXT",'keep')
-[IO.File]::WriteAllText("$out/remove.txt","$target`r`n")
-Run 'remove' "call `"$Scripts/REMOVE.CMD`" < `"$out/remove.txt`""
-$ini=Get-Content "$target/SYSTEM.INI" -Raw
-if($ini -match '(?i)lfncmp95|compat95|PATCH\\MOUSE' -or !$ini.Contains('device=USERKEEP.386') -or !$ini.Contains('mouse.drv=mouse.drv')){throw 'Uninstall configuration mismatch'}
 if((Get-FileHash "$system/MOUSE.DRV").Hash -ne $original){throw 'Original mouse changed'}
-if((Get-Content "$patch/USER.TXT" -Raw) -cne 'keep'){throw 'User content removed'}
-if(@(Get-ChildItem $patch -File).Count -ne 1){throw 'Owned payload remains'}
-@{passed=$true;scope='Real deployment/INI/PIF with launcher stub; no guest execution';cases=@('missing-member','install','reinstall','four-profiles','missing-launch','remove-missing-trio','preserve-user-original')} |
+if(!(Get-Content "$target/SYSTEM.INI" -Raw).Contains('device=USERKEEP.386')){throw 'User driver changed'}
+@{passed=$true;scope='Real deployment/INI/PIF with launcher stub; no guest execution';cases=@('missing-member','install','reinstall','four-profiles','missing-launch','preserve-original-and-user-driver')} |
  ConvertTo-Json | Set-Content "$out/result.json"

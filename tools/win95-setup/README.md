@@ -75,11 +75,13 @@ Installed WIN.CMD runs original WININIT.EXE when WININIT.INI exists, then starts
 WIN.COM. It does not need a setup-specific option. COMPAT95 supplies the
 bounded DOS-version compatibility; SETVER and INIT95 are not required.
 
-## Packaging and evidence
+## Delivery and evidence
 
-`tools/build-addon.cmd cab` builds the generic utility. `PACKAGE.CMD new-output
-built-payload` copies the explicitly selected tools, scripts and drivers and
-records their hashes. It includes only the original XP COMMAND.COM guest replacement, not the other Windows installation media or host runtime. assets/release/COMMAND.COM must match WINNT/SYSTEM32/COMMAND.COM in assets/winnt.zip; acceptance verifies this byte identity.
+Run APPLY.CMD directly from tools/win95-setup; no ZIP or separate package-copy
+entrypoint is provided. It consumes the built payloads in assets/release.
+tools/build-addon.cmd cab builds the generic utility. The original
+assets/release/COMMAND.COM must match WINNT/SYSTEM32/COMMAND.COM in
+assets/winnt.zip; acceptance verifies this byte identity.
 The installation paths must be visible unchanged to the selected runtime.
 
 Tests separately cover generic Cabinet files, every repacked media member,
@@ -98,7 +100,7 @@ backend cannot initialize; it offers no protection if it was never loaded.
 Use `SETUP.CMD --install` and enter an already installed Windows 95 directory.
 Automation may supply `--install host-directory payload-directory drvcfg-path`.
 This calls the same integrated configuration routine used after installation.
-REMOVE.CMD removes those installed adapters; UNAPPLY.CMD restores installation
+UNAPPLY.CMD restores installation
 media instead. WIN.CMD retains the DOSONLY and multitask choices, with INSIGNIA
 always loaded. ROOT.DOS records the direct installation path for WIN.CMD.
 No separate win95-launch package is required.
@@ -114,10 +116,7 @@ the existing VDD loader can find LFNCMP95.DLL, even without FATADD. It rejects
 missing members before changing the launch profile. No additional user choice,
 configuration file or Run16 option is introduced.
 
-REMOVE.CMD removes the registration and all three deployed members, restoring
-the mouse reference and preserving unrelated PATCH contents. It can remove
-the configuration even if runtime driver files have already been deleted;
-the INI tools and removal metadata must still be present. UNAPPLY removes the
-media payload while restoring only the originally replaced cabinets. Original
-Windows core binaries are not replaced by these LFN adapters. No LFN files
-are inserted into the original cabinets, O:/WINNT or winnt.zip.
+There is no installed-Windows patch removal entrypoint. UNAPPLY restores
+installation media only, including the originally replaced cabinets.
+Original Windows core binaries are not replaced by these LFN adapters.
+No LFN files are inserted into the original cabinets, O:/WINNT or winnt.zip.

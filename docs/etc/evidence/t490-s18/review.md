@@ -76,3 +76,19 @@ Mirror delta0 points/0 lines. Non-guest mirror totals remain1417 files,
 Original source1746/1746 and the73-member guest archive remain unchanged.
 Governance, reviewed commit and push complete this tools-only S; no next S is
 admitted automatically. User installation/media directories were not modified.
+
+## S18 reopened: direct tools delivery
+
+Owner correction: use tools/win95-setup directly, without a ZIP,
+PACKAGE.CMD or installed-Windows REMOVE.CMD. This follow-up retires those
+artifacts and the private WIN.CMD --remove branches. UNAPPLY.CMD remains
+media recovery; original CAB replacement and LFN deployment are unchanged.
+The execution rule and current usage documentation now match this boundary.
+
+The final deployment fixture passed install/reinstall, all four profiles,
+missing-member/launch refusal, original mouse and user-driver preservation.
+Evidence: build/win95-setup-direct-delivery-check/result.json. This uses a
+launcher stub, not new guest execution. Documentation governance and diff
+checks passed. No host, addon binary, mirror or guest archive changes; no
+compilation or Full is required for retiring these tools-only paths. Earlier
+ZIP and removal results above remain historical, not current capabilities.

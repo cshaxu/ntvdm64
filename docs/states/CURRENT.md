@@ -7,7 +7,12 @@ removal and original XP COMMAND replacement in the Win95 Setup package.
 [Review](../etc/evidence/t490-s18/review.md) and [T490 history](../history/m0-t490-closure.md)
 record targeted acceptance. No next S is admitted.
 
-Publication is assets/release only. Media restore, installation handoff,
+S18 reopened correction: tools patch delivery now uses tools/win95-setup directly: PACKAGE.CMD and the
+ZIP are retired, as is the owner-declined installed-Windows REMOVE.CMD entry.
+UNAPPLY remains installation-media recovery. The deployment/profile targeted
+check passed after cleanup; historical S18 removal/ZIP results remain history.
+
+Addon publication is assets/release only. Media restore, installation handoff,
 four launch profiles and real installed-Win95 LFN passed. This is not a new
 full two-stage installation or Windows shutdown acceptance. Host/guest archive
 and mirror totals below remain unchanged; no new Full was required.

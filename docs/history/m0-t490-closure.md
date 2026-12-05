@@ -62,3 +62,7 @@ are backed up and25 remain original. Targeted package/deployment/recovery
 and actual installed-Win95 LFN checks passed; no host/guest source changed.
 [Review and qualification boundaries](../etc/evidence/t490-s18/review.md).
 No Full or repeated complete installation is claimed for this tools-only S.
+
+S18 was reopened at owner direction to retire ZIP/PACKAGE and installed-Windows
+REMOVE delivery. Direct tools deployment/profile checks pass; media UNAPPLY
+remains. The linked S18 review records this superseding delivery boundary.
