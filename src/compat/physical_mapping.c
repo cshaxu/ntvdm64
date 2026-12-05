@@ -172,12 +172,8 @@ static int translate_for_owner(compat_host_context *owner, uint32_t intel_addres
 {
     physical_alias_record *record;
 
-    if (translated_address_out != NULL) *translated_address_out = intel_address;
-    /* ADAPTER-WOW-083: no alias can match an empty list. Preserve the
-     * negative output without a per-access session fence; active alias
-     * lookup still uses every original owner/session/range check below. */
-    if (aliases == NULL || translated_address_out == NULL)
-        return 0;
+    /* Callers provide an initialized output. An empty list cannot match. */
+    if (aliases == NULL) return 0;
     if (!compat_host_context_valid(owner))
         return 0;
     for (record = aliases; record != NULL; record = record->next) {
@@ -228,7 +224,7 @@ int mvdm_softpc_physical_mapping_query(uint32_t intel_address,
     uint32_t *translated_address_out, uint8_t **host_byte_out)
 {
     compat_host_context *owner = compat_host_context_current();
-    uint32_t translated;
+    uint32_t translated = intel_address;
     translate_for_owner(owner, intel_address, &translated);
     if (translated_address_out != NULL) *translated_address_out = translated;
     return resolve_for_owner(owner, translated, host_byte_out);
