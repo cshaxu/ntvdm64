@@ -1,0 +1,24 @@
+{
+  "run": "win31-3ca9507942084088b0e7b38bf299489c",
+  "exit_code": 0,
+  "reason": "periodic",
+  "counters": [
+    390070272,
+    390070271,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "nonzero_global_alias_histogram": {
+    "0": 390070271
+  },
+  "limits": [
+    "Last periodic snapshot, not final run totals.",
+    "Snapshots are fieldwise, not globally atomic; combined count increments before translation.",
+    "Instrumented run perturbs timing; no speedup claim.",
+    "Active-alias histogram is process-global, not per-owner."
+  ]
+}

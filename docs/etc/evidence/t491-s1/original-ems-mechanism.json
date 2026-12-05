@@ -1,0 +1,28 @@
+{
+  "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+  "source_root": "O:\\repos.external\\winxpscodes\\Source\\XPSP1\\NT",
+  "sha256": {
+    "base/mvdm/softpc.new/host/src/nt_emm.c": "1ca3174b706d11b2d408a9b603a0fcbaece2db51ea106cfb5aecdb3f94361ee6",
+    "base/mvdm/softpc.new/host/src/x86_emm.c": "9d149ec8fab35252487e278b1b63db9b2ba34da9d012bbdd059fca5e101b6508",
+    "base/mvdm/softpc.new/obj.vdm/sources.inc": "c8afd4cd06ae57b9cbc7a98989b210453136db601afbdeb6a6aab4b8467c5677",
+    "base/mvdm/v86/monitor/sources.inc": "fb1abe93121552a6306d9bba7c784dd7089a67490867f568bcf7c9bad6040508",
+    "base/mvdm/v86/monitor/i386/sas.c": "28da4adcdd5ea3c4e835b92318ee1810d40753f09e4412afc492702780b6e288",
+    "base/ntos/mm/mapview.c": "a30b40f92837e498f6a49f70150bb49e0b6a1351b7a0edc22f4dd94f6da72760",
+    "base/mvdm/softpc.new/base/cvidc/prot_c.h": "732094541e77808ea4b94a7695d3e7b11f83d30fe174fe654ba439f76ded7c40",
+    "base/mvdm/softpc.new/host/src/nt_mem.c": "74c8166285ac038b7e7d427d43b410c2a8a9d6e2bf246f436bb83794aac89ec8"
+  },
+  "findings": {
+    "xp_x86_provider": "x86_emm.c guarded LIM and MONITOR; section mapping with MEM_DOS_LIM",
+    "non_monitor_interface": "nt_emm.c guarded !MONITOR calls external VdmMapDosMemory/VdmUnmapDosMemory; implementation body not located in inspected source trees",
+    "kernel_boundary": "mapview.c i386-only MEM_DOS_LIM validation, specified base, PAGE_SIZE alignment, shared data-section prototype PTE/VAD mapping",
+    "unmap": "x86_emm remaps holder section or HoldEMMBackFillMemory A20 backing; not simply arbitrary alias-record deletion"
+  },
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "limitations": [
+    "XP x86 MONITOR is not this project selected CCPU40 execution backend.",
+    "Do not label non-MONITOR external interface a proven kernel function.",
+    "MIPS PhysicalPageREC layout in other source cohort does not prove selected CCPU/XPSP1 mapping layout.",
+    "No modern-host section capability or current backing-layout compatibility test is claimed."
+  ]
+}
