@@ -11,7 +11,7 @@
 **新的实测改变优先级：**重复的 Win31/Win95 启动、桌面、记事本负载未观察到 EMS/重映射命中，因此先减少普通地址成本；别名页索引不再是该负载的默认首项算法工程。事件空取确有大量重复工作，正确性前置完成后再优化。模式应用有实际发生，但是否能省略尚须配置等价验证。
 
 预算三栏含义：
-- **计入交付的性能收益：当前全部 0。** 本轮是诊断/预算，没有经过 A/B 的正式性能修复。
+- **初始预算阶段的计入收益为 0。** 后续已提交的正式修复及局部 A/B 见 CURRENT；本表历史预算不能覆盖实施证据，也不能当作当前全部未实施。
 - **可计算的机会量级：**实际调用数乘独立微测成本，或固定心跳序列回放；用于排序，不能称为严格上界或实测节省。
 - **候选敏感性预算：**假设能消除成本的 25%/50% 等情况，明确是假设，供候选成本门槛使用；候选真正 A/B 后替换。没有数据支持的项目给 0 或明确条件式，不捏造端到端倍率。
 
@@ -53,8 +53,8 @@
 
 ### S-02：owner 准入与退休
 
-位置：host_context.c:thread_bind/unbind/register/dispose、thread_start.c:create_bound、lib-win32/thread/thread.c:thunk（只读核对通用机制）、session.c:dispose_reason。A 层不得新增 compat owner 知识；reservation 属 B/F 组成边界。先实现 suspended child 与 bind/count/dispose 屏障测试。只有组成层不能保证串行时才增加管理路径 pending reservation 和关闭准入，绑定转换 pending→active，创建失败归还。退出 helper 的特许准入独立处理。
-预算：热内存访问新增操作 **0**；pending/close 状态约 2 个 32-bit 字段=8 B/owner，若选择锁再加其实际 sizeof，线程记录引用 O(1)。创建/销毁增加常数同步；稳态加速预算 **0 ms**。验收不遗漏未启动线程、不自锁、失败不释放活资源。依赖 S-01，镜像 0。
+位置：host_context.c:thread_bind/unbind/register/dispose、thread_start.c:create_bound、lib-win32/thread/thread.c:thunk（只读核对通用机制）、session.c:dispose_reason。A 层不得新增 compat owner 知识；reservation 属 B/F 组成边界。suspended child 与 bind/count/dispose 屏障合同已有证据。按用户最新约束，不新增 pending reservation、关闭准入状态或通用退休协议；先核对真实创建/退出所有者与既有 native join，必要修复限定已有顺序和资源归属。退出 helper 不得被新增准入门槛阻塞。
+预算：热内存访问新增操作 **0**；新 reservation/close 状态和锁预算 **0 B**，不实施该旧设计。既有初始化后去重复校验已独立提交；创建/退出变化只按实际补丁计数，不能预设增加同步；本卡不另计稳态加速。验收不遗漏未启动线程、不自锁、失败不释放活资源。依赖 S-01，镜像 0。
 
 ### S-03：映射生命周期和释放一致性
 
@@ -68,8 +68,8 @@
 
 ### S-05：显示状态清理与重入合同
 
-位置：nt_graph mode_change_required/countdown/flush_count，gfx_updt 回调替换，vga_mode 应用。外部测试 pending→debounce→apply→flush；apply 中新 invalidation 必须不丢。保留配置维度独立性，不建立重复 phase enum。
-预算：默认不删除原版 ega_tick_delay，故源级和运行收益 **0**。若确有 apply 重入，request/applied 两个 uint32 的候选为8 B，写入只在请求/应用边界，不每像素检查；须逐点审批后实施。无重入证据则不增加这两个字段。
+位置：nt_graph mode_change_required/countdown/flush_count，gfx_updt 回调替换，vga_mode 应用。外部测试 pending→debounce→apply→flush；注入 apply 中再次 invalidation 的反例不能替代实际生产可达性；只有真实调用链证明需求后才修现有顺序/所有权。保留配置维度独立性，不建立重复 phase enum。
+预算：默认不删除原版 ega_tick_delay，故源级和运行收益 **0**。request/applied、generation 和新模式状态机均已否决，新增状态预算 **0 B**。实际重入尚未证明；若证明缺陷，优先修既有顺序/所有权，镜像点仍需审批，不恢复该旧候选。
 
 ### S-06：心跳关闭、暂停和恢复合同
 
@@ -77,7 +77,7 @@
 
 T491 更新：当前 TerminateHeartBeat 原函数投影在公共 handle 关闭、native tail 未退出的确定性交错下，5/5 次无效等待后提前返回。[复现证据](../evidence/t491-s1/contracts.md#heartbeat-stop-controlled-reproduction)。这是受控合同缺陷，未证明真实客体发生 UAF；所提 H1–H4 正式接入已被用户拒绝。
 
-位置：适配层 retained handle helper、现有 event-thread shutdown fixture；接入原 nt_timer/nt_reset 属审批候选。验证公开 handle 提前关闭但线程尾部未退出、APC/失败/超时、重复 stop、未 resume、自线程终止。只有成功 join 后才能释放相关资源。
+位置：适配层 retained handle helper、现有 event-thread shutdown fixture；接入原 nt_timer/nt_reset 的 H1–H4 已拒绝，不再作为审批候选。验证公开 handle 提前关闭但线程尾部未退出、APC/失败/超时、重复 stop、未 resume、自线程终止。只有成功 join 后才能释放相关资源。
 预算：1 个 retained HANDLE + 生命周期状态 O(1)/worker；x86 handle 4 B，完整结构按选型实报。每次启动最多 1 次 DuplicateHandle，退出 1 次有效 join+Close；稳态新增工作 **0**，加速预算 **0 ms**。有错误时可能等待更久，是正确性成本。HeartbeatResumes 注释/语义不等价也不能借清理擅改原版。
 
 ### D-01 / R01：内存维护与解析解耦
@@ -88,7 +88,7 @@ T491 更新：当前 TerminateHeartBeat 原函数投影在公共 handle 关闭�
 ### D-02 / R05：显示描述与应用职责
 
 默认工作是提取完整数据依赖和外部差分 oracle，镜像不动。descriptor 覆盖 chain组织、stride、wrap、split、mode、plane、update/mark/scroll/paint选择；不能只比较宽高，chain4 确实影响扫描布局。
-生产 describe/apply 抽取在 vga_mode/nt_graph 会扩大 diff，因此**默认不实施，提交审批草案后才有生产收益预算**。预计纯描述固定 F 字段，O(F)、候选不超过256 B栈状态的设计上限；这是资源约束，不是已测 sizeof。无法做到边界完整则保持完整原路径，不复制函数到适配层。
+实际调用链已证明既有 check_win_size 负责尺寸去重，而模式应用还有回调恢复等独立作用。**本批不实施第二套 descriptor/cache 或 describe/apply 抽取**；新增状态/栈描述预算0，保留 C 所有者，不复制函数到适配层。源码证据见 [最小状态审计](../evidence/t491-s1/state-minimality-audit.md)。
 
 ### D-03 / R06：事件、客体时间、显示服务边界
 
@@ -118,7 +118,7 @@ T491 更新：当前 TerminateHeartBeat 原函数投影在公共 handle 关闭�
 
 ### A-05 / R05：跳过等价显示应用（审批后条件项）
 
-前置 S-05、D-02；只能跳过已证明完整 descriptor 等价的请求。候选点位需覆盖 invalidation 回调语义与 apply，而非仅清 mode flag。
+本批不实施等价配置缓存或整次模式应用跳过：未证明 Q，既有尺寸去重不能代表回调恢复等副作用等价。保留原模式机制。后续只对实际重复工作逐点证明可删性；不增加另一套状态权威，不复制选择算法。
 预算：设请求 M、可证明等价 Q，应用 **M→M-Q**；真实变化和像素更新仍保留。每少一次完整640×480扫描，最多涉及307200目标像素；32-bit前端一幅1228800B，但是否真的省下一次传输需独立计数，不能直接按M乘图像大小宣称收益。当前未测Q，默认Q=0、时间收益0。用重复操作的实际 M 给测试输入边界，不能把全部 M 当可省略。
 审批若不通过，保留原模式机制；不以适配层复制整套选择算法规避。
 
