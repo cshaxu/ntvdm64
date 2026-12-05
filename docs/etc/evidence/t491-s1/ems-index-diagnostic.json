@@ -1,0 +1,222 @@
+{
+  "runs": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "process_ms": 1226.0931000346318,
+      "values_ms": [
+        92.3634,
+        118.6837,
+        458.8781,
+        444.8362,
+        8.3595,
+        73.5441
+      ],
+      "stdout": "TIME query0 92.363400 digest=47f0d4c0\nTIME query4 118.683700 digest=43e1a980\nTIME query46 458.878100 digest=78127e40\nTIME query46 444.836200 digest=12d681c0\nTIME mutation 8.359500\nTIME empty_after 73.544100 digest=9b17d680\n"
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "process_ms": 356.84899997431785,
+      "values_ms": [
+        54.2887,
+        71.2997,
+        71.8323,
+        75.0973,
+        1.4501,
+        59.429
+      ],
+      "stdout": "TIME query0 54.288700 digest=47f0d4c0\nTIME query4 71.299700 digest=43e1a980\nTIME query46 71.832300 digest=78127e40\nTIME query46 75.097300 digest=12d681c0\nTIME mutation 1.450100\nTIME empty_after 59.429000 digest=9b17d680\n"
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "process_ms": 398.51199998520315,
+      "values_ms": [
+        57.587,
+        79.9769,
+        91.3574,
+        85.7793,
+        1.9506,
+        65.4243
+      ],
+      "stdout": "TIME query0 57.587000 digest=47f0d4c0\nTIME query4 79.976900 digest=43e1a980\nTIME query46 91.357400 digest=78127e40\nTIME query46 85.779300 digest=12d681c0\nTIME mutation 1.950600\nTIME empty_after 65.424300 digest=9b17d680\n"
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "process_ms": 1150.385299930349,
+      "values_ms": [
+        78.7212,
+        117.0459,
+        403.174,
+        447.2459,
+        8.5726,
+        77.4557
+      ],
+      "stdout": "TIME query0 78.721200 digest=47f0d4c0\nTIME query4 117.045900 digest=43e1a980\nTIME query46 403.174000 digest=78127e40\nTIME query46 447.245900 digest=12d681c0\nTIME mutation 8.572600\nTIME empty_after 77.455700 digest=9b17d680\n"
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "process_ms": 1201.816999935545,
+      "values_ms": [
+        76.6395,
+        109.7157,
+        429.9826,
+        489.2461,
+        9.8661,
+        66.8363
+      ],
+      "stdout": "TIME query0 76.639500 digest=47f0d4c0\nTIME query4 109.715700 digest=43e1a980\nTIME query46 429.982600 digest=78127e40\nTIME query46 489.246100 digest=12d681c0\nTIME mutation 9.866100\nTIME empty_after 66.836300 digest=9b17d680\n"
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "process_ms": 396.6630999930203,
+      "values_ms": [
+        80.1659,
+        83.5741,
+        78.5446,
+        74.0995,
+        1.4013,
+        59.6505
+      ],
+      "stdout": "TIME query0 80.165900 digest=47f0d4c0\nTIME query4 83.574100 digest=43e1a980\nTIME query46 78.544600 digest=78127e40\nTIME query46 74.099500 digest=12d681c0\nTIME mutation 1.401300\nTIME empty_after 59.650500 digest=9b17d680\n"
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "process_ms": 367.5306000513956,
+      "values_ms": [
+        56.7193,
+        75.9886,
+        73.2765,
+        79.9528,
+        1.4011,
+        59.3499
+      ],
+      "stdout": "TIME query0 56.719300 digest=47f0d4c0\nTIME query4 75.988600 digest=43e1a980\nTIME query46 73.276500 digest=78127e40\nTIME query46 79.952800 digest=12d681c0\nTIME mutation 1.401100\nTIME empty_after 59.349900 digest=9b17d680\n"
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "process_ms": 1234.5844000810757,
+      "values_ms": [
+        72.0452,
+        113.4084,
+        468.8475,
+        481.1893,
+        9.1523,
+        71.1878
+      ],
+      "stdout": "TIME query0 72.045200 digest=47f0d4c0\nTIME query4 113.408400 digest=43e1a980\nTIME query46 468.847500 digest=78127e40\nTIME query46 481.189300 digest=12d681c0\nTIME mutation 9.152300\nTIME empty_after 71.187800 digest=9b17d680\n"
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "process_ms": 1198.0636999942362,
+      "values_ms": [
+        86.2199,
+        117.3134,
+        458.164,
+        438.6226,
+        12.9141,
+        67.6006
+      ],
+      "stdout": "TIME query0 86.219900 digest=47f0d4c0\nTIME query4 117.313400 digest=43e1a980\nTIME query46 458.164000 digest=78127e40\nTIME query46 438.622600 digest=12d681c0\nTIME mutation 12.914100\nTIME empty_after 67.600600 digest=9b17d680\n"
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "process_ms": 367.70960001740605,
+      "values_ms": [
+        50.6753,
+        72.5791,
+        71.7721,
+        84.1129,
+        1.5578,
+        70.0432
+      ],
+      "stdout": "TIME query0 50.675300 digest=47f0d4c0\nTIME query4 72.579100 digest=43e1a980\nTIME query46 71.772100 digest=78127e40\nTIME query46 84.112900 digest=12d681c0\nTIME mutation 1.557800\nTIME empty_after 70.043200 digest=9b17d680\n"
+    }
+  ],
+  "summary": [
+    {
+      "case": "query-empty",
+      "baseline_median_ms": 78.7212,
+      "candidate_median_ms": 56.7193,
+      "faster_pairs": 4
+    },
+    {
+      "case": "query-4",
+      "baseline_median_ms": 117.0459,
+      "candidate_median_ms": 75.9886,
+      "faster_pairs": 5
+    },
+    {
+      "case": "query-46",
+      "baseline_median_ms": 458.164,
+      "candidate_median_ms": 73.2765,
+      "faster_pairs": 5
+    },
+    {
+      "case": "query-46-remapped",
+      "baseline_median_ms": 447.2459,
+      "candidate_median_ms": 79.9528,
+      "faster_pairs": 5
+    },
+    {
+      "case": "100k-map-unmap",
+      "baseline_median_ms": 9.1523,
+      "candidate_median_ms": 1.4501,
+      "faster_pairs": 5
+    },
+    {
+      "case": "query-empty-after-map",
+      "baseline_median_ms": 71.1878,
+      "candidate_median_ms": 59.6505,
+      "faster_pairs": 4
+    }
+  ],
+  "paired_digests_match": true,
+  "diagnostic_only": true,
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "contract": {
+    "queries": 1024000,
+    "mutations": 1000,
+    "owners": 2,
+    "digest": "4e0a3126"
+  },
+  "comparisons_before": {
+    "4": 25029888,
+    "46": 238402816
+  },
+  "comparison_after": 0,
+  "index_reads": 10000000,
+  "space": {
+    "table_bytes_per_used_owner": 1024,
+    "owner_pointer_bytes_x86": 4,
+    "removed_global_pointer_bytes_x86": 4,
+    "removed_record_bytes_per_alias_x86": 20
+  },
+  "scope_changes": [
+    "Reject count != 4, destination page >252, and partial overlaps; retains exact-window update and one-step translation.",
+    "Table retained after final unmap until owner cleanup; replaces per-map allocation.",
+    "Span query scans up to256 page slots, may cost more than a small list; not benchmarked this round."
+  ],
+  "limits": [
+    "No full product or guest integration.",
+    "No concurrent mutation proof or allocator/registration-failure injection yet.",
+    "Generic overlap compatibility intentionally differs; production admission remains unresolved.",
+    "Microbench source counts, not hardware counters or guest distribution."
+  ],
+  "sha256": {
+    "candidate\\physical_mapping.c": "0ab20a9b69bbcd2d2562e07c211cb4c3dd750f0f09c8239c4feb086b5a0efab0",
+    "candidate\\include\\host_context.h": "e512169409e9f821329ac78085f2ef602a74a191bd986114517d2361fe5207d9",
+    "candidate.exe": "6b97b4d49f37d43ce4e14201919b6a0a3683c0784d5c9fb52f22e4102a8ca3e6",
+    "baseline.exe": "f7e9a77e1bfa1ed6ac74e7051a5638e0b4ccb447790bde9065cd12612013ae6c",
+    "contract.c": "0ab794aaccc4b16e9126ab5e77a56e2ebf9fbe0fbf614c7c05f2df8d0dec1266"
+  }
+}
