@@ -1,0 +1,176 @@
+{
+  "units": [
+    {
+      "unit": "nt_mem",
+      "baseline_warnings": 97,
+      "candidate_warnings": 97,
+      "new_warning_signatures": [],
+      "baseline_object_bytes": 10557,
+      "candidate_object_bytes": 10430,
+      "symbols": [
+        {
+          "name": "_InitIntelMemory",
+          "defined": true
+        },
+        {
+          "name": "_FreeIntelMemory",
+          "defined": true
+        },
+        {
+          "name": "_mvdm_softpc_physical_mapping_release",
+          "defined": false
+        },
+        {
+          "name": "_mvdm_softpc_physical_arena_allocate",
+          "defined": false
+        },
+        {
+          "name": "_mvdm_softpc_physical_arena_initial_commit",
+          "defined": false
+        }
+      ]
+    },
+    {
+      "unit": "nt_emm",
+      "baseline_warnings": 99,
+      "candidate_warnings": 99,
+      "new_warning_signatures": [],
+      "baseline_object_bytes": 9602,
+      "candidate_object_bytes": 9525,
+      "symbols": [
+        {
+          "name": "_host_GetSysTime",
+          "defined": false
+        },
+        {
+          "name": "_host_initialise_EM",
+          "defined": true
+        },
+        {
+          "name": "_host_deinitialise_EM",
+          "defined": true
+        },
+        {
+          "name": "_host_allocate_storage",
+          "defined": true
+        },
+        {
+          "name": "_host_free_storage",
+          "defined": true
+        },
+        {
+          "name": "_host_reallocate_storage",
+          "defined": true
+        },
+        {
+          "name": "_host_map_page",
+          "defined": true
+        },
+        {
+          "name": "_host_unmap_page",
+          "defined": true
+        },
+        {
+          "name": "_host_alloc_page",
+          "defined": true
+        },
+        {
+          "name": "_host_free_page",
+          "defined": true
+        },
+        {
+          "name": "_host_copy_con_to_con",
+          "defined": true
+        },
+        {
+          "name": "_host_copy_con_to_EM",
+          "defined": true
+        },
+        {
+          "name": "_host_copy_EM_to_con",
+          "defined": true
+        },
+        {
+          "name": "_host_copy_EM_to_EM",
+          "defined": true
+        },
+        {
+          "name": "_host_exchg_con_to_con",
+          "defined": true
+        },
+        {
+          "name": "_host_exchg_con_to_EM",
+          "defined": true
+        },
+        {
+          "name": "_host_exchg_EM_to_EM",
+          "defined": true
+        },
+        {
+          "name": "_mvdm_softpc_physical_mapping_span_is_aliased",
+          "defined": false
+        },
+        {
+          "name": "_mvdm_softpc_ems_pool_create",
+          "defined": false
+        },
+        {
+          "name": "_mvdm_softpc_ems_pool_destroy",
+          "defined": false
+        },
+        {
+          "name": "_mvdm_softpc_guest_memory_copy_from",
+          "defined": false
+        },
+        {
+          "name": "_mvdm_softpc_guest_memory_copy_to",
+          "defined": false
+        },
+        {
+          "name": "_mvdm_softpc_guest_memory_move",
+          "defined": false
+        },
+        {
+          "name": "_host_get_access_key",
+          "defined": true
+        }
+      ]
+    }
+  ],
+  "patch_stats": [
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "added": 6,
+      "removed": 16,
+      "hunks": 4
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "added": 9,
+      "removed": 18,
+      "hunks": 6
+    },
+    {
+      "path": "src/compat/include/physical_mapping_host.h",
+      "added": 6,
+      "removed": 0,
+      "hunks": 1
+    }
+  ],
+  "production_delta": 0,
+  "applied_mirror_delta": 0,
+  "scope": "Full mirror translation units, compile only; new provider entrypoints unresolved until adapter and product link are built.",
+  "hashes": {
+    "mirror-seams.patch": "459fc98e7413bad79a97c1e3d84a8401f14769cdece862636686f96e5efb1ab5",
+    "mirror-seams-stats.json": "69a40c17207fb7bca03f57835db172086c9ed11d3181c541f61f57d1c461fc30",
+    "compile-mirror.cmd": "caa17580948f9a676c3d05822d429eaf98f81043eefdee6edd9c02decad9c9ed",
+    "compile-baseline.cmd": "79cd8f36497d1d35358aa6885abdad8e6f51e17bd6ad04f4faff2fe7e0a33ddf",
+    "nt_mem-compile.log": "867b562552511837dc642c7d6967ca680b15f467eb45f5c36ac980d1e590e100",
+    "nt_emm-compile.log": "46e6fb218048680ae0d3fd832981a4297734fb719a379e87fe3992948fa9a625",
+    "nt_mem-baseline-compile.log": "61272c313790161640a2a28b6cc57cd1b3423bcde4e094b4a6cab76e220eaa61",
+    "nt_emm-baseline-compile.log": "da4c76e8abe11fee8d4834d83244f31b1c5edb48af94e4360c64e82d9445f8b5",
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": "6e7dc2c8899fed1279ba08b52751aaa4dcdadd4ca68ca73333c929574e690449",
+    "src/mvdm-host/softpc.new/host/src/nt_emm.c": "925303c5eea14f8f2494ed1cb05e158512c3e38481878159a88bab4c61ce9e03",
+    "src/compat/include/physical_mapping_host.h": "a96af91632252a907342ba052955cc4fb810d7d998647a2fc3433c57ce3bceb0"
+  }
+}
