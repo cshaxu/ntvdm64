@@ -1,0 +1,18 @@
+{
+  "exit": 0,
+  "stdout": "SWITCH_FAILURE map_unmap_cases=4 close_calls=4 existing_session_escape=1 guest_not_resumed=1 handles_restored=1 arena_released=1 retry_state=0 PASS\nARENA_FAILURES stages=132 owner_unpublished=1 native_handles_restored=1 address_released=1 persistent_failure_state=0 PASS\nSPEC_CASE ordinary_overlap=pass same_logical_page_overlap=pass bytes=8192\nCOPY seven_paths=pass cross_window=pass hidden_alias_native_mismatches=267 hidden_alias_current_chunk_algorithm_mismatches=1 (characterization_not_acceptance)\nOWNER_RESOURCE native_globals=0 bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=1 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.954100 PASS\nSPEC_CASE ordinary_overlap=pass same_logical_page_overlap=pass bytes=8192\nCOPY seven_paths=pass cross_window=pass hidden_alias_native_mismatches=267 hidden_alias_current_chunk_algorithm_mismatches=1 (characterization_not_acceptance)\nOWNER_RESOURCE native_globals=0 bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=2 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=2.001300 PASS\n",
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "limits": [
+    "Actual termination adapter and host-context escape with a diagnostic close callback.",
+    "Original DisplayErrorTerm dialog/reporting path is source-reviewed, not exercised by this fixture.",
+    "Four operation failures injected before underlying call, not kernel partial-failure emulation.",
+    "Main CPU thread with armed escape; not arbitrary worker termination proof.",
+    "Final teardown API failures still assert in diagnostic; no production recovery machinery added."
+  ],
+  "hashes": {
+    "switch-failure.c": "6145cc0e100d5e876f52d7ff9726c6a264e49cc1f6237d6f993a3c458b121e3a",
+    "build-switch-failure.cmd": "d370e4ac9371de76292317d75bd27177dd294004ed20a55435706972b72f83bb",
+    "switch-failure-x86.exe": "21547c5248b34cefb448aab73b502f15606b325731ba7c4c07798bd92cb70a46"
+  }
+}
