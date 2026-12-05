@@ -1,0 +1,48 @@
+{
+  "status": "native_mechanism_witness_passed_not_production_fix",
+  "question": "Can modern native mappings recreate16KiB backing at fixed pool/frame addresses, preserving aliases and zero-on-reallocation without a recovery FSM?",
+  "result": "Both x86 and x64 pass32 fresh backing allocations/releases and96 map/unmap operations. After each release all3 view addresses are MEM_RESERVE; each recreated backing is zero and both frame aliases share writes.",
+  "runs": [
+    {
+      "pointer_bytes": "4",
+      "cycles": "16",
+      "backing_allocations": "32",
+      "backing_releases": "32",
+      "fixed_address_maps": "96",
+      "preserved_unmaps": "96",
+      "zero_bytes_checked": "1572864",
+      "alias_bytes_checked": "1048576",
+      "reserved_after_release": "96",
+      "elapsed_ms": "3.241900",
+      "cleanup": "complete"
+    },
+    {
+      "pointer_bytes": "8",
+      "cycles": "16",
+      "backing_allocations": "32",
+      "backing_releases": "32",
+      "fixed_address_maps": "96",
+      "preserved_unmaps": "96",
+      "zero_bytes_checked": "1572864",
+      "alias_bytes_checked": "1048576",
+      "reserved_after_release": "96",
+      "elapsed_ms": "3.419900",
+      "cleanup": "complete"
+    }
+  ],
+  "algorithm": {
+    "authority": "One section handle per live backing; retained view addresses describe aliases. No retry queue, recovery phases or duplicated allocation bitmap in witness.",
+    "time": "O(A+B) per lifecycle including validation of B bytes through A aliases; host map/unmap work O(A).",
+    "space": "O(A) address references; production page-handle storage would additionally be O(P).",
+    "original_state": "Original EMS logical page bitmap must remain authoritative. This witness does not implement its integration."
+  },
+  "limits": [
+    "Elapsed time includes reservation, data checks and cleanup; not an A/B optimization result.",
+    "Native alias recreation is now demonstrated; selected original CCPU missing VdmMapDosMemory provider still not located.",
+    "Production commit/decommit dispatch, complete frame-alias associations, lifecycle failures and mirror point approval remain unresolved.",
+    "No claim that per-page sections reduce adapter code or improve normal guest timing."
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "source_sha256": "c88ed32e8efce6e23a30c6afde5abb35accac053f9c5aabe3a0f142289eaa849"
+}
