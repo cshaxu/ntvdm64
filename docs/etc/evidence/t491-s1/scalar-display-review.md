@@ -568,3 +568,8 @@ The [integration receipt](ems-original-lifecycle.json) and [source archive](ems-
 ## Existing timestamps narrow the Win31 menu gap
 
 [Per-run decomposition](display-win31-stage-attribution.json) finds early intermediate menu paints in both arms, usually2–24ms after the host-observed marker; the remaining gap before complete menu content is about198–418ms. Window disappearance median improves88.2797→82.1867ms while subsequent complete-desktop wait is298.0163→339.3233ms. These are per-run differences before aggregation, not subtraction of independent medians. Existing traces cannot distinguish upstream frame generation/delivery from frontend scheduling; the next diagnostic must timestamp capture, transport, decode/commit and paint on an existing sequence. A20ms configured publisher interval alone does not explain the entire gap. No new runtime test, production code, mirror point or state was added.
+
+
+## Frontend stage diagnostic narrows the long menu wait
+
+[One real-guest diagnostic](display-frontend-stages.json) with [source and trace evidence](display-frontend-stages.zip) matches all five complete-content endpoints. Final-menu logical commit occurs331.8283ms after the marker, decode takes0.6278ms, and EndPaint completes333.7513ms after the marker: only1.9230ms after logical commit. This locates the observed long wait before that commit, not necessarily before receiver entry: the hook is inside publish_video after earlier processing and locking. Do not blame guest generation or transport until entry/lock boundaries are measured. This is one instrumented sample, not a replacement for the five-pair regression evidence. Production and mirror changes remain zero.
