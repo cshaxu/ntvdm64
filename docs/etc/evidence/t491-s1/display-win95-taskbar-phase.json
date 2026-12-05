@@ -1,0 +1,233 @@
+{
+  "finding": "Previously rejected exact hashes reproduced in baseline; screenshot delta is taskbar button checkerboard phase, not missing Notepad controls.",
+  "baseline_complete_under_old_oracle": false,
+  "candidate_complete_under_old_oracle": true,
+  "runs": {
+    "baseline": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-24df1c5e5dea421399b740bb0f58dae0",
+    "candidate": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-a283f1fbac2842bba00fa3c814d76295"
+  },
+  "comparisons": [
+    {
+      "snapshot": 5,
+      "alternate_hash": 8231758854593274305,
+      "reference_hash": 18036362652082138713,
+      "different_pixels_outside_clock": 1970,
+      "bounds_inclusive": [
+        61,
+        459,
+        216,
+        475
+      ],
+      "color_pairs": [
+        {
+          "alternate": "0xc0c0c0",
+          "reference": "0xfcfcfc",
+          "count": 988
+        },
+        {
+          "alternate": "0xfcfcfc",
+          "reference": "0xc0c0c0",
+          "count": 982
+        }
+      ]
+    },
+    {
+      "snapshot": 6,
+      "alternate_hash": 8231758854593274305,
+      "reference_hash": 18036362652082138713,
+      "different_pixels_outside_clock": 1970,
+      "bounds_inclusive": [
+        61,
+        459,
+        216,
+        475
+      ],
+      "color_pairs": [
+        {
+          "alternate": "0xc0c0c0",
+          "reference": "0xfcfcfc",
+          "count": 988
+        },
+        {
+          "alternate": "0xfcfcfc",
+          "reference": "0xc0c0c0",
+          "count": 982
+        }
+      ]
+    },
+    {
+      "snapshot": 7,
+      "alternate_hash": 7827322206233369813,
+      "reference_hash": 12680350425104143597,
+      "different_pixels_outside_clock": 1970,
+      "bounds_inclusive": [
+        61,
+        459,
+        216,
+        475
+      ],
+      "color_pairs": [
+        {
+          "alternate": "0xc0c0c0",
+          "reference": "0xfcfcfc",
+          "count": 988
+        },
+        {
+          "alternate": "0xfcfcfc",
+          "reference": "0xc0c0c0",
+          "count": 982
+        }
+      ]
+    },
+    {
+      "snapshot": 8,
+      "alternate_hash": 7827322206233369813,
+      "reference_hash": 12680350425104143597,
+      "different_pixels_outside_clock": 1970,
+      "bounds_inclusive": [
+        61,
+        459,
+        216,
+        475
+      ],
+      "color_pairs": [
+        {
+          "alternate": "0xc0c0c0",
+          "reference": "0xfcfcfc",
+          "count": 988
+        },
+        {
+          "alternate": "0xfcfcfc",
+          "reference": "0xc0c0c0",
+          "count": 982
+        }
+      ]
+    },
+    {
+      "snapshot": 9,
+      "alternate_hash": 7827322206233369813,
+      "reference_hash": 12680350425104143597,
+      "different_pixels_outside_clock": 1970,
+      "bounds_inclusive": [
+        61,
+        459,
+        216,
+        475
+      ],
+      "color_pairs": [
+        {
+          "alternate": "0xc0c0c0",
+          "reference": "0xfcfcfc",
+          "count": 988
+        },
+        {
+          "alternate": "0xfcfcfc",
+          "reference": "0xc0c0c0",
+          "count": 982
+        }
+      ]
+    },
+    {
+      "snapshot": 10,
+      "alternate_hash": 8753602197411673233,
+      "reference_hash": 12926753902766333737,
+      "different_pixels_outside_clock": 1970,
+      "bounds_inclusive": [
+        61,
+        459,
+        216,
+        475
+      ],
+      "color_pairs": [
+        {
+          "alternate": "0xc0c0c0",
+          "reference": "0xfcfcfc",
+          "count": 988
+        },
+        {
+          "alternate": "0xfcfcfc",
+          "reference": "0xc0c0c0",
+          "count": 982
+        }
+      ]
+    },
+    {
+      "snapshot": 11,
+      "alternate_hash": 8231758854593274305,
+      "reference_hash": 18036362652082138713,
+      "different_pixels_outside_clock": 1970,
+      "bounds_inclusive": [
+        61,
+        459,
+        216,
+        475
+      ],
+      "color_pairs": [
+        {
+          "alternate": "0xc0c0c0",
+          "reference": "0xfcfcfc",
+          "count": 988
+        },
+        {
+          "alternate": "0xfcfcfc",
+          "reference": "0xc0c0c0",
+          "count": 982
+        }
+      ]
+    },
+    {
+      "snapshot": 12,
+      "alternate_hash": 8231758854593274305,
+      "reference_hash": 18036362652082138713,
+      "different_pixels_outside_clock": 1970,
+      "bounds_inclusive": [
+        61,
+        459,
+        216,
+        475
+      ],
+      "color_pairs": [
+        {
+          "alternate": "0xc0c0c0",
+          "reference": "0xfcfcfc",
+          "count": 988
+        },
+        {
+          "alternate": "0xfcfcfc",
+          "reference": "0xc0c0c0",
+          "count": 982
+        }
+      ]
+    }
+  ],
+  "mask_unchanged": [
+    590,
+    458,
+    638,
+    477
+  ],
+  "limits": [
+    "This proves the captured images and exact alternate hashes; it does not identify the producer of brush-origin variation.",
+    "Screenshot observer enabled; these runs are diagnostic and do not replace any prior timing sample.",
+    "Reference hashes were not expanded and no production or mirror code changed."
+  ],
+  "archive": "display-win95-taskbar-phase.zip",
+  "archive_sha256": "e354036126c6e4e19ba6684d8afaff77125847efd9b54f29a1de209443d48472",
+  "archive_bytes": 2039893,
+  "cleanup": [
+    {
+      "variant": "baseline",
+      "hashesVerified": true,
+      "noActiveProcesses": true,
+      "bytes": 8899278.0,
+      "removed": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-24df1c5e5dea421399b740bb0f58dae0\\package"
+    },
+    {
+      "variant": "candidate",
+      "hashesVerified": true,
+      "noActiveProcesses": true,
+      "bytes": 8899790.0,
+      "removed": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-a283f1fbac2842bba00fa3c814d76295\\package"
+    }
+  ]
+}
