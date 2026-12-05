@@ -1,0 +1,41 @@
+{
+  "status": "isolated_candidate_contract_passed_not_production",
+  "candidate": "Replace adapter DIB post-conversion pixel validation with256 palette checks; retain text validation and generic library publication validation.",
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "candidate_source_delta": {
+    "file": "src/ntcon-exe/window_frame.c",
+    "added": 3,
+    "deleted": 0
+  },
+  "work_640x480": {
+    "current_pixel_checks_decode_plus_commit": 614400,
+    "candidate_pixel_checks": 307200,
+    "candidate_added_palette_checks": 256,
+    "net_checks_removed": 306944,
+    "complexity": "O(WH) unchanged",
+    "persistent_bytes_delta": 0
+  },
+  "tests": [
+    "1bpp and8bpp exact output against independent index oracle",
+    "used invalid palette entry rejected by both",
+    "corrupted RGB output rejected by unchanged library validator",
+    "incorrect stride rejected by both"
+  ],
+  "compiler": "MSVC x64 /O2 /MT /std:c11 /W4 /WX",
+  "initial_failure": "Diagnostic build omitted required C11 switch; corrected command passed. Not a product defect.",
+  "limits": [
+    "No timing run during active Full",
+    "Complete existing frontend fixtures and product integration pending",
+    "Unused invalid palette entry now rejected earlier; receiver already rejects all256 entries",
+    "Library commit validation deliberately remains"
+  ],
+  "artifacts": {
+    "baseline.c": "eeea681c95f6c7ce76c0435617b1b8b2c32c3fac36dbf5648cc56f1a0d238b04",
+    "candidate.c": "a29ac73b2fb975cd9b267c0672b41ab451cedd0399b481545a7f0fa9a09ea47d",
+    "candidate.patch": "6b3ee13b6616e530bd8ecd97e51ec728be30ef1ec247f72ba1a2e6963c795cda",
+    "verify.c": "044ca0d22a06b957e38af1d1a2a2072948e065925369df6b50e5368e3c215b9d",
+    "verify.cmd": "c36f3d62b5993ae0c5bb4ab390464d71a06dc0eee0ba9e7263604d38d264cc84",
+    "verify.log": "4bdb9f6c66de1200ff3e05f5a00a887556528155e4673e31b91b859004af3664"
+  }
+}
