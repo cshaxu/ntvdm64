@@ -109,8 +109,39 @@ static void quick_arm_interleaving(void) {
   assert(c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK));
   puts("QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1");
 }
+/* The actual instruction-side tick, separate from the HALT stub above.
+ * No elapsed-time bound follows from a count of guest instruction ticks. */
+static IU32 cpu_heartbeat;
+static unsigned quick_dispatches;
+static void dispatch_q_event(void) { ++quick_dispatches; }
+#undef QUICK_EVENT_TICK
+#include "event-quick-tick.inc"
+static void quick_escape_contract(void) {
+  unsigned i, count;
+  for (count = 1; count <= 7; count += 6) {
+    cpu_interrupt_map = CPU_SIGALRM_EXCEPTION_MASK;
+    quick_mode = TRUE; cpu_heartbeat = count; quick_dispatches = 0;
+    for (i = 1; i < count; ++i) {
+      QUICK_EVENT_TICK();
+      assert(quick_mode && !quick_dispatches && cpu_heartbeat == count-i);
+    }
+    QUICK_EVENT_TICK();
+    assert(!quick_mode && quick_dispatches == 1 && cpu_heartbeat == 0);
+    assert(c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK));
+  }
+  cpu_interrupt_map = CPU_SIGALRM_EXCEPTION_MASK;
+  quick_mode = TRUE; cpu_heartbeat = 0; quick_dispatches = 0;
+  for (i = 0; i < 1000; ++i) { QUICK_EVENT_TICK(); }
+  assert(quick_mode && !quick_dispatches && cpu_heartbeat == 0);
+  assert(c_cpu_event_snapshot() & CPU_SIGALRM_EXCEPTION_MASK);
+  /* A subsequent real producer clears the hint even with no quick event. */
+  c_cpu_interrupt(CPU_TIMER_TICK, 0);
+  assert(!quick_mode && c_cpu_take_event(CPU_SIGALRM_EXCEPTION_MASK));
+  puts("QUICK_ESCAPE counts=1,7 dispatches=2 zero_ticks=1000 zero_dispatches=0 later_producer_exits=1");
+}
 int main(void) {
   quick_arm_interleaving();
+  quick_escape_contract();
   cpu_interrupt_map = 0; steps = 0;
   halt_consumer(); /* first tick raises RESET while halted */
   reset_consumer();
