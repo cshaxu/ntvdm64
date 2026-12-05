@@ -516,3 +516,7 @@ EMS reuse observation executed: two fresh isolated guest instances, three trials
 ### S18 test-input reconciliation
 
 [Failure and repaired profile-selection evidence](win95-test-input-repair.json): new-base display gates passed both Win31 modes, then stopped before Win95 startup because the shared test selector omitted two LFN payloads newly required by WIN.CMD. The existing owned-input staging call now includes both files. Repeated install/profile selection succeeds; guest and remaining display gates are still pending. This is a test-preparation repair, with zero production or mirror delta and no performance claim.
+
+### Per-page backing is not a handle-only lifetime repair
+
+[Six native x86/x64 lifetime witnesses and resource budget](ems-page-section-lifetime.json), [sources and raw output](ems-page-section-lifetime.zip), show that closing a section handle and its pool view leaves both frame aliases readable and coherent. Original deallocate/shrink callers do not first unmap every frame; the middle layer only marks its first matching metadata entry unmapped. Thus per-page sections require a full alias-retirement contract and additional resource ownership, not merely replacing whole-pool creation. The 4MiB/x86 handle-array lower bound is1024B versus one4B pool handle, excluding alias records; free requires A+1 unmaps and1 close before replacement handling. These are design budgets, not implemented performance results. No production state or mirror change is admitted.

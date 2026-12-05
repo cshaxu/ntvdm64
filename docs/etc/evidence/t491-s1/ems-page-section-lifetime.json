@@ -1,0 +1,34 @@
+{
+  "status": "diagnostic_contract_passed_not_production_candidate",
+  "question": "Can per-page section destruction reproduce decommit without retiring live frame aliases?",
+  "answer": "No: closing handle and removing pool view leaves both aliases committed, readable and coherent. All views must retire before resource destruction can release this backing.",
+  "trials": 6,
+  "architectures": [
+    "x86",
+    "x64"
+  ],
+  "bytes_verified_retained_through_two_aliases_per_trial": 32768,
+  "fresh_section_bytes_verified_zero_per_trial": 16384,
+  "actual_operations_per_trial": {
+    "section_create": 2,
+    "section_close": 2,
+    "map": 4,
+    "unmap": 4
+  },
+  "selected_original_callers": [
+    "emm_fncs.c::Deallocate_Pages calls free_page without preceding unmap_page",
+    "emm_fncs.c handle shrink calls free_page without preceding unmap_page",
+    "emm_mngr.c::free_page marks the first matching metadata slot UNMAPPED then calls host_free_page; no host_unmap_page call"
+  ],
+  "design_consequence": "Do not implement handle-close-only free. A per-page-section design needs a complete frame-alias retirement contract. Original bitmap remains the logical allocation authority; no recovery FSM is admitted.",
+  "budget_not_measured": {
+    "per_page_handles_x86_for_4MiB_pool": 1024,
+    "existing_pool_handle_bytes_x86": 4,
+    "free_with_A_aliases": "A+1 unmaps and1 close, excluding replacement placeholder restoration; O(A) plus discovery, instead of one decommit request.",
+    "space": "O(P) resource handles, vs current O(1) pool handle; potential alias records additional.",
+    "timing": "Not timed; a correctness witness, no speedup claim."
+  },
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "raw_sha256": "e4692efd655da22ba2512ed19d61d681c6ea2a1551a105ab16c807e984a6dc1d"
+}
