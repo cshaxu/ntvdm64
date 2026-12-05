@@ -1,0 +1,43 @@
+{
+  "runs": [
+    {
+      "repeat": 1,
+      "exit": 0,
+      "stdout": "NT_EMM bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=1 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.684700 PASS\nNT_EMM bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=2 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.531400 PASS\n"
+    },
+    {
+      "repeat": 2,
+      "exit": 0,
+      "stdout": "NT_EMM bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=1 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.511100 PASS\nNT_EMM bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=2 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.108500 PASS\n"
+    },
+    {
+      "repeat": 3,
+      "exit": 0,
+      "stdout": "NT_EMM bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=1 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.692600 PASS\nNT_EMM bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=2 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.364400 PASS\n"
+    }
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "diagnostic_nt_emm_function_delta": {
+    "added": 9,
+    "removed": 18,
+    "net": -9,
+    "changed_functions": 4,
+    "unchanged_map_unmap_functions": 2
+  },
+  "limits": [
+    "Diagnostic monolithic build, not full original translation units or product link.",
+    "Actual host_context implementation and one event-synchronized query worker; no concurrent map mutation or product shutdown race proof.",
+    "Native resource helpers still diagnostic globals, not completed production owner integration.",
+    "Unexpected native API failures abort; bitmap allocation failure is the one injected failure exercised.",
+    "Arena hooks, declarations, copy/exchange consumers and full mirror register accounting not included in nt_emm patch statistics.",
+    "No guest runtime performance comparison; lifecycle timing includes thread creation/join and injected failure."
+  ],
+  "hashes": {
+    "real-context.c": "f8cdd770d63d4cb6a710953507c968de9c3ff9948fdfe669c58e751792dca702",
+    "build-real-context.cmd": "2e6f09e64ca70cbe1937d5f28bdf542301b11c1980111b209252869bec2cf1a5",
+    "nt-emm.c": "eba2cd01e65b0ad6e12bb2426905b176dc7e938e3aacf46e3d066ae83c031585",
+    "build-nt-emm.cmd": "ba910a404c9f14310966a468eed215178f606e88073bd5e21822aa225f0f6d3b",
+    "nt-emm-diagnostic.patch": "109a6f8234b071926528f2c0351fce30a11ed6badc3b51966bfa3c5d4a612411"
+  }
+}
