@@ -1,0 +1,325 @@
+{
+  "scope": "Postprocess existing ten frozen diagnostic runs; zero new guest runs or runtime instrumentation",
+  "rows": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "visible_ms": 99.9311,
+      "invalid_empty_ms": 101.1273,
+      "open_after_invalid_ms": 183.659,
+      "close_gone_ms": 95.6169,
+      "close_after_gone_ms": 299.8819,
+      "menu_first_paint_ms": 2.339,
+      "menu_last_gap_ms": 309.3286,
+      "menu_paints": [
+        {
+          "since_marker_ms": 2.339,
+          "sequence": 21,
+          "hash": 712157139250316756
+        },
+        {
+          "since_marker_ms": 23.1332,
+          "sequence": 22,
+          "hash": 719254888774073206
+        },
+        {
+          "since_marker_ms": 332.4618,
+          "sequence": 23,
+          "hash": 13989809468796715395
+        }
+      ]
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "visible_ms": 107.0667,
+      "invalid_empty_ms": 108.7538,
+      "open_after_invalid_ms": 158.2103,
+      "close_gone_ms": 78.5333,
+      "close_after_gone_ms": 342.0941,
+      "menu_first_paint_ms": 1.9164,
+      "menu_last_gap_ms": 361.009,
+      "menu_paints": [
+        {
+          "since_marker_ms": 1.9164,
+          "sequence": 21,
+          "hash": 712157139250316756
+        },
+        {
+          "since_marker_ms": 22.793,
+          "sequence": 22,
+          "hash": 719254888774073206
+        },
+        {
+          "since_marker_ms": 383.802,
+          "sequence": 23,
+          "hash": 13989809468796715395
+        }
+      ]
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "visible_ms": 107.3996,
+      "invalid_empty_ms": 109.1431,
+      "open_after_invalid_ms": 333.5398,
+      "close_gone_ms": 91.8835,
+      "close_after_gone_ms": 241.3015,
+      "menu_first_paint_ms": 20.0627,
+      "menu_last_gap_ms": 418.3566,
+      "menu_paints": [
+        {
+          "since_marker_ms": 20.0627,
+          "sequence": 21,
+          "hash": 719254888774073206
+        },
+        {
+          "since_marker_ms": 438.4193,
+          "sequence": 22,
+          "hash": 13989809468796715395
+        }
+      ]
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "visible_ms": 107.3672,
+      "invalid_empty_ms": 109.0511,
+      "open_after_invalid_ms": 65.6149,
+      "close_gone_ms": 88.2797,
+      "close_after_gone_ms": 298.0163,
+      "menu_first_paint_ms": 2.1673,
+      "menu_last_gap_ms": 200.9507,
+      "menu_paints": [
+        {
+          "since_marker_ms": 2.1673,
+          "sequence": 20,
+          "hash": 14437486609704873398
+        },
+        {
+          "since_marker_ms": 23.422,
+          "sequence": 21,
+          "hash": 14466340255455142488
+        },
+        {
+          "since_marker_ms": 224.3727,
+          "sequence": 22,
+          "hash": 13989809468796715395
+        }
+      ]
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "visible_ms": 113.396,
+      "invalid_empty_ms": 114.8083,
+      "open_after_invalid_ms": 279.9438,
+      "close_gone_ms": 94.4293,
+      "close_after_gone_ms": 175.6974,
+      "menu_first_paint_ms": 3.813,
+      "menu_last_gap_ms": 245.4227,
+      "menu_paints": [
+        {
+          "since_marker_ms": 3.813,
+          "sequence": 21,
+          "hash": 712157139250316756
+        },
+        {
+          "since_marker_ms": 23.0841,
+          "sequence": 22,
+          "hash": 719254888774073206
+        },
+        {
+          "since_marker_ms": 268.5068,
+          "sequence": 23,
+          "hash": 13989809468796715395
+        }
+      ]
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "visible_ms": 102.3411,
+      "invalid_empty_ms": 103.2811,
+      "open_after_invalid_ms": 410.822,
+      "close_gone_ms": 83.5863,
+      "close_after_gone_ms": 246.8363,
+      "menu_first_paint_ms": 3.5545,
+      "menu_last_gap_ms": 313.4345,
+      "menu_paints": [
+        {
+          "since_marker_ms": 3.5545,
+          "sequence": 21,
+          "hash": 712157139250316756
+        },
+        {
+          "since_marker_ms": 24.8041,
+          "sequence": 22,
+          "hash": 719254888774073206
+        },
+        {
+          "since_marker_ms": 338.2386,
+          "sequence": 23,
+          "hash": 13989809468796715395
+        }
+      ]
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "visible_ms": 103.169,
+      "invalid_empty_ms": 104.2453,
+      "open_after_invalid_ms": 120.4938,
+      "close_gone_ms": 82.1867,
+      "close_after_gone_ms": 418.4511,
+      "menu_first_paint_ms": 2.5777,
+      "menu_last_gap_ms": 263.7004,
+      "menu_paints": [
+        {
+          "since_marker_ms": 2.5777,
+          "sequence": 19,
+          "hash": 14437486609704873398
+        },
+        {
+          "since_marker_ms": 23.4449,
+          "sequence": 20,
+          "hash": 14466340255455142488
+        },
+        {
+          "since_marker_ms": 287.1453,
+          "sequence": 21,
+          "hash": 13989809468796715395
+        }
+      ]
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "visible_ms": 99.5451,
+      "invalid_empty_ms": 101.7549,
+      "open_after_invalid_ms": 410.8495,
+      "close_gone_ms": 87.5754,
+      "close_after_gone_ms": 219.9025,
+      "menu_first_paint_ms": 4.364,
+      "menu_last_gap_ms": 197.7286,
+      "menu_paints": [
+        {
+          "since_marker_ms": 4.364,
+          "sequence": 20,
+          "hash": 712157139250316756
+        },
+        {
+          "since_marker_ms": 24.2289,
+          "sequence": 21,
+          "hash": 719254888774073206
+        },
+        {
+          "since_marker_ms": 221.9575,
+          "sequence": 22,
+          "hash": 13989809468796715395
+        }
+      ]
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "visible_ms": 101.1416,
+      "invalid_empty_ms": 102.2281,
+      "open_after_invalid_ms": 217.6227,
+      "close_gone_ms": 80.8839,
+      "close_after_gone_ms": 339.3005,
+      "menu_first_paint_ms": 3.0317,
+      "menu_last_gap_ms": 244.9896,
+      "menu_paints": [
+        {
+          "since_marker_ms": 3.0317,
+          "sequence": 21,
+          "hash": 712157139250316756
+        },
+        {
+          "since_marker_ms": 24.3166,
+          "sequence": 22,
+          "hash": 719254888774073206
+        },
+        {
+          "since_marker_ms": 269.3062,
+          "sequence": 23,
+          "hash": 13989809468796715395
+        }
+      ]
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "visible_ms": 113.1392,
+      "invalid_empty_ms": 115.1272,
+      "open_after_invalid_ms": 218.405,
+      "close_gone_ms": 81.0485,
+      "close_after_gone_ms": 339.3233,
+      "menu_first_paint_ms": 4.7064,
+      "menu_last_gap_ms": 267.9071,
+      "menu_paints": [
+        {
+          "since_marker_ms": 4.7064,
+          "sequence": 20,
+          "hash": 14466340255455142488
+        },
+        {
+          "since_marker_ms": 272.6135,
+          "sequence": 21,
+          "hash": 13989809468796715395
+        }
+      ]
+    }
+  ],
+  "medians": {
+    "visible_ms": {
+      "baseline": 101.1416,
+      "candidate": 107.0667
+    },
+    "invalid_empty_ms": {
+      "baseline": 102.2281,
+      "candidate": 108.7538
+    },
+    "open_after_invalid_ms": {
+      "baseline": 217.6227,
+      "candidate": 218.405
+    },
+    "close_gone_ms": {
+      "baseline": 88.2797,
+      "candidate": 82.1867
+    },
+    "close_after_gone_ms": {
+      "baseline": 298.0163,
+      "candidate": 339.3233
+    },
+    "menu_first_paint_ms": {
+      "baseline": 3.0317,
+      "candidate": 3.5545
+    },
+    "menu_last_gap_ms": {
+      "baseline": 244.9896,
+      "candidate": 313.4345
+    }
+  },
+  "finding": "Early successful menu paints exist in both variants; remaining wait before exact complete content dominates. This does not identify whether the complete frame was unavailable upstream or waiting in frontend.",
+  "clock_limit": "Guest markers timestamp host file notification observation, not guest instruction execution. Invalid-region-empty is not complete paint.",
+  "source_limit": "publication.c sets a20ms minimum spacing after prior successful delivery; observed200-400ms paint gap cannot be assigned wholly to that configured minimum. Timer scheduling overshoot, guest generation, source capture, pipe ACK, decode, frontend lock/wakeup and paint have not been separately timestamped.",
+  "next_diagnostic": {
+    "minimum_events": [
+      "source invalidation/capture start and end",
+      "transport send start and final ACK",
+      "receiver complete-frame arrival",
+      "decode start/end and frame commit",
+      "existing coherent EndPaint"
+    ],
+    "identity": "Use existing per-source/frame sequence and process-local QPC; no production state machine or new queue. Preserve trace loss counters.",
+    "hypothesis_to_falsify": "If complete receiver arrival already accounts for the gap, optimizing decode cannot remove it; if arrival is early but commit/paint is late, inspect frontend lock and message scheduling.",
+    "mirror_delta": "Keep instrumentation in independent adapter/frontend copies; zero production mirror changes."
+  },
+  "work_accounting": {
+    "new_production_computation": 0,
+    "new_persistent_bytes": 0,
+    "new_runtime_measurement": "None. Per-run timestamp differences computed before medians; independent medians were not subtracted."
+  }
+}
