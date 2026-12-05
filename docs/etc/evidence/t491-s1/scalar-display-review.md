@@ -573,3 +573,8 @@ The [integration receipt](ems-original-lifecycle.json) and [source archive](ems-
 ## Frontend stage diagnostic narrows the long menu wait
 
 [One real-guest diagnostic](display-frontend-stages.json) with [source and trace evidence](display-frontend-stages.zip) matches all five complete-content endpoints. Final-menu logical commit occurs331.8283ms after the marker, decode takes0.6278ms, and EndPaint completes333.7513ms after the marker: only1.9230ms after logical commit. This locates the observed long wait before that commit, not necessarily before receiver entry: the hook is inside publish_video after earlier processing and locking. Do not blame guest generation or transport until entry/lock boundaries are measured. This is one instrumented sample, not a replacement for the five-pair regression evidence. Production and mirror changes remain zero.
+
+
+## Receiver entry excludes a long frontend lock wait in one run
+
+[Receiver-entry timestamps](display-receiver-entry.json) and [independent diagnostic sources/logs](display-receiver-entry.zip) show the final menu frame reaches the pre-I/O-lock point at394.3273ms, acquires the lock after0.0392ms including trace cost, and logically commits at394.4349ms; full EndPaint is397.0669ms. All five content endpoints match. The long wait precedes this receiver dispatch point, not this lock acquisition. This one-run attribution does not explain the prior paired regression or distinguish guest rendering from capture/transport; source-side timestamps are next. No production or mirror changes.
