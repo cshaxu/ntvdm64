@@ -1,0 +1,126 @@
+{
+  "question": "Can modern host retain original EMS section/window mechanism?",
+  "runs": [
+    {
+      "binary": "probe-x86.exe",
+      "run": 1,
+      "exit_code": 0,
+      "process_ms": 30.702200019732118,
+      "stdout": "HOST pointer_bytes=4 page=4096 granularity=65536\nMAP flags=00000000 offset=00000000 base_delta=00000000 status=00000000 actual_offset=0 size=16384 coherent=1 unmap=00000000\nMAP flags=00000000 offset=00004000 base_delta=00004000 status=c0000220 actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=00000000 offset=00001000 base_delta=00001000 status=c0000220 actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00000000 base_delta=00000000 status=c000000d actual_offset=0 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00004000 base_delta=00004000 status=c000000d actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00001000 base_delta=00001000 status=c000000d actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nDONE shared_alias_cases=1 cleanup=complete\n",
+      "stderr": ""
+    },
+    {
+      "binary": "probe-x86.exe",
+      "run": 2,
+      "exit_code": 0,
+      "process_ms": 18.41759996023029,
+      "stdout": "HOST pointer_bytes=4 page=4096 granularity=65536\nMAP flags=00000000 offset=00000000 base_delta=00000000 status=00000000 actual_offset=0 size=16384 coherent=1 unmap=00000000\nMAP flags=00000000 offset=00004000 base_delta=00004000 status=c0000220 actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=00000000 offset=00001000 base_delta=00001000 status=c0000220 actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00000000 base_delta=00000000 status=c000000d actual_offset=0 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00004000 base_delta=00004000 status=c000000d actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00001000 base_delta=00001000 status=c000000d actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nDONE shared_alias_cases=1 cleanup=complete\n",
+      "stderr": ""
+    },
+    {
+      "binary": "probe-x86.exe",
+      "run": 3,
+      "exit_code": 0,
+      "process_ms": 17.442299984395504,
+      "stdout": "HOST pointer_bytes=4 page=4096 granularity=65536\nMAP flags=00000000 offset=00000000 base_delta=00000000 status=00000000 actual_offset=0 size=16384 coherent=1 unmap=00000000\nMAP flags=00000000 offset=00004000 base_delta=00004000 status=c0000220 actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=00000000 offset=00001000 base_delta=00001000 status=c0000220 actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00000000 base_delta=00000000 status=c000000d actual_offset=0 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00004000 base_delta=00004000 status=c000000d actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00001000 base_delta=00001000 status=c000000d actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nDONE shared_alias_cases=1 cleanup=complete\n",
+      "stderr": ""
+    },
+    {
+      "binary": "probe-x64.exe",
+      "run": 1,
+      "exit_code": 0,
+      "process_ms": 25.839700014330447,
+      "stdout": "HOST pointer_bytes=8 page=4096 granularity=65536\nMAP flags=00000000 offset=00000000 base_delta=00000000 status=00000000 actual_offset=0 size=16384 coherent=1 unmap=00000000\nMAP flags=00000000 offset=00004000 base_delta=00004000 status=c0000220 actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=00000000 offset=00001000 base_delta=00001000 status=c0000220 actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00000000 base_delta=00000000 status=c000000d actual_offset=0 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00004000 base_delta=00004000 status=c000000d actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00001000 base_delta=00001000 status=c000000d actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nDONE shared_alias_cases=1 cleanup=complete\n",
+      "stderr": ""
+    },
+    {
+      "binary": "probe-x64.exe",
+      "run": 2,
+      "exit_code": 0,
+      "process_ms": 15.295600052922964,
+      "stdout": "HOST pointer_bytes=8 page=4096 granularity=65536\nMAP flags=00000000 offset=00000000 base_delta=00000000 status=00000000 actual_offset=0 size=16384 coherent=1 unmap=00000000\nMAP flags=00000000 offset=00004000 base_delta=00004000 status=c0000220 actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=00000000 offset=00001000 base_delta=00001000 status=c0000220 actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00000000 base_delta=00000000 status=c000000d actual_offset=0 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00004000 base_delta=00004000 status=c000000d actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00001000 base_delta=00001000 status=c000000d actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nDONE shared_alias_cases=1 cleanup=complete\n",
+      "stderr": ""
+    },
+    {
+      "binary": "probe-x64.exe",
+      "run": 3,
+      "exit_code": 0,
+      "process_ms": 15.132099972106516,
+      "stdout": "HOST pointer_bytes=8 page=4096 granularity=65536\nMAP flags=00000000 offset=00000000 base_delta=00000000 status=00000000 actual_offset=0 size=16384 coherent=1 unmap=00000000\nMAP flags=00000000 offset=00004000 base_delta=00004000 status=c0000220 actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=00000000 offset=00001000 base_delta=00001000 status=c0000220 actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00000000 base_delta=00000000 status=c000000d actual_offset=0 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00004000 base_delta=00004000 status=c000000d actual_offset=16384 size=16384 coherent=-1 unmap=00000000\nMAP flags=40000000 offset=00001000 base_delta=00001000 status=c000000d actual_offset=4096 size=16384 coherent=-1 unmap=00000000\nDONE shared_alias_cases=1 cleanup=complete\n",
+      "stderr": ""
+    },
+    {
+      "binary": "modern-x86.exe",
+      "run": 1,
+      "exit_code": 0,
+      "process_ms": 36.556500010192394,
+      "stdout": "NEGATIVE unaligned_offset_error=1132\nMODERN pointer_bytes=4 window_bytes=16384 offset_alignment=4096 shared_alias=1 bidirectional=1 switch_independent=1 holder=1 preserved_on_failure=1 switches=1000 switch_ms=7.360500 cleanup=complete PASS\n",
+      "stderr": ""
+    },
+    {
+      "binary": "modern-x86.exe",
+      "run": 2,
+      "exit_code": 0,
+      "process_ms": 22.745000082068145,
+      "stdout": "NEGATIVE unaligned_offset_error=1132\nMODERN pointer_bytes=4 window_bytes=16384 offset_alignment=4096 shared_alias=1 bidirectional=1 switch_independent=1 holder=1 preserved_on_failure=1 switches=1000 switch_ms=7.690600 cleanup=complete PASS\n",
+      "stderr": ""
+    },
+    {
+      "binary": "modern-x86.exe",
+      "run": 3,
+      "exit_code": 0,
+      "process_ms": 24.203000008128583,
+      "stdout": "NEGATIVE unaligned_offset_error=1132\nMODERN pointer_bytes=4 window_bytes=16384 offset_alignment=4096 shared_alias=1 bidirectional=1 switch_independent=1 holder=1 preserved_on_failure=1 switches=1000 switch_ms=7.323900 cleanup=complete PASS\n",
+      "stderr": ""
+    },
+    {
+      "binary": "modern-x64.exe",
+      "run": 1,
+      "exit_code": 0,
+      "process_ms": 36.33959998842329,
+      "stdout": "NEGATIVE unaligned_offset_error=1132\nMODERN pointer_bytes=8 window_bytes=16384 offset_alignment=4096 shared_alias=1 bidirectional=1 switch_independent=1 holder=1 preserved_on_failure=1 switches=1000 switch_ms=8.517800 cleanup=complete PASS\n",
+      "stderr": ""
+    },
+    {
+      "binary": "modern-x64.exe",
+      "run": 2,
+      "exit_code": 0,
+      "process_ms": 23.4259000280872,
+      "stdout": "NEGATIVE unaligned_offset_error=1132\nMODERN pointer_bytes=8 window_bytes=16384 offset_alignment=4096 shared_alias=1 bidirectional=1 switch_independent=1 holder=1 preserved_on_failure=1 switches=1000 switch_ms=7.472700 cleanup=complete PASS\n",
+      "stderr": ""
+    },
+    {
+      "binary": "modern-x64.exe",
+      "run": 3,
+      "exit_code": 0,
+      "process_ms": 22.047000005841255,
+      "stdout": "NEGATIVE unaligned_offset_error=1132\nMODERN pointer_bytes=8 window_bytes=16384 offset_alignment=4096 shared_alias=1 bidirectional=1 switch_independent=1 holder=1 preserved_on_failure=1 switches=1000 switch_ms=6.943700 cleanup=complete PASS\n",
+      "stderr": ""
+    }
+  ],
+  "documentation": [
+    "https://learn.microsoft.com/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile3",
+    "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualalloc2",
+    "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-virtualfree",
+    "https://learn.microsoft.com/en-us/windows/win32/api/memoryapi/nf-memoryapi-unmapviewoffile2"
+  ],
+  "sha256": {
+    "probe.c": "5a41262b347bc76a46f0bf68c9e7bf0b00363d1c173f8c7f38fa334ecaf50176",
+    "modern.c": "f4a402c3e46219555fd4287191d31dd48d66be56c8b0fe674ddf896ceaf0d381",
+    "build.cmd": "603ea16fc2febc5e45ca581ba630fec5cdcf33d977bb3cd12698bf1aea320e51",
+    "build-modern.cmd": "09f8a6de1eef5fa54ecddfe0eb8bb19cd1500a2c7394dfb5acfe87b8a3ae30f9",
+    "probe-x86.exe": "e1bfaf1675eebbb69f31728c780564e1a438ec74e2a26e5efb5a7b219be9e6e1",
+    "probe-x64.exe": "4ce8fc4cdbbb5b4b6a1cd60249570a4291609a10aa6a17852ffa52ac2192bd9a",
+    "modern-x86.exe": "a6096c48ee4d32144535148e38021ee527b571795b1b43b9b452961f8274125e",
+    "modern-x64.exe": "4c82a2c7b1fe8303a6a85eaf2cb118c2d4d1273547e57974d572f3231d7bc37e"
+  },
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "limits": [
+    "Standalone self-process native capability; no product integration.",
+    "Modern test uses page-aligned backing, not arbitrary DWORD-aligned external host buffers.",
+    "Modern negative offset leaves placeholder intact; other failure paths and concurrent execution are not covered.",
+    "Switch timing is raw capability cost, not A/B or whole-guest improvement.",
+    "x64 process is a host capability control, not a new product execution profile."
+  ]
+}
