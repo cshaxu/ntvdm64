@@ -5,6 +5,7 @@
 #include "ntvdm-exe/softpc/include/mvdm_softpc_guest_memory.h"
 #include "ntvdm-exe/softpc/include/mvdm_dpmi_binding.h"
 #include "compat/include/physical_mapping_host.h"
+#include "compat/include/nt_memory_win32.h"
 
 /* Link the formal CCPU40/nt_mem libraries, never replacement memory bodies. */
 extern void sas_init(uint32_t);
@@ -257,17 +258,25 @@ int main(void)
     }
     CHECK(VdmFreeVirtualMemory(normal) == 0);
     {
-        ULONG pool = 0;
+        ULONG pool = 0, other = 0, free_before, free_after, largest;
         DWORD handles_before, handles_after;
         uint8_t bytes[4] = {0};
         uint8_t *base = c_GetPhyAdd(0);
         uint8_t *first, *second;
         CHECK(GetProcessHandleCount(GetCurrentProcess(), &handles_before));
+        CHECK(VdmQueryFreeVirtualMemory(&free_before,&largest)==0);
         CHECK(mvdm_softpc_ems_pool_create(&pool, 32768) == 0);
+        CHECK(VdmQueryFreeVirtualMemory(&free_after,&largest)==0 && free_after+32768==free_before);
         CHECK(mvdm_softpc_physical_commit(base + pool, 16384) != NULL);
         CHECK(mvdm_softpc_physical_commit(base + pool + 16384, 16384) != NULL);
         first = c_GetPhyAdd(pool);
+        CHECK(first==base+pool);
+        CHECK(!mvdm_softpc_physical_mapping_resolve(pool,&resolved));
         second = c_GetPhyAdd(pool + 16384);
+        CHECK(VdmAddVirtualMemory((ULONG)(uintptr_t)external,4096,&other)==0);
+        CHECK(other<pool || other>=pool+32768);
+        CHECK(c_GetPhyAdd(other)==external && c_GetPhyAdd(pool)==first);
+
         /* Native EMS maps 16KiB windows; raw external registration above
          * independently exercises the 4KiB pointer-table contract. */
         CHECK(VdmMapDosMemory(0x80, (pool >> 12) + 4, 4) == 0);
@@ -285,9 +294,56 @@ int main(void)
         CHECK(host_copy_con_to_con(4, 0x7000, 0, 0x8000, 0x3ffe) == 0);
         CHECK(second[16382] == 0x51 && second[16383] == 0x52 &&
             first[0] == 0x53 && first[1] == 0x54);
+        CHECK(mvdm_softpc_physical_decommit(base+pool,16384));
+        CHECK(mvdm_softpc_physical_commit(base+pool,16384)==base+pool);
+        CHECK(c_GetPhyAdd(pool)==first && first[0]==0 && base[0x84000]==0);
         CHECK(VdmUnmapDosMemory(0x80, 4) == 0);
         CHECK(VdmUnmapDosMemory(0x84, 4) == 0);
         mvdm_softpc_ems_pool_destroy(pool);
+        CHECK(c_GetPhyAdd(other)==external);
+        CHECK(VdmRemoveVirtualMemory(other)==0);
+        CHECK(VdmQueryFreeVirtualMemory(&free_after,&largest)==0 && free_after==free_before);
+        CHECK(mvdm_softpc_ems_pool_create(&pool,32768)==0);
+        CHECK(mvdm_softpc_physical_commit(base+pool,16384)==base+pool);
+        CHECK(*c_GetPhyAdd(pool)==0);
+        mvdm_softpc_ems_pool_destroy(pool);
+        CHECK(VdmQueryFreeVirtualMemory(&free_after,&largest)==0 && free_after==free_before);
+        {ULONG reused=0;CHECK(VdmAllocateVirtualMemory(&reused,65536,TRUE)==0);
+          CHECK(reused==pool);CHECK(c_GetPhyAdd(reused)==base+reused);
+          CHECK(*c_GetPhyAdd(reused)==0);CHECK(VdmFreeVirtualMemory(reused)==0);}
+        report("canonical EMS direct address, original allocator, coexistence, zero, recreate and cross-reservation reuse PASS\n");
+
+        {ULONG prefix=0, moved=0;unsigned cycle;
+          for(cycle=1;cycle<=4;cycle++) {
+            CHECK(VdmAllocateVirtualMemory(&prefix,cycle*4096,FALSE)==0);
+            CHECK(mvdm_softpc_ems_pool_create(&pool,32768)==0);
+            CHECK(c_GetPhyAdd(pool)==base+pool);
+            CHECK(mvdm_softpc_physical_commit(base+pool,16384)==base+pool);
+            CHECK(*c_GetPhyAdd(pool)==0);*c_GetPhyAdd(pool)=0xa5;
+            mvdm_softpc_ems_pool_destroy(pool);
+            CHECK(VdmFreeVirtualMemory(prefix)==0);
+            CHECK(VdmAllocateVirtualMemory(&prefix,4096,TRUE)==0);
+            *c_GetPhyAdd(prefix)=0x5a;
+            CHECK(VdmReallocateVirtualMemory(prefix,&moved,65536)==0);
+            CHECK(*c_GetPhyAdd(moved)==0x5a && *c_GetPhyAdd(moved+65535)==0);
+            CHECK(VdmReallocateVirtualMemory(moved,&prefix,4096)==0);
+            CHECK(*c_GetPhyAdd(prefix)==0x5a);CHECK(VdmFreeVirtualMemory(prefix)==0);
+            CHECK(VdmQueryFreeVirtualMemory(&free_after,&largest)==0 && free_after==free_before);
+          }
+          report("four original allocator shifted EMS cycles plus grow/shrink across retired boundaries PASS\n");
+        }
+        {ULONG unaligned=0;unsigned j;
+          CHECK(VdmAllocateVirtualMemory(&unaligned,65536,FALSE)==0);
+          CHECK(mvdm_nt_memory_virtual_alloc(base+unaligned,0,MEM_COMMIT,PAGE_READWRITE)==NULL);
+          CHECK(mvdm_nt_memory_virtual_alloc(base+unaligned+1,65534,MEM_COMMIT,PAGE_READWRITE)==base+unaligned);
+          FillMemory(base+unaligned,65536,0xcc);
+          CHECK(mvdm_nt_memory_virtual_free(base+unaligned+1,65534,MEM_DECOMMIT));
+          CHECK(mvdm_nt_memory_virtual_alloc(base+unaligned+1,65534,MEM_COMMIT,PAGE_READWRITE)==base+unaligned);
+          for(j=0;j<65536;j++)CHECK(base[unaligned+j]==0);
+          CHECK(VdmFreeVirtualMemory(unaligned)==0);
+          CHECK(VdmQueryFreeVirtualMemory(&free_after,&largest)==0&&free_after==free_before);
+          report("native zero-size result, unaligned cross-reservation range and full zero-on-recommit PASS\n");
+        }
         CHECK(GetProcessHandleCount(GetCurrentProcess(), &handles_after));
         CHECK(handles_after == handles_before);
         report("native EMS original copy across 16KiB windows and handle balance PASS\n");

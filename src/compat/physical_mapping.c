@@ -1,5 +1,6 @@
 /* Original EMS section mechanism bound to native placeholder views. */
 #include "include/physical_mapping_host.h"
+#include "include/nt_memory_win32.h"
 #include "include/host_context.h"
 #include "compat/include/mvdm_cpu_access.h"
 #include <windows.h>
@@ -38,6 +39,39 @@ __declspec(noreturn) static void mapping_error(DWORD error) {
 static void release_checked(BOOL success) {
     if(!success) OutputDebugStringA("EMS native resource release failed\n");
 }
+static void *commit_regions(void *address,uint32_t size) {
+    void *native=VirtualAlloc(address,size,MEM_COMMIT,PAGE_READWRITE);
+    if(native||GetLastError()!=ERROR_INVALID_ADDRESS)return native;
+    uintptr_t first=(uintptr_t)address&~(uintptr_t)4095u;
+    uintptr_t limit=((uintptr_t)address+size+4095u)&~(uintptr_t)4095u;
+    uint8_t *at=(uint8_t *)first,*end=(uint8_t *)limit;
+    if(limit<=first){SetLastError(ERROR_INVALID_ADDRESS);return 0;}
+    while(at<end) { MEMORY_BASIC_INFORMATION q;uint8_t *next;
+        if(!VirtualQuery(at,&q,sizeof q))return NULL;
+        next=(uint8_t *)q.BaseAddress+q.RegionSize;if(next>end)next=end;
+        if(q.State==MEM_FREE||next<=at||VirtualAlloc(at,next-at,MEM_COMMIT,PAGE_READWRITE)!=at)return NULL;
+        at=next;
+    }return (void *)first;
+}
+static int decommit_regions(void *address,uint32_t size) {
+    if(VirtualFree(address,size,MEM_DECOMMIT))return 1;
+    if(GetLastError()!=ERROR_INVALID_PARAMETER)return 0;
+    uintptr_t first=(uintptr_t)address&~(uintptr_t)4095u;
+    uintptr_t limit=((uintptr_t)address+size+4095u)&~(uintptr_t)4095u;
+    uint8_t *at=(uint8_t *)first,*end=(uint8_t *)limit;
+    if(limit<=first){SetLastError(ERROR_INVALID_ADDRESS);return 0;}
+    while(at<end) { MEMORY_BASIC_INFORMATION q;uint8_t *next;
+        if(!VirtualQuery(at,&q,sizeof q))return 0;
+        next=(uint8_t *)q.BaseAddress+q.RegionSize;if(next>end)next=end;
+        if(q.State==MEM_FREE||next<=at||!VirtualFree(at,next-at,MEM_DECOMMIT))return 0;
+        at=next;
+    }return 1;
+}
+static void restore_private(uint8_t *view,uint32_t size,uint32_t parts) {
+    reserve_api reserve=(reserve_api)GetProcAddress(GetModuleHandleW(L"kernelbase.dll"),"VirtualAlloc2");
+    if(parts>1&&!VirtualFree(view,size,MEM_RELEASE|MEM_COALESCE_PLACEHOLDERS))mapping_error(GetLastError());
+    if(reserve(GetCurrentProcess(),view,size,MEM_RESERVE|MEM_REPLACE_PLACEHOLDER,PAGE_READWRITE,NULL,0)!=view)mapping_error(GetLastError());
+}
 static void release_pool(physical_mapping_record *record);
 static void release_owner(void *context) {
     compat_host_context *owner=(compat_host_context *)context;
@@ -56,7 +90,12 @@ static void release_owner(void *context) {
         }
     }
     release_checked(CloseHandle(record->low_section));
-    release_checked(VirtualFree(base+LOW_MEMORY,0,MEM_RELEASE));
+    {uint8_t *at=base+LOW_MEMORY,*end=base+((size_t)record->page_count<<12);
+      while(at<end){MEMORY_BASIC_INFORMATION q;uint8_t *next;
+        if(!VirtualQuery(at,&q,sizeof q))break;
+        next=(uint8_t *)q.BaseAddress+q.RegionSize;if(next<=at)break;
+        if(q.State!=MEM_FREE)release_checked(VirtualFree(q.AllocationBase,0,MEM_RELEASE));at=next;
+      }}
     release_checked(VirtualFree(base,LOW_MEMORY,MEM_RELEASE|MEM_COALESCE_PLACEHOLDERS));
     release_checked(VirtualFree(base,0,MEM_RELEASE));
     free(record->pages);free(record);
@@ -112,38 +151,44 @@ void *mvdm_softpc_physical_arena_initial_commit(void *base,uint32_t size) {
     return VirtualAlloc((uint8_t *)base+LOW_MEMORY,size-LOW_MEMORY,MEM_COMMIT,PAGE_READWRITE)?base:NULL;
 }
 
-/* Diagnostic integration: resource existence is the only committed-page state. */
+/* Resource existence is the only committed-page state. */
 static void release_pool(physical_mapping_record *r) {
     uint32_t p, count=r->pool_bytes/EMS_WINDOW;
     for(p=0;p<count;p++) if(r->page_handles[p]) {
         release_checked(r->unmap(GetCurrentProcess(),r->pool_view+p*EMS_WINDOW,MEM_PRESERVE_PLACEHOLDER));
         release_checked(CloseHandle(r->page_handles[p]));
     }
-    if(count>1)release_checked(VirtualFree(r->pool_view,r->pool_bytes,MEM_RELEASE|MEM_COALESCE_PLACEHOLDERS));
-    release_checked(VirtualFree(r->pool_view,0,MEM_RELEASE));
+    restore_private(r->pool_view,r->pool_bytes,count);
     release_checked(CloseHandle(r->pool_section));free(r->page_handles);
     r->page_handles=NULL;r->pool_view=NULL;r->pool_section=NULL;r->pool_bytes=0;r->pool_guest=0;
 }
 int32_t mvdm_softpc_ems_pool_create(unsigned long *guest_address,uint32_t size) {
     physical_mapping_record *r=owner_mapping(compat_host_context_current());
-    reserve_api reserve=(reserve_api)GetProcAddress(GetModuleHandleW(L"kernelbase.dll"),"VirtualAlloc2");
-    uint8_t *view;HANDLE holder,*pages;ULONG guest=0;uint32_t p,parts=1;LONG status;
+    uint8_t *view,*at,*end;HANDLE holder,*pages;ULONG guest=0;uint32_t p,parts=0,converted=0;LONG status;
     if(!r||!guest_address||!size||size>32u*LOW_MEMORY||(size&(EMS_WINDOW-1))||r->pool_view)return (int32_t)0xc000000du;
     pages=(HANDLE *)calloc(size/EMS_WINDOW,sizeof(HANDLE));if(!pages)return (int32_t)0xc0000017u;
     holder=CreateFileMappingW(INVALID_HANDLE_VALUE,NULL,PAGE_READWRITE,0,EMS_WINDOW,NULL);
     if(!holder){free(pages);return (int32_t)0xc0000017u;}
-    view=(uint8_t *)reserve(GetCurrentProcess(),NULL,size,MEM_RESERVE|MEM_RESERVE_PLACEHOLDER,PAGE_NOACCESS,NULL,0);
-    if(!view){CloseHandle(holder);free(pages);return (int32_t)0xc0000017u;}
+    status=mvdm_cpu_access_current()->allocate_virtual_memory(&guest,size,FALSE);
+    if(status<0){CloseHandle(holder);free(pages);return status;}
+    view=(uint8_t *)r->normal_base+guest;at=view;end=view+size;
+    while(at<end) { MEMORY_BASIC_INFORMATION q;uint8_t *next;
+        if(!VirtualQuery(at,&q,sizeof q))goto failed;
+        next=(uint8_t *)q.BaseAddress+q.RegionSize;if(next>end)next=end;
+        if(q.State!=MEM_RESERVE||next<=at||!VirtualFree(at,next-at,MEM_RELEASE|MEM_PRESERVE_PLACEHOLDER))goto failed;
+        ++parts;converted+=(uint32_t)(next-at);at=next;
+    }
+    if(parts>1&&!VirtualFree(view,size,MEM_RELEASE|MEM_COALESCE_PLACEHOLDERS))goto failed;
+    parts=1;
     for(p=0;p+EMS_WINDOW<size;p+=EMS_WINDOW){
         if(!VirtualFree(view+p,EMS_WINDOW,MEM_RELEASE|MEM_PRESERVE_PLACEHOLDER))goto failed;
         ++parts;
     }
-    status=mvdm_cpu_access_current()->add_virtual_memory((ULONG)(uintptr_t)view,size,&guest);
-    if(status<0)goto failed;
     r->pool_view=view;r->pool_bytes=size;r->pool_guest=guest;r->pool_section=holder;r->page_handles=pages;
     *guest_address=guest;return 0;
 failed:
-    for(p=0;p<parts;p++)release_checked(VirtualFree(view+p*EMS_WINDOW,0,MEM_RELEASE));
+    if(converted)restore_private(view,converted,parts);
+    if(mvdm_cpu_access_current()->free_virtual_memory(guest)<0)mapping_error(ERROR_INVALID_ADDRESS);
     CloseHandle(holder);free(pages);return (int32_t)0xc0000017u;
 }
 static void map_page(physical_mapping_record *r,HANDLE section,uint8_t *target,uint32_t offset) {
@@ -152,7 +197,7 @@ static void map_page(physical_mapping_record *r,HANDLE section,uint8_t *target,u
 void *mvdm_softpc_physical_commit(void *address,uint32_t size) {
     physical_mapping_record *r=owner_mapping(compat_host_context_current());
     uintptr_t start=r?r->normal_base+r->pool_guest:0, at=(uintptr_t)address;uint32_t p,f;HANDLE h;
-    if(!r||!r->pool_view||at<start||at-start>=r->pool_bytes)return VirtualAlloc(address,size,MEM_COMMIT,PAGE_READWRITE);
+    if(!r||!r->pool_view||at<start||at-start>=r->pool_bytes)return commit_regions(address,size);
     if(size!=EMS_WINDOW||((at-start)&(EMS_WINDOW-1))){SetLastError(ERROR_INVALID_PARAMETER);return NULL;}
     p=(uint32_t)(at-start)/EMS_WINDOW;if(r->page_handles[p])return address;
     h=CreateFileMappingW(INVALID_HANDLE_VALUE,NULL,PAGE_READWRITE,0,EMS_WINDOW,NULL);if(!h)return NULL;
@@ -164,7 +209,7 @@ void *mvdm_softpc_physical_commit(void *address,uint32_t size) {
 int mvdm_softpc_physical_decommit(void *address,uint32_t size) {
     physical_mapping_record *r=owner_mapping(compat_host_context_current());
     uintptr_t start=r?r->normal_base+r->pool_guest:0,at=(uintptr_t)address;uint32_t p,f;
-    if(!r||!r->pool_view||at<start||at-start>=r->pool_bytes)return VirtualFree(address,size,MEM_DECOMMIT);
+    if(!r||!r->pool_view||at<start||at-start>=r->pool_bytes)return decommit_regions(address,size);
     if(size!=EMS_WINDOW||((at-start)&(EMS_WINDOW-1))){SetLastError(ERROR_INVALID_PARAMETER);return 0;}
     p=(uint32_t)(at-start)/EMS_WINDOW;if(!r->page_handles[p])return 1;
     for(f=0;f<64;f++)if(r->frame_page[f]==p)if(!r->unmap(GetCurrentProcess(),(uint8_t *)r->normal_base+f*EMS_WINDOW,MEM_PRESERVE_PLACEHOLDER))mapping_error(GetLastError());
@@ -193,10 +238,11 @@ int32_t VdmUnmapDosMemory(uint32_t destination,uint32_t count) {
 void mvdm_softpc_ems_pool_destroy(uint32_t guest_address) {
     physical_mapping_record *r=owner_mapping(compat_host_context_current());uint32_t f;
     if(!r||!r->pool_view)return;
-    if(guest_address!=r->pool_guest||mvdm_cpu_access_current()->remove_virtual_memory(guest_address)<0)mapping_error(ERROR_INVALID_ADDRESS);
+    if(guest_address!=r->pool_guest)mapping_error(ERROR_INVALID_ADDRESS);
     /* Preserve existing live views; fill absent retired views before dropping associations. */
     for(f=0;f<64;f++)if(r->frame_page[f]!=65535&&!r->page_handles[r->frame_page[f]])map_page(r,r->pool_section,(uint8_t *)r->normal_base+f*EMS_WINDOW,0);
     memset(r->frame_page,0xff,sizeof r->frame_page);release_pool(r);
+    if(mvdm_cpu_access_current()->free_virtual_memory(guest_address)<0)mapping_error(ERROR_INVALID_ADDRESS);
 }
 
 static int resolve_for_owner(compat_host_context *owner, uint32_t intel_address,
@@ -238,4 +284,21 @@ void VdmSetPhysRecStructs(uint32_t host_address, uint32_t intel_address,
         record->pages[first + i] = replacement;
     }
     record->remapped_count = remapped;
+}
+
+/* nt_mem-only Win32 binding. Header storage retains native allocation. */
+static int owned_guest_range(physical_mapping_record *r,void *address,SIZE_T size) {
+    uintptr_t at=(uintptr_t)address;uint64_t offset;
+    if(!r||!size||at<r->normal_base)return 0;
+    offset=at-r->normal_base;return offset<((uint64_t)r->page_count<<12)&&size<=((uint64_t)r->page_count<<12)-offset;
+}
+LPVOID WINAPI mvdm_nt_memory_virtual_alloc(LPVOID address,SIZE_T size,DWORD type,DWORD protection) {
+    if(type==MEM_COMMIT&&protection==PAGE_READWRITE&&owned_guest_range(owner_mapping(compat_host_context_current()),address,size))
+        return mvdm_softpc_physical_commit(address,(uint32_t)size);
+    return VirtualAlloc(address,size,type,protection);
+}
+BOOL WINAPI mvdm_nt_memory_virtual_free(LPVOID address,SIZE_T size,DWORD type) {
+    if(type==MEM_DECOMMIT&&owned_guest_range(owner_mapping(compat_host_context_current()),address,size))
+        return mvdm_softpc_physical_decommit(address,(uint32_t)size);
+    return VirtualFree(address,size,type);
 }
