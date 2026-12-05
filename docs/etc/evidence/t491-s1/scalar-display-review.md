@@ -508,3 +508,7 @@ EMS reuse observation executed: two fresh isolated guest instances, three trials
 ### Display validation integrated into production adapter
 
 [Production integration](display-validation-production.json), [build and actual-source tests](display-validation-production.zip): one adapter file +3/-0, no mirror change or persistent state. Full product build and actual-source pixel/negative plus14-marker frontend contracts pass. Five alternating local pairs measure1000 frames at640×480:1bpp median957.8233→616.2036ms;8bpp719.2612→545.1075ms. Each frame removes WH RGB checks and adds256 palette checks;306944 fewer at this size. O(WH) time and existing storage unchanged. Tiny images can perform more checks than before; no universal-size or guest speedup is claimed. Library publication validation and text decoder validation remain. Guest/display package acceptance follows; this is not S closure.
+
+### Selected CCPU release responsibility boundary
+
+[Responsibility and source identities](ems-lifecycle-responsibility.json) separate original logical ownership, backing commitment and compiled-code invalidation. The last is a no-op in selected CCPU (`c_sas_overwrite_memory`), so no cache tracking is needed. The unresolved contract is native backing release and reallocation, not an additional invalidation state machine. Restoring calls that address `intelMem + guest` cannot release externally registered section backing; clearing bytes cannot restore commit-charge release. No production change or measured performance gain is claimed.
