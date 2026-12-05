@@ -38,7 +38,10 @@
     "verify.cmd": "c36f3d62b5993ae0c5bb4ab390464d71a06dc0eee0ba9e7263604d38d264cc84",
     "verify.log": "4bdb9f6c66de1200ff3e05f5a00a887556528155e4673e31b91b859004af3664",
     "library-contract.cmd": "254ce5ef524e37dd5845463a9ddb0a18a16b8d2470a5b9ba3245aa1d297e7712",
-    "library-contract.log": "8bf85608ab4d8c3f7ba4271bae5e43f9e1698257f0956983cc4a22bc55864554"
+    "library-contract.log": "8bf85608ab4d8c3f7ba4271bae5e43f9e1698257f0956983cc4a22bc55864554",
+    "bench.c": "abd3b2181212284009288285fcfdcf85a311809c92b32acdceeb056e47c9dd32",
+    "bench-build.cmd": "da7e5d9ebcaaf02466095c3a44ba1b082612675f932c114a7fea9ec6164bf5da",
+    "bench-build.log": "5e66005916fffab20177464cb67c621273c482d9cb8aa995812ae9b2a7c2f4c4"
   },
   "existing_frontend_contract": {
     "baseline_exit": 0,
@@ -47,5 +50,13 @@
     "scope": "Unmodified frontend_window_library_test.c linked against actual frontend libraries and each isolated decoder object",
     "diagnostic_link_failure": "Missing native_console_text_frame object in cache; compiled actual source locally and relinked; both passed.",
     "timing_claim": false
+  },
+  "timing_protocol": {
+    "status": "compiled_not_run",
+    "cases": "640x480,1bpp and8bpp",
+    "warmup_frames": 8,
+    "measured_frames_per_case": 1000,
+    "path": "actual decoder -> kvm_window_frame_commit -> exchange take/finish; existing native frontend library",
+    "limits": "No window rendering or guest instruction workload; runtime A/B awaits Full termination"
   }
 }
