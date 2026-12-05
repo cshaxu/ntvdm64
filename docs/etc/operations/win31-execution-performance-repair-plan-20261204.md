@@ -112,3 +112,6 @@ Owner clarification: no new state machine is permitted, including supposedly saf
 V-01 更新：[Win31 完整绘制五对](../evidence/t491-s1/win31-complete-paint.md)有混合收益；[Win95 十次收口](../evidence/t491-s1/win95-complete-paint.md)仅3次全部终点匹配，打开/菜单有效配对均偏慢。保留所有失败终点；缺失原因、累计回归信号和无插桩对照仍开放，Full通过不等于性能验收通过。
 
 T491 f3528eab3 后续验收：独立冻结包 Full 正在运行于 build/t491-native-candidate/full；状态以该调用终态与逐门结果为准，不预报通过。下一组无插桩五对交替 Win31/Win95 操作测量已准备，67个输入镜像仅 NTVDM.EXE 不同；文件标记终点仍不替代完整绘制终点。四份已完成测试的重复发布包经镜像身份和无进程检查后删除，原始结果保留。生产实现与验收依据见[正式集成记录](../evidence/t491-s1/original-ems-production-integration.json)。
+
+
+Original-first D-02/A-05 follow-up: [shared-bitmap versus full-frame transport audit](../evidence/t491-s1/scalar-display-review.md#original-first-display-architecture-preserve-damage-before-caching-vga-state) identifies2B explicit copying plusB pixel transport per actual publication. Quantify actual contribution before implementation; preserve original mode/callback logic and evaluate a minimal original-shaped shared-surface boundary before any delta protocol. No new recovery state machine or second VGA model is admitted.
