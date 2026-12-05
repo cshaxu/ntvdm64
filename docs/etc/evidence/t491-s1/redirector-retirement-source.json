@@ -4,5 +4,7 @@
   "src/mvdm-host/vdmredir/vrdisp.c": "9d015890c97b2cb6e2ff1112ed4adb4d707eb414f889726f3bf1d03b22edd919",
   "src/mvdm-host/vdmredir/vrdll.c": "aec4ebb98037986b8ccf48e524404709d213b392011e4f6f7e9832b2259de7ea",
   "src/mvdm-host/softpc.new/host/src/nt_bop.c": "b1b78c3132b901d8d7931f051e5700b33641d9bc9fd3b2b5449e30bc5e1ddd42",
-  "src/compat/mvdm_redirector_async.c": "34b1696c2c31e1621f14bd54b02a953e85e82b725d43b8f25d65f52ab92a15cd"
+  "src/compat/mvdm_redirector_async.c": "34b1696c2c31e1621f14bd54b02a953e85e82b725d43b8f25d65f52ab92a15cd",
+  "src/mvdm-host/softpc.new/host/src/nt_msscs.c": "bbf5176bd3fb637a8a3689e14e57df5519b4d1591c4e4c017698845122b42119",
+  "src/mvdm-host/softpc.new/host/src/nt_event.c": "b1d54768579bee4f93f55b2dd9756e2a9460be5ac0e133a0fce5e288a758b0b2"
 }
