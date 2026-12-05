@@ -1,0 +1,67 @@
+{
+  "status": "failure contract corrected in diagnostic adapter only; product package rebuild pending",
+  "original_error_chain": "DisplayErrorTerm -> host_error -> ErrorDialogBox with RMB_ABORT|RMB_IGNORE -> returns ERR_CONT; ERR_QUIT argument does not force termination. nt_error.c:147,195,216,631; provider is mvdm_dpmi_binding.c.",
+  "failed_assumption": "18 initial injections used an always-exiting fixture callback; that proves callback dispatch only, not production termination. Six returning-callback cases all returned past the injected failure.",
+  "candidate_change": "Replace partial-remap error display/return with one noreturn ExitProcess(error) boundary; delete dead map-helper result checks and returns. No retry, rollback or new state. Original nt_error is unchanged.",
+  "verification": {
+    "initial_exiting_stub": 18,
+    "returning_callback_counterexamples": 6,
+    "direct_exit_repeats": 18,
+    "after_dead_branch_removal": [
+      {
+        "kind": "map",
+        "position": 1,
+        "exit": 8,
+        "processWallMs": 244.9201
+      },
+      {
+        "kind": "map",
+        "position": 2,
+        "exit": 8,
+        "processWallMs": 22.9324
+      },
+      {
+        "kind": "map",
+        "position": 3,
+        "exit": 8,
+        "processWallMs": 20.307
+      },
+      {
+        "kind": "unmap",
+        "position": 1,
+        "exit": 487,
+        "processWallMs": 20.8311
+      },
+      {
+        "kind": "unmap",
+        "position": 2,
+        "exit": 487,
+        "processWallMs": 33.1654
+      },
+      {
+        "kind": "unmap",
+        "position": 3,
+        "exit": 487,
+        "processWallMs": 19.8619
+      }
+    ],
+    "normal_fixture": "32 lifecycle cycles,524288 zero bytes,normal memory delegation and handle balance pass; final4.8327ms includes assertions, not A/B."
+  },
+  "win31": {
+    "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-66438615b8c44f158d19603aae04fbf1",
+    "passed": true,
+    "matrixExit": 0,
+    "scope": "Prior product binary before direct-exit change; operation/normal-exit acceptance, not full-content-paint or performance evidence.",
+    "timing": "Operation observer includes scripted delays; no matched baseline and no speedup claim."
+  },
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "state_delta_bytes": 0,
+  "complexity": "Normal path unchanged. Error handling O(1) process termination replaces potentially returning dialog; no new data structure.",
+  "limits": [
+    "Direct exit is an adapter policy for partial native mappings, not proof original error handling is defective.",
+    "Earlier product reuse/Win31 package lacks this candidate change and must be rebuilt.",
+    "No Win95/Full or concurrency acceptance yet."
+  ],
+  "candidate_sha256": "7648e0f0bbf7b9f98cdaffc05abdfacd7f7b5fea4c856c3a9f385b94ba4a37c3"
+}
