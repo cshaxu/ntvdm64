@@ -27,4 +27,8 @@ void *mvdm_softpc_physical_arena_initial_commit(void *base, uint32_t size);
 int32_t mvdm_softpc_ems_pool_create(unsigned long *guest_address, uint32_t size);
 void mvdm_softpc_ems_pool_destroy(uint32_t guest_address);
 
+/* Commit/decommit preserve the native result contract for the original manager. */
+void *mvdm_softpc_physical_commit(void *address, uint32_t size);
+int mvdm_softpc_physical_decommit(void *address, uint32_t size);
+
 #endif

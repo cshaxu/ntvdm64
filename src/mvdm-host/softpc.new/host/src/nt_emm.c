@@ -469,6 +469,7 @@ short host_alloc_page()
 					/* pagemap			*/
 	short i;			/* index into 32 bit section	*/
 
+	NTSTATUS status;
 
 	ptr = (long *)EM_pagemap_address;
 	i =0;
@@ -492,6 +493,13 @@ short host_alloc_page()
 	 */
 	*ptr = *ptr | (MSB >> --i);
 
+	/* commit memory to the page */
+	status = VdmCommitVirtualMemory(EM_PAGE_ADDRESS(EM_page_no),
+					EMM_PAGE_SIZE
+					);
+
+	if (!NT_SUCCESS(status))
+	    return FAILURE;
 	return(EM_page_no);	
 }
 
@@ -530,6 +538,14 @@ int host_free_page(short EM_page_no)
 	short i;			/* index into 32 bit section	*/
 
 
+	NTSTATUS    status;
+
+	status = VdmDeCommitVirtualMemory(EM_PAGE_ADDRESS(EM_page_no),
+					  EMM_PAGE_SIZE
+					  );
+
+	if (!NT_SUCCESS(status))
+	    return FAILURE;
 	/*
 	 * Set pointer to correct 32 bit section and index to correct bit
 	 */

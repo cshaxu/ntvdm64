@@ -66,3 +66,7 @@ add_dependencies(thread-lifecycle heartbeat-stop-interleaving)
 fixture(physical-mapping-query CL src/compat/host_context.c
   src/compat/physical_mapping.c test/compat/physical_mapping_query_test.c)
 add_dependencies(thread-lifecycle physical-mapping-query)
+
+fixture(physical-mapping-ems-lifecycle CL src/compat/host_context.c
+  src/compat/physical_mapping.c test/compat/physical_mapping_ems_lifecycle_test.c)
+add_dependencies(thread-lifecycle physical-mapping-ems-lifecycle)

@@ -17,9 +17,9 @@ static LONG fixture_remove(ULONG guest)
 {
     return guest == 0x180000 ? 0 : (LONG)0xc000000d;
 }
-static int fixture_error(int number, DWORD error, char *file, int line)
+__declspec(noreturn) static void fixture_error(DWORD error)
 {
-    fprintf(stderr, "unexpected mapping error %d/%lu %s:%d\n", number, error, file, line);
+    fprintf(stderr, "unexpected mapping error %lu\n", error);
     abort();
 }
 const mvdm_cpu_access *mvdm_cpu_access_current(void)
@@ -27,7 +27,7 @@ const mvdm_cpu_access *mvdm_cpu_access_current(void)
     static mvdm_cpu_access provider;
     provider.add_virtual_memory = fixture_add;
     provider.remove_virtual_memory = fixture_remove;
-    provider.display_error_term = fixture_error;
+    provider.fatal_mapping_error = fixture_error;
     return &provider;
 }
 #endif

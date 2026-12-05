@@ -476,10 +476,8 @@ GLOBAL NTSTATUS VdmCommitVirtualMemory IFN2(ULONG, INTELAddress,
 #error Unsupported excluded original configuration
 #endif
 
-    retAddr = VirtualAlloc((LPVOID) (intelMem + INTELAddress),
-			   (DWORD) Size,
-			   (DWORD) MEM_COMMIT,
-			   (DWORD) PAGE_READWRITE);
+    retAddr = mvdm_softpc_physical_commit((LPVOID) (intelMem + INTELAddress),
+			   (DWORD) Size);
 
     if(retAddr != (intelMem + INTELAddress))
     {
@@ -514,9 +512,8 @@ GLOBAL NTSTATUS VdmDeCommitVirtualMemory IFN2(ULONG, INTELAddress,
 
 
     sas_overwrite_memory(INTELAddress, Size);
-	if (!VirtualFree((LPVOID) (intelMem + INTELAddress),
-			 (DWORD) Size,
-                         (DWORD) MEM_DECOMMIT))
+	if (!mvdm_softpc_physical_decommit((LPVOID) (intelMem + INTELAddress),
+			 (DWORD) Size))
         {
             always_trace2("Could not decommit %dK at addr %#x",
 			  Size / ONE_K, INTELAddress);

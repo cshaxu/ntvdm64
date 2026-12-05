@@ -1,0 +1,170 @@
+{
+  "status": "owner_approved_production_integrated_build_contracts_passed_full_running",
+  "owner_approval": "2026-12-05 user: 批准; E1/E2 coupled patch",
+  "build_exit": 0,
+  "packages": {
+    "a": "build/t491-ems-production/package-a",
+    "b": "build/t491-ems-production/package-b",
+    "identical_components": 13,
+    "manifest": [
+      {
+        "Name": "NTVDMD.DLL",
+        "RelativePath": "system32\\NTVDMD.DLL",
+        "Sha256": "4A829A15AB084AB967F7E9986427F8C0229D5D228A5537017676A6DAC0691B27",
+        "Machine": 332,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "5173DCBE20BE15879EA80894B367A960B0CC27CAACC649619890AE4FBFACC072"
+      },
+      {
+        "Name": "VJOY.DLL",
+        "RelativePath": "system32\\VJOY.DLL",
+        "Sha256": "5D15557F9AFE29AF373D4A4AF5CDB002A679D3192FF5744CDDB487462CCCC6D6",
+        "Machine": 332,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "4B53F1C34C8514E583CC577BA5A5833670D6C6678842177A6457AAC91E80C220"
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "RelativePath": "system32\\VCDEX.DLL",
+        "Sha256": "4AEEA5CF8C422AB9FB45658FFB1C179A741FB1F0E77CDD340DF82E47752F87D3",
+        "Machine": 332,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "425689E480ABF6848F5CE7113BC63EF8FAE0EA07EB91E1229E9DEBD9CEFBFA23"
+      },
+      {
+        "Name": "run16.exe",
+        "RelativePath": "system32\\run16.exe",
+        "Sha256": "26A014F41C3C67D93AD11DA41F3CEE55D86009B34D76BD88FA7A0E832DD53264",
+        "Machine": 34404,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "AADF74DEEDCAB1A33113515EAEDC1BC73839A1264D510E1870D5172089095831"
+      },
+      {
+        "Name": "ntsrv.exe",
+        "RelativePath": "system32\\ntsrv.exe",
+        "Sha256": "C420D5666EF47F3D240E7D3331E1BD716459FC236F58E9296E95E961ADCF171B",
+        "Machine": 34404,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "73A26CEFE9B938519F6E2C7F8564F325059652520FB26060483479D16215E671"
+      },
+      {
+        "Name": "ntcon.exe",
+        "RelativePath": "system32\\ntcon.exe",
+        "Sha256": "DE6C1280012B15D902C791887FB72CCD8EE4AC15A0D833B5B6E10A53769D7921",
+        "Machine": 34404,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "57C35D395ABDCDED1362E8CCE51CD064159B4001167F7C5B839F477B8B3ED992"
+      },
+      {
+        "Name": "ntvdm.exe",
+        "RelativePath": "system32\\ntvdm.exe",
+        "Sha256": "E74DE80E95CED70EA66EE6B02C1B1A2C39A456CCD3E437B54E48C6FEE06F3B3D",
+        "Machine": 332,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "BEFF35FAED58CAA97308672F57474B21F7102F177F076970EB7595BA91AFEE40"
+      },
+      {
+        "Name": "ntvwm.exe",
+        "RelativePath": "system32\\ntvwm.exe",
+        "Sha256": "7AA633F32E32F76E00383CE2A73557E322268CF30E04826417A1A7437BFEA9F2",
+        "Machine": 34404,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "FFE11255FE6F4C44F2DD8AAB43D2AD9FAFBE8EBD21CB861210DDF3081BAFCA0C"
+      },
+      {
+        "Name": "ntmon.exe",
+        "RelativePath": "system32\\ntmon.exe",
+        "Sha256": "A61F8D23F7FA9C7F0631A309E54DD339A96F01C0FAFD16C56DEE025B09DC8540",
+        "Machine": 34404,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "C2D7710B48D04E30A1AC36973F99B6FFB276F3FD03547225FA2F6A668BE2F1E4"
+      },
+      {
+        "Name": "WOW32.DLL",
+        "RelativePath": "system32\\WOW32.DLL",
+        "Sha256": "184DE1657A6FD5E752E718B94B23E175B223E57DC8F2806501495B5B8A8E1DCC",
+        "Machine": 332,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "25CFC42D76F0F3ED050F48205277CDCD6586F0EB169DB180C12B8F71F96029D6"
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "RelativePath": "system32\\VDMREDIR.DLL",
+        "Sha256": "A5953388D04C7F8B3216D6770724A6B5814F7D0CF7D3D18572D421562DC15F12",
+        "Machine": 332,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "99CD989F28CFCD2A8DEAA0814C1ADBE597B9D99653B1234CABBE32DA351A4F56"
+      },
+      {
+        "Name": "nthook32.dll",
+        "RelativePath": "system32\\nthook32.dll",
+        "Sha256": "798415BC06D482555E6D330B3B3CCFABEA653832C017C5B979055F9EF3E4CFB6",
+        "Machine": 332,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "2B290664DCB95BF23155A4085C731E3495C25254A574BD2686AB2283B29FF673"
+      },
+      {
+        "Name": "nthook64.dll",
+        "RelativePath": "system32\\nthook64.dll",
+        "Sha256": "F47DA644F41BA36838ADD64F54A93D3E460E386686F15162A5B08745C085D7D9",
+        "Machine": 34404,
+        "PackageId": "1269F86D-DA8F-408C-988D-6326E784E33B",
+        "InputSha256": "8E7C4AC803D60271CFBE990AF0BA0CED1B8F5289A945322DC9776EBDCC0B936D"
+      }
+    ]
+  },
+  "contracts": {
+    "native_views": "passed",
+    "lifetime": "passed: failure injection macros corrected in runner, initial error retained",
+    "external_mapping": "passed: 2 owners,1000 updates,131000 queries",
+    "ems_lifecycle": "passed:32 cycles,524288 zeroed bytes, ordinary commit/decommit, alias redirection and balanced handles",
+    "ems_lifecycle_elapsed_ms": 4.3349
+  },
+  "boundary_gate": {
+    "exit": 0,
+    "objects_checked": 340
+  },
+  "mirror_census": {
+    "before": {
+      "files": 1417,
+      "byte_identical": 878,
+      "nonerror_identical": 1181,
+      "nonerror_points": 1760,
+      "nonerror_lines": 32642,
+      "nonerror_differing": 236
+    },
+    "after": {
+      "files": 1417,
+      "byte_identical": 878,
+      "nonerror_identical": 1181,
+      "nonerror_points": 1759,
+      "nonerror_lines": 32637,
+      "nonerror_differing": 236
+    },
+    "delta": {
+      "files": 0,
+      "byte_identical": 0,
+      "nonerror_identical": 0,
+      "nonerror_points": -1,
+      "nonerror_lines": -5,
+      "nonerror_differing": 0
+    },
+    "guest_byte_identical": 1746,
+    "before_method": "Full current inventory with only two changed mirror files read from HEAD via a read-only byte override; reference exclusions revalidated against immutable3f702b414.",
+    "initial_errors": "Wrong old reference revision, then reference path typo; logs retained, no mask relaxation."
+  },
+  "costs": {
+    "read_path_queries_added": 0,
+    "lifecycle_association_checks_per_commit_or_decommit": 64,
+    "time_complexity": "Existing byte resolution O(1); per-page lifecycle O(F), F=64 fixed supported frame slots, plus native mapping operations.",
+    "space": "P native page-handle slots plus64 retained frame associations; committed backing follows live pages instead of entire configured pool.",
+    "baseline": "Previous whole-pool commitment retains freed page contents; new contract restores original per-page commit/decommit.",
+    "timing_limit": "4.3349ms is the correctness fixture duration, not a speedup or guest latency result. No extra repeated performance series in this batch."
+  },
+  "remaining": "Production Full is running; this is not S/T closure.",
+  "archive": {
+    "name": "ems-production-integration.zip",
+    "sha256": "c0b1966cf736fefcdf3e250cd47e044eeba6e00e1ee741e3655458818fca3c0c",
+    "bytes": 762853
+  }
+}

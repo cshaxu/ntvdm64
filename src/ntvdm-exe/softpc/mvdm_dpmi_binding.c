@@ -68,7 +68,10 @@ extern USHORT __cdecl c_getIP(void);
 extern void __cdecl c_setIP(USHORT);
 extern void __cdecl CALLF(unsigned long [2]);
 
-extern int __cdecl DisplayErrorTerm(int, DWORD, char *, int);
+__declspec(noreturn) static void __cdecl ntvdm_fatal_mapping_error(DWORD error)
+{
+    ExitProcess(error ? error : ERROR_INVALID_ADDRESS);
+}
 
 BOOL ntvdm_dpmi_initialize(void)
 {
@@ -91,7 +94,7 @@ BOOL ntvdm_dpmi_initialize(void)
         c_getESI, c_getEBX, c_getPE,
         c_setEAX, c_setEBX, c_setEDX,
         c_setESI, c_setCF, virtual_device_trap,
-        host_ica_lock, host_ica_unlock, VDDReserveIrqLine, VDDReleaseIrqLine, RegisterEOIHook, RemoveEOIHook, ica_hw_interrupt, BiosKeyToInputRecord, c_getIP, c_setIP, CALLF, mvdm_softpc_guest_memory_acquire, mvdm_softpc_guest_memory_release, mvdm_softpc_guest_memory_copy_from, mvdm_softpc_guest_memory_copy_to, DisplayErrorTerm
+        host_ica_lock, host_ica_unlock, VDDReserveIrqLine, VDDReleaseIrqLine, RegisterEOIHook, RemoveEOIHook, ica_hw_interrupt, BiosKeyToInputRecord, c_getIP, c_setIP, CALLF, mvdm_softpc_guest_memory_acquire, mvdm_softpc_guest_memory_release, mvdm_softpc_guest_memory_copy_from, mvdm_softpc_guest_memory_copy_to, ntvdm_fatal_mapping_error
     };
     static const compat_dpmi_services services = {
         ThreadSetDebugContext, mvdm_debugger_read_debug_registers,

@@ -15,6 +15,7 @@ int main(void)
         CHECK(base[i] && mvdm_softpc_physical_arena_initial_commit(base[i], 0x110000));
         base[i][0x40011] = 0x69;
         CHECK(mvdm_softpc_ems_pool_create(&pool[i], 0x8000) == 0);
+        CHECK(mvdm_softpc_physical_commit(base[i] + pool[i], 16384) == base[i] + pool[i]);
         CHECK(VdmMapDosMemory(64, pool[i] >> 12, 4) == 0);
         CHECK(VdmMapDosMemory(224, pool[i] >> 12, 4) == 0);
         base[i][0x40011] = (uint8_t)(0x75 + i);
