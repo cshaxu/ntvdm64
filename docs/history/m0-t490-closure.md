@@ -1,0 +1,34 @@
+# M0 T490 closure — mapping, FATADD and Windows95 Setup
+
+Owner requested final audit and big five-step closure after S13 manual
+acceptance. S1–S14 are closed; the [S disposition audit](../etc/evidence/t490-s14/README.md)
+retains each capability, predecessor and superseded configuration.
+
+Cached full build passed. Package4A8AAB73-D078-4262-93C5-5C04AB6B5544 is
+published to assets/release and O:/WINNT/SYSTEM32 with26 matching hashes.
+All35 required Full gates have passing evidence from this package's isolated
+runtime. The first26 were retained; only outstanding gates were run after RDP
+audio recovered. Three failed Win95 MIDI attempts remain recorded; stable
+same-package MIDI acceptance finally passed8 MCI calls, two reopen rounds and
+500/1000Hz output. No source/test changes or relaxed assertion made it pass.
+RDP disconnects were reported, but their causal role is not claimed proven.
+[Final receipt](../etc/evidence/t490-s14/result.json).
+
+Final audit refreshed stale addon-manifest build-input hashes through the
+canonical publisher. All20 addon images remained identical;23 Setup ZIP
+members and73 original guest ZIP members passed identity checks. Authored
+addons/tools are absent from O:/WINNT and winnt.zip. No packages publication
+is restored. Runtime publication includes only the host/original guest scope.
+
+S14 changes no production source, ABI or guest: mirror delta0 points/0 lines.
+Non-guest totals1417 files,878 byte-identical,1181 identical after evidenced
+#error exclusions,236 different,1752 points/32666 changed lines. Original
+guest1746/1746 retains its byte-exact baseline. Residual-diff inventory remains
+intact. S13 video/cursor manual acceptance and targeted evidence are retained.
+
+Known Win95 exit1 is not normal0. Setup installation acceptance does not
+certify BIOS reboot/shutdown. Windows95 restart-to-MS-DOS remains a separate
+queued capability. S12 skips ScanDisk; it does not claim an internal ScanDisk
+repair. Unrelated performance documents are preserved outside this closure.
+Final documentation governance, reviewed commit and push complete delivery;
+no next task is admitted automatically.

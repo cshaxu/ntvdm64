@@ -97,3 +97,5 @@ Its [proposal](../history/m0-td-retired-proposal-unified-build-cmd-release-001.m
 The redundant queue/state-machine cleanup is admitted through Current; its standalone candidate is no longer pending.
 
 Owner correction2026-12-03: WOW multi-window performance is accepted and closed, not a remaining candidate. Preserved guest I/O reconciliation is owner-closed. Retained runtime bug governance is owner-closed. Windows95 Setup installation is now admitted through [Current](CURRENT.md). The remaining order is unchanged.
+
+The mapping and Windows95 Setup task is [closed](CURRENT.md#recent-m0-closures) after final audit and Full35/35. Its Windows95 Setup work does not close the independent restart-to-MS-DOS candidate; remaining order is unchanged.
