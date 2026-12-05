@@ -40,6 +40,8 @@ Owner clarification: no new state machine is permitted, including supposedly saf
 
 ## Per-task admission
 
+Current original-first conditional-candidate decisions: [explicit dispositions and reopening criteria](../evidence/t491-s1/original-conditional-dispositions.json). S-02 original COM/spool candidates, S-04 speculative quick-arm rewrite, S-05 generation state, D-02 duplicate VGA model and D-03/A-06 blanket scheduler refactoring are **not to be implemented on present evidence**. This is not a proof that all corner cases are safe. Existing adapter repairs remain; unresolved EMS semantic restoration and V-01 performance acceptance remain active. No speculative candidate is a prerequisite for retaining verified simplifications.
+
 “可实施”允许立即开始所列范围，测试是提交门槛；“缺合同测试”表示先完成明确反例再决定生产补丁；“需审批”不阻止外部合同/诊断；“条件暂缓”不是永久否定。
 
 | ID | 当前准入 | 可执行范围及明确解除条件 |
