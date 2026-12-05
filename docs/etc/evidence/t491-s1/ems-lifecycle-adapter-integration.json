@@ -1,0 +1,52 @@
+{
+  "status": "actual adapter candidate passes native fixture; production and full original-manager integration pending",
+  "inputs": {
+    "physical_mapping.c": "43e36fff1f012c9aebbdd13ba57d81068bdd17126a363dad099dee5c0f8708a2",
+    "integration_test.c": "f9afea5da1967de8e012e4d4b79ca2800d3b260569855fbe6db99f1b758735e7",
+    "nt_emm.c": "b2376d9aa2657898bcba4693da759c3af0a860a4040f822098a095ffac80e482",
+    "nt_mem.c": "7a0a2e1628c97b76c6b2837b5b2d9bb0cfd51e4b891a835e61585537dc51cde1"
+  },
+  "runs_ms": [
+    5.7039,
+    4.2753,
+    4.2158,
+    4.2393,
+    4.1576
+  ],
+  "median_ms": 4.2393,
+  "per_run": {
+    "cycles": 32,
+    "zero_bytes_checked": 524288,
+    "ems_commits": 96,
+    "ems_decommits": 96,
+    "frame_unmaps": 96,
+    "association_checks_commit_decommit": 12288,
+    "page_section_creates": 96,
+    "normal_commit": 1,
+    "normal_decommit": 1,
+    "handles_balanced": true,
+    "frame_map_calls": 96,
+    "frame_binding_operations_total": 192
+  },
+  "coverage": [
+    "Actual physical_mapping adapter source composed with actual host_context.c; CPU add/remove/error provider is a fixture stub.",
+    "Two-page sparse pool, retained alias across decommit/recommit, redirect to distinct live page, zeroed backing, ordinary native memory delegation, owner cleanup."
+  ],
+  "first_attempt": "Nonvolatile write with volatile alias read failed. Probe changed both alias observations to volatile and passed; failed log retained. Not a production fix or definitive compiler-codegen diagnosis.",
+  "complexity": {
+    "read": "Unchanged O(1), no added query",
+    "commit_free": "Scan fixed64 frame associations, O(64+A); original allocation bitmap unchanged in prepared mirror patch",
+    "space": "P native handles plus128 bytes associations; no second allocation bitmap or recovery FSM",
+    "backing": "Only live pages committed plus one16KiB holder; actual OS memory cost not measured here"
+  },
+  "limits": [
+    "Exact original host_alloc/free bodies are prepared, but this fixture invokes adapter seams directly. No combined original-manager/product acceptance.",
+    "Partial native mapping failure still uses existing terminal error callback; negative process tests pending.",
+    "Multiple aliases are remapped sequentially. No new serialization guarantee.",
+    "No guest timing or A/B performance claim.",
+    "Two new mirror sites remain unapplied and require approval before production."
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "count_method": "Exact fixture loop call counts and fixed64 candidate loops, not runtime counters; includes no teardown scan in association_checks_commit_decommit."
+}
