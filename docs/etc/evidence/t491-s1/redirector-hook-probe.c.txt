@@ -1,0 +1,32 @@
+#include <windows.h>
+#include <stdlib.h>
+#include <stdio.h>
+typedef void (*PFNVDD_UCREATE)(USHORT);typedef void (*PFNVDD_UTERMINATE)(USHORT);typedef void (*PFNVDD_UBLOCK)(void);typedef void (*PFNVDD_URESUME)(void);
+typedef struct node{HANDLE hvdd;PFNVDD_UCREATE ucr_handler;PFNVDD_UTERMINATE uterm_handler;PFNVDD_UBLOCK ublock_handler;PFNVDD_URESUME uresume_handler;struct node *next;} VDD_USER_HANDLERS,*PVDD_USER_HANDLERS;
+static PVDD_USER_HANDLERS UserHookHead;static BOOLEAN IsVrInitialized;static CRITICAL_SECTION VrNmpRequestQueueCritSec,AsyncEventQueueCritSec,QueuedInterruptCritSec,VrNamedPipeCancelCritSec;static DWORD VrPeekNamedPipeTickCount;static int FrozenVdmContext,FrozenInterrupts,QueuedInterrupts;static unsigned invalid_enters,registrations,delete_count;static BYTE guest[64];
+typedef struct {BYTE VrInitialized;} VDM_LOAD_INFO;
+#define LPBYTE_FROM_WORDS(a,b) (guest+(b))
+#define IF_DEBUG(x) if(0)
+#define DBGPRINT(...) ((void)0)
+#define DPUT(...) ((void)0)
+#define NETWORK_ICA 0
+#define NETWORK_LINE 0
+#undef GetModuleHandle
+#define GetModuleHandle(x) ((HMODULE)1)
+static void init(CRITICAL_SECTION *p){(void)p;}
+static void del(CRITICAL_SECTION *p){(void)p;delete_count++;}
+static void enter(CRITICAL_SECTION *p){(void)p;if(!IsVrInitialized)invalid_enters++;}
+static void leave(CRITICAL_SECTION *p){(void)p;}
+#define InitializeCriticalSection init
+#define DeleteCriticalSection del
+#define EnterCriticalSection enter
+#define LeaveCriticalSection leave
+void VrSuspendHook(void);void VrResumeHook(void);
+BOOL VDDInstallUserHook(HANDLE,PFNVDD_UCREATE,PFNVDD_UTERMINATE,PFNVDD_UBLOCK,PFNVDD_URESUME);
+static void VrNetbios5cInitialize(void){} static void VrDlcInitialize(void){} static USHORT getCS(void){return 0;} static void setCF(int x){(void)x;} static void call_ica_hw_interrupt(int a,int b,int c){(void)a;(void)b;(void)c;}
+#include "exact.inc"
+int main(void){unsigned count=0;PVDD_USER_HANDLERS p;
+ if(!VrInitialize())return 1;VrUninitialize();VDDBlockUserHook();VDDResumeUserHook();
+ if(invalid_enters!=2 || delete_count!=4)return 2;
+ if(!VrInitialize())return 3;for(p=UserHookHead;p;p=p->next)count++;
+ if(count!=2)return 4;VrUninitialize();printf("actual-source initializations=2 deletions=%u stale_callback_entries=%u registrations=%u PASS\n",delete_count,invalid_enters,count);return 0;}
