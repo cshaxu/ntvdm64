@@ -659,3 +659,19 @@ Latest same-package [Win31 operation/normal-exit evidence](ems-lifecycle-win31-l
 ### Exact complete-content oracle revision2
 
 [Revision2 and offline reanalysis](win95-content-oracle-v2.json) add only the three visually reviewed taskbar-phase hashes, keeping the912-pixel clock mask unchanged. Ten checks preserve rejection of document/taskbar corruption and menu-as-cancel. [Analyzers and both versions of results](win95-content-oracle-v2.zip) retain the old rejected results. All four retained runs now have complete endpoints; the two screenshot runs remain diagnostic only. The original single pair gives baseline/candidate ms: open862.3803/535.8966, menu336.8741/440.2408, cancel333.0315/272.3487, close372.7028/492.0232. This mixed single pair is not a repeated performance result or an inferred overall gain. The observer remains O(F*WH) time/O(F) trace space, with the same pixel work; only constant-size exact-hash membership expands. No production or mirror changes.
+
+### Win95 frozen oracle v2: five complete alternating pairs
+
+[Five fresh pairs](display-win95-five-pairs-v2.json) completed with10/10 complete-content runs, all frozen input hashes unchanged and no replacement samples. [Raw records, component manifests and analysis scripts](display-win95-five-pairs-v2.zip) preserve every pair. Screenshot diagnostics and the older reanalysed pair are excluded.
+
+| Operation | Baseline median ms | Candidate median ms | Candidate faster pairs |
+| --- | ---: | ---: | ---: |
+| startup | 16775.4180 | 16577.1798 | 3/5 |
+| open | 562.2610 | 506.3281 | 3/5 |
+| menu | 377.4200 | 331.3540 | 2/5 |
+| cancel | 329.1970 | 279.9124 | 4/5 |
+| close | 504.3293 | 441.4089 | 3/5 |
+
+Marginal medians are lower, but menu is faster in only2/5 matched pairs; per-pair variability prevents a stable end-to-end speedup claim. Retain the independently verified decoder simplification without a minimum speedup threshold. No further identical series is scheduled without a new causal hypothesis. Prior Win31 adverse-direction results remain evidence, not overwritten by this Win95 series.
+
+Production accounting is unchanged:640x480 replaces307200 decoded-pixel checks with256 palette checks, removing306944 checks per decode, O(WH) time/O(WH) existing frame space, zero persistent bytes and zero mirror increase. Total guest decoder calls were not instrumented. EndPaint counts must not be substituted for decoder calls. Observer accounting: baseline229 valid paints/66918400 hashed pixels/221.8822ms; candidate230/66867200/193.58ms. Observer time is not subtracted from operation endpoints. All10 copied runtime packages were hash/process checked and removed, reclaiming88995340 bytes. This closes this candidate's bounded Win95 full-paint measurement, not production EMS integration or T491 overall acceptance.
