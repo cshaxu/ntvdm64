@@ -1,0 +1,113 @@
+[
+  {
+    "path": "src/mvdm-host/softpc.new/base/video/ega_prts.c",
+    "before": {
+      "order": 674,
+      "path": "src/mvdm-host/softpc.new/base/video/ega_prts.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/video/ega_prts.c",
+      "original_blob": "b2a2b8741ba297d69c11e7f7a4c0fd3dba39baca",
+      "original_sha256": "a8e0f61aa9e9424b1cda069e814d7e04b761e9ad8342424e3602457cc00eda5f",
+      "current_sha256": "e7886b042955afc70fa4fd5663f36a5219a720570c8eb6a2f8ba47102b9250c0",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 67,
+      "raw_lines": 1170,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 22,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 674,
+      "path": "src/mvdm-host/softpc.new/base/video/ega_prts.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/video/ega_prts.c",
+      "original_blob": "b2a2b8741ba297d69c11e7f7a4c0fd3dba39baca",
+      "original_sha256": "a8e0f61aa9e9424b1cda069e814d7e04b761e9ad8342424e3602457cc00eda5f",
+      "current_sha256": "ca04af2b60b23e714b411d677a9d83b7aec8c7d2c1d6ec457995d85220af8c16",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 68,
+      "raw_lines": 1172,
+      "nonerror_points": 1,
+      "nonerror_lines": 2,
+      "exclusions": 22,
+      "unresolved_exclusions": 0
+    },
+    "points_delta": 1,
+    "lines_delta": 2
+  },
+  {
+    "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+    "before": {
+      "order": 678,
+      "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/video/ega_writ.c",
+      "original_blob": "fd2a5e4ec2332725d03a46a2e38f79fc824b6d80",
+      "original_sha256": "7afd11d2b5d392f74d0a6ddb1b97aee587a6808ea305d09f4c8a9d3477a06cbb",
+      "current_sha256": "dc382e01a05f36768d6d3ad4d8234299a28bb10c7d6fed754c775f51a2f5c96c",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 64,
+      "raw_lines": 554,
+      "nonerror_points": 0,
+      "nonerror_lines": 0,
+      "exclusions": 16,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 678,
+      "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/video/ega_writ.c",
+      "original_blob": "fd2a5e4ec2332725d03a46a2e38f79fc824b6d80",
+      "original_sha256": "7afd11d2b5d392f74d0a6ddb1b97aee587a6808ea305d09f4c8a9d3477a06cbb",
+      "current_sha256": "e1a8b9fb3c325549431516388b47dd3edfa8b4fce467621fdf9f1a10aa0699fd",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 66,
+      "raw_lines": 558,
+      "nonerror_points": 2,
+      "nonerror_lines": 4,
+      "exclusions": 16,
+      "unresolved_exclusions": 0
+    },
+    "points_delta": 2,
+    "lines_delta": 4
+  },
+  {
+    "path": "src/mvdm-host/softpc.new/base/video/vga_prts.c",
+    "before": {
+      "order": 687,
+      "path": "src/mvdm-host/softpc.new/base/video/vga_prts.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/video/vga_prts.c",
+      "original_blob": "c75cc93797c12f197b273c8813d3dacb1171d9da",
+      "original_sha256": "57a3318256a0b9392329fd4afada8b9926b32345c4262f08c3f3324b65d291f2",
+      "current_sha256": "0b026809b28354e7db64c654f48870a0d63993c60745212d51002da3c22ce2f7",
+      "byte_identical": false,
+      "prior_hash_matches": true,
+      "raw_points": 92,
+      "raw_lines": 862,
+      "nonerror_points": 2,
+      "nonerror_lines": 6,
+      "exclusions": 35,
+      "unresolved_exclusions": 0
+    },
+    "after": {
+      "order": 687,
+      "path": "src/mvdm-host/softpc.new/base/video/vga_prts.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/video/vga_prts.c",
+      "original_blob": "c75cc93797c12f197b273c8813d3dacb1171d9da",
+      "original_sha256": "57a3318256a0b9392329fd4afada8b9926b32345c4262f08c3f3324b65d291f2",
+      "current_sha256": "72b0f2bba7f6f410147eeda9a92e952e9e25894e1638b2af98c49f6dd45eaf2f",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 93,
+      "raw_lines": 864,
+      "nonerror_points": 3,
+      "nonerror_lines": 8,
+      "exclusions": 35,
+      "unresolved_exclusions": 0
+    },
+    "points_delta": 1,
+    "lines_delta": 2
+  }
+]

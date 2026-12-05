@@ -1,0 +1,13 @@
+Extract of the retained pre-rotation-repair run.
+Raw log: build/t490-s13/native-before-rotation.log
+SHA256: 8A55097B355DB78F3AB9BBF94D2837AEA55435D327EBB6D64F87A544C11391CA
+Exit: 1
+
+O:\repos.hobby\ntvdm64\test\mvdm-host\cvidc_vector_binding_fixture.c(731): warning C4057: 'function': 'IUH *' differs in indirection to slightly different base types from 'unsigned long [16]'
+[7/9] Generating obj/tests/cvidc_sas_fixture.obj
+[8/9] Generating obj/tests/cvidc_vector_binding_fixture.obj
+[9/9] Generating cvidc-vector-binding-fixture.exe
+softpc-fixture-bindings.lib(mvdm_vm_command_entry.obj) : warning LNK4006: _mvdm_vm_command_enter already defined in ccpu_host_fixture_seams.obj; second definition ignored
+cvidc-vector-binding-fixture.exe : warning LNK4088: image being generated due to /FORCE option; image may not run
+FAIL line 129: c_ev_write_ptr.b_write==e->b_write && c_ev_write_ptr.w_write==e->w_write && c_ev_write_ptr.d_write==e->d_write && c_ev_write_ptr.b_fill==e->b_fill && c_ev_write_ptr.w_fill==e->w_fill && c_ev_write_ptr.d_fill==e->d_fill && c_ev_write_ptr.b_fwd_move==e->b_fwd_move && c_ev_write_ptr.b_bwd_move==e->b_bwd_move && c_ev_write_ptr.w_fwd_move==e->w_fwd_move && c_ev_write_ptr.w_bwd_move==e->w_bwd_move && c_ev_write_ptr.d_fwd_move==e->d_fwd_move && c_ev_write_ptr.d_bwd_move==e->d_bwd_move
+FAIL line 735: check_mask_transitions(planes)==0

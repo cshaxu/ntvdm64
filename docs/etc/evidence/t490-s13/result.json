@@ -1,0 +1,256 @@
+{
+  "task": "T490 S13 P1",
+  "package": "EEE7E5B0-D870-4DDD-8227-04EA185A2964",
+  "cached_build_exit": 0,
+  "native_fixture_exit": 0,
+  "publication": [
+    {
+      "name": "NTVDMD.DLL",
+      "destination": "assets/release",
+      "sha256": "46AFE5DBBB13EA9FD5288371E600E72EC2492F24725D0784543EBDDBD65BE504"
+    },
+    {
+      "name": "NTVDMD.DLL",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "46AFE5DBBB13EA9FD5288371E600E72EC2492F24725D0784543EBDDBD65BE504"
+    },
+    {
+      "name": "VCDEX.DLL",
+      "destination": "assets/release",
+      "sha256": "6ACC190ED5563C84D317E86520E1A1B6AF9543BF14EA754C06142397EE400C57"
+    },
+    {
+      "name": "VCDEX.DLL",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "6ACC190ED5563C84D317E86520E1A1B6AF9543BF14EA754C06142397EE400C57"
+    },
+    {
+      "name": "VDMREDIR.DLL",
+      "destination": "assets/release",
+      "sha256": "1E407F7A16766DA0766BF9718EE5697F797676DD722C65FF52F84801DFAC51AA"
+    },
+    {
+      "name": "VDMREDIR.DLL",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "1E407F7A16766DA0766BF9718EE5697F797676DD722C65FF52F84801DFAC51AA"
+    },
+    {
+      "name": "VJOY.DLL",
+      "destination": "assets/release",
+      "sha256": "12EB7D90F88181C8D3238C605BA050D355117530582A0DAAF59B81360D8BCF91"
+    },
+    {
+      "name": "VJOY.DLL",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "12EB7D90F88181C8D3238C605BA050D355117530582A0DAAF59B81360D8BCF91"
+    },
+    {
+      "name": "WOW32.DLL",
+      "destination": "assets/release",
+      "sha256": "1DCBD8D0C7552FDDA1884297D1CAE528A00E49A714287E0417153CB7538B7BFA"
+    },
+    {
+      "name": "WOW32.DLL",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "1DCBD8D0C7552FDDA1884297D1CAE528A00E49A714287E0417153CB7538B7BFA"
+    },
+    {
+      "name": "ntcon.exe",
+      "destination": "assets/release",
+      "sha256": "591D52BC727319AEBF8EAF9FEA9ABC690FB4D8CBD645B26682BF9F915E2D270C"
+    },
+    {
+      "name": "ntcon.exe",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "591D52BC727319AEBF8EAF9FEA9ABC690FB4D8CBD645B26682BF9F915E2D270C"
+    },
+    {
+      "name": "nthook32.dll",
+      "destination": "assets/release",
+      "sha256": "BF65D9D07F87CD23F23B51B96C8BB901FC1990BA096A0A73ED25352094605394"
+    },
+    {
+      "name": "nthook32.dll",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "BF65D9D07F87CD23F23B51B96C8BB901FC1990BA096A0A73ED25352094605394"
+    },
+    {
+      "name": "nthook64.dll",
+      "destination": "assets/release",
+      "sha256": "F3B0CF18839045C1D94027B64B0E15680C85350C9E274498506DA483FC0E221D"
+    },
+    {
+      "name": "nthook64.dll",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "F3B0CF18839045C1D94027B64B0E15680C85350C9E274498506DA483FC0E221D"
+    },
+    {
+      "name": "ntmon.exe",
+      "destination": "assets/release",
+      "sha256": "4A0BEACEE9A4141848D5FDA719B51DD7DA82E141A51F1F47B7AD3E1337DE0E82"
+    },
+    {
+      "name": "ntmon.exe",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "4A0BEACEE9A4141848D5FDA719B51DD7DA82E141A51F1F47B7AD3E1337DE0E82"
+    },
+    {
+      "name": "ntsrv.exe",
+      "destination": "assets/release",
+      "sha256": "5EE9581E528685596A031D24E0CCC3F01D6B6215E3780C5A6166680F4BCC1650"
+    },
+    {
+      "name": "ntsrv.exe",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "5EE9581E528685596A031D24E0CCC3F01D6B6215E3780C5A6166680F4BCC1650"
+    },
+    {
+      "name": "ntvdm.exe",
+      "destination": "assets/release",
+      "sha256": "392FEAA8D75B5581425297D9C218CCF4DFB780A242A083622C3F20C57D0AD9BD"
+    },
+    {
+      "name": "ntvdm.exe",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "392FEAA8D75B5581425297D9C218CCF4DFB780A242A083622C3F20C57D0AD9BD"
+    },
+    {
+      "name": "ntvwm.exe",
+      "destination": "assets/release",
+      "sha256": "0260F7B4E0F61A28981A0232B3B55C3C02E29B458C0B72FFDC2526ABBE516630"
+    },
+    {
+      "name": "ntvwm.exe",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "0260F7B4E0F61A28981A0232B3B55C3C02E29B458C0B72FFDC2526ABBE516630"
+    },
+    {
+      "name": "run16.exe",
+      "destination": "assets/release",
+      "sha256": "EEA12F6D4A78A39A7407541C57C1A003A14A7D2B1FCF7A3B969352ED818A87A6"
+    },
+    {
+      "name": "run16.exe",
+      "destination": "O:/WINNT/SYSTEM32",
+      "sha256": "EEA12F6D4A78A39A7407541C57C1A003A14A7D2B1FCF7A3B969352ED818A87A6"
+    }
+  ],
+  "pixel_runs": [
+    {
+      "variant": "standard-installed",
+      "matrix": {
+        "case": "std-dosonly0",
+        "dosonly": false,
+        "enhanced": false,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 21,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\repos.hobby\\ntvdm64\\build\\t490-s13\\pixels-final\\standard-installed\\std-dosonly0.observer.txt"
+      },
+      "rectangles": 32,
+      "pixels": 1024,
+      "pixel_sha256": "DD9362E5B21886770880DE869675B54E07581E7883B776560CB9A0CA0052AA2C",
+      "passed": true
+    },
+    {
+      "variant": "standard-mini-vga",
+      "matrix": {
+        "case": "std-dosonly0",
+        "dosonly": false,
+        "enhanced": false,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 21,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\repos.hobby\\ntvdm64\\build\\t490-s13\\pixels-verified\\standard-mini-vga\\std-dosonly0.observer.txt"
+      },
+      "rectangles": 32,
+      "pixels": 1024,
+      "pixel_sha256": "DD9362E5B21886770880DE869675B54E07581E7883B776560CB9A0CA0052AA2C",
+      "passed": true
+    },
+    {
+      "variant": "enhanced-installed",
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\repos.hobby\\ntvdm64\\build\\t490-s13\\pixels-verified\\enhanced-installed\\386-dosonly0.observer.txt"
+      },
+      "rectangles": 32,
+      "pixels": 1024,
+      "pixel_sha256": "DD9362E5B21886770880DE869675B54E07581E7883B776560CB9A0CA0052AA2C",
+      "passed": true
+    }
+  ],
+  "source_inputs": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_prts.c",
+      "sha256": "CA04AF2B60B23E714B411D677A9D83B7AEC8C7D2C1D6EC457995D85220AF8C16"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/ega_writ.c",
+      "sha256": "E1A8B9FB3C325549431516388B47DD3EDFA8B4FCE467621FDF9F1A10AA0699FD"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/vga_prts.c",
+      "sha256": "72B0F2BBA7F6F410147EEDA9A92E952E9E25894E1638B2AF98C49F6DD45EAF2F"
+    },
+    {
+      "path": "test/mvdm-host/cvidc_vector_binding_fixture.c",
+      "sha256": "E27C5F3B0D6B986A7216609A3959D210FB3B8814E0D09A4F05F3AD33F06EAD9B"
+    },
+    {
+      "path": "test/integration/win31_patinvert_probe.asm",
+      "sha256": "105375711F5A168E924155D194ED63B7D4883CCAA47CBB0587ACF1A8288E32B8"
+    },
+    {
+      "path": "test/integration/verify-win31-patinvert.ps1",
+      "sha256": "5B80219FB0106610AEB9E309E2AD499EDD88EDA287CF693CD7D0DD18D9139B35"
+    }
+  ],
+  "guest_modified": false,
+  "full_run": false,
+  "full_reason": "Owner explicitly requested small five steps",
+  "test_harness_attempts": [
+    "First probe used relative pixel path; lifecycle passed but missing output correctly failed acceptance.",
+    "First multi-variant runner reused generated INI output; then an attempted separate owner path was rejected. Fixed by preparing once under the actual owner; retained the passing standard case and ran remaining cases."
+  ],
+  "limits": [
+    "No claim of fresh manual Win95 Setup dialog acceptance. Original Mini-Windows VGA driver was exercised under a controlled Win31 host with exact pixel assertions."
+  ],
+  "cleanup": "Owned qcp installation removed",
+  "governance": "Passed after final CURRENT compaction; build/t490-s13/governance-closure.log"
+}

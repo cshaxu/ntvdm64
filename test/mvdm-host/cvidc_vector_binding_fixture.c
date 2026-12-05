@@ -41,6 +41,8 @@ extern IU32 read_word_ev_glue(IU32);
 extern READ_POINTERS read_pointers, Glue_reads;
 extern void vga_gc_compare(io_addr, half_word);
 extern void vga_gc_dont_care(io_addr, half_word);
+extern void vga_mask_register_changed(BOOL);
+extern void ega_mask_register_changed(BOOL);
 static unsigned char expected[65536];
 static IUH *scratch[] = { &r0,&r1,&r2,&r3,&r4,&r5,&r6,&r7,
     &r8,&r9,&r10,&r11,&r12,&r13,&r14,&r15,&r16,&r17,&r18,&r19,
@@ -83,6 +85,50 @@ static IUH *scratch[] = { &r0,&r1,&r2,&r3,&r4,&r5,&r6,&r7,
           c_ev_read_ptr.d_read==e->d_read && c_ev_read_ptr.str_fwd_read==e->str_fwd_read && \
           c_ev_read_ptr.str_bwd_read==e->str_bwd_read && getVideoread_byte_addr()==(IHP)e->b_read); \
 } while (0)
+
+/* Compare pixels, not a copied selector table: mask changes must take effect
+ * on the next real generated write, in both directions, for both adapters. */
+static int check_mask_transitions(IU8 *planes)
+{
+    void (*changed[])(BOOL) = { vga_mask_register_changed, ega_mask_register_changed };
+    unsigned adapter, mask;
+    IU32 actual, expanded;
+    EGA_CPU.chain=UNCHAINED; EGA_CPU.write_mode=MODE_0;
+    EGA_CPU.saved_mode_chain=0;
+    setVideochain(UNCHAINED); setVideowrmode(MODE_0);
+    setVideodither(0); setVideorotate(0);
+    setVideosr_nmask(0); setVideosr_masked_val(0xffffffffu);
+    setVideodata_and_mask(0xffffffffu); setVideodata_xor_mask(0xffffffffu);
+    for(adapter=0;adapter<2;adapter++) for(mask=0;mask<256;mask++) {
+        /* Set/reset enabled, XOR, initially no bit protection. */
+        EGA_CPU.ega_state.mode_0.lookup=22;
+        setVideowrstate(22);
+        setVideobit_prot_mask(0xffffffffu);
+        setVideolatch_xor_mask(0xffffffffu);
+        setWritePointers();
+        expanded=mask*0x01010101u;
+        setVideobit_prot_mask(expanded); setVideolatch_xor_mask(expanded);
+        changed[adapter](mask!=255);
+        memset(planes,0xff,4); setVideolatches(0xffffffffu);
+        write_byte_ev_glue(0xa0000,255);
+        memcpy(&actual,planes,4); CHECK(actual==~expanded);
+        /* Returning to an unmasked write must also update dispatch. */
+        setVideobit_prot_mask(0xffffffffu); setVideolatch_xor_mask(0xffffffffu);
+        changed[adapter](FALSE);
+        memset(planes,0xff,4); setVideolatches(0xffffffffu);
+        write_byte_ev_glue(0xa0000,255);
+        memcpy(&actual,planes,4); CHECK(actual==0);
+    }
+    /* Rotation is outside the cached mode/state key. Returning to zero must
+     * leave the generic rotation provider and restore the normal selection. */
+    EGA_CPU.saved_state=EGA_CPU.ega_state.mode_0.lookup;
+    EGA_CPU.saved_mode_chain=0;
+    setVideorotate(1); ega_write_routines_update(ROTATION);
+    CHECK_WRITE_TABLE(&gricvid_evid);
+    setVideorotate(0); ega_write_routines_update(ROTATION);
+    CHECK_WRITE_TABLE(&unchained_evid[6]);
+    return 0;
+}
 
 static DWORD WINAPI refresh(void *unused)
 {
@@ -686,6 +732,8 @@ int main(void)
         setVideodata_and_mask(0xffffffffu);
         setVideoplane_enable(15); setVideoplane_enable_mask(0xffffffffu);
         setVideobit_prot_mask(0xffffffffu);
+        __try { CHECK(check_mask_transitions(planes)==0); }
+        __except(report_rule_exception(GetExceptionInformation())) { return 1; }
         __try { CHECK(check_chain2_rules(planes)==0); }
         __except(report_rule_exception(GetExceptionInformation())) { return 1; }
         __try { CHECK(check_chain4_word_reads(planes)==0); }

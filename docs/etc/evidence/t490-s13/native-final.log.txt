@@ -1,0 +1,4 @@
+[1/1] Generating cvidc-vector-binding-fixture.exe
+softpc-fixture-bindings.lib(mvdm_vm_command_entry.obj) : warning LNK4006: _mvdm_vm_command_enter already defined in ccpu_host_fixture_seams.obj; second definition ignored
+cvidc-vector-binding-fixture.exe : warning LNK4088: image being generated due to /FORCE option; image may not run
+PASS original C-VID setup: 38 pairs x 4 values, 81 slots, exact read/write/mark selection, 256 write-state cases, 256 simple byte and 253 unaligned word/dword read/write cases with guards, CHAIN2 physical addresses/GC per-plane compare/CCPU SAS loads and moves and fills/subsequent activation, unknown read/mark selectors, negative control, concurrent scratch preservation

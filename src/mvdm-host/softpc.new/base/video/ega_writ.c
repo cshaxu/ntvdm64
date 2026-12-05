@@ -681,14 +681,14 @@ ega_write_routines_update IFN1(CHANGE_TYPE, reason )
  * as of 22 Jan 1993.
  */
 		case ROTATION:
-			if (getVideorotate() > 0)
-			{
 #ifdef CPU_40_STYLE
 				/* Write pointer change required but probably
 				 * no state change otherwise.
 				 */
 				SetWritePointers();
 #endif
+			if (getVideorotate() > 0)
+			{
 				always_trace3("Possible unsupported data rotate mode %d chain %d rotate by %d",
 				               EGA_CPU.write_mode,
 					       EGA_CPU.chain, getVideorotate());

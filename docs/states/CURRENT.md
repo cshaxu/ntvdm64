@@ -2,7 +2,21 @@
 
 ## Current Work
 
-**No active M/T/S packet.**
+**No active M/T/S packet.** T490 S13 is closed by P1; T490 remains open.
+
+S13 replaces the two stale EGA/VGA CPU40 mask bindings with the existing
+SetWritePointers selector and also repairs rotation restoration to zero.
+Cached full build, 26-hash host dual publication, native C-VID regression,
+and three original-driver Win31 pixel/lifecycle variants passed (96 rectangles,
+3072 pixels, normal exits). No original guest change and no Full rerun under
+this S's owner-requested small-five scope. Package and mirror baseline below.
+Mirror delta +4 non-error points/+8 lines; old ntstubs accounting corrected
+separately by +1/+4 without source modification. Residual inventory retained.
+[Review](../etc/evidence/t490-s13/README.md),
+[receipt](../etc/evidence/t490-s13/result.json).
+The containing commit delivers S13; unrelated Win31 performance work is preserved.
+
+## Previous S Closures
 
 M0 T490 S12 is closed by P1: SETUP.CMD now skips ScanDisk by default (/IS),
 including O:/pwin95/PATCH/SETUP.CMD. Repository and manual-test scripts match;
@@ -12,7 +26,7 @@ This accepts the requested skip behavior, not an internal ScanDisk root cause.
 No host/guest/addon binary change, Full rerun or O:/WINNT tool publication.
 [Review and manual acceptance](../etc/evidence/t490-s12/README.md),
 [receipt](../etc/evidence/t490-s12/result.json). Mirror delta 0 points/0 lines.
-T490 remains open; no next S is admitted.
+T490 remains open; S13 above follows the closed S12.
 
 M0 T490 S11 is closed by P1: removed the mistaken O:/WINNT/packages destination,
 57 identified addon/tool files and DUMPBIN; restored original guest MOUSE.DRV.
@@ -102,25 +116,10 @@ locations share SHA256 AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E1
 [Repair](../etc/evidence/t490-s7/cursor-repair.md) and
 [receipt](../etc/evidence/t490-s7/cursor-result.json). P2 was temporary fallback,
 not final repair; P1's hide/restore approach is superseded. Mirror delta0.
-## S7 P2 Regression Follow-up
+Historical S7 P1/P2 are superseded by the accepted cursor-neutral repair above.
+[Original receipt](../etc/evidence/t490-s7/result.json) and
+[temporary rollback](../etc/evidence/t490-s7/rollback.md) retain their evidence.
 
-P1 cursor optimization superseded after owner reports disappearing cursor.
-All13 added ASM lines reverted to pre-P1 source; rebuilt and published to
-release plus W30/W31/WINDOWS/W31o PATCH directories, hashes matched.
-Tests not run under owner waiver for this historical fallback; superseded by P3 and owner acceptance.
-[Rollback evidence](../etc/evidence/t490-s7/rollback.md). Mirror delta0.
-
-## S7 Closure Record (P1 historical, superseded)
-
-
-Owner-directed NTVDM64 addon cursor hiding/restoration during text capture
-and apply. Source audit and canonical cached addon build/publication passed.
-Only NTVDM64.386 and its addon manifest entry changed;19 other addons unchanged.
-No tests run by explicit owner instruction; no new runtime acceptance claimed.
-No mirror, original guest or thirteen-host-component change. Mirror delta0.
-[Review](../etc/evidence/t490-s7/review.md) and
-[receipt](../etc/evidence/t490-s7/result.json). The containing commit records
-this delivery; unrelated performance plans remain owned by their session.
 ## S6 Closure Record
 
 Owner-directed generic CAB import from the neighboring uncommitted S5 inputs.
@@ -220,17 +219,18 @@ Package7F1E1F63-06B8-47E6-8D48-4183CB4C9917 matches both publication locations.
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Published S9 package:
-14ACCF4E-725B-4FE6-A264-7507452C8BB4. The13 host images and FATADD pair match
-assets/release and O:/WINNT/SYSTEM32. S9 Full35/35 has passing evidence;
-initial failed attempts and retry scopes remain explicit in the receipt.
-The73-member guest archive is unchanged. Setup ZIP is double-published to
-assets/release and O:/WINNT/packages; its executable members match acceptance.
+VCDEX.DLL and VJOY.DLL. Published S13 package:
+EEE7E5B0-D870-4DDD-8227-04EA185A2964. All 13 host images match
+assets/release and O:/WINNT/SYSTEM32. S9 Full35/35 remains historical evidence,
+not a Full acceptance of S13. The 73-member guest archive is unchanged.
+Under S11, addons and setup tools are excluded from O:/WINNT and winnt.zip;
+their release artifacts remain in assets/release and entrypoints under tools.
 
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
-Non-guest mirrors:1417 files,878 byte-identical,1183 identical after evidenced
-#error exclusions,234 different,1747 points/32654 changed lines
-(26376 removed/6278 added). Raw newline, EOF and #line differences count.
+Non-guest mirrors:1417 files,878 byte-identical,1181 identical after evidenced
+#error exclusions,236 different,1752 points/32666 changed lines.
+Raw newline, EOF and #line differences count. S13 measured delta +4 points/+8
+lines; separately corrected stale ntstubs.c accounting by +1 point/+4 lines.
 T490 S1 mirror delta0 total files/+25 points/+61 lines (13 changed mirrors). The
 [main register](../etc/evidence/t485-s1/s22-points.csv) and
 [remaining inventory](../etc/evidence/t485-s1/s22-pending-decisions.csv) retain

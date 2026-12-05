@@ -1,0 +1,63 @@
+{
+  "before": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 902,
+      "nonerror_points": 1321,
+      "nonerror_lines": 6338
+    },
+    "src/non-mvdm": {
+      "files": 344,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 427,
+      "nonerror_lines": 26320
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "after": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 900,
+      "nonerror_points": 1325,
+      "nonerror_lines": 6346
+    },
+    "src/non-mvdm": {
+      "files": 344,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 427,
+      "nonerror_lines": 26320
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "non_guest_delta": {
+    "byte_identical": 0,
+    "lines": 8,
+    "nonerror_different": 2,
+    "nonerror_identical": -2,
+    "files": 0,
+    "points": 4
+  },
+  "previous_ledger_correction": {
+    "points": 1,
+    "path": "src/non-mvdm/windows/core/ntuser/client/ntstubs.c",
+    "lines": 4,
+    "source_modified": false
+  },
+  "exclusion_unresolved": 0
+}
