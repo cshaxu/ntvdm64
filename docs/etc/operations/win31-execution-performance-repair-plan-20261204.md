@@ -61,9 +61,9 @@ Current original-first conditional-candidate decisions: [explicit dispositions a
 | A-04 | 诊断候选已验证局部收益；生产暂缓 | acquire汇编、争用合同和独立包均有证据；Win31改善不一致、Win95结果混合，事件状态准入和镜像审批未完成。候选已停测并清理旧二进制，不能阻塞已验证适配层修复。 |
 | A-05 | 整次应用跳过不实施；独立前端重复校验修复已提交 | Q 未证明，尺寸相同不代表回调恢复等副作用等价；不建缓存。resizeWindow 重复尺寸请求另列条件机会，尚未修改该路径。已提交前端 palette 校验替代一次 decoded-pixel 扫描的独立适配修复；640×480每帧减少306944检查，完整绘制收益仍待验收。 |
 | A-06 | 整体 deadline 改写不实施；消费者特定候选另行准入 | 完成 D-03 消费者合同及 S-06 的不改变既有停启语义审查后，才申请 deadline 相位改动；已拒绝的心跳 H1–H4 不是前置依赖；明确合并、暂停/恢复、溢出及设备时序，不能拿回放当 UI 提速。 |
-| V-01 | 历史 Full 保留；新组成层候选 Full 执行中 | 历史35/35不是当前候选验收。当前独立 Full 的输入/状态见 ems-composition-full-start；生产审批、正式构建及源码差异核算尚未完成。Win31 完整绘制五对有回归方向；Win95 校准复测首对候选三终点不匹配，补充截图成功不能替换失败样本。内容差异及可比性能验收仍开放。 |
+| V-01 | 历史 Full 保留；新组成层候选 Full 35/35 通过 | 历史35/35不是当前候选验收。当前独立候选 Full 35/35、1664.166秒，13组件身份一致，见 ems-composition-full；生产审批、正式构建及源码差异核算尚未完成。Win31 完整绘制五对有回归方向；Win95 校准复测首对候选三终点不匹配，补充截图成功不能替换失败样本。内容差异及可比性能验收仍开放。 |
 
-Current checkpoints: [E1/E2 and exact candidate](../evidence/t491-s1/ems-lifecycle-production-approval.json), [composition-owned failure contract](../evidence/t491-s1/ems-failure-composition-boundary.json), [candidate Full input](../evidence/t491-s1/ems-composition-full-start.json), [Win95 retained failure](../evidence/t491-s1/display-win95-recheck-stopped.json), [supplement limits](../evidence/t491-s1/display-win95-mismatch-supplement.json). These update the table without converting diagnostic validation into production acceptance.
+Current checkpoints: [E1/E2 and exact candidate](../evidence/t491-s1/ems-lifecycle-production-approval.json), [composition-owned failure contract](../evidence/t491-s1/ems-failure-composition-boundary.json), [candidate Full result](../evidence/t491-s1/ems-composition-full.json), [Win95 retained failure](../evidence/t491-s1/display-win95-recheck-stopped.json), [supplement limits](../evidence/t491-s1/display-win95-mismatch-supplement.json). These update the table without converting diagnostic validation into production acceptance.
 
 ## Historical first implementation batches and commit order
 

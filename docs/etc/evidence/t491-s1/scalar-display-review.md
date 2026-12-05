@@ -647,3 +647,7 @@ Latest same-package [Win31 operation/normal-exit evidence](ems-lifecycle-win31-l
 ## Candidate cumulative acceptance and retired diagnostic cleanup
 
 [Full input/start receipt](ems-composition-full-start.json) freezes the composition-owned candidate and comparison cache; running does not mean acceptance or production integration. [Five retired diagnostic packages](retired-display-package-cleanup.json) were removed after path, component-hash, archive and inactive-process checks, reclaiming50909233 bytes. Sources/logs remain; current candidate and A/B inputs are retained.
+
+### Composition candidate Full completed
+
+[Current candidate Full](ems-composition-full.json) completed35 distinct gates with exit0 in1664.166s. All13 runtime component hashes match frozen inputs and the retained package. Gate results include cleanup success; final runtime identity verification passed. [Logs and receipts](ems-composition-full.zip) retain functional outcomes, including the known Win95 normal-exit=False boundary. This is diagnostic-candidate functional acceptance, not formal production integration or end-to-end speedup. E1/E2 approval and V01 comparative full-paint work remain open. No production code or mirror point changed in this checkpoint.
