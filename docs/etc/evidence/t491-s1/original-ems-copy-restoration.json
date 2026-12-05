@@ -1,0 +1,60 @@
+{
+  "method": "LF normalized difflib SequenceMatcher autojunk=False; changed blocks are not semantic approval points",
+  "rows": [
+    {
+      "file": "src\\mvdm-host\\softpc.new\\host\\src\\nt_mem.c",
+      "original_lf_blob": "8bad15a2abd4f78f117612edbcd74676ade63212",
+      "production": {
+        "added": 99,
+        "deleted": 90,
+        "changed_blocks": 41
+      },
+      "candidate_before_copy_restoration": {
+        "added": 101,
+        "deleted": 102,
+        "changed_blocks": 46
+      }
+    },
+    {
+      "file": "src\\mvdm-host\\softpc.new\\host\\src\\nt_emm.c",
+      "original_lf_blob": "0c127c8e074f40e6f1c2842f4078df9354a705a7",
+      "production": {
+        "added": 76,
+        "deleted": 26,
+        "changed_blocks": 12
+      },
+      "candidate_before_copy_restoration": {
+        "added": 85,
+        "deleted": 44,
+        "changed_blocks": 20
+      },
+      "candidate_after_copy_restoration": {
+        "added": 31,
+        "deleted": 36,
+        "changed_blocks": 15
+      }
+    }
+  ],
+  "restored_functions": [
+    "host_copy_con_to_con",
+    "host_copy_con_to_EM",
+    "host_copy_EM_to_con",
+    "host_exchg_con_to_con",
+    "host_exchg_con_to_EM"
+  ],
+  "production_applied": false,
+  "before_total_changed_lines": 291,
+  "prior_candidate_total_changed_lines": 332,
+  "restored_candidate_total_changed_lines": 270,
+  "before_changed_blocks": 53,
+  "restored_candidate_changed_blocks": 61,
+  "runtime": "3 linked lifecycle runs pass; one copy case per run, not full seven-copy-path or guest validation",
+  "switch_ms_unpaired": [
+    7.3211,
+    8.713,
+    7.6745
+  ],
+  "new_persistent_state": 0,
+  "scope": "Five original function bodies exactly restored, three adaptation helpers removed; native provider precondition required",
+  "approval": "No production approval granted; increased/expanded mirror points still require review"
+}
