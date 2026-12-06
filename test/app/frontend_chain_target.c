@@ -116,8 +116,6 @@ static BOOL topology(PCWSTR report, unsigned stage, BOOL continuous)
     char phase[32], kind; unsigned index; unsigned long pid, owner, gen, child, result;
     if (!GetModuleFileNameW(NULL, image, ARRAYSIZE(image))) return FALSE;
     slash = wcsrchr(image, L'\\'); if (!slash) return FALSE;
-    if (!continuous) *slash = 0;
-    slash = wcsrchr(image, L'\\'); if (!slash) return FALSE;
     wcscpy_s(slash+1, ARRAYSIZE(image)-(size_t)(slash+1-image), L"ntcon.exe");
     file = CreateFileW(image, 0, FILE_SHARE_READ | FILE_SHARE_WRITE | FILE_SHARE_DELETE,
         NULL, OPEN_EXISTING, 0, NULL);

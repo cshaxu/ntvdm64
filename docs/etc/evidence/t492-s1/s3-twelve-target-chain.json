@@ -1,0 +1,55 @@
+{
+  "stage": "T492 S3",
+  "replaced": "test/integration/verify-twelve-target-chain.ps1",
+  "sharedPlan": "test/integration/frontend-chain-plan.mjs",
+  "eightTargetControl": {
+    "passed": true,
+    "cases": "DDWWDDWW",
+    "checkpoints": 16,
+    "owner": 35880,
+    "generation": 2,
+    "epoch": "134410715325233166",
+    "naturalFrontendRetirement": true
+  },
+  "firstAttempt": "Stage 4 CUI fixture returned file-not-found when process-local RPC validation looked for peer package images in a nested tests directory.",
+  "resolution": "One test fixture location next to the exact package components. Both chain layouts use the same recipe generator and native topology witness.",
+  "cases": [
+    {
+      "case": "WDW-DWD",
+      "frontends": [
+        [
+          32448,
+          8
+        ],
+        [
+          22096,
+          26
+        ]
+      ],
+      "checkpoints": 12,
+      "naturalRetirement": true,
+      "packageId": "EA42F1F9-B5E9-41A4-864A-5FCDC87FD70A",
+      "ntvdmSha256": "5E33C93D6CEE2CCE95A7E3CBBDC6AC83F0D39AF55DFBE3281073FC468E98FE6F",
+      "finalSnapshot": "EPOCH 134410714815169929"
+    },
+    {
+      "case": "DDW-WWD",
+      "frontends": [
+        [
+          12664,
+          8
+        ],
+        [
+          12016,
+          29
+        ]
+      ],
+      "checkpoints": 12,
+      "naturalRetirement": true,
+      "packageId": "B394A956-6B2B-4B29-9219-E147BCD5DAD0",
+      "ntvdmSha256": "3EB66B1578B57388DF1CF407C0C9F3D2A39F55447E3E0DFA2059DDB182ABD141",
+      "finalSnapshot": "EPOCH 134410714797153097"
+    }
+  ],
+  "scope": "Actual private desktop, 24 ENTER/RETURN events per twelve-target case and 12 live character-session I/O checkpoints per case. Owned cleanup is outside natural frontend retirement."
+}

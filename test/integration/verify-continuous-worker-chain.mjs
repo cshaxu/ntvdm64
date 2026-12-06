@@ -5,6 +5,8 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
+import { prepareFrontendChain } from './frontend-chain-plan.mjs';
+
 const { Observer, BuildRoot, PackageRoot, LogPrefix, LogRoot } = fixtureOptions(
     ['Observer', 'BuildRoot', 'PackageRoot', 'LogPrefix', 'LogRoot']);
 assert(/^[a-z0-9-]+$/.test(LogPrefix), 'Invalid log prefix');
@@ -20,57 +22,26 @@ const copy = (name, leaf) => {
 };
 const files = [copy('frontend-chain-cui.exe', 'CTEST.EXE'), copy('frontend-chain-input.exe', 'CINPUT.EXE')];
 const cases = 'DDWWDDWW';
-const stages = Array.from({ length: cases.length }, (_, i) => i + 1);
 const events = evidence(LogPrefix + '.events.txt');
 const report = evidence(LogPrefix + '.observer.txt');
 const patterns = /^(ENTER|RETURN) (\d+) ([DW]) (\d+) (\d+) (\d+) (\d+) (\d+)$/;
 const snapshotPattern = /^RECORD (\d+) (\d+) (\d+) (\d+) (\d+) (.+)$/;
 const read = name => fs.readFileSync(name, 'utf8');
 const lines = name => read(name).trimEnd().split(/\r?\n/);
-const crlf = values => values.join('\r\n') + '\r\n';
 
 await withPhysicalRuntimeStage(PackageRoot, observer, async (runtime, binary) => {
     saveRuntimeManifest(runtime, evidence('stage-manifest.json'));
-    const launcher = path.join(binary, 'run16.exe');
-    const originalCommand = path.join(binary, 'COMMAND.COM');
-    const probe = path.join(binary, 'CTEST.EXE');
     const brokerImage = path.join(binary, 'ntsrv.exe');
     const frontendImage = path.join(binary, 'ntcon.exe');
     const tests = path.join(runtime, 'tests');
-    fs.mkdirSync(tests, { recursive: true });
-    const plan = path.join(tests, 'CHAIN.INI');
-    const batchPath = stage => path.join(tests, 'C' + String(stage).padStart(2, '0') + '.BAT');
-    const expected = [0];
-    const commands = [''];
-    for (const stage of stages.slice().reverse()) {
-        const dos = cases[stage - 1] === 'D';
-        expected[stage] = dos ? 0 : stage === stages.length ? 37 : expected[stage + 1];
-        commands[stage] = dos ? launcher + ' ' + originalCommand + ' /c ' + batchPath(stage) :
-            launcher + ' ' + probe + ' ' + plan + ' ' + stage;
-    }
-    const ini = ['[chain]', 'kinds=' + cases, 'report=' + events];
-    for (const stage of stages) {
-        ini.push('[' + stage + ']', 'command=' + commands[stage]);
-        if (cases[stage - 1] !== 'D') continue;
-        const phase = label => [
-            launcher + ' ' + probe + ' ' + plan + ' ' + stage + ' ' + label,
-            'if errorlevel 1 goto fail', 'echo READY-' + stage + '-' + label, 'pause',
-            'echo ACK-' + stage + '-' + label, 'pause'
-        ];
-        const batch = batchPath(stage);
-        fs.writeFileSync(batch, crlf(['@echo off', 'echo GUEST-STAGE-' + stage + '-ENTER', ...phase('ENTER'),
-            commands[stage + 1], 'if errorlevel ' + (expected[stage + 1] + 1) + ' goto fail',
-            'if not errorlevel ' + expected[stage + 1] + ' goto fail', ...phase('RETURN'),
-            'echo GUEST-STAGE-' + stage + '-RETURN', 'goto end', ':fail', 'echo CHAIN-FAIL-' + stage, ':end']), 'ascii');
-        fs.copyFileSync(batch, evidence(path.basename(batch)));
-    }
-    fs.writeFileSync(plan, '\uFEFF' + crlf(ini), 'utf16le');
-    fs.copyFileSync(plan, evidence('CHAIN.INI'));
+    const { launcher, command, probe, batch, stages, expected } = prepareFrontendChain({
+        kinds: cases, binary, tests, evidence: out, events
+    });
     writeJson(evidence('inputs.json'), [...files, probe, launcher, brokerImage].map(file => ({ file, sha256: hashFile(file) })));
     const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', TEMP: runtime, TMP: runtime };
     delete env.MVDM_OBSERVER_OWN_JOB;
     const launched = await runOwned(observer, [launcher, tests, report, '--observation-timeout-ms', '60000',
-        originalCommand, '/c', batchPath(1)], { env, timeout: 75000, stdout: report + '.stdout', stderr: report + '.stderr' });
+        command, '/c', batch(1)], { env, timeout: 75000, stdout: report + '.stdout', stderr: report + '.stderr' });
     assert.equal(launched.exit, 0, 'Observer failed');
     const result = read(report);
     assert.match(result, /^result=exited\r?$/m);
