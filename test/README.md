@@ -156,6 +156,8 @@ Run `node test/integration/verify-win16-guest-contracts.mjs --case CASE --packag
 
 The DDEML runner takes an explicit `--ddeml-image` and `--expected-ddeml-sha256` for the approved app-local input.
 
+For Win31 PATINVERT, use `node test/integration/verify-win31-patinvert.mjs --package-root PACKAGE --install-source WINDOWS --vga-driver VGA.DRV --observer OBSERVER --output-root build/win31-patinvert`. The Mini-Windows VGA input must match the recorded original SHA256.
+
 For Win31 empty INI and Program Manager DDE checks, use `node test/integration/multitask/verify-win31-profile-witness.mjs --witness profile --package-root PACKAGE --install-source WINDOWS --observer OBSERVER --output-root build/win31-profile`. Use `--witness dde` for the DDE probe. Optional `--case` selects the DOSONLY and Windows mode.
 
 For installed Win95 launch configuration, run `node test/integration/multitask/verify-win95-launch-profiles.mjs --win95-source WINDOWS --build-root build/win95-launch-profiles`. The runner checks the four profiles and no-write controls without starting the guest.

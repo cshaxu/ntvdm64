@@ -1,0 +1,42 @@
+{
+  "removed": [
+    "test/integration/verify-win31-patinvert.ps1"
+  ],
+  "replacement": "test/integration/verify-win31-patinvert.mjs",
+  "cases": [
+    {
+      "variant": "standard-installed",
+      "rectangles": 32,
+      "pixels": 1024,
+      "passed": true,
+      "sha256": "DD9362E5B21886770880DE869675B54E07581E7883B776560CB9A0CA0052AA2C",
+      "flags": 21
+    },
+    {
+      "variant": "standard-mini-vga",
+      "rectangles": 32,
+      "pixels": 1024,
+      "passed": true,
+      "sha256": "DD9362E5B21886770880DE869675B54E07581E7883B776560CB9A0CA0052AA2C",
+      "flags": 21
+    },
+    {
+      "variant": "enhanced-installed",
+      "rectangles": 32,
+      "pixels": 1024,
+      "passed": true,
+      "sha256": "DD9362E5B21886770880DE869675B54E07581E7883B776560CB9A0CA0052AA2C",
+      "flags": 2085
+    }
+  ],
+  "releasePackage": {
+    "Name": "ntvdm.exe",
+    "RelativePath": "system32\\ntvdm.exe",
+    "Sha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+    "Machine": 332,
+    "PackageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+    "InputSha256": "C299A9819D4F7F7E37E82BF14D5FC63976A94D3167914F27BB0101F1CAA8EA37"
+  },
+  "miniVgaSha256": "53312ED013BDA513C74E33659F4EE7D1B4F2B1CF1A06AED672432A8FBC4A820A",
+  "scope": "Isolated guest. Both standard VGA drivers and enhanced stock VGA completed desktop, pixel and exit contracts."
+}
