@@ -1,0 +1,122 @@
+{
+  "sol": {
+    "case": "sol",
+    "rounds": 1,
+    "visible": false,
+    "workerPid": 11932,
+    "guestSha256": "68B196C6FD496BAC0E2F30F162EE0B4B4D6EB5BFEC1AF086C8EA759222211F31",
+    "probeSha256": "AEE7F39707FD2A09E25E4FF16B443D090E5445CCFE683A94B699D8C8E4909985",
+    "probeExit": 0,
+    "launcher": {
+      "pid": 35564,
+      "exit": 0,
+      "started": "2026-12-06T19:41:02.080Z",
+      "finished": "2026-12-06T19:41:04.315Z"
+    },
+    "disposition": "full"
+  },
+  "dialogs": [
+    {
+      "case": "dialog",
+      "mode": "calc-arithmetic",
+      "rounds": 2,
+      "visible": false,
+      "workerPid": 18772,
+      "guestSha256": "09B5E717589598B9DF943A690A78B5F5F0A586468CF08BEB8CED58623C49BCC7",
+      "probeSha256": "74F45C9750E3075EE480029D9592F47C01683F4685681201C4A4E8F2AA0CA74D",
+      "probeExit": 0,
+      "launcher": {
+        "pid": 7320,
+        "exit": 0,
+        "started": "2026-12-06T19:41:17.767Z",
+        "finished": "2026-12-06T19:41:19.876Z"
+      },
+      "disposition": "full"
+    },
+    {
+      "case": "dialog",
+      "mode": "calc",
+      "rounds": 1,
+      "visible": false,
+      "workerPid": 19916,
+      "guestSha256": "09B5E717589598B9DF943A690A78B5F5F0A586468CF08BEB8CED58623C49BCC7",
+      "probeSha256": "74F45C9750E3075EE480029D9592F47C01683F4685681201C4A4E8F2AA0CA74D",
+      "probeExit": 0,
+      "launcher": {
+        "pid": 6904,
+        "exit": 0,
+        "started": "2026-12-06T19:41:44.850Z",
+        "finished": "2026-12-06T19:41:46.114Z"
+      },
+      "disposition": "full"
+    },
+    {
+      "case": "dialog",
+      "mode": "notepad",
+      "rounds": 1,
+      "visible": false,
+      "workerPid": 11508,
+      "guestSha256": "250A4A99FA40E775121D3E5B30F2A9EC7F2BE48748EFB2937A1D16E5E79E8DE3",
+      "probeSha256": "74F45C9750E3075EE480029D9592F47C01683F4685681201C4A4E8F2AA0CA74D",
+      "probeExit": 0,
+      "launcher": {
+        "pid": 12856,
+        "exit": 0,
+        "started": "2026-12-06T19:42:10.629Z",
+        "finished": "2026-12-06T19:42:12.370Z"
+      },
+      "disposition": "full"
+    },
+    {
+      "case": "dialog",
+      "mode": "progman",
+      "rounds": 1,
+      "visible": false,
+      "workerPid": 7512,
+      "guestSha256": "81AB580D6FB9A22D727A58C77125DEB4825186C6656F7368375AD429463D67E4",
+      "probeSha256": "74F45C9750E3075EE480029D9592F47C01683F4685681201C4A4E8F2AA0CA74D",
+      "probeExit": 0,
+      "launcher": {
+        "pid": 35704,
+        "exit": 0,
+        "started": "2026-12-06T19:42:41.491Z",
+        "finished": "2026-12-06T19:42:43.453Z"
+      },
+      "disposition": "full"
+    },
+    {
+      "case": "dialog",
+      "mode": "winmine",
+      "rounds": 1,
+      "visible": false,
+      "workerPid": 21064,
+      "guestSha256": "633C1328922B4092351E0019B1BA1C6D56C0F0FEA83824CC8B7E2E731B15E80B",
+      "probeSha256": "74F45C9750E3075EE480029D9592F47C01683F4685681201C4A4E8F2AA0CA74D",
+      "probeExit": 0,
+      "launcher": {
+        "pid": 2452,
+        "exit": 0,
+        "started": "2026-12-06T19:43:11.913Z",
+        "finished": "2026-12-06T19:43:13.943Z"
+      },
+      "disposition": "full"
+    },
+    {
+      "case": "dialog",
+      "mode": "write",
+      "rounds": 1,
+      "visible": false,
+      "workerPid": 13000,
+      "guestSha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A",
+      "probeSha256": "74F45C9750E3075EE480029D9592F47C01683F4685681201C4A4E8F2AA0CA74D",
+      "probeExit": 0,
+      "launcher": {
+        "pid": 11924,
+        "exit": 0,
+        "started": "2026-12-06T19:43:41.421Z",
+        "finished": "2026-12-06T19:43:43.966Z"
+      },
+      "disposition": "full"
+    }
+  ]
+}

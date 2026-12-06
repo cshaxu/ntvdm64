@@ -120,8 +120,11 @@ int main(int argc, char **argv)
 {
     HANDLE process; HDESK desktop; DWORD_PTR reply; ULONGLONG until, start, visible;
     unsigned round, rounds = 1;
-    if (argc != 4 && argc != 5) return 2;
-    if (argc == 5) {
+    BOOL private_desktop;
+    if (argc < 4 || argc > 6 || (argc == 6 && strcmp(argv[5], "-") &&
+            strncmp(argv[5], "NTVDMConsoleTest-", 17))) return 2;
+    private_desktop = argc == 6 && strcmp(argv[5], "-");
+    if (argc >= 5) {
         char *end;
         rounds = strtoul(argv[4], &end, 10);
         if (*end || rounds < 1 || rounds > 32) return 2;
@@ -138,8 +141,9 @@ int main(int argc, char **argv)
     else if (!strcmp(argv[2], "write")) { needle = L"Find"; main_title_filter = L"Write"; }
     else return 2;
     process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, owner_pid);
-    desktop = GetThreadDesktop(GetCurrentThreadId());
-    if (!process || !desktop) return 3;
+    desktop = private_desktop ? OpenDesktopA(argv[5], 0, FALSE,
+        DESKTOP_READOBJECTS | DESKTOP_WRITEOBJECTS | DESKTOP_ENUMERATE) : GetThreadDesktop(GetCurrentThreadId());
+    if (!process || !desktop || (private_desktop && !SetThreadDesktop(desktop))) return 3;
     until = GetTickCount64()+60000;
     do { EnumDesktopWindows(desktop, find_main, 0); if (main_window || startup_error) break; Sleep(25); }
     while (GetTickCount64()<until && WaitForSingleObject(process,0)==WAIT_TIMEOUT);
