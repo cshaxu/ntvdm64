@@ -216,22 +216,11 @@ try {
   }
   [IO.File]::WriteAllText("$c/WINDOWS/SYSTEM.INI",$sys,[Text.Encoding]::GetEncoding(1252))
  }
- foreach($disabled in $DisabledVxd){
-  if($disabled -notmatch '^[a-zA-Z0-9_]{1,8}\.386$'){throw 'Disabled VxD needs an 8.3 name'}
-  $sys=[IO.File]::ReadAllText("$c/WINDOWS/SYSTEM.INI",[Text.Encoding]::GetEncoding(1252))
-  $pattern='(?im)^device\s*=\s*(?:[^\r\n]*[\\/])?'+[regex]::Escape($disabled)+'\s*\r?\n'
-  $matches=[regex]::Matches($sys,$pattern)
-  if($matches.Count -ne 1){throw 'Disabled VxD control requires exactly one existing entry'}
-  if($PackageProfile){
-   # WIN.CMD regenerates SYSTEM.INI; disable the same entry in its owned copy.
-   $launcher=[IO.File]::ReadAllText("$patch/WIN.CMD",[Text.Encoding]::ASCII)
-   $setting='(?i)\bon='+[regex]::Escape($disabled)+'(?=[;"])'
-   if([regex]::Matches($launcher,$setting).Count -ne 1){throw 'Disabled VxD requires exactly one launcher setting'}
-   [IO.File]::WriteAllText("$patch/WIN.CMD",([regex]::Replace($launcher,$setting,('off='+$disabled))),[Text.Encoding]::ASCII)
-  }
-  [IO.File]::WriteAllText("$c/WINDOWS/SYSTEM.INI",([regex]::Replace($sys,$pattern,'')),[Text.Encoding]::GetEncoding(1252))
+ if($DisabledVxd.Count){
+  & node "$PSScriptRoot/disable-setup-vxds.mjs" $patch $out ([int][bool]$PackageProfile) @DisabledVxd
+  if($LASTEXITCODE){throw 'Disabled VxD preparation failed'}
+  $DisabledVxd|ConvertTo-Json|Set-Content "$out/disabled-vxd.json"
  }
- if($DisabledVxd.Count){$DisabledVxd|ConvertTo-Json|Set-Content "$out/disabled-vxd.json"}
  if($EarlyCompat){
   if(!$PackageProfile){throw 'Early COMPAT requires package profile'}
   $wc=[IO.File]::ReadAllText("$patch/WIN.CMD",[Text.Encoding]::ASCII)

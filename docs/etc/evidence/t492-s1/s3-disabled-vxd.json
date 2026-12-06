@@ -1,0 +1,43 @@
+{
+  "stage": "T492 S3",
+  "replacement": "test/integration/private-drives/verify-disabled-vxd.mjs",
+  "shared": "test/integration/private-drives/disable-setup-vxds.mjs",
+  "provider": "released INI.EXE enumeration and occurrence deletion; actual Win95 WIN.CMD regeneration",
+  "legacyCaller": "run-setup-stage2.ps1 calls the same helper until its own migration",
+  "scope": "Test-owned configuration copies; no guest execution",
+  "passed": true,
+  "results": [
+    {
+      "name": "direct",
+      "passed": true
+    },
+    {
+      "name": "profile",
+      "passed": true
+    },
+    {
+      "name": "multiple",
+      "passed": true
+    },
+    {
+      "name": "missing-setting",
+      "passed": true,
+      "expectedRefusal": "Disabled VxD requires exactly one launcher setting"
+    },
+    {
+      "name": "duplicate-setting",
+      "passed": true,
+      "expectedRefusal": "Disabled VxD requires exactly one launcher setting"
+    },
+    {
+      "name": "invalid-name",
+      "passed": true,
+      "expectedRefusal": "Disabled VxD needs an 8.3 name"
+    },
+    {
+      "name": "duplicate-device",
+      "passed": true,
+      "expectedRefusal": "Disabled VxD control requires exactly one existing entry"
+    }
+  ]
+}
