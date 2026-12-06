@@ -1,0 +1,31 @@
+{
+  "removed": [
+    "test/build/Test-PackageIdentityTool.ps1"
+  ],
+  "remaining": 375,
+  "passed": true,
+  "malformedManifests": [
+    "duplicate",
+    "unknown",
+    "path",
+    "hash",
+    "uuid",
+    "mixed",
+    "trailing",
+    "truncated",
+    "duplicateImage",
+    "missing",
+    "embeddedNull",
+    "oversized"
+  ],
+  "originalLayoutCases": [
+    "structured",
+    "flat",
+    "selected",
+    "hidden",
+    "empty",
+    "unicode"
+  ],
+  "liveStageRefused": true,
+  "scope": "Package identity and physical staging focused suite; no Full run."
+}

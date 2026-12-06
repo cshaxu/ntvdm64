@@ -69,3 +69,62 @@ export function assertNoConflictingPackageBroker(observer, broker) {
             'Existing live broker ' + pid + ' ' + image + '; no test ownership');
     }
 }
+
+export function invokeRuntimeCmd(script, args, timeout = 120000) {
+    const result = spawnSync(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, script), args)], {
+        cwd: repo, windowsHide: true, windowsVerbatimArguments: true, encoding: 'utf8', timeout
+    });
+    if (result.error) throw result.error;
+    return result;
+}
+
+const runtimeStageMarker = '.ntvdm64-test-stage.json';
+
+export function stagePhysicalRuntime(packageRoot, {
+    runtimeImages, topLevelNames, freshPackageIdentity, testFiles, testSubdirectory,
+    testInBinary, nativePeers, bindTestIdentity, replaceTestFiles
+} = {}) {
+    const source = fs.realpathSync(packageRoot);
+    assert(!runtimeImages || runtimeImages.length, 'At least one runtime image is required');
+    const args = ['-PackageRoot', source];
+    for (const [option, items] of [
+        ['RuntimeImage', runtimeImages], ['Include', topLevelNames], ['TestFile', testFiles], ['NativePeer', nativePeers]
+    ]) {
+        for (const item of items ?? []) args.push('-' + option, item);
+    }
+    if (testSubdirectory) args.push('-TestSubdirectory', testSubdirectory);
+    if (testInBinary) args.push('-TestInBinary');
+    if (freshPackageIdentity) args.push('-FreshPackageIdentity');
+    if (bindTestIdentity) args.push('-BindTestIdentity');
+    if (replaceTestFiles) args.push('-ReplaceTestFiles');
+    const result = invokeRuntimeCmd('build/.ninja/build-tools/stage-runtime.cmd', args);
+    const root = result.stdout.trim();
+    assert(result.status === 0 && root, 'CMD physical staging failed: ' + result.stderr.trim());
+    assert.match(root, /^O:\\tmp\\n[0-9a-f]{3}$/i, 'Invalid short runtime stage receipt');
+    return { root, source };
+}
+
+export function removePhysicalRuntimeStage(stage, observer) {
+    const { root, source } = stage;
+    assert.match(root, /^O:\\tmp\\n[0-9a-f]{3}$/i, 'Refuse to remove a non-stage path');
+    assert(fs.realpathSync(root).toLowerCase() === root.toLowerCase(), 'Linked runtime stage');
+    const marker = JSON.parse(fs.readFileSync(path.join(root, runtimeStageMarker), 'utf8'));
+    assert(marker.schema === 1 && marker.source === source && Array.isArray(marker.binaries) && marker.binaries.length,
+        'Runtime stage owner mismatch');
+    const binary = packageBinaryRoot(root);
+    for (const row of marker.binaries) {
+        assert(['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe'].includes(row.name.toLowerCase()),
+            'Unexpected runtime stage binary');
+        const file = path.join(binary, row.name);
+        assert.equal(hashFile(file), row.sha256.toUpperCase(), 'Test stage binary identity changed');
+    }
+    const active = spawnSync(observer, ['--package-users', root], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
+    if (active.error) throw active.error;
+    assert.equal(active.status, 0, 'Runtime stage process observation failed');
+    assert.equal(active.stdout.trim(), '', 'Test stage still has running processes');
+    for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
+        assert(!entry.isSymbolicLink() && !['.git', '.hg', '.svn'].includes(entry.name.toLowerCase()),
+            'Runtime stage contains a linked or version-control entry');
+    }
+    fs.rmSync(root, { recursive: true });
+}

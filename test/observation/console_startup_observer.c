@@ -2321,12 +2321,21 @@ static int observe_environment(const char *flags_text, const char *path)
 }
 
 /* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
-static int observe_package_brokers(void)
+static int observe_package_processes(const char *root)
 {
     PROCESSENTRY32W entry;
     HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     DWORD error;
+    WCHAR directory[MAX_PATH];
+    size_t root_length = 0;
     if (list == INVALID_HANDLE_VALUE) return 1;
+    if (root) {
+        if (!MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory))) {
+            CloseHandle(list);
+            return 1;
+        }
+        root_length = wcslen(directory);
+    }
     ZeroMemory(&entry, sizeof(entry));
     entry.dwSize = sizeof(entry);
     if (!Process32FirstW(list, &entry)) {
@@ -2338,19 +2347,20 @@ static int observe_package_brokers(void)
         WCHAR image[32768];
         char utf8[sizeof(image) * 2];
         DWORD size = ARRAYSIZE(image);
-        if (_wcsicmp(entry.szExeFile, L"ntsrv.exe")) continue;
+        if (!root && _wcsicmp(entry.szExeFile, L"ntsrv.exe")) continue;
         process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, entry.th32ProcessID);
         if (!process) {
-            if (GetLastError() != ERROR_INVALID_PARAMETER) printf("%lu\t\n", entry.th32ProcessID);
+            if (!root && GetLastError() != ERROR_INVALID_PARAMETER) printf("%lu\t\n", entry.th32ProcessID);
             continue;
         }
         if (WaitForSingleObject(process, 0) != WAIT_OBJECT_0) {
             utf8[0] = 0;
             if (QueryFullProcessImageNameW(process, 0, image, &size) &&
-                !WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, image, -1, utf8, sizeof(utf8), NULL, NULL)) {
-                utf8[0] = 0;
-            }
-            printf("%lu\t%s\n", entry.th32ProcessID, utf8);
+                (!root || (!_wcsnicmp(image, directory, root_length) && image[root_length] == L'\\'))) {
+                if (!WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, image, -1, utf8, sizeof(utf8), NULL, NULL))
+                    utf8[0] = 0;
+                printf("%lu\t%s\n", entry.th32ProcessID, utf8);
+            } else if (!root) printf("%lu\t\n", entry.th32ProcessID);
         }
         CloseHandle(process);
     } while (Process32NextW(list, &entry));
@@ -2452,7 +2462,9 @@ int main(int argc, char **argv)
     int report_failed = 0;
 
     if (argc == 2 && strcmp(argv[1], "--package-brokers") == 0)
-        return observe_package_brokers();
+        return observe_package_processes(NULL);
+    if (argc == 3 && strcmp(argv[1], "--package-users") == 0)
+        return observe_package_processes(argv[2]);
     if (argc == 4 && strcmp(argv[1], "--environment-check") == 0)
         return observe_environment(argv[2], argv[3]);
     if (argc < 4) return 64;
