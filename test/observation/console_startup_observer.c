@@ -2398,6 +2398,116 @@ static int observe_package_processes(const char *root, BOOL retire)
     return error == ERROR_NO_MORE_FILES && !failure && !ferror(stdout) ? 0 : 1;
 }
 
+/* Retain the actual handles across a test-only loss or close. The host CMD
+ * is admitted only as the direct child of the verified staged worker. */
+static HANDLE open_session_process(DWORD pid, const WCHAR *expected)
+{
+    HANDLE process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION |
+        PROCESS_TERMINATE, FALSE, pid);
+    WCHAR image[MAX_PATH];
+    DWORD length = ARRAYSIZE(image);
+    if (process && (!QueryFullProcessImageNameW(process, 0, image, &length) ||
+            _wcsicmp(image, expected) || WaitForSingleObject(process, 0) != WAIT_TIMEOUT)) {
+        CloseHandle(process);
+        process = NULL;
+    }
+    return process;
+}
+
+static BOOL session_flag(const char *file)
+{
+    DWORD attributes = GetFileAttributesA(file);
+    return attributes != INVALID_FILE_ATTRIBUTES &&
+        !(attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
+}
+
+static BOOL publish_session_flag(const char *file)
+{
+    HANDLE flag = CreateFileA(file, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (flag == INVALID_HANDLE_VALUE) return FALSE;
+    return CloseHandle(flag);
+}
+
+static BOOL is_session_child(DWORD pid, DWORD parent)
+{
+    PROCESSENTRY32W row = {sizeof(row)};
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    BOOL match = FALSE;
+    if (snapshot == INVALID_HANDLE_VALUE) return FALSE;
+    if (Process32FirstW(snapshot, &row)) {
+        do {
+            if (row.th32ProcessID == pid && row.th32ParentProcessID == parent) {
+                match = TRUE;
+                break;
+            }
+        } while (Process32NextW(snapshot, &row));
+    }
+    CloseHandle(snapshot);
+    return match;
+}
+
+static int hold_test_session(const char *root, DWORD worker_pid, DWORD target_pid,
+    DWORD frontend_pid, const char *mode, const char *report)
+{
+    WCHAR directory[MAX_PATH], image[MAX_PATH], system[MAX_PATH];
+    char ready[MAX_PATH], inject[MAX_PATH], injected[MAX_PATH], cleanup[MAX_PATH];
+    HANDLE worker = NULL, target = NULL, frontend = NULL, victim = NULL;
+    DWORD attributes, started;
+    int result = 1;
+    if (!worker_pid || !target_pid ||
+        !MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory)) ||
+        wcslen(directory) != 11 || _wcsnicmp(directory, L"O:\\tmp\\n", 8) ||
+        wcsspn(directory + 8, L"0123456789abcdefABCDEF") != 3 ||
+        swprintf_s(image, ARRAYSIZE(image), L"%ls\\.ntvdm64-test-stage.json", directory) < 0) return 64;
+    attributes = GetFileAttributesW(image);
+    if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) return 64;
+    if (snprintf(ready, sizeof(ready), "%s.ready", report) >= sizeof(ready) ||
+        snprintf(inject, sizeof(inject), "%s.inject", report) >= sizeof(inject) ||
+        snprintf(injected, sizeof(injected), "%s.injected", report) >= sizeof(injected) ||
+        snprintf(cleanup, sizeof(cleanup), "%s.cleanup", report) >= sizeof(cleanup) ||
+        session_flag(ready) || session_flag(inject) || session_flag(injected) || session_flag(cleanup)) return 64;
+    if (swprintf_s(image, ARRAYSIZE(image), L"%ls\\system32\\ntvwm.exe", directory) < 0) return 64;
+    worker = open_session_process(worker_pid, image);
+    if (!worker || !is_session_child(target_pid, worker_pid)) goto done;
+    attributes = GetSystemDirectoryW(system, ARRAYSIZE(system));
+    if (!attributes || attributes >= ARRAYSIZE(system) ||
+        swprintf_s(image, ARRAYSIZE(image), L"%ls\\cmd.exe", system) < 0) goto done;
+    target = open_session_process(target_pid, image);
+    if (!target || !is_session_child(target_pid, worker_pid)) goto done;
+    if (frontend_pid) {
+        if (swprintf_s(image, ARRAYSIZE(image), L"%ls\\system32\\ntcon.exe", directory) < 0) goto done;
+        frontend = open_session_process(frontend_pid, image);
+        if (!frontend) goto done;
+    }
+    if (!strcmp(mode, "worker-loss")) victim = worker;
+    else if (!strcmp(mode, "frontend-loss") && frontend) victim = frontend;
+    else if (strcmp(mode, "frontend-close") || !frontend) goto done;
+    if (!publish_session_flag(ready)) goto done;
+
+    started = GetTickCount();
+    if (victim) {
+        while (!session_flag(inject)) {
+            if (session_flag(cleanup) || GetTickCount() - started >= 15000) goto retire_target;
+            Sleep(20);
+        }
+        if (WaitForSingleObject(victim, 0) != WAIT_TIMEOUT || !TerminateProcess(victim, ERROR_CANCELLED) ||
+                WaitForSingleObject(victim, 5000) != WAIT_OBJECT_0 || !publish_session_flag(injected)) goto retire_target;
+    }
+    while (!session_flag(cleanup)) {
+        if (GetTickCount() - started >= 40000) goto retire_target;
+        Sleep(20);
+    }
+    result = 0;
+retire_target:
+    if (WaitForSingleObject(target, 0) == WAIT_TIMEOUT &&
+            (!TerminateProcess(target, ERROR_CANCELLED) || WaitForSingleObject(target, 5000) != WAIT_OBJECT_0)) result = 1;
+done:
+    if (frontend) CloseHandle(frontend);
+    if (target) CloseHandle(target);
+    if (worker) CloseHandle(worker);
+    return result;
+}
+
 /* Optional test evidence for short-lived native shells. Holding each
  * descendant's handle keeps its PID tied to that process across snapshots. */
 typedef struct command_exit_capture {
@@ -2584,6 +2694,16 @@ int main(int argc, char **argv)
         return observe_package_processes(argv[2], FALSE);
     if (argc == 3 && strcmp(argv[1], "--retire-package-users") == 0)
         return observe_package_processes(argv[2], TRUE);
+    if (argc == 8 && strcmp(argv[1], "--hold-test-session") == 0) {
+        DWORD pid[3];
+        for (unsigned index = 0; index < ARRAYSIZE(pid); ++index) {
+            const char *number = argv[3 + index];
+            if (!number[0] || strspn(number, "0123456789") != strlen(number)) return 64;
+            pid[index] = strtoul(number, NULL, 10);
+            if (pid[index] == ULONG_MAX) return 64;
+        }
+        return hold_test_session(argv[2], pid[0], pid[1], pid[2], argv[6], argv[7]);
+    }
     if (argc == 4 && strcmp(argv[1], "--environment-check") == 0)
         return observe_environment(argv[2], argv[3]);
     if (argc < 4) return 64;

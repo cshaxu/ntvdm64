@@ -7,9 +7,10 @@ import { assertNoConflictingPackageBroker, inspectPhysicalRuntimeStage, packageB
     retirePhysicalRuntimeUsers, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 const { Observer, MonitorRpc, PackageRoot, ProcessPackageRoot = PackageRoot, LogRoot, LogPrefix,
-    TwoSessions = '0', TaskTrace = '0' } = fixtureOptions(
-    ['Observer', 'MonitorRpc', 'PackageRoot', 'LogRoot', 'LogPrefix'], ['ProcessPackageRoot', 'TwoSessions', 'TaskTrace']);
+    TwoSessions = '0', TaskTrace = '0', Mode = 'worker-close' } = fixtureOptions(
+    ['Observer', 'MonitorRpc', 'PackageRoot', 'LogRoot', 'LogPrefix'], ['ProcessPackageRoot', 'TwoSessions', 'TaskTrace', 'Mode']);
 assert(/^[01]$/.test(TwoSessions) && /^[01]$/.test(TaskTrace), 'Switch options require 0 or 1');
+assert(['worker-close', 'worker-loss', 'frontend-loss', 'frontend-close'].includes(Mode), 'Unknown session management mode');
 assert(/^[a-z0-9-]+$/i.test(LogPrefix), 'Invalid log prefix');
 const prefix = buildOwnedPath(path.join(LogRoot, LogPrefix));
 const observer = fs.realpathSync(Observer);
@@ -24,7 +25,6 @@ for (const name of ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvwm.exe']) {
 async function runSessions(root, binary) {
     const monitor = path.join(binary, path.basename(inputMonitor));
     const launcher = path.join(binary, 'run16.exe');
-    const workerImage = path.join(binary, 'ntvwm.exe').toLowerCase();
     const env = { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
         MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
     for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_HOLD_INPUT', 'MVDM_OBSERVER_INPUT_GATE', 'MVDM_OBSERVER_WINDOW_INPUT']) {
@@ -35,6 +35,7 @@ async function runSessions(root, binary) {
     const ownedWorkers = new Set();
     const outputs = [];
     let index = 0;
+    let pinned;
 
     async function rpc(args, suffix) {
         const report = prefix + '-' + suffix + '-' + (++index) + '.txt';
@@ -56,11 +57,12 @@ async function runSessions(root, binary) {
         return child;
     }
 
-    function liveWorkers() {
+    function liveImages(name) {
+        const expected = path.join(binary, name).toLowerCase();
         return runtimePackageUsers(observer, root).split(/\r?\n/).filter(Boolean).map(line => {
             const [pid, image] = line.split('\t');
             return { pid: Number(pid), image };
-        }).filter(row => row.image?.toLowerCase() === workerImage).map(row => row.pid);
+        }).filter(row => row.image?.toLowerCase() === expected).map(row => row.pid);
     }
 
     async function trace(worker, suffix) {
@@ -77,7 +79,7 @@ async function runSessions(root, binary) {
     async function waitPair(child, exclude, tag) {
         const deadline = Date.now() + 12000;
         while (!child.done && Date.now() < deadline) {
-            const active = liveWorkers().filter(pid => pid !== exclude);
+            const active = liveImages('ntvwm.exe').filter(pid => pid !== exclude);
             if (active.length === 1) {
                 const [worker] = active;
                 ownedWorkers.add(worker);
@@ -108,6 +110,35 @@ async function runSessions(root, binary) {
         catch (error) { if (error.code === 'ESRCH') return false; throw error; }
     }
 
+    async function waitPin(phase) {
+        const deadline = Date.now() + 7000;
+        while (!fs.existsSync(pinned.report + '.' + phase)) {
+            assert(!pinned.done && Date.now() < deadline, 'Session process holder did not reach ' + phase);
+            await delay(35);
+        }
+    }
+
+    async function pinSession(pair, frontend) {
+        const report = prefix + '-held';
+        pinned = { report, done: false };
+        pinned.finish = runOwned(observer, ['--hold-test-session', root, String(pair.worker), String(pair.target),
+            String(frontend), Mode, report], {
+            cwd: root, env, stdout: report + '.stdout', stderr: report + '.stderr', timeout: 50000
+        }).then(result => ({ result }), error => ({ error })).finally(() => { pinned.done = true; });
+        await waitPin('ready');
+    }
+
+    async function act(pair, frontend) {
+        if (Mode === 'worker-close') return close(pair.worker);
+        if (Mode === 'frontend-close') {
+            const result = await rpc(['--close-node', '1', String(frontend)], 'close-frontend');
+            assert.equal(result.exit, 0, 'Management RPC rejected the frontend close request');
+        } else {
+            fs.writeFileSync(pinned.report + '.inject', '', { flag: 'wx' });
+            await waitPin('injected');
+        }
+    }
+
     async function completed(child) {
         const outcome = await child.finish;
         if (outcome.error) throw outcome.error;
@@ -123,6 +154,13 @@ async function runSessions(root, binary) {
         const first = start('');
         const pair = await waitPair(first, undefined, 'first');
         if (TaskTrace === '1') await checkTrace(pair, 'first');
+        let frontend = 0;
+        if (Mode.startsWith('frontend-')) {
+            const owners = liveImages('ntcon.exe');
+            assert.equal(owners.length, 1, 'Expected one owned frontend before isolation launch');
+            [frontend] = owners;
+        }
+        if (Mode !== 'worker-close') await pinSession(pair, frontend);
         let second, other;
         if (TwoSessions === '1') {
             second = start('-other', true);
@@ -133,17 +171,23 @@ async function runSessions(root, binary) {
                 await checkTrace(pair, 'first-isolated');
             }
         }
-        await close(pair.worker);
+        await act(pair, frontend);
         const firstResult = await completed(first);
         assert(firstResult.code !== 0, 'Explicit close unexpectedly reported success');
-        const deadline = Date.now() + 5000;
-        while (live(pair.worker) || live(pair.target)) {
-            assert(Date.now() < deadline, 'Acknowledged worker or CMD close did not retire the process');
-            await delay(50);
+        if (Mode === 'worker-loss') {
+            assert.equal(firstResult.code, 1067, 'Lost worker must return 1067');
+            assert(!live(pair.worker) && live(pair.target), 'Lost worker must leave its attached CMD alive');
+        } else {
+            const deadline = Date.now() + 5000;
+            while (live(pair.worker) || live(pair.target) || (frontend && live(frontend))) {
+                assert(Date.now() < deadline, 'Acknowledged close did not retire the selected processes');
+                await delay(50);
+            }
         }
-        outputs.push({ ...pair, exit: firstResult.code });
+        outputs.push({ ...pair, exit: firstResult.code, mode: Mode, frontend,
+            targetSurvived: Mode === 'worker-loss' });
         if (second) {
-            assert(!second.done && liveWorkers().includes(other.worker) && live(other.target), 'Closing first session ended the second');
+            assert(!second.done && liveImages('ntvwm.exe').includes(other.worker) && live(other.target), 'Closing first session ended the second');
             fs.writeFileSync(second.report + '.release', '', { flag: 'wx' });
             const result = await completed(second);
             assert.equal(result.code, 23, 'Independent CMD lost its exit status');
@@ -153,15 +197,27 @@ async function runSessions(root, binary) {
             outputs.push({ ...other, exit: result.code });
         }
         writeJson(prefix + '-sessions.json', outputs);
-        console.log('PASS selected worker close' + (second ? ', independent CMD input and exit 23' : ''));
+        console.log('PASS session management ' + Mode + (second ? ', independent CMD input and exit 23' : ''));
     } finally {
         // Only management-authorized workers from this physical stage are
         // closed. A successful observer exit is never manufactured here.
-        for (const worker of liveWorkers().filter(pid => ownedWorkers.has(pid))) {
-            try { await close(worker); } catch (error) { console.error(error.message); }
+        try {
+            for (const worker of liveImages('ntvwm.exe').filter(pid => ownedWorkers.has(pid))) {
+                try { await close(worker); } catch (error) { console.error(error.message); }
+            }
+        } finally {
+            controller.abort();
+            try {
+                if (pinned && !pinned.done) fs.writeFileSync(pinned.report + '.cleanup', '', { flag: 'wx' });
+            } finally {
+                await Promise.all(sessions.map(child => child.finish));
+                if (pinned) {
+                    const outcome = await pinned.finish;
+                    if (outcome.error) throw outcome.error;
+                    assert.equal(outcome.result.exit, 0, 'Held session processes did not clean up');
+                }
+            }
         }
-        controller.abort();
-        await Promise.all(sessions.map(child => child.finish));
     }
 }
 

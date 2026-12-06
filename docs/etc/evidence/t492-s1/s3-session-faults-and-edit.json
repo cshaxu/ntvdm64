@@ -1,0 +1,150 @@
+{
+  "remainingPowerShell": 108,
+  "remainingPython": 79,
+  "cases": [
+    {
+      "mode": "worker-close",
+      "twoSessions": false,
+      "sessions": [
+        {
+          "worker": 24908,
+          "target": 12748,
+          "exit": 1067,
+          "mode": "worker-close",
+          "frontend": 0,
+          "targetSurvived": false
+        }
+      ]
+    },
+    {
+      "mode": "worker-close",
+      "twoSessions": true,
+      "sessions": [
+        {
+          "worker": 30408,
+          "target": 18588,
+          "exit": 1067,
+          "mode": "worker-close",
+          "frontend": 0,
+          "targetSurvived": false
+        },
+        {
+          "worker": 8556,
+          "target": 36000,
+          "exit": 23
+        }
+      ]
+    },
+    {
+      "mode": "worker-loss",
+      "twoSessions": false,
+      "sessions": [
+        {
+          "worker": 27360,
+          "target": 18164,
+          "exit": 1067,
+          "mode": "worker-loss",
+          "frontend": 0,
+          "targetSurvived": true
+        }
+      ]
+    },
+    {
+      "mode": "worker-loss",
+      "twoSessions": true,
+      "sessions": [
+        {
+          "worker": 17172,
+          "target": 9336,
+          "exit": 1067,
+          "mode": "worker-loss",
+          "frontend": 0,
+          "targetSurvived": true
+        },
+        {
+          "worker": 12076,
+          "target": 34216,
+          "exit": 23
+        }
+      ]
+    },
+    {
+      "mode": "frontend-loss",
+      "twoSessions": false,
+      "sessions": [
+        {
+          "worker": 14260,
+          "target": 24316,
+          "exit": 1067,
+          "mode": "frontend-loss",
+          "frontend": 14820,
+          "targetSurvived": false
+        }
+      ]
+    },
+    {
+      "mode": "frontend-loss",
+      "twoSessions": true,
+      "sessions": [
+        {
+          "worker": 14352,
+          "target": 13344,
+          "exit": 1067,
+          "mode": "frontend-loss",
+          "frontend": 36264,
+          "targetSurvived": false
+        },
+        {
+          "worker": 3056,
+          "target": 22788,
+          "exit": 23
+        }
+      ]
+    },
+    {
+      "mode": "frontend-close",
+      "twoSessions": false,
+      "sessions": [
+        {
+          "worker": 22560,
+          "target": 12072,
+          "exit": 1067,
+          "mode": "frontend-close",
+          "frontend": 15348,
+          "targetSurvived": false
+        }
+      ]
+    },
+    {
+      "mode": "frontend-close",
+      "twoSessions": true,
+      "sessions": [
+        {
+          "worker": 33692,
+          "target": 9164,
+          "exit": 1067,
+          "mode": "frontend-close",
+          "frontend": 3948,
+          "targetSurvived": false
+        },
+        {
+          "worker": 26936,
+          "target": 10120,
+          "exit": 23
+        }
+      ]
+    }
+  ],
+  "modernEdit": {
+    "markers": [
+      "NATIVE-MOUSE-RECORD ignored by VT Edit",
+      "New File",
+      "EDIT-VT-MOUSE exit=0"
+    ]
+  },
+  "scope": "Targeted private-desktop session-management and real modern EDIT fixtures. A standalone observer build was used because the cached test image was in use. No Full invocation or product publication.",
+  "removed": [
+    "test/integration/verify-ntvwm-management.ps1",
+    "test/observation/verify-ntvwm-modern-edit-mouse.ps1"
+  ]
+}
