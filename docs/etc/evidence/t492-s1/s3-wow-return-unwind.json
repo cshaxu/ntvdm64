@@ -1,0 +1,31 @@
+{
+  "remaining": 189,
+  "removed": "test/observation/verify-wow-projection-return-unwind.ps1",
+  "runner": "test/observation/verify-native-contracts.mjs",
+  "suite": "wow-return-unwind",
+  "cases": [
+    {
+      "name": "ClassCopy",
+      "exit": 0,
+      "stdout": "CLASS_COPY_BODY_UNWIND errors=0 normal=1 bool_failure=1 exception=1 allocation_fallback=1 menu=1 cold=1",
+      "image": "6CDFB342B97FE61B8B088664B85F5F3E6AB5D8046CE6D058F9F4935A3011606D"
+    },
+    {
+      "name": "NativeWaitPublication",
+      "exit": 0,
+      "stdout": "NATIVE_WAIT_PUBLICATION_BODY errors=0 no_debt=1 native_continuation=1 discharged_once=1 ordinary_return=1 failure_retained=1 exception_retained=1 last_error=1",
+      "image": "A988F476E1B31FC7F66DC986DA78ED2D5E07CE513175AEF089991EAD463FA06D"
+    }
+  ],
+  "inputs": {
+    "test/observation/verify-native-contracts.mjs": "5D4F7D2630AF2C76CF0495437373CEEAC0694EFC648C6E59DB7F91D7DED64AF1",
+    "src/compat/mvdm_softpc_wow_page_domain.c": "B0C52CC2783F05703273CD042075D71DF04E68FD5AEC5EBA79361A5AF09C9C07",
+    "src/compat/wow_user_task_lifecycle.c": "F013D1C9A7B3939A6EDF34B74373F239F0306E4C1F5945BE53667DFC5275BE3A",
+    "test/observation/wow_class_copy_unwind_fixture.c": "59CB4C2166389954F5AE3BB83915B35F233063EA8EDE543223C11B64A70ABFEB",
+    "test/observation/wow_native_wait_publication_fixture.c": "6EA62066F69F87C4C0DC5644E7E397A7DD836F84EBE114A39E1D4892F297FA4E",
+    "tools/build/fixtures/wow-return-unwind.cmake": "8F7AAFAA2D4DCD13EE961E7777FAA3362BD6750BAAA93A709F439FBAF52FE8D2",
+    "build/.ninja/fixtures-x86/class_copy_body.h": "FDA49CC83989BD087285751EBD6E58647E6DFAA045EB0B934DE027111EA22EFC",
+    "build/.ninja/fixtures-x86/native_wait_publication_body.h": "44BD3A28D19E22F46D2A011708361954BD16577C78E93D6603366D77D59D85AE"
+  },
+  "scope": "Current source bodies compiled into standalone x86 fixtures with lower-service stand-ins."
+}

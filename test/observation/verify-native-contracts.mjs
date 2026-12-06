@@ -354,6 +354,21 @@ const profiles = {
         generatedInputs: ['owned_view_read_body.h'],
         evidence: true, inOutput: true, timeout: 30000
     },
+    'wow-return-unwind': {
+        cases: [
+            { image: 'wow-unwind-class_copy', name: 'ClassCopy', copyAs: 'class-copy.exe',
+                requireX86: true, marker: /CLASS_COPY_BODY_UNWIND errors=0 / },
+            { image: 'wow-unwind-native_wait_publication', name: 'NativeWaitPublication',
+                copyAs: 'native-wait-publication.exe', requireX86: true,
+                marker: /NATIVE_WAIT_PUBLICATION_BODY errors=0 / }
+        ],
+        frozenInputs: ['src/compat/mvdm_softpc_wow_page_domain.c', 'src/compat/wow_user_task_lifecycle.c',
+            observation + 'wow_class_copy_unwind_fixture.c', observation + 'wow_native_wait_publication_fixture.c',
+            'tools/build/fixtures/wow-return-unwind.cmake'],
+        generatedInputs: ['class_copy_body.h', 'native_wait_publication_body.h'],
+        note: 'Exact source-body controls with lower-service stand-ins.',
+        evidence: true, inOutput: true, timeout: 30000
+    },
     'wow-parameter-map': {
         cases: [{ image: 'wow-parameter-map', name: 'body', copyAs: 'unit.exe',
             marker: /PARAMETER_MAP failures=0 scenarios=\d+ reverse=148 buffer=84 forward=72/i }],
