@@ -54,7 +54,7 @@ resume and lock-exclusion checks; no separate historical CPU graph.
 
 `build-fixtures.cmd x86|x64 thread-lifecycle` produces thread alert/join,
 session lifecycle and the shared-binding DLL fixtures. The existing
-`verify-thread-start-boundary.ps1` delegates compilation to this CMD entry;
+`node test/observation/verify-host-object-fixtures.mjs --suite thread-lifecycle --output-root build/thread-lifecycle` delegates compilation to this CMD entry;
 `-Architecture` defaults to x86 and also supports x64.
 
 `build-fixtures.cmd x86 console-contracts` uses the worker's current providers;

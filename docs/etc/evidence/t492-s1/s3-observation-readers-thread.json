@@ -1,0 +1,37 @@
+{
+  "removed": [
+    "test/observation/batch_journal_witness.ps1",
+    "test/observation/test-batch-journal-witness.ps1",
+    "test/observation/Read-KeyboardObservation.ps1",
+    "test/observation/verify-native-acquisition-interval.ps1",
+    "test/observation/verify-thread-start-boundary.ps1"
+  ],
+  "remaining": 315,
+  "replacements": [
+    "test/observation/batch-journal.mjs",
+    "test/observation/batch-journal.test.mjs",
+    "test/observation/read-keyboard-observation.mjs",
+    "test/observation/verify-native-acquisition-interval.mjs",
+    "test/observation/verify-host-object-fixtures.mjs"
+  ],
+  "native": [
+    {
+      "suite": "thread-lifecycle",
+      "architecture": "x86",
+      "nativeRuns": 4
+    },
+    {
+      "suite": "thread-lifecycle",
+      "architecture": "x64",
+      "nativeRuns": 4
+    }
+  ],
+  "readers": {
+    "journalCliRuns": 2,
+    "keyboardRecordKinds": 12,
+    "keyboardRejections": 7
+  },
+  "journalUnitTests": 8,
+  "presentationSourceContract": true,
+  "scope": "Native thread fixtures, synthetic binary records, and exact journal CLI checks. The remaining mixed BAT PS runner and Full were not run."
+}

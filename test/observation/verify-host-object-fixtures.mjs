@@ -36,6 +36,31 @@ Object.assign(profiles, {
         arches: ['x86', 'x64'], cases: [one('blocked-video-tick')], artifacts: ['blocked_video_tick.inc'],
         before: () => [host + 'nt_graph.c', 'test/ntvdm-exe/softpc/blocked_video_tick_test.c']
     },
+    'thread-lifecycle': {
+        arches: ['x86', 'x64'], artifacts: ['thread-module.dll'],
+        cases: [
+            one('thread-start-session-fixture', [
+                'THREAD_MODULE actual_redirector_entry=1 shared_binding=1 same_owner=1',
+                'THREAD_LIFECYCLE uninitialized_rejected=1 repeated_install=1',
+                'THREAD_TERMINAL_UNBIND normal=5 once=1 rejected_exit=c0000420',
+                'THREAD_TERMINAL_INTENT terminal=5 ordinary=1 rejected_reset=1 exception_reset=1',
+                'THREAD_START_ROLLBACK rejected=4 owner_count=1 no_worker_entry=1',
+                'THREAD_CPU_EXIT original_exit_body=1 cpu_before_unbind=1 once=1',
+                'THREAD_SUSPENDED_OWNER pending_binding=0 retained_until_join=1 child_bound=1 retired=1'
+            ], { copy: true, timeout: 45000, args: out => ['--verify', path.join(out, 'thread-module.dll')] }),
+            one('nt-thread-alert-fixture', [], { copy: true }),
+            one('softpc-event-thread-shutdown-fixture', [
+                'EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1'
+            ], { copy: true }),
+            one('physical-mapping-lifetime', [], { copy: true })
+        ],
+        after: ['src/compat/guest_memory_lease.c', 'src/ntvdm-exe/session/session.c', 'src/compat/host_context.c',
+            'src/compat/physical_mapping.c', 'src/compat/mvdm_softpc_event_thread.c',
+            'test/compat/softpc_event_thread_shutdown_fixture.c', 'test/compat/physical_mapping_lifetime_test.c',
+            'src/compat/thread_start.c', 'src/lib-win32/thread/thread.c', 'test/adapter-mvdm-host-out/thread_start_session_fixture.c',
+            host + 'nt_thred.c', 'src/vdmredir-dll/source/mvdm_redirector_dll_entry.c',
+            'test/adapter-mvdm-host-out/thread_start_module_fixture.c']
+    },
     'host-thread-boundaries': {
         worker: true, timeout: 15000, cases: [one('softpc-delay-heartbeat'), one('softpc-ica-lock')]
     },
@@ -132,8 +157,8 @@ const { Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild } = fixtureOptio
 const requested = Suite.split(',');
 assert(Suite === 'all' || Suite === 'redirector-family' || requested.every(name => Object.hasOwn(profiles, name)),
     'Unknown fixture suite: ' + Suite);
-assert(!Architecture || (requested.every(name => ['guest-memory', 'blocked-video-tick'].includes(name)) &&
-    ['x86', 'x64'].includes(Architecture)), 'Architecture applies to guest-memory or blocked-video-tick');
+assert(!Architecture || (requested.every(name => ['guest-memory', 'blocked-video-tick', 'thread-lifecycle'].includes(name)) &&
+    ['x86', 'x64'].includes(Architecture)), 'Architecture applies to guest-memory, blocked-video-tick or thread-lifecycle');
 assert(!WorkerBuild || requested.every(name => profiles[name]?.prebuilt), 'WorkerBuild is for the prebuilt CCPU fixtures');
 const defaultRoot = Suite === 'pm-entry-contract' ? 'build/M0-T422/S2/pm-entry-contract'
     : Suite === 'guest-memory' ? 'build/M0-T430/S6/lease' : undefined;
@@ -197,7 +222,7 @@ async function runSuite(name, root) {
             const stderr = path.join(out, label + '.stderr.txt');
             const args = item.args?.(out) ?? [];
             const result = await runOwned(image, args, { cwd: out, stdout, stderr,
-                timeout: profile.timeout ?? 10000, env: { ...process.env, ...profile.env, ...(item.localTemp ? { TEMP: out, TMP: out } : {}) } });
+                timeout: item.timeout ?? profile.timeout ?? 10000, env: { ...process.env, ...profile.env, ...(item.localTemp ? { TEMP: out, TMP: out } : {}) } });
             assert.equal(result.exit, item.exit ?? 0, name + ' unexpected exit: ' + label);
             const output = fs.readFileSync(stdout, 'utf8');
             const error = fs.readFileSync(stderr, 'utf8');

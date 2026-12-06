@@ -24,7 +24,8 @@ if(!$package.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or
 if(@($Shells|Where-Object {$_ -notin @('COMMAND','CMD32','CMD64')}).Count -or
  @($Modes|Where-Object {$_ -notin @('Console','Window')}).Count){throw 'Unknown shell/display case'}
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-. "$PSScriptRoot/../observation/batch_journal_witness.ps1"
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
+$checker=Join-Path $repo "test/observation/batch-journal.mjs"
 $runtime=$null;$scope=$null
 $saved=@{};foreach($name in @('MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_SHORT_HISTORY','MVDM_OBSERVER_WINDOW_INPUT','MVDM_OBSERVER_MILESTONE_INPUT','MVDM_OBSERVER_POST_EXIT_MS','PATH')){$saved[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
 $results=[Collections.Generic.List[object]]::new()
@@ -58,7 +59,7 @@ $identity=@(foreach($name in 'run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','nt
 })
 $identity|ConvertTo-Json|Set-Content "$log/package.json"
 # Keep independent input identity separate from the product manifest.
-@{RunnerHash=(Get-FileHash $PSCommandPath).Hash;CheckerHash=(Get-FileHash "$PSScriptRoot/../observation/batch_journal_witness.ps1").Hash;
+@{RunnerHash=(Get-FileHash $PSCommandPath).Hash;CheckerHash=(Get-FileHash $checker).Hash;
   Gui32Hash=$(if($Gui32){(Get-FileHash $Gui32).Hash});Gui64Hash=$(if($Gui64){(Get-FileHash $Gui64).Hash});
   PifBuilderHash=$(if($PifBuilder){(Get-FileHash $PifBuilder).Hash})}|ConvertTo-Json|Set-Content "$log/harness.json"
  $minesWindow='(?m)^(?:window=\S+ class=Minesweeper visible=1 text=Minesweeper|window-utf16=\S+ visible=1 class=(626B96F7|00C900A800C000D7) text=\1)\r?$'
@@ -139,7 +140,6 @@ $identity|ConvertTo-Json|Set-Content "$log/package.json"
    if($reportText -notmatch '(?m)^result=exited\r?$'){throw 'Root shell did not complete'}
    $rootExit=if($shell -eq 'COMMAND'){$(if($kind -eq 'Wow'){'00000000'}else{'00000001'})}else{'00000013'}
    if($reportText -notmatch "(?m)^exit=0x$rootExit\r?`$"){throw "Wrong root completion $shell/$mode"}
-   $lines=@(Get-Content (Join-Path $dir 'TRACE.TXT'))
    $expected=@("BEGIN:$case","DOS7:$case","N32:$case|bits=32|arg=two words|hook=1","RC32:$case","CHILD:$case","CHILD64:$case|bits=64|arg=|hook=1","CHILD64RC:$case","CHILDDOS7:$case","CHILD32:$case|bits=32|arg=|hook=1","RETURN64:$case|bits=64|arg=|hook=1","CHILDEND:$case","CALLRETURN:$case","DOSAGAIN:$case","N64:$case|bits=64|arg=|hook=1","RC64:$case","DONE:$case")
    if($kind -eq 'Search'){$expected=@("SEARCHBEGIN:$case","COMFIRST:$case","CWD64:$case|bits=64|arg=|hook=1","LAUNCH64:$case|bits=64|arg=|hook=1","FOUND:$case","BAREBAT:$case","PIF7:$case","PATH32:$case|bits=32|arg=|hook=1","SEARCHMISSING:$case","FINAL:$case|bits=64|arg=|hook=1")}
    if($kind -eq 'Native'){$expected=@("ADVBEGIN:$case","IN32:$case|bits=32|arg=|hook=1","STDIN32:$case","IN64:$case|bits=64|arg=|hook=1","STDIN64:$case","GUIWAIT32:$case|bits=32|arg=|hook=1","GUIWAITED32:$case","GUIWAIT64:$case|bits=64|arg=|hook=1","GUIWAITED64:$case","GUISTART:$case|bits=32|arg=$eventBase|hook=1","RELEASE:$case|bits=64|arg=$eventBase|hook=1","GEND:GUISTART:$case","STARTRETURN:$case","GUIROOT:$case|bits=64|arg=$eventBase2|hook=1","RELEASE2:$case|bits=32|arg=$eventBase2|hook=1","GEND:GUIROOT:$case","GUIROOTRETURN:$case","GUIEXPLICIT:$case|bits=32|arg=|hook=1","GUIEXPLICIT37:$case","MISSINGFAILED:$case","FINAL:$case|bits=64|arg=|hook=1")}
@@ -149,7 +149,10 @@ $identity|ConvertTo-Json|Set-Content "$log/package.json"
     $windows|Set-Content (Join-Path $log "$shell-$mode-Wow-windows.txt")
     if($windows -notmatch $minesWindow){throw 'Actual Mines UI frontier absent after BAT startup'}
    }
-   Assert-BatchJournal $lines $expected
+   $expectedPath=Join-Path $log "$shell-$mode-$kind-expected.json"
+   ConvertTo-Json -InputObject $expected | Set-Content -LiteralPath $expectedPath -Encoding utf8
+   & $runtimeNode $checker $trace $expectedPath
+   if($LASTEXITCODE){throw 'Batch journal differs from expected execution'}
    if($kind -in @('Mixed','Native')){
     $out=Get-Content (Join-Path $dir 'N32.OUT') -Raw;$err=Get-Content (Join-Path $dir 'N32.ERR') -Raw
     $step=if($kind -eq 'Mixed'){'N32'}else{'IN32'}
