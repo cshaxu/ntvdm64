@@ -1,0 +1,49 @@
+{
+  "remaining": 199,
+  "replacements": {
+    "summarize-wow-graph-cost.ps1": "summarize-wow-cost.mjs graph",
+    "summarize-wow-page-cost.ps1": "summarize-wow-cost.mjs page",
+    "summarize-wow-mine-latency.ps1": "summarize-wow-mine-latency.mjs",
+    "summarize-frame-codepage-comparison.ps1": "summarize-frame-codepage-comparison.mjs"
+  },
+  "controls": {
+    "passed": true,
+    "positive": [
+      "graph",
+      "page",
+      "mine latency",
+      "codepage"
+    ],
+    "refused": [
+      "odd sequence",
+      "mis-bracketed counter",
+      "failed page group",
+      "sealed graph",
+      "sealed latency",
+      "changed comparison identity"
+    ],
+    "retainedPartialGraph": true,
+    "syntheticObservationData": true
+  },
+  "output": {
+    "graphRows": 12,
+    "pageRows": 18,
+    "sampledThread": {
+      "id": 8,
+      "cpuUs": 11
+    },
+    "activeSamples": 2,
+    "frameRows": 18
+  },
+  "liveMeasurements": false,
+  "cleanup": [
+    {
+      "Path": "build/t492-performance-readers",
+      "Owner": "T492 S3 performance readers",
+      "Files": 107,
+      "Bytes": 355243,
+      "InventorySha256": "3DAF5FC6734E9ED50EC6E8DAE091C1E5E286086A896EFDD64B73BF37766C233A",
+      "Applied": true
+    }
+  ]
+}
