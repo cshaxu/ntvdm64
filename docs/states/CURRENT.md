@@ -53,6 +53,8 @@ incorrect host-directory assumptions; no original guest is changed.
 
 [Current scalar checkpoint](../etc/evidence/t491-s1/main-scalar-resume.md): four adapter contracts and2640 reads/88 writes pass after aligning the fixture with canonical EMS allocate/free. Five pairs across three address scopes confirm mixed costs; no production candidate or mirror change. Current guest A/B remains open.
 
+[Guest comparison progress](../etc/evidence/t491-s1/main-scalar-guest-progress.md): four Win31 samples pass; third-pair baseline and candidate exit timeout, retained as failures. Later native preflight WAV=0 prevents the exit diagnostic. No candidate admitted; no production changes. Remaining pairs and Win95 are unexecuted.
+
 Continue the existing16-item plan and handoff. A-03 W1/W2 and A-04 remain
 diagnostic-only; heartbeat H1-H4 rejected, spool withdrawn. Recover original
 semantics first, then measure performance. Do not add queues or recovery states.
