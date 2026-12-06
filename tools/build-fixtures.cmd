@@ -283,12 +283,12 @@ if "%TARGET%"=="native-input-contracts" set "SELECTED=1"
 if "%TARGET%"=="native-input-contracts" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="keyboard-contracts" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="console-contracts" set "SELECTED=1"
-if "%TARGET%"=="host-thread-boundaries" set "SELECTED=1"
+for %%T in (host-thread-boundaries ccpu-monitor-boundary ccpu-debug-context) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="ccpu-callback" set "SELECTED=1"
 if "%TARGET%"=="wow-controls" set "SELECTED=1"
 if "%TARGET%"=="wow-controls" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="ccpu-callback" if not "%~1"=="x86" exit /b 2
-if "%TARGET%"=="host-thread-boundaries" if not "%~1"=="x86" exit /b 2
+for %%T in (host-thread-boundaries ccpu-monitor-boundary ccpu-debug-context) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="console-contracts" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="observation-tools" set "SELECTED=1"
 if "%TARGET%"=="oem-tests" set "SELECTED=1"
@@ -383,7 +383,7 @@ if "%TARGET%"=="broker-protocol-fixtures" goto worker
 if "%TARGET%"=="broker-resource-fixtures" goto worker
 if "%TARGET%"=="broker-original-fixtures" goto worker
 if "%TARGET%"=="console-contracts" goto worker
-if "%TARGET%"=="host-thread-boundaries" goto worker
+for %%T in (host-thread-boundaries ccpu-monitor-boundary ccpu-debug-context) do if "%TARGET%"=="%%T" goto worker
 for %%T in (redirector-remote-name redirector-server-enum) do if "%TARGET%"=="%%T" goto worker
 if "%TARGET%"=="softpc-contracts" goto worker
 if "%TARGET%"=="sound-midi" goto worker

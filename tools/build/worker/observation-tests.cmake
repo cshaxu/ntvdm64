@@ -209,3 +209,6 @@ worker_link("wow-callback-abort-ccpu.exe" "/nologo /OPT:REF /force:multiple /out
   INPUTS "obj/tests/wow_abort_ccpu.obj" "obj/tests/wow_abort_tls.obj"
     "obj/ccpu/c_main.obj" "obj/tests/callback/lease.obj" ${abort_inputs})
 worker_group(wow-callback-abort-ccpu "wow-callback-abort-ccpu.exe")
+
+worker_group(ccpu-monitor-boundary "ccpu-monitor-boundary-test.exe")
+worker_group(ccpu-debug-context "debug-register-binding-test.exe" "ccpu-halt-reset-test.exe")

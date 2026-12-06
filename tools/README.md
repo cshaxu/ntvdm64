@@ -49,7 +49,7 @@ tracks that path, switches and all assembly includes; it does not rebuild
 original guest binaries. DOSONLY rejects save and first-before-second modes.
 
 `build-fixtures.cmd x86 host-thread-boundaries` links the current original
-heartbeat/ICA objects. `verify-host-thread-boundaries.ps1` runs their suspend,
+heartbeat/ICA objects. `node test/observation/verify-host-object-fixtures.mjs --suite host-thread-boundaries --output-root build/host-thread` runs their suspend,
 resume and lock-exclusion checks; no separate historical CPU graph.
 
 `build-fixtures.cmd x86|x64 thread-lifecycle` produces thread alert/join,

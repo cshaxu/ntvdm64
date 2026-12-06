@@ -10,6 +10,7 @@ const observed = 'test/observation/';
 const runner = fileURLToPath(import.meta.url);
 const one = (image, markers = [], extra = {}) => ({ image, markers, ...extra });
 const mapOwner = (symbol, owner) => new RegExp('_' + symbol + '\\s+[^\\r\\n]*\\b' + owner.replace('.', '\\.') + '\\s*$', 'm');
+const range = (first, last) => Array.from({ length: last - first + 1 }, (_, index) => first + index);
 const bindings = [
     ['base-resource', 'resources', 'service', 'base_resource', 'BASE_RESOURCE errors=0 duplicates=1 closes=1'],
     ['base-classifier-path', 'classifier-path', 'launcher', 'base_classifier_path', /CLASSIFIER_PATH failures=0 layout=(12|24) cases=3/],
@@ -23,6 +24,21 @@ const profiles = Object.fromEntries(bindings.map(([name, object, role, source, m
     ]
 }]));
 Object.assign(profiles, {
+    'ccpu-monitor-boundary': {
+        worker: true, prebuilt: true,
+        cases: [49, 76, ...range(93, 106), ...range(109, 115), 117, ...range(148, 156), ...range(160, 188)]
+            .map(number => one('ccpu-monitor-boundary-test', [], { name: 'case-' + number, args: () => [String(number)] }))
+    },
+    'ccpu-debug-context': {
+        worker: true, prebuilt: true, cases: [one('debug-register-binding-test'), one('ccpu-halt-reset-test')]
+    },
+    'blocked-video-tick': {
+        arches: ['x86', 'x64'], cases: [one('blocked-video-tick')], artifacts: ['blocked_video_tick.inc'],
+        before: () => [host + 'nt_graph.c', 'test/ntvdm-exe/softpc/blocked_video_tick_test.c']
+    },
+    'host-thread-boundaries': {
+        worker: true, timeout: 15000, cases: [one('softpc-delay-heartbeat'), one('softpc-ica-lock')]
+    },
     'dem-directory-reset': {
         worker: true, cases: [one('dem-directory-reset-test', ['assertions=119 failures=0'], {
             copy: true, args: out => [path.join(out, 'files')], map: [
@@ -111,11 +127,14 @@ Object.assign(profiles, {
     }
 });
 const family = ['redirector-lifecycle', 'command-redirection', 'redirector-capacity', 'redirector-providers'];
-const { Suite, OutputRoot, Architecture, BuildRoot } = fixtureOptions(['Suite'], ['OutputRoot', 'BuildRoot', 'Architecture']);
+const { Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild } = fixtureOptions(['Suite'],
+    ['OutputRoot', 'BuildRoot', 'Architecture', 'WorkerBuild']);
 const requested = Suite.split(',');
 assert(Suite === 'all' || Suite === 'redirector-family' || requested.every(name => Object.hasOwn(profiles, name)),
     'Unknown fixture suite: ' + Suite);
-assert(!Architecture || (Suite === 'guest-memory' && ['x86', 'x64'].includes(Architecture)), 'Architecture applies to guest-memory');
+assert(!Architecture || (requested.every(name => ['guest-memory', 'blocked-video-tick'].includes(name)) &&
+    ['x86', 'x64'].includes(Architecture)), 'Architecture applies to guest-memory or blocked-video-tick');
+assert(!WorkerBuild || requested.every(name => profiles[name]?.prebuilt), 'WorkerBuild is for the prebuilt CCPU fixtures');
 const defaultRoot = Suite === 'pm-entry-contract' ? 'build/M0-T422/S2/pm-entry-contract'
     : Suite === 'guest-memory' ? 'build/M0-T430/S6/lease' : undefined;
 assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), 'Expected a fresh output root');
@@ -139,16 +158,20 @@ async function runSuite(name, root) {
     for (const arch of architectures) {
         const out = architectures.length > 1 ? path.join(root, arch) : root;
         if (out !== root) fs.mkdirSync(out);
-        const cache = profile.worker ? worker : 'build/.ninja/fixtures-' + arch;
+        const cache = profile.prebuilt && WorkerBuild ? fs.realpathSync(WorkerBuild)
+            : profile.worker ? worker : 'build/.ninja/fixtures-' + arch;
         const frozen = hashes((profile.before ?? (() => []))(arch));
-        const logs = { stdout: path.join(out, 'build.log'), stderr: path.join(out, 'build.err') };
-        const build = profile.worker && workerConfigured
-            ? await runOwned(process.env.ComSpec || 'cmd.exe',
-                ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, cache, 'run-ninja-parallel.cmd'), [name])],
-                { ...logs, windowsVerbatimArguments: true, timeout: 300000 })
-            : await buildFixture([arch, name], logs);
-        workerConfigured ||= Boolean(profile.worker);
-        assert.equal(build.exit, 0, 'Build failed: ' + name + '/' + arch);
+        if (!(profile.prebuilt && WorkerBuild)) {
+            const logs = { stdout: path.join(out, 'build.log'), stderr: path.join(out, 'build.err') };
+            const build = profile.worker && workerConfigured
+                ? await runOwned(process.env.ComSpec || 'cmd.exe',
+                    ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, cache, 'run-ninja-parallel.cmd'), [name])],
+                    { ...logs, windowsVerbatimArguments: true, timeout: 300000 })
+                : await buildFixture([arch, name], logs);
+            workerConfigured ||= Boolean(profile.worker);
+            assert.equal(build.exit, 0, 'Build failed: ' + name + '/' + arch);
+        }
+        for (const artifact of profile.artifacts ?? []) fs.copyFileSync(path.resolve(repo, cache, artifact), path.join(out, artifact));
         const inputs = [runner, ...(profile.after ?? [])];
         if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c');
         if (profile.redirector) {
@@ -161,7 +184,7 @@ async function runSuite(name, root) {
         writeJson(path.join(out, 'inputs.json'), [...frozen, ...after]);
         const runs = [];
         for (const item of profile.cases) {
-            const origin = path.join(repo, cache, item.image + '.exe');
+            const origin = path.resolve(repo, cache, item.image + '.exe');
             const image = item.copy ? path.join(out, path.basename(origin)) : origin;
             if (item.copy) fs.copyFileSync(origin, image);
             if (item.map || item.copyMap) {

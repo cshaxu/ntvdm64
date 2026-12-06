@@ -1,0 +1,76 @@
+{
+  "removed": [
+    "test/observation/verify-ccpu-monitor-boundary.ps1",
+    "test/observation/verify-ccpu-debug-context.ps1",
+    "test/observation/verify-blocked-video-tick.ps1",
+    "test/observation/verify-host-thread-boundaries.ps1",
+    "test/observation/Invoke-MeasurementBuild.ps1",
+    "test/observation/measure-window-render.ps1",
+    "test/observation/measure-worker-primitives.ps1"
+  ],
+  "remaining": 320,
+  "replacements": [
+    "test/observation/verify-host-object-fixtures.mjs",
+    "test/observation/measure-native.mjs"
+  ],
+  "boundaries": [
+    {
+      "suite": "blocked-video-tick",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "blocked-video-tick",
+      "architecture": "x64",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "host-thread-boundaries",
+      "architecture": "x86",
+      "nativeRuns": 2
+    },
+    {
+      "suite": "ccpu-monitor-boundary",
+      "architecture": "x86",
+      "nativeRuns": 62
+    },
+    {
+      "suite": "ccpu-debug-context",
+      "architecture": "x86",
+      "nativeRuns": 2
+    }
+  ],
+  "measures": [
+    {
+      "target": "window-render",
+      "architecture": "x86",
+      "sha256": "3F48C736FAE93D4C85E68B6C95021774195DFE8F380BAE48C22FC17B242604A6"
+    },
+    {
+      "target": "worker-primitives",
+      "architecture": "x86",
+      "sha256": "6E6A2335C73EB658C8226C5CB942925B61062CC12B8182448D014BEBEE93EBDD"
+    },
+    {
+      "target": "worker-primitives-high-resolution",
+      "architecture": "x86",
+      "sha256": "C915FE0B7886E9CC94E60B45693E06AB2269A49249A660071981955F05045DB8"
+    },
+    {
+      "target": "window-render",
+      "architecture": "x64",
+      "sha256": "96ACD9849FAFB0B68E2453C7BDBF5ECE164065519B519BF12065A0D7C37B85FA"
+    },
+    {
+      "target": "worker-primitives",
+      "architecture": "x64",
+      "sha256": "C283BD259E85407BAD7FEA645CD8ABFDCC891E684CE44D7CD627964DABF97A48"
+    },
+    {
+      "target": "worker-primitives-high-resolution",
+      "architecture": "x64",
+      "sha256": "3D1DE866C42198D81F3F52F804D764E77FA18A76953CB0E56DB7EC30231EE637"
+    }
+  ],
+  "scope": "Focused native fixtures, CCPU cases rebuilt through the current CMD/CMake graph, and emitted measurements for each architecture. No Full run."
+}
