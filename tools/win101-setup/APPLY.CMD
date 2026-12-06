@@ -22,7 +22,7 @@ for %%F in (SETUP.CMD WIN.CMD) do if not exist "%~dp0%%F" (
   set "RESULT=3"
   goto done
 )
-for %%F in (PIF.EXE HASH.EXE SETVER.EXE MOUSE.DRV) do if not exist "%RELEASE%\%%F" (
+for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE W1LAUNCH.EXE MOUSE.DRV) do if not exist "%RELEASE%\%%F" (
   echo Missing released add-on: %RELEASE%\%%F
   set "RESULT=3"
   goto done
@@ -81,8 +81,8 @@ for %%F in (SETUP.CMD WIN.CMD) do copy /y "%~dp0%%F" "%PATCH%\%%F" >nul || (
   set "RESULT=5"
   goto done
 )
-for %%F in (PIF.EXE HASH.EXE SETVER.EXE) do call :announce_profile "%PATCH%\%%F"
-for %%F in (PIF.EXE HASH.EXE SETVER.EXE) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || (
+for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE W1LAUNCH.EXE) do call :announce_profile "%PATCH%\%%F"
+for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE W1LAUNCH.EXE) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || (
   echo Could not copy released %%F.
   set "RESULT=5"
   goto done

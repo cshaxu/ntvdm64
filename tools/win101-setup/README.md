@@ -7,7 +7,7 @@ the media-root `MOUSE.DRV` to `MOUSE.DRV.BAK` and installs
 `PATCH`.
 
 The media `PATCH` contains `SETUP.CMD`, `WIN.CMD`, `PIF.EXE`, `HASH.EXE`, and
-`SETVER.EXE`. `APPLY.CMD` takes `PIF.EXE`, `HASH.EXE`, `SETVER.EXE`, and `MOUSE.DRV`
+`SETVER.EXE`, `INI.EXE`, and `W1LAUNCH.EXE`. `APPLY.CMD` takes those binaries and `MOUSE.DRV`
 directly from the repository's `assets\release` originals; it does not carry
 duplicate utility binaries or a mouse-driver copy in this tool directory. `SETUP.CMD` creates only transient launch configuration files,
 starts original Setup through plain `run16`, and removes those files before
@@ -24,6 +24,19 @@ SETVER updates its own private version table; the released original stays unchan
 Setup leaves DOSONLY disabled. The installed WIN.CMD prompts for DOSONLY:
 `0` host commands (default), `1` guest DOS. Both retain the dedicated SETVER device. The original interactive Setup and
 installed Windows must be tested on the selected runtime before deployment.
+The installed launch profile adds DOS `SWITCHES=/K` for the conventional BIOS
+keyboard interface. This lets the original COMMAND read a line in a DOS
+task opened by Windows 1.01. DOSONLY still controls host command routing.
+
+Setup installs W1LAUNCH.EXE in the installed PATCH directory and adds an
+EXE association to WIN.INI. With DOSONLY=0, double-click a Win32 x86 PE EXE
+directly in MS-DOS Executive. The adapter starts it through the original
+DOS COMMAND host-launch path. The same EXE can be typed at a DOS prompt.
+Win16 NE files use the original Windows loader and DOS executables use
+the original DOS launch path. DOSONLY=1 retains guest-only execution.
+Setup preserves a pre-existing custom EXE association and reports that
+the adapter could not be configured.
+
 Their temporary directory is under the corresponding `PATCH\TEMP`, rather than
 the host Windows installation. Setup removes its temporary directory only when
 it is empty; the installed launcher creates its own directory as needed.

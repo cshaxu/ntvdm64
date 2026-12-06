@@ -2,53 +2,36 @@
 
 ## Current Work
 
-**Active: M0 T492 S3** — remove PowerShell dependencies. Ordinary Mode.
-The owner authorized continuing through S2–S4. S1 is closed. The requested
-rapid static audit recorded 895 tracked script/build files in directory order:
-19 S2 deletion candidates, 471 S3 entries (437 PowerShell and 34 supporting
-entries), 79 S4 Python entries and 326 retained files, including 74 protected
-originals. No scripts were removed or migrated during S1.
+**Active: M0 T493 S1 — launch host Win32 programs from guest Windows 1.01. Ordinary Mode.**
 
-The [register](../etc/evidence/t492-s1/all-scripts.json), [plan](../etc/evidence/t492-s1/plan.md)
-and [receipt](../etc/evidence/t492-s1/closure.json) state the evidence and
-limits. Unknown manual/dynamic callers must be rechecked before S2-S4 changes;
-retention/migration proposals are conservative and not proof of necessity.
-
-Product and test inputs are unchanged since the T491 baseline. All 26 published
-component hashes match the accepted package and prior Full36 evidence is
-retained; S1 did not rerun build, publication or runtime tests. Other queued
-candidates retain their order.
+The owner authorized independent worktree execution and admitted T493 S1.
+This checkout is `codex/t493-win101-launch`, based on main at `709b7389d`.
+The observed main worktree at `O:/repos.hobby/ntvdm64` retains T492 S3 and its
+local changes. **Parallel Task Reservation: T492 remains active on main.**
+S1 uses independent development and package identities. See the [S1 launch evidence](../etc/evidence/t493-s1-win101-launch.md).
 
 ## Active Packet
 
-| Packet field | Admitted scope |
+| Field | Admitted scope |
 | --- | --- |
-| Candidate Proposal | [Script cleanup](../proposals/proposal-project-powershell-python-cleanup-001.md). |
-| Identifier Mode | M0 T492 S3; Ordinary Mode. |
-| Admission And Approval | Owner-directed execution of the T492 S2–S4 cleanup route. |
-| Objective | Replace required PowerShell workflows using CMD/CMake or JavaScript. |
-| Non-goals | Python conversion belongs to S4. No product ABI, mirror or guest changes. |
-| Reference Baseline | S1 closure and per-file register linked above. |
-| Files And ABI Surface | PowerShell entrypoints, common test helpers, callers, CI and documentation. No ABI change. |
-| Applicable Rules | Execution, coding, architecture and documentation rules. |
-| Verification | Current caller review, relevant focused checks and documentation governance. |
-| Expected Markers | Converted entrypoints, caller updates and parity evidence. |
-| Asset Needs | Existing test tools and stable build cache. |
-| Reporting Requirements | Converted and remaining paths, retained coverage and verification. |
-| Stop Conditions | Unresolved required caller or unique coverage. |
-| Exit Criteria | Required workflows run without PowerShell and delivery checks pass. |
-| Original Owner Request | Execute all planned script cleanup stages. |
-| Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
+| Candidate Proposal | [Guest/host launch routing](../proposals/proposal-win31-bidirectional-launch-routing-001.md), limited here to the owner-directed Win1.01 host-launch implementation. |
+| Identifier Mode | M0 T493 S1, Ordinary Mode, independent worktree. |
+| Admission And Approval | Owner requests a separate worktree, admission of T493 and a Win1.01 launch adapter in S1. |
+| Objective | Double-click the original Win32 EXE in guest MS-DOS Executive or type its name at the guest DOS prompt and execute the exact image through existing host launch services. |
+| Non-goals | Other Windows releases, reverse routing, original guest binary changes, proxy icons and shared system32 deployment. |
+| Reference Baseline | Main 709b7389d and the Queue 1 isolated matrix. Win1.01 double-click reaches the DOS stub. Original DOS SWITCHES=/K restores COMMAND input and both PE witness starts. |
+| Files And ABI Surface | Win1.01 installed profile, independent launch adapter if needed, and focused evidence. Reuse existing DOS and host launch ownership. Direct guest EXEC variant and the adapter boundary require runtime evidence. |
+| Applicable Rules | EXECUTION, CODING, ARCHITECTURE, DOCUMENT and source policy. Existing host execution-location policy remains authoritative. |
+| Verification | Freeze original guest and fixture identities. Observe actual shell EXEC, then test the same unwrapped Win32 EXE through both guest paths, NE in guest, ordinary DOS, failed launches and DOSONLY. |
+| Expected Markers | Separate host-created witnesses for the exact target from the two paths, original NE GUI visible, no host launch under DOSONLY. |
+| Asset Needs | Isolated Win1.01 installation, released host runtime, original COMMAND and independently authored launch witnesses. |
+| Reporting Requirements | Report actual entry points, scope of loader compatibility, runtime evidence, mirror delta and isolated package identity. |
+| Stop Conditions | Reassess with owner if a guest patch, host policy bypass, shared publication or material expansion is required. |
+| Exit Criteria | Reproduce, implement, verify all stated cases and document the coherent isolated delivery. |
+| Original Owner Request | 开设独立工作树，准入 T493 执行，S1 做好 Win101 双击和 DOS 启动外界 Win32 程序的适配驱动。 |
+| Similar-Issue Sweep | Distinguish EXEC from load-only, and PE acceptance from DOS/NE classification and COMMAND input. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 308 of 437 PowerShell entrypoints. 129 remain. The [DEM source contracts](../../test/mvdm-host/dos/verify-dem-source-contracts.mjs) passed against the configured x86 graph. The latest [COMMAND and BASE service checks](../etc/evidence/t492-s1/s3-command-and-base-service.json) cover 11 COMMAND observations and 42 BASE service cases, with the surviving-client and historical trace verification limits recorded separately.
-
-## S1 Closure Record
-
-The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.
-
-## S2 Closure Record
-
-The [retirement plan](../etc/evidence/t492-s1/plan.md) and [delivery receipt](../etc/evidence/t492-s1/s2-result.json) record the 19 removals and retained checks.
+The S1 add-on and setup integration are built and published in this independent worktree. PE32 double-click and DOS typing, original guest NE and DOS execution, and the DOSONLY policy control have isolated evidence. Return to the Win1.01 desktop after host execution still needs interactive verification. The S1 packet stays active.
 
 ## Current Technical Baseline
 

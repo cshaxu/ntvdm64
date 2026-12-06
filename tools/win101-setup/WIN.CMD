@@ -16,12 +16,13 @@ set "RESULT=5"
 >>"%WORK%\CONFIG.NT" echo dos=high, umb
 >>"%WORK%\CONFIG.NT" echo device=%%SystemRoot%%\system32\himem.sys
 >>"%WORK%\CONFIG.NT" echo files=128
+>>"%WORK%\CONFIG.NT" echo SWITCHES=/K
 >>"%WORK%\CONFIG.NT" echo device=%PATCH%SETVER.EXE
 if "%DOSMODE%"=="1" >>"%WORK%\CONFIG.NT" echo dosonly
 >"%WORK%\AUTOEXEC.NT" echo @echo off
 >>"%WORK%\AUTOEXEC.NT" echo SET TEMP=%PATCH%TEMP
 >>"%WORK%\AUTOEXEC.NT" echo SET TMP=%PATCH%TEMP
->>"%WORK%\AUTOEXEC.NT" echo SET PATH=%ROOT%;%%SystemRoot%%\system32
+>>"%WORK%\AUTOEXEC.NT" echo SET PATH=%ROOT%;%PATCH%;%%SystemRoot%%\system32
 "%PATCH%PIF.EXE" create "%WORK%\WIN.PIF" --title "Windows 1.01" --program "%ROOT%\WIN.COM" --directory "%ROOT%" --arguments "" --config "%PATCH%CONFIG.NT" --autoexec "%PATCH%AUTOEXEC.NT" --close-on-exit || goto cleanup
 for %%F in (CONFIG.NT AUTOEXEC.NT WIN.PIF) do move /y "%WORK%\%%F" "%PATCH%%%F" >nul || goto cleanup
 set "RESULT=0"

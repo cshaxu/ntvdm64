@@ -18,6 +18,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | lfncmp95-vdd | lfncmp95.c -> x86 LFNCMP95.DLL (existing mapped filesystem and DOS ownership APIs) | tools/build-addon.cmd lfncmp95-vdd |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | ntvdm64-386 | ntvdm64.asm → ntvdm64.386 | tools/build-addon.cmd ntvdm64 |
+| win101-launch-exe | win101-launch.asm → W1LAUNCH.EXE (Win1.01 launch adapter) | tools/build-addon.cmd win101-launch |
 | grp | grp.c → GRP.EXE | tools-exe/grp/BUILD.CMD |
 | cab | cab.c → CAB.EXE (generic Cabinet list/extract/pack/repack) | tools/build-addon.cmd cab |
 | hash | hash.c → HASH.EXE | tools-exe/hash/BUILD.CMD |
