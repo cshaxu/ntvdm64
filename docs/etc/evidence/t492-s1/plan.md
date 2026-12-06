@@ -147,3 +147,17 @@ The Full/product runner contains 32 directly invoked or dot-sourced script refer
 A repository-script text sweep resolved 539 possible direct or dot-source call sites to 67 destination scripts and verified each recorded source line. These are useful migration dependencies; quoting, conditions, dynamic execution and actual invocation are not established by the sweep.
 
 Following only these recorded static direct edges from the product-verification entry reaches 51 scripts, with no S2 deletion candidate in that subset. This partial graph excludes dynamic names, helper imports and non-script programs; it cannot establish full Full coverage or justify deletion by itself.
+
+The 571 recorded direct-call leads are also indexed from the caller side on 267 scripts, so S2-S4 can identify the target scripts that must be handled together. They remain a partial static graph, not runtime proof.
+
+132 S3/S4 rows list existing CMD/BAT/CMake providers already visible in their static direct-call dependencies as concrete reuse candidates. A listed candidate does not prove it covers the complete replacement contract; implementation must preserve the other behavior on the row.
+
+## S2 execution groups
+
+- S0002, S0129, S0133, S0134, S0670, S0671: six frozen historical Python audit/build-migration tools. S0133 imports S0129, so handle them together; preserve historical receipts.
+- S0465–S0470 and S0844: seven legacy PowerShell extraction/profile or historical-input checks; retain the current XP-oriented fixtures and historical factual records.
+- S0148 and S0842: the obsolete OpenNT BOP regression and its exporter; delete as a pair after checking current call sites.
+- S0003: duplicate addon build wrapper; keep the distinct production FATADD build entry. S0187: test-only management wrapper; update its README and use the existing canonical build target.
+- S0678: obsolete JavaScript source checker; first carry any unique stride/profile assertion into an existing current fixture, then retire it.
+
+These are 18 candidates, not completed deletions. Review current callers immediately before each S2 group; update tests/docs and validate affected behavior. S3 and S4 handle the remaining required PS and PY respectively, with common setup consolidated once.
