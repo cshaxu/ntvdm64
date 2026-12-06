@@ -1,0 +1,256 @@
+{
+  "remainingPowerShell": 101,
+  "remainingPython": 79,
+  "removed": [
+    "tools/audit/Invoke-ProductVerification.ps1"
+  ],
+  "entry": "tools/audit/Invoke-ProductVerification.mjs",
+  "fullGateOrder": [
+    "guest-media",
+    "mouse-callback-reentry",
+    "win30-enhanced",
+    "win31-standard",
+    "win31-enhanced",
+    "win95",
+    "compat95-version",
+    "fatadd",
+    "guest-lfn",
+    "guest-audio",
+    "win31-wav",
+    "win31-midi",
+    "win95-wav",
+    "win95-midi",
+    "wow-native-launch",
+    "wow-sol-options",
+    "startup-presentation",
+    "console-font-restore",
+    "console-input-batch",
+    "ntvdm-export-ordinals",
+    "wow-frontiers",
+    "Console-17",
+    "Window-17",
+    "rpc",
+    "native-gui",
+    "version-negatives",
+    "strict-dir",
+    "modern-edit-return",
+    "cooked-return",
+    "rapid-relaunch",
+    "interactive-relaunch",
+    "session-isolation",
+    "retirement-wiring",
+    "keyb-tsr-exit",
+    "nested-window-handoff",
+    "dos4gw-nesticle"
+  ],
+  "runs": [
+    {
+      "Suite": "Product",
+      "ElapsedMs": 7845,
+      "InputPolicy": "Observed",
+      "WindowOwnedConsole": false,
+      "RequestedGates": [
+        "guest-media",
+        "ntvdm-export-ordinals"
+      ],
+      "PreparationMs": 311,
+      "Gates": [
+        {
+          "Gate": "guest-media",
+          "ElapsedMs": 1740,
+          "CleanupMs": 128,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "ntvdm-export-ordinals",
+          "ElapsedMs": 312,
+          "CleanupMs": 131,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      ],
+      "manifest": [
+        {
+          "Name": "run16.exe",
+          "Sha256": "AF26FFA020F86868FFF849AE8967B7F84EA684CD7DFA9BDFF3A3CFA7AEDAFE0A",
+          "Machine": 34404
+        },
+        {
+          "Name": "ntsrv.exe",
+          "Sha256": "7F9FFB4CAE033F39C5D4DA65B66219CF4A00CE9A99CA2E6D677555B003EF8952",
+          "Machine": 34404
+        },
+        {
+          "Name": "ntcon.exe",
+          "Sha256": "316E885FC46E36A456DE9C6C3086B940BAF9B6F894CF0AFB30EB5BD5AF85E29D",
+          "Machine": 34404
+        },
+        {
+          "Name": "ntvdm.exe",
+          "Sha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+          "Machine": 332
+        },
+        {
+          "Name": "ntvwm.exe",
+          "Sha256": "E1D1BF9C4D19AB9FF1D8F491152EA382DE2FE87686FB8F0C191765D4D6002F2F",
+          "Machine": 34404
+        },
+        {
+          "Name": "ntmon.exe",
+          "Sha256": "97B9365B48F7AB8F83E2B4291E9DD3207B7E8B23339732949F94E4E985BDF1DF",
+          "Machine": 34404
+        },
+        {
+          "Name": "WOW32.DLL",
+          "Sha256": "580C747ABE355435AB8A3794AF07A90C7AEB2B652F196C6E26E723AB4E9D02ED",
+          "Machine": 332
+        },
+        {
+          "Name": "VDMREDIR.DLL",
+          "Sha256": "9EB21EF4F7BF505A9A2209E6103D9641C019AAD93FD7895D815028F7E884C1B4",
+          "Machine": 332
+        },
+        {
+          "Name": "nthook32.dll",
+          "Sha256": "1248F553F899298639514BA42FEF799160820DB7DBEC50CBDA48815C932BBBBC",
+          "Machine": 332
+        },
+        {
+          "Name": "nthook64.dll",
+          "Sha256": "9FC1B1D92D3B196FD2AE90510CA51A535D9F96A98579E34D510CE4C552E5CE17",
+          "Machine": 34404
+        },
+        {
+          "Name": "VCDEX.DLL",
+          "Sha256": "8E899F06D6D491597BFB1F0CAACCF6AED5671EF37E2DB87F9937DC18338580A8",
+          "Machine": 332
+        },
+        {
+          "Name": "NTVDMD.DLL",
+          "Sha256": "8B05E73976050EE8D439FE4B48F282CC153538FC8D66115246485EED4F51BACD",
+          "Machine": 332
+        },
+        {
+          "Name": "VJOY.DLL",
+          "Sha256": "E0B0BA20004F4413A73DA962A051A200D3964A8498260BF5A0C6173F7E350EF1",
+          "Machine": 332
+        }
+      ]
+    },
+    {
+      "Suite": "Full",
+      "ElapsedMs": 107069,
+      "InputPolicy": "Observed",
+      "WindowOwnedConsole": false,
+      "RequestedGates": [
+        "win31-standard",
+        "session-isolation"
+      ],
+      "PreparationMs": 26254,
+      "Gates": [
+        {
+          "Gate": "win31-standard",
+          "ElapsedMs": 65191,
+          "CleanupMs": 87,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        {
+          "Gate": "session-isolation",
+          "ElapsedMs": 10107,
+          "CleanupMs": 85,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        }
+      ],
+      "manifest": [
+        {
+          "Name": "run16.exe",
+          "Sha256": "AF26FFA020F86868FFF849AE8967B7F84EA684CD7DFA9BDFF3A3CFA7AEDAFE0A",
+          "Machine": 34404
+        },
+        {
+          "Name": "ntsrv.exe",
+          "Sha256": "7F9FFB4CAE033F39C5D4DA65B66219CF4A00CE9A99CA2E6D677555B003EF8952",
+          "Machine": 34404
+        },
+        {
+          "Name": "ntcon.exe",
+          "Sha256": "316E885FC46E36A456DE9C6C3086B940BAF9B6F894CF0AFB30EB5BD5AF85E29D",
+          "Machine": 34404
+        },
+        {
+          "Name": "ntvdm.exe",
+          "Sha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+          "Machine": 332
+        },
+        {
+          "Name": "ntvwm.exe",
+          "Sha256": "E1D1BF9C4D19AB9FF1D8F491152EA382DE2FE87686FB8F0C191765D4D6002F2F",
+          "Machine": 34404
+        },
+        {
+          "Name": "ntmon.exe",
+          "Sha256": "97B9365B48F7AB8F83E2B4291E9DD3207B7E8B23339732949F94E4E985BDF1DF",
+          "Machine": 34404
+        },
+        {
+          "Name": "WOW32.DLL",
+          "Sha256": "580C747ABE355435AB8A3794AF07A90C7AEB2B652F196C6E26E723AB4E9D02ED",
+          "Machine": 332
+        },
+        {
+          "Name": "VDMREDIR.DLL",
+          "Sha256": "9EB21EF4F7BF505A9A2209E6103D9641C019AAD93FD7895D815028F7E884C1B4",
+          "Machine": 332
+        },
+        {
+          "Name": "nthook32.dll",
+          "Sha256": "1248F553F899298639514BA42FEF799160820DB7DBEC50CBDA48815C932BBBBC",
+          "Machine": 332
+        },
+        {
+          "Name": "nthook64.dll",
+          "Sha256": "9FC1B1D92D3B196FD2AE90510CA51A535D9F96A98579E34D510CE4C552E5CE17",
+          "Machine": 34404
+        },
+        {
+          "Name": "VCDEX.DLL",
+          "Sha256": "8E899F06D6D491597BFB1F0CAACCF6AED5671EF37E2DB87F9937DC18338580A8",
+          "Machine": 332
+        },
+        {
+          "Name": "NTVDMD.DLL",
+          "Sha256": "8B05E73976050EE8D439FE4B48F282CC153538FC8D66115246485EED4F51BACD",
+          "Machine": 332
+        },
+        {
+          "Name": "VJOY.DLL",
+          "Sha256": "E0B0BA20004F4413A73DA962A051A200D3964A8498260BF5A0C6173F7E350EF1",
+          "Machine": 332
+        }
+      ]
+    }
+  ],
+  "scope": "Selected gates only. Host inputs came from release-manifest-verified assets; the guest ZIP was verified against its archive digest. No new host build or publication.",
+  "pending": "Full remains the S3 closure gate. The actual retained WOW-frontier baseline and the complete suite were not exercised in these selected runs.",
+  "downstream": "The Python guest-media, export-ordinal and NESticle helpers remain until S4. Older standalone PowerShell runners still use the original cleanup helper."
+}

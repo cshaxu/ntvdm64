@@ -1,0 +1,428 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/observation/fixture-process.mjs';
+import { retirePhysicalRuntimeUsers, runtimePackageUsers, withPhysicalRuntimeStage } from '../../test/observation/runtime-package.mjs';
+
+const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoot'], [
+    'Suite', 'Win30InstallRoot', 'Win31InstallRoot', 'Win95InstallRoot', 'Win95ProbeRoot', 'OnlyGates',
+    'GuestFixture', 'XpGuestMedia', 'Dos4gwFixtureRoot', 'Dos4gwPif', 'WindowObserver', 'TerminalObserver',
+    'NativeHook64', 'NativeWorker', 'NativeFrontend', 'NativeMonitor', 'NativeLauncher', 'NativeService',
+    'MonitorRpc', 'Node', 'Python', 'WowBaselineRoots', 'InputPolicy', 'FullDeadlines', 'WindowOwnedConsole'
+]);
+const { Suite = 'Full', Win30InstallRoot = 'O:/w30', Win31InstallRoot = 'O:/w31', Win95InstallRoot = 'O:/WINDOWS',
+    Win95ProbeRoot, InputPolicy = 'Observed', Node = process.execPath, Python = 'python', Dos4gwFixtureRoot = 'O:/WINNT',
+    Dos4gwPif = 'O:/WINNT/DOS4GW.PIF', WindowObserver, TerminalObserver, NativeHook64 } = options;
+assert(['Full', 'Product', 'Control'].includes(Suite), 'Invalid verification suite');
+assert(['Observed', 'Paced'].includes(InputPolicy), 'Invalid input policy');
+for (const opt of ['XpGuestMedia', 'FullDeadlines', 'WindowOwnedConsole']) assert(options[opt] === undefined || /^[01]$/.test(options[opt]), opt + ' expects 0 or 1');
+const xp = options.XpGuestMedia ?? '0';
+const fullDeadlines = options.FullDeadlines ?? '0';
+const windowOwned = options.WindowOwnedConsole ?? '0';
+const selected = options.OnlyGates?.split(',').map(name => name.toLowerCase());
+const baselineRoots = options.WowBaselineRoots?.split(';');
+const start = performance.now();
+const ms = since => Math.round(performance.now() - since);
+const sourceRuntime = fs.realpathSync(options.RuntimeRoot);
+const cache = fs.realpathSync(options.BuildCache);
+const observer = fs.realpathSync(options.Observer);
+const log = freshEvidence('LogRoot', ['--log-root', options.LogRoot]);
+const report = name => path.join(log, name);
+const commands = report('commands');
+fs.mkdirSync(commands);
+const cmd = process.env.ComSpec || 'cmd.exe';
+const win = process.env.SystemRoot;
+const sys = path.join(win, 'System32');
+function whereApplication(file) {
+    if (file.includes('/') || file.includes('\\')) return fs.realpathSync(file);
+    const resolver = path.join(sys, 'where.exe');
+    const results = execFileSync(resolver, [file], { encoding: 'utf8', windowsHide: true, timeout: 5000 });
+    const binary = results.split(/\r?\n/).find(name => /\.exe$/i.test(name));
+    assert(binary, 'Cannot locate executable: ' + file);
+    return fs.realpathSync(binary);
+}
+const nodeExe = whereApplication(Node);
+const python = whereApplication(Python);
+const build = fs.realpathSync(path.join(repo, 'build'));
+const release = path.join(repo, 'assets/release');
+const requirementsByGate = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json'), 'utf8')).gates;
+const capabilities = new Map([['private-desktop', 1], ['input-desktop', 2], ['clipboard', 4], ['wave-output', 8], ['midi-output', 16]]);
+const timings = [];
+
+function insideBuild(file) {
+    const resolved = fs.realpathSync(file);
+    const relative = path.relative(build, resolved);
+    assert(relative && !relative.startsWith('..') && !path.isAbsolute(relative), 'Require a build-owned input: ' + file);
+    return resolved;
+}
+
+function text(file) {
+    return fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
+}
+
+let commandIndex = 0;
+async function run(file, args, { env, stdout, timeout = 300000, windowsVerbatimArguments = false } = {}) {
+    const output = stdout ?? path.join(commands, String(++commandIndex).padStart(3, '0') + '-' + path.basename(file) + '.txt');
+    const result = await runOwned(file, args, { env, stdout: output, timeout, windowsVerbatimArguments });
+    assert.equal(result.exit, 0, 'Command failed: ' + path.basename(file) + ' (see ' + output + ')');
+}
+
+function batch(relative, args, options = {}) {
+    return run(cmd, ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, relative), args)], { ...options, windowsVerbatimArguments: true });
+}
+
+function node(relative, args, options) {
+    return run(nodeExe, [path.join(repo, relative), ...args], options);
+}
+
+async function buildTest(arch, target) {
+    const output = path.join(commands, String(++commandIndex).padStart(3, '0') + '-build-' + target + '-' + arch + '.txt');
+    const result = await buildFixture([arch, target], { stdout: output });
+    assert.equal(result.exit, 0, 'Fixture build failed: ' + output);
+}
+
+async function preflight(requirements, file) {
+    const mask = requirements.reduce((mask, key) => {
+        assert(capabilities.has(key), 'Unknown test environment requirement: ' + key);
+        return mask | capabilities.get(key);
+    }, 0);
+    const status = await runOwned(observer, ['--environment-check', String(mask), report(file)], {
+        stdout: report(file + '.stdout'), timeout: 15000
+    });
+    if (status.exit === 42) throw Error('ENVIRONMENT_BLOCKED [' + requirements.join(',') + ']: ' + report(file));
+    assert.equal(status.exit, 0, 'Environment observer failed: ' + report(file));
+}
+
+let guestFixture = options.GuestFixture;
+if (Suite !== 'Control' && !guestFixture) {
+    await buildTest('x86', 'guest-command');
+    guestFixture = path.join(build, '.ninja/fixtures-x86/guest-probes/command/G7.COM');
+}
+if (Suite !== 'Control') assert(guestFixture && WindowObserver && baselineRoots?.length,
+    'Product gate requires guest fixture, Window observer and retained WOW baselines');
+const monitorRpc = options.MonitorRpc && insideBuild(options.MonitorRpc);
+const stageOptions = { retireOwnedUsers: true };
+if (Suite !== 'Product') {
+    await buildTest('x64', 'version-negatives');
+    const fixtures = ['frontend-request-client-test.exe', 'broker-frontend-bootstrap-test.exe',
+        'monitor-rpc-test.exe', 'native-gui-startup-probe.exe'];
+    const versionBuild = process.env.OPENNT_BROKER_PRODUCT_BUILD ?? path.join(build, '.ninja/msvc-x64-release/service');
+    const inputPairs = fixtures.flatMap(name => [
+        name === 'monitor-rpc-test.exe' && monitorRpc ? monitorRpc : path.join(cache, name), name
+    ]);
+    for (const variant of ['old-app', 'wrong-protocol', 'reply-app', 'reply-protocol', 'legacy-interface']) {
+        inputPairs.push(path.join(versionBuild, 'diagnostics/version-' + variant, 'ntsrv.exe'), 'version-negative-' + variant + '.exe');
+    }
+    const inputRoot = report('control-inputs');
+    await batch('tools/test/prepare-test-inputs.cmd', [inputRoot, ...inputPairs]);
+    stageOptions.testFiles = inputPairs.filter((_value, index) => index % 2 === 1).map(name => path.join(inputRoot, name));
+    stageOptions.bindTestIdentity = true;
+    stageOptions.replaceTestFiles = true;
+}
+
+const nativeOptions = [
+    ['NativeWorker', 'ntvwm.exe'], ['NativeFrontend', 'ntcon.exe'], ['NativeMonitor', 'ntmon.exe'],
+    ['NativeLauncher', 'run16.exe'], ['NativeService', 'ntsrv.exe']
+];
+let precedingNative = NativeHook64;
+const native = new Map();
+for (const [key, name] of nativeOptions) {
+    if (options[key]) {
+        assert(precedingNative, key + ' requires the preceding native build input');
+        native.set(name, insideBuild(options[key]));
+    }
+    precedingNative = options[key];
+}
+
+function verifyPackage(binary) {
+    const names = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe'];
+    function matchCache(name, input = path.join(cache, name)) {
+        assert.equal(hashFile(path.join(binary, name)), hashFile(input), 'Build cache/runtime mismatch: ' + name);
+    }
+    for (const name of names) matchCache(name, native.get(name));
+    names.push('WOW32.DLL', 'VDMREDIR.DLL');
+    if (fs.existsSync(path.join(cache, 'nthook32.dll'))) {
+        matchCache('nthook32.dll');
+        names.push('nthook32.dll');
+    }
+    const hook64 = fs.existsSync(path.join(binary, 'nthook64.dll'));
+    if (hook64) {
+        assert(NativeHook64 && names.includes('nthook32.dll'), 'Hook64 runtime requires matching build input and Hook32');
+        matchCache('nthook64.dll', NativeHook64);
+        names.push('nthook64.dll');
+    } else assert(!NativeHook64, 'Hook64 build input missing from runtime');
+    for (const name of ['VCDEX.DLL', 'NTVDMD.DLL', 'VJOY.DLL']) {
+        if (fs.existsSync(path.join(cache, name)) || fs.existsSync(path.join(binary, name))) {
+            matchCache(name);
+            names.push(name);
+        }
+    }
+    return names.map(name => {
+        const file = path.join(binary, name);
+        const bytes = fs.readFileSync(file);
+        const machine = name === 'nthook64.dll' || native.has(name) ? 0x8664 : 0x14c;
+        assert.equal(bytes.readUInt16LE(bytes.readUInt32LE(60) + 4), machine, 'Wrong runtime machine: ' + name);
+        return { Name: name, Sha256: hashFile(file), Machine: machine };
+    });
+}
+
+const installRoots = new Map([
+    ['win30-enhanced', Win30InstallRoot], ['win31-standard', Win31InstallRoot], ['win31-enhanced', Win31InstallRoot],
+    ['win95', Win95InstallRoot]
+]);
+const presentation = 'test/ntvdm-exe/softpc/verify-presentation-contracts.mjs';
+const integration = 'test/integration/';
+const observerArgs = ['--observer', observer];
+const sourceArgs = ['--package-root', sourceRuntime, ...observerArgs];
+
+async function runSetupGates(gate, failures, runtime) {
+    if (Suite !== 'Control') await gate('guest-media', () => run(python, [
+        path.join(repo, 'test/observation/verify-guest-media.py'), runtime, path.join(repo, 'assets/winnt-guest-manifest.json'),
+        ...(xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name => path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [])
+    ], { stdout: report('guest-media.txt') }));
+    if (Suite !== 'Full') return;
+    await gate('mouse-callback-reentry', () => node('test/observation/verify-mouse-callback-reentry.mjs',
+        ['--build-root', report('mouse-callback-reentry')]));
+    await failures([...installRoots], ([name, root]) => gate(name, () => node(integration + 'verify-guest-desktop-startup.mjs', [
+        ...sourceArgs, '--case', name, '--install-source', root, '--output-root', report(name),
+        '--dos-fullscreen-roundtrip', name === 'win31-standard' ? '0' : '1',
+        ...(name === 'win95' && Win95ProbeRoot ? ['--probe-install-root', Win95ProbeRoot] : [])
+    ], { timeout: 480000 })));
+
+    function verifyAddon(id) {
+        const rows = JSON.parse(text(path.join(release, 'addon-manifest.json'))).drivers.filter(row => row.id === id);
+        assert.equal(rows.length, 1, 'Missing addon identity: ' + id);
+        const [entry] = rows;
+        for (const input of entry.sources) {
+            const relative = input.path || path.join(path.dirname(entry.source), input.name);
+            assert.equal(hashFile(path.join(repo, relative)), input.sha256.toUpperCase(), 'Stale addon input: ' + relative);
+        }
+        assert.equal(hashFile(path.join(release, entry.file)), entry.sha256.toUpperCase(), 'Stale addon image: ' + id);
+    }
+    await gate('compat95-version', async () => {
+        verifyAddon('win95-compat');
+        await batch('tools/build-addon.cmd', ['compat95-tests'], { stdout: report('compat95-version-build.txt') });
+        await node(integration + 'private-drives/run-dos-version.mjs', ['--package-root', sourceRuntime,
+            '--driver', path.join(release, 'compat95.sys'), '--output-root', report('compat95-version')], { stdout: report('compat95-version.txt') });
+    });
+    await gate('fatadd', async () => {
+        for (const id of ['fatadd', 'fatadd-vdd']) verifyAddon(id);
+        await batch(integration + 'private-drives/build-fat-addon.cmd', [], { stdout: report('fatadd-build.txt') });
+        await run(path.join(build, '.ninja/addon-x86/fatadd-contract.exe'),
+            ['build\\private-drives\\fat-check-full-' + randomUUID()], { stdout: report('fatadd-native.txt') });
+        for (const [suffix, flags] of [['dos', []], ['missing', ['--missing-dll']], ['missing-duplicate', ['--missing-dll', '--duplicate-driver']],
+            ['duplicate', ['--duplicate-driver']]]) {
+            await node(integration + 'private-drives/run-multivol.mjs', [
+                '--package-root', sourceRuntime, '--output-root', report('fatadd-' + suffix), ...flags
+            ], { stdout: report('fatadd-' + suffix + '.txt') });
+        }
+        await node(integration + 'private-drives/run-win95.mjs', [
+            ...sourceArgs, '--install-source', Win95InstallRoot, '--output-root', report('fatadd-win95'), '--fatadd', '1'
+        ], { stdout: report('fatadd-win95.txt'), timeout: 480000 });
+    });
+    await gate('guest-lfn', async () => {
+        for (const arch of ['x86', 'x64']) {
+            await buildTest(arch, 'rtl-counted-oem');
+            await run(path.join(build, '.ninja/fixtures-' + arch + '/rtl-counted-oem.exe'), []);
+        }
+        await node(integration + 'verify-guest-lfn.mjs', [...sourceArgs, '--build-root', report('guest-lfn')]);
+    });
+    await gate('guest-audio', async () => {
+        await buildTest('x86', 'sound-midi');
+        await run(path.join(build, '.ninja/msvc-x86-release/worker/sound-midi.exe'), []);
+        await node(integration + 'verify-guest-audio-output.mjs', [...sourceArgs, '--build-root', report('audio-output')]);
+        await node(integration + 'verify-win16-multimedia-timer-probe.mjs', [...sourceArgs, '--build-root', report('audio-timer')]);
+    });
+    await failures(['31', '95'].flatMap(version => ['wav', 'midi'].map(kind => [version, kind])), ([version, kind]) => {
+        const name = 'win' + version + '-' + kind;
+        return gate(name, () => node(integration + 'verify-guest-windows-audio.mjs', [
+            ...sourceArgs, '--version', version, '--kind', kind, '--install-source', version === '95' ? Win95InstallRoot : Win31InstallRoot,
+            '--output-root', report(name), ...(version === '95' && Win95ProbeRoot ? ['--probe-install-root', Win95ProbeRoot] : [])
+        ], { timeout: 480000 }));
+    });
+    await gate('wow-native-launch', () => node(integration + 'verify-win16-native-launch.mjs', [...sourceArgs, '--build-root', report('wow-native-launch')]));
+    await gate('wow-sol-options', () => node(integration + 'verify-wow-sol-options.mjs', [...sourceArgs, '--build-root', report('sol-options'), '--no-trace', '1']));
+}
+
+async function runProductGates(gate, runtime, binary, controlled) {
+    if (Suite === 'Control') return;
+    await gate('wow-frontiers', async () => {
+        await node('test/observation/observe-wow-frontiers.mjs', [
+            ...observerArgs, '--window-observer', WindowObserver, '--prefix', 'wow-restored', '--package-root', runtime,
+            '--process-package-root', runtime, '--log-root', log, '--wait-target', '1'
+        ], { env: { ...controlled, MVDM_OBSERVER_SHORT_HISTORY: '1' }, timeout: 480000 });
+        const signatures = {
+            winmine: /visible=1 class=(?:00C900A800C000D7 text=00C900A800C000D7|004D0069006E00650073007700650065007000650072 text=004D0069006E00650073007700650065007000650072)/,
+            sol: /visible=1 class=(?:005300740061007400690063 text=(?:00C400DA00B400E600B200BB00B900BB|004F007500740020006F00660020006D0065006D006F00720079)|0053006F006C006900740061006900720065 text=0053006F006C006900740061006900720065)/,
+            write: /visible=1 class=(?:005300740061007400690063 text=004E006F0074[0-9A-F]+|004D005300570052004900540045005F004D0045004E0055 text=005700720069007400650020002D002000280055006E007400690074006C006500640029)/
+        };
+        for (const [guest, pattern] of Object.entries(signatures)) {
+            const current = text(report('wow-restored-' + guest + '-windows.txt')).split('sample-ms=').at(-1);
+            const outcome = text(report('wow-restored-' + guest + '.txt'));
+            for (const root of baselineRoots) {
+                const baseline = ['wow-restored-', 'closure-wow-r001-', 'wow-'].map(prefix =>
+                    path.join(root, prefix + guest + '-windows.txt')).find(file => fs.existsSync(file));
+                assert(baseline, 'Missing WOW baseline for ' + guest + ' in ' + root);
+                const signature = pattern.exec(text(baseline))?.[0];
+                assert(signature && current.includes(signature) && current.includes('alive=1'), 'WOW frontier changed: ' + guest);
+                const prior = text(baseline.replace(/-windows\.txt$/, '.txt'));
+                for (const marker of ['result=timeout', 'exit=0x53504354']) {
+                    assert(prior.includes(marker) && outcome.includes(marker), 'WOW observation changed: ' + guest);
+                }
+            }
+        }
+    });
+    for (const mode of ['Console', 'Window']) {
+        const name = mode + '-17';
+        await gate(name, () => {
+            const env = { ...controlled };
+            if (mode === 'Window') {
+                env.MVDM_OBSERVER_WINDOW_INPUT = '1';
+                if (windowOwned === '1') {
+                    delete env.MVDM_OBSERVER_PRIVATE_DESKTOP;
+                    env.MVDM_OBSERVER_CAF_OWNED_CONSOLE = '1';
+                    env.MVDM_OBSERVER_CAF_OUTER_COMMAND = '"' + path.join(binary, 'run16.exe') + '"';
+                }
+            }
+            if (InputPolicy === 'Observed') env.MVDM_OBSERVER_MILESTONE_INPUT = '1';
+            return node('tools/audit/Verify-CommandExitStatus.mjs', [
+                ...observerArgs, '--package-root', runtime, '--process-package-root', runtime, '--log-root', log, '--log-prefix', name,
+                '--xp-guest-media', xp, '--guest-fixture-path', guestFixture
+            ], { env, timeout: 480000 });
+        });
+    }
+}
+
+async function runControlGates(gate, runtime, binary, controlled) {
+    if (Suite === 'Product') return;
+    const boundArgs = [...observerArgs, '--package-root', runtime];
+    const ownedArgs = [...boundArgs, '--process-package-root', runtime, '--log-root', log];
+    await gate('rpc', () => node(integration + 'verify-s7-rpc-fixtures.mjs', [
+        ...observerArgs, '--package-root', binary, '--report-prefix', report('rpc'),
+        '--cases', 'client,bootstrap,startup-rejections,native-worker-failure,native-completed-worker-loss,monitor-rpc'
+    ], { env: controlled }));
+    await gate('native-gui', () => node(integration + 'verify-native-gui-routing.mjs', [
+        ...boundArgs, '--report-prefix', report('gui'), '--full-deadlines', fullDeadlines, ...(monitorRpc ? ['--monitor-rpc', monitorRpc] : [])
+    ], { env: controlled }));
+    const env = { ...controlled, MVDM_OBSERVER_SHORT_HISTORY: '1' };
+    await gate('version-negatives', () => node('tools/audit/Verify-ProductVersions.mjs', [
+        '--build-root', report('version-negative'), '--log-root', report('version-negative/logs'), '--runtime', runtime
+    ], { env }));
+    if (!TerminalObserver && (!selected || selected.includes('strict-dir'))) throw Error('Control gate requires the retained Terminal observer');
+    await gate('strict-dir', () => run(TerminalObserver, ['80', '30', report('strict-dir.txt'), '--s34-full-dir'], {
+        env: { ...env, TEST_RUNTIME_ROOT: runtime, MVDM_TEST_DIRECT_CMD: '1', MVDM_TEST_S34_REPEAT_DIR: '1' }
+    }));
+    await gate('modern-edit-return', () => node(integration + 'verify-command-native-edit-return.mjs', [
+        ...sourceArgs, '--report-path', report('modern-edit.txt'), '--logon-environment', '1'
+    ], { env }));
+    for (const [name, output] of [['cooked-return', 'cooked-return.txt'], ['rapid-relaunch', 'rapid.txt'], ['interactive-relaunch', 'interactive.txt']]) {
+        await gate(name, () => node(integration + 'verify-frontend-relaunch.mjs', ['--case', name, ...boundArgs, '--report-path', report(output)], { env }));
+    }
+    await gate('session-isolation', () => node(integration + 'verify-ntvwm-session-management.mjs', [
+        ...ownedArgs, '--monitor-rpc', path.join(binary, 'monitor-rpc-test.exe'), '--log-prefix', 'isolation', '--two-sessions', '1'
+    ], { env }));
+    await gate('retirement-wiring', async () => {
+        await buildTest('x64', 'frontend-lifetime');
+        await node(integration + 'verify-broker-retirement.mjs', [
+            ...ownedArgs, '--log-prefix', 'retirement', '--full-deadlines', fullDeadlines
+        ], { env, timeout: 480000 });
+    });
+    await gate('keyb-tsr-exit', () => node(integration + 'verify-original-dos-programs.mjs', [
+        ...sourceArgs, '--case', 'tsr', '--program', 'KB16', '--environment-probe', path.join(build, '.ninja/fixtures-x64/logon-environment.exe'),
+        '--log-root', report('keyb-tsr')
+    ], { env }));
+    await gate('nested-window-handoff', () => node(integration + 'verify-broker-io-handoff.mjs', [
+        ...observerArgs, '--runtime-root', sourceRuntime, '--report-prefix', report('handoff'), '--case', 'nested-window',
+        '--window-owned-console', windowOwned, '--guest-path', sys + ';' + win
+    ], { env }));
+    await gate('dos4gw-nesticle', () => node(integration + 'verify-dos4gw-nesticle.mjs', [
+        ...observerArgs, '--runtime-root', sourceRuntime, '--fixture-root', Dos4gwFixtureRoot, '--pif-path', Dos4gwPif,
+        '--python', python, '--report-root', report('dos4gw-nesticle')
+    ], { env }));
+}
+
+const preparationMs = ms(start);
+const expectedGates = new Map(Object.keys(requirementsByGate).map(name => [name.toLowerCase(), name]));
+assert(!selected || selected.length && new Set(selected).size === selected.length &&
+    selected.every(name => expectedGates.has(name)), 'Unknown or repeated test gate');
+try {
+    await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
+        const manifest = verifyPackage(binary);
+        writeJson(report('runtime-manifest.json'), manifest);
+        const stage = { root: runtime, source: sourceRuntime };
+        const controlled = { ...process.env, PATH: binary + ';' + sys, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
+        for (const key of ['MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT', 'MVDM_OBSERVER_SHORT_HISTORY']) delete controlled[key];
+
+        async function gate(name, perform) {
+            if (selected && !selected.includes(name.toLowerCase())) return;
+            console.log('RUN ' + name);
+            const requirements = [...requirementsByGate[name]];
+            const root = installRoots.get(name);
+            if (root && name !== 'win95' && /^\s*(Wave|MIDI\d*)\s*=\s*[^;\s]/im.test(fs.readFileSync(path.join(root, 'SYSTEM.INI'), 'latin1'))) {
+                requirements.push('wave-output');
+            }
+            const begin = performance.now();
+            let status = 'failed', failure = null, environmentFailure = null, entered = false;
+            try {
+                await preflight(requirements, name + '.environment.txt');
+                entered = true;
+                await perform();
+                status = 'passed';
+            } catch (error) {
+                failure = error.message;
+                if (failure.startsWith('ENVIRONMENT_BLOCKED')) status = 'environment-blocked';
+                if (entered) {
+                    try { await preflight(requirements, name + '.environment-after-failure.txt'); } catch (environmentError) {
+                        environmentFailure = environmentError.message;
+                        if (environmentFailure.startsWith('ENVIRONMENT_BLOCKED')) status = 'environment-changed';
+                    }
+                }
+                throw error;
+            } finally {
+                const cleanup = performance.now();
+                let cleaned = false;
+                try {
+                    if (runtimePackageUsers(observer, runtime)) retirePhysicalRuntimeUsers(stage, observer);
+                    cleaned = true;
+                } finally {
+                    timings.push({ Gate: name, ElapsedMs: Math.round(cleanup - begin), CleanupMs: ms(cleanup),
+                        Passed: cleaned && status === 'passed', Status: cleaned ? status : 'cleanup-failed',
+                        EnvironmentRequirements: requirements, Failure: failure, EnvironmentFailure: environmentFailure });
+                    writeJson(report('completed-gates.json'), timings);
+                }
+            }
+            console.log('PASS ' + name);
+        }
+
+        async function group(items, perform) {
+            const errors = [];
+            for (const item of items) {
+                try { await perform(item); } catch (error) { errors.push(item.join('/') + ': ' + error.message); }
+            }
+            if (errors.length) throw Error(errors.join('\n'));
+        }
+
+        await runSetupGates(gate, group, runtime);
+        for (const [name, kind] of [['startup-presentation', 'startup'], ['console-font-restore', 'font']]) {
+            await gate(name, () => node(presentation, ['--kind', kind, '--output-root', report(name)], { stdout: report(name + '.txt') }));
+        }
+        await gate('console-input-batch', () => node('test/observation/verify-console-input-batch.mjs', [
+            '--build-root', report('console-input-batch'), '--log-path', report('console-input-batch/run.log')
+        ], { stdout: report('console-input-batch.txt') }));
+        await gate('ntvdm-export-ordinals', () => run(python, [path.join(repo, 'test/observation/verify-ntvdm-export-ordinals.py'),
+            path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/ntvdm-export-ordinals.csv')
+        ], { stdout: report('ntvdm-export-ordinals.txt') }));
+        await runProductGates(gate, runtime, binary, controlled);
+        await runControlGates(gate, runtime, binary, controlled);
+        for (const row of manifest) assert.equal(hashFile(path.join(binary, row.Name)), row.Sha256, 'Runtime identity changed: ' + row.Name);
+        assert(!selected || selected.every(name => timings.some(row => row.Gate === expectedGates.get(name))), 'Requested gates are outside the selected suite');
+        console.log('PASS ' + (selected ? 'targeted gates only (not complete ' + Suite + ')' : Suite + ' selected gates') +
+            '; identical ' + manifest.length + '-file package');
+    }, stageOptions);
+} finally {
+    writeJson(report('timings.json'), { Suite, ElapsedMs: ms(start), InputPolicy, WindowOwnedConsole: windowOwned === '1',
+        RequestedGates: selected?.map(name => expectedGates.get(name)) ?? [], PreparationMs: preparationMs, Gates: timings });
+}

@@ -3,7 +3,7 @@
 `verify-dos4gw-nesticle.mjs` is mandatory in the Product/Full product gate.
 The default external fixture root is `O:\WINNT`; override
 `-Dos4gwFixtureRoot` and `-Dos4gwPif` when invoking
-`tools/audit/Invoke-ProductVerification.ps1`. Missing or mismatched fixtures
+`tools/audit/Invoke-ProductVerification.mjs`. Missing or mismatched fixtures
 fail the gate. These external executables are not distributed by this test.
 
 | Fixture | SHA-256 |
