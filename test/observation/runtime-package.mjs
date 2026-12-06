@@ -121,6 +121,15 @@ function verifyRuntimeStage(stage) {
     }
 }
 
+export function inspectPhysicalRuntimeStage(root) {
+    const physical = fs.realpathSync(root);
+    assert.match(physical, /^O:\\tmp\\n[0-9a-f]{3}$/i, 'Require a physical runtime stage');
+    const { source } = JSON.parse(fs.readFileSync(path.join(physical, runtimeStageMarker), 'utf8'));
+    const stage = { root: physical, source };
+    verifyRuntimeStage(stage);
+    return stage;
+}
+
 export function runtimePackageUsers(observer, root) {
     const observed = spawnSync(observer, ['--package-users', root], {
         encoding: 'utf8', windowsHide: true, timeout: 10000

@@ -503,7 +503,12 @@ try {
                 & $Node "$repo/test/integration/verify-frontend-relaunch.mjs" --case interactive-relaunch --observer $observerPath --package-root $runtime --report-path "$log/interactive.txt"
                 if($LASTEXITCODE){throw 'interactive-relaunch frontend regression failed'}
             }
-            Invoke-Gate 'session-isolation' {& "$repo/test/integration/verify-ntvwm-management.ps1" -Observer $observerPath -MonitorRpc (Join-Path $runtimeBinary 'monitor-rpc-test.exe') -PackageRoot $runtime -ProcessPackageRoot $runtime -LogPrefix isolation -LogRoot $log -TwoSessions}
+            Invoke-Gate 'session-isolation' {
+                & $Node "$repo/test/integration/verify-ntvwm-session-management.mjs" --observer $observerPath `
+                    --monitor-rpc (Join-Path $runtimeBinary "monitor-rpc-test.exe") --package-root $runtime `
+                    --process-package-root $runtime --log-prefix isolation --log-root $log --two-sessions 1
+                if($LASTEXITCODE){throw 'Session isolation failed'}
+            }
             Invoke-Gate 'retirement-wiring' {
                 & "$repo/tools/build-fixtures.cmd" x64 frontend-lifetime
                 if($LASTEXITCODE){throw "Frontend lifetime fixture build failed"}

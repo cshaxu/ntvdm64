@@ -3442,6 +3442,15 @@ managed_close_done: ;
                     CloseHandle(gate);
                 }
             }
+            if (GetEnvironmentVariableA("MVDM_OBSERVER_HOLD_INPUT", NULL, 0)) {
+                char release[MAX_PATH];
+                DWORD started = GetTickCount();
+                if (snprintf(release, sizeof(release), "%s.release", argv[3]) >= sizeof(release)) return 90;
+                while (GetFileAttributesA(release) == INVALID_FILE_ATTRIBUTES) {
+                    if (GetTickCount() - started >= 15000 || WaitForSingleObject(child.hProcess, 25) != WAIT_TIMEOUT)
+                        return 91;
+                }
+            }
             {
                 char control[16];
                 if (GetEnvironmentVariableA("MVDM_OBSERVER_CLOSE_CONSOLE",NULL,0)) {

@@ -1,0 +1,60 @@
+{
+  "remainingPowerShell": 110,
+  "remainingPython": 79,
+  "fullGate": "session-isolation",
+  "verified": [
+    {
+      "case": "full-borrowed",
+      "sessions": [
+        {
+          "worker": 31140,
+          "target": 21968,
+          "exit": 1067
+        },
+        {
+          "worker": 35856,
+          "target": 19164,
+          "exit": 23
+        }
+      ],
+      "unchangedManagementTrees": []
+    },
+    {
+      "case": "single",
+      "sessions": [
+        {
+          "worker": 29508,
+          "target": 35176,
+          "exit": 1067
+        }
+      ],
+      "unchangedManagementTrees": []
+    },
+    {
+      "case": "trace-borrowed",
+      "sessions": [
+        {
+          "worker": 36144,
+          "target": 15020,
+          "exit": 1067
+        },
+        {
+          "worker": 31192,
+          "target": 25064,
+          "exit": 23
+        }
+      ],
+      "unchangedManagementTrees": [
+        "first",
+        "second",
+        "first-isolated"
+      ]
+    }
+  ],
+  "testObserver": {
+    "sha256": "E6DACF49286EB1814905345A8A7D399593EA8349C2057CA3916DB1AF849D3D49",
+    "build": "Independent x64 MSVC test image built with the fixture compiler settings. Existing cached observer was in use."
+  },
+  "scope": "Targeted session-isolation checks on owned physical stages, including the Full call shape. No Full invocation or product publication.",
+  "retained": "Legacy PowerShell management entry remains for its worker-loss and frontend-failure scenarios. No PowerShell file removed in this batch."
+}
