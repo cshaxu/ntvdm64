@@ -173,6 +173,8 @@ For DIRECT task trace checks, use `node test/integration/verify-direct-task-trac
 
 Use `test/integration/verify-dos-observation.mjs` for DOS EXEC, PSP reuse, TSR and root completion checks. Build the authored inputs with `tools/build-fixtures.cmd x64 dos-observation-probes` and supply the resulting observation fixture directory as `--probe-root`. The optional `--monitor-ui` captures the live NTMON main view and task modal in both BMP and PNG.
 
+Use `test/integration/multitask/verify-win95-launch-matrix.mjs` for the four Win95 launch profiles. It accepts `--package-root`, `--install-source`, `--observer` and `--output-root`. Select `--dos-reentry 1`, `--native-scheduling 1` or `--restart-check 1` for the optional controls.
+
 Run `node test/observation/verify-owned-guest-cleanup.mjs --output-root build/<fresh-directory>` to check owned setup-copy cleanup and witness retention. The shared cleanup runs the Windows Script Host WMI query to detect live processes referring to the copy.
 
 For guest XMS checks, use `node test/integration/verify-xms-block-guest.mjs --package-root PACKAGE --observer OBSERVER --output-root build/xms-guest --case All`. The observer pins the worker before releasing each invalid-transport probe.

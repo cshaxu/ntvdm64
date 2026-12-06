@@ -1,0 +1,250 @@
+{
+  "stage": "T492 S3",
+  "replaced": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+  "entry": "test/integration/multitask/verify-win95-launch-matrix.mjs",
+  "baselinePackageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+  "baselineWorkerSha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+  "installSource": "O:/drivec/WINDOWS",
+  "environment": "Private desktop, wave output available",
+  "startup": [
+    {
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 0,
+      "startup": true,
+      "normalExit": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "restartVerified": false,
+      "editorInteraction": "pending",
+      "passed": true,
+      "exit": "0x00000001"
+    },
+    {
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 1,
+      "startup": true,
+      "normalExit": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "restartVerified": false,
+      "editorInteraction": "pending",
+      "passed": true,
+      "exit": "0x00000001"
+    },
+    {
+      "dosonly": 1,
+      "instanceDriver": true,
+      "multitask": 0,
+      "startup": true,
+      "normalExit": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "restartVerified": false,
+      "editorInteraction": "pending",
+      "passed": true,
+      "exit": "0x00000001"
+    },
+    {
+      "dosonly": 1,
+      "instanceDriver": true,
+      "multitask": 1,
+      "startup": true,
+      "normalExit": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "restartVerified": false,
+      "editorInteraction": "pending",
+      "passed": true,
+      "exit": "0x00000001"
+    }
+  ],
+  "native": [
+    {
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 0,
+      "startup": true,
+      "normalExit": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "restartVerified": false,
+      "editorInteraction": "pending",
+      "passed": true,
+      "exit": "0x00000001",
+      "scheduling": {
+        "expected": "blocking",
+        "samples": [
+          {
+            "ms": 0.024000000004889444,
+            "bytes": 160
+          },
+          {
+            "ms": 507.6947000000073,
+            "bytes": 160
+          },
+          {
+            "ms": 1012.8917999999976,
+            "bytes": 160
+          },
+          {
+            "ms": 1519.7477000000072,
+            "bytes": 160
+          },
+          {
+            "ms": 2026.8478999999934,
+            "bytes": 160
+          },
+          {
+            "ms": 2531.1312999999936,
+            "bytes": 160
+          },
+          {
+            "ms": 3036.2492000000057,
+            "bytes": 160
+          }
+        ],
+        "after": 162,
+        "released": true,
+        "run16": "PID=11192 parent=12000 image=O:\\tmp\\nBAA\\system32\\run16.exe",
+        "mouseComplete": true,
+        "passed": true
+      },
+      "nativeOwner": {
+        "expected": "Microsoft Windows [Version 10.0.26300.10075]",
+        "started": "Microsoft Windows [Version 10.0.26300.10075]",
+        "completed": "Microsoft Windows [Version 10.0.26300.10075]"
+      }
+    },
+    {
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 1,
+      "startup": true,
+      "normalExit": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "restartVerified": false,
+      "editorInteraction": "pending",
+      "passed": true,
+      "exit": "0x00000001",
+      "scheduling": {
+        "expected": "nonblocking",
+        "samples": [
+          {
+            "ms": 0.045400000002700835,
+            "bytes": 398
+          },
+          {
+            "ms": 513.568100000004,
+            "bytes": 514
+          },
+          {
+            "ms": 1019.9408999999869,
+            "bytes": 625
+          },
+          {
+            "ms": 1525.3808000000136,
+            "bytes": 732
+          },
+          {
+            "ms": 2029.2428000000073,
+            "bytes": 853
+          },
+          {
+            "ms": 2536.811400000006,
+            "bytes": 982
+          },
+          {
+            "ms": 3043.149399999995,
+            "bytes": 1110
+          }
+        ],
+        "after": 1113,
+        "released": true,
+        "run16": "PID=17024 parent=27740 image=O:\\tmp\\n2C4\\system32\\run16.exe",
+        "mouseComplete": true,
+        "passed": true
+      },
+      "nativeOwner": {
+        "expected": "Microsoft Windows [Version 10.0.26300.10075]",
+        "started": "Microsoft Windows [Version 10.0.26300.10075]",
+        "completed": "Microsoft Windows [Version 10.0.26300.10075]"
+      }
+    }
+  ],
+  "dosReentry": [
+    {
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 0,
+      "startup": false,
+      "normalExit": false,
+      "exitAccepted": false,
+      "knownExitOne": false,
+      "restartVerified": false,
+      "editorInteraction": "pending",
+      "error": "Unexpected Windows launcher exit",
+      "passed": false,
+      "exit": "0x000000ff",
+      "heartbeat": true,
+      "childStarted": false
+    },
+    {
+      "dosonly": 0,
+      "instanceDriver": true,
+      "multitask": 1,
+      "startup": true,
+      "normalExit": false,
+      "exitAccepted": true,
+      "knownExitOne": true,
+      "restartVerified": false,
+      "editorInteraction": "pending",
+      "passed": true,
+      "exit": "0x00000001",
+      "scheduling": {
+        "expected": "nonblocking",
+        "samples": [
+          {
+            "ms": 0.02530000000842847,
+            "bytes": 287
+          },
+          {
+            "ms": 514.7595000000147,
+            "bytes": 419
+          },
+          {
+            "ms": 1021.0217000000121,
+            "bytes": 545
+          },
+          {
+            "ms": 1523.7465000000084,
+            "bytes": 674
+          },
+          {
+            "ms": 2032.5458999999973,
+            "bytes": 810
+          },
+          {
+            "ms": 2537.4048000000184,
+            "bytes": 943
+          },
+          {
+            "ms": 3043.4556000000157,
+            "bytes": 1077
+          }
+        ],
+        "after": 1079,
+        "released": true,
+        "run16": "PID=32392 parent=17960 image=O:\\tmp\\nDB6\\system32\\run16.exe",
+        "mouseComplete": true,
+        "passed": true
+      }
+    }
+  ],
+  "limits": [
+    "DOS reentry with multitask driver off returned 255 after guest heartbeat and before SCHED.RUN. T484 reports this combination as a non-pass with both setup approaches. The runner still fails this case.",
+    "Restart option keeps the second clean-runtime launch and its checks. The restart option and editor scenarios were outside the passing runs in this batch."
+  ]
+}

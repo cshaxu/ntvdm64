@@ -15,7 +15,7 @@ export async function runGuestCommand(name, args, out, log, timeout = 180000) {
 
 export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Observer, OutputRoot, Case, Windows95 = false,
     Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, SurfaceObserver, FatLog,
-    RegistrySnapshotMonitor, RegistrySnapshotMarker, ObserverEnvironment = process.env, TimeoutMs = 150000 }) {
+    RegistrySnapshotMonitor, RegistrySnapshotMarker, ObserverEnvironment = process.env, RuntimeWatch, TimeoutMs = 150000 }) {
     assert.equal(Boolean(RegistrySnapshotMonitor), Boolean(RegistrySnapshotMarker), 'Registry snapshot requires a monitor and marker');
     assert(/^(std|386)-dosonly[01]$/.test(Case), 'Unknown prepared Windows profile');
     assert(Number.isInteger(TimeoutMs) && TimeoutMs >= 10000 && TimeoutMs <= 600000, 'Invalid desktop timeout');
@@ -104,7 +104,8 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                 const frontend = path.join(binary, 'ntcon.exe').toLowerCase();
                 let surfaceCount = 0;
                 let registryCaptured = false;
-                while (!done && ((surface && surfaceCount < 40) || (RegistrySnapshotMonitor && !registryCaptured))) {
+                while (!done && (RuntimeWatch || (surface && surfaceCount < 40) || (RegistrySnapshotMonitor && !registryCaptured))) {
+                    if (RuntimeWatch && observerPid) await RuntimeWatch.sample(stage, binary, observerPid);
                     if (RegistrySnapshotMonitor && !registryCaptured && fs.existsSync(RegistrySnapshotMarker)) {
                         const snapshot = path.join(out, Case + '.registry.json');
                         const result = await runOwned(path.join(binary, 'matrix-monitor.exe'), ['--tree-json'],
@@ -151,6 +152,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                 });
                 assert(!users, 'Windows 95 runtime did not naturally retire');
             }
+            RuntimeWatch?.verify();
             const [, , dosResult, boot, ready] = probes;
             matrix.probeStarted = fs.existsSync(boot);
             const dos = fs.readFileSync(dosResult);

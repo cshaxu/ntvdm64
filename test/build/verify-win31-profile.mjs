@@ -28,9 +28,9 @@ const log = path.join(root, 'rejected.log');
 assert.notEqual((await buildFixture(['x86', 'win31-profile', 'invalid-relative'], { stdout: log })).exit, 0,
     'Invalid install path accepted');
 for (const { files, hashes } of profiles) assert.deepEqual(files.map(hashFile), hashes, 'Later builds changed earlier witnesses');
-for (const name of ['verify-win31-setup-modes.ps1', 'verify-win95-launch-matrix.ps1']) {
+for (const name of ['verify-win31-setup-modes.ps1', 'verify-win95-launch-matrix.mjs', 'windows-scheduling.mjs']) {
     const caller = fs.readFileSync(path.join(repo, 'test/integration/multitask', name), 'utf8');
-    assert.doesNotMatch(caller, /&\s+nasm/i, 'Matrix still invokes the assembler: ' + name);
+    assert.doesNotMatch(caller, /\bnasm(?:\.exe)?\b/i, 'Matrix still invokes the assembler: ' + name);
 }
 writeJson(path.join(root, 'result.json'), { profiles, invalidPathRejected: true });
 console.log('PASS eight matrix witnesses per install path, cached no-op and invalid path rejection');
