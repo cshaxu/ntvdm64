@@ -94,6 +94,8 @@ for (const name of cases) {
 assert(summary.length, 'No valid actual timing group');
 const inputs = [fileURLToPath(import.meta.url), fileURLToPath(new URL('performance-evidence.mjs', import.meta.url)),
     get('diagnostic.json'), get('inputs.csv'), get('diagnostic-inputs.csv')];
+const objects = get('object-inputs.csv');
+if (fs.existsSync(objects)) inputs.push(objects);
 if (graph) {
     recordInputs(get('graph-summary-inputs.csv'), inputs);
     writeJson(get('graph-cost-limits.json'), { wholeRunExit, omitted,

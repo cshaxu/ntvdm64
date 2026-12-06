@@ -39,11 +39,7 @@ list(INSERT diagnostic_objects ${index} "$<TARGET_OBJECTS:callback_cost_object>"
 add_library(wow_callback_cost SHARED EXCLUDE_FROM_ALL ${diagnostic_objects})
 set_target_properties(wow_callback_cost PROPERTIES LINKER_LANGUAGE C PREFIX ""
   OUTPUT_NAME WOW32 RUNTIME_OUTPUT_DIRECTORY "${root}" ARCHIVE_OUTPUT_DIRECTORY "${root}")
-add_dependencies(wow_callback_cost wow-imports)
-get_target_property(libraries wow32 LINK_LIBRARIES)
-target_link_libraries(wow_callback_cost PRIVATE ${libraries})
-target_link_options(wow_callback_cost PRIVATE "/map:${root}/WOW32.DLL.map" "/def:${CMAKE_BINARY_DIR}/wow32-x86.def")
-set_property(TARGET wow_callback_cost APPEND PROPERTY LINK_DEPENDS "${CMAKE_BINARY_DIR}/wow32-x86.def")
+configure_wow_cost_link(wow_callback_cost ${root})
 file(GENERATE OUTPUT "${root}/objects.txt" CONTENT "$<JOIN:${diagnostic_objects},\n>\n")
 file(GENERATE OUTPUT "${root}/callback-object.txt" CONTENT "$<TARGET_OBJECTS:callback_cost_object>\n")
 add_custom_target(wow-callback-cost DEPENDS wow_callback_cost)

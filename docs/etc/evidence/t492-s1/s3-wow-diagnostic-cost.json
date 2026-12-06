@@ -1,0 +1,54 @@
+{
+  "entrypoints": [
+    "test/integration/verify-wow-diagnostic-cost.mjs",
+    "test/integration/verify-wow-paired-callback-cost.mjs"
+  ],
+  "page": {
+    "nativeBuildPassed": true,
+    "guestRuntimeExecuted": false,
+    "productionChanged": false,
+    "published": false,
+    "rva": 2129656,
+    "firstBuildRejection": "AssertionError [ERR_ASSERTION]: Frozen diagnostic input changed: O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\original-softpc-host-roots.lib",
+    "standaloneNativeSnapshotControlExit": 1
+  },
+  "graph": {
+    "nativeBuildPassed": true,
+    "guestRuntimeExecuted": false,
+    "productionChanged": false,
+    "published": false,
+    "rva": 777264,
+    "previousRuntime": {
+      "wholeRunExit": 1,
+      "counterBrackets": 144,
+      "privateGameExit": 74,
+      "omitted": [
+        {
+          "case": "private",
+          "reason": "Actual diagnostic probe did not pass; no timing inference"
+        }
+      ]
+    }
+  },
+  "callback": {
+    "firstBuildExit": 1120,
+    "missingAliases": [
+      "setAX",
+      "setES"
+    ],
+    "fixedBuildExit": 0,
+    "fixedUnitExit": 0,
+    "fixedParserExit": 0,
+    "primaryFailure": null,
+    "fixedPair": {
+      "fixedSequenceComplete": true,
+      "instrumentedCallbacks": 360,
+      "actualPairsPerVersionRun": 45,
+      "performanceDispositionPending": true,
+      "published": false,
+      "goalComplete": false
+    },
+    "pairedFailure": null
+  },
+  "scope": "Diagnostic runners and CMake test targets only. No speedup, production publication, or page runtime comparison is asserted."
+}
