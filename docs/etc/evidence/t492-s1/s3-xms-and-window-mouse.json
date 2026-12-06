@@ -1,0 +1,138 @@
+{
+  "xms": [
+    {
+      "name": "Boundaries",
+      "expectedExit": "0x00000000",
+      "launcherExit": "0x00000000",
+      "observerExit": 0,
+      "exited": true,
+      "probeSha256": "B70C248C8E7246591C19FFC28851EDE3910B5C2114CF31643C41A00E74FCC595",
+      "packageSha256": "14D1ED6A29633E86E24738576E9B3D866443AE402B503B110D4E4E53F1D3BEF3",
+      "passed": true
+    },
+    {
+      "name": "Existing",
+      "expectedExit": "0x00000000",
+      "launcherExit": "0x00000000",
+      "observerExit": 0,
+      "exited": true,
+      "probeSha256": "E3BE64CD3B823B96E6FF2E16EBC74FD1BBBA2A92C9B5F62F4CF43070D41A4656",
+      "packageSha256": "675F7E37AA1519352BC780B9891DDBBED0255DC18FE3C21779DA03718D5FDFA8",
+      "passed": true
+    },
+    {
+      "name": "InvalidRange",
+      "expectedExit": "0x0000042b",
+      "launcherExit": "0x00000000",
+      "observerExit": 0,
+      "exited": true,
+      "probeSha256": "0A35F7C9DDF25B78A3D2F53738612444C5EB9EEF10F945464A0BE936FDEBA34C",
+      "packageSha256": "C491983D9ABE4994D02AD5981FCCB8E2845A8D51565945F77357A16540A953E5",
+      "worker": {
+        "pid": 1156,
+        "creationFileTime": "01dd85bd16567563",
+        "exit": 487,
+        "returned": false,
+        "workerSha256": "343D756F612F9065EBE7D29C02A09EEA81E88E48349A9F3400455799A03C237E",
+        "packageSha256": "C491983D9ABE4994D02AD5981FCCB8E2845A8D51565945F77357A16540A953E5",
+        "entered": true
+      },
+      "passed": false,
+      "error": "Wrong launcher result for InvalidRange"
+    },
+    {
+      "name": "InvalidDescriptor",
+      "expectedExit": "0x0000042b",
+      "launcherExit": "0x00000000",
+      "observerExit": 0,
+      "exited": true,
+      "probeSha256": "DBE56BDDEBFED5F4B8138A60AE375138B2D96C2AEF457897CBE84A562480B41A",
+      "packageSha256": "4197F3298C3B44353D8F44519CCDCC6A4FB0F7880C3401C77202AF02161CB44E",
+      "worker": {
+        "pid": 13164,
+        "creationFileTime": "01dd85bd1b482679",
+        "exit": 487,
+        "returned": false,
+        "workerSha256": "8C878C31ACDE1D0164AEFF1FC58B0DABFA3AD1C01D65BFA0DA9C87603D18740D",
+        "packageSha256": "4197F3298C3B44353D8F44519CCDCC6A4FB0F7880C3401C77202AF02161CB44E",
+        "entered": true
+      },
+      "passed": false,
+      "error": "Wrong launcher result for InvalidDescriptor"
+    }
+  ],
+  "mouse": [
+    {
+      "name": "count",
+      "marker": "CURSOR-COUNT-PASS",
+      "exit": 0,
+      "retiredSource": false,
+      "programSha256": "11314D379848BE456ED0D01BF9E54C2D44896E674297E7BAF9179D21519F7662"
+    },
+    {
+      "name": "video",
+      "marker": "CURSOR-VIDEO-PASS",
+      "exit": 0,
+      "retiredSource": false,
+      "programSha256": "642B672E5D8087E761B6E1616214BDFC3A5661916211F6494CC27C1A0CA45955"
+    },
+    {
+      "name": "text",
+      "marker": "CURSOR-TEXT-PASS",
+      "exit": 0,
+      "retiredSource": false,
+      "programSha256": "D918F3877A74A0137BDB41620A8A2AF7873041D0ED0351E4DAE73B76A5E87A2D"
+    },
+    {
+      "name": "move",
+      "marker": "WINDOW-MOUSE-PASS",
+      "exit": 0,
+      "retiredSource": false,
+      "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+      "hookSha256": "7C8937A0089FD9272C7CAE48A20522D8ED209721521219E8B5BBAC77D1368C42"
+    },
+    {
+      "name": "retire",
+      "marker": "WINDOW-MOUSE-PASS",
+      "exit": 0,
+      "retiredSource": true,
+      "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+      "hookSha256": "7C8937A0089FD9272C7CAE48A20522D8ED209721521219E8B5BBAC77D1368C42"
+    },
+    {
+      "name": "burst",
+      "marker": "WINDOW-MOUSE-PASS",
+      "exit": 0,
+      "burst": 1000,
+      "retiredSource": false,
+      "inputSinkAcknowledged": true,
+      "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+      "hookSha256": "7C8937A0089FD9272C7CAE48A20522D8ED209721521219E8B5BBAC77D1368C42"
+    },
+    {
+      "name": "burst-retire",
+      "marker": "WINDOW-MOUSE-PASS",
+      "exit": 0,
+      "burst": 1000,
+      "retiredSource": true,
+      "inputSinkAcknowledged": true,
+      "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+      "hookSha256": "7C8937A0089FD9272C7CAE48A20522D8ED209721521219E8B5BBAC77D1368C42"
+    },
+    {
+      "name": "latency",
+      "marker": "WINDOW-MOUSE-PASS",
+      "exit": 0,
+      "burst": 200,
+      "retiredSource": false,
+      "inputSinkAcknowledged": true,
+      "programSha256": "A60EDF938A866810CC3BD3D92800E72A5BEB73369C12580A14F1BEA8BA337E6A",
+      "hookSha256": "7C8937A0089FD9272C7CAE48A20522D8ED209721521219E8B5BBAC77D1368C42"
+    }
+  ],
+  "xmsDisposition": "The observed worker exit and no-return contract passed for both invalid inputs. The old launcher status assertion is retained and fails on the current release. InvalidRange also returned zero with the former observer settings.",
+  "processPinControls": [
+    "wrong image refused",
+    "zero PID refused"
+  ]
+}

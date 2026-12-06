@@ -2594,6 +2594,32 @@ static void report_command_exits(FILE *report, const command_exit_capture *captu
     }
 }
 
+static int wait_exact_process_exit(const char *pid_text, const char *expected)
+{
+    char *end;
+    DWORD pid = strtoul(pid_text, &end, 10), size = MAX_PATH, code;
+    char image[MAX_PATH];
+    FILETIME created, exited, kernel, user;
+    HANDLE process;
+    int result = 1;
+
+    if (!pid || *end) return 2;
+    process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, pid);
+    if (!process) return 1;
+    if (QueryFullProcessImageNameA(process, 0, image, &size) && !_stricmp(image, expected) &&
+        GetProcessTimes(process, &created, &exited, &kernel, &user) &&
+        WaitForSingleObject(process, 0) == WAIT_TIMEOUT) {
+        printf("pinned pid=%lu created=%08lx%08lx\n", pid, created.dwHighDateTime, created.dwLowDateTime);
+        fflush(stdout);
+        if (WaitForSingleObject(process, 30000) == WAIT_OBJECT_0 && GetExitCodeProcess(process, &code)) {
+            printf("exit=%lu\n", code);
+            result = 0;
+        }
+    }
+    CloseHandle(process);
+    return result;
+}
+
 int main(int argc, char **argv)
 {
     command_exit_capture command_capture = {0};
@@ -2690,6 +2716,8 @@ int main(int argc, char **argv)
 
     if (argc == 2 && strcmp(argv[1], "--package-brokers") == 0)
         return observe_package_processes(NULL, FALSE);
+    if (argc == 4 && strcmp(argv[1], "--wait-exact-process-exit") == 0)
+        return wait_exact_process_exit(argv[2], argv[3]);
     if (argc == 3 && strcmp(argv[1], "--package-users") == 0)
         return observe_package_processes(argv[2], FALSE);
     if (argc == 3 && strcmp(argv[1], "--retire-package-users") == 0)

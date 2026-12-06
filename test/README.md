@@ -164,6 +164,10 @@ and SHA256), `verify-ntvdm-export-live` (explicit VDD test DLL), `verify-win16-d
 (Mock or Real fixture from `build-mouse-driver-fixtures.mjs`). For VGA cursor disable/enable use
 `verify-dos-frame-publication.mjs --case Registers --display Window` with the wire observer.
 
+For guest XMS checks, use `node test/integration/verify-xms-block-guest.mjs --package-root PACKAGE --observer OBSERVER --output-root build/xms-guest --case All`. The observer pins the worker before releasing each invalid-transport probe.
+
+For DOS window mouse checks, use `node test/integration/verify-window-mouse.mjs --package-root PACKAGE --observer OBSERVER --output-root build/window-mouse`. Use `--only` with a comma-separated case list for a subset.
+
 For WOW idle and retirement, use `node test/integration/verify-wow-idle-shared.mjs --package-root PACKAGE --observer OBSERVER --build-root build/wow-idle --case CASE`. The cases are `cbt`, `dialog`, `separate`, `lifecycle`, and `shared`. The worker cases accept `--build-only 1` for fixture production without launching a guest.
 
 For WOW application interaction, use `node test/integration/verify-wow-app-interaction.mjs --package-root PACKAGE --observer OBSERVER --build-root build/wow-app --case sol` or select `--case dialog --mode MODE --guest APP.EXE`. The dialog modes are `notepad`, `progman`, `winmine`, `calc`, `calc-arithmetic`, and `write`. Private desktops are the default.
