@@ -180,3 +180,5 @@ The direct-call index is incomplete, so these counts are lower-bound static call
 These are execution priorities, not proof the listed scripts were run. Counts are derived from the per-file direct-reference index and can increase when dynamic/manual calls are resolved.
 
 S0664 is the old T476 COFF comparison utility, referenced only by historical evidence and not by current workflows; it is a candidate for removal without disturbing current object checks. S0498, a Win1.01 guarded installation preparer, has no discovered automatic caller but is not equivalent to the payload-only check, so it is kept provisionally pending consolidation of its actual setup coverage.
+
+[Static verification](static-verification.json) checks the 895 script hashes and order, stage totals and the 26 unchanged published-image hashes against the existing Full36 receipt. It is not an S1 closure or a new runtime test; 532 rows have no indexed literal reference, and undocumented manual or dynamic usage remains unknown.

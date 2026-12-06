@@ -1,0 +1,27 @@
+{
+  "date": "2026-12-06",
+  "status": "static-verification-only-not-closure",
+  "baseline": "10371f9f9b051abd2ec8e2298f3bf45b02c24014",
+  "reviewedHead": "20af91fb9235fafe2aee0f229fae9b21cb52f151",
+  "entries": 895,
+  "scriptHashesVerified": 895,
+  "stages": {
+    "none": 326,
+    "S2": 19,
+    "S4": 79,
+    "S3": 471
+  },
+  "protected": 74,
+  "withoutIndexedLiteralReferences": 532,
+  "entrypointRecords": 895,
+  "previousPackage": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+  "previousFullGates": 36,
+  "publicationFilesChecked": 26,
+  "sourceAndTestChangesSinceBaseline": "none",
+  "errors": [],
+  "limitations": [
+    "A source or reference match is not proof of actual invocation or necessity.",
+    "No product build, publication or runtime Full test was executed in this check.",
+    "Manual and dynamic callers not found statically remain unknown."
+  ]
+}
