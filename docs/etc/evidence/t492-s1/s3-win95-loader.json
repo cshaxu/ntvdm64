@@ -1,0 +1,123 @@
+{
+  "entrypoint": "test/integration/verify-win95-loader.mjs",
+  "pagingSource": "O:/drivec/WINDOWS",
+  "pagingComparison": [
+    {
+      "paging": "Off",
+      "probeSha256": "413178EB1D3B1AA1116A450D46BD49055D84D7C1D4F648E5C2329FBA763B04E2",
+      "workerSha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+      "allocationSizes": 6,
+      "oleLoad": "00000000",
+      "notepad": "00000000",
+      "guestExit": 1,
+      "sourceFilesChanged": 0
+    },
+    {
+      "paging": "On",
+      "probeSha256": "413178EB1D3B1AA1116A450D46BD49055D84D7C1D4F648E5C2329FBA763B04E2",
+      "workerSha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+      "allocationSizes": 6,
+      "oleLoad": "7FF60000",
+      "notepad": "00000001",
+      "guestExit": 1,
+      "sourceFilesChanged": 0
+    }
+  ],
+  "menuPathsSource": "O:/tmp/p95",
+  "menuPaths": {
+    "diagnosticComplete": true,
+    "case": "MenuPaths",
+    "paging": "On",
+    "install": "O:\\tmp\\q56",
+    "stage": "O:\\tmp\\n1D5",
+    "guestExited": true,
+    "observerExit": 0,
+    "probeSha256": "C03615DF77B363BA448D2A2B7A9F5BF12489501EA3684A015779C482FB021497",
+    "workerSha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+    "menuLinks": 30,
+    "missingTargets": 30,
+    "enumerationErrors": 0,
+    "chinese": true,
+    "canaries": {
+      "NOTEPAD": {
+        "target": true,
+        "launched": false,
+        "window": false,
+        "closed": false
+      },
+      "PAINT": {
+        "target": true,
+        "launched": false,
+        "window": false,
+        "closed": false
+      },
+      "WORDPAD": {
+        "target": true,
+        "launched": false,
+        "window": false,
+        "closed": false
+      }
+    },
+    "pathsPassed": true,
+    "launchPassed": false,
+    "passed": false,
+    "originalChanged": []
+  },
+  "appsOnly": {
+    "diagnosticComplete": true,
+    "case": "AppsOnly",
+    "paging": "On",
+    "install": "O:\\tmp\\qe3",
+    "stage": "O:\\tmp\\n79E",
+    "guestExited": true,
+    "observerExit": 0,
+    "probeSha256": "C03615DF77B363BA448D2A2B7A9F5BF12489501EA3684A015779C482FB021497",
+    "workerSha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+    "menuLinks": 0,
+    "missingTargets": 0,
+    "enumerationErrors": 0,
+    "chinese": true,
+    "canaries": {
+      "NOTEPAD": {
+        "target": true,
+        "launched": true,
+        "window": true,
+        "closed": true
+      },
+      "PAINT": {
+        "target": true,
+        "launched": true,
+        "window": true,
+        "closed": true
+      },
+      "WORDPAD": {
+        "target": true,
+        "launched": true,
+        "window": true,
+        "closed": true
+      }
+    },
+    "pathsPassed": true,
+    "launchPassed": true,
+    "passed": true,
+    "originalChanged": []
+  },
+  "otherMenuSource": "O:/tmp/i95",
+  "otherMenu": {
+    "diagnosticComplete": false,
+    "case": "MenuPaths",
+    "paging": "On",
+    "install": "O:\\tmp\\q37",
+    "stage": "O:\\tmp\\n608",
+    "guestExited": false,
+    "observerExit": 0,
+    "probeSha256": "C03615DF77B363BA448D2A2B7A9F5BF12489501EA3684A015779C482FB021497",
+    "workerSha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+    "passed": false,
+    "failure": "Guest diagnostic did not write its report",
+    "originalChanged": []
+  },
+  "menuPathsLimit": "All four newly staged links resolved, including the CP936 filename. The 30 inherited links still name O:/WINDOWS, so the unchanged no-missing-targets assertion rejected this installation.",
+  "settings": "A missing Paging key is appended only in the isolated test copy. The existing observer recognizes and handles actual serial warnings for the owned worker.",
+  "fullMenuCaseRun": false
+}
