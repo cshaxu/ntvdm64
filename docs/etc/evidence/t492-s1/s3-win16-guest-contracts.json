@@ -1,0 +1,533 @@
+{
+  "remainingPowerShell": 88,
+  "remainingPython": 79,
+  "replaced": {
+    "test/integration/verify-win16-raw-spool-profile.ps1": "test/integration/verify-win16-guest-contracts.mjs",
+    "test/integration/verify-wow-dc-guest.ps1": "test/integration/verify-win16-guest-contracts.mjs",
+    "test/integration/verify-wow-dialog-guest.ps1": "test/integration/verify-win16-guest-contracts.mjs",
+    "test/integration/verify-win16-print-probe.ps1": "test/integration/verify-win16-guest-contracts.mjs",
+    "test/integration/verify-win16-ddeml-probe.ps1": "test/integration/verify-win16-ddeml-probe.mjs"
+  },
+  "runs": [
+    {
+      "name": "raw-spool",
+      "exit": 0
+    },
+    {
+      "name": "dc",
+      "exit": 0
+    },
+    {
+      "name": "dialog",
+      "exit": 0
+    },
+    {
+      "name": "common-dialog",
+      "exit": 0
+    },
+    {
+      "name": "print",
+      "exit": 0
+    },
+    {
+      "name": "native-pdf",
+      "exit": 0
+    },
+    {
+      "name": "dde-init",
+      "exit": 0
+    },
+    {
+      "name": "dde-register",
+      "exit": 0
+    },
+    {
+      "name": "dde-self",
+      "exit": 0
+    },
+    {
+      "name": "dde-window",
+      "exit": 0
+    }
+  ],
+  "guest": {
+    "raw-spool": {
+      "receipt": {
+        "openJob": 0,
+        "closeJob": 0
+      },
+      "inputs": [
+        {
+          "name": "win16_raw_spool_probe.asm",
+          "sha256": "931E38723BD1CA6CA526703CF07494F9DAC8483BA2A9EECA926FABD95622BCA6"
+        },
+        {
+          "name": "RAWPROBE.EXE",
+          "sha256": "43E20CBE4F69986391B3186F39BA29FC157E67AE27ACA0D6FA40485ED9300C57"
+        },
+        {
+          "name": "console-startup-observer.exe",
+          "sha256": "0FC6187117573C9F400422431BDEDDE664F2EAC5333B23F257ABB200EF0ABE9A"
+        },
+        {
+          "name": "WOW32.DLL",
+          "sha256": "4177B9D1E6936E27A0262E3CD9669951DF1BB79160B9842400E708C3D2763147"
+        }
+      ],
+      "summary": "PASS original raw OpenJob and CloseJob without a legacy profile"
+    },
+    "dc": {
+      "receipt": {
+        "verifiedPaths": 63,
+        "errors": 0
+      },
+      "inputs": [
+        {
+          "name": "win16_dc_probe.asm",
+          "sha256": "F1B5151B07C6F3E542A8A927310A1B5BCE92BCC3EDEE1B72D6EF079DE4112CB9"
+        },
+        {
+          "name": "DCPROBE.EXE",
+          "sha256": "9B952A7EDC5BF405D9AC74A3971417B15C2F58EDFA80F9E924FA6D540F57BFA0"
+        },
+        {
+          "name": "console-startup-observer.exe",
+          "sha256": "0FC6187117573C9F400422431BDEDDE664F2EAC5333B23F257ABB200EF0ABE9A"
+        },
+        {
+          "name": "WOW32.DLL",
+          "sha256": "F1CAAA10986F5FDA6920DF14DB1BC8F5FA664551BCBBBC641EFEC0FEF8788FC0"
+        }
+      ],
+      "summary": "PASS real Win16 DC, property, class-name and geometry paths"
+    },
+    "dialog": {
+      "receipt": [
+        {
+          "phase": 0,
+          "errors": 0,
+          "initialized": 0,
+          "terminated": 0,
+          "text": 0,
+          "shared": 0,
+          "local": 0,
+          "modal": 0,
+          "failed": 0,
+          "killed": 0,
+          "leaving": 0,
+          "task": 6063,
+          "ds1": 0,
+          "ds2": 0,
+          "deferred": 0,
+          "tabFocus": 0,
+          "defaultCommands": 0,
+          "cancelCommands": 0,
+          "editKeys": 0
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "initialized": 1,
+          "terminated": 1,
+          "text": 1,
+          "shared": 1,
+          "local": 0,
+          "modal": 0,
+          "failed": 0,
+          "killed": 0,
+          "leaving": 0,
+          "task": 6063,
+          "ds1": 6111,
+          "ds2": 6111,
+          "deferred": 0,
+          "tabFocus": 1,
+          "defaultCommands": 1,
+          "cancelCommands": 1,
+          "editKeys": 1
+        },
+        {
+          "phase": 2,
+          "errors": 0,
+          "initialized": 2,
+          "terminated": 2,
+          "text": 2,
+          "shared": 1,
+          "local": 1,
+          "modal": 0,
+          "failed": 0,
+          "killed": 0,
+          "leaving": 0,
+          "task": 6063,
+          "ds1": 6022,
+          "ds2": 6022,
+          "deferred": 0,
+          "tabFocus": 2,
+          "defaultCommands": 2,
+          "cancelCommands": 2,
+          "editKeys": 2
+        },
+        {
+          "phase": 3,
+          "errors": 0,
+          "initialized": 3,
+          "terminated": 3,
+          "text": 3,
+          "shared": 2,
+          "local": 1,
+          "modal": 1,
+          "failed": 0,
+          "killed": 0,
+          "leaving": 0,
+          "task": 6063,
+          "ds1": 6087,
+          "ds2": 6087,
+          "deferred": 1,
+          "tabFocus": 2,
+          "defaultCommands": 2,
+          "cancelCommands": 2,
+          "editKeys": 2
+        },
+        {
+          "phase": 4,
+          "errors": 0,
+          "initialized": 4,
+          "terminated": 4,
+          "text": 4,
+          "shared": 2,
+          "local": 2,
+          "modal": 2,
+          "failed": 0,
+          "killed": 0,
+          "leaving": 0,
+          "task": 6063,
+          "ds1": 6022,
+          "ds2": 6022,
+          "deferred": 2,
+          "tabFocus": 2,
+          "defaultCommands": 2,
+          "cancelCommands": 2,
+          "editKeys": 2
+        },
+        {
+          "phase": 5,
+          "errors": 0,
+          "initialized": 4,
+          "terminated": 5,
+          "text": 4,
+          "shared": 2,
+          "local": 2,
+          "modal": 2,
+          "failed": 1,
+          "killed": 0,
+          "leaving": 0,
+          "task": 6063,
+          "ds1": 6022,
+          "ds2": 6022,
+          "deferred": 2,
+          "tabFocus": 2,
+          "defaultCommands": 2,
+          "cancelCommands": 2,
+          "editKeys": 2
+        },
+        {
+          "phase": 6,
+          "errors": 0,
+          "initialized": 5,
+          "terminated": 6,
+          "text": 5,
+          "shared": 3,
+          "local": 2,
+          "modal": 2,
+          "failed": 1,
+          "killed": 1,
+          "leaving": 0,
+          "task": 6063,
+          "ds1": 6007,
+          "ds2": 6007,
+          "deferred": 2,
+          "tabFocus": 2,
+          "defaultCommands": 2,
+          "cancelCommands": 2,
+          "editKeys": 2
+        },
+        {
+          "phase": 7,
+          "errors": 0,
+          "initialized": 6,
+          "terminated": 6,
+          "text": 6,
+          "shared": 4,
+          "local": 2,
+          "modal": 2,
+          "failed": 1,
+          "killed": 1,
+          "leaving": 1,
+          "task": 6063,
+          "ds1": 6007,
+          "ds2": 6007,
+          "deferred": 2,
+          "tabFocus": 2,
+          "defaultCommands": 2,
+          "cancelCommands": 2,
+          "editKeys": 2
+        }
+      ],
+      "inputs": [
+        {
+          "name": "win16_dialog_probe.asm",
+          "sha256": "08D1DED3DE618029DFCCF9A39B0F57991FFC30BBEA6E5BC228804BEFB2C9B12A"
+        },
+        {
+          "name": "DLGPROBE.EXE",
+          "sha256": "DC9B316C5F85A0A1CB78AD610C354E498C4906AA3513E834766601875E343313"
+        },
+        {
+          "name": "console-startup-observer.exe",
+          "sha256": "0FC6187117573C9F400422431BDEDDE664F2EAC5333B23F257ABB200EF0ABE9A"
+        },
+        {
+          "name": "WOW32.DLL",
+          "sha256": "AFE85DF137D8E59BEC907F0EC7B603BDB36570BE8DCC77C534307BD159FF1A82"
+        },
+        {
+          "name": "product-system32-manifest.json",
+          "sha256": "5AB54B787A2C310512F65E97EB4155D65F1635DD73C2A6F34179D8DCE66DF522"
+        }
+      ],
+      "summary": "WOW_DIALOG_GUEST_OK phases=8 init=6 modal=2 rollback=1 keyboard=2 retirement=1"
+    },
+    "common-dialog": {
+      "receipt": [
+        {
+          "phase": 0,
+          "errors": 0,
+          "created": 0,
+          "closed": 0,
+          "hooks": 0,
+          "leaving": 0,
+          "task": 6063,
+          "dialog": 0,
+          "destroyResult": 0,
+          "isWindow": 0
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "created": 0,
+          "closed": 0,
+          "hooks": 0,
+          "leaving": 0,
+          "task": 6063,
+          "dialog": 0,
+          "destroyResult": 0,
+          "isWindow": 0
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "created": 1,
+          "closed": 1,
+          "hooks": 1,
+          "leaving": 0,
+          "task": 6063,
+          "dialog": 3936,
+          "destroyResult": 1,
+          "isWindow": 0
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "created": 2,
+          "closed": 2,
+          "hooks": 2,
+          "leaving": 0,
+          "task": 6063,
+          "dialog": 3936,
+          "destroyResult": 1,
+          "isWindow": 0
+        },
+        {
+          "phase": 2,
+          "errors": 0,
+          "created": 3,
+          "closed": 2,
+          "hooks": 3,
+          "leaving": 1,
+          "task": 6063,
+          "dialog": 3936,
+          "destroyResult": 1,
+          "isWindow": 0
+        }
+      ],
+      "inputs": [
+        {
+          "name": "win16_common_dialog_probe.asm",
+          "sha256": "5A35A28552EEF038633B5E1D84B58A94CEB32EC1F476CFFEE16F496175AFB283"
+        },
+        {
+          "name": "CDLPROBE.EXE",
+          "sha256": "676F5A5DD2BD109771766C85B0192AA70302E9D81F292551A2D7EA1231C1C304"
+        },
+        {
+          "name": "console-startup-observer.exe",
+          "sha256": "0FC6187117573C9F400422431BDEDDE664F2EAC5333B23F257ABB200EF0ABE9A"
+        },
+        {
+          "name": "WOW32.DLL",
+          "sha256": "39FF48FCA8ADD4518A2AC5C7A5B5160979A66EB2CF548D54EF4EC26FAB1A6341"
+        },
+        {
+          "name": "product-system32-manifest.json",
+          "sha256": "5AB54B787A2C310512F65E97EB4155D65F1635DD73C2A6F34179D8DCE66DF522"
+        }
+      ],
+      "summary": "WOW_COMMON_DIALOG_GUEST_OK created=3 destroyed=2 hooks=3 task_exit=1"
+    },
+    "print": {
+      "receipt": [
+        {
+          "phase": 0,
+          "errors": 0,
+          "normalCalls": 0,
+          "cancelCalls": 0,
+          "cancelled": 0,
+          "deleted": 0,
+          "freed": 0,
+          "task": 6063
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "normalCalls": 11,
+          "cancelCalls": 0,
+          "cancelled": 0,
+          "deleted": 1,
+          "freed": 0,
+          "task": 6063
+        },
+        {
+          "phase": 2,
+          "errors": 0,
+          "normalCalls": 11,
+          "cancelCalls": 2,
+          "cancelled": 1,
+          "deleted": 2,
+          "freed": 0,
+          "task": 6063
+        },
+        {
+          "phase": 2,
+          "errors": 0,
+          "normalCalls": 11,
+          "cancelCalls": 2,
+          "cancelled": 1,
+          "deleted": 2,
+          "freed": 1,
+          "task": 6063
+        }
+      ],
+      "inputs": [
+        {
+          "name": "win16_print_probe.asm",
+          "sha256": "B67ED3A0F62A3760004943F520B651A109AD37D57CB2480EAE59712931D47931"
+        },
+        {
+          "name": "PRNPROBE.EXE",
+          "sha256": "C7815C6FE10C2A9B185E42ECD6FA4B8CCD106A062BB0F27EFF2293295AABAC63"
+        },
+        {
+          "name": "console-startup-observer.exe",
+          "sha256": "0FC6187117573C9F400422431BDEDDE664F2EAC5333B23F257ABB200EF0ABE9A"
+        },
+        {
+          "name": "WOW32.DLL",
+          "sha256": "53886806D03338C9AE86775D79E53BCA1582B84FFF79714C78C17277FA5168C1"
+        },
+        {
+          "name": "WINSPOOL.EXE",
+          "sha256": "B54AF935980E4FC146DEABDC34CFE62AEB931D4571F35F9DCFCF4EA3D332973B"
+        }
+      ],
+      "summary": "PASS real Win16 original HDC print and abort cleanup"
+    }
+  },
+  "print": {
+    "sha256": "CE5E1ECA1830A73758A0DDA8052310CF7DC041CBF3ACCFC1B41BCA9CE073FD50",
+    "cancelledOutput": false,
+    "firstAttempt": "Guest callbacks and cleanup completed, but the host PDF was empty at first read. The same PDF later had a header and EOF marker.",
+    "firstAttemptEventuallyBytes": 11624,
+    "firstAttemptEventuallySha256": "5BF868132AA10A62AB140222ECBC5623360B443F5AEC312A5415C37FF38EDA76",
+    "native": {
+      "path": "O:\\repos.hobby\\ntvdm64\\build\\t492-win16-final\\native-pdf\\normal.pdf",
+      "sha256": "7CC77893344568DCEB624C7C8BE21B917E3B828FAC311471B27189A896028932"
+    },
+    "companionScope": "The current approved XP WINSPOOL image passed. The already approved historical fingerprint is accepted and was not rerun."
+  },
+  "ddeml": {
+    "dde-init": {
+      "modulePath": "O:\\TMP\\N17D\\TESTS\\DDEML.DLL",
+      "sha256": "6D86DE3A979AB3F4EEAC37EBFD8F43B33F7DC80E50EDE7112903E41DA77FC95B",
+      "invalidReserved": 16390,
+      "init": 0,
+      "instance": 131776,
+      "reinit": 0,
+      "reinitInstance": 131776,
+      "uninit": 1,
+      "secondUninit": 0
+    },
+    "dde-register": {
+      "modulePath": "O:\\TMP\\NF77\\TESTS\\DDEML.DLL",
+      "sha256": "6D86DE3A979AB3F4EEAC37EBFD8F43B33F7DC80E50EDE7112903E41DA77FC95B",
+      "init": 0,
+      "instance": 131776,
+      "service": 49317,
+      "register": 1,
+      "unregister": 1,
+      "free": 1,
+      "uninit": 1,
+      "callbackCount": 2,
+      "registerCount": 1,
+      "unregisterCount": 2,
+      "firstType": 32930,
+      "lastType": 32978
+    },
+    "dde-self": {
+      "modulePath": "O:\\TMP\\N795\\TESTS\\DDEML.DLL",
+      "sha256": "6D86DE3A979AB3F4EEAC37EBFD8F43B33F7DC80E50EDE7112903E41DA77FC95B",
+      "init": 0,
+      "instance": 131776,
+      "service": 49323,
+      "register": 1,
+      "unregister": 1,
+      "free": 1,
+      "uninit": 1,
+      "callbackCount": 3,
+      "registerCount": 2,
+      "unregisterCount": 3,
+      "firstType": 32930,
+      "lastType": 32978
+    },
+    "dde-window": {
+      "modulePath": "O:\\TMP\\NBE7\\TESTS\\DDEML.DLL",
+      "sha256": "6D86DE3A979AB3F4EEAC37EBFD8F43B33F7DC80E50EDE7112903E41DA77FC95B",
+      "init": 0,
+      "instance": 131776,
+      "service": 49355,
+      "register": 1,
+      "unregister": 1,
+      "free": 1,
+      "uninit": 1,
+      "callbackCount": 2,
+      "registerCount": 1,
+      "unregisterCount": 2,
+      "firstType": 32930,
+      "lastType": 32978
+    }
+  },
+  "windowWord": {
+    "window": 3354,
+    "windowWord": 704,
+    "instance": 131776
+  },
+  "scope": "Targeted guest and native checks using copies of the manifest-verified released host package and the approved read-only W31 DDEML input. No host publication or Full invocation."
+}

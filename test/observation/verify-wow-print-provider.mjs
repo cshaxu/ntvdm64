@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { setTimeout as delay } from 'node:timers/promises';
+import { verifyPrintOutput } from './print-witness.mjs';
 import { buildFixture, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
 
 const root = freshEvidence('BuildRoot');
@@ -24,17 +24,7 @@ try {
     });
     assert.equal(result.exit, 0, 'Print provider callback contract failed');
     assert.match(fs.readFileSync(stdout, 'utf8'), /PRINT_PROVIDER result=0 calls=[1-9]\d* foreign=0 outside=0 cancellations=[1-9]\d*/);
-    const deadline = Date.now() + 5000;
-    let bytes;
-    do {
-        try { bytes = fs.readFileSync(normal); } catch (error) {
-            if (!['ENOENT', 'EACCES', 'EBUSY'].includes(error.code)) throw error;
-        }
-        if (bytes?.length >= 5) break;
-        await delay(50);
-    } while (Date.now() < deadline);
-    assert.equal(bytes?.toString('ascii', 0, 5), '%PDF-', 'Normal document did not produce PDF');
-    assert(!fs.existsSync(cancel), 'Cancelled document unexpectedly produced a PDF');
+    await verifyPrintOutput(normal, cancel);
     writeJson(path.join(root, 'output.json'), { path: normal, sha256: hashFile(normal) });
     fs.writeFileSync(path.join(root, 'exit.txt'), '0\n');
 } catch (error) {
