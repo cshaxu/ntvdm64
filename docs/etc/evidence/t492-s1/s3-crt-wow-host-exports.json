@@ -1,0 +1,50 @@
+{
+  "replacements": {
+    "test/lib-win32/crt-compat/verify-crt-compat.ps1": "test/lib-win32/crt-compat/verify-crt-compat.mjs",
+    "test/observation/verify-wow32-dynamic-host-surface.ps1": "test/observation/verify-wow32-dynamic-host-surface.mjs"
+  },
+  "remaining": 275,
+  "crt": [
+    {
+      "target": "crt-contracts",
+      "pid": 20688,
+      "exit": 0,
+      "started": "2026-12-06T11:38:29.834Z",
+      "finished": "2026-12-06T11:38:34.626Z"
+    },
+    {
+      "target": "crt-test",
+      "pid": 16432,
+      "exit": 0,
+      "started": "2026-12-06T11:38:34.981Z",
+      "finished": "2026-12-06T11:38:35.161Z"
+    },
+    {
+      "target": "wow-crt-test",
+      "pid": 23140,
+      "exit": 0,
+      "started": "2026-12-06T11:38:35.163Z",
+      "finished": "2026-12-06T11:38:35.318Z"
+    },
+    {
+      "target": "crt-missing",
+      "pid": 21312,
+      "exit": 1120,
+      "started": "2026-12-06T11:38:35.319Z",
+      "finished": "2026-12-06T11:38:39.289Z"
+    },
+    {
+      "target": "crt-duplicate",
+      "pid": 7864,
+      "exit": 1169,
+      "started": "2026-12-06T11:38:39.292Z",
+      "finished": "2026-12-06T11:38:43.552Z"
+    }
+  ],
+  "wow": [
+    "WSOCK32 ordinal exports: 49",
+    "WINSPOOL.DRV named exports: 15",
+    "WINMM.DLL named exports: 2",
+    "WOW32_DYNAMIC_HOST_SURFACE_OK"
+  ]
+}
