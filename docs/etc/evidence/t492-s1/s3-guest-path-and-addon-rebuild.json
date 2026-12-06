@@ -1,0 +1,222 @@
+{
+  "remaining": 252,
+  "replacements": {
+    "test/build/verify-win31-probe-paths.ps1": "test/build/verify-win31-probe-paths.mjs",
+    "test/build/verify-guest-path-preparation.ps1": "test/build/verify-guest-path-preparation.mjs",
+    "test/build/Test-AddonBackdatedInputs.ps1": "test/build/Test-AddonBackdatedInputs.mjs"
+  },
+  "probes": {
+    "result": "pass",
+    "cases": [
+      {
+        "name": "pair",
+        "exit": 0
+      },
+      {
+        "name": "missing",
+        "exit": 1
+      },
+      {
+        "name": "duplicate",
+        "exit": 1
+      },
+      {
+        "name": "truncated",
+        "exit": 1
+      },
+      {
+        "name": "long-path",
+        "exit": 1
+      },
+      {
+        "name": "controller",
+        "exit": 0
+      },
+      {
+        "name": "controller-missing-later",
+        "exit": 1
+      },
+      {
+        "name": "controller-duplicate-argument",
+        "exit": 1
+      },
+      {
+        "name": "controller-too-long",
+        "exit": 1
+      },
+      {
+        "name": "controller-foreign-marker",
+        "exit": 1
+      },
+      {
+        "name": "controller-odd-arguments",
+        "exit": 1
+      },
+      {
+        "name": "real-controller-0",
+        "exit": 0
+      },
+      {
+        "name": "real-controller-1",
+        "exit": 0
+      },
+      {
+        "name": "real-controller-2",
+        "exit": 0
+      },
+      {
+        "name": "real-controller-3",
+        "exit": 0
+      },
+      {
+        "name": "real-controller-4",
+        "exit": 0
+      },
+      {
+        "name": "real-editor",
+        "exit": 0
+      },
+      {
+        "name": "identity-0-A",
+        "exit": 0
+      },
+      {
+        "name": "identity-0-B",
+        "exit": 0
+      },
+      {
+        "name": "identity-1-A",
+        "exit": 0
+      },
+      {
+        "name": "identity-1-B",
+        "exit": 0
+      },
+      {
+        "name": "identity-2-A",
+        "exit": 0
+      },
+      {
+        "name": "identity-2-B",
+        "exit": 0
+      },
+      {
+        "name": "identity-3-A",
+        "exit": 0
+      },
+      {
+        "name": "identity-3-B",
+        "exit": 0
+      },
+      {
+        "name": "identity-4-A",
+        "exit": 0
+      },
+      {
+        "name": "identity-4-B",
+        "exit": 0
+      },
+      {
+        "name": "identity-5-A",
+        "exit": 0
+      },
+      {
+        "name": "identity-5-B",
+        "exit": 0
+      },
+      {
+        "name": "identity-6-A",
+        "exit": 0
+      },
+      {
+        "name": "identity-6-B",
+        "exit": 0
+      },
+      {
+        "name": "identity-role",
+        "exit": 1
+      },
+      {
+        "name": "identity-unknown",
+        "exit": 1
+      },
+      {
+        "name": "identity-duplicate",
+        "exit": 1
+      },
+      {
+        "name": "identity-path-size",
+        "exit": 1
+      },
+      {
+        "name": "identity-command-size",
+        "exit": 1
+      },
+      {
+        "name": "identity-command-embedded-cr",
+        "exit": 1
+      },
+      {
+        "name": "identity-command-lf",
+        "exit": 1
+      },
+      {
+        "name": "identity-environment-size",
+        "exit": 1
+      },
+      {
+        "name": "identity-environment-entry",
+        "exit": 1
+      },
+      {
+        "name": "identity-control-character",
+        "exit": 1
+      },
+      {
+        "name": "identity-odd",
+        "exit": 1
+      },
+      {
+        "name": "win95-ONLY",
+        "exit": 0
+      },
+      {
+        "name": "win95-ONLY-reject",
+        "exit": 1
+      },
+      {
+        "name": "win95-REJECT",
+        "exit": 0
+      },
+      {
+        "name": "win95-REJECT-reject",
+        "exit": 1
+      }
+    ]
+  },
+  "guest": {
+    "result": "pass",
+    "cases": [
+      {
+        "name": "create",
+        "exit": 0
+      },
+      {
+        "name": "missing-pif",
+        "exit": 2
+      },
+      {
+        "name": "existing-candidate",
+        "exit": 1
+      }
+    ],
+    "destination": "O:\\tmp\\gpr",
+    "removed": true
+  },
+  "addon": {
+    "asmRebuilt": true,
+    "cRecompiled": true,
+    "sourcesRestored": true,
+    "published": false
+  }
+}
