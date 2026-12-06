@@ -5,6 +5,16 @@ import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
 
 const profiles = {
+    'wow-controlled-boundaries': {
+        cases: [
+            { image: 'wow-boundary-clipboard', name: 'clipboard', args: ['--expect-fixed'],
+                marker: /cases=30 strict=1 failures=0/ },
+            { image: 'wow-boundary-keyboard', name: 'keyboard', args: ['--controlled'], marker: /cases=7 failures=0/ }
+        ],
+        frozenInputs: ['src/mvdm-host/wow32/wuclip.c', 'src/mvdm-host/wow32/wkbman.c'],
+        generatedInputs: ['selected-set-clipboard.inc', 'selected-keyboard.inc'],
+        evidence: true
+    },
     'redir-contracts': {
         cases: [
             { image: 'dlc-event' }, { image: 'redir-queue' },

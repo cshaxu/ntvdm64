@@ -1,0 +1,106 @@
+{
+  "removed": [
+    "test/observation/verify-console-api-late-c.ps1",
+    "test/observation/verify-install-guard-c.ps1",
+    "test/observation/verify-console-trace-c.ps1",
+    "test/observation/verify-palette-trace-c.ps1",
+    "test/adapter-mvdm-host-out/wow/verify-controlled-boundaries.ps1"
+  ],
+  "remaining": 344,
+  "replacements": [
+    "test/observation/verify-native-observers.mjs",
+    "test/observation/verify-native-contracts.mjs"
+  ],
+  "observers": [
+    {
+      "name": "observer-console",
+      "sha256": "BD51E34B03C8FECA609D354B1DAED11ED7472435201900E85ACA06801A9C374D",
+      "exit": 0
+    },
+    {
+      "name": "observer-palette",
+      "sha256": "FD109D2697D1B71F2085381708CB9309D7397005AF2CA48B037BBD0B4CB4A4DC",
+      "exit": 0
+    },
+    {
+      "name": "observer-console",
+      "sha256": "493DAC1765ADECA6AFA9541BA3F33C5BC7BBCFE8B808AAE5123AF1F09CA9045C",
+      "exit": 0
+    },
+    {
+      "name": "observer-palette",
+      "sha256": "AC9BC5DEE32E444E38A0EB6FD33B889A16EED494DCD412947351B35258DC16E3",
+      "exit": 0
+    },
+    {
+      "name": "observer-guard-win101",
+      "sha256": "4E7495302A117058CBF86415B01448253C3B656FDE573E00D80C33CC49BC1A41",
+      "exit": 0
+    },
+    {
+      "name": "observer-guard-win101-reject",
+      "sha256": "4E7495302A117058CBF86415B01448253C3B656FDE573E00D80C33CC49BC1A41",
+      "exit": 127
+    },
+    {
+      "name": "observer-guard-win31",
+      "sha256": "2CC43DE08927565638E7972E544A49BF95078980FA67DFEBED5E443A1A688EC5",
+      "exit": 0
+    },
+    {
+      "name": "observer-guard-win31-reject",
+      "sha256": "2CC43DE08927565638E7972E544A49BF95078980FA67DFEBED5E443A1A688EC5",
+      "exit": 127
+    },
+    {
+      "name": "run0",
+      "sha256": "B86666026A12A32E85DAFACF9001557F2F9CDBA4D85740F7ADBAA1A99541CB3C",
+      "exit": 0
+    },
+    {
+      "name": "run1",
+      "sha256": "B86666026A12A32E85DAFACF9001557F2F9CDBA4D85740F7ADBAA1A99541CB3C",
+      "exit": 0
+    },
+    {
+      "name": "run2",
+      "sha256": "B86666026A12A32E85DAFACF9001557F2F9CDBA4D85740F7ADBAA1A99541CB3C",
+      "exit": 0
+    },
+    {
+      "name": "run3",
+      "sha256": "B86666026A12A32E85DAFACF9001557F2F9CDBA4D85740F7ADBAA1A99541CB3C",
+      "exit": 0
+    },
+    {
+      "name": "run0",
+      "sha256": "B86666026A12A32E85DAFACF9001557F2F9CDBA4D85740F7ADBAA1A99541CB3C",
+      "exit": 0
+    },
+    {
+      "name": "run1",
+      "sha256": "B86666026A12A32E85DAFACF9001557F2F9CDBA4D85740F7ADBAA1A99541CB3C",
+      "exit": 0
+    },
+    {
+      "name": "run2",
+      "sha256": "B86666026A12A32E85DAFACF9001557F2F9CDBA4D85740F7ADBAA1A99541CB3C",
+      "exit": 0
+    },
+    {
+      "name": "run3",
+      "sha256": "B86666026A12A32E85DAFACF9001557F2F9CDBA4D85740F7ADBAA1A99541CB3C",
+      "exit": 0
+    }
+  ],
+  "clipboard": {
+    "cases": 30,
+    "strict": true,
+    "failures": 0
+  },
+  "keyboard": {
+    "cases": 7,
+    "failures": 0
+  },
+  "scope": "Native fixture processes, including actual observer hooks and negative cases. No product release or Full run."
+}
