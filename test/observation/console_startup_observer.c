@@ -613,7 +613,7 @@ static void report_children(FILE *report, DWORD parent, BOOL contexts,const char
                     depth ? "descendant-child" : "direct-child",entry.th32ProcessID, entry.szExeFile, wait,
                     (unsigned)have_code, code, path);
             if (process && contexts && wait==WAIT_TIMEOUT) {
-                observation_thread_context threads[OBSERVATION_THREAD_LIMIT]={0};
+                observation_thread_context *threads=calloc(OBSERVATION_THREAD_LIMIT,sizeof(*threads));
                 observation_image_identity image;
                 DWORD count,index,frame;
                 BOOL symbols=SymInitialize(process,NULL,TRUE);
@@ -623,8 +623,10 @@ static void report_children(FILE *report, DWORD parent, BOOL contexts,const char
                 report_process_modules(report,entry.th32ProcessID);
                 fprintf(report,"child-image pid=%lu base=%08lx size=%08lx\n",
                         entry.th32ProcessID,image.base_address,image.image_size);
-                count=capture_process_threads(process,entry.th32ProcessID,threads,
-                                              OBSERVATION_THREAD_LIMIT,TRUE);
+                /* Timeout traversal is recursive. Keep its large context buffer off the stack. */
+                if(!threads) fputs("child-thread-capture=out-of-memory\n",report);
+                count=threads ? capture_process_threads(process,entry.th32ProcessID,threads,
+                                                        OBSERVATION_THREAD_LIMIT,TRUE) : 0;
                 for(index=0;index<count;++index) {
                     fprintf(report,"child-thread pid=%lu tid=%lu available=%u eip=%08lx\n",
                             entry.th32ProcessID,threads[index].thread_id,
@@ -634,6 +636,7 @@ static void report_children(FILE *report, DWORD parent, BOOL contexts,const char
                                 entry.th32ProcessID,threads[index].thread_id,frame,
                                 threads[index].frames[frame]);
                 }
+                free(threads);
                 if(symbols)SymCleanup(process);
             }
             /* Timeout-only diagnostics: broker-created workers are no longer

@@ -3,7 +3,7 @@
 Run from repository root. Build and guest assembly entry points are CMD files;
 PowerShell scripts only own test processes, observations and cleanup.
 
-- `run-dos.ps1 -PackageRoot <staged-package>` uses the repository's physical
+- `node test/integration/private-drives/run-dos.mjs --package-root <staged-package>` uses the repository's physical
   staging and private-desktop observer. The package must have coherent UUIDs
   and component hashes. Build `observation-tools` first. The probe verifies
   DOS file/relative/directory/rename/enumeration/delete/free-space operations,
@@ -30,7 +30,7 @@ PowerShell scripts only own test processes, observations and cleanup.
   separate CloseSerialWarning lifecycle case for startup acceptance.
 
 Each run retains a unique evidence directory beneath build/private-drives.
-`run-dos.ps1` saves `mapped-tree.json` before cleanup, recording leftover names
+`run-dos.mjs` saves `mapped-tree.json` before cleanup, recording leftover names
 and sizes without copying temporary configuration text. Worker exit observation
 selects the exact staged executable path. Worker
 teardown status is separate from the guest exit reported through Run16.
@@ -82,7 +82,7 @@ require exit1 and a `pair-directory-mismatch` marker. That option deliberately
 uses separate resolver calls; it must not be confused with a production failure.
 The fixture checks instance/iteration payloads in real files and joins threads before close.
 
-`run-dos.ps1 -LfnPathCheck` selects DRVLFN.COM, built by build-guest.cmd.
+`run-dos.mjs -LfnPathCheck` selects DRVLFN.COM, built by build-guest.cmd.
 It adds real DOS INT 21h/7160h full-path verification after changing guest cwd;
 CX=8000h disables SUBST expansion. Exit 11 means API error, 12 unsupported,
 13 wrong returned path, and 37 completed all assertions. It does not claim
@@ -183,7 +183,7 @@ The native search observation also sets only its own process PATH/search mode: b
 The current `search-binding-gap.c` is now the repair regression (old CONFIRMED_GAP evidence retained): explicit mapping, hidden host, NULL-list guest cwd/PATH and no-map. Mapped default order is application, guest cwd, system, Windows, process PATH; host safe-search-mode changes are not inherited. Actual OEM/PIF runtime remains separate.
 
 
-`run-dos.ps1 -PackageRoot <package> -SkipBuild -FreshPackageIdentity -PifSearchCheck`
+`run-dos.mjs -PackageRoot <package> -SkipBuild -FreshPackageIdentity -PifSearchCheck`
 uses `prepare-search-pif.cmd` to put DRVTEST.COM only in mapped C:/BIN and launch
 its PIF with C:/EMPTY cwd and C:/BIN in PATH. The stage/tests COM copy is removed.
 Expected guest output/exit remain DOS-MAP-OK / 37; old runtime21 is a retained
@@ -218,7 +218,7 @@ single Win16 file case is not general Win95 multi-VM/lifecycle acceptance.
 
 Native and mapped search fixtures also compare an invalid quoted list item followed by a valid directory. The original core fails with error 123; the corrected core must find the later mapped file.
 
-`run-dos.ps1 -PifSearchCheck -InvalidSearchItem` prepends an invalid quoted directory to PATH before valid mapped C:/BIN. The probe exists only in mapped BIN; the runner records the effective PATH. Use this to compare runtime23 with the retained runtime22, in fresh isolated physical packages.
+`run-dos.mjs -PifSearchCheck -InvalidSearchItem` prepends an invalid quoted directory to PATH before a separate valid mapped C:/BIN entry. The probe exists only in mapped BIN; the runner records the effective PATH. Use this to compare runtime23 with the retained runtime22, in fresh isolated physical packages.
 
 `-MapRuntimeDrive -RuntimeCommandOnly` provides only a hash-verified original COMMAND.COM at its guest system32 path, alongside the test COM. It excludes -MirrorRuntimeFiles and requires -MapRuntimeDrive. This isolates bootstrap media requirements; it is not automatic product provisioning or proof of all runtime-drive scenarios.
 
@@ -245,11 +245,11 @@ For VmPair diagnostics, -SnapshotAfterPairInput delays the optional snapshot unt
 
 Build-launch-directory.cmd builds the actual guest launch directory boundary fixture and the existing command composition test. launch-directory.exe takes an INI path and expected directory; optional reject/missing require failure before owned-request submission, while spawn creates an owned native child and checks its current-directory file identity. The cmd mode launches the same identity witness through the real host COMSPEC with /d /s /c, detecting CMD rejection and fallback that a direct child alone cannot detect. This does not replace full COMMAND/run16 acceptance.
 
-Build-native-launch.cmd prepares DRVNAT.COM and HOST.EXE. run-dos.ps1 -NativeLaunchCheck -SkipBuild executes a native image present only in mapped C, checks guest return42 and a native cwd marker before accepting guest37. EXECSTAT.BIN retains AX/FLAGS from DOS EXEC. Host C:/HOST.EXE and C:/WORK must be absent; the runner never supplies original runtime media.
+Build-native-launch.cmd prepares DRVNAT.COM and HOST.EXE. run-dos.mjs -NativeLaunchCheck -SkipBuild executes a native image present only in mapped C, checks guest return42 and a native cwd marker before accepting guest37. EXECSTAT.BIN retains AX/FLAGS from DOS EXEC. Host C:/HOST.EXE and C:/WORK must be absent; the runner never supplies original runtime media.
 
 ### Native image handoff control
 
-`run-dos.ps1 -NativeLaunchCheck -NativeLaunchHostPathControl` uses DRVNHST.COM.
+`run-dos.mjs -NativeLaunchCheck -NativeLaunchHostPathControl` uses DRVNHST.COM.
 The fixture supplies IMAGE.TXT containing the same helper's explicit path on the
 unmapped stage drive. C remains mapped and the helper must create WORK/HOST.OK,
 return42 to DOS, and let the DOS probe produce RESULT.TXT and exit37. This is a
@@ -328,7 +328,7 @@ Input remains provider stimulus, not a physical keyboard claim.
 
 -NestedMapDirect removes only the additional COMMAND /c in the diagnostic input line. It retains the inner DOS worker and expected37/38, allowing return propagation to be compared with the preserved wrapper case.
 
-run-worker-pair.ps1 -PackageRoot <package> -OutputRoot <fresh directory> runs two fresh UUID packages with SUBST gates. It requires simultaneous exact-stage worker handles, A completion while B remains held, then B completion, both mapped results and cleanup. Build guest fixtures first; runners use SkipBuild to avoid shared compiler outputs.
+node test/integration/private-drives/run-worker-pair.mjs --package-root <package> --output-root <fresh directory> runs two fresh UUID packages with SUBST gates. It requires simultaneous exact-stage worker handles, A completion while B remains held, then B completion, both mapped results and cleanup. Build guest fixtures first; runners use SkipBuild to avoid shared compiler outputs.
 
 The Win31 identity runner's -Reuse -ReuseMapRoot <backing root> additionally checks mapped read/write in the reused VM after old-generation rejection. Caller supplies REUSE.TXT=REUSE-MAP and fresh output; host C paths must be absent. Ordinary package suffices; no continuation input hook is used.
 
