@@ -158,6 +158,12 @@ For Win95 DOSONLY routing run `node test/integration/multitask/verify-win95-gues
 
 The DDEML runner takes an explicit `--ddeml-image` and `--expected-ddeml-sha256` for the approved app-local input.
 
+Use the Node integration runners for `verify-wow-host-attach-failure` (explicit diagnostic WOW32 package
+and SHA256), `verify-ntvdm-export-live` (explicit VDD test DLL), `verify-win16-directory-probe`
+(the independently assembled `DIRP.EXE` and free Z:), and `verify-win101-mouse-driver-guest`
+(Mock or Real fixture from `build-mouse-driver-fixtures.mjs`). For VGA cursor disable/enable use
+`verify-dos-frame-publication.mjs --case Registers --display Window` with the wire observer.
+
 For Win31 PATINVERT, use `node test/integration/verify-win31-patinvert.mjs --package-root PACKAGE --install-source WINDOWS --vga-driver VGA.DRV --observer OBSERVER --output-root build/win31-patinvert`. The Mini-Windows VGA input must match the recorded original SHA256.
 
 For Win31 empty INI and Program Manager DDE checks, use `node test/integration/multitask/verify-win31-profile-witness.mjs --witness profile --package-root PACKAGE --install-source WINDOWS --observer OBSERVER --output-root build/win31-profile`. Use `--witness dde` for the DDE probe. Optional `--case` selects the DOSONLY and Windows mode.

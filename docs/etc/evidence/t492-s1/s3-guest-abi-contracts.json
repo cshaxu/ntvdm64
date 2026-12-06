@@ -1,0 +1,90 @@
+{
+  "replacements": {
+    "verify-vga-cursor-disable.ps1": "verify-dos-frame-publication.mjs --case Registers --display Window",
+    "verify-wow-host-attach-failure.ps1": "verify-wow-host-attach-failure.mjs",
+    "verify-ntvdm-export-live.ps1": "verify-ntvdm-export-live.mjs",
+    "verify-win16-directory-probe.ps1": "verify-win16-directory-probe.mjs",
+    "verify-win101-mouse-driver-guest.ps1": "verify-win101-mouse-driver-guest.mjs"
+  },
+  "records": {
+    "attach": {
+      "expectedHash": "2E8B63810744F51A643045F31A69ECF5BC0760FC2B231114422AE5AEF8A7729F",
+      "cases": [
+        {
+          "mode": "default",
+          "failureMode": "AttachFailure",
+          "launcherExit": 1114,
+          "marker": "attach-failure"
+        },
+        {
+          "mode": "wait",
+          "failureMode": "AttachFailure",
+          "launcherExit": 1114,
+          "marker": "attach-failure"
+        }
+      ]
+    },
+    "missing": {
+      "expectedHash": "1844044AD575F83510928C59AEA4403CA88EBD3CF6387CA6CE1C5BC1CABFF1B5",
+      "cases": [
+        {
+          "mode": "default",
+          "failureMode": "MissingInit",
+          "launcherExit": 1114,
+          "marker": "attach\ndetach\n"
+        },
+        {
+          "mode": "wait",
+          "failureMode": "MissingInit",
+          "launcherExit": 1114,
+          "marker": "attach\ndetach\n"
+        }
+      ]
+    },
+    "cursor": {
+      "variant": "Registers",
+      "display": "Window",
+      "frames": 5,
+      "orderedStates": 3
+    },
+    "vdd": {
+      "exit": 0,
+      "sha256": "010636759E9384C0382C2F7F8355EAB212A801D8F68F3FA2013A11788A75BD32",
+      "markers": [
+        "PASS NTVDM export name/ordinal query/allocate/reallocate/free",
+        "PASS failed reallocation preserves allocation and free space",
+        "EVENT received break and matching SAS base",
+        "PASS XP debug event writeback",
+        "PASS XP debugger register round trip",
+        "PASS export query at matching task termination"
+      ]
+    },
+    "directory": {
+      "Windows": "Z:\\",
+      "System": "Z:\\SYSTEM",
+      "Kernel": "Z:\\SYSTEM32\\KRNL386.EXE",
+      "ProbeSha256": "18B3AB965C519F994188E0296DB3CF92519AB45B76BB77B732FB4C0C81487F42"
+    },
+    "mock": {
+      "provider": "Mock",
+      "marker": "MOUSE101-MOCK-36-PASS",
+      "fixtureSha256": "8D2BD85BB40B3B0DB464109617EED0316D4C52CBD57D0D70EF828EED8868941E",
+      "exit": 0
+    },
+    "real": {
+      "provider": "Real",
+      "marker": "MOUSE101-REAL-11-PASS",
+      "fixtureSha256": "01C838DC74B70F8B8D81AE4A22F74247BED05D23E1F9B8B63ADCA940EB3216DF",
+      "exit": 0
+    }
+  },
+  "sourceWorker": {
+    "Name": "ntvdm.exe",
+    "RelativePath": "system32\\ntvdm.exe",
+    "Sha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+    "Machine": 332,
+    "PackageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+    "InputSha256": "C299A9819D4F7F7E37E82BF14D5FC63976A94D3167914F27BB0101F1CAA8EA37"
+  },
+  "scope": "Targeted guest and diagnostic-provider runs on owned runtime copies. The existing Registers case verifies actual VGA Window frame ordering. Directory uses a temporary Z alias. Driver probes run in DOS and do not establish Win1.01 desktop interaction."
+}
