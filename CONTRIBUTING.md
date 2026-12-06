@@ -18,7 +18,7 @@ Follow the architecture, coding, documentation, and execution rules in
 `docs/rules/`. Historical source and BYOB material additionally follows the
 [source policy](docs/etc/operations/policy/source-policy.md).
 
-Run `powershell -ExecutionPolicy Bypass -File tools/governance/Verify-DocumentationGovernance.ps1`
+Run `node tools/governance/Verify-DocumentationGovernance.mjs`
 and `git diff --check` when the checkout has Git metadata available.
 
 ## Build Output Layout

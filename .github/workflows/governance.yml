@@ -15,10 +15,8 @@ jobs:
         with:
           node-version: 24
       - name: Governance self-test and gate
-        shell: pwsh
-        run: |
-          ./tools/governance/Verify-DocumentationGovernance.ps1 -SelfTest
-          ./tools/governance/Verify-DocumentationGovernance.ps1
+        shell: cmd
+        run: node tools/governance/Verify-DocumentationGovernance.mjs --self-test
       - name: Documentation relative links
         shell: cmd
         run: node tools/governance/Test-DocumentationRelativeLinks.mjs

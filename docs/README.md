@@ -50,7 +50,7 @@ separately maintained source audits, not product acceptance evidence.
 ## Governance Gate
 
 Every delivery runs
-`powershell -NoProfile -ExecutionPolicy Bypass -File tools/governance/Verify-DocumentationGovernance.ps1`
+`node tools/governance/Verify-DocumentationGovernance.mjs`
 and the relative-link check named by the active packet. The gate enforces the
 fixed topology, authority/state separation, current-status size limit,
 supporting-record index, Markdown paths and anchors, and encoding integrity.

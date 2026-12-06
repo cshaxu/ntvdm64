@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T492 S3 — remove PowerShell dependencies. Ordinary Mode.**
+**Active: M0 T492 S3** — remove PowerShell dependencies. Ordinary Mode.
 The owner authorized continuing through S2–S4. S1 is closed. The requested
 rapid static audit recorded 895 tracked script/build files in directory order:
 19 S2 deletion candidates, 471 S3 entries (437 PowerShell and 34 supporting
@@ -23,6 +23,7 @@ candidates retain their order.
 
 | Packet field | Admitted scope |
 | --- | --- |
+| Candidate Proposal | [Script cleanup](../proposals/proposal-project-powershell-python-cleanup-001.md). |
 | Identifier Mode | M0 T492 S3; Ordinary Mode. |
 | Admission And Approval | Owner-directed execution of the T492 S2–S4 cleanup route. |
 | Objective | Replace required PowerShell workflows using CMD/CMake or JavaScript. |
@@ -40,6 +41,14 @@ candidates retain their order.
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
 S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 starts with the governance and shared test entrypoints.
+
+## S1 Closure Record
+
+The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.
+
+## S2 Closure Record
+
+The [retirement plan](../etc/evidence/t492-s1/plan.md) and [delivery receipt](../etc/evidence/t492-s1/s2-result.json) record the 19 removals and retained checks.
 
 ## Current Technical Baseline
 

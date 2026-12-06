@@ -824,7 +824,7 @@ For every P or Td closure:
 2. Inspect the actual worktree diff; run git diff --check and focused boundary
    checks.
 3. For documentation work, run
-   powershell -ExecutionPolicy Bypass -File tools/governance/Verify-DocumentationGovernance.ps1.
+   node tools/governance/Verify-DocumentationGovernance.mjs.
 4. Update Status, Queue, history, and supporting evidence according to their
    separate roles. Record out-of-scope findings.
 5. Commit the reviewed result and push it. If no remote or push is available,
