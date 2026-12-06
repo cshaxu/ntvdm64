@@ -1,0 +1,48 @@
+{
+  "entrypoint": "test/integration/wow-performance/verify.mjs",
+  "retired": [
+    "test/integration/wow-performance/run-case.ps1",
+    "test/integration/wow-performance/verify.ps1"
+  ],
+  "packageManifestSha256": "5AB54B787A2C310512F65E97EB4155D65F1635DD73C2A6F34179D8DCE66DF522",
+  "nativeProbeSha256": "1B5A636D02B2D6387A3C401ABA9E80E61157636BFD7B4ACFB74325B6D48285D4",
+  "records": [
+    {
+      "case": "sol",
+      "desktop": "visible",
+      "probeExit": 0,
+      "observerExit": 0,
+      "menuCommand": 1003,
+      "frames": 3,
+      "controls": 13
+    },
+    {
+      "case": "custom",
+      "desktop": "visible",
+      "probeExit": 0,
+      "observerExit": 0,
+      "menuCommand": 524,
+      "frames": 2,
+      "controls": 8
+    },
+    {
+      "case": "scores",
+      "desktop": "visible",
+      "probeExit": 0,
+      "observerExit": 0,
+      "menuCommand": 528,
+      "frames": 2,
+      "controls": 12
+    },
+    {
+      "case": "sol",
+      "desktop": "private",
+      "probeExit": 0,
+      "observerExit": null,
+      "menuCommand": 1003,
+      "frames": 0,
+      "controls": 0
+    }
+  ],
+  "scope": "Actual menu and dialog replay with original probe assertions. Frame capture observed; pixel acceptance not re-certified."
+}

@@ -10,11 +10,11 @@ test\integration\wow-performance\build.cmd build\wow-performance
 
 Replay on a coherent staged package with SOL.EXE and WINMINE.EXE:
 
-```powershell
-pwsh -NoProfile -File test/integration/wow-performance/verify.ps1 -PackageRoot build/t485-s27/p21/runtime -BuildRoot build/wow-performance -Tag first
+```cmd
+node test/integration/wow-performance/verify.mjs --package-root build/t485-s27/p21/runtime --build-root build/wow-performance --tag first
 ```
 
-An active unlocked interactive desktop is required. Default observer is the existing build/.ninja/fixtures-x64/console-startup-observer.exe; -Observer permits the current compiled equivalent. It must support --environment-check2, --wait and --observation-timeout-ms. Each case uses existing isolated_package_cleanup.ps1 staging/manifest/cleanup and a distinct owned worker and fresh package identity, independent of shared manual-test brokers. No shared installation or guest binary is modified.
+The three-case replay requires an unlocked interactive desktop. Use --case sol, --case custom, or --case scores for a single private-desktop run. Add --visible to run the single case on the interactive desktop. The default observer is build/.ninja/fixtures-x64/console-startup-observer.exe, and --observer selects a compatible build. The runner uses the common runtime stage, manifest and cleanup functions. Each case owns a distinct worker with a fresh package identity. No shared installation or guest binary is modified.
 
 Flows are SOL Options (13 controls), WINMINE Custom (8 controls), WINMINE Best Scores (12 controls). Source selects real menu items and real dialogs. Preserve output manifest, trace, probe/observer results and frames. Inspect frames for complete controls, Custom OK text/values and SOL clipping; successful process exit does not replace paint acceptance. New Tag is required on retries. Output and compiled probe stay under BuildRoot, not test/.
 
