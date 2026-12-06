@@ -4,6 +4,12 @@ org 100h
     pop ds
     push cs
     pop es
+    ; Leave conventional memory for the EXEC child without abandoning our stack.
+    mov sp,stack_top
+    mov bx,(stack_top+15)/16
+    mov ah,4ah
+    int 21h
+    jc fail
     mov [params+4],cs
     mov [params+8],cs
     mov [params+12],cs
@@ -102,3 +108,4 @@ okay db 'KRN.OK',0
 bad db 'KRN.BAD',0
 message db 'KRNLEXEC three EXECs, consumed flag, DOSONLY=0, failure propagation',13,10
 message_end:
+stack_top equ ($-$$)+100h+512

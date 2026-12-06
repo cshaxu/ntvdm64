@@ -18,7 +18,9 @@ if (Case === 'WINSTD' || Case === 'WIN386') {
 async function verifyDosProfiles() {
     const profiles = {
         SFTTEST: { drivers: ['KRNLEXEC.SYS', 'SFTCON.SYS'], marker: 'SFT.OK', other: 'SFT.BAD', phase: 6 },
-        NODRIVER: { drivers: ['KRNLEXEC.SYS'], marker: 'SFT.BAD', other: 'SFT.OK', phase: 1 }
+        NODRIVER: { drivers: ['KRNLEXEC.SYS'], marker: 'SFT.BAD', other: 'SFT.OK', phase: 1 },
+        KRNTEST: { drivers: ['KRNLEXEC.SYS'], marker: 'KRN.OK', other: 'KRN.BAD', exit: 0, program: 'KRNPROBE.COM' },
+        KRNNODRIVER: { drivers: [], marker: 'KRN.BAD', other: 'KRN.OK', exit: 1, program: 'KRNPROBE.COM' }
     };
     assert(!Case || Object.hasOwn(profiles, Case), 'Unknown DOS driver case');
     const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
@@ -35,12 +37,12 @@ async function verifyDosProfiles() {
         return hash;
     }
     const results = [];
-    for (const name of Case ? [Case] : Object.keys(profiles)) {
-        const { drivers, marker, other, phase } = profiles[name];
+    for (const name of Case ? [Case] : ['SFTTEST', 'NODRIVER']) {
+        const { drivers, marker, other, phase, program = 'SFTTEST.COM', exit = 0 } = profiles[name];
         const evidence = path.join(out, name);
         fs.mkdirSync(evidence);
-        const program = 'SFTTEST.COM';
         const files = [path.join(api, program)];
+        if (program === 'KRNPROBE.COM') files.push(path.join(api, 'KRNTEST.EXE'));
         for (const driver of drivers) {
             const sha256 = hashDriver(driver);
             const copy = path.join(evidence, driver);
@@ -75,13 +77,19 @@ async function verifyDosProfiles() {
                 stdout: path.join(evidence, 'observer.stdout'), stderr: path.join(evidence, 'observer.stderr') });
             writeJson(path.join(evidence, 'observer-process.json'), { ...result, args });
             const lines = fs.readFileSync(report, 'utf8').split(/\r?\n/);
+            const expectedExit = 'exit=0x' + exit.toString(16).padStart(8, '0');
             assert(result.exit === 0 && lines.includes('result=exited') &&
-                lines.includes('exit=0x00000000'), 'Wrong direct exit for ' + name);
+                lines.includes(expectedExit), 'Wrong direct exit for ' + name + ': ' + lines.find(line => line.startsWith('exit=')));
             const witness = path.join(guest, marker);
             assert(!fs.existsSync(path.join(guest, other)), 'Unexpected marker for ' + name);
-            assert.deepEqual(fs.readFileSync(witness), Buffer.of(phase), 'Wrong SFTCON phase');
+            const payload = fs.readFileSync(witness);
+            if (phase === undefined) {
+                assert.equal(payload.toString('ascii'), 'KRNLEXEC three EXECs, consumed flag, DOSONLY=0, failure propagation\r\n');
+            } else {
+                assert.deepEqual(payload, Buffer.of(phase), 'Wrong SFTCON phase');
+            }
             fs.copyFileSync(witness, path.join(evidence, marker), fs.constants.COPYFILE_EXCL);
-            results.push({ case: name, marker, phase, exit: 0, passed: true, workerSha256: hashFile(path.join(binary, 'ntvdm.exe')) });
+            results.push({ case: name, marker, phase, exit, passed: true, workerSha256: hashFile(path.join(binary, 'ntvdm.exe')) });
         }, { freshPackageIdentity: true, testFiles: files, testSubdirectory: 'driver', retireOwnedUsers: true });
         console.log('PASS ' + name);
     }

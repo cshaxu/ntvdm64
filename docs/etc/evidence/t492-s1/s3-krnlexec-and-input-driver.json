@@ -1,0 +1,55 @@
+{
+  "drivers": [
+    {
+      "case": "KRNTEST",
+      "marker": "KRN.OK",
+      "exit": 0,
+      "passed": true,
+      "workerSha256": "41B6B51C3AA80AA79A71FA1243B15C7C4B7C0D10433811B65FF7F0E1AD3F7092"
+    },
+    {
+      "case": "KRNNODRIVER",
+      "marker": "KRN.BAD",
+      "exit": 1,
+      "passed": true,
+      "workerSha256": "508CDCC40CF7FF69A39591BF62C4F997C041C4C63BF0BF8840A053975DEFF82B"
+    },
+    {
+      "case": "SFTTEST",
+      "marker": "SFT.OK",
+      "phase": 6,
+      "exit": 0,
+      "passed": true,
+      "workerSha256": "D31D17264490CA94B2CE1E6A2D52BDB6665C7A87FF80A29C3F7465483E55B1D6"
+    },
+    {
+      "case": "NODRIVER",
+      "marker": "SFT.BAD",
+      "phase": 1,
+      "exit": 0,
+      "passed": true,
+      "workerSha256": "42A110D8A47FBBCF120AC72E5ED4F9597B30F112B8D2E2E4BAA1F0E0E8FD934E"
+    }
+  ],
+  "chain": [
+    {
+      "name": "selftest",
+      "result": {
+        "pid": 32280,
+        "exit": 0,
+        "started": "2026-12-06T19:21:05.332Z",
+        "finished": "2026-12-06T19:21:05.929Z"
+      }
+    },
+    {
+      "name": "selftest-missing",
+      "result": {
+        "pid": 22152,
+        "exit": 0,
+        "started": "2026-12-06T19:21:05.933Z",
+        "finished": "2026-12-06T19:21:16.396Z"
+      }
+    }
+  ],
+  "fixtureCorrection": "DOS error 8 was returned by the first EXEC. The COM probe now relocates its stack within its retained memory block and releases the remainder before EXEC. Only the test probe changed."
+}
