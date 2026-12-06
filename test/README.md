@@ -143,3 +143,5 @@ Use `node test/observation/build-win95-probe.mjs --kind all --output-root build/
 to build and check Win95 diagnostic images. Select loader, menu, dos_restart or bootlogo for one probe.
 
 Use `node test/integration/verify-patch-utilities.mjs --suite all --build-root build/patch-utilities` to check PIF, HASH and SZDD. The individual suites are `pif-hash`, `pif-root` and `szdd`.
+
+Use `test/integration/verify-win31-groups.mjs` with Node to check configured program groups or GRP byte edits. The broader `test/addon/winpath/verify-packages.py` covers Win3.1 journal recovery together with the other supported targets.

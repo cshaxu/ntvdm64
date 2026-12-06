@@ -48,7 +48,8 @@ foreach($mode in 0,1){
    }
   }
   foreach($name in $guest.Keys){if((Get-FileHash "$dest/$name").Hash -ne $guest[$name]){throw "Guest binary changed: $name"}}
-  & "$repo/test/integration/win31_program_groups_test.ps1" -InstallRoot $dest
+  & node "$repo/test/integration/verify-win31-groups.mjs" --suite profile --install-root $dest --build-root "$task/program-groups"
+  if($LASTEXITCODE){throw 'Program group checks failed'}
   # Each generated driver profile boots in both Windows modes with both
   # DOSONLY values. The runtime runner verifies GetWinFlags and the guest
   # DOSONLY query, then restores CONFIG.NT in this isolated installation.

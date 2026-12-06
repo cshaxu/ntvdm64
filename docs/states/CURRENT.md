@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has replaced 101 of 437 PowerShell entrypoints. 336 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-patch-utilities.json) covers native PIF, HASH and SZDD tools.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has replaced 104 of 437 PowerShell entrypoints. 333 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-win31-groups.json) covers program groups and Win3.1 path recovery.
 
 ## S1 Closure Record
 

@@ -1,0 +1,39 @@
+{
+  "removed": [
+    "test/integration/win31_program_groups_test.ps1",
+    "test/integration/grp_tool_test.ps1",
+    "test/integration/win31_path_recovery_test.ps1"
+  ],
+  "remaining": 333,
+  "replacement": "test/integration/verify-win31-groups.mjs",
+  "consolidatedRecovery": "test/addon/winpath/verify-packages.py",
+  "profile": {
+    "suite": "profile",
+    "toolSha256": "D3A8A2D521DD974DDA6CE40D4890242FE954CF2A8CE4A3E8B87BA66B0CAAC292",
+    "groups": 4
+  },
+  "format": {
+    "suite": "format",
+    "toolSha256": "D3A8A2D521DD974DDA6CE40D4890242FE954CF2A8CE4A3E8B87BA66B0CAAC292",
+    "originalTagBytes": 0
+  },
+  "recovery": {
+    "files": 226,
+    "exactRestore": true,
+    "log": [
+      {
+        "label": "apply",
+        "exit": 0
+      },
+      {
+        "label": "repeat",
+        "exit": 1
+      },
+      {
+        "label": "undo",
+        "exit": 0
+      }
+    ]
+  },
+  "scope": "GRP tool and profile checks against Win3.1 input, exact CMD recovery on an isolated copy. No Windows startup or Full run."
+}
