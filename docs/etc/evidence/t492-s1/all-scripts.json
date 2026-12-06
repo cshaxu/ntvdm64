@@ -3671,7 +3671,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/broker/verify-package-fresh-stage.ps1",
+        "line": 25,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0123",
@@ -3719,7 +3726,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/broker/verify-package-fresh-stage.ps1",
+        "line": 26,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0124",
@@ -4025,7 +4039,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/build/Test-AddonPublication.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0132",
@@ -4558,7 +4579,14 @@
       "kind": "Python script or importable helper",
       "declaredLine": 54,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-dos4gw-nesticle.ps1",
+        "line": 113,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0146",
@@ -4829,7 +4857,49 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-win16-discovery.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-native-launch.ps1",
+        "line": 25,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-printdlg-cancel.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-printdlg-default.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-raw-spool-profile.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-toolhelp-probe.ps1",
+        "line": 22,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-dc-guest.ps1",
+        "line": 24,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-dialog-guest.ps1",
+        "line": 31,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0151",
@@ -4890,7 +4960,19 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win31_runtime_matrix_test.ps1",
+        "line": 88,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0152",
@@ -4964,7 +5046,24 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-wow-sol-gameplay.ps1",
+        "line": 23,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-sol-options.ps1",
+        "line": 32,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-write-lifecycle.ps1",
+        "line": 26,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0153",
@@ -5633,7 +5732,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-editors.ps1",
+        "line": 127,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0170",
@@ -5694,7 +5800,19 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": null,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+        "line": 74,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-identity.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0171",
@@ -5872,7 +5990,59 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 2,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 69,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-empty-profile.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-progman-dde.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 27,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-editors.ps1",
+        "line": 29,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+        "line": 150,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-identity-pair.ps1",
+        "line": 21,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win31-patinvert.ps1",
+        "line": 21,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-owned-guest-cleanup.ps1",
+        "line": 84,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0172",
@@ -6024,7 +6194,49 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/multitask/verify-win95-guest-only.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+        "line": 31,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-identity.ps1",
+        "line": 31,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/private-drives/run-win95.ps1",
+        "line": 26,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win95-bootlogo.ps1",
+        "line": 45,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win95-loader.ps1",
+        "line": 28,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win95-sound/verify-audio-frequency.ps1",
+        "line": 31,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-owned-guest-cleanup.ps1",
+        "line": 89,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0173",
@@ -6415,7 +6627,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/run-sftcon.ps1",
+        "line": 31,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0180",
@@ -6557,7 +6776,14 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 4,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 282,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0183",
@@ -7465,7 +7691,19 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 2,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/private-drives/run-win31.ps1",
+        "line": 66,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/private-drives/run-win95.ps1",
+        "line": 28,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0202",
@@ -7513,7 +7751,14 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 5,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/private-drives/run-win31.ps1",
+        "line": 42,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0203",
@@ -7561,7 +7806,14 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 2,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/private-drives/run-win31.ps1",
+        "line": 45,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0204",
@@ -7605,7 +7857,14 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/private-drives/run-dos.ps1",
+        "line": 56,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0205",
@@ -7714,7 +7973,14 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/private-drives/run-win31.ps1",
+        "line": 79,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0207",
@@ -7762,7 +8028,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 2,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 270,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0208",
@@ -8014,7 +8288,30 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 2,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 289,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      },
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 290,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      },
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 291,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      },
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 292,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0210",
@@ -8262,7 +8559,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 2,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 293,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0213",
@@ -9036,7 +9341,29 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 5,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-wow-controls-guest.ps1",
+        "line": 5,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-embedding-guest.ps1",
+        "line": 3,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-kerning-guest.ps1",
+        "line": 3,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-palette-guest.ps1",
+        "line": 3,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0233",
@@ -9150,7 +9477,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 497,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0236",
@@ -9198,7 +9533,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 494,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0237",
@@ -9412,7 +9755,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 489,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0243",
@@ -10031,7 +10382,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 495,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0260",
@@ -10125,7 +10484,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 498,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0262",
@@ -10371,7 +10738,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 492,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0269",
@@ -10419,7 +10794,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 491,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0270",
@@ -10480,7 +10863,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 490,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0271",
@@ -10622,7 +11013,21 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 252,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/run-sftcon.ps1",
+        "line": 24,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0274",
@@ -10670,7 +11075,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 302,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0275",
@@ -10744,7 +11157,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 322,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0276",
@@ -11023,7 +11444,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 447,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0284",
@@ -11482,7 +11911,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 493,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0297",
@@ -12080,7 +12517,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 444,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0313",
@@ -12560,7 +13005,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 312,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0326",
@@ -12608,7 +13061,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 328,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0327",
@@ -12834,7 +13295,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 310,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0333",
@@ -14574,7 +15043,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 331,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0377",
@@ -14835,7 +15312,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 51,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0384",
@@ -15130,7 +15614,89 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/multitask/verify-win31-empty-profile.ps1",
+        "line": 21,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-progman-dde.ps1",
+        "line": 22,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 82,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 108,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 143,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 174,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+        "line": 78,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+        "line": 82,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-editors.ps1",
+        "line": 69,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+        "line": 358,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/rmmcompat_runtime_test.ps1",
+        "line": 39,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-desktop-startup.ps1",
+        "line": 67,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-windows-audio.ps1",
+        "line": 76,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win31-patinvert.ps1",
+        "line": 52,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win95-sound/verify-audio-frequency.ps1",
+        "line": 92,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win95-sound/verify-audio-frequency.ps1",
+        "line": 96,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0385",
@@ -16897,7 +17463,20 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 335,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      },
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 338,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0429",
@@ -17060,7 +17639,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/observation/build-win101-mouse-driver.ps1",
+        "line": 22,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0433",
@@ -17182,7 +17768,19 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 2,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-mixed-batch.ps1",
+        "line": 27,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/test-batch-journal-witness.ps1",
+        "line": 2,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0435",
@@ -17532,7 +18130,19 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-dos-observation.ps1",
+        "line": 120,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-observation.ps1",
+        "line": 114,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0445",
@@ -17580,7 +18190,14 @@
       "kind": "Python script or importable helper",
       "declaredLine": null,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-win95-bootlogo.ps1",
+        "line": 99,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0446",
@@ -17802,7 +18419,19 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": null,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-dos-idle-frame-publication.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-mouse-frame-publication.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0452",
@@ -18560,7 +19189,49 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/adapter-basesrv/verify-original-lifecycle.ps1",
+        "line": 8,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-device-media.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-idle-frame-publication.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-tsr-exit.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-qbasic-program.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-root-carrier-exit.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-run16-dos-control.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-xp-native-tools.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0465",
@@ -18819,7 +19490,19 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/win31_runtime_matrix_test.ps1",
+        "line": 86,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/observe-win31-enhanced.ps1",
+        "line": 108,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0472",
@@ -19060,7 +19743,19 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/observation/measure-window-render.ps1",
+        "line": 4,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/measure-worker-primitives.ps1",
+        "line": 5,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0478",
@@ -19147,7 +19842,29 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": null,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/observation/test-native-monitor-package-inputs.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/test-native-worker-package-inputs.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-native-frontend.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-system32-package-staging.ps1",
+        "line": 26,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0479",
@@ -19208,7 +19925,19 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/observation/build-win95-loader-probe.ps1",
+        "line": 3,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/build-win95-menu-probe.ps1",
+        "line": 5,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0480",
@@ -21435,7 +22164,821 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": null,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 48,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": [
+      {
+        "caller": "test/broker/verify-package-copy-identity.ps1",
+        "line": 6,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/broker/verify-package-fresh-stage.ps1",
+        "line": 9,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/broker/verify-package-isolation.ps1",
+        "line": 6,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/broker/verify-package-session-isolation.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/Test-PackageIdentityTool.ps1",
+        "line": 83,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-guest-path-preparation.ps1",
+        "line": 8,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 195,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-guest-only.ps1",
+        "line": 51,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-guest-only.ps1",
+        "line": 71,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+        "line": 99,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/win95-launch-modes.ps1",
+        "line": 9,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1",
+        "line": 61,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1",
+        "line": 64,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-editors.ps1",
+        "line": 119,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+        "line": 566,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-editors.ps1",
+        "line": 110,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-editors.ps1",
+        "line": 231,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-identity.ps1",
+        "line": 111,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-identity.ps1",
+        "line": 216,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/private-drives/run-dos-version.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/private-drives/run-dos.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/private-drives/run-multivol.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/private-drives/run-setup-stage2.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/private-drives/run-win31.ps1",
+        "line": 5,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/private-drives/run-win95.ps1",
+        "line": 6,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/rmmcompat_runtime_test.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/run-krnlexec.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/run-sftcon.ps1",
+        "line": 28,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/support/wow-guest-probe.ps1",
+        "line": 3,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-application-search.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-broker-io-handoff.ps1",
+        "line": 21,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-broker-retirement.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ccpu-alu-guest.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ccpu-sign-flags-guest.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ccpu-transfer-guest.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-client-rpc-wait.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-command-native-edit-return.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-console-caf-self-delete.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-console-close-contract.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-console-source-handoff.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-continuous-worker-chain.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dem-fcb-guest.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dem-pressure.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-direct-task-trace.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dlc-provider-boundary.ps1",
+        "line": 9,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-console-handoff.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-device-media.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-identity-pair.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-idle-frame-publication.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-mouse-frame-publication.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-native-gui.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-nonzero-continue.ps1",
+        "line": 30,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-observation.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-tsr-exit.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-wow-isolation.ps1",
+        "line": 22,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos4gw-nesticle.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dpmi-debug-context.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dpmi-int21-state.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dpmi-prebuilt-cleanup.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-frontend-cold-start.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-frontend-lifetime.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-frontend-rapid-interactive.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-frontend-rapid-relaunch.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-frontend-relaunch.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-frontend-restoration.ps1",
+        "line": 8,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-frontend-transport-contracts.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-desktop-startup.ps1",
+        "line": 24,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-desktop-startup.ps1",
+        "line": 91,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-lfn.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-windows-audio.ps1",
+        "line": 22,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-windows-audio.ps1",
+        "line": 102,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-memory-transition-guest.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-mixed-batch.ps1",
+        "line": 26,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-monitor-tree-integration.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-mouse-state-checksum.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-console-reference.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-guest-output.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-gui-routing.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-hook-chain.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-host-root.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-machine-projection.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-monitor.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-observation.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-redirection.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-root-console.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ntvdm-export-live.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ntvwm-carrier-game.ps1",
+        "line": 8,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ntvwm-carrier-product.ps1",
+        "line": 8,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ntvwm-management.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-original-ems-probe.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-owned-window-input-state.ps1",
+        "line": 8,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-performance-milestones.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-pic-reset-eoi.ps1",
+        "line": 64,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-qbasic-program.ps1",
+        "line": 9,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-redirector-guest-boundary.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-redirector-remote.ps1",
+        "line": 33,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-root-carrier-exit.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-run16-dos-control.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-run16-service-loss.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-s44-vdd-shadow.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-s45-cpuenv-shadow.ps1",
+        "line": 38,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-s45-keyboard-shadow.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-s45-vcd-serial-discovery.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-s7-rpc-fixtures.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-search-internal-handoff.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-typeahead.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-vga-cursor-disable.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-video-frame-delivery.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-video7-mode-flags.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win101-mouse-driver-guest.ps1",
+        "line": 28,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-ddeml-probe.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-directory-probe.ps1",
+        "line": 24,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-discovery.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-message-probe.ps1",
+        "line": 76,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-multimedia-timer-probe.ps1",
+        "line": 21,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-native-launch.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-prebuilt-cbt.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-print-probe.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-printdlg-cancel.ps1",
+        "line": 6,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-printdlg-default.ps1",
+        "line": 6,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-raw-spool-profile.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-shell-hook-probe.ps1",
+        "line": 24,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-toolhelp-probe.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-winsock-async-probe.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-winsock-probe.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win31-patinvert.ps1",
+        "line": 68,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win95-bootlogo.ps1",
+        "line": 24,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win95-loader.ps1",
+        "line": 22,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-window-mouse.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-clipboard-transfer.ps1",
+        "line": 34,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-dc-guest.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-dialog-guest.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-edit-tabstop-guest.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-generic-call.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-host-attach-failure.ps1",
+        "line": 23,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-idle-cbt-shared.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-idle-dialog-shared.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-idle-workers.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-logon-gameplay.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-mine-gameplay.ps1",
+        "line": 50,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-mine-latency.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-multi-dialog.ps1",
+        "line": 31,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-output-contracts.ps1",
+        "line": 27,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-sol-gameplay.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-sol-options.ps1",
+        "line": 28,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-write-lifecycle.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-xms-block-guest.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-xp-native-tools.ps1",
+        "line": 9,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win31_runtime_matrix_test.ps1",
+        "line": 90,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win95-sound/verify-audio-frequency.ps1",
+        "line": 132,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/wow-performance/run-case.ps1",
+        "line": 6,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/ntvwm-exe/verify-native-worker-fixtures.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/compare-execution-performance.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/measure-edit-baseline.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/native_gui_route_fixture.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/observe-wow-frontiers.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-cleanup-identity.ps1",
+        "line": 2,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-owned-guest-cleanup.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-system32-package-staging.ps1",
+        "line": 48,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0481",
@@ -21834,7 +23377,109 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": null,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-ccpu-alu-guest.ps1",
+        "line": 65,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ccpu-sign-flags-guest.ps1",
+        "line": 48,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ccpu-transfer-guest.ps1",
+        "line": 45,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-command-native-edit-return.ps1",
+        "line": 44,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-device-media.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-tsr-exit.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-lfn.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-memory-transition-guest.ps1",
+        "line": 140,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ntvdm-export-live.ps1",
+        "line": 34,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-original-ems-probe.ps1",
+        "line": 43,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-qbasic-program.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-ddeml-probe.ps1",
+        "line": 51,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-message-probe.ps1",
+        "line": 174,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-multimedia-timer-probe.ps1",
+        "line": 57,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-native-launch.ps1",
+        "line": 40,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-shell-hook-probe.ps1",
+        "line": 115,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-toolhelp-probe.ps1",
+        "line": 38,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-logon-gameplay.ps1",
+        "line": 32,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-mine-latency.ps1",
+        "line": 81,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-xp-native-tools.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0482",
@@ -22394,7 +24039,19 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-win31-mouse-mock.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win31-mouse-prior-pm.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0495",
@@ -22442,7 +24099,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 365,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0496",
@@ -22622,7 +24287,14 @@
       "kind": "Python script or importable helper",
       "declaredLine": null,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/observation/observe-win31-enhanced.ps1",
+        "line": 239,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0501",
@@ -23209,7 +24881,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 22,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/observation/typeahead_witness_test.ps1",
+        "line": 2,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0516",
@@ -24306,7 +25985,15 @@
       "kind": "Python script or importable helper",
       "declaredLine": 99,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 236,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0547",
@@ -24568,7 +26255,15 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 243,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0554",
@@ -24847,7 +26542,15 @@
       "kind": "Python script or importable helper",
       "declaredLine": 88,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 346,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": []
   },
   {
     "id": "S0562",
@@ -25269,7 +26972,19 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/observation/verify-redirector-family.ps1",
+        "line": 44,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-redirector-family.ps1",
+        "line": 45,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0573",
@@ -25630,7 +27345,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-twelve-target-chain.ps1",
+        "line": 165,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0583",
@@ -25840,7 +27562,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/observation/verify-wow-selected-fixtures.ps1",
+        "line": 27,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0589",
@@ -26508,7 +28237,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/observation/verify-wow-selected-fixtures.ps1",
+        "line": 28,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0607",
@@ -27512,7 +29248,24 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/observation/verify-wow-cleanup-bounds.ps1",
+        "line": 27,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-recovered-owner-bodies.ps1",
+        "line": 23,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-recovered-owner-bodies.ps1",
+        "line": 25,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0632",
@@ -27665,7 +29418,14 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/observation/verify-wow-selected-fixtures.ps1",
+        "line": 36,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0635",
@@ -28533,7 +30293,24 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": null,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-win16-message-probe.ps1",
+        "line": 334,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-reply-payload-control.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-reply-payload-report.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0655",
@@ -29202,7 +30979,39 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": null,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "tools/audit/verify-basesrv-source-ownership.ps1",
+        "line": 6,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "tools/audit/verify-frontend-link-ownership.ps1",
+        "line": 100,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "tools/audit/verify-guest-memory-boundary.ps1",
+        "line": 5,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "tools/audit/verify-native-hook-context-ownership.ps1",
+        "line": 4,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "tools/audit/verify-native-hook-installer-ownership.ps1",
+        "line": 5,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "tools/audit/verify-wow-shared-boundary.ps1",
+        "line": 4,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0670",
@@ -29514,7 +31323,36 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "confirmedStaticCallers": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 420,
+        "scope": "Conditional Full/product gate or setup; static invocation, not evidence the gate ran."
+      }
+    ],
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-frontend-cold-start.ps1",
+        "line": 33,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-owned-window-input-state.ps1",
+        "line": 37,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/compare-execution-performance.ps1",
+        "line": 55,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/measure-edit-baseline.ps1",
+        "line": 41,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0677",
@@ -30000,7 +31838,14 @@
       "kind": "JavaScript script or imported module",
       "declaredLine": 2,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 464,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0689",
@@ -30851,7 +32696,34 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 5,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/build/Test-AddonBackdatedInputs.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/Test-AddonBackdatedInputs.ps1",
+        "line": 29,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-message-probe.ps1",
+        "line": 159,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-guest-ini.ps1",
+        "line": 4,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 268,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0692",
@@ -33889,7 +35761,619 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/adapter-mvdm-host-out/wow/verify-controlled-boundaries.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/broker/verify-protocol-contracts.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-probe-paths.ps1",
+        "line": 168,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-profile.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-profile.ps1",
+        "line": 21,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-profile.ps1",
+        "line": 32,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/common/native-hook/verify-packet.ps1",
+        "line": 8,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/Invoke-Win31ProbeBuild.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 32,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-guest-only.ps1",
+        "line": 39,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+        "line": 35,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+        "line": 220,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+        "line": 304,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-editors.ps1",
+        "line": 92,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-identity.ps1",
+        "line": 49,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-identity.ps1",
+        "line": 97,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/prepare-sftcon.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/support/wow-guest-probe.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/support/wow-guest-probe.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-command-native-edit-return.ps1",
+        "line": 42,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dem-fcb-guest.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dlc-provider-boundary.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dos-identity-pair.ps1",
+        "line": 25,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dpmi-debug-context.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dpmi-int21-state.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dpmi-prebuilt-cleanup.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-desktop-startup.ps1",
+        "line": 51,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-lfn.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-windows-audio.ps1",
+        "line": 26,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-windows-audio.ps1",
+        "line": 36,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-mouse-state-checksum.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-guest-output.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-modal-control.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-vt-fidelity.ps1",
+        "line": 35,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ntvdm-export-live.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-ntvwm-carrier-game.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-redir-contracts.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-redirector-remote.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-redirector-remote.ps1",
+        "line": 30,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-vga-cursor-disable.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-video7-mode-flags.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-toolhelp-probe.ps1",
+        "line": 36,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-dib-contracts.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-edit-tabstop-guest.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-edit-tabstop-guest.ps1",
+        "line": 24,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-generic-call.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-logon-gameplay.ps1",
+        "line": 30,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-output-contracts.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-provider-contracts.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-xms-block-guest.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-xp-native-tools.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win95-sound/verify-audio-frequency.ps1",
+        "line": 35,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/mvdm-host/verify-ccpu-event-consumers.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/mvdm-host/verify-modesw-guards.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/ntvdm-exe/softpc/verify-presentation-contracts.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/inspect-session-windows.ps1",
+        "line": 8,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/rebuild-win101-control-fixtures.ps1",
+        "line": 8,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-blocked-video-tick.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-ccpu-callback.ps1",
+        "line": 9,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-console-api-late-c.ps1",
+        "line": 3,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-console-contracts.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-console-contracts.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-console-graphics-publication.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-dem-directory-reset.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-dpmi-swint-selected.ps1",
+        "line": 14,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-host-thread-boundaries.ps1",
+        "line": 9,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-install-guard-c.ps1",
+        "line": 5,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-mouse-callback-reentry.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-ntvwm-modern-edit-mouse.ps1",
+        "line": 22,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-package-resources.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-planar-painter-object-contract.ps1",
+        "line": 9,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-pm-entry-contract.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-redirector-server-enum.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-softpc-observer-error.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-thread-start-boundary.ps1",
+        "line": 24,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-video7-packed-painter.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-accelerator-call-fixture.ps1",
+        "line": 8,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-bitmap-bindings.ps1",
+        "line": 24,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-callback-abort-ccpu.ps1",
+        "line": 9,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-common-dialog-calls.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-copydata-lifetime.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-creation-boundaries.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-dde-alias.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-dispatch-exception.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-dll-entry-boolean.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-file-contracts.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-font-compat.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-gdi-alias.ps1",
+        "line": 8,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-hard-error-decoder.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-hook-native-binding.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-message-construction.ps1",
+        "line": 34,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-metafile-host.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-module-alias-bounds.ps1",
+        "line": 32,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-native-chain-capture.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-native-extension-boundaries.ps1",
+        "line": 34,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-native-query-contract.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-native-queue-order-reference.ps1",
+        "line": 18,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-original-callback-frame.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-owned-view-read.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-page-cost-probe.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-parameter-map.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-print-provider.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-projection-return-unwind.ps1",
+        "line": 24,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-public-memory-abi.ps1",
+        "line": 12,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-registry-shutdown.ps1",
+        "line": 9,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-reply-payload-control.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-required-root-capture.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-resource-call-fixtures.ps1",
+        "line": 21,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-reverse-construction.ps1",
+        "line": 24,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-shell-callback.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-task-lifecycle.ps1",
+        "line": 41,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-task-lifecycle.ps1",
+        "line": 64,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-user-session-binding.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-wow-winsock-provider.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-xms-block-boundaries.ps1",
+        "line": 10,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/opennt-host/netlib/verify.ps1",
+        "line": 7,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/opennt-host/verify-user-declarations.ps1",
+        "line": 9,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/opennt-host/verify-user-declarations.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 50,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 56,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 297,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 305,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0693",
@@ -33989,7 +36473,14 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 5,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-native-vt-fidelity.ps1",
+        "line": 28,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0694",
@@ -43342,7 +45833,14 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 4,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/build/Test-AddonPublication.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0848",
@@ -43805,7 +46303,19 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1",
+        "line": 28,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1",
+        "line": 36,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0855",
@@ -43941,7 +46451,39 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/build/verify-guest-path-preparation.ps1",
+        "line": 11,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/win95-launch-modes.ps1",
+        "line": 13,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+        "line": 216,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-owned-guest-cleanup.ps1",
+        "line": 25,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-owned-guest-cleanup.ps1",
+        "line": 34,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/verify-owned-guest-cleanup.ps1",
+        "line": 39,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0856",
@@ -43989,7 +46531,14 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 4,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-dos-identity-pair.ps1",
+        "line": 29,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0857",
@@ -44063,7 +46612,24 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-memory-transition-guest.ps1",
+        "line": 124,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-memory-transition-guest.ps1",
+        "line": 126,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-memory-transition-guest.ps1",
+        "line": 130,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0858",
@@ -44163,7 +46729,29 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 6,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1",
+        "line": 46,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1",
+        "line": 49,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/private-drives/run-win31.ps1",
+        "line": 54,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-message-probe.ps1",
+        "line": 161,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0859",
@@ -44302,7 +46890,44 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 4,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/multitask/verify-win31-empty-profile.ps1",
+        "line": 15,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-progman-dde.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-guest-only.ps1",
+        "line": 49,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-editors.ps1",
+        "line": 68,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-editors.ps1",
+        "line": 96,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-identity.ps1",
+        "line": 68,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-identity.ps1",
+        "line": 103,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0860",
@@ -44546,7 +47171,14 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-wow-multi-dialog.ps1",
+        "line": 53,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0863",
@@ -45426,7 +48058,259 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 34,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 36,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 40,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 42,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/Invoke-Win31ProbeBuild.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 58,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 66,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 72,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 126,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 135,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 155,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 163,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 169,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-guest-only.ps1",
+        "line": 34,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-guest-only.ps1",
+        "line": 41,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+        "line": 53,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+        "line": 57,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+        "line": 66,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+        "line": 74,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+        "line": 162,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+        "line": 207,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-identity.ps1",
+        "line": 74,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dpmi-int21-state.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-dpmi-prebuilt-cleanup.ps1",
+        "line": 31,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-desktop-startup.ps1",
+        "line": 56,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-desktop-startup.ps1",
+        "line": 58,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-memory-transition-guest.ps1",
+        "line": 68,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-native-guest-output.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-video7-mode-flags.ps1",
+        "line": 23,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win16-message-probe.ps1",
+        "line": 148,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win95-bootlogo.ps1",
+        "line": 61,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win95-bootlogo.ps1",
+        "line": 72,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win95-loader.ps1",
+        "line": 38,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-clipboard-transfer.ps1",
+        "line": 91,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-clipboard-transfer.ps1",
+        "line": 107,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-edit-tabstop-guest.ps1",
+        "line": 22,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-generic-call.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-mine-gameplay.ps1",
+        "line": 78,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-mine-gameplay.ps1",
+        "line": 97,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-mine-gameplay.ps1",
+        "line": 100,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-mine-gameplay.ps1",
+        "line": 105,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-mine-gameplay.ps1",
+        "line": 113,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-wow-multi-dialog.ps1",
+        "line": 46,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-xms-block-guest.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win31_runtime_matrix_test.ps1",
+        "line": 108,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win95-sound/verify-audio-frequency.ps1",
+        "line": 67,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win95-sound/verify-audio-frequency.ps1",
+        "line": 71,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win95-sound/verify-audio-frequency.ps1",
+        "line": 80,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win95-sound/verify-audio-frequency.ps1",
+        "line": 88,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "tools/audit/Invoke-ProductVerification.ps1",
+        "line": 72,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0864",
@@ -45487,7 +48371,19 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 4,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-editors.ps1",
+        "line": 33,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0865",
@@ -45665,7 +48561,54 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 5,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 49,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 52,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 57,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 60,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-win31-preparation.ps1",
+        "line": 70,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 38,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+        "line": 158,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win31_runtime_matrix_test.ps1",
+        "line": 101,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win31_runtime_matrix_test.ps1",
+        "line": 404,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0866",
@@ -45709,7 +48652,14 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 4,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/private-drives/run-win95.ps1",
+        "line": 36,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0867",
@@ -45948,7 +48898,19 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 5,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/multitask/verify-win95-guest-only.ps1",
+        "line": 17,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-identity.ps1",
+        "line": 35,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0869",
@@ -46074,7 +49036,39 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/build/verify-guest-path-preparation.ps1",
+        "line": 16,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/build/verify-guest-path-preparation.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1",
+        "line": 39,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1",
+        "line": 42,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1",
+        "line": 42,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1",
+        "line": 45,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0870",
@@ -46144,7 +49138,14 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 3,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1",
+        "line": 40,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0871",
@@ -46387,7 +49388,64 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 5,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/multitask/verify-win31-empty-profile.ps1",
+        "line": 19,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-progman-dde.ps1",
+        "line": 20,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win31-setup-modes.ps1",
+        "line": 44,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/multitask/verify-win95-launch-matrix.ps1",
+        "line": 41,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/ntvdm64-386/verify-win95-editors.ps1",
+        "line": 57,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/private-drives/run-win95.ps1",
+        "line": 42,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-desktop-startup.ps1",
+        "line": 45,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-guest-windows-audio.ps1",
+        "line": 34,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win95-bootlogo.ps1",
+        "line": 63,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/verify-win95-loader.ps1",
+        "line": 40,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/integration/win95-sound/verify-audio-frequency.ps1",
+        "line": 41,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0872",
@@ -46487,7 +49545,19 @@
       "kind": "CMD/BAT entrypoint or guest test input",
       "declaredLine": 4,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "directStaticReferences": [
+      {
+        "caller": "test/integration/verify-dos-identity-pair.ps1",
+        "line": 27,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      },
+      {
+        "caller": "test/observation/Invoke-System32Stage.ps1",
+        "line": 6,
+        "scope": "Possible direct or dot-source call based on text; conditions, parsing and runtime execution not established."
+      }
+    ]
   },
   {
     "id": "S0873",

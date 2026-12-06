@@ -141,3 +141,9 @@ A second static caller sweep checked 742 unique script basenames against 1,651 t
 The unique-basename caller sweep additionally checked all 22 tracked CMakeLists.txt files, including the root; it found no new references beyond those already indexed. This does not resolve dynamically assembled names or undocumented manual invocation.
 
 The historical-input preflight S0844 is an S2 deletion candidate (archived manual documentation is historical). The System32 PS adapter S0478 remains needed by four current PS callers; replace the whole group against the existing CMD provider in S3, preserving error output.
+
+The Full/product runner contains 32 directly invoked or dot-sourced script references across 28 ledger entries; precise line numbers are recorded as confirmed static callers. These invocations are conditional and do not imply a gate was run or passed. The count excludes transitive, dynamic and Process -File invocations.
+
+A repository-script text sweep resolved 539 possible direct or dot-source call sites to 67 destination scripts and verified each recorded source line. These are useful migration dependencies; quoting, conditions, dynamic execution and actual invocation are not established by the sweep.
+
+Following only these recorded static direct edges from the product-verification entry reaches 51 scripts, with no S2 deletion candidate in that subset. This partial graph excludes dynamic names, helper imports and non-script programs; it cannot establish full Full coverage or justify deletion by itself.
