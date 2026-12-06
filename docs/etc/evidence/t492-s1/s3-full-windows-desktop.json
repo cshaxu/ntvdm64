@@ -1,0 +1,116 @@
+{
+  "remainingPowerShell": 105,
+  "remainingPython": 79,
+  "removed": [
+    "test/integration/verify-guest-desktop-startup.ps1",
+    "test/integration/run-sftcon.ps1",
+    "test/observation/verify-wow-print-provider.ps1"
+  ],
+  "configuredGateNames": [
+    "win31-standard",
+    "win31-enhanced",
+    "win30-enhanced",
+    "win95"
+  ],
+  "cases": [
+    {
+      "name": "win31-standard",
+      "flags": 21,
+      "hwnd": 4456,
+      "dosonly": 0,
+      "exit": 0,
+      "ntvdmSha256": "72335240E5B33DC0D8C6A0227E2C5A6ADD7C48BC82BFC7DB04FB7060B082D998",
+      "probeSha256": "04FCD1639595ABB3D160BE2172FA746DE453789CB130F97434B63F5F4EE94DCE"
+    },
+    {
+      "name": "win31-enhanced",
+      "flags": 2085,
+      "hwnd": 4456,
+      "dosonly": 0,
+      "exit": 0,
+      "ntvdmSha256": "3C3D0B625761C6C5681069B65595954442360931B54E3F6A9A5380022B1EBEC0",
+      "probeSha256": "076929269FF8516A749C98502EC3CE15E372A3964F383FAAE530EFF97503484F",
+      "roundtrip": "window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1",
+      "guestHandshake": {
+        "WINDOW.BIN": "7BC4ECBEC309D8EF8D0023EF4B6180589F7EE1E6171D543B3590D593EB266702",
+        "FULL.RUN": "C2E3AC47F4A325469C1A2D5F117E463EC943C721986D5D9F09AC4540B7D80526",
+        "RETURN.REQ": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "RETURN.FOC": "7BC4ECBEC309D8EF8D0023EF4B6180589F7EE1E6171D543B3590D593EB266702",
+        "RETURN.KEY": "C2E3AC47F4A325469C1A2D5F117E463EC943C721986D5D9F09AC4540B7D80526",
+        "EXEC.TXT": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      }
+    },
+    {
+      "name": "win30-enhanced",
+      "flags": 37,
+      "hwnd": 4420,
+      "dosonly": 0,
+      "exit": 0,
+      "ntvdmSha256": "31B4B85FCFA230CF7BA3A803FF6F7A84DF92854F6BDDBDEC9D82F8394A276634",
+      "probeSha256": "5B534AABFA8B0E6F7E1DD84A3E0748656DA487C45CF09AC1D388B4F9E3B26EBE",
+      "roundtrip": "window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1",
+      "guestHandshake": {
+        "WINDOW.BIN": "11339AF107EA7C5877DD530048187AADEA4DF659E75DF51F94BF6E2F35542F0C",
+        "FULL.RUN": "C2E3AC47F4A325469C1A2D5F117E463EC943C721986D5D9F09AC4540B7D80526",
+        "RETURN.REQ": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "RETURN.FOC": "11339AF107EA7C5877DD530048187AADEA4DF659E75DF51F94BF6E2F35542F0C",
+        "RETURN.KEY": "C2E3AC47F4A325469C1A2D5F117E463EC943C721986D5D9F09AC4540B7D80526",
+        "EXEC.TXT": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      }
+    },
+    {
+      "name": "win95",
+      "flags": 6181,
+      "hwnd": 168,
+      "dosonly": 0,
+      "exit": 1,
+      "ntvdmSha256": "BABE01636887557A43E4A910CBFC1DDA8BDC1C5BF8A5F24F0696BAB8F1215048",
+      "probeSha256": "E71405A4F7DD1DB4D7FEF63DF1D9FD2D43CD82343EA6E66389309795321E0235",
+      "roundtrip": "window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1",
+      "guestHandshake": {
+        "WINDOW.BIN": "FC6942DC097D5981B155F169E5CBC57642431D15BCD92E1470A0E0C43FB04481",
+        "FULL.RUN": "C2E3AC47F4A325469C1A2D5F117E463EC943C721986D5D9F09AC4540B7D80526",
+        "RETURN.REQ": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "RETURN.FOC": "FC6942DC097D5981B155F169E5CBC57642431D15BCD92E1470A0E0C43FB04481",
+        "RETURN.KEY": "C2E3AC47F4A325469C1A2D5F117E463EC943C721986D5D9F09AC4540B7D80526",
+        "EXEC.TXT": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855"
+      },
+      "retirement": {
+        "beforeScopeCleanup": true,
+        "observed": [
+          29232
+        ],
+        "survivors": []
+      },
+      "installSource": "O:/drivec/WINDOWS"
+    }
+  ],
+  "aliases": [
+    {
+      "name": "sftcon-std",
+      "flags": 21,
+      "hwnd": 4456,
+      "dosonly": 0,
+      "exit": 0,
+      "ntvdmSha256": "9AB585C4B25DB116BA23C7364195416C784E4C777599BA399D41B48EA9E8A6CD",
+      "probeSha256": "6F31D5F9D74484ADB1034A9810D5FC8D33CF9850DC57D730599E25C6143C06DE"
+    },
+    {
+      "name": "sftcon-386",
+      "flags": 2085,
+      "hwnd": 4456,
+      "dosonly": 0,
+      "exit": 0,
+      "ntvdmSha256": "834FE9EE550603C5D0D8F211F17CE0615B0CBD2C26954EC63D352150520657B3",
+      "probeSha256": "FB5428BE3DDEA3AFC4DB4438A62E600DE7EE9ADD54247F128AF830E5031C5662"
+    }
+  ],
+  "nativePrint": {
+    "summary": "PRINT_PROVIDER result=0 calls=10 foreign=0 outside=0 cancellations=1",
+    "outputSha256": "E258C13FD94664AB86452DB68984777C634EF0C3327BE9998D0650E3F07B1316",
+    "cancelledOutput": false
+  },
+  "observerSha256": "0FC6187117573C9F400422431BDEDDE664F2EAC5333B23F257ABB200EF0ABE9A",
+  "scope": "Targeted runs against a verified copy of the release package, not the complete Full suite.",
+  "retained": "The advanced PowerShell Windows runtime matrix remains for scheduling, worker lifecycle and other specialized probes."
+}

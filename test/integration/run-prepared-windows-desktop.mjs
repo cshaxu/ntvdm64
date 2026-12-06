@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
+import { cmdLine, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { readPackageIdentity, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+
+export async function runGuestCommand(name, args, out, log, timeout = 180000) {
+    const script = path.join(repo, 'tools/test', name + '.cmd');
+    const result = await runOwned(process.env.ComSpec || 'cmd.exe',
+        ['/d', '/v:off', '/s', '/c', cmdLine(script, args)],
+        { stdout: path.join(out, log), windowsVerbatimArguments: true, timeout });
+    assert.equal(result.exit, 0, 'Guest command failed: ' + path.join(out, log));
+}
+
+export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Observer, OutputRoot, Case, Windows95 = false,
+    Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, SurfaceObserver, TimeoutMs = 150000 }) {
+    assert(/^(std|386)-dosonly[01]$/.test(Case), 'Unknown prepared Windows profile');
+    assert(Number.isInteger(TimeoutMs) && TimeoutMs >= 10000 && TimeoutMs <= 600000, 'Invalid desktop timeout');
+    const enhanced = Case.startsWith('386-');
+    assert(enhanced || (!Windows95 && !FullscreenRoundtrip), 'Windows 95 and fullscreen roundtrip require enhanced mode');
+    const install = fs.realpathSync(InstallRoot);
+    const observer = fs.realpathSync(Observer);
+    const packageRoot = fs.realpathSync(PackageRoot);
+    assert(/^O:\\tmp\\[a-z0-9_.-]+$/i.test(install), 'Require a dedicated short Windows installation copy');
+    const patch = path.join(install, 'PATCH');
+    const win = path.join(install, 'WIN.INI');
+    const config = path.join(patch, 'CONFIG.NT');
+    const autoexec = path.join(patch, 'AUTOEXEC.NT');
+    const pif = path.join(patch, 'WIN.PIF');
+    const system = path.join(install, 'SYSTEM.INI');
+    const probes = ['W31CHECK.EXE', 'W31DOS.COM', 'W31DOS.BIN', 'W31BOOT.BIN', 'W31READY.BIN'].map(name => path.join(patch, name));
+    for (const probe of probes) assert(!fs.existsSync(probe), 'Existing test marker: ' + probe);
+    if (enhanced) assert.doesNotMatch(fs.readFileSync(system, 'latin1'),
+        /^\s*(?:PermSwapDOSDrive\s*=|32BitDiskAccess\s*=\s*(?:on|yes|true|1)\s*$)/im,
+        'Enhanced guest must not access a physical disk or permanent swap file');
+    const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
+    assert(!/\s/.test(out), 'Observer evidence path must be short and whitespace-free');
+    const pifLog = path.join(out, 'launch-pif.txt');
+    const pifResult = await runOwned(path.join(repo, 'assets/release/PIF.EXE'), ['show', pif], {
+        stdout: pifLog, timeout: 10000
+    });
+    assert.equal(pifResult.exit, 0, 'Invalid profile PIF');
+    const mode = Windows95 ? '' : enhanced ? '/3' : '/S';
+    const fields = fs.readFileSync(pifLog, 'utf8').toLowerCase().split(/\r?\n/);
+    for (const field of ['PROGRAM=' + path.join(install, 'WIN.COM'), 'DIRECTORY=' + install, 'ARGUMENTS=' + mode,
+        'CONFIG=' + config, 'AUTOEXEC=' + autoexec]) {
+        assert(fields.includes(field.toLowerCase()), 'Launch profile points to a different installation: ' + field);
+    }
+
+    const prep = [path.join(repo, 'test/integration/prepare-guest-probes.mjs'), 'win31', '--output-root', out];
+    if (WindowsProbeImage) prep.push('--windows-probe-image', fs.realpathSync(WindowsProbeImage));
+    const prepared = await runOwned(process.execPath, prep, { stdout: path.join(out, 'probe-prepare.txt'), timeout: 300000 });
+    assert.equal(prepared.exit, 0, 'Desktop witness preparation failed');
+    const dosOnly = Case.endsWith('1');
+    const originals = [win, config, autoexec].map(file => fs.readFileSync(file));
+    assert.equal(/^\s*dosonly\s*$/im.test(originals[1].toString('latin1')), dosOnly, 'Prepared DOSONLY setting differs');
+    const report = path.join(out, Case + '.observer.txt');
+    let error;
+    const matrix = { case: Case, dosonly: dosOnly, enhanced, observer: report };
+    try {
+        await runGuestCommand('prepare-win31-matrix', ['prepare', install, out, '0', '0'], out, 'matrix-prepare.log');
+        await withPhysicalRuntimeStage(packageRoot, observer, async (stage, binary) => {
+            const ntvdm = path.join(binary, 'ntvdm.exe');
+            const env = { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32') + ';' + process.env.SystemRoot,
+                TEMP: 'O:\\tmp', TMP: 'O:\\tmp', MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' };
+            for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT',
+                'MVDM_OBSERVER_FULLSCREEN_READY', 'MVDM_OBSERVER_PROMPT_PAIR', 'MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP']) delete env[key];
+            if (enhanced) env.MVDM_OBSERVER_SERIAL_NTVDM = ntvdm;
+            const args = [path.join(process.env.SystemRoot, 'System32/cmd.exe'), install, report, '/d', '/c', 'call',
+                path.join(binary, 'run16.exe'), pif, '--observation-timeout-ms', String(TimeoutMs)];
+            if (FullscreenRoundtrip) {
+                env.MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP = '1';
+                env.MVDM_OBSERVER_WINDOW_INPUT = '1';
+                env.MVDM_OBSERVER_FULLSCREEN_READY = path.join(patch, 'FULL.RUN');
+                args.push('--observe-console-input-marker', 'S14_DOS_FULLSCREEN_READY', '--observe-console-input-escaped', 'k');
+            }
+            const inputs = { case: Case, package: packageRoot, stage, packageId: readPackageIdentity(ntvdm),
+                ntvdmSha256: hashFile(ntvdm), pifSha256: hashFile(pif), configSha256: hashFile(config), autoexecSha256: hashFile(autoexec),
+                systemIniSha256: hashFile(system), winIniSha256: hashFile(win),
+                windowsProbeSha256: hashFile(probes[0]), dosProbeSha256: hashFile(probes[1]) };
+            writeJson(path.join(out, Case + '.inputs.json'), inputs);
+            if (fs.existsSync(path.join(stage, 'ntvdm64.ini'))) {
+                fs.copyFileSync(path.join(stage, 'ntvdm64.ini'), path.join(out, Case + '.effective-drives.ini'));
+            }
+            let observerPid, done = false;
+            const controller = new AbortController();
+            const pending = runOwned(observer, args, {
+                env, stdout: report + '.stdout', stderr: report + '.stderr', timeout: TimeoutMs + 15000,
+                signal: controller.signal, onSpawn: pid => { observerPid = pid; }
+            }).then(result => ({ result }), error => ({ error })).finally(() => { done = true; });
+            try {
+                if (SurfaceObserver) {
+                    const surface = fs.realpathSync(SurfaceObserver);
+                    const frontend = path.join(binary, 'ntcon.exe').toLowerCase();
+                    for (let index = 0; index < 40 && !done;) {
+                        const rows = runtimePackageUsers(observer, stage).split(/\r?\n/).map(line => line.split('\t'));
+                        const current = rows.filter(([, image]) => image?.toLowerCase() === frontend);
+                        if (observerPid && current.length === 1 && !done) {
+                            const base = path.join(out, Case + '.surface-' + (++index));
+                            await runOwned(surface, [current[0][0], 'NTVDMConsoleTest-' + observerPid, base + '.bmp'],
+                                { stdout: base + '.log', timeout: 10000 });
+                        }
+                        await delay(500);
+                    }
+                }
+                const completed = await pending;
+                if (completed.error) throw completed.error;
+                assert.equal(completed.result.exit, 0, 'Desktop observer failed');
+            } finally {
+                controller.abort();
+                await pending;
+            }
+            const status = fs.readFileSync(report, 'utf8').split(/\r?\n/);
+            assert(status.includes('result=exited'), 'Desktop observer did not report a real exit');
+            matrix.normalExit = status.includes('exit=0x00000000');
+            matrix.knownExitOne = Win95ExitBoundary && status.includes('exit=0x00000001');
+            matrix.exitAccepted = matrix.normalExit || matrix.knownExitOne;
+            assert(matrix.exitAccepted, 'Unexpected Windows launcher exit');
+            if (Win95ExitBoundary) {
+                const deadline = Date.now() + 10000;
+                const retired = new Set();
+                let users;
+                do {
+                    users = runtimePackageUsers(observer, stage);
+                    for (const row of users.split(/\r?\n/).filter(Boolean)) retired.add(Number(row.split('\t')[0]));
+                    if (users) await delay(100);
+                } while (users && Date.now() < deadline);
+                writeJson(path.join(out, Case + '.natural-retirement.json'), {
+                    beforeScopeCleanup: true, observed: [...retired], survivors: users ? users.split(/\r?\n/) : []
+                });
+                assert(!users, 'Windows 95 runtime did not naturally retire');
+            }
+            const [, , dosResult, boot, ready] = probes;
+            matrix.probeStarted = fs.existsSync(boot);
+            const dos = fs.readFileSync(dosResult);
+            const desktop = fs.readFileSync(ready);
+            assert(dos.length === 5 && dos.toString('ascii', 0, 4) === 'D31C', 'Missing DOSONLY receipt');
+            assert(desktop.length === 10 && desktop.toString('ascii', 0, 4) === 'W31C', 'Missing actual desktop and mode receipt');
+            matrix.observedDosOnly = dos[4];
+            matrix.flags = desktop.readUInt32LE(4);
+            matrix.hwnd = desktop.readUInt16LE(8);
+            matrix.progmanAndMode = Boolean(matrix.hwnd) && Boolean(matrix.flags & 0x20) === enhanced && dos[4] === Number(dosOnly);
+            fs.copyFileSync(dosResult, path.join(out, Case + '.dosonly.bin'));
+            fs.copyFileSync(ready, path.join(out, Case + '.ready.bin'));
+            assert(matrix.probeStarted && matrix.progmanAndMode, 'Windows did not enter the expected desktop and DOS mode');
+        }, { freshPackageIdentity: true, retireOwnedUsers: true });
+        matrix.passed = true;
+    } catch (failure) {
+        matrix.passed = false;
+        matrix.error = failure.message;
+        error = failure;
+    } finally {
+        try {
+            if (fs.existsSync(path.join(out, 'matrix-prepared'))) {
+                await runGuestCommand('prepare-win31-matrix', ['restore', install, out, '0', '0'], out, 'matrix-restore.log');
+                [win, config, autoexec].forEach((file, index) => {
+                    assert(fs.readFileSync(file).equals(originals[index]), 'Restored profile differs: ' + file);
+                });
+            }
+        } finally {
+            for (const probe of probes) if (fs.existsSync(probe)) fs.unlinkSync(probe);
+            writeJson(path.join(out, 'matrix-results.json'), [matrix]);
+        }
+    }
+    if (error) throw error;
+    console.log('PASS ' + Case + ' desktop and exit=' + (matrix.knownExitOne ? 1 : 0));
+    return matrix;
+}

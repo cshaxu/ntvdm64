@@ -12,8 +12,7 @@ remain separate and unchanged by this experiment.
 Sources: [driver](../../../src/addon/sftcon-sys/sftcon.asm),
 [contract](../../../src/addon/sftcon-sys/README.md),
 [DOS probe](../../../test/integration/sftcon_probe.asm),
-[preparation](../../../test/integration/prepare-sftcon.ps1), and
-[runner](../../../test/integration/run-sftcon.ps1).
+[current SFTCON verifier](../../../test/integration/verify-sftcon.mjs).
 
 The source links above are repository-relative from this evidence directory;
 the source provenance is independent project authorship, with ABI research

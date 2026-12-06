@@ -35,16 +35,16 @@ Microsoft binary content are embedded in it. ABI research uses the repository's
 `doswow.h`/`demfile.c`, and the owner's existing retail Windows probe evidence.
 No new external source or redistribution rights are introduced.
 
-Use [run-sftcon.ps1](../../../test/integration/run-sftcon.ps1) in an owned
-background `pwsh` process with an available private desktop. Supply
-`-PackageRoot`, `-Observer` and a fresh `-OutputRoot` under repository `build`.
+Run the [SFTCON verifier](../../../test/integration/verify-sftcon.mjs) with
+Node.js and an available private desktop. Supply `--package-root`,
+`--observer` and a fresh `--output-root` under repository `build`.
 
-- `-Case SFTTEST` and `-Case NODRIVER` run the same authored DOS probe in
+- `--case SFTTEST` and `--case NODRIVER` run the same authored DOS probe in
   separate package stages. They require `SFT.OK` phase 6 and `SFT.BAD` phase 1
   respectively, plus a normal launcher exit. The release manifest identifies
   the drivers and the probe build uses the `guest-api` CMD target.
-- `-Case WINSTD` and `-Case WIN386` also take `-InstallSource` and optional
-  `-ProbeInstallRoot`. They run the common Win31 startup gate with the current
+- `--case WINSTD` and `--case WIN386` also take `--install-source` and optional
+  `--probe-install-root`. They run the common Win31 startup gate with the current
   profile, which loads KRNLEXEC before SFTCON and preserves the source Windows
   kernel bytes.
 

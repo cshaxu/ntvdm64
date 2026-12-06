@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -35,6 +36,38 @@ async function prepareCommand(task, log, name, args) {
     const result = await runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', cmdLine(image, args)],
         { stdout: path.join(task, log + '.log'), timeout: 180000, windowsVerbatimArguments: true });
     assert.equal(result.exit, 0, 'Guest preparation failed: ' + path.join(task, log + '.log'));
+}
+
+export function freshGuestProbePath(version, source) {
+    const temporary = 'O:\\tmp\\';
+    const length = version === '95' ? discoverRoot(version, fs.realpathSync(source)).length - temporary.length : 3;
+    assert(length >= 2 && length <= 12, 'Cannot allocate equal-length Windows installation path');
+    for (let attempt = 0; attempt < 64; ++attempt) {
+        const random = randomUUID().replaceAll('-', '');
+        const stem = length <= 8 ? length : Math.min(8, length - 2);
+        const name = 'q' + random.slice(0, stem - 1) +
+            (length <= 8 ? '' : '.' + random.slice(stem, length - 1));
+        const candidate = temporary + name;
+        if (!fs.existsSync(candidate)) return candidate;
+    }
+    throw new Error('No fresh short guest probe path available');
+}
+
+export function removeGuestProbeCopy(destination, task) {
+    if (!fs.existsSync(destination)) return;
+    const root = fs.realpathSync(destination);
+    const evidence = fs.realpathSync(task);
+    assert(/^O:\\tmp\\[a-z0-9_.-]+$/i.test(root) && path.resolve(destination).toLowerCase() === root.toLowerCase(),
+        'Refuse cleanup outside the owned guest copy');
+    buildOwnedPath(evidence);
+    assert.equal(path.resolve(task).toLowerCase(), evidence.toLowerCase(), 'Linked evidence directory');
+    const owner = path.join(root, '.ntvdm64-guest-owner');
+    assert(!fs.lstatSync(owner).isSymbolicLink() &&
+        fs.readFileSync(owner, 'utf8').trim().toLowerCase() === evidence.toLowerCase(), 'Guest copy owner differs');
+    const entries = fs.readdirSync(root, { recursive: true, withFileTypes: true });
+    assert(entries.every(entry => !entry.isSymbolicLink() && !['.git', '.hg', '.svn'].includes(entry.name.toLowerCase())),
+        'Refuse cleanup of guest copy with links or version-control data');
+    fs.rmSync(root, { recursive: true });
 }
 
 export async function prepareGuestProbeCopy(options) {

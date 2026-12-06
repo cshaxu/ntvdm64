@@ -250,9 +250,10 @@ try {
             try {
                 Invoke-Gate $desktop {
                     $install=if($desktop -eq 'win95'){$Win95InstallRoot}elseif($desktop -eq 'win30-enhanced'){$Win30InstallRoot}else{$Win31InstallRoot}
-                    $probeOptions=@{}
-                    if($desktop -eq 'win95' -and $Win95ProbeRoot){$probeOptions.ProbeInstallRoot=$Win95ProbeRoot}
-                    & "$repo/test/integration/verify-guest-desktop-startup.ps1" -Case $desktop -InstallSource $install -PackageRoot $sourceRuntime -Observer $observerPath -OutputRoot "$log/$desktop" -DosFullscreenRoundtrip:($desktop -ne 'win31-standard') @probeOptions
+                    $probeOptions=@()
+                    if($desktop -eq 'win95' -and $Win95ProbeRoot){$probeOptions=@('--probe-install-root',$Win95ProbeRoot)}
+                    & $Node "$repo/test/integration/verify-guest-desktop-startup.mjs" --case $desktop --install-source $install --package-root $sourceRuntime --observer $observerPath --output-root "$log/$desktop" --dos-fullscreen-roundtrip ([int]($desktop -ne 'win31-standard')) @probeOptions
+                    if($LASTEXITCODE){throw "Windows desktop gate failed: $desktop (exit $LASTEXITCODE)"}
                 }
             } catch {
                 $desktopFailures+="${desktop}: $($_.Exception.Message)"
