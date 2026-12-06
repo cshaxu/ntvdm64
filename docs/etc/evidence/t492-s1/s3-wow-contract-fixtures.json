@@ -1,0 +1,54 @@
+{
+  "removed": [
+    "test/observation/verify-wow-dde-alias.ps1",
+    "test/observation/verify-wow-copydata-lifetime.ps1",
+    "test/observation/verify-wow-common-dialog-calls.ps1",
+    "test/observation/verify-wow-hook-native-binding.ps1",
+    "test/observation/verify-wow-hard-error-decoder.ps1",
+    "test/observation/verify-wow-winsock-provider.ps1",
+    "test/observation/verify-wow-owned-view-read.ps1",
+    "test/observation/verify-wow-parameter-map.ps1"
+  ],
+  "replacement": "test/observation/verify-native-contracts.mjs",
+  "powershellRemaining": 401,
+  "results": {
+    "wow-dde": {
+      "passed": true,
+      "scope": "wow-dde"
+    },
+    "wow-copydata-lifetime": {
+      "passed": true,
+      "scope": "wow-copydata-lifetime"
+    },
+    "wow-common-dialog": {
+      "passed": true,
+      "scope": "wow-common-dialog"
+    },
+    "wow-hook-native-binding": {
+      "passed": true,
+      "scope": "Unit argument seam only; real native/USER16 hook execution remains required."
+    },
+    "wow-hard-error-decoder": {
+      "passed": true,
+      "scope": "wow-hard-error-decoder"
+    },
+    "wow-winsock-provider": {
+      "passed": true,
+      "scope": "wow-winsock-provider"
+    },
+    "wow-owned-read": {
+      "passed": true,
+      "scope": "wow-owned-read"
+    },
+    "wow-parameter-map": {
+      "passed": true,
+      "scope": "Selected original release cache and exact extracted bodies with actual finalizer; lower services doubled."
+    }
+  },
+  "ddeCaseCount": {
+    "current": 95,
+    "previous": 96,
+    "reason": "277ca306a retired the invalid empty-list deletion case."
+  },
+  "scope": "Focused fixture verification; no product build, publication or Full run for this test-only batch."
+}

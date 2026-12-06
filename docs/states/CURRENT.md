@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 starts with the governance and shared test entrypoints.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has replaced 36 of 437 PowerShell entrypoints. 401 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-wow-contract-fixtures.json) covers eight shared WOW suites.
 
 ## S1 Closure Record
 

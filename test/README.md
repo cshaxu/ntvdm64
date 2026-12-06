@@ -54,7 +54,9 @@ Use a fresh output directory under `build/`. The suite builds the existing CMD t
 
 The suite names are `redir-contracts`, `wow-dib-contracts`, `wow-provider-contracts`,
 `wow-font-contracts`, `wow-metafile-host`, `wow-session-contracts`, `wow-file-contracts`,
-`native-hook-packet`, `netlib-packstr`, `ccpu-event-consumers` and `wow-user-declarations`.
+`native-hook-packet`, `netlib-packstr`, `ccpu-event-consumers`, `wow-user-declarations`,
+`wow-dde`, `wow-copydata-lifetime`, `wow-common-dialog`, `wow-hook-native-binding`,
+`wow-hard-error-decoder`, `wow-winsock-provider`, `wow-owned-read` and `wow-parameter-map`.
 Use `--suite all` to run them sequentially with a separate evidence subdirectory for each.
 
 ## Basic acceptance and selective execution
