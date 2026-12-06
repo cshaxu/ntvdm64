@@ -2,9 +2,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
 
-const root = freshEvidence('EvidenceRoot');
+const { EvidenceRoot, Suite = 'cpu' } = fixtureOptions(['EvidenceRoot'], ['Suite']);
+assert(['cpu', 'callback'].includes(Suite), 'Expected cpu or callback suite');
+const root = freshEvidence('EvidenceRoot', ['--evidence-root', path.resolve(EvidenceRoot)]);
 const worker = path.join(repo, 'build/.ninja/msvc-x86-release/worker');
 const cases = [];
 const result = { result: 'failed', cases, product_changed: false, guest_changed: false };
@@ -21,7 +23,25 @@ async function run(name, expected, target, args = []) {
     assert.equal(receipt.exit === 0, expected === 0, name + ' unexpected exit ' + receipt.exit);
 }
 
-try {
+async function verifyCallback() {
+    await run('build', 0, 'ccpu-callback');
+    const fixtureNames = ['original-callback-ccpu', 'ccpu-high-linear-page-test'];
+    const map = path.join(worker, fixtureNames[1] + '.exe.map');
+    assert.match(fs.readFileSync(map, 'utf8'), /^.*_CALLF\s+[^\r\n]*original-ccpu386:call\.obj/m,
+        'Selected original CALLF owner not found');
+    for (const name of fixtureNames) {
+        const image = path.join(worker, name + '.exe');
+        const receipt = await runOwned(image, [], { stdout: log(name, 'stdout'), stderr: log(name, 'stderr'), timeout: 30000,
+            env: { ...process.env, CCPU_CALLF_CHECK: '1' } });
+        cases.push({ case: name, ...receipt, sha256: hashFile(image) });
+        assert.equal(receipt.exit, 0, name + ' failed');
+    }
+    assert(output(fixtureNames[1], 'stderr').includes('CCPU_CALLF_RETF_OK'), 'Missing CALLF/RETF witness');
+    writeJson(path.join(root, 'inputs.json'), fingerprints([map, fileURLToPath(import.meta.url)]));
+    return 'Original CALLF callback owner and high-linear-page CALLF/RETF register and stack witness.';
+}
+
+async function verifyCpu() {
     await run('build', 0, 'cpu-contracts');
     const required = path.join(worker, 'obj/ccpu/c_neg64.obj');
     const optional = ['original-ccpu386.lib', 'ntvdm.exe'].map(name => path.join(worker, name)).filter(file => fs.existsSync(file));
@@ -42,8 +62,12 @@ try {
         ...['ccpu-neg64.exe', 'ccpu-notification.exe', 'native-int-prefix.exe', 'notification_body.inc'].map(name => path.join(worker, name)),
         path.join(repo, 'tools/build/worker/cpu-tests.cmake'), fileURLToPath(import.meta.url)
     ]));
+    return 'Native NEG64 helper and declarations; projected CPU event functions; host x86 INT-prefix reference.';
+}
+
+try {
+    result.scope = await (Suite === 'callback' ? verifyCallback() : verifyCpu());
     result.result = 'pass';
-    result.scope = 'Native NEG64 helper and declarations; projected CPU event functions; host x86 INT-prefix reference.';
 } catch (error) {
     result.error = error.message;
     console.error(error.message);

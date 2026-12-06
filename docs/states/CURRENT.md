@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 283 of 437 PowerShell entrypoints. 154 remain. The latest [DOS frame publication checks](../etc/evidence/t492-s1/s3-dos-frame-publication.json) verified cursor and mouse frame transitions plus COMMAND and EDIT idle publication.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 288 of 437 PowerShell entrypoints. 149 remain. The latest [guest service and host fixture checks](../etc/evidence/t492-s1/s3-service-and-host-fixtures.json) passed seven Win16 cases, both WOW construction modes and the CPU default suite; the callback gate retains its existing native fixture exit 1.
 
 ## S1 Closure Record
 

@@ -1,0 +1,239 @@
+{
+  "remaining": 149,
+  "win16": [
+    {
+      "case": "Fixed",
+      "guest": {
+        "phase": 2,
+        "errors": 0,
+        "startup": 0,
+        "calls": 34,
+        "cancelled": 1,
+        "cancel_error": 10004,
+        "selected": 0,
+        "restored": 1,
+        "closed": 1,
+        "freed": 1,
+        "cleaned": 1,
+        "task": 6063
+      },
+      "probe": "2C3C4D5A1F948469A3EC8038906F0A61F5357AE1AEA1184E818ADD6201A63EB3"
+    },
+    {
+      "case": "Completion",
+      "guest": {
+        "phase": 2,
+        "errors": 0,
+        "startup": 0,
+        "task": 2,
+        "completion": 1,
+        "freed": 1,
+        "cancel": 0,
+        "select": 0,
+        "disabled": 0,
+        "closed": 0
+      },
+      "probe": "D4D579EA8D01B26E4AD29CCC18B6D470F6F6B16B572BAAEDB2D69D36238554CA"
+    },
+    {
+      "case": "Cancel",
+      "guest": {
+        "phase": 2,
+        "errors": 0,
+        "startup": 0,
+        "task": 2,
+        "completion": 0,
+        "freed": 1,
+        "cancel": 1,
+        "select": 0,
+        "disabled": 0,
+        "closed": 0
+      },
+      "probe": "D220D000D31EA9BCBE894F51B76E7403AB737142866DE6581CC97D31A1937707"
+    },
+    {
+      "case": "TaskLoss",
+      "guest": {
+        "phase": 3,
+        "errors": 0,
+        "startup": 0,
+        "task": 2,
+        "completion": 0,
+        "freed": 0,
+        "cancel": 0,
+        "select": 0,
+        "disabled": 0,
+        "closed": 0
+      },
+      "probe": "D897A82D6C3CD29A1C6F566D8DBCE26558962D528B138B328186762DD58275A4"
+    },
+    {
+      "case": "AsyncSelect",
+      "guest": {
+        "phase": 2,
+        "errors": 0,
+        "startup": 0,
+        "task": 0,
+        "completion": 1,
+        "freed": 1,
+        "cancel": 0,
+        "select": 1,
+        "disabled": 1,
+        "closed": 1
+      },
+      "probe": "8DCBB4D249E272365D12D1251CF42A2B98821BB49415750044A03458A084EDE7"
+    },
+    {
+      "case": "AsyncSelectTaskLoss",
+      "guest": {
+        "phase": 3,
+        "errors": 0,
+        "startup": 0,
+        "task": 0,
+        "completion": 0,
+        "freed": 0,
+        "cancel": 0,
+        "select": 1,
+        "disabled": 0,
+        "closed": 0
+      },
+      "probe": "126D8EFAD9AAD9BD98CDD7B524468B4B05A17485EFE3195B59B0E031028B1B08"
+    },
+    {
+      "case": "ToolHelp",
+      "guest": {
+        "version": 24323,
+        "winFlags": 18469,
+        "task": 1,
+        "moduleBad": 0,
+        "module": 1,
+        "class": 0,
+        "exit": 0
+      },
+      "probe": "A4BA19F272200E1AA6168ADFB40EECA06F6404E44C783867439E8E5961F81952"
+    }
+  ],
+  "messages": [
+    {
+      "passed": true,
+      "kind": "construction",
+      "scope": "Current exact-body service doubles; no guest or runtime proof.",
+      "end": "2026-12-06T15:04:29.734Z"
+    },
+    {
+      "passed": true,
+      "kind": "transaction",
+      "scope": "Current exact-body service doubles; no guest or runtime proof.",
+      "end": "2026-12-06T15:04:48.172Z"
+    }
+  ],
+  "cpuDefault": {
+    "result": "pass",
+    "cases": [
+      {
+        "case": "build",
+        "pid": 34944,
+        "exit": 0,
+        "started": "2026-12-06T15:05:12.947Z",
+        "finished": "2026-12-06T15:05:43.415Z",
+        "expected": 0
+      },
+      {
+        "case": "ccpu-neg64-negative",
+        "pid": 6344,
+        "exit": 2,
+        "started": "2026-12-06T15:05:43.429Z",
+        "finished": "2026-12-06T15:06:14.848Z",
+        "expected": 1
+      },
+      {
+        "case": "ccpu-leaf-negative",
+        "pid": 11816,
+        "exit": 2,
+        "started": "2026-12-06T15:06:14.850Z",
+        "finished": "2026-12-06T15:06:43.513Z",
+        "expected": 1
+      },
+      {
+        "case": "neg64",
+        "pid": 14420,
+        "exit": 0,
+        "started": "2026-12-06T15:06:43.513Z",
+        "finished": "2026-12-06T15:06:44.096Z",
+        "expected": 0
+      },
+      {
+        "case": "wrong-oracle",
+        "pid": 30420,
+        "exit": 1,
+        "started": "2026-12-06T15:06:44.097Z",
+        "finished": "2026-12-06T15:06:44.135Z",
+        "expected": 1
+      },
+      {
+        "case": "notification",
+        "pid": 32228,
+        "exit": 0,
+        "started": "2026-12-06T15:06:44.135Z",
+        "finished": "2026-12-06T15:06:44.752Z",
+        "expected": 0
+      },
+      {
+        "case": "native-prefix",
+        "pid": 12360,
+        "exit": 0,
+        "started": "2026-12-06T15:06:44.752Z",
+        "finished": "2026-12-06T15:06:45.447Z",
+        "expected": 0
+      }
+    ],
+    "product_changed": false,
+    "guest_changed": false,
+    "scope": "Native NEG64 helper and declarations; projected CPU event functions; host x86 INT-prefix reference."
+  },
+  "cpuCallback": {
+    "callback": {
+      "result": "failed",
+      "cases": [
+        {
+          "case": "build",
+          "pid": 30436,
+          "exit": 0,
+          "started": "2026-12-06T15:02:23.430Z",
+          "finished": "2026-12-06T15:02:53.282Z",
+          "expected": 0
+        },
+        {
+          "case": "original-callback-ccpu",
+          "pid": 20740,
+          "exit": 0,
+          "started": "2026-12-06T15:02:53.291Z",
+          "finished": "2026-12-06T15:02:53.359Z",
+          "sha256": "CCF8A4AA33833754DBB46853DBC4B0C2D187CE70F2FE02E00F6AA71C28D8E51E"
+        },
+        {
+          "case": "ccpu-high-linear-page-test",
+          "pid": 17432,
+          "exit": 1,
+          "started": "2026-12-06T15:02:53.368Z",
+          "finished": "2026-12-06T15:02:53.486Z",
+          "sha256": "F0CFC56B7958D46D9762A0D16C9CAE25FD676CB7C83BCEA4599C56F88735CA42"
+        }
+      ],
+      "product_changed": false,
+      "guest_changed": false,
+      "error": "ccpu-high-linear-page-test failed\n\n1 !== 0\n"
+    },
+    "standaloneExit": 1,
+    "witness": "CCPU_CALLF_RETF_OK",
+    "disposition": "Both the direct fixture and the migrated gate fail on the high-linear-page fixture exit. The existing failure assertion is retained."
+  },
+  "coverage": "Seven real Win16 cases on the current isolated package. Historical Original and ToolHelpOriginal modes require corresponding baseline runtime images and were not executed. WOW construction is native service-double evidence.",
+  "removed": [
+    "test/integration/verify-win16-winsock-probe.ps1",
+    "test/integration/verify-win16-winsock-async-probe.ps1",
+    "test/integration/verify-win16-toolhelp-probe.ps1",
+    "test/observation/verify-wow-message-construction.ps1",
+    "test/observation/verify-ccpu-callback.ps1"
+  ]
+}
