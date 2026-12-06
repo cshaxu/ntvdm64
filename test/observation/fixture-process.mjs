@@ -27,6 +27,12 @@ export function freshEvidence(option, argument = process.argv.slice(2)) {
     if (argument.length !== 2 || !destination || !['-' + option.toLowerCase(), '--' + dashName].includes(name.toLowerCase())) {
         throw new Error('Expected --' + dashName + ' <fresh build directory>');
     }
+    const target = buildOwnedPath(destination);
+    fs.mkdirSync(target);
+    return target;
+}
+
+export function buildOwnedPath(destination) {
     const build = fs.realpathSync(path.join(repo, 'build'));
     const requested = path.resolve(destination);
     const lexical = path.relative(path.join(repo, 'build'), requested);
@@ -36,7 +42,6 @@ export function freshEvidence(option, argument = process.argv.slice(2)) {
     const allowed = value => value && !path.isAbsolute(value) && value.split(path.sep).every(part =>
         !['..', '.ninja', '.ccache', '.tools'].includes(part.toLowerCase()));
     if (!allowed(lexical) || !allowed(relative) || /[ .]$/.test(leaf)) throw new Error('Fresh disposable build evidence required');
-    fs.mkdirSync(target);
     return target;
 }
 

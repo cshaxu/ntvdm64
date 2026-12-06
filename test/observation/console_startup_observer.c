@@ -2320,6 +2320,45 @@ static int observe_environment(const char *flags_text, const char *path)
     return missing ? 42 : 0;
 }
 
+/* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
+static int observe_package_brokers(void)
+{
+    PROCESSENTRY32W entry;
+    HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    DWORD error;
+    if (list == INVALID_HANDLE_VALUE) return 1;
+    ZeroMemory(&entry, sizeof(entry));
+    entry.dwSize = sizeof(entry);
+    if (!Process32FirstW(list, &entry)) {
+        CloseHandle(list);
+        return 1;
+    }
+    do {
+        HANDLE process;
+        WCHAR image[32768];
+        char utf8[sizeof(image) * 2];
+        DWORD size = ARRAYSIZE(image);
+        if (_wcsicmp(entry.szExeFile, L"ntsrv.exe")) continue;
+        process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, entry.th32ProcessID);
+        if (!process) {
+            if (GetLastError() != ERROR_INVALID_PARAMETER) printf("%lu\t\n", entry.th32ProcessID);
+            continue;
+        }
+        if (WaitForSingleObject(process, 0) != WAIT_OBJECT_0) {
+            utf8[0] = 0;
+            if (QueryFullProcessImageNameW(process, 0, image, &size) &&
+                !WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, image, -1, utf8, sizeof(utf8), NULL, NULL)) {
+                utf8[0] = 0;
+            }
+            printf("%lu\t%s\n", entry.th32ProcessID, utf8);
+        }
+        CloseHandle(process);
+    } while (Process32NextW(list, &entry));
+    error = GetLastError();
+    CloseHandle(list);
+    return error == ERROR_NO_MORE_FILES && !ferror(stdout) ? 0 : 1;
+}
+
 int main(int argc, char **argv)
 {
     STARTUPINFOA startup = { sizeof(startup) };
@@ -2412,6 +2451,8 @@ int main(int argc, char **argv)
     FILE *report = NULL;
     int report_failed = 0;
 
+    if (argc == 2 && strcmp(argv[1], "--package-brokers") == 0)
+        return observe_package_brokers();
     if (argc == 4 && strcmp(argv[1], "--environment-check") == 0)
         return observe_environment(argv[2], argv[3]);
     if (argc < 4) return 64;

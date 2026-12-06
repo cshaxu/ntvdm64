@@ -1,0 +1,29 @@
+{
+  "removed": [
+    "test/integration/verify-frontend-relaunch.ps1",
+    "test/integration/verify-frontend-rapid-relaunch.ps1",
+    "test/integration/verify-frontend-rapid-interactive.ps1"
+  ],
+  "remaining": 376,
+  "cases": [
+    {
+      "name": "cooked-return",
+      "outerExit": 19,
+      "passed": true
+    },
+    {
+      "name": "rapid-relaunch",
+      "outerExit": 19,
+      "passed": true
+    },
+    {
+      "name": "interactive-relaunch",
+      "outerExit": 19,
+      "passed": true
+    }
+  ],
+  "observedLiveConflict": true,
+  "fixture": "Read-only O:/WINNT inputs copied, restamped and run in a test-owned physical short-path stage.",
+  "earlierLongPath": "Original DOS COMMAND failed to start from the long-path copy; short stage reproduced the production test setup.",
+  "scope": "Three private-desktop frontend relaunch cases; a Full suite was not run."
+}

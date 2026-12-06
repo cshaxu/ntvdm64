@@ -54,3 +54,18 @@ export function stageSystem32(inputs, log, { prepared = false } = {}) {
         stdout: log, windowsVerbatimArguments: true, timeout: 120000
     });
 }
+
+export function assertNoConflictingPackageBroker(observer, broker) {
+    const ownIdentity = readPackageIdentity(broker);
+    const result = spawnSync(observer, ['--package-brokers'], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
+    if (result.error) throw result.error;
+    assert.equal(result.status, 0, 'Broker observation failed');
+    for (const line of result.stdout.split(/\r?\n/).filter(Boolean)) {
+        const row = /^(\d+)\t([^\t]*)$/.exec(line);
+        assert(row, 'Invalid broker observation');
+        const [, pid, image] = row;
+        const identity = image ? readPackageIdentity(image) : null;
+        assert(ownIdentity && identity && identity !== ownIdentity,
+            'Existing live broker ' + pid + ' ' + image + '; no test ownership');
+    }
+}

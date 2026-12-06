@@ -491,9 +491,18 @@ try {
                 }
             }else{throw 'Control gate requires the retained Terminal observer'}
             Invoke-Gate 'modern-edit-return' {& "$repo/test/integration/verify-command-native-edit-return.ps1" -Observer $observerPath -PackageRoot $sourceRuntime -ReportPath "$log/modern-edit.txt" -LogonEnvironment -Node $Node}
-            Invoke-Gate 'cooked-return' {& "$repo/test/integration/verify-frontend-relaunch.ps1" -Observer $observerPath -PackageRoot $runtime -ReportPath "$log/cooked-return.txt"}
-            Invoke-Gate 'rapid-relaunch' {& "$repo/test/integration/verify-frontend-rapid-relaunch.ps1" -Observer $observerPath -PackageRoot $runtime -ReportPath "$log/rapid.txt"}
-            Invoke-Gate 'interactive-relaunch' {& "$repo/test/integration/verify-frontend-rapid-interactive.ps1" -Observer $observerPath -PackageRoot $runtime -ReportPath "$log/interactive.txt"}
+            Invoke-Gate 'cooked-return' {
+                & $Node "$repo/test/integration/verify-frontend-relaunch.mjs" --case cooked-return --observer $observerPath --package-root $runtime --report-path "$log/cooked-return.txt"
+                if($LASTEXITCODE){throw 'cooked-return frontend regression failed'}
+            }
+            Invoke-Gate 'rapid-relaunch' {
+                & $Node "$repo/test/integration/verify-frontend-relaunch.mjs" --case rapid-relaunch --observer $observerPath --package-root $runtime --report-path "$log/rapid.txt"
+                if($LASTEXITCODE){throw 'rapid-relaunch frontend regression failed'}
+            }
+            Invoke-Gate 'interactive-relaunch' {
+                & $Node "$repo/test/integration/verify-frontend-relaunch.mjs" --case interactive-relaunch --observer $observerPath --package-root $runtime --report-path "$log/interactive.txt"
+                if($LASTEXITCODE){throw 'interactive-relaunch frontend regression failed'}
+            }
             Invoke-Gate 'session-isolation' {& "$repo/test/integration/verify-ntvwm-management.ps1" -Observer $observerPath -MonitorRpc (Join-Path $runtimeBinary 'monitor-rpc-test.exe') -PackageRoot $runtime -ProcessPackageRoot $runtime -LogPrefix isolation -LogRoot $log -TwoSessions}
             Invoke-Gate 'retirement-wiring' {& "$repo/test/integration/verify-broker-retirement.ps1" -Observer $observerPath -PackageRoot $runtime -ProcessPackageRoot $runtime -LogPrefix retirement -LogRoot $log -FullDeadlines:$FullDeadlines}
             Invoke-Gate 'keyb-tsr-exit' {& "$repo/test/integration/verify-dos-tsr-exit.ps1" -Observer $observerPath -PackageRoot $sourceRuntime -EnvironmentProbe "$repo/build/.ninja/fixtures-x64/logon-environment.exe" -LogRoot "$log/keyb-tsr" -Node $Node}
