@@ -11,7 +11,8 @@ $Observer=(Resolve-Path -LiteralPath $Observer).Path
 $DirectObserver=(Resolve-Path -LiteralPath $DirectObserver).Path
 $PackageRoot=(Resolve-Path -LiteralPath $PackageRoot).Path
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-. "$PSScriptRoot/../observation/guest_archive.ps1"
+$guestNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
+$guestArchive="$PSScriptRoot/../observation/guest-archive.mjs"
 $build=(Resolve-Path (Join-Path $PSScriptRoot '../../build')).Path+'\'
 $ReportPrefix=[IO.Path]::GetFullPath($ReportPrefix)
 if(!$ReportPrefix.StartsWith($build,[StringComparison]::OrdinalIgnoreCase)){throw 'Reports must remain under repository build/'}
@@ -20,7 +21,8 @@ try {
     $stage=New-PhysicalRuntimeStage $PackageRoot -FreshPackageIdentity
     $scope=New-IsolatedPackageScope $stage
     $binary=Get-PackageBinaryRoot $stage
-    $commandBanner=Get-VerifiedGuestCommandBanner -CommandPath (Join-Path $binary 'COMMAND.COM')
+    $commandBanner=& $guestNode $guestArchive banner (Join-Path $binary 'COMMAND.COM') 0
+    if($LASTEXITCODE){throw 'COMMAND identity verification failed'}
     # Each command is injected only after the preceding visible result.  This
     # is deliberately a root-carrier regression: a DOS/native transition can
     # replace the active input endpoint, so typeahead cannot prove completion.

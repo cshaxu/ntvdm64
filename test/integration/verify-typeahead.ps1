@@ -21,7 +21,7 @@ $null=New-Item -ItemType Directory -Path $log
 Assert-TestEnvironment $observerPath @('private-desktop') "$log/environment.txt"
 $null=Get-IsolatedManifestIdentity $sourceRuntime
 $verifier="$repo/tools/audit/Verify-CommandExitStatus.ps1"
-Get-FileHash -LiteralPath $PSCommandPath,$observerPath,$verifier,"$PSScriptRoot/../observation/typeahead_witness.ps1" |
+Get-FileHash -LiteralPath $PSCommandPath,$observerPath,$verifier,"$PSScriptRoot/../observation/typeahead-witness.mjs" |
     ConvertTo-Json | Set-Content "$log/inputs.json"
 $variables=@('MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_WINDOW_INPUT',
     'MVDM_OBSERVER_SHORT_HISTORY','MVDM_OBSERVER_MILESTONE_INPUT',

@@ -1,0 +1,120 @@
+{
+  "removed": [
+    "test/observation/guest_archive.ps1",
+    "test/observation/typeahead_witness.ps1",
+    "test/observation/typeahead_witness_test.ps1",
+    "test/adapter-basesrv/verify-original-classifier.ps1",
+    "test/adapter-basesrv/verify-original-lifecycle.ps1"
+  ],
+  "remaining": 383,
+  "fixtures": [
+    {
+      "name": "classifier",
+      "executableSha256": "15FDFAC1EB744719339FFC151BBC10F04492D5C9C1362EA934A964563A342C8A",
+      "members": [
+        {
+          "source": "assets/winnt.zip:WINNT/SYSTEM32/MEM.EXE",
+          "sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A"
+        },
+        {
+          "source": "assets/winnt.zip:WINNT/SYSTEM32/COMMAND.COM",
+          "sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE"
+        },
+        {
+          "source": "assets/winnt.zip:WINNT/EDIT.COM",
+          "sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46"
+        },
+        {
+          "source": "assets/winnt.zip:WINNT/WRITE.EXE",
+          "sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A"
+        }
+      ]
+    },
+    {
+      "name": "lifecycle",
+      "executableSha256": "A7060CDD7A09165EE2C85492343636AB927FF69699C774478D448103C8DC89D1",
+      "members": [
+        {
+          "source": "assets/winnt.zip:WINNT/SYSTEM32/MEM.EXE",
+          "sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A"
+        },
+        {
+          "source": "assets/winnt.zip:WINNT/WRITE.EXE",
+          "sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A"
+        },
+        {
+          "source": "assets/winnt.zip:WINNT/SYSTEM32/KRNL386.EXE",
+          "sha256": "ED5F8AFA0F1DBAC7AF8FBB4EA95F622BB0E85C95FA81D6533145E692D9C4AA38"
+        }
+      ]
+    }
+  ],
+  "verified": [
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/SHARE.EXE",
+      "sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/ANSI.SYS",
+      "sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/autoexec.nt",
+      "sha256": "730F91694EEAA5043E6BF4E999F6CC4324CCE87799FA35DAA037D50827FA5193"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/config.nt",
+      "sha256": "EBC37F53E865370B569FA2D6E7F864FBACB625B0033E91215D1AC8CBE30E715F"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/COMMAND.COM",
+      "sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/KB16.COM",
+      "sha256": "0D14994DBB29BBD231F7F6887311BFCB55078A38B9AB0E7C14E1744DDB2751F4"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/KEYBOARD.SYS",
+      "sha256": "659E4E60A48BA8022740537C2918FCADD935B8B98DCD778BF7A6C1099FE71446"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/NLSFUNC.EXE",
+      "sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/COUNTRY.SYS",
+      "sha256": "C20BF3630FB9DEEE8AE444209B1442652961922E78B4C00E64B9A538A06E2792"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/QBASIC.EXE",
+      "sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/QBASIC.HLP",
+      "sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/FORCEDOS.EXE",
+      "sha256": "5F664B38D90FC7BA9FF2B0D80B66D7241D85BA865918ADBAC4ED20DB64DB26F9"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/GRAFTABL.COM",
+      "sha256": "78C5D4D5F36216A4868C23EC6E8406166C3BEDB21335E3F9ADB2D31E379696C2"
+    },
+    {
+      "source": "assets/winnt.zip:WINNT/SYSTEM32/WIN.COM",
+      "sha256": "064AB9987F2781BD77A63C2FB27D046CCEB21BFDE3EEE7C7703B5C79948AACD3"
+    }
+  ],
+  "typeahead": {
+    "negativeControls": 8,
+    "directCli": true
+  },
+  "archiveNegatives": [
+    "undeclared member",
+    "out-of-root target",
+    "wrong COMMAND identity"
+  ],
+  "scope": "Original classifier and lifecycle native fixtures and direct helper checks. S3 transition callers remain PowerShell; no Full run."
+}

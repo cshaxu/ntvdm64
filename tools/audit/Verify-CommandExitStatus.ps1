@@ -25,15 +25,14 @@ if ($env:MVDM_OBSERVER_WINDOW_INPUT -and $env:MVDM_OBSERVER_PRIVATE_DESKTOP -ne 
     !$env:MVDM_OBSERVER_CAF_OUTER_COMMAND) {
     throw 'Owned-Console Window input requires the isolated launcher identity; no product process was started.'
 }
-. (Join-Path $PSScriptRoot '../../test/observation/typeahead_witness.ps1')
 . (Join-Path $PSScriptRoot '../../test/observation/isolated_package_cleanup.ps1')
-. (Join-Path $PSScriptRoot '../../test/observation/guest_archive.ps1')
 $Observer = (Resolve-Path -LiteralPath $Observer).Path
 $PackageRoot = (Resolve-Path -LiteralPath $PackageRoot).Path
 $LogRoot = (Resolve-Path -LiteralPath $LogRoot).Path
 if ($LogPrefix -notmatch '^[a-z0-9-]+$') { throw 'Invalid log prefix' }
 $binaryRoot=Get-PackageBinaryRoot $PackageRoot
-$commandBanner=Get-VerifiedGuestCommandBanner -CommandPath (Join-Path $binaryRoot 'COMMAND.COM') -RequireXp:$XpGuestMedia
+$commandBanner=& $Node (Join-Path $PSScriptRoot '../../test/observation/guest-archive.mjs') banner (Join-Path $binaryRoot 'COMMAND.COM') ([int]$XpGuestMedia.IsPresent)
+if($LASTEXITCODE){throw 'COMMAND identity verification failed'}
 $runtimeFixtureRoot = Join-Path $PackageRoot 'tests'
 if (!(Test-Path -LiteralPath $runtimeFixtureRoot)) {
     New-Item -ItemType Directory -Path $runtimeFixtureRoot -Force | Out-Null
@@ -361,14 +360,17 @@ try {
                 if($record -notmatch 'milestone-waits=0'){
                     throw 'Typeahead must retain continuous input with no consumption waits'
                 }
-                $before=Get-Content -LiteralPath "$report.pre-input-console.txt.console.txt" -Raw
                 $lineCount=($case.Text.ToCharArray() | Where-Object {$_ -eq "`r"}).Count
-                $observations=@(foreach($number in 1..$lineCount){
-                    $path='{0}.line-{1:d2}.console.txt' -f $report,$number
-                    [pscustomobject]@{Line=$number;Text=(Get-Content -LiteralPath $path -Raw)}
-                })+@([pscustomobject]@{Line=($lineCount+1);Text=$screen})
-                $witness=@(Assert-TypeaheadWitness $before $observations $case.WitnessCommands $case.WitnessLines)
-                $witness | ConvertTo-Json | Set-Content -LiteralPath "$report.execution.json" -Encoding UTF8
+                $pages=@(foreach($number in 1..$lineCount){
+                    '{0}.line-{1:d2}.console.txt' -f $report,$number
+                })+@($consolePath)
+                $expected=@(for($index=0;$index -lt $case.WitnessCommands.Count;$index++){
+                    $case.WitnessCommands[$index]
+                    $case.WitnessLines[$index]
+                })
+                & $Node (Join-Path $PSScriptRoot '../../test/observation/typeahead-witness.mjs') "$report.execution.json" `
+                    "$report.pre-input-console.txt.console.txt" $case.WitnessCommands.Count @expected @pages
+                if($LASTEXITCODE){throw "Typeahead execution witness failed: $($case.Name)"}
                 # Marker presence is observation across pages, not a merged
                 # history or execution count. Counts/order use the witnesses.
                 $screen+=(@(Get-ChildItem -LiteralPath (Split-Path $report) -Filter ((Split-Path $report -Leaf)+'.line-*.console.txt') |

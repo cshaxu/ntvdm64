@@ -7,7 +7,8 @@ param(
 )
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-. "$PSScriptRoot/../observation/guest_archive.ps1"
+$guestNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
+$guestArchive="$PSScriptRoot/../observation/guest-archive.mjs"
 . "$PSScriptRoot/../observation/logon-environment.ps1"
 New-Item -ItemType Directory -Force $LogRoot|Out-Null
 $logs=(Resolve-Path $LogRoot).Path
@@ -19,10 +20,8 @@ $stage=New-PhysicalRuntimeStage $PackageRoot
 $scope=New-IsolatedPackageScope $stage
 $child=$null
 try {
-    Copy-VerifiedGuestArchiveMembers -Destination $stage -Members @{
-        'WINNT/QBASIC.EXE'='QBASIC.EXE'
-        'WINNT/QBASIC.HLP'='QBASIC.HLP'
-    }|ConvertTo-Json|Set-Content "$logs/guest-media.json"
+    & $guestNode $guestArchive copy $stage 'WINNT/QBASIC.EXE' 'QBASIC.EXE' 'WINNT/QBASIC.HLP' 'QBASIC.HLP' | Set-Content "$logs/guest-media.json"
+    if($LASTEXITCODE){throw 'Guest archive preparation failed'}
     # Authored BASIC input exercises the unchanged interpreter, not a rebuilt
     # or patched guest. All writable test files belong to this physical stage.
     [IO.File]::WriteAllText("$stage/QBTEST.IN", "XP-QBASIC-READ-WRITE`r`n",[Text.Encoding]::ASCII)

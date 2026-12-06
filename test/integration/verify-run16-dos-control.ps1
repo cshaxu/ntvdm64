@@ -12,7 +12,8 @@ if(!$out.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or (Test-Path
     throw 'Require a fresh build-owned evidence directory'
 }
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-. "$PSScriptRoot/../observation/guest_archive.ps1"
+$guestNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
+$guestArchive="$PSScriptRoot/../observation/guest-archive.mjs"
 $null=New-Item -ItemType Directory $out
 Assert-TestEnvironment $Observer @('private-desktop') "$out/environment.txt"
 Get-FileHash -LiteralPath $Observer,$PSCommandPath|ConvertTo-Json|Set-Content "$out/inputs.json"
@@ -25,7 +26,8 @@ foreach($control in @('c','break')){
         $binary=Get-PackageBinaryRoot $stage
         Save-IsolatedPackageManifest $stage "$out/$control-manifest.json"
         $command=Join-Path $binary 'COMMAND.COM'
-        $banner=Get-VerifiedGuestCommandBanner $command -RequireXp
+        $banner=& $guestNode $guestArchive banner $command 1
+        if($LASTEXITCODE){throw 'COMMAND identity verification failed'}
         $start=[Diagnostics.ProcessStartInfo]::new($Observer)
         $start.UseShellExecute=$false;$start.CreateNoWindow=$true
         $start.WorkingDirectory=$stage

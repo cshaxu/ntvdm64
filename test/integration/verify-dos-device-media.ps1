@@ -9,7 +9,8 @@ param(
 )
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-. "$PSScriptRoot/../observation/guest_archive.ps1"
+$guestNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
+$guestArchive="$PSScriptRoot/../observation/guest-archive.mjs"
 . "$PSScriptRoot/../observation/logon-environment.ps1"
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 $logs=[IO.Path]::GetFullPath($LogRoot)
@@ -33,10 +34,8 @@ foreach($case in $Cases){
         $scope=New-IsolatedPackageScope $stage
         Get-Content -LiteralPath "$stage/.ntvdm64-test-stage.json" -Raw |
             Set-Content -LiteralPath "$logs/$case-stage.json"
-        Copy-VerifiedGuestArchiveMembers -Destination "$stage/system32" -Members @{
-            'WINNT/SYSTEM32/SHARE.EXE'='SHARE.EXE'
-            'WINNT/SYSTEM32/ANSI.SYS'='ANSI.SYS'
-        }|ConvertTo-Json|Set-Content "$logs/$case-media.json"
+        & $guestNode $guestArchive copy "$stage/system32" 'WINNT/SYSTEM32/SHARE.EXE' 'SHARE.EXE' 'WINNT/SYSTEM32/ANSI.SYS' 'ANSI.SYS' | Set-Content "$logs/$case-media.json"
+        if($LASTEXITCODE){throw 'Guest archive preparation failed'}
         $target="$stage\system32\SHARE.EXE"
         $expectedExit='00000000'
         if($case -in @('ansi-absent','ansi-loaded')){
@@ -60,10 +59,8 @@ foreach($case in $Cases){
         }
         $targetArguments=@($target)
         if($case -eq 'defaults'){
-            Copy-VerifiedGuestArchiveMembers -Destination "$stage/system32" -Members @{
-                'WINNT/SYSTEM32/autoexec.nt'='AUTOEXEC.NT'
-                'WINNT/SYSTEM32/config.nt'='CONFIG.NT'
-            }|ConvertTo-Json|Set-Content "$logs/defaults-media.json"
+            & $guestNode $guestArchive copy "$stage/system32" 'WINNT/SYSTEM32/autoexec.nt' 'AUTOEXEC.NT' 'WINNT/SYSTEM32/config.nt' 'CONFIG.NT' | Set-Content "$logs/defaults-media.json"
+            if($LASTEXITCODE){throw 'Guest archive preparation failed'}
             Copy-Item -LiteralPath "$stage/system32/AUTOEXEC.NT","$stage/system32/CONFIG.NT" -Destination $logs
             $autoexec=Get-Content -LiteralPath "$stage/system32/AUTOEXEC.NT" -Raw
             $blaster=[regex]::Matches($autoexec,'(?im)^\s*set\s+BLASTER=([^\r\n]+)')

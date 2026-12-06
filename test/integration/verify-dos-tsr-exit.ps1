@@ -4,11 +4,13 @@ param(
     [Parameter(Mandatory)][string]$Observer,
     [Parameter(Mandatory)][string]$EnvironmentProbe,
     [Parameter(Mandatory)][string]$LogRoot,
-    [ValidateSet('KB16','NLSFUNC')][string]$Program='KB16'
+    [ValidateSet('KB16','NLSFUNC')][string]$Program='KB16',
+    [string]$Node='node'
 )
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-. "$PSScriptRoot/../observation/guest_archive.ps1"
+$guestNode=(Get-Command $Node -CommandType Application -ErrorAction Stop).Source
+$guestArchive="$PSScriptRoot/../observation/guest-archive.mjs"
 . "$PSScriptRoot/../observation/logon-environment.ps1"
 New-Item -ItemType Directory -Force $LogRoot|Out-Null
 $logs=(Resolve-Path $LogRoot).Path
@@ -24,8 +26,9 @@ try {
     $dataFile=if($Program -eq 'KB16'){'KEYBOARD.SYS'}else{'COUNTRY.SYS'}
     $members=@{'WINNT/SYSTEM32/COMMAND.COM'='COMMAND.COM'}
     foreach($name in @($programFile,$dataFile)){$members['WINNT/SYSTEM32/'+$name]=$name}
-    Copy-VerifiedGuestArchiveMembers -Destination "$stage/system32" -Members $members|
-        ConvertTo-Json|Set-Content "$logs/guest-media.json"
+    $memberArgs=@(foreach($member in $members.Keys){$member;$members[$member]})
+    & $guestNode $guestArchive copy "$stage/system32" @memberArgs | Set-Content "$logs/guest-media.json"
+    if($LASTEXITCODE){throw 'Guest archive preparation failed'}
     $entries=Read-TestLogonEnvironment $probePath "$logs/environment-process.json"
     $info=[Diagnostics.ProcessStartInfo]::new($observerPath)
     $info.UseShellExecute=$false

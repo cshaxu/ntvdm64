@@ -16,9 +16,11 @@ if(!$reports.StartsWith($build,[StringComparison]::OrdinalIgnoreCase) -or (Test-
     throw 'Require a fresh repository-build evidence directory'
 }
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-. "$PSScriptRoot/../observation/guest_archive.ps1"
+$guestNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
+$guestArchive="$PSScriptRoot/../observation/guest-archive.mjs"
 . "$PSScriptRoot/../observation/console_wire_diagnostic.ps1"
-$banner=Get-VerifiedGuestCommandBanner (Join-Path $source 'system32/COMMAND.COM') -RequireXp
+$banner=& $guestNode $guestArchive banner (Join-Path $source 'system32/COMMAND.COM') 1
+if($LASTEXITCODE){throw 'COMMAND identity verification failed'}
 $protocol=Get-Content -LiteralPath (Join-Path $repo 'src/compat/include/console_io.h') -Raw
 $version=[regex]::Match($protocol,'(?m)^#define CONSOLE_IO_VERSION (\d+)u\s*$')
 if(!$version.Success){throw 'Missing Console I/O wire version'}

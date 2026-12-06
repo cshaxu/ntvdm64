@@ -7,7 +7,8 @@ param(
 )
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
-. "$PSScriptRoot/../observation/guest_archive.ps1"
+$guestNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
+$guestArchive="$PSScriptRoot/../observation/guest-archive.mjs"
 . "$PSScriptRoot/../observation/logon-environment.ps1"
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 if(Test-Path $LogRoot){throw 'Use fresh evidence'}
@@ -21,11 +22,8 @@ $stage=New-PhysicalRuntimeStage $PackageRoot
 $scope=New-IsolatedPackageScope $stage
 $child=$null
 try {
- Copy-VerifiedGuestArchiveMembers -Destination $stage -Members @{
-  'WINNT/SYSTEM32/FORCEDOS.EXE'='system32/FORCEDOS.EXE'
-  'WINNT/SYSTEM32/GRAFTABL.COM'='system32/GRAFTABL.COM'
-  'WINNT/SYSTEM32/WIN.COM'='system32/WIN.COM'
- }|ConvertTo-Json|Set-Content "$logs/guest-media.json"
+ & $guestNode $guestArchive copy $stage 'WINNT/SYSTEM32/FORCEDOS.EXE' 'system32/FORCEDOS.EXE' 'WINNT/SYSTEM32/GRAFTABL.COM' 'system32/GRAFTABL.COM' 'WINNT/SYSTEM32/WIN.COM' 'system32/WIN.COM' | Set-Content "$logs/guest-media.json"
+ if($LASTEXITCODE){throw 'Guest archive preparation failed'}
  Copy-Item "$repo/build/.ninja/fixtures-x86/guest-probes/forcedos/DUAL.EXE" "$stage/DUAL.EXE"
  $entries=Read-TestLogonEnvironment $probePath "$logs/environment-process.json"
  $cases=@(
