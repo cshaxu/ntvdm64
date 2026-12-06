@@ -1,0 +1,110 @@
+{
+  "remainingPowerShell": 115,
+  "remainingPython": 79,
+  "sourcePackageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+  "serial": {
+    "mask": 4,
+    "oracleSha256": "5453D046538EC6774EA80E14425071182A87FCAD5023891DE025358A084DB294"
+  },
+  "cases": [
+    {
+      "suite": "int21",
+      "name": "low-direct",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "int21",
+      "name": "low-nested",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "int21",
+      "name": "high-direct",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "int21",
+      "name": "high-nested",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "debug",
+      "name": "WATCH.COM",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "debug",
+      "name": "DBGFREE.BAT",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "debug",
+      "name": "DBGLIFE.BAT",
+      "guestExit": "00000001",
+      "result": "pass"
+    },
+    {
+      "suite": "mouse",
+      "name": "State",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "mouse",
+      "name": "VisibilityCount",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "mouse",
+      "name": "GraphicsVisibility",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "dem",
+      "name": "NoDelete",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "dem",
+      "name": "NoPressure",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "dem",
+      "name": "Deleted",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "serial",
+      "name": "direct",
+      "guestExit": "00000000",
+      "result": "pass"
+    },
+    {
+      "suite": "serial",
+      "name": "nested",
+      "guestExit": "00000000",
+      "result": "pass"
+    }
+  ],
+  "preservedBoundary": "The fifth implicit DPMI debug-register allocation fails with the archived no-slot marker and guest exit 1. Explicit release and reuse succeed.",
+  "scope": "Targeted private-desktop checks using the hash-verified release package and original guest archive. No Full run or publication.",
+  "removed": [
+    "test/integration/verify-dpmi-int21-state.ps1",
+    "test/integration/verify-dpmi-debug-context.ps1",
+    "test/integration/verify-mouse-state-checksum.ps1",
+    "test/integration/verify-dem-pressure.ps1",
+    "test/integration/verify-s45-vcd-serial-discovery.ps1"
+  ]
+}
