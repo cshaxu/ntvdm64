@@ -1,0 +1,159 @@
+{
+  "entrypoint": "test/integration/verify-wow-clipboard-transfer.mjs",
+  "cases": {
+    "transfer": {
+      "outcome": "failed before clipboard contract",
+      "guestCheckpoints": [
+        {
+          "phase": 12,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 8,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 9,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 10,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 11,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 1,
+          "errors": 1,
+          "guestHandle": 0,
+          "nativeHandle": 4096
+        }
+      ],
+      "observerExit": 0,
+      "failure": "AssertionError [ERR_ASSERTION]: Unexpected Clipboard report size"
+    },
+    "return": {
+      "outcome": "failed before clipboard contract",
+      "guestCheckpoints": [
+        {
+          "phase": 12,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 8,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 9,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 10,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 11,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 1,
+          "errors": 1,
+          "guestHandle": 0,
+          "nativeHandle": 4096
+        }
+      ],
+      "observerExit": 0,
+      "failure": "AssertionError [ERR_ASSERTION]: Unexpected Clipboard report size"
+    },
+    "exit": {
+      "outcome": "failed before clipboard contract",
+      "guestCheckpoints": [
+        {
+          "phase": 12,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 8,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 9,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 10,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 11,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        },
+        {
+          "phase": 1,
+          "errors": 1,
+          "guestHandle": 0,
+          "nativeHandle": 0
+        }
+      ],
+      "observerExit": 0,
+      "failure": "AssertionError [ERR_ASSERTION]: Clipboard checkpoints out of order"
+    }
+  },
+  "nativeEnvironment": [
+    "session=4 remote-session=0 required=6",
+    "input-desktop=1 error=0",
+    "clipboard=0 error=5",
+    "missing=4 result=environment-blocked"
+  ],
+  "scope": "Private variants exercised real Win16 startup; assertions remain unchanged. Native shared Clipboard preflight failed with error 5. No successful transfer, DIB, or owner-lifetime result is claimed."
+}

@@ -48,7 +48,7 @@
   "standaloneFamilies": [
     {"scope":"Private-desktop observer GUI, DOS console, mouse, keyboard, CAF, fullscreen, focus and window tests", "requirements":["private-desktop"], "condition":"A private desktop is not an active input desktop; no blanket RDP requirement."},
     {"scope":"Shared-desktop or actual system pointer/foreground input tests", "requirements":["input-desktop"], "condition":"Includes GetCursorPos/SetCursorPos/SendInput and explicitly selected shared interactive modes."},
-    {"scope":"verify-wow-clipboard-transfer.ps1 -SharedClipboard and real delayed-rendering clipboard tests", "requirements":["input-desktop","clipboard"], "condition":"Private-desktop rejection/contract tests intentionally do not require Clipboard access."},
+    {"scope":"verify-wow-clipboard-transfer.mjs --shared-clipboard and real delayed-rendering clipboard tests", "requirements":["input-desktop","clipboard"], "condition":"Private-desktop rejection/contract tests intentionally do not require Clipboard access."},
     {"scope":"verify-guest-windows-audio.mjs, verify-win16-shell-hook-probe.ps1 media/dosaudio, audio_output_observer and installed Sound Blaster startup", "requirements":["wave-output"], "condition":"MIDI playback additionally needs midi-output; endpoint capture/render is still validated by the actual audio witness."},
     {"scope":"Pure unit, source/ABI, manifest, build and configuration-generation tests", "requirements":[], "condition":"No active-desktop requirement unless the test explicitly invokes an interactive provider."}
   ]
