@@ -458,7 +458,10 @@ try {
             if($LASTEXITCODE){throw "RPC fixture verification failed"}
         }
         Invoke-Gate 'native-gui' {
-            & "$repo/test/integration/verify-native-gui-routing.ps1" -Observer $observerPath -PackageRoot $runtime -ReportPrefix "$log/gui" -MonitorRpc $MonitorRpc -FullDeadlines:$FullDeadlines
+            $guiOptions=@()
+            if($MonitorRpc){$guiOptions+=@("--monitor-rpc",$MonitorRpc)}
+            & $Node "$repo/test/integration/verify-native-gui-routing.mjs" --observer $observerPath --package-root $runtime --report-prefix "$log/gui" --full-deadlines ([int][bool]$FullDeadlines) @guiOptions
+            if($LASTEXITCODE){throw "Native GUI routing verification failed"}
         }
         Invoke-ShortRuntime {
             $env:MVDM_OBSERVER_SHORT_HISTORY='1'

@@ -1,0 +1,94 @@
+{
+  "remaining": 221,
+  "retired": [
+    "test/integration/verify-native-gui-routing.ps1",
+    "test/observation/native_gui_route_fixture.ps1"
+  ],
+  "runner": "test/integration/verify-native-gui-routing.mjs",
+  "nativeControl": "test/observation/native_gui_startup_probe.c",
+  "fixtureBuild": "x86 win101-control-fixtures",
+  "full": {
+    "full": true,
+    "probeSha256": "E540238E4D79CAD22C54A6E38EEA1D1ED896CE1688B3129B6288C5726DD4ABE1",
+    "rows": [
+      {
+        "name": "startup",
+        "expectedExit": "00000000",
+        "markers": []
+      },
+      {
+        "name": "wait",
+        "expectedExit": "00000025",
+        "markers": []
+      },
+      {
+        "name": "gui-fresh-text",
+        "expectedExit": "00000025",
+        "markers": []
+      },
+      {
+        "name": "carrier-residency",
+        "expectedExit": "00000000",
+        "markers": [
+          "PASS GUI-SURVIVAL-EXIT-37",
+          "PASS GUI-RESIDENCY-True"
+        ]
+      },
+      {
+        "name": "text-gui-text",
+        "expectedExit": "00000013",
+        "markers": [
+          "S9-GUI-TEXT-RESUMED"
+        ]
+      }
+    ]
+  },
+  "normal": {
+    "full": false,
+    "probeSha256": "E540238E4D79CAD22C54A6E38EEA1D1ED896CE1688B3129B6288C5726DD4ABE1",
+    "rows": [
+      {
+        "name": "startup",
+        "expectedExit": "00000000",
+        "markers": []
+      },
+      {
+        "name": "wait",
+        "expectedExit": "00000025",
+        "markers": []
+      },
+      {
+        "name": "gui-fresh-text",
+        "expectedExit": "00000025",
+        "markers": []
+      },
+      {
+        "name": "carrier-residency",
+        "expectedExit": "00000000",
+        "markers": [
+          "PASS GUI-SURVIVAL-EXIT-37",
+          "PASS GUI-RESIDENCY-False"
+        ]
+      },
+      {
+        "name": "text-gui-text",
+        "expectedExit": "00000013",
+        "markers": [
+          "S9-GUI-TEXT-RESUMED"
+        ]
+      }
+    ]
+  },
+  "fullSuiteRun": false,
+  "launchAliasExercised": false,
+  "cleanup": [
+    {
+      "Path": "build/t492-gui-runtime",
+      "Owner": "T492 S3 GUI routing migration",
+      "Files": 244,
+      "Bytes": 11761339,
+      "InventorySha256": "421C73E70A3CD0951108BCB2153E624E74EAF81A04C6A7E0D7C01FD8933EE68C",
+      "Applied": true
+    }
+  ]
+}
