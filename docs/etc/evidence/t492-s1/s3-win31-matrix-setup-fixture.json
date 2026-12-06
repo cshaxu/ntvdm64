@@ -1,0 +1,17 @@
+{
+  "stage": "T492 S3",
+  "caller": "tools/test/prepare-win31-matrix.cmd setup",
+  "before": [
+    "Released KRNLEXEC.SYS missing from staged Setup fixture.",
+    "With the missing assets staged, original PIF.EXE rejected the long repository build media path."
+  ],
+  "verified": [
+    "KRNLEXEC.SYS and SFTCON.SYS staged from release into a private short-path guest copy.",
+    "Unmodified Setup.CMD, with the existing run16 shim, completed installed PATCH finalization and reported exit 0.",
+    "Win3.1 installed Program Manager groups passed the profile check."
+  ],
+  "limits": [
+    "This is Setup finalization using the fixture shim, not a fresh GUI installation.",
+    "The later DOS reentry runtime observation timed out before a natural exit in the first profile."
+  ]
+}

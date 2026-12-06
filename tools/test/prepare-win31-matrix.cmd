@@ -140,9 +140,13 @@ for %%F in (INSIGNIA.386 NTVDM64.386 CONFIG.NT AUTOEXEC.NT WINSTD.PIF WIN386.PIF
  if errorlevel 1 exit /b 1
 )
 copy /b /y "%TASK%\setup-system.ini" "%DEST%\SYSTEM.INI" >nul || exit /b 1
-set "MEDIA=%TASK%\media\PATCH"
-call "%ROOT%\tools\test\prepare-test-inputs.cmd" "%MEDIA%" "%ROOT%\tools\win31-setup\SETUP.CMD" SETUP.CMD "%ROOT%\tools\win31-setup\WIN.CMD" WIN.CMD "%ROOT%\tools\common\drvcfg.cmd" DRVCFG.CMD "%ROOT%\assets\release\PIF.EXE" PIF.EXE "%ROOT%\assets\release\INI.EXE" INI.EXE "%ROOT%\assets\release\INSIGNIA.386" INSIGNIA.386 "%ROOT%\assets\release\NTVDM64.386" NTVDM64.386
-if errorlevel 1 exit /b 1
+rem PIF Setup fields require the working media path to be short.
+set "MEDIA=%DEST%\SMEDIA\PATCH"
+if exist "%DEST%\SMEDIA" exit /b 2
+mkdir "%MEDIA%" || exit /b 1
+for %%F in (SETUP.CMD WIN.CMD) do copy /b /y "%ROOT%\tools\win31-setup\%%F" "%MEDIA%\%%F" >nul || exit /b 1
+copy /b /y "%ROOT%\tools\common\drvcfg.cmd" "%MEDIA%\DRVCFG.CMD" >nul || exit /b 1
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS SFTCON.SYS) do copy /b /y "%ROOT%\assets\release\%%F" "%MEDIA%\%%F" >nul || exit /b 1
 mkdir "%TASK%\setup-shim" || exit /b 1
 (
  echo @echo off
