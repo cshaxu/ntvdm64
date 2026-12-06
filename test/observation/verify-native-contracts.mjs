@@ -8,6 +8,24 @@ import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
 
 const observation = 'test/observation/';
 const profiles = {
+    'softpc-observer-error': {
+        architectures: ['x86', 'x64'], evidence: true, inOutput: true, timeout: 20000,
+        frozenInputs: ['src/compat/mvdm_softpc_observation.c', observation + 'softpc_observer_error_probe.c'],
+        cases: ['disabled', 'long', 'missing', 'enabled'].map(mode => {
+            const trace = mode === 'missing' ? 'absent/trace.txt' : mode + '.trace';
+            return { image: 'softpc-observer-error', name: mode, args: [trace, mode],
+                marker: /OBSERVER_LAST_ERROR checks=3 result=0/,
+                artifacts: { [trace]: mode === 'enabled'
+                    ? [/wow-fast-binding stage=fixture/, /fixture cr0=/, /descriptor-publish selector=0008/]
+                    : null } };
+        })
+    },
+    'redirector-async': {
+        evidence: true, inOutput: true, timeout: 10000,
+        cases: [{ image: 'redirector_async_publication_test', name: 'result', copyAs: 'fixture.exe',
+            marker: /assertions=27 failures=0/ }],
+        note: 'Async adapter, location, session and lease with controlled memory.'
+    },
     'wow-module-alias': {
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: ['src/mvdm-host/wow32/wole2.c', 'test/adapter-mvdm-host-out/wow/wow_module_alias_fixture.c'],
@@ -72,9 +90,17 @@ const profiles = {
         generatedPaths: ['input-membership-object.txt'],
         frozenInputs: ['test/adapter-mvdm-host-out/wow/wow_input_lifetime_fixture.c',
             'test/adapter-mvdm-host-out/wow/wow_input_queue_witness.h', 'src/compat/wow_input_membership.c',
+            ...['wow_native_input_group_fixture', 'wow_native_input_focus_fixture', 'wow_input_membership_fixture']
+                .map(stem => 'test/adapter-mvdm-host-out/wow/' + stem + '.c'),
             'src/compat/wow_input_group_lifetime.c', ...['wow_input_group_lifetime.h', 'wow_input_group_bindings.h',
                 'wow_task_order_bindings.h'].map(file => 'src/compat/include/' + file)],
         cases: [
+            { image: 'wow_native_input_group_fixture', name: 'group', args: ['--verify'], timeout: 30000,
+                marker: /WOW_NATIVE_INPUT_GROUP errors=0 .*naive_join_split=1 maintained_join=1 repeated=1/ },
+            { image: 'wow_native_input_focus_fixture', name: 'focus', args: ['--verify'], timeout: 30000,
+                marker: /WOW_NATIVE_INPUT_FOCUS errors=0 private_desktop=1 capture=1 callbacks=0/ },
+            { image: 'wow_input_membership_fixture', name: 'membership-original', args: ['--verify'], timeout: 30000,
+                marker: /WOW_INPUT_MEMBERSHIP errors=0 .*original_fixed_point=1 pre_tdb=1 explicit_edge=1 release=1 rejoin=1/ },
             { image: 'wow_input_lifetime_fixture', name: 'membership', args: ['--verify'], markerOnStderr: true,
                 markers: [/INPUT_NATIVE_CONTROL private_caret=1 before_group=1/,
                     /WOW_INPUT_LIFETIME errors=0 original_components=1 private_native=1 allocation_failures=3 idempotent=1 external_reference=1 origin_exit=1 rejoin=1 middle_exit=1 last_exit=1 scratch_escape=0 live=0/] },
@@ -346,10 +372,13 @@ const profiles = {
     }
 };
 
-async function runProfile(name, profile, out) {
+async function runProfile(name, profile, destination) {
     const architectures = profile.architectures ?? ['x86'];
     for (const arch of architectures) {
-        const dual = architectures.length > 1;
+        const separate = architectures.length > 1 && profile.cases.length > 1;
+        const out = separate ? path.join(destination, arch) : destination;
+        if (separate) fs.mkdirSync(out);
+        const dual = architectures.length > 1 && !separate;
         const buildLog = path.join(out, dual ? arch + '-build.log' : 'build.log');
 
         const snapshot = files => Object.fromEntries(files.map(file => [file, hashFile(file)]));
@@ -395,9 +424,9 @@ async function runProfile(name, profile, out) {
             const result = await runOwned(image, args, {
                 cwd: profile.inOutput ? out : repo,
                 stdout, stderr,
-                timeout: profile.timeout
+                timeout: verify.timeout ?? profile.timeout
             });
-            if (profile.evidence) writeJson(path.join(out, label + '.process.json'), { image, args, timeout: profile.timeout, ...result });
+            if (profile.evidence) writeJson(path.join(out, label + '.process.json'), { image, args, timeout: verify.timeout ?? profile.timeout, ...result });
             if (verify.recordExit || profile.evidence) fs.writeFileSync(path.join(out, label + '.exit'), String(result.exit) + '\n');
             const text = fs.readFileSync(stdout, 'utf8');
             process.stdout.write(text);
@@ -410,14 +439,21 @@ async function runProfile(name, profile, out) {
             for (const [pattern, count] of verify.counts ?? (verify.count ? [verify.count] : [])) {
                 assert.equal([...witness.matchAll(pattern)].length, count, 'Incomplete results: ' + verify.image);
             }
+            for (const [leaf, markers] of Object.entries(verify.artifacts ?? {})) {
+                const artifact = path.join(out, leaf);
+                if (markers) {
+                    const contents = fs.readFileSync(artifact, 'utf8');
+                    for (const marker of markers) assert.match(contents, marker, 'Artifact witness missing: ' + leaf);
+                } else assert(!fs.existsSync(artifact), 'Unexpected fixture artifact: ' + leaf);
+            }
             if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
         }
         for (const [file, hash] of Object.entries({ ...frozen, ...frozenGenerated })) {
             assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
         }
     }
-    if (profile.report) writeJson(path.join(out, 'registration.json'), profile.report());
-    if (profile.evidence) writeJson(path.join(out, 'result.json'), { passed: true, scope: profile.note ?? name });
+    if (profile.report) writeJson(path.join(destination, 'registration.json'), profile.report());
+    if (profile.evidence) writeJson(path.join(destination, 'result.json'), { passed: true, scope: profile.note ?? name });
     if (profile.note) console.log(profile.note);
     console.log('PASS ' + name);
 }

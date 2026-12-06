@@ -1,0 +1,253 @@
+{
+  "remaining": 243,
+  "replacements": {
+    "test/observation/verify-native-input-services.ps1": "test/observation/verify-native-contracts.mjs --suite native-input-contracts --only group,focus,membership-original",
+    "test/observation/verify-softpc-observer-error.ps1": "test/observation/verify-native-contracts.mjs --suite softpc-observer-error",
+    "test/observation/verify-redirector-async-publication.ps1": "test/observation/verify-native-contracts.mjs --suite redirector-async",
+    "test/observation/verify-softpc-object-contract.ps1": "test/observation/verify-softpc-object-contract.mjs",
+    "test/observation/verify-keyboard-controller-pic.ps1": "test/observation/verify-keyboard-controller-pic.cmake"
+  },
+  "results": [
+    {
+      "suite": "native-input-contracts",
+      "cases": [
+        {
+          "name": "focus",
+          "exit": 0,
+          "architecture": "x86"
+        },
+        {
+          "name": "group",
+          "exit": 0,
+          "architecture": "x86"
+        },
+        {
+          "name": "membership-original",
+          "exit": 0,
+          "architecture": "x86"
+        },
+        {
+          "name": "membership",
+          "exit": 0,
+          "architecture": "x86"
+        },
+        {
+          "name": "terminal",
+          "exit": 91,
+          "architecture": "x86"
+        }
+      ]
+    },
+    {
+      "suite": "softpc-observer-error",
+      "cases": [
+        {
+          "name": "disabled",
+          "exit": 0,
+          "architecture": "x86"
+        },
+        {
+          "name": "enabled",
+          "exit": 0,
+          "architecture": "x86"
+        },
+        {
+          "name": "long",
+          "exit": 0,
+          "architecture": "x86"
+        },
+        {
+          "name": "missing",
+          "exit": 0,
+          "architecture": "x86"
+        },
+        {
+          "name": "disabled",
+          "exit": 0,
+          "architecture": "x64"
+        },
+        {
+          "name": "enabled",
+          "exit": 0,
+          "architecture": "x64"
+        },
+        {
+          "name": "long",
+          "exit": 0,
+          "architecture": "x64"
+        },
+        {
+          "name": "missing",
+          "exit": 0,
+          "architecture": "x64"
+        }
+      ]
+    },
+    {
+      "suite": "redirector-async",
+      "cases": [
+        {
+          "name": "result",
+          "exit": 0,
+          "architecture": "x86"
+        }
+      ]
+    }
+  ],
+  "ccpu": {
+    "script": "test/observation/verify-ccpu-callback.ps1",
+    "reason": "The original high-linear-page fixture exits 1 with or without enabling CALLF/RETF.",
+    "originalCallbackExit": 0,
+    "highLinearPageExit": 1
+  },
+  "keyboard": {
+    "result": "pass",
+    "profile": "x86 /MT NTVDM CCPU40",
+    "assertions": 90,
+    "executable_sha256": "7fe883728ea22a4fa1d517bfe42ec117e3856ad40a87f83ad53c8fae8caf0853",
+    "keyba_sha256": "03e00c8aa7daa166acb8d63708bf9b2e7ac0593dce2fcf5b708a0406231816d5",
+    "ica_sha256": "0c45f564efd323256eb72261180f520726c732d3bb53762b87e8d479715ae3e7"
+  },
+  "softpc": [
+    {
+      "name": "qevnt",
+      "checks": 37,
+      "callbacks": 8,
+      "fixtureSha256": "0774582C4A25EB3CC45DF734B467C4426C4F84182EBBE3920D6EC60348131D8D",
+      "runs": [
+        {
+          "kind": "negative-abi",
+          "exit": 2
+        },
+        {
+          "kind": "run",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "name": "ios",
+      "checks": 70,
+      "callbacks": 78,
+      "fixtureSha256": "0EDF9B45A9FF5C3EE8BB78DFB28A05008F6F8AB93991DCDC0FABC8DB12FEF547",
+      "runs": [
+        {
+          "kind": "negative-abi",
+          "exit": 2
+        },
+        {
+          "kind": "run",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "name": "gfi",
+      "checks": 433,
+      "callbacks": 8,
+      "fixtureSha256": "5DB6B3291B1F344F3AC662FC9D567971D87D8E11F668882EB2B63AC1CB129EC4",
+      "runs": [
+        {
+          "kind": "negative-abi",
+          "exit": 2
+        },
+        {
+          "kind": "run",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "name": "keycode",
+      "checks": 268322,
+      "callbacks": 1184,
+      "fixtureSha256": "9626D7DC707A15BA92BA5846A8FDDA2CCBC9C21911E21265021E5BAB9E88EF7B",
+      "runs": [
+        {
+          "kind": "negative-abi",
+          "exit": 2
+        },
+        {
+          "kind": "run",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "name": "nls",
+      "checks": 3645,
+      "callbacks": 0,
+      "fixtureSha256": "8B571363F652BF4D5022DA42A6FD81669F966206A1336E54D2270ED840B9B0D5",
+      "runs": [
+        {
+          "kind": "negative-abi",
+          "exit": 2
+        },
+        {
+          "kind": "run",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "name": "umb",
+      "checks": 4244,
+      "callbacks": 6,
+      "fixtureSha256": "E102B99F7598FBDC71A37FA06F5D236089F965850599AF3804163E37E12E8E5B",
+      "runs": [
+        {
+          "kind": "negative-abi",
+          "exit": 2
+        },
+        {
+          "kind": "run",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "name": "vdd",
+      "checks": 303,
+      "callbacks": 82,
+      "fixtureSha256": "6CBB54A87CA4F24FC0FA56C845EF9F049914E57D21E2C9D8D1738E7CB8104DBB",
+      "runs": [
+        {
+          "kind": "negative-abi",
+          "exit": 2
+        },
+        {
+          "kind": "run",
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "name": "niddb",
+      "checks": 15,
+      "callbacks": 3,
+      "fixtureSha256": "913074E0ADBB8E35D61B28BAB086620AA335B2BB36DCB3DCEE2A40BE4A66EEA0",
+      "runs": [
+        {
+          "kind": "negative-abi",
+          "exit": 2
+        },
+        {
+          "kind": "run",
+          "exit": 0
+        },
+        {
+          "kind": "stale",
+          "exit": 3221226528
+        },
+        {
+          "kind": "out-of-range",
+          "exit": 3221226528
+        },
+        {
+          "kind": "active-stale",
+          "exit": 3221226528
+        }
+      ]
+    }
+  ]
+}
