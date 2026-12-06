@@ -1,0 +1,68 @@
+{
+  "guest": [
+    {
+      "name": "async",
+      "result": {
+        "pid": 12908,
+        "exit": 0,
+        "started": "2026-12-06T19:35:16.929Z",
+        "finished": "2026-12-06T19:35:32.123Z"
+      },
+      "probeSha256": "335974893DBB83CB73BA1578C23F362D0FE802623E56403A497ABBA39E984794",
+      "terminalSha256": "64028BFB532B1A74AB11E76D3C67F40C956E0C08ED83AACA6AE831492D7034A8"
+    },
+    {
+      "name": "async-write",
+      "result": {
+        "pid": 30844,
+        "exit": 0,
+        "started": "2026-12-06T19:35:38.423Z",
+        "finished": "2026-12-06T19:35:53.510Z"
+      },
+      "probeSha256": "5A18A24184068C66991ABAA36331B072A172797C36515044375D7BA33F3A54D5",
+      "terminalSha256": "64028BFB532B1A74AB11E76D3C67F40C956E0C08ED83AACA6AE831492D7034A8"
+    },
+    {
+      "name": "netapi",
+      "result": {
+        "pid": 24272,
+        "exit": 0,
+        "started": "2026-12-06T19:35:59.606Z",
+        "finished": "2026-12-06T19:36:13.041Z"
+      },
+      "probeSha256": "400679AA66324FE44189615AAFE70B6092D55D298A50CC8493753BCDEAB06305",
+      "terminalSha256": "64028BFB532B1A74AB11E76D3C67F40C956E0C08ED83AACA6AE831492D7034A8"
+    },
+    {
+      "name": "message",
+      "result": {
+        "pid": 28704,
+        "exit": 0,
+        "started": "2026-12-06T19:36:19.079Z",
+        "finished": "2026-12-06T19:36:32.453Z"
+      },
+      "probeSha256": "C6B9DC6E52230E083E8F711D65DF64257BF66546CEB5CB6FCED7A5535CE2DA49",
+      "terminalSha256": "64028BFB532B1A74AB11E76D3C67F40C956E0C08ED83AACA6AE831492D7034A8"
+    }
+  ],
+  "remote": [
+    {
+      "name": "remote",
+      "nativeStatus": 6118,
+      "native": {
+        "pid": 18652,
+        "exit": 0,
+        "started": "2026-12-06T19:35:45.579Z",
+        "finished": "2026-12-06T19:36:22.094Z"
+      },
+      "result": {
+        "pid": 24068,
+        "exit": 0,
+        "started": "2026-12-06T19:36:48.552Z",
+        "finished": "2026-12-06T19:37:26.390Z"
+      },
+      "providerSha256": "7B69C28A1F9129012696F72AC09F097CCD48BD289683FACADA15CC8C4BF2B215",
+      "probeSha256": "047AB396EDF4822E0CC648CDA5ED1184CEBB0B13089A88560CB3FF3EAC87E510"
+    }
+  ]
+}

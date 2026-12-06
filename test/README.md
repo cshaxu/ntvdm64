@@ -164,6 +164,8 @@ and SHA256), `verify-ntvdm-export-live` (explicit VDD test DLL), `verify-win16-d
 (Mock or Real fixture from `build-mouse-driver-fixtures.mjs`). For VGA cursor disable/enable use
 `verify-dos-frame-publication.mjs --case Registers --display Window` with the wire observer.
 
+For the guest redirector, run `node test/integration/verify-redirector-guest.mjs --package-root PACKAGE --observer OBSERVER --output-root build/redirector --case CASE`. Use `remote` for the native-provider/DOS comparison or `guest-boundary --terminal-observer TERMINAL` for async and NetAPI contracts. `--modes async,async-write,netapi,message` also selects the message case. The async fixture requires its configured local machine name.
+
 For native Console routing, run `node test/integration/verify-native-console-routing.mjs --package-root PACKAGE --observer OBSERVER --output-root build/native-console --case CASE`. Use `redirection` for outer CMD, `host-root --probe HOST_ROOT_PROBE` for host path retention, or `root-console --gui-probe GUI_PROBE --identity-probe IDENTITY_PROBE` for the eight root cases. `--selected-cases` accepts a comma-separated subset of root cases.
 
 For Win31 PATINVERT, use `node test/integration/verify-win31-patinvert.mjs --package-root PACKAGE --install-source WINDOWS --vga-driver VGA.DRV --observer OBSERVER --output-root build/win31-patinvert`. The Mini-Windows VGA input must match the recorded original SHA256.
