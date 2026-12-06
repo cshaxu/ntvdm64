@@ -1,5 +1,5 @@
 {
-  "status": "build_contracts_media_wow_passed_guest_audio_environment_blocked",
+  "status": "final_full35_passed_current_round_admitted_for_handoff",
   "build": {
     "elapsed_ms": 89888.6879,
     "exit": 0
@@ -193,7 +193,7 @@
     "EnvironmentFailure": null
   },
   "environment": "session=4 remote-session=1 required=9\nprivate-desktop=1 error=0\nwave-devices=0 compatible-wave-devices=0\nmidi-devices=1\nmissing=8 result=environment-blocked\n",
-  "performance": "Not started: prerequisite guest preflight blocked on no WAV output. No adapter-only end-to-end timing claim.",
+  "performance": "See adapter-lto-guest.json: 20 samples / 100 phase endpoints, mixed UI timing; no uniform guest speedup claimed.",
   "cleanup": {
     "total_bytes": 35607352.0,
     "scope": "Completed three-unit A/B staged package copies only; observers, formal baseline and candidate images retained",
@@ -229,11 +229,161 @@
     "mirror_lines": 0,
     "state_bytes": 0
   },
-  "ready_resume": "Independent t491-adapter-lto-guest protocol prepared. Preserve failed preflight and use a fresh retry log; resume only after preflight is ready.",
-  "archive_sha256": "4f534a061bd5b8cc1fed7fd056bf44746342fb39d1293c4b37d41b4d301029dd",
+  "archive_sha256": "a185bb7da7761ad6536acdceb4d993699c2516c94f41514006ea7f790556fc4c",
   "environment_recheck": "session=4 remote-session=1 required=9\nprivate-desktop=1 error=0\nwave-devices=0 compatible-wave-devices=0\nmidi-devices=1\nmissing=8 result=environment-blocked\n",
   "documentation_checks": {
-    "docs-governance": 0,
-    "docs-links": 0
-  }
+    "governance_after_encoding_repair": 0,
+    "relative_links": 0
+  },
+  "environment_recovery": {
+    "preflight": "session=4 remote-session=0 required=9\nprivate-desktop=1 error=0\nwave-devices=2 compatible-wave-devices=2\nmidi-devices=1\nmissing=0 result=ready\n",
+    "resumed_gates": {
+      "start": "2026-12-05T15:17:52.3064733-08:00",
+      "pid": 24448,
+      "scope": "Only previously environment-blocked Win31/Win95 gates; 13 frozen hashes verified"
+    },
+    "performance_queue": {
+      "start": "2026-12-05T15:17:52.3781043-08:00",
+      "pid": 36296,
+      "waitForGatePid": 24448
+    },
+    "completed_gates": [
+      {
+        "Gate": "win31-enhanced",
+        "ElapsedMs": 102870,
+        "CleanupMs": 421,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      {
+        "Gate": "win95",
+        "ElapsedMs": 130812,
+        "CleanupMs": 403,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      }
+    ]
+  },
+  "targeted_scope": "Media and WOW retained passes plus resumed Win31-enhanced and Win95: four targeted gates, not Full.",
+  "win95_source_integrity_failure": {
+    "status": "stopped_on_source_installation_change",
+    "run": "build/private-drives/win95-5b267d751aec41ea9c85be506e80daf4",
+    "changes": [
+      {
+        "path": "\\IOS.LOG",
+        "before": "02562A79969D5EDA02633E8CB54AB07634650FE4A77E8BAACA8823FB92C91340",
+        "after": "8C1C024B0CC91C81B7CD08A6FC48C7EEF0D4E9794619438AE2FFEA50EDA6EFC3"
+      },
+      {
+        "path": "\\SYSTEM.DA0",
+        "before": "27C0C2AAB3824F2806E3A9E26AF3B875184EE94D3E0E08647E076B6FA5FD3795",
+        "after": "CE3A9D0509B87A23FC332852E6C757D19B039F09F8D5B868F082737331E37281"
+      },
+      {
+        "path": "\\SYSTEM.DAT",
+        "before": "CE3A9D0509B87A23FC332852E6C757D19B039F09F8D5B868F082737331E37281",
+        "after": "0ED75C8BF2ED81F824D8F484C2AA563E47B0228FE04851573478A29C9AE0F5FD"
+      },
+      {
+        "path": "\\USER.DA0",
+        "before": "BA309930BD73605DC338AF116FE6B388EF933CF266FC84FF1C7D24E9626DA89F",
+        "after": "9AF5C809EF498C9A7D34D1968997FCF6CFCDA605773866E6CAF08A9E7A75B907"
+      },
+      {
+        "path": "\\USER.DAT",
+        "before": "9AF5C809EF498C9A7D34D1968997FCF6CFCDA605773866E6CAF08A9E7A75B907",
+        "after": "0CC6F95BCF1A364B0A8CF994CB038779DAB49BB7FC224D591766BE055F6D7CB5"
+      },
+      {
+        "path": "\\WIN386.SWP",
+        "before": "C036CBB7553A909F8B8877D4461924307F27ECB66CFF928EEEAFD569C3887E29",
+        "after": "7971F869259AEE9BD631BBA70E10A49CF66FEA3AC7FD16126A064111F87DA460"
+      },
+      {
+        "path": "\\PATCH\\AUTOEXEC.NT",
+        "before": "28E3F93CD88BBD4E716BC6678EDF3B45477CCDA966B049DEC7A589621ECFB6FF",
+        "after": "242B80EDFF950E8D110B601793A1838FDDE61836BBDE97DC7F1CCC4FBD70A5C3"
+      }
+    ],
+    "functionResult": {
+      "passed": true,
+      "guestFile": false,
+      "normalExit": false,
+      "noMapping": true,
+      "matrixExit": 0,
+      "knownExitOne": true
+    },
+    "attribution": "Writer not established. Other runtime processes observed, but this is not proof of which process wrote IOS.LOG.",
+    "next": "Freeze an owned equal-length Win95 installation source; retain this failed protocol and start a separately identified controlled series. Do not disable source-integrity check or count the failed sample as accepted."
+  },
+  "win95_frozen_retry": {
+    "source": "O:\\tmp\\q91",
+    "sourceStableDuringCopy": true,
+    "files": 1179,
+    "bytes": 92127653.0,
+    "process": {
+      "start": "2026-12-05T15:50:01.3760659-08:00",
+      "scope": "Win95 five fresh pairs from verified owned frozen source; prior failure retained",
+      "pid": 27660
+    },
+    "protocol": "Five fresh alternating pairs; retain previous failed protocol separately, do not combine its samples with retry; source integrity check retained."
+  },
+  "final_full_process": {
+    "pid": 12892,
+    "scope": "Frozen package Full; performance decision remains open",
+    "start": "2026-12-05T16:09:22.2540484-08:00"
+  },
+  "owner_handoff": "Owner requests current-round closure commit and main-worktree takeover. No new scalar experiments will be started.",
+  "round_cleanup": {
+    "paired_packages": [
+      {
+        "hashesVerified": true,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-adapter-lto-guest\\win31\\baseline\\package",
+        "bytes": 8901326.0
+      },
+      {
+        "hashesVerified": true,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-adapter-lto-guest\\win31\\candidate\\package",
+        "bytes": 8901838.0
+      },
+      {
+        "hashesVerified": true,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-adapter-lto-guest\\win95\\baseline\\package",
+        "bytes": 8901838.0
+      },
+      {
+        "hashesVerified": true,
+        "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-adapter-lto-guest\\win95\\candidate\\package",
+        "bytes": 8902350.0
+      }
+    ],
+    "unused_scalar_source": {
+      "removed": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-current-guest",
+      "bytes": 59283.0,
+      "scope": "Unbuilt diagnostic source only; patch and identities preserved",
+      "archive": "docs/etc/evidence/t491-s1/scalar-handoff-preparation.zip"
+    },
+    "preserved": "Final formal package retained for receiving owner; unused paired packages, frozen guest source and unbuilt scalar copy removed.",
+    "frozen_source": {
+      "bytes": 92127653.0,
+      "removed": "O:\\tmp\\q91",
+      "hashesVerified": true,
+      "fullExit": 0,
+      "files": 1179
+    }
+  },
+  "full_receipt": "adapter-lto-full.json",
+  "admission": "Retain two-adapter compilation boundary reduction after formal build, contracts, five pairs per system and Full35. Exact local calls reduce 2 to1 with no mirror/state additions. Win95 open variation remains explicit; no proven repeatable whole-system regression or uniform gain. Three-unit CCPU LTO remains excluded."
 }

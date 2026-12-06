@@ -18,5 +18,58 @@
     "lines": "563-568",
     "observation": "Original phyR comment explicitly allows optimization but retains a simple byte loop for BACK_M, endianness and RISC misalignment concerns.",
     "implication": "A selected x86-only optimization is not inherently contrary to original design; original comments neither prove this candidate equivalent nor settle its net performance. Preserve selected branch/address-order contracts."
+  },
+  "workload_followup": {
+    "source": "guest-address-work-counts.json",
+    "rows": [
+      {
+        "family": "win31",
+        "repeat": 1,
+        "same_page_words": 246322470,
+        "cross_page_words": 37,
+        "cross_page_percent": 1.5020957869676115e-05,
+        "potential_high_queries_removed": 226807509
+      },
+      {
+        "family": "win31",
+        "repeat": 2,
+        "same_page_words": 247452406,
+        "cross_page_words": 37,
+        "cross_page_percent": 1.4952368039462032e-05,
+        "potential_high_queries_removed": 227872143
+      },
+      {
+        "family": "win95",
+        "repeat": 1,
+        "same_page_words": 364164928,
+        "cross_page_words": 332,
+        "cross_page_percent": 9.116740020725755e-05,
+        "potential_high_queries_removed": 342908025
+      },
+      {
+        "family": "win95",
+        "repeat": 2,
+        "same_page_words": 362247510,
+        "cross_page_words": 332,
+        "cross_page_percent": 9.164995936676968e-05,
+        "potential_high_queries_removed": 340866545
+      }
+    ],
+    "conclusion": "Cross-page word frequency is below 0.0001 percent in these four whole-scenario diagnostic samples. Cross-page microbenchmark regressions alone are insufficient to reject this candidate. Counts justify a current isolated diagnostic comparison; they do not establish time savings or cover arbitrary workloads.",
+    "next_action": "Receiving main owner may evaluate the current scalar diagnostic after takeover. No new experiment in this worktree. Retain byte ordering, page fallback, lifecycle contracts and per-point production mirror approval.",
+    "limits": [
+      "Whole-scenario diagnostic counts predate canonical EMS and current LTO configuration; no claim of exact current counts.",
+      "Dword parent counts overlap word children; never sum them.",
+      "Low-address work, byte paths and branch/code-layout effects still require current measurements.",
+      "W1/W2 production changes still require explicit point approval."
+    ]
+  },
+  "owner_handoff": {
+    "decision": "Do not start further scalar experiments in this worktree. Owner requests current-round closure and main takeover.",
+    "state": "Diagnostic source prepared only; never compiled or applied in this round. W1/W2 production approval still absent.",
+    "archive": "scalar-handoff-preparation.zip",
+    "sha256": "5515a2e2b9a277d343e7fea5dfc5b73bb88c940bcb5ee841b8038771191e534a",
+    "bytes": 2016,
+    "cleanup": "Derived source copy is disposable; patch and source identities retained in archive."
   }
 }

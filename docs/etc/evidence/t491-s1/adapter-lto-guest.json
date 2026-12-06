@@ -1,0 +1,3747 @@
+{
+  "status": "measurement_complete_not_automatic_production_admission",
+  "baseline": "25afd37e6 formal worker",
+  "candidate": "same source plus two adapter-unit LTO; original CCPU /O2 without /GL",
+  "summary": {
+    "status": "complete",
+    "endpoint": "host-observed operation marker to matched complete EndPaint, not scanout",
+    "observer_cost_subtracted": false,
+    "families": {
+      "win31": {
+        "sample_count": 10,
+        "complete_samples": 10,
+        "paired_count": 5,
+        "phases": {
+          "-1": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 6313.0228,
+                "candidate_ms": 6660.5423,
+                "candidate_minus_baseline_ms": 347.51950000000033,
+                "change_percent": 5.504803499204858
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 6582.2859,
+                "candidate_ms": 6519.5029,
+                "candidate_minus_baseline_ms": -62.78299999999945,
+                "change_percent": -0.9538175787836778
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 6411.8151,
+                "candidate_ms": 6464.4618,
+                "candidate_minus_baseline_ms": 52.64670000000024,
+                "change_percent": 0.8210888676437378
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 6586.2374,
+                "candidate_ms": 6386.6095,
+                "candidate_minus_baseline_ms": -199.6279000000004,
+                "change_percent": -3.0309854910483547
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 6542.1642,
+                "candidate_ms": 6498.4310000000005,
+                "candidate_minus_baseline_ms": -43.73319999999967,
+                "change_percent": -0.6684821515179906
+              }
+            ],
+            "baseline_median_ms": 6542.1642,
+            "candidate_median_ms": 6498.4310000000005,
+            "paired_change_median_percent": -0.6684821515179906,
+            "faster_pairs": 3
+          },
+          "2": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 217.3774,
+                "candidate_ms": 266.5648,
+                "candidate_minus_baseline_ms": 49.1874,
+                "change_percent": 22.627651264574887
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 433.46770000000004,
+                "candidate_ms": 215.1197,
+                "candidate_minus_baseline_ms": -218.34800000000004,
+                "change_percent": -50.37238068718845
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 332.59680000000003,
+                "candidate_ms": 333.099,
+                "candidate_minus_baseline_ms": 0.5021999999999593,
+                "change_percent": 0.15099363553707779
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 282.38059999999996,
+                "candidate_ms": 328.4767,
+                "candidate_minus_baseline_ms": 46.096100000000035,
+                "change_percent": 16.324103001410162
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 281.42719999999997,
+                "candidate_ms": 282.5797,
+                "candidate_minus_baseline_ms": 1.1525000000000318,
+                "change_percent": 0.40951976212677543
+              }
+            ],
+            "baseline_median_ms": 282.38059999999996,
+            "candidate_median_ms": 282.5797,
+            "paired_change_median_percent": 0.40951976212677543,
+            "faster_pairs": 1
+          },
+          "3": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 321.0376,
+                "candidate_ms": 341.44419999999997,
+                "candidate_minus_baseline_ms": 20.40659999999997,
+                "change_percent": 6.356451705345401
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 384.5057,
+                "candidate_ms": 219.9557,
+                "candidate_minus_baseline_ms": -164.54999999999998,
+                "change_percent": -42.79520433637264
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 333.9422,
+                "candidate_ms": 335.2265,
+                "candidate_minus_baseline_ms": 1.2842999999999734,
+                "change_percent": 0.3845875124497411
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 219.8798,
+                "candidate_ms": 266.8781,
+                "candidate_minus_baseline_ms": 46.99830000000003,
+                "change_percent": 21.374541908806542
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 316.4453,
+                "candidate_ms": 217.3019,
+                "candidate_minus_baseline_ms": -99.14339999999999,
+                "change_percent": -31.330343664450066
+              }
+            ],
+            "baseline_median_ms": 321.0376,
+            "candidate_median_ms": 266.8781,
+            "paired_change_median_percent": 0.3845875124497411,
+            "faster_pairs": 2
+          },
+          "4": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 384.76779999999997,
+                "candidate_ms": 233.5042,
+                "candidate_minus_baseline_ms": -151.26359999999997,
+                "change_percent": -39.312957061375705
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 381.718,
+                "candidate_ms": 332.30359999999996,
+                "candidate_minus_baseline_ms": -49.41440000000006,
+                "change_percent": -12.945263257168914
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 332.1757,
+                "candidate_ms": 322.9525,
+                "candidate_minus_baseline_ms": -9.22320000000002,
+                "change_percent": -2.776602864086697
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 166.4795,
+                "candidate_ms": 383.6543,
+                "candidate_minus_baseline_ms": 217.17479999999998,
+                "change_percent": 130.4513768962545
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 282.1553,
+                "candidate_ms": 383.1415,
+                "candidate_minus_baseline_ms": 100.9862,
+                "change_percent": 35.790998786838315
+              }
+            ],
+            "baseline_median_ms": 332.1757,
+            "candidate_median_ms": 332.30359999999996,
+            "paired_change_median_percent": -2.776602864086697,
+            "faster_pairs": 3
+          },
+          "6": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 332.6809,
+                "candidate_ms": 216.5053,
+                "candidate_minus_baseline_ms": -116.1756,
+                "change_percent": -34.92103093384682
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 334.38980000000004,
+                "candidate_ms": 265.5385,
+                "candidate_minus_baseline_ms": -68.85130000000004,
+                "change_percent": -20.590131636790364
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 331.78659999999996,
+                "candidate_ms": 216.2789,
+                "candidate_minus_baseline_ms": -115.50769999999997,
+                "change_percent": -34.81385324181265
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 329.17400000000004,
+                "candidate_ms": 320.11,
+                "candidate_minus_baseline_ms": -9.064000000000021,
+                "change_percent": -2.7535589080547096
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 217.76860000000002,
+                "candidate_ms": 284.3796,
+                "candidate_minus_baseline_ms": 66.61099999999996,
+                "change_percent": 30.58797273803475
+              }
+            ],
+            "baseline_median_ms": 331.78659999999996,
+            "candidate_median_ms": 265.5385,
+            "paired_change_median_percent": -20.590131636790364,
+            "faster_pairs": 4
+          }
+        },
+        "observer_ms": {
+          "baseline": [
+            26.8556,
+            30.7485,
+            27.6356,
+            32.9461,
+            30.5148
+          ],
+          "candidate": [
+            25.7074,
+            26.3255,
+            28.4864,
+            28.8894,
+            25.1555
+          ]
+        },
+        "complete_protocol": true
+      },
+      "win95": {
+        "sample_count": 10,
+        "complete_samples": 10,
+        "paired_count": 5,
+        "phases": {
+          "-1": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 17607.9257,
+                "candidate_ms": 15271.0966,
+                "candidate_minus_baseline_ms": -2336.829099999999,
+                "change_percent": -13.271461612312452
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 16210.167899999999,
+                "candidate_ms": 15711.1932,
+                "candidate_minus_baseline_ms": -498.97469999999885,
+                "change_percent": -3.0781587401077948
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 16358.392299999998,
+                "candidate_ms": 15458.696899999999,
+                "candidate_minus_baseline_ms": -899.6953999999987,
+                "change_percent": -5.499901111920391
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 16290.1135,
+                "candidate_ms": 15449.9322,
+                "candidate_minus_baseline_ms": -840.1813000000002,
+                "change_percent": -5.15761477045571
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 16734.8421,
+                "candidate_ms": 16909.4225,
+                "candidate_minus_baseline_ms": 174.58039999999892,
+                "change_percent": 1.0432151015036917
+              }
+            ],
+            "baseline_median_ms": 16358.392299999998,
+            "candidate_median_ms": 15458.696899999999,
+            "paired_change_median_percent": -5.15761477045571,
+            "faster_pairs": 4
+          },
+          "2": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 715.1006,
+                "candidate_ms": 481.5578,
+                "candidate_minus_baseline_ms": -233.5428,
+                "change_percent": -32.658733610347966
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 537.3512000000001,
+                "candidate_ms": 598.8577,
+                "candidate_minus_baseline_ms": 61.50649999999996,
+                "change_percent": 11.446238512168572
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 495.34749999999997,
+                "candidate_ms": 591.2359,
+                "candidate_minus_baseline_ms": 95.88840000000005,
+                "change_percent": 19.357804369659704
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 662.1474000000001,
+                "candidate_ms": 769.4218000000001,
+                "candidate_minus_baseline_ms": 107.27440000000001,
+                "change_percent": 16.200984856241973
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 662.0729,
+                "candidate_ms": 441.1101,
+                "candidate_minus_baseline_ms": -220.96280000000002,
+                "change_percent": -33.374391249060345
+              }
+            ],
+            "baseline_median_ms": 662.0729,
+            "candidate_median_ms": 591.2359,
+            "paired_change_median_percent": 11.446238512168572,
+            "faster_pairs": 2
+          },
+          "3": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 314.6747,
+                "candidate_ms": 222.0849,
+                "candidate_minus_baseline_ms": -92.58979999999997,
+                "change_percent": -29.423973392204704
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 332.9785,
+                "candidate_ms": 271.4925,
+                "candidate_minus_baseline_ms": -61.48599999999999,
+                "change_percent": -18.46545647842127
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 397.2232,
+                "candidate_ms": 335.12239999999997,
+                "candidate_minus_baseline_ms": -62.10080000000005,
+                "change_percent": -15.633729349141756
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 377.507,
+                "candidate_ms": 395.9574,
+                "candidate_minus_baseline_ms": 18.450400000000002,
+                "change_percent": 4.88743255091959
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 328.235,
+                "candidate_ms": 329.05,
+                "candidate_minus_baseline_ms": 0.8149999999999977,
+                "change_percent": 0.24829771352841146
+              }
+            ],
+            "baseline_median_ms": 332.9785,
+            "candidate_median_ms": 329.05,
+            "paired_change_median_percent": -15.633729349141756,
+            "faster_pairs": 3
+          },
+          "4": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 326.0046,
+                "candidate_ms": 332.6064,
+                "candidate_minus_baseline_ms": 6.601800000000026,
+                "change_percent": 2.0250634500249554
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 333.475,
+                "candidate_ms": 215.4585,
+                "candidate_minus_baseline_ms": -118.01650000000004,
+                "change_percent": -35.38990928855238
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 287.51300000000003,
+                "candidate_ms": 262.44289999999995,
+                "candidate_minus_baseline_ms": -25.07010000000008,
+                "change_percent": -8.719640503212055
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 378.2409,
+                "candidate_ms": 394.3319,
+                "candidate_minus_baseline_ms": 16.091000000000008,
+                "change_percent": 4.25416711942046
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 329.6752,
+                "candidate_ms": 281.0412,
+                "candidate_minus_baseline_ms": -48.634000000000015,
+                "change_percent": -14.752095395710697
+              }
+            ],
+            "baseline_median_ms": 329.6752,
+            "candidate_median_ms": 281.0412,
+            "paired_change_median_percent": -8.719640503212055,
+            "faster_pairs": 3
+          },
+          "6": {
+            "pairs": [
+              {
+                "pair": 1,
+                "baseline_ms": 501.1713,
+                "candidate_ms": 555.3888000000001,
+                "candidate_minus_baseline_ms": 54.217500000000086,
+                "change_percent": 10.818157384511062
+              },
+              {
+                "pair": 2,
+                "baseline_ms": 497.4475,
+                "candidate_ms": 450.8622,
+                "candidate_minus_baseline_ms": -46.58530000000002,
+                "change_percent": -9.36486764934994
+              },
+              {
+                "pair": 3,
+                "baseline_ms": 383.0444,
+                "candidate_ms": 385.5407,
+                "candidate_minus_baseline_ms": 2.4963000000000193,
+                "change_percent": 0.6516999073736596
+              },
+              {
+                "pair": 4,
+                "baseline_ms": 442.15520000000004,
+                "candidate_ms": 394.0675,
+                "candidate_minus_baseline_ms": -48.08770000000004,
+                "change_percent": -10.87575131989854
+              },
+              {
+                "pair": 5,
+                "baseline_ms": 442.4996,
+                "candidate_ms": 503.94819999999993,
+                "candidate_minus_baseline_ms": 61.44859999999994,
+                "change_percent": 13.886701818487502
+              }
+            ],
+            "baseline_median_ms": 442.4996,
+            "candidate_median_ms": 450.8622,
+            "paired_change_median_percent": 0.6516999073736596,
+            "faster_pairs": 2
+          }
+        },
+        "observer_ms": {
+          "baseline": [
+            36.0661,
+            36.5733,
+            41.2472,
+            33.452200000000005,
+            34.5567
+          ],
+          "candidate": [
+            42.1606,
+            35.5877,
+            35.774,
+            37.2911,
+            38.8583
+          ]
+        },
+        "complete_protocol": true
+      }
+    }
+  },
+  "package_differences": {
+    "win31": [
+      "product-system32-manifest.json",
+      "SYSTEM32\\ntvdm.exe"
+    ],
+    "win95": [
+      "product-system32-manifest.json",
+      "SYSTEM32\\ntvdm.exe"
+    ]
+  },
+  "frozen_input_identities": {
+    "win31": {
+      "baseline": [
+        {
+          "Sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46",
+          "RelativePath": "EDIT.COM"
+        },
+        {
+          "Sha256": "DEB09A378B88F46A5BA3C755AFE03B9B2B0E18C929D9CDB24003B6BF0CAEE631",
+          "RelativePath": "EDIT.HLP"
+        },
+        {
+          "Sha256": "C951C527C05661229556E8A48FB19F98202F9D7A949B8FAD2A2C870AADC43454",
+          "RelativePath": "product-system32-manifest.json"
+        },
+        {
+          "Sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1",
+          "RelativePath": "QBASIC.EXE"
+        },
+        {
+          "Sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB",
+          "RelativePath": "QBASIC.HLP"
+        },
+        {
+          "Sha256": "68B196C6FD496BAC0E2F30F162EE0B4B4D6EB5BFEC1AF086C8EA759222211F31",
+          "RelativePath": "SOL.EXE"
+        },
+        {
+          "Sha256": "B752C9BBC96CF71DFEA0F8A51E3EB6563A55478C87C9125E610CCF9B062EC775",
+          "RelativePath": "SOL.HLP"
+        },
+        {
+          "Sha256": "F20A94235712C26B0499D61E7CC080B612BBFE230DE0C65A6832494FDBB1ACAA",
+          "RelativePath": "SYSTEM.INI"
+        },
+        {
+          "Sha256": "57979D822CA64138C8F8DA38CE02916F814DD452491541E9F11C8021A1102B44",
+          "RelativePath": "TASKMAN.EXE"
+        },
+        {
+          "Sha256": "633C1328922B4092351E0019B1BA1C6D56C0F0FEA83824CC8B7E2E731B15E80B",
+          "RelativePath": "WINMINE.EXE"
+        },
+        {
+          "Sha256": "FB1B770A9B7DD83C76294F1B38B9769E253A8A8FA334BCE3A81EC7C882D6E089",
+          "RelativePath": "WINMINE.HLP"
+        },
+        {
+          "Sha256": "4CDDD144DDA2526A446FAC5956F9E604D0D7B101CF6DC37A674E90E63007A03B",
+          "RelativePath": "WINVER.EXE"
+        },
+        {
+          "Sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A",
+          "RelativePath": "WRITE.EXE"
+        },
+        {
+          "Sha256": "C9606BF99B6E5CE0A72F7336ADB593E3A7080A191D9428D01955CDB0B5824F11",
+          "RelativePath": "WRITE.HLP"
+        },
+        {
+          "Sha256": "53FA15F8A75DBCBA6C4FC51BDB8059D468DF62B99622DA1381CC0A4798C29E40",
+          "RelativePath": "SYSTEM\\COMMDLG.DLL"
+        },
+        {
+          "Sha256": "FAF467CE496DD59655CCD91C26C8EA694551F54FA6BBF5F480F398FC54D12FDD",
+          "RelativePath": "SYSTEM\\LZEXPAND.DLL"
+        },
+        {
+          "Sha256": "4A7378585884E392496C0B62D8FF0C629864204F698CE03B868100A2096F7BDB",
+          "RelativePath": "SYSTEM\\MMSYSTEM.DLL"
+        },
+        {
+          "Sha256": "C4D49A1E05CF3E79A2937393AAD24C4F50CD5473590542FE4BB9C6D82C913061",
+          "RelativePath": "SYSTEM\\OLECLI.DLL"
+        },
+        {
+          "Sha256": "E0CC3F3B516537F4D6A2F0CF70E129B7A39E87D1B53705D6D60A1CC69D0B1D4E",
+          "RelativePath": "SYSTEM\\OLESVR.DLL"
+        },
+        {
+          "Sha256": "8219968DD335FED31F617EC146D65FBF9D5C10681076D3F762B7D1EC264EBDBF",
+          "RelativePath": "SYSTEM\\TIMER.DRV"
+        },
+        {
+          "Sha256": "6D03CF1E31748149B6D34725E293C5EE4F3BD7DDEBE526285FE7BA41A1D1F5B4",
+          "RelativePath": "SYSTEM\\VER.DLL"
+        },
+        {
+          "Sha256": "1BA8DF58077BA09B7E3087CCD0503A494D6A6270C046B1E25F2A39331797759E",
+          "RelativePath": "SYSTEM\\WFWNET.DRV"
+        },
+        {
+          "Sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85",
+          "RelativePath": "SYSTEM32\\ANSI.SYS"
+        },
+        {
+          "Sha256": "730F91694EEAA5043E6BF4E999F6CC4324CCE87799FA35DAA037D50827FA5193",
+          "RelativePath": "SYSTEM32\\autoexec.nt"
+        },
+        {
+          "Sha256": "E9F79FFE2E982259A4296E735485453FA86D5045861EEF8078B63066D652DC3C",
+          "RelativePath": "SYSTEM32\\BACKUP.EXE"
+        },
+        {
+          "Sha256": "EE589C26791B66742F7B5E183A44C56A13053DC584B0DCA3FCC20CD87BDCA69E",
+          "RelativePath": "SYSTEM32\\COMM.DRV"
+        },
+        {
+          "Sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE",
+          "RelativePath": "SYSTEM32\\COMMAND.COM"
+        },
+        {
+          "Sha256": "EBC37F53E865370B569FA2D6E7F864FBACB625B0033E91215D1AC8CBE30E715F",
+          "RelativePath": "SYSTEM32\\config.nt"
+        },
+        {
+          "Sha256": "C20BF3630FB9DEEE8AE444209B1442652961922E78B4C00E64B9A538A06E2792",
+          "RelativePath": "SYSTEM32\\COUNTRY.SYS"
+        },
+        {
+          "Sha256": "3387135A5075439B9238D6C486B047D4DBA8D9A6D1DAD6BB74050347C70616DB",
+          "RelativePath": "SYSTEM32\\CTL3DV2.DLL"
+        },
+        {
+          "Sha256": "9C230AA1CAFF2FF9D845514017B3E4BBE7B308AD26AD88740967651F7955CD60",
+          "RelativePath": "SYSTEM32\\DEBUG.EXE"
+        },
+        {
+          "Sha256": "C336B2011C8A4DCF46C6BC6B5A15ADDA536F48E92958D5EE078208D78B5645C8",
+          "RelativePath": "SYSTEM32\\DOSX.EXE"
+        },
+        {
+          "Sha256": "9D835A8A46406FCB01F4509550CC86EA2755C3084C95C744CBEC79D8D94C0477",
+          "RelativePath": "SYSTEM32\\EDLIN.EXE"
+        },
+        {
+          "Sha256": "4317C053623996DAFC98666CB388F067C1C46264C293E42D107FD491C580A9C5",
+          "RelativePath": "SYSTEM32\\EGA.CPI"
+        },
+        {
+          "Sha256": "EDF4009A2AB45A30AE3291B0F8C9585DE9A15B6A1262288AE6694D4693CB737E",
+          "RelativePath": "SYSTEM32\\EXE2BIN.EXE"
+        },
+        {
+          "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC",
+          "RelativePath": "SYSTEM32\\FASTOPEN.EXE"
+        },
+        {
+          "Sha256": "5F664B38D90FC7BA9FF2B0D80B66D7241D85BA865918ADBAC4ED20DB64DB26F9",
+          "RelativePath": "SYSTEM32\\FORCEDOS.EXE"
+        },
+        {
+          "Sha256": "4B9BFEADC6EF5DAA48B4861D109355E6BC57E3754B3EC96A5690400CD97E6431",
+          "RelativePath": "SYSTEM32\\GDI.EXE"
+        },
+        {
+          "Sha256": "78C5D4D5F36216A4868C23EC6E8406166C3BEDB21335E3F9ADB2D31E379696C2",
+          "RelativePath": "SYSTEM32\\GRAFTABL.COM"
+        },
+        {
+          "Sha256": "989B38806EC1E1BDD30DA3DC6B41CC85BDC81DDA74F870FCC7DF399876EB2756",
+          "RelativePath": "SYSTEM32\\GRAPHICS.COM"
+        },
+        {
+          "Sha256": "B734F750A473F83D33AA773FE3D6C7BCDD209D97339F37B03B8C5F3F8EED890B",
+          "RelativePath": "SYSTEM32\\GRAPHICS.PRO"
+        },
+        {
+          "Sha256": "08AA2C47D835460ED3067FA7D6F8A3B37EDECA524AD102B0588FDD1BF389CE08",
+          "RelativePath": "SYSTEM32\\HIMEM.SYS"
+        },
+        {
+          "Sha256": "0D14994DBB29BBD231F7F6887311BFCB55078A38B9AB0E7C14E1744DDB2751F4",
+          "RelativePath": "SYSTEM32\\KB16.COM"
+        },
+        {
+          "Sha256": "7A5740602EF47292583B3EF7F9CC39CB43D3E430CD7B472A84198C6FE3FDD3D4",
+          "RelativePath": "SYSTEM32\\KEYBOARD.DRV"
+        },
+        {
+          "Sha256": "659E4E60A48BA8022740537C2918FCADD935B8B98DCD778BF7A6C1099FE71446",
+          "RelativePath": "SYSTEM32\\KEYBOARD.SYS"
+        },
+        {
+          "Sha256": "ED5F8AFA0F1DBAC7AF8FBB4EA95F622BB0E85C95FA81D6533145E692D9C4AA38",
+          "RelativePath": "SYSTEM32\\KRNL386.EXE"
+        },
+        {
+          "Sha256": "60204F58744D38E9201BA958D45C483CE7989B216B98A67CE5AA355AF37DEC02",
+          "RelativePath": "SYSTEM32\\LANMAN.DRV"
+        },
+        {
+          "Sha256": "8E62654A49BD88C784C53F25E9FBA13C641624D6A02214385115F66CCF1ECFDB",
+          "RelativePath": "SYSTEM32\\LOADFIX.COM"
+        },
+        {
+          "Sha256": "D8B2BD99EF7ECBA30CA5DD705C7A01EE4487BB7CA042EC8AA815BE82F4B71EF0",
+          "RelativePath": "SYSTEM32\\MCIOLE16.DLL"
+        },
+        {
+          "Sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A",
+          "RelativePath": "SYSTEM32\\MEM.EXE"
+        },
+        {
+          "Sha256": "2FA5611BB18EDD9C0F35E0A6B479B9D9DB17549AED811AB692BD79C3E899F890",
+          "RelativePath": "SYSTEM32\\MOUSE.DRV"
+        },
+        {
+          "Sha256": "76D61639A4178896C62373109F1B1AE2AE28EAB472ADAFBA8246FF6254787B08",
+          "RelativePath": "SYSTEM32\\mscdexnt.exe"
+        },
+        {
+          "Sha256": "30A8ED7453779195AD196D2E0A024E05619688C6A101E6B5AE8C6647608BBB1A",
+          "RelativePath": "SYSTEM32\\NETAPI.DLL"
+        },
+        {
+          "Sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8",
+          "RelativePath": "SYSTEM32\\NLSFUNC.EXE"
+        },
+        {
+          "Sha256": "1206BFFF2CEEDC7B4889A6A22A01F555C626B303EE68B1DF2A67F899752DF7C1",
+          "RelativePath": "SYSTEM32\\ntcon.exe"
+        },
+        {
+          "Sha256": "66CDD0AB42E21058926A946DED7F19E080404DD703F801B4003DEAFEAC93BE85",
+          "RelativePath": "SYSTEM32\\NTDOS.SYS"
+        },
+        {
+          "Sha256": "F968C2D86BA2A2F483E47431C7CD8D78878B239A47B34CBB792AC7FE5FCD04BE",
+          "RelativePath": "SYSTEM32\\nthook32-LICENSE.txt"
+        },
+        {
+          "Sha256": "40CBF3C669B5727B66EB25EAF8D1A2F1191ED24DD29ADC6431F630FC03E17D46",
+          "RelativePath": "SYSTEM32\\nthook32.dll"
+        },
+        {
+          "Sha256": "95BE60123CDC169BFA036DC3A71BBB0B8DE0BAFC454F119A6F3F82BF4902CBB2",
+          "RelativePath": "SYSTEM32\\nthook64.dll"
+        },
+        {
+          "Sha256": "560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02",
+          "RelativePath": "SYSTEM32\\NTIO.SYS"
+        },
+        {
+          "Sha256": "06A76EED324CD30D991A6E6E964174FD0AD8843E5FFC0E658AFA3A32BB65212A",
+          "RelativePath": "SYSTEM32\\ntmon.exe"
+        },
+        {
+          "Sha256": "0C47FE9E11460A44E3CAC5A52F8A9B66510E283860211529FA35C71109C142F2",
+          "RelativePath": "SYSTEM32\\ntsrv.exe"
+        },
+        {
+          "Sha256": "D733EEB4B4BDB4CF812655D5CAC46CF5FA393015EC3914AA013EC77AC3CFEC8F",
+          "RelativePath": "SYSTEM32\\ntvdm.exe"
+        },
+        {
+          "Sha256": "FC23F90E9A86C73DD15A97CA87239231A365EF7DE54E049228723A5BD801FFD3",
+          "RelativePath": "SYSTEM32\\NTVDMD.DLL"
+        },
+        {
+          "Sha256": "5829BBF9E09354A144CFF2BB9900BB8DE96C80C4585ECD4B72140A59C39CEBFA",
+          "RelativePath": "SYSTEM32\\ntvwm.exe"
+        },
+        {
+          "Sha256": "6CCFE02DC29219851B11E64BE907B8394F9CD0D5C26F319CB1CFB1F42601BF2C",
+          "RelativePath": "SYSTEM32\\PMSPL.DLL"
+        },
+        {
+          "Sha256": "8ECF05026EC3B12B93A0809040E45A43902B16F4A392305BE21B2A8417850126",
+          "RelativePath": "SYSTEM32\\REDIR.EXE"
+        },
+        {
+          "Sha256": "142B32435D8E2028ECC00E6D59BBB2C713C5755C23C1C327265452D39FBD8231",
+          "RelativePath": "SYSTEM32\\run16.exe"
+        },
+        {
+          "Sha256": "3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB",
+          "RelativePath": "SYSTEM32\\SETVER.EXE"
+        },
+        {
+          "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC",
+          "RelativePath": "SYSTEM32\\SHARE.EXE"
+        },
+        {
+          "Sha256": "988E406AD8DFA8EBAFAE9FF86C9631CEF97045892813FAD570F85F9BBEB44F71",
+          "RelativePath": "SYSTEM32\\SHELL.DLL"
+        },
+        {
+          "Sha256": "4133E6095CDC2A17BD98DC8A845F3738670DFD1A1DC8FCB9BA900B77D9B18EFB",
+          "RelativePath": "SYSTEM32\\SOUND.DRV"
+        },
+        {
+          "Sha256": "104B6BA95431995BC808768819926246078C2353B2EF10BAFF99AB07ECDBA1C9",
+          "RelativePath": "SYSTEM32\\SYSTEM.DRV"
+        },
+        {
+          "Sha256": "B673812FDD612B786E89C9A9C23BB4D9F5838444BE6D6BB75BC38EECDD00F32D",
+          "RelativePath": "SYSTEM32\\TOOLHELP.DLL"
+        },
+        {
+          "Sha256": "F7323A28EA709FF05EA0F57268A4BC69400627A7912599FC4BEB1EA3F67FCD06",
+          "RelativePath": "SYSTEM32\\USER.EXE"
+        },
+        {
+          "Sha256": "E1F8B71B7C2A6AE9B23EC96B9936F578DC9AE27CD31284E7DA339ECB6B498021",
+          "RelativePath": "SYSTEM32\\VCDEX.DLL"
+        },
+        {
+          "Sha256": "67CC8CDDE05845F00FD47F822FCA7471FEA647F54C64C912AEA7621200C645BE",
+          "RelativePath": "SYSTEM32\\VDMREDIR.DLL"
+        },
+        {
+          "Sha256": "4AA6B6F6598829BA9A02C0ABF2DE1B622D43B8944824407FC8B03C78B72522E8",
+          "RelativePath": "SYSTEM32\\VGA.DRV"
+        },
+        {
+          "Sha256": "2A0F96DE6023D03CC648F73EC287DE9DC32EE6F35CD0E0950A3E4B99B597DACD",
+          "RelativePath": "SYSTEM32\\VJOY.DLL"
+        },
+        {
+          "Sha256": "064AB9987F2781BD77A63C2FB27D046CCEB21BFDE3EEE7C7703B5C79948AACD3",
+          "RelativePath": "SYSTEM32\\WIN.COM"
+        },
+        {
+          "Sha256": "D3A72576176CA90C8A45512EC68F2A19A715FF0B935886531A3954F90A85C43D",
+          "RelativePath": "SYSTEM32\\WIN87EM.DLL"
+        },
+        {
+          "Sha256": "7AD523A8F7183DDD809F6F3251E0E2E6ADFC969FAB5484ED13C497D92C7ABBC6",
+          "RelativePath": "SYSTEM32\\WINHELP.EXE"
+        },
+        {
+          "Sha256": "506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD",
+          "RelativePath": "SYSTEM32\\WINOLDAP.MOD"
+        },
+        {
+          "Sha256": "2B22A58572BB65F3FA3BE137337613531D192759C48BDC4A8E37BA1911962212",
+          "RelativePath": "SYSTEM32\\WINSOCK.DLL"
+        },
+        {
+          "Sha256": "B54AF935980E4FC146DEABDC34CFE62AEB931D4571F35F9DCFCF4EA3D332973B",
+          "RelativePath": "SYSTEM32\\WINSPOOL.EXE"
+        },
+        {
+          "Sha256": "829DB0040454EA915E342C9B61EDC24EB11587E8685819D2CB6B4C88FBB5874D",
+          "RelativePath": "SYSTEM32\\WOW32.DLL"
+        },
+        {
+          "Sha256": "AB405391D6FC7FE8B1770F4EF95B3191642CE6885A5672E7CE6554AB7BACD562",
+          "RelativePath": "SYSTEM32\\WOWEXEC.EXE"
+        }
+      ],
+      "candidate": [
+        {
+          "Sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46",
+          "RelativePath": "EDIT.COM"
+        },
+        {
+          "Sha256": "DEB09A378B88F46A5BA3C755AFE03B9B2B0E18C929D9CDB24003B6BF0CAEE631",
+          "RelativePath": "EDIT.HLP"
+        },
+        {
+          "Sha256": "CDC3752C5816452D8072FD02AB21CB447E3B606CDD9728F9D06BD429FE6B7D58",
+          "RelativePath": "product-system32-manifest.json"
+        },
+        {
+          "Sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1",
+          "RelativePath": "QBASIC.EXE"
+        },
+        {
+          "Sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB",
+          "RelativePath": "QBASIC.HLP"
+        },
+        {
+          "Sha256": "68B196C6FD496BAC0E2F30F162EE0B4B4D6EB5BFEC1AF086C8EA759222211F31",
+          "RelativePath": "SOL.EXE"
+        },
+        {
+          "Sha256": "B752C9BBC96CF71DFEA0F8A51E3EB6563A55478C87C9125E610CCF9B062EC775",
+          "RelativePath": "SOL.HLP"
+        },
+        {
+          "Sha256": "F20A94235712C26B0499D61E7CC080B612BBFE230DE0C65A6832494FDBB1ACAA",
+          "RelativePath": "SYSTEM.INI"
+        },
+        {
+          "Sha256": "57979D822CA64138C8F8DA38CE02916F814DD452491541E9F11C8021A1102B44",
+          "RelativePath": "TASKMAN.EXE"
+        },
+        {
+          "Sha256": "633C1328922B4092351E0019B1BA1C6D56C0F0FEA83824CC8B7E2E731B15E80B",
+          "RelativePath": "WINMINE.EXE"
+        },
+        {
+          "Sha256": "FB1B770A9B7DD83C76294F1B38B9769E253A8A8FA334BCE3A81EC7C882D6E089",
+          "RelativePath": "WINMINE.HLP"
+        },
+        {
+          "Sha256": "4CDDD144DDA2526A446FAC5956F9E604D0D7B101CF6DC37A674E90E63007A03B",
+          "RelativePath": "WINVER.EXE"
+        },
+        {
+          "Sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A",
+          "RelativePath": "WRITE.EXE"
+        },
+        {
+          "Sha256": "C9606BF99B6E5CE0A72F7336ADB593E3A7080A191D9428D01955CDB0B5824F11",
+          "RelativePath": "WRITE.HLP"
+        },
+        {
+          "Sha256": "53FA15F8A75DBCBA6C4FC51BDB8059D468DF62B99622DA1381CC0A4798C29E40",
+          "RelativePath": "SYSTEM\\COMMDLG.DLL"
+        },
+        {
+          "Sha256": "FAF467CE496DD59655CCD91C26C8EA694551F54FA6BBF5F480F398FC54D12FDD",
+          "RelativePath": "SYSTEM\\LZEXPAND.DLL"
+        },
+        {
+          "Sha256": "4A7378585884E392496C0B62D8FF0C629864204F698CE03B868100A2096F7BDB",
+          "RelativePath": "SYSTEM\\MMSYSTEM.DLL"
+        },
+        {
+          "Sha256": "C4D49A1E05CF3E79A2937393AAD24C4F50CD5473590542FE4BB9C6D82C913061",
+          "RelativePath": "SYSTEM\\OLECLI.DLL"
+        },
+        {
+          "Sha256": "E0CC3F3B516537F4D6A2F0CF70E129B7A39E87D1B53705D6D60A1CC69D0B1D4E",
+          "RelativePath": "SYSTEM\\OLESVR.DLL"
+        },
+        {
+          "Sha256": "8219968DD335FED31F617EC146D65FBF9D5C10681076D3F762B7D1EC264EBDBF",
+          "RelativePath": "SYSTEM\\TIMER.DRV"
+        },
+        {
+          "Sha256": "6D03CF1E31748149B6D34725E293C5EE4F3BD7DDEBE526285FE7BA41A1D1F5B4",
+          "RelativePath": "SYSTEM\\VER.DLL"
+        },
+        {
+          "Sha256": "1BA8DF58077BA09B7E3087CCD0503A494D6A6270C046B1E25F2A39331797759E",
+          "RelativePath": "SYSTEM\\WFWNET.DRV"
+        },
+        {
+          "Sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85",
+          "RelativePath": "SYSTEM32\\ANSI.SYS"
+        },
+        {
+          "Sha256": "730F91694EEAA5043E6BF4E999F6CC4324CCE87799FA35DAA037D50827FA5193",
+          "RelativePath": "SYSTEM32\\autoexec.nt"
+        },
+        {
+          "Sha256": "E9F79FFE2E982259A4296E735485453FA86D5045861EEF8078B63066D652DC3C",
+          "RelativePath": "SYSTEM32\\BACKUP.EXE"
+        },
+        {
+          "Sha256": "EE589C26791B66742F7B5E183A44C56A13053DC584B0DCA3FCC20CD87BDCA69E",
+          "RelativePath": "SYSTEM32\\COMM.DRV"
+        },
+        {
+          "Sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE",
+          "RelativePath": "SYSTEM32\\COMMAND.COM"
+        },
+        {
+          "Sha256": "EBC37F53E865370B569FA2D6E7F864FBACB625B0033E91215D1AC8CBE30E715F",
+          "RelativePath": "SYSTEM32\\config.nt"
+        },
+        {
+          "Sha256": "C20BF3630FB9DEEE8AE444209B1442652961922E78B4C00E64B9A538A06E2792",
+          "RelativePath": "SYSTEM32\\COUNTRY.SYS"
+        },
+        {
+          "Sha256": "3387135A5075439B9238D6C486B047D4DBA8D9A6D1DAD6BB74050347C70616DB",
+          "RelativePath": "SYSTEM32\\CTL3DV2.DLL"
+        },
+        {
+          "Sha256": "9C230AA1CAFF2FF9D845514017B3E4BBE7B308AD26AD88740967651F7955CD60",
+          "RelativePath": "SYSTEM32\\DEBUG.EXE"
+        },
+        {
+          "Sha256": "C336B2011C8A4DCF46C6BC6B5A15ADDA536F48E92958D5EE078208D78B5645C8",
+          "RelativePath": "SYSTEM32\\DOSX.EXE"
+        },
+        {
+          "Sha256": "9D835A8A46406FCB01F4509550CC86EA2755C3084C95C744CBEC79D8D94C0477",
+          "RelativePath": "SYSTEM32\\EDLIN.EXE"
+        },
+        {
+          "Sha256": "4317C053623996DAFC98666CB388F067C1C46264C293E42D107FD491C580A9C5",
+          "RelativePath": "SYSTEM32\\EGA.CPI"
+        },
+        {
+          "Sha256": "EDF4009A2AB45A30AE3291B0F8C9585DE9A15B6A1262288AE6694D4693CB737E",
+          "RelativePath": "SYSTEM32\\EXE2BIN.EXE"
+        },
+        {
+          "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC",
+          "RelativePath": "SYSTEM32\\FASTOPEN.EXE"
+        },
+        {
+          "Sha256": "5F664B38D90FC7BA9FF2B0D80B66D7241D85BA865918ADBAC4ED20DB64DB26F9",
+          "RelativePath": "SYSTEM32\\FORCEDOS.EXE"
+        },
+        {
+          "Sha256": "4B9BFEADC6EF5DAA48B4861D109355E6BC57E3754B3EC96A5690400CD97E6431",
+          "RelativePath": "SYSTEM32\\GDI.EXE"
+        },
+        {
+          "Sha256": "78C5D4D5F36216A4868C23EC6E8406166C3BEDB21335E3F9ADB2D31E379696C2",
+          "RelativePath": "SYSTEM32\\GRAFTABL.COM"
+        },
+        {
+          "Sha256": "989B38806EC1E1BDD30DA3DC6B41CC85BDC81DDA74F870FCC7DF399876EB2756",
+          "RelativePath": "SYSTEM32\\GRAPHICS.COM"
+        },
+        {
+          "Sha256": "B734F750A473F83D33AA773FE3D6C7BCDD209D97339F37B03B8C5F3F8EED890B",
+          "RelativePath": "SYSTEM32\\GRAPHICS.PRO"
+        },
+        {
+          "Sha256": "08AA2C47D835460ED3067FA7D6F8A3B37EDECA524AD102B0588FDD1BF389CE08",
+          "RelativePath": "SYSTEM32\\HIMEM.SYS"
+        },
+        {
+          "Sha256": "0D14994DBB29BBD231F7F6887311BFCB55078A38B9AB0E7C14E1744DDB2751F4",
+          "RelativePath": "SYSTEM32\\KB16.COM"
+        },
+        {
+          "Sha256": "7A5740602EF47292583B3EF7F9CC39CB43D3E430CD7B472A84198C6FE3FDD3D4",
+          "RelativePath": "SYSTEM32\\KEYBOARD.DRV"
+        },
+        {
+          "Sha256": "659E4E60A48BA8022740537C2918FCADD935B8B98DCD778BF7A6C1099FE71446",
+          "RelativePath": "SYSTEM32\\KEYBOARD.SYS"
+        },
+        {
+          "Sha256": "ED5F8AFA0F1DBAC7AF8FBB4EA95F622BB0E85C95FA81D6533145E692D9C4AA38",
+          "RelativePath": "SYSTEM32\\KRNL386.EXE"
+        },
+        {
+          "Sha256": "60204F58744D38E9201BA958D45C483CE7989B216B98A67CE5AA355AF37DEC02",
+          "RelativePath": "SYSTEM32\\LANMAN.DRV"
+        },
+        {
+          "Sha256": "8E62654A49BD88C784C53F25E9FBA13C641624D6A02214385115F66CCF1ECFDB",
+          "RelativePath": "SYSTEM32\\LOADFIX.COM"
+        },
+        {
+          "Sha256": "D8B2BD99EF7ECBA30CA5DD705C7A01EE4487BB7CA042EC8AA815BE82F4B71EF0",
+          "RelativePath": "SYSTEM32\\MCIOLE16.DLL"
+        },
+        {
+          "Sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A",
+          "RelativePath": "SYSTEM32\\MEM.EXE"
+        },
+        {
+          "Sha256": "2FA5611BB18EDD9C0F35E0A6B479B9D9DB17549AED811AB692BD79C3E899F890",
+          "RelativePath": "SYSTEM32\\MOUSE.DRV"
+        },
+        {
+          "Sha256": "76D61639A4178896C62373109F1B1AE2AE28EAB472ADAFBA8246FF6254787B08",
+          "RelativePath": "SYSTEM32\\mscdexnt.exe"
+        },
+        {
+          "Sha256": "30A8ED7453779195AD196D2E0A024E05619688C6A101E6B5AE8C6647608BBB1A",
+          "RelativePath": "SYSTEM32\\NETAPI.DLL"
+        },
+        {
+          "Sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8",
+          "RelativePath": "SYSTEM32\\NLSFUNC.EXE"
+        },
+        {
+          "Sha256": "1206BFFF2CEEDC7B4889A6A22A01F555C626B303EE68B1DF2A67F899752DF7C1",
+          "RelativePath": "SYSTEM32\\ntcon.exe"
+        },
+        {
+          "Sha256": "66CDD0AB42E21058926A946DED7F19E080404DD703F801B4003DEAFEAC93BE85",
+          "RelativePath": "SYSTEM32\\NTDOS.SYS"
+        },
+        {
+          "Sha256": "F968C2D86BA2A2F483E47431C7CD8D78878B239A47B34CBB792AC7FE5FCD04BE",
+          "RelativePath": "SYSTEM32\\nthook32-LICENSE.txt"
+        },
+        {
+          "Sha256": "40CBF3C669B5727B66EB25EAF8D1A2F1191ED24DD29ADC6431F630FC03E17D46",
+          "RelativePath": "SYSTEM32\\nthook32.dll"
+        },
+        {
+          "Sha256": "95BE60123CDC169BFA036DC3A71BBB0B8DE0BAFC454F119A6F3F82BF4902CBB2",
+          "RelativePath": "SYSTEM32\\nthook64.dll"
+        },
+        {
+          "Sha256": "560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02",
+          "RelativePath": "SYSTEM32\\NTIO.SYS"
+        },
+        {
+          "Sha256": "06A76EED324CD30D991A6E6E964174FD0AD8843E5FFC0E658AFA3A32BB65212A",
+          "RelativePath": "SYSTEM32\\ntmon.exe"
+        },
+        {
+          "Sha256": "0C47FE9E11460A44E3CAC5A52F8A9B66510E283860211529FA35C71109C142F2",
+          "RelativePath": "SYSTEM32\\ntsrv.exe"
+        },
+        {
+          "Sha256": "64C0BA1A53C571D889F2D2C0BC6D4E8F35F29BD1AB995F37E623A84F01C6B43A",
+          "RelativePath": "SYSTEM32\\ntvdm.exe"
+        },
+        {
+          "Sha256": "FC23F90E9A86C73DD15A97CA87239231A365EF7DE54E049228723A5BD801FFD3",
+          "RelativePath": "SYSTEM32\\NTVDMD.DLL"
+        },
+        {
+          "Sha256": "5829BBF9E09354A144CFF2BB9900BB8DE96C80C4585ECD4B72140A59C39CEBFA",
+          "RelativePath": "SYSTEM32\\ntvwm.exe"
+        },
+        {
+          "Sha256": "6CCFE02DC29219851B11E64BE907B8394F9CD0D5C26F319CB1CFB1F42601BF2C",
+          "RelativePath": "SYSTEM32\\PMSPL.DLL"
+        },
+        {
+          "Sha256": "8ECF05026EC3B12B93A0809040E45A43902B16F4A392305BE21B2A8417850126",
+          "RelativePath": "SYSTEM32\\REDIR.EXE"
+        },
+        {
+          "Sha256": "142B32435D8E2028ECC00E6D59BBB2C713C5755C23C1C327265452D39FBD8231",
+          "RelativePath": "SYSTEM32\\run16.exe"
+        },
+        {
+          "Sha256": "3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB",
+          "RelativePath": "SYSTEM32\\SETVER.EXE"
+        },
+        {
+          "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC",
+          "RelativePath": "SYSTEM32\\SHARE.EXE"
+        },
+        {
+          "Sha256": "988E406AD8DFA8EBAFAE9FF86C9631CEF97045892813FAD570F85F9BBEB44F71",
+          "RelativePath": "SYSTEM32\\SHELL.DLL"
+        },
+        {
+          "Sha256": "4133E6095CDC2A17BD98DC8A845F3738670DFD1A1DC8FCB9BA900B77D9B18EFB",
+          "RelativePath": "SYSTEM32\\SOUND.DRV"
+        },
+        {
+          "Sha256": "104B6BA95431995BC808768819926246078C2353B2EF10BAFF99AB07ECDBA1C9",
+          "RelativePath": "SYSTEM32\\SYSTEM.DRV"
+        },
+        {
+          "Sha256": "B673812FDD612B786E89C9A9C23BB4D9F5838444BE6D6BB75BC38EECDD00F32D",
+          "RelativePath": "SYSTEM32\\TOOLHELP.DLL"
+        },
+        {
+          "Sha256": "F7323A28EA709FF05EA0F57268A4BC69400627A7912599FC4BEB1EA3F67FCD06",
+          "RelativePath": "SYSTEM32\\USER.EXE"
+        },
+        {
+          "Sha256": "E1F8B71B7C2A6AE9B23EC96B9936F578DC9AE27CD31284E7DA339ECB6B498021",
+          "RelativePath": "SYSTEM32\\VCDEX.DLL"
+        },
+        {
+          "Sha256": "67CC8CDDE05845F00FD47F822FCA7471FEA647F54C64C912AEA7621200C645BE",
+          "RelativePath": "SYSTEM32\\VDMREDIR.DLL"
+        },
+        {
+          "Sha256": "4AA6B6F6598829BA9A02C0ABF2DE1B622D43B8944824407FC8B03C78B72522E8",
+          "RelativePath": "SYSTEM32\\VGA.DRV"
+        },
+        {
+          "Sha256": "2A0F96DE6023D03CC648F73EC287DE9DC32EE6F35CD0E0950A3E4B99B597DACD",
+          "RelativePath": "SYSTEM32\\VJOY.DLL"
+        },
+        {
+          "Sha256": "064AB9987F2781BD77A63C2FB27D046CCEB21BFDE3EEE7C7703B5C79948AACD3",
+          "RelativePath": "SYSTEM32\\WIN.COM"
+        },
+        {
+          "Sha256": "D3A72576176CA90C8A45512EC68F2A19A715FF0B935886531A3954F90A85C43D",
+          "RelativePath": "SYSTEM32\\WIN87EM.DLL"
+        },
+        {
+          "Sha256": "7AD523A8F7183DDD809F6F3251E0E2E6ADFC969FAB5484ED13C497D92C7ABBC6",
+          "RelativePath": "SYSTEM32\\WINHELP.EXE"
+        },
+        {
+          "Sha256": "506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD",
+          "RelativePath": "SYSTEM32\\WINOLDAP.MOD"
+        },
+        {
+          "Sha256": "2B22A58572BB65F3FA3BE137337613531D192759C48BDC4A8E37BA1911962212",
+          "RelativePath": "SYSTEM32\\WINSOCK.DLL"
+        },
+        {
+          "Sha256": "B54AF935980E4FC146DEABDC34CFE62AEB931D4571F35F9DCFCF4EA3D332973B",
+          "RelativePath": "SYSTEM32\\WINSPOOL.EXE"
+        },
+        {
+          "Sha256": "829DB0040454EA915E342C9B61EDC24EB11587E8685819D2CB6B4C88FBB5874D",
+          "RelativePath": "SYSTEM32\\WOW32.DLL"
+        },
+        {
+          "Sha256": "AB405391D6FC7FE8B1770F4EF95B3191642CE6885A5672E7CE6554AB7BACD562",
+          "RelativePath": "SYSTEM32\\WOWEXEC.EXE"
+        }
+      ]
+    },
+    "win95": {
+      "baseline": [
+        {
+          "Sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46",
+          "RelativePath": "EDIT.COM"
+        },
+        {
+          "Sha256": "DEB09A378B88F46A5BA3C755AFE03B9B2B0E18C929D9CDB24003B6BF0CAEE631",
+          "RelativePath": "EDIT.HLP"
+        },
+        {
+          "Sha256": "49408458723E692922F0033E9B440B194C14687B05B084F115033C78FE4A5413",
+          "RelativePath": "product-system32-manifest.json"
+        },
+        {
+          "Sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1",
+          "RelativePath": "QBASIC.EXE"
+        },
+        {
+          "Sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB",
+          "RelativePath": "QBASIC.HLP"
+        },
+        {
+          "Sha256": "68B196C6FD496BAC0E2F30F162EE0B4B4D6EB5BFEC1AF086C8EA759222211F31",
+          "RelativePath": "SOL.EXE"
+        },
+        {
+          "Sha256": "B752C9BBC96CF71DFEA0F8A51E3EB6563A55478C87C9125E610CCF9B062EC775",
+          "RelativePath": "SOL.HLP"
+        },
+        {
+          "Sha256": "F20A94235712C26B0499D61E7CC080B612BBFE230DE0C65A6832494FDBB1ACAA",
+          "RelativePath": "SYSTEM.INI"
+        },
+        {
+          "Sha256": "57979D822CA64138C8F8DA38CE02916F814DD452491541E9F11C8021A1102B44",
+          "RelativePath": "TASKMAN.EXE"
+        },
+        {
+          "Sha256": "633C1328922B4092351E0019B1BA1C6D56C0F0FEA83824CC8B7E2E731B15E80B",
+          "RelativePath": "WINMINE.EXE"
+        },
+        {
+          "Sha256": "FB1B770A9B7DD83C76294F1B38B9769E253A8A8FA334BCE3A81EC7C882D6E089",
+          "RelativePath": "WINMINE.HLP"
+        },
+        {
+          "Sha256": "4CDDD144DDA2526A446FAC5956F9E604D0D7B101CF6DC37A674E90E63007A03B",
+          "RelativePath": "WINVER.EXE"
+        },
+        {
+          "Sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A",
+          "RelativePath": "WRITE.EXE"
+        },
+        {
+          "Sha256": "C9606BF99B6E5CE0A72F7336ADB593E3A7080A191D9428D01955CDB0B5824F11",
+          "RelativePath": "WRITE.HLP"
+        },
+        {
+          "Sha256": "53FA15F8A75DBCBA6C4FC51BDB8059D468DF62B99622DA1381CC0A4798C29E40",
+          "RelativePath": "SYSTEM\\COMMDLG.DLL"
+        },
+        {
+          "Sha256": "FAF467CE496DD59655CCD91C26C8EA694551F54FA6BBF5F480F398FC54D12FDD",
+          "RelativePath": "SYSTEM\\LZEXPAND.DLL"
+        },
+        {
+          "Sha256": "4A7378585884E392496C0B62D8FF0C629864204F698CE03B868100A2096F7BDB",
+          "RelativePath": "SYSTEM\\MMSYSTEM.DLL"
+        },
+        {
+          "Sha256": "C4D49A1E05CF3E79A2937393AAD24C4F50CD5473590542FE4BB9C6D82C913061",
+          "RelativePath": "SYSTEM\\OLECLI.DLL"
+        },
+        {
+          "Sha256": "E0CC3F3B516537F4D6A2F0CF70E129B7A39E87D1B53705D6D60A1CC69D0B1D4E",
+          "RelativePath": "SYSTEM\\OLESVR.DLL"
+        },
+        {
+          "Sha256": "8219968DD335FED31F617EC146D65FBF9D5C10681076D3F762B7D1EC264EBDBF",
+          "RelativePath": "SYSTEM\\TIMER.DRV"
+        },
+        {
+          "Sha256": "6D03CF1E31748149B6D34725E293C5EE4F3BD7DDEBE526285FE7BA41A1D1F5B4",
+          "RelativePath": "SYSTEM\\VER.DLL"
+        },
+        {
+          "Sha256": "1BA8DF58077BA09B7E3087CCD0503A494D6A6270C046B1E25F2A39331797759E",
+          "RelativePath": "SYSTEM\\WFWNET.DRV"
+        },
+        {
+          "Sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85",
+          "RelativePath": "SYSTEM32\\ANSI.SYS"
+        },
+        {
+          "Sha256": "730F91694EEAA5043E6BF4E999F6CC4324CCE87799FA35DAA037D50827FA5193",
+          "RelativePath": "SYSTEM32\\autoexec.nt"
+        },
+        {
+          "Sha256": "E9F79FFE2E982259A4296E735485453FA86D5045861EEF8078B63066D652DC3C",
+          "RelativePath": "SYSTEM32\\BACKUP.EXE"
+        },
+        {
+          "Sha256": "EE589C26791B66742F7B5E183A44C56A13053DC584B0DCA3FCC20CD87BDCA69E",
+          "RelativePath": "SYSTEM32\\COMM.DRV"
+        },
+        {
+          "Sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE",
+          "RelativePath": "SYSTEM32\\COMMAND.COM"
+        },
+        {
+          "Sha256": "EBC37F53E865370B569FA2D6E7F864FBACB625B0033E91215D1AC8CBE30E715F",
+          "RelativePath": "SYSTEM32\\config.nt"
+        },
+        {
+          "Sha256": "C20BF3630FB9DEEE8AE444209B1442652961922E78B4C00E64B9A538A06E2792",
+          "RelativePath": "SYSTEM32\\COUNTRY.SYS"
+        },
+        {
+          "Sha256": "3387135A5075439B9238D6C486B047D4DBA8D9A6D1DAD6BB74050347C70616DB",
+          "RelativePath": "SYSTEM32\\CTL3DV2.DLL"
+        },
+        {
+          "Sha256": "9C230AA1CAFF2FF9D845514017B3E4BBE7B308AD26AD88740967651F7955CD60",
+          "RelativePath": "SYSTEM32\\DEBUG.EXE"
+        },
+        {
+          "Sha256": "C336B2011C8A4DCF46C6BC6B5A15ADDA536F48E92958D5EE078208D78B5645C8",
+          "RelativePath": "SYSTEM32\\DOSX.EXE"
+        },
+        {
+          "Sha256": "9D835A8A46406FCB01F4509550CC86EA2755C3084C95C744CBEC79D8D94C0477",
+          "RelativePath": "SYSTEM32\\EDLIN.EXE"
+        },
+        {
+          "Sha256": "4317C053623996DAFC98666CB388F067C1C46264C293E42D107FD491C580A9C5",
+          "RelativePath": "SYSTEM32\\EGA.CPI"
+        },
+        {
+          "Sha256": "EDF4009A2AB45A30AE3291B0F8C9585DE9A15B6A1262288AE6694D4693CB737E",
+          "RelativePath": "SYSTEM32\\EXE2BIN.EXE"
+        },
+        {
+          "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC",
+          "RelativePath": "SYSTEM32\\FASTOPEN.EXE"
+        },
+        {
+          "Sha256": "5F664B38D90FC7BA9FF2B0D80B66D7241D85BA865918ADBAC4ED20DB64DB26F9",
+          "RelativePath": "SYSTEM32\\FORCEDOS.EXE"
+        },
+        {
+          "Sha256": "4B9BFEADC6EF5DAA48B4861D109355E6BC57E3754B3EC96A5690400CD97E6431",
+          "RelativePath": "SYSTEM32\\GDI.EXE"
+        },
+        {
+          "Sha256": "78C5D4D5F36216A4868C23EC6E8406166C3BEDB21335E3F9ADB2D31E379696C2",
+          "RelativePath": "SYSTEM32\\GRAFTABL.COM"
+        },
+        {
+          "Sha256": "989B38806EC1E1BDD30DA3DC6B41CC85BDC81DDA74F870FCC7DF399876EB2756",
+          "RelativePath": "SYSTEM32\\GRAPHICS.COM"
+        },
+        {
+          "Sha256": "B734F750A473F83D33AA773FE3D6C7BCDD209D97339F37B03B8C5F3F8EED890B",
+          "RelativePath": "SYSTEM32\\GRAPHICS.PRO"
+        },
+        {
+          "Sha256": "08AA2C47D835460ED3067FA7D6F8A3B37EDECA524AD102B0588FDD1BF389CE08",
+          "RelativePath": "SYSTEM32\\HIMEM.SYS"
+        },
+        {
+          "Sha256": "0D14994DBB29BBD231F7F6887311BFCB55078A38B9AB0E7C14E1744DDB2751F4",
+          "RelativePath": "SYSTEM32\\KB16.COM"
+        },
+        {
+          "Sha256": "7A5740602EF47292583B3EF7F9CC39CB43D3E430CD7B472A84198C6FE3FDD3D4",
+          "RelativePath": "SYSTEM32\\KEYBOARD.DRV"
+        },
+        {
+          "Sha256": "659E4E60A48BA8022740537C2918FCADD935B8B98DCD778BF7A6C1099FE71446",
+          "RelativePath": "SYSTEM32\\KEYBOARD.SYS"
+        },
+        {
+          "Sha256": "ED5F8AFA0F1DBAC7AF8FBB4EA95F622BB0E85C95FA81D6533145E692D9C4AA38",
+          "RelativePath": "SYSTEM32\\KRNL386.EXE"
+        },
+        {
+          "Sha256": "60204F58744D38E9201BA958D45C483CE7989B216B98A67CE5AA355AF37DEC02",
+          "RelativePath": "SYSTEM32\\LANMAN.DRV"
+        },
+        {
+          "Sha256": "8E62654A49BD88C784C53F25E9FBA13C641624D6A02214385115F66CCF1ECFDB",
+          "RelativePath": "SYSTEM32\\LOADFIX.COM"
+        },
+        {
+          "Sha256": "D8B2BD99EF7ECBA30CA5DD705C7A01EE4487BB7CA042EC8AA815BE82F4B71EF0",
+          "RelativePath": "SYSTEM32\\MCIOLE16.DLL"
+        },
+        {
+          "Sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A",
+          "RelativePath": "SYSTEM32\\MEM.EXE"
+        },
+        {
+          "Sha256": "2FA5611BB18EDD9C0F35E0A6B479B9D9DB17549AED811AB692BD79C3E899F890",
+          "RelativePath": "SYSTEM32\\MOUSE.DRV"
+        },
+        {
+          "Sha256": "76D61639A4178896C62373109F1B1AE2AE28EAB472ADAFBA8246FF6254787B08",
+          "RelativePath": "SYSTEM32\\mscdexnt.exe"
+        },
+        {
+          "Sha256": "30A8ED7453779195AD196D2E0A024E05619688C6A101E6B5AE8C6647608BBB1A",
+          "RelativePath": "SYSTEM32\\NETAPI.DLL"
+        },
+        {
+          "Sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8",
+          "RelativePath": "SYSTEM32\\NLSFUNC.EXE"
+        },
+        {
+          "Sha256": "DA73A79DC1632643C441635C76606527FB51637E78ABF2EB59CB31F691633A70",
+          "RelativePath": "SYSTEM32\\ntcon.exe"
+        },
+        {
+          "Sha256": "66CDD0AB42E21058926A946DED7F19E080404DD703F801B4003DEAFEAC93BE85",
+          "RelativePath": "SYSTEM32\\NTDOS.SYS"
+        },
+        {
+          "Sha256": "F968C2D86BA2A2F483E47431C7CD8D78878B239A47B34CBB792AC7FE5FCD04BE",
+          "RelativePath": "SYSTEM32\\nthook32-LICENSE.txt"
+        },
+        {
+          "Sha256": "40CBF3C669B5727B66EB25EAF8D1A2F1191ED24DD29ADC6431F630FC03E17D46",
+          "RelativePath": "SYSTEM32\\nthook32.dll"
+        },
+        {
+          "Sha256": "95BE60123CDC169BFA036DC3A71BBB0B8DE0BAFC454F119A6F3F82BF4902CBB2",
+          "RelativePath": "SYSTEM32\\nthook64.dll"
+        },
+        {
+          "Sha256": "560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02",
+          "RelativePath": "SYSTEM32\\NTIO.SYS"
+        },
+        {
+          "Sha256": "06A76EED324CD30D991A6E6E964174FD0AD8843E5FFC0E658AFA3A32BB65212A",
+          "RelativePath": "SYSTEM32\\ntmon.exe"
+        },
+        {
+          "Sha256": "0C47FE9E11460A44E3CAC5A52F8A9B66510E283860211529FA35C71109C142F2",
+          "RelativePath": "SYSTEM32\\ntsrv.exe"
+        },
+        {
+          "Sha256": "D733EEB4B4BDB4CF812655D5CAC46CF5FA393015EC3914AA013EC77AC3CFEC8F",
+          "RelativePath": "SYSTEM32\\ntvdm.exe"
+        },
+        {
+          "Sha256": "FC23F90E9A86C73DD15A97CA87239231A365EF7DE54E049228723A5BD801FFD3",
+          "RelativePath": "SYSTEM32\\NTVDMD.DLL"
+        },
+        {
+          "Sha256": "5829BBF9E09354A144CFF2BB9900BB8DE96C80C4585ECD4B72140A59C39CEBFA",
+          "RelativePath": "SYSTEM32\\ntvwm.exe"
+        },
+        {
+          "Sha256": "6CCFE02DC29219851B11E64BE907B8394F9CD0D5C26F319CB1CFB1F42601BF2C",
+          "RelativePath": "SYSTEM32\\PMSPL.DLL"
+        },
+        {
+          "Sha256": "8ECF05026EC3B12B93A0809040E45A43902B16F4A392305BE21B2A8417850126",
+          "RelativePath": "SYSTEM32\\REDIR.EXE"
+        },
+        {
+          "Sha256": "142B32435D8E2028ECC00E6D59BBB2C713C5755C23C1C327265452D39FBD8231",
+          "RelativePath": "SYSTEM32\\run16.exe"
+        },
+        {
+          "Sha256": "3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB",
+          "RelativePath": "SYSTEM32\\SETVER.EXE"
+        },
+        {
+          "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC",
+          "RelativePath": "SYSTEM32\\SHARE.EXE"
+        },
+        {
+          "Sha256": "988E406AD8DFA8EBAFAE9FF86C9631CEF97045892813FAD570F85F9BBEB44F71",
+          "RelativePath": "SYSTEM32\\SHELL.DLL"
+        },
+        {
+          "Sha256": "4133E6095CDC2A17BD98DC8A845F3738670DFD1A1DC8FCB9BA900B77D9B18EFB",
+          "RelativePath": "SYSTEM32\\SOUND.DRV"
+        },
+        {
+          "Sha256": "104B6BA95431995BC808768819926246078C2353B2EF10BAFF99AB07ECDBA1C9",
+          "RelativePath": "SYSTEM32\\SYSTEM.DRV"
+        },
+        {
+          "Sha256": "B673812FDD612B786E89C9A9C23BB4D9F5838444BE6D6BB75BC38EECDD00F32D",
+          "RelativePath": "SYSTEM32\\TOOLHELP.DLL"
+        },
+        {
+          "Sha256": "F7323A28EA709FF05EA0F57268A4BC69400627A7912599FC4BEB1EA3F67FCD06",
+          "RelativePath": "SYSTEM32\\USER.EXE"
+        },
+        {
+          "Sha256": "E1F8B71B7C2A6AE9B23EC96B9936F578DC9AE27CD31284E7DA339ECB6B498021",
+          "RelativePath": "SYSTEM32\\VCDEX.DLL"
+        },
+        {
+          "Sha256": "67CC8CDDE05845F00FD47F822FCA7471FEA647F54C64C912AEA7621200C645BE",
+          "RelativePath": "SYSTEM32\\VDMREDIR.DLL"
+        },
+        {
+          "Sha256": "4AA6B6F6598829BA9A02C0ABF2DE1B622D43B8944824407FC8B03C78B72522E8",
+          "RelativePath": "SYSTEM32\\VGA.DRV"
+        },
+        {
+          "Sha256": "2A0F96DE6023D03CC648F73EC287DE9DC32EE6F35CD0E0950A3E4B99B597DACD",
+          "RelativePath": "SYSTEM32\\VJOY.DLL"
+        },
+        {
+          "Sha256": "064AB9987F2781BD77A63C2FB27D046CCEB21BFDE3EEE7C7703B5C79948AACD3",
+          "RelativePath": "SYSTEM32\\WIN.COM"
+        },
+        {
+          "Sha256": "D3A72576176CA90C8A45512EC68F2A19A715FF0B935886531A3954F90A85C43D",
+          "RelativePath": "SYSTEM32\\WIN87EM.DLL"
+        },
+        {
+          "Sha256": "7AD523A8F7183DDD809F6F3251E0E2E6ADFC969FAB5484ED13C497D92C7ABBC6",
+          "RelativePath": "SYSTEM32\\WINHELP.EXE"
+        },
+        {
+          "Sha256": "506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD",
+          "RelativePath": "SYSTEM32\\WINOLDAP.MOD"
+        },
+        {
+          "Sha256": "2B22A58572BB65F3FA3BE137337613531D192759C48BDC4A8E37BA1911962212",
+          "RelativePath": "SYSTEM32\\WINSOCK.DLL"
+        },
+        {
+          "Sha256": "B54AF935980E4FC146DEABDC34CFE62AEB931D4571F35F9DCFCF4EA3D332973B",
+          "RelativePath": "SYSTEM32\\WINSPOOL.EXE"
+        },
+        {
+          "Sha256": "829DB0040454EA915E342C9B61EDC24EB11587E8685819D2CB6B4C88FBB5874D",
+          "RelativePath": "SYSTEM32\\WOW32.DLL"
+        },
+        {
+          "Sha256": "AB405391D6FC7FE8B1770F4EF95B3191642CE6885A5672E7CE6554AB7BACD562",
+          "RelativePath": "SYSTEM32\\WOWEXEC.EXE"
+        }
+      ],
+      "candidate": [
+        {
+          "Sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46",
+          "RelativePath": "EDIT.COM"
+        },
+        {
+          "Sha256": "DEB09A378B88F46A5BA3C755AFE03B9B2B0E18C929D9CDB24003B6BF0CAEE631",
+          "RelativePath": "EDIT.HLP"
+        },
+        {
+          "Sha256": "8263B6CD982348DC1BC8C4A46AE3D2436E3E95158E0BC8A143524C08D896917A",
+          "RelativePath": "product-system32-manifest.json"
+        },
+        {
+          "Sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1",
+          "RelativePath": "QBASIC.EXE"
+        },
+        {
+          "Sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB",
+          "RelativePath": "QBASIC.HLP"
+        },
+        {
+          "Sha256": "68B196C6FD496BAC0E2F30F162EE0B4B4D6EB5BFEC1AF086C8EA759222211F31",
+          "RelativePath": "SOL.EXE"
+        },
+        {
+          "Sha256": "B752C9BBC96CF71DFEA0F8A51E3EB6563A55478C87C9125E610CCF9B062EC775",
+          "RelativePath": "SOL.HLP"
+        },
+        {
+          "Sha256": "F20A94235712C26B0499D61E7CC080B612BBFE230DE0C65A6832494FDBB1ACAA",
+          "RelativePath": "SYSTEM.INI"
+        },
+        {
+          "Sha256": "57979D822CA64138C8F8DA38CE02916F814DD452491541E9F11C8021A1102B44",
+          "RelativePath": "TASKMAN.EXE"
+        },
+        {
+          "Sha256": "633C1328922B4092351E0019B1BA1C6D56C0F0FEA83824CC8B7E2E731B15E80B",
+          "RelativePath": "WINMINE.EXE"
+        },
+        {
+          "Sha256": "FB1B770A9B7DD83C76294F1B38B9769E253A8A8FA334BCE3A81EC7C882D6E089",
+          "RelativePath": "WINMINE.HLP"
+        },
+        {
+          "Sha256": "4CDDD144DDA2526A446FAC5956F9E604D0D7B101CF6DC37A674E90E63007A03B",
+          "RelativePath": "WINVER.EXE"
+        },
+        {
+          "Sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A",
+          "RelativePath": "WRITE.EXE"
+        },
+        {
+          "Sha256": "C9606BF99B6E5CE0A72F7336ADB593E3A7080A191D9428D01955CDB0B5824F11",
+          "RelativePath": "WRITE.HLP"
+        },
+        {
+          "Sha256": "53FA15F8A75DBCBA6C4FC51BDB8059D468DF62B99622DA1381CC0A4798C29E40",
+          "RelativePath": "SYSTEM\\COMMDLG.DLL"
+        },
+        {
+          "Sha256": "FAF467CE496DD59655CCD91C26C8EA694551F54FA6BBF5F480F398FC54D12FDD",
+          "RelativePath": "SYSTEM\\LZEXPAND.DLL"
+        },
+        {
+          "Sha256": "4A7378585884E392496C0B62D8FF0C629864204F698CE03B868100A2096F7BDB",
+          "RelativePath": "SYSTEM\\MMSYSTEM.DLL"
+        },
+        {
+          "Sha256": "C4D49A1E05CF3E79A2937393AAD24C4F50CD5473590542FE4BB9C6D82C913061",
+          "RelativePath": "SYSTEM\\OLECLI.DLL"
+        },
+        {
+          "Sha256": "E0CC3F3B516537F4D6A2F0CF70E129B7A39E87D1B53705D6D60A1CC69D0B1D4E",
+          "RelativePath": "SYSTEM\\OLESVR.DLL"
+        },
+        {
+          "Sha256": "8219968DD335FED31F617EC146D65FBF9D5C10681076D3F762B7D1EC264EBDBF",
+          "RelativePath": "SYSTEM\\TIMER.DRV"
+        },
+        {
+          "Sha256": "6D03CF1E31748149B6D34725E293C5EE4F3BD7DDEBE526285FE7BA41A1D1F5B4",
+          "RelativePath": "SYSTEM\\VER.DLL"
+        },
+        {
+          "Sha256": "1BA8DF58077BA09B7E3087CCD0503A494D6A6270C046B1E25F2A39331797759E",
+          "RelativePath": "SYSTEM\\WFWNET.DRV"
+        },
+        {
+          "Sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85",
+          "RelativePath": "SYSTEM32\\ANSI.SYS"
+        },
+        {
+          "Sha256": "730F91694EEAA5043E6BF4E999F6CC4324CCE87799FA35DAA037D50827FA5193",
+          "RelativePath": "SYSTEM32\\autoexec.nt"
+        },
+        {
+          "Sha256": "E9F79FFE2E982259A4296E735485453FA86D5045861EEF8078B63066D652DC3C",
+          "RelativePath": "SYSTEM32\\BACKUP.EXE"
+        },
+        {
+          "Sha256": "EE589C26791B66742F7B5E183A44C56A13053DC584B0DCA3FCC20CD87BDCA69E",
+          "RelativePath": "SYSTEM32\\COMM.DRV"
+        },
+        {
+          "Sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE",
+          "RelativePath": "SYSTEM32\\COMMAND.COM"
+        },
+        {
+          "Sha256": "EBC37F53E865370B569FA2D6E7F864FBACB625B0033E91215D1AC8CBE30E715F",
+          "RelativePath": "SYSTEM32\\config.nt"
+        },
+        {
+          "Sha256": "C20BF3630FB9DEEE8AE444209B1442652961922E78B4C00E64B9A538A06E2792",
+          "RelativePath": "SYSTEM32\\COUNTRY.SYS"
+        },
+        {
+          "Sha256": "3387135A5075439B9238D6C486B047D4DBA8D9A6D1DAD6BB74050347C70616DB",
+          "RelativePath": "SYSTEM32\\CTL3DV2.DLL"
+        },
+        {
+          "Sha256": "9C230AA1CAFF2FF9D845514017B3E4BBE7B308AD26AD88740967651F7955CD60",
+          "RelativePath": "SYSTEM32\\DEBUG.EXE"
+        },
+        {
+          "Sha256": "C336B2011C8A4DCF46C6BC6B5A15ADDA536F48E92958D5EE078208D78B5645C8",
+          "RelativePath": "SYSTEM32\\DOSX.EXE"
+        },
+        {
+          "Sha256": "9D835A8A46406FCB01F4509550CC86EA2755C3084C95C744CBEC79D8D94C0477",
+          "RelativePath": "SYSTEM32\\EDLIN.EXE"
+        },
+        {
+          "Sha256": "4317C053623996DAFC98666CB388F067C1C46264C293E42D107FD491C580A9C5",
+          "RelativePath": "SYSTEM32\\EGA.CPI"
+        },
+        {
+          "Sha256": "EDF4009A2AB45A30AE3291B0F8C9585DE9A15B6A1262288AE6694D4693CB737E",
+          "RelativePath": "SYSTEM32\\EXE2BIN.EXE"
+        },
+        {
+          "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC",
+          "RelativePath": "SYSTEM32\\FASTOPEN.EXE"
+        },
+        {
+          "Sha256": "5F664B38D90FC7BA9FF2B0D80B66D7241D85BA865918ADBAC4ED20DB64DB26F9",
+          "RelativePath": "SYSTEM32\\FORCEDOS.EXE"
+        },
+        {
+          "Sha256": "4B9BFEADC6EF5DAA48B4861D109355E6BC57E3754B3EC96A5690400CD97E6431",
+          "RelativePath": "SYSTEM32\\GDI.EXE"
+        },
+        {
+          "Sha256": "78C5D4D5F36216A4868C23EC6E8406166C3BEDB21335E3F9ADB2D31E379696C2",
+          "RelativePath": "SYSTEM32\\GRAFTABL.COM"
+        },
+        {
+          "Sha256": "989B38806EC1E1BDD30DA3DC6B41CC85BDC81DDA74F870FCC7DF399876EB2756",
+          "RelativePath": "SYSTEM32\\GRAPHICS.COM"
+        },
+        {
+          "Sha256": "B734F750A473F83D33AA773FE3D6C7BCDD209D97339F37B03B8C5F3F8EED890B",
+          "RelativePath": "SYSTEM32\\GRAPHICS.PRO"
+        },
+        {
+          "Sha256": "08AA2C47D835460ED3067FA7D6F8A3B37EDECA524AD102B0588FDD1BF389CE08",
+          "RelativePath": "SYSTEM32\\HIMEM.SYS"
+        },
+        {
+          "Sha256": "0D14994DBB29BBD231F7F6887311BFCB55078A38B9AB0E7C14E1744DDB2751F4",
+          "RelativePath": "SYSTEM32\\KB16.COM"
+        },
+        {
+          "Sha256": "7A5740602EF47292583B3EF7F9CC39CB43D3E430CD7B472A84198C6FE3FDD3D4",
+          "RelativePath": "SYSTEM32\\KEYBOARD.DRV"
+        },
+        {
+          "Sha256": "659E4E60A48BA8022740537C2918FCADD935B8B98DCD778BF7A6C1099FE71446",
+          "RelativePath": "SYSTEM32\\KEYBOARD.SYS"
+        },
+        {
+          "Sha256": "ED5F8AFA0F1DBAC7AF8FBB4EA95F622BB0E85C95FA81D6533145E692D9C4AA38",
+          "RelativePath": "SYSTEM32\\KRNL386.EXE"
+        },
+        {
+          "Sha256": "60204F58744D38E9201BA958D45C483CE7989B216B98A67CE5AA355AF37DEC02",
+          "RelativePath": "SYSTEM32\\LANMAN.DRV"
+        },
+        {
+          "Sha256": "8E62654A49BD88C784C53F25E9FBA13C641624D6A02214385115F66CCF1ECFDB",
+          "RelativePath": "SYSTEM32\\LOADFIX.COM"
+        },
+        {
+          "Sha256": "D8B2BD99EF7ECBA30CA5DD705C7A01EE4487BB7CA042EC8AA815BE82F4B71EF0",
+          "RelativePath": "SYSTEM32\\MCIOLE16.DLL"
+        },
+        {
+          "Sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A",
+          "RelativePath": "SYSTEM32\\MEM.EXE"
+        },
+        {
+          "Sha256": "2FA5611BB18EDD9C0F35E0A6B479B9D9DB17549AED811AB692BD79C3E899F890",
+          "RelativePath": "SYSTEM32\\MOUSE.DRV"
+        },
+        {
+          "Sha256": "76D61639A4178896C62373109F1B1AE2AE28EAB472ADAFBA8246FF6254787B08",
+          "RelativePath": "SYSTEM32\\mscdexnt.exe"
+        },
+        {
+          "Sha256": "30A8ED7453779195AD196D2E0A024E05619688C6A101E6B5AE8C6647608BBB1A",
+          "RelativePath": "SYSTEM32\\NETAPI.DLL"
+        },
+        {
+          "Sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8",
+          "RelativePath": "SYSTEM32\\NLSFUNC.EXE"
+        },
+        {
+          "Sha256": "DA73A79DC1632643C441635C76606527FB51637E78ABF2EB59CB31F691633A70",
+          "RelativePath": "SYSTEM32\\ntcon.exe"
+        },
+        {
+          "Sha256": "66CDD0AB42E21058926A946DED7F19E080404DD703F801B4003DEAFEAC93BE85",
+          "RelativePath": "SYSTEM32\\NTDOS.SYS"
+        },
+        {
+          "Sha256": "F968C2D86BA2A2F483E47431C7CD8D78878B239A47B34CBB792AC7FE5FCD04BE",
+          "RelativePath": "SYSTEM32\\nthook32-LICENSE.txt"
+        },
+        {
+          "Sha256": "40CBF3C669B5727B66EB25EAF8D1A2F1191ED24DD29ADC6431F630FC03E17D46",
+          "RelativePath": "SYSTEM32\\nthook32.dll"
+        },
+        {
+          "Sha256": "95BE60123CDC169BFA036DC3A71BBB0B8DE0BAFC454F119A6F3F82BF4902CBB2",
+          "RelativePath": "SYSTEM32\\nthook64.dll"
+        },
+        {
+          "Sha256": "560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02",
+          "RelativePath": "SYSTEM32\\NTIO.SYS"
+        },
+        {
+          "Sha256": "06A76EED324CD30D991A6E6E964174FD0AD8843E5FFC0E658AFA3A32BB65212A",
+          "RelativePath": "SYSTEM32\\ntmon.exe"
+        },
+        {
+          "Sha256": "0C47FE9E11460A44E3CAC5A52F8A9B66510E283860211529FA35C71109C142F2",
+          "RelativePath": "SYSTEM32\\ntsrv.exe"
+        },
+        {
+          "Sha256": "64C0BA1A53C571D889F2D2C0BC6D4E8F35F29BD1AB995F37E623A84F01C6B43A",
+          "RelativePath": "SYSTEM32\\ntvdm.exe"
+        },
+        {
+          "Sha256": "FC23F90E9A86C73DD15A97CA87239231A365EF7DE54E049228723A5BD801FFD3",
+          "RelativePath": "SYSTEM32\\NTVDMD.DLL"
+        },
+        {
+          "Sha256": "5829BBF9E09354A144CFF2BB9900BB8DE96C80C4585ECD4B72140A59C39CEBFA",
+          "RelativePath": "SYSTEM32\\ntvwm.exe"
+        },
+        {
+          "Sha256": "6CCFE02DC29219851B11E64BE907B8394F9CD0D5C26F319CB1CFB1F42601BF2C",
+          "RelativePath": "SYSTEM32\\PMSPL.DLL"
+        },
+        {
+          "Sha256": "8ECF05026EC3B12B93A0809040E45A43902B16F4A392305BE21B2A8417850126",
+          "RelativePath": "SYSTEM32\\REDIR.EXE"
+        },
+        {
+          "Sha256": "142B32435D8E2028ECC00E6D59BBB2C713C5755C23C1C327265452D39FBD8231",
+          "RelativePath": "SYSTEM32\\run16.exe"
+        },
+        {
+          "Sha256": "3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB",
+          "RelativePath": "SYSTEM32\\SETVER.EXE"
+        },
+        {
+          "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC",
+          "RelativePath": "SYSTEM32\\SHARE.EXE"
+        },
+        {
+          "Sha256": "988E406AD8DFA8EBAFAE9FF86C9631CEF97045892813FAD570F85F9BBEB44F71",
+          "RelativePath": "SYSTEM32\\SHELL.DLL"
+        },
+        {
+          "Sha256": "4133E6095CDC2A17BD98DC8A845F3738670DFD1A1DC8FCB9BA900B77D9B18EFB",
+          "RelativePath": "SYSTEM32\\SOUND.DRV"
+        },
+        {
+          "Sha256": "104B6BA95431995BC808768819926246078C2353B2EF10BAFF99AB07ECDBA1C9",
+          "RelativePath": "SYSTEM32\\SYSTEM.DRV"
+        },
+        {
+          "Sha256": "B673812FDD612B786E89C9A9C23BB4D9F5838444BE6D6BB75BC38EECDD00F32D",
+          "RelativePath": "SYSTEM32\\TOOLHELP.DLL"
+        },
+        {
+          "Sha256": "F7323A28EA709FF05EA0F57268A4BC69400627A7912599FC4BEB1EA3F67FCD06",
+          "RelativePath": "SYSTEM32\\USER.EXE"
+        },
+        {
+          "Sha256": "E1F8B71B7C2A6AE9B23EC96B9936F578DC9AE27CD31284E7DA339ECB6B498021",
+          "RelativePath": "SYSTEM32\\VCDEX.DLL"
+        },
+        {
+          "Sha256": "67CC8CDDE05845F00FD47F822FCA7471FEA647F54C64C912AEA7621200C645BE",
+          "RelativePath": "SYSTEM32\\VDMREDIR.DLL"
+        },
+        {
+          "Sha256": "4AA6B6F6598829BA9A02C0ABF2DE1B622D43B8944824407FC8B03C78B72522E8",
+          "RelativePath": "SYSTEM32\\VGA.DRV"
+        },
+        {
+          "Sha256": "2A0F96DE6023D03CC648F73EC287DE9DC32EE6F35CD0E0950A3E4B99B597DACD",
+          "RelativePath": "SYSTEM32\\VJOY.DLL"
+        },
+        {
+          "Sha256": "064AB9987F2781BD77A63C2FB27D046CCEB21BFDE3EEE7C7703B5C79948AACD3",
+          "RelativePath": "SYSTEM32\\WIN.COM"
+        },
+        {
+          "Sha256": "D3A72576176CA90C8A45512EC68F2A19A715FF0B935886531A3954F90A85C43D",
+          "RelativePath": "SYSTEM32\\WIN87EM.DLL"
+        },
+        {
+          "Sha256": "7AD523A8F7183DDD809F6F3251E0E2E6ADFC969FAB5484ED13C497D92C7ABBC6",
+          "RelativePath": "SYSTEM32\\WINHELP.EXE"
+        },
+        {
+          "Sha256": "506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD",
+          "RelativePath": "SYSTEM32\\WINOLDAP.MOD"
+        },
+        {
+          "Sha256": "2B22A58572BB65F3FA3BE137337613531D192759C48BDC4A8E37BA1911962212",
+          "RelativePath": "SYSTEM32\\WINSOCK.DLL"
+        },
+        {
+          "Sha256": "B54AF935980E4FC146DEABDC34CFE62AEB931D4571F35F9DCFCF4EA3D332973B",
+          "RelativePath": "SYSTEM32\\WINSPOOL.EXE"
+        },
+        {
+          "Sha256": "829DB0040454EA915E342C9B61EDC24EB11587E8685819D2CB6B4C88FBB5874D",
+          "RelativePath": "SYSTEM32\\WOW32.DLL"
+        },
+        {
+          "Sha256": "AB405391D6FC7FE8B1770F4EF95B3191642CE6885A5672E7CE6554AB7BACD562",
+          "RelativePath": "SYSTEM32\\WOWEXEC.EXE"
+        }
+      ]
+    }
+  },
+  "samples": [
+    {
+      "valid_paints": 36,
+      "pixel_hash_iterations": 11059200,
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-8bf1035701f94d168e791ad3f363d680",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 6313.0228,
+          "first": {
+            "paint_qpc": 9458641545558,
+            "hash_done_qpc": 9458641552053,
+            "prior_cost_ticks": 7157,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 217.3774,
+          "first": {
+            "paint_qpc": 9458744219399,
+            "hash_done_qpc": 9458744225598,
+            "prior_cost_ticks": 6606,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 321.0376,
+          "first": {
+            "paint_qpc": 9458777090799,
+            "hash_done_qpc": 9458777097026,
+            "prior_cost_ticks": 6551,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 384.76779999999997,
+          "first": {
+            "paint_qpc": 9458808553054,
+            "hash_done_qpc": 9458808559668,
+            "prior_cost_ticks": 6676,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 332.6809,
+          "first": {
+            "paint_qpc": 9458838214823,
+            "hash_done_qpc": 9458838221209,
+            "prior_cost_ticks": 6641,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "observer_total_ms": 26.8556,
+      "pair": 1
+    },
+    {
+      "valid_paints": 35,
+      "pixel_hash_iterations": 10752000,
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-577d20efa0fc4980b91fa2fbb99f063a",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 6660.5423,
+          "first": {
+            "paint_qpc": 9459359227957,
+            "hash_done_qpc": 9459359234438,
+            "prior_cost_ticks": 8883,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 266.5648,
+          "first": {
+            "paint_qpc": 9459461242385,
+            "hash_done_qpc": 9459461248634,
+            "prior_cost_ticks": 6628,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 341.44419999999997,
+          "first": {
+            "paint_qpc": 9459493229134,
+            "hash_done_qpc": 9459493235564,
+            "prior_cost_ticks": 6976,
+            "frequency": 10000000,
+            "sequence_before": 22,
+            "sequence_after": 22,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 233.5042,
+          "first": {
+            "paint_qpc": 9459522905376,
+            "hash_done_qpc": 9459522911750,
+            "prior_cost_ticks": 6555,
+            "frequency": 10000000,
+            "sequence_before": 25,
+            "sequence_after": 25,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 216.5053,
+          "first": {
+            "paint_qpc": 9459553567062,
+            "hash_done_qpc": 9459553573691,
+            "prior_cost_ticks": 6645,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "observer_total_ms": 25.7074,
+      "pair": 1
+    },
+    {
+      "valid_paints": 36,
+      "pixel_hash_iterations": 11059200,
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-13abcb352fa54a57a6fd78a204362718",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 6519.5029,
+          "first": {
+            "paint_qpc": 9460047745608,
+            "hash_done_qpc": 9460047751940,
+            "prior_cost_ticks": 7544,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 215.1197,
+          "first": {
+            "paint_qpc": 9460148734499,
+            "hash_done_qpc": 9460148740873,
+            "prior_cost_ticks": 6602,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 219.9557,
+          "first": {
+            "paint_qpc": 9460180084217,
+            "hash_done_qpc": 9460180090428,
+            "prior_cost_ticks": 6634,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 332.30359999999996,
+          "first": {
+            "paint_qpc": 9460211912980,
+            "hash_done_qpc": 9460211919301,
+            "prior_cost_ticks": 6745,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 265.5385,
+          "first": {
+            "paint_qpc": 9460242084364,
+            "hash_done_qpc": 9460242091011,
+            "prior_cost_ticks": 6602,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "observer_total_ms": 26.3255,
+      "pair": 2
+    },
+    {
+      "valid_paints": 40,
+      "pixel_hash_iterations": 12288000,
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-3a3ac11b5e8f454198ae79cc8ec2b839",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 6582.2859,
+          "first": {
+            "paint_qpc": 9460733450137,
+            "hash_done_qpc": 9460733456657,
+            "prior_cost_ticks": 8208,
+            "frequency": 10000000,
+            "sequence_before": 13,
+            "sequence_after": 13,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 433.46770000000004,
+          "first": {
+            "paint_qpc": 9460836099425,
+            "hash_done_qpc": 9460836106196,
+            "prior_cost_ticks": 7052,
+            "frequency": 10000000,
+            "sequence_before": 16,
+            "sequence_after": 16,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 384.5057,
+          "first": {
+            "paint_qpc": 9460867436261,
+            "hash_done_qpc": 9460867442726,
+            "prior_cost_ticks": 6698,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 381.718,
+          "first": {
+            "paint_qpc": 9460898089720,
+            "hash_done_qpc": 9460898095918,
+            "prior_cost_ticks": 6867,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 334.38980000000004,
+          "first": {
+            "paint_qpc": 9460927800589,
+            "hash_done_qpc": 9460927806995,
+            "prior_cost_ticks": 7901,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "observer_total_ms": 30.7485,
+      "pair": 2
+    },
+    {
+      "valid_paints": 37,
+      "pixel_hash_iterations": 11366400,
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-c4b000a5f01e4637b6433a0b96480934",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 6411.8151,
+          "first": {
+            "paint_qpc": 9461429443083,
+            "hash_done_qpc": 9461429449295,
+            "prior_cost_ticks": 7236,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 332.59680000000003,
+          "first": {
+            "paint_qpc": 9461533782820,
+            "hash_done_qpc": 9461533789159,
+            "prior_cost_ticks": 6850,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 333.9422,
+          "first": {
+            "paint_qpc": 9461565125390,
+            "hash_done_qpc": 9461565131854,
+            "prior_cost_ticks": 7399,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 332.1757,
+          "first": {
+            "paint_qpc": 9461595780686,
+            "hash_done_qpc": 9461595786894,
+            "prior_cost_ticks": 7243,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 331.78659999999996,
+          "first": {
+            "paint_qpc": 9461625973108,
+            "hash_done_qpc": 9461625979987,
+            "prior_cost_ticks": 7035,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "observer_total_ms": 27.6356,
+      "pair": 3
+    },
+    {
+      "valid_paints": 35,
+      "pixel_hash_iterations": 10752000,
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-8b72afd1a9f84a3d93cd017056fe0c2e",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 6464.4618,
+          "first": {
+            "paint_qpc": 9462122624000,
+            "hash_done_qpc": 9462122630299,
+            "prior_cost_ticks": 7371,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 333.099,
+          "first": {
+            "paint_qpc": 9462225804174,
+            "hash_done_qpc": 9462225810668,
+            "prior_cost_ticks": 6873,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 335.2265,
+          "first": {
+            "paint_qpc": 9462257137039,
+            "hash_done_qpc": 9462257145137,
+            "prior_cost_ticks": 6856,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 322.9525,
+          "first": {
+            "paint_qpc": 9462287963560,
+            "hash_done_qpc": 9462287969999,
+            "prior_cost_ticks": 6715,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 216.2789,
+          "first": {
+            "paint_qpc": 9462316963395,
+            "hash_done_qpc": 9462316970031,
+            "prior_cost_ticks": 6689,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "observer_total_ms": 28.4864,
+      "pair": 3
+    },
+    {
+      "valid_paints": 36,
+      "pixel_hash_iterations": 11059200,
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-ce8c07a43c59440abf75197e43d82889",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 6386.6095,
+          "first": {
+            "paint_qpc": 9462818151831,
+            "hash_done_qpc": 9462818158545,
+            "prior_cost_ticks": 7412,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 328.4767,
+          "first": {
+            "paint_qpc": 9462921315555,
+            "hash_done_qpc": 9462921324458,
+            "prior_cost_ticks": 6717,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 266.8781,
+          "first": {
+            "paint_qpc": 9462952643404,
+            "hash_done_qpc": 9462952649744,
+            "prior_cost_ticks": 7391,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 383.6543,
+          "first": {
+            "paint_qpc": 9462984485596,
+            "hash_done_qpc": 9462984491955,
+            "prior_cost_ticks": 7047,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 320.11,
+          "first": {
+            "paint_qpc": 9463014164773,
+            "hash_done_qpc": 9463014171145,
+            "prior_cost_ticks": 7233,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "observer_total_ms": 28.8894,
+      "pair": 4
+    },
+    {
+      "valid_paints": 41,
+      "pixel_hash_iterations": 12595200,
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-d2ee4db057b14db3a724e63cd029d041",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 6586.2374,
+          "first": {
+            "paint_qpc": 9463517657252,
+            "hash_done_qpc": 9463517663445,
+            "prior_cost_ticks": 7206,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 282.38059999999996,
+          "first": {
+            "paint_qpc": 9463619829525,
+            "hash_done_qpc": 9463619835933,
+            "prior_cost_ticks": 6720,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 219.8798,
+          "first": {
+            "paint_qpc": 9463651043628,
+            "hash_done_qpc": 9463651049948,
+            "prior_cost_ticks": 6799,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 166.4795,
+          "first": {
+            "paint_qpc": 9463681337289,
+            "hash_done_qpc": 9463681347568,
+            "prior_cost_ticks": 6729,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 329.17400000000004,
+          "first": {
+            "paint_qpc": 9463713681708,
+            "hash_done_qpc": 9463713687943,
+            "prior_cost_ticks": 6762,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "observer_total_ms": 32.9461,
+      "pair": 4
+    },
+    {
+      "valid_paints": 40,
+      "pixel_hash_iterations": 12288000,
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-12de4fd5bb4d48bfb791ab784a3aa02d",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 6542.1642,
+          "first": {
+            "paint_qpc": 9464214025957,
+            "hash_done_qpc": 9464214032184,
+            "prior_cost_ticks": 7257,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 281.42719999999997,
+          "first": {
+            "paint_qpc": 9464317341639,
+            "hash_done_qpc": 9464317348103,
+            "prior_cost_ticks": 6896,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 316.4453,
+          "first": {
+            "paint_qpc": 9464349685925,
+            "hash_done_qpc": 9464349692368,
+            "prior_cost_ticks": 6765,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 282.1553,
+          "first": {
+            "paint_qpc": 9464380001927,
+            "hash_done_qpc": 9464380008241,
+            "prior_cost_ticks": 7958,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 217.76860000000002,
+          "first": {
+            "paint_qpc": 9464410191458,
+            "hash_done_qpc": 9464410197754,
+            "prior_cost_ticks": 7189,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "observer_total_ms": 30.5148,
+      "pair": 5
+    },
+    {
+      "valid_paints": 34,
+      "pixel_hash_iterations": 10444800,
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-f81cc9b7f2fc43deb0205978a1035198",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 6498.4310000000005,
+          "first": {
+            "paint_qpc": 9464915383978,
+            "hash_done_qpc": 9464915390434,
+            "prior_cost_ticks": 7094,
+            "frequency": 10000000,
+            "sequence_before": 11,
+            "sequence_after": 11,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 282.5797,
+          "first": {
+            "paint_qpc": 9465018197712,
+            "hash_done_qpc": 9465018204002,
+            "prior_cost_ticks": 9056,
+            "frequency": 10000000,
+            "sequence_before": 14,
+            "sequence_after": 14,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 217.3019,
+          "first": {
+            "paint_qpc": 9465048864431,
+            "hash_done_qpc": 9465048871318,
+            "prior_cost_ticks": 7158,
+            "frequency": 10000000,
+            "sequence_before": 21,
+            "sequence_after": 21,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 383.1415,
+          "first": {
+            "paint_qpc": 9465081359158,
+            "hash_done_qpc": 9465081365364,
+            "prior_cost_ticks": 8738,
+            "frequency": 10000000,
+            "sequence_before": 24,
+            "sequence_after": 24,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 284.3796,
+          "first": {
+            "paint_qpc": 9465111041986,
+            "hash_done_qpc": 9465111048187,
+            "prior_cost_ticks": 6862,
+            "frequency": 10000000,
+            "sequence_before": 32,
+            "sequence_after": 32,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "observer_total_ms": 25.1555,
+      "pair": 5
+    },
+    {
+      "observer_total_ms": 36.0661,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-5238886f46f64f739dca3c7ba12e6a5b",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 17607.9257,
+          "first": {
+            "paint_qpc": 9475113770483,
+            "hash_done_qpc": 9475113776979,
+            "prior_cost_ticks": 7313,
+            "frequency": 10000000,
+            "sequence_before": 28,
+            "sequence_after": 28,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 715.1006,
+          "first": {
+            "paint_qpc": 9475147302810,
+            "hash_done_qpc": 9475147310060,
+            "prior_cost_ticks": 7413,
+            "frequency": 10000000,
+            "sequence_before": 30,
+            "sequence_after": 30,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 314.6747,
+          "first": {
+            "paint_qpc": 9475176940944,
+            "hash_done_qpc": 9475176947841,
+            "prior_cost_ticks": 6936,
+            "frequency": 10000000,
+            "sequence_before": 36,
+            "sequence_after": 36,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 326.0046,
+          "first": {
+            "paint_qpc": 9475207213209,
+            "hash_done_qpc": 9475207219508,
+            "prior_cost_ticks": 7458,
+            "frequency": 10000000,
+            "sequence_before": 37,
+            "sequence_after": 37,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 501.1713,
+          "first": {
+            "paint_qpc": 9475239114260,
+            "hash_done_qpc": 9475239120755,
+            "prior_cost_ticks": 6975,
+            "frequency": 10000000,
+            "sequence_before": 43,
+            "sequence_after": 43,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "pair": 1,
+      "valid_paints": 45,
+      "variant": "baseline",
+      "pixel_hash_iterations": 13158400
+    },
+    {
+      "observer_total_ms": 42.1606,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-57819028b0cc40db8caf65e4bd0ab75f",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 15271.0966,
+          "first": {
+            "paint_qpc": 9476219691697,
+            "hash_done_qpc": 9476219698258,
+            "prior_cost_ticks": 9670,
+            "frequency": 10000000,
+            "sequence_before": 30,
+            "sequence_after": 30,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 481.5578,
+          "first": {
+            "paint_qpc": 9476252196646,
+            "hash_done_qpc": 9476252203220,
+            "prior_cost_ticks": 7387,
+            "frequency": 10000000,
+            "sequence_before": 32,
+            "sequence_after": 32,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 222.0849,
+          "first": {
+            "paint_qpc": 9476282404570,
+            "hash_done_qpc": 9476282410931,
+            "prior_cost_ticks": 6589,
+            "frequency": 10000000,
+            "sequence_before": 37,
+            "sequence_after": 37,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 332.6064,
+          "first": {
+            "paint_qpc": 9476313727059,
+            "hash_done_qpc": 9476313736157,
+            "prior_cost_ticks": 6735,
+            "frequency": 10000000,
+            "sequence_before": 38,
+            "sequence_after": 38,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12926753902766333737,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 555.3888000000001,
+          "first": {
+            "paint_qpc": 9476346149011,
+            "hash_done_qpc": 9476346156246,
+            "prior_cost_ticks": 7073,
+            "frequency": 10000000,
+            "sequence_before": 44,
+            "sequence_after": 44,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "pair": 1,
+      "valid_paints": 46,
+      "variant": "candidate",
+      "pixel_hash_iterations": 13516800
+    },
+    {
+      "observer_total_ms": 35.5877,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-864bcb0bd248446885b6b5604b75e93e",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 15711.1932,
+          "first": {
+            "paint_qpc": 9477299493473,
+            "hash_done_qpc": 9477299499703,
+            "prior_cost_ticks": 7578,
+            "frequency": 10000000,
+            "sequence_before": 30,
+            "sequence_after": 30,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 598.8577,
+          "first": {
+            "paint_qpc": 9477334010148,
+            "hash_done_qpc": 9477334017167,
+            "prior_cost_ticks": 6770,
+            "frequency": 10000000,
+            "sequence_before": 32,
+            "sequence_after": 32,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 8231758854593274305,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 271.4925,
+          "first": {
+            "paint_qpc": 9477364759306,
+            "hash_done_qpc": 9477364765640,
+            "prior_cost_ticks": 7886,
+            "frequency": 10000000,
+            "sequence_before": 38,
+            "sequence_after": 38,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 7827322206233369813,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 215.4585,
+          "first": {
+            "paint_qpc": 9477394390123,
+            "hash_done_qpc": 9477394396847,
+            "prior_cost_ticks": 6884,
+            "frequency": 10000000,
+            "sequence_before": 39,
+            "sequence_after": 39,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 8753602197411673233,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 450.8622,
+          "first": {
+            "paint_qpc": 9477427517257,
+            "hash_done_qpc": 9477427523972,
+            "prior_cost_ticks": 6844,
+            "frequency": 10000000,
+            "sequence_before": 46,
+            "sequence_after": 46,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "pair": 2,
+      "valid_paints": 47,
+      "variant": "candidate",
+      "pixel_hash_iterations": 13772800
+    },
+    {
+      "observer_total_ms": 36.5733,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-7df3934dfa9a43ae9e0deb6c0ee70d37",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 16210.167899999999,
+          "first": {
+            "paint_qpc": 9478366328875,
+            "hash_done_qpc": 9478366338777,
+            "prior_cost_ticks": 8201,
+            "frequency": 10000000,
+            "sequence_before": 31,
+            "sequence_after": 31,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 537.3512000000001,
+          "first": {
+            "paint_qpc": 9478398377569,
+            "hash_done_qpc": 9478398383802,
+            "prior_cost_ticks": 6791,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 332.9785,
+          "first": {
+            "paint_qpc": 9478429264530,
+            "hash_done_qpc": 9478429271251,
+            "prior_cost_ticks": 6720,
+            "frequency": 10000000,
+            "sequence_before": 39,
+            "sequence_after": 39,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 333.475,
+          "first": {
+            "paint_qpc": 9478459478189,
+            "hash_done_qpc": 9478459484560,
+            "prior_cost_ticks": 7140,
+            "frequency": 10000000,
+            "sequence_before": 40,
+            "sequence_after": 40,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12926753902766333737,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 497.4475,
+          "first": {
+            "paint_qpc": 9478491332751,
+            "hash_done_qpc": 9478491340980,
+            "prior_cost_ticks": 7463,
+            "frequency": 10000000,
+            "sequence_before": 46,
+            "sequence_after": 46,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "pair": 2,
+      "valid_paints": 46,
+      "variant": "baseline",
+      "pixel_hash_iterations": 13516800
+    },
+    {
+      "observer_total_ms": 41.2472,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-ac2228d643dd4b47b936bece2dc19267",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 16358.392299999998,
+          "first": {
+            "paint_qpc": 9479409595673,
+            "hash_done_qpc": 9479409602632,
+            "prior_cost_ticks": 7094,
+            "frequency": 10000000,
+            "sequence_before": 31,
+            "sequence_after": 31,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 495.34749999999997,
+          "first": {
+            "paint_qpc": 9479437559198,
+            "hash_done_qpc": 9479437566387,
+            "prior_cost_ticks": 6795,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 8231758854593274305,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 397.2232,
+          "first": {
+            "paint_qpc": 9479469471943,
+            "hash_done_qpc": 9479469479568,
+            "prior_cost_ticks": 8360,
+            "frequency": 10000000,
+            "sequence_before": 38,
+            "sequence_after": 38,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 7827322206233369813,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 287.51300000000003,
+          "first": {
+            "paint_qpc": 9479498603254,
+            "hash_done_qpc": 9479498609767,
+            "prior_cost_ticks": 7775,
+            "frequency": 10000000,
+            "sequence_before": 40,
+            "sequence_after": 40,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 8231758854593274305,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 383.0444,
+          "first": {
+            "paint_qpc": 9479529880659,
+            "hash_done_qpc": 9479529887911,
+            "prior_cost_ticks": 6971,
+            "frequency": 10000000,
+            "sequence_before": 45,
+            "sequence_after": 45,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "pair": 3,
+      "valid_paints": 46,
+      "variant": "baseline",
+      "pixel_hash_iterations": 13465600
+    },
+    {
+      "observer_total_ms": 35.774,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-d1a5734c358443108189153db447a425",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 15458.696899999999,
+          "first": {
+            "paint_qpc": 9480432306066,
+            "hash_done_qpc": 9480432313032,
+            "prior_cost_ticks": 7707,
+            "frequency": 10000000,
+            "sequence_before": 27,
+            "sequence_after": 27,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 591.2359,
+          "first": {
+            "paint_qpc": 9480465662972,
+            "hash_done_qpc": 9480465669935,
+            "prior_cost_ticks": 7509,
+            "frequency": 10000000,
+            "sequence_before": 29,
+            "sequence_after": 29,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 335.12239999999997,
+          "first": {
+            "paint_qpc": 9480495406675,
+            "hash_done_qpc": 9480495412859,
+            "prior_cost_ticks": 7492,
+            "frequency": 10000000,
+            "sequence_before": 35,
+            "sequence_after": 35,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 262.44289999999995,
+          "first": {
+            "paint_qpc": 9480525004122,
+            "hash_done_qpc": 9480525010522,
+            "prior_cost_ticks": 6499,
+            "frequency": 10000000,
+            "sequence_before": 36,
+            "sequence_after": 36,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12926753902766333737,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 385.5407,
+          "first": {
+            "paint_qpc": 9480556333421,
+            "hash_done_qpc": 9480556339919,
+            "prior_cost_ticks": 7502,
+            "frequency": 10000000,
+            "sequence_before": 42,
+            "sequence_after": 42,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "pair": 3,
+      "valid_paints": 46,
+      "variant": "candidate",
+      "pixel_hash_iterations": 13414400
+    },
+    {
+      "observer_total_ms": 37.2911,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-eb7a427ade424a44866460be8f90154d",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 15449.9322,
+          "first": {
+            "paint_qpc": 9481444286912,
+            "hash_done_qpc": 9481444293892,
+            "prior_cost_ticks": 7705,
+            "frequency": 10000000,
+            "sequence_before": 30,
+            "sequence_after": 30,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 769.4218000000001,
+          "first": {
+            "paint_qpc": 9481478699978,
+            "hash_done_qpc": 9481478707059,
+            "prior_cost_ticks": 7381,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 8231758854593274305,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 395.9574,
+          "first": {
+            "paint_qpc": 9481508411016,
+            "hash_done_qpc": 9481508417931,
+            "prior_cost_ticks": 7544,
+            "frequency": 10000000,
+            "sequence_before": 39,
+            "sequence_after": 39,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 7827322206233369813,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 394.3319,
+          "first": {
+            "paint_qpc": 9481538645447,
+            "hash_done_qpc": 9481538651841,
+            "prior_cost_ticks": 7466,
+            "frequency": 10000000,
+            "sequence_before": 40,
+            "sequence_after": 40,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 8753602197411673233,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 394.0675,
+          "first": {
+            "paint_qpc": 9481568857543,
+            "hash_done_qpc": 9481568864977,
+            "prior_cost_ticks": 7535,
+            "frequency": 10000000,
+            "sequence_before": 46,
+            "sequence_after": 46,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "pair": 4,
+      "valid_paints": 47,
+      "variant": "candidate",
+      "pixel_hash_iterations": 13772800
+    },
+    {
+      "observer_total_ms": 33.452200000000005,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-ad29a5ca163a472baa9eba2dcc66a081",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 16290.1135,
+          "first": {
+            "paint_qpc": 9482471558446,
+            "hash_done_qpc": 9482471565003,
+            "prior_cost_ticks": 6822,
+            "frequency": 10000000,
+            "sequence_before": 28,
+            "sequence_after": 28,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 662.1474000000001,
+          "first": {
+            "paint_qpc": 9482505619235,
+            "hash_done_qpc": 9482505625478,
+            "prior_cost_ticks": 6703,
+            "frequency": 10000000,
+            "sequence_before": 31,
+            "sequence_after": 31,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 377.507,
+          "first": {
+            "paint_qpc": 9482535738879,
+            "hash_done_qpc": 9482535745269,
+            "prior_cost_ticks": 6733,
+            "frequency": 10000000,
+            "sequence_before": 37,
+            "sequence_after": 37,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 378.2409,
+          "first": {
+            "paint_qpc": 9482565984205,
+            "hash_done_qpc": 9482565991128,
+            "prior_cost_ticks": 6894,
+            "frequency": 10000000,
+            "sequence_before": 38,
+            "sequence_after": 38,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 442.15520000000004,
+          "first": {
+            "paint_qpc": 9482596768480,
+            "hash_done_qpc": 9482596774680,
+            "prior_cost_ticks": 6934,
+            "frequency": 10000000,
+            "sequence_before": 43,
+            "sequence_after": 43,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "pair": 4,
+      "valid_paints": 43,
+      "variant": "baseline",
+      "pixel_hash_iterations": 12595200
+    },
+    {
+      "observer_total_ms": 34.5567,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-82addc796eab4427bf4e554926599810",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 16734.8421,
+          "first": {
+            "paint_qpc": 9483547678785,
+            "hash_done_qpc": 9483547685665,
+            "prior_cost_ticks": 7544,
+            "frequency": 10000000,
+            "sequence_before": 29,
+            "sequence_after": 29,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 662.0729,
+          "first": {
+            "paint_qpc": 9483580639736,
+            "hash_done_qpc": 9483580646710,
+            "prior_cost_ticks": 7859,
+            "frequency": 10000000,
+            "sequence_before": 31,
+            "sequence_after": 31,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 8231758854593274305,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 328.235,
+          "first": {
+            "paint_qpc": 9483610882483,
+            "hash_done_qpc": 9483610889481,
+            "prior_cost_ticks": 7081,
+            "frequency": 10000000,
+            "sequence_before": 36,
+            "sequence_after": 36,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 7827322206233369813,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 329.6752,
+          "first": {
+            "paint_qpc": 9483641024274,
+            "hash_done_qpc": 9483641030729,
+            "prior_cost_ticks": 7439,
+            "frequency": 10000000,
+            "sequence_before": 37,
+            "sequence_after": 37,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 8231758854593274305,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 442.4996,
+          "first": {
+            "paint_qpc": 9483672388676,
+            "hash_done_qpc": 9483672396325,
+            "prior_cost_ticks": 6815,
+            "frequency": 10000000,
+            "sequence_before": 42,
+            "sequence_after": 42,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "pair": 5,
+      "valid_paints": 45,
+      "variant": "baseline",
+      "pixel_hash_iterations": 13158400
+    },
+    {
+      "observer_total_ms": 38.8583,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-d3ea8590b2f742e6b46487a4c9790f40",
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 16909.4225,
+          "first": {
+            "paint_qpc": 9484661209601,
+            "hash_done_qpc": 9484661225325,
+            "prior_cost_ticks": 7248,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11959105023488109193,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 441.1101,
+          "first": {
+            "paint_qpc": 9484689239590,
+            "hash_done_qpc": 9484689246182,
+            "prior_cost_ticks": 16368,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 8231758854593274305,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 329.05,
+          "first": {
+            "paint_qpc": 9484721121196,
+            "hash_done_qpc": 9484721127650,
+            "prior_cost_ticks": 7541,
+            "frequency": 10000000,
+            "sequence_before": 39,
+            "sequence_after": 39,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 7827322206233369813,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 281.0412,
+          "first": {
+            "paint_qpc": 9484750768392,
+            "hash_done_qpc": 9484750774904,
+            "prior_cost_ticks": 6815,
+            "frequency": 10000000,
+            "sequence_before": 40,
+            "sequence_after": 40,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 8231758854593274305,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 503.94819999999993,
+          "first": {
+            "paint_qpc": 9484783189539,
+            "hash_done_qpc": 9484783200908,
+            "prior_cost_ticks": 6871,
+            "frequency": 10000000,
+            "sequence_before": 46,
+            "sequence_after": 46,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11959105023488109193,
+            "painted": 1
+          }
+        }
+      },
+      "pair": 5,
+      "valid_paints": 47,
+      "variant": "candidate",
+      "pixel_hash_iterations": 13670400
+    }
+  ],
+  "sample_count": 20,
+  "matched_phase_count": 100,
+  "archive_sha256": "f4685dcea08b627281971ac77b210271f388f5587f08678bd9e7298be8e93408",
+  "limitations": [
+    "EndPaint content match, not physical scanout",
+    "Host-observed file marker includes notification scheduling delay",
+    "Observer cost reported without subtraction",
+    "Five pairs per family; no sample replacement",
+    "Current package targeted functional gates passed; final Full remains required. Historical three-unit MIDI failure is not this package acceptance."
+  ],
+  "cost_model": {
+    "high_address_adapter_call_boundaries": "2 -> 1; retained c_GetPhyAdd-to-resolver call and inlined owner lookup",
+    "query_time": "O(1) unchanged",
+    "mapping_space": "O(P) unchanged",
+    "new_persistent_state_bytes": 0,
+    "formal_worker_size_delta_bytes": 512,
+    "mirror_delta_points": 0,
+    "mirror_delta_lines": 0
+  }
+}

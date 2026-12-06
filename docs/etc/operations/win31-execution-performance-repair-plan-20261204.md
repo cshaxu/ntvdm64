@@ -18,11 +18,11 @@
 
 [解析输出简化](../evidence/t491-s1/address-resolve-single-output.json)：零镜像改动，成功映射输出写入2→1，输出指针检查2→1，无新增状态。131000次模型查询及十轮原版集成通过；五对局部微测无一致普通地址提速，外部映射命中中位约改善2.6%。已通过正式构建、组件边界及四项独立包客体验证；后续累计包及完整客体测量见下方LTO证据，不能外推本项独立提速。
 
-[局部链接优化](../evidence/t491-s1/address-lto.json)：三个编译单元保持源码不变，正式机器码每次高地址查询的两层适配调用2→0，无新增状态或镜像差异。五对局部微测普通高地址约68.6→25.6ms/1000万次；不外推客体提速。两个构建文件+6/-3已应用，正式构建及边界检查通过，34项Full通过，MIDI首次失败后专项对照通过；原失败保留。[实际标量五对测量](../evidence/t491-s1/address-lto-scalar.json)显示高地址读写改善，但低地址同页/跨页读取回退24%/40%；提交暂缓，正在用仅适配单元LTO隔离编译变换的影响，不直接回退。
+[局部链接优化](../evidence/t491-s1/address-lto.json)：三个编译单元保持源码不变，正式机器码每次高地址查询的两层适配调用2→0，无新增状态或镜像差异。五对局部微测普通高地址约68.6→25.6ms/1000万次；不外推客体提速。历史三单元候选为两个构建文件+6/-3，现已被下述两适配单元配置替代；该历史包正式构建及边界检查通过，34项Full通过，MIDI首次失败后专项对照通过；原失败保留。[实际标量五对测量](../evidence/t491-s1/address-lto-scalar.json)显示高地址读写改善，但低地址同页/跨页读取回退24%/40%；提交暂缓，正在用仅适配单元LTO隔离编译变换的影响，不直接回退。
 
 [布局归因](../evidence/t491-s1/address-lto-layout.json)区分相同CCPU代码的位置效应与三单元编译变换。[最终五对客体测量](../evidence/t491-s1/address-lto-guest.json)20/20画面端点通过：Win95启动五对均快，配对中位-4.7%；Win31取消/关闭配对中位+54.1%/+22.5%，不宣称整体提速。三单元本轮结束，不提交该生产配置；下一步仅适配单元LTO隔离CCPU编译变换，保留已提交原版恢复。原Full MIDI失败和优化前后专项通过均保留。
 
-[仅适配单元LTO](../evidence/t491-s1/adapter-lto.json)：一个构建文件+3/-3，CCPU恢复原/O2编译且无/GL；最终高地址调用2→1，O(1)查询/O(P)页表不变，新增状态0、镜像diff0、文件+512字节。正式构建89.9秒、131000查询模型、原版EMS/DIB合同、八组边界、媒体及SOL Options均通过。Win31/Win95预检因远程会话WAV设备为0受阻，性能未开始，不给出当前端到端收益。上一轮四个重复A/B包校验后清理35.6MB。
+[仅适配单元LTO](../evidence/t491-s1/adapter-lto.json)：一个构建文件+3/-3，CCPU恢复原/O2编译且无/GL；最终高地址调用2→1，O(1)查询/O(P)页表不变，新增状态0、镜像diff0、文件+512字节。正式构建89.9秒、131000查询模型、原版EMS/DIB合同、八组边界、媒体及SOL Options均通过。首次Win31/Win95预检因远程会话WAV设备为0受阻；环境恢复后的两项门禁均已通过，原失败保留。冻结A/B包已确认仅worker及其清单不同，两系统各五对、20样本100阶段画面端点已完成，见[本轮结果](../evidence/t491-s1/adapter-lto-guest.json)。Win95共享安装变化导致旧批次停止，冻结源重试独立统计。Full35/35单次通过；用户要求本轮后收口交接，不启动新实验。上一轮四个重复A/B包校验后清理35.6MB。
 
 ## Owner clarification: restoration and performance are separate decisions
 
@@ -77,9 +77,9 @@ Current original-first conditional-candidate decisions: [explicit dispositions a
 | D-01 | owner 直接所有权已实施 | owner 查找 O(R)→O(1)，资源归属保留；旧软件 alias/translate 接口已被 native EMS 方案取代，不能继续宣称这些退休接口仍存在。当前 resolve 外部页查询和 owner 生命周期证据保留，累计验收归 V-01。 |
 | D-02 | 调用链与外部合同已记录；本批不抽取 | 模式选择有布局、回调恢复和宿主缓冲区副作用，check_win_size 已负责尺寸去重；不增加第二套 descriptor/cache，保留 C 所有者。 |
 | D-03 | 服务入口合同已验证；保留既有职责边界 | time_tick/RtcTick 与图形、idle、串并口、软驱、DEM、声音逐项列输入输出和顺序；不新建服务框架。 |
-| A-01 | 已提交原生直接寻址及 canonical EMS 恢复；当前 LTO 待累计准入 | fea04deb0覆盖原版0x110000保留区及wrap，低地址免owner及页表查询；80a216cbf恢复canonical EMS原版分配/释放入口，镜像减少2点/11行；25afd37e6消除resolver重复输出写入。当前仅三编译单元LTO待提交，无新增镜像diff或状态；高地址两层函数调用消除，查询仍O(1)，低地址部分标量微测回退及布局归因见[address-lto](../evidence/t491-s1/address-lto.json)。真实客体各五对已完成且结果混合，三单元配置不准入，见下方V-01。 |
+| A-01 | 已提交原生直接寻址及 canonical EMS 恢复；当前两适配单元LTO已准入本轮交接 | fea04deb0覆盖原版0x110000保留区及wrap，低地址免owner及页表查询；80a216cbf恢复canonical EMS原版分配/释放入口，镜像减少2点/11行；25afd37e6消除resolver重复输出写入。历史三编译单元LTO已完成对照且不准入；当前配置仅覆盖两个适配单元，高地址调用2→1，查询仍O(1)，无新增镜像diff或状态，见[adapter-lto](../evidence/t491-s1/adapter-lto.json)。两版本证据不能混用，当前客体五对已完成，Full35已通过，阶段提交收口，见V-01。 |
 | A-02 | 软件 alias 查询已消除；稀疏 backing 已集成，正式集成验收通过 | 不新增软件索引或同页缓存。逐页候选读热路径不增查询，提交/撤销扫描固定64页框关系，增加原生 section/view 操作以恢复原版释放和清零。资源元数据及代码增长均披露；实际端到端提速未证明，不将语义恢复冒充速度提升。 |
-| A-03 | 候选保留；待真实工作负载归因后决定准入 | 历史合同及同页收益、跨页代价保留；fea04deb0后低于0x110000的地址已无外部查询，旧微测不能作为当前组合验收，见[更新预算](../evidence/t491-s1/scalar-after-native-low-budget.json)。不能仅据跨页回退否定净收益。四份真实byte/word/dword及跨页总量已取得，阶段拆分仍缺；生产镜像审批尚未取得，见 [准入更正](../evidence/t491-s1/scalar-workload-admission.json)及[当前微测](../evidence/t491-s1/scalar-current-review.json)。 |
+| A-03 | 候选保留；待真实工作负载归因后决定准入 | 历史合同及同页收益、跨页代价保留；fea04deb0后低于0x110000的地址已无外部查询，旧微测不能作为当前组合验收，见[更新预算](../evidence/t491-s1/scalar-after-native-low-budget.json)。不能仅据跨页回退否定净收益。四份真实总量中跨页word占比均低于0.0001%，不能据跨页微测单独否定候选；用户要求本轮后交接，因此当前组合的独立诊断客体对照留给接手方，不在本工作树启动。阶段拆分用于解释阶段收益，不再作为启动对照的前置阻塞；生产镜像审批尚未取得，见 [准入更正](../evidence/t491-s1/scalar-workload-admission.json)及[当前微测](../evidence/t491-s1/scalar-current-review.json)。 |
 | A-04 | 诊断候选已验证局部收益；生产暂缓 | acquire汇编、争用合同和独立包均有证据；Win31改善不一致、Win95结果混合，事件状态准入和镜像审批未完成。候选已停测并清理旧二进制，不能阻塞已验证适配层修复。 |
 | A-05 | 整次应用跳过不实施；独立前端重复校验修复已提交 | Q 未证明，尺寸相同不代表回调恢复等副作用等价；不建缓存。resizeWindow 重复尺寸判断已核实原版同形，等尺寸适配路径已有零网格复制分支；本T不改该原版判断、不加缓存。已提交前端 palette 校验替代一次 decoded-pixel 扫描的独立适配修复；640×480每帧减少306944检查，Win95新版精确判定五对10/10完整，中位数下降但逐对混合；不宣称稳定整体提速，保留已证明的局部去重收益。 |
 | A-06 | 整体 deadline 改写不实施；消费者特定候选另行准入 | 完成 D-03 消费者合同及 S-06 的不改变既有停启语义审查后，才申请 deadline 相位改动；已拒绝的心跳 H1–H4 不是前置依赖；明确合并、暂停/恢复、溢出及设备时序，不能拿回放当 UI 提速。 |
@@ -153,3 +153,5 @@ Original-first D-02/A-05 follow-up: [shared-bitmap versus full-frame transport a
 Current formal integration acceptance: [production Full35/35](../evidence/t491-s1/ems-production-full.json) preserves the initial interruption and combines6+29 distinct passed gates with13 unchanged component identities. [Three formal guest EMS reuse trials](../evidence/t491-s1/ems-production-reuse.json) return all16KiB zero. V-01 task-level disposition, evidence cleanup and final delivery audit remain open.
 
 Owner priority update: [addition-only address restoration audit](../evidence/t491-s1/external-memory-addition-restoration.json) precedes scalar workload experiments and pointer-result tuning. Trace the four concrete registration sites, original provider boundary and native placement/lifetimes; do not infer per-byte lookup necessity from the current adapter. Existing production repairs and acceptance remain preserved.
+
+本轮按用户要求交接：[阶段清单](../evidence/t491-s1/round-handoff.md)与[最终Full35](../evidence/t491-s1/adapter-lto-full.json)。仅两适配单元LTO纳入，三单元配置不纳入；新标量实验不再启动，剩余机会由主树接手。此阶段交付不宣称整个T491全部机会已穷尽。

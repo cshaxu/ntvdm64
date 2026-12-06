@@ -4,7 +4,7 @@
 
 **Active: M0 T491 S1**. P1 in progress. Win3.1/Win95 performance state and lifetime contracts in an isolated worktree.
 
-[EMS restoration](../etc/evidence/t491-s1/canonical-ems-production.json) committed. [Three-unit results](../etc/evidence/t491-s1/address-lto-guest.json) mixed. [Adapter-only LTO](../etc/evidence/t491-s1/adapter-lto.json): build/contracts/media/WOW pass; high calls2→1; guest timing blocked by missing WAV output. No new mirror/state; production flags uncommitted.
+[EMS restoration](../etc/evidence/t491-s1/canonical-ems-production.json) committed. [Adapter LTO](../etc/evidence/t491-s1/adapter-lto-guest.json): 20 samples / 100 endpoints; Full35 passes. [Round handoff](../etc/evidence/t491-s1/round-handoff.md) requested; no new experiments. Stage submission ready; flags admitted.
 
 Owner objective: re-audit all16 items and committed repairs under the [original-first plan](../etc/operations/win31-execution-performance-repair-plan-20261204.md#owner-directed-objective-reset-original-first-restoration). Minimize host adaptation; tests do not justify changing working original code. Spool request withdrawn after direct-native-thread attribution; no production patch. Heartbeat H1-H4 remains rejected.
 
