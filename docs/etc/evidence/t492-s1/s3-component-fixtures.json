@@ -1,0 +1,175 @@
+{
+  "removed": [
+    "test/frontend-base/verify-frontend-base.ps1",
+    "test/ntvdm-exe/frontend/verify-vm-frontends.ps1",
+    "test/ntvdm-exe/command/verify-commands.ps1",
+    "test/ntcon-exe/verify-frontend-window-library.ps1",
+    "test/broker/verify-protocol-contracts.ps1",
+    "test/ntvwm-exe/verify-native-worker-fixtures.ps1"
+  ],
+  "replacement": "test/integration/verify-component-fixtures.mjs",
+  "remaining": 327,
+  "imported": {
+    "files": 82,
+    "compiled": 18
+  },
+  "cases": [
+    {
+      "name": "frontend-base-channel",
+      "sha256": "5D9C7E18464EE957100BB52F7FE70E98E9C7837B0E461B3A5E025518CB28E7D0",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "frontend-base-service",
+      "sha256": "34D5317F9E4EC0F4EA60D61DA0B75E58FE5579EF644D4EB00861B12D7F2FA8CA",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "frontend-base-video",
+      "sha256": "30833ADA1D23E618E77F0E0FD7796D8C0F76F7BFD4C40C4D15C99B04AFED9E4E",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "registry",
+      "sha256": "D10598F43D8C4E846BF914AEEF7447556F496A3456B6A20466FD55B2650E34F4",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "input-terminal",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "console-exit-request",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "natural-exit",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "natural-loss",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "command-start-control",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "wow-start-control",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "natural-wow",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "natural-wow-loss",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "natural-console-ready",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 73,
+      "expected": 73
+    },
+    {
+      "name": "natural-console",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "lifecycle-console",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 73,
+      "expected": 73
+    },
+    {
+      "name": "lifecycle-wow",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 74,
+      "expected": 74
+    },
+    {
+      "name": "lifecycle-loss",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 74,
+      "expected": 74
+    },
+    {
+      "name": "lifecycle-pending",
+      "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF",
+      "exit": 73,
+      "expected": 73
+    },
+    {
+      "name": "ntvdm-command-capture",
+      "sha256": "D2E992D166CF17A897EA27815D53BA6A587DEB81FB4AF6D141F7B4C6C6E74126",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "ntvdm-command-launch",
+      "sha256": "44CC2AF0363E6BF76084A1C53C5A954A82839AE42258C2118878744A2DD8D420",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "frontend-window-library",
+      "sha256": "338EFA856020CCB9D0F519D6D98E2545171A3B57708262B1DFF4B5B7A5FFFA72",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "frontend-window-keyboard",
+      "sha256": "EF7A300DD3F4F5D5BBCAEBB8E8D0B69154233A2D5C3266A316A8A274540E5FF1",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "vdm-protocol",
+      "sha256": "42FB0AF339703CACA85FDDF57E665F33E3AED03D6DA2AD0095C7CED9655C3480",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "presentation",
+      "sha256": "5AA53A3E210BFDB8894E60C9DADF7FE5739231CBA9DFC26583CB574B09A7C898",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "input-return",
+      "sha256": "5AA53A3E210BFDB8894E60C9DADF7FE5739231CBA9DFC26583CB574B09A7C898",
+      "exit": 0,
+      "expected": 0
+    },
+    {
+      "name": "lifetime",
+      "sha256": "F766AED70ADA3031A16B63A1A611F0E8924101417427615756FEAD1D9100575E",
+      "exit": 0,
+      "expected": 0
+    }
+  ],
+  "scope": "Native component and private-desktop fixture processes. Includes actual protocol linker owners and imported file hashes. No product release or complete Full run."
+}

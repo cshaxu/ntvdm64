@@ -91,7 +91,7 @@ controller. The existing indexed worker wire becomes RGB at that boundary;
 wire text limits remain160x96/font32, independently of dynamic library capacity.
 Text underline and both cursor spans retain their wire semantics, with Window
 as the sole blink-phase owner. A failed decode is never committed.
-`test/ntcon-exe/verify-frontend-window-library.ps1` checks pinned
+`node test/integration/verify-component-fixtures.mjs --suite window-library --output-root build/window-library` checks pinned
 bytes and builds the real Win32 leaf with a non-interactive contract fixture.
 Library-only assertions do not substitute for the production channel, Window
 and CAF regression gates. CURRENT and the S8 evidence ledger record those
