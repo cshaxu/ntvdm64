@@ -85,7 +85,7 @@ endif()
 add_executable(wow_capture_native_control EXCLUDE_FROM_ALL
   "${CMAKE_SOURCE_DIR}/test/observation/wow_message_capture_control.c")
 target_compile_options(wow_capture_native_control PRIVATE /O2 /W4 /WX)
-target_link_libraries(wow_capture_native_control PRIVATE user32)
+target_link_libraries(wow_capture_native_control PRIVATE user32 version)
 set_target_properties(wow_capture_native_control PROPERTIES
   OUTPUT_NAME MSGCAPTURE RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/message-probes")
 add_executable(wow_pending_native_control EXCLUDE_FROM_ALL

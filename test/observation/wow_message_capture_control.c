@@ -183,9 +183,37 @@ static DWORD WINAPI send_cases(PVOID ignored)
     return errors ? 1 : 0;
 }
 
+static int print_user_version(void)
+{
+    WCHAR path[MAX_PATH];
+    DWORD length, ignored = 0;
+    UINT size = 0;
+    void *buffer;
+    VS_FIXEDFILEINFO *version = NULL;
+    int result = 1;
+
+    length = GetModuleFileNameW(GetModuleHandleW(L"user32.dll"), path, ARRAYSIZE(path));
+    if (!length || length >= ARRAYSIZE(path)) return 1;
+    length = GetFileVersionInfoSizeW(path, &ignored);
+    if (!length) return 1;
+    buffer = HeapAlloc(GetProcessHeap(), 0, length);
+    if (!buffer) return 1;
+    if (GetFileVersionInfoW(path, 0, length, buffer) &&
+        VerQueryValueW(buffer, L"\\", (void **)&version, &size) &&
+        size >= sizeof(*version) && version->dwSignature == 0xfeef04bd) {
+        printf("%u.%u.%u.%u\n", (unsigned)HIWORD(version->dwFileVersionMS),
+            (unsigned)LOWORD(version->dwFileVersionMS), (unsigned)HIWORD(version->dwFileVersionLS),
+            (unsigned)LOWORD(version->dwFileVersionLS));
+        result = 0;
+    }
+    HeapFree(GetProcessHeap(), 0, buffer);
+    return result;
+}
+
 int main(int argc,char **argv)
 {
     WNDCLASSA cls={0};MSG msg;HANDLE sender;BOOL got;DWORD code=1;
+    if (argc == 2 && !strcmp(argv[1], "--user-version")) return print_user_version();
     if(argc>2 || (argc==2 && strcmp(argv[1],"--extended")))return 2;
     extended=argc==2;
     cls.hInstance=GetModuleHandleA(NULL);cls.lpfnWndProc=receive;

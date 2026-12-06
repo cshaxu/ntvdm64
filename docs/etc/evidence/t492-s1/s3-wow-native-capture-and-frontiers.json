@@ -1,0 +1,50 @@
+{
+  "capture": {
+    "nativeObservationComplete": true,
+    "host": {
+      "os": "10.0.26300",
+      "user32": {
+        "x86": {
+          "version": "6.2.26100.10068",
+          "file": "C:\\WINDOWS\\SysWOW64\\user32.dll",
+          "sha256": "242BDD94985CC875292CF20FE55BC84C7B41F83D20720C66810D6D99A7BBADB3"
+        },
+        "x64": {
+          "version": "6.2.26100.10068",
+          "file": "C:\\WINDOWS\\System32\\user32.dll",
+          "sha256": "6F756DBAE7C699A8B909BE2C27DA94B427CC7927272B8187C90076E65B941F3B"
+        }
+      }
+    },
+    "retainedDefaultCases": 8,
+    "extendedCases": 20,
+    "runtimeAcceptance": false,
+    "allExtendedOutputsHavePrivateStorage": true,
+    "unprovedDirectOutput": [],
+    "limit": "This observation describes the recorded native USER builds."
+  },
+  "frontiers": [
+    {
+      "name": "winmine",
+      "signature": "visible=1 class=004D0069006E00650073007700650065007000650072 text=004D0069006E00650073007700650065007000650072",
+      "alive": true,
+      "observerResult": "timeout",
+      "observerCode": "0x53504354"
+    },
+    {
+      "name": "sol",
+      "signature": "visible=1 class=0053006F006C006900740061006900720065 text=0053006F006C006900740061006900720065",
+      "alive": true,
+      "observerResult": "timeout",
+      "observerCode": "0x53504354"
+    },
+    {
+      "name": "write",
+      "signature": "visible=1 class=004D005300570052004900540045005F004D0045004E0055 text=005700720069007400650020002D002000280055006E007400690074006C006500640029",
+      "alive": true,
+      "observerResult": "timeout",
+      "observerCode": "0x53504354"
+    }
+  ],
+  "scope": "Native USER observations and current Full runner window signatures. The historical flat package and its failure expectations are retired. Full comparative verification remains a separate gate."
+}
