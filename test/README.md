@@ -44,8 +44,13 @@ A few examples of the distinction:
 `integration/verify-wow-guest-api.mjs` shares assembly, runtime staging,
 observer lifetime and cleanup across the palette, kerning, embedding and
 controls cases. Each case checks its own guest receipt.
-`observation/isolated_package_cleanup.ps1` remains the single package-scope
-helper shared by runners; do not duplicate its path/identity/process checks.
+`observation/runtime-package.mjs` provides package staging and cleanup for
+Node runners. Remaining PowerShell runners use `observation/isolated_package_cleanup.ps1`.
+Reuse the helper for the runner language. The S44 witness runs through
+`integration/verify-s44-vdd-shadow.mjs` with `--package-root`, `--observer`,
+`--vdd` and `--log-root`. Select `--case startup|memory|terminate|multiline`
+or `--worker-loss` for worker replacement. Run the read-only package identity
+check with `observation/verify-cleanup-identity.mjs --output-root <fresh-build-path>`.
 Dependencies point from a case to helpers and selected providers. Shared setup
 must not import individual cases or silently decide their expected result.
 

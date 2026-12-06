@@ -2320,6 +2320,21 @@ static int observe_environment(const char *flags_text, const char *path)
     return missing ? 42 : 0;
 }
 
+static BOOL owned_test_stage(const WCHAR *directory)
+{
+    WCHAR marker[MAX_PATH];
+    DWORD attributes;
+    if (wcslen(directory) != 11 || _wcsnicmp(directory, L"O:\\tmp\\n", 8) ||
+            wcsspn(directory + 8, L"0123456789abcdefABCDEF") != 3) return FALSE;
+    attributes = GetFileAttributesW(directory);
+    if (attributes == INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY) ||
+            (attributes & FILE_ATTRIBUTE_REPARSE_POINT) ||
+            swprintf_s(marker, ARRAYSIZE(marker), L"%ls\\.ntvdm64-test-stage.json", directory) < 0) return FALSE;
+    attributes = GetFileAttributesW(marker);
+    return attributes != INVALID_FILE_ATTRIBUTES &&
+        !(attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT));
+}
+
 /* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
 static int observe_package_processes(const char *root, BOOL retire)
 {
@@ -2337,21 +2352,9 @@ static int observe_package_processes(const char *root, BOOL retire)
         }
         root_length = wcslen(directory);
     }
-    if (retire) {
-        WCHAR marker[MAX_PATH];
-        DWORD attributes;
-        if (root_length != 11 || _wcsnicmp(directory, L"O:\\tmp\\n", 8) ||
-                wcsspn(directory + 8, L"0123456789abcdefABCDEF") != 3 ||
-                swprintf_s(marker, ARRAYSIZE(marker), L"%ls\\.ntvdm64-test-stage.json", directory) < 0) {
-            CloseHandle(list);
-            return 1;
-        }
-        attributes = GetFileAttributesW(marker);
-        if (attributes == INVALID_FILE_ATTRIBUTES ||
-                (attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) {
-            CloseHandle(list);
-            return 1;
-        }
+    if (retire && (!root || !owned_test_stage(directory))) {
+        CloseHandle(list);
+        return 1;
     }
     ZeroMemory(&entry, sizeof(entry));
     entry.dwSize = sizeof(entry);
@@ -2414,6 +2417,36 @@ static HANDLE open_session_process(DWORD pid, const WCHAR *expected)
     return process;
 }
 
+static int stop_exact_package_process(const char *root, const char *role, const char *pid_text, const char *creation)
+{
+    WCHAR directory[MAX_PATH], image[MAX_PATH];
+    FILETIME created, exited, kernel, user;
+    char actual[17];
+    DWORD pid;
+    HANDLE process;
+    int result = 1;
+    const WCHAR *name;
+    if (!strcmp(role, "worker")) name = L"ntvdm.exe";
+    else if (!strcmp(role, "broker")) name = L"ntsrv.exe";
+    else return 64;
+    if (!pid_text[0] || strspn(pid_text, "0123456789") != strlen(pid_text) ||
+            !(pid = strtoul(pid_text, NULL, 10)) || pid == ULONG_MAX ||
+            strlen(creation) != 16 || strspn(creation, "0123456789abcdefABCDEF") != 16 ||
+            !MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory)) ||
+            !owned_test_stage(directory) ||
+            swprintf_s(image, ARRAYSIZE(image), L"%ls\\system32\\%ls", directory, name) < 0) return 64;
+    process = open_session_process(pid, image);
+    if (!process) return 65;
+    if (GetProcessTimes(process, &created, &exited, &kernel, &user) &&
+            sprintf_s(actual, sizeof(actual), "%08lx%08lx", created.dwHighDateTime, created.dwLowDateTime) == 16) {
+        if (_stricmp(actual, creation)) result = 65;
+        else if (TerminateProcess(process, ERROR_CANCELLED) && WaitForSingleObject(process, 5000) == WAIT_OBJECT_0)
+            result = 0;
+    }
+    CloseHandle(process);
+    return result;
+}
+
 static BOOL session_flag(const char *file)
 {
     DWORD attributes = GetFileAttributesA(file);
@@ -2456,11 +2489,7 @@ static int hold_test_session(const char *root, DWORD worker_pid, DWORD target_pi
     int result = 1;
     if (!worker_pid || !target_pid ||
         !MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory)) ||
-        wcslen(directory) != 11 || _wcsnicmp(directory, L"O:\\tmp\\n", 8) ||
-        wcsspn(directory + 8, L"0123456789abcdefABCDEF") != 3 ||
-        swprintf_s(image, ARRAYSIZE(image), L"%ls\\.ntvdm64-test-stage.json", directory) < 0) return 64;
-    attributes = GetFileAttributesW(image);
-    if (attributes == INVALID_FILE_ATTRIBUTES || (attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) return 64;
+        !owned_test_stage(directory)) return 64;
     if (snprintf(ready, sizeof(ready), "%s.ready", report) >= sizeof(ready) ||
         snprintf(inject, sizeof(inject), "%s.inject", report) >= sizeof(inject) ||
         snprintf(injected, sizeof(injected), "%s.injected", report) >= sizeof(injected) ||
@@ -2742,6 +2771,8 @@ int main(int argc, char **argv)
 
     if (argc == 2 && strcmp(argv[1], "--package-brokers") == 0)
         return observe_package_processes(NULL, FALSE);
+    if (argc == 6 && strcmp(argv[1], "--stop-exact-package-process") == 0)
+        return stop_exact_package_process(argv[2], argv[3], argv[4], argv[5]);
     if (argc == 4 && strcmp(argv[1], "--wait-exact-process-exit") == 0)
         return wait_exact_process_exit(argv[2], argv[3]);
     if (argc == 3 && strcmp(argv[1], "--control-test-input-event") == 0)

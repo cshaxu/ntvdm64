@@ -1,0 +1,48 @@
+{
+  "task": "T492 S3",
+  "baseline": "750905a7f",
+  "scope": "test only",
+  "handled": 412,
+  "remaining": 25,
+  "nativeBuild": "tools/build-fixtures.cmd x64 observation-tools",
+  "cases": {
+    "startup": {
+      "packageId": "C260ECD4-E989-4C49-9B0F-4DBC1DC07F39",
+      "passed": true,
+      "launcherExit": 0
+    },
+    "memory": {
+      "packageId": "15899CF1-F35C-41F8-84BB-48069CCF0775",
+      "passed": true,
+      "launcherExit": 0
+    },
+    "terminate": {
+      "packageId": "65C108B1-AE8A-4E41-8367-9137034AB803",
+      "passed": true,
+      "launcherExit": 0
+    },
+    "multiline": {
+      "packageId": "4B67943E-CEFA-43B6-B772-08A1DECF560F",
+      "passed": true,
+      "launcherExit": 0
+    },
+    "loss": {
+      "packageId": "DC39D269-2385-4C1E-8852-05DD4C15CA88",
+      "passed": true,
+      "launcherExitAfterLoss": 1067,
+      "postLossCommandExit": 1,
+      "broker": 26744,
+      "lostWorker": 19776,
+      "replacementWorker": 20240,
+      "rejectedStaleCreation": true,
+      "rejectedWrongImage": true
+    }
+  },
+  "reader": {
+    "missingImageRejected": true,
+    "unstampedImageRejected": true,
+    "correctIdentityBytes": true,
+    "readOnly": true
+  },
+  "fullRun": false
+}
