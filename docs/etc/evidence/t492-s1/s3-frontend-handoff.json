@@ -1,0 +1,88 @@
+{
+  "remaining": 165,
+  "entries": [
+    "test/integration/verify-native-guest-output.mjs",
+    "test/integration/verify-console-source-handoff.mjs"
+  ],
+  "removed": [
+    "test/integration/verify-native-guest-output.ps1",
+    "test/integration/verify-console-source-handoff.ps1"
+  ],
+  "output": [
+    {
+      "trace": false,
+      "passed": true,
+      "nativeExit": 37,
+      "dosExit": 0,
+      "duringDos": true,
+      "markers": [
+        "NATIVE-BASE",
+        "DOS-INTERVAL",
+        "DOS-RESUMED",
+        "NATIVE-AFTER-DOS",
+        "PASSREAL-GUEST-CONCURRENTresult=0"
+      ]
+    },
+    {
+      "trace": true,
+      "passed": true,
+      "nativeExit": 37,
+      "dosExit": 0,
+      "duringDos": true,
+      "markers": [
+        "NATIVE-BASE",
+        "DOS-INTERVAL",
+        "DOS-RESUMED",
+        "NATIVE-AFTER-DOS",
+        "PASSREAL-GUEST-CONCURRENTresult=0"
+      ]
+    }
+  ],
+  "source": [
+    {
+      "observerSha256": "64028BFB532B1A74AB11E76D3C67F40C956E0C08ED83AACA6AE831492D7034A8",
+      "close": false,
+      "cases": [
+        {
+          "name": "COMMAND.COM",
+          "pid": 12948,
+          "exit": 0,
+          "started": "2026-12-06T14:29:29.764Z",
+          "finished": "2026-12-06T14:29:38.211Z",
+          "marker": true
+        },
+        {
+          "name": "cmd.exe",
+          "pid": 36572,
+          "exit": 0,
+          "started": "2026-12-06T14:29:38.212Z",
+          "finished": "2026-12-06T14:29:46.017Z",
+          "marker": true
+        }
+      ]
+    },
+    {
+      "observerSha256": "64028BFB532B1A74AB11E76D3C67F40C956E0C08ED83AACA6AE831492D7034A8",
+      "close": true,
+      "cases": [
+        {
+          "name": "COMMAND.COM",
+          "pid": 24132,
+          "exit": 0,
+          "started": "2026-12-06T14:30:50.916Z",
+          "finished": "2026-12-06T14:30:59.108Z",
+          "marker": true
+        },
+        {
+          "name": "cmd.exe",
+          "pid": 13908,
+          "exit": 0,
+          "started": "2026-12-06T14:30:59.109Z",
+          "finished": "2026-12-06T14:31:06.897Z",
+          "marker": true
+        }
+      ]
+    }
+  ],
+  "assertion": "Check native output in the actual console sample before releasing the DOS child; check DOS and final native markers in the completed capture."
+}
