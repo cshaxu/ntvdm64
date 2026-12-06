@@ -1,0 +1,50 @@
+{
+  "remaining": 157,
+  "entry": "test/integration/verify-video-frame-delivery.mjs",
+  "removed": [
+    "test/integration/verify-video-frame-delivery.ps1"
+  ],
+  "tests": [
+    {
+      "sourcePackageId": "AB23E79A-BD02-455F-9E55-CA70E2A8EC43",
+      "instrumentedReceiver": false,
+      "guestExit": 0,
+      "inputs": [
+        {
+          "file": "console-startup-observer.exe",
+          "sha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99"
+        },
+        {
+          "file": "VFRAME.COM",
+          "sha256": "D2E512FCFC0891584003F4364DF96057390D104623E07491BBEE5F6D8A1858D0"
+        }
+      ],
+      "guestMarker": "GRAPHICS_FRAME_RETURN_OK"
+    },
+    {
+      "sourcePackageId": "AB23E79A-BD02-455F-9E55-CA70E2A8EC43",
+      "instrumentedReceiver": true,
+      "guestExit": 0,
+      "inputs": [
+        {
+          "file": "console-startup-observer.exe",
+          "sha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99"
+        },
+        {
+          "file": "VFRAME.COM",
+          "sha256": "D2E512FCFC0891584003F4364DF96057390D104623E07491BBEE5F6D8A1858D0"
+        },
+        {
+          "file": "frontend-video-observer.exe",
+          "sha256": "A9C5FC1A06872FA45685510B4417FD66B0840C444B6ABDBEE14A39956818C362"
+        }
+      ],
+      "guestMarker": "GRAPHICS_FRAME_RETURN_OK",
+      "receiverEvidence": [
+        "RECEIVER pid=14896",
+        "FRAME serial=1 width=640 height=400 depth=8 a=128000 b=128000 other=0 paletteA=202020 paletteB=fc7c00 pid=14896",
+        "TEXT serial=2 result=0"
+      ]
+    }
+  ]
+}
