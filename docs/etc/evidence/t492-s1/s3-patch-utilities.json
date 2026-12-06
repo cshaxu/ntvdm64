@@ -1,0 +1,264 @@
+{
+  "removed": [
+    "test/integration/pif_hash_tool_test.ps1",
+    "test/integration/pif_root_update_test.ps1",
+    "test/integration/szdd_roundtrip_test.ps1"
+  ],
+  "replacement": "test/integration/verify-patch-utilities.mjs",
+  "remaining": 336,
+  "cases": [
+    {
+      "name": "pif-create",
+      "exit": 0
+    },
+    {
+      "name": "pif-show",
+      "exit": 0
+    },
+    {
+      "name": "pif-close-create",
+      "exit": 0
+    },
+    {
+      "name": "pif-close-show",
+      "exit": 0
+    },
+    {
+      "name": "pif-update",
+      "exit": 0
+    },
+    {
+      "name": "pif-updated-show",
+      "exit": 0
+    },
+    {
+      "name": "pif-invalid",
+      "exit": 1
+    },
+    {
+      "name": "pif-tampered",
+      "exit": 1
+    },
+    {
+      "name": "pif-legacy-show",
+      "exit": 0
+    },
+    {
+      "name": "pif-legacy-update",
+      "exit": 0
+    },
+    {
+      "name": "hash",
+      "exit": 0
+    },
+    {
+      "name": "hash-missing",
+      "exit": 1
+    },
+    {
+      "name": "pif-memory-plain-0",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-create-0",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-update-0",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-show-0",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-plain-1",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-create-1",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-update-1",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-show-1",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-plain-2",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-create-2",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-update-2",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-show-2",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-plain-3",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-create-3",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-update-3",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-show-3",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-plain-4",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-create-4",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-update-4",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-show-4",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-invalid-0",
+      "exit": 1
+    },
+    {
+      "name": "pif-memory-invalid-1",
+      "exit": 1
+    },
+    {
+      "name": "pif-memory-invalid-2",
+      "exit": 1
+    },
+    {
+      "name": "pif-memory-invalid-3",
+      "exit": 1
+    },
+    {
+      "name": "pif-legacy-memory",
+      "exit": 0
+    },
+    {
+      "name": "pif-create-root",
+      "exit": 0
+    },
+    {
+      "name": "pif-update-root",
+      "exit": 0
+    },
+    {
+      "name": "pif-show-root",
+      "exit": 0
+    },
+    {
+      "name": "pif-show-bad-option",
+      "exit": 64
+    },
+    {
+      "name": "pif-update-bad-option-0",
+      "exit": 1
+    },
+    {
+      "name": "pif-update-bad-option-1",
+      "exit": 1
+    },
+    {
+      "name": "pif-update-bad-option-2",
+      "exit": 1
+    },
+    {
+      "name": "szdd-0",
+      "exit": 0
+    },
+    {
+      "name": "expand-0",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-0",
+      "exit": 1
+    },
+    {
+      "name": "szdd-1",
+      "exit": 0
+    },
+    {
+      "name": "expand-1",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-1",
+      "exit": 1
+    },
+    {
+      "name": "szdd-7",
+      "exit": 0
+    },
+    {
+      "name": "expand-7",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-7",
+      "exit": 1
+    },
+    {
+      "name": "szdd-8",
+      "exit": 0
+    },
+    {
+      "name": "expand-8",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-8",
+      "exit": 1
+    },
+    {
+      "name": "szdd-9",
+      "exit": 0
+    },
+    {
+      "name": "expand-9",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-9",
+      "exit": 1
+    },
+    {
+      "name": "szdd-1025",
+      "exit": 0
+    },
+    {
+      "name": "expand-1025",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-1025",
+      "exit": 1
+    },
+    {
+      "name": "szdd-missing",
+      "exit": 1
+    }
+  ],
+  "scope": "Released native patch utilities, exact bytes, rejection without writes and release-manifest hashes."
+}

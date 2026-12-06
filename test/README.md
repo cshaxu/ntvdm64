@@ -141,3 +141,5 @@ Select a target by suite name or use `--suite redirector-family` for the lifecyc
 
 Use `node test/observation/build-win95-probe.mjs --kind all --output-root build/win95-probes`
 to build and check Win95 diagnostic images. Select loader, menu, dos_restart or bootlogo for one probe.
+
+Use `node test/integration/verify-patch-utilities.mjs --suite all --build-root build/patch-utilities` to check PIF, HASH and SZDD. The individual suites are `pif-hash`, `pif-root` and `szdd`.
