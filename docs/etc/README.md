@@ -3300,3 +3300,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T491 main integration](evidence/t491-s1/main-integration.md).
 
 - [Unified mapped host path repair](evidence/drive-host-path/review.md).
+
+- [T491 main scalar resumption](evidence/t491-s1/main-scalar-resume.md).

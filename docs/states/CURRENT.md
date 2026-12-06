@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T491 S1**. P1 integration delivered; performance work resumes from the retained breakpoint. Main-worktree takeover of the complete T491 branch.
+**Active: M0 T491 S1**. P1 integration51fabe030 delivered. P2 resumes A-03; tests and diagnostic measurement complete. Main-worktree takeover of the complete T491 branch.
 
 [EMS restoration](../etc/evidence/t491-s1/canonical-ems-production.json) committed. [Adapter LTO](../etc/evidence/t491-s1/adapter-lto-guest.json): 20 samples / 100 endpoints; Full35 passes. [Round handoff](../etc/evidence/t491-s1/round-handoff.md) requested; no new experiments. Side stage committed at19f5c13cb; flags admitted. Main integration on19bddc801 is built and dual-published; combined Full36 acceptance is complete with version-scoped reuse.
 
@@ -24,7 +24,7 @@ Historical [EMS reuse observation](../etc/evidence/t491-s1/ems-reuse-observation
 | --- | --- |
 | Parallel Task Reservation | Owner directs complete main-tree integration and breakpoint takeover; retain all main S20/S21 work. |
 | Candidate Proposal | [Win3.1 performance](../proposals/proposal-win31-interactive-performance-root-cause-001.md) |
-| Identifier Mode | M0 T491 S1; Ordinary Mode. P1 integrated and verified; continuing original-first performance work. |
+| Identifier Mode | M0 T491 S1; Ordinary Mode. P1 integrated and verified; P2 test-interface repair and A-03 diagnostic checkpoint. |
 | Admission And Approval | Owner admits the queued Win3.1 interactive performance package as T491 on 2026-12-04, based on latest main, and directs independent execution. |
 | Objective | Re-audit all 16 checklist items and committed repairs against original semantics, algorithms, structures and interfaces; simplify state/lifetimes, minimize host boundaries, then remove algorithmic waste and complete cumulative acceptance. |
 | Non-goals | No speculative lifecycle framework, guest patching or unapproved mirror increments. Publish coherent hosts to assets/release and O:/WINNT/SYSTEM32 after build; no addon/tool deployment there. |
@@ -50,6 +50,8 @@ Final package D5D36B27-D90B-45A2-9ED4-59657AE6EC8B is built and dual-published;
 WINPATH registered-root discovery and shared test-copy preparation replace
 incorrect host-directory assumptions; no original guest is changed.
 [Integration evidence](../etc/evidence/t491-s1/main-integration.md).
+
+[Current scalar checkpoint](../etc/evidence/t491-s1/main-scalar-resume.md): four adapter contracts and2640 reads/88 writes pass after aligning the fixture with canonical EMS allocate/free. Five pairs across three address scopes confirm mixed costs; no production candidate or mirror change. Current guest A/B remains open.
 
 Continue the existing16-item plan and handoff. A-03 W1/W2 and A-04 remain
 diagnostic-only; heartbeat H1-H4 rejected, spool withdrawn. Recover original

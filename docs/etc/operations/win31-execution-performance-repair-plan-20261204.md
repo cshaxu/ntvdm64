@@ -15,6 +15,8 @@ spool changes remain excluded. Resume only a bounded, evidence-backed next
 step after integration. Reduce mirror difference and needless adaptation,
 recover original interfaces/algorithms/semantics; report performance separately.
 
+Main P2 resumes A-03 with current source projections and correct canonical EMS fixture callbacks. [Current evidence](../evidence/t491-s1/main-scalar-resume.md) records bounded contracts and three-scope timing; whole-guest comparison and production admission remain open.
+
 ## Owner-directed objective reset: original-first restoration
 
 本段按用户最新指令重设整个 T491 的执行目标，优先于本文此前的准入判断。目标不是逐个实现旧候选，而是重新审视全部16项问题及已提交修复，尽可能恢复所选原版的语义、算法、数据结构、接口与设计思路，以最小、职责清楚且高效的现代宿主接法完成必要适配，并删除冗余逻辑、无意义状态转换与重复计算。保留完整任务范围，不以报告或单项测试替代交付。

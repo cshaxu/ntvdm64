@@ -1,0 +1,1936 @@
+{
+  "task": "T491 S1 P2",
+  "base": "51fabe030",
+  "scope": "A-03 current scalar diagnostic and shared fixture repair",
+  "productionChanges": 0,
+  "mirrorDelta": {
+    "points": 0,
+    "lines": 0
+  },
+  "fixtureRepair": "Replace retired add/remove callbacks with current allocate/free callback shapes; reserved fixed test range, no guest allocator implementation",
+  "contract": {
+    "candidateQueries": 2636,
+    "reads": 2640,
+    "writes": 88,
+    "assertions": 21025,
+    "cases": "Widths1/2/4, A20, page/type boundaries, native EMS, current high external remap and restoration; callbacks controlled, concurrent mutation not covered",
+    "baselineQueries": 2964
+  },
+  "nativeContracts": [
+    "two owners/native EMS aliases/release",
+    "131000 mapping queries",
+    "32 commit/decommit cycles and524288 zero bytes",
+    "allocation failure/cleanup full/repeated release/no leaks"
+  ],
+  "inputs": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "sha256": "76AC12A3EC4422C51B1A516EBC727FF6347984E662A01FBE8EBDE14351CC5E32"
+    },
+    {
+      "path": "src/compat/physical_mapping.c",
+      "sha256": "FCD5FE691F88FD2CA7B2472CA6D020804E5DF12CEF5D19CB634A97FD3B0C8B63"
+    },
+    {
+      "path": "src/compat/host_context.c",
+      "sha256": "C2B4E5292C5908A956B4BADA786424827DE12A8C435D377C75D07D7CDFA015DE"
+    },
+    {
+      "path": "test/compat/physical_mapping_fixture.h",
+      "sha256": "A7F95B49385C6052D670C10CC19437EBE970859D24035787921859D5F5C4F86A"
+    }
+  ],
+  "measurements": [
+    {
+      "scope": "current",
+      "kind": 0,
+      "baselineMedianMs": 41.0759,
+      "candidateMedianMs": 45.1069,
+      "pairedMedianPercent": 12.206218905472642,
+      "pairedPercents": [
+        4.258346484245545,
+        8.224530685876651,
+        12.206218905472642,
+        13.15227379073416,
+        23.53273580611235
+      ]
+    },
+    {
+      "scope": "current",
+      "kind": 1,
+      "baselineMedianMs": 52.8527,
+      "candidateMedianMs": 70.8144,
+      "pairedMedianPercent": 31.239123545404524,
+      "pairedPercents": [
+        21.12891110577133,
+        23.5550064015821,
+        31.239123545404524,
+        43.5734866490513,
+        46.92459319749782
+      ]
+    },
+    {
+      "scope": "current",
+      "kind": 2,
+      "baselineMedianMs": 47.2378,
+      "candidateMedianMs": 66.9294,
+      "pairedMedianPercent": 32.02674306804789,
+      "pairedPercents": [
+        22.292528441205995,
+        30.197532411982486,
+        32.02674306804789,
+        46.78079397870969,
+        48.57614138438882
+      ]
+    },
+    {
+      "scope": "current",
+      "kind": 3,
+      "baselineMedianMs": 52.6793,
+      "candidateMedianMs": 64.1124,
+      "pairedMedianPercent": 18.08820840866241,
+      "pairedPercents": [
+        8.051667368880988,
+        15.954914741693017,
+        18.08820840866241,
+        28.309032200503804,
+        38.8900622193687
+      ]
+    },
+    {
+      "scope": "current",
+      "kind": 4,
+      "baselineMedianMs": 38.2802,
+      "candidateMedianMs": 35.2161,
+      "pairedMedianPercent": -9.941170631292417,
+      "pairedPercents": [
+        -12.979101329410781,
+        -12.690746723061174,
+        -9.941170631292417,
+        -4.484180222123224,
+        4.247870063133585
+      ]
+    },
+    {
+      "scope": "current",
+      "kind": 5,
+      "baselineMedianMs": 8.2821,
+      "candidateMedianMs": 9.2343,
+      "pairedMedianPercent": 4.885168442334331,
+      "pairedPercents": [
+        -25.864218088396207,
+        -0.0959406723626044,
+        4.885168442334331,
+        14.158244889581152,
+        25.792419909853148
+      ]
+    },
+    {
+      "scope": "high",
+      "kind": 0,
+      "baselineMedianMs": 75.4332,
+      "candidateMedianMs": 92.7979,
+      "pairedMedianPercent": 20.513466515848265,
+      "pairedPercents": [
+        -4.116372226214948,
+        18.163222559827762,
+        20.513466515848265,
+        25.84889147014815,
+        29.0105277176258
+      ]
+    },
+    {
+      "scope": "high",
+      "kind": 1,
+      "baselineMedianMs": 147.6361,
+      "candidateMedianMs": 136.9406,
+      "pairedMedianPercent": -7.244501852866614,
+      "pairedPercents": [
+        -31.803386390433353,
+        -11.790002600740547,
+        -7.244501852866614,
+        -5.307639720920577,
+        -2.8210606868626864
+      ]
+    },
+    {
+      "scope": "high",
+      "kind": 2,
+      "baselineMedianMs": 139.5961,
+      "candidateMedianMs": 175.7393,
+      "pairedMedianPercent": 16.2660704704501,
+      "pairedPercents": [
+        12.827416827812034,
+        15.714911323506243,
+        16.2660704704501,
+        25.88775071633238,
+        52.930200539845295
+      ]
+    },
+    {
+      "scope": "high",
+      "kind": 3,
+      "baselineMedianMs": 102.4264,
+      "candidateMedianMs": 114.503,
+      "pairedMedianPercent": 10.526371673557101,
+      "pairedPercents": [
+        6.9702732889177055,
+        10.486292140626707,
+        10.526371673557101,
+        21.714787498980325,
+        33.8087409964293
+      ]
+    },
+    {
+      "scope": "high",
+      "kind": 4,
+      "baselineMedianMs": 129.7582,
+      "candidateMedianMs": 84.0661,
+      "pairedMedianPercent": -35.89124741137775,
+      "pairedPercents": [
+        -39.198755839708014,
+        -36.92741716538593,
+        -35.89124741137775,
+        -34.756424897269966,
+        -31.686956210827066
+      ]
+    },
+    {
+      "scope": "high",
+      "kind": 5,
+      "baselineMedianMs": 105.1317,
+      "candidateMedianMs": 113.5691,
+      "pairedMedianPercent": 9.113331183648699,
+      "pairedPercents": [
+        -4.445836748531285,
+        7.478686482666408,
+        9.113331183648699,
+        9.251271257366378,
+        25.741183818363012
+      ]
+    },
+    {
+      "scope": "remapped",
+      "kind": 0,
+      "baselineMedianMs": 80.2435,
+      "candidateMedianMs": 87.4714,
+      "pairedMedianPercent": 6.515543315034877,
+      "pairedPercents": [
+        -10.431074912296145,
+        1.3768828231277785,
+        6.515543315034877,
+        20.10594150405638,
+        47.228650931587524
+      ]
+    },
+    {
+      "scope": "remapped",
+      "kind": 1,
+      "baselineMedianMs": 145.2487,
+      "candidateMedianMs": 115.9718,
+      "pairedMedianPercent": -17.948583702890318,
+      "pairedPercents": [
+        -29.88222015842257,
+        -22.54299005774234,
+        -17.948583702890318,
+        -16.106338938315634,
+        0.42629884522866757
+      ]
+    },
+    {
+      "scope": "remapped",
+      "kind": 2,
+      "baselineMedianMs": 153.0536,
+      "candidateMedianMs": 172.3693,
+      "pairedMedianPercent": 10.312630400130995,
+      "pairedPercents": [
+        -13.789676623158066,
+        1.54166405704399,
+        10.312630400130995,
+        12.620219321858507,
+        30.12613667772022
+      ]
+    },
+    {
+      "scope": "remapped",
+      "kind": 3,
+      "baselineMedianMs": 105.677,
+      "candidateMedianMs": 98.3822,
+      "pairedMedianPercent": -1.1340679094609452,
+      "pairedPercents": [
+        -14.45182305366598,
+        -12.92209513932816,
+        -1.1340679094609452,
+        2.2621762540571577,
+        8.590012283010973
+      ]
+    },
+    {
+      "scope": "remapped",
+      "kind": 4,
+      "baselineMedianMs": 130.8894,
+      "candidateMedianMs": 87.0016,
+      "pairedMedianPercent": -33.530446315744435,
+      "pairedPercents": [
+        -46.319848748995426,
+        -39.2445726694404,
+        -33.530446315744435,
+        -24.944397672869833,
+        -14.552249071844681
+      ]
+    },
+    {
+      "scope": "remapped",
+      "kind": 5,
+      "baselineMedianMs": 107.4984,
+      "candidateMedianMs": 122.2402,
+      "pairedMedianPercent": 13.867979476829827,
+      "pairedPercents": [
+        2.17789288026613,
+        7.348209380804138,
+        13.867979476829827,
+        15.475091749835856,
+        19.07261439732144
+      ]
+    }
+  ],
+  "raw": [
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 41.2461,
+      "checksum": "1274999872"
+    },
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 49.717,
+      "checksum": "1257485376"
+    },
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 51.5872,
+      "checksum": "2785425152"
+    },
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 52.6793,
+      "checksum": "310621248"
+    },
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 40.3349,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 7.7131,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 46.6709,
+      "checksum": "1274999872"
+    },
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 73.0465,
+      "checksum": "1257485376"
+    },
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 68.1089,
+      "checksum": "2785425152"
+    },
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 67.5923,
+      "checksum": "310621248"
+    },
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 35.2161,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 7.7057,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 45.1069,
+      "checksum": "1274999872"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 64.0199,
+      "checksum": "1257485376"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 57.7683,
+      "checksum": "2785425152"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 65.7625,
+      "checksum": "310621248"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 36.4756,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 9.2343,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 40.2,
+      "checksum": "1274999872"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 52.8527,
+      "checksum": "1257485376"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 47.2378,
+      "checksum": "2785425152"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 47.3486,
+      "checksum": "310621248"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 34.9893,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 8.8042,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 43.1529,
+      "checksum": "1274999872"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 60.3757,
+      "checksum": "1257485376"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 45.5982,
+      "checksum": "2785425152"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 54.1513,
+      "checksum": "310621248"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 38.8343,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 8.2532,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 44.9905,
+      "checksum": "1274999872"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 74.5972,
+      "checksum": "1257485376"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 66.9294,
+      "checksum": "2785425152"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 63.9463,
+      "checksum": "310621248"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 37.0929,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 10.3819,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 44.4542,
+      "checksum": "1274999872"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 70.8144,
+      "checksum": "1257485376"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 70.6181,
+      "checksum": "2785425152"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 55.3942,
+      "checksum": "310621248"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 34.4747,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 7.7913,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 41.0759,
+      "checksum": "1274999872"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 53.9583,
+      "checksum": "1257485376"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 54.2392,
+      "checksum": "2785425152"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 51.2664,
+      "checksum": "310621248"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 38.2802,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 10.5095,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 38.2242,
+      "checksum": "1274999872"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 45.1878,
+      "checksum": "1257485376"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 42.4375,
+      "checksum": "2785425152"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 55.2908,
+      "checksum": "310621248"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 36.031,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 8.2821,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 47.2194,
+      "checksum": "1274999872"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 64.8777,
+      "checksum": "1257485376"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 63.052,
+      "checksum": "2785425152"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 64.1124,
+      "checksum": "310621248"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 31.3545,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "current",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 9.4547,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 74.3823,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 177.1739,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 138.0025,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 104.1995,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 127.0755,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 104.8513,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 93.6093,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 120.8266,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 211.0475,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 126.8262,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 80.1498,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 112.6928,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 92.9984,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 136.9406,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 199.8371,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 130.5604,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 84.0661,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 136.9026,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 72.0859,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 147.6361,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 177.1175,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 97.5724,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 123.0601,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 108.8765,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 75.4332,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 142.6981,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 139.5961,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 102.4264,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 133.1889,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 105.1317,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 89.1343,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 138.6725,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 162.3029,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 109.5658,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 86.8972,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 114.7127,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 92.7979,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 138.7216,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 160.1256,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 102.8223,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 78.8946,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 113.5691,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 77.0021,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 157.2629,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 138.3794,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 93.0634,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 129.7582,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 103.9522,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 89.7465,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 140.7198,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 139.6,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 103.5979,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 131.344,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 116.5135,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 86.0522,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 133.2509,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 175.7393,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 114.503,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 84.203,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "high",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 111.3335,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 80.2435,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 137.603,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 163.6789,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 100.0569,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 127.3328,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 114.688,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 85.4718,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 138.1896,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 180.5585,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 108.6518,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 95.5704,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 136.562,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 114.4451,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 115.9718,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 172.3693,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 108.0676,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 108.7021,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 122.772,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 77.7329,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 141.3404,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 153.0536,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 105.677,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 127.2147,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 107.8196,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 81.0817,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 160.5453,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 169.3535,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 115.0021,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 130.8894,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 107.0356,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 82.1981,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 112.5708,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 146.0002,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 98.3822,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 87.0016,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 114.9008,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 90.56,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 112.5053,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 198.2067,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 95.4775,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 82.5919,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 109.8396,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 75.4001,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 145.2487,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 152.3189,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 96.5727,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 135.9416,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 107.4984,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 97.6582,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 146.6255,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 148.4889,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 110.5053,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 142.5974,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 105.8585,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 87.4714,
+      "checksum": "1275000256"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 123.0095,
+      "checksum": "1257584064"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 150.7781,
+      "checksum": "3927060352"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 96.2257,
+      "checksum": "950654400"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 76.5465,
+      "checksum": "1274991808"
+    },
+    {
+      "scope": "remapped",
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 122.2402,
+      "checksum": "1274991808"
+    }
+  ],
+  "method": "5 alternating pairs per scope,6 modes,10 million iterations each; x86 /O2 /MT source projections with current providers, no LTO; not product binary or guest timing",
+  "modes": [
+    "byte read",
+    "same-page word read",
+    "cross-page word read",
+    "mixed byte/word read",
+    "same-page word write",
+    "cross-page word write"
+  ],
+  "decision": "Do not apply W1/W2 wholesale or infer whole-guest improvement. Preserve high-word gains and byte/low/cross-page costs. Current guest comparison remains necessary for any production admission.",
+  "complexity": "O(width) time/O(1) temporary; persistent state and allocations delta0; eligible words2->1 resolver calls, crossed page2->2",
+  "attempts": [
+    "Initial archived fixture null callback after original allocator restoration; fixed shared test provider",
+    "First diagnostic lifetime command omitted required calloc/free injection defines; corrected runner, not product",
+    "Old PowerShell lacked Get-FileHash before measurement; same runner passed under pwsh"
+  ],
+  "logs": "build/t491-scalar-main"
+}
