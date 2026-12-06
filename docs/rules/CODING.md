@@ -27,6 +27,14 @@ Record its scope, necessity and measured cost, then implement and verify without
 asking again. The concrete COMMAND three-file +6/-3 patch is explicitly approved.
 This does not authorize unrelated changes or waive validation/provenance rules.
 
+## T492 owner-approved script replacement
+
+Owner2026-12-05 authorizes CMD/CMake first and JavaScript where they are unsuitable
+for necessary PS/PY replacements. This supersedes the earlier CMD-only prohibition
+for work admitted under T492, including its tool/build workflows. Reuse current
+native tools; do not introduce PS/PY wrappers, duplicate engines or a new native
+program merely to avoid JavaScript. Document the JS runtime and dependencies.
+
 ## CMD-only build scripting
 
 Owner direction on 2026-11-22 requires CMD-only project build, generation,

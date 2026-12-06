@@ -3310,3 +3310,7 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T491 remaining disposition reconciliation](evidence/t491-s1/main-remaining-review.md).
 
 - T491 closure verification: [receipt](evidence/t491-s1/closure-result.json), [raw build and gate evidence](evidence/t491-s1/closure-raw-evidence.zip).
+
+- [T492 S1 script audit and execution plan](evidence/t492-s1/plan.md).
+
+- [PowerShell removal source audit and design](evidence/t492-s1/powershell-design.md).

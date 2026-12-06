@@ -18,7 +18,6 @@ active-packet transition does not change any candidate's proposed scope.
 | 1 | Guest Windows / host bidirectional launch routing research — investigate redirecting guest double-click launches to the host and routing MS-DOS VM host-command requests back to guest Windows, with explicit execution-location choices. | [Proposal](../proposals/proposal-win31-bidirectional-launch-routing-001.md) |
 | 2 | Host-rendered Win32 applications inside guest Windows — investigate host execution/rendering with guest Win3.1 window presentation and input forwarding, without Win32s or original guest modifications. | [Proposal](../proposals/proposal-win31-host-window-presentation-001.md) |
 | 3 | Hardware-virtualized guest CPU acceleration — investigate and implement a modern hardware-virtualization execution backend for 16/32-bit guest instructions, subject to demonstrated feasibility and compatibility. | [Proposal](../proposals/proposal-hardware-virtualized-guest-cpu-001.md) |
-| 4 | Project-wide PowerShell and Python script cleanup — retire obsolete scripts, consolidate required workflows into CMD/BAT and existing native tools, and remove direct/transitive interpreter dependencies across tests, audits, governance and maintenance as well as build/publication. | [Proposal](../proposals/proposal-project-powershell-python-cleanup-001.md) |
 
 ## Historical dispositions
 
@@ -104,3 +103,6 @@ See the latest closure linked from [Current](CURRENT.md).
 
 The Win3.1 performance candidate is [owner-closed](CURRENT.md#recent-m0-closures).
 It is not requeued; the four remaining candidates keep their order.
+
+Owner2026-12-05 admits project-wide script cleanup through Current.
+The admitted scope audits all scripts, removes unnecessary ones, then converts necessary PowerShell and Python using CMD/CMake or JavaScript. It is no longer a queued duplicate.

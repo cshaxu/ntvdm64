@@ -2,18 +2,35 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T491 S1 is closed, and T491 is closed at owner
-request. No next task is admitted. See the [closure](../history/m0-t491-closure.md)
-and [verified receipt](../etc/evidence/t491-s1/closure-result.json).
+**Active: M0 T492 S1 — audit all current project scripts. Ordinary Mode.**
+Owner admits the last queue candidate on2026-12-05. Owner revised the route: S1 audits all current scripts; S2 deletes unnecessary
+scripts; S3 converts remaining necessary PowerShell; S4 converts remaining
+necessary Python. Prefer CMD/CMake; use JavaScript when they are unsuitable.
+T491 is owner-closed. The other three candidates retain their order.
 
-All16 internal entries are dispositioned:6 delivered implementation entries,
-8 unchanged/nonimplementation decisions and2 contract/acceptance entries.
-The final product remains integration package D5D36B27-D90B-45A2-9ED4-59657AE6EC8B.
-Cached full build, dual publication and36 version-scoped Full gates are verified;
-26 current publication hashes match. P2-P4 and closure change no production
-inputs. The closure therefore retains valid Full evidence without rerunning it.
-A-03/A-04 are not admitted; failed diagnostic samples remain explicit.
-No general whole-application speedup or exhaustive performance optimization is claimed.
+## Active Packet
+
+| Packet field | Admitted scope |
+| --- | --- |
+| Identifier Mode | M0 T492 S1; Ordinary Mode. |
+| Admission And Approval | Owner2026-12-05 admits script cleanup, four stages: audit all scripts, delete unnecessary scripts, convert necessary PS, convert necessary PY. |
+| Objective | Audit all current script types, callers, necessity, shared responsibilities, replacement choice and validation; produce the S2-S4 execution ledger. |
+| Non-goals | No product algorithm changes, mirror/lib-nxvm edits, guest rebuilds, blanket evidence deletion or script migration during S1. |
+| Reference Baseline | HEAD10371f9f9, T491 closed; current product and Full36 baseline retained below. |
+| Files And ABI Surface | tools, test, build graphs and current documentation; script caller/exit/cleanup contracts. No product ABI change planned. |
+| Applicable Rules | Execution, architecture, coding, document rules; protected sources remain unchanged. |
+| Verification | Tracked-file inventory, literal caller graph and dynamic-call review, source/caller review and complete disposition coverage; migration validation belongs to S3/S4. |
+| Expected Markers | Every current script accounted for with retain/delete/consolidate/convert disposition, evidence, owner and stage; no inventory-only row claimed as finished audit. |
+| Asset Needs | Existing CMD/CMake/native tools and immutable test inputs; temporary evidence below build and runtime copies below O:/tmp. |
+| Reporting Requirements | Total/audited/deleted/migrated/unresolved counts per language, callers, replacement owners, delivery status and limitations. |
+| Stop Conditions | Protected-source mutation, changed guest semantics, loss of required coverage or an unproved destructive cleanup. |
+| Exit Criteria | All current script families audited, S2-S4 decisions and validation mapped; applicable governance and delivery checks complete. No script removal required to close audit-only S1. |
+| Original Owner Request | S1 audit all current scripts; S2 delete unnecessary scripts; S3 convert necessary PS; S4 convert necessary PY; use CMD/CMake first, otherwise JavaScript. |
+| Similar-Issue Sweep | Embedded/generated interpreter commands, CI, docs, cold bootstrap, test helpers and ignored historical build artifacts. |
+
+S1 current ledger:895 scripts in repository path order; 895 provisionally dispositioned; caller and necessity evidence remains incomplete for part of the register. Of the audited rows,74 are protected original build files retained without mutation. The initial PS/PY subset is532 files (446 PS,86 PY); AST coverage is structural evidence, not completed semantic review. Deletions/migrations remain0. The authoritative per-file record is [all-scripts.json](../etc/evidence/t492-s1/all-scripts.json).
+The [inventory and execution plan](../etc/evidence/t492-s1/plan.md) owns detailed
+batches; only audit S1 is active. S2-S4 are planned successors, not simultaneously admitted. The [admitted scope](../proposals/proposal-project-powershell-python-cleanup-001.md) remains its scope reference.
 
 ## Current Technical Baseline
 
@@ -46,10 +63,11 @@ performance improvement is claimed from local microbenchmarks.
 
 ## Preservation
 
-Main build/t487/source-evidence preserves1523 raw files/80122867 bytes with
-matching hashes; build/t487/admission/a15-source.bundle preserves the fixed
-Git range. The source worktree/branch and unrelated symbol research remain.
-[Preservation receipt](../etc/evidence/t487-s1/preservation.json).
+Owner2026-12-05 required closed-task build cleanup. T487 raw test-output
+copies were removed; the fixed source range remains in the hash-verified
+[Git bundle](../etc/evidence/t487-s1/a15-source.bundle).
+The [original preservation receipt](../etc/evidence/t487-s1/preservation.json)
+is historical evidence, not a claim that those build paths still exist.
 
 ## Recent M0 Closures
 
@@ -72,4 +90,4 @@ T490 S19 reuses the original DOS time provider and guest conversion service;
 the host export and coherent LFN pair are verified together. S18's direct
 tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
-S20 was owner-closed; the approved S21 reopening is complete. T491 is owner-closed; four candidates remain queued with unchanged order.
+S20 was owner-closed; the approved S21 reopening is complete. T491 is owner-closed; T492 admits the script-cleanup candidate; three candidates remain queued.

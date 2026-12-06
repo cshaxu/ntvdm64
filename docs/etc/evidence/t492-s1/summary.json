@@ -1,0 +1,126 @@
+{
+  "noCodeLiteralCallers": 428,
+  "migrated": 0,
+  "invocationCandidateLines": 453,
+  "fullLiteralClosure": 42,
+  "trackedScripts": 532,
+  "governanceLiteralClosure": 1,
+  "ordering": "case-insensitive repository-relative path order, stable A identifiers",
+  "limitations": [
+    "Literal references are not proven runtime calls.",
+    "Dynamic construction and manual entrypoints require explicit review.",
+    "Tracked files only; ignored build artifacts, binaries and archives are separate scope, not silently deleted.",
+    "No lack-of-reference result is deletion approval."
+  ],
+  "baseline": "10371f9f9b051abd2ec8e2298f3bf45b02c24014",
+  "codeReferenceEdges": 442,
+  "groups": [
+    {
+      "lines": 2160,
+      "files": 14,
+      "group": "PowerShell, audit-and-product-gates"
+    },
+    {
+      "lines": 175,
+      "files": 1,
+      "group": "PowerShell, build-maintenance"
+    },
+    {
+      "lines": 704,
+      "files": 4,
+      "group": "PowerShell, governance"
+    },
+    {
+      "lines": 347,
+      "files": 6,
+      "group": "PowerShell, history-retirement-review"
+    },
+    {
+      "lines": 18771,
+      "files": 210,
+      "group": "PowerShell, integration"
+    },
+    {
+      "lines": 7846,
+      "files": 168,
+      "group": "PowerShell, observation-and-shared-helpers"
+    },
+    {
+      "lines": 2236,
+      "files": 43,
+      "group": "PowerShell, unit-and-build-tests"
+    },
+    {
+      "lines": 95,
+      "files": 1,
+      "group": "Python, addon-offline-generation"
+    },
+    {
+      "lines": 1199,
+      "files": 10,
+      "group": "Python, audit-and-product-gates"
+    },
+    {
+      "lines": 38,
+      "files": 1,
+      "group": "Python, history-retirement-review"
+    },
+    {
+      "lines": 1279,
+      "files": 16,
+      "group": "Python, integration"
+    },
+    {
+      "lines": 2304,
+      "files": 32,
+      "group": "Python, observation-and-shared-helpers"
+    },
+    {
+      "lines": 1941,
+      "files": 26,
+      "group": "Python, unit-and-build-tests"
+    }
+  ],
+  "functionalAudited": 0,
+  "languages": [
+    {
+      "lines": 32239,
+      "files": 446,
+      "language": "PowerShell"
+    },
+    {
+      "lines": 6856,
+      "files": 86,
+      "language": "Python"
+    }
+  ],
+  "deleted": 0,
+  "ignoredEnumeration": {
+    "complete": false,
+    "warning": "Two stale build artifact directories were absent during enumeration; these are reported counts, not an exhaustive physical-tree guarantee",
+    "python": 4387,
+    "list": "build/t492-s1/ignored-scripts.txt",
+    "powershell": 4668,
+    "historicalAfterCleanup": true
+  },
+  "route": [
+    "S1 audit all current script types",
+    "S2 delete all unnecessary scripts",
+    "S3 convert all remaining necessary PS",
+    "S4 convert all remaining necessary PY"
+  ],
+  "replacementPreference": "CMD/CMake first; JavaScript when unsuitable",
+  "allScriptTypesInventoried": false,
+  "allScripts": {
+    "ledger": "all-scripts.json",
+    "total": 895,
+    "audited": 895,
+    "pending": null,
+    "protectedAudited": 74,
+    "deleted": 0,
+    "migrated": 0,
+    "invocationCompletenessSweepComplete": false,
+    "auditStatus": "Preliminary file dispositions recorded; incomplete caller/necessity evidence is not a completed per-file audit."
+  },
+  "baselineSubsetScope": "Top-level trackedScripts/languages/groups/reference counts describe the initial PS/PY census only; allScripts owns current all-language audit progress."
+}

@@ -1,0 +1,117 @@
+# T492 script audit and execution plan
+
+## Current route
+
+Owner2026-12-05 supersedes the initial two-stage plan. S1 audits all current
+scripts; S2 deletes unnecessary scripts; S3 converts remaining necessary PS;
+S4 converts remaining necessary PY. Only S1 is active. CMD/CMake are preferred;
+JavaScript is the approved fallback when they cannot cleanly provide the behavior.
+No new native rewrite is required just to avoid JavaScript. Reuse existing tools.
+
+## Baseline and actual progress
+
+Baseline HEAD10371f9f9b051abd2ec8e2298f3bf45b02c24014. The authoritative
+[all-language ledger](all-scripts.json) contains895 scripts /57964 source lines,
+ordered by case-insensitive repository-relative path with stable S identifiers.
+Current rows with preliminary dispositions: 895. Caller and necessity evidence is incomplete for part of the inventory; a provisional disposition is not proof of completed per-file investigation. Audited rows
+include74 protected original build scripts; these are retained, not migrated.
+No production scripts have been deleted or migrated. Proposed dispositions are
+future work, not completed cleanup.
+
+The original [PS/PY census](scripts.csv) remains a532-file subset with stable A
+identifiers:446 PowerShell /32239 lines and86 Python /6856 lines. Its
+[AST records](powershell-structure.csv) and preliminary family assignments are
+structural evidence. The all-language ledger is the current per-file register; its semantic dispositions remain provisional where caller or necessity evidence is incomplete. Literal references are leads, not proof of execution;
+known manual entrypoints and discovered dynamic paths are recorded where identified; unknown callers remain unproven. Embedded, generated and CI invocations have been sampled statically; exhaustive runtime resolution is not claimed.
+Owner clarification: S1 is a rapid static audit. Batch common patterns, record each
+file disposition, and do not execute scripts, builds or migration experiments.
+Validation requirements below belong to implementation stages, not S1 execution.
+
+Static interpreter sweep: CI invokes pwsh in governance.yml. A broader
+process/dynamic-execution search identified 295 PS/PY files with relevant syntax;
+this is a review lead, not a count of interpreter dependencies or proof of
+complete dynamic-call resolution. S2 must recheck deletion candidates and S3/S4
+must replace actual callers, generated commands and CI before retiring an entry.
+
+Static disposition totals (895 tracked scripts): PS 446 = 8 S2 + 438 S3;
+PY 86 = 4 S2 + 82 S4; other 363 = 2 S2 + 34 S3 support + 327 retain.
+These are proposed dispositions, not changes already delivered. The 74 protected
+original build scripts are included in the retained total.
+
+Generated-entry sweep: current CMake configure_file inputs include the tracked
+CMD templates under tools/build/native, hook, worker, wow32 and addon, plus
+tracked DOS BAT fixtures. These source templates are in all-scripts.json; generated
+build copies are outputs, not separate source inventory entries. The sweep does
+not claim arbitrary runtime-generated commands are fully resolved.
+
+Caller-evidence limitation: 532 ledger rows have no indexed literal references;
+a manual-entry label on such a row is an available invocation form, not proof
+of actual use. Dynamic or undocumented callers cannot be excluded by a literal
+search. Reconfirm concrete callers before S2 removal and preserve uncertain
+coverage in S3/S4; do not interpret an empty reference list as proof of disuse.
+
+## Stage acceptance
+
+| Stage | Required work | Exit evidence |
+| --- | --- | --- |
+| S1 | Inventory all current scripts in path order; trace actual/manual/dynamic callers; identify obsolete/duplicate mechanisms and smallest necessary owner. | Every current file has a justified disposition, stage, replacement choice and validation contract; Unresolved caller identities explicitly recorded and rechecked before the relevant S2-S4 change. |
+| S2 | Execute evidenced deletions across script languages; update current callers/docs; preserve meaningful equivalent checks. | Deletion scope exhausted, no dangling operational callers, affected checks pass. |
+| S3 | Convert remaining necessary PS to CMD/CMake, or JavaScript when justified; consolidate shared logic first. | Zero project-owned PS execution dependency, including embedded commands and generated scripts; final replacement behavior tested. |
+| S4 | Convert remaining necessary PY using the same rule. | Zero project-owned PY execution dependency; required complete workflows work without PS/PY. |
+
+The [per-file PS assignments](powershell-plan.csv) retain implementation-family
+B1-B5 ordering as subdivisions, not S stages or delivered P commits. Retirement
+rows belong to S2; necessary PS migrations belong to S3. All rows are audited in
+S1 first. Python migration is S4, not an exception-based retention exercise.
+During S1, existing PS/PY can be used for audit controls; this is not a final
+runtime dependency waiver. Historical inert text is not an active script.
+
+## Replacement design
+
+Per-row JS choices are provisional for nontrivial parsing or orchestration;
+S3/S4 must first check whether an existing CMD/CMake or native tool already
+handles the job cleanly. Do not create JS wrappers merely to replace PS/PY,
+and preserve the user ban on JS in tools and addon packages.
+
+
+
+Use CMD for thin orchestration and existing tool invocation. Use CMake for build
+selection, dependency graphs and suitable generation/checks. Use JavaScript for
+structured data, nontrivial report validation, coordination and file processing
+when CMD/CMake would be brittle or excessively complex. Explicitly record the JS
+runtime, supported invocation and bootstrap; do not hide PS/PY behind JS or CMD.
+Existing native observer/Win32 mechanisms remain reusable; do not reimplement the
+product in JS or push test-only mechanisms into production compat/common.
+
+For each retained behavior preserve inputs/outputs, exit codes, timeout, process
+and file ownership, cleanup, negative assertions and package/media identity.
+Consolidate shared setup once. Keep Full gate meaning and explicit environment
+blocked results; missing fixtures/unexecuted gates never count as passes.
+Update current rules requiring a pwsh parent together with a proven replacement.
+No mirror/lib-nxvm or guest changes are authorized by this script route.
+
+## Delivery and cleanup
+
+Audit-only S1 updates require governance, links, complete ledger review and the
+applicable commit/push procedure; no product rebuild/publication is claimed from
+a document change. Implementation batches use relevant targeted verification;
+closures follow applicable execution rules with final workflow acceptance.
+
+[Build cleanup](build-cleanup.json) records the completed owner-directed cleanup.
+Raw initial scans and ignored-path lists under build/t492-s1 were deleted; their
+prior4668 PS/4387 PY counts describe historical outputs, not current scripts to
+migrate. The remaining build roots are stable .ninja/.ccache and the live
+.tools/openwatcom dependency. Closed-task raw output must be removed at closure.
+T487's unique source bundle is preserved in indexed evidence, not in build.
+
+## Focused caller cross-check
+
+Static search on 2026-12-05 confirmed the worker migration test imports the native-family migration helper, and the old BOP regression invokes its inventory exporter. These are paired S2 candidates, not independently removable. The private-drives README describes build-management.cmd; update that documentation if its wrapper is removed. Production FATADD CMake calls tools/build/addon/fatadd/build.cmd, a different retained file from the src/addon/fatadd wrapper. Dynamic Win31/Win95 probe-copy names are used by the desktop, audio and editor tests; preserve and rewire both in S3. An extensionless tracked-file shebang scan found no additional scripts. These static results do not prove undocumented manual callers absent.
+
+The tracked-extension inventory cross-check covered 833 PS/PY/CMD/BAT/CMake/JS/TS/shell entries and found none absent from the 895-row ledger; the remaining ledger entries include other build formats. The extensionless shebang check also found no additional entries. Eleven records previously stated an unproven exclusion from Full; they now correctly mark indirect Full membership as unconfirmed.
+
+Caller-index qualification: the ledger now separately exposes 1,398 path or unique-basename reference leads and flags 40 ambiguous raw matches rather than presenting them as proof of a caller. A path reference can still be a manifest or documentation mention, so it is not by itself evidence of execution.
+
+A static missing-path sweep found three historical source-witness fixtures (S0461-S0463) with stale standalone paths. Their current manual runner S0538 deliberately rewrites those paths, hashes and assertions before execution. They are therefore not classified as deletable solely because the frozen standalone paths are missing; S4 can consolidate the group while preserving the witness.
+
+S0678 is a stale standalone JS checker: its adapter source path no longer exists and its graph assumptions predate the current build. A live console-input fixture retains the four-byte capacity assertion, but the remaining painter/graph checks require comparison before the checker can be retired or repaired. Its original retain classification is provisional, not evidence that the checker runs.
