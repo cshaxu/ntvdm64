@@ -503,7 +503,12 @@ try {
                 if($LASTEXITCODE){throw 'interactive-relaunch frontend regression failed'}
             }
             Invoke-Gate 'session-isolation' {& "$repo/test/integration/verify-ntvwm-management.ps1" -Observer $observerPath -MonitorRpc (Join-Path $runtimeBinary 'monitor-rpc-test.exe') -PackageRoot $runtime -ProcessPackageRoot $runtime -LogPrefix isolation -LogRoot $log -TwoSessions}
-            Invoke-Gate 'retirement-wiring' {& "$repo/test/integration/verify-broker-retirement.ps1" -Observer $observerPath -PackageRoot $runtime -ProcessPackageRoot $runtime -LogPrefix retirement -LogRoot $log -FullDeadlines:$FullDeadlines}
+            Invoke-Gate 'retirement-wiring' {
+                & "$repo/tools/build-fixtures.cmd" x64 frontend-lifetime
+                if($LASTEXITCODE){throw "Frontend lifetime fixture build failed"}
+                & $Node "$repo/test/integration/verify-broker-retirement.mjs" --observer $observerPath --package-root $runtime --process-package-root $runtime --log-prefix retirement --log-root $log --full-deadlines ([int][bool]$FullDeadlines)
+                if($LASTEXITCODE){throw "Broker retirement verification failed"}
+            }
             Invoke-Gate 'keyb-tsr-exit' {
                 & $Node "$repo/test/integration/verify-original-dos-programs.mjs" --case tsr --program KB16 `
                     --observer $observerPath --package-root $sourceRuntime `

@@ -73,6 +73,102 @@ static BOOL select_test_window(HANDLE frontend)
     } while(GetTickCount64()<deadline && WaitForSingleObject(frontend,0)==WAIT_TIMEOUT);
     return FALSE;
 }
+
+static HANDLE find_retirement_target(HANDLE worker)
+{
+    WCHAR expected[MAX_PATH],image[MAX_PATH];
+    PROCESSENTRY32W entry={sizeof(entry)};
+    HANDLE snapshot,result=NULL;
+    DWORD pid=GetProcessId(worker),length=GetSystemDirectoryW(expected,ARRAYSIZE(expected));
+    if(!length || length>=ARRAYSIZE(expected) ||
+       wcscat_s(expected,ARRAYSIZE(expected),L"\\cmd.exe"))return NULL;
+    snapshot=CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS,0);
+    if(snapshot==INVALID_HANDLE_VALUE)return NULL;
+    if(Process32FirstW(snapshot,&entry))do{
+        HANDLE process;
+        if(entry.th32ParentProcessID!=pid || _wcsicmp(entry.szExeFile,L"cmd.exe"))continue;
+        process=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION|PROCESS_TERMINATE,FALSE,entry.th32ProcessID);
+        if(!process)continue;
+        length=ARRAYSIZE(image);
+        if(!QueryFullProcessImageNameW(process,0,image,&length) ||
+           _wcsicmp(image,expected) || WaitForSingleObject(process,0)!=WAIT_TIMEOUT){
+            CloseHandle(process);
+            continue;
+        }
+        if(result){CloseHandle(result);CloseHandle(process);result=NULL;break;}
+        result=process;
+    }while(Process32NextW(snapshot,&entry));
+    CloseHandle(snapshot);
+    return result;
+}
+
+static int run_broker_retirement(BOOL native,BOOL worker_fault,BOOL full)
+{
+    STARTUPINFOW startup={sizeof(startup)};
+    PROCESS_INFORMATION child={0};
+    const WCHAR *name=native?L"ntvwm.exe":L"ntvdm.exe";
+    WCHAR command[MAX_PATH*5+128],result_path[MAX_PATH],report[MAX_PATH],observer[MAX_PATH],binary[MAX_PATH];
+    DWORD code,length=GetEnvironmentVariableW(L"MVDM_LIFETIME_RESULT",result_path,ARRAYSIZE(result_path));
+    HANDLE worker=NULL,front=NULL,broker=NULL,target=NULL;
+    FILE *result;
+    const char *phase="launch";
+    ULONGLONG deadline;
+    BOOL passed=FALSE;
+    if(GetFileAttributesW(L".ntvdm64-test-stage.json")==INVALID_FILE_ATTRIBUTES ||
+       !length || length>=ARRAYSIZE(result_path) || _wfopen_s(&result,result_path,L"wx"))return 64;
+    length=GetEnvironmentVariableW(L"MVDM_RETIREMENT_OBSERVER",observer,ARRAYSIZE(observer));
+    if(!length || length>=ARRAYSIZE(observer))goto cleanup;
+    length=GetEnvironmentVariableW(L"MVDM_RETIREMENT_REPORT",report,ARRAYSIZE(report));
+    if(!length || length>=ARRAYSIZE(report))goto cleanup;
+    length=GetFullPathNameW(L"system32",ARRAYSIZE(binary),binary,NULL);
+    if(!length || length>=ARRAYSIZE(binary) ||
+       swprintf_s(command,ARRAYSIZE(command),L"\"%ls\" \"%ls\\run16.exe\" \"%ls\" \"%ls\" %ls --observation-timeout-ms 30000",
+           observer,binary,binary,report,native?L"cmd.exe /d /k":L"command")<0 ||
+       !CreateProcessW(observer,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&child))goto cleanup;
+    CloseHandle(child.hThread);
+    phase="participants";
+    deadline=GetTickCount64()+15000;
+    do{
+        if(!worker)worker=find_component(name,NULL);
+        if(!front)front=find_component(L"ntcon.exe",NULL);
+        if(!broker)broker=find_component(L"ntsrv.exe",NULL);
+        if(worker && native && !target)target=find_retirement_target(worker);
+        if(worker && front && broker && (!native || target))break;
+        Sleep(50);
+    }while(GetTickCount64()<deadline && WaitForSingleObject(child.hProcess,0)==WAIT_TIMEOUT);
+    if(!worker || !front || !broker || (native && !target))goto cleanup;
+    fprintf(result,"worker=%lu frontend=%lu broker=%lu target=%lu\n",
+        GetProcessId(worker),GetProcessId(front),GetProcessId(broker),target?GetProcessId(target):0);
+    phase="selected-loss";
+    if(!TerminateProcess(worker_fault?worker:front,91))goto cleanup;
+    phase="peer-retirement";
+    if(WaitForSingleObject(front,15000)!=WAIT_OBJECT_0 ||
+       WaitForSingleObject(worker,8000)!=WAIT_OBJECT_0)goto cleanup;
+    phase="direct-receipt";
+    if(WaitForSingleObject(child.hProcess,10000)!=WAIT_OBJECT_0 ||
+       !GetExitCodeProcess(child.hProcess,&code) || code!=0)goto cleanup;
+    fprintf(result,"observer-exit=%lu fault-exit=91\n",code);
+    phase="empty-broker";
+    if(full && WaitForSingleObject(broker,15000)!=WAIT_OBJECT_0)goto cleanup;
+    fprintf(result,"PASS broker retirement worker=%ls fault=%s broker=%s\n",
+        name,worker_fault?"worker":"frontend",full?"naturally-exited":"fixture-cleanup");
+    passed=TRUE;
+cleanup:
+    if(!passed)fprintf(result,"FAIL phase=%s error=%lu\n",phase,GetLastError());
+    if(fclose(result))passed=FALSE;
+    {
+        HANDLE owned[]={child.hProcess,target,worker,front,broker};
+        unsigned i;
+        for(i=0;i<ARRAYSIZE(owned);++i)if(owned[i]){
+            if(WaitForSingleObject(owned[i],0)==WAIT_TIMEOUT){
+                TerminateProcess(owned[i],ERROR_CANCELLED);
+                WaitForSingleObject(owned[i],5000);
+            }
+            CloseHandle(owned[i]);
+        }
+    }
+    return passed?0:1;
+}
 int main(int argc,char **argv)
 {
     STARTUPINFOW startup={sizeof(startup)};
@@ -96,6 +192,12 @@ int main(int argc,char **argv)
     const char *verdict=NULL;
     const char *phase="guest-ready";
     ULONGLONG deadline;
+    if(argc==5 && !strcmp(argv[1],"--broker-retirement")) {
+        if((strcmp(argv[2],"dos") && strcmp(argv[2],"native")) ||
+           (strcmp(argv[3],"worker") && strcmp(argv[3],"frontend")) ||
+           (strcmp(argv[4],"0") && strcmp(argv[4],"1")))return 64;
+        return run_broker_retirement(!strcmp(argv[2],"native"),!strcmp(argv[3],"worker"),!strcmp(argv[4],"1"));
+    }
     if(argc==4 && !strcmp(argv[1],"--bystander")) {
         HANDLE ready=OpenEventA(EVENT_MODIFY_STATE,FALSE,argv[2]);
         HANDLE go=OpenEventA(SYNCHRONIZE,FALSE,argv[3]);

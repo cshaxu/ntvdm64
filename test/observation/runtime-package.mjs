@@ -121,13 +121,19 @@ function verifyRuntimeStage(stage) {
     }
 }
 
+export function runtimePackageUsers(observer, root) {
+    const observed = spawnSync(observer, ['--package-users', root], {
+        encoding: 'utf8', windowsHide: true, timeout: 10000
+    });
+    if (observed.error) throw observed.error;
+    assert.equal(observed.status, 0, 'Package user observation failed');
+    return observed.stdout.trim();
+}
+
 export function removePhysicalRuntimeStage(stage, observer) {
     verifyRuntimeStage(stage);
     const { root } = stage;
-    const active = spawnSync(observer, ['--package-users', root], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
-    if (active.error) throw active.error;
-    assert.equal(active.status, 0, 'Runtime stage process observation failed');
-    assert.equal(active.stdout.trim(), '', 'Test stage still has running processes');
+    assert.equal(runtimePackageUsers(observer, root), '', 'Test stage still has running processes');
     for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
         assert(!entry.isSymbolicLink() && !['.git', '.hg', '.svn'].includes(entry.name.toLowerCase()),
             'Runtime stage contains a linked or version-control entry');
@@ -149,14 +155,7 @@ export function retirePhysicalRuntimeStage(stage, observer) {
 export async function withPhysicalRuntimeStage(packageRoot, observer, run, options) {
     const stage = stagePhysicalRuntime(packageRoot, options);
     const binary = packageBinaryRoot(stage.root);
-    function liveUsers() {
-        const observed = spawnSync(observer, ['--package-users', stage.root], {
-            encoding: 'utf8', windowsHide: true, timeout: 10000
-        });
-        if (observed.error) throw observed.error;
-        assert.equal(observed.status, 0, 'Package user observation failed');
-        return observed.stdout.trim();
-    }
+    const liveUsers = () => runtimePackageUsers(observer, stage.root);
     let owned = false;
     try {
         assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));

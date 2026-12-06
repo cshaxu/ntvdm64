@@ -1,0 +1,186 @@
+{
+  "remaining": 219,
+  "replacements": {
+    "test/integration/verify-broker-retirement.ps1": "test/integration/verify-broker-retirement.mjs",
+    "test/integration/verify-frontend-lifetime.ps1": "test/integration/verify-frontend-lifetime.mjs"
+  },
+  "full": {
+    "full": true,
+    "fixtureSha256": "43FB7348F58386A60439BFB66EBE30317D38EDB0A6338F776C20C6DCAC8DC518",
+    "rows": [
+      {
+        "kind": "dos",
+        "fault": "worker",
+        "broker": "naturally-exited",
+        "receipt": 1067,
+        "facts": [
+          "worker=13304 frontend=9936 broker=8560 target=0",
+          "observer-exit=0 fault-exit=91",
+          "PASS broker retirement worker=ntvdm.exe fault=worker broker=naturally-exited"
+        ]
+      },
+      {
+        "kind": "dos",
+        "fault": "frontend",
+        "broker": "naturally-exited",
+        "receipt": 1067,
+        "facts": [
+          "worker=35028 frontend=9412 broker=26972 target=0",
+          "observer-exit=0 fault-exit=91",
+          "PASS broker retirement worker=ntvdm.exe fault=frontend broker=naturally-exited"
+        ]
+      },
+      {
+        "kind": "native",
+        "fault": "worker",
+        "broker": "naturally-exited",
+        "receipt": 1067,
+        "facts": [
+          "worker=24804 frontend=21028 broker=5384 target=11180",
+          "observer-exit=0 fault-exit=91",
+          "PASS broker retirement worker=ntvwm.exe fault=worker broker=naturally-exited"
+        ]
+      },
+      {
+        "kind": "native",
+        "fault": "frontend",
+        "broker": "naturally-exited",
+        "receipt": 1067,
+        "facts": [
+          "worker=28924 frontend=18472 broker=21476 target=33344",
+          "observer-exit=0 fault-exit=91",
+          "PASS broker retirement worker=ntvwm.exe fault=frontend broker=naturally-exited"
+        ]
+      }
+    ]
+  },
+  "routine": {
+    "full": false,
+    "fixtureSha256": "43FB7348F58386A60439BFB66EBE30317D38EDB0A6338F776C20C6DCAC8DC518",
+    "rows": [
+      {
+        "kind": "dos",
+        "fault": "frontend",
+        "broker": "fixture-cleanup",
+        "receipt": 1067,
+        "facts": [
+          "worker=15992 frontend=2368 broker=8836 target=0",
+          "observer-exit=0 fault-exit=91",
+          "PASS broker retirement worker=ntvdm.exe fault=frontend broker=fixture-cleanup"
+        ]
+      },
+      {
+        "kind": "native",
+        "fault": "frontend",
+        "broker": "fixture-cleanup",
+        "receipt": 1067,
+        "facts": [
+          "worker=7924 frontend=23024 broker=8524 target=24972",
+          "observer-exit=0 fault-exit=91",
+          "PASS broker retirement worker=ntvwm.exe fault=frontend broker=fixture-cleanup"
+        ]
+      }
+    ]
+  },
+  "lifetime": [
+    {
+      "expanded": false,
+      "window": false,
+      "rows": [
+        {
+          "name": "normal",
+          "exit": 0,
+          "facts": [
+            "PASS nested DOS returns 7 before native launcher returns 37; frontend and worker remain resident"
+          ]
+        },
+        {
+          "name": "frontend",
+          "exit": 0,
+          "facts": [
+            "PASS independent frontend death closes associated worker without guest Console I/O; task fails 1067"
+          ]
+        },
+        {
+          "name": "launcher",
+          "exit": 0,
+          "facts": [
+            "PASS killed launcher exits 91; guest completes and frontend and worker remain resident"
+          ]
+        },
+        {
+          "name": "worker",
+          "exit": 0,
+          "facts": [
+            "PASS worker failure completes direct task with 1067 and releases frontend"
+          ]
+        }
+      ]
+    },
+    {
+      "expanded": true,
+      "window": false,
+      "rows": [
+        {
+          "name": "normal",
+          "exit": 0,
+          "facts": [
+            "PASS nested DOS returns 7 before native launcher returns 37; frontend and worker remain resident",
+            "PASS distinct unrelated character frontend and native target survive tested fault, return 53 and retire when empty"
+          ]
+        },
+        {
+          "name": "frontend",
+          "exit": 0,
+          "facts": [
+            "PASS independent frontend death closes associated worker without guest Console I/O; task fails 1067",
+            "PASS distinct unrelated character frontend and native target survive tested fault, return 53 and retire when empty"
+          ]
+        },
+        {
+          "name": "launcher",
+          "exit": 0,
+          "facts": [
+            "PASS killed launcher exits 91; guest completes and frontend and worker remain resident",
+            "PASS distinct unrelated character frontend and native target survive tested fault, return 53 and retire when empty"
+          ]
+        },
+        {
+          "name": "worker",
+          "exit": 0,
+          "facts": [
+            "PASS worker failure completes direct task with 1067 and releases frontend",
+            "PASS distinct unrelated character frontend and native target survive tested fault, return 53 and retire when empty"
+          ]
+        }
+      ]
+    },
+    {
+      "expanded": false,
+      "window": true,
+      "rows": [
+        {
+          "name": "frontend",
+          "exit": 0,
+          "facts": [
+            "PASS independent frontend death closes associated worker without guest Console I/O; task fails 1067",
+            "PASS tested frontend has actual visible Window before lifecycle transition"
+          ]
+        }
+      ]
+    }
+  ],
+  "fixtureBuild": "x64 frontend-lifetime",
+  "fullSuiteRun": false,
+  "distinctLaunchAliasExercised": false,
+  "cleanup": [
+    {
+      "Path": "build/t492-lifetime-runtime",
+      "Owner": "T492 S3 broker and frontend lifetime",
+      "Files": 422,
+      "Bytes": 11735136,
+      "InventorySha256": "B12498515513BA7E86BAB3E721EAD6D49D442557CFBB4C2B7E0D33B5509B6B18",
+      "Applied": true
+    }
+  ]
+}
