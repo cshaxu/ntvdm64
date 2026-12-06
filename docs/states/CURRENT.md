@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has replaced 207 of 437 PowerShell entrypoints. 230 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-launcher-version-modal.json) covers launcher fixtures, native resolution, PIF callers, startup modal observation and version mismatch handling.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has replaced 210 of 437 PowerShell entrypoints. 227 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-frontend-close-wow-output.json) covers frontend transport, console close, service reservations and real Win16 GDI output.
 
 ## S1 Closure Record
 

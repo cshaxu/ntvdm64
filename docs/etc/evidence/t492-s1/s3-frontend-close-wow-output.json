@@ -1,0 +1,554 @@
+{
+  "remaining": 227,
+  "replacements": {
+    "test/integration/verify-console-close-contract.ps1": "test/integration/verify-console-close-contract.mjs",
+    "test/integration/verify-frontend-transport-contracts.ps1": "test/integration/verify-frontend-transport-contracts.mjs",
+    "test/integration/verify-wow-output-contracts.ps1": "test/integration/verify-wow-output-contracts.mjs"
+  },
+  "transport": [
+    {
+      "name": "console-frontend-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-video-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-pointer-contract-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "frontend-scope-lifetime-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "frontend-request-client-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "native-console-capture-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-channel-lifetime-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-client-test-normal",
+      "expected": "00000049",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-client-test-broken",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-client-test-close-hang",
+      "expected": "c000013a",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "ntvwm-console-state",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "ntvwm-text-frame-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "ntvwm-presentation-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "frontend-text-handoff-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    }
+  ],
+  "close": [
+    {
+      "name": "callback",
+      "expected": "00000049",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "hung-callback",
+      "expected": "c000013a",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "pipe-error",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-default",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-native-worker",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-native-backend",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-frontend-root",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-native-command",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-frontend-unclaimed-stop",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-frontend-unclaimed-reconnect",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-frontend-delegated",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-management-late-worker-close",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-frontend-wait-root-loss",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-frontend-wait-request-loss",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-frontend-wait",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-frontend-wait-worker-loss",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-frontend-rundown",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-reenter-before-return",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-reenter-after-return",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-reenter-nested-return",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-reenter-pending-command",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-reenter-before-increment",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-launcher-completed-rundown",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-launcher-completed-uncollected",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-completed-worker-loss",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-completed-worker-exit",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-unfinished-worker-exit",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-management-terminate",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-launcher-exit-survival",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-launcher-disconnect-survival",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-completion-rundown-race",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-wow-start-late-query",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "service-console-identity",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    }
+  ],
+  "wow": [
+    {
+      "name": "embedding_root",
+      "exit": 0
+    },
+    {
+      "name": "fax_failure",
+      "exit": 0
+    },
+    {
+      "name": "font_output",
+      "exit": 0
+    },
+    {
+      "name": "win16-gdi-output",
+      "exit": 0,
+      "witness": "GDIOK.DAT",
+      "launcherSha256": "815D88E38CC1B251848BC7967818A3CB7C2E8BFA07A6978246FBDA8C87A82873"
+    }
+  ],
+  "inputs": {
+    "transport": [
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+        "sha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\frontend\\console-frontend-test.exe",
+        "sha256": "89BE5069318B0F5F8E7705509C6E5B7AEA772D85BF5198B829FB75D58DD52036"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\frontend\\console-video-test.exe",
+        "sha256": "363518F7AD0B9C095AB3C527D712BE35BDB4D872F7538844D4D641124742FBD0"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\frontend\\console-pointer-contract-test.exe",
+        "sha256": "A593C770072186448CDDAB916589B61ACB5BF711B61E5B5E7E31B00D08C300E9"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\frontend-scope-lifetime-test.exe",
+        "sha256": "85229C33D6435903B745222256AD6C6DBB9B2551E61A34AD788715198BABF010"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\frontend-request-client-test.exe",
+        "sha256": "30C8AC0D3FEF994A5E3A970E23EE6B24BE17B0FE22E84EBA45B35B7628625199"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\native-console-capture-test.exe",
+        "sha256": "971B1AE2698A1DA2C5C2A49E33079610FF5AB28D6E795C6335F1E24B9A2297F9"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\frontend\\console-channel-lifetime-test.exe",
+        "sha256": "EBEF1DBC264BFFDA2CEF4444121C6F814AC71B159A17A0894C86555F35B2FC05"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+        "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\ntvwm-console-state.exe",
+        "sha256": "D9515FE62E3DE0DC8AA4EECB9ED15486EEFA300D2872CD82AEF1FEDBC0068158"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\ntvwm-text-frame-test.exe",
+        "sha256": "72A620E0512A2102C3B632F51B9D5B11A0F56408954D5B3B0A576C41EC9C3F17"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\worker\\ntvwm-presentation-test.exe",
+        "sha256": "5AA53A3E210BFDB8894E60C9DADF7FE5739231CBA9DFC26583CB574B09A7C898"
+      },
+      {
+        "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\frontend\\frontend-text-handoff-test.exe",
+        "sha256": "4AF6BD9D69B833B86A94E3F420405C4A662D4E5F47B9F786D8BF36290EFCDC23"
+      }
+    ],
+    "close": [
+      {
+        "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+        "sha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99"
+      },
+      {
+        "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\console-client-test.exe",
+        "sha256": "8B8B2382A24B54E1355ED1E4744DEBCD96BF70DC018CF5FE90B2CA07326931EF"
+      },
+      {
+        "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\basesrv-service-reservation-test.exe",
+        "sha256": "3001E62AAD59AE932C0ACFF53A1631F00BFB79C005FB67E501844709134D0F01"
+      }
+    ],
+    "wow": [
+      {
+        "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\wow-output-embedding_root.exe",
+        "sha256": "73FE353784564814E448BE084B3ACAD556183F5596701E8CA8781595DF78EEE4"
+      },
+      {
+        "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\wow-output-fax_failure.exe",
+        "sha256": "B52971F7FAEE1B6667B5D0B47D0F3AA179E16B206EDE49F99AE0F39B431CDB3B"
+      },
+      {
+        "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\wow-output-font_output.exe",
+        "sha256": "85BCF72CD997BC1E7DA7DB3BAE9B50DB5F01190417B8077C8EAC0ED2232B4B5B"
+      },
+      {
+        "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-wow-output-staged\\GDIPROBE.EXE",
+        "sha256": "08D67BFD8DF23EFCC921AA41D22F5CEB441E11BC04203A8A59C002C2D0135904"
+      },
+      {
+        "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+        "sha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99"
+      }
+    ],
+    "package": [
+      {
+        "Name": "NTVDMD.DLL",
+        "RelativePath": "system32\\NTVDMD.DLL",
+        "Sha256": "92E26E0928B6791308EDB31BB6D3BC2344B89B69814A62D4B15B86C2EC015753",
+        "Machine": 332,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "1E129D0809300738F1A4B332B8C3B177195EEF726DFC36AF879B325D0B1FBB44"
+      },
+      {
+        "Name": "VJOY.DLL",
+        "RelativePath": "system32\\VJOY.DLL",
+        "Sha256": "3E7AC21021F58ED43E41D927406D61EBF3C14DE0EE8779E8E153F8CEE6C208BB",
+        "Machine": 332,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "05F6889E07F3C9E8FF9B13E4D3D91FD2E274CBB3FF62B6E9F4896EC8CB9BF06F"
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "RelativePath": "system32\\VCDEX.DLL",
+        "Sha256": "EFD6854FC318673F32E2322FD56E1DC46EDC4B616AF16FCD160778A0A1287D11",
+        "Machine": 332,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "51DA5062EA05289924934B92A4CA3D93043A3C10339C7BC4CF25F2A4F3752782"
+      },
+      {
+        "Name": "run16.exe",
+        "RelativePath": "system32\\run16.exe",
+        "Sha256": "AEE8B05C6868785260569A927B21EF0E8F067EC6C65EE780D0F4B00509A63316",
+        "Machine": 34404,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "4747B134D583F1EA39AB358AD0271272B208ED66F185996A3E3C0DA0A8D35FE5"
+      },
+      {
+        "Name": "ntsrv.exe",
+        "RelativePath": "system32\\ntsrv.exe",
+        "Sha256": "D8942F608C27AD609281CBC58F8AAD6ADCDA53974D8944A96E69643174D3EDAF",
+        "Machine": 34404,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "A2F4FAA6AFB291A9D6960F8D9F5E5CF4A32D0C3B44E264F63247066112A99973"
+      },
+      {
+        "Name": "ntcon.exe",
+        "RelativePath": "system32\\ntcon.exe",
+        "Sha256": "9C66EB6CF843EBB46E9F6C65BB75AA8B5072F493E999F91377E70E3D5FEED1C7",
+        "Machine": 34404,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "B5FA6A20EACFB86CFDD997B805FDE81C4692C7211FB04E1827AF827E4D9E39CA"
+      },
+      {
+        "Name": "ntvdm.exe",
+        "RelativePath": "system32\\ntvdm.exe",
+        "Sha256": "DEB07A7E590A8B42DCF0063B1CC5EEB29244E225596D415683D9F64A424091CA",
+        "Machine": 332,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "C299A9819D4F7F7E37E82BF14D5FC63976A94D3167914F27BB0101F1CAA8EA37"
+      },
+      {
+        "Name": "ntvwm.exe",
+        "RelativePath": "system32\\ntvwm.exe",
+        "Sha256": "C8CC72329C7DCF0025B79074A871B395CB3860A0092571E11EBEDBBA9BC506F1",
+        "Machine": 34404,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "C405A34F8425C63AE064DDD0537F56E89A8FB8133F1C6DBB9CB2B7060E64698E"
+      },
+      {
+        "Name": "ntmon.exe",
+        "RelativePath": "system32\\ntmon.exe",
+        "Sha256": "7B0FEECF5B46265E062EF48920B668420B15B5286912948B2B62C89DDC8F4F5C",
+        "Machine": 34404,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+      },
+      {
+        "Name": "WOW32.DLL",
+        "RelativePath": "system32\\WOW32.DLL",
+        "Sha256": "2A99E8699322E33A72951F0DB819B6676E412E10D99D8945AE82E1DC9CA9D60A",
+        "Machine": 332,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "8B90143EC4A795010B4948D3780373830948A6307626E89A466D996C262CBEDB"
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "RelativePath": "system32\\VDMREDIR.DLL",
+        "Sha256": "4C37498D384E00C94C153C6F9553FC2DCB7599F53B1B2C787DD97C6ADCA05A3C",
+        "Machine": 332,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "ED15F0EE09B5F280CB8B41142E247F6FAFE361F4BA5BAFDC363BA538E81C0C23"
+      },
+      {
+        "Name": "nthook32.dll",
+        "RelativePath": "system32\\nthook32.dll",
+        "Sha256": "0AF76D7D9C29570F5A178125A581DA7EA3BCAD6D7CC18E583FCD01689767583B",
+        "Machine": 332,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "32514CBB46BC6C7FB00473AE4DF3761422FC79D89E80AA1540E78E68A80A2002"
+      },
+      {
+        "Name": "nthook64.dll",
+        "RelativePath": "system32\\nthook64.dll",
+        "Sha256": "ECA1EE775BA8D291F4FC84A4D15681D8B53EC3BA4D7DDCC6DDB796CD272EE7DA",
+        "Machine": 34404,
+        "PackageId": "14E7A17E-B1CC-4A13-BC4F-3707FAE26779",
+        "InputSha256": "35D7FCB6D8F36387E08AE9B425EA073E941985614E111CB9A205A3CE5A4581EA"
+      }
+    ]
+  },
+  "cleanup": [
+    {
+      "Path": "build/t492-frontend-transport",
+      "Owner": "T492 integration entrypoint migration",
+      "Files": 77,
+      "Bytes": 28781,
+      "InventorySha256": "129A3DF64D45F32C9692E4D8164681BE448B27908D5D19F23F2108ABB7A20A1C",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-console-close",
+      "Owner": "T492 integration entrypoint migration",
+      "Files": 168,
+      "Bytes": 58194,
+      "InventorySha256": "65D9BACA71A46D98AD5A1AA1AE98A8DD2B5B5BA52DE450C11963E073BD76F82C",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-wow-output",
+      "Owner": "T492 integration entrypoint migration",
+      "Files": 11,
+      "Bytes": 20975,
+      "InventorySha256": "ACC677F01BD1528EDF32CCF3BECC0897F13347D69ECEA40AAC9644E70BA19E41",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-wow-output-staged",
+      "Owner": "T492 integration entrypoint migration",
+      "Files": 18,
+      "Bytes": 3881,
+      "InventorySha256": "A57A33F435B40D997E77AC5B1B853DF1B9F176D43811FC1DFC125BE69662FA1A",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-integration-package",
+      "Owner": "T492 integration entrypoint migration",
+      "Files": 160,
+      "Bytes": 11629025,
+      "InventorySha256": "D67376A1551C445772DB2EE967B52217F0EBFA08BC2B4CAC8B8B5ECB0DF2EAF5",
+      "Applied": true
+    }
+  ]
+}
