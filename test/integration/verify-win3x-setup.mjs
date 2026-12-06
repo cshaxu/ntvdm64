@@ -5,16 +5,75 @@ import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../obs
 
 import { assertAbsent, normalizeIni, profileFixture, profileIni } from './setup-profile-fixture.mjs';
 
-const { BuildRoot, Version, AddonRoot } = fixtureOptions(['BuildRoot'], ['Version', 'AddonRoot']);
+const { BuildRoot, Version, AddonRoot, OriginalMedia } = fixtureOptions(['BuildRoot'], ['Version', 'AddonRoot', 'OriginalMedia']);
 assert(!Version || ['30', '31'].includes(Version), 'Choose Windows 30 or 31');
 const output = path.resolve(repo, BuildRoot);
 // SETUP.PIF stores CONFIG.NT and AUTOEXEC.NT in fixed 64-byte OEM fields.
-assert(path.join(output, '31/M/PATCH/TEMP/AUTOEXEC.NT').length < 63,
+assert(OriginalMedia || path.join(output, '31/M/PATCH/TEMP/AUTOEXEC.NT').length < 63,
     'Use a short build root such as build/W3 for the PIF paths');
 const root = freshEvidence('BuildRoot', ['--build-root', output]);
 const release = fs.realpathSync(path.resolve(repo, AddonRoot ?? 'assets/release'));
 const components = ['PIF.EXE', 'INI.EXE', 'INSIGNIA.386', 'NTVDM64.386', 'KRNLEXEC.SYS', 'SFTCON.SYS'];
 const legacy = ['WINSTD.CMD', 'WIN386.CMD', 'WINSTD.PIF', 'WIN386.PIF'];
+async function verifyMediaRoundtrip(original, version) {
+    const media = fs.realpathSync(original);
+    const patch = path.join(root, 'PATCH');
+    const win30 = version === '30';
+    const mouse = win30 ? 'MOUSE.DRV' : 'MOUSE.DR_';
+    const names = win30 ? ['SETUP.EXE', 'SETUP.INF', 'KERNEL.EXE', 'DOSX.EXE', 'KRNL286.EXE', 'KRNL386.EXE', 'WIN386.EXE', mouse] :
+        ['SETUP.EXE', 'DOSX.EX_', 'KRNL286.EX_', 'KRNL386.EX_', 'WIN386.EX_', mouse];
+    const hashes = Object.fromEntries(names.map(name => {
+        const destination = path.join(root, name);
+        fs.copyFileSync(path.join(media, name), destination, fs.constants.COPYFILE_EXCL);
+        return [name, hashFile(destination)];
+    }));
+    const backups = names.filter(name => /^(KERNEL|KRNL|WIN386)/.test(name));
+    for (const name of backups) fs.writeFileSync(path.join(root, name + '.BAK'), 'unrelated-backup');
+    const keep = path.join(patch, 'KEEP.TXT');
+    if (!win30) {
+        fs.mkdirSync(patch);
+        fs.writeFileSync(keep, 'owner content');
+    }
+    const { run, results } = profileFixture(root, root);
+    const tools = path.join(repo, 'tools/win' + version + '-setup');
+    const apply = path.join(tools, 'APPLY.CMD');
+    const unapply = path.join(tools, 'UNAPPLY.CMD');
+    const input = root + '\r\n';
+    await run('apply', apply, [], input);
+    for (const name of names.filter(name => name !== mouse)) assert.equal(hashFile(path.join(root, name)), hashes[name], name);
+    for (const driver of ['KRNLEXEC.SYS', 'SFTCON.SYS']) {
+        assert.equal(hashFile(path.join(patch, driver)), hashFile(path.join(release, driver)), driver);
+    }
+    assert.equal(hashFile(path.join(root, mouse + '.BAK')), hashes[mouse], 'Original mouse backup differs');
+    const expanded = path.join(root, 'mouse-check.bin');
+    await run('expand-mouse', path.join(process.env.SystemRoot, 'System32/expand.exe'), [path.join(root, mouse), expanded]);
+    assert.equal(hashFile(expanded), hashFile(path.join(release, 'MOUSE.DRV')), 'Mouse replacement differs');
+    await run('reapply', apply, [], input, win30 ? 5 : 0);
+    if (win30) fs.writeFileSync(keep, 'owner content');
+    else assert.equal(fs.readFileSync(keep, 'utf8'), 'owner content', 'APPLY changed the preexisting owner file');
+    const nested = path.join(patch, 'TEMP', 'KEEP.TXT');
+    fs.mkdirSync(path.dirname(nested), { recursive: true });
+    fs.writeFileSync(nested, 'nested owner');
+    await run('unapply', unapply, [], input);
+    for (const name of names) assert.equal(hashFile(path.join(root, name)), hashes[name], 'Recovery changed ' + name);
+    for (const name of backups) assert.equal(fs.readFileSync(path.join(root, name + '.BAK'), 'utf8'), 'unrelated-backup');
+    assertAbsent(root, [mouse + '.BAK']);
+    assertAbsent(patch, ['SETUP.CMD', 'WIN.CMD', 'DRVCFG.CMD', 'MOUSE.DRV', ...components, 'HASH.EXE', 'WIN30-PACKAGE.ID']);
+    assert.equal(fs.readFileSync(keep, 'utf8'), 'owner content');
+    assert.equal(fs.readFileSync(nested, 'utf8'), 'nested owner');
+    await run('repeat-unapply', unapply, [], input, 2);
+    assert.equal(hashFile(path.join(root, mouse)), hashes[mouse]);
+    return { version, media, preserved: hashes, untouchedBackups: backups, steps: results };
+}
+
+if (OriginalMedia) {
+    assert(Version && !AddonRoot, 'Original media requires one version and the current release assets');
+    const roundtrip = await verifyMediaRoundtrip(OriginalMedia, Version);
+    writeJson(path.join(root, 'result.json'), roundtrip);
+    console.log('PASS Windows ' + Version + ' release media APPLY and UNAPPLY');
+    process.exit(0);
+}
+
 const versions = [];
 for (const version of Version ? [Version] : ['30', '31']) {
     const dir = path.join(root, version);

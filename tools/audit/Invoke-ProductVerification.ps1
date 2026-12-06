@@ -375,7 +375,8 @@ try {
             # Never resize an inherited user's Console.
             $env:MVDM_OBSERVER_SHORT_HISTORY='1'
             Invoke-Gate 'wow-frontiers' {
-                & "$repo/test/observation/observe-wow-frontiers.ps1" -Observer $observerPath -WindowObserver $WindowObserver -Prefix wow-restored -PackageRoot $runtime -ProcessPackageRoot $runtime -LogRoot $log -WaitTarget
+                & $Node "$repo/test/observation/observe-wow-frontiers.mjs" --observer $observerPath --window-observer $WindowObserver --prefix wow-restored --package-root $runtime --process-package-root $runtime --log-root $log --wait-target 1
+                if($LASTEXITCODE){throw 'WOW frontier observation failed'}
                 foreach($guest in @('winmine','sol','write')){
                     $current=Get-Content "$log/wow-restored-$guest-windows.txt" -Raw
                     $last=($current -split 'sample-ms=')[-1]

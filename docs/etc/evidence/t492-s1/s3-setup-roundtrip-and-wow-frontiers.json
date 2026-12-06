@@ -1,0 +1,141 @@
+{
+  "remaining": 146,
+  "media": [
+    {
+      "version": "30",
+      "media": "O:\\Assets\\mswindos\\ewin30",
+      "preserved": {
+        "SETUP.EXE": "FE998AE116B5549C93C6F25CF6BE39B62C1F1B5757A35D2860C0170CC9990C45",
+        "SETUP.INF": "22E800D40DA74925481551A86BEF498E8D4183B8052BF85A0571E68DF5F1AE42",
+        "KERNEL.EXE": "C0DA7EEFC913E7112A8BE2CF526E99B68A2025CCEBCB6408DDE6279D03316F7B",
+        "DOSX.EXE": "8357ACA17AB5B05C6189B41AFE5E11F36AABA257B0D755447E5BA3D11B758FC2",
+        "KRNL286.EXE": "7C07FEE6EC3C0BE03343B739EE26CC827F21A7B192BB077B489F0F9E6C95083B",
+        "KRNL386.EXE": "3E11B3396357D4F0F8CF64BD58E6D4ED447A1293BB72453E25774F5850A64B13",
+        "WIN386.EXE": "497A0490988310C6BBB1CF0238916AB20C4CFEF2518541A854314598077ED4A9",
+        "MOUSE.DRV": "DF643F4BB2C0F5DB18DD28B82B82E4FE8FAFFA0E6FEB19B9F0EED2D12703BB78"
+      },
+      "untouchedBackups": [
+        "KERNEL.EXE",
+        "KRNL286.EXE",
+        "KRNL386.EXE",
+        "WIN386.EXE"
+      ],
+      "steps": [
+        {
+          "name": "apply",
+          "exit": 0
+        },
+        {
+          "name": "expand-mouse",
+          "exit": 0
+        },
+        {
+          "name": "reapply",
+          "exit": 5
+        },
+        {
+          "name": "unapply",
+          "exit": 0
+        },
+        {
+          "name": "repeat-unapply",
+          "exit": 2
+        }
+      ]
+    },
+    {
+      "version": "31",
+      "media": "O:\\Assets\\mswindos\\ewin31",
+      "preserved": {
+        "SETUP.EXE": "DD5A9288A0267D0476DA5B7697963708B27611B10134410496025D6E4F1FD7CB",
+        "DOSX.EX_": "A0CBBABE19211342966D88E3C3C34DF36DD443485F574EC0D3FACC1322C3D9FB",
+        "KRNL286.EX_": "809B933455A13A1877CDACF81DBAC48EE5CE83E0AF743FAF3229FE0AEEB8F35A",
+        "KRNL386.EX_": "035E81BCB16B02BFFB044F43E61CB2F7E3C1E2392EADC42FB32CEEB5BF7D510B",
+        "WIN386.EX_": "CFBEE553B065CDC2C5FCDD3EAF3A397646E5FA61FB656E14BBE9EEE354169E39",
+        "MOUSE.DR_": "9B83A0049F193231C09B1A2EB02D5C928F8C0C10367943581055D97A960C8400"
+      },
+      "untouchedBackups": [
+        "KRNL286.EX_",
+        "KRNL386.EX_",
+        "WIN386.EX_"
+      ],
+      "steps": [
+        {
+          "name": "apply",
+          "exit": 0
+        },
+        {
+          "name": "expand-mouse",
+          "exit": 0
+        },
+        {
+          "name": "reapply",
+          "exit": 0
+        },
+        {
+          "name": "unapply",
+          "exit": 0
+        },
+        {
+          "name": "repeat-unapply",
+          "exit": 2
+        }
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "version": "30",
+      "profiles": 9,
+      "checks": 23,
+      "preservedGuestInputs": 6
+    },
+    {
+      "version": "31",
+      "profiles": 7,
+      "checks": 20,
+      "preservedGuestInputs": 6
+    }
+  ],
+  "wowFrontiers": [
+    {
+      "name": "winmine",
+      "samples": [
+        4158,
+        8059,
+        12062,
+        16065
+      ],
+      "signature": "visible=1 class=004D0069006E00650073007700650065007000650072 text=004D0069006E00650073007700650065007000650072",
+      "report": "result=timeout exit=0x53504354"
+    },
+    {
+      "name": "sol",
+      "samples": [
+        4074,
+        8057,
+        12067,
+        16071
+      ],
+      "signature": "visible=1 class=0053006F006C006900740061006900720065 text=0053006F006C006900740061006900720065",
+      "report": "result=timeout exit=0x53504354"
+    },
+    {
+      "name": "write",
+      "samples": [
+        4084,
+        8074,
+        12072,
+        16076
+      ],
+      "signature": "visible=1 class=004D005300570052004900540045005F004D0045004E0055 text=005700720069007400650020002D002000280055006E007400690074006C006500640029",
+      "report": "result=timeout exit=0x53504354"
+    }
+  ],
+  "scope": "Original Windows media through current CMD apply/unapply; launch profiles with stubbed Run16; real read-only WOW windows on the Full runtime layout. Whole Full, gameplay and interactive acceptance were not included.",
+  "removed": [
+    "test/integration/win30_setup_cmd_roundtrip_test.ps1",
+    "test/integration/win31_setup_cmd_roundtrip_test.ps1",
+    "test/observation/observe-wow-frontiers.ps1"
+  ]
+}

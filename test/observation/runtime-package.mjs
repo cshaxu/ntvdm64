@@ -141,15 +141,21 @@ export function removePhysicalRuntimeStage(stage, observer) {
     fs.rmSync(root, { recursive: true });
 }
 
-export function retirePhysicalRuntimeStage(stage, observer) {
+export function retirePhysicalRuntimeUsers(stage, observer) {
     verifyRuntimeStage(stage);
     const retirement = spawnSync(observer, ['--retire-package-users', stage.root], {
         windowsHide: true, encoding: 'utf8', timeout: 15000
     });
     if (retirement.error) throw retirement.error;
     assert.equal(retirement.status, 0, 'Owned runtime retirement failed: ' + stage.root);
-    removePhysicalRuntimeStage(stage, observer);
+    assert.equal(runtimePackageUsers(observer, stage.root), '', 'Test stage still has running processes');
     return retirement.stdout.trim();
+}
+
+export function retirePhysicalRuntimeStage(stage, observer) {
+    const retired = retirePhysicalRuntimeUsers(stage, observer);
+    removePhysicalRuntimeStage(stage, observer);
+    return retired;
 }
 
 export async function withPhysicalRuntimeStage(packageRoot, observer, run, options) {
