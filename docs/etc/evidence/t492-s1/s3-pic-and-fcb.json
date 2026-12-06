@@ -1,0 +1,63 @@
+{
+  "remaining": 171,
+  "entries": [
+    "test/integration/verify-pic-reset-eoi.mjs",
+    "test/integration/verify-dem-fcb-guest.mjs"
+  ],
+  "removed": [
+    "test/integration/verify-pic-reset-eoi.ps1",
+    "test/integration/verify-dem-fcb-guest.ps1"
+  ],
+  "pic": {
+    "profile": "x86 /MT NTVDM CCPU40",
+    "markers": [
+      "PIC_RESET_EOI assertions=24 failures=0",
+      "PASS PIC reset retires pending and in-service master ownership",
+      "PASS PIC reset retains controller-local cascade ownership",
+      "PASS PIC reset distinguishes callback-requeued ownership",
+      "PASS actual RTC reset cancellation and periodic requeue",
+      "PASS actual mouse reset cancellation flushes without requeue"
+    ],
+    "inputs": [
+      {
+        "file": "build/.ninja/msvc-x86-release/worker/pic-reset-eoi-test.exe",
+        "sha256": "ACF3097D37E05C556EAF0F8B37E36152277F8F3BE39F0FD260BF4D7F64E3F7D6"
+      },
+      {
+        "file": "build/.ninja/msvc-x86-release/worker/pic-reset-eoi-test.exe.map",
+        "sha256": "B9705C120B5FF8DA146AE3C1285118A1CC298A23E89DFCD41A08997C05F3EF70"
+      },
+      {
+        "file": "build/.ninja/msvc-x86-release/worker/build.ninja",
+        "sha256": "15518903F26155716B1BA9AB68F3910B82CC2C153A3942A7A67D8ED71B8F05D3"
+      },
+      {
+        "file": "src/mvdm-host/softpc.new/base/system/ica.c",
+        "sha256": "0C45F564EFD323256EB72261180F520726C732D3BB53762B87E8D479715AE3E7"
+      }
+    ],
+    "dos": [
+      {
+        "mode": "control",
+        "exit": 0,
+        "witness": "PIC-REAL-IRQ0-PASS"
+      },
+      {
+        "mode": "reinit",
+        "exit": 0,
+        "witness": "PIC-REAL-IRQ0-PASS"
+      }
+    ]
+  },
+  "fcb": {
+    "result": "PASS",
+    "names": [
+      "AAA     TST",
+      "BBB     TST",
+      "CCC     TST"
+    ],
+    "probeExit": 37,
+    "probeSha256": "4FB3B50BCC6E7659C754A416846173A0FD0380D0CD05DD581F764C5AEFE7E402",
+    "scope": "Guest INT21 FCB first, next, end, missing and direct completion"
+  }
+}

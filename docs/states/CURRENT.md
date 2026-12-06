@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 264 of 437 PowerShell entrypoints. 173 remain. The latest [DLC provider check](../etc/evidence/t492-s1/s3-dlc-provider.json) returned status 07 in the isolated DOS runtime.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 266 of 437 PowerShell entrypoints. 171 remain. The latest [PIC and FCB checks](../etc/evidence/t492-s1/s3-pic-and-fcb.json) passed the native fixture and real DOS startup, reset, and enumeration cases.
 
 ## S1 Closure Record
 
