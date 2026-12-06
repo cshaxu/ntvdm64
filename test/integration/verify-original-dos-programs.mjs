@@ -1,19 +1,61 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { copyVerifiedGuestArchiveMembers } from '../observation/guest-archive.mjs';
 import { logonEnvironmentVariables } from '../observation/logon-environment.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, EnvironmentProbe, LogRoot, Case, Program = 'KB16' } =
     fixtureOptions(['PackageRoot', 'Observer', 'EnvironmentProbe', 'LogRoot', 'Case'], ['Program']);
-assert(['qbasic', 'tsr'].includes(Case), 'Expected qbasic or tsr');
+assert(['qbasic', 'tsr', 'xp-tools'].includes(Case), 'Expected qbasic, tsr, or xp-tools');
 assert(['KB16', 'NLSFUNC'].includes(Program), 'Expected KB16 or NLSFUNC');
 const out = freshEvidence('LogRoot', ['--log-root', LogRoot]);
 const observer = fs.realpathSync(Observer);
 
+async function verifyXpTools(root, binary) {
+    const filenames = ['FORCEDOS.EXE', 'GRAFTABL.COM', 'WIN.COM'];
+    const media = copyVerifiedGuestArchiveMembers(binary, filenames.map(name => ['WINNT/SYSTEM32/' + name, name]));
+    writeJson(path.join(out, 'guest-media.json'), media);
+    const dual = path.join(root, 'DUAL.EXE');
+    fs.copyFileSync(path.join(repo, 'build/.ninja/fixtures-x86/guest-probes/forcedos/DUAL.EXE'), dual,
+        fs.constants.COPYFILE_EXCL);
+    const env = await logonEnvironmentVariables(EnvironmentProbe, path.join(out, 'environment-process.json'));
+    Object.assign(env, { MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' });
+    const cases = [
+        { name: 'forcedos', image: 'FORCEDOS.EXE', args: [dual], exit: '00000035', output: /FORCEDOS_STUB_MARKER/ },
+        { name: 'win-forward', image: 'WIN.COM',
+            args: ['/r', path.join(process.env.SystemRoot, 'System32/cmd.exe'), '/d', '/c', 'exit', '37'],
+            exit: '00000025' },
+        { name: 'graftabl-status', image: 'GRAFTABL.COM', args: ['/STATUS'], exit: '00000000',
+            output: /Active Code Page: [0-9]+/i },
+        { name: 'graftabl-set', image: 'GRAFTABL.COM', args: ['437'], exit: '00000000',
+            output: /Active Code Page: 437\b/i }
+    ];
+    const results = [];
+    for (const { name, image, args, exit, output } of cases) {
+        const report = path.join(out, name + '.txt');
+        const result = await runOwned(observer, [path.join(binary, 'run16.exe'), root, report, '--wait',
+            path.join(binary, image), ...args, '--observation-timeout-ms', '30000'], {
+            env, timeout: 40000, stdout: report + '.stdout', stderr: report + '.stderr'
+        });
+        const lines = fs.readFileSync(report, 'utf8').split(/\r?\n/);
+        assert(result.exit === 0 && lines.includes('result=exited') && lines.includes('exit=0x' + exit),
+            'Wrong direct completion for ' + name);
+        if (output) assert.match(fs.readFileSync(report + '.console.txt', 'utf8'), output);
+        results.push({ name, exit });
+        console.log('PASS archive ' + name + ' exit=0x' + exit);
+    }
+    writeJson(path.join(out, 'xp-tools.json'), results);
+}
+
+if (Case === 'xp-tools') {
+    const build = await buildFixture(['x86', 'guest-forcedos'], { stdout: path.join(out, 'build.log') });
+    assert.equal(build.exit, 0, 'Authored DOS fixture build failed');
+}
+
 await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
+    if (Case === 'xp-tools') return verifyXpTools(root, binary);
     const qbasic = Case === 'qbasic';
     const report = path.join(out, qbasic ? 'qbasic.txt' : 'tsr-direct.txt');
     const args = [path.join(binary, 'run16.exe'), root, report, '--wait'];
@@ -55,5 +97,5 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         assert.doesNotMatch(before + consoleText, /Invalid|Incorrect DOS|Unable|not been installed/i);
     }
 });
-console.log(Case === 'qbasic' ? 'PASS archive QBASIC runs, reads, writes and exits 0' :
+if (Case !== 'xp-tools') console.log(Case === 'qbasic' ? 'PASS archive QBASIC runs, reads, writes and exits 0' :
     'PASS archive ' + Program + ' installs, returns to COMMAND and exits 0');

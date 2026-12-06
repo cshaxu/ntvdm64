@@ -1,0 +1,66 @@
+{
+  "remaining": 177,
+  "removed": [
+    "test/integration/verify-xp-native-tools.ps1",
+    "test/integration/verify-video7-mode-flags.ps1"
+  ],
+  "xp": {
+    "entry": "test/integration/verify-original-dos-programs.mjs",
+    "case": "xp-tools",
+    "results": [
+      {
+        "name": "forcedos",
+        "exit": "00000035"
+      },
+      {
+        "name": "win-forward",
+        "exit": "00000025"
+      },
+      {
+        "name": "graftabl-status",
+        "exit": "00000000"
+      },
+      {
+        "name": "graftabl-set",
+        "exit": "00000000"
+      }
+    ],
+    "media": [
+      {
+        "source": "assets/winnt.zip:WINNT/SYSTEM32/FORCEDOS.EXE",
+        "sha256": "5F664B38D90FC7BA9FF2B0D80B66D7241D85BA865918ADBAC4ED20DB64DB26F9"
+      },
+      {
+        "source": "assets/winnt.zip:WINNT/SYSTEM32/GRAFTABL.COM",
+        "sha256": "78C5D4D5F36216A4868C23EC6E8406166C3BEDB21335E3F9ADB2D31E379696C2"
+      },
+      {
+        "source": "assets/winnt.zip:WINNT/SYSTEM32/WIN.COM",
+        "sha256": "064AB9987F2781BD77A63C2FB27D046CCEB21BFDE3EEE7C7703B5C79948AACD3"
+      }
+    ],
+    "qbasicRegression": "read/write and normal exit"
+  },
+  "video": {
+    "entry": "test/integration/verify-video7-mode-flags.mjs",
+    "results": [
+      {
+        "mode": "default",
+        "modes": 2,
+        "witness": "VIDEO7_MODE_FLAGS_PASS modes=2 preserve=1 clear=1 invalid=2",
+        "observerExitCode": 0,
+        "workerSha256": "A66DBEA3253FD51D5DC42F34C380CED23AA935064DE078D4B9B5CEC6CE055EB0",
+        "probeSha256": "98873203A7E886ECC9612F6BE54C39D61F9BCDCA161985F6C0BD810F70B17375"
+      },
+      {
+        "mode": "all",
+        "modes": 32,
+        "witness": "VIDEO7_MODE_FLAGS_PASS modes=32 preserve=1 clear=1 invalid=2",
+        "observerExitCode": 0,
+        "workerSha256": "6649ADF939DC2F78AF6B7EF6AD6B3B6FACD26082C2A7334388E09180EC76B6F4",
+        "probeSha256": "D434C927A408CC393FD03F967CFF813767F6445DA8F3945551EAC89A817A5DD3"
+      }
+    ]
+  },
+  "scope": "Real DOS execution in an isolated runtime"
+}

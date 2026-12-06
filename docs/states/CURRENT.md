@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 258 of 437 PowerShell entrypoints. 179 remain. The latest [SFTCON DOS checks](../etc/evidence/t492-s1/s3-sftcon.json) passed both driver and no-driver cases.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 260 of 437 PowerShell entrypoints. 177 remain. The latest [XP tools and Video7 checks](../etc/evidence/t492-s1/s3-xp-tools-and-video7.json) passed all migrated cases and the existing QBASIC read/write case.
 
 ## S1 Closure Record
 
