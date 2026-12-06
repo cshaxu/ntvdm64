@@ -1,0 +1,186 @@
+{
+  "companionChecks": {
+    "midi": "PASS complete MIDI messages are forwarded without a later command",
+    "timer": "PASS original Win16 multimedia periodic callback, user data and cancellation"
+  },
+  "remainingPowerShell": 114,
+  "remainingPython": 79,
+  "sourcePackageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+  "guestAudio": [
+    {
+      "name": "media",
+      "frequencies": [
+        500,
+        1000
+      ],
+      "verdict": "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2",
+      "guest": {
+        "values": [
+          1,
+          2,
+          1,
+          0,
+          0,
+          2,
+          2,
+          257,
+          1,
+          0,
+          0
+        ],
+        "errorText": [
+          73,
+          110,
+          118,
+          97,
+          108,
+          105,
+          100,
+          32,
+          77,
+          67,
+          73,
+          32,
+          100,
+          101,
+          118,
+          105,
+          99,
+          101,
+          32,
+          73,
+          68,
+          46,
+          32,
+          32,
+          85,
+          115,
+          101,
+          32,
+          116,
+          104,
+          101,
+          32,
+          73,
+          68,
+          32,
+          114,
+          101,
+          116,
+          117,
+          114,
+          110,
+          101,
+          100,
+          32,
+          119,
+          104,
+          101,
+          110,
+          32,
+          111,
+          112,
+          101,
+          110,
+          105,
+          110,
+          103,
+          32,
+          116,
+          104,
+          101,
+          32,
+          77,
+          67,
+          0,
+          165,
+          165
+        ],
+        "wave": [
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          678
+        ],
+        "midi": [
+          0,
+          0,
+          678
+        ],
+        "mciOpen": 0,
+        "mciClose": 0,
+        "mciDevice": 1,
+        "lifecycle": [
+          0,
+          0,
+          18,
+          33,
+          33,
+          0,
+          3,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "dosaudio",
+      "frequencies": [
+        500,
+        1000
+      ],
+      "verdict": "audio-output result=PASS hresult=0x00000000 tones=2 first-windows=2 second-windows=2",
+      "guest": {
+        "reset": 170,
+        "version": "2.01",
+        "irqCount": 1,
+        "probeIrqCount": 1,
+        "renderedTones": [
+          500,
+          1000
+        ]
+      }
+    }
+  ],
+  "forceDos": [
+    {
+      "case": "forced",
+      "ansi": false,
+      "exit": 53
+    },
+    {
+      "case": "forced",
+      "ansi": true,
+      "exit": 53
+    },
+    {
+      "case": "normal",
+      "ansi": false,
+      "exit": 0
+    },
+    {
+      "case": "nested",
+      "ansi": false,
+      "exit": 55
+    },
+    {
+      "case": "native",
+      "ansi": false,
+      "exit": 90
+    },
+    {
+      "case": "sequence",
+      "ansi": false,
+      "exit": 0
+    }
+  ],
+  "scope": "Targeted isolated checks on the release package using original guest media. No Full invocation or product publication.",
+  "directCall": "The Full guest-audio path invokes the Node runner directly. Legacy shell-probe audio options delegate to the same runner; the non-audio PowerShell cases remain.",
+  "removed": [
+    "test/integration/verify-forcedos.ps1"
+  ]
+}

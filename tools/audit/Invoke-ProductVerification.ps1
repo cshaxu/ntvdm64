@@ -315,9 +315,8 @@ try {
             if($LASTEXITCODE){throw 'MIDI assembler fixture build failed'}
             & "$repo/build/.ninja/msvc-x86-release/worker/sound-midi.exe"
             if($LASTEXITCODE){throw 'MIDI assembler completion contract failed'}
-            foreach($kind in 'media','dosaudio') {
-                & "$repo/test/integration/verify-win16-shell-hook-probe.ps1" -Case $kind -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/audio-$kind" -Node $Node
-            }
+            & $Node "$repo/test/integration/verify-guest-audio-output.mjs" --package-root $sourceRuntime --observer $observerPath --build-root "$log/audio-output"
+            if($LASTEXITCODE){throw 'Guest audio output checks failed'}
             & $Node "$repo/test/integration/verify-win16-multimedia-timer-probe.mjs" --package-root $sourceRuntime --observer $observerPath --build-root "$log/audio-timer"
             if($LASTEXITCODE){throw 'audio-timer failed'}
         }
