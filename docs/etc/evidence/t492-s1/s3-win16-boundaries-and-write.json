@@ -1,0 +1,158 @@
+{
+  "remainingPowerShell": 120,
+  "remainingPython": 79,
+  "sourceReleasePackageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+  "cases": [
+    {
+      "name": "discovery",
+      "isolatedPackageId": "E99F4B3F-9EE2-4B78-8A31-57F267169B29",
+      "guest": {
+        "errors": 0,
+        "found": 3142,
+        "matched": 1,
+        "queries": 3,
+        "freed": 2,
+        "properties": 1,
+        "property_result": 65529
+      },
+      "observerExit": 0,
+      "peerExit": 0
+    },
+    {
+      "name": "prebuilt-cbt",
+      "isolatedPackageId": "17556BFE-48E2-4D2E-8705-67084A701AFB",
+      "guest": [
+        {
+          "phase": 0,
+          "errors": 0,
+          "created": 0,
+          "queried": 0,
+          "nested": 0,
+          "vetoed": 0,
+          "destroyed": 0,
+          "unhooked": 0,
+          "freed": 0
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "created": 2,
+          "queried": 2,
+          "nested": 1,
+          "vetoed": 0,
+          "destroyed": 2,
+          "unhooked": 0,
+          "freed": 0
+        },
+        {
+          "phase": 2,
+          "errors": 0,
+          "created": 3,
+          "queried": 3,
+          "nested": 1,
+          "vetoed": 1,
+          "destroyed": 2,
+          "unhooked": 0,
+          "freed": 0
+        },
+        {
+          "phase": 4,
+          "errors": 0,
+          "created": 4,
+          "queried": 4,
+          "nested": 1,
+          "vetoed": 1,
+          "destroyed": 3,
+          "unhooked": 1,
+          "freed": 1
+        }
+      ],
+      "observerExit": 0
+    },
+    {
+      "name": "normal",
+      "isolatedPackageId": "5FDF0895-0BA6-48CB-B525-6CC76B2C4E49",
+      "guest": [
+        {
+          "phase": 0,
+          "errors": 0,
+          "pascalCalls": 0,
+          "cdeclCalls": 0,
+          "nestedCalls": 0,
+          "freed": 0,
+          "demandSelector": 6015
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "pascalCalls": 3,
+          "cdeclCalls": 1,
+          "nestedCalls": 1,
+          "freed": 0,
+          "demandSelector": 6015
+        },
+        {
+          "phase": 2,
+          "errors": 0,
+          "pascalCalls": 3,
+          "cdeclCalls": 1,
+          "nestedCalls": 1,
+          "freed": 3,
+          "demandSelector": 6015
+        }
+      ],
+      "observerExit": 0
+    },
+    {
+      "name": "mismatch",
+      "isolatedPackageId": "644ED377-7E8F-4035-A938-E93038181973",
+      "guest": [
+        {
+          "phase": 0,
+          "errors": 0,
+          "pascalCalls": 0,
+          "cdeclCalls": 0,
+          "nestedCalls": 0,
+          "freed": 0,
+          "demandSelector": 6015
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "pascalCalls": 3,
+          "cdeclCalls": 1,
+          "nestedCalls": 1,
+          "freed": 0,
+          "demandSelector": 6015
+        },
+        {
+          "phase": 2,
+          "errors": 0,
+          "pascalCalls": 3,
+          "cdeclCalls": 1,
+          "nestedCalls": 1,
+          "freed": 3,
+          "demandSelector": 6015
+        }
+      ],
+      "observerExit": 0
+    }
+  ],
+  "write": {
+    "probeExit": 0,
+    "rounds": [
+      "PASS WRITE round=1 saved-bytes=640 marker=present",
+      "PASS WRITE round=1 close=observed exit=0",
+      "PASS WRITE round=2 saved-bytes=640 marker=present",
+      "PASS WRITE round=2 close=observed exit=0"
+    ],
+    "remainingRuntimeUsers": "Owned broker and worker retired by the stage cleanup."
+  },
+  "removed": [
+    "test/integration/verify-win16-discovery.ps1",
+    "test/integration/verify-win16-prebuilt-cbt.ps1",
+    "test/integration/verify-wow-generic-call.ps1",
+    "test/integration/verify-wow-write-lifecycle.ps1"
+  ],
+  "scope": "Targeted tests with hash-verified release and guest archive, using private desktops and fresh isolated runtime stages. No Full suite or publication."
+}
