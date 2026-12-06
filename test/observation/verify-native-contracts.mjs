@@ -4,7 +4,47 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
 
+const observation = 'test/observation/';
 const profiles = {
+    'wow-gdi-alias': {
+        architectures: ['x86', 'x64'], inOutput: true, evidence: true, timeout: 30000,
+        cases: [{ image: 'wow-gdi-alias', marker: /WOW_GDI_ALIAS errors=0/ }]
+    },
+    'wow-public-memory-abi': {
+        cache: 'msvc-x86-release/wow32', evidence: true, cases: [],
+        generatedPaths: ['public-memory-abi-object.txt'],
+        frozenInputs: ['test/adapter-mvdm-host-out/wow/wow_public_memory_abi_fixture.c'],
+        note: 'WOW_PUBLIC_MEMORY_ABI_OK (production /Gz compilation only)'
+    },
+    'wow-registry-shutdown': {
+        cache: 'msvc-x86-release/wow32', evidence: true, timeout: 30000,
+        generatedPaths: ['registry-shutdown-provider.txt'],
+        frozenInputs: ['test/compat/wow_registry_shutdown_fixture.c'],
+        cases: [{ image: 'registry-shutdown', name: 'fixture', copyAs: 'fixture.exe',
+            marker: /WOW_REGISTRY_POPULATED_SHUTDOWN_OK/ }]
+    },
+    'wow-callback-cost-unit': {
+        evidence: true, inOutput: true, timeout: 30000,
+        frozenInputs: ['fixture.c', 'data.h', 'instrument.h', 'dispatch.h', 'probe.h']
+            .map(suffix => observation + 'wow_callback_cost_' + suffix),
+        cases: [{ image: 'wow-callback-cost-unit', name: 'fixture', copyAs: 'fixture.exe', args: ['--control'],
+            marker: /CALLBACK_COST_UNIT errors=0 nested=1 exact_result_error=1 rejection=1 exception=1 untracked=1 readonly=1 overflow=1 negative_states=9 negative_identities=3 handles=([0-9]+)\/\1 phase_tls=1/ }]
+    },
+    'wow-page-cost-unit': {
+        evidence: true, inOutput: true, timeout: 15000,
+        frozenInputs: ['fixture.c', 'data.h', 'probe.h', 'instrument.h'].map(suffix => observation + 'wow_page_cost_' + suffix),
+        cases: [{ image: 'wow-page-cost-unit', name: 'fixture', copyAs: 'ntvdm.exe', args: ['--control'],
+            marker: /PASS nested inclusive counters, LastError, real read-only snapshot and five rejected diagnostic identities\/states/ }]
+    },
+    'wow-accelerator': {
+        evidence: true, inOutput: true, timeout: 30000,
+        frozenInputs: ['src/mvdm-host/wow32/waccel.c'],
+        generatedInputs: ['accel-create32.inc', 'accel-alias.inc'],
+        cases: [
+            { image: 'wow-accelerator-call', name: 'call', marker: /WOW_ACCEL_CREATE32 errors=0 entries=2 partial_tail=1/ },
+            { image: 'wow-accelerator-alias', name: 'alias', marker: /WOW_ACCEL_ALIAS_RETIRE errors=0 flags=2 destroys=2/ }
+        ]
+    },
     'wow-controlled-boundaries': {
         cases: [
             { image: 'wow-boundary-clipboard', name: 'clipboard', args: ['--expect-fixed'],
@@ -155,9 +195,11 @@ async function runProfile(name, profile, out) {
             : {};
         const built = await buildFixture([arch, name], { stdout: buildLog });
         assert.equal(built.exit, 0, name + ' build failed; see ' + buildLog);
-        const cache = path.join(repo, 'build/.ninja', profile.worker ? 'msvc-x86-release/worker' : 'fixtures-' + arch);
+        const cache = path.join(repo, 'build/.ninja', profile.cache ?? (profile.worker ? 'msvc-x86-release/worker' : 'fixtures-' + arch));
 
-        const frozenGenerated = snapshot((profile.generatedInputs ?? []).map(file => path.join(cache, file)));
+        const locators = (profile.generatedPaths ?? []).map(file => path.join(cache, file));
+        const selected = locators.map(file => fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
+        const frozenGenerated = snapshot([...(profile.generatedInputs ?? []).map(file => path.join(cache, file)), ...locators, ...selected]);
         if (profile.evidence) {
             writeJson(path.join(out, 'inputs.json'), {
                 ...frozen, ...frozenGenerated,
@@ -230,12 +272,14 @@ async function userDeclarations(out) {
 }
 
 const names = [...Object.keys(profiles), 'wow-user-declarations'];
-const { Suite, OutputRoot } = fixtureOptions(['Suite', 'OutputRoot']);
-assert(Suite === 'all' || names.includes(Suite), 'Choose all or one of: ' + names.join(', '));
+const { Suite, OutputRoot, Architecture } = fixtureOptions(['Suite', 'OutputRoot'], ['Architecture']);
+const selected = Suite === 'all' ? names : Suite.split(',');
+assert(selected.every(name => names.includes(name)) && new Set(selected).size === selected.length, 'Choose suites from: ' + names.join(', '));
+assert(!Architecture || (selected.every(name => profiles[name]?.architectures?.includes(Architecture))), 'Architecture unsupported by suite');
 const output = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
-for (const name of Suite === 'all' ? names : [Suite]) {
-    const destination = Suite === 'all' ? path.join(output, name) : output;
-    if (Suite === 'all') fs.mkdirSync(destination);
+for (const name of selected) {
+    const destination = selected.length > 1 ? path.join(output, name) : output;
+    if (destination !== output) fs.mkdirSync(destination);
     if (name === 'wow-user-declarations') await userDeclarations(destination);
-    else await runProfile(name, profiles[name], destination);
+    else await runProfile(name, Architecture ? { ...profiles[name], architectures: [Architecture] } : profiles[name], destination);
 }

@@ -1,0 +1,59 @@
+{
+  "removed": [
+    "test/observation/verify-wow-gdi-alias.ps1",
+    "test/observation/verify-wow-public-memory-abi.ps1",
+    "test/observation/verify-wow-registry-shutdown.ps1",
+    "test/observation/verify-wow-callback-cost-probe.ps1",
+    "test/observation/verify-wow-page-cost-probe.ps1",
+    "test/observation/verify-wow-accelerator-call-fixture.ps1",
+    "test/observation/verify-wow-user-profile.ps1",
+    "test/observation/verify-wow-write-frontier.ps1"
+  ],
+  "remaining": 300,
+  "replacements": [
+    "test/observation/verify-native-contracts.mjs",
+    "test/observation/verify-wow-receipts.mjs"
+  ],
+  "native": [
+    {
+      "suite": "wow-gdi-alias",
+      "passed": true,
+      "scope": "wow-gdi-alias"
+    },
+    {
+      "suite": "wow-public-memory-abi",
+      "passed": true,
+      "scope": "WOW_PUBLIC_MEMORY_ABI_OK (production /Gz compilation only)"
+    },
+    {
+      "suite": "wow-registry-shutdown",
+      "passed": true,
+      "scope": "wow-registry-shutdown"
+    },
+    {
+      "suite": "wow-callback-cost-unit",
+      "passed": true,
+      "scope": "wow-callback-cost-unit"
+    },
+    {
+      "suite": "wow-page-cost-unit",
+      "passed": true,
+      "scope": "wow-page-cost-unit"
+    },
+    {
+      "suite": "wow-accelerator",
+      "passed": true,
+      "scope": "wow-accelerator"
+    }
+  ],
+  "receipts": {
+    "profile": {
+      "result": "XP_USER_EXPORT_PROFILE_OK",
+      "guestHash": "f7323a28ea709ff05ea0f57268a4bc69400627a7912599fc4beb1ea3f67fcd06",
+      "exports": 5
+    },
+    "frontierPositive": 1,
+    "frontierNegative": 4
+  },
+  "scope": "Native fixtures, production ABI compilation, registered USER bytes and synthetic WRITE observations. No product or full guest runtime acceptance."
+}
