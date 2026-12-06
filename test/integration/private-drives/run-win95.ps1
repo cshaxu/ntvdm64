@@ -23,7 +23,7 @@ try {
         $preflight.WaitForExit();$preflight.ExitCode|Set-Content "$out/environment-exit.txt"
         if($preflight.ExitCode){throw 'Environment preflight failed'}
     } finally {$preflight.Dispose()}
-    $copy=& "$repo/test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1" -DriverImage "$repo/assets/release/NTVDM64.386" -InstanceDriver "$repo/assets/release/INSIGNIA.386" -InstallSource $source -InstallRoot $install -OutputRoot "$out/install"
+    $copy=New-GuestProbeCopy -Version 95 -DriverImage "$repo/assets/release/NTVDM64.386" -InstanceDriver "$repo/assets/release/INSIGNIA.386" -InstallSource $source -InstallRoot $install -OutputRoot "$out/install"
     $stage=Join-Path $out 'package'
     & "$PSScriptRoot/copy-win31-package.cmd" $package $stage
     if($LASTEXITCODE){throw 'Build-owned package copy failed'}

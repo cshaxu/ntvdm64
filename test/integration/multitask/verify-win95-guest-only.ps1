@@ -9,7 +9,8 @@ param(
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../../..").Path
 $package=(Resolve-Path $PackageRoot).Path;$observer=(Resolve-Path $Observer).Path
-$copy=& "$repo/test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1" `
+. "$PSScriptRoot/../../observation/isolated_package_cleanup.ps1"
+$copy=New-GuestProbeCopy -Version 95 `
  -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386" `
  -InstallSource $InstallSource -InstallRoot 'O:/tmp/q95' -OutputRoot $OutputRoot
 $dest=$copy.Destination;$task=$copy.Task;$savedPath=$env:PATH

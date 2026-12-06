@@ -18,7 +18,7 @@ $package=Join-Path $out 'package'
 $cache="$repo/build/.ninja/msvc-x86-release/worker"
 $diagnostic="$cache/diagnostics/dos-identity/ntvdm.exe"
 . "$repo/test/observation/isolated_package_cleanup.ps1"
-$copy=& "$repo/test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1" -DriverImage "$repo/assets/release/ntvdm64.386" -InstallSource $InstallSource -InstallRoot $dest -OutputRoot $out
+$copy=New-GuestProbeCopy -Version 31 -DriverImage "$repo/assets/release/ntvdm64.386" -InstallSource $InstallSource -InstallRoot $dest -OutputRoot $out
 $proc=$null
 $savedLog=$env:MVDM_DOS_IDENTITY_LOG
 try {

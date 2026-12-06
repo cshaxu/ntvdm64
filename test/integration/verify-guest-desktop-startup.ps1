@@ -20,10 +20,9 @@ $is95=$Case -eq 'win95'
 $version=if($is95){'95'}elseif($Case -eq 'win30-enhanced'){'30'}else{'31'}
 $mode=if($Case -eq 'win31-standard'){'std'}else{'386'}
 $copyVersion=if($is95){'95'}else{'31'} # Win3.x shares the INI/PIF and owned-copy format.
-$prepare="$PSScriptRoot/ntvdm64-386/New-Win${copyVersion}ProbeCopy.ps1"
 . "$repo/test/observation/isolated_package_cleanup.ps1"
 if(!$ProbeInstallRoot){$ProbeInstallRoot=Get-FreshGuestProbePath $InstallSource -MatchSourceLength:$is95}
-$copy=& $prepare -InstallSource $InstallSource -InstallRoot $ProbeInstallRoot -OutputRoot $OutputRoot -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386"
+$copy=New-GuestProbeCopy -Version $copyVersion -InstallSource $InstallSource -InstallRoot $ProbeInstallRoot -OutputRoot $OutputRoot -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386"
 try {
     if($NoExitSound) {
         $iniPath=Join-Path $copy.Destination 'WIN.INI'

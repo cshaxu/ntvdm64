@@ -26,7 +26,7 @@ try {
     & "$repo/tools/build-fixtures.cmd" x64 audio-output-observer *> "$output/audio-build.txt"
     if($LASTEXITCODE){throw 'Audio endpoint observer build failed'}
     if(!$ProbeInstallRoot){$ProbeInstallRoot=Get-FreshGuestProbePath $InstallSource -MatchSourceLength:($Version -eq '95')}
-    $copy=& "$PSScriptRoot/ntvdm64-386/New-Win${Version}ProbeCopy.ps1" -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386" -InstallSource $InstallSource -InstallRoot $ProbeInstallRoot -OutputRoot "$output/copy"
+    $copy=New-GuestProbeCopy -Version $Version -DriverImage "$repo/assets/release/ntvdm64.386" -InstanceDriver "$repo/assets/release/insignia.386" -InstallSource $InstallSource -InstallRoot $ProbeInstallRoot -OutputRoot "$output/copy"
     $dest=$copy.Destination
     if($MidiPort -ge 0){[IO.File]::WriteAllText("$dest/MIDIPORT.CMD","set probe port $MidiPort",[Text.Encoding]::ASCII)}
     @{midiPort=$MidiPort;defaultMapper=($MidiPort -eq -1)}|ConvertTo-Json|Set-Content "$output/routing.json"

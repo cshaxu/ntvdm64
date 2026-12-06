@@ -25,7 +25,7 @@ Assert-TestEnvironment $observerPath (@('private-desktop')+@(Get-GuestAudioRequi
 
 $copy=$null;$stage=$null;$scope=$null;$process=$null;$diagnostic=$null;$child=$null
 try {
- $copy=& "$PSScriptRoot/ntvdm64-386/New-Win95ProbeCopy.ps1" -DriverImage "$release/NTVDM64.386" `
+ $copy=New-GuestProbeCopy -Version 95 -DriverImage "$release/NTVDM64.386" `
    -InstanceDriver "$release/INSIGNIA.386" -InstallSource $source `
    -InstallRoot (Get-FreshGuestProbePath $source -MatchSourceLength) -OutputRoot "$out/guest"
  $dest=$copy.Destination

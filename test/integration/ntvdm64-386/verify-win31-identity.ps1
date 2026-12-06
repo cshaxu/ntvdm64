@@ -147,7 +147,8 @@ $hostSystem32=Join-Path $env:SystemRoot 'System32'
 $hostCmd=Join-Path $hostSystem32 'cmd.exe'
 $nativeCommand=if($hostCmd -match '\s'){('"'+$hostCmd+'"')}else{$hostCmd}
 $hostPath="$hostSystem32;$env:SystemRoot"
-$copy=& "$PSScriptRoot/New-Win31ProbeCopy.ps1" -DriverImage $DriverImage -InstallSource $InstallSource -InstallRoot $InstallRoot -OutputRoot $OutputRoot -InterruptObserver $InterruptObserver -RetirementDriver $RetirementDriver -InstanceDriver $InstanceDriver -MouseDriver $MouseDriver
+. "$PSScriptRoot/../../observation/isolated_package_cleanup.ps1"
+$copy=New-GuestProbeCopy -Version 31 -DriverImage $DriverImage -InstallSource $InstallSource -InstallRoot $InstallRoot -OutputRoot $OutputRoot -InterruptObserver $InterruptObserver -RetirementDriver $RetirementDriver -InstanceDriver $InstanceDriver -MouseDriver $MouseDriver
 $task=$copy.Task; $source=$copy.Source; $dest=$copy.Destination; $original=$copy.Original
 $localOwnedDirectory=$null
 try {

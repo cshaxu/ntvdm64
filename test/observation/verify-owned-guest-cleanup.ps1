@@ -81,12 +81,12 @@ try {
  $failedDest=$dest+'f';$failedTask=Join-Path $task 'failed-preparation'
  if(Test-Path -LiteralPath $failedDest){throw 'Fresh failure destination required'}
  $rejected=$false
- try {& "$repo/test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1" -DriverImage $PSCommandPath -InstallSource $source -InstallRoot $failedDest -OutputRoot $failedTask|Out-Null}catch{$rejected=$true}
+ try {New-GuestProbeCopy -Version 31 -DriverImage $PSCommandPath -InstallSource $source -InstallRoot $failedDest -OutputRoot $failedTask|Out-Null}catch{$rejected=$true}
  if(!$rejected -or (Test-Path -LiteralPath $failedDest)){throw 'Failed preparation did not clean its owned copy'}
  $failed95='O:\tmp\'+('h'*($source.Length-'O:\tmp\'.Length));$task95=Join-Path $task 'failed-win95'
  if(Test-Path -LiteralPath $failed95){throw 'Fresh Win95 failure destination required'}
  $rejected=$false
- try {& "$repo/test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1" -DriverImage $PSCommandPath -InstallSource $source -InstallRoot $failed95 -OutputRoot $task95 2>$null|Out-Null}catch{$rejected=$true}
+ try {New-GuestProbeCopy -Version 95 -DriverImage $PSCommandPath -InstallSource $source -InstallRoot $failed95 -OutputRoot $task95 2>$null|Out-Null}catch{$rejected=$true}
  if(!$rejected -or (Test-Path -LiteralPath $failed95)){throw 'Failed Win95 preparation did not clean its owned copy'}
  'PASS wrong owner, Git, link and active process refused; witness retained and owned copies removed'
 } finally {

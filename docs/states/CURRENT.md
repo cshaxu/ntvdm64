@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 291 of 437 PowerShell entrypoints. 146 remain. The latest [Setup and WOW observation checks](../etc/evidence/t492-s1/s3-setup-roundtrip-and-wow-frontiers.json) passed both original-media roundtrips, both launch-profile suites and the three real WOW window signatures used by Full.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 294 of 437 PowerShell entrypoints. 143 remain. The latest [desktop copy preparation checks](../etc/evidence/t492-s1/s3-desktop-copy-preparation.json) verified Win3.0, Win3.1 and Win95 copies, original source hashes and the Win3.1 owned preparation matrix.
 
 ## S1 Closure Record
 

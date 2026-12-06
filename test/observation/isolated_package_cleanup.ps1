@@ -175,6 +175,50 @@ function Remove-PhysicalRuntimeStage([string]$Stage) {
     if($active.Count){throw 'Test stage still has running processes; stop the owned scope before removal'}
     Remove-Item -LiteralPath $root -Recurse -Force
 }
+function New-GuestProbeCopy {
+    param(
+        [Parameter(Mandatory)][ValidateSet('31','95')][string]$Version,
+        [Parameter(Mandatory)][string]$DriverImage,
+        [Parameter(Mandatory)][string]$InstallSource,
+        [Parameter(Mandatory)][string]$InstallRoot,
+        [Parameter(Mandatory)][string]$OutputRoot,
+        [string]$InterruptObserver,
+        [string]$RetirementDriver,
+        [string]$InstanceDriver,
+        [string]$MouseDriver
+    )
+    $source=(Resolve-Path -LiteralPath $InstallSource).Path
+    $dest=[IO.Path]::GetFullPath($InstallRoot)
+    $task=[IO.Path]::GetFullPath($OutputRoot)
+    if((Test-Path -LiteralPath $dest) -or (Test-Path -LiteralPath $task)){
+        throw 'Fresh guest copy and evidence paths required'
+    }
+    $runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
+    $entry=Join-Path $script:IsolatedPackageCleanupRoot '../integration/prepare-guest-probe-copy.mjs'
+    $arguments=@('--version',$Version,'--driver-image',$DriverImage,'--install-source',$source,
+        '--install-root',$dest,'--output-root',$task)
+    foreach($option in @(
+        @{Key='--interrupt-observer';Value=$InterruptObserver},
+        @{Key='--retirement-driver';Value=$RetirementDriver},
+        @{Key='--instance-driver';Value=$InstanceDriver},
+        @{Key='--mouse-driver';Value=$MouseDriver}
+    )){
+        if($option.Value){$arguments+=@($option.Key,$option.Value)}
+    }
+    try {
+        $receipt=& $runtimeNode $entry @arguments
+        if($LASTEXITCODE){throw "Guest copy preparation failed. Inspect $task"}
+        return ($receipt | ConvertFrom-Json)
+    } catch {
+        $failure=$_
+        if(Test-Path -LiteralPath $dest){
+            try {Remove-OwnedGuestProbeCopy $dest $task $source}
+            catch {Write-Warning "Guest copy retained: $($_.Exception.Message)"}
+        }
+        throw $failure
+    }
+}
+
 function Remove-OwnedGuestProbeCopy([string]$Destination,[string]$Task,[string]$Source,[switch]$LocalDirectory) {
     if(!(Test-Path -LiteralPath $Destination)){return}
     $root=(Resolve-Path -LiteralPath $Destination).Path

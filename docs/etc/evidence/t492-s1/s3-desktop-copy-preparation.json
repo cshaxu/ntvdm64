@@ -1,0 +1,115 @@
+{
+  "remaining": 143,
+  "copies": [
+    {
+      "version": "30",
+      "source": "O:\\W30",
+      "filesVerified": 121,
+      "drivers": {
+        "ntvdm64.386": "AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2",
+        "insignia.386": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+      }
+    },
+    {
+      "version": "31",
+      "source": "O:\\W31",
+      "filesVerified": 226,
+      "drivers": {
+        "ntvdm64.386": "AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2",
+        "insignia.386": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B",
+        "MOUSE.DRV": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0"
+      }
+    },
+    {
+      "version": "95-default",
+      "source": "O:\\drivec\\WINDOWS",
+      "filesVerified": 1077,
+      "drivers": {
+        "ntvdm64.386": "AD1112BCBDB0C0D8AA38277DA432432E29978EF2EE473766F1CAE94E172023D2",
+        "insignia.386": "BB964D70FC5FFBE65466E597D0180C614B75FA7A604523CF5F8BC60CB3C3613B"
+      },
+      "relocatedSystemRoot": "O:\\tmp\\g9f"
+    }
+  ],
+  "windows31": {
+    "result": "pass",
+    "checks": [
+      {
+        "name": "editors",
+        "exit": 0
+      },
+      {
+        "name": "pif-A",
+        "exit": 0
+      },
+      {
+        "name": "pif-B",
+        "exit": 0
+      },
+      {
+        "name": "GuestPatch-wrong-owner",
+        "exit": 2
+      },
+      {
+        "name": "GuestPatch-right-owner",
+        "exit": 0
+      },
+      {
+        "name": "GuestRoot-wrong-owner",
+        "exit": 2
+      },
+      {
+        "name": "GuestRoot-right-owner",
+        "exit": 0
+      },
+      {
+        "name": "guest-probes",
+        "exit": 0
+      },
+      {
+        "name": "prepare",
+        "exit": 0
+      },
+      {
+        "name": "matrix-0",
+        "exit": 0
+      },
+      {
+        "name": "matrix-1",
+        "exit": 0
+      },
+      {
+        "name": "matrix-2",
+        "exit": 0
+      },
+      {
+        "name": "restore",
+        "exit": 0
+      },
+      {
+        "name": "reused-prepare",
+        "exit": 2
+      },
+      {
+        "name": "empty-load-launch",
+        "exit": 0
+      }
+    ],
+    "dosOnly": [
+      0,
+      1,
+      0
+    ]
+  },
+  "windows95MouseControl": {
+    "setting": "O:\\tmp\\g95\\PATCH\\MOUSE.DRV",
+    "exit": 2,
+    "detail": "Existing PATCH mouse binding prevented elective driver replacement."
+  },
+  "scope": "Preparation, file/driver integrity and matrix restoration. Guest desktop boot and Full were not run in this batch. Remaining PowerShell callers share one transition adapter.",
+  "removed": [
+    "test/integration/ntvdm64-386/New-Win31ProbeCopy.ps1",
+    "test/integration/ntvdm64-386/New-Win95ProbeCopy.ps1",
+    "test/build/verify-win31-preparation.ps1"
+  ]
+}

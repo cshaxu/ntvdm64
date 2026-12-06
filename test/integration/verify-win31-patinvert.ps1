@@ -18,7 +18,8 @@ $vga=(Resolve-Path $VgaDriver).Path
 if((Get-FileHash $vga).Hash -ne '53312ED013BDA513C74E33659F4EE7D1B4F2B1CF1A06AED672432A8FBC4A820A'){throw 'Unexpected original VGA driver'}
 $probe="$repo/build/.ninja/fixtures-x64/guest-probes/win31-matrix/PATINV.EXE"
 if(!(Test-Path $probe)){throw 'Build tools/build-fixtures.cmd x64 win31-matrix first'}
-$copy=& "$PSScriptRoot/ntvdm64-386/New-Win31ProbeCopy.ps1" -DriverImage assets/release/NTVDM64.386 -InstanceDriver assets/release/INSIGNIA.386 -InstallSource $InstallSource -InstallRoot $InstallRoot -OutputRoot $out
+. "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
+$copy=New-GuestProbeCopy -Version 31 -DriverImage assets/release/NTVDM64.386 -InstanceDriver assets/release/INSIGNIA.386 -InstallSource $InstallSource -InstallRoot $InstallRoot -OutputRoot $out
 $root=$copy.Destination
 $results=@()
 try {

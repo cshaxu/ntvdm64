@@ -28,7 +28,8 @@ if($ProductionComspecImage){
 $repo=(Resolve-Path "$PSScriptRoot/../../..").Path
 $PackageRoot=(Resolve-Path -LiteralPath $PackageRoot).Path
 $Observer=(Resolve-Path -LiteralPath $Observer).Path
-$copy=& "$PSScriptRoot/New-Win95ProbeCopy.ps1" -DriverImage $DriverImage -InstanceDriver $InstanceDriver -InstallSource $InstallSource -InstallRoot $InstallRoot -OutputRoot $OutputRoot
+. "$PSScriptRoot/../../observation/isolated_package_cleanup.ps1"
+$copy=New-GuestProbeCopy -Version 95 -DriverImage $DriverImage -InstanceDriver $InstanceDriver -InstallSource $InstallSource -InstallRoot $InstallRoot -OutputRoot $OutputRoot
 $task=$copy.Task;$source=$copy.Source;$dest=$copy.Destination;$original=$copy.Original
 try {
 if($InstallViaLaunch){

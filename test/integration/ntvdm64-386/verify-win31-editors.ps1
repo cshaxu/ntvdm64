@@ -26,7 +26,8 @@ $repo=(Resolve-Path "$PSScriptRoot/../../..").Path
 if(!$InstanceDriver){$InstanceDriver="$repo/assets/release/insignia.386"}
 $PackageRoot=(Resolve-Path -LiteralPath $PackageRoot).Path
 $Observer=(Resolve-Path -LiteralPath $Observer).Path
-$copy=& "$PSScriptRoot/New-Win31ProbeCopy.ps1" -DriverImage $DriverImage -InstallSource $InstallSource -InstallRoot $InstallRoot -OutputRoot $OutputRoot -InterruptObserver $InterruptObserver -InstanceDriver $InstanceDriver
+. "$PSScriptRoot/../../observation/isolated_package_cleanup.ps1"
+$copy=New-GuestProbeCopy -Version 31 -DriverImage $DriverImage -InstallSource $InstallSource -InstallRoot $InstallRoot -OutputRoot $OutputRoot -InterruptObserver $InterruptObserver -InstanceDriver $InstanceDriver
 $task=$copy.Task; $dest=$copy.Destination
 try {
 $callout=if($MouseCalloutBridge){(Resolve-Path -LiteralPath $MouseCalloutBridge).Path}else{'-'}

@@ -42,7 +42,7 @@ $copy=$null;$stage=$null;$scope=$null;$process=$null;$logPath=$null
 $logoExact=$false;$desktop=$false
 $phases=[Collections.Generic.HashSet[int]]::new();$retired=$false;$stopped=$null;$postHandoffSamples=0
 try {
- $copy=& "$PSScriptRoot/ntvdm64-386/New-Win95ProbeCopy.ps1" `
+ $copy=New-GuestProbeCopy -Version 95 `
     -DriverImage "$release/NTVDM64.386" -InstanceDriver "$release/INSIGNIA.386" `
     -InstallSource $source -InstallRoot $ProbeInstallRoot -OutputRoot "$out/guest"
  $dest=$copy.Destination
