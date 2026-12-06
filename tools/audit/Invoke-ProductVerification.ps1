@@ -454,7 +454,8 @@ try {
             # product gate fail before it exercised any actual peer.
             $cases=@('client','bootstrap','startup-rejections',
                 'native-worker-failure','native-completed-worker-loss','monitor-rpc')
-            & "$repo/test/integration/verify-s7-rpc-fixtures.ps1" -Observer $observerPath -PackageRoot $runtimeBinary -ReportPrefix "$log/rpc" -Cases $cases
+            & $Node "$repo/test/integration/verify-s7-rpc-fixtures.mjs" --observer $observerPath --package-root $runtimeBinary --report-prefix "$log/rpc" --cases ($cases -join ',')
+            if($LASTEXITCODE){throw "RPC fixture verification failed"}
         }
         Invoke-Gate 'native-gui' {
             & "$repo/test/integration/verify-native-gui-routing.ps1" -Observer $observerPath -PackageRoot $runtime -ReportPrefix "$log/gui" -MonitorRpc $MonitorRpc -FullDeadlines:$FullDeadlines

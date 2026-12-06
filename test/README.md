@@ -36,7 +36,7 @@ and observers are stimulus/measurement dependencies, not substitute providers.
 A few examples of the distinction:
 
 - `adapter-basesrv/verify-service-fixtures.ps1`: in-process provider unit checks.
-- `integration/verify-s7-rpc-fixtures.ps1`: actual package RPC and participants.
+- `integration/verify-s7-rpc-fixtures.mjs`: actual package RPC and participants.
 - `integration/verify-wow-guest-api.mjs --case palette`: actual Win16 GDI caller and report.
 - `integration/verify-dos-identity-pair.ps1`: a diagnostic integration
   reproducer of the still-unresolved identity defect, not a passing gate.

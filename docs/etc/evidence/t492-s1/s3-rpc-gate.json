@@ -1,0 +1,86 @@
+{
+  "remaining": 223,
+  "replacements": {
+    "test/integration/verify-s7-rpc-fixtures.ps1": "test/integration/verify-s7-rpc-fixtures.mjs"
+  },
+  "retired": [
+    {
+      "script": "test/observation/verify-wow32-dispatch-definition-closure.ps1",
+      "reason": "Uncalled pre-XP dispatch-table inventory. H033 changed the original tables in 3a46de9cd97403628c62f925f28da7cb9ddca183. The old parser rejects actual inline comments. After accepting those comments the first table already disagrees with the historical partition.",
+      "table": "wktbl2.h",
+      "fields": [
+        "total",
+        "local",
+        "unimplemented",
+        "hostThunk"
+      ],
+      "oldExpected": [
+        310,
+        96,
+        136,
+        78
+      ],
+      "currentLexicalRows": [
+        211,
+        5,
+        5,
+        201
+      ]
+    }
+  ],
+  "fullSelection": [
+    {
+      "name": "client",
+      "exit": 0,
+      "imageSha256": "5E7FF082798F5B10AA0C66819AE16FD57476322348EED94E769F2E17B0F770F0"
+    },
+    {
+      "name": "bootstrap",
+      "exit": 0,
+      "imageSha256": "3A2902B3038A76DEDDED79B651E4425A97A4442A2E30A73AE900FBE3643B4DC3"
+    },
+    {
+      "name": "startup-rejections",
+      "exit": 0,
+      "imageSha256": "B75F376245AC200FAD8A54E84DEA4C85B0519490EC613BC074646B40F25DA36D"
+    },
+    {
+      "name": "native-worker-failure",
+      "exit": 0,
+      "imageSha256": "3A2902B3038A76DEDDED79B651E4425A97A4442A2E30A73AE900FBE3643B4DC3"
+    },
+    {
+      "name": "native-completed-worker-loss",
+      "exit": 0,
+      "imageSha256": "3A2902B3038A76DEDDED79B651E4425A97A4442A2E30A73AE900FBE3643B4DC3"
+    },
+    {
+      "name": "monitor-rpc",
+      "exit": 0,
+      "imageSha256": "6AC169FF5A7F978D9B9C1700B233B050572BAFEE66595442C6CD93352FC9973D"
+    }
+  ],
+  "extraCases": [
+    {
+      "name": "admitted-vdm",
+      "exit": 0,
+      "imageSha256": "AC37B5BB965CB4D22B20FCF25D654AACC5358090BB64076AE8295E6E06EFE4C2"
+    },
+    {
+      "name": "native-io-error",
+      "exit": 0,
+      "imageSha256": "5999DA89A024A6C7FB7FE483C28932D5AF6E3FA674BDA754915A64E6DC1ED54F"
+    }
+  ],
+  "fullSuiteRun": false,
+  "cleanup": [
+    {
+      "Path": "build/t492-rpc-runtime",
+      "Owner": "T492 S3 RPC fixture gate",
+      "Files": 325,
+      "Bytes": 55230843,
+      "InventorySha256": "DE5FC4296A47BC9B3CBEE086A4D6D41469E37425F07CB6E6513CFD5BF41E5073",
+      "Applied": true
+    }
+  ]
+}
