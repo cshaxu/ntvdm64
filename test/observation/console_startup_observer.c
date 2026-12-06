@@ -2398,8 +2398,96 @@ static int observe_package_processes(const char *root, BOOL retire)
     return error == ERROR_NO_MORE_FILES && !failure && !ferror(stdout) ? 0 : 1;
 }
 
+/* Optional test evidence for short-lived native shells. Holding each
+ * descendant's handle keeps its PID tied to that process across snapshots. */
+typedef struct command_exit_capture {
+    HANDLE stop;
+    DWORD root;
+    unsigned count;
+    BOOL incomplete;
+    struct {
+        DWORD pid;
+        HANDLE handle;
+        BOOL command;
+    } entries[128];
+} command_exit_capture;
+
+static int command_capture_index(const command_exit_capture *capture, DWORD pid)
+{
+    unsigned index;
+    for (index = 0; index < capture->count; ++index)
+        if (capture->entries[index].pid == pid) return (int)index;
+    return -1;
+}
+
+static void command_capture_sample(command_exit_capture *capture)
+{
+    HANDLE snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
+    PROCESSENTRY32W row = {sizeof(row)};
+    unsigned pass;
+    if (snapshot == INVALID_HANDLE_VALUE) {
+        capture->incomplete = TRUE;
+        return;
+    }
+    for (pass = 0; pass < 8; ++pass) {
+        BOOL added = FALSE;
+        if (Process32FirstW(snapshot, &row)) do {
+            HANDLE process;
+            unsigned slot;
+            if (row.th32ProcessID == capture->root ||
+                command_capture_index(capture, row.th32ProcessID) >= 0 ||
+                (row.th32ParentProcessID != capture->root &&
+                 command_capture_index(capture, row.th32ParentProcessID) < 0)) continue;
+            if (capture->count == ARRAYSIZE(capture->entries)) {
+                capture->incomplete = TRUE;
+                break;
+            }
+            process = OpenProcess(SYNCHRONIZE | PROCESS_QUERY_LIMITED_INFORMATION, FALSE, row.th32ProcessID);
+            if (!process) continue;
+            slot = capture->count++;
+            capture->entries[slot].pid = row.th32ProcessID;
+            capture->entries[slot].handle = process;
+            if (!_wcsicmp(row.szExeFile, L"cmd.exe")) {
+                WCHAR image[MAX_PATH];
+                DWORD length = ARRAYSIZE(image);
+                if (QueryFullProcessImageNameW(process, 0, image, &length)) {
+                    const WCHAR *name = wcsrchr(image, L'\\');
+                    capture->entries[slot].command = name && !_wcsicmp(name + 1, L"cmd.exe");
+                }
+            }
+            added = TRUE;
+        } while (Process32NextW(snapshot, &row));
+        if (!added || capture->incomplete) break;
+    }
+    CloseHandle(snapshot);
+}
+
+static DWORD WINAPI capture_command_exits(void *context)
+{
+    command_exit_capture *capture = context;
+    do {
+        command_capture_sample(capture);
+    } while (!capture->incomplete && WaitForSingleObject(capture->stop, 25) == WAIT_TIMEOUT);
+    return 0;
+}
+
+static void report_command_exits(FILE *report, const command_exit_capture *capture)
+{
+    unsigned index;
+    fprintf(report, "cmd-receipts-complete=%u\n", !capture->incomplete);
+    for (index = 0; index < capture->count; ++index) {
+        DWORD code = 0;
+        HANDLE process = capture->entries[index].handle;
+        if (!capture->entries[index].command) continue;
+        if (WaitForSingleObject(process, 0) == WAIT_OBJECT_0 && GetExitCodeProcess(process, &code))
+            fprintf(report, "cmd-exit pid=%lu code=%08lx\n", capture->entries[index].pid, code);
+    }
+}
+
 int main(int argc, char **argv)
 {
+    command_exit_capture command_capture = {0};
+    HANDLE command_capture_thread = NULL;
     STARTUPINFOA startup = { sizeof(startup) };
     PROCESS_INFORMATION child = { 0 };
     SECURITY_ATTRIBUTES inherit = { sizeof(inherit), NULL, TRUE };
@@ -3023,6 +3111,13 @@ int main(int argc, char **argv)
         CloseHandle(input);
         CloseHandle(output);
         return 67;
+    }
+    if (GetEnvironmentVariableA("MVDM_OBSERVER_CAPTURE_CMD_EXITS", NULL, 0)) {
+        command_capture.root = child.dwProcessId;
+        command_capture.stop = CreateEventW(NULL, TRUE, FALSE, NULL);
+        if (command_capture.stop)
+            command_capture_thread = CreateThread(NULL, 0, capture_command_exits, &command_capture, 0, NULL);
+        command_capture.incomplete = !command_capture_thread;
     }
     observation_started_at = GetTickCount();
     performance_timeline = GetEnvironmentVariableA("MVDM_OBSERVER_PERFORMANCE",NULL,0) != 0 ||
@@ -3767,6 +3862,11 @@ managed_close_done: ;
         TerminateProcess(child.hProcess, OBSERVATION_TIMEOUT_EXIT);
         WaitForSingleObject(child.hProcess, 1000);
     }
+    if (command_capture_thread) {
+        SetEvent(command_capture.stop);
+        if (WaitForSingleObject(command_capture_thread, 5000) != WAIT_OBJECT_0) return 70;
+        CloseHandle(command_capture_thread);
+    }
     GetExitCodeProcess(child.hProcess, &exit_code);
     /* Let normal worker teardown complete before measuring residual Console
      * attachments. Do not kill a worker to manufacture an empty Console. */
@@ -3797,6 +3897,7 @@ managed_close_done: ;
                 fprintf(report, "console-member=%lu\n", members[index]);
         }
         report_direct_children(report, child.dwProcessId,wait_status==WAIT_TIMEOUT,NULL);
+        if (command_capture.root) report_command_exits(report, &command_capture);
         fprintf(report, "timeout-ms=%lu\n", (unsigned long)observation_timeout_ms);
         fprintf(report,"milestone-input=%u milestone-waits=%u milestone-wait-ms=%llu\n",
             (unsigned)milestone_input,milestone_waits,milestone_wait_ms);
@@ -3957,6 +4058,9 @@ managed_close_done: ;
         fprintf(stderr, "observer: cannot write final report %s\n", argv[3]);
         report_failed = 1;
     }
+    if (command_capture.stop) CloseHandle(command_capture.stop);
+    for (unsigned index = 0; index < command_capture.count; ++index)
+        CloseHandle(command_capture.entries[index].handle);
     if (symbols_initialized) SymCleanup(child.hProcess);
     CloseHandle(child.hThread);
     CloseHandle(child.hProcess);

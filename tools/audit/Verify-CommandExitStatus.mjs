@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import { buildOwnedPath, fixtureOptions, repo, runOwned, writeJson } from '../../test/observation/fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../test/observation/fixture-process.mjs';
 import { verifiedGuestCommandBanner } from '../../test/observation/guest-archive.mjs';
 import { assertNoConflictingPackageBroker, packageBinaryRoot, retirePhysicalRuntimeUsers,
     runtimePackageUsers, verifiedPackageManifest, withPhysicalRuntimeStage } from '../../test/observation/runtime-package.mjs';
@@ -49,7 +49,35 @@ function commandCases(root, banner) {
         { name: 'dos-native-typeahead', supplemental: true, text: 'cmd.exe /d\rrun16 mem\rexit\rmem\rexit\r',
             lineDelay: 0, code: 1, markers: [mem, nativeVer], witnesses: ['run16 mem', 'mem'], witnessLines: [2, 4],
             independentFrontend: true },
-
+        { name: 'native-interactive-return', supplemental: true, text: 'cmd.exe /d\recho NATIVE-INTERACTIVE-OK\rexit\rmem\rexit\r',
+            lineDelay: 1000, code: 1, markers: [nativeVer, mem], exact: ['NATIVE-INTERACTIVE-OK'] },
+        { name: 'native-surviving-client', supplemental: true, args: [test('SURVIVE.EXE')], text: 'survivor\r',
+            inputMarker: 'NATIVE-PARENT-EXIT-37', code: 37, markers: ['NATIVE-PARENT-EXIT-37', 'NATIVE-SURVIVOR-INPUT-OK'],
+            independentFrontend: true, waitFrontend: true },
+        { name: 'interactive-native-dos-return', supplemental: true, text: 'cmd\rrun16 command\rmem\rexit\recho window-native-return\rexit\rmem\rexit\r',
+            lineDelay: 1000, code: 1, markers: [mem], count: 2, exact: ['window-native-return'], merge: true },
+        { name: 'native-cmd-dos', supplemental: true, args: ['cmd.exe', '/d', '/c', 'run16', 'MEM.EXE'],
+            code: 0, markers: [mem] },
+        { name: 'native-root-frontend', supplemental: true, args: ['cmd.exe', '/d', '/c', 'run16', 'MEM.EXE'],
+            code: 0, markers: [mem], independentFrontend: true },
+        { name: 'direct-graphics-return', supplemental: true, args: [test('VTGRAPH.COM')], code: 0, markers: ['S23_GRAPHICS_VRAM_OK'] },
+        { name: 'graphics-return', supplemental: true, text: test('VTGRAPH.COM') + '\rmem\rexit\r', lineDelay: 1000,
+            code: 1, markers: ['S23_GRAPHICS_VRAM_OK', mem] },
+        { name: 'native-cmd-dos-repeat', supplemental: true,
+            args: ['cmd.exe', '/d', '/c', test('MEM2.CMD')],
+            code: 0, markers: [mem], count: 2, independentFrontend: true },
+        { name: 'dos-native-dos', supplemental: true, text: 'cmd.exe /d\rrun16 mem\rexit\rmem\rexit\r',
+            lineDelay: 1000, code: 1, markers: [mem, nativeVer], count: 2, independentFrontend: true, merge: true },
+        { name: 'frontend-chain-a', supplemental: true, independentFrontend: true, merge: true, nativeExits: [37, 23], timeout: 45000,
+            text: 'cmd.exe /d\rrun16 command.com\rcmd.exe /d\recho S3-A-NATIVE-INNER\rexit /b 37\rmem\rexit\recho S3-A-PARENT-RETURN-%errorlevel%\rexit /b 23\rmem\rexit\r',
+            lineDelay: 1000, code: 1, markers: [mem, nativeVer], count: 2,
+            exact: ['S3-A-NATIVE-INNER', 'S3-A-PARENT-RETURN-1'] },
+        { name: 'frontend-chain-b', supplemental: true, independentFrontend: true, merge: true, nativeExits: [37, 23], timeout: 45000,
+            args: ['cmd.exe', '/d'],
+            text: 'run16 command.com\rcmd.exe /d\rrun16 command.com\rmem\rexit\recho S3-B-INNER-RETURN-%errorlevel%\rexit /b 37\rmem\rexit\recho S3-B-ROOT-RETURN-%errorlevel%\rexit /b 23\r',
+            lineDelay: 1000, code: 23, markers: [mem, nativeVer], count: 2,
+            exact: ['S3-B-INNER-RETURN-1', 'S3-B-ROOT-RETURN-1'] },
+        { name: 'worker-version-rejection', supplemental: true, args: ['MEM.EXE'], code: 1306, markers: [], legacyBrokerTrace: true },
     ];
 }
 
@@ -58,7 +86,7 @@ const markerKey = marker => marker.replace(/\s/g, '');
 function checkConsole(caseData, report, window) {
     const actualPath = report + '.console.txt';
     let screen = readText(actualPath);
-    if (caseData.text && !caseData.memLines && !caseData.witnesses && window) {
+    if (caseData.text && !caseData.memLines && !caseData.witnesses && (window || caseData.merge)) {
         const folder = path.dirname(report);
         const prefix = path.basename(report) + '.line-';
         const snapshots = fs.readdirSync(folder).filter(name => name.startsWith(prefix) && name.endsWith('.console.txt')).sort();
@@ -75,6 +103,10 @@ function checkConsole(caseData, report, window) {
         pages.push({ line: count + 1, text: screen });
         writeJson(report + '.execution.json', assertTypeaheadWitness(before, pages, caseData.witnesses, caseData.witnessLines));
         screen += pages.map(page => page.text).join('\n');
+    }
+    for (const exact of caseData.exact ?? []) {
+        assert(screen.split(/\r?\n/).some(line => line.replace(/^\[\d+\]\s*/, '').trimEnd().toLowerCase() === exact.toLowerCase()),
+            'Missing executed Console line: ' + exact);
     }
     const plain = stripRows(screen);
     assert(caseData.expectedGuestError ||
@@ -94,8 +126,9 @@ function checkConsole(caseData, report, window) {
     }
 }
 
-function checkResult(caseData, report, window, timeout) {
-    const fields = Object.fromEntries(readText(report).split(/\r?\n/).flatMap(line => {
+function checkResult(caseData, report, window, timeout, graphicsHandshake) {
+    const record = readText(report);
+    const fields = Object.fromEntries(record.split(/\r?\n/).flatMap(line => {
         const match = /^([a-z][a-z0-9-]*)=(.*)$/.exec(line);
         return match ? [[match[1], match[2]]] : [];
     }));
@@ -110,23 +143,41 @@ function checkResult(caseData, report, window, timeout) {
     const actual = Number(fields.exit);
     assert.equal(actual, caseData.code, 'Wrong exit: ' + caseData.name);
     if (caseData.text || caseData.edit) assert.equal(input, 'delivered', 'Input was not delivered: ' + caseData.name);
-    if (caseData.witnesses) assert.match(readText(report), /milestone-waits=0/, 'Typeahead must use continuous input');
+    if (caseData.witnesses) assert.match(record, /milestone-waits=0/, 'Typeahead must use continuous input');
+    if (graphicsHandshake) assert.equal(fields['graphics-handshake'], 'pass', 'Graphics Window/text handoff failed');
+    if (caseData.nativeExits) {
+        assert.equal(fields['cmd-receipts-complete'], '1', 'Incomplete native CMD receipt scan');
+        const receipts = [...record.matchAll(/^cmd-exit pid=(\d+) code=([0-9a-f]{8})\r?$/gim)]
+            .map(([, pid, code]) => ({ ProcessId: Number(pid), Ended: true, Code: parseInt(code, 16) }));
+        writeJson(report + '.native-results.json', receipts);
+        for (const code of caseData.nativeExits) assert(receipts.some(row => row.Code === code), 'Missing native completion ' + code);
+    }
+    if (caseData.legacyBrokerTrace) {
+        const trace = readText(report + '.broker.log');
+        assert(/phase=prepare/.test(trace) && [...trace.matchAll(/phase=empty-grace/g)].length >= 2,
+            'Trace-enabled legacy broker did not return to empty after version rejection');
+    }
     checkConsole(caseData, report, window);
     return actual;
 }
 
-function guestProbe(file) {
-    assert(file, 'Guest-seven requires a verified build-root fixture');
+function admittedProbe(file) {
+    assert(file, 'Case requires a verified build-root fixture');
     const input = fs.realpathSync(file);
     const delta = path.relative(fs.realpathSync(path.join(repo, 'build')), input);
-    assert(delta && !path.isAbsolute(delta) && !delta.split(path.sep).includes('..'), 'Guest fixture must stay below build');
+    assert(delta && !path.isAbsolute(delta) && !delta.split(path.sep).includes('..'), 'Fixture must stay below build');
+    return input;
+}
+
+function guestProbe(file) {
+    const input = admittedProbe(file);
     const image = fs.readFileSync(input);
     assert(image.equals(exitSevenBytes), 'Guest fixture does not contain the expected exit-seven witness');
     return image;
 }
 
-async function runCaseObserver(observer, args, options, root, binary, report, captureFrontend) {
-    if (!captureFrontend) return runOwned(observer, args, options);
+async function runCaseObserver(observer, args, options, root, binary, report, caseData, instrumented) {
+    if (!caseData.independentFrontend || instrumented) return runOwned(observer, args, options);
     const abort = new AbortController();
     const parentImage = path.join(binary, 'ntcon.exe').toLowerCase();
     const frontends = new Set();
@@ -150,6 +201,13 @@ async function runCaseObserver(observer, args, options, root, binary, report, ca
         writeJson(report + '.frontend-pids.json', found);
         const launcher = Number(/^pid=(\d+)\r?$/m.exec(readText(report))?.[1]);
         assert(found.length === 1 && found[0] !== launcher, 'Expected one observed independent frontend');
+        if (caseData.waitFrontend) {
+            const deadline = Date.now() + 10000;
+            while (runtimePackageUsers(observer, root).split(/\r?\n/).some(line => line.startsWith(found[0] + '\t'))) {
+                assert(Date.now() < deadline, 'Frontend did not retire after the surviving client completed');
+                await delay(100);
+            }
+        }
         return result;
     } finally {
         if (!done) abort.abort(new Error('Frontend observation ended'));
@@ -158,7 +216,7 @@ async function runCaseObserver(observer, args, options, root, binary, report, ca
 }
 
 export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPackageRoot, LogRoot, LogPrefix,
-    Cases, GuestFixturePath, ObservationTimeoutMs = '20000', XpGuestMedia = '0', env = process.env }) {
+    Cases, GuestFixturePath, VideoGuestFixturePath, NativeSurvivorFixture, FrontendObserver, ObservationTimeoutMs = '20000', XpGuestMedia = '0', env = process.env }) {
     assert.match(LogPrefix, /^[a-z0-9-]+$/i, 'Invalid report prefix');
     const timeout = Number(ObservationTimeoutMs);
     assert(Number.isInteger(timeout) && timeout >= 1000 && timeout <= 60000, 'Invalid observation timeout');
@@ -188,6 +246,24 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
         'Unknown or duplicate ordinary command case');
     const hasGuest = !selection || selection.includes('guest-seven');
     const program = hasGuest || GuestFixturePath ? guestProbe(GuestFixturePath) : null;
+    const graphics = selection?.some(name => ['graphics-return', 'direct-graphics-return'].includes(name));
+    const graphicsHandshake = env.MVDM_OBSERVER_GRAPHICS_RETURN === '1';
+    const extra = {};
+    if (graphics) {
+        const input = admittedProbe(VideoGuestFixturePath);
+        const manifest = JSON.parse(readText(path.join(path.dirname(input), 'manifest.json')));
+        assert(manifest.route === 'graphics-vram' && hashFile(input) === manifest.sha256.toUpperCase(), 'Invalid graphics fixture');
+        assert(!graphicsHandshake || (manifest.windowHandshake && selection.length === 1 && selection[0] === 'direct-graphics-return'),
+            'Graphics Window handshake requires the held direct-graphics fixture');
+        extra['VTGRAPH.COM'] = fs.readFileSync(input);
+    }
+    if (selection?.includes('native-surviving-client')) {
+        extra['SURVIVE.EXE'] = fs.readFileSync(admittedProbe(NativeSurvivorFixture));
+    }
+    if (FrontendObserver) {
+        assert.equal(hashFile(admittedProbe(FrontendObserver)), hashFile(path.join(binary, 'ntcon.exe')),
+            'Diagnostic frontend identity differs from the supplied package');
+    }
     const rows = [];
     async function verify(root, stageBinary, receipt) {
         assertNoConflictingPackageBroker(observer, path.join(stageBinary, 'ntsrv.exe'));
@@ -196,7 +272,7 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
         fs.mkdirSync(tests, { recursive: true });
         assert.equal(fs.realpathSync(tests).toLowerCase(), tests.toLowerCase(), 'Test directory is linked');
         const generated = [];
-        const inputs = { ...fixtures, ...(program ? { 'G7.COM': program } : {}) };
+        const inputs = { ...fixtures, 'MEM2.CMD': '@run16 MEM.EXE\r\n@run16 MEM.EXE\r\n', ...extra, ...(program ? { 'G7.COM': program } : {}) };
         const selected = commandCases(root, banner).filter(caseData => selection ? selection.includes(caseData.name) : !caseData.supplemental);
         try {
             for (const [file, bytes] of Object.entries(inputs)) {
@@ -211,21 +287,30 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
                 const args = [path.join(stageBinary, 'run16.exe'), root, report, ...(caseData.args ?? ['COMMAND.COM'])];
                 if (caseData.text) {
                     args.push('--observe-console-input-text', caseData.text);
+                    if (caseData.inputMarker) args.push('--observe-console-input-marker', caseData.inputMarker);
                     if (caseData.lineDelay !== undefined) args.push('--observe-console-line-delay-ms', String(caseData.lineDelay));
                 }
                 if (caseData.edit) args.push('--observe-console-edit-return');
-                args.push('--observation-timeout-ms', String(timeout));
+                const budget = Math.max(caseData.timeout ?? 0, timeout);
+                args.push('--observation-timeout-ms', String(budget));
                 const childEnv = { ...env, PATH: stageBinary + ';' + path.join(process.env.SystemRoot, 'System32'),
                     MVDM_BASESRV_TRACE_PATH: report + '.broker.log', MVDM_OBSERVER_INITIAL_GEOMETRY: '80,30' };
                 delete childEnv.MVDM_TEST_FRAME_REPORT;
+                if (FrontendObserver && caseData.independentFrontend) childEnv.MVDM_TEST_FRAME_REPORT = report + '.frontend.log';
+                if (caseData.nativeExits) childEnv.MVDM_OBSERVER_CAPTURE_CMD_EXITS = '1';
                 const started = Date.now();
                 let observed;
                 try {
-                    const result = await runCaseObserver(observer, args, { cwd: root, env: childEnv, timeout: Math.max(55000, timeout + 15000),
+                    const result = await runCaseObserver(observer, args, { cwd: root, env: childEnv, timeout: Math.max(55000, budget + 15000),
                         stdout: report + '.observer-out.txt', stderr: report + '.observer-err.txt' },
-                    root, stageBinary, report, caseData.independentFrontend);
+                    root, stageBinary, report, caseData, Boolean(FrontendObserver));
                     assert.equal(result.exit, 0, 'Observer failed: ' + caseData.name);
-                    observed = { Case: caseData.name, Expected: caseData.code, Actual: checkResult(caseData, report, window, timeout),
+                    if (FrontendObserver && caseData.independentFrontend) {
+                        const identities = [...readText(report + '.frontend.log').matchAll(/^RECEIVER pid=(\d+)\r?$/gm)];
+                        const owner = /^pid=(\d+)\r?$/m.exec(readText(report));
+                        assert(identities.length === 1 && owner && identities[0][1] !== owner[1], 'Expected one independent diagnostic frontend');
+                    }
+                    observed = { Case: caseData.name, Expected: caseData.code, Actual: checkResult(caseData, report, window, budget, graphicsHandshake),
                         Report: report, BodyMs: Date.now() - started, CleanupMs: 0 };
                     rows.push(observed);
                     console.log('PASS ' + caseData.name + ': ' + observed.Actual);
@@ -259,6 +344,7 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const options = fixtureOptions(['Observer', 'PackageRoot', 'LogRoot', 'LogPrefix'],
-        ['ProcessPackageRoot', 'Cases', 'GuestFixturePath', 'ObservationTimeoutMs', 'XpGuestMedia']);
+        ['ProcessPackageRoot', 'Cases', 'GuestFixturePath', 'VideoGuestFixturePath', 'NativeSurvivorFixture', 'FrontendObserver',
+            'ObservationTimeoutMs', 'XpGuestMedia']);
     await verifyCommandExitStatus(options);
 }
