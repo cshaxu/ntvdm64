@@ -1,0 +1,35 @@
+{
+  "remaining": 184,
+  "removed": [
+    "test/integration/verify-wow-file-cache.ps1",
+    "test/integration/verify-frontend-restoration.ps1"
+  ],
+  "tests": [
+    {
+      "entry": "test/observation/verify-native-contracts.mjs",
+      "suite": "wow-file-cache",
+      "witness": "WOW_FILE_CACHE checks=577 failures=0",
+      "inputs": {
+        "test/observation/verify-native-contracts.mjs": "A2030D9DA963FD068F992D4FBCE1D58B72313955474A9B8FC89E8EFBDC911B7A",
+        "tools/build/wow32/file-cache-test.cmake": "5E115A2F1B2EC75B447A1A3BF41CF96F8089EE622CBF7BDE952716D0E12D45EE",
+        "build/.ninja/msvc-x86-release/wow32/file-cache-production-object.txt": "15607E623D109F411E83577CA69D8055A9460E055EA3E07008CA96B527632D27",
+        "build/.ninja/msvc-x86-release/wow32/CMakeFiles/original_wkfileio.dir/O_/repos.hobby/ntvdm64/src/mvdm-host/wow32/wkfileio.c.obj": "3F7AA377058AC3EB7079DB72D470A0600A91719B9C35EF7B6F9AC51A89C5ECAA"
+      }
+    },
+    {
+      "entry": "test/integration/verify-frontend-restoration.mjs",
+      "witness": "[0] PASS restoration API faults: all independent steps attempted, first error retained, input mode and retained cleanup veri",
+      "exit": 0,
+      "inputs": [
+        {
+          "file": "build/.ninja/fixtures-x64/console-startup-observer.exe",
+          "sha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99"
+        },
+        {
+          "file": "build/.ninja/msvc-x64-release/frontend/console-frame-failure-test.exe",
+          "sha256": "20B66A08B291326C73EC53BE024CB8B4B189F0A1D3D8264ACC128DF9C435ED5F"
+        }
+      ]
+    }
+  ]
+}

@@ -354,6 +354,14 @@ const profiles = {
         generatedInputs: ['owned_view_read_body.h'],
         evidence: true, inOutput: true, timeout: 30000
     },
+    'wow-file-cache': {
+        cache: 'msvc-x86-release/wow32',
+        cases: [{ image: 'wow-file-cache', name: 'fixture', copyAs: 'cache-test.exe', requireX86: true,
+            marker: /WOW_FILE_CACHE checks=[1-9][0-9]* failures=0/ }],
+        generatedPaths: ['file-cache-production-object.txt'],
+        frozenInputs: ['tools/build/wow32/file-cache-test.cmake'],
+        evidence: true, inOutput: true, timeout: 30000
+    },
     'wow-return-unwind': {
         cases: [
             { image: 'wow-unwind-class_copy', name: 'ClassCopy', copyAs: 'class-copy.exe',
@@ -412,6 +420,8 @@ async function runProfile(name, profile, destination) {
         }
         const locators = (profile.generatedPaths ?? []).map(file => path.join(cache, file));
         const selected = locators.map(file => fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
+        if (ObjectPath) assert.equal(selected[0], fs.realpathSync(path.resolve(repo, ObjectPath)),
+            'Object must be the selected current production wkfileio object');
         const frozenGenerated = snapshot([...(profile.generatedInputs ?? []).map(file => path.join(cache, file)), ...locators, ...selected]);
         if (profile.evidence) {
             writeJson(path.join(out, 'inputs.json'), {
@@ -492,7 +502,9 @@ async function userDeclarations(out) {
 }
 
 const names = [...Object.keys(profiles), 'wow-user-declarations'];
-const { Suite, OutputRoot, Architecture, Only } = fixtureOptions(['Suite', 'OutputRoot'], ['Architecture', 'Only']);
+const { Suite, OutputRoot, Architecture, Only, Object: ObjectPath } =
+    fixtureOptions(['Suite', 'OutputRoot'], ['Architecture', 'Only', 'Object']);
+assert(!ObjectPath || Suite === 'wow-file-cache', '--object applies only to wow-file-cache');
 const selected = Suite === 'all' ? names : Suite.split(',');
 assert(selected.every(name => names.includes(name)) && new Set(selected).size === selected.length, 'Choose suites from: ' + names.join(', '));
 assert(!Architecture || (selected.every(name => profiles[name]?.architectures?.includes(Architecture))), 'Architecture unsupported by suite');
