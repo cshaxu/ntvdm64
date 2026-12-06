@@ -4,8 +4,19 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
 
+import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
+
 const observation = 'test/observation/';
 const profiles = {
+    'wow-bitmap': {
+        cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
+        cases: [
+            { image: 'bitmap-binding', name: 'binding-run', markers: [/WOW_BITMAP_BINDING_OK/,
+                /WOW_BITMAP_THUNK_NATIVE_CHAIN_OK bytes=98304 pixels=2 rejected=1 leaks=0/] },
+            { image: 'bitmap-binding_failure', name: 'binding_failure-run', marker: /WOW_BITMAP_BINDING_FAILURE_OK/ }
+        ],
+        report: () => verifyWowRegistration(repo)
+    },
     'wow-gdi-alias': {
         architectures: ['x86', 'x64'], inOutput: true, evidence: true, timeout: 30000,
         cases: [{ image: 'wow-gdi-alias', marker: /WOW_GDI_ALIAS errors=0/ }]
@@ -248,6 +259,7 @@ async function runProfile(name, profile, out) {
             assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
         }
     }
+    if (profile.report) writeJson(path.join(out, 'registration.json'), profile.report());
     if (profile.evidence) writeJson(path.join(out, 'result.json'), { passed: true, scope: profile.note ?? name });
     if (profile.note) console.log(profile.note);
     console.log('PASS ' + name);

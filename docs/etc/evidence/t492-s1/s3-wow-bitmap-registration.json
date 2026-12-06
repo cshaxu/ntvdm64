@@ -1,0 +1,47 @@
+{
+  "replacements": {
+    "test/observation/verify-wow-bitmap-bindings.ps1": "test/observation/verify-native-contracts.mjs --suite wow-bitmap",
+    "test/observation/verify-wow32-registration-surface.ps1": "test/observation/verify-wow32-registration-surface.mjs",
+    "test/observation/verify-wow-output-composition.ps1": "test/observation/verify-wow-output-composition.mjs"
+  },
+  "remaining": 282,
+  "registration": {
+    "result": "WOW32_REGISTRATION_SURFACE_OK",
+    "evidenceKind": "ABI slot assignment audit",
+    "inputSlots": 25,
+    "outputSlots": 20,
+    "unboundUnusedOutputSlots": [],
+    "pinnedBuildInfo": "05010000"
+  },
+  "composition": {
+    "kind": "composition-observation-not-runtime-acceptance",
+    "localRegistrationGate": true,
+    "localOutputSlotCount": 20,
+    "mapSHA256": "E70CA135BD0DA7AA31C847070F2E939E1260CF574420480C1484B9F2B74BDBD2",
+    "providerSHA256": "8B90143EC4A795010B4948D3780373830948A6307626E89A466D996C262CBEDB"
+  },
+  "executables": [
+    {
+      "name": "binding-run",
+      "hashes": {
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\bitmap-binding.exe": "CB1DE5AE240BDAB85FEDFDDC434250BE6AE2F84CFBEEC15F2B1ABD3188800FD8"
+      },
+      "stdout": [
+        "XP_DIB_SCALING_OK rounding=43 invalid-pixels=false last-error=preserved",
+        "XP_RESOURCE_COLOR_ICON_OK rgb32=0 bitfields=3 mono=2 icon=20 invalid-bitmap=null",
+        "XP_BITMAP_HEADER_FORMS info=6 core=1 old=2 invalid=1 allocation-failure=1 native-gdi=2",
+        "WOW_BITMAP_THUNK_NATIVE_CHAIN_OK bytes=98304 pixels=2 rejected=1 leaks=0",
+        "WOW_BITMAP_BINDING_OK nested=30 parallel=4x50 named=2 missing=2 gdi-before=0 gdi-after=0"
+      ]
+    },
+    {
+      "name": "binding_failure-run",
+      "hashes": {
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\bitmap-binding_failure.exe": "330B58A20CF89DE736CD32D97AC6F078FC9B5B2E15E0D26CEE48FB97BF92DDCE"
+      },
+      "stdout": [
+        "WOW_BITMAP_BINDING_FAILURE_OK locks=2 screen=10/10"
+      ]
+    }
+  ]
+}

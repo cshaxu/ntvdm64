@@ -24,7 +24,7 @@ foreach ($key in $groups) {
         try {
             $LASTEXITCODE = 0
             switch ($name) {
-                'bitmap' { & "$PSScriptRoot/verify-wow-bitmap-bindings.ps1" @arguments }
+                'bitmap' { & node "$PSScriptRoot/verify-native-contracts.mjs" --suite wow-bitmap --output-root $arguments.BuildRoot }
                 'input-lifetime' { & "$PSScriptRoot/verify-wow-input-lifetime.ps1" @arguments }
                 default {
                     switch ($name) {
