@@ -147,6 +147,23 @@ int table;      /* Which table to use */
     byte *dac;
     rgb_struct rgb;
 
+#ifdef V7VGA
+    {
+        half_word saved_index = sequencer.address.as.abyte;
+        half_word saved_enable = sequencer.extensions_control.as_bfld.extension_enable;
+
+        /* BIOS default tables contain six-bit DAC components. */
+        outb(EGA_SEQ_INDEX, 6);
+        outb(EGA_SEQ_DATA, 0xea);
+        outb(EGA_SEQ_INDEX, 0xc1);
+        outb(EGA_SEQ_DATA, extensions_controller.dac_control.as.abyte & 0xfe);
+        outb(EGA_SEQ_INDEX, 6);
+        outb(EGA_SEQ_DATA, saved_enable ? 0xea : 0xae);
+        outb(EGA_SEQ_INDEX, saved_index);
+    }
+#endif
+#line 150
+
 #ifdef  macintosh
 #error DIVERGENCE MVDM-HOST-DIV-520: macintosh platform branch is not selected; see mirror register.
 

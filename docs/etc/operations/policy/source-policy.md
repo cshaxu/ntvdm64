@@ -633,3 +633,29 @@ The package carries that exact member; no recompilation or authored instruction
 patch is authorized. Existing CAB-local replacement and adjacent-backup recovery
 apply. This scope does not authorize other guest replacements or publication
 of tools/addons into O:/WINNT.
+
+### Owner-directed BIOS default DAC width repair (2026-12-06)
+
+The owner admits a bounded host video correction in
+`src/mvdm-host/softpc.new/base/video/vga_vide.c` at the start of
+`init_vga_dac`. The XP SP1 mirror gains one point (+17/-0 against the
+NTVDM64 input at `4b061574f`), with original logical line 150 restored
+before the existing Macintosh exclusion. The six-bit default tables
+and their three BIOS call sites keep their original data and selection rules.
+
+The new sequence enters the existing Video Seven port dispatch, clears only
+C1 bit 0 before loading any default table, and restores the Sequencer index
+and extension enable. The C1 handler owns register, width and mask updates.
+This keeps the correction at the BIOS transition rather than adjusting RGB
+after guest programming. No original guest or firmware changes are admitted.
+
+SoftPC revision `3c0737cb0289a424220e59abfb234b4af44e0608` at
+`src/app-softpc/softpc.new/base/video/vga_vide.c` is a read-only design
+reference. Its test evidence is not NTVDM64 qualification and its tree is
+never a build or runtime dependency. The owner subsequently confirmed manual acceptance and authorized committing
+and pushing both host video corrections. In the supported graphics branch,
+`DoFullScreenResume` in `nt_fulsc.c` completes `graphicsResize` and
+returns before the text-mode cursor, console window and regen-copy path. The
+combined package was rebuilt and verified after dual publication. The
+[delivery evidence](../../evidence/video-dac-fullscreen-20261206.json) records
+runtime checks and package identity. This delivery is separate from T492.

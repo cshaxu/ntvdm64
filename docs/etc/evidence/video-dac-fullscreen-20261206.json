@@ -1,0 +1,39 @@
+{
+  "date": "2026-12-06",
+  "packageId": "7C322028-C5A3-4D51-9481-FA202742FCE5",
+  "scope": [
+    "BIOS V7 DAC default width reset",
+    "Host graphics-size restoration stops before text-mode cursor and console copying"
+  ],
+  "ownerManualAcceptance": "Owner reported manual acceptance and requested audit, commit, and push.",
+  "cachedBuild": {
+    "command": "tools/build.cmd",
+    "exit": 0
+  },
+  "publishedCopies": 2,
+  "publishedImagesPerCopy": 13,
+  "publishedManifestSha256": "9F9B75FDE07EAC90FB9A41EA538B46A64531885F9908666340C1E3179FF1727A",
+  "ntvdmSha256": "92528D0C4C5998C529C1AB25994B29AAE2A7F00247FADB0E05537D7C76667324",
+  "graphicsResumePresentInLinkMap": true,
+  "targeted": {
+    "dac": {
+      "actual": "5050502A2A2A3F3F3F",
+      "expected": "5050502A2A2A3F3F3F",
+      "fixture": "C23B2100230213F9DC47A533A35E1EBDC04B97D884AC363FA0874D7B7610F4D3",
+      "observer": "838484F63F1AF6C1FCBF82DE3DA7E7CDE6A493903EDA5C23EEE9DAF9CADFEEDF",
+      "naturalExit": 0
+    },
+    "desktop": {
+      "profile": "386-dosonly0",
+      "naturalExit": 0,
+      "roundtrip": "window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1"
+    },
+    "presentation": {
+      "font-fixed": "PASS font restoration and same-height downloaded glyph preservation",
+      "font-regression-control": "",
+      "startup-fixed": "PASS native Window, frame-only VM, disabled option and startup errors",
+      "startup-regression-control": ""
+    }
+  },
+  "fullVerifiedOnThisPackage": false
+}

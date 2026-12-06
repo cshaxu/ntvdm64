@@ -14,10 +14,12 @@ and [receipt](../etc/evidence/t492-s1/closure.json) state the evidence and
 limits. The frozen S1 audit refers to Python conversion as S4. Unknown manual/dynamic callers must be rechecked before the corresponding changes;
 retention/migration proposals are conservative and not proof of necessity.
 
-Product and test inputs are unchanged since the T491 baseline. All 26 published
-component hashes match the accepted package and prior Full36 evidence is
-retained; S1 did not rerun build, publication or runtime tests. Other queued
-candidates retain their order.
+T492 S1 used the T491 package baseline. The owner subsequently authorized a
+separate [video delivery](../etc/evidence/video-dac-fullscreen-20261206.json).
+Its 13 components match at both publication destinations. Its DOS DAC and
+Win3.1 fullscreen targeted checks passed. The prior T491 Full36 evidence
+remains specific to that earlier package. Other queued candidates retain
+their order.
 
 ## Active Packet
 

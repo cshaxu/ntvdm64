@@ -2422,8 +2422,10 @@ GLOBAL VOID DoFullScreenResume(VOID)
         /*
         ** Create graphics buffer if we need one. Tim Oct 92.
         */
-        if( sc.ModeType==GRAPHICS )
-                graphicsResize();
+        if (sc.ModeType == GRAPHICS) {
+            graphicsResize();
+            return;
+        }
 #endif
 #if !defined(JAPAN) && !defined(KOREA) /* ???? NO REASON TO DO THIS STUFF TWICE ???????
                 and if this is REALY necessary, we should count
