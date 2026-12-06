@@ -37,7 +37,9 @@ $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 $sourceRuntime=(Resolve-Path $RuntimeRoot).Path
 $cache=(Resolve-Path $BuildCache).Path
 $observerPath=(Resolve-Path $Observer).Path
-if($Suite -ne 'Product'){$Node=(Get-Command $Node -CommandType Application -ErrorAction Stop).Source}
+if($Suite -ne 'Product' -or !$OnlyGates -or $OnlyGates -contains 'Console-17' -or $OnlyGates -contains 'Window-17'){
+    $Node=(Get-Command $Node -CommandType Application -ErrorAction Stop).Source
+}
 $Python=Get-Command $Python -CommandType Application -ErrorAction Stop |
     Select-Object -First 1 -ExpandProperty Source
 $log=[IO.Path]::GetFullPath($LogRoot)
@@ -419,7 +421,7 @@ try {
                             $env:MVDM_OBSERVER_CAF_OUTER_COMMAND='"'+(Join-Path $runtimeBinary 'run16.exe')+'"'
                         }
                         if($InputPolicy -eq 'Observed'){$env:MVDM_OBSERVER_MILESTONE_INPUT='1'}
-                        & "$repo/tools/audit/Verify-CommandExitStatus.ps1" -Observer $observerPath -PackageRoot $runtime -ProcessPackageRoot $runtime -LogRoot $log -LogPrefix "$mode-17" -XpGuestMedia:$XpGuestMedia -GuestFixturePath $GuestFixture -OrdinaryFrontend
+                        & "$repo/tools/audit/Verify-CommandExitStatus.ps1" -Observer $observerPath -PackageRoot $runtime -ProcessPackageRoot $runtime -LogRoot $log -LogPrefix "$mode-17" -XpGuestMedia:$XpGuestMedia -GuestFixturePath $GuestFixture -OrdinaryFrontend -Node $Node
                     }finally{
                         Remove-Item Env:MVDM_OBSERVER_MILESTONE_INPUT -ErrorAction SilentlyContinue
                         if($mode -eq 'Window' -and $WindowOwnedConsole){

@@ -67,7 +67,7 @@ $deleted=@(& $cleaner -Target @($safe,$bad) -OwnershipManifest $manifest -Apply 
 Check (!(Test-Path $safePath) -and !(Test-Path $badPath) -and $deleted.Count -eq 2) 'reviewed generated targets are deleted'
 
 if(!$CleanupOnly){
-    # Production compilation/no-op checks live in verify-generated-input-stability.ps1.
+    # Production compilation/no-op checks live in verify-generated-input-stability.mjs.
     # Exercise the shared native policy directly; do not maintain another build recipe.
     $cmake=(Get-Command cmake.exe -ErrorAction Stop).Source
     $ccache=(Get-Command ccache.exe -ErrorAction Stop).Source

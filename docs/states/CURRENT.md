@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has replaced 42 of 437 PowerShell entrypoints. 395 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-stage-frontend.json) covers frontend fixtures and shared staging checks.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has replaced 47 of 437 PowerShell entrypoints. 390 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-build-console-audits.json) covers cached builds, profile builds and Console transcript checks.
 
 ## S1 Closure Record
 

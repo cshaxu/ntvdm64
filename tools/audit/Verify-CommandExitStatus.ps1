@@ -12,9 +12,11 @@ param(
     [string]$NativeSurvivorFixture,
     [ValidateRange(1000,60000)][int]$ObservationTimeoutMs = 20000,
     [switch]$XpGuestMedia,
-    [switch]$OrdinaryFrontend
+    [switch]$OrdinaryFrontend,
+    [string]$Node = 'node'
 )
 $ErrorActionPreference = 'Stop'
+$Node = (Get-Command $Node -CommandType Application -ErrorAction Stop).Source
 if ($env:MVDM_OBSERVER_WINDOW_INPUT -and $env:MVDM_OBSERVER_PRIVATE_DESKTOP -ne '1' -and
     $env:MVDM_OBSERVER_CAF_OWNED_CONSOLE -ne '1') {
     throw 'Window input tests require a private desktop or an explicitly owned Console; no product process was started.'
@@ -23,7 +25,6 @@ if ($env:MVDM_OBSERVER_WINDOW_INPUT -and $env:MVDM_OBSERVER_PRIVATE_DESKTOP -ne 
     !$env:MVDM_OBSERVER_CAF_OUTER_COMMAND) {
     throw 'Owned-Console Window input requires the isolated launcher identity; no product process was started.'
 }
-. (Join-Path $PSScriptRoot 'Merge-ConsoleTextSnapshots.ps1')
 . (Join-Path $PSScriptRoot '../../test/observation/typeahead_witness.ps1')
 . (Join-Path $PSScriptRoot '../../test/observation/isolated_package_cleanup.ps1')
 . (Join-Path $PSScriptRoot '../../test/observation/guest_archive.ps1')
@@ -348,10 +349,13 @@ try {
                 # Require contiguous overlap; never count the same MEM result
                 # once per captured frame or accept an unrelated repaint.
                 $snapshots=@(Get-ChildItem -LiteralPath (Split-Path $report) -Filter ((Split-Path $report -Leaf)+'.line-*.console.txt') |
-                    Sort-Object Name | ForEach-Object { Get-Content -LiteralPath $_.FullName -Raw })
+                    Sort-Object Name | ForEach-Object { $_.FullName })
                 if(!$snapshots.Count){throw "Missing Window command snapshots: $($case.Name)"}
-                $screen=Merge-ConsoleTextSnapshots ($snapshots+@($screen))
-                $screen | Set-Content -LiteralPath "$report.transcript.txt" -Encoding UTF8
+                $transcript="$report.transcript.txt"
+                $inputs=$snapshots+@($consolePath)
+                & $Node (Join-Path $PSScriptRoot 'Merge-ConsoleTextSnapshots.mjs') $transcript @inputs
+                if($LASTEXITCODE){throw "Console snapshot merge failed: $($case.Name)"}
+                $screen=Get-Content -LiteralPath $transcript -Raw
             }
             if($case.Typeahead){
                 if($record -notmatch 'milestone-waits=0'){

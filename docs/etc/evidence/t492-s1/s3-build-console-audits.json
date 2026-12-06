@@ -1,0 +1,46 @@
+{
+  "removed": [
+    "tools/audit/Merge-ConsoleTextSnapshots.ps1",
+    "test/integration/console_text_snapshots_test.ps1",
+    "tools/audit/verify-generated-input-stability.ps1",
+    "tools/audit/verify-worker-thread-boundary.ps1",
+    "test/build/verify-win31-profile.ps1"
+  ],
+  "remaining": 390,
+  "profiles": [
+    {
+      "install": "O:\\tmp\\W31TEST",
+      "hashes": [
+        "66705AD59034F2BCDF4BBF6E25C2CB94846333CD1BBCA4A2B3DC186705ED2AF5",
+        "BA573F9663F81BD9AD8A2EF2B7BE8E99E9164E20D45BD28423256077C6854B6D",
+        "0612BB8AC0B751B0C576D76702A34F92D10B479F06BD73DB7A1719B6D04B3321",
+        "6491D25588D3BCE3A9F952200C5B99981B3F0DDA0CCA7DE66807B4F42AF8BC1C",
+        "507E32D426E6F51A34F5CC87ED7A258A2E190470328F3C8D53D3A1740BFA972C",
+        "92CCFF292D772DF662059E6F94594F9CCA59BAC44664369D36A85E4A9E888357",
+        "616E6DBEF1F98378A9FB612B6A900B2CBF4CEBC6C982D1204D8BFE75266BE429",
+        "04DE277AA997D0F0ED0DC5E3863F092A2B46F84E6DA878C1762D22925F243B35"
+      ]
+    },
+    {
+      "install": "O:\\tmp\\W95 TEST",
+      "hashes": [
+        "875572E57DEB0E4D344D99E52DB964646CE06AC1A9C4C2D793CA663E421D6132",
+        "DB3746902F04CC25491527083378413818DF4B75CD396E42FD6FBFAA983361D8",
+        "CD1A13C6F640BDAECDEF2315AD6D142033A8BBB2D19CB3C1ECC29FD39A56C3BC",
+        "E6EF29C9EF8734BB11DCA94A2835D1D56D98C8A2E2D03511489058921BB40907",
+        "92FC15D77A55358B9E39B3161279D524DF34D0F608C4011650F91E233852552A",
+        "8E5738B3441CF5142A8DC352D53CF8CAEDC3EABBD6E11E06D949B16CDDE9C74C",
+        "327BADF9E3DF5726049654BF628C5718EA58FD1262C9148FBCDAC321FBE5596A",
+        "8B6A1B50A17FD298FA8C8B25458C0C8A1A99D68A205156C3C050508FD9121808"
+      ]
+    }
+  ],
+  "checks": [
+    "profile no-op and relative path rejection",
+    "AMD64/x86 PE identities",
+    "two cached CMD builds and eight Ninja graphs",
+    "VDMREDIR thread link ownership and negative control",
+    "Console snapshots including direct CLI call"
+  ],
+  "scope": "Focused build and Console checks. The Full caller now invokes Node for transcript merging; no Full run or product publication. Matrix callers were source-checked for direct assembler calls."
+}
