@@ -1,0 +1,20 @@
+{
+  "stage": "T492 S3",
+  "removed": "test/integration/verify-continuous-worker-chain.ps1",
+  "replacement": "test/integration/verify-continuous-worker-chain.mjs",
+  "packageId": "CDD19D07-996B-428F-BB77-28B3E18C0400",
+  "ntvdmSha256": "6DF58D5FC3DCB2B57DDFE41BDF10ABB4591099E6E55840285774D05E8FBB2BBB",
+  "outerExit": 0,
+  "result": {
+    "passed": true,
+    "cases": "DDWWDDWW",
+    "checkpoints": 16,
+    "owner": 20196,
+    "generation": 2,
+    "epoch": "134410708397881343",
+    "naturalFrontendRetirement": true
+  },
+  "brokerPin": "pinned pid=11688 created=01dd85d39b3b323c",
+  "finalSnapshot": "",
+  "scope": "Eight real DOS and native targets across sixteen input/output checkpoints. Independent idle worker and broker cleanup is containment only."
+}
