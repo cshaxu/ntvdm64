@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 232 of 437 PowerShell entrypoints. 205 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-win95-setup-stages.json) covers retained Setup receipts, real CMD handoff with a controlled launcher and PIF preparation.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 234 of 437 PowerShell entrypoints. 203 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-win95-installed-profiles.json) covers LFN deployment, the four launch configurations and WININIT scheduling.
 
 ## S1 Closure Record
 

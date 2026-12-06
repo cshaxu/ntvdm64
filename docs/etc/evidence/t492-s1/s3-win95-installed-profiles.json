@@ -1,0 +1,103 @@
+{
+  "remaining": 203,
+  "replacements": {
+    "verify-lfn-deployment.ps1": "verify-win95-installed-profile.mjs lfn",
+    "verify-launch-init.ps1": "verify-win95-installed-profile.mjs initializer"
+  },
+  "lfn": {
+    "passed": true,
+    "mode": "lfn",
+    "stageRemoved": true,
+    "cases": [
+      {
+        "name": "missing-member",
+        "exit": 3
+      },
+      {
+        "name": "install",
+        "exit": 0
+      },
+      {
+        "name": "reinstall",
+        "exit": 0
+      },
+      {
+        "name": "launch-0-0",
+        "exit": 0
+      },
+      {
+        "name": "launch-0-1",
+        "exit": 0
+      },
+      {
+        "name": "launch-1-0",
+        "exit": 0
+      },
+      {
+        "name": "launch-1-1",
+        "exit": 0
+      },
+      {
+        "name": "missing-launch",
+        "exit": 2
+      }
+    ],
+    "guestExecution": false
+  },
+  "initializer": {
+    "passed": true,
+    "mode": "initializer",
+    "stageRemoved": true,
+    "cases": [
+      {
+        "name": "install",
+        "exit": 0
+      },
+      {
+        "name": "pending-initializer",
+        "exit": 0
+      },
+      {
+        "name": "ordinary-launch",
+        "exit": 0
+      }
+    ],
+    "guestExecution": false
+  },
+  "initializerInput": "Constructed presence-only files",
+  "guestExecution": false,
+  "cleanup": [
+    {
+      "Path": "build/t492-lfn-profiles",
+      "Owner": "T492 S3 Win95 installed profiles",
+      "Files": 48,
+      "Bytes": 7880481,
+      "InventorySha256": "E2C9C2C595CAA72673FECFF1E253B03C49A6CD0014416365F965D95461A94660",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-lfn-profiles-final",
+      "Owner": "T492 S3 Win95 installed profiles",
+      "Files": 60,
+      "Bytes": 7890480,
+      "InventorySha256": "D40143BABDC2283DC120D4E586C34CA6070DCEDA44E9239135AC805FD6E6232F",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-win95-init-input",
+      "Owner": "T492 S3 Win95 installed profiles",
+      "Files": 7,
+      "Bytes": 324,
+      "InventorySha256": "523A7CFFB7B291C6B10F95C122E0F7EEBC3AF4142CCF870702BA95B59C567705",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-win95-initializer",
+      "Owner": "T492 S3 Win95 installed profiles",
+      "Files": 12,
+      "Bytes": 6735,
+      "InventorySha256": "B23CA2BF67315E36E8BFC6A6B2A555E5AE2A6227BA797F243AAE9B45F98D52FB",
+      "Applied": true
+    }
+  ]
+}
