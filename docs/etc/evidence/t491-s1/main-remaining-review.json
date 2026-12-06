@@ -1,0 +1,555 @@
+{
+  "reviewBase": "d699c5976d75cfbb44ff40b84a1c03d645559ea5",
+  "decision": "Retain current product; no additional candidate admission",
+  "unchangedConditionalSources": [
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_com.c",
+      "sha256": "A750937CBE533FA2D54C87F49B960CB0B1D2BA7703EF4E5449BDAB79894C1241",
+      "matchesExistingDisposition": true
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_event.c",
+      "sha256": "B1D54768579BEE4F93F55B2DD9756E2A9460BE5AC0E133A0FCE5E288A758B0B2",
+      "matchesExistingDisposition": true
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_graph.c",
+      "sha256": "1E55ACD5714C011A6965C7959A345ADE140E595CC95FC206210AF52A9DB5294D",
+      "matchesExistingDisposition": true
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/gfx_updt.c",
+      "sha256": "7C3C92C0FCC01472F812C6FD12FDC09966E97A5E7131E7FAAD438CEBBCCA0C59",
+      "matchesExistingDisposition": true
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/video/vga_mode.c",
+      "sha256": "0CB8A9A7BB56CBF747A7507B13234CB9F374DBEB3DAC9B2CC2FBE38BD27E6BED",
+      "matchesExistingDisposition": true
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "sha256": "97DF65027ECF66FFC4A286244E8DDBB7FB82DF7E4CAD96A284B78428FAE815C0",
+      "matchesExistingDisposition": true
+    },
+    {
+      "path": "src/mvdm-host/wow32/wspool.c",
+      "sha256": "3B2E2D476ECA1C729B19696930DBAD547238F8956FB2D3E417CA16346D9ED222",
+      "matchesExistingDisposition": true
+    }
+  ],
+  "gates": [
+    {
+      "gate": "guest-media",
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "retained": true,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full2/completed-gates.json",
+        "sha256": "619A043D20F6771ECC7022F6608C93F852D85B1CBDE09266F7B884C01C444EAA"
+      },
+      "verified": true
+    },
+    {
+      "gate": "mouse-callback-reentry",
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "retained": true,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full2/completed-gates.json",
+        "sha256": "619A043D20F6771ECC7022F6608C93F852D85B1CBDE09266F7B884C01C444EAA"
+      },
+      "verified": true
+    },
+    {
+      "gate": "win30-enhanced",
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "retained": true,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full2/completed-gates.json",
+        "sha256": "619A043D20F6771ECC7022F6608C93F852D85B1CBDE09266F7B884C01C444EAA"
+      },
+      "verified": true
+    },
+    {
+      "gate": "win31-standard",
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "retained": true,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full2/completed-gates.json",
+        "sha256": "619A043D20F6771ECC7022F6608C93F852D85B1CBDE09266F7B884C01C444EAA"
+      },
+      "verified": true
+    },
+    {
+      "gate": "win31-enhanced",
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "retained": true,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full2/completed-gates.json",
+        "sha256": "619A043D20F6771ECC7022F6608C93F852D85B1CBDE09266F7B884C01C444EAA"
+      },
+      "verified": true
+    },
+    {
+      "gate": "compat95-version",
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "retained": true,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full5/completed-gates.json",
+        "sha256": "815714BD12241355A4E8749217594A9EEB2D9F11B1E898B4C1BD308E7304A629"
+      },
+      "verified": true
+    },
+    {
+      "gate": "guest-lfn",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/joint-guest-lfn/result.json",
+        "sha256": "8D67E2D4FFCB13FEBE623568B9A552C50584DFCD9DFE73FAA4E2FF72EAEA43EF"
+      },
+      "verified": true
+    },
+    {
+      "gate": "guest-audio",
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "retained": true,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full7/completed-gates.json",
+        "sha256": "B0518A702DF91849E1346335F223CA512010F216DD462B2BA47E1C5BD485AC8A"
+      },
+      "verified": true
+    },
+    {
+      "gate": "win31-wav",
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "retained": true,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full7/completed-gates.json",
+        "sha256": "B0518A702DF91849E1346335F223CA512010F216DD462B2BA47E1C5BD485AC8A"
+      },
+      "verified": true
+    },
+    {
+      "gate": "win31-midi",
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "retained": true,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full7/completed-gates.json",
+        "sha256": "B0518A702DF91849E1346335F223CA512010F216DD462B2BA47E1C5BD485AC8A"
+      },
+      "verified": true
+    },
+    {
+      "gate": "wow-native-launch",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full8/completed-gates.json",
+        "sha256": "928261BD2DF360FB4B906F6BC285449A59F182C79E700DB9B42D4C8ED068D53A"
+      },
+      "verified": true
+    },
+    {
+      "gate": "wow-sol-options",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full8/completed-gates.json",
+        "sha256": "928261BD2DF360FB4B906F6BC285449A59F182C79E700DB9B42D4C8ED068D53A"
+      },
+      "verified": true
+    },
+    {
+      "gate": "startup-presentation",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full8/completed-gates.json",
+        "sha256": "928261BD2DF360FB4B906F6BC285449A59F182C79E700DB9B42D4C8ED068D53A"
+      },
+      "verified": true
+    },
+    {
+      "gate": "console-font-restore",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full8/completed-gates.json",
+        "sha256": "928261BD2DF360FB4B906F6BC285449A59F182C79E700DB9B42D4C8ED068D53A"
+      },
+      "verified": true
+    },
+    {
+      "gate": "console-input-batch",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full8/completed-gates.json",
+        "sha256": "928261BD2DF360FB4B906F6BC285449A59F182C79E700DB9B42D4C8ED068D53A"
+      },
+      "verified": true
+    },
+    {
+      "gate": "ntvdm-export-ordinals",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full8/completed-gates.json",
+        "sha256": "928261BD2DF360FB4B906F6BC285449A59F182C79E700DB9B42D4C8ED068D53A"
+      },
+      "verified": true
+    },
+    {
+      "gate": "wow-frontiers",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "Console-17",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "Window-17",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "rpc",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "native-gui",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "version-negatives",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "strict-dir",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "modern-edit-return",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "cooked-return",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "rapid-relaunch",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "interactive-relaunch",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "session-isolation",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "retirement-wiring",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "keyb-tsr-exit",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "nested-window-handoff",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "dos4gw-nesticle",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/full9/completed-gates.json",
+        "sha256": "8E218C6C797F22766713D68391C5DD9E6236FF9E7B58B43CF170C67AE2E6A019"
+      },
+      "verified": true
+    },
+    {
+      "gate": "win95",
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "retained": true,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/win95-control2/result.json",
+        "sha256": "D2149FA833E04E4BD9FC5709A783F6BAA30B822A1C28F0C6EBB9407A394EE876"
+      },
+      "verified": true
+    },
+    {
+      "gate": "win95-wav",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/joint-win95-equal-wav/result.json",
+        "sha256": "8F5448FEB1FDC647809641405DD3C32F065B629916B1DF8180B68A21DDE782CF"
+      },
+      "verified": true
+    },
+    {
+      "gate": "win95-midi",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": {
+        "path": "build/t491-main-integration/joint-win95-equal-midi/result.json",
+        "sha256": "CBFDDE7FBA78B8769200430ED4A2D648DD2A86B1439EFCFBCCDE9A51E749CA34"
+      },
+      "verified": true
+    },
+    {
+      "gate": "fatadd",
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "retained": false,
+      "rawEvidence": [
+        {
+          "path": "build/private-drives/win95-9ed409e0aae042bbafac38222cbef3df/result.json",
+          "sha256": "32B30E9547EF95E2346FD40D4CCFB2611B04E748A38C6AA6F28E3DE7556861C9"
+        },
+        {
+          "path": "build/t491-main-integration/full6/fatadd-native.txt",
+          "sha256": "1F0CE15D31DBC3A66400E696092F35B5CFE58A2E37186178E7340C4D94073B94"
+        },
+        {
+          "path": "build/t491-main-integration/full6/fatadd-dos.txt",
+          "sha256": "7C2C41F9633852494FF71646C1BEEEEE93AE1A8F9E3FA1F50EE0E4078E82157A"
+        },
+        {
+          "path": "build/t491-main-integration/full6/fatadd-missing-duplicate.txt",
+          "sha256": "35E0CC473D9A8E7CCEED49368F55EFC6C79F4C9E9296FA3A9E6D88CB7BB3BAB7"
+        }
+      ],
+      "verified": true
+    }
+  ],
+  "distinctGates": 36,
+  "finalPackageGates": 26,
+  "retainedGates": 10,
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "8B05E73976050EE8D439FE4B48F282CC153538FC8D66115246485EED4F51BACD",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "8B05E73976050EE8D439FE4B48F282CC153538FC8D66115246485EED4F51BACD",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "E0B0BA20004F4413A73DA962A051A200D3964A8498260BF5A0C6173F7E350EF1",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "E0B0BA20004F4413A73DA962A051A200D3964A8498260BF5A0C6173F7E350EF1",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "8E899F06D6D491597BFB1F0CAACCF6AED5671EF37E2DB87F9937DC18338580A8",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "8E899F06D6D491597BFB1F0CAACCF6AED5671EF37E2DB87F9937DC18338580A8",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "AF26FFA020F86868FFF849AE8967B7F84EA684CD7DFA9BDFF3A3CFA7AEDAFE0A",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "AF26FFA020F86868FFF849AE8967B7F84EA684CD7DFA9BDFF3A3CFA7AEDAFE0A",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "7F9FFB4CAE033F39C5D4DA65B66219CF4A00CE9A99CA2E6D677555B003EF8952",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "7F9FFB4CAE033F39C5D4DA65B66219CF4A00CE9A99CA2E6D677555B003EF8952",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "316E885FC46E36A456DE9C6C3086B940BAF9B6F894CF0AFB30EB5BD5AF85E29D",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "316E885FC46E36A456DE9C6C3086B940BAF9B6F894CF0AFB30EB5BD5AF85E29D",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "E1D1BF9C4D19AB9FF1D8F491152EA382DE2FE87686FB8F0C191765D4D6002F2F",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "E1D1BF9C4D19AB9FF1D8F491152EA382DE2FE87686FB8F0C191765D4D6002F2F",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "97B9365B48F7AB8F83E2B4291E9DD3207B7E8B23339732949F94E4E985BDF1DF",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "97B9365B48F7AB8F83E2B4291E9DD3207B7E8B23339732949F94E4E985BDF1DF",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "580C747ABE355435AB8A3794AF07A90C7AEB2B652F196C6E26E723AB4E9D02ED",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "580C747ABE355435AB8A3794AF07A90C7AEB2B652F196C6E26E723AB4E9D02ED",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "9EB21EF4F7BF505A9A2209E6103D9641C019AAD93FD7895D815028F7E884C1B4",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "9EB21EF4F7BF505A9A2209E6103D9641C019AAD93FD7895D815028F7E884C1B4",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "1248F553F899298639514BA42FEF799160820DB7DBEC50CBDA48815C932BBBBC",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "1248F553F899298639514BA42FEF799160820DB7DBEC50CBDA48815C932BBBBC",
+      "matched": true
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "9FC1B1D92D3B196FD2AE90510CA51A535D9F96A98579E34D510CE4C552E5CE17",
+      "matched": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "9FC1B1D92D3B196FD2AE90510CA51A535D9F96A98579E34D510CE4C552E5CE17",
+      "matched": true
+    }
+  ],
+  "productionChangesSinceIntegration": [],
+  "mirrorPointDelta": 0,
+  "mirrorLineDelta": 0
+}
