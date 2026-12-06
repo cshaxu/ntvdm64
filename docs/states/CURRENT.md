@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 238 of 437 PowerShell entrypoints. 199 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-performance-readers.json) covers graph and page counters, Win16 input timing samples and frame code-page comparison.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 240 of 437 PowerShell entrypoints. 197 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-callback-report-readers.json) covers callback attribution, retained input hashes and the native callback cost fixture.
 
 ## S1 Closure Record
 

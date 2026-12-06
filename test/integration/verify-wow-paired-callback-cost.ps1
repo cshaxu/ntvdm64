@@ -19,7 +19,7 @@ function Owned($name,$line,$seconds){
  $p.WaitForExit();$code=$p.ExitCode;$p.Dispose();$code|Set-Content "$root/$name.exit.txt";if($code){throw "$name failed $code; preserve fixed-order failure"}
 }
 try{
- $inputs=@($PSCommandPath,"$PSScriptRoot/verify-wow-callback-cost.ps1","$PSScriptRoot/../observation/summarize-wow-callback-cost.ps1",$Observer,$CompilerDriver)
+ $inputs=@($PSCommandPath,"$PSScriptRoot/verify-wow-callback-cost.ps1","$PSScriptRoot/../observation/summarize-wow-callback-cost.mjs","$PSScriptRoot/../observation/performance-evidence.mjs",$Observer,$CompilerDriver)
  foreach($dir in @($BaselineImages,$CandidateImages)){
   $inputs+=Join-Path $dir 'release-manifest.json'
   $images=@(Get-Content "$dir/release-manifest.json" -Raw|ConvertFrom-Json);if($images.Count -ne 10){throw 'Coherent ten-image package required'}

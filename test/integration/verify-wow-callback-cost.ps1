@@ -21,7 +21,7 @@ try{
  $ImageRoot=(Resolve-Path $ImageRoot).Path
  if($ImageRoot -ne "$repo\assets\release" -and !$ImageRoot.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase)){throw 'Only manifest-coherent build/release image roots are admitted'}
  $source="$repo/src/compat/wow_window_words_binding.c"
- $inputs=@($PSCommandPath,$source,$Observer,$CompilerDriver,"$ProviderBuildRoot/build.ninja","$ProviderBuildRoot/wow32.dll","$ProviderBuildRoot/wow32.dll.map","$ProviderBuildRoot/wow32-x86.def","$WorkerBuildRoot/ntvdm.exe","$WorkerBuildRoot/ntvdm.exe.map","$WorkerBuildRoot/ntvdm.lib","$repo/assets/winnt.zip","$repo/assets/release/release-manifest.json","$repo/test/observation/verify-native-contracts.mjs","$PSScriptRoot/../observation/wow_callback_cost_fixture.c","$PSScriptRoot/../observation/wow_callback_cost_data.h","$PSScriptRoot/../observation/wow_callback_cost_instrument.h","$PSScriptRoot/../observation/wow_callback_cost_dispatch.h","$PSScriptRoot/../observation/wow_callback_cost_probe.h","$PSScriptRoot/../observation/wow_observer_cost.h","$PSScriptRoot/verify-wow-mine-latency.ps1","$PSScriptRoot/../observation/wow_mine_latency_probe.c","$PSScriptRoot/../observation/wow_mine_gameplay_probe.c","$PSScriptRoot/../observation/summarize-wow-callback-cost.ps1")
+ $inputs=@($PSCommandPath,$source,$Observer,$CompilerDriver,"$ProviderBuildRoot/build.ninja","$ProviderBuildRoot/wow32.dll","$ProviderBuildRoot/wow32.dll.map","$ProviderBuildRoot/wow32-x86.def","$WorkerBuildRoot/ntvdm.exe","$WorkerBuildRoot/ntvdm.exe.map","$WorkerBuildRoot/ntvdm.lib","$repo/assets/winnt.zip","$repo/assets/release/release-manifest.json","$repo/test/observation/verify-native-contracts.mjs","$PSScriptRoot/../observation/wow_callback_cost_fixture.c","$PSScriptRoot/../observation/wow_callback_cost_data.h","$PSScriptRoot/../observation/wow_callback_cost_instrument.h","$PSScriptRoot/../observation/wow_callback_cost_dispatch.h","$PSScriptRoot/../observation/wow_callback_cost_probe.h","$PSScriptRoot/../observation/wow_observer_cost.h","$PSScriptRoot/verify-wow-mine-latency.ps1","$PSScriptRoot/../observation/wow_mine_latency_probe.c","$PSScriptRoot/../observation/wow_mine_gameplay_probe.c","$PSScriptRoot/../observation/summarize-wow-callback-cost.mjs","$PSScriptRoot/../observation/performance-evidence.mjs")
  $published=@(Get-Content "$repo/assets/release/release-manifest.json" -Raw|ConvertFrom-Json)
  $images=@(Get-Content "$ImageRoot/release-manifest.json" -Raw|ConvertFrom-Json)
  if(!$published.Count -or $images.Count -ne $published.Count -or @($images.name|Sort-Object -Unique).Count -ne $images.Count -or @(Compare-Object ($images.name|Sort-Object) ($published.name|Sort-Object)).Count){throw 'Coherent current image identities required'}
@@ -40,7 +40,7 @@ try{
  $inputs+=@("$repo/tools/build/wow32/callback-cost.cmake","$repo/tools/build/wow32/CMakeLists.txt","$ProviderBuildRoot/CMakeCache.txt")
  $inputs|Sort-Object -Unique|Get-FileHash|Export-Csv -NoTypeInformation "$root/inputs.csv"
  Owned unit $node ('"'+$repo+'/test/observation/verify-native-contracts.mjs" --suite wow-callback-cost-unit --output-root "'+$root+'/unit"') 180
- Owned parser $shell ('-NoProfile -File "'+$PSScriptRoot+'/../observation/summarize-wow-callback-cost.ps1" -BuildRoot "'+$root+'/parser-controls" -SelfTest') 30
+ Owned parser $node ('"'+$PSScriptRoot+'/../observation/summarize-wow-callback-cost.mjs" --build-root "'+$root+'/parser-controls" --self-test 1') 30
  $map=Get-Content "$root/WOW32.DLL.map" -Raw
  if($map -match '\bwow_window_words_binding\.obj\b'){throw 'Original object linked alongside diagnostic copy'}
  $preferred=[Convert]::ToInt64(([regex]::Match($map,'Preferred load address is ([0-9A-Fa-f]+)')).Groups[1].Value,16)
@@ -55,7 +55,7 @@ try{
  Owned prepare-measurement $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/instrumented" "'+$ImageRoot+'" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'" "'+$diagnostic+'/WOW32.DLL""') 120
  $package="$root/instrumented/WINNT"
  Owned measurement $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -CompilerDriver "'+$CompilerDriver+'" -BuildRoot "'+$root+'/measurement" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/WOW32.DLL.map" -ObserverCost -CallbackCostRva '+$rva.ToString('X8')) 360
- Owned summary $shell ('-NoProfile -File "'+$PSScriptRoot+'/../observation/summarize-wow-callback-cost.ps1" -BuildRoot "'+$root+'"') 60
+ Owned summary $node ('"'+$PSScriptRoot+'/../observation/summarize-wow-callback-cost.mjs" --build-root "'+$root+'"') 60
  foreach($input in Import-Csv "$root/inputs.csv"){if((Get-FileHash $input.Path).Hash -ne $input.Hash){throw 'Frozen source/runtime input changed'}}
  foreach($input in Import-Csv "$root/diagnostic-inputs.csv"){if((Get-FileHash $input.Path).Hash -ne $input.Hash){throw 'Diagnostic output changed'}}
  foreach($image in $published){foreach($dir in @("$repo/assets/release",'O:\winnt\system32')){if((Get-FileHash "$dir/$($image.name)").Hash -ne $image.sha256){throw 'Production changed during diagnostic'}}}

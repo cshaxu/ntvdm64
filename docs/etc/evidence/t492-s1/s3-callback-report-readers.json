@@ -1,0 +1,36 @@
+{
+  "remaining": 197,
+  "replacements": {
+    "summarize-wow-callback-cost.ps1": "summarize-wow-callback-cost.mjs",
+    "summarize-wow-callback-samples.ps1": "summarize-wow-callback-samples.mjs"
+  },
+  "cost": "CALLBACK_COST_PARSER positive=15 signed_negative_lag=1 nested=1 rejected=10",
+  "sample": "CALLBACK_PC_PARSER positive=2 range_boundaries=2",
+  "native": "CALLBACK_COST_UNIT errors=0 nested=1 exact_result_error=1 rejection=1 exception=1 untracked=1 readonly=1 overflow=1 negative_states=9 negative_identities=3 handles=77/77 phase_tls=1",
+  "observations": {
+    "operations": 45,
+    "groups": 6,
+    "attribution": {
+      "recordedSamples": 5,
+      "insideCallbackIntervals": 3,
+      "callbackThreadSamples": 2,
+      "ambiguousIntervalSamples": 1,
+      "liveProcessRead": false,
+      "limits": "Unweighted samples and nearest MAP symbols. No stack unwinding or CPU-time attribution."
+    },
+    "rejectChangedInput": true,
+    "quotedCommaPath": true,
+    "constructedObservations": true
+  },
+  "liveMeasurements": false,
+  "cleanup": [
+    {
+      "Path": "build/t492-callback-readers",
+      "Owner": "T492 S3 callback report readers",
+      "Files": 43,
+      "Bytes": 176857,
+      "InventorySha256": "75A7323FE1C9428CB0C52E787043704BFE639D534F1B0DEC2F1EEE6763D2D1D7",
+      "Applied": true
+    }
+  ]
+}
