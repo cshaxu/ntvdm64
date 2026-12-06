@@ -1,0 +1,282 @@
+{
+  "remaining": 190,
+  "replaced": "test/observation/verify-wow-user-callback-abi.ps1",
+  "entry": "test/observation/verify-wow-user-callback-abi.mjs",
+  "check": {
+    "marker": "WOW_USER_INPUT_CALLBACK_ABI_XP25_OK",
+    "sourceSha256": "E53DDE2EE39D94F9BFEE518AD55CB3B52C57E7958F15CD6A10A603CD985AF07E",
+    "headerSha256": "0BB8CFFDCE5E386CFF3DDDF826A9E6CEDBC940A50879FA6FFEAA835BB33AE057",
+    "callbacks": [
+      {
+        "slot": "pfnLocalAlloc",
+        "type": "PFNLALLOC",
+        "convention": "WINAPI",
+        "argumentBytes": 12,
+        "symbol": "_W32LocalAlloc@12",
+        "object": "wcall32"
+      },
+      {
+        "slot": "pfnLocalReAlloc",
+        "type": "PFNLREALLOC",
+        "convention": "WINAPI",
+        "argumentBytes": 20,
+        "symbol": "_W32LocalReAlloc@20",
+        "object": "wcall32"
+      },
+      {
+        "slot": "pfnLocalLock",
+        "type": "PFNLLOCK",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_W32LocalLock@8",
+        "object": "wcall32"
+      },
+      {
+        "slot": "pfnLocalUnlock",
+        "type": "PFNLUNLOCK",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_W32LocalUnlock@8",
+        "object": "wcall32"
+      },
+      {
+        "slot": "pfnLocalSize",
+        "type": "PFNLSIZE",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_W32LocalSize@8",
+        "object": "wcall32"
+      },
+      {
+        "slot": "pfnLocalFree",
+        "type": "PFNLFREE",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_W32LocalFree@8",
+        "object": "wcall32"
+      },
+      {
+        "slot": "pfnGetExpWinVer",
+        "type": "PFNGETEXPWINVER",
+        "convention": "WINAPI",
+        "argumentBytes": 4,
+        "symbol": "_W32GetExpWinVer@4",
+        "object": "wcall32"
+      },
+      {
+        "slot": "pfn16GlobalAlloc",
+        "type": "PFN16GALLOC",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_W32GlobalAlloc16@8",
+        "object": "wcall32"
+      },
+      {
+        "slot": "pfn16GlobalFree",
+        "type": "PFN16GFREE",
+        "convention": "WINAPI",
+        "argumentBytes": 4,
+        "symbol": "_W32GlobalFree16@4",
+        "object": "wcall32"
+      },
+      {
+        "slot": "pfnEmptyCB",
+        "type": "PFNEMPTYCB",
+        "convention": "WINAPI",
+        "argumentBytes": 0,
+        "symbol": "_W32EmptyClipboard@0",
+        "object": "wuclip"
+      },
+      {
+        "slot": "pfnFindResourceEx",
+        "type": "PFNFINDA",
+        "convention": "WINAPI",
+        "argumentBytes": 16,
+        "symbol": "_W32FindResource@16",
+        "object": "wres32"
+      },
+      {
+        "slot": "pfnLoadResource",
+        "type": "PFNLOAD",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_W32LoadResource@8",
+        "object": "wres32"
+      },
+      {
+        "slot": "pfnFreeResource",
+        "type": "PFNFREE",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_W32FreeResource@8",
+        "object": "wres32"
+      },
+      {
+        "slot": "pfnLockResource",
+        "type": "PFNLOCK",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_W32LockResource@8",
+        "object": "wres32"
+      },
+      {
+        "slot": "pfnUnlockResource",
+        "type": "PFNUNLOCK",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_W32UnlockResource@8",
+        "object": "wres32"
+      },
+      {
+        "slot": "pfnSizeofResource",
+        "type": "PFNSIZEOF",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_W32SizeofResource@8",
+        "object": "wres32"
+      },
+      {
+        "slot": "pfnWowWndProcEx",
+        "type": "PFNWOWWNDPROCEX",
+        "convention": "WINAPI",
+        "argumentBytes": 24,
+        "symbol": "_W32Win16WndProcEx@24",
+        "object": "wmdisp32"
+      },
+      {
+        "slot": "pfnWowDlgProcEx",
+        "type": "PFNWOWDLGPROCEX",
+        "convention": "WINAPI",
+        "argumentBytes": 24,
+        "symbol": "_W32Win16DlgProcEx@24",
+        "object": "wmdisp32"
+      },
+      {
+        "slot": "pfnWowEditNextWord",
+        "type": "PFNWOWEDITNEXTWORD",
+        "convention": "WINAPI",
+        "argumentBytes": 20,
+        "symbol": "_W32EditNextWord@20",
+        "object": "wcall32"
+      },
+      {
+        "slot": "pfnWowCBStoreHandle",
+        "type": "PFNWOWCBSTOREHANDLE",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_WU32ICBStoreHandle@8",
+        "object": "wuclip"
+      },
+      {
+        "slot": "pfnGetProcModule16",
+        "type": "PFNGETPROCMODULE16",
+        "convention": "FASTCALL",
+        "argumentBytes": 4,
+        "symbol": "_WOWGetProcModule16@4",
+        "object": "wuser"
+      },
+      {
+        "slot": "pfnWowMsgBoxIndirectCallback",
+        "type": "PFNWOWMSGBOXINDIRECTCALLBACK",
+        "convention": "FASTCALL",
+        "argumentBytes": 8,
+        "symbol": "_WowMsgBoxIndirectCallback@8",
+        "object": "win95"
+      },
+      {
+        "slot": "pfnWowIlstrsmp",
+        "type": "PFNWOWILSTRCMP",
+        "convention": "WINAPI",
+        "argumentBytes": 8,
+        "symbol": "_WOWlstrcmp16@8",
+        "object": "wcall16"
+      },
+      {
+        "slot": "pfnWOWTellWOWThehDlg",
+        "type": "PFNWOWTELLWOWTHEHDLG",
+        "convention": "FASTCALL",
+        "argumentBytes": 4,
+        "symbol": "_WOWTellWOWThehDlg@4",
+        "object": "wcommdlg"
+      },
+      {
+        "slot": "pfnWowTask16SchedNotify",
+        "type": "PFNWOWTASK16SCHEDNOTIFY",
+        "convention": "FASTCALL",
+        "argumentBytes": 8,
+        "symbol": null
+      }
+    ],
+    "nativeCallbacks": {
+      "W32EnumFontFunc@16": "wgfont",
+      "W32GrayStringProc@12": "wuser",
+      "W32EnumWindowFunc@8": "wuwind",
+      "W32DDEFreeGlobalMem32@4": "wdde"
+    },
+    "objects": [
+      {
+        "path": "CMakeFiles\\original_wow32.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wow32.c.obj",
+        "sha256": "BCD8BB8385FCCDA115D0777D275A7B96A44F53E478A8B9FE59E0E094265EAB75"
+      },
+      {
+        "path": "CMakeFiles\\original_wcall32.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wcall32.c.obj",
+        "sha256": "E38EBCF233BFF1BF47C5AD78071C253DA78D81696EB4B3327F3F0B2F7618999E"
+      },
+      {
+        "path": "CMakeFiles\\original_wcall16.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wcall16.c.obj",
+        "sha256": "F1B13CCADB2FBAC73FF8E9BF2D53C9E5CE16F159CC2EFD07C2FEB5172FF13D77"
+      },
+      {
+        "path": "CMakeFiles\\original_wcommdlg.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wcommdlg.c.obj",
+        "sha256": "AA9CF4EB77BD4BFA6219060934A0D6523D50EF280FA09B4FB42374BE60A1D31D"
+      },
+      {
+        "path": "CMakeFiles\\original_win95.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\win95.c.obj",
+        "sha256": "E5B78925FF01B3C94420ADD03711A5FF375B4BA45C1C8BD96E12891B5BAFDF51"
+      },
+      {
+        "path": "CMakeFiles\\original_wres32.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wres32.c.obj",
+        "sha256": "2F46DBBE412A87CAF2EA67FC876D593DA30F14E432B3DEF1A139E65096C0EFCE"
+      },
+      {
+        "path": "CMakeFiles\\original_wuclip.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wuclip.c.obj",
+        "sha256": "62C97727E07BC1339BDC73D39CF4ACF86FE0417A7583ADB63F6893A5EBB4C557"
+      },
+      {
+        "path": "CMakeFiles\\original_wmdisp32.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wmdisp32.c.obj",
+        "sha256": "B7C8C7980BC596DDB6F95CA92A2F88E2919AF9A1196F8963B320A909DA39E3B9"
+      },
+      {
+        "path": "CMakeFiles\\original_wudlg.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wudlg.c.obj",
+        "sha256": "96CCDFCAFEDBC739784A5793EC806E16293B2EB42EC2FD68AD3125FCE56886A5"
+      },
+      {
+        "path": "CMakeFiles\\original_wumsg.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wumsg.c.obj",
+        "sha256": "FDDE38CBC97D31C3B3C0292DE12F21901392BEB9B6620D623F2669451DC9345E"
+      },
+      {
+        "path": "CMakeFiles\\original_wuwind.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wuwind.c.obj",
+        "sha256": "7E7C25D4AB50BC804F6E6EF3E5B315FF4BF366936FBA60AE52061953CD81CEEA"
+      },
+      {
+        "path": "CMakeFiles\\original_wgfont.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wgfont.c.obj",
+        "sha256": "26176E6D4C6996002E27E101A10C1671C6E077E7B0115A4D1D08CA3BDE8F5E50"
+      },
+      {
+        "path": "CMakeFiles\\original_wuser.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wuser.c.obj",
+        "sha256": "3C07E3DA9E42D2F0BA7AA347C6411242CD8B70322C56A587D525DC39C8CF4431"
+      },
+      {
+        "path": "CMakeFiles\\original_wdde.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wdde.c.obj",
+        "sha256": "B7DC87513F645DC004558ABF98EDCA1FD4906611058C38DEAD22E1043C5D0FF7"
+      },
+      {
+        "path": "CMakeFiles\\obj_compat_wow_user_task_lifecycle_obj.dir\\O_\\repos.hobby\\ntvdm64\\src\\compat\\wow_user_task_lifecycle.c.obj",
+        "sha256": "F6295806E52598122C485670271C02B9784FC9A583BE4F6E5B8A03B643B6EB95"
+      }
+    ],
+    "dialogCallback": "Both dialog and window thunks reference the registrar callback definition",
+    "nativeMessageFilters": "A/W bridges reference matching native imports and the ANSI caller uses the bridge",
+    "limitation": "Static x86 input-table ABI inspection"
+  }
+}
