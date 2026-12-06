@@ -1,0 +1,64 @@
+{
+  "remaining": 167,
+  "entries": [
+    "test/integration/verify-native-monitor.mjs",
+    "test/integration/verify-native-console-reference.mjs"
+  ],
+  "removed": [
+    "test/integration/verify-native-monitor.ps1",
+    "test/integration/verify-native-console-reference.ps1"
+  ],
+  "monitor": [
+    {
+      "mode": "console",
+      "kind": "WIN64",
+      "exit": 0,
+      "monitorSha256": "E6ED9C68F8F0B450337E7A8277E4A3071702B0FB2CA2E79C05F9F097182C3D7D"
+    },
+    {
+      "mode": "window",
+      "kind": "WIN64",
+      "frontend": "21748",
+      "exit": 0,
+      "monitorSha256": "30720302582ED5B19F20BCAD1291ED9B1361B2906E2D06E98F73393CF16124C8"
+    }
+  ],
+  "reference": [
+    {
+      "case": "Prepend",
+      "status": "pass",
+      "exit": 0,
+      "markers": [
+        "order=0041 0042 0043",
+        "PASS: native historical VDM input prepends"
+      ],
+      "sha256": "AF581D04A95AB06406C5E4293983A4DDA5AB8F133C9712A56267F0316EB5416F"
+    },
+    {
+      "case": "Inheritance",
+      "status": "pass",
+      "exit": 0,
+      "markers": [
+        "PASS direct inheritance, restricted rights, completion=37",
+        "PASS CMD inheritance, restricted rights, completion=37",
+        "PASS nested CMD inheritance, restricted rights, completion=37",
+        "PASS inherited visible membership -> hidden helper -> CMD child",
+        "PASS helper death=99, native child survives with hidden Console"
+      ],
+      "sha256": "35CAA82A5889F2C4B5AB3C7728A931AE63A7A7201CD3615CFB792B21CA6073FD"
+    },
+    {
+      "case": "WowHidden",
+      "status": "pass",
+      "exit": 0,
+      "markers": [
+        "PASS: no-window Console I/O and independent GUI visibility (0)"
+      ],
+      "sha256": "4A21A8722CBD38C9BEA844CF2BFC3C370546752A2B112D5DF039ABDBD8E9A5F3"
+    }
+  ],
+  "win32": {
+    "status": "unverified",
+    "reason": "Current worker cache has native AMD64 run16 and ntmon; x86 package staging rejected the launcher machine."
+  }
+}
