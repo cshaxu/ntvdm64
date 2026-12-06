@@ -71,7 +71,6 @@ param(
  [string]$DosWitnessImage
 )
 $ErrorActionPreference='Stop'
-. "$PSScriptRoot/Invoke-VmIdentityBuild.ps1"
 if($ProductionNative -or $ProductionComspecImage){
  if($Continuation -or $RealCommand -or ($ProductionNative -and $ProductionComspecImage)){throw 'Production modes select their own continuation'}
  if($ProductionComspecImage){$ProductionComspecImage=(Resolve-Path -LiteralPath $ProductionComspecImage).Path}
@@ -208,7 +207,8 @@ if($DosWitnessImage){
  & "$repo/tools/test/prepare-test-inputs.cmd" $task (Resolve-Path -LiteralPath $DosWitnessImage).Path identity.com
  if($LASTEXITCODE){throw 'Identity DOS witness input preparation failed'}
 } else {
- Invoke-VmIdentityBuild "$task/identity.com" $(if($RetirementDriver){'retirement'}else{'dos'}) $dosDefines
+ & node "$PSScriptRoot/build-vm-identity.mjs" "$task/identity.com" $(if($RetirementDriver){'retirement'}else{'dos'}) @$dosDefines
+ if($LASTEXITCODE){throw 'Identity probe build failed'}
 }
 $directoryRoot="$dest\PATCH"
 if($LocalDirectoryControl){
@@ -287,7 +287,8 @@ if($Reuse){
  $reuseDefines=@()
  if($ReuseMapRoot){$reuseDefines+='-DREUSE_MAP_CHECK=1'}
  if($RetireCommand){$reuseDefines+='-DRETIRE_COMMAND=1'}
- Invoke-VmIdentityBuild "$task/reuse.com" reuse $reuseDefines
+ & node "$PSScriptRoot/build-vm-identity.mjs" "$task/reuse.com" reuse @$reuseDefines
+ if($LASTEXITCODE){throw 'Identity probe build failed'}
  if($RetireCommand){
   & "$repo/build/.ninja/fixtures-x64/win31-probe-paths.exe" --identity "$task/reuse.com" "$dest/PATCH/REUSE.COM" `
      '@VM_NATIVE_COMMAND@' ("$nativeCommand /c exit 37"+[char]13) --env "PATH=$hostPath"
@@ -299,7 +300,8 @@ if($Reuse){
 }
 if($Keyboard){$defines+='-DKEYBOARD=1'}
 if($BlockedKeyboard){$defines+='-DBLOCKED_KEYBOARD=1'}
-Invoke-VmIdentityBuild "$task/controller.exe" controller $defines
+& node "$PSScriptRoot/build-vm-identity.mjs" "$task/controller.exe" controller @$defines
+if($LASTEXITCODE){throw 'Identity probe build failed'}
 $fields=@(@('@VM_API_PATH@',"$dest\PATCH\VMLOAD.BIN"),@('@VM_A_PATH@',"$dest\PATCH\A.BIN"),@('@VM_B_PATH@',"$dest\PATCH\B.BIN"))
 if($Reuse){$fields+=@(@('@VM_REUSE_PROGRAM@',"$dest\PATCH\REUSE.PIF"),@('@VM_REUSE_RESULT@',"$dest\PATCH\REUSE.BIN"))}
 & "$repo/tools/build-fixtures.cmd" x64 win31-probe-paths *> "$task/controller-paths-build.log"

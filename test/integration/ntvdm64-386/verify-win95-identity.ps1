@@ -17,7 +17,6 @@ param(
  [switch]$ShutdownWitness
 )
 $ErrorActionPreference='Stop'
-. "$PSScriptRoot/Invoke-VmIdentityBuild.ps1"
 if($GuestInput -and !$ProductionComspecImage){throw 'GuestInput requires the input-reading COMSPEC witness'}
 if($ReverseInputOrder -and !$GuestInput){throw 'ReverseInputOrder requires GuestInput'}
 if($ProductionComspecImage){
@@ -46,7 +45,8 @@ if(!$InitializationFailure){
 $dosDefines=@('-DWIN95_ORDERED_PROOF=1')
 if($NativeCommand){$dosDefines+=@('-DCONTINUATION=1','-DREAL_COMMAND=1','-DPRODUCTION_NATIVE_ONLY=1')}
 if($ProductionComspecImage){$dosDefines+='-DPRODUCTION_COMSPEC_ONLY=1'}
-Invoke-VmIdentityBuild "$task/identity.com" dos $dosDefines
+& node "$PSScriptRoot/build-vm-identity.mjs" "$task/identity.com" dos @$dosDefines
+if($LASTEXITCODE){throw 'Identity probe build failed'}
 & "$repo/tools/build-fixtures.cmd" x64 win31-probe-paths *> "$task/identity-paths-build.log"
 if($LASTEXITCODE){throw 'Identity binder build failed'}
 foreach($id in 'A','B'){
@@ -71,7 +71,8 @@ if($LASTEXITCODE){throw 'Win95 identity load profile failed'}
 $defines=@()
 if($InitializationFailure){$defines=@('-DINIT_FAILURE=1')}
 if($Reuse){
- Invoke-VmIdentityBuild "$task/reuse.com" reuse
+ & node "$PSScriptRoot/build-vm-identity.mjs" "$task/reuse.com" reuse
+ if($LASTEXITCODE){throw 'Identity probe build failed'}
  & "$repo/tools/test/prepare-test-inputs.cmd" -GuestPatch $dest $task "$task/reuse.com" REUSE.COM
  if($LASTEXITCODE){throw 'Reuse witness preparation failed'}
  & "$repo/assets/release/PIF.EXE" create "$dest/PATCH/REUSE.PIF" --title 'VM reuse' --program "$dest\PATCH\REUSE.COM" --directory "$dest\PATCH" --arguments '' --config '' --autoexec '' --close-on-exit --w386-flags 0x21002 --min-memory 128 --max-memory 640
@@ -81,7 +82,8 @@ if($Reuse){
 if($ShutdownWitness){$defines+=@('-DSHUTDOWN_WITNESS=1')}
 if($GuestInput){$defines+=@('-DPRODUCTION_GUEST_INPUT=1')}
 if($ReverseInputOrder){$defines+=@('-DREVERSE_INPUT_ORDER=1')}
-Invoke-VmIdentityBuild "$task/controller.exe" controller $defines
+& node "$PSScriptRoot/build-vm-identity.mjs" "$task/controller.exe" controller @$defines
+if($LASTEXITCODE){throw 'Identity probe build failed'}
 $fields=@(@('@VM_API_PATH@',"$dest\PATCH\VMLOAD.BIN"),@('@VM_A_PATH@',"$dest\PATCH\A.BIN"),@('@VM_B_PATH@',"$dest\PATCH\B.BIN"),@('@W31_BOOT_PATH@',"$dest\PATCH\BOOT.BIN"),@('@W31_READY_PATH@',"$dest\PATCH\READY.BIN"))
 if($Reuse){$fields+=@(@('@VM_REUSE_PROGRAM@',"$dest\PATCH\REUSE.PIF"),@('@VM_REUSE_RESULT@',"$dest\PATCH\REUSE.BIN"))}
 if($ShutdownWitness){$fields+= ,@('@VM_SHUTDOWN_PATH@',"$dest\PATCH\SHUT.BIN")}

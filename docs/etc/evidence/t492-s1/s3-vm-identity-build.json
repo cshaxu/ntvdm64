@@ -1,0 +1,65 @@
+{
+  "entrypoint": "test/integration/ntvdm64-386/build-vm-identity.mjs",
+  "callers": [
+    "test/integration/ntvdm64-386/verify-win31-identity.ps1",
+    "test/integration/ntvdm64-386/verify-win95-identity.ps1"
+  ],
+  "producer": "tools/test/build-vm-identity.cmd",
+  "cases": [
+    {
+      "name": "invalid",
+      "kind": "dos",
+      "defines": [
+        "-DUNRECOGNIZED=invalid"
+      ],
+      "exit": 1,
+      "sha256": null
+    },
+    {
+      "name": "win31-dos",
+      "kind": "dos",
+      "defines": [
+        "-DCONTINUATION=1",
+        "-DREAL_COMMAND=1"
+      ],
+      "exit": 0,
+      "sha256": "5e7dd7678534047e7b7345bcf34f57f763e2219bd7b627ffdb5e3efcbdb29342"
+    },
+    {
+      "name": "win95-dos",
+      "kind": "dos",
+      "defines": [
+        "-DWIN95_ORDERED_PROOF=1",
+        "-DCONTINUATION=1",
+        "-DREAL_COMMAND=1",
+        "-DPRODUCTION_NATIVE_ONLY=1"
+      ],
+      "exit": 0,
+      "sha256": "22434196f60bf5ff417780b838e7dfdd4d683e6922233a55c0f5172546e64601"
+    },
+    {
+      "name": "retirement",
+      "kind": "retirement",
+      "defines": [],
+      "exit": 0,
+      "sha256": "3d8a0272091abe1ba9291adf63228f5d60b4145a9185c071c241198973eccf69"
+    },
+    {
+      "name": "reuse",
+      "kind": "reuse",
+      "defines": [],
+      "exit": 0,
+      "sha256": "9e31db5b738222215cc8b98fc41c1fef9b287330159cd85c8234b565ad63cf83"
+    },
+    {
+      "name": "controller",
+      "kind": "controller",
+      "defines": [
+        "-DREUSE=1"
+      ],
+      "exit": 0,
+      "sha256": "97da8a9c90281bc31a0e31ba67aab1271507b9a8be8ee9b80d1e39245d6dccb1"
+    }
+  ],
+  "scope": "Five witness build profiles and one rejected NASM define. Guest execution was not part of this build-wrapper batch."
+}
