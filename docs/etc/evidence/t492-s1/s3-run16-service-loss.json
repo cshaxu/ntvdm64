@@ -1,0 +1,38 @@
+{
+  "task": "T492 S3",
+  "baseline": "37d2efb4d",
+  "scope": "test only",
+  "handled": 413,
+  "remaining": 24,
+  "cases": [
+    {
+      "kind": "native",
+      "packageId": "4C319218-1073-4D19-946D-8F8272E7E892",
+      "run16Exit": 6,
+      "carrierExit": 6,
+      "elapsedMs": 98,
+      "service": 24468,
+      "worker": 29516,
+      "target": 6464,
+      "descendant": 35124,
+      "pinnedChildrenRetired": true
+    },
+    {
+      "kind": "wow",
+      "packageId": "43CE18B0-A5E4-479A-A84B-D5F2A94C4DA7",
+      "run16Exit": 6,
+      "carrierExit": 6,
+      "elapsedMs": 162,
+      "service": 33712,
+      "worker": 2696,
+      "winMineDesktopReady": true
+    }
+  ],
+  "s44WorkerRecovery": {
+    "passed": true,
+    "broker": 11516,
+    "lostWorker": 21356,
+    "replacementWorker": 10188
+  },
+  "fullRun": false
+}

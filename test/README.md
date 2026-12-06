@@ -51,6 +51,10 @@ Reuse the helper for the runner language. The S44 witness runs through
 `--vdd` and `--log-root`. Select `--case startup|memory|terminate|multiline`
 or `--worker-loss` for worker replacement. Run the read-only package identity
 check with `observation/verify-cleanup-identity.mjs --output-root <fresh-build-path>`.
+`integration/verify-run16-service-loss.mjs` checks a native CMD/PING or WOW
+WinMine request using `--kind native|wow`. The WOW case requires `--readiness-probe`
+from the `wow-mine-host` fixture. Use `--require-carrier-cleanup` to verify
+natural carrier and native descendant retirement before containment.
 Dependencies point from a case to helpers and selected providers. Shared setup
 must not import individual cases or silently decide their expected result.
 

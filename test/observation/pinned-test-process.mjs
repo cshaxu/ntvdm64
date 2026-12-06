@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { runOwned } from './fixture-process.mjs';
+import { repo, runOwned } from './fixture-process.mjs';
 
 export async function pinTestProcess(observer, pid, image, log) {
     assert(/^[1-9]\d*$/.test(String(pid)), 'Invalid test process PID');
@@ -55,4 +56,24 @@ export function findPackageProcess(rows, binary, name) {
     const matches = rows.filter(row => row.image.toLowerCase() === image);
     assert.equal(matches.length, 1, 'Expected one staged ' + name);
     return matches[0];
+}
+
+export function stageProcessRows(root, observerPid = 0) {
+    return processRows([root, String(process.pid), String(observerPid)]);
+}
+
+export function processRowsForImage(image) {
+    return processRows([image, '']);
+}
+
+function processRows(args) {
+    const result = spawnSync('cscript.exe', ['//nologo', path.join(repo, 'test/observation/find-guest-copy-users.js'), ...args],
+        { encoding: 'utf8', windowsHide: true, timeout: 10000 });
+    if (result.error) throw result.error;
+    assert.equal(result.status, 0, 'Test process query failed');
+    return result.stdout.trim().split(/\r?\n/).filter(Boolean).map(line => {
+        const row = /^PID=(\d+) parent=(\d+) image=(.*)$/.exec(line);
+        assert(row, 'Malformed test process row');
+        return { pid: Number(row[1]), parent: Number(row[2]), image: row[3] };
+    });
 }

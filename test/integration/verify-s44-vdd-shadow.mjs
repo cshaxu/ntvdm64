@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { findPackageProcess, pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
+import { findPackageProcess, pinTestProcess, stageProcessRows, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
 import { saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { withTestInputEvent } from '../observation/test-input-event.mjs';
 
@@ -39,18 +38,6 @@ fs.mkdirSync(logRoot);
 const log = name => path.join(logRoot, name);
 const read = file => fs.readFileSync(file, 'utf8');
 const markers = trace => read(trace).trim().split(/\r?\n/);
-
-function readWorkers(runtime) {
-    const receipt = spawnSync('cscript.exe', ['//nologo', path.join(repo, 'test/observation/find-guest-copy-users.js'),
-        runtime, String(process.pid), '0'], { encoding: 'utf8', windowsHide: true, timeout: 10000 });
-    if (receipt.error) throw receipt.error;
-    assert.equal(receipt.status, 0, 'Staged process query failed');
-    return receipt.stdout.trim().split(/\r?\n/).filter(Boolean).map(line => {
-        const row = /^PID=(\d+) parent=(\d+) image=(.*)$/.exec(line);
-        assert(row, 'Malformed staged process row');
-        return { pid: Number(row[1]), parent: Number(row[2]), image: row[3] };
-    });
-}
 
 function assertMem(report, trace) {
     const screen = read(report + '.console.txt');
@@ -113,7 +100,7 @@ await withPhysicalRuntimeStage(input.PackageRoot, observer, async (runtime, bina
         throw new Error('No held COMMAND prompt: ' + snapshot);
     }
     function pair() {
-        const rows = readWorkers(runtime);
+        const rows = stageProcessRows(runtime);
         const worker = findPackageProcess(rows, binary, 'ntvdm.exe');
         const broker = findPackageProcess(rows, binary, 'ntsrv.exe');
         assert.equal(worker.parent, broker.pid, 'Worker was not created by the staged broker');
@@ -129,7 +116,7 @@ await withPhysicalRuntimeStage(input.PackageRoot, observer, async (runtime, bina
             assert.equal(await exitCode(startup), 0);
             if (selected === 'terminate') {
                 assert.deepEqual(markers(trace), ['CREATE', 'TERMINATE_VDM_REQUEST']);
-                const rows = readWorkers(runtime);
+                const rows = stageProcessRows(runtime);
                 const broker = findPackageProcess(rows, binary, 'ntsrv.exe');
                 assert.match(read(startup.report), new RegExp('^direct-child pid=' + broker.pid + ' name=ntsrv\\.exe ', 'm'));
                 assert(!rows.some(row => row.image.toLowerCase() === path.join(binary, 'ntvdm.exe').toLowerCase()));
