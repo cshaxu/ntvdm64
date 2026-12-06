@@ -230,7 +230,7 @@ authored probe, while `-MirrorRuntimeFiles` explicitly supplies original runtime
 files as test input. Neither switch is production provisioning.
 
 `-SubstCheck -RequireBootCleanup -CancelOnReady` tests management cancellation
-using the identity-bound monitor-rpc-test.exe built by build-management.cmd.
+using the identity-bound monitor-rpc-test.exe. From the x64 Visual Studio developer prompt at the repository root, run `cmake --build build/.ninja/msvc-x64-release/monitor --target monitor-rpc-test.exe`.
 The legacy cleanup switch name now checks the original guest temp directory;
 there is no extra boot-media owner. `-ForceKill` instead kills only the pinned,
 exact-stage worker after readiness. These modes do not make original DOS temp

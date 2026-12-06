@@ -2,7 +2,8 @@
 
 ## Current Work
 
-**No active M/T/S packet.** M0 T492 S1 is closed; S2 is planned but not yet admitted. The requested
+**Active: M0 T492 S2 — remove unnecessary scripts. Ordinary Mode.**
+The owner authorized continuing through S2–S4. S1 is closed. The requested
 rapid static audit recorded 895 tracked script/build files in directory order:
 19 S2 deletion candidates, 471 S3 entries (437 PowerShell and 34 supporting
 entries), 79 S4 Python entries and 326 retained files, including 74 protected
@@ -17,6 +18,28 @@ Product and test inputs are unchanged since the T491 baseline. All 26 published
 component hashes match the accepted package and prior Full36 evidence is
 retained; S1 did not rerun build, publication or runtime tests. Other queued
 candidates retain their order.
+
+## Active Packet
+
+| Packet field | Admitted scope |
+| --- | --- |
+| Identifier Mode | M0 T492 S2; Ordinary Mode. |
+| Admission And Approval | Owner-directed execution of the T492 S2–S4 cleanup route. |
+| Objective | Retire obsolete or redundant scripts and fix live references. |
+| Non-goals | No interpreter migrations until S3/S4; no product, mirror, or guest changes. |
+| Reference Baseline | S1 closure and per-file register linked above. |
+| Files And ABI Surface | Test and audit scripts, direct callers and documentation. No ABI change. |
+| Applicable Rules | Execution, coding, architecture and documentation rules. |
+| Verification | Current caller review, relevant focused checks and documentation governance. |
+| Expected Markers | Retirement list, caller replacements and residual review. |
+| Asset Needs | Existing test tools and stable build cache. |
+| Reporting Requirements | Removed paths, retained coverage, verification and delivery. |
+| Stop Conditions | Unresolved required caller or unique coverage. |
+| Exit Criteria | All evidenced retirements addressed and applicable delivery checked. |
+| Original Owner Request | Execute all planned script cleanup stages. |
+| Similar-Issue Sweep | Check current CI, build and test references for the removed paths. |
+
+The first S2 batch removes 18 candidates. S0678 remains under coverage review.
 
 ## Current Technical Baseline
 
