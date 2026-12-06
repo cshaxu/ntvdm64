@@ -137,7 +137,8 @@ int main(void){
   before=failures;DestroyTabs(&list);check(failures==before && releases==1,"reset then original destruction releases once");
   before=releases;check(LBSetTabStops(&list,0,NULL) && releases==before,"repeat reset acquires/releases nothing");
   reset();check(LBSetTabStops(&list,2,stops),"native tabs reacquire");fail_free=TRUE;++scenarios;
-  check(LBSetTabStops(&list,0,NULL) && list.iTabPixelPositions && live==1 && !releases,"LIST_TABS_FAILED_FREE_KEEPS_OWNERSHIP");
+  /* XP clears the caller slot without interpreting HeapFree failure. */
+  check(LBSetTabStops(&list,0,NULL) && !list.iTabPixelPositions && live==1 && !releases,"LIST_TABS_RESET_CLEARS_SLOT_ON_FREE_FAILURE");
   fail_free=FALSE;if(list.iTabPixelPositions)user_free(list.iTabPixelPositions);else if(live)user_free(heap);
   reset();fail_allocate=TRUE;list.iTabPixelPositions=NULL;++scenarios;
   check(!LBSetTabStops(&list,2,stops) && !list.iTabPixelPositions && !live,"native tabs allocation failure unchanged");

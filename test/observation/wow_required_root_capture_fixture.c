@@ -66,7 +66,12 @@ static BOOL WINAPI wow_window_words_project_observed(ULONG count,
     return TRUE;
 }
 #define IsWindow fixture_is_window
+/* Storage used by the extracted graph statistics. */
+static ULONGLONG ResearchReuse[7];
+/* Both projection modes use the same fixture recorder. */
+#define wow_window_words_project_current wow_window_words_project_observed
 #include "required_root_capture_body.h"
+#undef wow_window_words_project_current
 #undef IsWindow
 
 static void fixture_reset(void)

@@ -1,0 +1,192 @@
+{
+  "replacements": {
+    "test/observation/verify-wow-callback-abort-ccpu.ps1": "test/observation/verify-native-contracts.mjs --suite wow-callback-abort-ccpu",
+    "test/observation/verify-wow-dispatch-exception.ps1": "test/observation/verify-native-contracts.mjs --suite wow-dispatch-exception",
+    "test/observation/verify-wow-dll-entry-boolean.ps1": "test/observation/verify-native-contracts.mjs --suite wow-entry-abi",
+    "test/observation/verify-wow-input-lifetime.ps1": "test/observation/verify-native-contracts.mjs --suite native-input-contracts",
+    "test/observation/verify-wow-native-queue-order-reference.ps1": "test/observation/verify-native-contracts.mjs --suite wow-native-queue-order",
+    "test/observation/verify-wow-original-callback-frame.ps1": "test/observation/verify-native-contracts.mjs --suite wow-extension-contracts --only frame,abort",
+    "test/observation/verify-wow-required-root-capture.ps1": "test/observation/verify-native-contracts.mjs --suite wow-capture-required-root",
+    "test/observation/verify-wow-reverse-construction.ps1": "test/observation/verify-native-contracts.mjs --suite wow-reverse-construction",
+    "test/observation/verify-wow-resource-call-fixtures.ps1": "test/observation/verify-native-contracts.mjs --suite wow-resource-calls",
+    "test/observation/verify-wow-native-extension-boundaries.ps1": "test/observation/verify-native-contracts.mjs --suite wow-extension-contracts"
+  },
+  "remaining": 265,
+  "results": {
+    "wow-callback-abort-ccpu": {
+      "scope": "wow-callback-abort-ccpu",
+      "cases": [
+        {
+          "name": "verify",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\wow-callback-abort-ccpu.exe": "E060462A5C39F88157A480E7ABE3BFD569EB556AED9A96FB33F202832AEA09B5"
+          }
+        }
+      ]
+    },
+    "wow-dispatch-exception": {
+      "scope": "wow-dispatch-exception",
+      "cases": [
+        {
+          "name": "fixture",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\t492-wow-native-batch\\wow-dispatch-exception\\fixture.exe": "D20955F1704F5A9C2F2945F7166E6DE3EE3590AB1877B6FF6560D1A9FB71A9C1"
+          }
+        }
+      ]
+    },
+    "wow-entry-abi": {
+      "scope": "wow-entry-abi",
+      "cases": [
+        {
+          "name": "loader",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\wow-entry-loader.exe": "266143A5DFDAD3411FB71903F5B72E0E28A1EC4E02E4FDFE485E30EEB45AB548"
+          }
+        },
+        {
+          "name": "run",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\wow-entry-boolean.exe": "468BFF7AD7CA18C44180A5523BDE71BCAC0518FD1E9E601E90B9C8034DE90C8E"
+          }
+        }
+      ]
+    },
+    "native-input-contracts": {
+      "scope": "Supplementary private-desktop caret and attachment fixture with a controlled failure seam.",
+      "cases": [
+        {
+          "name": "membership",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\wow_input_lifetime_fixture.exe": "648C0AF3CCBF1352CE230A807708A3FDC50A1C275AF875602DDA0F3CF12A357E"
+          }
+        },
+        {
+          "name": "terminal",
+          "exit": 91,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\wow_input_lifetime_fixture.exe": "648C0AF3CCBF1352CE230A807708A3FDC50A1C275AF875602DDA0F3CF12A357E"
+          }
+        }
+      ]
+    },
+    "wow-native-queue-order": {
+      "scope": "Native USER32 reference for two encodings and two quit producers.",
+      "cases": [
+        {
+          "name": "body",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\t492-wow-native-batch\\wow-native-queue-order\\reference.exe": "097AD3E256AFB70636A30F82369A2502544CB9B5974A19EF0609D58E1A438E6D"
+          }
+        }
+      ]
+    },
+    "wow-extension-contracts": {
+      "scope": "wow-extension-contracts",
+      "cases": [
+        {
+          "name": "abort",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\extension-original-frame.exe": "55DC923C981009EF2A1367D7B93C51C660964C0E99975A6CBAB3ECD794758ABB"
+          }
+        },
+        {
+          "name": "extension",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\extension-extension.exe": "6E359A200B48D753E2528EC6BCF7C1FBA67726D52AA90B059AD6EEC2652E7EB5"
+          }
+        },
+        {
+          "name": "frame",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\extension-original-frame.exe": "55DC923C981009EF2A1367D7B93C51C660964C0E99975A6CBAB3ECD794758ABB"
+          }
+        },
+        {
+          "name": "mm-body",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\extension-mm-body.exe": "5425506C7A60AFD5086D3200FDEC1FC33F59BCF69025F429C4C27D21D15F88F4"
+          }
+        },
+        {
+          "name": "rejection",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\extension-rejection.exe": "F3C1932FF0198796737E00FFCA69941A85AF2A1FBC031A78FF03AA96B79473C5"
+          }
+        }
+      ]
+    },
+    "wow-capture-required-root": {
+      "scope": "wow-capture-required-root",
+      "cases": [
+        {
+          "name": "body",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\t492-wow-native-final\\wow-capture-required-root\\unit.exe": "3A0F84BDF198FB36527D33617FCDB16AC158EBDA2C066EB56838948D5E27E472"
+          }
+        }
+      ]
+    },
+    "wow-reverse-construction": {
+      "scope": "Exact-source fixture with service doubles.",
+      "cases": [
+        {
+          "name": "body-candidate",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\t492-wow-native-retry\\wow-reverse-construction\\unit.exe": "534AF6ED11764DDAFA0093D0860A31A962C613E061860FEAB746E782C3E32C5D"
+          }
+        }
+      ]
+    },
+    "wow-resource-calls": {
+      "scope": "wow-resource-calls",
+      "cases": [
+        {
+          "name": "bitmap-run",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\t492-wow-native-batch\\wow-resource-calls\\bitmap.exe": "C48F32300367BE55DA254CA8119B97785D083ED8370FC5C98224097A6C880618"
+          }
+        },
+        {
+          "name": "cursor-resource-binding",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\wow-cursor-resource.exe": "C626B56E468BE23DDB41F647C749F006425A99F350D1EC8C55969BDE19B591E2"
+          }
+        },
+        {
+          "name": "cursor-resource-public",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\wow-cursor-resource.exe": "C626B56E468BE23DDB41F647C749F006425A99F350D1EC8C55969BDE19B591E2"
+          }
+        },
+        {
+          "name": "cursor-run",
+          "exit": 0,
+          "inputs": {
+            "O:\\repos.hobby\\ntvdm64\\build\\t492-wow-native-batch\\wow-resource-calls\\cursor.exe": "48DD4FB557EC618A931362FA507F1E65771D3006A6ED68460C06CC9B7D8107AD"
+          }
+        }
+      ]
+    }
+  },
+  "fixtureRepairs": [
+    "Supply graph statistic storage and the projection recorder for the current extracted body.",
+    "Check the restored XP ListBox reset contract documented by T485 S15 P60, preserving the synthetic failed-free control."
+  ]
+}

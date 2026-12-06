@@ -8,6 +8,119 @@ import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
 
 const observation = 'test/observation/';
 const profiles = {
+    'wow-callback-abort-ccpu': {
+        worker: true, evidence: true, inOutput: true, timeout: 180000,
+        frozenInputs: ['c_main.c', 'c_xtrn.c', 'ntthread.c'].map(file => 'src/mvdm-host/softpc.new/base/ccpu386/' + file),
+        generatedInputs: ['wow-callback-abort-ccpu.exe.map'],
+        map: { file: 'wow-callback-abort-ccpu.exe.map', required: [
+            /\s_ccpu386SimulatePtr\s+[^\r\n]+wow_abort_tls\.obj/,
+            /\s_call_cpu_function\s+[^\r\n]+wow_abort_ccpu\.obj/,
+            /\s_c_cpu_simulate\s+[^\r\n]+c_main\.obj/
+        ] },
+        cases: [{ image: 'wow-callback-abort-ccpu', name: 'verify', args: ['--verify'],
+            markers: [/CCPU_INTERFACE_OK/, /CCPU_CONTROL_OK/], count: [/CCPU_ABORT_OK thread=/g, 3] }]
+    },
+    'wow-dispatch-exception': {
+        cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
+        generatedInputs: ['dispatch/original-wndproc.inc', 'wow-dispatch-exception.exe.map'],
+        map: { file: 'wow-dispatch-exception.exe.map',
+            reject: /\s_(W32Init@0|W32DllInitialize@12|LockWowSharedMemory@0|fixture_unused_original_invoke@8|wow_user_borrow_enter@4|wow_user_borrow_leave_required@4|fixture_unreachable_dependency|fixture_unreachable_data)\s/ },
+        cases: [{ image: 'wow-dispatch-exception', name: 'fixture', copyAs: 'fixture.exe', args: ['--verify'],
+            markers: [/PASS selected W32Dispatch and W32Exception/,
+                /^WOW_WNDPROC_ORDINARY cases=4 success=1 false=1 suppressed=1 user16=1\r?$/m,
+                /DISPATCH_SEARCH debugger-first-chance=1 child-exit=0/],
+            counts: [[/DISPATCH_EXCEPTION phase=/g, 8], [/HARD_ERROR_SCOPE mode=/g, 5]] }]
+    },
+    'wow-entry-abi': {
+        evidence: true, inOutput: true, timeout: 30000,
+        frozenInputs: ['tools/build/wow32/templates/wow32-dll-entry-bridge.c',
+            ...['boolean_fixture', 'loader_provider', 'loader_fixture'].map(suffix => 'test/mvdm-host/wow_dll_' +
+                (suffix === 'boolean_fixture' ? 'entry_' : '') + suffix + '.c')],
+        generatedInputs: ['wow-entry-abi.c', 'wow-entry-provider.dll'],
+        cases: [
+            { image: 'wow-entry-boolean', name: 'run',
+                marker: /attach=00000001 false_attach=00000000 thread_false=00000000 detach_false=00000000 cleanups=2/ },
+            { image: 'wow-entry-loader', name: 'loader', inputs: ['wow-entry-provider.dll'],
+                marker: /WOW_BRIDGE_OS_LOADER attach_false=failed attach_true=loaded unload=1 bitmap=1 registry=1 rounds=8/ }
+        ]
+    },
+    'native-input-contracts': {
+        cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
+        generatedPaths: ['input-membership-object.txt'],
+        frozenInputs: ['test/adapter-mvdm-host-out/wow/wow_input_lifetime_fixture.c',
+            'test/adapter-mvdm-host-out/wow/wow_input_queue_witness.h', 'src/compat/wow_input_membership.c',
+            'src/compat/wow_input_group_lifetime.c', ...['wow_input_group_lifetime.h', 'wow_input_group_bindings.h',
+                'wow_task_order_bindings.h'].map(file => 'src/compat/include/' + file)],
+        cases: [
+            { image: 'wow_input_lifetime_fixture', name: 'membership', args: ['--verify'], markerOnStderr: true,
+                markers: [/INPUT_NATIVE_CONTROL private_caret=1 before_group=1/,
+                    /WOW_INPUT_LIFETIME errors=0 original_components=1 private_native=1 allocation_failures=3 idempotent=1 external_reference=1 origin_exit=1 rejoin=1 middle_exit=1 last_exit=1 scratch_escape=0 live=0/] },
+            { image: 'wow_input_lifetime_fixture', name: 'terminal', args: ['--native-failure'], expectedExit: 91,
+                markerOnStderr: true, marker: /INPUT_TERMINAL stage=input-native-attach error=5 attaches=3/ }
+        ],
+        note: 'Supplementary private-desktop caret and attachment fixture with a controlled failure seam.'
+    },
+    'wow-native-queue-order': {
+        target: 'wow-native-references', cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
+        frozenInputs: [observation + 'wow_native_queue_order_reference.c'],
+        cases: [{ image: 'native-queue', name: 'body', copyAs: 'reference.exe', requireX86: true, markers: [
+            ...[0, 1].flatMap(wide => [0, 1].map(producer => new RegExp('^NATIVE_QUEUE_REFERENCE wide=' + wide +
+                ' post_quit=' + producer + ' ordinary_before_quit=1 sentinel=1 bound=64\\r?$', 'm'))),
+            /^NATIVE_QUEUE_REFERENCE errors=0 old_first_call_quit_assumption_rejected=4\r?$/m
+        ] }],
+        note: 'Native USER32 reference for two encodings and two quit producers.'
+    },
+    'wow-extension-contracts': {
+        cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
+        generatedInputs: ['build.ninja', 'extension-original-frame.exe.map'],
+        frozenInputs: ['src/mvdm-host/wow32/wow32.h', 'src/mvdm-host/inc/softpc.h', 'src/mvdm-host/wow32/wcall16.c',
+            'src/mvdm-host/wow32/wmmedia.c', 'src/compat/wow_callback_frame_lease.c', 'src/compat/wow_user_native_extension.c',
+            ...['wow_callback_frame_lease.h', 'wow_user_native_extension.h', 'wow_native_extension_provider.h']
+                .map(file => 'src/compat/include/' + file), 'test/mvdm-host/wow_native_extension_provider.h',
+            ...['wow_callback_abort_fixture', 'wow_original_callback_frame_fixture', 'wow_native_extension_boundary_fixture',
+                'wow_public_callback_rejection_fixture'].map(stem => 'test/adapter-mvdm-host-out/wow/' + stem + '.c')],
+        cases: [
+            { image: 'extension-extension', name: 'extension', args: ['--verify'],
+                marker: /WOW_NATIVE_EXTENSION_BOUNDARY errors=0 .*unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11/ },
+            { image: 'extension-mm-body', name: 'mm-body', args: ['--verify'],
+                marker: /WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1/ },
+            { image: 'extension-rejection', name: 'rejection', args: ['--verify'],
+                marker: /WOW_PUBLIC_CALLBACK_REJECTION errors=0 .*invalid_size_untouched=1 no_guest_entry=1/ },
+            { image: 'extension-original-frame', name: 'frame', args: ['--verify'],
+                marker: /PASS selected CallBack16/, count: [/ORIGINAL_CALLBACK_FRAME phase=/g, 4] },
+            { image: 'extension-original-frame', name: 'abort', args: ['--verify-abort'], count: [/CALLBACK_ABORT_OK name=/g, 11] }
+        ]
+    },
+    'wow-capture-required-root': {
+        evidence: true, inOutput: true, timeout: 30000,
+        frozenInputs: ['src/compat/wow_user_object_bindings.c', 'src/compat/wow_window_capture.c',
+            observation + 'wow_required_root_capture_fixture.c'],
+        generatedInputs: ['required_root_capture_body.h'],
+        cases: [{ image: 'wow-capture-required-root', name: 'body', copyAs: 'unit.exe', requireX86: true,
+            marker: /REQUIRED_ROOT_CAPTURE errors=0 / }]
+    },
+    'wow-reverse-construction': {
+        evidence: true, inOutput: true, timeout: 30000,
+        frozenInputs: ['src/non-mvdm/public/internal/windows/inc/wowuserp.h', 'src/mvdm-host/inc/wowcmpat.h',
+            'tools/build/fixtures/wow-reverse-construction.cmake', 'src/mvdm-host/inc/wow.h',
+            ...['walias.h', 'wstruc.h', 'wstruc.c', 'wmsgem.c', 'wmsglb.c', 'wmsg16.c'].map(file => 'src/mvdm-host/wow32/' + file),
+            'src/non-mvdm/windows/core/ntuser/inc/user.h', 'src/non-mvdm/windows/core/ntuser/client/lboxrare.c',
+            observation + 'wow_reverse_construction_fixture.c'],
+        generatedInputs: ['reverse_types.h', 'reverse_exact.h', 'reverse_xp_contract.h'],
+        cases: [{ image: 'wow-reverse-construction', name: 'body-candidate', copyAs: 'unit.exe',
+            marker: /REVERSE_CONSTRUCTION failures=0 scenarios=21 buffer=\d+ record=\d+/ }],
+        note: 'Exact-source fixture with service doubles.'
+    },
+    'wow-resource-calls': {
+        evidence: true, inOutput: true, timeout: 30000,
+        cases: [
+            { image: 'wow-cursor-call', name: 'cursor-run', copyAs: 'cursor.exe',
+                marker: /WOW_CURSOR_CALL_ORDER errors=0 cases=3 output=3 aliases=3 output_errors=0 alias_errors=0 return_errors=0/ },
+            { image: 'wow-bitmap-call', name: 'bitmap-run', copyAs: 'bitmap.exe', marker: /WOW_BITMAP_CALL_ORDER errors=0 output=2/ },
+            ...['binding', 'public'].map(mode => ({ image: 'wow-cursor-resource', name: 'cursor-resource-' + mode,
+                args: mode === 'public' ? ['public'] : [], marker: /WOW_CURSOR_RESOURCE_BOUNDARY_OK/ }))
+        ]
+    },
     'wow-shell-callback': {
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
         frozenInputs: ['src/compat/wow_shell_callback.c', 'test/adapter-mvdm-host-out/wow/wow_shell_scope_fixture.c',
@@ -220,10 +333,16 @@ async function runProfile(name, profile, out) {
         const frozen = profile.evidence
             ? snapshot([fileURLToPath(import.meta.url), ...(profile.frozenInputs ?? []).map(file => path.join(repo, file))])
             : {};
-        const built = await buildFixture([arch, name], { stdout: buildLog });
+        const built = await buildFixture([arch, profile.target ?? name], { stdout: buildLog });
         assert.equal(built.exit, 0, name + ' build failed; see ' + buildLog);
         const cache = path.join(repo, 'build/.ninja', profile.cache ?? (profile.worker ? 'msvc-x86-release/worker' : 'fixtures-' + arch));
 
+        if (profile.map) {
+            const map = fs.readFileSync(path.join(cache, profile.map.file), 'utf8');
+            for (const marker of profile.map.required ?? []) assert.match(map, marker);
+            if (profile.map.reject) assert.doesNotMatch(map, profile.map.reject);
+            fs.copyFileSync(path.join(cache, profile.map.file), path.join(out, 'fixture.map'), fs.constants.COPYFILE_EXCL);
+        }
         const locators = (profile.generatedPaths ?? []).map(file => path.join(cache, file));
         const selected = locators.map(file => fs.realpathSync(fs.readFileSync(file, 'utf8').trim()));
         const frozenGenerated = snapshot([...(profile.generatedInputs ?? []).map(file => path.join(cache, file)), ...locators, ...selected]);
@@ -259,14 +378,13 @@ async function runProfile(name, profile, out) {
             if (verify.recordExit || profile.evidence) fs.writeFileSync(path.join(out, label + '.exit'), String(result.exit) + '\n');
             const text = fs.readFileSync(stdout, 'utf8');
             process.stdout.write(text);
-            assert.equal(result.exit, 0, verify.image + ' failed; see ' + stdout);
+            assert.equal(result.exit, verify.expectedExit ?? 0, verify.image + ' failed; see ' + stdout);
             const witness = verify.markerOnStderr ? fs.readFileSync(stderr, 'utf8') : text;
             for (const marker of verify.markers ?? (verify.marker ? [verify.marker] : [])) {
                 assert.match(witness, marker, 'Expected witness missing: ' + verify.image);
             }
             if (verify.reject) assert.doesNotMatch(witness, verify.reject, 'Unexpected failure: ' + verify.image);
-            if (verify.count) {
-                const [pattern, count] = verify.count;
+            for (const [pattern, count] of verify.counts ?? (verify.count ? [verify.count] : [])) {
                 assert.equal([...witness.matchAll(pattern)].length, count, 'Incomplete results: ' + verify.image);
             }
             if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
@@ -300,14 +418,25 @@ async function userDeclarations(out) {
 }
 
 const names = [...Object.keys(profiles), 'wow-user-declarations'];
-const { Suite, OutputRoot, Architecture } = fixtureOptions(['Suite', 'OutputRoot'], ['Architecture']);
+const { Suite, OutputRoot, Architecture, Only } = fixtureOptions(['Suite', 'OutputRoot'], ['Architecture', 'Only']);
 const selected = Suite === 'all' ? names : Suite.split(',');
 assert(selected.every(name => names.includes(name)) && new Set(selected).size === selected.length, 'Choose suites from: ' + names.join(', '));
 assert(!Architecture || (selected.every(name => profiles[name]?.architectures?.includes(Architecture))), 'Architecture unsupported by suite');
+const only = Only?.split(',');
+if (only) {
+    const cases = selected.length === 1 && profiles[selected[0]]?.cases;
+    assert(cases && only.every(label => cases.some(item => (item.name ?? item.image) === label))
+        && new Set(only).size === only.length, 'Select unique case names from a single suite');
+}
 const output = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 for (const name of selected) {
     const destination = selected.length > 1 ? path.join(output, name) : output;
     if (destination !== output) fs.mkdirSync(destination);
     if (name === 'wow-user-declarations') await userDeclarations(destination);
-    else await runProfile(name, Architecture ? { ...profiles[name], architectures: [Architecture] } : profiles[name], destination);
+    else {
+        const profile = { ...profiles[name] };
+        if (Architecture) profile.architectures = [Architecture];
+        if (only) profile.cases = profile.cases.filter(item => only.includes(item.name ?? item.image));
+        await runProfile(name, profile, destination);
+    }
 }

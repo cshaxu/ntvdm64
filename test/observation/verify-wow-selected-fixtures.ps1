@@ -25,7 +25,7 @@ foreach ($key in $groups) {
             $LASTEXITCODE = 0
             switch ($name) {
                 'bitmap' { & node "$PSScriptRoot/verify-native-contracts.mjs" --suite wow-bitmap --output-root $arguments.BuildRoot }
-                'input-lifetime' { & "$PSScriptRoot/verify-wow-input-lifetime.ps1" @arguments }
+                'input-lifetime' { & node "$PSScriptRoot/verify-native-contracts.mjs" --suite native-input-contracts --output-root $arguments.BuildRoot }
                 default {
                     switch ($name) {
                         'creation-unwind' { $arguments.Case = 'native-creation'; $arguments.CreationUnwind = $true }
