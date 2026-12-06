@@ -63,6 +63,14 @@ separate WOW worker stops. Supply `--observer`, `--window-reader`,
 with `--shells COMMAND,CMD32,CMD64` and `--modes Console,Window`.
 Use the authored CUI and GUI probes, G7.COM, and the worker window snapshot for WOW.
 
+`integration/verify-native-machine-projection.mjs` checks authenticated
+I386/AMD64 direct CMD and detached GUI projection. Use `--reentry` to check
+an opposite-width child and its resumed parent in the same native worker,
+or `--gui-target` with a matching authored PE fixture. The
+`integration/verify-monitor-tree-integration.mjs` runner holds DOS, native CMD,
+WOW and detached GUI identities in one private package and checks independent
+retirement using the actual management client.
+
 Dependencies point from a case to helpers and selected providers. Shared setup
 must not import individual cases or silently decide their expected result.
 

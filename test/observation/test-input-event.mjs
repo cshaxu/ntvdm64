@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
 import { createInterface } from 'node:readline';
@@ -61,4 +61,20 @@ async function withTestEvents(observer, suffixes, run) {
         if (done.error) throw done.error;
         if (released || suffixes.length) assert.equal(done.exit, 0, 'Input event controller failed after release');
     }
+}
+
+function eventOperation(observer, name, suffix, action, timeout) {
+    const result = spawnSync(observer, ['--test-event-operation', name, suffix, action], { windowsHide: true, timeout });
+    if (result.error) throw result.error;
+    assert(result.status === 0 || result.status === 1, 'Named test event operation failed: ' + suffix);
+    return result.status === 0;
+}
+
+export function waitTestEvent(observer, name, suffix, milliseconds) {
+    assert(Number.isInteger(milliseconds) && milliseconds >= 0 && milliseconds <= 30000);
+    return eventOperation(observer, name, suffix, String(milliseconds), milliseconds + 5000);
+}
+
+export function signalTestEvent(observer, name, suffix) {
+    assert(eventOperation(observer, name, suffix, 'set', 5000), 'Named test event could not be signaled: ' + suffix);
 }

@@ -2662,6 +2662,33 @@ static BOOL test_event_base(const char *name)
         strspn(id, "0123456789abcdef") == 32;
 }
 
+static BOOL test_event_name(const char *base, const char *suffix, char *name, size_t size)
+{
+    size_t length = strlen(suffix);
+    return test_event_base(base) && length && length <= 24 &&
+        strspn(suffix, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-") == length &&
+        sprintf_s(name, size, "%s-%s", base, suffix) >= 0;
+}
+
+static int operate_test_event(const char *base, const char *suffix, const char *action)
+{
+    HANDLE event;
+    char name[96];
+    DWORD wait = 0, status;
+    BOOL set = !strcmp(action, "set");
+    if (!test_event_name(base, suffix, name, sizeof(name))) return 2;
+    if (!set) {
+        if (!*action || strspn(action, "0123456789") != strlen(action)) return 2;
+        wait = strtoul(action, NULL, 10);
+        if (wait > 30000) return 2;
+    }
+    event = OpenEventA(set ? EVENT_MODIFY_STATE : SYNCHRONIZE, FALSE, name);
+    if (!event) return 2;
+    status = set ? (SetEvent(event) ? WAIT_OBJECT_0 : WAIT_FAILED) : WaitForSingleObject(event, wait);
+    CloseHandle(event);
+    return status == WAIT_OBJECT_0 ? 0 : status == WAIT_TIMEOUT ? 1 : 2;
+}
+
 static int hold_test_event_group(const char *base, int count, char **suffixes)
 {
     HANDLE events[8] = {0};
@@ -2669,9 +2696,7 @@ static int hold_test_event_group(const char *base, int count, char **suffixes)
     int result = 1;
     if (!test_event_base(base) || count < 1 || count > (int)ARRAYSIZE(events)) return 2;
     for (int i = 0; i < count; ++i) {
-        size_t length = strlen(suffixes[i]);
-        if (!length || length > 24 || strspn(suffixes[i], "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-") != length ||
-            sprintf_s(name, sizeof(name), "%s-%s", base, suffixes[i]) < 0) goto done;
+        if (!test_event_name(base, suffixes[i], name, sizeof(name))) goto done;
         events[i] = CreateEventA(NULL, TRUE, FALSE, name);
         if (!events[i] || GetLastError() == ERROR_ALREADY_EXISTS) goto done;
     }
@@ -2805,6 +2830,8 @@ int main(int argc, char **argv)
         return stop_exact_package_process(argv[2], argv[3], argv[4], argv[5]);
     if (argc == 4 && strcmp(argv[1], "--wait-exact-process-exit") == 0)
         return wait_exact_process_exit(argv[2], argv[3]);
+    if (argc == 5 && strcmp(argv[1], "--test-event-operation") == 0)
+        return operate_test_event(argv[2], argv[3], argv[4]);
     if (argc >= 4 && strcmp(argv[1], "--hold-test-event-group") == 0)
         return hold_test_event_group(argv[2], argc - 3, argv + 3);
     if (argc == 3 && strcmp(argv[1], "--control-test-input-event") == 0)

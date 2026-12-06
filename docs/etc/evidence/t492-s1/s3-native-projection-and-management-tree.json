@@ -1,0 +1,115 @@
+{
+  "task": "T492 S3",
+  "baseline": "6acd4b6be",
+  "scope": "test entrypoints and native test observer",
+  "handled": 421,
+  "remaining": 16,
+  "nativeBuild": "tools/build-fixtures.cmd x64 observation-tools",
+  "matrix": [
+    {
+      "mode": "direct",
+      "width": "I386",
+      "workerWidth": "AMD64",
+      "kind": 2,
+      "reentry": false,
+      "gui": false,
+      "stages": {},
+      "pid": 18488,
+      "launcherExit": 0,
+      "stage": "O:\\tmp\\nEBD",
+      "packageId": "7E6D0714-4A04-4931-AAFC-1639E3546FB8"
+    },
+    {
+      "mode": "reentry",
+      "width": "I386",
+      "workerWidth": "AMD64",
+      "kind": 2,
+      "reentry": true,
+      "gui": false,
+      "stages": {
+        "child": 3,
+        "parent": 2
+      },
+      "pid": 21128,
+      "launcherExit": 23,
+      "stage": "O:\\tmp\\n97F",
+      "packageId": "ECC8138E-76A0-4122-A114-1DAE65A61FC0"
+    },
+    {
+      "mode": "gui",
+      "width": "I386",
+      "kind": 2,
+      "reentry": false,
+      "gui": true,
+      "stages": {},
+      "pid": 12984,
+      "launcherExit": 0,
+      "guiExit": 37,
+      "managementRefusal": 50,
+      "stage": "O:\\tmp\\nE81",
+      "packageId": "69798BF5-A611-4E87-8136-EC8C7B2276FC"
+    },
+    {
+      "mode": "direct",
+      "width": "AMD64",
+      "workerWidth": "AMD64",
+      "kind": 3,
+      "reentry": false,
+      "gui": false,
+      "stages": {},
+      "pid": 28936,
+      "launcherExit": 0,
+      "stage": "O:\\tmp\\n9D7",
+      "packageId": "3EA94B57-B2C2-4C7B-BAFE-1BE8BDE4DFCA"
+    },
+    {
+      "mode": "reentry",
+      "width": "AMD64",
+      "workerWidth": "AMD64",
+      "kind": 3,
+      "reentry": true,
+      "gui": false,
+      "stages": {
+        "child": 2,
+        "parent": 3
+      },
+      "pid": 26928,
+      "launcherExit": 23,
+      "stage": "O:\\tmp\\nD1F",
+      "packageId": "1FF5A456-1BF3-499E-8031-87E1B951F3D6"
+    },
+    {
+      "mode": "gui",
+      "width": "AMD64",
+      "kind": 3,
+      "reentry": false,
+      "gui": true,
+      "stages": {},
+      "pid": 30044,
+      "launcherExit": 0,
+      "guiExit": 37,
+      "managementRefusal": 50,
+      "stage": "O:\\tmp\\nD2D",
+      "packageId": "AF8EEEB1-4AB5-4A65-9919-82E3E9E244AA"
+    }
+  ],
+  "isolation": {
+    "passed": true,
+    "dosExit": 1067,
+    "guiStartupExit": 0,
+    "guiRefusal": 50,
+    "guiExit": 37,
+    "nativeExit": 23,
+    "wowSurvived": true,
+    "dosFrontend": 21356,
+    "nativeFrontend": 12784,
+    "guiPid": 26620,
+    "wowPid": 19200,
+    "packageId": "150FCABF-58BE-4632-A991-AD23A8238EF6"
+  },
+  "nativeBatchEventRegression": {
+    "passed": true,
+    "case": "CMD64 Console Native"
+  },
+  "fullRun": false
+}
