@@ -302,7 +302,8 @@ try {
                 & "$repo/build/.ninja/fixtures-$arch/rtl-counted-oem.exe"
                 if($LASTEXITCODE){throw "Counted OEM contract failed: $arch"}
             }
-            & "$repo/test/integration/verify-guest-lfn.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/guest-lfn" -Node $Node
+            & $Node "$repo/test/integration/verify-guest-lfn.mjs" --package-root $sourceRuntime --observer $observerPath --build-root "$log/guest-lfn"
+            if($LASTEXITCODE){throw 'guest-lfn failed'}
         }
         Invoke-Gate 'guest-audio' {
             & "$repo/tools/build-fixtures.cmd" x86 sound-midi
@@ -328,7 +329,8 @@ try {
         }}
         if($windowsAudioFailures.Count){throw ($windowsAudioFailures -join [Environment]::NewLine)}
         Invoke-Gate 'wow-native-launch' {
-            & "$repo/test/integration/verify-win16-native-launch.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/wow-native-launch" -Node $Node
+            & $Node "$repo/test/integration/verify-win16-native-launch.mjs" --package-root $sourceRuntime --observer $observerPath --build-root "$log/wow-native-launch"
+            if($LASTEXITCODE){throw 'wow-native-launch failed'}
         }
         Invoke-Gate 'wow-sol-options' {
             & "$repo/test/integration/verify-wow-sol-options.ps1" -PackageRoot $sourceRuntime -BuildRoot "$log/sol-options" -NoTrace -Node $Node

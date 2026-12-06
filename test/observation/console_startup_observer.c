@@ -2321,13 +2321,14 @@ static int observe_environment(const char *flags_text, const char *path)
 }
 
 /* Test-only broker discovery. Unknown paths remain conflicts for the caller. */
-static int observe_package_processes(const char *root)
+static int observe_package_processes(const char *root, BOOL retire)
 {
     PROCESSENTRY32W entry;
     HANDLE list = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0);
     DWORD error;
     WCHAR directory[MAX_PATH];
     size_t root_length = 0;
+    BOOL failure = FALSE;
     if (list == INVALID_HANDLE_VALUE) return 1;
     if (root) {
         if (!MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory))) {
@@ -2335,6 +2336,22 @@ static int observe_package_processes(const char *root)
             return 1;
         }
         root_length = wcslen(directory);
+    }
+    if (retire) {
+        WCHAR marker[MAX_PATH];
+        DWORD attributes;
+        if (root_length != 11 || _wcsnicmp(directory, L"O:\\tmp\\n", 8) ||
+                wcsspn(directory + 8, L"0123456789abcdefABCDEF") != 3 ||
+                swprintf_s(marker, ARRAYSIZE(marker), L"%ls\\.ntvdm64-test-stage.json", directory) < 0) {
+            CloseHandle(list);
+            return 1;
+        }
+        attributes = GetFileAttributesW(marker);
+        if (attributes == INVALID_FILE_ATTRIBUTES ||
+                (attributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_REPARSE_POINT))) {
+            CloseHandle(list);
+            return 1;
+        }
     }
     ZeroMemory(&entry, sizeof(entry));
     entry.dwSize = sizeof(entry);
@@ -2348,7 +2365,11 @@ static int observe_package_processes(const char *root)
         char utf8[sizeof(image) * 2];
         DWORD size = ARRAYSIZE(image);
         if (!root && _wcsicmp(entry.szExeFile, L"ntsrv.exe")) continue;
-        process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, entry.th32ProcessID);
+        if (retire && _wcsicmp(entry.szExeFile, L"ntsrv.exe") &&
+                _wcsicmp(entry.szExeFile, L"ntvdm.exe") && _wcsicmp(entry.szExeFile, L"ntcon.exe") &&
+                _wcsicmp(entry.szExeFile, L"run16.exe") && _wcsicmp(entry.szExeFile, L"ntvwm.exe")) continue;
+        process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE |
+                (retire ? PROCESS_TERMINATE : 0), FALSE, entry.th32ProcessID);
         if (!process) {
             if (!root && GetLastError() != ERROR_INVALID_PARAMETER) printf("%lu\t\n", entry.th32ProcessID);
             continue;
@@ -2359,6 +2380,14 @@ static int observe_package_processes(const char *root)
                 (!root || (!_wcsnicmp(image, directory, root_length) && image[root_length] == L'\\'))) {
                 if (!WideCharToMultiByte(CP_UTF8, WC_ERR_INVALID_CHARS, image, -1, utf8, sizeof(utf8), NULL, NULL))
                     utf8[0] = 0;
+                if (retire) {
+                    const WCHAR *name = image + root_length + 1;
+                    if (!_wcsnicmp(name, L"system32\\", 9)) name += 9;
+                    if (_wcsicmp(name, entry.szExeFile) ||
+                            (!TerminateProcess(process, ERROR_CANCELLED) &&
+                             WaitForSingleObject(process, 0) != WAIT_OBJECT_0) ||
+                            WaitForSingleObject(process, 5000) != WAIT_OBJECT_0) failure = TRUE;
+                }
                 printf("%lu\t%s\n", entry.th32ProcessID, utf8);
             } else if (!root) printf("%lu\t\n", entry.th32ProcessID);
         }
@@ -2366,7 +2395,7 @@ static int observe_package_processes(const char *root)
     } while (Process32NextW(list, &entry));
     error = GetLastError();
     CloseHandle(list);
-    return error == ERROR_NO_MORE_FILES && !ferror(stdout) ? 0 : 1;
+    return error == ERROR_NO_MORE_FILES && !failure && !ferror(stdout) ? 0 : 1;
 }
 
 int main(int argc, char **argv)
@@ -2462,9 +2491,11 @@ int main(int argc, char **argv)
     int report_failed = 0;
 
     if (argc == 2 && strcmp(argv[1], "--package-brokers") == 0)
-        return observe_package_processes(NULL);
+        return observe_package_processes(NULL, FALSE);
     if (argc == 3 && strcmp(argv[1], "--package-users") == 0)
-        return observe_package_processes(argv[2]);
+        return observe_package_processes(argv[2], FALSE);
+    if (argc == 3 && strcmp(argv[1], "--retire-package-users") == 0)
+        return observe_package_processes(argv[2], TRUE);
     if (argc == 4 && strcmp(argv[1], "--environment-check") == 0)
         return observe_environment(argv[2], argv[3]);
     if (argc < 4) return 64;

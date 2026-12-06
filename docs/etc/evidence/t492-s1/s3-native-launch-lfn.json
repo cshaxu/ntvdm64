@@ -1,0 +1,53 @@
+{
+  "removed": [
+    "test/integration/verify-guest-lfn.ps1",
+    "test/integration/verify-win16-native-launch.ps1"
+  ],
+  "remaining": 342,
+  "replacements": [
+    "test/integration/verify-guest-lfn.mjs",
+    "test/integration/verify-win16-native-launch.mjs"
+  ],
+  "package": {
+    "manifestSha256": "E3D20D9CC215269D80B71B74019D0D8346DC42A03ACB95EBC46198FB4D9837D9",
+    "components": 13
+  },
+  "observerSha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99",
+  "win16": {
+    "originalModule": "system32/WINOLDAP.MOD",
+    "explicitMediaOverride": false,
+    "winExec": 5950,
+    "finalModuleUsage": 0,
+    "nativeReport": "WOA-NATIVE\r\n",
+    "observerExit": 0
+  },
+  "lfn": [
+    {
+      "kind": "COM",
+      "codepage": 437,
+      "exit": 0,
+      "phase": 7,
+      "enumerationOemBytes": "exact",
+      "result": "PASS"
+    },
+    {
+      "kind": "EXE",
+      "codepage": 437,
+      "exit": 0,
+      "phase": 7,
+      "enumerationOemBytes": "exact",
+      "result": "PASS"
+    }
+  ],
+  "concurrency": {
+    "simultaneouslyReady": 2,
+    "handlesPerGuest": 2,
+    "scope": "Independent DOS and WOW workers"
+  },
+  "retirement": {
+    "rejectedNonStageRoot": true,
+    "exitedFirstStage": 2,
+    "stageRemoved": true
+  },
+  "scope": "Two targeted Full leaves on an isolated package staged from the fixture build and repository guest media. No product release or full suite run."
+}

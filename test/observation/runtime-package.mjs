@@ -105,7 +105,7 @@ export function stagePhysicalRuntime(packageRoot, {
     return { root, source };
 }
 
-export function removePhysicalRuntimeStage(stage, observer) {
+function verifyRuntimeStage(stage) {
     const { root, source } = stage;
     assert.match(root, /^O:\\tmp\\n[0-9a-f]{3}$/i, 'Refuse to remove a non-stage path');
     assert(fs.realpathSync(root).toLowerCase() === root.toLowerCase(), 'Linked runtime stage');
@@ -119,6 +119,11 @@ export function removePhysicalRuntimeStage(stage, observer) {
         const file = path.join(binary, row.name);
         assert.equal(hashFile(file), row.sha256.toUpperCase(), 'Test stage binary identity changed');
     }
+}
+
+export function removePhysicalRuntimeStage(stage, observer) {
+    verifyRuntimeStage(stage);
+    const { root } = stage;
     const active = spawnSync(observer, ['--package-users', root], { windowsHide: true, encoding: 'utf8', timeout: 10000 });
     if (active.error) throw active.error;
     assert.equal(active.status, 0, 'Runtime stage process observation failed');
@@ -128,6 +133,17 @@ export function removePhysicalRuntimeStage(stage, observer) {
             'Runtime stage contains a linked or version-control entry');
     }
     fs.rmSync(root, { recursive: true });
+}
+
+export function retirePhysicalRuntimeStage(stage, observer) {
+    verifyRuntimeStage(stage);
+    const retirement = spawnSync(observer, ['--retire-package-users', stage.root], {
+        windowsHide: true, encoding: 'utf8', timeout: 15000
+    });
+    if (retirement.error) throw retirement.error;
+    assert.equal(retirement.status, 0, 'Owned runtime retirement failed: ' + stage.root);
+    removePhysicalRuntimeStage(stage, observer);
+    return retirement.stdout.trim();
 }
 
 export async function withPhysicalRuntimeStage(packageRoot, observer, run, options) {
@@ -141,17 +157,24 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
         assert.equal(observed.status, 0, 'Package user observation failed');
         return observed.stdout.trim();
     }
+    let owned = false;
     try {
         assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
         assert.equal(liveUsers(), '', 'Existing package user; no test ownership');
+        owned = true;
         return await run(stage.root, binary);
     } finally {
         const deadline = Date.now() + 5000;
-        while (liveUsers()) {
-            if (Date.now() >= deadline) throw new Error('Owned stage job did not retire; stage preserved at ' + stage.root);
-            await delay(100);
+        if (owned && options?.retireOwnedUsers && liveUsers()) {
+            const retired = retirePhysicalRuntimeStage(stage, observer);
+            if (retired) console.log('Retired owned runtime processes:\n' + retired);
+        } else {
+            while (liveUsers()) {
+                if (Date.now() >= deadline) throw new Error('Owned stage job did not retire; stage preserved at ' + stage.root);
+                await delay(100);
+            }
+            removePhysicalRuntimeStage(stage, observer);
         }
-        removePhysicalRuntimeStage(stage, observer);
     }
 }
 
