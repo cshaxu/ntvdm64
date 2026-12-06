@@ -1,0 +1,241 @@
+{
+  "remaining": 158,
+  "entry": "test/integration/verify-application-search.mjs",
+  "removed": [
+    "test/integration/verify-application-search.ps1",
+    "test/integration/verify-search-internal-handoff.ps1"
+  ],
+  "tests": [
+    {
+      "bits": 32,
+      "probeHash": "E427B4CC09136CFF160D48EA8B5C5A490B792FF0188B388EF14AB0D8085C2F98",
+      "results": [
+        {
+          "case": "cwd-before-package-and-path",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\search-identity.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\search-identity.exe"
+        },
+        {
+          "case": "explicit-second",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\path-二\\search-identity.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\path-二\\search-identity.exe"
+        },
+        {
+          "case": "suffix-com-before-exe",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\suffix.com",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\suffix.com"
+        },
+        {
+          "case": "explicit-suffix-exe",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\suffix.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\suffix.exe"
+        },
+        {
+          "case": "relative-explicit",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\suffix.com",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\suffix.com"
+        },
+        {
+          "case": "drive-relative",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\suffix.com",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\suffix.com"
+        },
+        {
+          "case": "explicit-missing-never-path",
+          "exit": 87,
+          "image": "not executed"
+        },
+        {
+          "case": "drive-relative-missing-never-path",
+          "exit": 87,
+          "image": "not executed"
+        },
+        {
+          "case": "directory-before-extension",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\path-first\\directory-first.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\path-first\\directory-first.exe"
+        },
+        {
+          "case": "first-path-not-package",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\path-first\\search-identity.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\path-first\\search-identity.exe"
+        },
+        {
+          "case": "reverse-path-unicode",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\path-二\\search-identity.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\path-二\\search-identity.exe"
+        },
+        {
+          "case": "empty-path-does-not-find-package",
+          "exit": 87,
+          "image": "not executed"
+        },
+        {
+          "case": "unset-path-does-not-find-package",
+          "exit": 87,
+          "image": "not executed"
+        },
+        {
+          "case": "empty-path-cwd-still-valid",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\suffix.com",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\cwd space\\suffix.com"
+        },
+        {
+          "case": "quoted-and-empty-path-entries",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\path-二\\search-identity.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final32\\search\\path-二\\search-identity.exe"
+        },
+        {
+          "case": "package-explicit-path",
+          "exit": 37,
+          "image": "O:\\tmp\\n124\\search-identity.exe",
+          "expected": "O:\\tmp\\n124\\search-identity.exe"
+        },
+        {
+          "case": "package-ordinary-cwd",
+          "exit": 37,
+          "image": "O:\\tmp\\n124\\search-identity.exe",
+          "expected": "O:\\tmp\\n124\\search-identity.exe"
+        },
+        {
+          "case": "internal-interpreter",
+          "exit": 0,
+          "stdout": true,
+          "stderr": true
+        },
+        {
+          "case": "dos-selected-native",
+          "exit": 0,
+          "image": "O:\\tmp\\n635\\tests\\SEARCH.EXE"
+        }
+      ]
+    },
+    {
+      "bits": 64,
+      "probeHash": "BBD70596750790AFCE62ED5A553E826FDB7665D924B8BE731E97D6EF378BBE31",
+      "results": [
+        {
+          "case": "cwd-before-package-and-path",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\search-identity.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\search-identity.exe"
+        },
+        {
+          "case": "explicit-second",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\path-二\\search-identity.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\path-二\\search-identity.exe"
+        },
+        {
+          "case": "suffix-com-before-exe",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\suffix.com",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\suffix.com"
+        },
+        {
+          "case": "explicit-suffix-exe",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\suffix.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\suffix.exe"
+        },
+        {
+          "case": "relative-explicit",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\suffix.com",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\suffix.com"
+        },
+        {
+          "case": "drive-relative",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\suffix.com",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\suffix.com"
+        },
+        {
+          "case": "explicit-missing-never-path",
+          "exit": 87,
+          "image": "not executed"
+        },
+        {
+          "case": "drive-relative-missing-never-path",
+          "exit": 87,
+          "image": "not executed"
+        },
+        {
+          "case": "directory-before-extension",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\path-first\\directory-first.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\path-first\\directory-first.exe"
+        },
+        {
+          "case": "first-path-not-package",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\path-first\\search-identity.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\path-first\\search-identity.exe"
+        },
+        {
+          "case": "reverse-path-unicode",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\path-二\\search-identity.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\path-二\\search-identity.exe"
+        },
+        {
+          "case": "empty-path-does-not-find-package",
+          "exit": 87,
+          "image": "not executed"
+        },
+        {
+          "case": "unset-path-does-not-find-package",
+          "exit": 87,
+          "image": "not executed"
+        },
+        {
+          "case": "empty-path-cwd-still-valid",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\suffix.com",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\cwd space\\suffix.com"
+        },
+        {
+          "case": "quoted-and-empty-path-entries",
+          "exit": 37,
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\path-二\\search-identity.exe",
+          "expected": "O:\\repos.hobby\\ntvdm64\\build\\t492-search-final64\\search\\path-二\\search-identity.exe"
+        },
+        {
+          "case": "package-explicit-path",
+          "exit": 37,
+          "image": "O:\\tmp\\nBEA\\search-identity.exe",
+          "expected": "O:\\tmp\\nBEA\\search-identity.exe"
+        },
+        {
+          "case": "package-ordinary-cwd",
+          "exit": 37,
+          "image": "O:\\tmp\\nBEA\\search-identity.exe",
+          "expected": "O:\\tmp\\nBEA\\search-identity.exe"
+        },
+        {
+          "case": "internal-interpreter",
+          "exit": 0,
+          "stdout": true,
+          "stderr": true
+        },
+        {
+          "case": "dos-selected-native",
+          "exit": 0,
+          "image": "O:\\tmp\\n9ED\\tests\\SEARCH.EXE"
+        }
+      ]
+    }
+  ],
+  "timing": "The DOS launcher can complete before the GUI probe writes its image receipt. The receipt is checked while the isolated stage remains owned."
+}
