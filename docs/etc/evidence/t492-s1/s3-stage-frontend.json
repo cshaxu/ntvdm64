@@ -1,0 +1,77 @@
+{
+  "removed": [
+    "test/observation/Invoke-System32Stage.ps1",
+    "test/observation/test-native-monitor-package-inputs.ps1",
+    "test/observation/test-native-worker-package-inputs.ps1",
+    "test/observation/verify-native-frontend.ps1"
+  ],
+  "remaining": 395,
+  "frontend": [
+    {
+      "case": "frontend-session-arguments",
+      "exit": 0
+    },
+    {
+      "case": "frontend-window-library",
+      "exit": 0
+    },
+    {
+      "case": "frontend-window-controller",
+      "exit": 0
+    },
+    {
+      "case": "frontend-window-keyboard",
+      "exit": 0
+    },
+    {
+      "case": "frontend-window-mouse",
+      "exit": 0
+    },
+    {
+      "case": "console-pointer-contract",
+      "exit": 0
+    },
+    {
+      "case": "console-frontend",
+      "exit": 0
+    },
+    {
+      "case": "console-video",
+      "exit": 0
+    },
+    {
+      "case": "frontend-text-handoff",
+      "exit": 0
+    },
+    {
+      "case": "console-channel-lifetime",
+      "exit": 0
+    },
+    {
+      "case": "console-frame-failure",
+      "exit": 0
+    }
+  ],
+  "staging": {
+    "components": 13,
+    "overlayMovedByteExactly": true,
+    "sourcePreserved": true,
+    "mixedLayoutRejected": true,
+    "conflictingOverlaysRejected": true,
+    "rejectedCases": [
+      "wrong-worker",
+      "missing-hook64",
+      "outside-worker",
+      "outside-diagnostic",
+      "missing-diagnostic-map",
+      "missing-vcdex",
+      "empty-identity",
+      "wrong-frontend-machine",
+      "outside-build-frontend",
+      "wrong-monitor-machine",
+      "missing-native-selection",
+      "outside-build-monitor"
+    ]
+  },
+  "scope": "Cached native fixtures and isolated staging only; no product publication or Full run."
+}

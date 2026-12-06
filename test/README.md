@@ -118,3 +118,12 @@ batch-specific source-format replays were removed in T481 S20. Their exact sourc
 and old evidence remain in Git at eb1acd565 and in indexed immutable audit receipts;
 they must not be resurrected as current tests merely because a historical note
 mentions them. No current product failure was removed to make a gate pass.
+
+Run the AMD64 frontend fixtures with the existing x64 cache and observation tools.
+
+```cmd
+node test/observation/verify-native-frontend.mjs --native-build build/.ninja/msvc-x64-release/frontend --log-root build/frontend-check
+```
+
+The System32 staging suite exercises worker input rejection. Supplying its native
+frontend and monitor selections also exercises their package input rejection.

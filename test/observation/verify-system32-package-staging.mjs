@@ -30,7 +30,7 @@ fs.unlinkSync(path.join(output, 'run16.exe'));
 
 async function reject(name, overrides, expected, destination = path.join(run, name)) {
     const log = path.join(run, name + '.log');
-    const result = await stageSystem32({ ...common, ...overrides, OutputRoot: destination }, log);
+    const result = await stageSystem32({ ...common, ...overrides, OutputRoot: destination }, log, { prepared: true });
     assert.notEqual(result.exit, 0, 'Stage unexpectedly accepted ' + name);
     assert(fs.readFileSync(log, 'utf8').includes(expected), 'Wrong staging rejection; see ' + log);
     return path.join(destination, 'product-system32-manifest.json');
@@ -41,12 +41,37 @@ assert.equal(hashFile(registry), hash);
 const negatives = [
     ['wrong-worker', { NativeWorker: common.Wow32 }, 'Wrong PE machine input: ntvwm.exe'],
     ['missing-hook64', { NativeHook64: '' }, 'Native worker requires both Hooks'],
-    ['outside-worker', { NativeWorker: path.join(repo, 'assets/release/ntvwm.exe') }, 'Native worker requires both Hooks'],
+    ['outside-worker', { NativeWorker: 'O:\\winnt\\system32\\ntvwm.exe' }, 'Native worker requires both Hooks'],
     ['outside-diagnostic', { DiagnosticNtvdm: path.join(repo, 'assets/release/ntvdm.exe') }, 'Require a build-owned diagnostic NTVDM image and link map'],
     ['missing-diagnostic-map', { DiagnosticNtvdm: path.join(run, 'absent.exe') }, 'Require a build-owned diagnostic NTVDM image and link map'],
     ['missing-vcdex', { Vcdex: path.join(run, 'absent.dll') }, 'Wrong PE machine input: VCDEX.DLL'],
     ['empty-identity', { PackageId: '00000000-0000-0000-0000-000000000000' }, 'Native package identity write failed']
 ];
+
+if (common.NativeFrontend) {
+    negatives.push(
+        ['wrong-frontend-machine', { NativeFrontend: common.Wow32 }, 'Wrong PE machine input: ntcon.exe'],
+        ['outside-build-frontend', { NativeFrontend: 'O:\\winnt\\system32\\ntcon.exe' },
+            'Native frontend requires the native worker and a build-owned input']);
+}
+if (common.NativeMonitor) {
+    // Make the unselected x64 cache case deterministic even with an x86 host cache.
+    // Retain all inputs consulted before monitor selection.
+    const nativeCache = path.join(run, 'monitor-negative-cache');
+    fs.mkdirSync(nativeCache);
+    for (const name of ['NTVDMD.DLL', 'VJOY.DLL', 'VCDEX.DLL', 'ntvdm.exe']) {
+        fs.copyFileSync(path.join(common.BuildCache, name), path.join(nativeCache, name));
+    }
+    for (const name of ['run16.exe', 'ntsrv.exe']) fs.copyFileSync(path.join(nativeCache, 'ntvdm.exe'), path.join(nativeCache, name));
+    fs.copyFileSync(common.NativeMonitor, path.join(nativeCache, 'ntmon.exe'));
+    negatives.push(
+        ['wrong-monitor-machine', { NativeMonitor: common.Wow32 }, 'Wrong PE machine input: ntmon.exe'],
+        ['missing-native-selection', { NativeMonitor: '', NativeLauncher: '', NativeService: '',
+            BuildCache: nativeCache
+        }, 'Wrong PE machine input: ntmon.exe'],
+        ['outside-build-monitor', { NativeMonitor: 'O:\\winnt\\system32\\ntmon.exe' },
+            'Native monitor requires the native frontend and a build-owned input']);
+}
 for (const [name, overrides, expected] of negatives) {
     assert(!fs.existsSync(await reject(name, overrides, expected)), 'Rejected package has completion manifest');
 }

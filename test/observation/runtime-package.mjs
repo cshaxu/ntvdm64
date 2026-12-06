@@ -46,10 +46,10 @@ export function verifiedPackageManifest(root) {
     return rows;
 }
 
-export function stageSystem32(inputs, log) {
+export function stageSystem32(inputs, log, { prepared = false } = {}) {
     const args = Object.entries(inputs).filter(([, value]) => value !== undefined && value !== '')
         .flatMap(([name, value]) => ['-' + name, value]);
-    const script = path.join(repo, 'tools/test/stage-system32.cmd');
+    const script = path.join(repo, prepared ? 'build/.ninja/build-tools/stage-system32.cmd' : 'tools/test/stage-system32.cmd');
     return runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', cmdLine(script, args)], {
         stdout: log, windowsVerbatimArguments: true, timeout: 120000
     });
