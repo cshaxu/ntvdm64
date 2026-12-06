@@ -1,0 +1,204 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
+
+const worker = 'build/.ninja/msvc-x86-release/worker';
+const host = 'src/mvdm-host/softpc.new/host/src/';
+const observed = 'test/observation/';
+const runner = fileURLToPath(import.meta.url);
+const one = (image, markers = [], extra = {}) => ({ image, markers, ...extra });
+const mapOwner = (symbol, owner) => new RegExp('_' + symbol + '\\s+[^\\r\\n]*\\b' + owner.replace('.', '\\.') + '\\s*$', 'm');
+const bindings = [
+    ['base-resource', 'resources', 'service', 'base_resource', 'BASE_RESOURCE errors=0 duplicates=1 closes=1'],
+    ['base-classifier-path', 'classifier-path', 'launcher', 'base_classifier_path', /CLASSIFIER_PATH failures=0 layout=(12|24) cases=3/],
+    ['base-vdm-config', 'config', 'service', 'base_vdm_config', 'BASE_VDM_CONFIG failures=0']
+];
+const profiles = Object.fromEntries(bindings.map(([name, object, role, source, marker]) => [name, {
+    arches: ['x86', 'x64'], cases: [one(name, [marker])], before: arch => [
+        'build/.ninja/msvc-' + arch + '-release/' + (arch === 'x86' ? 'worker' : role) +
+            '/obj/opennt-base-bindings/' + object + '.obj',
+        'test/compat/' + source + '.c', 'src/compat/' + source + '.c', 'src/compat/include/' + source + '.h'
+    ]
+}]));
+Object.assign(profiles, {
+    'dem-directory-reset': {
+        worker: true, cases: [one('dem-directory-reset-test', ['assertions=119 failures=0'], {
+            copy: true, args: out => [path.join(out, 'files')], map: [
+                ...['FileFindOpen', 'FileFindReset', 'FileFindNext', 'FillFCBSrchBuf']
+                    .map(symbol => mapOwner(symbol, 'dem_directory_reset_test.obj')),
+                mapOwner('apfnSVC', 'demdisp.obj')
+            ]
+        })], after: ['src/mvdm-host/dos/dem/demsrch.c', 'src/mvdm-host/dos/dem/demdisp.c']
+    },
+    'dpmi-swint-selected': {
+        worker: true, cases: [
+            one('dpmi-swint-selected', [
+                'DPMI_SWINT_SELECTED_OBJECT_OK absent=1 protected=1 stack_failure=1',
+                'DPMI_SWINT_HANDLER_WIDTH_OK app=2 handler=2 stack=2',
+                'DPMI_SWINT_STACK_LIMIT_OK normal=2 expand=2 granular=2',
+                'DPMI_SWINT_NULL_FLAT_NO_DISPATCH_OK',
+                'DPMI_FAULT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 registers=full',
+                'DPMI_INT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 frame=full'
+            ]),
+            ...[
+                ['wow-signature-mode', 'DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined'],
+                ['pm-fault-failure', 'DPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1'],
+                ['pm-fault-vector14', 'DPMI_PM_VECTOR14_FRAME_OK'],
+                ['hardware-owner', 'DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1']
+            ].map(([name, marker]) => one('dpmi-swint-selected', [marker], { name, args: () => ['--' + name] }))
+        ], after: ['src/mvdm-host/dpmi32/dpmiint.c', 'test/mvdm-host/dpmi_swint_selected_fixture.c',
+            worker + '/obj/tests/dpmi-swint-owner.obj', worker + '/dpmi-swint-selected.exe.map']
+    },
+    'pm-entry-contract': {
+        worker: true, cases: [one('pm-entry-contract')],
+        after: ['src/mvdm-host/dpmi32/modesw.c', 'test/mvdm-host/dpmi/pm_entry_contract_fixture.c']
+    },
+    'redirector-capacity': {
+        worker: true, redirector: 'capacity',
+        cases: [one('redirector-oem-capacity-test', ['assertions=14 failures=0'], { copy: true, copyMap: true })]
+    },
+    'redirector-providers': {
+        worker: true, redirector: 'providers',
+        cases: [one('redirector-netapi-provider-test', [/assertions=[1-9]\d* failures=0/], { copy: true, map: [
+            ...['VrGetUserName', 'VrGetCDNames', 'VrGetComputerName', 'VrGetDomainName', 'VrGetLogonServer',
+                'VrNetGetDCName', 'VrNetWkstaSetInfo', 'VrReturnAssignMode', 'VrSetAssignMode']
+                .map(symbol => mapOwner(symbol, 'vrnetapi.obj'))
+        ] })]
+    },
+    'redirector-remote-name': {
+        worker: true, cases: [one('remote-computer-name-test', ['cases=4 failures=0'], { copy: true })]
+    },
+    'redirector-server-enum': {
+        worker: true, cases: [one('server-enum-test', [], { copy: true, map: [
+            mapOwner('XsNetServerEnum2', 'apisrv-test.obj'), mapOwner('XsNetServerEnum3', 'apisrv-test.obj'),
+            mapOwner('XsFillEnumBuffer', 'xssubs.obj')
+        ] })]
+    },
+    'redirector-lifecycle': {
+        arches: ['x86', 'x64'], cases: [one('t290_s3_vrmisc_fixture'), one('t290_s3_vrinit_failure_fixture')]
+    },
+    'command-redirection': { worker: true, timeout: 15000, cases: [one('command-redirection-fixture', [], { localTemp: true })] },
+    'video7-packed-painter': {
+        worker: true, timeout: 60000, cases: [one('video7-packed-painter', ['PASS actual packed painter'], {
+            copy: true, map: [mapOwner('nt_v7vga_hi_graph_std', 'nt_vga.obj')]
+        })], after: [host + 'nt_vga.c', 'test/mvdm-host/video7_packed_painter_test.c']
+    },
+    'planar-painter': {
+        worker: true, timeout: 120000, freezeAfterBuild: true, cases: [
+            one('planar-object', ['PLANAR_OBJECT_CONTRACT checks=182801 failures=0 callbacks=26114 cases=26114 wrong_oracle=0'], {
+                name: 'normal', copy: true, map: [
+                    ...['std', 'big', 'huge'].flatMap(scale => [
+                        ...['med', 'hi'].map(family => mapOwner('nt_ega_' + family + '_graph_' + scale, 'nt_ega.obj')),
+                        mapOwner('nt_cga_colour_med_graph_' + scale, 'nt_cga.obj')
+                    ]),
+                    ...['', '_big', '_huge'].map(suffix => mapOwner('ega_colour_hi_munge' + suffix, 'nt_munge.obj'))
+                ]
+            }),
+            one('planar-object', [/failures=[1-9]\d* callbacks=1 cases=1 wrong_oracle=1/], {
+                name: 'negative', exit: 1, args: () => ['--wrong-pixel']
+            })
+        ], after: ['test/mvdm-host/planar_painter_object_fixture.c', worker + '/build.ninja',
+            ...['nt_cga', 'nt_ega', 'nt_munge'].flatMap(name => [host + name + '.c', worker + '/obj/host/' + name + '.obj'])]
+    },
+    'guest-memory': {
+        arches: ['x86', 'x64'], cases: [
+            one('guest_memory_lease_boundary_test', [], { copy: true, source: 'test/compat/guest_memory_lease_boundary_test.c' }),
+            one('guest_memory_lease_test', [], { copy: true, source: 'test/session/guest_memory_lease_test.c' }),
+            one('guest_memory_coordination_test', [], { copy: true, source: 'test/mvdm-host/guest_memory_coordination_test.c' })
+        ], after: ['src/compat/guest_memory_lease.c', 'src/ntvdm-exe/session/session.c', 'src/compat/host_context.c']
+    }
+});
+const family = ['redirector-lifecycle', 'command-redirection', 'redirector-capacity', 'redirector-providers'];
+const { Suite, OutputRoot, Architecture, BuildRoot } = fixtureOptions(['Suite'], ['OutputRoot', 'BuildRoot', 'Architecture']);
+const requested = Suite.split(',');
+assert(Suite === 'all' || Suite === 'redirector-family' || requested.every(name => Object.hasOwn(profiles, name)),
+    'Unknown fixture suite: ' + Suite);
+assert(!Architecture || (Suite === 'guest-memory' && ['x86', 'x64'].includes(Architecture)), 'Architecture applies to guest-memory');
+const defaultRoot = Suite === 'pm-entry-contract' ? 'build/M0-T422/S2/pm-entry-contract'
+    : Suite === 'guest-memory' ? 'build/M0-T430/S6/lease' : undefined;
+assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), 'Expected a fresh output root');
+const names = Suite === 'all' ? Object.keys(profiles) : Suite === 'redirector-family' ? family : requested;
+const destination = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot ?? BuildRoot ?? defaultRoot)]);
+const rows = [];
+let workerConfigured = false;
+
+function hashes(files) {
+    return [...new Set(files)].map(relative => {
+        const file = path.resolve(repo, relative);
+        return { path: file, sha256: hashFile(file) };
+    });
+}
+function checkFrozen(files) {
+    for (const file of files) assert.equal(hashFile(file.path), file.sha256, 'Input drift: ' + file.path);
+}
+async function runSuite(name, root) {
+    const profile = profiles[name];
+    const architectures = Architecture ? [Architecture] : profile.arches ?? ['x86'];
+    for (const arch of architectures) {
+        const out = architectures.length > 1 ? path.join(root, arch) : root;
+        if (out !== root) fs.mkdirSync(out);
+        const cache = profile.worker ? worker : 'build/.ninja/fixtures-' + arch;
+        const frozen = hashes((profile.before ?? (() => []))(arch));
+        const logs = { stdout: path.join(out, 'build.log'), stderr: path.join(out, 'build.err') };
+        const build = profile.worker && workerConfigured
+            ? await runOwned(process.env.ComSpec || 'cmd.exe',
+                ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, cache, 'run-ninja-parallel.cmd'), [name])],
+                { ...logs, windowsVerbatimArguments: true, timeout: 300000 })
+            : await buildFixture([arch, name], logs);
+        workerConfigured ||= Boolean(profile.worker);
+        assert.equal(build.exit, 0, 'Build failed: ' + name + '/' + arch);
+        const inputs = [runner, ...(profile.after ?? [])];
+        if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c');
+        if (profile.redirector) {
+            const source = JSON.parse(fs.readFileSync(path.join(repo, cache, 'source-manifest.json'), 'utf8').replace(/^\uFEFF/, ''));
+            inputs.push(...source.sources.filter(({ object }) => object.startsWith('obj/tests/redirector/') &&
+                (profile.redirector === 'providers' ? !object.endsWith('/capacity.obj') :
+                    !/\/(providers|async|vrnetapi|vrnmpipe)\.obj$/.test(object))).map(({ path }) => path));
+        }
+        const after = hashes(inputs);
+        writeJson(path.join(out, 'inputs.json'), [...frozen, ...after]);
+        const runs = [];
+        for (const item of profile.cases) {
+            const origin = path.join(repo, cache, item.image + '.exe');
+            const image = item.copy ? path.join(out, path.basename(origin)) : origin;
+            if (item.copy) fs.copyFileSync(origin, image);
+            if (item.map || item.copyMap) {
+                if (item.copy) fs.copyFileSync(origin + '.map', image + '.map');
+                const map = fs.readFileSync(image + '.map', 'utf8');
+                for (const owner of item.map ?? []) assert.match(map, owner, 'Link owner missing: ' + item.image);
+            }
+            const label = item.name ?? item.image;
+            const stdout = path.join(out, label + '.stdout.txt');
+            const stderr = path.join(out, label + '.stderr.txt');
+            const args = item.args?.(out) ?? [];
+            const result = await runOwned(image, args, { cwd: out, stdout, stderr,
+                timeout: profile.timeout ?? 10000, env: { ...process.env, ...profile.env, ...(item.localTemp ? { TEMP: out, TMP: out } : {}) } });
+            assert.equal(result.exit, item.exit ?? 0, name + ' unexpected exit: ' + label);
+            const output = fs.readFileSync(stdout, 'utf8');
+            const error = fs.readFileSync(stderr, 'utf8');
+            const witness = output + error;
+            for (const marker of item.markers) {
+                if (typeof marker === 'string') assert(witness.toLowerCase().includes(marker.toLowerCase()), 'Missing witness: ' + marker);
+                else assert.match(witness, marker);
+            }
+            const sources = item.source ? hashes([item.source]) : [];
+            runs.push({ ...result, name: label, image, sha256: hashFile(image), sources });
+            if (output) process.stdout.write(output);
+        }
+        checkFrozen(frozen);
+        if (profile.freezeAfterBuild) checkFrozen(after);
+        const row = { suite: name, architecture: arch, exit: 0, runs };
+        writeJson(path.join(out, 'result.json'), row);
+        rows.push(row);
+        console.log('PASS ' + name + ' ' + arch);
+    }
+}
+for (const name of names) {
+    const root = names.length > 1 ? path.join(destination, name) : destination;
+    if (root !== destination) fs.mkdirSync(root);
+    await runSuite(name, root);
+}
+writeJson(path.join(destination, 'suite.json'), { passed: rows.map(({ suite, architecture, runs }) =>
+    ({ suite, architecture, nativeRuns: runs.length })) });

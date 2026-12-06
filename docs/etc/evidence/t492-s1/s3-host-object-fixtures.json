@@ -1,0 +1,154 @@
+{
+  "removed": [
+    "test/observation/verify-base-resource.ps1",
+    "test/observation/verify-base-classifier-path.ps1",
+    "test/observation/verify-base-vdm-config.ps1",
+    "test/observation/verify-dem-directory-reset.ps1",
+    "test/observation/verify-dpmi-swint-selected.ps1",
+    "test/observation/verify-pm-entry-contract.ps1",
+    "test/observation/verify-redirector-family.ps1",
+    "test/observation/verify-redirector-oem-capacity.ps1",
+    "test/observation/verify-redirector-remote-name.ps1",
+    "test/observation/verify-redirector-server-enum.ps1",
+    "test/observation/verify-video7-packed-painter.ps1",
+    "test/observation/verify-planar-painter-object-contract.ps1",
+    "test/observation/verify-guest-memory-lease.ps1",
+    "test/observation/build-win95-loader-probe.ps1",
+    "test/observation/build-win95-menu-probe.ps1",
+    "test/observation/Invoke-Win95ProbeBuild.ps1"
+  ],
+  "remaining": 349,
+  "replacements": [
+    "test/observation/verify-host-object-fixtures.mjs",
+    "test/observation/build-win95-probe.mjs"
+  ],
+  "passed": [
+    {
+      "suite": "dem-directory-reset",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "dpmi-swint-selected",
+      "architecture": "x86",
+      "nativeRuns": 5
+    },
+    {
+      "suite": "pm-entry-contract",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "redirector-capacity",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "redirector-providers",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "redirector-remote-name",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "redirector-server-enum",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "base-classifier-path",
+      "architecture": "x64",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "base-classifier-path",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "base-resource",
+      "architecture": "x64",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "base-resource",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "base-vdm-config",
+      "architecture": "x64",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "base-vdm-config",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "redirector-lifecycle",
+      "architecture": "x64",
+      "nativeRuns": 2
+    },
+    {
+      "suite": "redirector-lifecycle",
+      "architecture": "x86",
+      "nativeRuns": 2
+    },
+    {
+      "suite": "command-redirection",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "planar-painter",
+      "architecture": "x86",
+      "nativeRuns": 2
+    },
+    {
+      "suite": "video7-packed-painter",
+      "architecture": "x86",
+      "nativeRuns": 1
+    },
+    {
+      "suite": "guest-memory",
+      "architecture": "x64",
+      "nativeRuns": 3
+    },
+    {
+      "suite": "guest-memory",
+      "architecture": "x86",
+      "nativeRuns": 3
+    }
+  ],
+  "win95": {
+    "loader": {
+      "sha256": "413178EB1D3B1AA1116A450D46BD49055D84D7C1D4F648E5C2329FBA763B04E2",
+      "source": "CB31DF9BBE8B96D02E8DFACA95CAD086A7340CD40D92681CA5DDDADB6C66D1B3",
+      "role": "independent Win95 loader diagnostic"
+    },
+    "menu": {
+      "sha256": "C03615DF77B363BA448D2A2B7A9F5BF12489501EA3684A015779C482FB021497",
+      "source": "7A7E4A1F2880C51DB0CB84410607DA67F8DA38B8E5F2878E1CBD214E9CB06FC7",
+      "role": "independent Win95 menu diagnostic"
+    },
+    "dos_restart": {
+      "sha256": "39CE3093A94AA173B93F8C5437374727A7A8AE534B02BD13FBCDCE86852F5721",
+      "source": "4F2B4831D48E369C70298F139DBD0FBEDFF4B84BF0EBA60D22448E7DF8550EF1",
+      "role": "independent Win95 dos_restart diagnostic"
+    },
+    "bootlogo": {
+      "sha256": "41139D7FD4641E9CDF1B2C109F29CDA8AB1C5BFCFBA323FCFFAD95F4660D6538",
+      "source": "04A69D77B1DC42EC31847D006D6896091B20197E01CFD62F8B20D71E50562389",
+      "role": "independent Win95 bootlogo diagnostic"
+    }
+  },
+  "retained": {
+    "path": "test/observation/verify-ccpu-callback.ps1",
+    "reason": "The existing ccpu-high-linear-page-test reports CALLF/RETF success then exits 1. Direct execution from the repository root reproduced exit 1 without the migrated runner."
+  },
+  "scope": "Native fixture processes, symbol owner checks, input hashes, negative painter oracle, and Win95 probe builds and PE metadata. No product release or Full suite run."
+}

@@ -132,3 +132,10 @@ The CPU, BIOS and EMS guest suite uses `test/integration/verify-cpu-guest-progra
 Pass `--workload all` for the complete workload matrix or select one workload by name.
 Provide `--package-root`, `--observer` and a fresh `--build-root`. The ALU reference
 generator is built through the existing fixture target unless `--oracle` is supplied.
+
+Use `node test/observation/verify-host-object-fixtures.mjs --suite all --output-root build/host-object-check`
+for the native BASE, DEM, DPMI, redirector, painter and guest-memory fixtures.
+Select a target by suite name or use `--suite redirector-family` for the lifecycle and provider group.
+
+Use `node test/observation/build-win95-probe.mjs --kind all --output-root build/win95-probes`
+to build and check Win95 diagnostic images. Select loader, menu, dos_restart or bootlogo for one probe.

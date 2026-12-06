@@ -1,6 +1,7 @@
 #include "cmd.h"
 
 #include <cmdsvc.h>
+#include "compat/include/guest_fs.h"
 #include <stdint.h>
 
 PREDIRCOMPLETE_INFO cmdCheckStandardHandles(PVDMINFO info,
@@ -29,6 +30,34 @@ VOID RcErrorDialogBox(DWORD error, PCHAR first, PCHAR second)
 
 VOID TerminateVDM(VOID)
 {
+}
+
+/* This fixture owns a host-only temp directory. The guest path mapper is
+ * covered by the private-drives fixture; these bind to real Win32 I/O. */
+BOOL cmdCreateTempEnvironmentVar(LPSTR name, DWORD name_length, LPSTR buffer, DWORD size)
+{
+    DWORD length;
+    if (!name || name[0] || name_length || size < 2) return FALSE;
+    length = GetTempPathA(size - 1, buffer + 1);
+    if (!length || length >= size - 1) return FALSE;
+    buffer[0] = '=';
+    return TRUE;
+}
+
+HANDLE WINAPI compat_fs_CreateFileA(LPCSTR name, DWORD access, DWORD share,
+    LPSECURITY_ATTRIBUTES security, DWORD disposition, DWORD flags, HANDLE template_file)
+{
+    return CreateFileA(name, access, share, security, disposition, flags, template_file);
+}
+
+BOOL WINAPI compat_fs_DeleteFileA(LPCSTR name)
+{
+    return DeleteFileA(name);
+}
+
+UINT WINAPI compat_fs_GetTempFileNameA(LPCSTR directory, LPCSTR prefix, UINT unique, LPSTR name)
+{
+    return GetTempFileNameA(directory, prefix, unique, name);
 }
 
 static USHORT fixture_ax;
