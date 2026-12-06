@@ -48,8 +48,6 @@ pop ds
 mov sp,bp
 pop bp
 jmp .rmm_end
-%ifndef RMM_WITNESS_PATH
-%error Define RMM_WITNESS_PATH to the owned probe's output path
-%endif
-.rmm_path: db RMM_WITNESS_PATH,0
+.rmm_path: db '@W31_RMM_PATH@',0
+times 128-($-.rmm_path) db 0
 .rmm_end:

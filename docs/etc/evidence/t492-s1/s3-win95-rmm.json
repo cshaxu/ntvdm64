@@ -1,0 +1,62 @@
+{
+  "removed": [
+    "test/integration/rmmcompat_runtime_test.ps1"
+  ],
+  "replacement": "test/integration/verify-win95-rmm.mjs",
+  "cases": [
+    {
+      "rmmSha256": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "adapterSha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663",
+      "ddt": 1,
+      "list": 1,
+      "dosonly": 0,
+      "multitask": 0,
+      "normalExit": false,
+      "knownExitOne": true,
+      "packageId": "03380253C65FC74B9A6DB37280EDFAB7",
+      "ntvdmSha256": "AC22645C3687E8292C87B951992C54F25B12D519F16C0D4A773B3E67A0E046AE",
+      "guestWitnessSha256": "1F6BA4D040914BC77FA9DCE384F0D12FCEDC542EF4C3C3D4CD7012CE6593EE90"
+    },
+    {
+      "rmmSha256": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "adapterSha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663",
+      "ddt": 1,
+      "list": 1,
+      "dosonly": 0,
+      "multitask": 1,
+      "normalExit": false,
+      "knownExitOne": true,
+      "packageId": "DCB3D503D26CBC449993CED8BF61154E",
+      "ntvdmSha256": "77A28BCBD5FD3A8CED5D37461228DB7E32B43AB85169A190E275A21A54158955",
+      "guestWitnessSha256": "1F6BA4D040914BC77FA9DCE384F0D12FCEDC542EF4C3C3D4CD7012CE6593EE90"
+    },
+    {
+      "rmmSha256": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "adapterSha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663",
+      "ddt": 1,
+      "list": 1,
+      "dosonly": 1,
+      "multitask": 0,
+      "normalExit": false,
+      "knownExitOne": true,
+      "packageId": "7F9111A6E0C9154EAF31CA74772E5B1D",
+      "ntvdmSha256": "C87345ACBA738980C9B0B67F685FBC1D55600FE93B623AE9A6062F7CB9738C8B",
+      "guestWitnessSha256": "1F6BA4D040914BC77FA9DCE384F0D12FCEDC542EF4C3C3D4CD7012CE6593EE90"
+    },
+    {
+      "rmmSha256": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "adapterSha256": "CCC8D6F93FF6E4A29938567C800D328CDDE8097F5E1A3E99C44A2D4352D17663",
+      "ddt": 1,
+      "list": 1,
+      "dosonly": 1,
+      "multitask": 1,
+      "normalExit": false,
+      "knownExitOne": true,
+      "packageId": "F8DD80F928432A4D914DFE4133DE99A6",
+      "ntvdmSha256": "11701952D462EA22F7AF626D7C93251522DA8C07FC5FA06384D32E3BDF32E4BC",
+      "guestWitnessSha256": "1F6BA4D040914BC77FA9DCE384F0D12FCEDC542EF4C3C3D4CD7012CE6593EE90"
+    }
+  ],
+  "naturalRetirement": true,
+  "scope": "Four isolated Win95 startup profiles, real RMM adapter query receipt, original RMM.PDR preserved. Accepted Win95 exit boundary retained."
+}

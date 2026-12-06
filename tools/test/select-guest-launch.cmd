@@ -5,7 +5,6 @@ set "WIN3="
 if "%~3"=="30" set "WIN3=1"
 if "%~3"=="31" set "WIN3=1"
 if not "%~9"=="" exit /b 2
-if not "%~8"=="" if not defined WIN3 exit /b 2
 if not "%~8"=="" if not "%~6"=="select" exit /b 2
 for /f "delims=abcdefghijklmnopqrstuvwxyz0123456789-" %%L in ("%~8") do exit /b 2
 if not "%~7"=="" if not defined WIN3 exit /b 2
