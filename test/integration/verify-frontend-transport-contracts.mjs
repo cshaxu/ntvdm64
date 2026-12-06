@@ -33,12 +33,26 @@ const expanded = [
     { name: 'frontend-text-handoff-test', family: frontend, pattern: /^FRONTEND-TEXT-HANDOFF checks=[1-9]\d* failures=0\b/m }
 ];
 
+const neutralInput = [
+    { name: 'frontend-window-mouse-test', family: frontend },
+    { name: 'frontend-window-keyboard-test', family: frontend, arg: '--cooked' },
+    { name: 'frontend-window-controller-test', family: frontend },
+    cases[0],
+    expanded[1],
+    expanded[2],
+    { ...expanded[2], suffix: 'input-return', tail: ['--input-return'] }
+];
+
 const args = process.argv.slice(2);
 const valueOptions = [];
 const only = new Set();
 let useExpanded = false;
+let useNeutralInput = false;
 for (let index = 0; index < args.length; ++index) {
     switch (args[index].toLowerCase()) {
+        case '--worker-neutral-input':
+            useNeutralInput = true;
+            break;
         case '--expanded-backend': case '-expandedbackend':
             useExpanded = true;
             break;
@@ -60,7 +74,8 @@ const builds = fs.realpathSync(BuildRoot ?? path.join(repo, 'build/.ninja'));
 const buildRelative = path.relative(fs.realpathSync(path.join(repo, 'build')), builds);
 assert(buildRelative && !path.isAbsolute(buildRelative) && buildRelative.split(path.sep)[0] !== '..', 'Use a repository build cache');
 
-const available = useExpanded ? [...cases, ...expanded] : cases;
+assert(!(useExpanded && useNeutralInput), 'Choose one additional contract group');
+const available = useNeutralInput ? neutralInput : useExpanded ? [...cases, ...expanded] : cases;
 for (const name of only) assert(available.some(test => test.name === name), 'Unknown contract: ' + name);
 const selected = available.filter(test => !only.size || only.has(test.name)).map(test => ({
     ...test, image: path.join(builds, test.family, test.name + '.exe')
@@ -80,7 +95,7 @@ for (const test of selected) {
     try {
         const result = await runOwned(observer, [
             test.image, path.dirname(test.image), report, '--observation-timeout-ms', String(timeout),
-            ...(test.arg ? [test.arg] : []), ...(test.pattern ? [output] : [])
+            ...(test.arg ? [test.arg] : []), ...(test.pattern ? [output] : []), ...(test.tail ?? [])
         ], {
             timeout: timeout + 20000, stdout: report + '.observer.txt',
             env: { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' }
@@ -90,7 +105,7 @@ for (const test of selected) {
         assert(lines.includes('result=exited') && lines.includes('exit=0x' + expected), 'Unexpected fixture result');
         if (test.pattern) {
             assert.match(fs.readFileSync(output, 'utf8'), test.pattern, 'Missing file witness');
-        } else {
+        } else if (test.witness) {
             const screen = fs.readFileSync(report + '.console.txt', 'utf8');
             const cells = screen.replace(/^\[\d+\] /gm, '').replace(/\s/g, '');
             assert(/PASS/i.test(screen) && cells.includes(test.witness.replace(/\s/g, '')), 'Missing console witness');

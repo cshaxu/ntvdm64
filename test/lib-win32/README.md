@@ -17,8 +17,13 @@ it as a standalone project. Build `shared-win32-tests`, then run CTest with
 | process-launch | Attribute construction/failure cleanup, raw argument tails, suspended creation, exit and launch failure |
 | process-hook | Staging, packet validation, unwind, batching, propagation, late-guard races and cross-width payload installation |
 
-After building both architectures, run `verify-matrix.ps1 -X86 <test-output>
--X64 <test-output> -LogRoot <task-evidence>`. It checks all four caller/target
+After building both architectures, run with Node.js 24:
+
+```cmd
+node test/lib-win32/verify-matrix.mjs --x86 <x86-test-output> --x64 <x64-test-output> --log-root <fresh-build-evidence>
+```
+
+It checks all four caller/target
 width pairs, invalid payload rejection, process access and low-address
 exhaustion using only its own fixture processes. Its deadlines bound tests,
 not production behavior. In this repository CMake outputs reside below

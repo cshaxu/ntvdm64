@@ -1,0 +1,35 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fixtureOptions, freshEvidence, runOwned, writeJson } from '../observation/fixture-process.mjs';
+
+const { X86, X64, LogRoot } = fixtureOptions(['X86', 'X64', 'LogRoot']);
+const trees = { x86: fs.realpathSync(X86), x64: fs.realpathSync(X64) };
+const logs = freshEvidence('LogRoot', ['--log-root', LogRoot]);
+
+async function run(label, image, args) {
+    const stdout = path.join(logs, label + '.stdout');
+    const result = await runOwned(image, args, {
+        cwd: path.dirname(image), stdout, stderr: path.join(logs, label + '.stderr'), timeout: 60000
+    });
+    writeJson(path.join(logs, label + '.process.json'), { image, args, ...result });
+    assert.equal(result.exit, 0, label + ' failed; see ' + logs);
+    process.stdout.write(fs.readFileSync(stdout, 'utf8'));
+}
+
+for (const [from, source] of Object.entries(trees)) {
+    await run('image-' + from, path.join(source, 'shared-image-machine.exe'),
+        Object.values(trees).map(tree => path.join(tree, 'shared-image-machine.exe')));
+    for (const [to, target] of Object.entries(trees)) {
+        const pair = from + '-' + to;
+        await run('direct-' + pair, path.join(source, 'shared-hook-payload_direct.exe'),
+            [path.join(target, 'shared-hook-payload_direct.exe')]);
+        const image = path.join(source, 'shared-cross-payload.exe');
+        const files = [path.join(target, 'shared-cross-payload.exe'), path.join(target, 'cross-helper.dll')];
+        await run('helper-' + pair, image, [...files, from === to ? 'same' : 'helper']);
+        if (from !== to) await run('reject-' + pair, image, [...files, 'reject']);
+    }
+}
+const x64Direct = path.join(trees.x64, 'shared-hook-payload_direct.exe');
+await run('low-exhaustion', x64Direct, [x64Direct, '--exhaust-low']);
+console.log('PASS shared matrix: machine access, four direct pairs, four helper/staging pairs, two rejections, low-address exhaustion');

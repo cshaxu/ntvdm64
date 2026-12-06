@@ -1,0 +1,127 @@
+{
+  "remainingPowerShell": 126,
+  "remainingPython": 79,
+  "matrix": [
+    {
+      "name": "direct-x64-x64",
+      "exit": 0
+    },
+    {
+      "name": "direct-x64-x86",
+      "exit": 0
+    },
+    {
+      "name": "direct-x86-x64",
+      "exit": 0
+    },
+    {
+      "name": "direct-x86-x86",
+      "exit": 0
+    },
+    {
+      "name": "helper-x64-x64",
+      "exit": 0
+    },
+    {
+      "name": "helper-x64-x86",
+      "exit": 0
+    },
+    {
+      "name": "helper-x86-x64",
+      "exit": 0
+    },
+    {
+      "name": "helper-x86-x86",
+      "exit": 0
+    },
+    {
+      "name": "image-x64",
+      "exit": 0
+    },
+    {
+      "name": "image-x86",
+      "exit": 0
+    },
+    {
+      "name": "low-exhaustion",
+      "exit": 0
+    },
+    {
+      "name": "reject-x64-x86",
+      "exit": 0
+    },
+    {
+      "name": "reject-x86-x64",
+      "exit": 0
+    }
+  ],
+  "missing": [
+    {
+      "name": "x64-to-x64",
+      "exit": 0
+    },
+    {
+      "name": "x64-to-x86",
+      "exit": 0
+    },
+    {
+      "name": "x86-to-x64",
+      "exit": 0
+    },
+    {
+      "name": "x86-to-x86",
+      "exit": 0
+    }
+  ],
+  "transport": [
+    {
+      "name": "frontend-window-mouse-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "frontend-window-keyboard-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "frontend-window-controller-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-frontend-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "ntvwm-text-frame-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "ntvwm-presentation-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "ntvwm-presentation-test-input-return",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    }
+  ],
+  "change": "Pass the x64 executable as the required target before --exhaust-low. The previous invocation tried to launch the switch as an image and returned 4.",
+  "verification": "Both architectures of the shared compatibility fixture suite were built from cache. The 24 selected test cases passed. No Full run and no product publication.",
+  "removed": [
+    "test/lib-win32/verify-matrix.ps1",
+    "test/integration/verify-missing-hook-dll.ps1",
+    "test/integration/verify-worker-neutral-input.ps1"
+  ]
+}
