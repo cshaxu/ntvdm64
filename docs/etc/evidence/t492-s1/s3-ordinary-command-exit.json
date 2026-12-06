@@ -1,0 +1,212 @@
+{
+  "remaining": 137,
+  "console": [
+    {
+      "Case": "empty",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "native-zero",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "missing",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "native-seven",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "native-streams",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "native-eof",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "mem",
+      "Expected": 1,
+      "Actual": 1
+    },
+    {
+      "Case": "nested-empty",
+      "Expected": 1,
+      "Actual": 1
+    },
+    {
+      "Case": "nested-mem",
+      "Expected": 1,
+      "Actual": 1
+    },
+    {
+      "Case": "mem-repeat",
+      "Expected": 1,
+      "Actual": 1
+    },
+    {
+      "Case": "direct-mem",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "command-c",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "command-c-seven",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "guest-seven",
+      "Expected": 7,
+      "Actual": 7
+    },
+    {
+      "Case": "command-c-mem",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "direct-seven",
+      "Expected": 7,
+      "Actual": 7
+    },
+    {
+      "Case": "edit",
+      "Expected": 1,
+      "Actual": 1
+    }
+  ],
+  "window": [
+    {
+      "Case": "empty",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "native-zero",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "missing",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "native-seven",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "native-streams",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "native-eof",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "mem",
+      "Expected": 1,
+      "Actual": 1
+    },
+    {
+      "Case": "nested-empty",
+      "Expected": 1,
+      "Actual": 1
+    },
+    {
+      "Case": "nested-mem",
+      "Expected": 1,
+      "Actual": 1
+    },
+    {
+      "Case": "mem-repeat",
+      "Expected": 1,
+      "Actual": 1
+    },
+    {
+      "Case": "direct-mem",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "command-c",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "command-c-seven",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "guest-seven",
+      "Expected": 7,
+      "Actual": 7
+    },
+    {
+      "Case": "command-c-mem",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "direct-seven",
+      "Expected": 7,
+      "Actual": 7
+    },
+    {
+      "Case": "edit",
+      "Expected": 1,
+      "Actual": 1
+    }
+  ],
+  "cold": [
+    {
+      "Case": "direct-mem",
+      "Expected": 0,
+      "Actual": 0
+    },
+    {
+      "Case": "mem",
+      "Expected": 1,
+      "Actual": 1
+    },
+    {
+      "Case": "native-zero",
+      "Expected": 0,
+      "Actual": 0
+    }
+  ],
+  "caps": [
+    {
+      "mode": "caps-negative",
+      "enterEvents": 0,
+      "input": "rejected"
+    },
+    {
+      "mode": "normal",
+      "enterEvents": 2,
+      "input": "delivered"
+    }
+  ],
+  "scope": "Actual staged product, private Console and Window with strict input milestones; did not run whole Full or the separately owned host Console variant. Console EDIT was rerun after supplying original DOS EDIT and QBASIC to the test stage.",
+  "pending": "The legacy driver still covers supplemental command cases and performance callers. Full ordinary matrices use the JavaScript runner.",
+  "removed": [
+    "test/integration/verify-frontend-cold-start.ps1",
+    "test/integration/verify-owned-window-input-state.ps1"
+  ]
+}

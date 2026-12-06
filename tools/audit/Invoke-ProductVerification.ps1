@@ -431,7 +431,8 @@ try {
                             $env:MVDM_OBSERVER_CAF_OUTER_COMMAND='"'+(Join-Path $runtimeBinary 'run16.exe')+'"'
                         }
                         if($InputPolicy -eq 'Observed'){$env:MVDM_OBSERVER_MILESTONE_INPUT='1'}
-                        & "$repo/tools/audit/Verify-CommandExitStatus.ps1" -Observer $observerPath -PackageRoot $runtime -ProcessPackageRoot $runtime -LogRoot $log -LogPrefix "$mode-17" -XpGuestMedia:$XpGuestMedia -GuestFixturePath $GuestFixture -OrdinaryFrontend -Node $Node
+                        & $Node "$repo/tools/audit/Verify-CommandExitStatus.mjs" --observer $observerPath --package-root $runtime --process-package-root $runtime --log-root $log --log-prefix "$mode-17" --xp-guest-media ([int][bool]$XpGuestMedia) --guest-fixture-path $GuestFixture
+                        if($LASTEXITCODE){throw "Command exit matrix failed: $mode"}
                     }finally{
                         Remove-Item Env:MVDM_OBSERVER_MILESTONE_INPUT -ErrorAction SilentlyContinue
                         if($mode -eq 'Window' -and $WindowOwnedConsole){
