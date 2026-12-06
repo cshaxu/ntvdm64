@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 256 of 437 PowerShell entrypoints. 181 remain. The latest [Win3.x Setup checks](../etc/evidence/t492-s1/s3-win3x-setup.json) consolidate three entries and verify 16 generated launch profiles.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 257 of 437 PowerShell entrypoints. 180 remain. The latest [Win95 profile checks](../etc/evidence/t492-s1/s3-win95-setup-profile.json) verify launch profiles, FATADD, and media recovery.
 
 ## S1 Closure Record
 

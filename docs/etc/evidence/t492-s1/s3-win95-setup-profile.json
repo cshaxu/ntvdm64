@@ -1,0 +1,115 @@
+{
+  "remaining": 180,
+  "removed": "test/integration/win95_launch_profile_generation_test.ps1",
+  "entry": "test/integration/verify-win95-setup-profile.mjs",
+  "win95": {
+    "profiles": 5,
+    "results": [
+      {
+        "name": "install-missing-win",
+        "exit": 2
+      },
+      {
+        "name": "install",
+        "exit": 0
+      },
+      {
+        "name": "profile-0",
+        "exit": 0
+      },
+      {
+        "name": "pif-0",
+        "exit": 0
+      },
+      {
+        "name": "profile-1",
+        "exit": 0
+      },
+      {
+        "name": "pif-1",
+        "exit": 0
+      },
+      {
+        "name": "profile-2",
+        "exit": 0
+      },
+      {
+        "name": "pif-2",
+        "exit": 0
+      },
+      {
+        "name": "profile-3",
+        "exit": 0
+      },
+      {
+        "name": "pif-3",
+        "exit": 0
+      },
+      {
+        "name": "profile-4",
+        "exit": 0
+      },
+      {
+        "name": "pif-4",
+        "exit": 0
+      },
+      {
+        "name": "fatadd-incomplete",
+        "exit": 5
+      },
+      {
+        "name": "fatadd-complete",
+        "exit": 0
+      },
+      {
+        "name": "child-error",
+        "exit": 37
+      },
+      {
+        "name": "invalid-choice",
+        "exit": 4
+      },
+      {
+        "name": "invalid-ini",
+        "exit": 5
+      },
+      {
+        "name": "apply-missing-media",
+        "exit": 2
+      },
+      {
+        "name": "unapply-missing-metadata",
+        "exit": 2
+      },
+      {
+        "name": "unapply-mismatch",
+        "exit": 4
+      },
+      {
+        "name": "unapply",
+        "exit": 0
+      },
+      {
+        "name": "unapply-repeated",
+        "exit": 2
+      }
+    ],
+    "preservedGuestInputs": 10,
+    "scope": "Launch profiles, FATADD, and cabinet recovery with synthetic media and stubbed run16"
+  },
+  "verifiedPathViews": [
+    "Default guest path",
+    "Explicit C:\\WINDOWS"
+  ],
+  "win3xAfterSharedRunnerExtraction": [
+    {
+      "version": "30",
+      "profiles": 9
+    },
+    {
+      "version": "31",
+      "profiles": 7
+    }
+  ],
+  "recovery": "Current UNAPPLY verifies and restores media cabinet backups. Installed-Windows removal was retired by the product."
+}

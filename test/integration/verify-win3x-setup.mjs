@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../observation/fixture-process.mjs';
+
+import { assertAbsent, normalizeIni, profileFixture, profileIni } from './setup-profile-fixture.mjs';
 
 const { BuildRoot, Version, AddonRoot } = fixtureOptions(['BuildRoot'], ['Version', 'AddonRoot']);
 assert(!Version || ['30', '31'].includes(Version), 'Choose Windows 30 or 31');
@@ -13,8 +15,6 @@ const root = freshEvidence('BuildRoot', ['--build-root', output]);
 const release = fs.realpathSync(path.resolve(repo, AddonRoot ?? 'assets/release'));
 const components = ['PIF.EXE', 'INI.EXE', 'INSIGNIA.386', 'NTVDM64.386', 'KRNLEXEC.SYS', 'SFTCON.SYS'];
 const legacy = ['WINSTD.CMD', 'WIN386.CMD', 'WINSTD.PIF', 'WIN386.PIF'];
-const ini = '[boot]\r\nmouse.drv=mouse.drv\r\n\r\n[386Enh]\r\ndevice=*vmd\r\n; unrelated comment\r\ndevice=other.386\r\n[other]\r\nkeep=value\r\n';
-const normalize = text => text.replaceAll('\r\n', '\n');
 const versions = [];
 for (const version of Version ? [Version] : ['30', '31']) {
     const dir = path.join(root, version);
@@ -34,35 +34,8 @@ for (const version of Version ? [Version] : ['30', '31']) {
     const setup = path.join(patch, 'SETUP.CMD');
     const win = path.join(dest, 'WIN.CMD');
     const systemIni = path.join(install, 'SYSTEM.INI');
-    const launches = path.join(bin, 'calls.txt');
     const temp = path.join(patch, 'TEMP');
-    const env = { ...process.env, PATH: bin + ';' + process.env.PATH, TEMP: dir, TMP: dir, NTVDM_SETUP_TEST_NO_PAUSE: '1' };
-    const results = [];
-
-    function shim(exitCode) {
-        fs.writeFileSync(path.join(bin, 'run16.cmd'), [
-            '@echo off', 'if not "%TEMP%"=="%TMP%" exit /b 81',
-            'if not exist "%TEMP%\\" exit /b 82', '>>"%~dp0calls.txt" echo %~1',
-            '>>"%~dp0temp.txt" echo %TEMP%', 'exit /b ' + exitCode, ''
-        ].join('\r\n'));
-    }
-    const count = () => fs.readFileSync(launches, 'utf8').trim().split(/\r?\n/).length;
-    async function run(name, image, args = [], input = '', expected = 0) {
-        const stdin = path.join(dir, name + '.in');
-        const stdout = path.join(dir, name + '.out');
-        fs.writeFileSync(stdin, input, { flag: 'wx' });
-        const cmd = image.endsWith('.CMD');
-        const result = await runOwned(cmd ? process.env.ComSpec || 'cmd.exe' : image,
-            cmd ? ['/d', '/v:off', '/s', '/c', cmdLine(image, args)] : args,
-            { cwd: dir, env, stdin, stdout, windowsVerbatimArguments: cmd, timeout: 30000 });
-        const text = fs.readFileSync(stdout, 'utf8');
-        assert.equal(result.exit, expected, name + ': ' + text);
-        results.push({ name, exit: result.exit });
-        return text;
-    }
-    const assertAbsent = (base, names) => {
-        for (const name of names) assert(!fs.existsSync(path.join(base, name)), 'Unexpected artifact: ' + name);
-    };
+    const { run, shim, count, launches, results } = profileFixture(dir, bin);
     assert.doesNotMatch(fs.readFileSync(setup, 'utf8'), /\bpowershell\b|\.ps1\b/i);
     shim(37);
     await run('setup-child-error', setup, [], '', 37);
@@ -82,7 +55,7 @@ for (const version of Version ? [Version] : ['30', '31']) {
         fs.writeFileSync(file, 'fixture ' + name);
         return [file, hashFile(file)];
     });
-    fs.writeFileSync(systemIni, ini);
+    fs.writeFileSync(systemIni, profileIni);
     for (const name of legacy) fs.writeFileSync(path.join(dest, name), 'obsolete generated launcher');
     shim(0);
     await run('setup-complete', setup, [], install + '\r\n');
@@ -112,12 +85,12 @@ for (const version of Version ? [Version] : ['30', '31']) {
         assert.equal(config.includes('dosonly'), dos === 1);
         const krnl = config.indexOf('device=' + dest + '\\KRNLEXEC.SYS');
         assert(krnl >= 0 && krnl < config.indexOf('device=' + dest + '\\SFTCON.SYS'), 'Wrong DOS driver order');
-        const actual = normalize(fs.readFileSync(systemIni, 'utf8'));
+        const actual = normalizeIni(fs.readFileSync(systemIni, 'utf8'));
         for (const [name, enabled] of [['INSIGNIA.386', mode === 0], ['NTVDM64.386', mode === 0 && multitask === 0]]) {
             const matches = actual.split('\n').filter(line => line.includes(name));
             assert.deepEqual(matches, [(enabled ? '' : ';') + 'device=' + dest + '\\' + name]);
         }
-        assert.equal(actual.replace(/^;?device=.*(?:INSIGNIA|NTVDM64)\.386\n/gim, ''), normalize(ini));
+        assert.equal(actual.replace(/^;?device=.*(?:INSIGNIA|NTVDM64)\.386\n/gim, ''), normalizeIni(profileIni));
         assertAbsent(dest, ['WINCFG']);
     }
     shim(37);
