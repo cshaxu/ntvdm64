@@ -42,7 +42,7 @@ Original mirrors, lib-nxvm and original guest remain protected. Separate inert
 historical provenance from executable workflows; do not delete protected files
 merely by extension. No original guest modification/rebuild.
 
-S1 is closed as a rapid static audit; S2 is planned but not yet admitted. Apply each stage's actual delivery rules: audit-only changes
+S1 and S2 are closed. S3 is active under the owner instruction to execute S2 through S4. Apply each stage's actual delivery rules: audit-only changes
 need documentation/ledger checks; replacement batches need the affected final
 workflow checks, including failure and clean/cached paths. Final verification
 must exercise required entrypoints without PS/PY. At task closure clean temporary

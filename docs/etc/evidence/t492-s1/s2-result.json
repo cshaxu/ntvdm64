@@ -1,0 +1,106 @@
+{
+  "stage": "T492 S2",
+  "initialDelivery": "cd6f81d27",
+  "removed": [
+    {
+      "id": "S0002",
+      "path": "docs/etc/evidence/t483-closure/check.py"
+    },
+    {
+      "id": "S0003",
+      "path": "src/addon/fatadd/build.cmd"
+    },
+    {
+      "id": "S0129",
+      "path": "test/build/test-native-family-migration.py"
+    },
+    {
+      "id": "S0133",
+      "path": "test/build/test-worker-migration.py"
+    },
+    {
+      "id": "S0134",
+      "path": "test/build/test-wow32-build-migration.py"
+    },
+    {
+      "id": "S0148",
+      "path": "test/integration/fixtures/Test-BopInventoryProfileRegression.ps1"
+    },
+    {
+      "id": "S0187",
+      "path": "test/integration/private-drives/build-management.cmd"
+    },
+    {
+      "id": "S0465",
+      "path": "test/observation/historical/extract-wow-alias-fixture.ps1"
+    },
+    {
+      "id": "S0466",
+      "path": "test/observation/historical/extract-wow-bitmap-header-fixture.ps1"
+    },
+    {
+      "id": "S0467",
+      "path": "test/observation/historical/extract-wow-create-entry-fixture.ps1"
+    },
+    {
+      "id": "S0468",
+      "path": "test/observation/historical/extract-wow-subclass-fixture.ps1"
+    },
+    {
+      "id": "S0469",
+      "path": "test/observation/historical/extract-wow-user-lock-fixture.ps1"
+    },
+    {
+      "id": "S0470",
+      "path": "test/observation/historical/verify-wow-user-profile.ps1"
+    },
+    {
+      "id": "S0664",
+      "path": "tools/audit/compare-marker-objects.py"
+    },
+    {
+      "id": "S0670",
+      "path": "tools/audit/plan-mirror-unhit-exclusions.py"
+    },
+    {
+      "id": "S0671",
+      "path": "tools/audit/stage-mirror-unhit-exclusions.py"
+    },
+    {
+      "id": "S0678",
+      "path": "tools/audit/Verify-ConsoleTextCellContract.mjs"
+    },
+    {
+      "id": "S0842",
+      "path": "tools/governance/Export-OpenNtBopInventory.ps1"
+    },
+    {
+      "id": "S0844",
+      "path": "tools/governance/Test-HistoricalBuildInputs.ps1"
+    }
+  ],
+  "retainedChecks": {
+    "consoleResult": {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "console-display-toggle",
+          "architecture": "x86",
+          "exit": 0,
+          "sha256": "E240A044E94A291D36908F60387A9EDEB11D1B188545A35DC76E72F3E9CE07BF"
+        },
+        {
+          "name": "console-input-contract",
+          "architecture": "x86",
+          "exit": 0,
+          "sha256": "3B8235DC8113334512FC00D8EF385F693D3242E5B9660BBFDE10D7DBFF8F0B65"
+        }
+      ],
+      "scope": "Native Console cells/input; no guest GUI acceptance"
+    },
+    "painter": "Current nt_cga.c computes row stride from now_width and TEXT_INCVAL.",
+    "graph": "The current CMake/Ninja object rule compiles nt_cga.c with CPU_40_STYLE and C_VID and without MONITOR or CPU_30_STYLE.",
+    "adapter": "The current linked console-input-contract fixture exercises four-byte text cell allocation and contents."
+  },
+  "verification": "Deletion-only change with an updated manual build instruction. Existing console contract cases were rerun. No new runtime package was staged."
+}

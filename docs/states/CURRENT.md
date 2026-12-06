@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T492 S2 — remove unnecessary scripts. Ordinary Mode.**
+**Active: M0 T492 S3 — remove PowerShell dependencies. Ordinary Mode.**
 The owner authorized continuing through S2–S4. S1 is closed. The requested
 rapid static audit recorded 895 tracked script/build files in directory order:
 19 S2 deletion candidates, 471 S3 entries (437 PowerShell and 34 supporting
@@ -23,23 +23,23 @@ candidates retain their order.
 
 | Packet field | Admitted scope |
 | --- | --- |
-| Identifier Mode | M0 T492 S2; Ordinary Mode. |
+| Identifier Mode | M0 T492 S3; Ordinary Mode. |
 | Admission And Approval | Owner-directed execution of the T492 S2–S4 cleanup route. |
-| Objective | Retire obsolete or redundant scripts and fix live references. |
-| Non-goals | No interpreter migrations until S3/S4; no product, mirror, or guest changes. |
+| Objective | Replace required PowerShell workflows using CMD/CMake or JavaScript. |
+| Non-goals | Python conversion belongs to S4. No product ABI, mirror or guest changes. |
 | Reference Baseline | S1 closure and per-file register linked above. |
-| Files And ABI Surface | Test and audit scripts, direct callers and documentation. No ABI change. |
+| Files And ABI Surface | PowerShell entrypoints, common test helpers, callers, CI and documentation. No ABI change. |
 | Applicable Rules | Execution, coding, architecture and documentation rules. |
 | Verification | Current caller review, relevant focused checks and documentation governance. |
-| Expected Markers | Retirement list, caller replacements and residual review. |
+| Expected Markers | Converted entrypoints, caller updates and parity evidence. |
 | Asset Needs | Existing test tools and stable build cache. |
-| Reporting Requirements | Removed paths, retained coverage, verification and delivery. |
+| Reporting Requirements | Converted and remaining paths, retained coverage and verification. |
 | Stop Conditions | Unresolved required caller or unique coverage. |
-| Exit Criteria | All evidenced retirements addressed and applicable delivery checked. |
+| Exit Criteria | Required workflows run without PowerShell and delivery checks pass. |
 | Original Owner Request | Execute all planned script cleanup stages. |
-| Similar-Issue Sweep | Check current CI, build and test references for the removed paths. |
+| Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-The first S2 batch removes 18 candidates. S0678 remains under coverage review.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 starts with the governance and shared test entrypoints.
 
 ## Current Technical Baseline
 
