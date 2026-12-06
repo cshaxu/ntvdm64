@@ -133,3 +133,5 @@ Four T475-named PS tests (S0531, S0535, S0550, S0567) use that name as a paramet
 Existing runtime evidence: all 26 host image hashes in the T491 closure record still match the two published locations. T491 records Full36/36 on the accepted package; this identity check is not a new build or a new Full run. Any reuse at S1 closure is subject to the repository unchanged-code and test-input rules.
 
 Byte-identical duplicate scan: no duplicate SHA-256 groups among the 821 non-protected tracked scripts. This does not rule out duplicated behavior or different wrappers.
+
+All 895 entries now separately record the declared entrypoint/input form, with source declaration line when statically located. Protected originals remain identified separately; a script having an entrypoint does not prove it was invoked. Where no declaration was found, the line is explicitly null, not a claimed caller.
