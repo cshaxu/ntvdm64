@@ -26,6 +26,8 @@ and generic libraries must never depend on test helpers or outer fixtures.
 
 ## Integration tests
 
+Run the Win1.01 installation patch checks with `node test/integration/verify-early-windows-setup.mjs --version 101 --build-root build/w101`. For Win2.03, select `--version 203` and a separate short build directory. The tests use constructed media and a launcher stand-in to exercise the actual CMD tools.
+
 `integration/` owns entrypoints that actually start the selected product,
 exercise real RPC/worker/frontend/guest behavior and inspect its output or
 completion. Original guest binaries remain immutable. Independent test guests

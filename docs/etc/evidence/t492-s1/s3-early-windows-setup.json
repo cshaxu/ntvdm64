@@ -1,0 +1,197 @@
+{
+  "removed": [
+    "test/integration/win101_setup_cmd_test.ps1",
+    "test/observation/verify-win101-release-setup.ps1"
+  ],
+  "replacement": "test/integration/verify-early-windows-setup.mjs",
+  "remaining": 339,
+  "cases": [
+    {
+      "version": "101",
+      "results": [
+        {
+          "label": "close-create",
+          "exit": 0
+        },
+        {
+          "label": "close-show",
+          "exit": 0
+        },
+        {
+          "label": "apply",
+          "exit": 0
+        },
+        {
+          "label": "reapply",
+          "exit": 0
+        },
+        {
+          "label": "setup",
+          "exit": 0
+        },
+        {
+          "label": "installed-pif",
+          "exit": 0
+        },
+        {
+          "label": "launch-0",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-0",
+          "exit": 0
+        },
+        {
+          "label": "launch-1",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-1",
+          "exit": 0
+        },
+        {
+          "label": "launch-2",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-2",
+          "exit": 0
+        },
+        {
+          "label": "launch-3",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-3",
+          "exit": 0
+        },
+        {
+          "label": "launch-invalid",
+          "exit": 4
+        },
+        {
+          "label": "unapply",
+          "exit": 0
+        },
+        {
+          "label": "repeat-unapply",
+          "exit": 2
+        },
+        {
+          "label": "preexisting-apply",
+          "exit": 0
+        },
+        {
+          "label": "preexisting-unapply",
+          "exit": 0
+        },
+        {
+          "label": "failure-apply",
+          "exit": 0
+        },
+        {
+          "label": "failure-setup",
+          "exit": 37
+        },
+        {
+          "label": "conflict",
+          "exit": 5
+        }
+      ]
+    },
+    {
+      "version": "203",
+      "results": [
+        {
+          "label": "close-create",
+          "exit": 0
+        },
+        {
+          "label": "close-show",
+          "exit": 0
+        },
+        {
+          "label": "apply",
+          "exit": 0
+        },
+        {
+          "label": "reapply",
+          "exit": 0
+        },
+        {
+          "label": "setup",
+          "exit": 0
+        },
+        {
+          "label": "installed-pif",
+          "exit": 0
+        },
+        {
+          "label": "launch-0",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-0",
+          "exit": 0
+        },
+        {
+          "label": "launch-1",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-1",
+          "exit": 0
+        },
+        {
+          "label": "launch-2",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-2",
+          "exit": 0
+        },
+        {
+          "label": "launch-3",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-3",
+          "exit": 0
+        },
+        {
+          "label": "launch-invalid",
+          "exit": 4
+        },
+        {
+          "label": "unapply",
+          "exit": 0
+        },
+        {
+          "label": "repeat-unapply",
+          "exit": 2
+        },
+        {
+          "label": "preexisting-apply",
+          "exit": 0
+        },
+        {
+          "label": "preexisting-unapply",
+          "exit": 0
+        },
+        {
+          "label": "failure-apply",
+          "exit": 0
+        },
+        {
+          "label": "failure-setup",
+          "exit": 37
+        },
+        {
+          "label": "conflict",
+          "exit": 5
+        }
+      ]
+    }
+  ],
+  "scope": "Actual patch CMD scripts on constructed media. The test stand-in retains its inputs across the Win2.03 environment cleanup. No real guest Setup or complete Full run."
+}
