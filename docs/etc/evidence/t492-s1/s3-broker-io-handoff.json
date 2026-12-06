@@ -1,0 +1,41 @@
+{
+  "remaining": 174,
+  "removed": "test/integration/verify-broker-io-handoff.ps1",
+  "entry": "test/integration/verify-broker-io-handoff.mjs",
+  "gate": "nested-window-handoff",
+  "results": [
+    {
+      "case": "nested-window",
+      "nativeMachine": "I386",
+      "ownedConsole": false,
+      "exit": 23,
+      "windowOwnerVerified": true,
+      "dosAndMem": true
+    },
+    {
+      "case": "nested-window",
+      "nativeMachine": "I386",
+      "ownedConsole": true,
+      "exit": 23,
+      "windowOwnerVerified": true,
+      "dosAndMem": true
+    },
+    {
+      "case": "nested-console",
+      "nativeMachine": "I386",
+      "ownedConsole": false,
+      "exit": 23,
+      "windowOwnerVerified": false,
+      "dosAndMem": true
+    },
+    {
+      "case": "native",
+      "nativeMachine": "AMD64",
+      "ownedConsole": false,
+      "exit": 23,
+      "windowOwnerVerified": false,
+      "dosAndMem": false
+    }
+  ],
+  "scope": "Direct runs of the gate entrypoint in four configurations"
+}

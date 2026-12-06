@@ -516,7 +516,12 @@ try {
                 if($LASTEXITCODE){throw 'KB16 TSR exit verification failed'}
             }
         }
-        Invoke-Gate 'nested-window-handoff' {& "$repo/test/integration/verify-broker-io-handoff.ps1" -RuntimeRoot $sourceRuntime -Observer $observerPath -ReportPrefix "$log/handoff" -Case nested-window -WindowOwnedConsole:$WindowOwnedConsole -GuestPath ((Join-Path $env:WINDIR 'System32')+';'+$env:WINDIR)}
+        Invoke-Gate 'nested-window-handoff' {
+            & $Node "$repo/test/integration/verify-broker-io-handoff.mjs" --runtime-root $sourceRuntime `
+                --observer $observerPath --report-prefix "$log/handoff" --case nested-window `
+                --window-owned-console ([int][bool]$WindowOwnedConsole) --guest-path ((Join-Path $env:WINDIR 'System32')+';'+$env:WINDIR)
+            if($LASTEXITCODE){throw 'Nested Window handoff gate failed'}
+        }
         Invoke-Gate 'dos4gw-nesticle' {
             & $Node "$repo/test/integration/verify-dos4gw-nesticle.mjs" --runtime-root $sourceRuntime `
                 --observer $observerPath --fixture-root $Dos4gwFixtureRoot --pif-path $Dos4gwPif `
