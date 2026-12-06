@@ -313,7 +313,8 @@ try {
             foreach($kind in 'media','dosaudio') {
                 & "$repo/test/integration/verify-win16-shell-hook-probe.ps1" -Case $kind -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/audio-$kind" -Node $Node
             }
-            & "$repo/test/integration/verify-win16-multimedia-timer-probe.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/audio-timer" -Node $Node
+            & $Node "$repo/test/integration/verify-win16-multimedia-timer-probe.mjs" --package-root $sourceRuntime --observer $observerPath --build-root "$log/audio-timer"
+            if($LASTEXITCODE){throw 'audio-timer failed'}
         }
         $windowsAudioFailures=@()
         foreach($version in '31','95'){foreach($kind in 'wav','midi'){

@@ -1,0 +1,88 @@
+{
+  "removed": [
+    "test/integration/verify-win16-multimedia-timer-probe.ps1",
+    "test/integration/verify-win95-rmm-binding.ps1"
+  ],
+  "remaining": 313,
+  "replacement": "test/integration/verify-win16-multimedia-timer-probe.mjs",
+  "results": [
+    {
+      "mode": "multimedia",
+      "witness": "PASS original Win16 multimedia periodic callback, user data and cancellation",
+      "record": {
+        "timer": 16,
+        "before": 38,
+        "stop": 0,
+        "settled": 38,
+        "final": 38,
+        "bad": 0,
+        "modulePath": "MMSYSTEM.DLL",
+        "moduleHash": "4A7378585884E392496C0B62D8FF0C629864204F698CE03B868100A2096F7BDB"
+      }
+    },
+    {
+      "mode": "control",
+      "witness": "PASS multimedia no-event control",
+      "record": {
+        "timer": 0,
+        "before": 0,
+        "stop": 0,
+        "settled": 0,
+        "final": 0,
+        "bad": 0,
+        "modulePath": "MMSYSTEM.DLL",
+        "moduleHash": "4A7378585884E392496C0B62D8FF0C629864204F698CE03B868100A2096F7BDB"
+      }
+    },
+    {
+      "mode": "user",
+      "witness": "PASS original USER timers: ordinary and native modal callbacks, exact cancellation, nested EnumFonts and cleanup",
+      "record": [
+        {
+          "phase": 0,
+          "errors": 0,
+          "ordinary": 0,
+          "modal": 0,
+          "killed": 0,
+          "modal_result": 0,
+          "freed": 0,
+          "fonts": 0,
+          "font_reads": 0
+        },
+        {
+          "phase": 1,
+          "errors": 0,
+          "ordinary": 1,
+          "modal": 0,
+          "killed": 1,
+          "modal_result": 0,
+          "freed": 0,
+          "fonts": 1,
+          "font_reads": 1
+        },
+        {
+          "phase": 2,
+          "errors": 0,
+          "ordinary": 1,
+          "modal": 1,
+          "killed": 2,
+          "modal_result": 1,
+          "freed": 1,
+          "fonts": 2,
+          "font_reads": 2
+        }
+      ]
+    }
+  ],
+  "packageManifestSha256": "49EDA2789CDF0224DB90514F09683FD5C2B3C2D29A1D81A44150FF7A8DDD6616",
+  "obsolete": {
+    "tool": "PATCH95.EXE",
+    "retiredBy": "595425e0e64307e022f8f45673d5b2c889eb0da6",
+    "historicalEvidence": "docs/etc/evidence/patch95-vmm-only.json",
+    "currentChecks": [
+      "test/integration/rmmcompat_runtime_test.ps1",
+      "test/integration/rmmcompat_machine_test.py"
+    ]
+  },
+  "scope": "Three real Win16 cases on an isolated package. Optional module/debug modes and the complete Full suite were not run."
+}
