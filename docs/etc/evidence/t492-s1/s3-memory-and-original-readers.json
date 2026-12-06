@@ -1,0 +1,289 @@
+{
+  "remainingPowerShell": 110,
+  "remainingPython": 79,
+  "sourceReleasePackageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+  "memory": [
+    {
+      "case": "interrupt16",
+      "result": "PASS",
+      "markers": [
+        "S38_INT16_RETURN_OK",
+        "S38_FAULT16_RETURN_NEGATIVE_OK",
+        "S38_HARDWARE_IRQ_RETURN_OK"
+      ],
+      "exit": 0,
+      "definitions": [],
+      "dosOnly": 0,
+      "tsrStatus": null
+    },
+    {
+      "case": "interrupt32",
+      "result": "PASS",
+      "markers": [
+        "S38_INT32_RETURN_OK",
+        "S38_FAULT32_RETURN_NEGATIVE_OK",
+        "S38_HARDWARE_IRQ_RETURN_OK"
+      ],
+      "exit": 0,
+      "definitions": [
+        "-DCLIENT32"
+      ],
+      "dosOnly": 0,
+      "tsrStatus": null
+    },
+    {
+      "case": "code32",
+      "result": "PASS",
+      "markers": [
+        "S38_INT32_RETURN_OK",
+        "S38_FAULT32_RETURN_NEGATIVE_OK",
+        "S38_HARDWARE_IRQ_RETURN_OK"
+      ],
+      "exit": 0,
+      "definitions": [
+        "-DCLIENT32",
+        "-DCODE32"
+      ],
+      "dosOnly": 0,
+      "tsrStatus": null
+    },
+    {
+      "case": "descriptor16",
+      "result": "PASS",
+      "markers": [
+        "S38_DESCRIPTOR_REJECTION_PRESERVATION_OK"
+      ],
+      "exit": 0,
+      "definitions": [],
+      "dosOnly": 0,
+      "tsrStatus": null
+    },
+    {
+      "case": "descriptor32",
+      "result": "PASS",
+      "markers": [
+        "S38_DESCRIPTOR_CLIENT32_OK",
+        "S38_DESCRIPTOR_REJECTION_PRESERVATION_OK"
+      ],
+      "exit": 0,
+      "definitions": [
+        "-DCLIENT32"
+      ],
+      "dosOnly": 0,
+      "tsrStatus": null
+    },
+    {
+      "case": "descriptor-lifetime",
+      "result": "PASS",
+      "markers": [
+        "S38_DESCRIPTOR_CLIENT32_OK",
+        "S38_DESCRIPTOR_REJECTION_PRESERVATION_OK"
+      ],
+      "exit": 0,
+      "definitions": [
+        "-DCLIENT32"
+      ],
+      "dosOnly": 0,
+      "tsrStatus": null
+    },
+    {
+      "case": "memory-info",
+      "result": "PASS",
+      "markers": [
+        "S38_MEMORY_INFO_ALLOC_FREE_FIELDS_OK"
+      ],
+      "exit": 0,
+      "definitions": [],
+      "dosOnly": 0,
+      "tsrStatus": null
+    },
+    {
+      "case": "memory-info-high",
+      "result": "PASS",
+      "markers": [
+        "S38_MEMORY_INFO_HIGH_EDI_OK",
+        "S38_MEMORY_INFO_CLIENT32_OK",
+        "S38_MEMORY_INFO_ALLOC_FREE_FIELDS_OK"
+      ],
+      "exit": 0,
+      "definitions": [
+        "-DCLIENT32",
+        "-DHIGH_OFFSET"
+      ],
+      "dosOnly": 0,
+      "tsrStatus": null
+    },
+    {
+      "case": "tsr-resident",
+      "result": "PASS",
+      "markers": [
+        "S38_TSR_PARENT_RETURN_OK",
+        "S38_TSR_FOLLOWING_DPMI_CLIENTS_OK",
+        "S38_TSR_MCB_OWNER_SIZE_CONTENT_OK",
+        "S38_DESCRIPTOR_CLIENT32_OK",
+        "S38_DESCRIPTOR_REJECTION_PRESERVATION_OK",
+        "S38_TSR_RETURN_STATUS_768_OK"
+      ],
+      "exit": 0,
+      "definitions": [
+        "-DTSR_EXIT"
+      ],
+      "dosOnly": 0,
+      "tsrStatus": 768
+    },
+    {
+      "case": "tsr-pm-resident",
+      "result": "PASS",
+      "markers": [
+        "S38_TSR_PARENT_RETURN_OK",
+        "S38_TSR_FOLLOWING_DPMI_CLIENTS_OK",
+        "S38_TSR_MCB_OWNER_SIZE_CONTENT_OK",
+        "S38_DESCRIPTOR_CLIENT32_OK",
+        "S38_DESCRIPTOR_REJECTION_PRESERVATION_OK",
+        "S38_TSR_PM_SELECTOR_MEMORY_RETAINED_OK",
+        "S38_TSR_RETURN_STATUS_768_OK"
+      ],
+      "exit": 0,
+      "definitions": [
+        "-DTSR_EXIT",
+        "-DTSR_PM_RETENTION"
+      ],
+      "dosOnly": 0,
+      "tsrStatus": 768
+    },
+    {
+      "case": "task-cleanup",
+      "result": "PASS",
+      "markers": [
+        "S36_DPMI_TASK_EXIT_CAPACITY_RESTORED_OK"
+      ],
+      "exit": 0,
+      "definitions": [],
+      "dosOnly": 0,
+      "tsrStatus": null
+    },
+    {
+      "case": "ems-call",
+      "result": "PASS",
+      "markers": [
+        "T430_EMS_CALL_RETURN_STACK_MAP_OK"
+      ],
+      "exit": 0,
+      "definitions": [],
+      "dosOnly": 0,
+      "tsrStatus": null
+    },
+    {
+      "case": "xms-failure",
+      "result": "PASS",
+      "markers": [
+        "S36_XMS_FORCED_RELOCATION_DATA_RELEASE_OK"
+      ],
+      "exit": 0,
+      "definitions": [
+        "-DFORCED_RELOCATION"
+      ],
+      "dosOnly": 0,
+      "tsrStatus": null
+    },
+    {
+      "case": "tsr-resident",
+      "result": "PASS",
+      "markers": [
+        "S38_TSR_PARENT_RETURN_OK",
+        "S38_TSR_FOLLOWING_DPMI_CLIENTS_OK",
+        "S38_TSR_MCB_OWNER_SIZE_CONTENT_OK",
+        "S38_DESCRIPTOR_CLIENT32_OK",
+        "S38_DESCRIPTOR_REJECTION_PRESERVATION_OK",
+        "S38_TSR_RETURN_STATUS_0_OK"
+      ],
+      "exit": 0,
+      "definitions": [
+        "-DTSR_EXIT"
+      ],
+      "dosOnly": 1,
+      "tsrStatus": 0
+    },
+    {
+      "case": "tsr-pm-resident",
+      "result": "PASS",
+      "markers": [
+        "S38_TSR_PARENT_RETURN_OK",
+        "S38_TSR_FOLLOWING_DPMI_CLIENTS_OK",
+        "S38_TSR_MCB_OWNER_SIZE_CONTENT_OK",
+        "S38_DESCRIPTOR_CLIENT32_OK",
+        "S38_DESCRIPTOR_REJECTION_PRESERVATION_OK",
+        "S38_TSR_PM_SELECTOR_MEMORY_RETAINED_OK",
+        "S38_TSR_RETURN_STATUS_0_OK"
+      ],
+      "exit": 0,
+      "definitions": [
+        "-DTSR_EXIT",
+        "-DTSR_PM_RETENTION"
+      ],
+      "dosOnly": 1,
+      "tsrStatus": 0
+    }
+  ],
+  "shadows": [
+    {
+      "case": "CpuEnv",
+      "result": "pass"
+    },
+    {
+      "case": "BootDriveAbsent",
+      "result": "pass"
+    },
+    {
+      "case": "BootDriveMalformed",
+      "result": "pass"
+    },
+    {
+      "case": "BootDriveValid",
+      "result": "pass"
+    },
+    {
+      "case": "CpuEnvMalformed",
+      "result": "pass"
+    },
+    {
+      "case": "WowSizeValid",
+      "result": "pass"
+    },
+    {
+      "case": "WowSizeMalformed",
+      "result": "pass"
+    },
+    {
+      "case": "Keyboard",
+      "result": "pass"
+    }
+  ],
+  "media": {
+    "scope": "Extracted source owners with a mocked volume query",
+    "fixture_sha256": "4A430FB6A12A5F72F175F8763E0717675E309AEDBB0D4E60DA2BC1660A0B9FCC",
+    "cases": [
+      {
+        "case": "current",
+        "exit": 0,
+        "output": "S37_DEM_MEDIA_PADDING_LABEL_CANARY_FAILURE_OK",
+        "source_sha256": "AA3E4B94A81D569A481CA4CEAAC9DD48A8580F00FC3001D7D7AB4945CB5A5720",
+        "type_sha256": "F57E5C0D0BF7971E80B7B8FCB5619C28AC838AD0397B4DF14031E2F0F9870023"
+      },
+      {
+        "case": "original",
+        "exit": 1,
+        "output": "S37_MEDIA_FAIL line=42",
+        "source_sha256": "A5B71091A6BC1865FA265E963BA767B00A1714E92788BE1B9957A9DEF125BAE3",
+        "type_sha256": "397D3D98D4874AE3B939AB7972E63798E0093649ACA69CE8FF0B1400F5AFE30B"
+      }
+    ]
+  },
+  "scope": "Targeted private-desktop guest tests and native fixture with mocked volume query. No product source changes, Full invocation or product publication.",
+  "removed": [
+    "test/integration/verify-memory-transition-guest.ps1",
+    "test/integration/verify-s45-cpuenv-shadow.ps1",
+    "test/integration/verify-s45-keyboard-shadow.ps1",
+    "test/mvdm/oemuni/verify-media-owner.ps1"
+  ]
+}
