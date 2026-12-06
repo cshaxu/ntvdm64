@@ -127,3 +127,8 @@ node test/observation/verify-native-frontend.mjs --native-build build/.ninja/msv
 
 The System32 staging suite exercises worker input rejection. Supplying its native
 frontend and monitor selections also exercises their package input rejection.
+
+The CPU, BIOS and EMS guest suite uses `test/integration/verify-cpu-guest-programs.mjs`.
+Pass `--workload all` for the complete workload matrix or select one workload by name.
+Provide `--package-root`, `--observer` and a fresh `--build-root`. The ALU reference
+generator is built through the existing fixture target unless `--oracle` is supplied.

@@ -1,0 +1,109 @@
+{
+  "removed": [
+    "test/integration/verify-ccpu-alu-guest.ps1",
+    "test/integration/verify-ccpu-sign-flags-guest.ps1",
+    "test/integration/verify-ccpu-transfer-guest.ps1",
+    "test/integration/verify-original-ems-probe.ps1"
+  ],
+  "remaining": 365,
+  "passed": [
+    {
+      "workload": "Transfer",
+      "negative": false
+    },
+    {
+      "workload": "Transfer",
+      "negative": true
+    },
+    {
+      "workload": "Alu",
+      "negative": false
+    },
+    {
+      "workload": "Alu",
+      "negative": true
+    },
+    {
+      "workload": "SignFlags",
+      "negative": false
+    },
+    {
+      "workload": "SignFlags",
+      "negative": true
+    },
+    {
+      "workload": "Control",
+      "negative": false
+    },
+    {
+      "workload": "Control",
+      "negative": true
+    },
+    {
+      "workload": "BitMemory",
+      "negative": false
+    },
+    {
+      "workload": "BiosDispatch",
+      "negative": false
+    },
+    {
+      "workload": "BiosDispatch",
+      "negative": true
+    },
+    {
+      "workload": "DummyInt",
+      "negative": false
+    },
+    {
+      "workload": "DummyInt",
+      "negative": true
+    },
+    {
+      "workload": "SystemDevices",
+      "negative": false
+    },
+    {
+      "workload": "SystemDevices",
+      "negative": true
+    },
+    {
+      "workload": "DiskReset",
+      "negative": false
+    },
+    {
+      "workload": "DiskReset",
+      "negative": true
+    },
+    {
+      "workload": "VideoInvalid",
+      "negative": false
+    },
+    {
+      "workload": "VideoInvalid",
+      "negative": true
+    },
+    {
+      "workload": "SlaveBios",
+      "negative": false
+    },
+    {
+      "workload": "RtcEntry",
+      "negative": false
+    },
+    {
+      "workload": "RtcAlarm",
+      "negative": false
+    },
+    {
+      "workload": "Mapping",
+      "negative": false
+    },
+    {
+      "workload": "CallReturn",
+      "negative": false
+    }
+  ],
+  "ownedStagesRemoved": true,
+  "scope": "Real private-desktop guest instruction, BIOS, device and EMS checks with released components. Full was not rerun."
+}

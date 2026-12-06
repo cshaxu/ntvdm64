@@ -9,15 +9,16 @@ $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'));$root=[IO.Path]:
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned paired evidence required'}
 $null=New-Item -ItemType Directory $root
 $shell=(Get-Process -Id $PID).Path
-function Owned($name,$line,$seconds){
- $p=Start-Process $shell -ArgumentList $line -WindowStyle Hidden -WorkingDirectory $repo -PassThru -RedirectStandardOutput "$root/$name.stdout.txt" -RedirectStandardError "$root/$name.stderr.txt";$null=$p.Handle
+$node=(Get-Command node -CommandType Application -ErrorAction Stop).Source
+function Owned($name,$line,$seconds,$image=$shell){
+ $p=Start-Process $image -ArgumentList $line -WindowStyle Hidden -WorkingDirectory $repo -PassThru -RedirectStandardOutput "$root/$name.stdout.txt" -RedirectStandardError "$root/$name.stderr.txt";$null=$p.Handle
  @{pid=$p.Id;start=$p.StartTime.ToUniversalTime().ToString('o');command=$line;deadlineSeconds=$seconds}|ConvertTo-Json|Set-Content "$root/$name.process.json"
  if(!$p.WaitForExit($seconds*1000)){taskkill.exe /PID $p.Id /T /F;throw "Owned paired deadline $name"}
  $p.WaitForExit();$code=$p.ExitCode;$p.Dispose();$code|Set-Content "$root/$name.exit.txt";if($code){throw "$name failed $code"}
 }
 try{
  $baseline=(Resolve-Path $BaselineRoot).Path;$candidate=(Resolve-Path $CandidateRoot).Path
- $inputs=@($PSCommandPath,$Observer,$CompilerDriver,"$PSScriptRoot/verify-wow-mine-latency.ps1","$PSScriptRoot/../observation/wow_mine_latency_probe.c","$PSScriptRoot/../observation/wow_mine_gameplay_probe.c","$PSScriptRoot/verify-original-ems-probe.ps1","$repo/assets/winnt.zip")
+ $inputs=@($PSCommandPath,$Observer,$CompilerDriver,"$PSScriptRoot/verify-wow-mine-latency.ps1","$PSScriptRoot/../observation/wow_mine_latency_probe.c","$PSScriptRoot/../observation/wow_mine_gameplay_probe.c","$PSScriptRoot/verify-cpu-guest-programs.mjs","$repo/assets/winnt.zip")
  foreach($dir in @($baseline,$candidate)){foreach($name in @('ntvdm.exe','WOW32.DLL','ntvdm.exe.map','WOW32.DLL.map')){$inputs+=Join-Path $dir $name}}
  Get-FileHash $inputs|Export-Csv -NoTypeInformation "$root/inputs.csv"
  $sequence=@('baseline','composed','composed-repeat','baseline-repeat')
@@ -29,7 +30,7 @@ try{
   foreach($name in @('ntvdm.exe','WOW32.DLL')){Copy-Item (Join-Path $dir $name) "$package/system32/$name" -Force}
   $null=New-Item -ItemType Directory "$root/$case-inputs"
   Get-ChildItem "$package/system32" -File|Where-Object Name -in @('run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','ntvwm.exe','ntmon.exe','WOW32.DLL','VDMREDIR.DLL','nthook32.dll','nthook64.dll')|Get-FileHash|Export-Csv -NoTypeInformation "$root/$case-inputs/images.csv"
-  Owned ($case+'-ems') ('-NoProfile -File "'+$PSScriptRoot+'/verify-original-ems-probe.ps1" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -BuildRoot "'+$root+'/'+$case+'-ems"') 180
+  Owned ($case+'-ems') ('"'+$PSScriptRoot+'/verify-cpu-guest-programs.mjs" --workload Mapping --package-root "'+$package+'" --observer "'+$Observer+'" --build-root "'+$root+'/'+$case+'-ems"') 180 $node
   Owned $case ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -CompilerDriver "'+$CompilerDriver+'" -BuildRoot "'+$root+'/'+$case+'" -WorkerMap "'+$dir+'/ntvdm.exe.map" -WowMap "'+$dir+'/WOW32.DLL.map"') 300
   foreach($environment in @('normal','normal-sampled','private')){
    $rows=@(Import-Csv "$root/$case/$environment/latency.csv"|ForEach-Object {[long]$_.microseconds}|Sort-Object)
