@@ -1,0 +1,51 @@
+{
+  "removed": "test/integration/win31_setup_package_test.ps1",
+  "replacement": "test/integration/verify-win3x-setup.mjs",
+  "retiredAssertion": "The former literal COMMAND /c call predates the current Setup.PIF entry. Child status propagation and the actual generated Setup PIF are verified instead.",
+  "configurations": [
+    {
+      "version": "30",
+      "profiles": 9,
+      "preservedGuestInputs": 6
+    },
+    {
+      "version": "31",
+      "profiles": 7,
+      "preservedGuestInputs": 6
+    }
+  ],
+  "media": {
+    "version": "31",
+    "steps": [
+      {
+        "name": "apply",
+        "exit": 0
+      },
+      {
+        "name": "expand-mouse",
+        "exit": 0
+      },
+      {
+        "name": "reapply",
+        "exit": 0
+      },
+      {
+        "name": "unapply",
+        "exit": 0
+      },
+      {
+        "name": "repeat-unapply",
+        "exit": 2
+      }
+    ],
+    "preserved": {
+      "SETUP.EXE": "DD5A9288A0267D0476DA5B7697963708B27611B10134410496025D6E4F1FD7CB",
+      "DOSX.EX_": "A0CBBABE19211342966D88E3C3C34DF36DD443485F574EC0D3FACC1322C3D9FB",
+      "KRNL286.EX_": "809B933455A13A1877CDACF81DBAC48EE5CE83E0AF743FAF3229FE0AEEB8F35A",
+      "KRNL386.EX_": "035E81BCB16B02BFFB044F43E61CB2F7E3C1E2392EADC42FB32CEEB5BF7D510B",
+      "WIN386.EX_": "CFBEE553B065CDC2C5FCDD3EAF3A397646E5FA61FB656E14BBE9EEE354169E39",
+      "MOUSE.DR_": "9B83A0049F193231C09B1A2EB02D5C928F8C0C10367943581055D97A960C8400"
+    }
+  },
+  "scope": "Current Win31 media apply/unapply on copied original files and Win30/31 launcher profiles with the existing run16 shim. No guest execution."
+}

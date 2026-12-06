@@ -44,6 +44,14 @@ async function verifyMediaRoundtrip(original, version) {
     for (const driver of ['KRNLEXEC.SYS', 'SFTCON.SYS']) {
         assert.equal(hashFile(path.join(patch, driver)), hashFile(path.join(release, driver)), driver);
     }
+    if (!win30) {
+        const payload = { 'SETUP.CMD': path.join(tools, 'SETUP.CMD'), 'WIN.CMD': path.join(tools, 'WIN.CMD'),
+            'DRVCFG.CMD': path.join(repo, 'tools/common/drvcfg.cmd'),
+            ...Object.fromEntries([...components, 'HASH.EXE'].map(name => [name, path.join(release, name)])) };
+        for (const [name, input] of Object.entries(payload)) assert.equal(hashFile(path.join(patch, name)), hashFile(input), name);
+        assert.deepEqual(fs.readdirSync(patch).map(name => name.toUpperCase()).sort(), [...Object.keys(payload), 'KEEP.TXT'].sort(),
+            'Unexpected Win31 media PATCH payload');
+    }
     assert.equal(hashFile(path.join(root, mouse + '.BAK')), hashes[mouse], 'Original mouse backup differs');
     const expanded = path.join(root, 'mouse-check.bin');
     await run('expand-mouse', path.join(process.env.SystemRoot, 'System32/expand.exe'), [path.join(root, mouse), expanded]);
@@ -118,7 +126,9 @@ for (const version of Version ? [Version] : ['30', '31']) {
     for (const name of legacy) fs.writeFileSync(path.join(dest, name), 'obsolete generated launcher');
     shim(0);
     await run('setup-complete', setup, [], install + '\r\n');
-    for (const name of components) assert.equal(hashFile(path.join(dest, name)), hashFile(path.join(patch, name)));
+    for (const name of [...components, 'WIN.CMD', 'DRVCFG.CMD']) {
+        assert.equal(hashFile(path.join(dest, name)), hashFile(path.join(patch, name)), name);
+    }
     assertAbsent(dest, ['WIN.PIF', ...legacy]);
     const settings = [[0, 0, 1], [0, 1, 0], [1, 0, 0], [1, 0, 1], [1, 1, 0], [0, 0, 0], [0, 0, 1]];
     if (version === '30') settings.push([0, 2, 0], [1, 2, 0]);
@@ -163,6 +173,14 @@ for (const version of Version ? [Version] : ['30', '31']) {
     assert.equal(count(), launched);
     for (const [file, hash] of frozen) assert.equal(hashFile(file), hash, 'Fixture guest changed: ' + file);
     assertAbsent(dest, [...legacy, 'MULTITASK.CMD', 'MULTITASK.HASH', 'MULTITASK.INI.NEW', 'MULTITASK.INI.BAK', 'WINCFG']);
+    if (version === '31') {
+        const localPath = install.toLowerCase();
+        const mediaPath = path.dirname(patch).toLowerCase();
+        for (const name of fs.readdirSync(dest).filter(name => /\.(cmd|nt|pif)$/i.test(name))) {
+            const contents = fs.readFileSync(path.join(dest, name), 'latin1').toLowerCase().replaceAll(localPath, '<install>');
+            assert(!contents.includes(mediaPath) && !/\\work(?:\\|$)/im.test(contents), 'Installed file uses media or scratch: ' + name);
+        }
+    }
     versions.push({ version, profiles: settings.length, results, preservedGuestInputs: frozen.length });
     console.log('PASS Windows ' + version + ' Setup runner and launch profile checks');
 }
