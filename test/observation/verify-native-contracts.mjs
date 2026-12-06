@@ -8,6 +8,22 @@ import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
 
 const observation = 'test/observation/';
 const profiles = {
+    'wow-shell-callback': {
+        cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
+        frozenInputs: ['src/compat/wow_shell_callback.c', 'test/adapter-mvdm-host-out/wow/wow_shell_scope_fixture.c',
+            observation + 'wow_shell_callback_probe.c'],
+        generatedInputs: ['shell-callback-profile.txt'],
+        identityInputs: [path.join(process.env.SystemRoot || 'C:/Windows', 'SysWOW64/shell32.dll')],
+        cases: ['adapter', 'adapter-outer', 'native', 'native-outer'].map(name => ({
+            image: 'shell-callback-' + name, name, outputs: [name + '-native-fallback.txt'],
+            markers: [
+                /PASS modern WOWShellExecute/,
+                ...(name.startsWith('adapter') ? [/PASS actual adapter/] : []),
+                ...(name === 'adapter' ? [/PASS actual adapter exception propagation/] : []),
+                ...(name.endsWith('outer') ? [/PASS provider invoked again after outer unwind/] : [])
+            ]
+        }))
+    },
     'wow-bitmap': {
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
         cases: [

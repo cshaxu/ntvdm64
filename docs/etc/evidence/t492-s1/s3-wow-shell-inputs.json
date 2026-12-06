@@ -1,0 +1,84 @@
+{
+  "replacements": {
+    "test/observation/verify-test-input-preparation.ps1": "test/observation/verify-test-input-preparation.mjs",
+    "test/observation/verify-wow-shell-callback.ps1": "test/observation/verify-native-contracts.mjs --suite wow-shell-callback"
+  },
+  "remaining": 280,
+  "shell": [
+    {
+      "name": "adapter",
+      "exit": 0,
+      "exe": {
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\shell-callback-adapter.exe": "10141C2244C2BFA2F6131488EF92A5DB165DD7BBF99A38FD4CB6C32DE2F37735"
+      },
+      "assertions": [
+        "PASS outer API exception boundary and restored callback TLS",
+        "PASS provider invoked again after outer unwind",
+        "PASS actual adapter exception propagation and inner/outer TLS restoration",
+        "PASS actual adapter XP three-argument callback and directory and nested invocation",
+        "PASS modern WOWShellExecute synchronous callback and success/failure result"
+      ]
+    },
+    {
+      "name": "adapter-outer",
+      "exit": 0,
+      "exe": {
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\shell-callback-adapter-outer.exe": "E698F1AA4D35E259EB295B685E2B7097B3D132D234ED09972F48DEEFFFE25457"
+      },
+      "assertions": [
+        "PASS outer API exception boundary and restored callback TLS",
+        "PASS provider invoked again after outer unwind",
+        "PASS actual adapter XP three-argument callback and directory and nested invocation",
+        "PASS modern WOWShellExecute synchronous callback and success/failure result"
+      ]
+    },
+    {
+      "name": "native",
+      "exit": 0,
+      "exe": {
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\shell-callback-native.exe": "62B22E6547FCDD59E86A36B73D9574C4DE581D6919C5380FA5FB647286C57DB2"
+      },
+      "assertions": [
+        "PASS modern WOWShellExecute synchronous callback and success/failure result"
+      ]
+    },
+    {
+      "name": "native-outer",
+      "exit": 0,
+      "exe": {
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\shell-callback-native-outer.exe": "17A6B05302A8EAD36666B31164B3200361743BC1CCDCA2EF34D58ED7EE759018"
+      },
+      "assertions": [
+        "PASS outer API exception boundary and restored callback TLS",
+        "PASS provider invoked again after outer unwind",
+        "PASS modern WOWShellExecute synchronous callback and success/failure result"
+      ]
+    }
+  ],
+  "inputs": [
+    {
+      "name": "copy",
+      "exit": 0
+    },
+    {
+      "name": "duplicate",
+      "exit": 2
+    },
+    {
+      "name": "escape",
+      "exit": 2
+    },
+    {
+      "name": "missing",
+      "exit": 2
+    },
+    {
+      "name": "directory",
+      "exit": 2
+    },
+    {
+      "name": "outside",
+      "exit": 2
+    }
+  ]
+}
