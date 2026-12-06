@@ -1,0 +1,114 @@
+{
+  "removed": [
+    "test/integration/multitask/verify-win31-empty-profile.ps1",
+    "test/integration/multitask/verify-win31-progman-dde.ps1"
+  ],
+  "replacement": "test/integration/multitask/verify-win31-profile-witness.mjs",
+  "cases": [
+    {
+      "witness": "profile",
+      "mode": "386-dosonly0",
+      "normalExit": true,
+      "observedDosOnly": 0,
+      "flags": 2085,
+      "hwnd": 4456,
+      "packageId": "AED9B65E146C374B90C72FB8B5C7D230",
+      "ntvdmSha256": "BF8461AEADC85A15B6D1404982D8579226144676254B015865E20653A7EA40D0",
+      "guestWitnessSha256": "03A5C601C694A036AF3338B3A71AE033B8D9946FCFD83E2839F05EC225F089CE",
+      "checks": {
+        "words": [
+          1,
+          0,
+          1,
+          0,
+          5,
+          0,
+          4,
+          0,
+          4
+        ],
+        "direct": "PASS"
+      }
+    },
+    {
+      "witness": "profile",
+      "mode": "386-dosonly1",
+      "normalExit": true,
+      "observedDosOnly": 1,
+      "flags": 2085,
+      "hwnd": 4456,
+      "packageId": "01946D74EDE18743A36D9FFC4DB17333",
+      "ntvdmSha256": "2FCAA90E4699B2A79467E09C7B1E0AF4EA8A3B0DEA1AEBA9B679153BFB827D42",
+      "guestWitnessSha256": "520E565729256B0D8FA5DA759D1C19AC2B4416DC8E1400AD5B54D5878BC87A4E",
+      "checks": {
+        "words": [
+          1,
+          0,
+          1,
+          0,
+          5,
+          0,
+          4,
+          0,
+          4
+        ],
+        "direct": "PASS"
+      }
+    },
+    {
+      "witness": "dde",
+      "mode": "386-dosonly0",
+      "normalExit": true,
+      "observedDosOnly": 0,
+      "flags": 2085,
+      "hwnd": 4456,
+      "packageId": "CB69E06283B3DF43B6B90CC5A4281627",
+      "ntvdmSha256": "B802E6C7B39F55C65E173F5465FFC3E098625FEBA5A55BC1433CC49D76F82F2D",
+      "guestWitnessSha256": "DDA86E56C639AE9FF1B466E60E91A51D8C5F2A72109BD90F49F0DCF79EDD0D1D",
+      "checks": {
+        "conversations": 6,
+        "transactions": 7,
+        "groups": [
+          "DDEMAIN.GRP",
+          "DDEACC.GRP",
+          "DDEGAME.GRP",
+          "DDESTART.GRP"
+        ],
+        "linked": [
+          "DDEMAIN.GRP",
+          "DDEACC.GRP",
+          "DDEGAME.GRP",
+          "DDESTART.GRP"
+        ]
+      }
+    },
+    {
+      "witness": "dde",
+      "mode": "std-dosonly1",
+      "normalExit": true,
+      "observedDosOnly": 1,
+      "flags": 21,
+      "hwnd": 4456,
+      "packageId": "C70D45089CF28F4BA36CEA7B0F30DF14",
+      "ntvdmSha256": "76E4B9EDD706A60909D590E6627CEDE267382D1CDAC88345D239793046AC2896",
+      "guestWitnessSha256": "3B0EDC94D61E1AF2FFC67035B709F8A2BDE28C83159052A976AEBF4498FC764D",
+      "checks": {
+        "conversations": 6,
+        "transactions": 7,
+        "groups": [
+          "DDEMAIN.GRP",
+          "DDEACC.GRP",
+          "DDEGAME.GRP",
+          "DDESTART.GRP"
+        ],
+        "linked": [
+          "DDEMAIN.GRP",
+          "DDEACC.GRP",
+          "DDEGAME.GRP",
+          "DDESTART.GRP"
+        ]
+      }
+    }
+  ],
+  "notes": "Read-only Win31 source, manifest-verified release inputs and fresh short installations. Historical expect-unwritten baseline control retained; not rerun. Targeted guest checks only."
+}
