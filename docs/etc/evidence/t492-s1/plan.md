@@ -34,7 +34,7 @@ complete dynamic-call resolution. S2 must recheck deletion candidates and S3/S4
 must replace actual callers, generated commands and CI before retiring an entry.
 
 Static disposition totals (895 tracked scripts): PS 446 = 9 S2 + 437 S3;
-PY 86 = 6 S2 + 80 S4; other 363 = 3 S2 + 34 S3 support + 326 retain.
+PY 86 = 7 S2 + 79 S4; other 363 = 3 S2 + 34 S3 support + 326 retain.
 These are proposed dispositions, not changes already delivered. The 74 protected
 original build scripts are included in the retained total.
 
@@ -154,13 +154,13 @@ The 571 recorded direct-call leads are also indexed from the caller side on 267 
 
 ## S2 execution groups
 
-- S0002, S0129, S0133, S0134, S0670, S0671: six frozen historical Python audit/build-migration tools. S0133 imports S0129, so handle them together; preserve historical receipts.
+- S0002, S0129, S0133, S0134, S0664, S0670, S0671: seven historical Python audit/build-migration tools. S0133 imports S0129, so handle them together; preserve historical receipts.
 - S0465–S0470 and S0844: seven legacy PowerShell extraction/profile or historical-input checks; retain the current XP-oriented fixtures and historical factual records.
 - S0148 and S0842: the obsolete OpenNT BOP regression and its exporter; delete as a pair after checking current call sites.
 - S0003: duplicate addon build wrapper; keep the distinct production FATADD build entry. S0187: test-only management wrapper; update its README and use the existing canonical build target.
 - S0678: obsolete JavaScript source checker; first carry any unique stride/profile assertion into an existing current fixture, then retire it.
 
-These are 18 candidates, not completed deletions. Review current callers immediately before each S2 group; update tests/docs and validate affected behavior. S3 and S4 handle the remaining required PS and PY respectively, with common setup consolidated once.
+These are 19 candidates, not completed deletions. Review current callers immediately before each S2 group; update tests/docs and validate affected behavior. S3 and S4 handle the remaining required PS and PY respectively, with common setup consolidated once.
 
 ## S3/S4 dependency-first order
 
@@ -178,3 +178,5 @@ The direct-call index is incomplete, so these counts are lower-bound static call
 | S4 | Remaining Python rows | per-file ledger | Delete S2 history first; reuse existing CMD/CMake and shared JS where appropriate. Preserve each required input, output and negative assertion. |
 
 These are execution priorities, not proof the listed scripts were run. Counts are derived from the per-file direct-reference index and can increase when dynamic/manual calls are resolved.
+
+S0664 is the old T476 COFF comparison utility, referenced only by historical evidence and not by current workflows; it is a candidate for removal without disturbing current object checks. S0498, a Win1.01 guarded installation preparer, has no discovered automatic caller but is not equivalent to the payload-only check, so it is kept provisionally pending consolidation of its actual setup coverage.

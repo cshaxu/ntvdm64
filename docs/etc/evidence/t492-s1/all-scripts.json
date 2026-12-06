@@ -27035,7 +27035,8 @@
       "kind": "PowerShell script; callable manually or by a runner",
       "declaredLine": 1,
       "actualInvocation": "Only recorded references are established as static leads; unobserved/manual usage remains unknown."
-    }
+    },
+    "auditCaveat": "This guarded Win1.01 real-install preparer has no current automatic caller, but the simple release payload checker does not prove equivalent real installation coverage. Preserve provisionally and consolidate with the current isolated setup test rather than classify it obsolete solely by zero references."
   },
   {
     "id": "S0499",
@@ -34221,12 +34222,12 @@
     "references": [],
     "status": "audited",
     "purpose": "COFF标记对象比较",
-    "callers": "参数化手动入口；静态引用未发现自动调用。",
-    "necessity": "保留独立验收或审计能力；合并重复准备和解析。",
-    "disposition": "consolidate-convert",
-    "stage": "S4",
-    "replacement": "复用CMD/CMake及现有原生工具，复杂数据和编排采用共享JS。",
-    "validation": "链接相关section和重定位；保留输入身份和失败结果。",
+    "callers": "No current test, tool, CI, active proposal or rule references this script. A historical T476 report records its previous manual use.",
+    "necessity": "The standalone COFF comparison utility was used for the closed T476 marker experiment; no current workflow or active task uses that historic comparison.",
+    "disposition": "delete",
+    "stage": "S2",
+    "replacement": "Remove the unused T476-era utility in S2; retain its past evidence and do not delete live COFF/link checks.",
+    "validation": "Recheck active callers and preserve historical records; confirm current binary and object-contract checks remain.",
     "qualifiedReferences": [],
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
