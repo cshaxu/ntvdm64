@@ -171,6 +171,8 @@ and SHA256), `verify-ntvdm-export-live` (explicit VDD test DLL), `verify-win16-d
 
 For DIRECT task trace checks, use `node test/integration/verify-direct-task-trace.mjs --package-root PACKAGE --observer OBSERVER --monitor-rpc MONITOR --log-root build/direct-trace --case All`. For the native CMD chain, use `node test/integration/verify-native-hook-chain.mjs --runtime-root PACKAGE --observer OBSERVER --window-observer WINDOW_OBSERVER --native-machine I386 --log-root build/hook-chain`. Repeat with `AMD64` to exercise the native 64-bit route.
 
+Use `test/integration/verify-dos-observation.mjs` for DOS EXEC, PSP reuse, TSR and root completion checks. Build the authored inputs with `tools/build-fixtures.cmd x64 dos-observation-probes` and supply the resulting observation fixture directory as `--probe-root`. The optional `--monitor-ui` captures the live NTMON main view and task modal in both BMP and PNG.
+
 For guest XMS checks, use `node test/integration/verify-xms-block-guest.mjs --package-root PACKAGE --observer OBSERVER --output-root build/xms-guest --case All`. The observer pins the worker before releasing each invalid-transport probe.
 
 For DOS window mouse checks, use `node test/integration/verify-window-mouse.mjs --package-root PACKAGE --observer OBSERVER --output-root build/window-mouse`. Use `--only` with a comma-separated case list for a subset.

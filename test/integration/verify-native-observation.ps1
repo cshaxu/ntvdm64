@@ -111,7 +111,8 @@ try {
      !@($wowRows|Where-Object {$_.category -eq 3 -and $_.kind -eq 1}).Count){throw 'Win16 worker/task block absent'}
  }
  if($MonitorUi) {
-  & "$PSScriptRoot/../observation/capture-ntmon-live-view.ps1" -Probe $MonitorUi -Observer $Observer -WorkerId $worker.pid -OutputRoot $log
+  & node "$PSScriptRoot/../observation/capture-ntmon-live-view.mjs" -Probe $MonitorUi -Observer $Observer -WorkerId $worker.pid -OutputRoot $log
+  if($LASTEXITCODE){throw 'Live NTMON rendering failed'}
  }
  if($Case -in @('ReportDenied','ReportSlow')) {
   $direct=@($created.nodes|Where-Object {$_.relation -eq 1 -and $_.pid -eq $rootPid})

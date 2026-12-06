@@ -1,0 +1,62 @@
+{
+  "entrypoints": [
+    "test/integration/verify-dos-observation.mjs",
+    "test/observation/capture-ntmon-live-view.mjs"
+  ],
+  "results": [
+    {
+      "case": "final",
+      "launcherExit": 37,
+      "journalRecords": 3
+    },
+    {
+      "case": "reuse",
+      "launcherExit": 37,
+      "journalRecords": 5
+    },
+    {
+      "case": "exclusions",
+      "launcherExit": 37,
+      "journalRecords": 6
+    },
+    {
+      "case": "final-tsr",
+      "launcherExit": null,
+      "journalRecords": 3
+    },
+    {
+      "case": "command0",
+      "launcherExit": 0,
+      "journalRecords": 3
+    },
+    {
+      "case": "command1",
+      "launcherExit": 0,
+      "journalRecords": 3
+    },
+    {
+      "case": "native0",
+      "launcherExit": 37,
+      "journalRecords": 3
+    }
+  ],
+  "pixelParity": [
+    {
+      "view": "main",
+      "width": 800,
+      "height": 500,
+      "pixelsCompared": 400000,
+      "bitmapSha256": "52874484f980eeb0277cc8c722e03f67cfed6287eaa492b73e2b56bcef4ac595",
+      "pngSha256": "39f2bb620a1abed6fa6d926186f9ed8dbb36e583683680507156a2055f3bed48"
+    },
+    {
+      "view": "modal",
+      "width": 800,
+      "height": 500,
+      "pixelsCompared": 400000,
+      "bitmapSha256": "91158d61190721e105f70f17ad306ded84d6afa664463286f5b76f710e149a56",
+      "pngSha256": "6dda00502039871ede800d0e60da6178ba2105f7bbaf9dc2030b96c87f164ec9"
+    }
+  ],
+  "scope": "Seven real DOS controls. The normal and TSR controls were repeated after final journal capture and cleanup changes. The native observation caller was updated and was not run independently."
+}
