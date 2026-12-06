@@ -1,0 +1,28 @@
+{
+  "verifierSha256": "479125CE6790BC14B1C351A323B89F9CA9683224B60E40F0B9A7F9507A7678BC",
+  "observerSha256": "0FC6187117573C9F400422431BDEDDE664F2EAC5333B23F257ABB200EF0ABE9A",
+  "results": [
+    {
+      "architecture": "x64",
+      "processResult": {
+        "pid": 28244,
+        "exit": 0,
+        "started": "2026-12-06T19:26:54.413Z",
+        "finished": "2026-12-06T19:26:56.574Z"
+      },
+      "checks": 230987,
+      "producerSha256": "D6390B0DCF7D0DA2A7C67DA8A3FD135BA038C83F578BDAAD5B99E95DC1D4CDB0"
+    },
+    {
+      "architecture": "x86",
+      "processResult": {
+        "pid": 14228,
+        "exit": 0,
+        "started": "2026-12-06T19:27:22.109Z",
+        "finished": "2026-12-06T19:27:23.871Z"
+      },
+      "checks": 230987,
+      "producerSha256": "297E57AFFEA6A1455897243C88242C4FC0894257C42DE4EFC9A7BE5457949D5D"
+    }
+  ]
+}
