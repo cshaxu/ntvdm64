@@ -45,3 +45,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     assert(!process.stdout.isTTY, 'Environment data must be captured by the calling test');
     process.stdout.write(JSON.stringify(await readLogonEnvironment(image, record)));
 }
+
+export async function logonEnvironmentVariables(image, receipt) {
+    const pairs = (await readLogonEnvironment(image, receipt)).map(entry => {
+        const equals = entry.indexOf('=', 1);
+        assert(equals > 0, 'Malformed environment entry');
+        return [entry.slice(0, equals), entry.slice(equals + 1)];
+    });
+    return Object.fromEntries(pairs);
+}

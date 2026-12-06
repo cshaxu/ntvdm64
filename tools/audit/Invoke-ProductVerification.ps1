@@ -37,7 +37,7 @@ $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 $sourceRuntime=(Resolve-Path $RuntimeRoot).Path
 $cache=(Resolve-Path $BuildCache).Path
 $observerPath=(Resolve-Path $Observer).Path
-if($Suite -ne 'Product' -or !$OnlyGates -or $OnlyGates -contains 'Console-17' -or $OnlyGates -contains 'Window-17'){
+if($Suite -ne 'Product' -or !$OnlyGates -or $OnlyGates -contains 'Console-17' -or $OnlyGates -contains 'Window-17' -or $OnlyGates -contains 'dos4gw-nesticle'){
     $Node=(Get-Command $Node -CommandType Application -ErrorAction Stop).Source
 }
 $Python=Get-Command $Python -CommandType Application -ErrorAction Stop |
@@ -505,10 +505,20 @@ try {
             }
             Invoke-Gate 'session-isolation' {& "$repo/test/integration/verify-ntvwm-management.ps1" -Observer $observerPath -MonitorRpc (Join-Path $runtimeBinary 'monitor-rpc-test.exe') -PackageRoot $runtime -ProcessPackageRoot $runtime -LogPrefix isolation -LogRoot $log -TwoSessions}
             Invoke-Gate 'retirement-wiring' {& "$repo/test/integration/verify-broker-retirement.ps1" -Observer $observerPath -PackageRoot $runtime -ProcessPackageRoot $runtime -LogPrefix retirement -LogRoot $log -FullDeadlines:$FullDeadlines}
-            Invoke-Gate 'keyb-tsr-exit' {& "$repo/test/integration/verify-dos-tsr-exit.ps1" -Observer $observerPath -PackageRoot $sourceRuntime -EnvironmentProbe "$repo/build/.ninja/fixtures-x64/logon-environment.exe" -LogRoot "$log/keyb-tsr" -Node $Node}
+            Invoke-Gate 'keyb-tsr-exit' {
+                & $Node "$repo/test/integration/verify-original-dos-programs.mjs" --case tsr --program KB16 `
+                    --observer $observerPath --package-root $sourceRuntime `
+                    --environment-probe "$repo/build/.ninja/fixtures-x64/logon-environment.exe" --log-root "$log/keyb-tsr"
+                if($LASTEXITCODE){throw 'KB16 TSR exit verification failed'}
+            }
         }
         Invoke-Gate 'nested-window-handoff' {& "$repo/test/integration/verify-broker-io-handoff.ps1" -RuntimeRoot $sourceRuntime -Observer $observerPath -ReportPrefix "$log/handoff" -Case nested-window -WindowOwnedConsole:$WindowOwnedConsole -GuestPath ((Join-Path $env:WINDIR 'System32')+';'+$env:WINDIR)}
-        Invoke-Gate 'dos4gw-nesticle' {& "$repo/test/integration/verify-dos4gw-nesticle.ps1" -RuntimeRoot $sourceRuntime -Observer $observerPath -FixtureRoot $Dos4gwFixtureRoot -PifPath $Dos4gwPif -Python $Python -ReportRoot "$log/dos4gw-nesticle"}
+        Invoke-Gate 'dos4gw-nesticle' {
+            & $Node "$repo/test/integration/verify-dos4gw-nesticle.mjs" --runtime-root $sourceRuntime `
+                --observer $observerPath --fixture-root $Dos4gwFixtureRoot --pif-path $Dos4gwPif `
+                --python $Python --report-root "$log/dos4gw-nesticle"
+            if($LASTEXITCODE){throw 'DOS4GW NESticle verification failed'}
+        }
     }
     foreach($row in $manifest){if((Get-IsolatedFileSha256 (Join-Path $runtimeBinary $row.Name)) -ne $row.Sha256){throw 'Runtime identity changed during verification'}}
     if($OnlyGates -and @($OnlyGates|Where-Object {$_ -notin $timings.Gate}).Count){throw 'Requested gates were not executed in the selected suite'}

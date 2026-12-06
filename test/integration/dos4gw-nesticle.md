@@ -1,6 +1,6 @@
 # DOS4GW / NESticle startup regression
 
-`verify-dos4gw-nesticle.ps1` is mandatory in the Product/Full product gate.
+`verify-dos4gw-nesticle.mjs` is mandatory in the Product/Full product gate.
 The default external fixture root is `O:\WINNT`; override
 `-Dos4gwFixtureRoot` and `-Dos4gwPif` when invoking
 `tools/audit/Invoke-ProductVerification.ps1`. Missing or mismatched fixtures
@@ -18,14 +18,14 @@ stage, records their hashes, and verifies the originals remain unchanged.
 The PIF's short PATH is required for DOS4GW 1.97's independent PATH limitation.
 The observer defaults to a bounded minimal environment because the agent's
 large inherited environment can also fail original COMMAND startup before
-DOS4GW. `-MinimalEnvironment:$false` is a diagnostic control, not the standard
+DOS4GW. `--minimal-environment 0` is a diagnostic control, not the standard
 regression configuration.
 
-Use the freshly built **x64** `wow_message_observer` target for the native
+Use the freshly built **x64** `console-startup-observer.exe` fixture for the native
 NTCON frontend. The runner owns a private desktop and a 45-second outer
 deadline. No Computer Use, user desktop input, ROM, or original guest mutation
-is involved. It preserves the package identity and records the actual eleven
-image manifest. For publication verification, copy the published images and
+is involved. It preserves the package identity and records the actual package
+manifest. For publication verification, copy the published images and
 manifest, hash-verified, into a build-owned package before invoking the runner.
 
 The observer captures the frontend's stable graphics frame, delivers two

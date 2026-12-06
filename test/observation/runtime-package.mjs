@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { cmdLine, hashFile, repo, runOwned } from './fixture-process.mjs';
 
 const components = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe',
@@ -127,4 +128,29 @@ export function removePhysicalRuntimeStage(stage, observer) {
             'Runtime stage contains a linked or version-control entry');
     }
     fs.rmSync(root, { recursive: true });
+}
+
+export async function withPhysicalRuntimeStage(packageRoot, observer, run) {
+    const stage = stagePhysicalRuntime(packageRoot);
+    const binary = packageBinaryRoot(stage.root);
+    function liveUsers() {
+        const observed = spawnSync(observer, ['--package-users', stage.root], {
+            encoding: 'utf8', windowsHide: true, timeout: 10000
+        });
+        if (observed.error) throw observed.error;
+        assert.equal(observed.status, 0, 'Package user observation failed');
+        return observed.stdout.trim();
+    }
+    try {
+        assertNoConflictingPackageBroker(observer, path.join(binary, 'ntsrv.exe'));
+        assert.equal(liveUsers(), '', 'Existing package user; no test ownership');
+        return await run(stage.root, binary);
+    } finally {
+        const deadline = Date.now() + 5000;
+        while (liveUsers()) {
+            if (Date.now() >= deadline) throw new Error('Owned stage job did not retire; stage preserved at ' + stage.root);
+            await delay(100);
+        }
+        removePhysicalRuntimeStage(stage, observer);
+    }
 }
