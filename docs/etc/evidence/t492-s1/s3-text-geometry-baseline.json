@@ -1,0 +1,12 @@
+{
+  "entry": "test/integration/verify-text-geometry-handoff.ps1",
+  "status": "Migration deferred. The guest GRID and MEM children exited 0, and the 22-row viewport check passed. The native fixture then failed its existing buffer-height >= 1000 assertion. The other four row profiles were not reached.",
+  "receipt": [
+    "BEFORE cycle=0 view=0,200,79,221 buffer=80x1000",
+    "CHILD arguments=\"O:\\tmp\\n44B\\tests\\GRID.COM\" 22 result=0",
+    "CHILD arguments=command.com /c mem.exe result=0",
+    "FAIL line=61 error=0"
+  ],
+  "initialViewport": "80x25",
+  "initialBufferColumns": 200
+}
