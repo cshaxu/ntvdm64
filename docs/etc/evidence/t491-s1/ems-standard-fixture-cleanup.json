@@ -1,0 +1,170 @@
+{
+  "standard_command": "tools/build-fixtures.cmd x86 thread-lifecycle",
+  "build_exit": 0,
+  "run_command": "build/.ninja/fixtures-x86/physical-mapping-ems-lifecycle.exe",
+  "run_exit": 0,
+  "run_output": "INTEGRATED_ADAPTER cycles=32 zero_bytes=524288 normal_commit_decommit=1 retained_alias=1 redirect=1 handle_balance=1 elapsed_ms=5.495200 PASS",
+  "executable_sha256": "c6914c3928da8f69ad26416920ae9595482b64e019ab274969f7c17aea005cff",
+  "timing_limit": "Fixture execution duration only; no speed comparison.",
+  "build_log_sha256": "21e18a8ed70389d2091b7a6e14a0498bd0db9aa95947845fb95d8d476301f06c",
+  "new_source_changes": 0,
+  "cleanup": {
+    "current_scalar": {
+      "scope": "Current scalar diagnostics only; formal packages retained",
+      "archiveVerified": "ae3da07bbf52a44029d45d9d150d50bacde5c46e9352a7f10131d239f099dd70",
+      "activeProcesses": 0,
+      "files": [
+        {
+          "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-current\\benchmark-baseline.exe",
+          "bytes": 118784,
+          "sha256": "6F7496CD2E20C268E413E34180884863419DAD8D3DE1A5E9EA45CB9A2F1C7DD9"
+        },
+        {
+          "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-current\\benchmark-candidate.exe",
+          "bytes": 119296,
+          "sha256": "609837567EA6EFE83E789B9D2E1E3B8301F872E179D1D17326611DF7AA62C968"
+        },
+        {
+          "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-current\\benchmark.obj",
+          "bytes": 12646,
+          "sha256": "4B8DAF65582E559C66890D34F5C2EF6F292234A908A9C7EC6D8E942D5044BC37"
+        },
+        {
+          "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-current\\contract.exe",
+          "bytes": 123904,
+          "sha256": "C4F0CFFB9C193417BC9CB599570C070A96DA006D9AFB678905356AB82A5970F5"
+        },
+        {
+          "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-current\\contract.obj",
+          "bytes": 20841,
+          "sha256": "1D736A3B673A6A38FDE4911FAC38123A6FE84E0152F75ED29FE376644A7B5546"
+        },
+        {
+          "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-current\\host_context.obj",
+          "bytes": 9835,
+          "sha256": "F7A501AF8A7E5AEFFFA77E50D791557007B39794D11A47D5E734A1D85945A1D4"
+        },
+        {
+          "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-current\\physical_mapping.obj",
+          "bytes": 12250,
+          "sha256": "96B0CA89A084393FF23AFB71A28FF61E604EF0DE23839698C249C31A963A88DE"
+        }
+      ],
+      "bytes": 417556.0
+    },
+    "retired_scalar_package": {
+      "removed": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-scalar-compact\\package",
+      "bytes": 8893646.0,
+      "componentsVerified": 13,
+      "activeProcesses": 0,
+      "archive": "docs/etc/evidence/t491-s1/scalar-compact-evidence.zip",
+      "archiveGitBlob": "446b13686ab4be747f3928bf12e521127a4b1c04",
+      "manifest": [
+        {
+          "Name": "NTVDMD.DLL",
+          "RelativePath": "system32\\NTVDMD.DLL",
+          "Sha256": "2C2D4978801938A3F835572140EB441E91749C3D90681730185EEC33FE52DE74",
+          "Machine": 332,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "2C2D4978801938A3F835572140EB441E91749C3D90681730185EEC33FE52DE74"
+        },
+        {
+          "Name": "VJOY.DLL",
+          "RelativePath": "system32\\VJOY.DLL",
+          "Sha256": "1D518F14B898AF57A0BFA6036436D3C0DF7329424B9D755B5869EB8613BD9D1F",
+          "Machine": 332,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "1D518F14B898AF57A0BFA6036436D3C0DF7329424B9D755B5869EB8613BD9D1F"
+        },
+        {
+          "Name": "VCDEX.DLL",
+          "RelativePath": "system32\\VCDEX.DLL",
+          "Sha256": "DE76B38FFA4540495D2606F1C71E876C712854CA7D42EF59EF6EEEDE77EEA505",
+          "Machine": 332,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "DE76B38FFA4540495D2606F1C71E876C712854CA7D42EF59EF6EEEDE77EEA505"
+        },
+        {
+          "Name": "run16.exe",
+          "RelativePath": "system32\\run16.exe",
+          "Sha256": "B8D63B316FBEA379D46E738C9E565E25D8ABDEF04EFCBB741F0895B461DE9D9B",
+          "Machine": 34404,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "B8D63B316FBEA379D46E738C9E565E25D8ABDEF04EFCBB741F0895B461DE9D9B"
+        },
+        {
+          "Name": "ntsrv.exe",
+          "RelativePath": "system32\\ntsrv.exe",
+          "Sha256": "0386569319843F83421606A907BE143CC3E48FD18C62B12C2BBC6A28D4A7CEBB",
+          "Machine": 34404,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "0386569319843F83421606A907BE143CC3E48FD18C62B12C2BBC6A28D4A7CEBB"
+        },
+        {
+          "Name": "ntcon.exe",
+          "RelativePath": "system32\\ntcon.exe",
+          "Sha256": "5850B8CBD74A474DE1731654383283846CB540602621C4F78D44DD8E9009055E",
+          "Machine": 34404,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "5850B8CBD74A474DE1731654383283846CB540602621C4F78D44DD8E9009055E"
+        },
+        {
+          "Name": "ntvdm.exe",
+          "RelativePath": "system32\\ntvdm.exe",
+          "Sha256": "03FB760B718B3404A3C18EF4B6E092F2DB7D74EBEC05C2392805BEDFE4AFF75F",
+          "Machine": 332,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "9E58CBDCA8EC73078F939F7220D81460DDDB91F6FEA956F912727BFE11B215FE"
+        },
+        {
+          "Name": "ntvwm.exe",
+          "RelativePath": "system32\\ntvwm.exe",
+          "Sha256": "30D87C4FFFE4E4057331F02F9F4BC84EBFAB27E54436CC8FB28883BAB832E708",
+          "Machine": 34404,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "30D87C4FFFE4E4057331F02F9F4BC84EBFAB27E54436CC8FB28883BAB832E708"
+        },
+        {
+          "Name": "ntmon.exe",
+          "RelativePath": "system32\\ntmon.exe",
+          "Sha256": "6F65240EAE66F534B2F8AC94697A5CFCD5C0EAF8ADE3206ACD04D374EB5CD0ED",
+          "Machine": 34404,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "6F65240EAE66F534B2F8AC94697A5CFCD5C0EAF8ADE3206ACD04D374EB5CD0ED"
+        },
+        {
+          "Name": "WOW32.DLL",
+          "RelativePath": "system32\\WOW32.DLL",
+          "Sha256": "6304A43C3218DF5D609652C3A8E19EA0513D04DE074D13982F20DCECD80757EB",
+          "Machine": 332,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "6304A43C3218DF5D609652C3A8E19EA0513D04DE074D13982F20DCECD80757EB"
+        },
+        {
+          "Name": "VDMREDIR.DLL",
+          "RelativePath": "system32\\VDMREDIR.DLL",
+          "Sha256": "27805AFD68BA6C0054AEBDEB23430FF659B88D99F337015CEECD2AEAF038C1BF",
+          "Machine": 332,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "27805AFD68BA6C0054AEBDEB23430FF659B88D99F337015CEECD2AEAF038C1BF"
+        },
+        {
+          "Name": "nthook32.dll",
+          "RelativePath": "system32\\nthook32.dll",
+          "Sha256": "AFBBAE7B01F49E2936A4516C27F2525A55DF820836222A00B8FCCD199B79A760",
+          "Machine": 332,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "AFBBAE7B01F49E2936A4516C27F2525A55DF820836222A00B8FCCD199B79A760"
+        },
+        {
+          "Name": "nthook64.dll",
+          "RelativePath": "system32\\nthook64.dll",
+          "Sha256": "F7483640D7F661483E5A6181EC7C61A78E8C30224070F842B7B40D4E494077A4",
+          "Machine": 34404,
+          "PackageId": "167A318B-AE77-4533-91DC-7172DC98613A",
+          "InputSha256": "F7483640D7F661483E5A6181EC7C61A78E8C30224070F842B7B40D4E494077A4"
+        }
+      ]
+    }
+  }
+}

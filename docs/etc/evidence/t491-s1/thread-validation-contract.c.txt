@@ -1,0 +1,42 @@
+#include "thread_source.h"
+#include <stdio.h>
+static unsigned owner_queries,checks,started;
+compat_host_context *__cdecl compat_host_context_current(void) { ++owner_queries;return NULL; }
+int compat_host_thread_bind(compat_host_context *context,uint32_t kind,const char *source) {
+    (void)context;(void)kind;(void)source;return 1;
+}
+int compat_host_thread_finish(compat_host_context *context) { (void)context;return 1; }
+static DWORD __cdecl cdecl_body(void *p) { (void)p;return 17; }
+static DWORD WINAPI winapi_body(void *p) { (void)p;return 19; }
+static void __cdecl void_body(void) {}
+static void __cdecl parameter_body(void *p) { (void)p; }
+#define CHECK(x) do { ++checks;if(!(x)){fprintf(stderr,"line%u %s\n",__LINE__,#x);return 1;} } while(0)
+int main(void) {
+    unsigned ready,mask,with_parameter;
+    for(ready=0;ready<2;++ready) {
+        if(ready)CHECK(opennt_thread_initialize());
+        for(mask=0;mask<16;++mask)for(with_parameter=0;with_parameter<2;++with_parameter) {
+            win32_thread_entry entry={0};HANDLE thread;DWORD code;
+            int valid=mask && !(mask&(mask-1)) && !(mask==4 && with_parameter);
+            if(mask&1)entry.cdecl_entry=cdecl_body;
+            if(mask&2)entry.winapi_entry=winapi_body;
+            if(mask&4)entry.void_entry=void_body;
+            if(mask&8)entry.void_parameter_entry=parameter_body;
+            SetLastError(0);
+            thread=create_bound(NULL,0,entry,with_parameter?(void*)1:NULL,0,NULL,"contract");
+            if(!valid || !ready) {
+                CHECK(!thread);
+                CHECK(GetLastError()==(DWORD)(valid?ERROR_INVALID_STATE:ERROR_INVALID_PARAMETER));
+            } else {
+                CHECK(thread!=NULL);++started;
+                CHECK(WaitForSingleObject(thread,5000)==WAIT_OBJECT_0);
+                CHECK(GetExitCodeThread(thread,&code));
+                CHECK(code==(mask==1?17u:mask==2?19u:0u));
+                CHECK(CloseHandle(thread));
+            }
+        }
+    }
+    CHECK(started==7);
+    printf("THREAD_VALIDATION_PASS combinations=64 checks=%u real_threads=%u owner_queries=%u\n",checks,started,owner_queries);
+    return 0;
+}

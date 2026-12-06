@@ -1,0 +1,69 @@
+{
+  "production_applied": true,
+  "delivery": "implementation checkpoint; overall T491 remains active",
+  "tested_package_image_sha256": "8ef433ef3b624ccceb7fe8d4b6884fd0f0499ad80e55918a7af82485c9592cc2",
+  "later_relinked_image_sha256": "37a2475b605b322f45770c2ccf55d09555899839a8eb1afb3711b9164cf3a3fb",
+  "same_executable_text_sha256": "38a41f78abac4e4d6a63b50577c935b6aaab5b4c924d4a237039257e6fcbb317",
+  "production_diff": [
+    {
+      "path": "src/compat/include/mvdm_cpu_access.h",
+      "added": 2,
+      "deleted": 0
+    },
+    {
+      "path": "src/compat/include/physical_mapping_host.h",
+      "added": 7,
+      "deleted": 2
+    },
+    {
+      "path": "src/compat/mvdm_cpu_access.c",
+      "added": 1,
+      "deleted": 1
+    },
+    {
+      "path": "src/compat/physical_mapping.c",
+      "added": 138,
+      "deleted": 220
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "added": 17,
+      "deleted": 72
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "added": 6,
+      "deleted": 16
+    },
+    {
+      "path": "src/ntvdm-exe/softpc/mvdm_dpmi_binding.c",
+      "added": 3,
+      "deleted": 1
+    }
+  ],
+  "production_added": 174,
+  "production_deleted": 312,
+  "mirror_original_changed_lines_before": 291,
+  "mirror_original_changed_lines_after": 270,
+  "mirror_changed_blocks_before": 53,
+  "mirror_changed_blocks_after": 61,
+  "native_fixture_exit": 0,
+  "model_queries": 131000,
+  "model_updates": 1000,
+  "owners": 2,
+  "win31_exit": 0,
+  "win95_exit": 0,
+  "wow_fixture_exit": 0,
+  "win95_classification": {
+    "passed": true,
+    "matrixExit": 0,
+    "knownExitOne": true,
+    "noMapping": false,
+    "guestFile": true,
+    "normalExit": false
+  },
+  "remaining_task_gates": [
+    "Full and performance endpoints for overall T491 remain open"
+  ],
+  "performance": "Existing paired local query/switch data; no new guest speedup inferred. Additional immutable error provider slot is 4 bytes on x86 and has no per-query cost."
+}

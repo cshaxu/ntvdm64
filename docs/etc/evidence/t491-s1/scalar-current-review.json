@@ -1,0 +1,642 @@
+{
+  "question": "Does historical W1/W2 retain its benefit after native EMS and direct resolver restoration?",
+  "source_head": "f319c33a378d91ec93ccf2c10cebc242a52df1ad",
+  "inputs": [
+    {
+      "path": "src\\mvdm-host\\softpc.new\\base\\ccpu386\\ccpusas4.c",
+      "sha256": "44b885df2d20d958ab53e0213dd0e39e5b921f6e09e7e12226037cabeaad1794"
+    },
+    {
+      "path": "src\\compat\\physical_mapping.c",
+      "sha256": "273f2cb17f04c5d2744ece81d787b8b6d3325c00788e0cb64843b37b2acd6182"
+    },
+    {
+      "path": "src\\compat\\host_context.c",
+      "sha256": "c2b4e5292c5908a956b4bada786424827de12a8c435d377c75d07d7cdfa015de"
+    },
+    {
+      "path": "test\\compat\\physical_mapping_fixture.h",
+      "sha256": "5620b81ae25614d02ae6a1746b1d56e1dbfc6f55a181fa5b358b1dfecc84e564"
+    },
+    {
+      "path": "build\\t491-scalar-compact\\benchmark.c",
+      "sha256": "9e001dad3c4eb9fb0e3f4e9130189b3185dfb7d81f8d273c174f84a549994b7c"
+    }
+  ],
+  "method": "Five alternating baseline/candidate pairs after formal Full terminated; six modes each, ten million iterations per mode, identical checksums and frozen benchmark inputs. Current production mapping adapter with extracted current scalar bodies; diagnostics only.",
+  "contracts": {
+    "reads": 2040,
+    "writes": 68,
+    "assertions": 16246,
+    "baseline_queries": 2284,
+    "candidate_queries": 2044,
+    "scope": "Native EMS views, external remaps/restoration, byte/word/dword, page boundaries, A20 masking and memory classification projections. Not full guest or CPU equivalence."
+  },
+  "summary": [
+    {
+      "kind": 0,
+      "baseline_median_ms": 93.4615,
+      "candidate_median_ms": 80.0993,
+      "baseline_range_ms": [
+        83.9463,
+        108.8935
+      ],
+      "candidate_range_ms": [
+        78.7936,
+        95.8201
+      ],
+      "faster_pairs": 3
+    },
+    {
+      "kind": 1,
+      "baseline_median_ms": 150.9878,
+      "candidate_median_ms": 130.0799,
+      "baseline_range_ms": [
+        140.4211,
+        168.3646
+      ],
+      "candidate_range_ms": [
+        111.013,
+        146.7611
+      ],
+      "faster_pairs": 5
+    },
+    {
+      "kind": 2,
+      "baseline_median_ms": 152.5282,
+      "candidate_median_ms": 186.7043,
+      "baseline_range_ms": [
+        141.0658,
+        159.6607
+      ],
+      "candidate_range_ms": [
+        159.4509,
+        194.8582
+      ],
+      "faster_pairs": 0
+    },
+    {
+      "kind": 3,
+      "baseline_median_ms": 102.8096,
+      "candidate_median_ms": 107.9395,
+      "baseline_range_ms": [
+        94.6889,
+        114.1911
+      ],
+      "candidate_range_ms": [
+        84.7305,
+        109.9125
+      ],
+      "faster_pairs": 2
+    },
+    {
+      "kind": 4,
+      "baseline_median_ms": 108.895,
+      "candidate_median_ms": 91.094,
+      "baseline_range_ms": [
+        99.161,
+        112.8726
+      ],
+      "candidate_range_ms": [
+        86.9421,
+        101.8372
+      ],
+      "faster_pairs": 5
+    },
+    {
+      "kind": 5,
+      "baseline_median_ms": 110.5538,
+      "candidate_median_ms": 126.1006,
+      "baseline_range_ms": [
+        99.7948,
+        127.4313
+      ],
+      "candidate_range_ms": [
+        109.3784,
+        130.8944
+      ],
+      "faster_pairs": 1
+    }
+  ],
+  "raw_rows": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 87.2991,
+      "checksum": "1274999872"
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 152.4448,
+      "checksum": "1257485376"
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 154.9752,
+      "checksum": "2785425152"
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 102.8096,
+      "checksum": "310621248"
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 109.6182,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 102.7409,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 89.8224,
+      "checksum": "1274999872"
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 146.7611,
+      "checksum": "1257485376"
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 187.3359,
+      "checksum": "2785425152"
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 109.9125,
+      "checksum": "310621248"
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 101.8372,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 127.8613,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 95.8201,
+      "checksum": "1274999872"
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 144.1347,
+      "checksum": "1257485376"
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 159.4509,
+      "checksum": "2785425152"
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 107.9395,
+      "checksum": "310621248"
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 91.094,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 122.5828,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 94.6172,
+      "checksum": "1274999872"
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 168.3646,
+      "checksum": "1257485376"
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 146.1512,
+      "checksum": "2785425152"
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 97.509,
+      "checksum": "310621248"
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 112.8726,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 127.4313,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 93.4615,
+      "checksum": "1274999872"
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 140.4211,
+      "checksum": "1257485376"
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 159.6607,
+      "checksum": "2785425152"
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 114.1911,
+      "checksum": "310621248"
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 99.161,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 125.0864,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 78.7936,
+      "checksum": "1274999872"
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 127.1182,
+      "checksum": "1257485376"
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 184.322,
+      "checksum": "2785425152"
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 104.862,
+      "checksum": "310621248"
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 91.5925,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 130.8944,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 80.0993,
+      "checksum": "1274999872"
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 130.0799,
+      "checksum": "1257485376"
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 186.7043,
+      "checksum": "2785425152"
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 84.7305,
+      "checksum": "310621248"
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 86.9421,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 109.3784,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 83.9463,
+      "checksum": "1274999872"
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 150.9878,
+      "checksum": "1257485376"
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 141.0658,
+      "checksum": "2785425152"
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 113.7499,
+      "checksum": "310621248"
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 108.895,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 99.7948,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 108.8935,
+      "checksum": "1274999872"
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 149.4357,
+      "checksum": "1257485376"
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 152.5282,
+      "checksum": "2785425152"
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 94.6889,
+      "checksum": "310621248"
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 105.3531,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 110.5538,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 0,
+      "iterations": 10000000,
+      "ms": 80.0858,
+      "checksum": "1274999872"
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 1,
+      "iterations": 10000000,
+      "ms": 111.013,
+      "checksum": "1257485376"
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 2,
+      "iterations": 10000000,
+      "ms": 194.8582,
+      "checksum": "2785425152"
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 3,
+      "iterations": 10000000,
+      "ms": 109.5633,
+      "checksum": "310621248"
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 4,
+      "iterations": 10000000,
+      "ms": 90.0769,
+      "checksum": "1274991808"
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "kind": 5,
+      "iterations": 10000000,
+      "ms": 126.1006,
+      "checksum": "1274991808"
+    }
+  ],
+  "operations_per_ten_million": {
+    "mode_names": [
+      "byte-read",
+      "same-page-word-read",
+      "cross-page-word-read",
+      "mixed-75%-byte-25%-word",
+      "same-page-word-write",
+      "cross-page-word-write"
+    ],
+    "baseline_resolves": [
+      10000000,
+      20000000,
+      20000000,
+      12500000,
+      20000000,
+      20000000
+    ],
+    "candidate_resolves": [
+      10000000,
+      10000000,
+      20000000,
+      10000000,
+      10000000,
+      20000000
+    ],
+    "basis": "Source-derived call counts; contract subset separately counts actual calls. No EMS alias search exists in either current variant."
+  },
+  "complexity": "O(bytes) time and O(1) temporary space unchanged; zero persistent state added; eligible words remove one resolver call, ineligible accesses retain checks.",
+  "decision": "Do not implement this exact W1/W2 candidate in this batch: same-page gains coexist with repeatable cross-page regressions and mixed-read cost. Retain original scalar loops and current adapter reductions. This is not rejection because gains are small.",
+  "reopen": "A current guest workload attribution or simpler original-preserving adapter solution that accounts for both eligible savings and ineligible costs. Any expanded production mirror points require new explicit approval.",
+  "production_applied": false,
+  "production_mirror_delta": 0,
+  "guest_speedup_proven": false,
+  "diagnostic_errors": "Initial extraction signature and ambiguous retVal selector rejected before generation; first compile used retired initialize API and failed to link. Harness now uses actual arena ownership/initial commit/release; initial compiler error retained.",
+  "archive": {
+    "name": "scalar-current-review.zip",
+    "sha256": "ae3da07bbf52a44029d45d9d150d50bacde5c46e9352a7f10131d239f099dd70",
+    "bytes": 19964
+  }
+}

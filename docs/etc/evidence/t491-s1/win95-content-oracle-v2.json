@@ -1,0 +1,155 @@
+{
+  "oracle": {
+    "width": 640,
+    "height": 480,
+    "accepted_hashes": {
+      "-1": [
+        13353371165203681669,
+        11959105023488109193
+      ],
+      "2": [
+        18036362652082138713,
+        12926753902766333737,
+        8231758854593274305,
+        8753602197411673233
+      ],
+      "3": [
+        12680350425104143597,
+        7827322206233369813
+      ],
+      "4": [
+        18036362652082138713,
+        12926753902766333737,
+        8231758854593274305,
+        8753602197411673233
+      ],
+      "6": [
+        13353371165203681669,
+        11959105023488109193
+      ]
+    },
+    "mask": [
+      590,
+      458,
+      638,
+      477
+    ],
+    "reference_run": "win95-2b416911ef24456fbf19ce1cf37720b1",
+    "visually_reviewed": [
+      2,
+      4,
+      5,
+      8,
+      11,
+      13,
+      14
+    ],
+    "rejected_transitions": {
+      "10": "menu remains after cancellation",
+      "13": "Notepad taskbar button remains and desktop icon is not restored"
+    },
+    "additional_review": {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-900729d9aa8a4b25a34b03b0f47559d1",
+      "snapshots": [
+        14,
+        15
+      ],
+      "new_complete_desktop_hash": 11959105023488109193,
+      "evidence": "desktop-difference.json",
+      "rejected_snapshot13": "Notepad window and taskbar button remain visible despite phase6 marker.",
+      "mask_changed": false
+    },
+    "revision": 2,
+    "basis": "display-win95-taskbar-phase.json: complete snapshots 5,8,10 visually reviewed; only1970 taskbar checkerboard pixels differ; exact variants, no added mask."
+  },
+  "reanalysis": [
+    {
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-16462654669d4cc08cbfc50d0d573006",
+      "kind": "original_stopped_pair",
+      "original_analysis_sha256": "be70596412f17eb11516f0cd05c1cb6bd0900645625066d32e26d7138e4b8177",
+      "complete_v2": true,
+      "interval_ms_v2": {
+        "-1": 16318.2647,
+        "2": 862.3803,
+        "3": 336.8741,
+        "4": 333.0315,
+        "6": 372.7028
+      },
+      "valid_paints": 50,
+      "observer_total_ms": 50.3092,
+      "pixel_hash_iterations": 14592000
+    },
+    {
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-985f7dcb839e4273aba2d1c5f4708146",
+      "kind": "original_stopped_pair",
+      "original_analysis_sha256": "3ab2d0de4e3b6240c1c0f1fa66bbef0219a4ef29acf17abb538167544b0d1dbf",
+      "complete_v2": true,
+      "interval_ms_v2": {
+        "-1": 16631.2861,
+        "2": 535.8965999999999,
+        "3": 440.2408,
+        "4": 272.3487,
+        "6": 492.0232
+      },
+      "valid_paints": 48,
+      "observer_total_ms": 46.6081,
+      "pixel_hash_iterations": 13926400
+    },
+    {
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-24df1c5e5dea421399b740bb0f58dae0",
+      "kind": "captured_diagnostic_not_timing",
+      "original_analysis_sha256": "5e905e7e32bf256af6e898e54a9723a97f492b6f7317825fd3a39d0554d4cb74",
+      "complete_v2": true,
+      "interval_ms_v2": {
+        "-1": 17207.879699999998,
+        "2": 553.6679,
+        "3": 396.4523,
+        "4": 221.838,
+        "6": 430.15540000000004
+      },
+      "valid_paints": 49,
+      "observer_total_ms": 48.9173,
+      "pixel_hash_iterations": 14336000
+    },
+    {
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-a283f1fbac2842bba00fa3c814d76295",
+      "kind": "captured_diagnostic_not_timing",
+      "original_analysis_sha256": "6de2d7d2ef2858f0b405c298046403b92cb17b9ee5a02682c24f521bf6306028",
+      "complete_v2": true,
+      "interval_ms_v2": {
+        "-1": 17154.3005,
+        "2": 504.86010000000005,
+        "3": 266.78380000000004,
+        "4": 612.7434000000001,
+        "6": 394.28679999999997
+      },
+      "valid_paints": 41,
+      "observer_total_ms": 33.9092,
+      "pixel_hash_iterations": 11878400
+    }
+  ],
+  "scope": "Offline reanalysis only. Old raw traces, original analyses and stopped-series receipt preserved. One original pair is not a repeated performance result. Screenshot pair excluded from timing comparisons.",
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "oracle_contracts": [
+    "2-document-one-pixel-rejected",
+    "2-taskbar-one-pixel-rejected",
+    "2-existing-clock-mask-only",
+    "3-document-one-pixel-rejected",
+    "3-taskbar-one-pixel-rejected",
+    "3-existing-clock-mask-only",
+    "4-document-one-pixel-rejected",
+    "4-taskbar-one-pixel-rejected",
+    "4-existing-clock-mask-only",
+    "menu-not-accepted-as-cancel"
+  ],
+  "archive": {
+    "name": "win95-content-oracle-v2.zip",
+    "sha256": "0ff3d3f174785b4104823b14d911c7cf18f1875c46749ff5c3f81fb024387d52",
+    "bytes": 15009
+  }
+}

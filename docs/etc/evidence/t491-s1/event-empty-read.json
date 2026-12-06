@@ -1,0 +1,2069 @@
+{
+  "source_commit": "ae07e7f27",
+  "diagnostic_only": true,
+  "flags": "MSVC x86 /MT /O2 /W3 /DPROD /volatile:ms",
+  "summary": {
+    "0": {
+      "baseline": {
+        "median": 98.8031,
+        "min": 97.5629,
+        "max": 104.7954,
+        "samples": 35
+      },
+      "candidate": {
+        "median": 8.6197,
+        "min": 7.4715,
+        "max": 18.0425,
+        "samples": 35
+      }
+    },
+    "1": {
+      "baseline": {
+        "median": 201.3757,
+        "min": 198.1822,
+        "max": 216.5655,
+        "samples": 35
+      },
+      "candidate": {
+        "median": 201.1872,
+        "min": 197.4988,
+        "max": 218.0282,
+        "samples": 35
+      }
+    },
+    "2": {
+      "baseline": {
+        "median": 99.2257,
+        "min": 97.3811,
+        "max": 106.8089,
+        "samples": 35
+      },
+      "candidate": {
+        "median": 9.5337,
+        "min": 8.722,
+        "max": 15.631,
+        "samples": 35
+      }
+    }
+  },
+  "runs": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 99.2126
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 99.5356
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.7731
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.0273
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.5888
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 97.5629
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 101.4547
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 214.6316
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.354
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 202.6083
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.4996
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 204.6909
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.1885
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.1288
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.4852
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.1179
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.9153
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 98.0029
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.3741
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 98.8927
+    },
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 100.396
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.1474
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.6897
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.7167
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.682
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 13.3026
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 17.5833
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 10.0781
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.2373
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 199.177
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 209.7741
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 209.2063
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 198.6925
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 197.7699
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 207.4046
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.2579
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.8974
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 8.9392
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.0073
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 15.631
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 10.6538
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 8.9463
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.3588
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 99.0774
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 100.1762
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 99.2346
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.9694
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.7853
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.231
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 211.0599
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.0267
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.7935
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.0268
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 199.553
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 199.0141
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.0137
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 100.3541
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 101.2772
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 98.3571
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 100.2561
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 98.8182
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 98.5882
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 98.7935
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.5118
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.6003
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 7.4715
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.2636
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.124
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.5832
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.034
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 198.8745
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.1238
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 204.3587
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 199.3798
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 198.82
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 197.4988
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 199.7137
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.3965
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 8.8593
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 10.386
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 10.763
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.573
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 10.2647
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 8.9722
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 97.8175
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 99.1645
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 100.3983
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 99.3011
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 104.7954
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.0087
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.6857
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.4159
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 203.8632
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.382
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 202.3859
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 202.3196
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 199.247
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.6577
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.1994
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.2558
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.9039
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.2257
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 97.588
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 100.2108
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 104.5265
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 15.9246
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.203
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.0501
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 9.9836
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.1075
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 14.1664
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.1029
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 203.3467
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.3132
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 218.0282
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 211.201
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 205.8647
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 213.8436
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 203.1298
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 10.0849
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.5833
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.9913
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.87
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.0658
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.155
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.115
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 97.8795
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.1888
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.3419
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 97.6242
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 99.625
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.2371
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.5097
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 198.1822
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.3757
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 199.3998
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.961
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 216.5655
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 209.9423
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 202.9667
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.3732
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 98.9709
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.7008
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 106.8089
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 97.848
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.2711
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 98.4739
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 18.0425
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.5279
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 9.0342
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 10.0948
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 9.6885
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 7.6065
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 9.8328
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 199.1924
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 202.2422
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.2021
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 202.0618
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.2759
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.3144
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.1872
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.7626
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 11.5995
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.5337
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.2676
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.1111
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 8.722
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 8.8752
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 97.9496
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 100.2103
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 98.8031
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 100.4023
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 102.0049
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 99.6019
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 0,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 100.5762
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 198.5135
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 202.959
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.8781
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.5659
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 204.6266
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 203.4345
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 1,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 202.8093
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 97.3811
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 97.9844
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 100.2936
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 97.4703
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 99.9136
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 98.3055
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "mode": 2,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 98.8456
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.5571
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.1635
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.4987
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.8275
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.6197
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.9107
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 0,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 0,
+      "milliseconds": 8.7276
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 198.6493
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 200.9365
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.7579
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 199.4847
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 201.0439
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 204.8957
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 1,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 10000000,
+      "milliseconds": 199.6051
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 0,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.6997
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 1,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 8.8128
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 2,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 10.5182
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 3,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.0688
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 4,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.8082
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 5,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.6011
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "mode": 2,
+      "round": 6,
+      "calls": 10000000,
+      "hits": 9766,
+      "milliseconds": 9.3399
+    }
+  ],
+  "contracts": [
+    {
+      "variant": "baseline",
+      "test": "notification",
+      "run": 1,
+      "exit": 0,
+      "milliseconds": 1128.7443,
+      "output": "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)"
+    },
+    {
+      "variant": "baseline",
+      "test": "notification",
+      "run": 2,
+      "exit": 0,
+      "milliseconds": 235.3157,
+      "output": "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)"
+    },
+    {
+      "variant": "baseline",
+      "test": "notification",
+      "run": 3,
+      "exit": 0,
+      "milliseconds": 232.9091,
+      "output": "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)"
+    },
+    {
+      "variant": "baseline",
+      "test": "consumers",
+      "run": 1,
+      "exit": 0,
+      "milliseconds": 276.1309,
+      "output": "QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1\nPASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution"
+    },
+    {
+      "variant": "baseline",
+      "test": "consumers",
+      "run": 2,
+      "exit": 0,
+      "milliseconds": 17.8868,
+      "output": "QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1\nPASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution"
+    },
+    {
+      "variant": "baseline",
+      "test": "consumers",
+      "run": 3,
+      "exit": 0,
+      "milliseconds": 16.8102,
+      "output": "QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1\nPASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution"
+    },
+    {
+      "variant": "candidate",
+      "test": "notification",
+      "run": 1,
+      "exit": 0,
+      "milliseconds": 1012.3834,
+      "output": "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)"
+    },
+    {
+      "variant": "candidate",
+      "test": "notification",
+      "run": 2,
+      "exit": 0,
+      "milliseconds": 182.5596,
+      "output": "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)"
+    },
+    {
+      "variant": "candidate",
+      "test": "notification",
+      "run": 3,
+      "exit": 0,
+      "milliseconds": 186.894,
+      "output": "CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096\nCCPU_NOTIFICATION_PASS rounds=4096 raises=8192 (adapter, not guest IRQ rate)"
+    },
+    {
+      "variant": "candidate",
+      "test": "consumers",
+      "run": 1,
+      "exit": 0,
+      "milliseconds": 232.1928,
+      "output": "QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1\nPASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution"
+    },
+    {
+      "variant": "candidate",
+      "test": "consumers",
+      "run": 2,
+      "exit": 0,
+      "milliseconds": 19.1054,
+      "output": "QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1\nPASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution"
+    },
+    {
+      "variant": "candidate",
+      "test": "consumers",
+      "run": 3,
+      "exit": 0,
+      "milliseconds": 17.9592,
+      "output": "QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1\nPASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution"
+    }
+  ],
+  "sha256": {
+    "bench.c": "42bb22a9f2c4e22b54182b6fdc8507b58904cce64f62c79f1b6ab5cab8f0bab5",
+    "compile.cmd": "1c7741b0aec599ca5284fae979c52fb622a727cd4a4cd4887b40e6cded84f5ef",
+    "baseline\\bench.asm": "ce141054f2d048cb5f13b485eabb65f87b068c66c2038c10b838ec5b145e740e",
+    "baseline\\bench.exe": "4996a2e925b07b056b644dd55c492ff41430ca053af63392f0e22924c9c1361a",
+    "baseline\\consumers.asm": "852b9f314cce0cfdade316cbb9e3ba44013816b8adb6a9f0bcfda215f678af17",
+    "baseline\\consumers.exe": "3a0b547d62e72cc0eb5cc7ce8370cb2f13b017c898ef2adde7bd81427b2fd8e3",
+    "baseline\\event-halt.inc": "86b3259017e47732af6c6f686c55b3f8e5849723d01e0568259d777c508bdd40",
+    "baseline\\event-irq.inc": "05432191d10bd79efaa01a783bf3fde4676be49d1e35c22d4d82ab0ee88a5104",
+    "baseline\\event-producer.inc": "50a24ac4098a805a6d445921d737e2e2b63d4f58a4c81c886d9fbb7f6c720e0a",
+    "baseline\\event-quick-arm.inc": "359bb37b3558a5b124d6160fc650d9ac4a1114aaed8e6306a5e64c367dca6319",
+    "baseline\\event-reset.inc": "e8ac40737464e487ffd3d45153c3d7a3f4f2a37c206f51492f775be46fc468d8",
+    "baseline\\event-timer.inc": "30b0b162bc0c4c02503cd855790ed6989d12ff1f8a5382e8770e6935cd02f2a4",
+    "baseline\\notification.asm": "85d6cd8fc6352307fea986928d86b5f4a373652352e94d37d1d59489b6a030e1",
+    "baseline\\notification.exe": "59a7f1da94a2ba40d6bfff8435795611731b7211276773967d799ad93e02312f",
+    "baseline\\notification_body.inc": "96a7ed15a9ef8f0ab9b67dcae3701ad0fc2079cfc1663d93ddbea17a14c4bb60",
+    "candidate\\bench.asm": "d99f391027ff14b39264186b07cf84916548867b725b19941f65a8134b8babae",
+    "candidate\\bench.exe": "e7e8176f827b9624cdc6ef4ae6a59b431c6676b723170e27436d7ba4499b8bc0",
+    "candidate\\consumers.asm": "1da0b5820623b4a20010381482cd7da6275556b07d2c09890fe9878b7dd62376",
+    "candidate\\consumers.exe": "5f55f90e7c5816860b271ea641c81bf7a6636fab02d38105ebd72711b1f40784",
+    "candidate\\event-halt.inc": "86b3259017e47732af6c6f686c55b3f8e5849723d01e0568259d777c508bdd40",
+    "candidate\\event-irq.inc": "05432191d10bd79efaa01a783bf3fde4676be49d1e35c22d4d82ab0ee88a5104",
+    "candidate\\event-producer.inc": "50a24ac4098a805a6d445921d737e2e2b63d4f58a4c81c886d9fbb7f6c720e0a",
+    "candidate\\event-quick-arm.inc": "359bb37b3558a5b124d6160fc650d9ac4a1114aaed8e6306a5e64c367dca6319",
+    "candidate\\event-reset.inc": "e8ac40737464e487ffd3d45153c3d7a3f4f2a37c206f51492f775be46fc468d8",
+    "candidate\\event-timer.inc": "30b0b162bc0c4c02503cd855790ed6989d12ff1f8a5382e8770e6935cd02f2a4",
+    "candidate\\notification.asm": "8430795f2fefccd3d17e60c02c22da2b904db96c8ea0c1be0a12a1af0a6a5792",
+    "candidate\\notification.exe": "05135caaa998df0cc5fd56a9767d6f2bb72e500ba970b707eb66e4efb5d35ad7",
+    "candidate\\notification_body.inc": "c57398ca37e9657907beb23884b370ba238a65306beaa423c0fcd4045e5dbba5"
+  }
+}

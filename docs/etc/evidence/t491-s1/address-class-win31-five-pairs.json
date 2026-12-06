@@ -1,0 +1,289 @@
+{
+  "commit": "359f61867",
+  "pairs": 5,
+  "complete_samples": 10,
+  "summary": {
+    "startup_complete": {
+      "baseline_ms": [
+        7697.1071,
+        7632.5765,
+        13186.4422,
+        7315.4856,
+        14051.032899999998
+      ],
+      "candidate_ms": [
+        12644.8987,
+        12690.3004,
+        14329.5784,
+        13388.836,
+        13745.5353
+      ],
+      "baseline_median_ms": 7697.1071,
+      "candidate_median_ms": 13388.836,
+      "baseline_range_ms": [
+        7315.4856,
+        14051.032899999998
+      ],
+      "candidate_range_ms": [
+        12644.8987,
+        14329.5784
+      ],
+      "candidate_faster_pairs": 1,
+      "median_change_percent": 73.94633887840796
+    },
+    "open_complete": {
+      "baseline_ms": [
+        285.1261,
+        442.9966,
+        330.954,
+        380.5343,
+        269.0597
+      ],
+      "candidate_ms": [
+        442.575,
+        396.5546,
+        380.03110000000004,
+        512.4542,
+        395.3624
+      ],
+      "baseline_median_ms": 330.954,
+      "candidate_median_ms": 396.5546,
+      "baseline_range_ms": [
+        269.0597,
+        442.9966
+      ],
+      "candidate_range_ms": [
+        380.03110000000004,
+        512.4542
+      ],
+      "candidate_faster_pairs": 1,
+      "median_change_percent": 19.821667059470506
+    },
+    "menu_complete": {
+      "baseline_ms": [
+        332.2206,
+        329.1736,
+        284.5401,
+        395.0153,
+        379.8102
+      ],
+      "candidate_ms": [
+        438.864,
+        285.09610000000004,
+        330.2432,
+        395.6119,
+        336.0339
+      ],
+      "baseline_median_ms": 332.2206,
+      "candidate_median_ms": 336.0339,
+      "baseline_range_ms": [
+        284.5401,
+        395.0153
+      ],
+      "candidate_range_ms": [
+        285.09610000000004,
+        438.864
+      ],
+      "candidate_faster_pairs": 2,
+      "median_change_percent": 1.147821658259618
+    },
+    "cancel_menu_complete": {
+      "baseline_ms": [
+        380.7097,
+        379.2369,
+        331.16859999999997,
+        442.3462,
+        443.7305
+      ],
+      "candidate_ms": [
+        439.5565,
+        442.2362,
+        441.673,
+        219.7266,
+        269.2162
+      ],
+      "baseline_median_ms": 380.7097,
+      "candidate_median_ms": 439.5565,
+      "baseline_range_ms": [
+        331.16859999999997,
+        443.7305
+      ],
+      "candidate_range_ms": [
+        219.7266,
+        442.2362
+      ],
+      "candidate_faster_pairs": 2,
+      "median_change_percent": 15.45713177258159
+    },
+    "close_desktop_complete": {
+      "baseline_ms": [
+        441.9225,
+        394.2004,
+        511.12230000000005,
+        369.8192,
+        495.85360000000003
+      ],
+      "candidate_ms": [
+        510.16550000000007,
+        335.58480000000003,
+        496.44500000000005,
+        285.5738,
+        221.8234
+      ],
+      "baseline_median_ms": 441.9225,
+      "candidate_median_ms": 335.58480000000003,
+      "baseline_range_ms": [
+        369.8192,
+        511.12230000000005
+      ],
+      "candidate_range_ms": [
+        221.8234,
+        510.16550000000007
+      ],
+      "candidate_faster_pairs": 4,
+      "median_change_percent": -24.062522274833253
+    }
+  },
+  "observer_work": {
+    "baseline": {
+      "paint_records": 190,
+      "observer_pixel_hash_iterations": 58368000,
+      "observer_total_ms": 148.1627
+    },
+    "candidate": {
+      "paint_records": 169,
+      "observer_pixel_hash_iterations": 51916800,
+      "observer_total_ms": 133.4583
+    }
+  },
+  "observer_cost_not_subtracted": true,
+  "source_work_budget": {
+    "per_native_low_lookup_owner_queries": "1 -> 0",
+    "per_native_low_lookup_page_reads_when_remapped": "1 -> 0",
+    "extra_integer_comparisons_per_lookup": 1,
+    "time_complexity": "O(1), unchanged",
+    "temporary_space": "O(1), unchanged",
+    "persistent_bytes_added": 0,
+    "guest_dynamic_query_counts": "not measured in this series; do not infer from paint counts"
+  },
+  "interpretation": "Mixed endpoints with materially adverse startup/open direction. Do not claim whole-guest speedup or revert solely from these timings. First recorded paint is not process creation; startup causality requires the prepared lifetime diagnostic.",
+  "startup_decomposition": {
+    "completed_samples": 10,
+    "limit": "First recorded successful paint is not process creation or CPU-start. Decomposition localizes observation time only; it does not identify the cause.",
+    "rows": [
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "first_recorded_paint_ms": 2237.0053,
+        "first_paint_to_desktop_ms": 5460.1018,
+        "desktop_ms": 7697.1071,
+        "first_hash": 15150240573716131621,
+        "first_sequence": 2,
+        "desktop_sequence": 13
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "first_recorded_paint_ms": 8488.8034,
+        "first_paint_to_desktop_ms": 4156.0953,
+        "desktop_ms": 12644.8987,
+        "first_hash": 15150240573716131621,
+        "first_sequence": 1,
+        "desktop_sequence": 12
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "first_recorded_paint_ms": 8539.4138,
+        "first_paint_to_desktop_ms": 4150.8866,
+        "desktop_ms": 12690.3004,
+        "first_hash": 15150240573716131621,
+        "first_sequence": 1,
+        "desktop_sequence": 11
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "first_recorded_paint_ms": 2286.1793000000002,
+        "first_paint_to_desktop_ms": 5346.3972,
+        "desktop_ms": 7632.5765,
+        "first_hash": 15150240573716131621,
+        "first_sequence": 2,
+        "desktop_sequence": 13
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "first_recorded_paint_ms": 5746.6281,
+        "first_paint_to_desktop_ms": 7439.8141000000005,
+        "desktop_ms": 13186.4422,
+        "first_hash": 1544404854829998885,
+        "first_sequence": 1,
+        "desktop_sequence": 13
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "first_recorded_paint_ms": 9870.576500000001,
+        "first_paint_to_desktop_ms": 4459.001899999999,
+        "desktop_ms": 14329.5784,
+        "first_hash": 15150240573716131621,
+        "first_sequence": 1,
+        "desktop_sequence": 12
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "first_recorded_paint_ms": 5687.6647,
+        "first_paint_to_desktop_ms": 7701.1713,
+        "desktop_ms": 13388.836,
+        "first_hash": 15150240573716131621,
+        "first_sequence": 1,
+        "desktop_sequence": 12
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "first_recorded_paint_ms": 2193.0375,
+        "first_paint_to_desktop_ms": 5122.4481,
+        "desktop_ms": 7315.4856,
+        "first_hash": 15150240573716131621,
+        "first_sequence": 1,
+        "desktop_sequence": 12
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "first_recorded_paint_ms": 9309.6026,
+        "first_paint_to_desktop_ms": 4741.4303,
+        "desktop_ms": 14051.032899999998,
+        "first_hash": 15150240573716131621,
+        "first_sequence": 1,
+        "desktop_sequence": 12
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "first_recorded_paint_ms": 9393.301599999999,
+        "first_paint_to_desktop_ms": 4352.2337,
+        "desktop_ms": 13745.5353,
+        "first_hash": 15150240573716131621,
+        "first_sequence": 1,
+        "desktop_sequence": 11
+      }
+    ]
+  },
+  "archive_sha256": "e272fedc62d8efa6a5e552be7152633dfd8eae187e73ef5593bf1945baa8ffbc",
+  "scope": "Instrumented successful EndPaint with exact reviewed full-content hashes; no screenshots in these pairs; not DWM scanout.",
+  "limits": [
+    "Paint counts do not equal all decoded/committed frames; mailbox can supersede frames.",
+    "No dynamic EMS/event/query instrumentation in these samples.",
+    "Do not subtract independent medians to infer a stage time."
+  ],
+  "remaining": [
+    "Startup process-creation/CPU-time attribution",
+    "Win95 five-pair measurement",
+    "Remaining31 current-package Full gates",
+    "Final T491 disposition and cleanup"
+  ]
+}

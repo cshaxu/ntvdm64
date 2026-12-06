@@ -1,0 +1,29 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+int main(int argc,char **argv){
+ HANDLE change,ready;LARGE_INTEGER frequency,start,now;DWORD pending=0,wakes=0,checks=0;char path[MAX_PATH];
+ if(argc!=3 || strncmp(argv[1],"O:\\tmp\\",7))return 64;
+ change=FindFirstChangeNotificationA(argv[1],FALSE,FILE_NOTIFY_CHANGE_FILE_NAME|FILE_NOTIFY_CHANGE_SIZE|FILE_NOTIFY_CHANGE_LAST_WRITE);
+ if(change==INVALID_HANDLE_VALUE)return 65;
+ QueryPerformanceFrequency(&frequency);QueryPerformanceCounter(&start);
+ ready=CreateFileA(argv[2],GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_NEW,0,NULL);
+ if(ready==INVALID_HANDLE_VALUE){FindCloseChangeNotification(change);return 66;}CloseHandle(ready);
+ for(;;){
+  if(WaitForSingleObject(change,300000)!=WAIT_OBJECT_0){FindCloseChangeNotification(change);return 67;}
+  ++wakes;if(!FindNextChangeNotification(change)){FindCloseChangeNotification(change);return 68;}
+  while(pending<5){HANDLE file;WORD windows;DWORD bytes;
+   sprintf_s(path,sizeof(path),"%s\\P%lu.BIN",argv[1],pending);++checks;
+   file=CreateFileA(path,GENERIC_READ,FILE_SHARE_READ|FILE_SHARE_WRITE|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);
+   if(file==INVALID_HANDLE_VALUE)break;
+   if(!ReadFile(file,&windows,2,&bytes,NULL)||bytes!=2){CloseHandle(file);break;}
+   CloseHandle(file);QueryPerformanceCounter(&now);
+   printf("phase=%lu elapsed_ms=%.6f windows=%u wakes=%lu checks=%lu\n",pending,
+    1000.0*(now.QuadPart-start.QuadPart)/frequency.QuadPart,windows,wakes,checks);fflush(stdout);++pending;
+  }
+  if(pending==5)break;
+ }
+ FindCloseChangeNotification(change);return 0;
+}

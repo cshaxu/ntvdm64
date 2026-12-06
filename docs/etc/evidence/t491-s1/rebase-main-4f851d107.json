@@ -1,0 +1,17 @@
+{
+  "old_base": "2b178e5fe0bbd0a310cbcaf5700a492c4e471897",
+  "old_tip": "4b8cde3080b1885866626ecce178758a514b5b56",
+  "new_base": "4f851d1071bef21bd608ad5c820bf3fa16d47921",
+  "rebased_tip": "4f440fd20f9398a94ccadcafd44b2ffb49dac005",
+  "replayed_commits": 89,
+  "conflicts": [
+    "docs/states/CURRENT.md",
+    "docs/etc/README.md",
+    "assets/release/addon-manifest.json"
+  ],
+  "resolution": "Retain T491 active packet and indexes; retain main S17 governance and complete addon manifest. No production conflict.",
+  "source_validation": "32 of 33 T491 source/test/tool files identical; build-fixtures.cmd only adds the two main S17 targets. assets/release matches main.",
+  "uncommitted_research": "All three display-audit files restored from stash unchanged.",
+  "full_status": "Prior Full continuation stopped before rebase to avoid mixed live inputs. Existing completed results retained under build/t491-rebased-delivery; this is not Full acceptance of the new base.",
+  "backup_branch": "backup/t491-before-rebase-4b8cde308"
+}

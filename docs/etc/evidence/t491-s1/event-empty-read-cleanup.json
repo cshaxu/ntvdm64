@@ -1,0 +1,74 @@
+[
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\baseline\\bench.asm",
+    "bytes": 9760
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\baseline\\bench.exe",
+    "bytes": 112640
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\baseline\\bench.obj",
+    "bytes": 3596
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\baseline\\consumers.asm",
+    "bytes": 108653
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\baseline\\consumers.exe",
+    "bytes": 128000
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\baseline\\consumers.obj",
+    "bytes": 21828
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\baseline\\notification.asm",
+    "bytes": 40106
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\baseline\\notification.exe",
+    "bytes": 113664
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\baseline\\notification.obj",
+    "bytes": 6147
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\candidate\\bench.asm",
+    "bytes": 11946
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\candidate\\bench.exe",
+    "bytes": 112640
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\candidate\\bench.obj",
+    "bytes": 4091
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\candidate\\consumers.asm",
+    "bytes": 112889
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\candidate\\consumers.exe",
+    "bytes": 128512
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\candidate\\consumers.obj",
+    "bytes": 22985
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\candidate\\notification.asm",
+    "bytes": 36300
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\candidate\\notification.exe",
+    "bytes": 113664
+  },
+  {
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\candidate\\notification.obj",
+    "bytes": 7034
+  }
+]

@@ -9,7 +9,7 @@ set "owner=%~f2"
 set "temporary=O:\tmp"
 if "%~3"=="--local" set "temporary=%LOCALAPPDATA%\Temp"
 set "invalid="
-for /f "delims=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-" %%I in ("%~nx1") do set "invalid=1"
+for /f "delims=abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_-." %%I in ("%~nx1") do set "invalid=1"
 for %%I in ("%target%\..") do if /i not "%%~fI"=="%temporary%" set "invalid=1"
 if defined invalid exit /b 2
 if exist "%target%" exit /b 2

@@ -1,0 +1,29 @@
+{
+  "applied": false,
+  "point": "E1: c_cpu_take_event, expansion of MVDM-HOST-DIV-214",
+  "current_sha256": "97df65027ecf66ffc4a286244e8ddbb7fb82df7e4cad96a284b78428fae815c0",
+  "candidate_sha256": "f51546e7f93681f767ecb9d3616a4d75b7e864dee4e0eeebd42878de1c081b30",
+  "original_blob": "24b5582a5e7536f35cfbe600f050d6032536c587",
+  "current_to_candidate": {
+    "added": 3,
+    "deleted": 1
+  },
+  "raw_original_before": {
+    "added": 658,
+    "deleted": 537
+  },
+  "raw_original_after": {
+    "added": 660,
+    "deleted": 537
+  },
+  "lf_original_before": {
+    "added": 658,
+    "deleted": 537
+  },
+  "lf_original_after": {
+    "added": 660,
+    "deleted": 537
+  },
+  "new_runtime_fields": 0,
+  "production_approval": "not requested or granted"
+}

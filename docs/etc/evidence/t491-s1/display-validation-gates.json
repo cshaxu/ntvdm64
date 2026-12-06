@@ -1,0 +1,145 @@
+{
+  "status": "eight_distinct_display_gates_passed_across_two_invocations",
+  "base": "2c12d1c49",
+  "package_id": "D7B33945-2E91-42AC-9F57-ED6265C7E9E5",
+  "initial": [
+    {
+      "Gate": "win31-standard",
+      "ElapsedMs": 57992,
+      "CleanupMs": 433,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-enhanced",
+      "ElapsedMs": 110311,
+      "CleanupMs": 436,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95",
+      "ElapsedMs": 39707,
+      "CleanupMs": 456,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": "Could not select the installed win95 profile",
+      "EnvironmentFailure": null
+    }
+  ],
+  "retry": [
+    {
+      "Gate": "win95",
+      "ElapsedMs": 157666,
+      "CleanupMs": 377,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "startup-presentation",
+      "ElapsedMs": 21455,
+      "CleanupMs": 365,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "console-font-restore",
+      "ElapsedMs": 21470,
+      "CleanupMs": 395,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 39399,
+      "CleanupMs": 398,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "nested-window-handoff",
+      "ElapsedMs": 8215,
+      "CleanupMs": 360,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "dos4gw-nesticle",
+      "ElapsedMs": 20908,
+      "CleanupMs": 340,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "frozen_inputs_unchanged": {
+    "broker-frontend-bootstrap-test.exe": "5500b4fca752633f20d11afe0f484b00bc89e296093945b67e4d11418244b711",
+    "frontend-request-client-test.exe": "1cc9b6103aa8816aefb746224e76c4a10cef6c9f9dc6baaf6b2b8a90206ab417",
+    "native-gui-startup-probe.exe": "95f59a0d3459e04634e4edae58f3c95526d7c3727fad2abbd0fab94f5dab2cb6",
+    "ntcon.exe": "e4b79560654b0ccb7b1fa5696925193afb7df3dac1cf8d9ee35efc1ac228a389",
+    "nthook32.dll": "bf86d9ecb206b9844c2a798c0be6663be892f6be291aba1cb5684d323a43725b",
+    "nthook64.dll": "2715519b8c9d8b842b8fedf139490b04fe913e3a5ad1da09097041e24c91d6e8",
+    "ntmon.exe": "4aee72ff34855a217cba7f1d3495eebfa31db8bcc8d5197e24de2f78681f4f3c",
+    "ntsrv.exe": "b442d9152544752e70a36af679dc9410dbd4e52ffafd904259951ad720d691a0",
+    "ntvdm.exe": "46152dd46687917c9932da68d111fab407570a1fbb7e4586502c9ce2cae52f73",
+    "NTVDMD.DLL": "fcc61ceff427a7e2147643162af046679b890f825da6dbfd087ccef229d30fe8",
+    "ntvwm.exe": "3443981027e06e21af87d41fcab3736b3b8d72b7dab2679d0b889965a3f65cbe",
+    "run16.exe": "4b6cba81c36bb5b0f308667048c826d61b8bfd8ae80aa7f74e3650d0ddc55a2d",
+    "VCDEX.DLL": "133ae63fa9814fa186d1d13ccf6f1c0a45499fb976abd513158d938dcc443b15",
+    "VDMREDIR.DLL": "1ca1759deb973c36f51211381ec21884f2c511b95b8f29bedfbfe03944187231",
+    "VJOY.DLL": "fe413e504f60cfa3f2f003dd51a9c778c216f019e2e1009d9bcfab65e4d312cb",
+    "WOW32.DLL": "e52daa865e3a833847386674ca14ff6d078aaf25b26a3a854c2fbb6e4667011c"
+  },
+  "limitations": [
+    "Not a new35-gate Full",
+    "Win95 known non-normal-exit classification retained",
+    "Not performance acceptance",
+    "First Win95 failure retained: missing S18 LFN test inputs; fixed by0415feafe"
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "status": "production_integrated_build_and_contracts_passed_guest_acceptance_pending",
+  "source_sha256": "9bfb959d1cc04df8ef1d8f81f180e1ae15ad6c7f8f4ca6396ae8bbe16c240f46",
+  "production_change": {
+    "files": 1,
+    "added": 3,
+    "deleted": 0,
+    "persistent_bytes_delta": 0,
+    "mirror_points_delta": 0,
+    "mirror_lines_delta": 0
+  },
+  "build_exit": 0,
+  "contracts": "Actual production decoder compiled and linked; exact pixels/negative cases and14 existing frontend markers pass for baseline and production.",
+  "work": {
+    "per640x480_frame_checks_removed": 306944,
+    "time_complexity": "O(WH) unchanged",
+    "space_complexity": "O(WH) existing frame storage unchanged",
+    "temporary_or_persistent_allocations_added": 0
+  },
+  "timing": {
+    "raw": [
+      {
+        "pair": 1,
+        "kind": "baseline",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=940.035400 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=719.261200 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 1,
+        "kind": "candidate",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=616.229100 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=542.611800 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 2,
+        "kind": "candidate",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=616.203600 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=540.121400 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 2,
+        "kind": "baseline",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=957.823300 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=712.868000 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 3,
+        "kind": "baseline",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=945.255300 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=705.789600 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 3,
+        "kind": "candidate",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=596.635800 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=545.107500 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 4,
+        "kind": "candidate",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=611.835900 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=568.720700 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 4,
+        "kind": "baseline",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=981.407300 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=729.821100 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 5,
+        "kind": "baseline",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=958.484700 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=753.963600 checksum=8326038357"
+        ]
+      },
+      {
+        "pair": 5,
+        "kind": "candidate",
+        "output": [
+          "depth=1 frames=1000 pixels=307200000 ms=633.852200 checksum=32435949",
+          "depth=8 frames=1000 pixels=307200000 ms=553.515400 checksum=8326038357"
+        ]
+      }
+    ],
+    "median_ms": {
+      "baseline-1": 957.8233,
+      "baseline-8": 719.2612,
+      "candidate-1": 616.2036,
+      "candidate-8": 545.1075
+    },
+    "all_checksums_match": true,
+    "scope": "local decode/commit, not guest or actual window rendering"
+  },
+  "integration_note": "git apply rejected line-ending form; verified complete baseline text identity, wrote tested candidate preserving original CRLF. Diff is exactly3 added lines.",
+  "remaining": "Independent package guest/display gates and end-to-end performance; this is not S closure.",
+  "publication": {
+    "package_id": "D7B33945-2E91-42AC-9F57-ED6265C7E9E5",
+    "dual_host_images_verified": 26,
+    "frozen_inputs": {
+      "broker-frontend-bootstrap-test.exe": "5500b4fca752633f20d11afe0f484b00bc89e296093945b67e4d11418244b711",
+      "frontend-request-client-test.exe": "1cc9b6103aa8816aefb746224e76c4a10cef6c9f9dc6baaf6b2b8a90206ab417",
+      "native-gui-startup-probe.exe": "95f59a0d3459e04634e4edae58f3c95526d7c3727fad2abbd0fab94f5dab2cb6",
+      "ntcon.exe": "e4b79560654b0ccb7b1fa5696925193afb7df3dac1cf8d9ee35efc1ac228a389",
+      "nthook32.dll": "bf86d9ecb206b9844c2a798c0be6663be892f6be291aba1cb5684d323a43725b",
+      "nthook64.dll": "2715519b8c9d8b842b8fedf139490b04fe913e3a5ad1da09097041e24c91d6e8",
+      "ntmon.exe": "4aee72ff34855a217cba7f1d3495eebfa31db8bcc8d5197e24de2f78681f4f3c",
+      "ntsrv.exe": "b442d9152544752e70a36af679dc9410dbd4e52ffafd904259951ad720d691a0",
+      "ntvdm.exe": "46152dd46687917c9932da68d111fab407570a1fbb7e4586502c9ce2cae52f73",
+      "NTVDMD.DLL": "fcc61ceff427a7e2147643162af046679b890f825da6dbfd087ccef229d30fe8",
+      "ntvwm.exe": "3443981027e06e21af87d41fcab3736b3b8d72b7dab2679d0b889965a3f65cbe",
+      "run16.exe": "4b6cba81c36bb5b0f308667048c826d61b8bfd8ae80aa7f74e3650d0ddc55a2d",
+      "VCDEX.DLL": "133ae63fa9814fa186d1d13ccf6f1c0a45499fb976abd513158d938dcc443b15",
+      "VDMREDIR.DLL": "1ca1759deb973c36f51211381ec21884f2c511b95b8f29bedfbfe03944187231",
+      "VJOY.DLL": "fe413e504f60cfa3f2f003dd51a9c778c216f019e2e1009d9bcfab65e4d312cb",
+      "WOW32.DLL": "e52daa865e3a833847386674ca14ff6d078aaf25b26a3a854c2fbb6e4667011c"
+    }
+  }
+}

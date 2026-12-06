@@ -1,0 +1,60 @@
+{
+  "scope": "Isolated native tests, not published-worker acceptance",
+  "baseline": "19bddc801df92cc8d09bce45f26ca7ce4f599071",
+  "results": [
+    {
+      "version": "before",
+      "output": "error=0 prepares=1 observed=\\\\?\\GLOBALROOT\\Device\\HarddiskVolume6\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case\\mapped\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case/mapped/WORK\r\nchild-pid=16752 child-directory-exit=0\r\n",
+      "mode": "spawn",
+      "exit": 0
+    },
+    {
+      "version": "before",
+      "output": "error=0 prepares=1 observed=\\\\?\\GLOBALROOT\\Device\\HarddiskVolume6\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case\\mapped\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case/mapped/WORK\r\nchild-pid=21612 child-directory-exit=1\r\n",
+      "mode": "cmd",
+      "exit": 1
+    },
+    {
+      "version": "after",
+      "output": "error=0 prepares=1 observed=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case\\mapped\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case/mapped/WORK\r\nchild-pid=5292 child-directory-exit=0\r\n",
+      "mode": "spawn",
+      "exit": 0
+    },
+    {
+      "version": "after",
+      "output": "error=0 prepares=1 observed=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case\\mapped\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case/mapped/WORK\r\nchild-pid=29252 child-directory-exit=0\r\n",
+      "mode": "cmd",
+      "exit": 0
+    },
+    {
+      "output": "mapped-binary-classification-native-negative-missing-no-map=PASS\r\nselector-not-ready-OOM-wrong-thread-errors-no-native-fallback-null-rejected=PASS\r\nprivate-SUBST-chain-file-identity-clone-removal-config-protection-host-isolation=PASS\r\npackage-named-file-uses-the-same-guest-map=PASS\r\nopen-provider-endpoint-dispatch-stable-retry-and-raw-volume-denial=PASS\r\noem-ansi-path-results-sizing-alias-cwd-volume-and-host-cwd-preserved=PASS\r\ntemp-name-ABI-create-name-only-short-reopen-and-missing-directory=PASS\r\nansi-oem-file-api-mode-common-wide-file-identity=PASS\r\nRTL-full-path-byte-capacity-guest-cwd-and-file-part=PASS\r\nbound-fs-oem-write-wide-query-rename-find-delete-host-cwd=PASS\r\npath-api-sizing-aliasing-filepart-and-guest-only-output=PASS\r\nper-drive-update-preserves-default-and-failure-preserves-directory=PASS\r\nshared-map-independent-cwd-and-parent-context-retirement=PASS\r\nscratch-host-producer-guest-name-reader-short-path-delete=PASS\r\nscratch-missing-directory-no-host-fallback=PASS\r\nvolume-native-space ok=1 error=2 type=3\r\nvolume-native-size sectors=8 bytes=512 total=104857343\r\nruntime-owning-drive-map-and-host-image=PASS\r\nrelative-per-drive-rooted-dot-paths-and-host-cwd=PASS\r\nguest-file-adapters-handles-enumeration-errors-and-no-fallback=PASS\r\nshort-native-query length=110 error=0\r\nshort-native-result=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case\\contracts\\root\\Long Directory For Mapping\\Long File Name.txt\r\nshort-adapter-error=0\r\nguest-short-path=C:\\Long Directory For Mapping\\Long File Name.txt\r\nshort-path-guest-prefix-root-and-file-identity=PASS\r\ndevice-classify name=NUL value=00000006\r\ndevice-baseline name=NUL handle=00000118 error=0 type=2\r\ndevice-mapped name=NUL handle=00000118 error=0 type=2\r\ndevice-classify name=C:\\NUL value=00060006\r\ndevice-baseline name=C:\\NUL handle=00000118 error=0 type=2\r\ndevice-mapped name=C:\\NUL handle=00000118 error=0 type=2\r\ndevice-classify name=C:\\NUL.txt value=00000000\r\ndevice-baseline name=C:\\NUL.txt handle=FFFFFFFF error=2 type=0\r\ndevice-mapped name=C:\\NUL.txt handle=FFFFFFFF error=2 type=0\r\ndevice-like-file-remains-mapped=PASS\r\nOEM-bound-mapping-and-unbound-host-ABI=PASS\r\nmapped-device-target-multistring-capacity-enumeration-and-host-isolation=PASS\r\nmapped-volume type=3 sectors=8 bytes=512 total=104857343 serial-match=PASS added-drive=Z\r\nremoved-target-volume-queries-fail-without-host-drive-fallback=PASS\r\nindependent-instance-path-and-cwd=PASS\r\ninvalid-config-no-partial-instance-absent-and-empty-mapping=PASS\r\nexisting-short-alias=C:\\PROGRA~1 identity=PASS\r\nguest-paths-result=0\r\n",
+      "mode": "guest-paths",
+      "exit": 0
+    },
+    {
+      "mode": "direct",
+      "exit": 0,
+      "output": "error=0 prepares=1 observed=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case\\mapped\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case/mapped/WORK\r\n"
+    },
+    {
+      "mode": "direct-path",
+      "exit": 0,
+      "output": "error=0 prepares=1 observed=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case\\mapped\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case/mapped/WORK\r\n"
+    },
+    {
+      "mode": "direct-missing",
+      "exit": 0,
+      "output": "error=2 prepares=0 observed= expected=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case/mapped/WORK\r\n"
+    },
+    {
+      "mode": "reject",
+      "exit": 0,
+      "output": "error=5 prepares=0 observed= expected=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case/mapped/WORK\r\n"
+    },
+    {
+      "mode": "cmd-space",
+      "exit": 0,
+      "output": "error=0 prepares=1 observed=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case\\space target\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\drive-host-path\\case/space target/WORK\r\nchild-pid=8448 child-directory-exit=0\r\n"
+    }
+  ]
+}

@@ -1,0 +1,1107 @@
+{
+  "scope": "One attribution run, not baseline/candidate performance comparison",
+  "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-318f31334ca44540bc3db212211c3a50",
+  "content_complete": true,
+  "menu_ms": 271.0802,
+  "counts": {
+    "capture_begin": 3,
+    "bitmap_copy_begin": 3,
+    "bitmap_copy_end": 3,
+    "capture_end": 3,
+    "send_before_lock": 3,
+    "send_locked": 3,
+    "seq_mem_mode": 41,
+    "wire_begin": 3,
+    "wire_done": 3,
+    "send_done": 3,
+    "mode_flag": 38,
+    "timer_raise_begin": 3,
+    "timer_consume": 3,
+    "timer_raise_end": 3,
+    "tick_begin": 3,
+    "tick_end": 3,
+    "calc_begin": 1,
+    "invalidate": 1,
+    "calc_end": 1
+  },
+  "raise_to_consume_ms": [
+    0.0769,
+    0.0618,
+    0.088
+  ],
+  "producer_intervals_ms": [
+    64.9227,
+    112.1372,
+    110.8798,
+    94.9555,
+    64.6294
+  ],
+  "timeline": [
+    {
+      "ms": -179.3064,
+      "event": "timer_raise_begin",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": -179.2271,
+      "event": "timer_consume",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": -179.2268,
+      "event": "timer_raise_end",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": -179.1977,
+      "event": "tick_begin",
+      "value": 1,
+      "data": 1,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": -179.1231,
+      "event": "tick_end",
+      "value": 1,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": -114.3837,
+      "event": "timer_raise_begin",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": -114.3491,
+      "event": "timer_consume",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": -114.3487,
+      "event": "timer_raise_end",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": -114.3375,
+      "event": "tick_begin",
+      "value": 1,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": -114.2619,
+      "event": "calc_begin",
+      "value": 2,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": -114.0752,
+      "event": "invalidate",
+      "value": 1,
+      "data": 0,
+      "file": "stage-console_graphics-1076-22952.csv"
+    },
+    {
+      "ms": -113.99,
+      "event": "calc_end",
+      "value": 2,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": -113.98,
+      "event": "tick_end",
+      "value": 0,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": -113.9699,
+      "event": "capture_begin",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": -113.946,
+      "event": "bitmap_copy_begin",
+      "value": 307200,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": -113.9228,
+      "event": "bitmap_copy_end",
+      "value": 307200,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": -113.9147,
+      "event": "capture_end",
+      "value": 308248,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": -113.9076,
+      "event": "send_before_lock",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    },
+    {
+      "ms": -113.894,
+      "event": "send_locked",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    },
+    {
+      "ms": -113.8874,
+      "event": "wire_begin",
+      "value": 20,
+      "data": 0,
+      "file": "stage-console_transport-1076-29360.csv"
+    },
+    {
+      "ms": -113.214,
+      "event": "wire_done",
+      "value": 20,
+      "data": 0,
+      "file": "stage-console_transport-1076-29360.csv"
+    },
+    {
+      "ms": -113.2022,
+      "event": "send_done",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    },
+    {
+      "ms": -2.2465,
+      "event": "timer_raise_begin",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": -2.2089,
+      "event": "timer_raise_end",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": -2.2088,
+      "event": "timer_consume",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": -2.1966,
+      "event": "tick_begin",
+      "value": 0,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": -1.8946,
+      "event": "tick_end",
+      "value": 1,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": 0.8532,
+      "event": "capture_begin",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 0.9874,
+      "event": "bitmap_copy_begin",
+      "value": 307200,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 1.0503,
+      "event": "bitmap_copy_end",
+      "value": 307200,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 1.0627,
+      "event": "capture_end",
+      "value": 308248,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 1.0729,
+      "event": "send_before_lock",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    },
+    {
+      "ms": 1.0913,
+      "event": "send_locked",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    },
+    {
+      "ms": 1.0982,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 1.1009,
+      "event": "wire_begin",
+      "value": 21,
+      "data": 0,
+      "file": "stage-console_transport-1076-29360.csv"
+    },
+    {
+      "ms": 1.2259,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 2.9359,
+      "event": "wire_done",
+      "value": 21,
+      "data": 0,
+      "file": "stage-console_transport-1076-29360.csv"
+    },
+    {
+      "ms": 2.9792,
+      "event": "send_done",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    },
+    {
+      "ms": 4.4014,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 4.4341,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 4.5427,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 4.5497,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 4.9956,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 5.0886,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 5.1088,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 5.1185,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 11.8017,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 13.055,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 13.0641,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 14.322,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 14.3312,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 14.4516,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 14.4571,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 14.4776,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 14.4826,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 14.5415,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 14.5466,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 14.5742,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 14.5791,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 14.6349,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 14.6398,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 14.8385,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 14.8434,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 14.9125,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 14.9177,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 15.1121,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 15.1169,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 15.2685,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 15.2742,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 15.2944,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 15.2993,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 15.3815,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 15.3866,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 15.5797,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 15.5847,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 15.7479,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 15.753,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 15.8804,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 15.8853,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 16.2902,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 16.2954,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 16.3112,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 16.3163,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 17.0281,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 17.0332,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 17.0488,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 17.0538,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 17.5463,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 17.5517,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 17.5673,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 17.5724,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 18.3013,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 18.3065,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 18.3228,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 18.3278,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 18.9279,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 18.9332,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 18.9488,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 18.9537,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 19.8177,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 19.8228,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 19.8385,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 19.8435,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 20.7072,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 20.7126,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 20.7281,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 20.7329,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 20.8436,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 20.8485,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 20.8682,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 20.8732,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 21.3335,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 6,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 21.3386,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 6,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 21.3543,
+      "event": "seq_mem_mode",
+      "value": 965,
+      "data": 14,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 21.3591,
+      "event": "mode_flag",
+      "value": 965,
+      "data": 14,
+      "file": "stage-mode_caller-1076-22952.csv"
+    },
+    {
+      "ms": 23.672,
+      "event": "capture_begin",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 23.7201,
+      "event": "bitmap_copy_begin",
+      "value": 307200,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 23.7541,
+      "event": "bitmap_copy_end",
+      "value": 307200,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 23.7646,
+      "event": "capture_end",
+      "value": 308248,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 23.7728,
+      "event": "send_before_lock",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    },
+    {
+      "ms": 23.7854,
+      "event": "send_locked",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    },
+    {
+      "ms": 23.7926,
+      "event": "wire_begin",
+      "value": 22,
+      "data": 0,
+      "file": "stage-console_transport-1076-29360.csv"
+    },
+    {
+      "ms": 24.5092,
+      "event": "wire_done",
+      "value": 22,
+      "data": 0,
+      "file": "stage-console_transport-1076-29360.csv"
+    },
+    {
+      "ms": 24.5481,
+      "event": "send_done",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    },
+    {
+      "ms": 108.6333,
+      "event": "timer_raise_begin",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": 108.7102,
+      "event": "timer_consume",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 108.7106,
+      "event": "timer_raise_end",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": 108.7453,
+      "event": "tick_begin",
+      "value": 1,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": 108.9322,
+      "event": "tick_end",
+      "value": 1,
+      "data": 1,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": 203.5888,
+      "event": "timer_raise_begin",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": 203.6502,
+      "event": "timer_raise_end",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": 203.6506,
+      "event": "timer_consume",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 203.6871,
+      "event": "tick_begin",
+      "value": 1,
+      "data": 1,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": 203.7922,
+      "event": "tick_end",
+      "value": 1,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": 268.2182,
+      "event": "timer_raise_begin",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": 268.3062,
+      "event": "timer_consume",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-22952.csv"
+    },
+    {
+      "ms": 268.3065,
+      "event": "timer_raise_end",
+      "value": 0,
+      "data": 0,
+      "file": "stage-timer_delivery-1076-26424.csv"
+    },
+    {
+      "ms": 268.3431,
+      "event": "tick_begin",
+      "value": 1,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": 268.4808,
+      "event": "calc_begin",
+      "value": 2,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": 268.7549,
+      "event": "invalidate",
+      "value": 1,
+      "data": 0,
+      "file": "stage-console_graphics-1076-22952.csv"
+    },
+    {
+      "ms": 268.8394,
+      "event": "calc_end",
+      "value": 2,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": 268.847,
+      "event": "tick_end",
+      "value": 0,
+      "data": 0,
+      "file": "stage-nt_graph-1076-22952.csv"
+    },
+    {
+      "ms": 268.8668,
+      "event": "capture_begin",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 268.8953,
+      "event": "bitmap_copy_begin",
+      "value": 307200,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 268.9251,
+      "event": "bitmap_copy_end",
+      "value": 307200,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 268.9318,
+      "event": "capture_end",
+      "value": 308248,
+      "data": 0,
+      "file": "stage-console_graphics-1076-29360.csv"
+    },
+    {
+      "ms": 268.9381,
+      "event": "send_before_lock",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    },
+    {
+      "ms": 268.9502,
+      "event": "send_locked",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    },
+    {
+      "ms": 268.9559,
+      "event": "wire_begin",
+      "value": 23,
+      "data": 0,
+      "file": "stage-console_transport-1076-29360.csv"
+    },
+    {
+      "ms": 269.7105,
+      "event": "wire_done",
+      "value": 23,
+      "data": 0,
+      "file": "stage-console_transport-1076-29360.csv"
+    },
+    {
+      "ms": 269.7305,
+      "event": "send_done",
+      "value": 0,
+      "data": 0,
+      "file": "stage-console_services-1076-29360.csv"
+    }
+  ],
+  "finding": "Direct vga_seq_mem_mode entry is now observed: 41 calls,38 mode flags. All three menu timer raises are promptly consumed. Long intervals precede event production; this sample does not establish wait/lock/scheduling cause or explain earlier A/B regression.",
+  "next": "Measure producer wait requested duration, wait return, ICA acquisition and deadline admission; compare original selected CCPU path. No heartbeat lifetime patch authorized.",
+  "cost": {
+    "production_lines": 0,
+    "mirror_points": 0,
+    "production_state_bytes": 0,
+    "algorithm_change": "None; diagnostic logs add O(1) work per hook and O(E) file bytes, no pixel scans.",
+    "additional_hooks": "Two per timer raise, one per host_timer_event and one per vga_seq_mem_mode; TLS logger retains handle and preceding logging cost."
+  }
+}

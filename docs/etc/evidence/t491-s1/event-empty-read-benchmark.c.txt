@@ -1,0 +1,33 @@
+#include <windows.h>
+#include <stdint.h>
+#include <stdio.h>
+typedef uint32_t IUM32;
+typedef int IBOOL;
+#define LOCAL static
+#define GLOBAL
+#define VOID void
+#define IFN0() (void)
+#define IFN1(t,n) (t n)
+static volatile LONG cpu_interrupt_map;
+#include "notification_body.inc"
+static volatile unsigned sink;
+int main(void) {
+  LARGE_INTEGER freq,start,end;
+  unsigned mode,round,i,hits;
+  const unsigned n=10000000;
+  QueryPerformanceFrequency(&freq);
+  for(mode=0;mode<3;++mode) for(round=0;round<7;++round) {
+    cpu_interrupt_map=0;hits=0;
+    QueryPerformanceCounter(&start);
+    for(i=0;i<n;++i) {
+      if(mode==1 || (mode==2 && (i&1023u)==0))
+        c_cpu_raise_event(CPU_HW_INT_MASK);
+      hits+=c_cpu_take_event(CPU_HW_INT_MASK);
+    }
+    QueryPerformanceCounter(&end);sink=hits;
+    if(hits != (mode==0?0:mode==1?n:(n+1023)/1024))return 1;
+    printf("%u,%u,%u,%u,%.6f\n",mode,round,n,hits,
+      (end.QuadPart-start.QuadPart)*1000.0/freq.QuadPart);
+  }
+  return 0;
+}

@@ -43,14 +43,11 @@ static HANDLE create_bound(LPSECURITY_ATTRIBUTES attributes, SIZE_T stack_bytes,
     const char *source_name)
 {
     win32_thread_hooks hooks;
-    unsigned count = (entry.cdecl_entry != NULL) + (entry.winapi_entry != NULL) +
-        (entry.void_entry != NULL) + (entry.void_parameter_entry != NULL);
-    if (count != 1u || (entry.void_entry && parameter)) {
-        SetLastError(ERROR_INVALID_PARAMETER);
-        return NULL;
-    }
     if (!initialized) {
-        SetLastError(ERROR_INVALID_STATE);
+        unsigned count = (entry.cdecl_entry != NULL) + (entry.winapi_entry != NULL) +
+            (entry.void_entry != NULL) + (entry.void_parameter_entry != NULL);
+        SetLastError(count != 1u || (entry.void_entry && parameter)
+            ? ERROR_INVALID_PARAMETER : ERROR_INVALID_STATE);
         return NULL;
     }
     hooks.owner = compat_host_context_current();

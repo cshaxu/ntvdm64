@@ -1,0 +1,35 @@
+{
+  "runs": [
+    {
+      "repeat": 1,
+      "exit": 0,
+      "stdout": "ADD_REMOVE original_allocator_bodies=1 guest_bytes=4194304 slot_writes=2048 setter_calls=2 source_private_committed=0 premature_free_preserved=1 free_space_restored=1 backing_owned_by_caller=1 cleanup=complete PASS\n"
+    },
+    {
+      "repeat": 2,
+      "exit": 0,
+      "stdout": "ADD_REMOVE original_allocator_bodies=1 guest_bytes=4194304 slot_writes=2048 setter_calls=2 source_private_committed=0 premature_free_preserved=1 free_space_restored=1 backing_owned_by_caller=1 cleanup=complete PASS\n"
+    },
+    {
+      "repeat": 3,
+      "exit": 0,
+      "stdout": "ADD_REMOVE original_allocator_bodies=1 guest_bytes=4194304 slot_writes=2048 setter_calls=2 source_private_committed=0 premature_free_preserved=1 free_space_restored=1 backing_owned_by_caller=1 cleanup=complete PASS\n"
+    }
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "source_sha256": "b36b312023db886d176398909dad3f3dc0d8859db4e9aaa7bd1f3d69100fb90c",
+  "limits": [
+    "nt_mem bodies retained with includes replaced by explicit diagnostic environment.",
+    "VdmSetPhysRecStructs uses a recording stub; actual physical_mapping provider integration remains untested here.",
+    "x86 only: original ULONG host-address ABI is not widened.",
+    "Private arena here; mixed low-window topology tested separately, not yet combined.",
+    "Initial omitted CPU_40_STYLE caused link failure; omitted PROD selected rejected debug branch; corrected to selected product defines.",
+    "No guest timing or endpoint performance comparison."
+  ],
+  "hashes": {
+    "allocator.c": "30f37dfb31c005a76f740772e5f3eeb09ecdb4f9956f521a33dcdcd7a0d6c22a",
+    "build-allocator.cmd": "3f4ede59d079a470143257192fbac497746c6770648b121d3b88dc6973e4937e",
+    "allocator-x86.exe": "c87a519a607b22fba84b0767fe2965fad3c3b242d186c9a56d495b82c90ae3df"
+  }
+}

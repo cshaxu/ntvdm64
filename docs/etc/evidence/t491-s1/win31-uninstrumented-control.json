@@ -1,0 +1,187 @@
+{
+  "scope": "Earlier frozen six-repair packages; guest file markers, not full paint or latest combined-query package",
+  "requested_pairs": 5,
+  "completed_pairs": 3,
+  "attempted_samples": 7,
+  "failure": {
+    "pair": 4,
+    "variant": "candidate",
+    "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-c55e3cbc8787453a95a82c8199c9d250",
+    "matrix": {
+      "case": "386-dosonly0",
+      "dosonly": false,
+      "enhanced": true,
+      "probeStarted": false,
+      "progmanAndMode": false,
+      "flags": null,
+      "hwnd": null,
+      "observedDosOnly": 0,
+      "normalExit": false,
+      "serviceLoss": false,
+      "workerClose": false,
+      "consoleClose": false,
+      "exitAccepted": false,
+      "knownExitOne": false,
+      "passed": false,
+      "error": "Runtime observer timed out",
+      "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-c55e3cbc8787453a95a82c8199c9d250\\matrix\\386-dosonly0.observer.txt"
+    },
+    "preflight": "session=4 remote-session=1 required=9\nprivate-desktop=1 error=0\nwave-devices=1 compatible-wave-devices=1\nmidi-devices=1\nmissing=0 result=ready\n",
+    "subsequent_samples": "Not executed; fail-fast series stopped. No replacement samples."
+  },
+  "samples": [
+    {
+      "variant": "baseline",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 25884.525700000002,
+        "open_visible_ms": 111.6627,
+        "open_guest_invalid_regions_empty_ms": 113.0452,
+        "close_guest_window_gone_ms": 107.7945
+      },
+      "pair": 1,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-fbb1c79d80d04fdca0b253d8e876b844",
+      "complete": true,
+      "endpoint": "guest file markers, not complete paint"
+    },
+    {
+      "variant": "candidate",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 27186.850499999997,
+        "open_visible_ms": 113.75739999999999,
+        "open_guest_invalid_regions_empty_ms": 114.92099999999999,
+        "close_guest_window_gone_ms": 97.25659999999999
+      },
+      "pair": 1,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-2f4908bfbc234cf1adc9944c6a374cb6",
+      "complete": true,
+      "endpoint": "guest file markers, not complete paint"
+    },
+    {
+      "variant": "candidate",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 39205.688500000004,
+        "open_visible_ms": 111.5338,
+        "open_guest_invalid_regions_empty_ms": 112.8902,
+        "close_guest_window_gone_ms": 96.68839999999999
+      },
+      "pair": 2,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-ad98e6f5b21f48cfb4cba4a5cda9d6f2",
+      "complete": true,
+      "endpoint": "guest file markers, not complete paint"
+    },
+    {
+      "variant": "baseline",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 41908.2654,
+        "open_visible_ms": 113.7721,
+        "open_guest_invalid_regions_empty_ms": 115.2296,
+        "close_guest_window_gone_ms": 105.0271
+      },
+      "pair": 2,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-3d3319ae69b44f559cd5bf2f8bbbc13e",
+      "complete": true,
+      "endpoint": "guest file markers, not complete paint"
+    },
+    {
+      "variant": "baseline",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 26159.5775,
+        "open_visible_ms": 149.7567,
+        "open_guest_invalid_regions_empty_ms": 151.5609,
+        "close_guest_window_gone_ms": 100.2414
+      },
+      "pair": 3,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-936c8fdd2e574f32b3fd46a13fbaa129",
+      "complete": true,
+      "endpoint": "guest file markers, not complete paint"
+    },
+    {
+      "variant": "candidate",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 16167.989099999999,
+        "open_visible_ms": 117.5755,
+        "open_guest_invalid_regions_empty_ms": 118.9769,
+        "close_guest_window_gone_ms": 98.5066
+      },
+      "pair": 3,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-1ddc117cdc244a548e8b890f782f539c",
+      "complete": true,
+      "endpoint": "guest file markers, not complete paint"
+    }
+  ],
+  "summary": {
+    "launch_to_settled_shell_marker_ms": {
+      "baseline_median_ms": 26159.5775,
+      "candidate_median_ms": 27186.850499999997,
+      "baseline_range_ms": [
+        25884.525700000002,
+        41908.2654
+      ],
+      "candidate_range_ms": [
+        16167.989099999999,
+        39205.688500000004
+      ],
+      "faster_pairs": 2,
+      "valid_pairs": 3
+    },
+    "open_visible_ms": {
+      "baseline_median_ms": 113.7721,
+      "candidate_median_ms": 113.75739999999999,
+      "baseline_range_ms": [
+        111.6627,
+        149.7567
+      ],
+      "candidate_range_ms": [
+        111.5338,
+        117.5755
+      ],
+      "faster_pairs": 2,
+      "valid_pairs": 3
+    },
+    "open_guest_invalid_regions_empty_ms": {
+      "baseline_median_ms": 115.2296,
+      "candidate_median_ms": 114.92099999999999,
+      "baseline_range_ms": [
+        113.0452,
+        151.5609
+      ],
+      "candidate_range_ms": [
+        112.8902,
+        118.9769
+      ],
+      "faster_pairs": 2,
+      "valid_pairs": 3
+    },
+    "close_guest_window_gone_ms": {
+      "baseline_median_ms": 105.0271,
+      "candidate_median_ms": 97.25659999999999,
+      "baseline_range_ms": [
+        100.2414,
+        107.7945
+      ],
+      "candidate_range_ms": [
+        96.68839999999999,
+        98.5066
+      ],
+      "faster_pairs": 3,
+      "valid_pairs": 3
+    }
+  },
+  "environment": {
+    "pid": 36836,
+    "observedAt": "2026-12-04T18:43:35.4935653-08:00",
+    "image": "O:/WINNT/system32/ntvdm.exe",
+    "subsequentCpuSeconds": 2.046875,
+    "runnerCorrection": "Before any Win95 run, corrected copied worktree root t491-win95-performance to actual t491-win31-performance; parser passed",
+    "initialObservation": {
+      "cpuSeconds": 2.015625,
+      "time": "2026-12-04T18:43:08.3576492-08:00"
+    },
+    "startTime": "2026-12-04T18:22:01.2457389-08:00",
+    "action": "Read-only observation; no interference with user runtime",
+    "limitation": "Two snapshots only; does not establish background CPU activity throughout every sample"
+  },
+  "production_change": 0,
+  "observer_work": "7 marker observations per successful run, 42 across six successful runs; no pixel checksum instrumentation; runtime mapping/event counts not collected",
+  "complexity": "No production complexity/storage change from this measurement. Watcher event notifications plus fixed seven-marker storage; source-level repair counts remain separately evidenced."
+}

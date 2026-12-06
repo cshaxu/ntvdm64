@@ -1,0 +1,21 @@
+{
+  "map_sha256": "c93b812b8365c93a56a10706176acde906389760a70b445df5b555bd50c5fe78",
+  "symbols": {
+    "_StartDspDmaThread": [],
+    "_StopDspDmaThread": [],
+    "_DspThreadEntry": [],
+    "_DspServiceTransfer": [
+      "0001:0005a5d0       _DspServiceTransfer        0045b5d0 f   original-softpc-host-roots:nt_sbdsp.obj"
+    ],
+    "_host_com_close": [
+      "0001:00056600       _host_com_close            00457600 f   original-softpc-host-roots:nt_com.obj"
+    ],
+    "_fdc_thread": [
+      "0001:00054330       _fdc_thread                00455330 f   original-softpc-host-roots:nt_rflop.obj"
+    ],
+    "_host_applClose": [
+      "0001:0004fa30       _host_applClose            00450a30 f   original-softpc-host-roots:nt_reset.obj"
+    ]
+  },
+  "original_c_main_blob_verified": "24b5582a5e7536f35cfbe600f050d6032536c587"
+}

@@ -1,0 +1,72 @@
+[
+  {
+    "owners": 1,
+    "pair": 0,
+    "baseline": 84.7868,
+    "candidate": 82.2571,
+    "change_pct": -2.983601220944776
+  },
+  {
+    "owners": 1,
+    "pair": 1,
+    "baseline": 79.7582,
+    "candidate": 77.0877,
+    "change_pct": -3.3482450707262745
+  },
+  {
+    "owners": 1,
+    "pair": 2,
+    "baseline": 76.4065,
+    "candidate": 69.9011,
+    "change_pct": -8.514197090561659
+  },
+  {
+    "owners": 1,
+    "pair": 3,
+    "baseline": 79.9715,
+    "candidate": 78.0219,
+    "change_pct": -2.437868490649797
+  },
+  {
+    "owners": 1,
+    "pair": 4,
+    "baseline": 85.9867,
+    "candidate": 78.1584,
+    "change_pct": -9.104082375530165
+  },
+  {
+    "owners": 16,
+    "pair": 0,
+    "baseline": 230.0122,
+    "candidate": 79.431,
+    "change_pct": -65.46661437958508
+  },
+  {
+    "owners": 16,
+    "pair": 1,
+    "baseline": 222.1664,
+    "candidate": 81.996,
+    "change_pct": -63.09252884324543
+  },
+  {
+    "owners": 16,
+    "pair": 2,
+    "baseline": 250.3944,
+    "candidate": 71.3034,
+    "change_pct": -71.52356442476349
+  },
+  {
+    "owners": 16,
+    "pair": 3,
+    "baseline": 201.4466,
+    "candidate": 80.4521,
+    "change_pct": -60.062815654371924
+  },
+  {
+    "owners": 16,
+    "pair": 4,
+    "baseline": 243.6033,
+    "candidate": 76.1752,
+    "change_pct": -68.72981605750003
+  }
+]

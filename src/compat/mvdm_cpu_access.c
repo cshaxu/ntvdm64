@@ -60,7 +60,7 @@ BOOL mvdm_cpu_access_install(const mvdm_cpu_access *provider)
         !provider->acquire_memory ||
         !provider->release_memory ||
         !provider->copy_memory_from ||
-        !provider->copy_memory_to) {
+        !provider->copy_memory_to || !provider->fatal_mapping_error) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return FALSE;
     }

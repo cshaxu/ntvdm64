@@ -16,15 +16,38 @@ function Assert-TestEnvironment([string]$Observer,[string[]]$Requirements,[strin
     }
     if($result){throw "Environment observer failed ($result); rebuild observation-tools. Inspect $ReportPath"}
 }
+function Get-Win95RegisteredRoot([string]$InstallSource) {
+    $tool=Join-Path $script:IsolatedPackageCleanupRoot '../../assets/release/WINPATH.EXE'
+    $lines=@(& $tool discover 95 $InstallSource)
+    if($LASTEXITCODE){throw 'Cannot read the installed Win95 SystemRoot'}
+    $roots=@($lines | Where-Object {$_ -like 'OLD_ROOT=*'})
+    if($roots.Count -ne 1){throw 'Expected one registered Win95 SystemRoot'}
+    $root=$roots[0].Substring(9).TrimEnd('\')
+    if($root -notmatch '^[A-Za-z]:\\' -or $root -match '[^\x20-\x7e]'){
+        throw 'Win95 probe relocation requires an ASCII absolute registered root'
+    }
+    return $root
+}
+
 function Get-FreshGuestProbePath([string]$InstallSource,[switch]$MatchSourceLength) {
     $parent='O:\tmp\'
     $length=3
     if($MatchSourceLength){
-        $length=(Resolve-Path -LiteralPath $InstallSource).Path.TrimEnd('\').Length-$parent.Length
+        $source=(Resolve-Path -LiteralPath $InstallSource).Path.TrimEnd('\')
+        $registered=if(Test-Path -LiteralPath (Join-Path $source 'SYSTEM.DAT')){
+            Get-Win95RegisteredRoot $source
+        }else{$source}
+        $length=$registered.Length-$parent.Length
     }
-    if($length -lt 2 -or $length -gt 8){throw 'Cannot allocate an equal-length DOS guest probe path'}
+    if($length -lt 2 -or $length -gt 12){throw 'Cannot allocate an equal-length DOS guest probe path'}
     for($attempt=0;$attempt -lt 64;$attempt++){
-        $name='q'+[IO.Path]::GetRandomFileName().Substring(0,$length-1)
+        $random=[guid]::NewGuid().ToString('N')
+        if($length -le 8){$name='q'+$random.Substring(0,$length-1)}
+        else {
+            # A DOS 8.3 directory component can occupy up to twelve characters.
+            $stem=[Math]::Min(8,$length-2)
+            $name='q'+$random.Substring(0,$stem-1)+'.'+$random.Substring($stem,$length-$stem-1)
+        }
         $candidate=Join-Path $parent $name
         if(!(Test-Path -LiteralPath $candidate)){return $candidate}
     }

@@ -1,0 +1,42 @@
+{
+  "status": "Applied independent production source; diagnostic actual CCPU and formal linked contract exit0; full x64/x86 product build exit0. New independent package and guest acceptance pending.",
+  "change": {
+    "file": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+    "function": "c_GetPhyAdd",
+    "added": 1,
+    "removed": 1,
+    "predicate": "addr >= 0x100000u before external resolver",
+    "new_state": 0,
+    "new_interfaces": 0
+  },
+  "invariant_evidence": {
+    "nt_mem.c": "Initial low area reserved; VdmFreeVirtualMemory and size-changing VdmReallocateVirtualMemory reject headerTable[0]. Only production external registration calls are Add/Remove.",
+    "runtime": "Negative free/reallocate leave total free memory and base identity unchanged; 0xfffff and 0x100000 boundaries verified.",
+    "linked_object": "integration.map _c_GetPhyAdd resolves to cpu:cpu.obj",
+    "external_compatibility": "Actual full CCPU retains reversed4KiB external, original allocation, native EMS copy and real GDI contracts."
+  },
+  "mirror": {
+    "before": {
+      "raw_points": 29,
+      "raw_changed_lines": 373
+    },
+    "candidate": {
+      "raw_points": 29,
+      "raw_changed_lines": 373
+    },
+    "patch": "+1/-1 in existing c_GetPhyAdd external-lookup condition",
+    "original_revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89"
+  },
+  "local_performance": "address-class-candidate.json; isolated pointer results only",
+  "product_inputs": {
+    "src\\mvdm-host\\softpc.new\\base\\ccpu386\\ccpusas4.c": "7f0db2c19e3871febffb5134a680599f8696cdcfea933826c1d901fc3fb72e6e",
+    "test\\mvdm-host\\original_external_memory_test.c": "393f7adc700ed6fab5d328cc8d694b8b1e5109ff18fc3de871880eaad73195d9"
+  },
+  "archive_sha256": "1c7ab23d72c364d273ed8d9db54c93d8f3392f56a14bcf80fbbd2c0556e615a2",
+  "remaining": [
+    "Stage new independent package",
+    "Actual guest operation and cumulative acceptance",
+    "Update cumulative task dispositions without claiming total closure"
+  ],
+  "full_product_build_exit": 0
+}

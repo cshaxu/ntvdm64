@@ -1,0 +1,22 @@
+{
+  "exit": 0,
+  "stdout": "ARENA_FAILURES stages=132 owner_unpublished=1 native_handles_restored=1 address_released=1 persistent_failure_state=0 PASS\nSPEC_CASE ordinary_overlap=pass same_logical_page_overlap=pass bytes=8192\nCOPY seven_paths=pass cross_window=pass hidden_alias_native_mismatches=267 hidden_alias_current_chunk_algorithm_mismatches=1 (characterization_not_acceptance)\nOWNER_RESOURCE native_globals=0 bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=1 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=2.670200 PASS\nSPEC_CASE ordinary_overlap=pass same_logical_page_overlap=pass bytes=8192\nCOPY seven_paths=pass cross_window=pass hidden_alias_native_mismatches=267 hidden_alias_current_chunk_algorithm_mismatches=1 (characterization_not_acceptance)\nOWNER_RESOURCE native_globals=0 bitmap_failure_unwound=1 upper_holder=1 original_callers=6 bitmap_reuse=1 repeated_deinit=1 worker_joined=1 owner_disposed=1 cleanup_registration=1 run=2 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=2.259600 PASS\n",
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "owner_fields_added_bytes_x86": 20,
+  "diagnostic_resource_globals_removed_bytes_x86": 24,
+  "failure_injections": 132,
+  "limits": [
+    "Diagnostic assembled translation unit, not full product link.",
+    "Native API rollback failures still assert; ordinary map-switch and release failures not yet injected.",
+    "Creation injection fails before each chosen operation; this is not a kernel fault simulator.",
+    "Host-context registration and heap allocation failures inside physical_mapping_initialize not all injected here.",
+    "Hidden-alias characterization remains nonacceptance and may vary with CRT alignment.",
+    "No product speedup claim."
+  ],
+  "hashes": {
+    "owner-resources.c": "f308e458d6348735f5cc1e3ce83af9fb09fec7396b8ccc22bdcd46d038ba7607",
+    "build-owner-resources.cmd": "aac9c5d621f497f998f5658f86aa243198b8fdd6dd5695f1d09fcf981849b8f6",
+    "owner-resources-x86.exe": "749426195b4044acb9ced0106fed294b8f7d4e06a20de0045800be66e0d6baad"
+  }
+}

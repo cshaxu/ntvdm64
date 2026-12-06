@@ -1,0 +1,22 @@
+cmake_minimum_required(VERSION 3.20)
+project(t491_spool_retirement C)
+set(NTVDM_REPO "O:/.codex/worktrees/t491-win31-performance/ntvdm64")
+include("${NTVDM_REPO}/tools/build/SourceProjection.cmake")
+ntvdm_function_body(parent "${NTVDM_REPO}/src/mvdm-host/wow32/wspool.c" "WG32SpoolFile")
+ntvdm_function_body(child "${NTVDM_REPO}/src/mvdm-host/wow32/wspool.c" "WOWSpoolerThread")
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/spool_exact.h" CONTENT "${parent}
+#define SPOOL_BUFF_SIZE 4096
+${child}
+" @ONLY)
+add_executable(contract contract.c)
+target_include_directories(contract PRIVATE "${CMAKE_BINARY_DIR}")
+target_compile_options(contract PRIVATE /O2 /W3)
+set_property(TARGET contract PROPERTY MSVC_RUNTIME_LIBRARY MultiThreaded)
+
+ntvdm_function_body(candidate_parent "${CMAKE_CURRENT_SOURCE_DIR}/wspool-candidate.c" "WG32SpoolFile")
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/candidate/spool_exact.h" CONTENT "${candidate_parent}\n#define SPOOL_BUFF_SIZE 4096\n${child}\n" @ONLY)
+add_executable(candidate contract.c)
+target_include_directories(candidate PRIVATE "${CMAKE_BINARY_DIR}/candidate")
+target_compile_definitions(candidate PRIVATE CANDIDATE=1)
+target_compile_options(candidate PRIVATE /O2 /W3)
+set_property(TARGET candidate PROPERTY MSVC_RUNTIME_LIBRARY MultiThreaded)

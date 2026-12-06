@@ -1,0 +1,52 @@
+{
+  "exit": 0,
+  "stdout": "LINKED run=1 separate_units=4 actual_nt_mem_nt_emm=1 alias_coherent=1 holder=1 normal_restore=1 copy=1 double_deinit=1 handle_balance=1 switches=1000 switch_ms=9.331300 PASS\nLINKED run=2 separate_units=4 actual_nt_mem_nt_emm=1 alias_coherent=1 holder=1 normal_restore=1 copy=1 double_deinit=1 handle_balance=1 switches=1000 switch_ms=7.929800 PASS\nLINKED run=3 separate_units=4 actual_nt_mem_nt_emm=1 alias_coherent=1 holder=1 normal_restore=1 copy=1 double_deinit=1 handle_balance=1 switches=1000 switch_ms=7.487500 PASS\n",
+  "candidate_patch_stats": [
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "added": 6,
+      "removed": 16,
+      "hunks": 4
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "added": 9,
+      "removed": 18,
+      "hunks": 6
+    },
+    {
+      "path": "src/compat/include/physical_mapping_host.h",
+      "added": 6,
+      "removed": 0,
+      "hunks": 1
+    },
+    {
+      "path": "src/compat/physical_mapping.c",
+      "added": 150,
+      "removed": 230,
+      "hunks": 2
+    }
+  ],
+  "production_delta": 0,
+  "applied_mirror_delta": 0,
+  "limits": [
+    "Four actual implementation objects linked into a diagnostic harness, not NTVDM.EXE.",
+    "CPU address and clock/unused guest-copy/error-report services are harness bindings; fallback/error stubs abort rather than prove actual runtime path.",
+    "Provider teardown now logs release failures best-effort; not equivalent to prior assertion fixture and not fully accepted.",
+    "Initial holder setup for discovered frames and full product lifecycle still require review.",
+    "No endpoint speedup or baseline A/B claim.",
+    "First harness link wrongly used /TC on object inputs; command corrected."
+  ],
+  "hashes": {
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": "6e7dc2c8899fed1279ba08b52751aaa4dcdadd4ca68ca73333c929574e690449",
+    "src/mvdm-host/softpc.new/host/src/nt_emm.c": "925303c5eea14f8f2494ed1cb05e158512c3e38481878159a88bab4c61ce9e03",
+    "src/compat/include/physical_mapping_host.h": "a96af91632252a907342ba052955cc4fb810d7d998647a2fc3433c57ce3bceb0",
+    "src/compat/physical_mapping.c": "e921b5ab3fb3d8207c06cb8b0df27c73ae1b825e26a6b0804424f851a03192e9",
+    "native-candidate.patch": "d10d3dc6e9db1dfd4198148ab33b16f52a2bb5d71b324491b9ab2b0f56d4e0de",
+    "compile-provider.cmd": "65f3044b65876cbf2c8a1ddeefba23cc780c53e986492ac10efadf77f9bc0625",
+    "provider-compile.log": "10b2eeb3caeead02b1f9894f1655bb4b2d138fcb46ab80827b0c9adb8cd22e0a",
+    "compile-mirror.cmd": "caa17580948f9a676c3d05822d429eaf98f81043eefdee6edd9c02decad9c9ed",
+    "link-contract.cmd": "7db04e103b599dd687e1a4921bd1fe6051b2b21162ce014c5421c1fa118b4996",
+    "linked-contract.c": "2417cc3088df6b0df1bdaad4632de9c9dbde825529d09926be9cc78739715d90"
+  }
+}

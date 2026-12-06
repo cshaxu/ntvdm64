@@ -1,0 +1,220 @@
+{
+  "base": "46234d091",
+  "production_file": "src/compat/thread_start.c",
+  "delta": {
+    "added": 4,
+    "removed": 7,
+    "mirror_points": 0,
+    "mirror_lines": 0
+  },
+  "simple_session_run": {
+    "binary_sha256": "5866EC92D3D8F82ED37CB4F46A9F3DEC04176DCA3FD5E2FE9D6D8505A847FFF2",
+    "exit": 0,
+    "output": [
+      "THREAD_ARGUMENTS invalid_before_after_init=4 error_precedence_preserved=1",
+      "THREAD_LIFECYCLE uninitialized_rejected=1 repeated_install=1",
+      "THREAD_START_ROLLBACK rejected=4 owner_count=1 no_worker_entry=1",
+      "THREAD_CPU_EXIT original_exit_body=1 cpu_before_unbind=1 once=1",
+      "THREAD_SUSPENDED_OWNER pending_binding=0 retained_until_join=1 child_bound=1 retired=1",
+      "THREAD_TERMINAL_UNBIND normal=5 once=1 rejected_exit=c0000420",
+      "THREAD_TERMINAL_INTENT terminal=5 ordinary=1 rejected_reset=1 exception_reset=1"
+    ],
+    "elapsed_ms": 984.809
+  },
+  "boundary_inputs": [
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\src\\compat\\guest_memory_lease.c",
+      "Hash": "0FA8FB0649198677FEDA3FCA0A156158F4FD28FFF7CEC9B26F41DFAF660D4EB5"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\src\\ntvdm-exe\\session\\session.c",
+      "Hash": "F020F2432DC2B0535359D7A8EDF8CDEA35FE261F00FB987FA2B7FDCEB9BDD2E3"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\src\\compat\\host_context.c",
+      "Hash": "C2B4E5292C5908A956B4BADA786424827DE12A8C435D377C75D07D7CDFA015DE"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\src\\compat\\physical_mapping.c",
+      "Hash": "20F9F5F280DE8F9A0962AEA85C706FA3C5514F77C6180A4945D8C45CE7D8B66A"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\src\\compat\\mvdm_softpc_event_thread.c",
+      "Hash": "99CD26FD50C83B56E769882D75D64BEA21BC46DA57FE2E518E5A756C772BF8B9"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\test\\compat\\softpc_event_thread_shutdown_fixture.c",
+      "Hash": "253D9C923622ABCDD62E3484D7008C0609F7B4703CD496E5D223275426C31053"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\test\\compat\\physical_mapping_lifetime_test.c",
+      "Hash": "BBD2E980CD3D7AD57F58FEA76EC7DEAFEEB1B7F00DC58CF2E88479A267516D34"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\src\\compat\\thread_start.c",
+      "Hash": "446AC0F0CAFD397DBFE1D3B56B3DE621A3A93F24E92FA58E7A42D6317F6738AD"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\src\\lib-win32\\thread\\thread.c",
+      "Hash": "0ADD0B0B7A480902C1AE7F3863799363D0CC2C5CF03DB57820C4597F6844960C"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\test\\adapter-mvdm-host-out\\thread_start_session_fixture.c",
+      "Hash": "72899ACBC89D3C588467BAF79C6163F85D832F808C0EA46BCE398700AC6B1C28"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\src\\mvdm-host\\softpc.new\\host\\src\\nt_thred.c",
+      "Hash": "39A987A8A7562FDD0F6896197E0696EC106876C0A950C7FE655B895BA8879477"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\src\\vdmredir-dll\\source\\mvdm_redirector_dll_entry.c",
+      "Hash": "F065929487ACCAA65E3DC1E75D2719913AB2FBA9337E6943814D3DB5E473DA50"
+    },
+    {
+      "Path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\test\\adapter-mvdm-host-out\\thread_start_module_fixture.c",
+      "Hash": "1172F198D2C31B0D8229D0EE3831827928AB354279101FE3045F9EB69192F07B"
+    }
+  ],
+  "boundary_results": {
+    "fixture": {
+      "exit": 0,
+      "output": "THREAD_ARGUMENTS invalid_before_after_init=4 error_precedence_preserved=1\nTHREAD_LIFECYCLE uninitialized_rejected=1 repeated_install=1\nTHREAD_START_ROLLBACK rejected=4 owner_count=1 no_worker_entry=1\nTHREAD_CPU_EXIT original_exit_body=1 cpu_before_unbind=1 once=1\nTHREAD_SUSPENDED_OWNER pending_binding=0 retained_until_join=1 child_bound=1 retired=1\nTHREAD_TERMINAL_UNBIND normal=5 once=1 rejected_exit=c0000420\nTHREAD_TERMINAL_INTENT terminal=5 ordinary=1 rejected_reset=1 exception_reset=1\nTHREAD_MODULE actual_redirector_entry=1 shared_binding=1 same_owner=1\n"
+    },
+    "alert": {
+      "exit": 0,
+      "output": ""
+    },
+    "shutdown": {
+      "exit": 0,
+      "output": "EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1\n"
+    },
+    "mapping": {
+      "exit": 0,
+      "output": "MAPPING_FAILURE allocation_points=2 registration_paths=2 leaked_blocks=0 retry=1 source_remap=1\nMAPPING_INTERLEAVED owners=3 aliases=48 retired_isolated=1 leaked_blocks=0\nMAPPING_MAINTENANCE registration_rollback_peer=1 unlink_positions=3 not_found=1 leaked_blocks=0\nMAPPING_REMAP_TRANSITIONS steps=1000 repeated=200 full_restore=1 leaked_blocks=0\nMAPPING_LIFETIME overlap=1 update_priority=1 single_translation=1 release_twice=1 cleanup_dedup=1 owner_reuse=1\n"
+    }
+  },
+  "product_build": {
+    "exit": 0,
+    "command": "tools/build.cmd",
+    "log_sha256": "23cb55242f8799f90dfac00934c3236ba7ebb842336f75f9cabfd02e6275a25d",
+    "ntvdm_sha256": "cd11c67edf1f3b8b4fc6d54a892ba0563bc292e027abf5311c7ebb40d3a733d1"
+  },
+  "new_package_full": "pending; old35-gate result applies to9c82862ab",
+  "publication": {
+    "package_id": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+    "locations": [
+      "build/t491-thread-delivery/package-a",
+      "build/t491-thread-delivery/package-b"
+    ],
+    "verified_file_hashes": 26,
+    "changed_input_images": [
+      "ntvdm.exe"
+    ],
+    "manifest": [
+      {
+        "Name": "NTVDMD.DLL",
+        "RelativePath": "system32\\NTVDMD.DLL",
+        "Sha256": "A11310189244851FEE10B96D9A736E488F7D3D3EC087405B356692F715CD3761",
+        "Machine": 332,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "5B54E05B96D905078D83CB6AE79B69BE4D5BB216E9A69E9E11F06262617E0BCF"
+      },
+      {
+        "Name": "VJOY.DLL",
+        "RelativePath": "system32\\VJOY.DLL",
+        "Sha256": "404B89AD7953F77FA9E9AE301CBC6A80155F68409E2CDC231D282A37E3B06E71",
+        "Machine": 332,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "DC91F1CE19AE6722CB4FCFFC539DA1B8A0110325144DDDF64A2BFA8F8C8E2956"
+      },
+      {
+        "Name": "VCDEX.DLL",
+        "RelativePath": "system32\\VCDEX.DLL",
+        "Sha256": "9399F7AB5A10BBF40D8C5739A891E6897A81B843A342F044036EFA5A437E3A9D",
+        "Machine": 332,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "3A1F51F5518BE0B37F202DE4B16D6C90186CB0A45EDEC62491FBE2754F711171"
+      },
+      {
+        "Name": "run16.exe",
+        "RelativePath": "system32\\run16.exe",
+        "Sha256": "27BD5E9641E67C57565E32A0294E0F1FE0565C16C80292536153DA5A119E928E",
+        "Machine": 34404,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "023744DD727B1225F97307BA766A3633FE9CF38A46448CE4C77F1BF95A9C6C87"
+      },
+      {
+        "Name": "ntsrv.exe",
+        "RelativePath": "system32\\ntsrv.exe",
+        "Sha256": "90F635F0355961DA75DA1875DE56F8D601E6448994454C23A0B76E18022CF88A",
+        "Machine": 34404,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "73A26CEFE9B938519F6E2C7F8564F325059652520FB26060483479D16215E671"
+      },
+      {
+        "Name": "ntcon.exe",
+        "RelativePath": "system32\\ntcon.exe",
+        "Sha256": "C14B70F6813E659C735C246E82AA7CC81237EA98B00C0AEA8079C06A24DC08C1",
+        "Machine": 34404,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "7913903394399EE00AADF0AF9EF0D25B514A0467D047ED9B19F70342A5E1CE90"
+      },
+      {
+        "Name": "ntvdm.exe",
+        "RelativePath": "system32\\ntvdm.exe",
+        "Sha256": "C012D6BDD99FC02FFB0514A067A1DB4A2910AF185BF6A106F55522949F9D1DFC",
+        "Machine": 332,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "CD11C67EDF1F3B8B4FC6D54A892BA0563BC292E027ABF5311C7EBB40D3A733D1"
+      },
+      {
+        "Name": "ntvwm.exe",
+        "RelativePath": "system32\\ntvwm.exe",
+        "Sha256": "CC05F0CDC5199280044577CAF2B0F76E2309983560BCA10F2BB97718BE07D546",
+        "Machine": 34404,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "FFE11255FE6F4C44F2DD8AAB43D2AD9FAFBE8EBD21CB861210DDF3081BAFCA0C"
+      },
+      {
+        "Name": "ntmon.exe",
+        "RelativePath": "system32\\ntmon.exe",
+        "Sha256": "C58C4F7907D9F208A97CDD38345FCEE66615F731967C2E42CCDC4FC1987EBB3F",
+        "Machine": 34404,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "C2D7710B48D04E30A1AC36973F99B6FFB276F3FD03547225FA2F6A668BE2F1E4"
+      },
+      {
+        "Name": "WOW32.DLL",
+        "RelativePath": "system32\\WOW32.DLL",
+        "Sha256": "A508CEC9CB5CD84675267ED072D49688E751A940144F3327B2817FF728282B70",
+        "Machine": 332,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "8FE359FA619908C0E1E8DC5EA3248424FA6CC2E499B54D517DA5E5C0D4F93F50"
+      },
+      {
+        "Name": "VDMREDIR.DLL",
+        "RelativePath": "system32\\VDMREDIR.DLL",
+        "Sha256": "A346C212CC74587E52E903C5C7770A39CC128129A22763216F7CB4250C87E452",
+        "Machine": 332,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "DB67F47275A9A569B8755E1636877FAACCDC99C3A8D2497C67FC9B71DC372F9D"
+      },
+      {
+        "Name": "nthook32.dll",
+        "RelativePath": "system32\\nthook32.dll",
+        "Sha256": "0253F2DC0FB640AD5B0FE81843065BF8F42A08F828943B237B80F3CCDE729B53",
+        "Machine": 332,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "2B290664DCB95BF23155A4085C731E3495C25254A574BD2686AB2283B29FF673"
+      },
+      {
+        "Name": "nthook64.dll",
+        "RelativePath": "system32\\nthook64.dll",
+        "Sha256": "2AE5401388A34A5ADEC9CC0B3563163E026341C70AF6CD9BE30DAE8C414A6E47",
+        "Machine": 34404,
+        "PackageId": "60CF7C57-5C01-484C-9D4D-AE11E04CE0BB",
+        "InputSha256": "8E7C4AC803D60271CFBE990AF0BA0CED1B8F5289A945322DC9776EBDCC0B936D"
+      }
+    ]
+  }
+}

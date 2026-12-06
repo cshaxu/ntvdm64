@@ -1,0 +1,55 @@
+{
+  "runs": [
+    {
+      "arch": "x86",
+      "repeat": 1,
+      "exit": 0,
+      "stdout": "TOPOLOGY pointer_bytes=4 stable_base=1 low_windows=64 private_upper=1 decommit_recommit_zero=1 late_frames=64 restore=1 init_map_calls=64 replacement_map_calls=128 replacement_unmap_calls=128 arena_reserved_bytes=16777216 low_section_bytes=1048576 initial_private_commit_bytes=65536 init_ms=0.639900 frame_roundtrip_ms=1.308700 cleanup=complete PASS\n"
+    },
+    {
+      "arch": "x86",
+      "repeat": 2,
+      "exit": 0,
+      "stdout": "TOPOLOGY pointer_bytes=4 stable_base=1 low_windows=64 private_upper=1 decommit_recommit_zero=1 late_frames=64 restore=1 init_map_calls=64 replacement_map_calls=128 replacement_unmap_calls=128 arena_reserved_bytes=16777216 low_section_bytes=1048576 initial_private_commit_bytes=65536 init_ms=0.724900 frame_roundtrip_ms=1.106800 cleanup=complete PASS\n"
+    },
+    {
+      "arch": "x86",
+      "repeat": 3,
+      "exit": 0,
+      "stdout": "TOPOLOGY pointer_bytes=4 stable_base=1 low_windows=64 private_upper=1 decommit_recommit_zero=1 late_frames=64 restore=1 init_map_calls=64 replacement_map_calls=128 replacement_unmap_calls=128 arena_reserved_bytes=16777216 low_section_bytes=1048576 initial_private_commit_bytes=65536 init_ms=0.608100 frame_roundtrip_ms=1.200300 cleanup=complete PASS\n"
+    },
+    {
+      "arch": "x64",
+      "repeat": 1,
+      "exit": 0,
+      "stdout": "TOPOLOGY pointer_bytes=8 stable_base=1 low_windows=64 private_upper=1 decommit_recommit_zero=1 late_frames=64 restore=1 init_map_calls=64 replacement_map_calls=128 replacement_unmap_calls=128 arena_reserved_bytes=16777216 low_section_bytes=1048576 initial_private_commit_bytes=65536 init_ms=0.576000 frame_roundtrip_ms=1.058100 cleanup=complete PASS\n"
+    },
+    {
+      "arch": "x64",
+      "repeat": 2,
+      "exit": 0,
+      "stdout": "TOPOLOGY pointer_bytes=8 stable_base=1 low_windows=64 private_upper=1 decommit_recommit_zero=1 late_frames=64 restore=1 init_map_calls=64 replacement_map_calls=128 replacement_unmap_calls=128 arena_reserved_bytes=16777216 low_section_bytes=1048576 initial_private_commit_bytes=65536 init_ms=0.957700 frame_roundtrip_ms=1.292600 cleanup=complete PASS\n"
+    },
+    {
+      "arch": "x64",
+      "repeat": 3,
+      "exit": 0,
+      "stdout": "TOPOLOGY pointer_bytes=8 stable_base=1 low_windows=64 private_upper=1 decommit_recommit_zero=1 late_frames=64 restore=1 init_map_calls=64 replacement_map_calls=128 replacement_unmap_calls=128 arena_reserved_bytes=16777216 low_section_bytes=1048576 initial_private_commit_bytes=65536 init_ms=0.596600 frame_roundtrip_ms=1.047500 cleanup=complete PASS\n"
+    }
+  ],
+  "negative_observation": "First x86 attempt passed runtime assertions but failed terminal private-region VirtualFree(MEM_RELEASE|MEM_PRESERVE_PLACEHOLDER), error87. Corrected cleanup uses ordinary private MEM_RELEASE and separately coalesces/releases low placeholders; no runtime recovery state added.",
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "limits": [
+    "Native topology fixture, not original SECTION_HEADER allocator integration.",
+    "No baseline timing comparison or real guest performance claim.",
+    "Separate EMS section here does not settle original nt_emm allocation/commit policy.",
+    "All64 low frames are capability coverage, not permission to map ROM/video frames in product."
+  ],
+  "hashes": {
+    "topology.c": "2f353095000e5e5736ed2b1829fdf0c2cb4532d3415a1af20e3674cc9711b90d",
+    "build-topology.cmd": "d01b45696aeaeae05a4cefad6a0a23655b0c8877602c1f0993f552fa627e127b",
+    "topology-x86.exe": "e0141fb1c247865fd82f4b62ec7d06d556c07941b5d2a46c9fc7a0d785b1824c",
+    "topology-x64.exe": "5739dc1b8f705427e54780522c808b18e592df884d08e8d0b9630d43c6f89325"
+  }
+}

@@ -1,0 +1,55 @@
+perf_mark:
+add al,'0'
+mov [perf_digit-data],al
+push ds
+push word perf_path-data
+push word 0
+api 1,83
+cmp ax,-1
+je fatal
+mov [perf_file-data],ax
+push ax
+push ds
+push word perf_windows-data
+push word 2
+api 1,86
+cmp ax,2
+jne fatal
+push word [perf_file-data]
+api 1,81
+ret
+; Observe invalid client regions without forcing painting.
+; An empty visible window tree does not prove host presentation.
+perf_tree:
+push si
+mov si,ax
+push si
+api 2,49
+test ax,ax
+jz perf_tree_done
+inc word [perf_windows-data]
+push si
+push word 0
+push word 0
+push word 0
+api 2,190
+test ax,ax
+jz perf_tree_children
+inc word [perf_dirty-data]
+perf_tree_children:
+push si
+push word 5
+api 2,262
+perf_tree_next:
+test ax,ax
+jz perf_tree_done
+push ax
+call perf_tree
+pop ax
+push ax
+push word 2
+api 2,262
+jmp perf_tree_next
+perf_tree_done:
+pop si
+ret

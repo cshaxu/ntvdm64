@@ -1,0 +1,59 @@
+{
+  "decision": "Do not change original resizeWindow predicate in T491 on current evidence. Retire speculative geometry-cache or predicate mirror candidate.",
+  "original": {
+    "path": "O:\\repos.external\\winxpscodes\\Source\\XPSP1\\NT\\base\\mvdm\\softpc.new\\host\\src\\nt_graph.c",
+    "sha256": "539efeac33f166953c488008ba1b52cbb156b9686870930e43db1136e40781c3",
+    "line": 2514,
+    "same_predicate": "if ( oldB.X || h != oldB.Y )"
+  },
+  "sources": {
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c": {
+      "sha256": "1e55acd5714c011a6965c7959a345ade140e595cc95fc206210af52a9db5294d",
+      "line": 2561,
+      "anchor": "if ( oldB.X || h != oldB.Y )"
+    },
+    "src/compat/console_grid.c": {
+      "sha256": "22bfe031ab93824aa0bf0a4f16a42571fa7bd853d4daa098860ea98efdef9dc4",
+      "line": 39,
+      "anchor": "size->X == before.dwSize.X"
+    },
+    "src/compat/mvdm_vm_text.c": {
+      "sha256": "df186bc7276d968fd648617d9f5b08fb43d39e9abc0269d6b4b9b1cd27a9acde",
+      "line": 181,
+      "anchor": "case CONSOLE_IO_BUFFER_SIZE:"
+    },
+    "src/compat/mvdm_vm_application.c": {
+      "sha256": "50b2bdbd76a19a11f257fccc317ffa921bda26b78e1746a8ceaa2c469f59b8dd",
+      "line": 52,
+      "anchor": "BOOL mutation = FALSE;"
+    },
+    "src/compat/console_services.c": {
+      "sha256": "3a61f3f153eed086a3c48d579834ee6f421d751c07a96ef2663b19c3a2fd9c84",
+      "line": 603,
+      "anchor": "BOOL WINAPI MvdmSetConsoleScreenBufferSize"
+    },
+    "src/ntcon-exe/console_frontend.c": {
+      "sha256": "068f8b1dde7edfbbebf91a9bbbbdc602b56f6c40862c1083b9b8cd88bbfbbf2f",
+      "line": 490,
+      "anchor": "case CONSOLE_IO_BUFFER_SIZE:"
+    }
+  },
+  "mechanism": [
+    "Original and mirror both enter the branch for a valid nonzero old width. This is not introduced by adaptation.",
+    "opennt_console_resize_grid detects equal dimensions before allocating/saving/copying the cell grid, while retaining the native API call and its errors.",
+    "VM text BUFFER_SIZE validates existing state and dimensions, returning success for equal size and unsupported for a different grid. Application dispatch does not classify BUFFER_SIZE as mutation.",
+    "Frontend native console route preserves screen_begin/end and logical viewport updates; source equivalence cannot justify dropping these callbacks."
+  ],
+  "costs": {
+    "proposed_production_edits": 0,
+    "mirror_points_delta": 0,
+    "mirror_changed_lines_delta": 0,
+    "new_state_bytes": 0,
+    "measured_time_saving_ms": null,
+    "native_equal_size_helper": "One explicit information query and one native size call, zero cell allocations or transfers in this branch; OS internal cost not measured.",
+    "vm_text_equal_size_branch": "O(1) validation; no grid copy/allocation in the branch.",
+    "original_call_count": "Per N reached unchanged-size resizeWindow invocations, N size calls and N follow-up info queries remain; N guest frequency is unmeasured."
+  },
+  "reopen": "A measured actual supported workload defect attributable to adapter behavior, with original API side effects and error precedence preserved. Repeated original calls alone do not authorize a mirror change.",
+  "test_scope": "Read-only selected source and branch audit; no new runtime timing or exhaustive correctness claim."
+}

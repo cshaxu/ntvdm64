@@ -1,0 +1,60 @@
+{
+  "runs": [
+    {
+      "arch": "x86",
+      "run": 1,
+      "process_ms": 33.68160000536591,
+      "stdout": "BACKING pointer_bytes=4 private_decommit=1 private_recommit_zero=1 section_commit=1 section_decommit=0 error=87 section_remains_committed=1 old_content_retained=1 cleanup=complete PASS\n",
+      "exit": 0
+    },
+    {
+      "arch": "x86",
+      "run": 2,
+      "process_ms": 23.125099949538708,
+      "stdout": "BACKING pointer_bytes=4 private_decommit=1 private_recommit_zero=1 section_commit=1 section_decommit=0 error=87 section_remains_committed=1 old_content_retained=1 cleanup=complete PASS\n",
+      "exit": 0
+    },
+    {
+      "arch": "x86",
+      "run": 3,
+      "process_ms": 16.950099961832166,
+      "stdout": "BACKING pointer_bytes=4 private_decommit=1 private_recommit_zero=1 section_commit=1 section_decommit=0 error=87 section_remains_committed=1 old_content_retained=1 cleanup=complete PASS\n",
+      "exit": 0
+    },
+    {
+      "arch": "x64",
+      "run": 1,
+      "process_ms": 23.84040004108101,
+      "stdout": "BACKING pointer_bytes=8 private_decommit=1 private_recommit_zero=1 section_commit=1 section_decommit=0 error=87 section_remains_committed=1 old_content_retained=1 cleanup=complete PASS\n",
+      "exit": 0
+    },
+    {
+      "arch": "x64",
+      "run": 2,
+      "process_ms": 13.756899978034198,
+      "stdout": "BACKING pointer_bytes=8 private_decommit=1 private_recommit_zero=1 section_commit=1 section_decommit=0 error=87 section_remains_committed=1 old_content_retained=1 cleanup=complete PASS\n",
+      "exit": 0
+    },
+    {
+      "arch": "x64",
+      "run": 3,
+      "process_ms": 12.42169993929565,
+      "stdout": "BACKING pointer_bytes=8 private_decommit=1 private_recommit_zero=1 section_commit=1 section_decommit=0 error=87 section_remains_committed=1 old_content_retained=1 cleanup=complete PASS\n",
+      "exit": 0
+    }
+  ],
+  "sha256": {
+    "backing.c": "0582c7dc8ef3b25298867f1831c29369e9cd7440ee4bcaebb814d6fe5f210251",
+    "build-backing.cmd": "5da6861bbca2ed09c4f658a17e416b4f48129874d5e29791dfacfb7439e5a4a3",
+    "backing-x86.exe": "d5dadd28abc558028a3e11faee04ac52789cc74b205bf6c06a81f2972e3ad4fe",
+    "backing-x64.exe": "d4e10fd76a89b412845b2bfa1cd00c23f84ed23620266fe109617b3a688eae77"
+  },
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "documentation": "https://learn.microsoft.com/windows/win32/api/winbase/nf-winbase-createfilemappinga",
+  "limits": [
+    "Standalone native API semantics, not a replacement product allocator.",
+    "No timing A/B; process durations include launch.",
+    "Original x86 and selected CCPU EMS lifecycle differ; semantic equivalence is not assumed."
+  ]
+}

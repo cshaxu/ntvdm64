@@ -1,0 +1,51 @@
+{
+  "baseline": "44506868b",
+  "original_blob": "24b5582a5e7536f35cfbe600f050d6032536c587",
+  "executable_sha256": "0AA3B28FE376A9DD7B2778A35F6C3F02630C5A65912F3643022B7154A19A89E9",
+  "inputs": [
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "sha256": "97DF65027ECF66FFC4A286244E8DDBB7FB82DF7E4CAD96A284B78428FAE815C0"
+    },
+    {
+      "path": "test/mvdm-host/ccpu_event_consumers.c",
+      "sha256": "8A2B9E2753D63470031969C71989D9BEF2BE85D1FB3C4CFDB9CFDFE522DF0790"
+    },
+    {
+      "path": "tools/build/worker/cpu-tests.cmake",
+      "sha256": "E43C5C2360A8B3B9A69202B3EB4B23D565DA79E26849C318D4CF5F07011613A3"
+    }
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "exit": 0,
+      "milliseconds": 37.1193,
+      "output": "QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1\nPASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution"
+    },
+    {
+      "run": 2,
+      "exit": 0,
+      "milliseconds": 17.5432,
+      "output": "QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1\nPASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution"
+    },
+    {
+      "run": 3,
+      "exit": 0,
+      "milliseconds": 17.8699,
+      "output": "QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1\nPASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution"
+    },
+    {
+      "run": 4,
+      "exit": 0,
+      "milliseconds": 15.0109,
+      "output": "QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1\nPASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution"
+    },
+    {
+      "run": 5,
+      "exit": 0,
+      "milliseconds": 13.9141,
+      "output": "QUICK_ARM before=slow between=quick_with_pending after=slow pending_preserved=1 source_replay=1\nPASS: extracted HALT/RESET/timer/SAD/INTR/SIGIO and IRQ callback-boundary consumers; not full CPU/PIC execution"
+    }
+  ]
+}

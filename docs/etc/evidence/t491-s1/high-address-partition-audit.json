@@ -1,0 +1,24 @@
+{
+  "question": "Can high ordinary addresses bypass the external resolver using the existing allocator layout?",
+  "result": "No fixed high-address partition is established by the current allocator. Low-1MiB shortcut remains independently valid.",
+  "sources": [
+    "nt_mem.c:VdmAddVirtualMemory calls VdmAllocateVirtualMemory(IntelAddress, Size, FALSE) before setting HDR_REMAP_FLAG",
+    "nt_mem.c:VdmAllocateVirtualMemory searches the shared SECTION_HEADER linked list; Commit changes commitment flags, not allocation partition",
+    "nt_mem.c:VdmRemoveVirtualMemory restores native translation, clears HDR_REMAP_FLAG and frees the allocation"
+  ],
+  "rejected_shortcuts": [
+    "Assume all external registrations occupy a fixed high subrange",
+    "Walk allocation headers on every physical access",
+    "Duplicate allocation classification in a new cache without a lifecycle proof"
+  ],
+  "cost": {
+    "current_resolver": "O(1) per access; owner lookup plus indexed page lookup when remapped_count is nonzero",
+    "header_walk": "O(number of chunks) worst case; reject as hot-path replacement",
+    "low_shortcut": "One comparison and addition, zero owner queries and page reads",
+    "added_persistent_bytes": 0
+  },
+  "next_design": "Preserve the original allocator as sole authority. Evaluate native backing at registration boundaries; retain O(1) external resolution for arbitrary host pointers until an equivalent mapping contract exists.",
+  "production_changes": 0,
+  "timing_claim": "No new timings; Win95 paired series still running",
+  "source_sha256": "7A0A2E1628C97B76C6B2837B5B2D9BB0CFD51E4B891A835E61585537DC51CDE1"
+}

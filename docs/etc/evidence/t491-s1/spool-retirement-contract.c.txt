@@ -1,0 +1,61 @@
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#include <winspool.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+typedef char *PSZ;
+typedef struct {DWORD f1,f2,f3,f4;} SPOOLFILE16,*PSPOOLFILE16;
+typedef SPOOLFILE16 *PVDMFRAME;
+typedef struct {HANDLE hFile,hPrinter;BOOL fOK;WORD prn16;} WOWSPOOL;
+typedef struct {char *name;ULONG (*lpfn)();} DLLENTRYPOINTS;
+enum {WOW_OpenPrinterA,WOW_StartDocPrinterA,WOW_StartPagePrinter,WOW_EndPagePrinter,WOW_EndDocPrinter,WOW_ClosePrinter,WOW_WritePrinter,WOW_SPOOLERAPI_COUNT};
+static DLLENTRYPOINTS spoolerapis[WOW_SPOOLERAPI_COUNT];
+static WORD gprn16=0x100;
+static int fail_at,freed,creates,resumes,printer_live,doc_live,page_live;
+static HANDLE barrier,retained;
+static void *allocation;
+VOID WOWSpoolerThread(WOWSPOOL *record);
+static void die(const char *s){fprintf(stderr,"FAIL %s\n",s);ExitProcess(90);}
+static void *allocate_zero(size_t bytes){(void)bytes;allocation=VirtualAlloc(NULL,4096,MEM_COMMIT|MEM_RESERVE,PAGE_READWRITE);if(!allocation)die("allocation");return allocation;}
+static void retire(void *p){DWORD old;if(p!=allocation||freed)die("record ownership");if(!VirtualProtect(p,4096,PAGE_NOACCESS,&old))die("quarantine");freed=1;}
+static DWORD WINAPI delayed_child(void *p){if(WaitForSingleObject(barrier,5000)!=WAIT_OBJECT_0)return 91;__try {WOWSpoolerThread((WOWSPOOL *)p);}__except(GetExceptionCode()==EXCEPTION_ACCESS_VIOLATION?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH){return 77;}return 92;}
+static HANDLE create_child(LPSECURITY_ATTRIBUTES a,SIZE_T stack,LPTHREAD_START_ROUTINE fn,void *p,DWORD flags,LPDWORD id){HANDLE h;(void)a;(void)stack;(void)fn;if(flags!=CREATE_SUSPENDED)die("suspended input");++creates;if(fail_at==4)return NULL;h=CreateThread(NULL,0,delayed_child,p,flags,id);if(!h||!DuplicateHandle(GetCurrentProcess(),h,GetCurrentProcess(),&retained,0,FALSE,DUPLICATE_SAME_ACCESS))die("thread handle");return h;}
+static DWORD resume_child(HANDLE h){++resumes;return ResumeThread(h);}
+static HANDLE open_file(LPCSTR p,DWORD a,DWORD share,LPSECURITY_ATTRIBUTES sec,DWORD disp,DWORD flags,HANDLE templ){(void)p;(void)a;(void)share;(void)sec;(void)disp;(void)flags;(void)templ;return CreateFileA("NUL",GENERIC_READ,0,NULL,OPEN_EXISTING,0,NULL);}
+static ULONG open_printer(char *name,HANDLE *h,void *defaults){(void)name;(void)defaults;if(fail_at==1)return 0;*h=(HANDLE)19;printer_live=1;return 1;}
+static ULONG start_doc(HANDLE h,DWORD level,LPBYTE info){(void)h;(void)level;(void)info;if(fail_at==2)return 0;doc_live=1;return 1;}
+static ULONG start_page(HANDLE h){(void)h;if(fail_at==3)return 0;page_live=1;return 1;}
+static ULONG end_page(HANDLE h){(void)h;page_live=0;return 1;}
+static ULONG end_doc(HANDLE h){(void)h;doc_live=0;return 1;}
+static ULONG close_printer(HANDLE h){(void)h;printer_live=0;return 1;}
+static ULONG write_printer(HANDLE h,void *b,DWORD n,DWORD *written){(void)h;(void)b;*written=n;return 1;}
+static char *copy_guest(DWORD p,BOOL b,int n){(void)p;(void)b;(void)n;die("unexpected strings");return NULL;}
+static BOOL driver(char *p,char *d){(void)p;(void)d;return FALSE;}
+static BOOL load(char *n,DLLENTRYPOINTS *p,int c){(void)n;(void)p;(void)c;return FALSE;}
+#define FASTCALL __fastcall
+#define GETARGPTR(f,s,p) ((void)(s),(p)=(f))
+#define FREEARGPTR(p) ((void)(p))
+#define LOGDEBUG(a,b) ((void)0)
+#define malloc_w_zero allocate_zero
+#define malloc_w malloc
+#define malloc_w_strcpy_vp16to32 copy_guest
+#define free_w retire
+#define GetDriverName driver
+#define LoadLibraryAndGetProcAddresses load
+#undef CreateFile
+#define CreateFile open_file
+#define CreateThread create_child
+#define ResumeThread resume_child
+#include "spool_exact.h"
+#undef CreateThread
+#undef ResumeThread
+int main(void){int i;SPOOLFILE16 frame={0};spoolerapis[WOW_OpenPrinterA].lpfn=(ULONG (*)())open_printer;spoolerapis[WOW_StartDocPrinterA].lpfn=(ULONG (*)())start_doc;spoolerapis[WOW_StartPagePrinter].lpfn=(ULONG (*)())start_page;spoolerapis[WOW_EndPagePrinter].lpfn=(ULONG (*)())end_page;spoolerapis[WOW_EndDocPrinter].lpfn=(ULONG (*)())end_doc;spoolerapis[WOW_ClosePrinter].lpfn=(ULONG (*)())close_printer;spoolerapis[WOW_WritePrinter].lpfn=(ULONG (*)())write_printer;
+for(i=0;i<5;++i){DWORD result;ULONG returned;retained=NULL;fail_at=i;freed=creates=resumes=printer_live=doc_live=page_live=0;barrier=CreateEvent(NULL,TRUE,FALSE,NULL);if(!barrier)die("barrier");returned=WG32SpoolFile(&frame);if((i!=0)!=(returned==(ULONG)-1)||freed!=(i!=0))die("parent failure ownership");result=0;if(retained){SetEvent(barrier);if(WaitForSingleObject(retained,5000)!=WAIT_OBJECT_0||!GetExitCodeThread(retained,&result))die("join");}
+#ifdef CANDIDATE
+if(result!=0||creates!=((i==0||i==4)?1:0)||resumes!=(i==0?1:0))die("candidate schedule");
+#else
+if(result!=((i>0&&i<4)?77u:0u)||creates!=1||resumes!=(i==4?0:1))die("baseline schedule");
+#endif
+if(!freed||printer_live||doc_live||page_live)die("resource retirement");printf("case=%d child_exit=%lu create=%d resume=%d record_retired=%d\n",i,result,creates,resumes,freed);if(retained)CloseHandle(retained);CloseHandle(barrier);VirtualFree(allocation,0,MEM_RELEASE);}
+puts("PASS five exact-source schedules; controlled native boundaries, not a printer integration test");return 0;}

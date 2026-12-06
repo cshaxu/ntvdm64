@@ -1,0 +1,100 @@
+{
+  "status": "E1/E2 approved by owner 2026-12-05; exact coupled patch applied to independent production worktree; formal Full running",
+  "patch": "ems-lifecycle-production-candidate.patch",
+  "sites": [
+    {
+      "id": "E1",
+      "file": "nt_mem.c",
+      "function": "VdmCommitVirtualMemory",
+      "added": 2,
+      "removed": 4,
+      "purpose": "Route EMS commits to per-page native resources; ordinary memory still delegates to VirtualAlloc; original status/return checks preserved."
+    },
+    {
+      "id": "E2",
+      "file": "nt_mem.c",
+      "function": "VdmDeCommitVirtualMemory",
+      "added": 2,
+      "removed": 3,
+      "purpose": "Release per-page backing and preserve alias association; ordinary memory delegates to VirtualFree; original overwrite/status checks preserved."
+    }
+  ],
+  "original_restoration": {
+    "nt_emm_added_original_lines": 16,
+    "functions": [
+      "host_alloc_page",
+      "host_free_page"
+    ]
+  },
+  "original_diff_budget": {
+    "restored_lines": 16,
+    "new_changed_lines": 11,
+    "net_changed_lines": -5,
+    "new_semantic_sites": 2,
+    "scope": "These two functions and restored original bodies only; no whole-repository recount claimed."
+  },
+  "working_tree_patch_counts": {
+    "src/mvdm-host/softpc.new/host/src/nt_emm.c": {
+      "added": 16,
+      "removed": 0
+    },
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": {
+      "added": 4,
+      "removed": 7
+    },
+    "src/compat/physical_mapping.c": {
+      "added": 91,
+      "removed": 38
+    },
+    "src/compat/mvdm_cpu_access.c": {
+      "added": 1,
+      "removed": 1
+    },
+    "src/compat/include/mvdm_cpu_access.h": {
+      "added": 2,
+      "removed": 1
+    },
+    "src/ntvdm-exe/softpc/mvdm_dpmi_binding.c": {
+      "added": 5,
+      "removed": 2
+    },
+    "src/compat/include/physical_mapping_host.h": {
+      "added": 4,
+      "removed": 0
+    }
+  },
+  "tested_product_sha256": "ddbe70f7093a86bc31a019a8e1ed40a21f9de0e69e85bb654ca3c5c91745e991",
+  "win95": {
+    "normalExit": false,
+    "guestFile": true,
+    "noMapping": false,
+    "knownExitOne": true,
+    "matrixExit": 0,
+    "passed": true
+  },
+  "win95_run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-d8810e0279e74cfda9fce564ce0bb9e5",
+  "cost": "Adapter implementation grows53 lines; header grows4. P resource handles plus128-byte frame associations, no new allocation bitmap/FSM. Each commit/free scans64 associations plus affected views. Reads have zero new queries.",
+  "benefit": "Restore demand commitment/decommit, zero-filled reuse and original error ordering. Prior package guest reuse6/6 zero, latest package Win95 mapping passed. No proven guest speedup.",
+  "remaining": "Formal production Full completion, complete mirror census, evidence and independent commit; no further E1/E2 approval needed.",
+  "win31_latest": {
+    "firstVm": "A",
+    "nativePair": false,
+    "lowDos": false,
+    "vmPair": false,
+    "guestFile": false,
+    "passed": true,
+    "matrixExit": 0,
+    "execParent": false,
+    "noMapping": true,
+    "pairDone": false,
+    "startupOnly": false,
+    "noUmb": false,
+    "pagingDisabled": false
+  },
+  "win31_run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-1853a0583f404073bc47c1de5d63f9a0",
+  "adapter_revision_notice": "Patch refreshed to explicit nonreturning composition-owned fatal callback. Same callback slot, no new state. E1/E2 mirror changes unchanged. Product link and three guest reuse trials pass; earlier Win31/Win95 receipts remain older candidate evidence.",
+  "composition_product_sha256": "ca2da87e12442e48c5d1be30e569fdda24ee9c5812ab39828e29106515a48e7c",
+  "latest_full_receipt": "ems-composition-full.json",
+  "patch_consistency_receipt": "ems-patch-consistency.json",
+  "owner_approval": "User reply: 批准, following E1/E2 explanation and per-point request."
+}

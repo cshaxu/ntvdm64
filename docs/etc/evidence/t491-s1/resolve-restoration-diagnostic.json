@@ -1,0 +1,57 @@
+{
+  "production_applied": false,
+  "baseline": "09a9e74ce",
+  "mirror_counts": {
+    "before": {
+      "added": 327,
+      "deleted": 60,
+      "hunks": 19
+    },
+    "candidate": {
+      "added": 325,
+      "deleted": 60,
+      "hunks": 19
+    }
+  },
+  "production_current_to_candidate": {
+    "added": 2,
+    "deleted": 12,
+    "net": -10,
+    "files": 3
+  },
+  "test_exit": 0,
+  "model_updates": 1000,
+  "model_queries": 131000,
+  "compiler": "MSVC x86 /O2 /MT /W4 /WX",
+  "compile_and_test_elapsed_seconds": 8.188732,
+  "timing_limit": "Includes compilation and concurrent Full; not runtime A/B.",
+  "work": {
+    "owner_queries_per_call": "1 -> 1",
+    "external_page_lookups": "unchanged",
+    "identity_output_writes_per_call": "1 -> 0",
+    "output_parameters": "2 -> 1",
+    "caller_projected_instructions_external_hit": "13 -> 14",
+    "caller_projected_instructions_ram_fallback": "14 -> 15",
+    "caller_local_and_saved_register_bytes": "8 -> 8",
+    "outgoing_argument_bytes": "12 -> 8",
+    "persistent_bytes_delta": 0,
+    "complexity": "O(1) time and O(1) temporary space unchanged"
+  },
+  "limitations": [
+    "Selected complete CCPU translation-unit/product integration still required.",
+    "Caller projection confirms code generation, not full-product timing.",
+    "No source edits while Full consumes live test/build sources.",
+    "Candidate reduces one existing mirror region; no new mirror semantic site.",
+    "Original external host-page resolution remains required; this is not permission to delete the resolver."
+  ],
+  "artifacts": {
+    "candidate.patch": "e19aee6a677ed8b9c11e568f127b4f84b62d166396ea1d123ecfa50d4728d6ec",
+    "baseline-caller.c": "df6e70458a5b5cd171a9d117def01c9349c0cafdbcb8481a98deac336239b9fa",
+    "candidate-caller.c": "a47b6a3b6cae50d34e4f8e7a1fc9903f9d2b7fa6e570db09ee6cc3320bb4ce85",
+    "baseline-caller.asm": "e98b586e94b74118934ac3bfef8a05bbaf6417cbc36bfc68ed93d1cb8fd54387",
+    "candidate-caller.asm": "a07a35d044c0b663fbdbe180c590c7463fb2c5aa7d0d636a72c77081bc91910c",
+    "verify.cmd": "d7bead5e6036ac44b0e704c9d963c9bc69718f6788e895272be0abde617949db",
+    "verify.log": "bf82f421a2e8e83a67eb8df3bfd8a2f95875d11595a19334dbc95ae3041147cc",
+    "mirror-counts.json": "2d7756719572456785596246b468f9b2c33c901fd99b1613e31b44b5ce5cba11"
+  }
+}

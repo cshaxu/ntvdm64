@@ -1,0 +1,45 @@
+--- a/src/mvdm-host/wow32/wspool.c
++++ b/src/mvdm-host/wow32/wspool.c
+@@ -344,16 +344,6 @@
+         goto exitpath;
+     }
+ 
+-    // create the WOWSpoolerThread to handle the "spooling"
+-    if(!(hThread = CreateThread(NULL,
+-                                16384,
+-                                (LPTHREAD_START_ROUTINE)WOWSpoolerThread,
+-                                lpwowSpool,
+-                                CREATE_SUSPENDED,
+-                                (LPDWORD)&dwUnused))) {
+-        goto exitpath;
+-    }
+-
+     // open the printer
+     if((*spoolerapis[WOW_OpenPrinterA].lpfn)(pszDriver, &hPrinter, NULL)) {
+ 
+@@ -371,6 +361,17 @@
+         // start a page
+         if((*spoolerapis[WOW_StartPagePrinter].lpfn)(hPrinter)) {
+ 
++            // Start the worker only after printer, document and page setup.
++            if(!(hThread = CreateThread(NULL,
++                                        16384,
++                                        (LPTHREAD_START_ROUTINE)WOWSpoolerThread,
++                                        lpwowSpool,
++                                        CREATE_SUSPENDED,
++                                        (LPDWORD)&dwUnused))) {
++                (*spoolerapis[WOW_EndPagePrinter].lpfn)(hPrinter);
++                goto EndDoc;
++            }
++
+             // tell the WOWSpoolerThread that it's OK to do its thing
+             lpwowSpool->fOK      = TRUE;
+             lpwowSpool->hFile    = hFile;
+@@ -389,6 +390,7 @@
+         // error path
+         else {
+ 
++EndDoc:
+             (*spoolerapis[WOW_EndDocPrinter].lpfn)  (hPrinter);
+ ClosePrinter:
+             // note: hPrinter is freed by WOW_ClosePrinter

@@ -1,0 +1,1031 @@
+{
+  "main": "19bddc801",
+  "side": "19f5c13cb",
+  "prior_rows": [
+    {
+      "id": "X01062",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "insert",
+      "original_line": "64",
+      "current_line": "64",
+      "removed": "0",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01063",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "insert",
+      "original_line": "65",
+      "current_line": "66",
+      "removed": "0",
+      "added": "6",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01083",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "insert",
+      "original_line": "1313",
+      "current_line": "1320",
+      "removed": "0",
+      "added": "7",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01089",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": "1580",
+      "current_line": "1594",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01090",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": "1645",
+      "current_line": "1659",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01091",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": "1673",
+      "current_line": "1687",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01092",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": "1679",
+      "current_line": "1693",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01093",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": "1709",
+      "current_line": "1723",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01094",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": "1737",
+      "current_line": "1751",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01095",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": "1743",
+      "current_line": "1757",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01096",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": "1774",
+      "current_line": "1788",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01097",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": "1838",
+      "current_line": "1852",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01098",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": "1902",
+      "current_line": "1916",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01101",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "insert",
+      "original_line": "1960",
+      "current_line": "1974",
+      "removed": "0",
+      "added": "254",
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X05224",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "insert",
+      "original_line": "60",
+      "current_line": "60",
+      "removed": "0",
+      "added": "3",
+      "status": "approved-retain",
+      "decision": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X05227",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "insert",
+      "original_line": "128",
+      "current_line": "131",
+      "removed": "0",
+      "added": "33",
+      "status": "approved-retain",
+      "decision": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X05232",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "replace",
+      "original_line": "594",
+      "current_line": "630",
+      "removed": "1",
+      "added": "3",
+      "status": "approved-retain",
+      "decision": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X05234",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "replace",
+      "original_line": "618",
+      "current_line": "656",
+      "removed": "1",
+      "added": "3",
+      "status": "approved-retain",
+      "decision": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X05236",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "replace",
+      "original_line": "642",
+      "current_line": "682",
+      "removed": "1",
+      "added": "3",
+      "status": "approved-retain",
+      "decision": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X05238",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "replace",
+      "original_line": "714",
+      "current_line": "756",
+      "removed": "3",
+      "added": "7",
+      "status": "approved-retain",
+      "decision": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X05240",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "replace",
+      "original_line": "747",
+      "current_line": "793",
+      "removed": "2",
+      "added": "6",
+      "status": "approved-retain",
+      "decision": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X05884",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "insert",
+      "original_line": "42",
+      "current_line": "42",
+      "removed": "0",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-host-memory-mouse-review.md: Physical mapping declarations supply the selected original allocator and original VdmSetPhysRecStructs callers. Pinned XP MVDM has declarations/callers but no selected CCPU implementation of that setter; modern per-context backing storage is in B. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X05887",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "insert",
+      "original_line": "252",
+      "current_line": "254",
+      "removed": "0",
+      "added": "5",
+      "status": "approved-retain",
+      "decision": "s23-host-memory-mouse-review.md: Initialize the mapping slots before the original void VdmSetPhysRecStructs can publish mappings. Allocation failure must roll back Intel memory, not silently fail later in a void setter. Actual WOW shared-clock allocation uses VdmAddVirtualMemory and this mapping. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X05888",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "insert",
+      "original_line": "286",
+      "current_line": "293",
+      "removed": "0",
+      "added": "2",
+      "status": "approved-retain",
+      "decision": "s23-host-memory-mouse-review.md: FreeIntelMemory follows sas_term during config.c resize before sas_init. Release removes mappings and aliases for the old allocation; context teardown alone leaves stale records and causes subsequent initialize to reject the same context. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X08334",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "replace",
+      "original_line": "884",
+      "current_line": "893",
+      "removed": "1",
+      "added": "1",
+      "status": "approved-retain",
+      "decision": "S27 P8: in-place growth must reduce total free bytes and shrink restore them; fixed XP expression has reversed subtraction. Real provider preimage fails new conservation assertion, repaired provider and real DPMI lifecycle pass. See ../t485-s27/README.md and p8-result.json. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports. S27 P27 original authorization reconciliation: CODING owner standing approval (2026-11-21): necessary one-point adaptation below100 lines, without another per-item approval; current evidenced correction is within that bounded authority. Source necessity and verification remain in existing receipts; this records prior authority, not approval inferred from passing tests."
+    }
+  ],
+  "prior_pending": [
+    {
+      "id": "X01062",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "1",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01063",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "6",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01083",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "7",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01089",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01090",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01091",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01092",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01093",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01094",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01095",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01096",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01097",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01098",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X01101",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "remaining_points": "1",
+      "remaining_lines": "254",
+      "necessity_evidence": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X05224",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "remaining_points": "1",
+      "remaining_lines": "3",
+      "necessity_evidence": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X05227",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "remaining_points": "1",
+      "remaining_lines": "33",
+      "necessity_evidence": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X05232",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "remaining_points": "1",
+      "remaining_lines": "4",
+      "necessity_evidence": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X05234",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "remaining_points": "1",
+      "remaining_lines": "4",
+      "necessity_evidence": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X05236",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "remaining_points": "1",
+      "remaining_lines": "4",
+      "necessity_evidence": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X05238",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "remaining_points": "1",
+      "remaining_lines": "10",
+      "necessity_evidence": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X05240",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "remaining_points": "1",
+      "remaining_lines": "8",
+      "necessity_evidence": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X05884",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-host-memory-mouse-review.md: Physical mapping declarations supply the selected original allocator and original VdmSetPhysRecStructs callers. Pinned XP MVDM has declarations/callers but no selected CCPU implementation of that setter; modern per-context backing storage is in B. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-host-memory-mouse-review.md: Physical mapping declarations supply the selected original allocator and original VdmSetPhysRecStructs callers. Pinned XP MVDM has declarations/callers but no selected CCPU implementation of that setter; modern per-context backing storage is in B. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X05887",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "remaining_points": "1",
+      "remaining_lines": "5",
+      "necessity_evidence": "s23-host-memory-mouse-review.md: Initialize the mapping slots before the original void VdmSetPhysRecStructs can publish mappings. Allocation failure must roll back Intel memory, not silently fail later in a void setter. Actual WOW shared-clock allocation uses VdmAddVirtualMemory and this mapping. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-host-memory-mouse-review.md: Initialize the mapping slots before the original void VdmSetPhysRecStructs can publish mappings. Allocation failure must roll back Intel memory, not silently fail later in a void setter. Actual WOW shared-clock allocation uses VdmAddVirtualMemory and this mapping. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X05888",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "s23-host-memory-mouse-review.md: FreeIntelMemory follows sas_term during config.c resize before sas_init. Release removes mappings and aliases for the old allocation; context teardown alone leaves stale records and causes subsequent initialize to reject the same context. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "minimal_alternative": "Current recorded minimality/disposition is in the main-register decision and its cited review; no new alternative or verification is asserted here. s23-host-memory-mouse-review.md: FreeIntelMemory follows sas_term during config.c resize before sas_init. Release removes mappings and aliases for the old allocation; context teardown alone leaves stale records and causes subsequent initialize to reject the same context. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports.",
+      "owner_decision": "approved-retain"
+    },
+    {
+      "id": "X08334",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "remaining_points": "1",
+      "remaining_lines": "2",
+      "necessity_evidence": "S27 P8: in-place growth must reduce total free bytes and shrink restore them; fixed XP expression has reversed subtraction. Real provider preimage fails new conservation assertion, repaired provider and real DPMI lifecycle pass. See ../t485-s27/README.md and p8-result.json. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports. S27 P27 original authorization reconciliation: CODING owner standing approval (2026-11-21): necessary one-point adaptation below100 lines, without another per-item approval; current evidenced correction is within that bounded authority. Source necessity and verification remain in existing receipts; this records prior authority, not approval inferred from passing tests.",
+      "minimal_alternative": "Reverse the subtraction operands in the existing accounting update; no new state or branch.",
+      "owner_decision": "approved-retain"
+    }
+  ],
+  "current_rows": [
+    {
+      "id": "X01062",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "insert",
+      "original_line": 64,
+      "current_line": 64,
+      "removed": 0,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01063",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "insert",
+      "original_line": 65,
+      "current_line": 66,
+      "removed": 0,
+      "added": 6,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01083",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "insert",
+      "original_line": 1313,
+      "current_line": 1320,
+      "removed": 0,
+      "added": 4,
+      "status": "approved-retain",
+      "decision": "T491 restores direct native low-memory addressing through the original reserved A20 span; only external high remaps use the existing resolver. Retires software alias translation. See round-handoff.md and canonical-ems-production.json."
+    },
+    {
+      "id": "X01089",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": 1580,
+      "current_line": 1591,
+      "removed": 1,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01090",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": 1645,
+      "current_line": 1656,
+      "removed": 1,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01091",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": 1673,
+      "current_line": 1684,
+      "removed": 1,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01092",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": 1679,
+      "current_line": 1690,
+      "removed": 1,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01093",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": 1709,
+      "current_line": 1720,
+      "removed": 1,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01094",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": 1737,
+      "current_line": 1748,
+      "removed": 1,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01095",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": 1743,
+      "current_line": 1754,
+      "removed": 1,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01096",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": 1774,
+      "current_line": 1785,
+      "removed": 1,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01097",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": 1838,
+      "current_line": 1849,
+      "removed": 1,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01098",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "replace",
+      "original_line": 1902,
+      "current_line": 1913,
+      "removed": 1,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X01101",
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "kind": "insert",
+      "original_line": 1960,
+      "current_line": 1971,
+      "removed": 0,
+      "added": 254,
+      "status": "approved-retain",
+      "decision": "s23-sas-review.md: actual original SAS mapping/CPL/width negative controls and modern bounded host-memory contracts Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P15 complete producer/consumer and first-principles review; no scale change; see ../t485-s27/p15-review.md and its three linked group reviews. Existing tests are corroboration, not authority."
+    },
+    {
+      "id": "X05224",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "insert",
+      "original_line": 60,
+      "current_line": 60,
+      "removed": 0,
+      "added": 3,
+      "status": "approved-retain",
+      "decision": "s23-host-cpu-layout-review.md: minimal ABI/alias boundary evidenced; final P62 build and targeted verification passed; owner decision pending Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X08367",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "insert",
+      "original_line": 130,
+      "current_line": 133,
+      "removed": 0,
+      "added": 1,
+      "status": "imported-validated",
+      "decision": "Imported one-line blank-layout difference, measured honestly; no functional necessity claimed. Review for original-byte restoration in the next complete-file batch."
+    },
+    {
+      "id": "X08368",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "replace",
+      "original_line": 158,
+      "current_line": 162,
+      "removed": 1,
+      "added": 1,
+      "status": "imported-validated",
+      "decision": "Imported T491 original EMS/native host binding; source and approvals retained in canonical-ems-production.json, ems-lifecycle-production-approval.json and round-handoff.md. Final main-package acceptance pending."
+    },
+    {
+      "id": "X08369",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "insert",
+      "original_line": 173,
+      "current_line": 177,
+      "removed": 0,
+      "added": 3,
+      "status": "imported-validated",
+      "decision": "Imported T491 original EMS/native host binding; source and approvals retained in canonical-ems-production.json, ems-lifecycle-production-approval.json and round-handoff.md. Final main-package acceptance pending."
+    },
+    {
+      "id": "X08370",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "insert",
+      "original_line": 174,
+      "current_line": 181,
+      "removed": 0,
+      "added": 1,
+      "status": "imported-validated",
+      "decision": "Imported T491 original EMS/native host binding; source and approvals retained in canonical-ems-production.json, ems-lifecycle-production-approval.json and round-handoff.md. Final main-package acceptance pending."
+    },
+    {
+      "id": "X08371",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "replace",
+      "original_line": 214,
+      "current_line": 222,
+      "removed": 1,
+      "added": 1,
+      "status": "imported-validated",
+      "decision": "Imported T491 original EMS/native host binding; source and approvals retained in canonical-ems-production.json, ems-lifecycle-production-approval.json and round-handoff.md. Final main-package acceptance pending."
+    },
+    {
+      "id": "X08372",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "kind": "insert",
+      "original_line": 219,
+      "current_line": 227,
+      "removed": 0,
+      "added": 3,
+      "status": "imported-validated",
+      "decision": "Imported T491 original EMS/native host binding; source and approvals retained in canonical-ems-production.json, ems-lifecycle-production-approval.json and round-handoff.md. Final main-package acceptance pending."
+    },
+    {
+      "id": "X05884",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "insert",
+      "original_line": 42,
+      "current_line": 42,
+      "removed": 0,
+      "added": 2,
+      "status": "approved-retain",
+      "decision": "s23-host-memory-mouse-review.md: Physical mapping declarations supply the selected original allocator and original VdmSetPhysRecStructs callers. Pinned XP MVDM has declarations/callers but no selected CCPU implementation of that setter; modern per-context backing storage is in B. Owner approved current ledger retention and S23 closure on 2026-12-01; see s23-closure.md. Approval does not authorize future growth. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports."
+    },
+    {
+      "id": "X08373",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "replace",
+      "original_line": 212,
+      "current_line": 214,
+      "removed": 4,
+      "added": 1,
+      "status": "imported-validated",
+      "decision": "T491 native placeholder arena ownership and segmented Win32 binding preserve original canonical EMS allocation/commit/free semantics. See canonical-ems-production.json and round-handoff.md. Main acceptance pending."
+    },
+    {
+      "id": "X08374",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "replace",
+      "original_line": 228,
+      "current_line": 227,
+      "removed": 4,
+      "added": 1,
+      "status": "imported-validated",
+      "decision": "T491 native placeholder arena ownership and segmented Win32 binding preserve original canonical EMS allocation/commit/free semantics. See canonical-ems-production.json and round-handoff.md. Main acceptance pending."
+    },
+    {
+      "id": "X08375",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "replace",
+      "original_line": 234,
+      "current_line": 230,
+      "removed": 1,
+      "added": 1,
+      "status": "imported-validated",
+      "decision": "T491 native placeholder arena ownership and segmented Win32 binding preserve original canonical EMS allocation/commit/free semantics. See canonical-ems-production.json and round-handoff.md. Main acceptance pending."
+    },
+    {
+      "id": "X08376",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "replace",
+      "original_line": 248,
+      "current_line": 244,
+      "removed": 1,
+      "added": 1,
+      "status": "imported-validated",
+      "decision": "T491 native placeholder arena ownership and segmented Win32 binding preserve original canonical EMS allocation/commit/free semantics. See canonical-ems-production.json and round-handoff.md. Main acceptance pending."
+    },
+    {
+      "id": "X05887",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "insert",
+      "original_line": 252,
+      "current_line": 248,
+      "removed": 0,
+      "added": 2,
+      "status": "approved-retain",
+      "decision": "T491 native placeholder arena ownership and segmented Win32 binding preserve original canonical EMS allocation/commit/free semantics. See canonical-ems-production.json and round-handoff.md. Main acceptance pending."
+    },
+    {
+      "id": "X05888",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "insert",
+      "original_line": 286,
+      "current_line": 284,
+      "removed": 0,
+      "added": 2,
+      "status": "approved-retain",
+      "decision": "T491 native placeholder arena ownership and segmented Win32 binding preserve original canonical EMS allocation/commit/free semantics. See canonical-ems-production.json and round-handoff.md. Main acceptance pending."
+    },
+    {
+      "id": "X08377",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "replace",
+      "original_line": 287,
+      "current_line": 287,
+      "removed": 2,
+      "added": 1,
+      "status": "imported-validated",
+      "decision": "T491 native placeholder arena ownership and segmented Win32 binding preserve original canonical EMS allocation/commit/free semantics. See canonical-ems-production.json and round-handoff.md. Main acceptance pending."
+    },
+    {
+      "id": "X08334",
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "kind": "replace",
+      "original_line": 884,
+      "current_line": 883,
+      "removed": 1,
+      "added": 1,
+      "status": "approved-retain",
+      "decision": "S27 P8: in-place growth must reduce total free bytes and shrink restore them; fixed XP expression has reversed subtraction. Real provider preimage fails new conservation assertion, repaired provider and real DPMI lifecycle pass. See ../t485-s27/README.md and p8-result.json. S27 P18 complete original-contract/provider/lifecycle review; unchanged residual, no new retention approval. See ../t485-s27/p18-review.md and its per-file group reports. S27 P27 original authorization reconciliation: CODING owner standing approval (2026-11-21): necessary one-point adaptation below100 lines, without another per-item approval; current evidenced correction is within that bounded authority. Source necessity and verification remain in existing receipts; this records prior authority, not approval inferred from passing tests."
+    }
+  ],
+  "retired_ids": [
+    "X05227",
+    "X05232",
+    "X05234",
+    "X05236",
+    "X05238",
+    "X05240"
+  ],
+  "id_mapping": [
+    {
+      "id": "X01062",
+      "original_line": 64,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01063",
+      "original_line": 65,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01083",
+      "original_line": 1313,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01089",
+      "original_line": 1580,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01090",
+      "original_line": 1645,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01091",
+      "original_line": 1673,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01092",
+      "original_line": 1679,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01093",
+      "original_line": 1709,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01094",
+      "original_line": 1737,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01095",
+      "original_line": 1743,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01096",
+      "original_line": 1774,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01097",
+      "original_line": 1838,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01098",
+      "original_line": 1902,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X01101",
+      "original_line": 1960,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "retained_id": true
+    },
+    {
+      "id": "X05224",
+      "original_line": 60,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "retained_id": true
+    },
+    {
+      "id": "X08367",
+      "original_line": 130,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "retained_id": false
+    },
+    {
+      "id": "X08368",
+      "original_line": 158,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "retained_id": false
+    },
+    {
+      "id": "X08369",
+      "original_line": 173,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "retained_id": false
+    },
+    {
+      "id": "X08370",
+      "original_line": 174,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "retained_id": false
+    },
+    {
+      "id": "X08371",
+      "original_line": 214,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "retained_id": false
+    },
+    {
+      "id": "X08372",
+      "original_line": 219,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "retained_id": false
+    },
+    {
+      "id": "X05884",
+      "original_line": 42,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "retained_id": true
+    },
+    {
+      "id": "X08373",
+      "original_line": 212,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "retained_id": false
+    },
+    {
+      "id": "X08374",
+      "original_line": 228,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "retained_id": false
+    },
+    {
+      "id": "X08375",
+      "original_line": 234,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "retained_id": false
+    },
+    {
+      "id": "X08376",
+      "original_line": 248,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "retained_id": false
+    },
+    {
+      "id": "X05887",
+      "original_line": 252,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "retained_id": true
+    },
+    {
+      "id": "X05888",
+      "original_line": 286,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "retained_id": true
+    },
+    {
+      "id": "X08377",
+      "original_line": 287,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "retained_id": false
+    },
+    {
+      "id": "X08334",
+      "original_line": 884,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "retained_id": true
+    }
+  ],
+  "note": "Existing IDs retained where path/original position/kind match; fully restored old points leave the dynamic lists. No global renumbering."
+}

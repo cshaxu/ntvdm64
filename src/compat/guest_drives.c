@@ -6,7 +6,8 @@
 #define SECTION_CAP 65536u
 struct guest_drive_map {
     volatile LONG references;
-    PWSTR native[26];
+    PWSTR host[26];
+    PWSTR native[26]; /* QueryDosDevice ABI only; never a filesystem path. */
     DWORD mask;
 };
 
@@ -52,20 +53,23 @@ void compat_guest_drives_close(compat_guest_drives *drives)
         compat_guest_drives_free(drives->subst[i]);
     }
     if(drives->map && InterlockedDecrement(&drives->map->references)==0){
-        for(i=0;i<26;++i)compat_guest_drives_free(drives->map->native[i]);
+        for(i=0;i<26;++i){
+            compat_guest_drives_free(drives->map->host[i]);
+            compat_guest_drives_free(drives->map->native[i]);
+        }
         HeapFree(GetProcessHeap(),0,drives->map);
     }
     DeleteCriticalSection(&drives->lock);
     HeapFree(GetProcessHeap(),0,drives);
 }
 
-static DWORD target_path(PCWSTR input,PWSTR *output)
+static DWORD target_path(PCWSTR input,PWSTR *output,PWSTR *native)
 {
     HANDLE file;
     BY_HANDLE_FILE_INFORMATION info;
     DWORD length,error=0;
     size_t size=wcslen(input);
-    *output=NULL;
+    *output=NULL;*native=NULL;
     if(!((size>=3 && letter(input[0])>=0 && input[1]==L':' &&
         (input[2]==L'\\' || input[2]==L'/')) ||
         (size>=5 && input[0]==L'\\' && input[1]==L'\\' &&
@@ -78,10 +82,31 @@ static DWORD target_path(PCWSTR input,PWSTR *output)
     else if(!(info.dwFileAttributes&FILE_ATTRIBUTE_DIRECTORY))error=ERROR_DIRECTORY;
     else if(!(*output=buffer()))error=ERROR_NOT_ENOUGH_MEMORY;
     else {
-        length=GetFinalPathNameByHandleW(file,*output,PATH_CAP,VOLUME_NAME_NT);
+        length=GetFinalPathNameByHandleW(file,*output,PATH_CAP,VOLUME_NAME_DOS);
         if(!length)error=GetLastError();
         else if(length>=PATH_CAP)error=ERROR_FILENAME_EXCED_RANGE;
-        else while(length>1 && (*output)[length-1]==L'\\')(*output)[--length]=0;
+        else {
+            /* Host consumers share ordinary DOS/UNC spelling. Device names
+             * are retained separately only for QueryDosDevice's NT contract. */
+            if(!wcsncmp(*output,L"\\\\?\\UNC\\",8))
+                memmove(*output+2,*output+8,(length-7)*sizeof(WCHAR));
+            else if(length>=7 && !wcsncmp(*output,L"\\\\?\\",4) &&
+                    letter((*output)[4])>=0 && (*output)[5]==L':')
+                memmove(*output,*output+4,(length-3)*sizeof(WCHAR));
+            else error=ERROR_NOT_SUPPORTED;
+            if(!error){
+                length=(DWORD)wcslen(*output);
+                while(length>1 && (*output)[length-1]==L'\\')(*output)[--length]=0;
+                *native=buffer();
+                if(!*native)error=ERROR_NOT_ENOUGH_MEMORY;
+                else {
+                    length=GetFinalPathNameByHandleW(file,*native,PATH_CAP,VOLUME_NAME_NT);
+                    if(!length)error=GetLastError();
+                    else if(length>=PATH_CAP)error=ERROR_FILENAME_EXCED_RANGE;
+                    else while(length>1 && (*native)[length-1]==L'\\')(*native)[--length]=0;
+                }
+            }
+        }
     }
     CloseHandle(file);
     return error;
@@ -135,7 +160,7 @@ DWORD compat_guest_drives_open(PCWSTR ini,compat_guest_drives **output)
             int drive=letter(entry[0]);
             if(drive<0 || entry[1]!=L'='){error=ERROR_INVALID_DATA;goto done;}
             if(drives->map->mask&(1u<<drive)){error=ERROR_DUP_NAME;goto done;}
-            error=target_path(entry+2,&drives->map->native[drive]);
+            error=target_path(entry+2,&drives->map->host[drive],&drives->map->native[drive]);
             if(error)goto done;
             drives->map->mask|=1u<<drive;
         }
@@ -261,13 +286,11 @@ static DWORD resolve_depth(compat_guest_drives *drives,PCWSTR input,
         compat_guest_drives_free(expanded);
         if(error){compat_guest_drives_free(resolved);goto done;}
         compat_guest_drives_free(backing);backing=resolved;
-    }else if(drives->map->native[drive]){
-        PCWSTR prefix=L"\\\\?\\GLOBALROOT";
-        if(wcslen(prefix)+wcslen(drives->map->native[drive])+length-2>=PATH_CAP){
+    }else if(drives->map->host[drive]){
+        if(wcslen(drives->map->host[drive])+length-2>=PATH_CAP){
             error=ERROR_FILENAME_EXCED_RANGE;goto done;
         }
-        wcscpy_s(backing,PATH_CAP,prefix);
-        wcscat_s(backing,PATH_CAP,drives->map->native[drive]);
+        wcscpy_s(backing,PATH_CAP,drives->map->host[drive]);
         wcscat_s(backing,PATH_CAP,absolute+2);
     }else wcscpy_s(backing,PATH_CAP,absolute);
     *guest=absolute;absolute=NULL;*host=backing;backing=NULL;
@@ -429,7 +452,7 @@ DWORD compat_guest_drives_short_path(compat_guest_drives *drives,PCWSTR input,
     EnterCriticalSection(&drives->lock);
     error=resolve_locked(drives,input,&guest,&host);
     if(error)goto done;
-    if(!drives->map->native[letter(guest[0])] && !drives->subst[letter(guest[0])]){
+    if(!drives->map->host[letter(guest[0])] && !drives->subst[letter(guest[0])]){
         error=query_short(host,output);
         if(error){compat_guest_drives_free(*output);*output=NULL;}
         goto done;
@@ -445,9 +468,8 @@ DWORD compat_guest_drives_short_path(compat_guest_drives *drives,PCWSTR input,
     if(!result){error=ERROR_NOT_ENOUGH_MEMORY;goto done;}
     wcscpy_s(result,PATH_CAP,root_name);
     result_used=3;host_used=wcslen(root_host);cursor=guest+3;
-    /* GetShortPathName rejects GLOBALROOT on the tested host. Directory
-     * enumeration supports that backend path and reports each actual alias.
-     * Query exact components, never a wildcard, and expose only guest names. */
+    /* Directory enumeration reports each actual alias. Query exact
+     * components, never a wildcard, and expose only guest names. */
     while(*cursor){
         end=wcschr(cursor,L'\\');
         component_length=end?(size_t)(end-cursor):wcslen(cursor);

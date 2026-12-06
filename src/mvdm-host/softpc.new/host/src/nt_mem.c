@@ -211,10 +211,7 @@ GLOBAL IU8 *InitIntelMemory IFN1(IU32, MaxIntelMemorySize)
 	commitShift++;
 
     /* Reserve the entire memory space. */
-    intelMem = (IU8 *) VirtualAlloc((LPVOID) NULL,
-				    (DWORD) MaxIntelMemorySize,
-                                    (DWORD) MEM_RESERVE,
-                                    (DWORD) PAGE_READWRITE);
+    intelMem = (IU8 *)mvdm_softpc_physical_arena_allocate(MaxIntelMemorySize);
     if (!intelMem)
     {
 	always_trace1("Failed to reserve %dM of memory", MaxIntelMemorySize >> 20);
@@ -227,13 +224,10 @@ GLOBAL IU8 *InitIntelMemory IFN1(IU32, MaxIntelMemorySize)
      */
     initialCommitSize = (ONE_MEG + A20_WRAP_SIZE + PAGE_MASK) &
                         (IU32) ~PAGE_MASK;
-    if (VirtualAlloc((LPVOID) intelMem,
-                     (DWORD) initialCommitSize,
-                     (DWORD) MEM_COMMIT,
-                     (DWORD) PAGE_READWRITE) == NULL)
+    if (mvdm_softpc_physical_arena_initial_commit(intelMem, initialCommitSize) == NULL)
     {
 	always_trace0("Could not commit real mode area");
-	VirtualFree (intelMem, 0, MEM_RELEASE);    /* Free Intel memory */
+	mvdm_softpc_physical_mapping_release();    /* Free Intel memory */
         return((IU8 *) NULL);
     }
 
@@ -247,14 +241,11 @@ GLOBAL IU8 *InitIntelMemory IFN1(IU32, MaxIntelMemorySize)
     if (!headerTable)
     {
 	always_trace0("Failed to reserve header table");
-	VirtualFree (intelMem, 0, MEM_RELEASE);    /* Free Intel memory */
+	mvdm_softpc_physical_mapping_release();    /* Free Intel memory */
         return((IU8 *) NULL);
     }
 
-    if (!mvdm_softpc_physical_mapping_initialize(intelMem, MaxIntelMemorySize)) {
-        FreeIntelMemory();
-        return((IU8 *) NULL);
-    }
+
 #line 252
     /*
      * Initialise linked list with pointers to initial 1M and remaining free
@@ -293,8 +284,7 @@ GLOBAL	VOID FreeIntelMemory IFN0()
     mvdm_softpc_physical_mapping_release();
 #line 286
 
-    /* Free Intel memory */
-    VirtualFree (intelMem, 0, MEM_RELEASE);
+    /* Intel arena is released by its mapping owner above. */
 
     /* Free allocation control structure */
     VirtualFree (headerTable, 0, MEM_RELEASE);

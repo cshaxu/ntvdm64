@@ -1,0 +1,40 @@
+[
+  {
+    "file": "nt_timer.c",
+    "original_blob": "4c9871ac54c98a5263833e1c3865c58fe1a3dd9d",
+    "baseline": {
+      "added": 83,
+      "deleted": 83,
+      "total": 166
+    },
+    "candidate": {
+      "added": 86,
+      "deleted": 86,
+      "total": 172
+    },
+    "patch": {
+      "added": 3,
+      "deleted": 3,
+      "total": 6
+    }
+  },
+  {
+    "file": "nt_reset.c",
+    "original_blob": "37c7bf61b539942bf9eb87d8e5d12940ed06930b",
+    "baseline": {
+      "added": 123,
+      "deleted": 119,
+      "total": 242
+    },
+    "candidate": {
+      "added": 126,
+      "deleted": 120,
+      "total": 246
+    },
+    "patch": {
+      "added": 3,
+      "deleted": 1,
+      "total": 4
+    }
+  }
+]

@@ -1,0 +1,32 @@
+--- a/src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c
++++ b/src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c
+@@ -574,6 +574,14 @@
+ 		 * keep it simple for the moment!
+ 		 */
+ 
++		/* Diagnostic candidate: same-page word preserves alias/remap offsets. */
++		if (typeSize == 2 && (addr & 4095u) != 4095u) {
++			unsigned char *last = c_GetPhyAdd(addr + 1);
++			retVal = ((IUM32)*last) << 8;
++			retVal += *(last - 1);
++			return retVal;
++		}
++
+ 		addr = addr + typeSize - 1; /* move to last byte */
+ 		retVal = 0;
+ 
+@@ -1218,6 +1226,14 @@
+ 	lo = (IU8) (wrd & 0xff);
+ 
+ 
++
++	/* Diagnostic candidate: no borrowed pointer crosses a callback. */
++	if ((addr & 4095u) != 4095u) {
++		unsigned char *last = c_GetPhyAdd(addr + 1);
++		*last = hi;
++		*(last - 1) = lo;
++		return;
++	}
+ 
+ 	*(c_GetPhyAdd(addr + 1)) = hi;
+ 	*(c_GetPhyAdd(addr)) = lo;

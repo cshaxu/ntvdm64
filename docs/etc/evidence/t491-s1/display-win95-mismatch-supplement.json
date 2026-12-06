@@ -1,0 +1,25 @@
+{
+  "status": "supplemental captured run matches all existing endpoints; original mismatch unexplained",
+  "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-aa34db189de848be9dc459b5323ff0b3",
+  "complete": true,
+  "interval_ms": {
+    "-1": 17004.7419,
+    "2": 660.3479,
+    "3": 394.1895,
+    "4": 442.5996,
+    "6": 503.80400000000003
+  },
+  "visual_review": "Snapshot8 shows complete Notepad File menu, document and desktop. This supplemental image cannot reconstruct the earlier unmatched run.",
+  "original_failure_hashes": {
+    "open_cancel": [
+      8231758854593274305,
+      8753602197411673233
+    ],
+    "menu": [
+      7827322206233369813
+    ]
+  },
+  "finding": "Original failed candidate has repeated stable alternate hashes during open/cancel and a menu hash, not an absence of paints. Supplemental run uses unchanged existing references and matches them. Cause of original content difference remains unknown.",
+  "decision": "Do not replace failed sample or add hashes. No additional repeated performance series until content/input variability is controlled or directly captured in the failing run.",
+  "cost": "No production/mirror change. Screenshot and checksum overhead prohibit treating this as performance replacement."
+}

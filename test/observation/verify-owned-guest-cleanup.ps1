@@ -8,6 +8,27 @@ New-Item -ItemType Directory $task|Out-Null
 $source=Join-Path $task 'source'
 New-Item -ItemType Directory $source|Out-Null
 . "$PSScriptRoot/isolated_package_cleanup.ps1"
+foreach($length in 2..13){
+ $probeSource=$null
+ try {
+  do {$probeSource='O:\tmp\t'+[guid]::NewGuid().ToString('N').Substring(0,$length-1)}
+  while(Test-Path -LiteralPath $probeSource)
+  New-Item -ItemType Directory -Path $probeSource|Out-Null
+  $rejected=$false
+  try {$probe=Get-FreshGuestProbePath $probeSource -MatchSourceLength}
+  catch {if($length -ne 13){throw};$rejected=$true}
+  if($length -eq 13){if(!$rejected){throw 'Overlong DOS component accepted'}}
+  elseif($probe.Length -ne $probeSource.Length -or
+    [IO.Path]::GetFileName($probe) -notmatch '^[a-z0-9]{1,8}(\.[a-z0-9]{1,3})?$' -or
+    (Test-Path -LiteralPath $probe)){throw 'Fresh equal-length DOS 8.3 path contract failed'}
+  if($length -le 12){
+   & "$repo/tools/test/create-guest-probe.cmd" $probe $task
+   if($LASTEXITCODE){throw 'Generated DOS path cannot be created by the owner helper'}
+   Remove-OwnedGuestProbeCopy $probe $task $probeSource
+   if(Test-Path -LiteralPath $probe){throw 'Generated DOS path cleanup failed'}
+  }
+ } finally {if($probeSource -and (Test-Path -LiteralPath $probeSource)){Remove-Item -LiteralPath $probeSource}}
+}
 $dest='O:\tmp\g'+[Guid]::NewGuid().ToString('N').Substring(0,6)
 if(Test-Path -LiteralPath $dest){throw 'Fresh test target required'}
 & "$repo/tools/test/create-guest-probe.cmd" $dest $task

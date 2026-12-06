@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "baseline": "ef905b262b0f0a2a6b9d5b27ff1b227cd46c7546",
+  "scope": "Current product-library linked external memory contract; tests only",
+  "failure": {
+    "address": "0x00110ffe",
+    "direct_bytes": "11 12 13 14",
+    "sas_before": "00 00 00 00",
+    "sas_after": "11 12 13 14",
+    "cause": "Migrated fixture placed external records above 1MiB without disabling original A20 wrapping. SAS applies SasWrapMask before c_GetPhyAdd; direct physical lookup does not."
+  },
+  "coverage": [
+    "unaligned external pointer registration and removal",
+    "two reversed external 4KiB records: SAS load/store/move",
+    "original allocator grow/shrink and exported query/reallocate",
+    "two native 16KiB EMS windows: original host_copy_con_to_con in both directions",
+    "native EMS pointer identity equals base+address, handle count restored",
+    "real NULL-section GDI DIB bidirectional sharing"
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "exit_code": 0,
+      "elapsed_ms": 200.7691,
+      "log": "build/t491-addition-placement/external-final-1.log"
+    },
+    {
+      "run": 2,
+      "exit_code": 0,
+      "elapsed_ms": 58.2816,
+      "log": "build/t491-addition-placement/external-final-2.log"
+    },
+    {
+      "run": 3,
+      "exit_code": 0,
+      "elapsed_ms": 60.3669,
+      "log": "build/t491-addition-placement/external-final-3.log"
+    }
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "performance": {
+    "classification": "Correctness fixture wall time, not optimization benchmark",
+    "calculations_saved": 0,
+    "runtime_complexity_change": "none",
+    "persistent_space_change": 0
+  },
+  "architecture": {
+    "current": "No-remap case skips pages[] but still enters adapter; with any remap, ordinary in-range address reads one external page entry.",
+    "target": "Distinguish native arena-backed accesses from externally registered pointers, preserving linear translation/A20 separately.",
+    "native_ems": "Page-frame pointer identity demonstrated even while pool external registration exists.",
+    "fast_path_admission": "Audit initial low-region reservation, original exported free/reallocate and all registration producers before assuming a fixed address cutoff. No production cutoff implemented.",
+    "external_abi": "VdmAddVirtualMemory remains exported; raw pointer and GDI contracts must survive. Do not require all external consumers to supply sections as a prerequisite for an ordinary-address fast path."
+  },
+  "archive_sha256": "1F99EA7EFA79375303C512E50C006A2655A92C495C5AB1150FAD92F937371577"
+}

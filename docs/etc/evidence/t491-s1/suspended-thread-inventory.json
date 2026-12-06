@@ -1,0 +1,29 @@
+{
+  "source_checkpoint": "7d2995072",
+  "source_sha256": {
+    "src/mvdm-host/softpc.new/host/src/nt_thred.c": "39a987a8a7562fdd0f6896197e0696ec106876c0a950c7fe655b895ba8879477",
+    "src/mvdm-host/softpc.new/host/src/nt_event.c": "b1d54768579bee4f93f55b2dd9756e2a9460be5ac0e133a0fce5e288a758b0b2",
+    "src/mvdm-host/softpc.new/host/src/nt_fulsc.c": "14229cdeecaa4e1271cce7a358bafadebed2cc699507d7de9ec78fb723fa105b",
+    "src/mvdm-host/wow32/wkman.c": "ba1aaed2622a4acf80eb4e757ceffcac1007e65e17a706c1b411eb3ccf000b8f",
+    "src/mvdm-host/wow32/wspool.c": "3b2e2d476eca1c729b19696930dbad547238f8956fb2d3e417ca16346d9ed222",
+    "src/mvdm-host/vdd/vjoy/vjoy.c": "43d5d2153f1cc639bd9c1ca4a8a17ae8bb97b5fb6e45b00f6b9ca514de594809"
+  },
+  "scope": "source and final-link inspection; no runtime failure reproduced",
+  "production_change": false,
+  "selected_symbols": {
+    "wow": {
+      "map_sha256": "f0df019b55a64a690815060126d4d0b4f12005872f18b219b1559dd595c27945",
+      "lines": [
+        "0001:00034f40       _WG32SpoolFile@4           10035f40 f   wspool.c.obj",
+        "0001:00035280       _WOWSpoolerThread@4        10036280 f   wspool.c.obj"
+      ]
+    },
+    "vjoy": {
+      "map_sha256": "b5179c748d385ae9dbec0d1e2ed50bb6cc47065a6550c6793b6493e69084740c",
+      "lines": [
+        "0001:00000340       _JoystickInit              0fe81340 f   vjoy.obj",
+        "0001:000003e0       _JoystickPollThread@4      0fe813e0 f   vjoy.obj"
+      ]
+    }
+  }
+}

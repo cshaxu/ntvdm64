@@ -8,8 +8,7 @@ $package=(Resolve-Path $PackageRoot).Path
 $source=(Resolve-Path $InstallSource).Path.TrimEnd('\')
 $id=[Guid]::NewGuid().ToString('N')
 $out=Join-Path $repo "build/private-drives/win95-$id"
-$install='O:\tmp\'+$id.Substring(0,3)
-if($source.Length -ne $install.Length -or (Test-Path $install)){throw 'Fresh equal-length installed copy required'}
+$install=Get-FreshGuestProbePath $source -MatchSourceLength
 $observer="$repo/build/.ninja/fixtures-x64/console-startup-observer.exe"
 if(!(Test-Path "$repo/build/private-drives/W31MAP.EXE")){throw 'Build the authored Win16 mapping probe first'}
 if(!(Test-Path 'C:\Windows\win.ini')){throw 'Hidden-host-file control is absent'}

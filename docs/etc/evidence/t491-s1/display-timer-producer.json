@@ -1,0 +1,353 @@
+{
+  "scope": "One independent diagnostic attribution sample; no optimization A/B",
+  "content_complete": true,
+  "menu_ms": 228.7834,
+  "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-eab82190137149d8ae9c4e1b92fcb8ac",
+  "waits": [
+    {
+      "request_us": 46082,
+      "actual_ms": 48.995,
+      "status": 258
+    },
+    {
+      "request_us": 48983,
+      "actual_ms": 64.559,
+      "status": 258
+    },
+    {
+      "request_us": 44098,
+      "actual_ms": 48.71,
+      "status": 258
+    },
+    {
+      "request_us": 47116,
+      "actual_ms": 48.3096,
+      "status": 258
+    },
+    {
+      "request_us": 50385,
+      "actual_ms": 65.5531,
+      "status": 258
+    }
+  ],
+  "ica_acquisition_ms": [
+    0.0098,
+    0.0091,
+    0.0202,
+    0.0164,
+    0.0094,
+    0.0218
+  ],
+  "timeline": [
+    {
+      "ms": -51.3174,
+      "event": "wait_end",
+      "value": 49699,
+      "data": 258,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": -51.2804,
+      "event": "ica_begin",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": -51.2706,
+      "event": "ica_locked",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": -51.2234,
+      "event": "deadline_check",
+      "value": 4294912326,
+      "data": 46082,
+      "deadline_delta_us": -54970
+    },
+    {
+      "ms": -51.2155,
+      "event": "timer_raise_begin",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": -51.2083,
+      "event": "timer_raise_end",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": -51.2081,
+      "event": "timer_consume",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": -51.2022,
+      "event": "wait_begin",
+      "value": 46082,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": -2.2072,
+      "event": "wait_end",
+      "value": 46082,
+      "data": 258,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": -2.1538,
+      "event": "ica_begin",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": -2.1447,
+      "event": "ica_locked",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": -2.1312,
+      "event": "deadline_check",
+      "value": 5801,
+      "data": 48983,
+      "deadline_delta_us": 5801
+    },
+    {
+      "ms": -2.1261,
+      "event": "wait_begin",
+      "value": 48983,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 62.4329,
+      "event": "wait_end",
+      "value": 48983,
+      "data": 258,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 62.5259,
+      "event": "ica_begin",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 62.5461,
+      "event": "ica_locked",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 62.568,
+      "event": "deadline_check",
+      "value": 4294908403,
+      "data": 44098,
+      "deadline_delta_us": -58893
+    },
+    {
+      "ms": 62.576,
+      "event": "timer_raise_begin",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 62.6002,
+      "event": "timer_raise_end",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 62.6085,
+      "event": "wait_begin",
+      "value": 44098,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 62.6281,
+      "event": "timer_consume",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 111.3185,
+      "event": "wait_end",
+      "value": 44098,
+      "data": 258,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 111.4182,
+      "event": "ica_begin",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 111.4346,
+      "event": "ica_locked",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 111.4594,
+      "event": "deadline_check",
+      "value": 6036,
+      "data": 47116,
+      "deadline_delta_us": 6036
+    },
+    {
+      "ms": 111.4691,
+      "event": "wait_begin",
+      "value": 47116,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 159.7787,
+      "event": "wait_end",
+      "value": 47116,
+      "data": 258,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 159.8153,
+      "event": "ica_begin",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 159.8247,
+      "event": "ica_locked",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 159.8382,
+      "event": "deadline_check",
+      "value": 4294924945,
+      "data": 50385,
+      "deadline_delta_us": -42351
+    },
+    {
+      "ms": 159.845,
+      "event": "timer_raise_begin",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 159.8519,
+      "event": "timer_consume",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 159.8522,
+      "event": "timer_raise_end",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 159.8585,
+      "event": "wait_begin",
+      "value": 50385,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 225.4116,
+      "event": "wait_end",
+      "value": 50385,
+      "data": 258,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 225.5064,
+      "event": "ica_begin",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 225.5282,
+      "event": "ica_locked",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 225.5549,
+      "event": "deadline_check",
+      "value": 4294956513,
+      "data": 44994,
+      "deadline_delta_us": -10783
+    },
+    {
+      "ms": 225.5646,
+      "event": "timer_raise_begin",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 225.5745,
+      "event": "timer_consume",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 225.5745,
+      "event": "timer_raise_end",
+      "value": 0,
+      "data": 0,
+      "deadline_delta_us": null
+    },
+    {
+      "ms": 225.5832,
+      "event": "wait_begin",
+      "value": 44994,
+      "data": 0,
+      "deadline_delta_us": null
+    }
+  ],
+  "source_evidence": {
+    "revision": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_timer.c",
+    "comparison": "Selected non-MONITOR wait and timer deadline blocks match after LF normalization. Heartbeat loop differs only in unselected PIG diagnostic branch.",
+    "link_map": "NtWaitForSingleObject resolves directly to ntdll.dll; no authored timeout conversion shim."
+  },
+  "finding": "At -2.1312ms and111.4594ms deadline remains5801us and6036us away, respectively. Original predicate skips emission and waits another heartbeat. ICA acquisition is small; actual timed waits also exceed requested duration. This identifies original cadence gating plus host timing interaction, not an established adapter defect.",
+  "disposition": "Do not rewrite original deadline or mode policy under adaptation-only authorization. Investigate any host scheduling/resolution requirement only with original runtime setup evidence; no heartbeat lifecycle patch. Do not block independent EMS lifecycle and Win95 acceptance work on this candidate.",
+  "cost": {
+    "production_diff": 0,
+    "mirror_diff": 0,
+    "production_state_bytes": 0,
+    "diagnostic_added_hooks_per_ordinary_heartbeat": 5,
+    "diagnostic_complexity": "O(1) per hook, O(E) log bytes; no pixel scans"
+  },
+  "limits": "Instrumented timing, one run, existing paired regression unexplained, no original XP runtime comparison."
+}

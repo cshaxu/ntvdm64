@@ -1,0 +1,32 @@
+[
+  {
+    "files": 88,
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\package",
+    "bytes": 10172816.0
+  },
+  {
+    "files": 1,
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\c_main_candidate.obj",
+    "bytes": 147959.0
+  },
+  {
+    "files": 1,
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\ntvdm.exe",
+    "bytes": 2402304.0
+  },
+  {
+    "files": 1,
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\ntvdm.exp",
+    "bytes": 44488.0
+  },
+  {
+    "files": 1,
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\ntvdm.lib",
+    "bytes": 72834.0
+  },
+  {
+    "files": 1,
+    "path": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-event-cost\\original-ccpu386.lib",
+    "bytes": 898690.0
+  }
+]

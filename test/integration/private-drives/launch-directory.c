@@ -105,13 +105,19 @@ int main(int argc,char **argv)
     printf("error=%lu prepares=%u observed=%s expected=%s\n",error,prepares,observed,argv[2]);
     compat_guest_fs_select_provider(NULL,NULL);
     compat_guest_fs_bind(NULL);compat_guest_drives_close(map);
-    if(argc==4 && !strcmp(argv[3],"spawn")){
+    if(argc==4 && (!strcmp(argv[3],"spawn") || !strcmp(argv[3],"cmd"))){
         char image[MAX_PATH],command[32768];
         STARTUPINFOA startup={sizeof(startup)};PROCESS_INFORMATION child={0};
         DWORD result=1;
         if(error || prepares!=1 || !request)return 1;
         if(!GetModuleFileNameA(NULL,image,sizeof(image)))return 70;
         sprintf_s(command,sizeof(command),"\"%s\" --child \"%s\"",image,argv[2]);
+        if(!strcmp(argv[3],"cmd")){
+            char helper[MAX_PATH];
+            strcpy_s(helper,sizeof(helper),image);
+            if(!GetEnvironmentVariableA("COMSPEC",image,sizeof(image)))return 73;
+            sprintf_s(command,sizeof(command),"\"%s\" /d /s /c \"\"%s\" --child \"%s\"\"",image,helper,argv[2]);
+        }
         if(!CreateProcessA(image,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,
             observed,&startup,&child)){printf("create-error=%lu\n",GetLastError());return 71;}
         CloseHandle(child.hThread);

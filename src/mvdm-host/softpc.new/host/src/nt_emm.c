@@ -128,39 +128,7 @@ Defines are:
 #endif
 
 #define EM_PAGE_ADDRESS(page_no)    (EM_base_address + page_no * EMM_PAGE_SIZE)
-static int em_loads(sys_addr from, unsigned char *to, int length)
-{
-    if (!mvdm_softpc_physical_mapping_span_is_aliased(from, length)) {
-        EM_loads(from, to, length);
-        return SUCCESS;
-    }
-    return mvdm_softpc_guest_memory_copy_from(from, to, length) ?
-        SUCCESS : FAILURE;
-}
 
-static int em_stores(sys_addr to, unsigned char *from, int length)
-{
-    if (!mvdm_softpc_physical_mapping_span_is_aliased(to, length)) {
-        EM_stores(to, from, length);
-        return SUCCESS;
-    }
-    sas_overwrite_memory(to, length);
-    return mvdm_softpc_guest_memory_copy_to(to, from, length) ?
-        SUCCESS : FAILURE;
-}
-
-static int em_moves(sys_addr from, sys_addr to, int length)
-{
-    if (!mvdm_softpc_physical_mapping_span_is_aliased(from, length) &&
-        !mvdm_softpc_physical_mapping_span_is_aliased(to, length)) {
-        EM_moves(from, to, length);
-        return SUCCESS;
-    }
-    sas_overwrite_memory(to, length);
-    return mvdm_softpc_guest_memory_move(to, from, length) ?
-        SUCCESS : FAILURE;
-}
-#line 128
 
 
 /*
@@ -191,7 +159,7 @@ int host_initialise_EM(short size)
 	short i;			/* loop counter			*/
 	NTSTATUS    status;
 
-	status = VdmAllocateVirtualMemory(&EM_base_address, size * 0x100000, FALSE);
+	status = mvdm_softpc_ems_pool_create(&EM_base_address, size * 0x100000);
 	if (!NT_SUCCESS(status)) {
 #ifdef EMM_DEBUG
 #error DIVERGENCE MVDM-HOST-DIV-527: EMM_DEBUG branch is not selected; see mirror register.
@@ -206,7 +174,11 @@ int host_initialise_EM(short size)
 	/* pagemap requires 1 bit per 16K page - i.e. 8 bytes per meg	*/
 
 	if((EM_pagemap_address = (byte *)host_malloc(size * 8)) == (byte *)0)
+	{
+		mvdm_softpc_ems_pool_destroy(EM_base_address);
+		EM_base_address = 0;
 		return(FAILURE);
+	}
 
 	/* initialise pagemap to 0's	*/
 
@@ -247,11 +219,14 @@ int host_deinitialise_EM()
 {
 
 	if(EM_base_address != 0)
-		VdmFreeVirtualMemory(EM_base_address);
+		mvdm_softpc_ems_pool_destroy(EM_base_address);
 
 	if(EM_pagemap_address != (UTINY *)0)
  		free(EM_pagemap_address);
 
+	EM_base_address = 0;
+	EM_host_base_address = 0;
+	EM_pagemap_address = 0;
 	EM_size = 0;
 
 	return(SUCCESS);
@@ -627,9 +602,7 @@ unsigned short	src_seg 	source segment address
 	from = effective_addr(src_seg, src_off);
 	to = effective_addr(dst_seg, dst_off);
 
-	if (em_moves(from, to, length) != SUCCESS)
-		return(FAILURE);
-#line 595
+	EM_moves(from, to, length);
 
 	return(SUCCESS);
 }
@@ -653,9 +626,7 @@ unsigned short	src_seg 	source segment address
 	from = effective_addr(src_seg, src_off);
 	to = EM_host_address(dst_page * EMM_PAGE_SIZE + dst_off);
 
-	if (em_loads(from, to, length) != SUCCESS)
-		return(FAILURE);
-#line 619
+	EM_loads(from, to, length);
 
 	return(SUCCESS);
 }
@@ -679,9 +650,7 @@ unsigned short	src_page 	source page number
 	from = EM_host_address(src_page * EMM_PAGE_SIZE + src_off);
 	to = effective_addr(dst_seg, dst_off);
 
-	if (em_stores(to, from, length) != SUCCESS)
-		return(FAILURE);
-#line 643
+	EM_stores(to, from, length);
 
 	return(SUCCESS);
 }
@@ -753,13 +722,9 @@ unsigned short	src_seg		 source segment address
 	from = effective_addr(src_seg, src_off);
 	to = effective_addr(dst_seg, dst_off);
 
-	if (em_loads(from, pointer, length) != SUCCESS ||    /* source -> temp */
-		em_moves(to, from, length) != SUCCESS ||	    /* dst -> source */
-		em_stores(to, pointer, length) != SUCCESS) {     /* temp -> dst */
-		free(temp);
-		return(FAILURE);
-	}
-#line 717
+	EM_loads(from, pointer, length);    /* source -> temp */
+	EM_moves(to, from, length);	    /* dst -> source */
+	EM_stores(to, pointer, length);     /* temp -> dst */
 
 	free(temp);
 
@@ -790,12 +755,8 @@ unsigned short	src_seg 	source segment address
 	from = effective_addr(src_seg, src_off);
 	to = EM_host_address(dst_page * EMM_PAGE_SIZE + dst_off);
 
-	if (em_loads(from, pointer, length) != SUCCESS ||
-		em_stores(from, to, length) != SUCCESS) {
-		free(temp);
-		return(FAILURE);
-	}
-#line 749
+	EM_loads(from, pointer, length);
+	EM_stores(from, to, length);
 	EM_memcpy(to, pointer, length);
 
 	free(temp);

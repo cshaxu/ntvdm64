@@ -1,0 +1,70 @@
+{
+  "question": "Which original allocator and DIB contracts must a same-address backing design preserve before implementation?",
+  "status": "source_design_audit_no_runtime_or_production_change",
+  "allocator_sites": [
+    {
+      "site": "nt_mem.c:236,290,1089,1164",
+      "owner": "separate headerTable reservation, release, entry commit and entry decommit",
+      "disposition": "Keep ordinary host VirtualAlloc/VirtualFree; these addresses are outside the guest arena. Do not route them through a generic guest mapper."
+    },
+    {
+      "site": "nt_mem.c:424",
+      "owner": "VdmAllocateVirtualMemory guest chunk commit",
+      "disposition": "Must use the coherent arena backend if high memory is segmented. Existing allocation-header updates and failure return must remain accounted for."
+    },
+    {
+      "site": "nt_mem.c:602",
+      "owner": "VdmFreeVirtualMemory guest chunk decommit",
+      "disposition": "Preserve remap guard and exclusiveChunkPages; only decommit pages no neighboring chunk owns, then retain original coalescing."
+    },
+    {
+      "site": "nt_mem.c:862,870",
+      "owner": "VdmReallocateVirtualMemory in-place grow/shrink",
+      "disposition": "Must join the same arena backend. Original ignores these native results here; do not invent a new recovery FSM or silently claim transactional original behavior."
+    },
+    {
+      "site": "nt_mem.c:470,506",
+      "owner": "explicit VdmCommitVirtualMemory/VdmDeCommitVirtualMemory",
+      "disposition": "Already routed through physical_commit/decommit; these two routes alone do not cover normal allocation/free/reallocation."
+    }
+  ],
+  "ownership_invariants": [
+    "SECTION_HEADER is a separately reserved page-indexed table and remains sole guest allocation authority.",
+    "HDR_REMAP_FLAG makes free return success without releasing while registered, and rejects reallocation. Remove clears registration then frees through the original allocator.",
+    "Sharing/coalescing rules belong to exclusiveChunkPages and the original linked list; no second free-list or allocation bitmap."
+  ],
+  "dib_driver_offset_proof": {
+    "sites": "wdib.c:169,284-301; nt_mem.c:943-975",
+    "formula": "Let B be the MapViewOfFile base and s=nAlignmentSpace in{0,1,2,3}. Registered pointer is B+s; original alignfix=(B+s)&3=s, so registration operates on B and returns guest_base+s.",
+    "conclusion": "The DIB-driver path has an existing section and preserves its small prefix through the original algorithm. It does not require arbitrary unaligned section offsets or rewriting original alignfix merely for this caller. Section identity/lifetime still must reach the native registration owner."
+  },
+  "wing_section_boundary": {
+    "site": "wdib.c:640-646",
+    "fact": "Original WinG call passes NULL section; DIBSECTIONINFO stores bitmap/selector/guest-address/list link but no section handle.",
+    "documented_contract": "NULL-section CreateDIBSection does not expose a recoverable memory handle afterward. A supplied section must be closed after DeleteObject.",
+    "consequence": "A same-address shared-view implementation needs an explicit backing section at creation, with resource ownership and all cleanup paths preserved. Do not silently add a registry/FSM or patch a working original function merely for convenience. Prepare the minimum producer-binding change and mirror accounting before approval."
+  },
+  "architecture_order": [
+    "Resolve supported registration API consumers, including exported/dynamic consumers, so a pure-addition claim does not silently drop arbitrary-pointer compatibility.",
+    "Choose backing/reservation layout once for normal RAM, EMS and known DIB producers; specify section offset and lifetime contracts.",
+    "Bind all four normal guest allocation/free/reallocation call sites plus the existing explicit commit/decommit seam; leave four header-table calls native.",
+    "Only after those contracts are implementable and mirror increments approved, restore the original c_GetPhyAdd body and remove obsolete external lookup data."
+  ],
+  "cost_budget_before_testing": {
+    "target_read": "One ordinary address addition, zero adapter owner queries and zero external table reads per byte; not yet implemented.",
+    "lifecycle": "Segmented host commitment may require K native operations for a range covering K reservations. Minimize K at original allocation boundaries instead of pre-splitting every page.",
+    "space": "Potential retirement of pages[] and remapped_count is conditional on complete external contract replacement; no byte saving claimed yet.",
+    "state_policy": "Explicit resource ownership only; no second allocator, recovery FSM, generation cache or per-access validation."
+  },
+  "sources": [
+    "https://learn.microsoft.com/en-us/windows/win32/api/wingdi/nf-wingdi-createdibsection",
+    "https://learn.microsoft.com/en-us/windows/win32/api/wingdi/ns-wingdi-dibsection"
+  ],
+  "inputs": {
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": "7a0a2e1628c97b76c6b2837b5b2d9bb0cfd51e4b891a835e61585537dc51cde1",
+    "src/mvdm-host/wow32/wdib.c": "b0ec201e050c2c437c1f48487312d92f81232d60d2011a01c5ebf828f07c7381",
+    "src/mvdm-host/wow32/wdib.h": "8cbfbbafcc0ce51306cb7c25b976121846b9e6a3c7615e8ea81edd78101fa299"
+  },
+  "production_delta": 0,
+  "new_timing_measurements": 0
+}

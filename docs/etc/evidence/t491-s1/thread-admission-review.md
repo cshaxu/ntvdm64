@@ -1,0 +1,125 @@
+# Thread admission and native retirement review
+
+## Question and inputs
+
+Does T491 S-02 need a new generic pending-reference/closing state machine, or can the actual composition retain native lifetime responsibility? Source baseline75b33d350. Production remains unchanged. This bounded review covers the event-thread adapter and related ownership edges; it is not completion of all device, WOW or redirector thread retirement.
+
+## Findings by ownership boundary
+
+| Source | Contract and evidence | Disposition |
+| --- | --- | --- |
+| src/compat/thread_start.c:create_bound; src/lib-win32/thread/thread.c:win32_thread_thunk | Capture the current owner into an allocated start record. Binding/count begins only inside the child; normal return/explicit exit finishes the binding. Generic count excludes a suspended child. | Do not treat count as a native join. Owner storage must survive creation through native completion. No new reservation machinery justified solely by this observation. |
+| src/ntvdm-exe/softpc/mvdm_standalone_worker.c:worker_session and cleanup | Product owner storage is static. Cleanup rejects failed provider detach and session disposal; worker-memory cleanup is a distinct earlier edge. | No demonstrated heap-owner UAF from a suspended child; static storage does not prove resource lifetime safety. Keep resource/producer evidence separate. |
+| src/compat/mvdm_softpc_event_thread.c:resume and alert_and_join | Lock serializes resume against closing; a duplicated native handle survives the original public-handle close and final unbinding. A never-resumed suspended event thread is left suspended until process exit. | Existing closing bit is not redundant with a null retained handle: it rejects late admission after successful join. Existing retained handle is not redundant with binding count. Preserve both. |
+| src/mvdm-host/softpc.new/host/src/nt_event.c:nt_remove_event_thread | Delegates actual stop/join to the adapter and terminates on rejected join. | This source consumer already has the needed native lifetime boundary; no new mirror hook is needed for the verified path. |
+| src/ntvdm-exe/win32/worker_lifecycle.c:end | Drains its threadpool wait and input watcher. | This does not join every original guest/device worker. Do not use it as a universal producer-stop proof. |
+| src/mvdm-host/softpc.new/host/src/nt_thred.c:host_CreateThread | Original wrapper adds CCPU creation semantics and an original startup/exception boundary. | Its start record and the adapter's owner-binding record have different responsibilities. Do not remove one as an apparent duplicate allocation without preserving both contracts. |
+| src/mvdm-host/softpc.new/host/src/nt_com.c:host_com_close | Contains a bounded native RX wait followed by handle/resource closure. | Source inspection alone is insufficient to prove the wait result is always successful. Device-specific failure reachability remains to be established. |
+| src/mvdm-host/softpc.new/host/src/nt_sbdsp.c | Closes the native worker handle after resume; uses ThreadStarted/ThreadFinished device events. | Device completion is not automatically native thread/unbinding completion. No new heartbeat-style patch inferred or applied. |
+| src/compat/publication.c:destroy; src/compat/wow_shared_clock.c:stop | Each owns a distinct publication worker and retains its own native thread handle. | These are separate data owners, not extra bindings of the original CPU thread. No shared global thread manager is warranted by superficial similarity. |
+
+The heartbeat H1-H4 production candidate remains explicitly rejected. None of these observations revives it or establishes it as a performance prerequisite.
+
+## Deterministic verification
+
+Expanded test/compat/softpc_event_thread_shutdown_fixture.c against the actual adapter, not a copied state machine. A failed resume(NULL) must return ERROR_INVALID_HANDLE and allow a subsequent valid capture. Duplicate resume must return ERROR_ALREADY_EXISTS. A barrier holds the worker alive after it closes its original public handle; the joiner must remain blocked until the barrier is released. Repeated join must succeed. Late resume after terminal join must return ERROR_OPERATION_ABORTED, even though the retained handle is now null.
+
+The existing test/observation/verify-thread-start-boundary.ps1 now requires the new assertion marker and fingerprints both the provider and fixture. Command: pwsh -NoProfile -File test/observation/verify-thread-start-boundary.ps1 -BuildRoot build/t491-event-admission-check -Architecture x86 (absolute owned path supplied in the actual invocation). The integrated runner rebuilt only the changed fixture object/link and all four selected programs passed. The session fixture also covers the suspended child retained until join, rejected bind rollback, normal/explicit exit and cross-module binding.
+
+Five additional runs passed; [raw outputs, times and identities](event-admission.json). Process wall median 16.1253 ms, range 15.6279-133.2459 ms. These times include process startup and diagnostic synchronization, not guest latency or repair A/B.
+
+## Work and cost accounting
+
+Production file/mirror point/added/deleted-line delta:0/0/0/0. Production time/space complexity, query count, allocation count and performance benefit are unchanged. New tests issue four adapter resume requests (one invalid, one successful, one duplicate, one after closure) and two join requests, versus one successful resume and one join previously. Native helper thread creation remains two; added persistent product state is zero. Test work/space is bounded O(1). This evidence prevents redundant state from being introduced; it is not a speedup.
+
+## Remaining decision
+
+S-02 remains open for original device/WOW/redirector shutdown reachability and negative release paths. A general reservation gate is not admitted merely because a synthetic caller could violate ownership preconditions. A production repair needs a reachable composition defect and the smallest fix at its owner. Continue state/lifecycle review before broader decoupling or conditional algorithm changes. Full and T491 delivery remain pending.
+
+Follow-up: [selected device and quick-mode evidence](quick-arm-interleaving.md) confirms the old DSP thread functions are absent from the current final link. The earlier DSP row is source-only and must not be treated as an active product thread defect.
+
+## Adaptation-first follow-up at 7efc150e5
+
+The owner prioritizes zero-new-mirror correctness and simplification. Inspection of thread_start.c:create_bound and lib-win32/thread/thread.c:win32_thread_create finds identical entry-cardinality and void-entry/parameter checks on initialized calls. However create_bound performs them before its initialization check. Blindly deleting that block changes the error for an invalid entry before initialization from ERROR_INVALID_PARAMETER to ERROR_INVALID_STATE. Existing session fixture covers a valid entry before initialization, not this combined-invalid case. Therefore simple deletion is not admitted as behavior-preserving. A follow-up must establish the intended public error precedence and test it; this observation does not justify a new generic validator abstraction or claiming a measured speedup. Both current checks are O(1), no allocation, four entry-null classifications each; compiler elimination and cycle cost have not been measured.
+
+The WOW clock path was also traced through mvdm_softpc_wow_page_domain.c:page_domain_dispose and wow_shared_clock.c. Stop/join precedes remove_virtual_memory(clock_intel_address), then dispose releases the host page. The second stop in dispose sees thread=NULL and does not wait again; it may signal the still-owned stop event. The steps are separate native-producer, guest-mapping, and host-storage responsibilities, not duplicate native joins. Existing wow_shared_clock_test.c asserts native termination, no post-stop updates, storage retained until dispose, repeated stop, failed-start-shaped cleanup and reallocation. These source/test assertions were inspected, not rerun in this follow-up while guest timing is active.
+
+Neither source review proves universal original-worker retirement or resolves outstanding COM/FDC/WOW/redirector reachability. No production changes, additional state, mirror changes or runtime benefits are claimed for this review.
+
+## Redirector and memory-retirement follow-up
+
+Source checkpoint f6b0f4d5b; [source hashes and actual-adapter contract run](redirector-lifetime-review.json). The cross-DLL fixture uses the real mvdm_redirector_dll_entry adapter but supplies its own VrDllInitialize body in thread_start_module_fixture.c. Its marker actual_redirector_entry=1 is evidence of loader ABI forwarding and shared binding, not the original VrInitialize/VrUninitialize implementation or complete redirector shutdown.
+
+The current VDMREDIR.dll.map contains VrpAsyncNmPipeThread, VrDlcWorkerThread and an import of opennt_create_cdecl_thread_named. In vrnmpipe.c, a valid async request lazily creates VrpNmpSomethingToDo and the native worker. VrpAsyncNmPipeThread waits in an infinite snapshot/event loop. VrTerminateNamedPipes has no selected cleanup body. VrUninitialize deletes four critical sections and sets IsVrInitialized false; it is reachable both from DLL process detach and VrDispatchTable slot0x01. Therefore process detach alone is not a sufficient lifetime analysis. LoadVdmRedir in nt_bop.c only frees the module on load/export-resolution failure before publishing VdmRedirLoaded; the inspected successful-load path does not unload it. Actual guest invocation of uninitialize with a live async request remains unproven.
+
+The composing worker installs wow_user_session_attach before running the guest, including character-I/O mode. Cleanup calls wow_user_session_detach before mvdm_softpc_guest_memory_end. Detach rejects binding counts other than1 before unregistering hooks or retiring the provider. Thus an already-bound original redirector worker causes ERROR_BUSY before guest-memory retirement; the later session_dispose count check is not the sole guard. Do not add a second global reservation manager to repair a hypothesized late-count bug in this path. This argument excludes suspended/unbound children and does not establish safe original VrUninitialize ordering. Guest-memory copy retirement separately uses its existing SRW boundary; it is not a native thread join.
+
+Command: pwsh -NoProfile -File test/observation/verify-redirector-async-publication.ps1 -OutputRoot build/t491-redir-lifetime-check. Result27 assertions,0 failures, process wall232ms. This rebuild exercises production async adapter/location/session/lease and thread bridge against controlled memory, not real pipe I/O. Invalid owner, stale epoch, cancelled owner and ended memory reject publication; successful read preserves payload/error/count order; failed commits stop subsequent writes. No source repair was applied: production operations, time/space complexity, allocations and mirror delta remain unchanged; measured speedup is not claimed.
+
+Disposition: preserve the existing owner/epoch checks and pre-memory detach gate. Do not admit a generic lifecycle rewrite. Follow-up trigger is a real or exact-source request/uninitialize interleaving proving access after original critical-section destruction, or a suspended child reaching resource access after retirement. COM separately requires a real opened port and evidence that its30s native wait fails before resource closure; the unchecked original wait is source risk, not a demonstrated cause of ordinary Win31/Win95 execution latency. S-02 remains open for these concrete boundaries rather than all worker retirement being inferred from this fixture.
+
+## Suspended creation inventory
+
+[Current source hashes and final-link symbols](suspended-thread-inventory.json), checkpoint7d2995072. This inventory distinguishes concrete creator protocols from an assumed missing global reservation count.
+
+| Creator | Publication/resume owner | Disposition |
+| --- | --- | --- |
+| nt_event.c:nt_start_event_thread | Event handle retained before resume by mvdm_softpc_event_thread_resume; closing rejects late admission. nt_fulsc.c owns activation. | Existing tested adapter contract retained. Never-resumed thread remains suspended until process exit; no new state. |
+| nt_thred.c:host_CreateThread | Always creates suspended, calls ccpu386newthread, then resumes unless caller requested suspension. | The CCPU preparation is a distinct responsibility, not a duplicate of compat binding. An immediate caller can retain a suspension deliberately. |
+| wkman.c:WK32WOWInitTask | Stores native identity in TDB and duplicated ghTaskCreation; WK32WowSyncNewTask takes/clears it, resumes and waits for creator event or child exit. | Follow original task handshake; a generic automatic resume would violate initialization order. This inspection is not a complete failure-path runtime test. |
+| wspool.c:WG32SpoolFile | Creates suspended before OpenPrinter/StartDoc/StartPage, resumes on common exit path, closes public thread handle. | Concrete ownership risk described below; selected in actual WOW32 DLL, separate from generic owner storage. |
+| vjoy.c:JoystickInit | Only after driver open; sets bEnabled, performs initial driver read, resumes and closes public handle. | Driver-dependent path, selected in VJOY DLL. Do not infer it ran in ordinary desktop samples. |
+| nt_sbdsp.c old DMA worker | Suspended create/resume exists in source. | Previous final-link evidence excludes this old path; no live-product defect attributed. |
+| nt_timer.c / nt_reset.c | Heartbeat initialization and original resume. | H1-H4 remain rejected; no revived candidate or prerequisite. |
+
+cmdexec.c's CREATE_SUSPENDED belongs to process creation, not this bound-thread API. The earlier host/vdmredir-only search was insufficient to cover WOW and VDD creators; the wider inventory above corrects that scope.
+
+For the selected spool path, when thread creation succeeds but OpenPrinter, StartDoc or StartPage fails, ul remains -1. The common exit path resumes the thread and subsequently frees lpwowSpool. WOWSpoolerThread first dereferences lpwowSpool->fOK. A delayed child can therefore read the freed record. This is a source-order counterexample, not a reproduced production crash or evidence about ordinary Win31/Win95 desktop speed. Existing spool_failure fixture projects OpenJob/CloseJob/carrier helpers, not WG32SpoolFile/WOWSpoolerThread, so its pass cannot validate this lifetime.
+
+Minimal candidate direction: postpone native thread creation until printer/job/page setup succeeds, and explicitly unwind printer/page/job/file/record ownership if creation then fails. This avoids creating any thread for setup failures and removes the need for suspended startup in this helper; it requires changed mirror points and exact failure-injection verification, hence is not applied under the zero-new-mirror priority. A generic pending-owner manager would not fix the shared-record lifetime. Do not close this finding merely because the generic session detach gate rejects live bindings.
+
+Production changes and runtime benefit this round:0. Existing valid task handshake complexity remains O(1) state and native waits; no elapsed-time reduction measured. For the unimplemented spool direction only, setup-failure work would remove one CreateThread, one ResumeThread and one CloseHandle, plus corresponding native start-record allocation; actual latency/space savings remain unmeasured. Preserve this concrete conditional finding while advancing independent S/D/A tasks.
+
+## Initialized-path validation candidate at62dc71cc6
+
+The earlier warning concerned blindly deleting validation before the initialized check. A narrower zero-mirror candidate preserves that cold error precedence: keep the entry-cardinality/void-parameter check inside the not-initialized branch, and let the existing generic thread owner validate initialized requests once. [Exact unapplied patch](thread-validation-candidate.patch), [results/code-generation accounting](thread-validation-candidate.json), [contract](thread-validation-contract.c.txt), [build](thread-validation-build.cmd.txt), [assembly command](thread-validation-assembly.cmd.txt). This changes one adaptation file +4/-7; no API, state field, mirror point or thread policy is added.
+
+Baseline and candidate each pass64 combinations and151 assertions:16 entry masks times parameter absent/present times initialized/not initialized. Each creates and joins7 real threads through the actual lib-win32/thread/thread.c; four entry ABIs and return values pass. Owner provider is a NULL-returning test boundary, so these results do not add owner-bind/retirement coverage. Initialized invalid combinations add25 owner queries (total7→32) before generic rejection; valid creation still queries once and invalid calls still create no native thread. Uninitialized invalid calls retain ERROR_INVALID_PARAMETER and uninitialized valid calls retain ERROR_INVALID_STATE. A first /WX build caught and corrected a test-only signed/unsigned comparison.
+
+Separate optimized compilation of the actual baseline/candidate B translation units retains create_bound as an out-of-line function. Its [baseline](thread-validation-baseline.asm.txt) performs four entry-null classifications and three count additions before initialized, whereas the [candidate](thread-validation-candidate.asm.txt) bypasses that block after initialization. Generic validation remains unchanged. For N initialized valid creations the B classifications4N→0 and additions3N→0; native creates, allocations and owner queries remain N. This is the observed x86 /O2 compilation, not a claim about every compiler configuration. Both use16bytes of local stack in create_bound; persistent space/allocations unchanged, O(1) setup complexity unchanged.
+
+Test process times1226.2003ms and1037.709ms include7 actual native creations each, startup and concurrent Full; one ordered pair is not a performance result. No guest latency improvement is claimed. Benefit is removal of redundant initialized-path work and three net source lines; cost is additional owner lookup on initialized invalid inputs. Production candidate is not applied while the prior frozen-package Full is active. Next action after that acceptance run is to apply this adaptation-only patch, run actual owner/session fixture and product build, and commit independently; its final package requires its own applicable cumulative acceptance. Do not retest the same isolated candidate indefinitely or confuse this evidence commit with production delivery.
+
+Implementation follow-up: [initialized-path simplification applied and verified](thread-validation-implementation.md). Candidate evidence above remains historical; production source now contains that patch after the previous frozen Full finished.
+
+Follow-up: [exact-source spool retirement schedules](spool-retirement-contract.md) now reproduce the delayed-child failure and verify an isolated candidate. Production remains unchanged; real spooler integration and mirror approval remain separate requirements.
+
+
+## Original-first audit of implemented state additions
+
+[Current source/diff receipt](original-first-state-audit.json) covers every T491 production file relative to rebased main2b178e5fe, excluding the mirror registry Markdown. Eleven source/header files total+199/-351, net-152. This is current cumulative source size, not a claim that mirror difference points or runtime cost decreased by the same proportion. All current production diff blocks were reviewed for additional persistent error/recovery phases. None introduces a recovery queue, retired-object list, retry protocol or new error-state machine.
+
+| Change | State/ownership judgment | Cost or unresolved boundary |
+| --- | --- | --- |
+| Owner mapping | One owner pointer replaces global owner-list discovery; records/aliases roots and alias records disappear. | Owner lookup O(R)→O(1); original external-page table remains O(P). |
+| Native EMS | Five resource descriptors and two immutable mapping API slots identify native backing. Cleanup uses the existing owner callback; initialization counters are stack-local unwind information. | More host mappings and full pool commitment; selected CCPU per-page semantics remain under review. Resource fields are real added cost even without an error-state machine. |
+| remapped_count | One maintained summary of external-page occupancy avoids empty-table reads; setter is the maintenance owner. | +4 bytes/record, per-page counter updates; retain existing model tests. No second lifecycle authority. |
+| Terminal mapping report | One immutable provider callback invokes original DisplayErrorTerm at the existing error boundary. | +4 bytes in the x86 provider; no retry or retained failure state. This does not settle whether the entire EMS backing design is minimal. |
+| Publication | Reuses source_pending and existing lock/event. Repeated signal changes only the false→true transition; copied-frame consumption preserves pending capture wake. | No new field. Signal/lock work O(N), wake calls O(E); already-measured one-epoch burst reduces1000000 SetEvent calls to1, not an overall guest speedup claim. |
+| Thread validation | Initialized entries are validated by the generic thread layer once; uninitialized error precedence retained. | Four classifications and three additions removed per valid initialized creation;25 extra owner queries across the prior25 invalid cases; no new state. |
+| Mirror initialization/teardown | Clears existing EM globals and unwinds a failed bitmap allocation using existing resource ownership. | Does not add a retirement state; cannot use this to claim selected CCPU commit semantics restored. |
+
+Metadata accounting for selected x86 fields: old mapping record20 bytes plus20 bytes per alias; current record44 bytes plus4 bytes per owner slot. Removing two global list roots saves8 bytes and the immutable error provider adds4 bytes. For R live owners and A old aliases, net bookkeeping delta is28R−20A−4 bytes, excluding unchanged page arrays, allocation overhead and all native kernel/backing costs. In particular this formula must not hide the4MiB+16KiB committed EMS pool discussed in the memory review.
+
+Event lifecycle source, generic thread thunk, nt_event, nt_com and wspool are byte-identical to this task's main baseline. The original XP event function only alerts; its worker closes the public handle before returning. Current adapter retains an independent handle through actual completion. The closing bit distinguishes never-started from already-closed when retained handle is NULL; removing it would admit a late resume. The existing retained-handle/late-admission fixture input hashes still match the previously repeated results, so no identical test rerun was needed. Preserve these existing responsibilities; do not add a generic pending-reference manager or replace native waits with polling.
+
+The COM30-second call is an existing bounded WaitForSingleObject on the RX thread after setting the termination request and signaling RXControlObject. It is not an unconditional30-second sleep or periodic polling introduced by T491. The unchecked timeout remains a conditional original-path risk, not a demonstrated adapter regression or justification for the rejected heartbeat-style redesign. No new COM/spool/error-recovery patch is admitted from this review. Real device-specific failures, if established, require attribution before reopening.
+
+This checkpoint changes no production code or runtime work; no new timing gain is claimed. It completes the bounded audit for newly introduced recovery state machines, not every lifecycle obligation or the whole T491 objective. Existing native EMS semantic questions, selected conditional paths, complete-paint timing and cumulative acceptance remain explicit work.
+
+
+## Rebased acceptance input correction
+
+The new Full stopped at FATADD after six successful gates because the inherited addon receipt hashed CRLF CMake input while this checkout uses LF. [Publisher/equivalence receipt](rebased-addon-receipt.json) records a canonical independent addon rebuild, all20 published images and12 source-entry corrections (three distinct source hashes). Ten rebuilt PE images differ only in parsed COFF/debug/export timestamp fields; the other ten are byte-identical. Existing release binaries are retained; only source-input hashes in addon-manifest.json are corrected to the independently generated current receipt. All current source entries and20 published binary hashes validate; frozen host package files remain unchanged. No runtime verification is bypassed.
+
+The failed run is preserved. A filtered continuation covers29 missing gates including FATADD. Six passes plus that continuation, if successful, are multi-invocation35-gate coverage, not an uninterrupted Full pass. This receipt correction changes no runtime computation, complexity, memory or mirror code.

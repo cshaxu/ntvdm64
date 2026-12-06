@@ -243,7 +243,7 @@ Build the optional read-only CPU/drive-table observer with build-snapshot.cmd. r
 
 For VmPair diagnostics, -SnapshotAfterPairInput delays the optional snapshot until PAIR9.STP (A window found and keys sent). It does not assert the DOS program has entered; A.PAR and A.RUN remain separate witnesses. The flag requires -VmPair and -SnapshotMap.
 
-Build-launch-directory.cmd builds the actual guest launch directory boundary fixture and the existing command composition test. launch-directory.exe takes an INI path and expected directory; optional reject/missing require failure before owned-request submission, while spawn creates an owned native child and checks its current-directory file identity. This does not replace full COMMAND/run16 acceptance.
+Build-launch-directory.cmd builds the actual guest launch directory boundary fixture and the existing command composition test. launch-directory.exe takes an INI path and expected directory; optional reject/missing require failure before owned-request submission, while spawn creates an owned native child and checks its current-directory file identity. The cmd mode launches the same identity witness through the real host COMSPEC with /d /s /c, detecting CMD rejection and fallback that a direct child alone cannot detect. This does not replace full COMMAND/run16 acceptance.
 
 Build-native-launch.cmd prepares DRVNAT.COM and HOST.EXE. run-dos.ps1 -NativeLaunchCheck -SkipBuild executes a native image present only in mapped C, checks guest return42 and a native cwd marker before accepting guest37. EXECSTAT.BIN retains AX/FLAGS from DOS EXEC. Host C:/HOST.EXE and C:/WORK must be absent; the runner never supplies original runtime media.
 

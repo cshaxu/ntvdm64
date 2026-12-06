@@ -1,0 +1,544 @@
+{
+  "baseline": "80a216cbfdfe53dde845d96ef0e48c7c16715301",
+  "status": "production_build_contract_boundary_and_four_guest_gates_passed",
+  "contract_queries": 131000,
+  "owner_count": 2,
+  "steps": 1000,
+  "correctness": "False result still clears nonnull output; null output returns false; mapping, boundaries, owner switching, release and error state preserved. Actual original allocator/DIB integration and checksums passed in ten runs.",
+  "budget": {
+    "complexity": "O(1) query, unchanged O(P) table space",
+    "persistent_state_delta": 0,
+    "output_pointer_checks": "2 -> 1",
+    "writes_per_successful_mapping": "2 -> 1",
+    "writes_per_no_mapping": "1 -> 1",
+    "owner_calls": "1 -> 1",
+    "page_reads": "unchanged: zero without remaps, one when range and remap checks pass",
+    "mirror_delta": "0 points, 0 lines"
+  },
+  "timing": [
+    {
+      "mode": 0,
+      "kind": 0,
+      "calls": 10000000,
+      "baseline_ms": [
+        21.4758,
+        21.0172,
+        20.0515,
+        20.3828,
+        20.0826
+      ],
+      "baseline_median_ms": 20.3828,
+      "candidate_ms": [
+        20.7608,
+        20.1634,
+        20.0197,
+        20.0837,
+        20.096
+      ],
+      "candidate_median_ms": 20.096,
+      "percent": -1.4070687049865582
+    },
+    {
+      "mode": 0,
+      "kind": 1,
+      "calls": 10000000,
+      "baseline_ms": [
+        20.7713,
+        20.5906,
+        20.0919,
+        20.0163,
+        20.0491
+      ],
+      "baseline_median_ms": 20.0919,
+      "candidate_ms": [
+        20.0256,
+        20.8043,
+        20.0007,
+        22.0296,
+        20.6998
+      ],
+      "candidate_median_ms": 20.6998,
+      "percent": 3.025597380038736
+    },
+    {
+      "mode": 0,
+      "kind": 2,
+      "calls": 10000000,
+      "baseline_ms": [
+        65.5078,
+        66.8288,
+        66.1805,
+        71.4042,
+        71.7004
+      ],
+      "baseline_median_ms": 66.8288,
+      "candidate_ms": [
+        69.8099,
+        70.5153,
+        66.7454,
+        75.1072,
+        74.0648
+      ],
+      "candidate_median_ms": 70.5153,
+      "percent": 5.516334275043078
+    },
+    {
+      "mode": 0,
+      "kind": 3,
+      "calls": 10000000,
+      "baseline_ms": [
+        66.8861,
+        65.9237,
+        81.8677,
+        66.037,
+        70.7955
+      ],
+      "baseline_median_ms": 66.8861,
+      "candidate_ms": [
+        65.1453,
+        70.0591,
+        67.4289,
+        69.4395,
+        68.9643
+      ],
+      "candidate_median_ms": 68.9643,
+      "percent": 3.1070730689934045
+    },
+    {
+      "mode": 1,
+      "kind": 0,
+      "calls": 10000000,
+      "baseline_ms": [
+        20.0988,
+        22.3688,
+        24.0792,
+        21.4647,
+        20.7381
+      ],
+      "baseline_median_ms": 21.4647,
+      "candidate_ms": [
+        20.0143,
+        20.0077,
+        28.6714,
+        20.165,
+        20.8653
+      ],
+      "candidate_median_ms": 20.165,
+      "percent": -6.055057839149869
+    },
+    {
+      "mode": 1,
+      "kind": 1,
+      "calls": 10000000,
+      "baseline_ms": [
+        21.2649,
+        24.2299,
+        20.076,
+        20.2686,
+        20.306
+      ],
+      "baseline_median_ms": 20.306,
+      "candidate_ms": [
+        20.0338,
+        21.4105,
+        20.4562,
+        20.0339,
+        22.0183
+      ],
+      "candidate_median_ms": 20.4562,
+      "percent": 0.7396828523589027
+    },
+    {
+      "mode": 1,
+      "kind": 2,
+      "calls": 10000000,
+      "baseline_ms": [
+        68.346,
+        68.3424,
+        67.4975,
+        76.7396,
+        66.6186
+      ],
+      "baseline_median_ms": 68.3424,
+      "candidate_ms": [
+        66.0489,
+        68.2157,
+        67.2956,
+        65.9983,
+        70.732
+      ],
+      "candidate_median_ms": 67.2956,
+      "percent": -1.5316992086903625
+    },
+    {
+      "mode": 1,
+      "kind": 3,
+      "calls": 10000000,
+      "baseline_ms": [
+        71.7759,
+        66.5416,
+        68.8872,
+        66.3054,
+        75.728
+      ],
+      "baseline_median_ms": 68.8872,
+      "candidate_ms": [
+        69.844,
+        71.6693,
+        70.5586,
+        68.1658,
+        65.5363
+      ],
+      "candidate_median_ms": 69.844,
+      "percent": 1.388937277171931
+    },
+    {
+      "mode": 2,
+      "kind": 0,
+      "calls": 10000000,
+      "baseline_ms": [
+        21.2207,
+        20.0206,
+        20.9252,
+        20.43,
+        26.1134
+      ],
+      "baseline_median_ms": 20.9252,
+      "candidate_ms": [
+        20.0831,
+        20.2166,
+        20.6984,
+        20.6712,
+        24.1164
+      ],
+      "candidate_median_ms": 20.6712,
+      "percent": -1.2138474184237302
+    },
+    {
+      "mode": 2,
+      "kind": 1,
+      "calls": 10000000,
+      "baseline_ms": [
+        20.1294,
+        21.9746,
+        20.0803,
+        20.0427,
+        20.3696
+      ],
+      "baseline_median_ms": 20.1294,
+      "candidate_ms": [
+        21.0556,
+        20.0935,
+        20.0951,
+        23.2485,
+        20.0927
+      ],
+      "candidate_median_ms": 20.0951,
+      "percent": -0.17039752799389296
+    },
+    {
+      "mode": 2,
+      "kind": 2,
+      "calls": 10000000,
+      "baseline_ms": [
+        69.7558,
+        72.1353,
+        68.0731,
+        69.3827,
+        67.3822
+      ],
+      "baseline_median_ms": 69.3827,
+      "candidate_ms": [
+        76.5977,
+        68.5802,
+        68.7028,
+        73.1515,
+        68.3999
+      ],
+      "candidate_median_ms": 68.7028,
+      "percent": -0.9799272729369202
+    },
+    {
+      "mode": 2,
+      "kind": 3,
+      "calls": 10000000,
+      "baseline_ms": [
+        66.3024,
+        66.6107,
+        67.0136,
+        71.1732,
+        66.0176
+      ],
+      "baseline_median_ms": 66.6107,
+      "candidate_ms": [
+        74.2943,
+        84.0565,
+        66.0778,
+        67.1753,
+        66.1121
+      ],
+      "candidate_median_ms": 67.1753,
+      "percent": 0.8476115699129316
+    },
+    {
+      "mode": 3,
+      "kind": 0,
+      "calls": 10000000,
+      "baseline_ms": [
+        21.0239,
+        23.2511,
+        20.033,
+        20.0657,
+        19.9931
+      ],
+      "baseline_median_ms": 20.0657,
+      "candidate_ms": [
+        20.0915,
+        20.4316,
+        24.4148,
+        20.0552,
+        20.4571
+      ],
+      "candidate_median_ms": 20.4316,
+      "percent": 1.8235097704042191
+    },
+    {
+      "mode": 3,
+      "kind": 1,
+      "calls": 10000000,
+      "baseline_ms": [
+        20.8219,
+        33.1722,
+        20.7987,
+        20.3482,
+        23.7758
+      ],
+      "baseline_median_ms": 20.8219,
+      "candidate_ms": [
+        20.1352,
+        20.8068,
+        21.2614,
+        19.9894,
+        20.0705
+      ],
+      "candidate_median_ms": 20.1352,
+      "percent": -3.2979699258953277
+    },
+    {
+      "mode": 3,
+      "kind": 2,
+      "calls": 10000000,
+      "baseline_ms": [
+        66.7605,
+        74.9963,
+        65.689,
+        68.6936,
+        70.9267
+      ],
+      "baseline_median_ms": 68.6936,
+      "candidate_ms": [
+        69.305,
+        83.3317,
+        69.3516,
+        71.2026,
+        71.7921
+      ],
+      "candidate_median_ms": 71.2026,
+      "percent": 3.6524508833428504
+    },
+    {
+      "mode": 3,
+      "kind": 3,
+      "calls": 10000000,
+      "baseline_ms": [
+        69.4917,
+        70.4511,
+        68.6986,
+        70.5614,
+        70.9344
+      ],
+      "baseline_median_ms": 70.4511,
+      "candidate_ms": [
+        68.6287,
+        69.9361,
+        67.3198,
+        67.4023,
+        70.3278
+      ],
+      "candidate_median_ms": 68.6287,
+      "percent": -2.586758758912211
+    }
+  ],
+  "isolation": "Five alternating pairs finished 2026-12-05 13:25:54 local; query fixture build began 13:25:56 local, after measurement.",
+  "decision": "Retain bounded simplification for integration; no consistent general address latency reduction claimed.",
+  "checks": {
+    "formal-build": 0,
+    "library-boundary": 0,
+    "docs-governance": 0,
+    "docs-links": 0,
+    "query-run": 0,
+    "product-validation": 0
+  },
+  "gates": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1442,
+      "CleanupMs": 450,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Console-17",
+      "ElapsedMs": 40670,
+      "CleanupMs": 377,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "Window-17",
+      "ElapsedMs": 37143,
+      "CleanupMs": 359,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "dos4gw-nesticle",
+      "ElapsedMs": 20880,
+      "CleanupMs": 361,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "package_manifest": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "69B56EE1C712D9AEA369955737323369CEF3EF050CB6C3F6D65EA98FAB94309E",
+      "Machine": 332,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "5173DCBE20BE15879EA80894B367A960B0CC27CAACC649619890AE4FBFACC072"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "44B1F6ACF4BD6DC8DE4152142D3AF9AEB00B573EF3D2E8AF9FFC5CC5610D3FA3",
+      "Machine": 332,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "4B53F1C34C8514E583CC577BA5A5833670D6C6678842177A6457AAC91E80C220"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "F8B63691FD4453DDD7ABF91AEE6D28A7906D024D1ECC1FA1B7AFA00C52EEE2E3",
+      "Machine": 332,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "425689E480ABF6848F5CE7113BC63EF8FAE0EA07EB91E1229E9DEBD9CEFBFA23"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "A3785B6195AD8A501F50635F4BCD705B5E8479A2402C8E29AB47DACFA5596F30",
+      "Machine": 34404,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "AADF74DEEDCAB1A33113515EAEDC1BC73839A1264D510E1870D5172089095831"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "BF7F9F946B5803F59C750354395B14E08252AF28E28AC9321E708E4CC23CB413",
+      "Machine": 34404,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "73A26CEFE9B938519F6E2C7F8564F325059652520FB26060483479D16215E671"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "B032A069F30BBBD3998BEE98F1A5E0078AA5BC18431894B205091DD2E016CD33",
+      "Machine": 34404,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "57C35D395ABDCDED1362E8CCE51CD064159B4001167F7C5B839F477B8B3ED992"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "024E2AB7DF3543F698429373D9ECDEF095A82126F3C2FE4A9A18959526373313",
+      "Machine": 332,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "BA41F1ED0CC2B00F5DE37C6236F44233F6243E05AD363C5A35EC01CD9275FD4E"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "1D3416F182A35DA1465F9C14B08A0C1C1D770F4773E376CEF0962642489F7DFD",
+      "Machine": 34404,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "FFE11255FE6F4C44F2DD8AAB43D2AD9FAFBE8EBD21CB861210DDF3081BAFCA0C"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "1BE22A6461CC1B760A8F2B71ECA5973799655D9A5F6D142CF2A36E520F3A8580",
+      "Machine": 34404,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "C2D7710B48D04E30A1AC36973F99B6FFB276F3FD03547225FA2F6A668BE2F1E4"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "D4384E562DE9D83787B944AE3C84868051DB98AD024CD9A7AD68E4DC6F4AF5DD",
+      "Machine": 332,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "25CFC42D76F0F3ED050F48205277CDCD6586F0EB169DB180C12B8F71F96029D6"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "172581F1C49055978E69EADBDE61B587360B4FDE319B3CA7BE126617616748B3",
+      "Machine": 332,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "99CD989F28CFCD2A8DEAA0814C1ADBE597B9D99653B1234CABBE32DA351A4F56"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "5F30EF361536279F10E5DD37242955BB99AA6C751281B55F21D1FE5080955A3C",
+      "Machine": 332,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "2B290664DCB95BF23155A4085C731E3495C25254A574BD2686AB2283B29FF673"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "5E947B14441940D4D463BB59489BDFC11CEE9D4D349F2767646452F3065C69CF",
+      "Machine": 34404,
+      "PackageId": "84EDC7F2-FF77-4D89-A112-41716532E309",
+      "InputSha256": "8E7C4AC803D60271CFBE990AF0BA0CED1B8F5289A945322DC9776EBDCC0B936D"
+    }
+  ],
+  "code_size_bytes": {
+    "resolver_before": 90,
+    "resolver_after": 85,
+    "scope": "x86 /O2 function body, excluding alignment"
+  },
+  "remaining": "Full installed Win31/Win95 acceptance still awaits missing WAV endpoint; four gates are not Full.",
+  "production_source_sha256": "fcd5fe691f88fd2ca7b2472ca6d020804e5df12cef5d19cb634a97fd3b0c8b63",
+  "archive_sha256": "159b5dbd2f8fbe5f66e227f459708eca37bdd278f7577f5b55fd7e80123ac2ee"
+}

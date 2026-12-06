@@ -1,0 +1,111 @@
+_create_bound PROC					; COMDAT
+
+; 44   : {
+
+	sub	esp, 16					; 00000010H
+
+; 45   :     win32_thread_hooks hooks;
+; 46   :     if (!initialized) {
+
+	cmp	DWORD PTR _initialized, 0
+	jne	SHORT $LN2@create_bou
+
+; 47   :         unsigned count = (entry.cdecl_entry != NULL) + (entry.winapi_entry != NULL) +
+
+	mov	edx, DWORD PTR _entry$[esp+20]
+	xor	ecx, ecx
+	cmp	DWORD PTR _entry$[esp+24], ecx
+	setne	cl
+	xor	eax, eax
+	test	edx, edx
+	setne	al
+	add	ecx, eax
+	xor	eax, eax
+	cmp	DWORD PTR _entry$[esp+16], eax
+	setne	al
+	add	ecx, eax
+	xor	eax, eax
+	cmp	DWORD PTR _entry$[esp+12], eax
+	setne	al
+	add	ecx, eax
+
+; 48   :             (entry.void_entry != NULL) + (entry.void_parameter_entry != NULL);
+; 49   :         SetLastError(count != 1u || (entry.void_entry && parameter)
+
+	cmp	ecx, 1
+	jne	SHORT $LN5@create_bou
+	test	edx, edx
+	je	SHORT $LN4@create_bou
+	cmp	DWORD PTR _parameter$[esp+12], 0
+	jne	SHORT $LN5@create_bou
+$LN4@create_bou:
+	mov	eax, 5023				; 0000139fH
+	push	eax
+	call	DWORD PTR __imp__SetLastError@4
+
+; 50   :             ? ERROR_INVALID_PARAMETER : ERROR_INVALID_STATE);
+; 51   :         return NULL;
+
+	xor	eax, eax
+
+; 58   :         thread_id, &hooks);
+; 59   : }
+
+	add	esp, 16					; 00000010H
+	ret	0
+$LN5@create_bou:
+
+; 48   :             (entry.void_entry != NULL) + (entry.void_parameter_entry != NULL);
+; 49   :         SetLastError(count != 1u || (entry.void_entry && parameter)
+
+	mov	eax, 87					; 00000057H
+	push	eax
+	call	DWORD PTR __imp__SetLastError@4
+
+; 50   :             ? ERROR_INVALID_PARAMETER : ERROR_INVALID_STATE);
+; 51   :         return NULL;
+
+	xor	eax, eax
+
+; 58   :         thread_id, &hooks);
+; 59   : }
+
+	add	esp, 16					; 00000010H
+	ret	0
+$LN2@create_bou:
+
+; 52   :     }
+; 53   :     hooks.owner = compat_host_context_current();
+
+	call	_compat_host_context_current
+
+; 54   :     hooks.enter = enter_owner;
+; 55   :     hooks.finish = finish_owner;
+; 56   :     hooks.source_name = source_name;
+; 57   :     return win32_thread_create(attributes, stack_bytes, entry, parameter, flags,
+
+	movups	xmm0, XMMWORD PTR _entry$[esp+12]
+	mov	DWORD PTR _hooks$[esp+16], eax
+	mov	eax, DWORD PTR _source_name$[esp+12]
+	mov	DWORD PTR _hooks$[esp+20], eax
+	lea	eax, DWORD PTR _hooks$[esp+16]
+	push	eax
+	push	DWORD PTR _thread_id$[esp+16]
+	mov	DWORD PTR _hooks$[esp+32], OFFSET _enter_owner
+	push	DWORD PTR _flags$[esp+20]
+	mov	DWORD PTR _hooks$[esp+40], OFFSET _finish_owner
+	push	DWORD PTR _parameter$[esp+24]
+	sub	esp, 16					; 00000010H
+	mov	eax, esp
+	push	DWORD PTR _stack_bytes$[esp+44]
+	movups	XMMWORD PTR [eax], xmm0
+	push	DWORD PTR _attributes$[esp+48]
+	call	_win32_thread_create
+	add	esp, 40					; 00000028H
+
+; 58   :         thread_id, &hooks);
+; 59   : }
+
+	add	esp, 16					; 00000010H
+	ret	0
+_create_bound ENDP

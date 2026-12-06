@@ -15,6 +15,8 @@ DWORD compat_guest_drives_open(PCWSTR ini, compat_guest_drives **output);
 DWORD compat_guest_drives_clone_context(compat_guest_drives *source,
     compat_guest_drives **output);
 void compat_guest_drives_close(compat_guest_drives *drives);
+/* Guest input resolves once to guest absolute and ordinary host DOS/UNC paths.
+ * Native device names belong only to query_device, not host path consumers. */
 DWORD compat_guest_drives_resolve(compat_guest_drives *drives, PCWSTR input,
     PWSTR *guest_absolute, PWSTR *host_absolute);
 /* Resolve a two-name operation under one current-directory snapshot. */

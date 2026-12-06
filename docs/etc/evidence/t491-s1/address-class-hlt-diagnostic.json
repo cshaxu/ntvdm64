@@ -1,0 +1,35 @@
+{
+  "status": "complete_guest_run_with_header_and_zero_returned_hlt_records",
+  "guest": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-297865a4c5604afaba600366bc9266b4",
+  "production_baseline": "fea04deb0",
+  "collector_fixture": "Passed one real pre-signaled wait, emitted header and wait row, preserved LastError/errno",
+  "observed_returned_hlt_waits": 0,
+  "phase_ms": {
+    "main.enter": 1065.5401,
+    "begin.leave": 1089.7508,
+    "prepare.enter": 1090.1315,
+    "prepare.leave": 1137.6980999999998,
+    "cpu.enter": 1138.1108
+  },
+  "first_paint_ms": 5034.7935,
+  "full_desktop_ms": 6034.5563,
+  "interpretation": "This run does not reproduce the earlier13s startup. Zero returned HLT records cannot exclude HLT involvement in earlier slow runs and cannot attribute the difference to0x110000 dispatch. Do not alter the production HLT wait from this evidence.",
+  "limitations": [
+    "Only returned waits recorded; an in-flight final wait is outside coverage.",
+    "Diagnostic adds two QPC calls and one file write per returned wait; not a performance A/B.",
+    "No wait records means no per-wait diagnostic I/O in this sample; one header write still occurs."
+  ],
+  "previous_failed_capture": {
+    "production_wait_changes": 0,
+    "linked_provider": "softpc-bindings:wait.obj verified for wait_end and wait_for_event",
+    "normal_guest_exit": true,
+    "conclusion": "Teardown-only recording did not produce output. No conclusion about wait count, duration or cause is admissible.",
+    "status": "incomplete_diagnostic_not_zero_waits",
+    "wait_trace_files": 0,
+    "run": "build/private-drives/win31-4539e4bfca5c4f74b8a7dea1dcd4354f",
+    "next": "Remove diagnostic reliance on worker cleanup reaching wait_end; retain original production wait semantics.",
+    "guest_exit": 0
+  },
+  "next": "Audit original idle/timeslice and native bindings before instrumenting additional wait boundaries; no production timeout/FSM change.",
+  "archive_sha256": "ff005f012ed7261c0484022edb97fd27418290b617cece3f46b5e6c588130cc9"
+}

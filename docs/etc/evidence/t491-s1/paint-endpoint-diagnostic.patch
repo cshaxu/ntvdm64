@@ -1,0 +1,34 @@
+--- a/src/lib-nxvm/lib/kvm-window/win32/component.c
++++ b/diagnostic-only/component.c
+@@ -65,6 +65,7 @@
+     lib_bool notified;
+     volatile lib_win32_long notification_pending;
+ } kvm_win32_window_context;
++#include "paint_trace.h"
+ 
+ static kvm_win32_window_context *win32_window_context(lib_win32_hwnd window)
+ {
+@@ -723,11 +724,15 @@
+         return 0;
+     case LIB_WIN32_WM_PAINT:
+         {
++            lib_u32 t491_sequence = context->frame ? context->frame->sequence : 0;
++            LARGE_INTEGER t491_painted_at;
+             lib_win32_paintstruct paint;
+             lib_win32_hdc dc = lib_win32_begin_paint(window, &paint);
+             lib_i32 painted = dc != LIB_NULL && win32_window_paint(context, dc);
+             /* End the paint transaction even if drawing failed. */
+             if (dc != LIB_NULL && !lib_win32_end_paint(window, &paint)) painted = 0;
++            QueryPerformanceCounter(&t491_painted_at);
++            t491_note_paint(context, t491_sequence, painted, t491_painted_at.QuadPart);
+             if (!painted) kvm_component_fail(&context->component->base, LIB_STATUS_IO_ERROR);
+         }
+         return 0;
+@@ -911,6 +916,7 @@
+         (void)win32_window_emit_normalized(context, &close_event); }
+         return 0;
+     case LIB_WIN32_WM_DESTROY:
++        t491_close_trace();
+         win32_window_release_mouse(context);
+         lib_win32_set_window_long_ptr_a(window, LIB_WIN32_GWLP_USERDATA, 0);
+         return 0;

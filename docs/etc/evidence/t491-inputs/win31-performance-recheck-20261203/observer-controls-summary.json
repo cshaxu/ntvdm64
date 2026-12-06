@@ -1,0 +1,42 @@
+[
+  {
+    "run": "win31-no-surface01",
+    "guest_ms": 55,
+    "winexec": 3782,
+    "hwnd": 5472,
+    "wall_lower_us": 82826,
+    "wall_upper_us": 117911,
+    "wall_exit": "0",
+    "bmp_count": 0
+  },
+  {
+    "run": "win31-no-surface02",
+    "guest_ms": 55,
+    "winexec": 3782,
+    "hwnd": 5472,
+    "wall_lower_us": 83110,
+    "wall_upper_us": 116208,
+    "wall_exit": "0",
+    "bmp_count": 0
+  },
+  {
+    "run": "win95-no-surface01",
+    "guest_ms": 450,
+    "winexec": 8967,
+    "hwnd": 296,
+    "wall_lower_us": 465070,
+    "wall_upper_us": 499466,
+    "wall_exit": "0",
+    "bmp_count": 0
+  },
+  {
+    "run": "win95-no-surface02",
+    "guest_ms": 488,
+    "winexec": 8959,
+    "hwnd": 296,
+    "wall_lower_us": 466842,
+    "wall_upper_us": 501914,
+    "wall_exit": "0",
+    "bmp_count": 0
+  }
+]

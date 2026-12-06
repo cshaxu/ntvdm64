@@ -1,0 +1,41 @@
+{
+  "question": "How does native-low dispatch change the pending scalar candidate cost budget?",
+  "baseline": "359f61867 production change, current HEAD 63f170679",
+  "candidate": "scalar-compact-candidate.patch, unapplied",
+  "rows": [
+    {
+      "cost": "Candidate adds page/type/pointer selection; saved resolver work is now cheap low-address dispatch and arithmetic",
+      "resolve_calls": "2 -> 1",
+      "case": "same-page low word",
+      "owner_queries": "0 -> 0",
+      "page_reads": "0 -> 0"
+    },
+    {
+      "page_reads_when_remapped": "2 -> 1",
+      "resolve_calls": "2 -> 1",
+      "case": "same-page high word",
+      "owner_queries": "2 -> 1",
+      "cost": "Candidate adds selection; may avoid external mapping query"
+    },
+    {
+      "cost": "Candidate selection overhead remains; no resolution count reduction",
+      "resolve_calls": "2 -> 2",
+      "case": "cross-page word",
+      "owner_queries": "unchanged for the actual addresses",
+      "page_reads": "unchanged"
+    },
+    {
+      "cost": "Read candidate tests typeSize and pointer selection unless compiler removes it",
+      "resolve_calls": "1 -> 1",
+      "case": "byte read",
+      "owner_queries": "unchanged"
+    }
+  ],
+  "dword": "Original phy_r32 consists of two word subcalls; budget each independently. Do not count upper-level request and subcalls twice.",
+  "time_complexity": "O(width), unchanged; pointer resolution O(1)",
+  "space_complexity": "O(1) temporary, zero added persistent state",
+  "measurement_status": "Existing scalar-current-review timings predate native-low dispatch and are historical, not acceptance for this combination",
+  "admission": "Production W1/W2 remain unapproved. Restore/direct-map architecture takes priority; no inferred guest speedup.",
+  "new_timings": 0,
+  "production_changes": 0
+}

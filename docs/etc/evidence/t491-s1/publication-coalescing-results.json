@@ -1,0 +1,98 @@
+{
+  "baseline_commit": "99dd273f5",
+  "summary": {
+    "baseline": {
+      "median_ms": 529.3095,
+      "min_ms": 517.6254,
+      "max_ms": 541.8235
+    },
+    "candidate": {
+      "median_ms": 22.7894,
+      "min_ms": 22.6948,
+      "max_ms": 24.4077
+    }
+  },
+  "pairs": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "output": [
+        "signals=1000000 calls=1000000 ms=540.355900",
+        "mixed_inputs_delivered=0 sends=1"
+      ]
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "output": [
+        "signals=1 calls=1000000 ms=24.407700",
+        "mixed_inputs_delivered=1 sends=2"
+      ]
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "output": [
+        "signals=1 calls=1000000 ms=22.789400",
+        "mixed_inputs_delivered=1 sends=2"
+      ]
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "output": [
+        "signals=1000000 calls=1000000 ms=517.625400",
+        "mixed_inputs_delivered=0 sends=1"
+      ]
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "output": [
+        "signals=1000000 calls=1000000 ms=541.823500",
+        "mixed_inputs_delivered=0 sends=1"
+      ]
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "output": [
+        "signals=1 calls=1000000 ms=22.929800",
+        "mixed_inputs_delivered=1 sends=2"
+      ]
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "output": [
+        "signals=1 calls=1000000 ms=22.694800",
+        "mixed_inputs_delivered=1 sends=2"
+      ]
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "output": [
+        "signals=1000000 calls=1000000 ms=529.309500",
+        "mixed_inputs_delivered=0 sends=1"
+      ]
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "output": [
+        "signals=1000000 calls=1000000 ms=524.208200",
+        "mixed_inputs_delivered=0 sends=1"
+      ]
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "output": [
+        "signals=1 calls=1000000 ms=22.781600",
+        "mixed_inputs_delivered=1 sends=2"
+      ]
+    }
+  ],
+  "scope": "controlled consumer held at real critical section; repeated notifications within one dirty epoch; not guest throughput"
+}

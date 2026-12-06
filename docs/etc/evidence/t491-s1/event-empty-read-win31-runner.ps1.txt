@@ -1,0 +1,39 @@
+$ErrorActionPreference='Stop'
+$repo='O:\.codex\worktrees\t491-win31-performance\ntvdm64'
+$root=Join-Path $repo 'build/t491-event-cost'
+$runner=Join-Path $repo 'build/t491-product-validation/operation-probe/run-win31-operation.ps1'
+$packages=@{baseline=(Join-Path $repo 'build/t491-product-validation/cumulative-package');candidate=(Join-Path $root 'package')}
+$rows=@()
+foreach($pair in 1..5){
+    $variants=if($pair%2){@('baseline','candidate')}else{@('candidate','baseline')}
+    foreach($v in $variants){
+        $log=Join-Path $root "win31-pair-$pair-$v.log"
+        & pwsh -NoProfile -File $runner -PackageRoot $packages[$v] -NoMapping -StartupOnly *> $log
+        $code=$LASTEXITCODE
+        $text=Get-Content -LiteralPath $log -Raw
+        $match=[regex]::Match($text,'PASS Win31 enhanced mapped-drive assertions: (.+)')
+        if($code -or !$match.Success){throw "Win31 $pair $v failed ($code), see $log"}
+        $run=$match.Groups[1].Value.Trim()
+        $resolved=[IO.Path]::GetFullPath($run)
+        $allowed=[IO.Path]::GetFullPath((Join-Path $repo 'build/private-drives'))+'\'
+        if(!$resolved.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase)){throw 'Unexpected run path'}
+        $phases=@(Get-Content (Join-Path $run 'operation-times.txt') | ForEach-Object {
+            if($_ -match '^phase=(\d+) elapsed_ms=([\d.]+) windows=(\d+) wakes=(\d+) checks=(\d+)'){
+                [pscustomobject]@{phase=[int]$matches[1];ms=[double]::Parse($matches[2],[Globalization.CultureInfo]::InvariantCulture);windows=[int]$matches[3];wakes=[int]$matches[4];checks=[int]$matches[5]}
+            }
+        })
+        if($phases.Count -ne 5){throw 'Missing operation phases'}
+        $matrix=Get-Content (Join-Path $run 'matrix/matrix-results.json') -Raw | ConvertFrom-Json
+        if(!$matrix.passed -or !$matrix.normalExit){throw 'Expected normal exit'}
+        $rows+=[ordered]@{pair=$pair;variant=$v;run=$run;visible_ms=($phases[1].ms-$phases[0].ms);client_paint_ms=($phases[2].ms-$phases[0].ms);close_ms=($phases[4].ms-$phases[3].ms);coalesced=($phases[1].wakes -eq $phases[2].wakes);phases=$phases;matrix=$matrix}
+        $rows | ConvertTo-Json -Depth 8 | Set-Content (Join-Path $root 'win31-pairs.json')
+        $package=[IO.Path]::GetFullPath((Join-Path $run 'package'))
+        if(!$package.StartsWith($allowed,[StringComparison]::OrdinalIgnoreCase) -or (Split-Path $package -Leaf) -ne 'package'){throw 'Unsafe cleanup'}
+        if(Test-Path -LiteralPath $package){
+            $live=Get-CimInstance Win32_Process | Where-Object {$_.ExecutablePath -and $_.ExecutablePath.StartsWith($package+'\',[StringComparison]::OrdinalIgnoreCase)}
+            if($live){throw 'Owned package still running'}
+            Remove-Item -LiteralPath $package -Recurse -Force
+        }
+        Write-Output "pair=$pair variant=$v passed=1"
+    }
+}

@@ -1,0 +1,108 @@
+--- a/src/compat/physical_mapping.c
++++ b/src/compat/physical_mapping.c
+@@ -164,10 +164,6 @@
+ int mvdm_softpc_physical_mapping_resolve(uint32_t address,uint8_t **host) {
+     return resolve_for_owner(compat_host_context_current(),address,host);
+ }
+-int mvdm_softpc_physical_mapping_query(uint32_t address,uint32_t *translated,uint8_t **host) {
+-    if(translated)*translated=address;
+-    return resolve_for_owner(compat_host_context_current(),address,host);
+-}
+ void VdmSetPhysRecStructs(uint32_t host_address, uint32_t intel_address,
+     uint32_t byte_count)
+ {
+--- a/src/compat/include/physical_mapping_host.h
++++ b/src/compat/include/physical_mapping_host.h
+@@ -19,10 +19,6 @@
+ int32_t VdmUnmapDosMemory(uint32_t dos_intel_page, uint32_t page_count);
+ int mvdm_softpc_physical_mapping_resolve(uint32_t intel_address,
+     uint8_t **host_byte_out);
+-/* Resolve external host memory with one captured current owner. Native EMS
+- * views preserve the input physical address for ordinary RAM fallback. */
+-int mvdm_softpc_physical_mapping_query(uint32_t intel_address,
+-    uint32_t *translated_address_out, uint8_t **host_byte_out);
+ 
+ 
+ /* Arena and pool resources belong to the mapping owner. */
+--- a/src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c
++++ b/src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c
+@@ -1317,11 +1317,9 @@
+ {
+ 	IU8 *retVal;
+ 
+-	/* MVDM-HOST-DIV-036/097: resolve original host remaps and EMS aliases. */
+-	uint32_t translated_address;
+-	if (mvdm_softpc_physical_mapping_query(addr, &translated_address, &retVal))
++	/* MVDM-HOST-DIV-036/097: resolve original external host remaps. */
++	if (mvdm_softpc_physical_mapping_resolve(addr, &retVal))
+ 		return(retVal);
+-	addr = (PHY_ADDR)translated_address;
+ #line 1313
+ #ifdef BACK_M
+ #error DIVERGENCE MVDM-HOST-DIV-525: BACK_M platform branch is not selected; see mirror register.
+--- a/test/compat/physical_mapping_query_test.c
++++ b/test/compat/physical_mapping_query_test.c
+@@ -4,14 +4,13 @@
+ static unsigned queries;
+ static int verify(const uint32_t *pages, uint32_t address)
+ {
+-    uint32_t translated = 0;
+     uint8_t *out = (void *)1;
+     uintptr_t expected = 0;
+     if ((address >> 12) < 64 && pages[address >> 12])
+         expected = pages[address >> 12] + (address & 4095u);
+     SetLastError(12345); errno = EDOM;
+-    CHECK(mvdm_softpc_physical_mapping_query(address, &translated, &out) == (expected != 0));
+-    CHECK(translated == address && (uintptr_t)out == expected);
++    CHECK(mvdm_softpc_physical_mapping_resolve(address, &out) == (expected != 0));
++    CHECK((uintptr_t)out == expected);
+     CHECK(GetLastError() == 12345 && errno == EDOM);
+     ++queries;
+     return 0;
+@@ -19,11 +18,11 @@
+ int main(void)
+ {
+     compat_host_context owners[2] = {{0}};
+-    uint32_t pages[2][64] = {{0}}, random = 37, translated;
++    uint32_t pages[2][64] = {{0}}, random = 37;
+     uint8_t *base[2], *out;
+     unsigned i, step, owner;
+-    CHECK(!mvdm_softpc_physical_mapping_query(UINT32_MAX, &translated, &out));
+-    CHECK(translated == UINT32_MAX && out == NULL);
++    CHECK(!mvdm_softpc_physical_mapping_resolve(UINT32_MAX, &out));
++    CHECK(out == NULL);
+     for (i = 0; i < 2; ++i) {
+         owners[i].state = COMPAT_HOST_CONTEXT_ACTIVE;
+         CHECK(compat_host_context_bind(&owners[i]));
+@@ -55,8 +54,8 @@
+         CHECK(compat_host_context_bind(&owners[owner]));
+         mvdm_softpc_physical_mapping_release();
+         mvdm_softpc_physical_mapping_release();
+-        CHECK(!mvdm_softpc_physical_mapping_query(0, &translated, &out));
+-        CHECK(translated == 0 && out == NULL);
++        CHECK(!mvdm_softpc_physical_mapping_resolve(0, &out));
++        CHECK(out == NULL);
+         CHECK(compat_host_context_unbind(&owners[owner]));
+         compat_host_context_dispose(&owners[owner]);
+     }
+--- a/test/compat/physical_mapping_test.c
++++ b/test/compat/physical_mapping_test.c
+@@ -4,7 +4,6 @@
+     compat_host_context owners[2] = {{0}};
+     uint8_t *base[2], *out;
+     unsigned long pool[2];
+-    uint32_t translated;
+     DWORD handles_before, handles_after;
+     unsigned i;
+     CHECK(GetProcessHandleCount(GetCurrentProcess(), &handles_before));
+@@ -20,8 +19,8 @@
+         CHECK(VdmMapDosMemory(224, pool[i] >> 12, 4) == 0);
+         base[i][0x40011] = (uint8_t)(0x75 + i);
+         CHECK(((volatile uint8_t *)base[i])[0xe0011] == 0x75 + i);
+-        CHECK(!mvdm_softpc_physical_mapping_query(0x40011, &translated, &out));
+-        CHECK(translated == 0x40011 && out == NULL);
++        CHECK(!mvdm_softpc_physical_mapping_resolve(0x40011, &out));
++        CHECK(out == NULL);
+         CHECK(VdmMapDosMemory(65, pool[i] >> 12, 4) < 0);
+         CHECK(VdmMapDosMemory(256, pool[i] >> 12, 4) < 0);
+         CHECK(VdmMapDosMemory(64, pool[i] >> 12, 1) < 0);

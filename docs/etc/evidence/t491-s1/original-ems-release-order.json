@@ -1,0 +1,44 @@
+{
+  "runs": [
+    {
+      "test": "lifetime",
+      "arch": "x86",
+      "exit": 0,
+      "stdout": "LIFETIME backing_view_closed=1 section_handle_closed=1 remaining_view_readable=1 pointer_bytes=4 original_functions=3 nonzero_guest_base=1 shared_alias=1 switch_independent=1 low_restore=1 holder_restore=1 maps=1007 unmaps=1005 switches=1000 switch_ms=8.227200 cleanup=complete PASS\n"
+    },
+    {
+      "test": "lifetime",
+      "arch": "x64",
+      "exit": 0,
+      "stdout": "LIFETIME backing_view_closed=1 section_handle_closed=1 remaining_view_readable=1 pointer_bytes=8 original_functions=3 nonzero_guest_base=1 shared_alias=1 switch_independent=1 low_restore=1 holder_restore=1 maps=1007 unmaps=1005 switches=1000 switch_ms=7.368700 cleanup=complete PASS\n"
+    },
+    {
+      "test": "free-order",
+      "arch": "x86",
+      "exit": 0,
+      "stdout": "FREE_ORDER original_manager=1 first_slot_only=1 second_alias_retained=1 logical_page_reused=1 native_unmap_calls=0 PASS\n"
+    },
+    {
+      "test": "free-order",
+      "arch": "x64",
+      "exit": 0,
+      "stdout": "FREE_ORDER original_manager=1 first_slot_only=1 second_alias_retained=1 logical_page_reused=1 native_unmap_calls=0 PASS\n"
+    }
+  ],
+  "original_free_page_equal": true,
+  "free_page_sha256_lf": "ef20d7bd7f0d04f8997e10b7a1f786355397564a5390d9d0bb410ef8f591fb2f",
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "limits": [
+    "Projected function and native view contracts, not complete guest INT67 or shutdown acceptance.",
+    "Remaining mappings after logical free are observed original behavior, not a newly approved compatibility requirement.",
+    "Closing section handle does not authorize further map operations with the closed handle.",
+    "No guest throughput comparison."
+  ],
+  "hashes": {
+    "lifetime.c": "7ecf1e0f9c86c43c0b1b22c9748bd554aab01e7fed8b411dead0b5625e93d130",
+    "build-lifetime.cmd": "086532ca0b5382dcc21d105dfe51ef71942ba07aa995d424c3ea724238144ba6",
+    "free-order.c": "ea80096721e3eaca9b0824c739a648e5ca59845c2bdf50084b5aa047ee2910e5",
+    "build-free-order.cmd": "e9a767fcd43126f30fe93f175ebce3b554ae1f5f270ac0db316b626d720bfda5"
+  }
+}

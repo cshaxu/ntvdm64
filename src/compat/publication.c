@@ -80,6 +80,8 @@ static DWORD WINAPI publish_thread(void *context)
         ResetEvent(p->changed);
         if(p->active && p->pending.payload) {
             copy=p->pending;memset(&p->pending,0,sizeof(p->pending));ResetEvent(p->idle);
+            /* A copied frame does not consume a pending source capture. */
+            if(p->source_pending)SetEvent(p->changed);
         } else if(p->active && p->source_pending && p->capture) {
             p->source_pending=FALSE;capture=p->capture;capture_context=p->capture_context;
             ResetEvent(p->idle);
@@ -123,7 +125,7 @@ DWORD worker_base_publication_signal(worker_base_publication *p)
     EnterCriticalSection(&p->lock);
     if(p->error)error=p->error;
     else if(!p->capture)error=ERROR_INVALID_STATE;
-    else {p->source_pending=TRUE;if(p->active)SetEvent(p->changed);}
+    else if(!p->source_pending) {p->source_pending=TRUE;if(p->active)SetEvent(p->changed);}
     LeaveCriticalSection(&p->lock);
     return error;
 }

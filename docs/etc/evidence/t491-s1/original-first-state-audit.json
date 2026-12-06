@@ -1,0 +1,97 @@
+{
+  "base": "2b178e5fe0bbd0a310cbcaf5700a492c4e471897",
+  "head": "94321635805b7a2d00773e05a6f45fa1325e8163",
+  "production_files": [
+    {
+      "path": "src/compat/include/host_context.h",
+      "added": 3,
+      "deleted": 0,
+      "sha256": "859d027a47897db3c12a3c0836ac24a94b5c1f1adc55a05fe2fa8e13d4a8efc0"
+    },
+    {
+      "path": "src/compat/include/mvdm_cpu_access.h",
+      "added": 2,
+      "deleted": 0,
+      "sha256": "ec5984a22585fc1b70f98da76216ae18ecf93adf794694b535eb0e432ed86f78"
+    },
+    {
+      "path": "src/compat/include/physical_mapping_host.h",
+      "added": 11,
+      "deleted": 8,
+      "sha256": "0718e07bf136d82d7e8e51e4d6f920fbcb7363b279b6ac54f20ea82213c6847e"
+    },
+    {
+      "path": "src/compat/mvdm_cpu_access.c",
+      "added": 1,
+      "deleted": 1,
+      "sha256": "362f67c2952105ea9a64a84efd414069be00258904c030dd627755952222ee1a"
+    },
+    {
+      "path": "src/compat/physical_mapping.c",
+      "added": 147,
+      "deleted": 242,
+      "sha256": "d5bc19c991566507b8d3982050d9bd73e7da89ba20e01894b28aa5de20b1cf43"
+    },
+    {
+      "path": "src/compat/publication.c",
+      "added": 3,
+      "deleted": 1,
+      "sha256": "9c37ba90dab5519655aef2bbd02c504b772af5e085eaaf8a8176e0d394d2b842"
+    },
+    {
+      "path": "src/compat/thread_start.c",
+      "added": 4,
+      "deleted": 7,
+      "sha256": "446ac0f0cafd397dbfe1d3b56b3de621a3a93f24e92fa58e7a42d6317f6738ad"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "added": 2,
+      "deleted": 3,
+      "sha256": "9a9915df26c61d5c58f9b63a8d7cc4dd03d28543cba4b07c85c08403b2e87dd6"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "added": 17,
+      "deleted": 72,
+      "sha256": "ee6295950d83e02609bdb8f39fdc35b8bb5369800f381716228f0c3ce9e75bd4"
+    },
+    {
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "added": 6,
+      "deleted": 16,
+      "sha256": "6e7dc2c8899fed1279ba08b52751aaa4dcdadd4ca68ca73333c929574e690449"
+    },
+    {
+      "path": "src/ntvdm-exe/softpc/mvdm_dpmi_binding.c",
+      "added": 3,
+      "deleted": 1,
+      "sha256": "995ef99e6e0d10bdf3d856f9241b470b5ff73ce719f5536d97ef5f49d8d208b6"
+    }
+  ],
+  "added": 199,
+  "deleted": 351,
+  "unchanged_lifecycle_sources": {
+    "src/compat/mvdm_softpc_event_thread.c": true,
+    "src/lib-win32/thread/thread.c": true,
+    "src/mvdm-host/softpc.new/host/src/nt_event.c": true,
+    "src/mvdm-host/softpc.new/host/src/nt_com.c": true,
+    "src/mvdm-host/wow32/wspool.c": true
+  },
+  "prior_event_fixture_inputs_match": {
+    "src/compat/mvdm_softpc_event_thread.c": true,
+    "test/compat/softpc_event_thread_shutdown_fixture.c": true
+  },
+  "new_recovery_state_machines": 0,
+  "scope": "Review of all current T491 production diffs, not proof that every pre-existing adapter state is minimal. Native EMS semantic and commitment issues remain open.",
+  "x86_metadata_accounting": {
+    "old_record_bytes": 20,
+    "old_alias_record_bytes": 20,
+    "new_record_bytes": 44,
+    "new_owner_slot_bytes": 4,
+    "removed_global_root_bytes": 8,
+    "added_immutable_provider_slot_bytes": 4,
+    "formula_new_minus_old": "28*R - 20*A - 4",
+    "scope": "Selected x86 ABI field layout; excludes allocator bookkeeping, host kernel resources, unchanged page arrays and backing commitment."
+  }
+}

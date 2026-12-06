@@ -1,0 +1,488 @@
+{
+  "question": "Actual normal-memory, external-mapping and scalar work mix in fixed Win31/Win95 scenarios",
+  "status": "four_terminal_samples_twenty_complete_content_endpoints",
+  "baseline": "fea04deb0 production plus approved diagnostic counting; no scalar/canonical candidate",
+  "samples": [
+    {
+      "family": "win31",
+      "repeat": 1,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-ac27a236802a445b94a296e005e3d8ff",
+      "counts": {
+        "pid": 2428,
+        "scope": "diagnostic guest; counts are not latency",
+        "counts": {
+          "native_low": 46966118,
+          "native_wrap": 573496,
+          "high_total": 468952573,
+          "missing_record_or_output": 0,
+          "no_remaps": 468952573,
+          "outside_page_table": 0,
+          "ordinary_page_lookup": 0,
+          "ems_backing_lookup": 0,
+          "other_external_lookup": 0,
+          "ram_read_byte_native": 3352993,
+          "ram_read_byte_high": 10717969,
+          "ram_read_word_native_same_page": 15682815,
+          "ram_read_word_high_same_page": 154225494,
+          "ram_read_word_cross_page": 23,
+          "ram_read_other_size": 0,
+          "write_word_native_same_page": 3832146,
+          "write_word_high_same_page": 72582015,
+          "write_word_cross_page": 14,
+          "phy_r32_calls": 76630973,
+          "phy_w32_calls": 32834704
+        },
+        "resolved_high_outcomes": 468952573,
+        "count_invariant_passed": true,
+        "c_get_calls": 516492187,
+        "owner_queries": 468952573,
+        "page_table_reads": 0,
+        "limit": "Calls bypassing c_GetPhyAdd are not measured. Counter instrumentation perturbs execution; do not infer time or guest-speedup from this run.",
+        "scalar_source_budget": {
+          "high_same_word_opportunities": 226807509,
+          "native_same_word_opportunities": 19514961,
+          "cross_page_word_entries": 37,
+          "read_byte_entries": 14070962,
+          "parent_dword_reads": 76630973,
+          "parent_dword_writes": 32834704,
+          "warning": "Parent dword counts overlap word subcalls; do not add them. These are source-work opportunities, not elapsed-time predictions."
+        }
+      },
+      "potential_owner_queries_removed": 226807509,
+      "potential_owner_query_reduction_percent": 48.36470083724223,
+      "complete_content_endpoints": 5
+    },
+    {
+      "family": "win31",
+      "repeat": 2,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-380513407d4444af95b53ef3b4a6819e",
+      "counts": {
+        "pid": 3468,
+        "scope": "diagnostic guest; counts are not latency",
+        "counts": {
+          "native_low": 47105313,
+          "native_wrap": 574214,
+          "high_total": 470657320,
+          "missing_record_or_output": 0,
+          "no_remaps": 470657320,
+          "outside_page_table": 0,
+          "ordinary_page_lookup": 0,
+          "ems_backing_lookup": 0,
+          "other_external_lookup": 0,
+          "ram_read_byte_native": 3353886,
+          "ram_read_byte_high": 10281682,
+          "ram_read_word_native_same_page": 15737809,
+          "ram_read_word_high_same_page": 154941558,
+          "ram_read_word_cross_page": 23,
+          "ram_read_other_size": 0,
+          "write_word_native_same_page": 3842454,
+          "write_word_high_same_page": 72930585,
+          "write_word_cross_page": 14,
+          "phy_r32_calls": 76987638,
+          "phy_w32_calls": 32995489
+        },
+        "resolved_high_outcomes": 470657320,
+        "count_invariant_passed": true,
+        "c_get_calls": 518336847,
+        "owner_queries": 470657320,
+        "page_table_reads": 0,
+        "limit": "Calls bypassing c_GetPhyAdd are not measured. Counter instrumentation perturbs execution; do not infer time or guest-speedup from this run.",
+        "scalar_source_budget": {
+          "high_same_word_opportunities": 227872143,
+          "native_same_word_opportunities": 19580263,
+          "cross_page_word_entries": 37,
+          "read_byte_entries": 13635568,
+          "parent_dword_reads": 76987638,
+          "parent_dword_writes": 32995489,
+          "warning": "Parent dword counts overlap word subcalls; do not add them. These are source-work opportunities, not elapsed-time predictions."
+        }
+      },
+      "potential_owner_queries_removed": 227872143,
+      "potential_owner_query_reduction_percent": 48.41572271732648,
+      "complete_content_endpoints": 5
+    },
+    {
+      "family": "win95",
+      "repeat": 1,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-144a3e35a3cd453e819c4c3cbdd464e5",
+      "counts": {
+        "pid": 1788,
+        "scope": "diagnostic guest; counts are not latency",
+        "counts": {
+          "native_low": 62105618,
+          "native_wrap": 670367,
+          "high_total": 722226935,
+          "missing_record_or_output": 0,
+          "no_remaps": 722226935,
+          "outside_page_table": 0,
+          "ordinary_page_lookup": 0,
+          "ems_backing_lookup": 0,
+          "other_external_lookup": 0,
+          "ram_read_byte_native": 11570816,
+          "ram_read_byte_high": 19112052,
+          "ram_read_word_native_same_page": 13997893,
+          "ram_read_word_high_same_page": 243341622,
+          "ram_read_word_cross_page": 257,
+          "ram_read_other_size": 0,
+          "write_word_native_same_page": 7259010,
+          "write_word_high_same_page": 99566403,
+          "write_word_cross_page": 75,
+          "phy_r32_calls": 110850441,
+          "phy_w32_calls": 44625034
+        },
+        "resolved_high_outcomes": 722226935,
+        "count_invariant_passed": true,
+        "c_get_calls": 785002920,
+        "owner_queries": 722226935,
+        "page_table_reads": 0,
+        "limit": "Calls bypassing c_GetPhyAdd are not measured. Counter instrumentation perturbs execution; do not infer time or guest-speedup from this run.",
+        "scalar_source_budget": {
+          "high_same_word_opportunities": 342908025,
+          "native_same_word_opportunities": 21256903,
+          "cross_page_word_entries": 332,
+          "read_byte_entries": 30682868,
+          "parent_dword_reads": 110850441,
+          "parent_dword_writes": 44625034,
+          "warning": "Parent dword counts overlap word subcalls; do not add them. These are source-work opportunities, not elapsed-time predictions."
+        }
+      },
+      "potential_owner_queries_removed": 342908025,
+      "potential_owner_query_reduction_percent": 47.4792628718562,
+      "complete_content_endpoints": 5
+    },
+    {
+      "family": "win95",
+      "repeat": 2,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-0f042fa9b7044a75b5f9f87a334758dd",
+      "counts": {
+        "pid": 7020,
+        "scope": "diagnostic guest; counts are not latency",
+        "counts": {
+          "native_low": 62370098,
+          "native_wrap": 680620,
+          "high_total": 718676885,
+          "missing_record_or_output": 0,
+          "no_remaps": 718676885,
+          "outside_page_table": 0,
+          "ordinary_page_lookup": 0,
+          "ems_backing_lookup": 0,
+          "other_external_lookup": 0,
+          "ram_read_byte_native": 11582502,
+          "ram_read_byte_high": 19484417,
+          "ram_read_word_native_same_page": 14046788,
+          "ram_read_word_high_same_page": 241634655,
+          "ram_read_word_cross_page": 257,
+          "ram_read_other_size": 0,
+          "write_word_native_same_page": 7334177,
+          "write_word_high_same_page": 99231890,
+          "write_word_cross_page": 75,
+          "phy_r32_calls": 109877320,
+          "phy_w32_calls": 44434490
+        },
+        "resolved_high_outcomes": 718676885,
+        "count_invariant_passed": true,
+        "c_get_calls": 781727603,
+        "owner_queries": 718676885,
+        "page_table_reads": 0,
+        "limit": "Calls bypassing c_GetPhyAdd are not measured. Counter instrumentation perturbs execution; do not infer time or guest-speedup from this run.",
+        "scalar_source_budget": {
+          "high_same_word_opportunities": 340866545,
+          "native_same_word_opportunities": 21380965,
+          "cross_page_word_entries": 332,
+          "read_byte_entries": 31066919,
+          "parent_dword_reads": 109877320,
+          "parent_dword_writes": 44434490,
+          "warning": "Parent dword counts overlap word subcalls; do not add them. These are source-work opportunities, not elapsed-time predictions."
+        }
+      },
+      "potential_owner_queries_removed": 340866545,
+      "potential_owner_query_reduction_percent": 47.429735408840926,
+      "complete_content_endpoints": 5
+    }
+  ],
+  "findings": [
+    "All four samples resolve high addresses through no_remaps; page-table read counts are0.",
+    "Same-page high word candidates can remove about47-48 percent of counted owner queries, not47-48 percent elapsed time.",
+    "Repeated full guest invocations include startup/interaction/exit; phase-specific counts are not collected.",
+    "Canonical EMS restoration remains separately admitted under original-first priority; these scenarios do not prove its runtime benefit."
+  ],
+  "failures_preserved": [
+    "Initial PowerShell5 launch rejected by runner requires7; no guest executed.",
+    "Initial Win95 run used Win31 unmasked hash observer against reviewed Win95 clock-masked oracle; function gate passed but complete-content acceptance failed. Correct family observer retries both passed; oracle was not relaxed."
+  ],
+  "archive": "guest-address-work-counts.zip",
+  "files": [
+    {
+      "path": "t491-address-counts/guest-counts-retry/runs.json",
+      "sha256": "ad7f6601b250adf6dcb2fa8bf02431655e85f323189fa4de97343044542ffbe2"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-retry/win31-1.json",
+      "sha256": "f4bec6c8f22fe6d84860cede69fdae351fa291280294b8b67b8c20c70042f52d"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-retry/win31-1.bin",
+      "sha256": "cc4ab72dc37969d13853ff528cf454631994908848b650960549e277609c68dd"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-retry/win31-1-content.log",
+      "sha256": "ff940e048d12d3ecf2dcb763268b307607be0c0d1a0315838c636efd1f3ee6ab"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-retry/win31-1.log",
+      "sha256": "9ed0503aff0851386c9871eed670127450e0479b7f7cd2d5bd201aa1b65865a2"
+    },
+    {
+      "path": "private-drives/win31-ac27a236802a445b94a296e005e3d8ff/paint-analysis-v2.json",
+      "sha256": "943b48f74579a51e7632165ad33e7a5bb44d6933b3efeeb00581c910b1d6e3e0"
+    },
+    {
+      "path": "private-drives/win31-ac27a236802a445b94a296e005e3d8ff/operation-times.txt",
+      "sha256": "df69692ddcca024018440c4e5c84d8fbc3d68d1cdf369236398a07dbe6decf02"
+    },
+    {
+      "path": "private-drives/win31-ac27a236802a445b94a296e005e3d8ff/components.json",
+      "sha256": "7e3d02156dfb9ceee47e7ff2c9347ae4bd2658c1e8bbd54c5382fffb66476f04"
+    },
+    {
+      "path": "private-drives/win31-ac27a236802a445b94a296e005e3d8ff/package-cleanup.json",
+      "sha256": "ad8827a1eeec1865253b00180a336be78d0aa705741f8fe78c8925521c0d4ab1"
+    },
+    {
+      "path": "private-drives/win31-ac27a236802a445b94a296e005e3d8ff/matrix/matrix-results.json",
+      "sha256": "ed2d576851280a9003a76fd7818db7bbce0136bd7349d28b98040e4d79078bbd"
+    },
+    {
+      "path": "private-drives/win31-ac27a236802a445b94a296e005e3d8ff/matrix/launch-clock.json",
+      "sha256": "a5e1e31d8da8c5298cadc9cfd6bcf546f58588f46130a622d137fc090e2397d0"
+    },
+    {
+      "path": "t491-address-paint/win31/candidate/traces/paint-19136-2884-9356304461826.csv",
+      "sha256": "a98fbade9b96ac6b05528b7691c389bf25fdc104086cbaf91af04af0900881bf"
+    },
+    {
+      "path": "t491-address-paint/win31/candidate/traces/paint-19136-3336-9356264527160.csv",
+      "sha256": "1b8e4fd87546d4dd4c49bb5c55442f45df5b931bd259fd623a3f62185e32068b"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-retry/win31-2.json",
+      "sha256": "f112caa57e343f47b035e2afdee186487e6c87319d04cc1a658a99d372f57440"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-retry/win31-2.bin",
+      "sha256": "f79fe8d339cfe06900c3bbf5dbcc538eecec67c7033c3338b2b41dc70a37bdff"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-retry/win31-2-content.log",
+      "sha256": "80da2589e9c5f4a3bfcc81f9e08fecb1d8c851417ecb25f84b0ae3bb87821ece"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-retry/win31-2.log",
+      "sha256": "72cc059521b7dfaa2b0c7195c0026acb7d0da5e4fe6e9588fcaa048d059610f9"
+    },
+    {
+      "path": "private-drives/win31-380513407d4444af95b53ef3b4a6819e/paint-analysis-v2.json",
+      "sha256": "bbbaae346f2aeda024c9e0b9d3303d3b07ba1bee4e664f0a58769d5c2d430964"
+    },
+    {
+      "path": "private-drives/win31-380513407d4444af95b53ef3b4a6819e/operation-times.txt",
+      "sha256": "7ac1cc8b0f1e0adf48b3908afcebdb669b8e010308870232b126b2d45c945f80"
+    },
+    {
+      "path": "private-drives/win31-380513407d4444af95b53ef3b4a6819e/components.json",
+      "sha256": "7e3d02156dfb9ceee47e7ff2c9347ae4bd2658c1e8bbd54c5382fffb66476f04"
+    },
+    {
+      "path": "private-drives/win31-380513407d4444af95b53ef3b4a6819e/package-cleanup.json",
+      "sha256": "3bbdef481710e274d48e14d48cc15f9408fb22ee69b966bec67a4c0aa51f0c80"
+    },
+    {
+      "path": "private-drives/win31-380513407d4444af95b53ef3b4a6819e/matrix/matrix-results.json",
+      "sha256": "e39231286424d8c718d095562f2ca3c5637fa1e98033f97c7ec6b943e965d2aa"
+    },
+    {
+      "path": "private-drives/win31-380513407d4444af95b53ef3b4a6819e/matrix/launch-clock.json",
+      "sha256": "cf366c8b634554320cb4eb00404e8cb8d65618dbf6c77bcf24e5b51882d5a7a6"
+    },
+    {
+      "path": "t491-address-paint/win31/candidate/traces/paint-21584-16068-9357005713791.csv",
+      "sha256": "73ca2c31517e4895367ad0f5194e484171e07b0bc25591b5c9733792c1f456ae"
+    },
+    {
+      "path": "t491-address-paint/win31/candidate/traces/paint-21584-2456-9356960039184.csv",
+      "sha256": "768fce60ccc44fe11ccf721179dc17542a7d43305d5b85fa62a38452de7219c8"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-win95-corrected/runs.json",
+      "sha256": "d425e0fc45b9fa33f09c4c049046ea5a70985c0372736d0a8d80fb7cfae7cefe"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-win95-corrected/win95-1.json",
+      "sha256": "d58dfa8255b54b3093ba7f859bd6e03a9b2febbd052dc440c43014ac4e9ccee0"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-win95-corrected/win95-1.bin",
+      "sha256": "5c4473e8b4a34216dce661ea180612af698cf64fe45437839fcb83c9ee4b5dc1"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-win95-corrected/win95-1-content.log",
+      "sha256": "99a0cfcb5b39d0462da31dbcd85bb2beebfad69435853a4e9daeb17a51437412"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-win95-corrected/win95-1.log",
+      "sha256": "48ff0b22d21bfcc5b09b7ad4a0a7f9ea18b23bd6ab4f783bb25c98d3cc32bf05"
+    },
+    {
+      "path": "private-drives/win95-144a3e35a3cd453e819c4c3cbdd464e5/paint-analysis-v2.json",
+      "sha256": "4ce1b732b98eb0534ddf5fa701db7424850d7c7f1096e1abfc8cd401698e3436"
+    },
+    {
+      "path": "private-drives/win95-144a3e35a3cd453e819c4c3cbdd464e5/operation-times.txt",
+      "sha256": "db8234d0435100b187ed9cc00f7a7004a15b1cec6131c67f1f1d4712cfe0c4a0"
+    },
+    {
+      "path": "private-drives/win95-144a3e35a3cd453e819c4c3cbdd464e5/components.json",
+      "sha256": "5c16807a369f86cf9d5364df5dead0f7c5f63cc662a7b29378c26d085cae057b"
+    },
+    {
+      "path": "private-drives/win95-144a3e35a3cd453e819c4c3cbdd464e5/package-cleanup.json",
+      "sha256": "a042a8ebc01d897aba0395057ec182a4ab0516c1fd12d168525561df296e4bf3"
+    },
+    {
+      "path": "private-drives/win95-144a3e35a3cd453e819c4c3cbdd464e5/matrix/matrix-results.json",
+      "sha256": "507ad7257aeeefaf4fc84988405825cd5c85280799361570a5db495113411439"
+    },
+    {
+      "path": "private-drives/win95-144a3e35a3cd453e819c4c3cbdd464e5/matrix/launch-clock.json",
+      "sha256": "716f8b22aedb0a6ec3653ebf24194390fcf32447e86d2222d288e67e7f516c4b"
+    },
+    {
+      "path": "t491-address-paint/win95/candidate/traces/paint-27152-11792-9360356017436.csv",
+      "sha256": "4740d651aa7fc5feb49caf7c6a9918bee770a2437db3fb088aa098c25e3b55f8"
+    },
+    {
+      "path": "t491-address-paint/win95/candidate/traces/paint-27152-35032-9360239459580.csv",
+      "sha256": "d4f2d479e10febffd70364d3f00bd512692c540a0978b1972b6d8e3383039482"
+    },
+    {
+      "path": "t491-address-paint/win95/candidate/traces/paint-27152-5380-9360684803813.csv",
+      "sha256": "f1d6d45e85c3b23bd901e4fa0bc5b98d8f00919188231356eb73c420cfb80d4f"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-win95-corrected/win95-2.json",
+      "sha256": "0aec4c9df67cda5bda31d509e18f915ac78f7ccf6139e698e3a5202433da732e"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-win95-corrected/win95-2.bin",
+      "sha256": "f490e8f546cf8e3f3e2eaa1f65516554e0c2435f2c6297078f257a4e95fbd800"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-win95-corrected/win95-2-content.log",
+      "sha256": "0749e1d9c4209227801051680e65c83133d156b9ceb8b71c96bb829d8725f89a"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-win95-corrected/win95-2.log",
+      "sha256": "e9490c0cbb860b9c22139178594c8391df0f43d081432174fa7e80887733ac46"
+    },
+    {
+      "path": "private-drives/win95-0f042fa9b7044a75b5f9f87a334758dd/paint-analysis-v2.json",
+      "sha256": "bdc55ca404eff7b3a9e0bb963ace817c1d9b7b8e6ad70e9ac6edb043eaf96159"
+    },
+    {
+      "path": "private-drives/win95-0f042fa9b7044a75b5f9f87a334758dd/operation-times.txt",
+      "sha256": "85f88c61c46d37cfc03595c0d4e30a46aa6fd4974046341a439336eecb05c023"
+    },
+    {
+      "path": "private-drives/win95-0f042fa9b7044a75b5f9f87a334758dd/components.json",
+      "sha256": "5c16807a369f86cf9d5364df5dead0f7c5f63cc662a7b29378c26d085cae057b"
+    },
+    {
+      "path": "private-drives/win95-0f042fa9b7044a75b5f9f87a334758dd/package-cleanup.json",
+      "sha256": "d618970f3555c3cf2bcde20fad726c8147a9c488f21cc1a8a91b6fea83db1f48"
+    },
+    {
+      "path": "private-drives/win95-0f042fa9b7044a75b5f9f87a334758dd/matrix/matrix-results.json",
+      "sha256": "b80ab8eb7c2e54aa9406e8e4897dffff644a4b15bcea1a7379b52c0c39851831"
+    },
+    {
+      "path": "private-drives/win95-0f042fa9b7044a75b5f9f87a334758dd/matrix/launch-clock.json",
+      "sha256": "91d4a7d80be214f95317578f60fc5e39550fe5f43f1235ded36bafacd2603339"
+    },
+    {
+      "path": "t491-address-paint/win95/candidate/traces/paint-9072-15720-9361979628917.csv",
+      "sha256": "66d50fbfef921352362314334e4c4a8e7f358e805f65d740ce8c21fccdeab9f6"
+    },
+    {
+      "path": "t491-address-paint/win95/candidate/traces/paint-9072-2304-9361430064952.csv",
+      "sha256": "b601dcd18e55152e021b1ee21690897351825b3a303902ac2bce144d51478d18"
+    },
+    {
+      "path": "t491-address-paint/win95/candidate/traces/paint-9072-26716-9361648899883.csv",
+      "sha256": "d70b73bf8cc0c66f5061d5e6e76ac416c4e3d036bb0a1737a708dd7db8dc9e5c"
+    },
+    {
+      "path": "t491-address-counts/cpu.c",
+      "sha256": "71ede578958c8f2d68a371f88792cb38a17f36a5e283109a90ec5cf5e747abb7"
+    },
+    {
+      "path": "t491-address-counts/mapping.c",
+      "sha256": "092a32e2cf3809729347876459612e0b079d695f59bacf89c014d6ad9595900d"
+    },
+    {
+      "path": "t491-address-counts/read-counts.py",
+      "sha256": "4b20c4f5f264c45fcf696969ec2bd13b945fab8a0b3e2465709484a8fc5bc089"
+    },
+    {
+      "path": "t491-address-counts/analyze-family-content.py",
+      "sha256": "a4855024ae7d9fd823c6db4b6afa09de9b899dc85fec78a7650766dee8fe9895"
+    },
+    {
+      "path": "t491-address-counts/run-win95-corrected.ps1",
+      "sha256": "1d8b7ace1b351311ce0c4dc409708dbd5fbdf66363a6e93dc0b50b92fb653072"
+    },
+    {
+      "path": "t491-address-counts/run-guests-retry.ps1",
+      "sha256": "1d61507910ba717af631d5fb67720c1cbf53579977e0a8828729d82c3b766963"
+    },
+    {
+      "path": "t491-address-counts/plan.json",
+      "sha256": "437ff2a575f9554b3813a4729c82fd0e6d3aebd11824e78c00aaffcda725823c"
+    },
+    {
+      "path": "t491-address-counts/guest-counts/failure.txt",
+      "sha256": "f88d41dbdbd3353df232f85db9b9f3f3c628ff1e40879eaee9b884434eaaaf10"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-retry/failure.txt",
+      "sha256": "3913f6cc22b942481b872ca6e297d0ceba7585ccf84f2b0b28468a67f3edfb64"
+    },
+    {
+      "path": "t491-address-counts/guest-counts-retry/win95-1-content.log",
+      "sha256": "95c68f47246d50f425a06c3a66f2a8cd8e165908813c875066b9294f8f6705f9"
+    },
+    {
+      "path": "t491-address-counts/package/product-system32-manifest.json",
+      "sha256": "7e3d02156dfb9ceee47e7ff2c9347ae4bd2658c1e8bbd54c5382fffb66476f04"
+    },
+    {
+      "path": "t491-address-counts/package-win95/product-system32-manifest.json",
+      "sha256": "5c16807a369f86cf9d5364df5dead0f7c5f63cc662a7b29378c26d085cae057b"
+    },
+    {
+      "path": "t491-address-paint/win31-reviewed-content.json",
+      "sha256": "f18ea1fa74b5b50af998c1832420a7f6bb809a6234c1ff77597784dfe31cd87a"
+    },
+    {
+      "path": "t491-address-paint/win95-reviewed-content-v2.json",
+      "sha256": "7497c42bf720d666b2e3a4c1d71f0a812699dfa7126777f95249476edc88be67"
+    },
+    {
+      "path": "t491-address-paint/win31/candidate/paint_trace.h",
+      "sha256": "b5c4e01fcbc01fa2244fb00815e9b4d2b4056425e6cf6cf39a8de46d66d064e8"
+    },
+    {
+      "path": "t491-address-paint/win95/candidate/paint_trace.h",
+      "sha256": "d12302b1aa8c9b25b5e11d85f82bae414d9defb984405205cfbf00fe8ad1d3c4"
+    }
+  ]
+}

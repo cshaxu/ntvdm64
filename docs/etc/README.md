@@ -1,4 +1,42 @@
 # Supporting Material
+[T491 current-round handoff](evidence/t491-s1/round-handoff.md) records integration scope, measured tradeoffs and remaining owner decisions.
+[T491 state minimality](evidence/t491-s1/state-minimality-audit.md) distinguishes existing display obligations and excludes additional generation/recovery state machines.
+[T491 COM retirement](evidence/t491-s1/com-retirement.md) records actual close control flow under successful and failed waits.
+[T491 redirector retirement](evidence/t491-s1/redirector-retirement-source.md) identifies the worker/critical-section lifetime conflict and real-guest reachability gap.
+[T491 combined mapping query](evidence/t491-s1/combined-query.md) records model contracts, mirror reduction and paired local timing.
+[T491 Win95 complete paint](evidence/t491-s1/win95-complete-paint.md) retains all ten samples, missing endpoints and the adverse open/menu direction.
+[T491 Win31 complete paint](evidence/t491-s1/win31-complete-paint.md) records five alternating pairs, reviewed content endpoints and the mixed timing result.
+[T491 spool retirement contract](evidence/t491-s1/spool-retirement-contract.md) records the inherited lifetime counterexample and unapplied mirror candidate.
+
+[T491 native paint diagnostic](evidence/t491-s1/paint-endpoint-prototype.md) records the isolated linked observer, rejection contracts, matched A/B packages and unmeasured observation overhead.
+
+[T491 initialized thread validation](evidence/t491-s1/thread-validation-implementation.md) records the zero-mirror production simplification, permanent error-precedence checks, owner/session verification and full build.
+
+[T491 cumulative delivery](evidence/t491-s1/cumulative-delivery.md) records identical independent packages, initial Full gate outcomes and the rebuild-backed FATADD receipt correction.
+
+[T491 scalar and display admission](evidence/t491-s1/scalar-display-review.md) distinguishes actual mapping-call counts, page-span invariants and callback restoration from conditional optimizations.
+
+[T491 empty-event candidate](evidence/t491-s1/event-empty-read.md) records repeated local costs, contested-consumer contracts, acquire code generation and independent full-TU compilation without a production patch.
+
+[T491 quick-mode interval](evidence/t491-s1/quick-arm-interleaving.md) records actual-source replay, XP mechanism comparison and current device-thread link selection.
+
+[T491 thread admission review](evidence/t491-s1/thread-admission-review.md) distinguishes native completion from binding counts and verifies existing event-thread admission without new production state.
+
+[T491 operation measurements](evidence/t491-s1/operation-measurements.md) records five Win31 pairs, measurement limits and intermittent Win95 exit observations.
+
+[T491 cumulative product check](evidence/t491-s1/cumulative-product-check.md) records full build, two guest smoke tests, controlled mechanism baseline and remaining acceptance.
+
+[T491 ordinary-address resolve](evidence/t491-s1/normal-resolve.md) records the zero-remap query reduction, state invariant, measured Set costs and storage tradeoff.
+
+[T491 alias maintenance](evidence/t491-s1/alias-maintenance.md) records shared unlinking, merged lookup, measured gains and update-path costs.
+
+[T491 single-pass alias retirement](evidence/t491-s1/alias-release.md) records linear cleanup, zero mirror delta and repeated measurements.
+
+[T491 owner mapping implementation](evidence/t491-s1/owner-mapping.md) records zero-mirror direct ownership, repeated paired costs and lifecycle validation.
+
+[T491 rejected heartbeat candidate](evidence/t491-s1/heartbeat-approval.md) records the owner rejection, unapplied four-point patch, bounded diagnostic evidence and cold-path costs.
+
+[T491 initial state contracts](evidence/t491-s1/contracts.md) records isolated admission, repaired observer and repeated native owner/mapping verification.
 
 [Full performance task cards and budgets](operations/win31-performance-task-cards-20261204.md) covers every state, decoupling and algorithm task with measured cost budgets, mirror constraints and acceptance gates.
 
@@ -3256,3 +3294,9 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T490 S20 final closure evidence](evidence/t490-s20/closure.md)
 
 - [T490 S21 mouse callback ordering](evidence/t490-s21/review.md).
+- [T491 publication notification coalescing](evidence/t491-s1/publication-coalescing.md) — zero-mirror publisher state and work reduction.
+
+- [T491 timer service ownership](evidence/t491-s1/timer-service-contract.md) — original consumer order and cadence disposition.
+- [T491 main integration](evidence/t491-s1/main-integration.md).
+
+- [Unified mapped host path repair](evidence/drive-host-path/review.md).

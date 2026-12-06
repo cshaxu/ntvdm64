@@ -1,0 +1,16 @@
+{
+  "src/mvdm-host/vdmredir/vrnmpipe.c": "23183dc7c99f46d7fb5a0dcb77d41671ae4e713930b12aee1d36920ecda9ce9b",
+  "src/mvdm-host/vdmredir/vrinit.c": "89064968c4b9340199a0692f2577cc6e23e4f09d1a83004e1bc24b4fb55ca756",
+  "src/mvdm-host/vdmredir/vrdisp.c": "9d015890c97b2cb6e2ff1112ed4adb4d707eb414f889726f3bf1d03b22edd919",
+  "src/mvdm-host/vdmredir/vrdll.c": "aec4ebb98037986b8ccf48e524404709d213b392011e4f6f7e9832b2259de7ea",
+  "src/mvdm-host/softpc.new/host/src/nt_bop.c": "b1b78c3132b901d8d7931f051e5700b33641d9bc9fd3b2b5449e30bc5e1ddd42",
+  "src/compat/mvdm_redirector_async.c": "34b1696c2c31e1621f14bd54b02a953e85e82b725d43b8f25d65f52ab92a15cd",
+  "src/mvdm-host/softpc.new/host/src/nt_msscs.c": "bbf5176bd3fb637a8a3689e14e57df5519b4d1591c4e4c017698845122b42119",
+  "src/mvdm-host/softpc.new/host/src/nt_event.c": "b1d54768579bee4f93f55b2dd9756e2a9460be5ac0e133a0fce5e288a758b0b2",
+  "src/mvdm-guest/dos/v86/redir/segorder.inc": "54668af92017dc12f78e532c8073ba5b2a48a2181aeafaba9040a128024f0199",
+  "src/mvdm-guest/dos/v86/redir/redir.asm": "6f2116a247fe2059d9cbc62b2f2b3d8280d082468a344d491f91773f249b5a67",
+  "src/mvdm-guest/dos/v86/redir/namepipe.asm": "a64e90e8a7fd9b3086775ff141c6a4f14234f16dbfa72490850e4d54d6e071eb",
+  "src/mvdm-host/inc/rdrsvc.h": "9b2c649bdc248661554b67efbe5d5de24c9c6f1a25cdb4ecd809d463930681a6",
+  "test/observation/vdmredir_pipe_async.asm": "8590ae236985b37da7997deeec8f0e6b9dfd27030c48bd8c51761b7c5bc3df2a",
+  "test/integration/verify-redirector-guest-boundary.ps1": "40d7dab425c257766df02d031e33e43a9e230657f6c5d9657b72e7d91348be6a"
+}

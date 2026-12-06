@@ -10,6 +10,7 @@ param(
 )
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot/../../..").Path
+. "$repo/test/observation/isolated_package_cleanup.ps1"
 $task=[IO.Path]::GetFullPath($OutputRoot)
 $source=(Resolve-Path -LiteralPath $InstallSource).Path.TrimEnd('\')
 $dest=[IO.Path]::GetFullPath($InstallRoot).TrimEnd('\')
@@ -17,7 +18,8 @@ $DriverImage=(Resolve-Path -LiteralPath $DriverImage).Path
 if(!$task.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $task)){throw 'Fresh repository build output required'}
 if(!$dest.StartsWith('O:\tmp\',[StringComparison]::OrdinalIgnoreCase) -or $dest -match '[^\x21-\x7e]' -or (Test-Path $dest) -or $dest.StartsWith($source+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Fresh, short, independent O:/tmp guest copy required'}
 if(!(Test-Path "$source/WIN.COM") -or !(Test-Path "$source/SYSTEM.INI")){throw 'Installed Windows 95 source required'}
-if($source.Length -ne $dest.Length){throw 'Hive relocation requires paths of equal length'}
+$registered=Get-Win95RegisteredRoot $source
+if($registered.Length -ne $dest.Length){throw 'Hive relocation requires a destination matching the registered root length'}
 $autoexec=Join-Path $source 'PATCH/AUTOEXEC.NT'
 if(Test-Path -LiteralPath $autoexec){
  $text=[IO.File]::ReadAllText($autoexec)
@@ -35,10 +37,14 @@ try {
 if($LASTEXITCODE){throw 'Owned guest installation copy failed'}
 # Relocate only the hives and configuration consumed by this isolated case.
 # Do not run the broad installation migrator over unrelated Win95 PIF formats.
-& "$repo/tools/test/relocate-guest-hives.cmd" $dest $source $task *> "$task/hive-relocation.log"
+& "$repo/tools/test/relocate-guest-hives.cmd" $dest $registered $task *> "$task/hive-relocation.log"
 if($LASTEXITCODE){throw 'Isolated guest hive path relocation failed'}
 & "$repo/tools/test/rebase-guest-paths.cmd" $dest $source $task 95 *> "$task/path-rebase.log"
 if($LASTEXITCODE){throw 'Copied guest path preparation failed'}
+if($registered -ine $source){
+ & "$repo/tools/test/rebase-guest-paths.cmd" $dest $registered $task 95 *> "$task/registered-path-rebase.log"
+ if($LASTEXITCODE){throw 'Registered guest path preparation failed'}
+}
 $driverArgs=@($DriverImage,$InstanceDriver,$InterruptObserver,$null,$MouseDriver) | ForEach-Object {if($_){(Resolve-Path -LiteralPath $_).Path}else{'-'}}
 & "$repo/tools/test/prepare-guest-ini.cmd" $dest Drivers $task 95 @driverArgs *> "$task/driver-preparation.log"
 if($LASTEXITCODE){throw 'Copied guest driver preparation failed'}

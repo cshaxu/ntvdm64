@@ -125,10 +125,15 @@ int wmain(int argc,wchar_t **argv)
     cp=GetACP();
     n=GetModuleFileNameW(NULL,siblings,MAX_PATH);if(!n||n>=MAX_PATH||!(last=wcsrchr(siblings,L'\\')))return 2;*last=0;
 
-    if((argc==4||argc==6) && !wcscmp(argv[1],L"discover") && (!wcscmp(argv[2],L"30") || !wcscmp(argv[2],L"31") || !wcscmp(argv[2],L"32"))){
+    if((argc==4||argc==6) && !wcscmp(argv[1],L"discover") && (!wcscmp(argv[2],L"30") || !wcscmp(argv[2],L"31") || !wcscmp(argv[2],L"32") || !wcscmp(argv[2],L"95"))){
         char old[MAX_PATH];wchar_t installed[MAX_PATH];DWORD length=GetFullPathNameW(argv[3],MAX_PATH,installed,NULL);
         if(argc==6){wchar_t *end;unsigned long value=wcstoul(argv[5],&end,10);if(wcscmp(argv[4],L"--codepage")||!*argv[5]||*end||value>65535||!IsValidCodePage((UINT)value))return 64;cp=(UINT)value;}
-        if(!length||length>=MAX_PATH||!discover_old_root(installed,old,cp))return 2;
+        if(!length||length>=MAX_PATH)return 2;
+        if(!wcscmp(argv[2],L"95")){
+            wchar_t hive[MAX_PATH],registered[MAX_PATH];
+            if(!path(hive,installed,L"SYSTEM.DAT")||!registry_root(hive,registered)||
+               !path_encode(cp,registered,old,sizeof(old)))return 2;
+        }else if(!discover_old_root(installed,old,cp))return 2;
         printf("OLD_ROOT=%s\n",old);return 0;
     }
     if(argc==5 && !wcscmp(argv[1],L"relocate-file")){

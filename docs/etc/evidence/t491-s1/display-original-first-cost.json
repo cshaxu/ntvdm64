@@ -1,0 +1,50 @@
+{
+  "source_head": "4b8cde308",
+  "prior_display_source_matches": {
+    "src/mvdm-host/softpc.new/base/video/vga_mode.c": true,
+    "src/mvdm-host/softpc.new/base/video/gfx_updt.c": true,
+    "src/mvdm-host/softpc.new/base/inc/gfx_upd.h": true,
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c": true,
+    "src/mvdm-host/softpc.new/host/src/nt_cga.c": true,
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": true,
+    "src/mvdm-host/softpc.new/host/src/nt_timer.c": true,
+    "src/compat/console_graphics.c": true,
+    "src/compat/console_services.c": true,
+    "src/compat/console_grid.c": true,
+    "src/compat/mvdm_vm_text.c": true,
+    "src/ntcon-exe/console_frontend.c": true
+  },
+  "current_sources": {
+    "src/compat/console_graphics.c": "3d2a2ce694fc78beff34fca05c027d953a2e90f6ed675e0ce398c0b05272364a",
+    "src/compat/console_bitmap.c": "b223b379f9ec5bb59d97ec34ba47b3ded3f310bea08d3993c8c62bb38acd66cf",
+    "src/compat/console_transport.c": "f086207f0567e1ee519283d5ce58aebec587a46c8427549aaab2f423a8e16a49",
+    "src/compat/console_video_buffer.c": "4166abe7144311d5a64f764b3cc2769daedb08f3c5d7230d5eb2774fc59c1724",
+    "src/compat/include/console_io.h": "25f6c4860f8fbac2e12fba025a6c801036b8abe310f453b3cae4bda85a8703d8",
+    "src/compat/publication.c": "9c37ba90dab5519655aef2bbd02c504b772af5e085eaaf8a8176e0d394d2b842"
+  },
+  "original_sources": {
+    "O:\\repos.external\\winxpscodes\\Source\\XPSP1\\NT\\windows\\core\\ntcon\\server\\bitmap.c": "06bd6bc13793d4f97f1a1cedf012e85ef977d2d0e5996cfb2aadba18ac2064a0",
+    "O:\\repos.external\\winxpscodes\\Source\\XPSP1\\NT\\windows\\core\\ntcon\\client\\iostubs.c": "921a698089b92573c1e268aafefbc17d9d08caa168cae16a10f00fdddfeef0cd"
+  },
+  "calculation": {
+    "width": 640,
+    "height": 480,
+    "depth": 8,
+    "stride": 640,
+    "bitmap_bytes": 307200,
+    "explicit_pixel_memcpy_calls_per_publication": 2,
+    "explicit_pixel_memcpy_bytes": 614400,
+    "pixel_pipe_bytes": 307200,
+    "frame_sized_heap_allocations": 2,
+    "requests_per_publication": 2,
+    "replies_per_publication": 2,
+    "assumed_publications_per_second": 50,
+    "explicit_pixel_memcpy_bytes_per_second_at_assumed_rate": 30720000,
+    "pixel_pipe_bytes_per_second_at_assumed_rate": 15360000
+  },
+  "classification": "Static work budget, not measured traffic, latency or speedup. Actual publication frequency and cost share remain unmeasured for current package.",
+  "original_contract": "Server/client map one bitmap section; original invalidation message carries a rectangle, not bitmap payload. No claim of zero original drawing cost or of having inspected the missing server invalidation handler.",
+  "current_contract": "Dirty capture allocates a complete immutable snapshot; transport sends bounded full-frame payload; receiver allocates pending image and memcpy stages pixel bytes before pointer promotion.",
+  "implementation_status": "No production edits. Evaluate minimal shared-surface or damage-preserving adapter against existing owner/mutex/route lifetime before choosing; no new recovery state machine or second VGA model.",
+  "revalidated_head": "a92033f028dbb1ef9717f2f00dec42e8d7534b08"
+}

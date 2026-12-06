@@ -107,14 +107,14 @@ worker_unit("obj/compat/mvdm_vm_io.obj" "${NTVDM_REPO}/src/compat/mvdm_vm_io.c" 
 worker_unit("obj/compat/mvdm_vm_capture.obj" "${NTVDM_REPO}/src/compat/mvdm_vm_capture.c" "${profile_24}")
 worker_unit("obj/compat/mvdm_softpc_termination.obj" "${NTVDM_REPO}/src/compat/mvdm_softpc_termination.c" "${profile_24}")
 worker_unit("obj/compat/wow_hard_error.obj" "${NTVDM_REPO}/src/compat/wow_hard_error.c" "${profile_24}")
-worker_unit("obj/compat/host_context.obj" "${NTVDM_REPO}/src/compat/host_context.c" "${profile_24}")
+worker_unit("obj/compat/host_context.obj" "${NTVDM_REPO}/src/compat/host_context.c" "${profile_24} /GL")
 worker_unit("obj/compat/wow_worker_state.obj" "${NTVDM_REPO}/src/compat/wow_worker_state.c" "${profile_24}")
 worker_unit("obj/compat/guest_memory_lease.obj" "${NTVDM_REPO}/src/compat/guest_memory_lease.c" "${profile_24}")
 worker_unit("obj/compat/wow_user_runtime.obj" "${NTVDM_REPO}/src/compat/wow_user_runtime.c" "${profile_24}")
 worker_unit("obj/compat/mvdm_softpc_observation.obj" "${NTVDM_REPO}/src/compat/mvdm_softpc_observation.c" "${profile_24}")
 worker_unit("obj/compat/wow_shared_clock.obj" "${NTVDM_REPO}/src/compat/wow_shared_clock.c" "${profile_24}")
 worker_unit("obj/compat/wow_window_graph.obj" "${NTVDM_REPO}/src/compat/wow_window_graph.c" "${profile_24}")
-worker_unit("obj/compat/physical_mapping.obj" "${NTVDM_REPO}/src/compat/physical_mapping.c" "${profile_24}")
+worker_unit("obj/compat/physical_mapping.obj" "${NTVDM_REPO}/src/compat/physical_mapping.c" "${profile_24} /GL")
 worker_unit("obj/compat/mvdm_firmware.obj" "${NTVDM_REPO}/src/compat/mvdm_firmware.c" "${profile_22}")
 worker_unit("obj/compat/wow_start_glass.obj" "${NTVDM_REPO}/src/compat/wow_start_glass.c" "${profile_22}")
 worker_unit("obj/compat/softpc_xt_storage.obj" "${NTVDM_REPO}/src/compat/softpc_xt_storage.c" "${profile_22}")
@@ -695,7 +695,7 @@ worker_link("monitor-trace-view-test.exe" "/nologo /subsystem:console /opt:ref /
 worker_unit("obj/tests/monitor_live_view.obj" "${NTVDM_REPO}/test/observation/monitor_live_view_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("monitor-live-view-test.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib gdi32.lib"
   INPUTS "obj/tests/monitor_live_view.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")
-worker_link("ntvdm.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map /def:generated/ntvdm-wow32-provider.def" "ole32.lib rpcrt4.lib kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
+worker_link("ntvdm.exe" "/nologo /LTCG /subsystem:console /opt:ref /out:$out /map:$out.map /def:generated/ntvdm-wow32-provider.def" "ole32.lib rpcrt4.lib kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "softpc-sb-pcm.lib" "softpc-pcm.lib" "worker-base.lib" "ntvdm-vm-frontend.lib" "frontend-base.lib" "lib-pipe.lib" "common-native-hook-installer.lib" "common-native-hook-context.lib" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/worker/stub.obj" "obj/adapter-redir/mvdm_redirector_worker_copy.obj" "obj/compat/mvdm_redirector_async.obj" "obj/adapter-wow-worker/wow_gdi_alias.obj" "obj/adapter-wow-worker/wow_user_session_binding.obj" "worker-shell.lib" "worker-command-bindings.lib" "original-softpc-host-roots.lib" "original-softpc-support.lib" "original-softpc-bios.lib" "original-softpc-keymouse.lib" "original-softpc-system.lib" "original-softpc-disks.lib" "original-softpc-video.lib" "original-softpc-cvidc.lib" "original-softpc-comms.lib" "original-softpc-dos.lib" "original-mvdm-dem.lib" "original-mvdm-command.lib" "original-mvdm-xms.lib" "original-mvdm-dpmi32.lib" "original-mvdm-host-suballoc.lib" "original-mvdm-host-oemuni.lib" "original-softpc-base-trace.lib" "original-opennt-base-vdm.lib" "opennt-base-client.lib" "common-base-srv-bindings.lib" "original-opennt-rtl-x86.lib" "softpc-bindings.lib" "softpc-win32-bindings.lib" "monitor-bindings.lib" "kernel-vdm-printer.lib" "debugger-bindings.lib" "session.lib" "common-base-srv-transport.lib" "mvdm-softpc-effective-address.lib" "softpc-ccpu-vector-defaults.lib" "softpc-activity-check.lib" "original-ccpu386.lib" "original-softpc-host-roots.lib" "obj/host/softpc-resource.res" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-crt-compat.lib" "compat-worker-thread.lib" "lib-thread.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib"
   DEPENDS "generated/ntvdm-wow32-provider.def"
   TIB_CHECK)

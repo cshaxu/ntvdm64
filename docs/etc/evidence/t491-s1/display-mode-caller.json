@@ -1,0 +1,213 @@
+{
+  "status": "actual_guest_mode_flags_reach_original_CCPU_OUT8_chain",
+  "complete_content": true,
+  "menu_ms": 225.199,
+  "calls": [
+    {
+      "ms": 2.809,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 2.9032,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 3.2939,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 3.3112,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 9.2564,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 10.2778,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 10.3942,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 10.4145,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 10.4734,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 10.4937,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 10.5487,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 10.7427,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 10.7999,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 10.9919,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 11.1378,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 11.158,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 11.2377,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 11.4307,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 11.5875,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 11.7152,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 12.1031,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 12.119,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 12.8018,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 12.8176,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 13.307,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 13.3225,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 14.0249,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 14.0405,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 14.6195,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 14.6351,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 15.4848,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 15.5002,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 16.3404,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 16.3557,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 16.4617,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 16.4811,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 16.9284,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    },
+    {
+      "ms": 16.9437,
+      "return_rva": "0014EF63",
+      "event": "mode_flag"
+    }
+  ],
+  "address_evidence": {
+    "preferred_image_base": "00400000",
+    "return_rva": "0014EF63",
+    "preferred_return_va": "0054EF63",
+    "preceding_instruction_bytes": "e8 6d 32 00 00",
+    "call_target_va": "005521D0",
+    "target_symbol": "_OUT8",
+    "target_owner": "original-ccpu386:out.obj",
+    "return_symbol": "_ccpu+0xba03"
+  },
+  "interpretation": "All38 observed mode flag calls in menu interval retain the return site after original CCPU OUT8. Tail-call elimination means the intervening VGA handler is not identified; the trace does not yet name a register.",
+  "initial_attempt": "Absolute-address run retained separately; ASLR prevents directly comparing runtime pointers with preferred link addresses. Diagnostic logger subsequently records module-relative address. Neither run is a performance A/B.",
+  "next": "Record selected VGA OUT8 port and byte values or direct flag call-site IDs to identify the actual register trigger. Compare that register transition with selected original before changing behavior.",
+  "production_changes": 0,
+  "mirror_changes": 0,
+  "diagnostic_cost": "One trace record per flag/reset invocation; no pixel scan or new production state."
+}

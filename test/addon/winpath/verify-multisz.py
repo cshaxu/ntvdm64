@@ -2,6 +2,7 @@
 import argparse
 import hashlib
 import pathlib
+import shutil
 import subprocess
 
 parser = argparse.ArgumentParser()
@@ -50,3 +51,28 @@ assert [bytes.fromhex(row[5]) for row in actual] == [
     b'O:\\OLD\\opaque\0',
 ]
 print('PASS WINPATH REG_MULTI_SZ and REG_EXPAND_SZ paths; binary data remains opaque')
+
+# The installation's registered guest root need not equal its host directory.
+root_hive = out / 'SYSTEM.DAT'
+shutil.copyfile(source, root_hive)
+before = hashlib.sha256(root_hive.read_bytes()).hexdigest()
+cursor = 0
+expected = None
+while True:
+    page = run(reg, 'list', root_hive, cursor, 256).splitlines()
+    for line in page[1:-1]:
+        row = line.split('\t')
+        if (bytes.fromhex(row[3]).lower() == b'software\\microsoft\\windows\\currentversion'
+                and bytes.fromhex(row[4]).lower() == b'systemroot'):
+            expected = bytes.fromhex(row[5]).rstrip(b'\0')
+    following = page[-1].split('\t')[1]
+    if following == 'END':
+        break
+    cursor = int(following)
+assert expected is not None
+discovery = subprocess.run([str(winpath), 'discover', '95', str(out)], capture_output=True)
+assert discovery.returncode == 0 and discovery.stdout.strip() == b'OLD_ROOT=' + expected
+assert hashlib.sha256(root_hive.read_bytes()).hexdigest() == before
+missing = subprocess.run([str(winpath), 'discover', '95', str(out / 'absent')], capture_output=True)
+assert missing.returncode != 0
+print('PASS Win95 registered-root discovery is read-only and rejects a missing hive')

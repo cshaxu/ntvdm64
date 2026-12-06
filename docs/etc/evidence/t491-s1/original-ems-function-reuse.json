@@ -1,0 +1,75 @@
+{
+  "original_functions": [
+    {
+      "signature": "BOOL hold_lim_page(USHORT segment)",
+      "sha256_lf": "9903bd5b9d98666349de439f20404d1709a4c15b947a28f6f2e9586cb2aeaf09"
+    },
+    {
+      "signature": "int host_map_page(SHORT EM_page_no, USHORT segment)",
+      "sha256_lf": "9fa6a9f97733a43171285b480a2d3aeb9b090467856c35f351c5273d1b84e49a"
+    },
+    {
+      "signature": "int host_unmap_page(USHORT segment, SHORT EM_page_no)",
+      "sha256_lf": "5bfb87e968b54784eab0e050c58fd1600efa07a2fcd3df05399438d8a9dfb594"
+    }
+  ],
+  "runs": [
+    {
+      "arch": "x86",
+      "run": 1,
+      "exit": 0,
+      "stdout": "REUSE pointer_bytes=4 original_functions=3 nonzero_guest_base=1 shared_alias=1 switch_independent=1 low_restore=1 holder_restore=1 maps=1007 unmaps=1005 switches=1000 switch_ms=9.326500 cleanup=complete PASS\n",
+      "stderr": ""
+    },
+    {
+      "arch": "x86",
+      "run": 2,
+      "exit": 0,
+      "stdout": "REUSE pointer_bytes=4 original_functions=3 nonzero_guest_base=1 shared_alias=1 switch_independent=1 low_restore=1 holder_restore=1 maps=1007 unmaps=1005 switches=1000 switch_ms=8.517000 cleanup=complete PASS\n",
+      "stderr": ""
+    },
+    {
+      "arch": "x86",
+      "run": 3,
+      "exit": 0,
+      "stdout": "REUSE pointer_bytes=4 original_functions=3 nonzero_guest_base=1 shared_alias=1 switch_independent=1 low_restore=1 holder_restore=1 maps=1007 unmaps=1005 switches=1000 switch_ms=7.524400 cleanup=complete PASS\n",
+      "stderr": ""
+    },
+    {
+      "arch": "x64",
+      "run": 1,
+      "exit": 0,
+      "stdout": "REUSE pointer_bytes=8 original_functions=3 nonzero_guest_base=1 shared_alias=1 switch_independent=1 low_restore=1 holder_restore=1 maps=1007 unmaps=1005 switches=1000 switch_ms=6.768200 cleanup=complete PASS\n",
+      "stderr": ""
+    },
+    {
+      "arch": "x64",
+      "run": 2,
+      "exit": 0,
+      "stdout": "REUSE pointer_bytes=8 original_functions=3 nonzero_guest_base=1 shared_alias=1 switch_independent=1 low_restore=1 holder_restore=1 maps=1007 unmaps=1005 switches=1000 switch_ms=7.155400 cleanup=complete PASS\n",
+      "stderr": ""
+    },
+    {
+      "arch": "x64",
+      "run": 3,
+      "exit": 0,
+      "stdout": "REUSE pointer_bytes=8 original_functions=3 nonzero_guest_base=1 shared_alias=1 switch_independent=1 low_restore=1 holder_restore=1 maps=1007 unmaps=1005 switches=1000 switch_ms=7.279000 cleanup=complete PASS\n",
+      "stderr": ""
+    }
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "limits": [
+    "Projected functions, not complete original translation unit or product integration.",
+    "Ordinary low backing fixture excludes A20 wrap, VDD coexistence and CCPU invalidation.",
+    "Explicit volatile test observations required for virtual aliases; no production volatile changes.",
+    "Initial extraction selected a prototype and failed compilation; corrected to function definition. Initial nonvolatile alias assertion failed; retained here as diagnostic limitation.",
+    "No baseline timing comparison or guest speedup claim."
+  ],
+  "sha256": {
+    "reuse.c": "91741268322252283aa81b9a0c73ad1fba39b218e44ca1bff9a88694d68e0546",
+    "build-reuse.cmd": "713d969515de7e46689dc0ba6013c5c1cffc804cbc2e30f4a994699e04b5bf10",
+    "reuse-x86.exe": "f3f6a37481ae9e36c1a2079d148229a31600ee58645ad54279dd4f2d244fb4c8",
+    "reuse-x64.exe": "15b6e23a774f9a060b76ea71c99b71cf8351ab491ad6211f523cd1f0c8722d11"
+  }
+}

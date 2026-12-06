@@ -1,0 +1,1151 @@
+{
+  "family": "win95",
+  "pairs": 5,
+  "samples": 10,
+  "scope": "Host-observed guest file markers; not complete painting or scanout. Launch-to-settled includes intentional guest settling.",
+  "intervals": {
+    "launch_to_settled_shell_marker_ms": {
+      "baseline_ms": [
+        19498.7875,
+        19205.9911,
+        19483.288900000003,
+        18990.5237,
+        19511.7258
+      ],
+      "candidate_ms": [
+        19060.422899999998,
+        19130.9087,
+        19107.9768,
+        19115.7057,
+        19031.943600000002
+      ],
+      "baseline_median_ms": 19483.288900000003,
+      "candidate_median_ms": 19107.9768,
+      "baseline_range_ms": [
+        18990.5237,
+        19511.7258
+      ],
+      "candidate_range_ms": [
+        19031.943600000002,
+        19130.9087
+      ],
+      "candidate_faster_pairs": 4,
+      "median_change_percent": -1.926328259701593
+    },
+    "open_visible_ms": {
+      "baseline_ms": [
+        318.73269999999997,
+        340.6701,
+        271.5735,
+        292.48879999999997,
+        281.3015
+      ],
+      "candidate_ms": [
+        313.3854,
+        268.8927,
+        291.8636,
+        326.00620000000004,
+        349.4575
+      ],
+      "baseline_median_ms": 292.48879999999997,
+      "candidate_median_ms": 313.3854,
+      "baseline_range_ms": [
+        271.5735,
+        340.6701
+      ],
+      "candidate_range_ms": [
+        268.8927,
+        349.4575
+      ],
+      "candidate_faster_pairs": 2,
+      "median_change_percent": 7.144410315882199
+    },
+    "open_guest_invalid_regions_empty_ms": {
+      "baseline_ms": [
+        320.887,
+        342.6105,
+        273.0709,
+        297.6086,
+        285.5496
+      ],
+      "candidate_ms": [
+        315.9127,
+        270.4029,
+        296.84319999999997,
+        329.4235,
+        363.7528
+      ],
+      "baseline_median_ms": 297.6086,
+      "candidate_median_ms": 315.9127,
+      "baseline_range_ms": [
+        273.0709,
+        342.6105
+      ],
+      "candidate_range_ms": [
+        270.4029,
+        363.7528
+      ],
+      "candidate_faster_pairs": 2,
+      "median_change_percent": 6.1503935034135315
+    },
+    "close_guest_window_gone_ms": {
+      "baseline_ms": [
+        242.8161,
+        204.1102,
+        170.4895,
+        112.3431,
+        143.5026
+      ],
+      "candidate_ms": [
+        187.43,
+        160.4136,
+        128.9182,
+        146.4192,
+        151.3539
+      ],
+      "baseline_median_ms": 170.4895,
+      "candidate_median_ms": 151.3539,
+      "baseline_range_ms": [
+        112.3431,
+        242.8161
+      ],
+      "candidate_range_ms": [
+        128.9182,
+        187.43
+      ],
+      "candidate_faster_pairs": 3,
+      "median_change_percent": -11.223917015417362
+    }
+  },
+  "samples_retained": [
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-8606b437a3a845a6af2dc178ff2ebdbf",
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "baseline",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 19498.7875,
+        "open_visible_ms": 318.73269999999997,
+        "open_guest_invalid_regions_empty_ms": 320.887,
+        "close_guest_window_gone_ms": 242.8161
+      },
+      "complete": true,
+      "pair": 1
+    },
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-62a02404ffb844cb92e3cf68f32f4985",
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "candidate",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 19060.422899999998,
+        "open_visible_ms": 313.3854,
+        "open_guest_invalid_regions_empty_ms": 315.9127,
+        "close_guest_window_gone_ms": 187.43
+      },
+      "complete": true,
+      "pair": 1
+    },
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-a1335e2369114d5eae581a806a6bf429",
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "candidate",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 19130.9087,
+        "open_visible_ms": 268.8927,
+        "open_guest_invalid_regions_empty_ms": 270.4029,
+        "close_guest_window_gone_ms": 160.4136
+      },
+      "complete": true,
+      "pair": 2
+    },
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-52cec98d140f4fbc85995c4798c50786",
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "baseline",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 19205.9911,
+        "open_visible_ms": 340.6701,
+        "open_guest_invalid_regions_empty_ms": 342.6105,
+        "close_guest_window_gone_ms": 204.1102
+      },
+      "complete": true,
+      "pair": 2
+    },
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-af4bf656f4844a5aacdb106e554e4db9",
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "baseline",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 19483.288900000003,
+        "open_visible_ms": 271.5735,
+        "open_guest_invalid_regions_empty_ms": 273.0709,
+        "close_guest_window_gone_ms": 170.4895
+      },
+      "complete": true,
+      "pair": 3
+    },
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-d010f0a448ac424697f4ac2f04e0b1ae",
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "candidate",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 19107.9768,
+        "open_visible_ms": 291.8636,
+        "open_guest_invalid_regions_empty_ms": 296.84319999999997,
+        "close_guest_window_gone_ms": 128.9182
+      },
+      "complete": true,
+      "pair": 3
+    },
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-46d5cd57992d452785cc477d515308c2",
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "candidate",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 19115.7057,
+        "open_visible_ms": 326.00620000000004,
+        "open_guest_invalid_regions_empty_ms": 329.4235,
+        "close_guest_window_gone_ms": 146.4192
+      },
+      "complete": true,
+      "pair": 4
+    },
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-cc00949de508464ea167c5c4a1e9e1d6",
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "baseline",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 18990.5237,
+        "open_visible_ms": 292.48879999999997,
+        "open_guest_invalid_regions_empty_ms": 297.6086,
+        "close_guest_window_gone_ms": 112.3431
+      },
+      "complete": true,
+      "pair": 4
+    },
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-402a2fa90d3049999b2cc0d08baea775",
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "baseline",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 19511.7258,
+        "open_visible_ms": 281.3015,
+        "open_guest_invalid_regions_empty_ms": 285.5496,
+        "close_guest_window_gone_ms": 143.5026
+      },
+      "complete": true,
+      "pair": 5
+    },
+    {
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-6413f65a698641d4aa71574072f1b730",
+      "endpoint": "guest file markers, not complete paint",
+      "variant": "candidate",
+      "intervals": {
+        "launch_to_settled_shell_marker_ms": 19031.943600000002,
+        "open_visible_ms": 349.4575,
+        "open_guest_invalid_regions_empty_ms": 363.7528,
+        "close_guest_window_gone_ms": 151.3539
+      },
+      "complete": true,
+      "pair": 5
+    }
+  ],
+  "runtime_count_instrumentation": false,
+  "limitations": [
+    "No dynamic query/compute totals in these uninstrumented timings",
+    "Local work-count and complexity evidence are separate",
+    "One endpoint median cannot be subtracted from another to derive stage medians"
+  ],
+  "input_identity": {
+    "pairs": {
+      "baseline": {
+        "root": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-resolve-restoration\\package-a",
+        "manifest": [
+          {
+            "RelativePath": "EDIT.COM",
+            "Name": "EDIT.COM",
+            "Sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46"
+          },
+          {
+            "RelativePath": "EDIT.HLP",
+            "Name": "EDIT.HLP",
+            "Sha256": "DEB09A378B88F46A5BA3C755AFE03B9B2B0E18C929D9CDB24003B6BF0CAEE631"
+          },
+          {
+            "RelativePath": "product-system32-manifest.json",
+            "Name": "product-system32-manifest.json",
+            "Sha256": "D17138400750F2A76CA1A89E28EE57BC289015FB147CE7B8DA4C0A715B0B5D96"
+          },
+          {
+            "RelativePath": "QBASIC.EXE",
+            "Name": "QBASIC.EXE",
+            "Sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1"
+          },
+          {
+            "RelativePath": "QBASIC.HLP",
+            "Name": "QBASIC.HLP",
+            "Sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB"
+          },
+          {
+            "RelativePath": "SOL.EXE",
+            "Name": "SOL.EXE",
+            "Sha256": "68B196C6FD496BAC0E2F30F162EE0B4B4D6EB5BFEC1AF086C8EA759222211F31"
+          },
+          {
+            "RelativePath": "SOL.HLP",
+            "Name": "SOL.HLP",
+            "Sha256": "B752C9BBC96CF71DFEA0F8A51E3EB6563A55478C87C9125E610CCF9B062EC775"
+          },
+          {
+            "RelativePath": "SYSTEM.INI",
+            "Name": "SYSTEM.INI",
+            "Sha256": "F20A94235712C26B0499D61E7CC080B612BBFE230DE0C65A6832494FDBB1ACAA"
+          },
+          {
+            "RelativePath": "TASKMAN.EXE",
+            "Name": "TASKMAN.EXE",
+            "Sha256": "57979D822CA64138C8F8DA38CE02916F814DD452491541E9F11C8021A1102B44"
+          },
+          {
+            "RelativePath": "WINMINE.EXE",
+            "Name": "WINMINE.EXE",
+            "Sha256": "633C1328922B4092351E0019B1BA1C6D56C0F0FEA83824CC8B7E2E731B15E80B"
+          },
+          {
+            "RelativePath": "WINMINE.HLP",
+            "Name": "WINMINE.HLP",
+            "Sha256": "FB1B770A9B7DD83C76294F1B38B9769E253A8A8FA334BCE3A81EC7C882D6E089"
+          },
+          {
+            "RelativePath": "WINVER.EXE",
+            "Name": "WINVER.EXE",
+            "Sha256": "4CDDD144DDA2526A446FAC5956F9E604D0D7B101CF6DC37A674E90E63007A03B"
+          },
+          {
+            "RelativePath": "WRITE.EXE",
+            "Name": "WRITE.EXE",
+            "Sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A"
+          },
+          {
+            "RelativePath": "WRITE.HLP",
+            "Name": "WRITE.HLP",
+            "Sha256": "C9606BF99B6E5CE0A72F7336ADB593E3A7080A191D9428D01955CDB0B5824F11"
+          },
+          {
+            "RelativePath": "SYSTEM\\COMMDLG.DLL",
+            "Name": "COMMDLG.DLL",
+            "Sha256": "53FA15F8A75DBCBA6C4FC51BDB8059D468DF62B99622DA1381CC0A4798C29E40"
+          },
+          {
+            "RelativePath": "SYSTEM\\LZEXPAND.DLL",
+            "Name": "LZEXPAND.DLL",
+            "Sha256": "FAF467CE496DD59655CCD91C26C8EA694551F54FA6BBF5F480F398FC54D12FDD"
+          },
+          {
+            "RelativePath": "SYSTEM\\MMSYSTEM.DLL",
+            "Name": "MMSYSTEM.DLL",
+            "Sha256": "4A7378585884E392496C0B62D8FF0C629864204F698CE03B868100A2096F7BDB"
+          },
+          {
+            "RelativePath": "SYSTEM\\OLECLI.DLL",
+            "Name": "OLECLI.DLL",
+            "Sha256": "C4D49A1E05CF3E79A2937393AAD24C4F50CD5473590542FE4BB9C6D82C913061"
+          },
+          {
+            "RelativePath": "SYSTEM\\OLESVR.DLL",
+            "Name": "OLESVR.DLL",
+            "Sha256": "E0CC3F3B516537F4D6A2F0CF70E129B7A39E87D1B53705D6D60A1CC69D0B1D4E"
+          },
+          {
+            "RelativePath": "SYSTEM\\TIMER.DRV",
+            "Name": "TIMER.DRV",
+            "Sha256": "8219968DD335FED31F617EC146D65FBF9D5C10681076D3F762B7D1EC264EBDBF"
+          },
+          {
+            "RelativePath": "SYSTEM\\VER.DLL",
+            "Name": "VER.DLL",
+            "Sha256": "6D03CF1E31748149B6D34725E293C5EE4F3BD7DDEBE526285FE7BA41A1D1F5B4"
+          },
+          {
+            "RelativePath": "SYSTEM\\WFWNET.DRV",
+            "Name": "WFWNET.DRV",
+            "Sha256": "1BA8DF58077BA09B7E3087CCD0503A494D6A6270C046B1E25F2A39331797759E"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ANSI.SYS",
+            "Name": "ANSI.SYS",
+            "Sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85"
+          },
+          {
+            "RelativePath": "SYSTEM32\\autoexec.nt",
+            "Name": "autoexec.nt",
+            "Sha256": "730F91694EEAA5043E6BF4E999F6CC4324CCE87799FA35DAA037D50827FA5193"
+          },
+          {
+            "RelativePath": "SYSTEM32\\BACKUP.EXE",
+            "Name": "BACKUP.EXE",
+            "Sha256": "E9F79FFE2E982259A4296E735485453FA86D5045861EEF8078B63066D652DC3C"
+          },
+          {
+            "RelativePath": "SYSTEM32\\COMM.DRV",
+            "Name": "COMM.DRV",
+            "Sha256": "EE589C26791B66742F7B5E183A44C56A13053DC584B0DCA3FCC20CD87BDCA69E"
+          },
+          {
+            "RelativePath": "SYSTEM32\\COMMAND.COM",
+            "Name": "COMMAND.COM",
+            "Sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE"
+          },
+          {
+            "RelativePath": "SYSTEM32\\config.nt",
+            "Name": "config.nt",
+            "Sha256": "EBC37F53E865370B569FA2D6E7F864FBACB625B0033E91215D1AC8CBE30E715F"
+          },
+          {
+            "RelativePath": "SYSTEM32\\COUNTRY.SYS",
+            "Name": "COUNTRY.SYS",
+            "Sha256": "C20BF3630FB9DEEE8AE444209B1442652961922E78B4C00E64B9A538A06E2792"
+          },
+          {
+            "RelativePath": "SYSTEM32\\CTL3DV2.DLL",
+            "Name": "CTL3DV2.DLL",
+            "Sha256": "3387135A5075439B9238D6C486B047D4DBA8D9A6D1DAD6BB74050347C70616DB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\DEBUG.EXE",
+            "Name": "DEBUG.EXE",
+            "Sha256": "9C230AA1CAFF2FF9D845514017B3E4BBE7B308AD26AD88740967651F7955CD60"
+          },
+          {
+            "RelativePath": "SYSTEM32\\DOSX.EXE",
+            "Name": "DOSX.EXE",
+            "Sha256": "C336B2011C8A4DCF46C6BC6B5A15ADDA536F48E92958D5EE078208D78B5645C8"
+          },
+          {
+            "RelativePath": "SYSTEM32\\EDLIN.EXE",
+            "Name": "EDLIN.EXE",
+            "Sha256": "9D835A8A46406FCB01F4509550CC86EA2755C3084C95C744CBEC79D8D94C0477"
+          },
+          {
+            "RelativePath": "SYSTEM32\\EGA.CPI",
+            "Name": "EGA.CPI",
+            "Sha256": "4317C053623996DAFC98666CB388F067C1C46264C293E42D107FD491C580A9C5"
+          },
+          {
+            "RelativePath": "SYSTEM32\\EXE2BIN.EXE",
+            "Name": "EXE2BIN.EXE",
+            "Sha256": "EDF4009A2AB45A30AE3291B0F8C9585DE9A15B6A1262288AE6694D4693CB737E"
+          },
+          {
+            "RelativePath": "SYSTEM32\\FASTOPEN.EXE",
+            "Name": "FASTOPEN.EXE",
+            "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC"
+          },
+          {
+            "RelativePath": "SYSTEM32\\FORCEDOS.EXE",
+            "Name": "FORCEDOS.EXE",
+            "Sha256": "5F664B38D90FC7BA9FF2B0D80B66D7241D85BA865918ADBAC4ED20DB64DB26F9"
+          },
+          {
+            "RelativePath": "SYSTEM32\\GDI.EXE",
+            "Name": "GDI.EXE",
+            "Sha256": "4B9BFEADC6EF5DAA48B4861D109355E6BC57E3754B3EC96A5690400CD97E6431"
+          },
+          {
+            "RelativePath": "SYSTEM32\\GRAFTABL.COM",
+            "Name": "GRAFTABL.COM",
+            "Sha256": "78C5D4D5F36216A4868C23EC6E8406166C3BEDB21335E3F9ADB2D31E379696C2"
+          },
+          {
+            "RelativePath": "SYSTEM32\\GRAPHICS.COM",
+            "Name": "GRAPHICS.COM",
+            "Sha256": "989B38806EC1E1BDD30DA3DC6B41CC85BDC81DDA74F870FCC7DF399876EB2756"
+          },
+          {
+            "RelativePath": "SYSTEM32\\GRAPHICS.PRO",
+            "Name": "GRAPHICS.PRO",
+            "Sha256": "B734F750A473F83D33AA773FE3D6C7BCDD209D97339F37B03B8C5F3F8EED890B"
+          },
+          {
+            "RelativePath": "SYSTEM32\\HIMEM.SYS",
+            "Name": "HIMEM.SYS",
+            "Sha256": "08AA2C47D835460ED3067FA7D6F8A3B37EDECA524AD102B0588FDD1BF389CE08"
+          },
+          {
+            "RelativePath": "SYSTEM32\\KB16.COM",
+            "Name": "KB16.COM",
+            "Sha256": "0D14994DBB29BBD231F7F6887311BFCB55078A38B9AB0E7C14E1744DDB2751F4"
+          },
+          {
+            "RelativePath": "SYSTEM32\\KEYBOARD.DRV",
+            "Name": "KEYBOARD.DRV",
+            "Sha256": "7A5740602EF47292583B3EF7F9CC39CB43D3E430CD7B472A84198C6FE3FDD3D4"
+          },
+          {
+            "RelativePath": "SYSTEM32\\KEYBOARD.SYS",
+            "Name": "KEYBOARD.SYS",
+            "Sha256": "659E4E60A48BA8022740537C2918FCADD935B8B98DCD778BF7A6C1099FE71446"
+          },
+          {
+            "RelativePath": "SYSTEM32\\KRNL386.EXE",
+            "Name": "KRNL386.EXE",
+            "Sha256": "ED5F8AFA0F1DBAC7AF8FBB4EA95F622BB0E85C95FA81D6533145E692D9C4AA38"
+          },
+          {
+            "RelativePath": "SYSTEM32\\LANMAN.DRV",
+            "Name": "LANMAN.DRV",
+            "Sha256": "60204F58744D38E9201BA958D45C483CE7989B216B98A67CE5AA355AF37DEC02"
+          },
+          {
+            "RelativePath": "SYSTEM32\\LOADFIX.COM",
+            "Name": "LOADFIX.COM",
+            "Sha256": "8E62654A49BD88C784C53F25E9FBA13C641624D6A02214385115F66CCF1ECFDB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\MCIOLE16.DLL",
+            "Name": "MCIOLE16.DLL",
+            "Sha256": "D8B2BD99EF7ECBA30CA5DD705C7A01EE4487BB7CA042EC8AA815BE82F4B71EF0"
+          },
+          {
+            "RelativePath": "SYSTEM32\\MEM.EXE",
+            "Name": "MEM.EXE",
+            "Sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A"
+          },
+          {
+            "RelativePath": "SYSTEM32\\MOUSE.DRV",
+            "Name": "MOUSE.DRV",
+            "Sha256": "2FA5611BB18EDD9C0F35E0A6B479B9D9DB17549AED811AB692BD79C3E899F890"
+          },
+          {
+            "RelativePath": "SYSTEM32\\mscdexnt.exe",
+            "Name": "mscdexnt.exe",
+            "Sha256": "76D61639A4178896C62373109F1B1AE2AE28EAB472ADAFBA8246FF6254787B08"
+          },
+          {
+            "RelativePath": "SYSTEM32\\NETAPI.DLL",
+            "Name": "NETAPI.DLL",
+            "Sha256": "30A8ED7453779195AD196D2E0A024E05619688C6A101E6B5AE8C6647608BBB1A"
+          },
+          {
+            "RelativePath": "SYSTEM32\\NLSFUNC.EXE",
+            "Name": "NLSFUNC.EXE",
+            "Sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ntcon.exe",
+            "Name": "ntcon.exe",
+            "Sha256": "A67DFF5A6EDE99440E244209FA9EDCA603BFB9721F93E4EDB9247B984F426531"
+          },
+          {
+            "RelativePath": "SYSTEM32\\NTDOS.SYS",
+            "Name": "NTDOS.SYS",
+            "Sha256": "66CDD0AB42E21058926A946DED7F19E080404DD703F801B4003DEAFEAC93BE85"
+          },
+          {
+            "RelativePath": "SYSTEM32\\nthook32-LICENSE.txt",
+            "Name": "nthook32-LICENSE.txt",
+            "Sha256": "F968C2D86BA2A2F483E47431C7CD8D78878B239A47B34CBB792AC7FE5FCD04BE"
+          },
+          {
+            "RelativePath": "SYSTEM32\\nthook32.dll",
+            "Name": "nthook32.dll",
+            "Sha256": "1E988D0DF2010A80E606650825A0128A0FFE6883830A2023F0AC43948ADA3061"
+          },
+          {
+            "RelativePath": "SYSTEM32\\nthook64.dll",
+            "Name": "nthook64.dll",
+            "Sha256": "585292B56B3BF7175FF99EDF34B902D8742EE013A16ABBE45AF0C17D76D6E3F4"
+          },
+          {
+            "RelativePath": "SYSTEM32\\NTIO.SYS",
+            "Name": "NTIO.SYS",
+            "Sha256": "560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ntmon.exe",
+            "Name": "ntmon.exe",
+            "Sha256": "01D1106B79017F2264140D8752954C2037D2A917CB0472D188E81621DAEE0EAB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ntsrv.exe",
+            "Name": "ntsrv.exe",
+            "Sha256": "8A1ED60D0175988C090B514A7FD4C9B26BEFA34718C751854F3B87526DCF3048"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ntvdm.exe",
+            "Name": "ntvdm.exe",
+            "Sha256": "D20967D2842F1B71A2E878A1839446536A1550FBD29E3F04382C6B8612A0A00B"
+          },
+          {
+            "RelativePath": "SYSTEM32\\NTVDMD.DLL",
+            "Name": "NTVDMD.DLL",
+            "Sha256": "10BFE3AAB30E86D95A92B9DE22F0674988498AC670BF6B54F88C84D67BB72256"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ntvwm.exe",
+            "Name": "ntvwm.exe",
+            "Sha256": "2ED46D6E8F342FCD07CB6A9EC9FEE0C1FE1B089D545D6CC80A2FB29D3BA722FB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\PMSPL.DLL",
+            "Name": "PMSPL.DLL",
+            "Sha256": "6CCFE02DC29219851B11E64BE907B8394F9CD0D5C26F319CB1CFB1F42601BF2C"
+          },
+          {
+            "RelativePath": "SYSTEM32\\REDIR.EXE",
+            "Name": "REDIR.EXE",
+            "Sha256": "8ECF05026EC3B12B93A0809040E45A43902B16F4A392305BE21B2A8417850126"
+          },
+          {
+            "RelativePath": "SYSTEM32\\run16.exe",
+            "Name": "run16.exe",
+            "Sha256": "08BAF62A29EABA02C214DB1A264030DE9F812629C82B5CCB676735BC035D1D83"
+          },
+          {
+            "RelativePath": "SYSTEM32\\SETVER.EXE",
+            "Name": "SETVER.EXE",
+            "Sha256": "3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\SHARE.EXE",
+            "Name": "SHARE.EXE",
+            "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC"
+          },
+          {
+            "RelativePath": "SYSTEM32\\SHELL.DLL",
+            "Name": "SHELL.DLL",
+            "Sha256": "988E406AD8DFA8EBAFAE9FF86C9631CEF97045892813FAD570F85F9BBEB44F71"
+          },
+          {
+            "RelativePath": "SYSTEM32\\SOUND.DRV",
+            "Name": "SOUND.DRV",
+            "Sha256": "4133E6095CDC2A17BD98DC8A845F3738670DFD1A1DC8FCB9BA900B77D9B18EFB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\SYSTEM.DRV",
+            "Name": "SYSTEM.DRV",
+            "Sha256": "104B6BA95431995BC808768819926246078C2353B2EF10BAFF99AB07ECDBA1C9"
+          },
+          {
+            "RelativePath": "SYSTEM32\\TOOLHELP.DLL",
+            "Name": "TOOLHELP.DLL",
+            "Sha256": "B673812FDD612B786E89C9A9C23BB4D9F5838444BE6D6BB75BC38EECDD00F32D"
+          },
+          {
+            "RelativePath": "SYSTEM32\\USER.EXE",
+            "Name": "USER.EXE",
+            "Sha256": "F7323A28EA709FF05EA0F57268A4BC69400627A7912599FC4BEB1EA3F67FCD06"
+          },
+          {
+            "RelativePath": "SYSTEM32\\VCDEX.DLL",
+            "Name": "VCDEX.DLL",
+            "Sha256": "B6AC4C9939EC0E512272E11C6A8BC23BA0345F438AB601C31B6ED038035D1CEC"
+          },
+          {
+            "RelativePath": "SYSTEM32\\VDMREDIR.DLL",
+            "Name": "VDMREDIR.DLL",
+            "Sha256": "A3A8A5542D7EDB0AFF0BD88B20F45960C7225616FB13287A0B827342FD9FEAC3"
+          },
+          {
+            "RelativePath": "SYSTEM32\\VGA.DRV",
+            "Name": "VGA.DRV",
+            "Sha256": "4AA6B6F6598829BA9A02C0ABF2DE1B622D43B8944824407FC8B03C78B72522E8"
+          },
+          {
+            "RelativePath": "SYSTEM32\\VJOY.DLL",
+            "Name": "VJOY.DLL",
+            "Sha256": "989AC81ADEFA344ED7077D16A6C61ED875A9BEAD6513E117322D20A41D27FCDB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WIN.COM",
+            "Name": "WIN.COM",
+            "Sha256": "064AB9987F2781BD77A63C2FB27D046CCEB21BFDE3EEE7C7703B5C79948AACD3"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WIN87EM.DLL",
+            "Name": "WIN87EM.DLL",
+            "Sha256": "D3A72576176CA90C8A45512EC68F2A19A715FF0B935886531A3954F90A85C43D"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WINHELP.EXE",
+            "Name": "WINHELP.EXE",
+            "Sha256": "7AD523A8F7183DDD809F6F3251E0E2E6ADFC969FAB5484ED13C497D92C7ABBC6"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WINOLDAP.MOD",
+            "Name": "WINOLDAP.MOD",
+            "Sha256": "506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WINSOCK.DLL",
+            "Name": "WINSOCK.DLL",
+            "Sha256": "2B22A58572BB65F3FA3BE137337613531D192759C48BDC4A8E37BA1911962212"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WINSPOOL.EXE",
+            "Name": "WINSPOOL.EXE",
+            "Sha256": "B54AF935980E4FC146DEABDC34CFE62AEB931D4571F35F9DCFCF4EA3D332973B"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WOW32.DLL",
+            "Name": "WOW32.DLL",
+            "Sha256": "3872577700DF60A36C9BA2811C5A8D39EFA3EAC668A06A504EC5197212DF5C9D"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WOWEXEC.EXE",
+            "Name": "WOWEXEC.EXE",
+            "Sha256": "AB405391D6FC7FE8B1770F4EF95B3191642CE6885A5672E7CE6554AB7BACD562"
+          }
+        ]
+      },
+      "candidate": {
+        "root": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\t491-display-validation\\package-a",
+        "manifest": [
+          {
+            "RelativePath": "EDIT.COM",
+            "Name": "EDIT.COM",
+            "Sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46"
+          },
+          {
+            "RelativePath": "EDIT.HLP",
+            "Name": "EDIT.HLP",
+            "Sha256": "DEB09A378B88F46A5BA3C755AFE03B9B2B0E18C929D9CDB24003B6BF0CAEE631"
+          },
+          {
+            "RelativePath": "product-system32-manifest.json",
+            "Name": "product-system32-manifest.json",
+            "Sha256": "ABEBF0E6EE24CCE718E98A103383346D22C6841619005523939173EB42FCB3CC"
+          },
+          {
+            "RelativePath": "QBASIC.EXE",
+            "Name": "QBASIC.EXE",
+            "Sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1"
+          },
+          {
+            "RelativePath": "QBASIC.HLP",
+            "Name": "QBASIC.HLP",
+            "Sha256": "6740DBA6966378C317A6273299157DB1388D6B5820ECB7A05AB68CF2AF96A8DB"
+          },
+          {
+            "RelativePath": "SOL.EXE",
+            "Name": "SOL.EXE",
+            "Sha256": "68B196C6FD496BAC0E2F30F162EE0B4B4D6EB5BFEC1AF086C8EA759222211F31"
+          },
+          {
+            "RelativePath": "SOL.HLP",
+            "Name": "SOL.HLP",
+            "Sha256": "B752C9BBC96CF71DFEA0F8A51E3EB6563A55478C87C9125E610CCF9B062EC775"
+          },
+          {
+            "RelativePath": "SYSTEM.INI",
+            "Name": "SYSTEM.INI",
+            "Sha256": "F20A94235712C26B0499D61E7CC080B612BBFE230DE0C65A6832494FDBB1ACAA"
+          },
+          {
+            "RelativePath": "TASKMAN.EXE",
+            "Name": "TASKMAN.EXE",
+            "Sha256": "57979D822CA64138C8F8DA38CE02916F814DD452491541E9F11C8021A1102B44"
+          },
+          {
+            "RelativePath": "WINMINE.EXE",
+            "Name": "WINMINE.EXE",
+            "Sha256": "633C1328922B4092351E0019B1BA1C6D56C0F0FEA83824CC8B7E2E731B15E80B"
+          },
+          {
+            "RelativePath": "WINMINE.HLP",
+            "Name": "WINMINE.HLP",
+            "Sha256": "FB1B770A9B7DD83C76294F1B38B9769E253A8A8FA334BCE3A81EC7C882D6E089"
+          },
+          {
+            "RelativePath": "WINVER.EXE",
+            "Name": "WINVER.EXE",
+            "Sha256": "4CDDD144DDA2526A446FAC5956F9E604D0D7B101CF6DC37A674E90E63007A03B"
+          },
+          {
+            "RelativePath": "WRITE.EXE",
+            "Name": "WRITE.EXE",
+            "Sha256": "EB44B5D5F5A405B6A8CD018B9F790BCA2E7E895DAD4F7E1F5462EC14CCDAA87A"
+          },
+          {
+            "RelativePath": "WRITE.HLP",
+            "Name": "WRITE.HLP",
+            "Sha256": "C9606BF99B6E5CE0A72F7336ADB593E3A7080A191D9428D01955CDB0B5824F11"
+          },
+          {
+            "RelativePath": "SYSTEM\\COMMDLG.DLL",
+            "Name": "COMMDLG.DLL",
+            "Sha256": "53FA15F8A75DBCBA6C4FC51BDB8059D468DF62B99622DA1381CC0A4798C29E40"
+          },
+          {
+            "RelativePath": "SYSTEM\\LZEXPAND.DLL",
+            "Name": "LZEXPAND.DLL",
+            "Sha256": "FAF467CE496DD59655CCD91C26C8EA694551F54FA6BBF5F480F398FC54D12FDD"
+          },
+          {
+            "RelativePath": "SYSTEM\\MMSYSTEM.DLL",
+            "Name": "MMSYSTEM.DLL",
+            "Sha256": "4A7378585884E392496C0B62D8FF0C629864204F698CE03B868100A2096F7BDB"
+          },
+          {
+            "RelativePath": "SYSTEM\\OLECLI.DLL",
+            "Name": "OLECLI.DLL",
+            "Sha256": "C4D49A1E05CF3E79A2937393AAD24C4F50CD5473590542FE4BB9C6D82C913061"
+          },
+          {
+            "RelativePath": "SYSTEM\\OLESVR.DLL",
+            "Name": "OLESVR.DLL",
+            "Sha256": "E0CC3F3B516537F4D6A2F0CF70E129B7A39E87D1B53705D6D60A1CC69D0B1D4E"
+          },
+          {
+            "RelativePath": "SYSTEM\\TIMER.DRV",
+            "Name": "TIMER.DRV",
+            "Sha256": "8219968DD335FED31F617EC146D65FBF9D5C10681076D3F762B7D1EC264EBDBF"
+          },
+          {
+            "RelativePath": "SYSTEM\\VER.DLL",
+            "Name": "VER.DLL",
+            "Sha256": "6D03CF1E31748149B6D34725E293C5EE4F3BD7DDEBE526285FE7BA41A1D1F5B4"
+          },
+          {
+            "RelativePath": "SYSTEM\\WFWNET.DRV",
+            "Name": "WFWNET.DRV",
+            "Sha256": "1BA8DF58077BA09B7E3087CCD0503A494D6A6270C046B1E25F2A39331797759E"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ANSI.SYS",
+            "Name": "ANSI.SYS",
+            "Sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85"
+          },
+          {
+            "RelativePath": "SYSTEM32\\autoexec.nt",
+            "Name": "autoexec.nt",
+            "Sha256": "730F91694EEAA5043E6BF4E999F6CC4324CCE87799FA35DAA037D50827FA5193"
+          },
+          {
+            "RelativePath": "SYSTEM32\\BACKUP.EXE",
+            "Name": "BACKUP.EXE",
+            "Sha256": "E9F79FFE2E982259A4296E735485453FA86D5045861EEF8078B63066D652DC3C"
+          },
+          {
+            "RelativePath": "SYSTEM32\\COMM.DRV",
+            "Name": "COMM.DRV",
+            "Sha256": "EE589C26791B66742F7B5E183A44C56A13053DC584B0DCA3FCC20CD87BDCA69E"
+          },
+          {
+            "RelativePath": "SYSTEM32\\COMMAND.COM",
+            "Name": "COMMAND.COM",
+            "Sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE"
+          },
+          {
+            "RelativePath": "SYSTEM32\\config.nt",
+            "Name": "config.nt",
+            "Sha256": "EBC37F53E865370B569FA2D6E7F864FBACB625B0033E91215D1AC8CBE30E715F"
+          },
+          {
+            "RelativePath": "SYSTEM32\\COUNTRY.SYS",
+            "Name": "COUNTRY.SYS",
+            "Sha256": "C20BF3630FB9DEEE8AE444209B1442652961922E78B4C00E64B9A538A06E2792"
+          },
+          {
+            "RelativePath": "SYSTEM32\\CTL3DV2.DLL",
+            "Name": "CTL3DV2.DLL",
+            "Sha256": "3387135A5075439B9238D6C486B047D4DBA8D9A6D1DAD6BB74050347C70616DB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\DEBUG.EXE",
+            "Name": "DEBUG.EXE",
+            "Sha256": "9C230AA1CAFF2FF9D845514017B3E4BBE7B308AD26AD88740967651F7955CD60"
+          },
+          {
+            "RelativePath": "SYSTEM32\\DOSX.EXE",
+            "Name": "DOSX.EXE",
+            "Sha256": "C336B2011C8A4DCF46C6BC6B5A15ADDA536F48E92958D5EE078208D78B5645C8"
+          },
+          {
+            "RelativePath": "SYSTEM32\\EDLIN.EXE",
+            "Name": "EDLIN.EXE",
+            "Sha256": "9D835A8A46406FCB01F4509550CC86EA2755C3084C95C744CBEC79D8D94C0477"
+          },
+          {
+            "RelativePath": "SYSTEM32\\EGA.CPI",
+            "Name": "EGA.CPI",
+            "Sha256": "4317C053623996DAFC98666CB388F067C1C46264C293E42D107FD491C580A9C5"
+          },
+          {
+            "RelativePath": "SYSTEM32\\EXE2BIN.EXE",
+            "Name": "EXE2BIN.EXE",
+            "Sha256": "EDF4009A2AB45A30AE3291B0F8C9585DE9A15B6A1262288AE6694D4693CB737E"
+          },
+          {
+            "RelativePath": "SYSTEM32\\FASTOPEN.EXE",
+            "Name": "FASTOPEN.EXE",
+            "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC"
+          },
+          {
+            "RelativePath": "SYSTEM32\\FORCEDOS.EXE",
+            "Name": "FORCEDOS.EXE",
+            "Sha256": "5F664B38D90FC7BA9FF2B0D80B66D7241D85BA865918ADBAC4ED20DB64DB26F9"
+          },
+          {
+            "RelativePath": "SYSTEM32\\GDI.EXE",
+            "Name": "GDI.EXE",
+            "Sha256": "4B9BFEADC6EF5DAA48B4861D109355E6BC57E3754B3EC96A5690400CD97E6431"
+          },
+          {
+            "RelativePath": "SYSTEM32\\GRAFTABL.COM",
+            "Name": "GRAFTABL.COM",
+            "Sha256": "78C5D4D5F36216A4868C23EC6E8406166C3BEDB21335E3F9ADB2D31E379696C2"
+          },
+          {
+            "RelativePath": "SYSTEM32\\GRAPHICS.COM",
+            "Name": "GRAPHICS.COM",
+            "Sha256": "989B38806EC1E1BDD30DA3DC6B41CC85BDC81DDA74F870FCC7DF399876EB2756"
+          },
+          {
+            "RelativePath": "SYSTEM32\\GRAPHICS.PRO",
+            "Name": "GRAPHICS.PRO",
+            "Sha256": "B734F750A473F83D33AA773FE3D6C7BCDD209D97339F37B03B8C5F3F8EED890B"
+          },
+          {
+            "RelativePath": "SYSTEM32\\HIMEM.SYS",
+            "Name": "HIMEM.SYS",
+            "Sha256": "08AA2C47D835460ED3067FA7D6F8A3B37EDECA524AD102B0588FDD1BF389CE08"
+          },
+          {
+            "RelativePath": "SYSTEM32\\KB16.COM",
+            "Name": "KB16.COM",
+            "Sha256": "0D14994DBB29BBD231F7F6887311BFCB55078A38B9AB0E7C14E1744DDB2751F4"
+          },
+          {
+            "RelativePath": "SYSTEM32\\KEYBOARD.DRV",
+            "Name": "KEYBOARD.DRV",
+            "Sha256": "7A5740602EF47292583B3EF7F9CC39CB43D3E430CD7B472A84198C6FE3FDD3D4"
+          },
+          {
+            "RelativePath": "SYSTEM32\\KEYBOARD.SYS",
+            "Name": "KEYBOARD.SYS",
+            "Sha256": "659E4E60A48BA8022740537C2918FCADD935B8B98DCD778BF7A6C1099FE71446"
+          },
+          {
+            "RelativePath": "SYSTEM32\\KRNL386.EXE",
+            "Name": "KRNL386.EXE",
+            "Sha256": "ED5F8AFA0F1DBAC7AF8FBB4EA95F622BB0E85C95FA81D6533145E692D9C4AA38"
+          },
+          {
+            "RelativePath": "SYSTEM32\\LANMAN.DRV",
+            "Name": "LANMAN.DRV",
+            "Sha256": "60204F58744D38E9201BA958D45C483CE7989B216B98A67CE5AA355AF37DEC02"
+          },
+          {
+            "RelativePath": "SYSTEM32\\LOADFIX.COM",
+            "Name": "LOADFIX.COM",
+            "Sha256": "8E62654A49BD88C784C53F25E9FBA13C641624D6A02214385115F66CCF1ECFDB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\MCIOLE16.DLL",
+            "Name": "MCIOLE16.DLL",
+            "Sha256": "D8B2BD99EF7ECBA30CA5DD705C7A01EE4487BB7CA042EC8AA815BE82F4B71EF0"
+          },
+          {
+            "RelativePath": "SYSTEM32\\MEM.EXE",
+            "Name": "MEM.EXE",
+            "Sha256": "A80DBAA332171E734B4C505C4D81F4D2FC9BED538991C20F69CCF308489A893A"
+          },
+          {
+            "RelativePath": "SYSTEM32\\MOUSE.DRV",
+            "Name": "MOUSE.DRV",
+            "Sha256": "2FA5611BB18EDD9C0F35E0A6B479B9D9DB17549AED811AB692BD79C3E899F890"
+          },
+          {
+            "RelativePath": "SYSTEM32\\mscdexnt.exe",
+            "Name": "mscdexnt.exe",
+            "Sha256": "76D61639A4178896C62373109F1B1AE2AE28EAB472ADAFBA8246FF6254787B08"
+          },
+          {
+            "RelativePath": "SYSTEM32\\NETAPI.DLL",
+            "Name": "NETAPI.DLL",
+            "Sha256": "30A8ED7453779195AD196D2E0A024E05619688C6A101E6B5AE8C6647608BBB1A"
+          },
+          {
+            "RelativePath": "SYSTEM32\\NLSFUNC.EXE",
+            "Name": "NLSFUNC.EXE",
+            "Sha256": "A49E8C6C392F0FD323B52C1FA612420A9FC0258BA59413CCB3D2D19B1F229EE8"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ntcon.exe",
+            "Name": "ntcon.exe",
+            "Sha256": "E4B79560654B0CCB7B1FA5696925193AFB7DF3DAC1CF8D9EE35EFC1AC228A389"
+          },
+          {
+            "RelativePath": "SYSTEM32\\NTDOS.SYS",
+            "Name": "NTDOS.SYS",
+            "Sha256": "66CDD0AB42E21058926A946DED7F19E080404DD703F801B4003DEAFEAC93BE85"
+          },
+          {
+            "RelativePath": "SYSTEM32\\nthook32-LICENSE.txt",
+            "Name": "nthook32-LICENSE.txt",
+            "Sha256": "F968C2D86BA2A2F483E47431C7CD8D78878B239A47B34CBB792AC7FE5FCD04BE"
+          },
+          {
+            "RelativePath": "SYSTEM32\\nthook32.dll",
+            "Name": "nthook32.dll",
+            "Sha256": "BF86D9ECB206B9844C2A798C0BE6663BE892F6BE291ABA1CB5684D323A43725B"
+          },
+          {
+            "RelativePath": "SYSTEM32\\nthook64.dll",
+            "Name": "nthook64.dll",
+            "Sha256": "2715519B8C9D8B842B8FEDF139490B04FE913E3A5AD1DA09097041E24C91D6E8"
+          },
+          {
+            "RelativePath": "SYSTEM32\\NTIO.SYS",
+            "Name": "NTIO.SYS",
+            "Sha256": "560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ntmon.exe",
+            "Name": "ntmon.exe",
+            "Sha256": "4AEE72FF34855A217CBA7F1D3495EEBFA31DB8BCC8D5197E24DE2F78681F4F3C"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ntsrv.exe",
+            "Name": "ntsrv.exe",
+            "Sha256": "B442D9152544752E70A36AF679DC9410DBD4E52FFAFD904259951AD720D691A0"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ntvdm.exe",
+            "Name": "ntvdm.exe",
+            "Sha256": "46152DD46687917C9932DA68D111FAB407570A1FBB7E4586502C9CE2CAE52F73"
+          },
+          {
+            "RelativePath": "SYSTEM32\\NTVDMD.DLL",
+            "Name": "NTVDMD.DLL",
+            "Sha256": "FCC61CEFF427A7E2147643162AF046679B890F825DA6DBFD087CCEF229D30FE8"
+          },
+          {
+            "RelativePath": "SYSTEM32\\ntvwm.exe",
+            "Name": "ntvwm.exe",
+            "Sha256": "3443981027E06E21AF87D41FCAB3736B3B8D72B7DAB2679D0B889965A3F65CBE"
+          },
+          {
+            "RelativePath": "SYSTEM32\\PMSPL.DLL",
+            "Name": "PMSPL.DLL",
+            "Sha256": "6CCFE02DC29219851B11E64BE907B8394F9CD0D5C26F319CB1CFB1F42601BF2C"
+          },
+          {
+            "RelativePath": "SYSTEM32\\REDIR.EXE",
+            "Name": "REDIR.EXE",
+            "Sha256": "8ECF05026EC3B12B93A0809040E45A43902B16F4A392305BE21B2A8417850126"
+          },
+          {
+            "RelativePath": "SYSTEM32\\run16.exe",
+            "Name": "run16.exe",
+            "Sha256": "4B6CBA81C36BB5B0F308667048C826D61B8BFD8AE80AA7F74E3650D0DDC55A2D"
+          },
+          {
+            "RelativePath": "SYSTEM32\\SETVER.EXE",
+            "Name": "SETVER.EXE",
+            "Sha256": "3F31A33A1D3C77906E6FC509D7A1152F122892C02BBF060E541F34DD85258EAB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\SHARE.EXE",
+            "Name": "SHARE.EXE",
+            "Sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC"
+          },
+          {
+            "RelativePath": "SYSTEM32\\SHELL.DLL",
+            "Name": "SHELL.DLL",
+            "Sha256": "988E406AD8DFA8EBAFAE9FF86C9631CEF97045892813FAD570F85F9BBEB44F71"
+          },
+          {
+            "RelativePath": "SYSTEM32\\SOUND.DRV",
+            "Name": "SOUND.DRV",
+            "Sha256": "4133E6095CDC2A17BD98DC8A845F3738670DFD1A1DC8FCB9BA900B77D9B18EFB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\SYSTEM.DRV",
+            "Name": "SYSTEM.DRV",
+            "Sha256": "104B6BA95431995BC808768819926246078C2353B2EF10BAFF99AB07ECDBA1C9"
+          },
+          {
+            "RelativePath": "SYSTEM32\\TOOLHELP.DLL",
+            "Name": "TOOLHELP.DLL",
+            "Sha256": "B673812FDD612B786E89C9A9C23BB4D9F5838444BE6D6BB75BC38EECDD00F32D"
+          },
+          {
+            "RelativePath": "SYSTEM32\\USER.EXE",
+            "Name": "USER.EXE",
+            "Sha256": "F7323A28EA709FF05EA0F57268A4BC69400627A7912599FC4BEB1EA3F67FCD06"
+          },
+          {
+            "RelativePath": "SYSTEM32\\VCDEX.DLL",
+            "Name": "VCDEX.DLL",
+            "Sha256": "133AE63FA9814FA186D1D13CCF6F1C0A45499FB976ABD513158D938DCC443B15"
+          },
+          {
+            "RelativePath": "SYSTEM32\\VDMREDIR.DLL",
+            "Name": "VDMREDIR.DLL",
+            "Sha256": "1CA1759DEB973C36F51211381EC21884F2C511B95B8F29BEDFBFE03944187231"
+          },
+          {
+            "RelativePath": "SYSTEM32\\VGA.DRV",
+            "Name": "VGA.DRV",
+            "Sha256": "4AA6B6F6598829BA9A02C0ABF2DE1B622D43B8944824407FC8B03C78B72522E8"
+          },
+          {
+            "RelativePath": "SYSTEM32\\VJOY.DLL",
+            "Name": "VJOY.DLL",
+            "Sha256": "FE413E504F60CFA3F2F003DD51A9C778C216F019E2E1009D9BCFAB65E4D312CB"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WIN.COM",
+            "Name": "WIN.COM",
+            "Sha256": "064AB9987F2781BD77A63C2FB27D046CCEB21BFDE3EEE7C7703B5C79948AACD3"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WIN87EM.DLL",
+            "Name": "WIN87EM.DLL",
+            "Sha256": "D3A72576176CA90C8A45512EC68F2A19A715FF0B935886531A3954F90A85C43D"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WINHELP.EXE",
+            "Name": "WINHELP.EXE",
+            "Sha256": "7AD523A8F7183DDD809F6F3251E0E2E6ADFC969FAB5484ED13C497D92C7ABBC6"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WINOLDAP.MOD",
+            "Name": "WINOLDAP.MOD",
+            "Sha256": "506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WINSOCK.DLL",
+            "Name": "WINSOCK.DLL",
+            "Sha256": "2B22A58572BB65F3FA3BE137337613531D192759C48BDC4A8E37BA1911962212"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WINSPOOL.EXE",
+            "Name": "WINSPOOL.EXE",
+            "Sha256": "B54AF935980E4FC146DEABDC34CFE62AEB931D4571F35F9DCFCF4EA3D332973B"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WOW32.DLL",
+            "Name": "WOW32.DLL",
+            "Sha256": "E52DAA865E3A833847386674CA14FF6D078AAF25B26A3A854C2FBB6E4667011C"
+          },
+          {
+            "RelativePath": "SYSTEM32\\WOWEXEC.EXE",
+            "Name": "WOWEXEC.EXE",
+            "Sha256": "AB405391D6FC7FE8B1770F4EF95B3191642CE6885A5672E7CE6554AB7BACD562"
+          }
+        ]
+      }
+    },
+    "driver_sha256": "78edbfcbc0f970f20b87965765630539ce401320967358044a8f7da52043a31f",
+    "scope": "Uninstrumented host images; guest operation markers, not complete painted endpoints. Run serially after display gates. Only ntcon build input differs; package identity stamps also differ."
+  },
+  "assessment": "Mixed marker timing; open-visible median+7.14%, invalid-region-empty+6.15%, close-window-gone-11.22%. Faster pairs2/5,2/5,3/5 respectively. No overall speedup claim; complete painting remains unmeasured.",
+  "local_work": "At640x480306944 fewer checks/frame, O(WH) time and existing frame storage unchanged, no persistent bytes or mirror delta. See display-validation-production.json.",
+  "exit_boundary": "Known Win95 non-normal-exit classification retained; not proof of normal shutdown.",
+  "cleanup": {
+    "hash_verified_duplicate_packages_removed": 10,
+    "bytes": 88941580.0
+  }
+}

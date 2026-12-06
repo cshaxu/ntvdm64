@@ -1,0 +1,442 @@
+{
+  "task": "M0 T491 S1 P1",
+  "mainParent": "19bddc801df92cc8d09bce45f26ca7ce4f599071",
+  "sideParent": "19f5c13cb013616ab5458aff468dd5d20f7d885a",
+  "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+  "buildExit": 0,
+  "buildLog": "build/drive-host-path/product-build.log",
+  "publication": [
+    {
+      "path": "assets\\release\\NTVDMD.DLL",
+      "sha256": "8B05E73976050EE8D439FE4B48F282CC153538FC8D66115246485EED4F51BACD",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\NTVDMD.DLL",
+      "sha256": "8B05E73976050EE8D439FE4B48F282CC153538FC8D66115246485EED4F51BACD",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\VJOY.DLL",
+      "sha256": "E0B0BA20004F4413A73DA962A051A200D3964A8498260BF5A0C6173F7E350EF1",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VJOY.DLL",
+      "sha256": "E0B0BA20004F4413A73DA962A051A200D3964A8498260BF5A0C6173F7E350EF1",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\VCDEX.DLL",
+      "sha256": "8E899F06D6D491597BFB1F0CAACCF6AED5671EF37E2DB87F9937DC18338580A8",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VCDEX.DLL",
+      "sha256": "8E899F06D6D491597BFB1F0CAACCF6AED5671EF37E2DB87F9937DC18338580A8",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\run16.exe",
+      "sha256": "AF26FFA020F86868FFF849AE8967B7F84EA684CD7DFA9BDFF3A3CFA7AEDAFE0A",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\run16.exe",
+      "sha256": "AF26FFA020F86868FFF849AE8967B7F84EA684CD7DFA9BDFF3A3CFA7AEDAFE0A",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\ntsrv.exe",
+      "sha256": "7F9FFB4CAE033F39C5D4DA65B66219CF4A00CE9A99CA2E6D677555B003EF8952",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntsrv.exe",
+      "sha256": "7F9FFB4CAE033F39C5D4DA65B66219CF4A00CE9A99CA2E6D677555B003EF8952",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\ntcon.exe",
+      "sha256": "316E885FC46E36A456DE9C6C3086B940BAF9B6F894CF0AFB30EB5BD5AF85E29D",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntcon.exe",
+      "sha256": "316E885FC46E36A456DE9C6C3086B940BAF9B6F894CF0AFB30EB5BD5AF85E29D",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\ntvdm.exe",
+      "sha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvdm.exe",
+      "sha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\ntvwm.exe",
+      "sha256": "E1D1BF9C4D19AB9FF1D8F491152EA382DE2FE87686FB8F0C191765D4D6002F2F",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntvwm.exe",
+      "sha256": "E1D1BF9C4D19AB9FF1D8F491152EA382DE2FE87686FB8F0C191765D4D6002F2F",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\ntmon.exe",
+      "sha256": "97B9365B48F7AB8F83E2B4291E9DD3207B7E8B23339732949F94E4E985BDF1DF",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\ntmon.exe",
+      "sha256": "97B9365B48F7AB8F83E2B4291E9DD3207B7E8B23339732949F94E4E985BDF1DF",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\WOW32.DLL",
+      "sha256": "580C747ABE355435AB8A3794AF07A90C7AEB2B652F196C6E26E723AB4E9D02ED",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\WOW32.DLL",
+      "sha256": "580C747ABE355435AB8A3794AF07A90C7AEB2B652F196C6E26E723AB4E9D02ED",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\VDMREDIR.DLL",
+      "sha256": "9EB21EF4F7BF505A9A2209E6103D9641C019AAD93FD7895D815028F7E884C1B4",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\VDMREDIR.DLL",
+      "sha256": "9EB21EF4F7BF505A9A2209E6103D9641C019AAD93FD7895D815028F7E884C1B4",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\nthook32.dll",
+      "sha256": "1248F553F899298639514BA42FEF799160820DB7DBEC50CBDA48815C932BBBBC",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook32.dll",
+      "sha256": "1248F553F899298639514BA42FEF799160820DB7DBEC50CBDA48815C932BBBBC",
+      "match": true
+    },
+    {
+      "path": "assets\\release\\nthook64.dll",
+      "sha256": "9FC1B1D92D3B196FD2AE90510CA51A535D9F96A98579E34D510CE4C552E5CE17",
+      "match": true
+    },
+    {
+      "path": "O:\\WINNT\\SYSTEM32\\nthook64.dll",
+      "sha256": "9FC1B1D92D3B196FD2AE90510CA51A535D9F96A98579E34D510CE4C552E5CE17",
+      "match": true
+    }
+  ],
+  "distinctFullGates": 36,
+  "finalPackageGates": 26,
+  "retainedInitialPackageGates": 10,
+  "reuseReason": "Only configured-root host representation changes between packages. Retained gates do not use configured roots; guest media, mouse fixture, unmapped Windows startup/audio and compatibility version contracts unchanged. Not 36 freshly executed final-package gates.",
+  "gates": [
+    {
+      "gate": "guest-media",
+      "passed": true,
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "evidence": "build/t491-main-integration/full2/completed-gates.json",
+      "retained": true
+    },
+    {
+      "gate": "mouse-callback-reentry",
+      "passed": true,
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "evidence": "build/t491-main-integration/full2/completed-gates.json",
+      "retained": true
+    },
+    {
+      "gate": "win30-enhanced",
+      "passed": true,
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "evidence": "build/t491-main-integration/full2/completed-gates.json",
+      "retained": true
+    },
+    {
+      "gate": "win31-standard",
+      "passed": true,
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "evidence": "build/t491-main-integration/full2/completed-gates.json",
+      "retained": true
+    },
+    {
+      "gate": "win31-enhanced",
+      "passed": true,
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "evidence": "build/t491-main-integration/full2/completed-gates.json",
+      "retained": true
+    },
+    {
+      "gate": "compat95-version",
+      "passed": true,
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "evidence": "build/t491-main-integration/full5/completed-gates.json",
+      "retained": true
+    },
+    {
+      "gate": "guest-lfn",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/joint-guest-lfn/result.json",
+      "retained": false
+    },
+    {
+      "gate": "guest-audio",
+      "passed": true,
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "evidence": "build/t491-main-integration/full7/completed-gates.json",
+      "retained": true
+    },
+    {
+      "gate": "win31-wav",
+      "passed": true,
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "evidence": "build/t491-main-integration/full7/completed-gates.json",
+      "retained": true
+    },
+    {
+      "gate": "win31-midi",
+      "passed": true,
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "evidence": "build/t491-main-integration/full7/completed-gates.json",
+      "retained": true
+    },
+    {
+      "gate": "wow-native-launch",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full8/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "wow-sol-options",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full8/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "startup-presentation",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full8/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "console-font-restore",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full8/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "console-input-batch",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full8/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "ntvdm-export-ordinals",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full8/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "wow-frontiers",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "Console-17",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "Window-17",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "rpc",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "native-gui",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "version-negatives",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "strict-dir",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "modern-edit-return",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "cooked-return",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "rapid-relaunch",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "interactive-relaunch",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "session-isolation",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "retirement-wiring",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "keyb-tsr-exit",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "nested-window-handoff",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "dos4gw-nesticle",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/full9/completed-gates.json",
+      "retained": false
+    },
+    {
+      "gate": "win95",
+      "passed": true,
+      "package": "A43C611E-A986-461F-8685-36E46F229ED6",
+      "evidence": "build/t491-main-integration/win95-control2/result.json",
+      "variant": "merged",
+      "retained": true
+    },
+    {
+      "gate": "win95-wav",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/joint-win95-equal-wav/result.json",
+      "retained": false
+    },
+    {
+      "gate": "win95-midi",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": "build/t491-main-integration/joint-win95-equal-midi/result.json",
+      "retained": false
+    },
+    {
+      "gate": "fatadd",
+      "passed": true,
+      "package": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "evidence": [
+        "build/private-drives/win95-9ed409e0aae042bbafac38222cbef3df/result.json",
+        "build/t491-main-integration/full6/fatadd-native.txt",
+        "build/t491-main-integration/full6/fatadd-dos.txt",
+        "build/t491-main-integration/full6/fatadd-missing-duplicate.txt"
+      ],
+      "retained": false,
+      "note": "Final package real Win95 plus unchanged FATADD native/DOS contract evidence; known exit1, not normal0"
+    }
+  ],
+  "supplemental": [
+    "build/t491-main-integration/joint-dos-native.log",
+    "build/t491-main-integration/winpath-contract.log",
+    "build/t491-main-integration/path-contract-final.log"
+  ],
+  "mirror": {
+    "deltaPoints": 5,
+    "byteEqual": 878,
+    "equalAfterExclusions": 1181,
+    "deltaLines": -40,
+    "changedLines": 32632,
+    "differentAfterExclusions": 236,
+    "files": 1417,
+    "points": 1757,
+    "guestFilesUnchanged": 1746
+  },
+  "limitations": [
+    "Win95 exit1 remains accepted boundary, not normal0",
+    "Real network UNC CMD cwd and universal long-path compatibility not claimed",
+    "Original Win95 DOS-window CMD reproduction not separately exercised; real DOS native CMD/cwd and Win95 FATADD verified",
+    "full9 wrapper exit1 is selection error for two non-Full names; all16 real gates passed"
+  ],
+  "performanceContinues": true,
+  "governance": {
+    "log": "build/t491-main-integration/governance-joint.log",
+    "exit": 0
+  },
+  "cleanup": {
+    "ownedGuestCopies": [
+      "O:/tmp/q31",
+      "O:/tmp/q8ac3aaf.f",
+      "O:/tmp/q92e21e5.1"
+    ],
+    "ownedRuntime": "O:/tmp/n6F2",
+    "removed": true,
+    "method": "Existing ownership, path, binary hash and live-process checks"
+  }
+}

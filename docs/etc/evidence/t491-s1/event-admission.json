@@ -1,0 +1,48 @@
+{
+  "baseline": "75b33d350",
+  "architecture": "MSVC x86 CCPU40-compatible native fixture",
+  "production_changed": false,
+  "executable_sha256": "A54696B670CC2A5E96E07323566FEC6ACCE05EBF100EF4D3B9C955F6C1C543D5",
+  "inputs": [
+    {
+      "path": "src/compat/mvdm_softpc_event_thread.c",
+      "sha256": "99CD26FD50C83B56E769882D75D64BEA21BC46DA57FE2E518E5A756C772BF8B9"
+    },
+    {
+      "path": "test/compat/softpc_event_thread_shutdown_fixture.c",
+      "sha256": "253D9C923622ABCDD62E3484D7008C0609F7B4703CD496E5D223275426C31053"
+    }
+  ],
+  "runs": [
+    {
+      "run": 1,
+      "milliseconds": 133.2459,
+      "exit": 0,
+      "output": "EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1"
+    },
+    {
+      "run": 2,
+      "milliseconds": 18.2415,
+      "exit": 0,
+      "output": "EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1"
+    },
+    {
+      "run": 3,
+      "milliseconds": 16.1253,
+      "exit": 0,
+      "output": "EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1"
+    },
+    {
+      "run": 4,
+      "milliseconds": 16.0517,
+      "exit": 0,
+      "output": "EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1"
+    },
+    {
+      "run": 5,
+      "milliseconds": 15.6279,
+      "exit": 0,
+      "output": "EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1"
+    }
+  ]
+}

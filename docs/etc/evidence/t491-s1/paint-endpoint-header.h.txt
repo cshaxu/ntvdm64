@@ -1,0 +1,43 @@
+/* Diagnostic-only endpoint observer. Never a product provider. */
+#include <windows.h>
+#include <stdio.h>
+static __declspec(thread) HANDLE t491_file = INVALID_HANDLE_VALUE;
+static __declspec(thread) unsigned t491_rows;
+static __declspec(thread) unsigned t491_failed;
+static __declspec(thread) LONGLONG t491_previous_cost;
+static __declspec(thread) LONGLONG t491_frequency;
+static void t491_write(const char *data, DWORD bytes) {
+    DWORD written=0;
+    if(t491_file==INVALID_HANDLE_VALUE || !WriteFile(t491_file,data,bytes,&written,NULL) || written!=bytes) t491_failed=1;
+}
+static void t491_close_trace(void) {
+    char line[96];int length;
+    if(t491_file==INVALID_HANDLE_VALUE)return;
+    length=_snprintf_s(line,sizeof(line),_TRUNCATE,"end,%u,%u,%lld\n",t491_rows,t491_failed,t491_previous_cost);
+    if(length>0)t491_write(line,(DWORD)length);
+    CloseHandle(t491_file);t491_file=INVALID_HANDLE_VALUE;
+    t491_rows=t491_failed=0;t491_previous_cost=0;
+}
+static void t491_note_paint(const kvm_win32_window_context *context,
+        lib_u32 sequence_before, lib_i32 painted, LONGLONG painted_at) {
+    LARGE_INTEGER start,hashed,done,freq;
+    unsigned long long hash=14695981039346656037ull;
+    size_t i,count;
+    char path[512],line[256];int length;
+    if(!context->surface_pixels || !context->surface_width || !context->surface_height || context->surface_width>4096 || context->surface_height>4096) return;
+    QueryPerformanceCounter(&start);
+    if(t491_file==INVALID_HANDLE_VALUE) {
+        _snprintf_s(path,sizeof(path),_TRUNCATE,"O:/.codex/worktrees/t491-win31-performance/ntvdm64/build/t491-paint-endpoint/traces/paint-%lu-%lu-%lld.csv",GetCurrentProcessId(),GetCurrentThreadId(),painted_at);
+        t491_file=CreateFileA(path,GENERIC_WRITE,FILE_SHARE_READ,NULL,CREATE_NEW,FILE_ATTRIBUTE_NORMAL,NULL);
+        QueryPerformanceFrequency(&freq);t491_frequency=freq.QuadPart;
+        { const char title[]="paint_qpc,hash_done_qpc,prior_cost_ticks,frequency,sequence_before,sequence_after,width,height,rgb_hash,painted\n"; t491_write(title,(DWORD)(sizeof(title)-1)); }
+    }
+    count=(size_t)context->surface_width*context->surface_height;
+    for(i=0;i<count;++i) { hash^=context->surface_pixels[i]&0xffffffu;hash*=1099511628211ull; }
+    QueryPerformanceCounter(&hashed);
+    length=_snprintf_s(line,sizeof(line),_TRUNCATE,"%lld,%lld,%lld,%lld,%u,%u,%u,%u,%llu,%d\n",
+        painted_at,hashed.QuadPart,t491_previous_cost,t491_frequency,sequence_before,
+        context->frame?context->frame->sequence:0,context->surface_width,context->surface_height,hash,painted);
+    if(length>0)t491_write(line,(DWORD)length);else t491_failed=1;
+    ++t491_rows;QueryPerformanceCounter(&done);t491_previous_cost=done.QuadPart-start.QuadPart;
+}

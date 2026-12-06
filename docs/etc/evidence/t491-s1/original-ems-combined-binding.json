@@ -1,0 +1,34 @@
+{
+  "runs": [
+    {
+      "repeat": 1,
+      "exit": 0,
+      "stdout": "COMBINED run=1 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=0.899200 PASS\nCOMBINED run=2 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=0.750700 PASS\n"
+    },
+    {
+      "repeat": 2,
+      "exit": 0,
+      "stdout": "COMBINED run=1 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.303100 PASS\nCOMBINED run=2 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.094800 PASS\n"
+    },
+    {
+      "repeat": 3,
+      "exit": 0,
+      "stdout": "COMBINED run=1 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.129400 PASS\nCOMBINED run=2 actual_allocator=1 actual_query_setter=1 native_windows=1 software_alias_records=0 registered_pages=1024 logical_free_space_restored=1 remaining_view_retained=1 reinitialize=1 cleanup=complete lifecycle_ms=1.079300 PASS\n"
+    }
+  ],
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "limits": [
+    "Diagnostic monolithic translation unit; product include/build integration not exercised.",
+    "Real allocator and physical_mapping query/setter/resolver bodies; host-context current/valid/registration are diagnostic substitutes.",
+    "Native arena helpers abort on unexpected host failure; not production error-path design.",
+    "Both window unmaps use ordinary backing here; final upper holder policy not integrated.",
+    "Native map/unmap replace software entrypoints only in fixture; source alias-list implementation still present but remains empty.",
+    "Single-thread x86 only; no live guest timing A/B or full validation."
+  ],
+  "hashes": {
+    "combined.c": "f54708053f568421f5a2fafb1de0f6ada0c58319dbeba2c29eab990f0e6df4ae",
+    "build-combined.cmd": "d736783a1012a946047bf86626ae0946a2e39dc210ed922b2d69838f98103b0c",
+    "combined-x86.exe": "13e60b66538e617a84adce9b1202a0b3554517c1c831c2d9a04cf2e6ca3876ad"
+  }
+}

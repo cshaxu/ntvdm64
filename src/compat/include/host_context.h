@@ -6,6 +6,7 @@
 
 struct guest_memory_lease_context;
 struct mvdm_mouse_bridge;
+struct physical_mapping_record;
 
 #define COMPAT_HOST_CLEANUP_LIMIT 8u
 #define COMPAT_HOST_THREAD_HOOK_LIMIT 8u
@@ -62,6 +63,8 @@ typedef struct compat_host_context {
     void *mvdm_command_guest_state; /* Owned DOS directory registration. */
     /* Borrowed B resource; the composing owner controls its begin/end lifetime. */
     struct guest_memory_lease_context *guest_memory;
+    /* Owned resource, cleared by its registered cleanup before release. */
+    struct physical_mapping_record *physical_mapping;
     struct mvdm_mouse_bridge *mouse; /* Borrowed until the composing owner detaches. */
     /* Internal storage for the original SoftPC 80x50 character/attribute
      * text plane.  Only the source-facing adapter may acquire a writable

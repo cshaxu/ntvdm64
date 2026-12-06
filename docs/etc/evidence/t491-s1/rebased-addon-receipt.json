@@ -1,0 +1,254 @@
+{
+  "source_input_corrections": [
+    {
+      "path": "tools/build/addon/CMakeLists.txt",
+      "old": "9e424554d8e0de054be9ab80684263a58eab9910d93b5a9850b543c7624fb4ac",
+      "new": "8cb290e6e084338f2c044ff0037733bd5f23380437b984fb96aa1fa530645311",
+      "line_endings_only": true
+    },
+    {
+      "path": "tools/build/addon/CMakeLists.txt",
+      "old": "9e424554d8e0de054be9ab80684263a58eab9910d93b5a9850b543c7624fb4ac",
+      "new": "8cb290e6e084338f2c044ff0037733bd5f23380437b984fb96aa1fa530645311",
+      "line_endings_only": true
+    },
+    {
+      "path": "tools/build/addon/CMakeLists.txt",
+      "old": "9e424554d8e0de054be9ab80684263a58eab9910d93b5a9850b543c7624fb4ac",
+      "new": "8cb290e6e084338f2c044ff0037733bd5f23380437b984fb96aa1fa530645311",
+      "line_endings_only": true
+    },
+    {
+      "path": "tools/build/addon/CMakeLists.txt",
+      "old": "9e424554d8e0de054be9ab80684263a58eab9910d93b5a9850b543c7624fb4ac",
+      "new": "8cb290e6e084338f2c044ff0037733bd5f23380437b984fb96aa1fa530645311",
+      "line_endings_only": true
+    },
+    {
+      "path": "tools/build/addon/CMakeLists.txt",
+      "old": "9e424554d8e0de054be9ab80684263a58eab9910d93b5a9850b543c7624fb4ac",
+      "new": "8cb290e6e084338f2c044ff0037733bd5f23380437b984fb96aa1fa530645311",
+      "line_endings_only": true
+    },
+    {
+      "path": "tools/build/addon/CMakeLists.txt",
+      "old": "9e424554d8e0de054be9ab80684263a58eab9910d93b5a9850b543c7624fb4ac",
+      "new": "8cb290e6e084338f2c044ff0037733bd5f23380437b984fb96aa1fa530645311",
+      "line_endings_only": true
+    },
+    {
+      "path": "tools/build/addon/CMakeLists.txt",
+      "old": "9e424554d8e0de054be9ab80684263a58eab9910d93b5a9850b543c7624fb4ac",
+      "new": "8cb290e6e084338f2c044ff0037733bd5f23380437b984fb96aa1fa530645311",
+      "line_endings_only": true
+    },
+    {
+      "path": "tools/build/addon/CMakeLists.txt",
+      "old": "9e424554d8e0de054be9ab80684263a58eab9910d93b5a9850b543c7624fb4ac",
+      "new": "8cb290e6e084338f2c044ff0037733bd5f23380437b984fb96aa1fa530645311",
+      "line_endings_only": true
+    },
+    {
+      "path": "src/addon/common/path-replace.h",
+      "old": "690066af7b3a420f88d1c5cc7c35150325fa9176131c264f51766ebba1a6d3d7",
+      "new": "e6b0ff2dbe228061ec434d579125b7d9768c0cb2b13779a2ddc7165e4a4f179d",
+      "line_endings_only": true
+    },
+    {
+      "path": "src/addon/winpath-exe/discover31.h",
+      "old": "fa443c9133ad817b181027fa1ea94ce0d717b64e3a907cfcbc23503a9729add0",
+      "new": "0c24c24d0b76848c062de85eb1b2b8cd1af3d5208d2297e6c519fade3036384f",
+      "line_endings_only": true
+    },
+    {
+      "path": "tools/build/addon/CMakeLists.txt",
+      "old": "9e424554d8e0de054be9ab80684263a58eab9910d93b5a9850b543c7624fb4ac",
+      "new": "8cb290e6e084338f2c044ff0037733bd5f23380437b984fb96aa1fa530645311",
+      "line_endings_only": true
+    },
+    {
+      "path": "tools/build/addon/CMakeLists.txt",
+      "old": "9e424554d8e0de054be9ab80684263a58eab9910d93b5a9850b543c7624fb4ac",
+      "new": "8cb290e6e084338f2c044ff0037733bd5f23380437b984fb96aa1fa530645311",
+      "line_endings_only": true
+    }
+  ],
+  "all_20_images": [
+    {
+      "file": "MOUSE.DRV",
+      "byte_identical": true,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "4d073378df0ca58e9b494081018dfd94f3b300cac8b26bd149019da031a1a6b0",
+      "rebuilt_sha256": "4d073378df0ca58e9b494081018dfd94f3b300cac8b26bd149019da031a1a6b0"
+    },
+    {
+      "file": "compat95.sys",
+      "byte_identical": true,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "2925cc0789e495b2ba62b6047e368d5502856a9bb69249948da36f9efcda5048",
+      "rebuilt_sha256": "2925cc0789e495b2ba62b6047e368d5502856a9bb69249948da36f9efcda5048"
+    },
+    {
+      "file": "ntvdm64.386",
+      "byte_identical": true,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "ad1112bcbdb0c0d8aa38277da432432e29978ef2ee473766f1cae94e172023d2",
+      "rebuilt_sha256": "ad1112bcbdb0c0d8aa38277da432432e29978ef2ee473766f1cae94e172023d2"
+    },
+    {
+      "file": "insignia.386",
+      "byte_identical": true,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "bb964d70fc5ffbe65466e597d0180c614b75fa7a604523cf5f8bc60cb3c3613b",
+      "rebuilt_sha256": "bb964d70fc5ffbe65466e597d0180c614b75fa7a604523cf5f8bc60cb3c3613b"
+    },
+    {
+      "file": "SFTCON.SYS",
+      "byte_identical": true,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "bd2a21d22e12294ee21990752347c18201dfebc3fa771c29243e99d6b457ae4d",
+      "rebuilt_sha256": "bd2a21d22e12294ee21990752347c18201dfebc3fa771c29243e99d6b457ae4d"
+    },
+    {
+      "file": "KRNLEXEC.SYS",
+      "byte_identical": true,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "1aab3245fdfb6af9c9bb1ca8b7b89bde3ab7d8ed08eadc49bf0c4763f2dd2bc9",
+      "rebuilt_sha256": "1aab3245fdfb6af9c9bb1ca8b7b89bde3ab7d8ed08eadc49bf0c4763f2dd2bc9"
+    },
+    {
+      "file": "rmmcmp95.386",
+      "byte_identical": true,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "ccc8d6f93ff6e4a29938567c800d328cdde8097f5e1a3e99c44a2d4352d17663",
+      "rebuilt_sha256": "ccc8d6f93ff6e4a29938567c800d328cdde8097f5e1a3e99c44a2d4352d17663"
+    },
+    {
+      "file": "ioscmp95.386",
+      "byte_identical": true,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "f568c71e14e0024ec24e77250b43728c44e97d1364f97938df62348b867ffd4d",
+      "rebuilt_sha256": "f568c71e14e0024ec24e77250b43728c44e97d1364f97938df62348b867ffd4d"
+    },
+    {
+      "file": "pdbcmp95.386",
+      "byte_identical": true,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "a78bdab0ab6295eea0bfd0bde2b9d418b8ed2bcc98726de24dce8895f1e20e27",
+      "rebuilt_sha256": "a78bdab0ab6295eea0bfd0bde2b9d418b8ed2bcc98726de24dce8895f1e20e27"
+    },
+    {
+      "file": "FATADD.SYS",
+      "byte_identical": true,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "fde3545bc99b0eac547b463731b6baafb6edde059a6daf45140fe61dd832a297",
+      "rebuilt_sha256": "fde3545bc99b0eac547b463731b6baafb6edde059a6daf45140fe61dd832a297"
+    },
+    {
+      "file": "FATADD.DLL",
+      "byte_identical": false,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "2c63ab581cc4c4e9a3c9ecbad27a4b0342df870c05a1a2caa3c48552e78875bf",
+      "rebuilt_sha256": "a609e35f9b08c035b653873cf968748e988f5cd12bced08a564ef107d833f0de"
+    },
+    {
+      "file": "HASH.EXE",
+      "byte_identical": false,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "f7b4d07617dd8137ffbdb166087a45ca50a18e7ba7cf84731810939cce3786b9",
+      "rebuilt_sha256": "d150b812537adcb780aa41eb9a60bf3a6069f8a542d63f13abd8d06198a96e31"
+    },
+    {
+      "file": "CAB.EXE",
+      "byte_identical": false,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "45b9f7f547740386f7eb0052e76d8f2120b885cc21b42bace7bc22454fea59e4",
+      "rebuilt_sha256": "3dd816ac80b180177d24f4547a4333b2e68d7c220817b96d33ebad5c77d69cdb"
+    },
+    {
+      "file": "GRP.EXE",
+      "byte_identical": false,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "d3a8a2d521dd974dda6ce40d4890242fe954cf2a8ce4a3e8b87ba66b0caac292",
+      "rebuilt_sha256": "5c830e75cf7fe1f93eb57aa2f2a819475c92d5fe006bf777c5e0205b0bebb465"
+    },
+    {
+      "file": "INI.EXE",
+      "byte_identical": false,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "cd255d90ba8b8b9d016f4ca37636812420c1b110ac839cc16a3e514b7944b805",
+      "rebuilt_sha256": "7dc1f394e56e50af61ddd784667bfb32448d56cd4cc7bc970277d0dd8e525960"
+    },
+    {
+      "file": "LNK.EXE",
+      "byte_identical": false,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "12b676436f8b5adcd0a7cffa8b130f856dd63dee57f11d06b2469540550de651",
+      "rebuilt_sha256": "c95750ecccd19b67b3c4a543bfca78c324f7c6d0fbed93b6ba9d724d280abd25"
+    },
+    {
+      "file": "SZDD.EXE",
+      "byte_identical": false,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "ee463e6c83388435b1ee04d085338a1788a0ed0ee38e8a92a896133a50c30027",
+      "rebuilt_sha256": "3e68610bb11afa8f53f4998b4a4ce4cd74aa7e6d29c34b2c4956615c3d51c9c6"
+    },
+    {
+      "file": "PIF.EXE",
+      "byte_identical": false,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "31f2793179a96aa36ca8419ea9053b8df59a5c0aa47c77067e39771f3fdee13a",
+      "rebuilt_sha256": "c169d74278576c456240bcfb4d222d52ce7967a73ac77f4398fb598dd4d4d46b"
+    },
+    {
+      "file": "winpath.exe",
+      "byte_identical": false,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "11c5438bdcc7a5e8cf0c3f8b763024b0d15ff90b8d406f00b3ce0d6473769f80",
+      "rebuilt_sha256": "05377c2ccdd3d638149a1ac6ec41558737cf59e05235ddd15a615064befadaa7"
+    },
+    {
+      "file": "reg.exe",
+      "byte_identical": false,
+      "timestamp_normalized_equal": true,
+      "old_sha256": "9f9aa91dab049cca30abfb8f8610432662b3d8ad07f0bee17d28fed663de68f3",
+      "rebuilt_sha256": "285690476620e249b6fc6b238869620e743644704ca1fc013dd687e8d2bc9063"
+    }
+  ],
+  "binary_policy": "Keep existing published image bytes; rebuilt differences are confined to parsed PE COFF/debug/export timestamp fields.",
+  "publisher_exit": 0,
+  "full_failure": "fatadd input identity gate rejected CRLF hash for LF checkout; six prior gates passed; no runtime FATADD failure established.",
+  "verified_current_source_entries": 71,
+  "continuation_gates": [
+    "fatadd",
+    "guest-lfn",
+    "guest-audio",
+    "wow-native-launch",
+    "wow-sol-options",
+    "startup-presentation",
+    "console-font-restore",
+    "console-input-batch",
+    "ntvdm-export-ordinals",
+    "wow-frontiers",
+    "rpc",
+    "native-gui",
+    "version-negatives",
+    "strict-dir",
+    "modern-edit-return",
+    "cooked-return",
+    "rapid-relaunch",
+    "interactive-relaunch",
+    "session-isolation",
+    "retirement-wiring",
+    "keyb-tsr-exit",
+    "nested-window-handoff",
+    "dos4gw-nesticle",
+    "win31-wav",
+    "win31-midi",
+    "win95-wav",
+    "win95-midi",
+    "Console-17",
+    "Window-17"
+  ],
+  "package_a_hashes_unchanged": 87
+}

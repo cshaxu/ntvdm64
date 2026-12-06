@@ -1,0 +1,159 @@
+{
+  "rows": [
+    {
+      "round": 0,
+      "scenario": 0,
+      "calls": 2000000,
+      "ns_per_pair": 8.041
+    },
+    {
+      "round": 0,
+      "scenario": 1,
+      "calls": 2000000,
+      "ns_per_pair": 20.802
+    },
+    {
+      "round": 0,
+      "scenario": 2,
+      "calls": 2000000,
+      "ns_per_pair": 20.802
+    },
+    {
+      "round": 0,
+      "scenario": 3,
+      "calls": 2000000,
+      "ns_per_pair": 13.516
+    },
+    {
+      "round": 1,
+      "scenario": 0,
+      "calls": 2000000,
+      "ns_per_pair": 8.749
+    },
+    {
+      "round": 1,
+      "scenario": 1,
+      "calls": 2000000,
+      "ns_per_pair": 17.746
+    },
+    {
+      "round": 1,
+      "scenario": 2,
+      "calls": 2000000,
+      "ns_per_pair": 19.419
+    },
+    {
+      "round": 1,
+      "scenario": 3,
+      "calls": 2000000,
+      "ns_per_pair": 13.276
+    },
+    {
+      "round": 2,
+      "scenario": 0,
+      "calls": 2000000,
+      "ns_per_pair": 8.012
+    },
+    {
+      "round": 2,
+      "scenario": 1,
+      "calls": 2000000,
+      "ns_per_pair": 16.808
+    },
+    {
+      "round": 2,
+      "scenario": 2,
+      "calls": 2000000,
+      "ns_per_pair": 17.94
+    },
+    {
+      "round": 2,
+      "scenario": 3,
+      "calls": 2000000,
+      "ns_per_pair": 14.125
+    },
+    {
+      "round": 3,
+      "scenario": 0,
+      "calls": 2000000,
+      "ns_per_pair": 8.178
+    },
+    {
+      "round": 3,
+      "scenario": 1,
+      "calls": 2000000,
+      "ns_per_pair": 16.707
+    },
+    {
+      "round": 3,
+      "scenario": 2,
+      "calls": 2000000,
+      "ns_per_pair": 17.84
+    },
+    {
+      "round": 3,
+      "scenario": 3,
+      "calls": 2000000,
+      "ns_per_pair": 12.781
+    },
+    {
+      "round": 4,
+      "scenario": 0,
+      "calls": 2000000,
+      "ns_per_pair": 7.628
+    },
+    {
+      "round": 4,
+      "scenario": 1,
+      "calls": 2000000,
+      "ns_per_pair": 17.433
+    },
+    {
+      "round": 4,
+      "scenario": 2,
+      "calls": 2000000,
+      "ns_per_pair": 18.312
+    },
+    {
+      "round": 4,
+      "scenario": 3,
+      "calls": 2000000,
+      "ns_per_pair": 15.641
+    }
+  ],
+  "summary": [
+    {
+      "scenario": 0,
+      "runs": 5,
+      "min_ns": 7.628,
+      "median_ns": 8.041,
+      "max_ns": 8.749,
+      "ms_per_40m_pairs": 321.64
+    },
+    {
+      "scenario": 1,
+      "runs": 5,
+      "min_ns": 16.707,
+      "median_ns": 17.433,
+      "max_ns": 20.802,
+      "ms_per_40m_pairs": 697.3199999999999
+    },
+    {
+      "scenario": 2,
+      "runs": 5,
+      "min_ns": 17.84,
+      "median_ns": 18.312,
+      "max_ns": 20.802,
+      "ms_per_40m_pairs": 732.48
+    },
+    {
+      "scenario": 3,
+      "runs": 5,
+      "min_ns": 12.781,
+      "median_ns": 13.516,
+      "max_ns": 15.641,
+      "ms_per_40m_pairs": 540.64
+    }
+  ],
+  "limitations": "isolated adapter microbenchmark, includes loop/sink; no guest workload attribution; 0=no alias,1=8 aliases miss,2=oldest alias hit,3=newest alias hit"
+}

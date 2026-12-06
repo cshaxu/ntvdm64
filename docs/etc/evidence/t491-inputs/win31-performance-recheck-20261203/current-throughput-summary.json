@@ -1,0 +1,49 @@
+{
+  "runs": [
+    {
+      "iterations": 100000000,
+      "guest_instructions": 300000002,
+      "elapsed_ms": 8015,
+      "ips": 37429819,
+      "run": "current-throughput-run1.txt"
+    },
+    {
+      "iterations": 100000000,
+      "guest_instructions": 300000002,
+      "elapsed_ms": 7594,
+      "ips": 39504872,
+      "run": "current-throughput-run2.txt"
+    },
+    {
+      "iterations": 100000000,
+      "guest_instructions": 300000002,
+      "elapsed_ms": 7719,
+      "ips": 38865138,
+      "run": "current-throughput-run3.txt"
+    },
+    {
+      "iterations": 100000000,
+      "guest_instructions": 300000002,
+      "elapsed_ms": 7625,
+      "ips": 39344262,
+      "run": "current-throughput-run4.txt"
+    },
+    {
+      "iterations": 100000000,
+      "guest_instructions": 300000002,
+      "elapsed_ms": 7625,
+      "ips": 39344262,
+      "run": "current-throughput-run5.txt"
+    }
+  ],
+  "median_ms": 7625,
+  "median_ips": 39344262,
+  "range_ips": [
+    37429819,
+    39504872
+  ],
+  "scope": "CPU-only real-mode INC AX / DEC ECX / JNZ; not Win95 application speed",
+  "time_complexity": "O(N)",
+  "guest_working_storage": "O(1); fixture allocates 2MiB SAS",
+  "observed_count": "3*N+2 guest instructions per successful run; no per-instruction instrumentation"
+}

@@ -1,0 +1,73 @@
+{
+  "status": "explicit_nonimplementation_decisions_not_zero_risk_claim",
+  "scope": "Conditional candidates only; all16 task scope remains. S-03/A-02 EMS semantics, full-paint/guest performance V-01, and unapproved mirror candidates remain explicit.",
+  "unchanged_since_main": {
+    "src/mvdm-host/softpc.new/host/src/nt_com.c": "a750937cbe533fa2d54c87f49b960cb0b1d2ba7703ef4e5449bdab79894c1241",
+    "src/mvdm-host/softpc.new/host/src/nt_event.c": "b1d54768579bee4f93f55b2dd9756e2a9460be5ac0e133a0fce5e288a758b0b2",
+    "src/mvdm-host/softpc.new/host/src/nt_graph.c": "1e55acd5714c011a6965c7959a345ade140e595cc95fc206210af52a9db5294d",
+    "src/mvdm-host/softpc.new/base/video/gfx_updt.c": "7c3c92c0fcc01472f812c6fd12fdc09966e97a5e7131e7faad438cebbcca0c59",
+    "src/mvdm-host/softpc.new/base/video/vga_mode.c": "0cb8a9a7bb56cbf747a7507b13234cb9f374dbeb3dac9b2cc2fbe38bd27e6bed",
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "97df65027ecf66ffc4a286244e8ddbb7fb82df7e4cad96a284b78428fae815c0",
+    "src/mvdm-host/wow32/wspool.c": "3b2e2d476eca1c729b19696930dbad547238f8956fb2d3e417ca16346d9ed222"
+  },
+  "decisions": [
+    {
+      "id": "S-02 original COM/spool candidates",
+      "decision": "No production patch under current evidence; keep implemented adapter validation repair.",
+      "evidence": [
+        "thread-admission-review.md",
+        "spool-retirement-contract.md",
+        "quick-arm-interleaving.md"
+      ],
+      "reason": "Native-thread calls and original conditional lifetime paths do not establish adaptation-induced failure; unused DSP thread start is absent from selected final link.",
+      "reopen": "Actual supported device/print failure with an adaptation-specific ownership or ABI cause."
+    },
+    {
+      "id": "S-04 quick-arm rewrite",
+      "decision": "Do not implement speculative new per-instruction event checks or state.",
+      "evidence": [
+        "quick-arm-interleaving.md",
+        "quick-escape-contract.json"
+      ],
+      "reason": "Controlled interval preserves event bit; original has same source ordering. Positive tick counts escape; zero-count actual guest occurrence and harm are unproven.",
+      "reopen": "Recorded actual guest event/quick interval with attributable latency and a minimum original-preserving repair; mirror approval remains required."
+    },
+    {
+      "id": "S-05 generation state / D-02 VGA extraction",
+      "decision": "Do not implement new generation state, duplicate VGA descriptors or dimensions-only skip.",
+      "evidence": [
+        "scalar-display-review.md",
+        "display-application-contract.json"
+      ],
+      "reason": "Original invalidation changes callback identities and mode dependencies beyond size; injected reentry is not proof of production reentry.",
+      "reopen": "Actual lost invalidation or redundant call with all callback/restoration effects accounted for, attributable to adaptation."
+    },
+    {
+      "id": "S-06 H1-H4",
+      "decision": "Excluded by explicit owner rejection; do not request the same patch again.",
+      "evidence": [
+        "heartbeat-approval.md"
+      ],
+      "reason": "No permission for rejected production mirror changes.",
+      "reopen": "Only a new owner direction; not an implicit dependency of other work."
+    },
+    {
+      "id": "D-03 / A-06 blanket scheduler rewrite",
+      "decision": "Retain original responsibility and cadence; no new service framework.",
+      "evidence": [
+        "timer-service-contract.md"
+      ],
+      "reason": "Service calls advance device counters as well as elapsed-time consumers; more invocations are not a free optimization.",
+      "reopen": "Specific measured consumer harm with a preserving contract and approved mirror patch."
+    }
+  ],
+  "costs": {
+    "production_delta": 0,
+    "state_delta": 0,
+    "mirror_delta": 0,
+    "runtime_operations_delta": 0,
+    "runtime_time_space_complexity": "unchanged",
+    "measured_performance_savings": "none; no implementation in this decision batch"
+  },
+  "method": "Reuse source and existing controlled evidence; no repeated identical fixture runs and no claim of exhaustive runtime safety."
+}

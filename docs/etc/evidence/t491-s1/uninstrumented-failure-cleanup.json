@@ -1,0 +1,18 @@
+[
+  {
+    "rawEvidencePreserved": true,
+    "activeProcesses": 0,
+    "bytes": 8893646.0,
+    "run": "win31-c55e3cbc8787453a95a82c8199c9d250",
+    "removed": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-c55e3cbc8787453a95a82c8199c9d250\\package",
+    "verifiedImages": 13
+  },
+  {
+    "rawEvidencePreserved": true,
+    "activeProcesses": 0,
+    "bytes": 8893646.0,
+    "run": "win95-2aafb039d891448eacaec495c4b6c70f",
+    "removed": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-2aafb039d891448eacaec495c4b6c70f\\package",
+    "verifiedImages": 13
+  }
+]

@@ -1,0 +1,706 @@
+{
+  "timing": {
+    "iterations_per_kind": 10000000,
+    "pairs": 5,
+    "rows": [
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 120.0944,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 204.1747,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 225.7735,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 126.9716,
+        "checksum": 310621248
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 184.8051,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 1,
+        "variant": "baseline",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 219.4369,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 108.2983,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 133.7598,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 211.1915,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 111.936,
+        "checksum": 310621248
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 92.5641,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 1,
+        "variant": "candidate",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 145.4249,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 129.0113,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 232.0593,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 237.1541,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 164.2568,
+        "checksum": 310621248
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 216.7261,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 2,
+        "variant": "baseline",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 223.6592,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 121.9974,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 130.6087,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 203.5998,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 115.1083,
+        "checksum": 310621248
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 93.5985,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 2,
+        "variant": "candidate",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 156.3958,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 137.0929,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 235.8164,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 215.5801,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 133.8143,
+        "checksum": 310621248
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 202.3691,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 3,
+        "variant": "baseline",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 213.5767,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 119.873,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 138.7656,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 182.462,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 116.141,
+        "checksum": 310621248
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 101.406,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 3,
+        "variant": "candidate",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 153.9144,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 118.4767,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 223.2548,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 206.0331,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 118.404,
+        "checksum": 310621248
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 167.2334,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 4,
+        "variant": "baseline",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 199.8508,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 116.7065,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 127.292,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 189.1914,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 111.3334,
+        "checksum": 310621248
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 94.1521,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 4,
+        "variant": "candidate",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 157.3457,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 108.7998,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 185.6272,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 184.4122,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 123.3763,
+        "checksum": 310621248
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 174.1302,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 5,
+        "variant": "baseline",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 179.7946,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 0,
+        "iterations": 10000000,
+        "ms": 100.8885,
+        "checksum": 1274999872
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 1,
+        "iterations": 10000000,
+        "ms": 132.211,
+        "checksum": 1257485376
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 2,
+        "iterations": 10000000,
+        "ms": 202.6394,
+        "checksum": 2785425152
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 3,
+        "iterations": 10000000,
+        "ms": 131.6106,
+        "checksum": 310621248
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 4,
+        "iterations": 10000000,
+        "ms": 89.9029,
+        "checksum": 1274991808
+      },
+      {
+        "pair": 5,
+        "variant": "candidate",
+        "kind": 5,
+        "iterations": 10000000,
+        "ms": 150.3943,
+        "checksum": 1274991808
+      }
+    ],
+    "summary": [
+      {
+        "kind": "byte-read",
+        "baseline_median_ms": 120.0944,
+        "candidate_median_ms": 116.7065,
+        "baseline_range_ms": [
+          108.7998,
+          137.0929
+        ],
+        "candidate_range_ms": [
+          100.8885,
+          121.9974
+        ],
+        "candidate_faster_pairs": 5
+      },
+      {
+        "kind": "same-page-word-read",
+        "baseline_median_ms": 223.2548,
+        "candidate_median_ms": 132.211,
+        "baseline_range_ms": [
+          185.6272,
+          235.8164
+        ],
+        "candidate_range_ms": [
+          127.292,
+          138.7656
+        ],
+        "candidate_faster_pairs": 5
+      },
+      {
+        "kind": "cross-page-word-read",
+        "baseline_median_ms": 215.5801,
+        "candidate_median_ms": 202.6394,
+        "baseline_range_ms": [
+          184.4122,
+          237.1541
+        ],
+        "candidate_range_ms": [
+          182.462,
+          211.1915
+        ],
+        "candidate_faster_pairs": 4
+      },
+      {
+        "kind": "75percent-byte-25percent-word-read",
+        "baseline_median_ms": 126.9716,
+        "candidate_median_ms": 115.1083,
+        "baseline_range_ms": [
+          118.404,
+          164.2568
+        ],
+        "candidate_range_ms": [
+          111.3334,
+          131.6106
+        ],
+        "candidate_faster_pairs": 4
+      },
+      {
+        "kind": "same-page-word-write",
+        "baseline_median_ms": 184.8051,
+        "candidate_median_ms": 93.5985,
+        "baseline_range_ms": [
+          167.2334,
+          216.7261
+        ],
+        "candidate_range_ms": [
+          89.9029,
+          101.406
+        ],
+        "candidate_faster_pairs": 5
+      },
+      {
+        "kind": "cross-page-word-write",
+        "baseline_median_ms": 213.5767,
+        "candidate_median_ms": 153.9144,
+        "baseline_range_ms": [
+          179.7946,
+          223.6592
+        ],
+        "candidate_range_ms": [
+          145.4249,
+          157.3457
+        ],
+        "candidate_faster_pairs": 5
+      }
+    ],
+    "production_inputs_unchanged": {
+      "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\src\\mvdm-host\\softpc.new\\base\\ccpu386\\ccpusas4.c": "9a9915df26c61d5c58f9b63a8d7cc4dd03d28543cba4b07c85c08403b2e87dd6",
+      "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\ccpusas4.obj": "fa1c5ec284aa02c685cd5b6a6945624077cc98244d0eb97701fb4cb0ad54b8c1",
+      "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\ntvdm.exe": "3da13ad38e611c72687c077a28edc0eaae0590dcda202327c62e90e9ed98a784"
+    },
+    "counts_per_kind_before_after": [
+      [
+        10000000,
+        10000000
+      ],
+      [
+        20000000,
+        10000000
+      ],
+      [
+        20000000,
+        20000000
+      ],
+      [
+        12500000,
+        10000000
+      ],
+      [
+        20000000,
+        10000000
+      ],
+      [
+        20000000,
+        20000000
+      ]
+    ],
+    "scope": "Source-projected ordinary-RAM microbenchmarks with actual B mapping. No guest or dynamic query instrumentation."
+  },
+  "codegen": {
+    "baseline": {
+      "object_bytes": 40116,
+      "code_section_raw_bytes": 9172,
+      "actual_instruction_calls": {
+        "phyR": [
+          "_getenv",
+          "_strtol",
+          "DWORD PTR _vidFP$[esp+12]",
+          "_mvdm_softpc_physical_mapping_query",
+          "_phyR"
+        ],
+        "write_word": [
+          "_mvdm_softpc_physical_mapping_query",
+          "_mvdm_softpc_physical_mapping_query"
+        ]
+      },
+      "sha256": "cdb828cb902181e2e2294c673d965cb4ed6905dea5255abe69a8101bdedf6a8d"
+    },
+    "candidate": {
+      "object_bytes": 40258,
+      "code_section_raw_bytes": 9280,
+      "actual_instruction_calls": {
+        "phyR": [
+          "_getenv",
+          "_strtol",
+          "DWORD PTR _vidFP$[esp+12]",
+          "_c_GetPhyAdd",
+          "_mvdm_softpc_physical_mapping_query",
+          "_phyR"
+        ],
+        "write_word": [
+          "_mvdm_softpc_physical_mapping_query",
+          "_mvdm_softpc_physical_mapping_query",
+          "_mvdm_softpc_physical_mapping_query"
+        ]
+      },
+      "sha256": "909d1ce0b3ec06585ae6a1ff6d427817ac210ef9fe5217b1e27e41544c997f91"
+    }
+  },
+  "mirror": {
+    "original_blob": "57aa76d5ef8fcdecee960896caac3cea4420c9c2",
+    "comparison": "LF-normalized whole-file Git diff; raw production source remains unchanged",
+    "sites": [
+      {
+        "id": "S1",
+        "function": "phyR ordinary same-page word branch",
+        "added": 8,
+        "deleted": 0
+      },
+      {
+        "id": "S2",
+        "function": "write_word same-page branch",
+        "added": 8,
+        "deleted": 0
+      }
+    ],
+    "before": {
+      "added": 321,
+      "deleted": 54,
+      "mechanical_hunks": 29
+    },
+    "candidate": {
+      "added": 337,
+      "deleted": 54,
+      "mechanical_hunks": 31
+    },
+    "newline_identity": "Production, candidate and original all use LF with final newline; normalization makes no byte changes."
+  },
+  "candidate_sha256": "3aeb275eda8d03604af0352085337c4378a7d59982036682925f93056ec8e6d4",
+  "full_translation_unit_compile": "Both baseline and corrected diagnostic candidate compile using extracted production command, with isolated outputs; inherited warnings retained. No link/guest acceptance yet.",
+  "macro_correction": "Actual base_def.h defines byte as IU8; phyR local byte hides IU8 typedef. Corrected diagnostic pointer to unsigned char and added actual macro to contract; 2040 reads/68 writes still pass.",
+  "initial_failures": [
+    "Initial full-TU candidate failed on shadowed IU8 typedef",
+    "Initial baseline diagnostic command duplicated absolute source prefix; corrected command only"
+  ],
+  "space": "No persistent state/allocations. Object code-section bytes9172 to9280 (+108); total COFF object40116 to40258 (+142). Static instruction call sites are not dynamic counts.",
+  "admission": "Unapplied and unapproved production mirror increment; source-projected microtiming not full-TU or guest timing. Full link and actual guest acceptance remain required.",
+  "intermediate_cleanup": [
+    {
+      "bytes": 2486266,
+      "name": "candidate.i"
+    },
+    {
+      "bytes": 46150,
+      "name": "original-normalized.c"
+    },
+    {
+      "bytes": 55759,
+      "name": "current-normalized.c"
+    },
+    {
+      "bytes": 3935,
+      "name": "write-word-baseline.asm.txt"
+    },
+    {
+      "bytes": 3988,
+      "name": "write-word-candidate.asm.txt"
+    }
+  ]
+}

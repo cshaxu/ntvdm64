@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "elapsed_ms": 82381.6845,
+  "head": "e2bf0994693cbfd3ca6334f3c77f0fc54f197e63",
+  "log": "build/t491-combined-query/simplify-product-build.log",
+  "scope": "independent x64 and x86 product build; not guest timing",
+  "log_sha256": "5faa0191159eb628efa64ffc0bae192ef2e5a4d253a96f67179b34e8e8efaf13",
+  "source_sha256": "49ad805a6a9032ae10506cb4be3aad86e2ea16a933e8c1ee95aa98f6c7068ef8",
+  "acceptance": "x64/x86 build only; no new guest or Full acceptance"
+}

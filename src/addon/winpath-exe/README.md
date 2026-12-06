@@ -8,8 +8,10 @@ REG.EXE from its own directory; it never searches PATH for format tools.
 
 `apply 30|31|32|95 ROOT [--codepage N]` prepares changed files, records a journal
 under ROOT\.WINPATH, and installs candidates. `undo 30|31|32|95 ROOT` checks current
-and original hashes before restoring. `discover 30|31|32 ROOT [--codepage N]` reports the proven
-Program Manager root. `relocate-file FILE OLD NEW` applies migration policy to
+and original hashes before restoring. `discover 30|31|32|95 ROOT [--codepage N]` reports the proven
+Program Manager root, or Windows 95's registered SystemRoot from SYSTEM.DAT.
+It does not assume the host directory is the guest installation path.
+`relocate-file FILE OLD NEW` applies migration policy to
 one PIF, GRP or LNK using explicit field reads and writes; it is for callers
 that own their own rollback. Input originals are never modified in place by a
 format-specific root-replacement command.

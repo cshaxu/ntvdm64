@@ -1,0 +1,1132 @@
+{
+  "family": "win31",
+  "protocol": "fixed guest cursor320,240 before first marker; historical frozen diagnostic packages, not latest-base acceptance",
+  "pairs": 5,
+  "scope": "Instrumented successful EndPaint with exact reviewed full-content hashes; no screenshots in these pairs; not DWM scanout.",
+  "summary": {
+    "startup_complete": {
+      "baseline_ms": [
+        6524.961700000001,
+        7353.0186,
+        7374.264700000001,
+        13127.267399999999,
+        7393.808
+      ],
+      "candidate_ms": [
+        14310.4676,
+        7567.3767,
+        13063.048999999999,
+        7188.544,
+        12891.7471
+      ],
+      "baseline_median_ms": 7374.264700000001,
+      "candidate_median_ms": 12891.7471,
+      "baseline_range_ms": [
+        6524.961700000001,
+        13127.267399999999
+      ],
+      "candidate_range_ms": [
+        7188.544,
+        14310.4676
+      ],
+      "candidate_faster_pairs": 1,
+      "median_change_percent": 74.82078043659051
+    },
+    "open_complete": {
+      "baseline_ms": [
+        284.7863,
+        174.666,
+        394.7521,
+        512.6043999999999,
+        319.8508
+      ],
+      "candidate_ms": [
+        266.9641,
+        442.6829,
+        514.1031,
+        224.7391,
+        333.5322
+      ],
+      "baseline_median_ms": 319.8508,
+      "candidate_median_ms": 333.5322,
+      "baseline_range_ms": [
+        174.666,
+        512.6043999999999
+      ],
+      "candidate_range_ms": [
+        224.7391,
+        514.1031
+      ],
+      "candidate_faster_pairs": 2,
+      "median_change_percent": 4.277431852601277
+    },
+    "menu_complete": {
+      "baseline_ms": [
+        332.4618,
+        224.3727,
+        268.5068,
+        221.9575,
+        269.3062
+      ],
+      "candidate_ms": [
+        383.80199999999996,
+        438.4193,
+        338.2386,
+        287.1453,
+        272.6135
+      ],
+      "baseline_median_ms": 268.5068,
+      "candidate_median_ms": 338.2386,
+      "baseline_range_ms": [
+        221.9575,
+        332.4618
+      ],
+      "candidate_range_ms": [
+        272.6135,
+        438.4193
+      ],
+      "candidate_faster_pairs": 0,
+      "median_change_percent": 25.970217514044336
+    },
+    "cancel_menu_complete": {
+      "baseline_ms": [
+        331.96540000000005,
+        224.0859,
+        287.75849999999997,
+        315.75399999999996,
+        282.86670000000004
+      ],
+      "candidate_ms": [
+        282.0417,
+        225.8051,
+        396.0995,
+        383.2752,
+        384.5654
+      ],
+      "baseline_median_ms": 287.75849999999997,
+      "candidate_median_ms": 383.2752,
+      "baseline_range_ms": [
+        224.0859,
+        331.96540000000005
+      ],
+      "candidate_range_ms": [
+        225.8051,
+        396.0995
+      ],
+      "candidate_faster_pairs": 1,
+      "median_change_percent": 33.19335484442685
+    },
+    "close_desktop_complete": {
+      "baseline_ms": [
+        395.49879999999996,
+        386.296,
+        270.12669999999997,
+        307.47790000000003,
+        420.18440000000004
+      ],
+      "candidate_ms": [
+        420.62739999999997,
+        333.185,
+        330.4226,
+        500.6378,
+        420.3718
+      ],
+      "baseline_median_ms": 386.296,
+      "candidate_median_ms": 420.3718,
+      "baseline_range_ms": [
+        270.12669999999997,
+        420.18440000000004
+      ],
+      "candidate_range_ms": [
+        330.4226,
+        500.6378
+      ],
+      "candidate_faster_pairs": 1,
+      "median_change_percent": 8.821163045954394
+    }
+  },
+  "observer_work": {
+    "baseline": {
+      "paint_records": 198,
+      "observer_pixel_hash_iterations": 60825600,
+      "observer_total_ms": 163.5589
+    },
+    "candidate": {
+      "paint_records": 178,
+      "observer_pixel_hash_iterations": 54681600,
+      "observer_total_ms": 155.1247
+    }
+  },
+  "observer_cost_not_subtracted": true,
+  "rows": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 6524.961700000001,
+          "first": {
+            "paint_qpc": 8958024112402,
+            "hash_done_qpc": 8958024119455,
+            "prior_cost_ticks": 7960,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 284.7863,
+          "first": {
+            "paint_qpc": 8958126302682,
+            "hash_done_qpc": 8958126309080,
+            "prior_cost_ticks": 7190,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 332.4618,
+          "first": {
+            "paint_qpc": 8958158083192,
+            "hash_done_qpc": 8958158089374,
+            "prior_cost_ticks": 6730,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 331.96540000000005,
+          "first": {
+            "paint_qpc": 8958188877651,
+            "hash_done_qpc": 8958188883834,
+            "prior_cost_ticks": 7079,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 395.49879999999996,
+          "first": {
+            "paint_qpc": 8958220205652,
+            "hash_done_qpc": 8958220212424,
+            "prior_cost_ticks": 6871,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "pixel_hash_iterations": 12902400,
+      "complete": true,
+      "valid_paints": 42,
+      "observer_total_ms": 32.423500000000004,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-af4b408af1ac47b7a401f549c8abfcae"
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 14310.4676,
+          "first": {
+            "paint_qpc": 8958775350021,
+            "hash_done_qpc": 8958775356206,
+            "prior_cost_ticks": 8345,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 266.9641,
+          "first": {
+            "paint_qpc": 8958876518976,
+            "hash_done_qpc": 8958876526144,
+            "prior_cost_ticks": 8166,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 383.80199999999996,
+          "first": {
+            "paint_qpc": 8958909382289,
+            "hash_done_qpc": 8958909389234,
+            "prior_cost_ticks": 6541,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 282.0417,
+          "first": {
+            "paint_qpc": 8958939131078,
+            "hash_done_qpc": 8958939137999,
+            "prior_cost_ticks": 7540,
+            "frequency": 10000000,
+            "sequence_before": 25,
+            "sequence_after": 25,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 420.62739999999997,
+          "first": {
+            "paint_qpc": 8958971251305,
+            "hash_done_qpc": 8958971260028,
+            "prior_cost_ticks": 7330,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "pixel_hash_iterations": 10444800,
+      "complete": true,
+      "valid_paints": 34,
+      "observer_total_ms": 28.5658,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-f4b402887b764b4b8b9fb7bf1012d99e"
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 7567.3767,
+          "first": {
+            "paint_qpc": 8959441945667,
+            "hash_done_qpc": 8959441952754,
+            "prior_cost_ticks": 8055,
+            "frequency": 10000000,
+            "sequence_before": 13,
+            "sequence_after": 13,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 442.6829,
+          "first": {
+            "paint_qpc": 8959545866222,
+            "hash_done_qpc": 8959545874527,
+            "prior_cost_ticks": 7365,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 438.4193,
+          "first": {
+            "paint_qpc": 8959577125632,
+            "hash_done_qpc": 8959577131763,
+            "prior_cost_ticks": 6534,
+            "frequency": 10000000,
+            "sequence_before": 22,
+            "sequence_after": 22,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 225.8051,
+          "first": {
+            "paint_qpc": 8959605727867,
+            "hash_done_qpc": 8959605734794,
+            "prior_cost_ticks": 6756,
+            "frequency": 10000000,
+            "sequence_before": 25,
+            "sequence_after": 25,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 333.185,
+          "first": {
+            "paint_qpc": 8959637613074,
+            "hash_done_qpc": 8959637619212,
+            "prior_cost_ticks": 6796,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "pixel_hash_iterations": 11673600,
+      "complete": true,
+      "valid_paints": 38,
+      "observer_total_ms": 30.4582,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-7e23794fc1ee44ab8a4888ae957ea8e3"
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 7353.0186,
+          "first": {
+            "paint_qpc": 8960103319970,
+            "hash_done_qpc": 8960103326890,
+            "prior_cost_ticks": 8127,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 174.666,
+          "first": {
+            "paint_qpc": 8960204440192,
+            "hash_done_qpc": 8960204448052,
+            "prior_cost_ticks": 6493,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 224.3727,
+          "first": {
+            "paint_qpc": 8960236227577,
+            "hash_done_qpc": 8960236234498,
+            "prior_cost_ticks": 6526,
+            "frequency": 10000000,
+            "sequence_before": 22,
+            "sequence_after": 22,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 224.0859,
+          "first": {
+            "paint_qpc": 8960266999275,
+            "hash_done_qpc": 8960267006280,
+            "prior_cost_ticks": 6984,
+            "frequency": 10000000,
+            "sequence_before": 24,
+            "sequence_after": 24,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 386.296,
+          "first": {
+            "paint_qpc": 8960299442331,
+            "hash_done_qpc": 8960299449383,
+            "prior_cost_ticks": 6736,
+            "frequency": 10000000,
+            "sequence_before": 32,
+            "sequence_after": 32,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "pixel_hash_iterations": 11673600,
+      "complete": true,
+      "valid_paints": 38,
+      "observer_total_ms": 31.6885,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-7dfc292d4676489cae71ec4905612318"
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 7374.264700000001,
+          "first": {
+            "paint_qpc": 8960764751241,
+            "hash_done_qpc": 8960764757445,
+            "prior_cost_ticks": 7446,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 394.7521,
+          "first": {
+            "paint_qpc": 8960868015584,
+            "hash_done_qpc": 8960868021871,
+            "prior_cost_ticks": 6638,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 268.5068,
+          "first": {
+            "paint_qpc": 8960898735258,
+            "hash_done_qpc": 8960898741669,
+            "prior_cost_ticks": 7023,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 287.75849999999997,
+          "first": {
+            "paint_qpc": 8960929578900,
+            "hash_done_qpc": 8960929585079,
+            "prior_cost_ticks": 7468,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 270.12669999999997,
+          "first": {
+            "paint_qpc": 8960960288536,
+            "hash_done_qpc": 8960960295635,
+            "prior_cost_ticks": 7651,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "pixel_hash_iterations": 12595200,
+      "complete": true,
+      "valid_paints": 41,
+      "observer_total_ms": 31.6865,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-d17e8b4f00974fedbc42f45cf9268409"
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 13063.048999999999,
+          "first": {
+            "paint_qpc": 8961480759159,
+            "hash_done_qpc": 8961480765455,
+            "prior_cost_ticks": 9628,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 514.1031,
+          "first": {
+            "paint_qpc": 8961586437706,
+            "hash_done_qpc": 8961586445051,
+            "prior_cost_ticks": 6458,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 338.2386,
+          "first": {
+            "paint_qpc": 8961615890221,
+            "hash_done_qpc": 8961615899705,
+            "prior_cost_ticks": 6566,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 396.0995,
+          "first": {
+            "paint_qpc": 8961647204163,
+            "hash_done_qpc": 8961647211074,
+            "prior_cost_ticks": 7480,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 330.4226,
+          "first": {
+            "paint_qpc": 8961677439614,
+            "hash_done_qpc": 8961677445873,
+            "prior_cost_ticks": 8048,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "pixel_hash_iterations": 11059200,
+      "complete": true,
+      "valid_paints": 36,
+      "observer_total_ms": 38.662,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-974d59822b6c4ccdace66d1a1840f170"
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 7188.544,
+          "first": {
+            "paint_qpc": 8962142669709,
+            "hash_done_qpc": 8962142677159,
+            "prior_cost_ticks": 7938,
+            "frequency": 10000000,
+            "sequence_before": 11,
+            "sequence_after": 11,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 224.7391,
+          "first": {
+            "paint_qpc": 8962244293116,
+            "hash_done_qpc": 8962244300591,
+            "prior_cost_ticks": 13681,
+            "frequency": 10000000,
+            "sequence_before": 14,
+            "sequence_after": 14,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 287.1453,
+          "first": {
+            "paint_qpc": 8962276206132,
+            "hash_done_qpc": 8962276212323,
+            "prior_cost_ticks": 7419,
+            "frequency": 10000000,
+            "sequence_before": 21,
+            "sequence_after": 21,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 383.2752,
+          "first": {
+            "paint_qpc": 8962308012204,
+            "hash_done_qpc": 8962308019127,
+            "prior_cost_ticks": 7780,
+            "frequency": 10000000,
+            "sequence_before": 24,
+            "sequence_after": 24,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 500.6378,
+          "first": {
+            "paint_qpc": 8962339848503,
+            "hash_done_qpc": 8962339855565,
+            "prior_cost_ticks": 6756,
+            "frequency": 10000000,
+            "sequence_before": 31,
+            "sequence_after": 31,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "pixel_hash_iterations": 11366400,
+      "complete": true,
+      "valid_paints": 37,
+      "observer_total_ms": 30.3789,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-ba5b0dc5a3af4924a2d057f40982d7b9"
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 13127.267399999999,
+          "first": {
+            "paint_qpc": 8962864649436,
+            "hash_done_qpc": 8962864656315,
+            "prior_cost_ticks": 8018,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 512.6043999999999,
+          "first": {
+            "paint_qpc": 8962969640089,
+            "hash_done_qpc": 8962969660703,
+            "prior_cost_ticks": 7455,
+            "frequency": 10000000,
+            "sequence_before": 14,
+            "sequence_after": 14,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 221.9575,
+          "first": {
+            "paint_qpc": 8962998093261,
+            "hash_done_qpc": 8962998099567,
+            "prior_cost_ticks": 7312,
+            "frequency": 10000000,
+            "sequence_before": 22,
+            "sequence_after": 22,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 315.75399999999996,
+          "first": {
+            "paint_qpc": 8963029840774,
+            "hash_done_qpc": 8963029847864,
+            "prior_cost_ticks": 7390,
+            "frequency": 10000000,
+            "sequence_before": 25,
+            "sequence_after": 25,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 307.47790000000003,
+          "first": {
+            "paint_qpc": 8963060619292,
+            "hash_done_qpc": 8963060625464,
+            "prior_cost_ticks": 7495,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "pixel_hash_iterations": 11059200,
+      "complete": true,
+      "valid_paints": 36,
+      "observer_total_ms": 33.928,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-c8c3cf5bdc3843b98b2ef98898258226"
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 7393.808,
+          "first": {
+            "paint_qpc": 8963522225697,
+            "hash_done_qpc": 8963522231858,
+            "prior_cost_ticks": 8062,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 319.8508,
+          "first": {
+            "paint_qpc": 8963625382221,
+            "hash_done_qpc": 8963625389301,
+            "prior_cost_ticks": 7633,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 269.3062,
+          "first": {
+            "paint_qpc": 8963656221168,
+            "hash_done_qpc": 8963656227300,
+            "prior_cost_ticks": 7424,
+            "frequency": 10000000,
+            "sequence_before": 23,
+            "sequence_after": 23,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 282.86670000000004,
+          "first": {
+            "paint_qpc": 8963687022706,
+            "hash_done_qpc": 8963687029799,
+            "prior_cost_ticks": 7245,
+            "frequency": 10000000,
+            "sequence_before": 26,
+            "sequence_after": 26,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 420.18440000000004,
+          "first": {
+            "paint_qpc": 8963719126081,
+            "hash_done_qpc": 8963719133334,
+            "prior_cost_ticks": 7821,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "pixel_hash_iterations": 12595200,
+      "complete": true,
+      "valid_paints": 41,
+      "observer_total_ms": 33.8324,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-d29546f1cdd3486693bb4f207efddb91"
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 12891.7471,
+          "first": {
+            "paint_qpc": 8964244172763,
+            "hash_done_qpc": 8964244179710,
+            "prior_cost_ticks": 8766,
+            "frequency": 10000000,
+            "sequence_before": 12,
+            "sequence_after": 12,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 333.5322,
+          "first": {
+            "paint_qpc": 8964346864603,
+            "hash_done_qpc": 8964346871649,
+            "prior_cost_ticks": 7441,
+            "frequency": 10000000,
+            "sequence_before": 15,
+            "sequence_after": 15,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 11105299415616342924,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 272.6135,
+          "first": {
+            "paint_qpc": 8964378078352,
+            "hash_done_qpc": 8964378084521,
+            "prior_cost_ticks": 6583,
+            "frequency": 10000000,
+            "sequence_before": 21,
+            "sequence_after": 21,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13989809468796715395,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 384.5654,
+          "first": {
+            "paint_qpc": 8964410083950,
+            "hash_done_qpc": 8964410090193,
+            "prior_cost_ticks": 6521,
+            "frequency": 10000000,
+            "sequence_before": 24,
+            "sequence_after": 24,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13621844496375809034,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 420.3718,
+          "first": {
+            "paint_qpc": 8964441164746,
+            "hash_done_qpc": 8964441171732,
+            "prior_cost_ticks": 7634,
+            "frequency": 10000000,
+            "sequence_before": 32,
+            "sequence_after": 32,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 10904673201555045514,
+            "painted": 1
+          }
+        }
+      },
+      "pixel_hash_iterations": 10137600,
+      "complete": true,
+      "valid_paints": 33,
+      "observer_total_ms": 27.0598,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-d7bd10ad9f694be7b1452762d98cdfe5"
+    }
+  ],
+  "limitations": [
+    "Paint counts do not equal all decoded/committed frames; mailbox can supersede frames.",
+    "No dynamic EMS/event/query instrumentation in these samples.",
+    "Do not subtract independent medians to infer a stage time."
+  ],
+  "decision": "Complete content correctness passes10/10; performance acceptance does not pass. All five menu pairs slower; preserve regression and investigate actual pipeline before claiming end-to-end benefit.",
+  "production_local_work": "Existing decoder change removes306944 high-byte checks per640x480 decoded-and-committed frame; O(WH) time/space unchanged and no extra persistent bytes. Paint records are not decoder invocation counts; do not multiply them into a claimed dynamic production reduction.",
+  "old_uncontrolled_series": "Preserved separately: measurements-win31 stopped after8 samples, with fourth baseline unmatched; no replacement or pooling with this fixed-cursor series.",
+  "control": {
+    "scope": "Independent guest diagnostic only; old measurements retained separately.",
+    "calls_before_first_marker": {
+      "USER_SetCursorPos_ordinal70": 1,
+      "USER_GetCursorPos_ordinal17": 1
+    },
+    "coordinates": [
+      320,
+      240
+    ],
+    "diagnostic_bytes_added": 4,
+    "complexity": "O(1) input setup; no production/runtime adapter state added",
+    "files": {
+      "actions.inc": "207216db71a09b32975758555dadd7f0939331a8ae8b7a6a0f105a2c8ce282df",
+      "data.inc": "a0dbc8855db69339b0c6534aece1a6189c1cd2607d1af75a7df61945af4e3cfe",
+      "routines.inc": "90ef28f61496953aa6c1b5bfd9aa28fd7fc2192de21d6cc6d8f693f3e32b5cd0",
+      "watch.exe": "a509acb9c674b079a2ce6f89a18fb248b64ce907c3e818e69ff5d49b58d69ab6",
+      "surface.exe": "8a7beef2d26ec425c52927c69ef2428537f345df4588d67e8973f887840307e3",
+      "matrix.ps1": "456852edefda6f23b47f40b86d36a641a972a6774979ccebb570186737008b9e"
+    }
+  },
+  "cursor_difference": {
+    "changed_pixels": 211,
+    "groups": [
+      {
+        "pixels": 105,
+        "bbox": [
+          319,
+          199,
+          341,
+          218
+        ]
+      },
+      {
+        "pixels": 106,
+        "bbox": [
+          320,
+          240,
+          343,
+          259
+        ]
+      }
+    ],
+    "outside_two_cursor_regions": 0,
+    "normal_run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-94530bd0a08b4523b6f7a4155c5bd12c",
+    "recheck_run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-183be18fdfd042229ad233cbbe23c4f3",
+    "inference": "Visual review and pixel localization identify cursor-position variation; exact host source remains unproven. Probe currently does not set guest cursor coordinates."
+  },
+  "baseline_limit": "Frozen pre-S19 diagnostic packages; current harness uses rebased checkout. This is not new-base product acceptance. Both packages retain matched non-NTCON inputs per measurement-inputs.json.",
+  "startup_limit": "Startup interval has large variation in both variants; the candidate median increase is retained without assigning a cause.",
+  "next_action": "Use per-operation marker/paint sequence chronology to separate guest readiness from delivery wait; no automatic rollback or dismissal as noise based solely on this small instrumented series."
+}

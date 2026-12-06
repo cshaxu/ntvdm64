@@ -1,0 +1,818 @@
+{
+  "baseline": "current cumulative package; four mapping repairs retained",
+  "candidate": "same package with diagnostic empty-event read CPU object",
+  "summary": {
+    "visible_ms": {
+      "baseline": {
+        "median_ms": 137.4190000000017,
+        "min_ms": 127.23129999999946,
+        "max_ms": 173.22439999999915
+      },
+      "candidate": {
+        "median_ms": 128.7540999999983,
+        "min_ms": 121.24580000000424,
+        "max_ms": 134.25709999999526
+      },
+      "paired_delta_percent": [
+        -14.915357140143259,
+        -30.006511784711144,
+        -4.464884768482779,
+        1.1968752971940333,
+        -1.2674343096579443
+      ]
+    },
+    "client_paint_ms": {
+      "baseline": {
+        "median_ms": 138.80019999999786,
+        "min_ms": 128.76640000000043,
+        "max_ms": 174.61809999999969
+      },
+      "candidate": {
+        "median_ms": 130.18299999999726,
+        "min_ms": 122.6255999999994,
+        "max_ms": 135.22959999999875
+      },
+      "paired_delta_percent": [
+        -16.95513119691269,
+        -29.77497750805923,
+        -4.300714264101824,
+        1.1001317113756626,
+        -1.416016411970944
+      ]
+    },
+    "close_ms": {
+      "baseline": {
+        "median_ms": 101.03280000000086,
+        "min_ms": 94.51049999999668,
+        "max_ms": 115.86420000000362
+      },
+      "candidate": {
+        "median_ms": 93.27019999999902,
+        "min_ms": 82.72479999999632,
+        "max_ms": 119.05889999999636
+      },
+      "paired_delta_percent": [
+        -19.43137747599254,
+        2.7572796428859236,
+        -1.3123409568224775,
+        -6.054568417381079,
+        -8.331276670476296
+      ]
+    }
+  },
+  "inputs": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "normalized": {
+        "SYSTEM.INI": "61701e478e52e3908223a11bd86f3b9f60c1a9b2520b0b2a875615727703dbb4",
+        "pif-profile.txt": "1d0b8060bb0a9a7c78cf2933815f1ffa77479a469423db253c1324baec4247dd",
+        "perf.exe": "ebf6dae379ec1c323617bcd337baa9c729c283147799738dd79f0240124f148f"
+      },
+      "guest_files_equal": 216
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "normalized": {
+        "SYSTEM.INI": "61701e478e52e3908223a11bd86f3b9f60c1a9b2520b0b2a875615727703dbb4",
+        "pif-profile.txt": "1d0b8060bb0a9a7c78cf2933815f1ffa77479a469423db253c1324baec4247dd",
+        "perf.exe": "ebf6dae379ec1c323617bcd337baa9c729c283147799738dd79f0240124f148f"
+      },
+      "guest_files_equal": 216
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "normalized": {
+        "SYSTEM.INI": "61701e478e52e3908223a11bd86f3b9f60c1a9b2520b0b2a875615727703dbb4",
+        "pif-profile.txt": "1d0b8060bb0a9a7c78cf2933815f1ffa77479a469423db253c1324baec4247dd",
+        "perf.exe": "ebf6dae379ec1c323617bcd337baa9c729c283147799738dd79f0240124f148f"
+      },
+      "guest_files_equal": 216
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "normalized": {
+        "SYSTEM.INI": "61701e478e52e3908223a11bd86f3b9f60c1a9b2520b0b2a875615727703dbb4",
+        "pif-profile.txt": "1d0b8060bb0a9a7c78cf2933815f1ffa77479a469423db253c1324baec4247dd",
+        "perf.exe": "ebf6dae379ec1c323617bcd337baa9c729c283147799738dd79f0240124f148f"
+      },
+      "guest_files_equal": 216
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "normalized": {
+        "SYSTEM.INI": "61701e478e52e3908223a11bd86f3b9f60c1a9b2520b0b2a875615727703dbb4",
+        "pif-profile.txt": "1d0b8060bb0a9a7c78cf2933815f1ffa77479a469423db253c1324baec4247dd",
+        "perf.exe": "ebf6dae379ec1c323617bcd337baa9c729c283147799738dd79f0240124f148f"
+      },
+      "guest_files_equal": 216
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "normalized": {
+        "SYSTEM.INI": "61701e478e52e3908223a11bd86f3b9f60c1a9b2520b0b2a875615727703dbb4",
+        "pif-profile.txt": "1d0b8060bb0a9a7c78cf2933815f1ffa77479a469423db253c1324baec4247dd",
+        "perf.exe": "ebf6dae379ec1c323617bcd337baa9c729c283147799738dd79f0240124f148f"
+      },
+      "guest_files_equal": 216
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "normalized": {
+        "SYSTEM.INI": "61701e478e52e3908223a11bd86f3b9f60c1a9b2520b0b2a875615727703dbb4",
+        "pif-profile.txt": "1d0b8060bb0a9a7c78cf2933815f1ffa77479a469423db253c1324baec4247dd",
+        "perf.exe": "ebf6dae379ec1c323617bcd337baa9c729c283147799738dd79f0240124f148f"
+      },
+      "guest_files_equal": 216
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "normalized": {
+        "SYSTEM.INI": "61701e478e52e3908223a11bd86f3b9f60c1a9b2520b0b2a875615727703dbb4",
+        "pif-profile.txt": "1d0b8060bb0a9a7c78cf2933815f1ffa77479a469423db253c1324baec4247dd",
+        "perf.exe": "ebf6dae379ec1c323617bcd337baa9c729c283147799738dd79f0240124f148f"
+      },
+      "guest_files_equal": 216
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "normalized": {
+        "SYSTEM.INI": "61701e478e52e3908223a11bd86f3b9f60c1a9b2520b0b2a875615727703dbb4",
+        "pif-profile.txt": "1d0b8060bb0a9a7c78cf2933815f1ffa77479a469423db253c1324baec4247dd",
+        "perf.exe": "ebf6dae379ec1c323617bcd337baa9c729c283147799738dd79f0240124f148f"
+      },
+      "guest_files_equal": 216
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "normalized": {
+        "SYSTEM.INI": "61701e478e52e3908223a11bd86f3b9f60c1a9b2520b0b2a875615727703dbb4",
+        "pif-profile.txt": "1d0b8060bb0a9a7c78cf2933815f1ffa77479a469423db253c1324baec4247dd",
+        "perf.exe": "ebf6dae379ec1c323617bcd337baa9c729c283147799738dd79f0240124f148f"
+      },
+      "guest_files_equal": 216
+    }
+  ],
+  "runs": [
+    {
+      "pair": 1,
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-65c31b2fc983475a89022e14d2cba8da",
+      "visible_ms": 157.79239999999845,
+      "client_paint_ms": 162.83920000000217,
+      "close_ms": 102.6762000000017,
+      "coalesced": false,
+      "phases": [
+        {
+          "phase": 0,
+          "ms": 38480.5663,
+          "windows": 0,
+          "wakes": 20,
+          "checks": 20
+        },
+        {
+          "phase": 1,
+          "ms": 38638.3587,
+          "windows": 0,
+          "wakes": 22,
+          "checks": 23
+        },
+        {
+          "phase": 2,
+          "ms": 38643.4055,
+          "windows": 2,
+          "wakes": 24,
+          "checks": 26
+        },
+        {
+          "phase": 3,
+          "ms": 38644.5442,
+          "windows": 2,
+          "wakes": 24,
+          "checks": 27
+        },
+        {
+          "phase": 4,
+          "ms": 38747.2204,
+          "windows": 2,
+          "wakes": 28,
+          "checks": 32
+        }
+      ],
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-65c31b2fc983475a89022e14d2cba8da\\matrix\\386-dosonly0.observer.txt"
+      }
+    },
+    {
+      "pair": 1,
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-479b45a20a5b493eb48dc3e80b3d4370",
+      "visible_ms": 134.25709999999526,
+      "client_paint_ms": 135.22959999999875,
+      "close_ms": 82.72479999999632,
+      "coalesced": true,
+      "phases": [
+        {
+          "phase": 0,
+          "ms": 37917.0581,
+          "windows": 0,
+          "wakes": 20,
+          "checks": 20
+        },
+        {
+          "phase": 1,
+          "ms": 38051.3152,
+          "windows": 0,
+          "wakes": 22,
+          "checks": 23
+        },
+        {
+          "phase": 2,
+          "ms": 38052.2877,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 24
+        },
+        {
+          "phase": 3,
+          "ms": 38053.1258,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 25
+        },
+        {
+          "phase": 4,
+          "ms": 38135.8506,
+          "windows": 2,
+          "wakes": 26,
+          "checks": 30
+        }
+      ],
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-479b45a20a5b493eb48dc3e80b3d4370\\matrix\\386-dosonly0.observer.txt"
+      }
+    },
+    {
+      "pair": 2,
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-87f00fa6412a4c6c993cf3e7364d11dd",
+      "visible_ms": 121.24580000000424,
+      "client_paint_ms": 122.6255999999994,
+      "close_ms": 119.05889999999636,
+      "coalesced": true,
+      "phases": [
+        {
+          "phase": 0,
+          "ms": 38813.5729,
+          "windows": 0,
+          "wakes": 20,
+          "checks": 20
+        },
+        {
+          "phase": 1,
+          "ms": 38934.8187,
+          "windows": 0,
+          "wakes": 22,
+          "checks": 23
+        },
+        {
+          "phase": 2,
+          "ms": 38936.1985,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 24
+        },
+        {
+          "phase": 3,
+          "ms": 38937.5016,
+          "windows": 2,
+          "wakes": 24,
+          "checks": 27
+        },
+        {
+          "phase": 4,
+          "ms": 39056.5605,
+          "windows": 2,
+          "wakes": 28,
+          "checks": 32
+        }
+      ],
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-87f00fa6412a4c6c993cf3e7364d11dd\\matrix\\386-dosonly0.observer.txt"
+      }
+    },
+    {
+      "pair": 2,
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-ec236b956b9b41df97c23d846c57791d",
+      "visible_ms": 173.22439999999915,
+      "client_paint_ms": 174.61809999999969,
+      "close_ms": 115.86420000000362,
+      "coalesced": false,
+      "phases": [
+        {
+          "phase": 0,
+          "ms": 40618.6854,
+          "windows": 0,
+          "wakes": 20,
+          "checks": 20
+        },
+        {
+          "phase": 1,
+          "ms": 40791.9098,
+          "windows": 0,
+          "wakes": 22,
+          "checks": 23
+        },
+        {
+          "phase": 2,
+          "ms": 40793.3035,
+          "windows": 2,
+          "wakes": 24,
+          "checks": 26
+        },
+        {
+          "phase": 3,
+          "ms": 40795.7193,
+          "windows": 2,
+          "wakes": 26,
+          "checks": 29
+        },
+        {
+          "phase": 4,
+          "ms": 40911.5835,
+          "windows": 2,
+          "wakes": 28,
+          "checks": 32
+        }
+      ],
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-ec236b956b9b41df97c23d846c57791d\\matrix\\386-dosonly0.observer.txt"
+      }
+    },
+    {
+      "pair": 3,
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-5944ed4de9544404954343e83363a644",
+      "visible_ms": 137.4190000000017,
+      "client_paint_ms": 138.80019999999786,
+      "close_ms": 94.51049999999668,
+      "coalesced": true,
+      "phases": [
+        {
+          "phase": 0,
+          "ms": 39285.0567,
+          "windows": 0,
+          "wakes": 20,
+          "checks": 20
+        },
+        {
+          "phase": 1,
+          "ms": 39422.4757,
+          "windows": 0,
+          "wakes": 22,
+          "checks": 23
+        },
+        {
+          "phase": 2,
+          "ms": 39423.8569,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 24
+        },
+        {
+          "phase": 3,
+          "ms": 39425.9849,
+          "windows": 2,
+          "wakes": 25,
+          "checks": 28
+        },
+        {
+          "phase": 4,
+          "ms": 39520.4954,
+          "windows": 2,
+          "wakes": 27,
+          "checks": 31
+        }
+      ],
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-5944ed4de9544404954343e83363a644\\matrix\\386-dosonly0.observer.txt"
+      }
+    },
+    {
+      "pair": 3,
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-2f57a92ef8304f3db838d2d64a558902",
+      "visible_ms": 131.28340000000026,
+      "client_paint_ms": 132.8307999999961,
+      "close_ms": 93.27019999999902,
+      "coalesced": true,
+      "phases": [
+        {
+          "phase": 0,
+          "ms": 34909.1016,
+          "windows": 0,
+          "wakes": 20,
+          "checks": 20
+        },
+        {
+          "phase": 1,
+          "ms": 35040.385,
+          "windows": 0,
+          "wakes": 22,
+          "checks": 23
+        },
+        {
+          "phase": 2,
+          "ms": 35041.9324,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 24
+        },
+        {
+          "phase": 3,
+          "ms": 35042.7221,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 25
+        },
+        {
+          "phase": 4,
+          "ms": 35135.9923,
+          "windows": 2,
+          "wakes": 26,
+          "checks": 30
+        }
+      ],
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-2f57a92ef8304f3db838d2d64a558902\\matrix\\386-dosonly0.observer.txt"
+      }
+    },
+    {
+      "pair": 4,
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-14a2c6e7965040c68313427ddd8a7f3d",
+      "visible_ms": 128.7540999999983,
+      "client_paint_ms": 130.18299999999726,
+      "close_ms": 94.91570000000502,
+      "coalesced": true,
+      "phases": [
+        {
+          "phase": 0,
+          "ms": 36392.2696,
+          "windows": 0,
+          "wakes": 20,
+          "checks": 20
+        },
+        {
+          "phase": 1,
+          "ms": 36521.0237,
+          "windows": 0,
+          "wakes": 22,
+          "checks": 23
+        },
+        {
+          "phase": 2,
+          "ms": 36522.4526,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 24
+        },
+        {
+          "phase": 3,
+          "ms": 36523.2256,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 25
+        },
+        {
+          "phase": 4,
+          "ms": 36618.1413,
+          "windows": 2,
+          "wakes": 26,
+          "checks": 30
+        }
+      ],
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-14a2c6e7965040c68313427ddd8a7f3d\\matrix\\386-dosonly0.observer.txt"
+      }
+    },
+    {
+      "pair": 4,
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-7a36f65da6294c59997ee751fe5cf1cc",
+      "visible_ms": 127.23129999999946,
+      "client_paint_ms": 128.76640000000043,
+      "close_ms": 101.03280000000086,
+      "coalesced": true,
+      "phases": [
+        {
+          "phase": 0,
+          "ms": 38800.261,
+          "windows": 0,
+          "wakes": 20,
+          "checks": 20
+        },
+        {
+          "phase": 1,
+          "ms": 38927.4923,
+          "windows": 0,
+          "wakes": 22,
+          "checks": 23
+        },
+        {
+          "phase": 2,
+          "ms": 38929.0274,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 24
+        },
+        {
+          "phase": 3,
+          "ms": 38929.8425,
+          "windows": 2,
+          "wakes": 23,
+          "checks": 26
+        },
+        {
+          "phase": 4,
+          "ms": 39030.8753,
+          "windows": 2,
+          "wakes": 27,
+          "checks": 31
+        }
+      ],
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-7a36f65da6294c59997ee751fe5cf1cc\\matrix\\386-dosonly0.observer.txt"
+      }
+    },
+    {
+      "pair": 5,
+      "variant": "baseline",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-c299d423c66845a989de399557a869fd",
+      "visible_ms": 128.74039999999513,
+      "client_paint_ms": 130.29509999999573,
+      "close_ms": 97.65009999999893,
+      "coalesced": true,
+      "phases": [
+        {
+          "phase": 0,
+          "ms": 37611.3493,
+          "windows": 0,
+          "wakes": 20,
+          "checks": 20
+        },
+        {
+          "phase": 1,
+          "ms": 37740.0897,
+          "windows": 0,
+          "wakes": 22,
+          "checks": 23
+        },
+        {
+          "phase": 2,
+          "ms": 37741.6444,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 24
+        },
+        {
+          "phase": 3,
+          "ms": 37744.0483,
+          "windows": 2,
+          "wakes": 26,
+          "checks": 29
+        },
+        {
+          "phase": 4,
+          "ms": 37841.6984,
+          "windows": 2,
+          "wakes": 28,
+          "checks": 32
+        }
+      ],
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-c299d423c66845a989de399557a869fd\\matrix\\386-dosonly0.observer.txt"
+      }
+    },
+    {
+      "pair": 5,
+      "variant": "candidate",
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-bd3dd25da54148e793b3fda299c42b8a",
+      "visible_ms": 127.10870000000432,
+      "client_paint_ms": 128.45010000000184,
+      "close_ms": 89.51460000000225,
+      "coalesced": true,
+      "phases": [
+        {
+          "phase": 0,
+          "ms": 37466.6761,
+          "windows": 0,
+          "wakes": 20,
+          "checks": 20
+        },
+        {
+          "phase": 1,
+          "ms": 37593.7848,
+          "windows": 0,
+          "wakes": 22,
+          "checks": 23
+        },
+        {
+          "phase": 2,
+          "ms": 37595.1262,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 24
+        },
+        {
+          "phase": 3,
+          "ms": 37596.202,
+          "windows": 2,
+          "wakes": 22,
+          "checks": 25
+        },
+        {
+          "phase": 4,
+          "ms": 37685.7166,
+          "windows": 2,
+          "wakes": 26,
+          "checks": 30
+        }
+      ],
+      "matrix": {
+        "case": "386-dosonly0",
+        "dosonly": false,
+        "enhanced": true,
+        "probeStarted": true,
+        "progmanAndMode": true,
+        "flags": 2085,
+        "hwnd": 4456,
+        "observedDosOnly": 0,
+        "normalExit": true,
+        "serviceLoss": false,
+        "workerClose": false,
+        "consoleClose": false,
+        "exitAccepted": true,
+        "knownExitOne": false,
+        "passed": true,
+        "error": null,
+        "observer": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win31-bd3dd25da54148e793b3fda299c42b8a\\matrix\\386-dosonly0.observer.txt"
+      }
+    }
+  ],
+  "coalesced_visible_paint": 8
+}

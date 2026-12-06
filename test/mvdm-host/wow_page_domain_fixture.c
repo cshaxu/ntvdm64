@@ -5962,7 +5962,6 @@ static int run_fixture(void)
     static BYTE thread_storage;
     int sas_started = 0;
     int guest_memory_started = 0;
-    int physical_mapping_started = 0;
     int passed = 0;
     char const *stage = "initial";
 #ifdef WOW_WINDOW_BORROW_FIXTURE
@@ -6001,14 +6000,7 @@ static int run_fixture(void)
     if (!mvdm_softpc_guest_memory_begin(&owner)) goto done;
     guest_memory_started = 1;
     mvdm_cvidc_bind_vectors();
-    /* This narrow fixture does not run the original nt_mem bootstrap. Reset
-     * any inherited fixture binding, then establish the same source-shaped
-     * physical record that nt_mem owns in the product before VdmAdd is used. */
-    mvdm_softpc_physical_mapping_release();
-    stage = "physical-mapping";
-    if (!mvdm_softpc_physical_mapping_initialize(c_GetPhyAdd(0u),
-            c_sas_memory_size())) goto done;
-    physical_mapping_started = 1;
+    /* sas_init owns the native arena; sas_term retires it once. */
     stage = "real-mode-rejection";
     if (mvdm_softpc_wow_page_domain_enter() ||
         mvdm_softpc_wow_page_domain_active()) goto done;
@@ -7068,6 +7060,8 @@ done:
     if (geometry_window) DestroyWindow(geometry_window);
     mvdm_softpc_wow_page_domain_leave_protected();
     if (original_gdt != 0u) c_setGDT_BASE_LIMIT(original_gdt, original_gdt_limit);
+    if (dosx_gdt != 0u && VdmFreeVirtualMemory(dosx_gdt) < 0) passed = 0;
+    if (client_view != 0u && VdmFreeVirtualMemory(client_view) < 0) passed = 0;
     if (guest_memory_started) mvdm_softpc_guest_memory_end(&owner);
     if (session_thread_current() == &owner) (void)session_thread_unbind(&owner);
     if (session_valid(&owner) && !session_dispose(&owner)) passed = 0;
@@ -7084,9 +7078,6 @@ done:
         mvdm_softpc_wow_page_domain_guest_shared_info() != 0u ||
         mvdm_softpc_wow_page_domain_clear_client_desktop() ||
         mvdm_softpc_wow_page_domain_guest_csr_flag() != 0u) passed = 0;
-    if (dosx_gdt != 0u && VdmFreeVirtualMemory(dosx_gdt) < 0) passed = 0;
-    if (client_view != 0u && VdmFreeVirtualMemory(client_view) < 0) passed = 0;
-    if (physical_mapping_started) mvdm_softpc_physical_mapping_release();
     if (sas_started) sas_term();
     if (!passed) {
         fprintf(stderr, "WOW_PAGE_DOMAIN_LIFECYCLE_FAILED stage=%s\n", stage);

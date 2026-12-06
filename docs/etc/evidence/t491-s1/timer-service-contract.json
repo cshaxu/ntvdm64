@@ -1,0 +1,31 @@
+{
+  "scope": "selected original service function with recording consumers, not device runtime",
+  "exit": 0,
+  "output": [
+    "wow=0 focus=1 calls=10 trace=GSIQCLFDTP priority=999",
+    "wow=0 focus=1 calls=11 trace=GSIWQCLFDTP priority=25",
+    "wow=0 focus=0 calls=11 trace=GSIWQCLFDTP priority=40",
+    "wow=0 focus=0 calls=10 trace=GSIQCLFDTP priority=999",
+    "wow=1 focus=1 calls=7 trace=QCLFDTP priority=999",
+    "wow=1 focus=0 calls=7 trace=QCLFDTP priority=999",
+    "TIMER_SERVICE_ORDER cases=6 original_body=1 same_thread=1"
+  ],
+  "wall_ms": 296.0287,
+  "sources": {
+    "src/mvdm-host/softpc.new/host/src/nt_timer.c": "6f36507f85ee462fd940bd3e735c32e4d4d4323dacb707c4f2730ea41887a23c",
+    "src/mvdm-host/softpc.new/base/ccpu386/c_main.c": "97df65027ecf66ffc4a286244e8ddbb7fb82df7e4cad96a284b78428fae815c0",
+    "src/mvdm-host/softpc.new/host/src/nt_com.c": "a750937cbe533fa2d54c87f49b960cb0b1d2ba7703ef4e5449bdab79894c1241",
+    "src/mvdm-host/softpc.new/host/src/nt_lpt.c": "f3babfad7e3883c8e4ceb75dccc5b1ede1f820a6b4657dc23980e412f21b8569",
+    "src/mvdm-host/softpc.new/host/src/nt_rflop.c": "62a3c5e573052efb0fe380fec8f86d7eb9d05fc1aacbc44a56bf393100c34e5d",
+    "src/mvdm-host/dos/dem/demsrch.c": "cabaa09ea09a57ab2960ce7800262c192e16d0b59656fad6cd57e52fb7c71a40",
+    "src/mvdm-host/softpc.new/base/system/timestrb.c": "2ada8b999af755b9dde4f2c722c26681d5e921a3322c468b9287d6cc5f5ebfa8",
+    "src/mvdm-host/softpc.new/host/src/nt_sound.c": "595f5ee3bbc1863adcd18fb5bf5e4c460f97035c0978bbdedeb0977e7a537f13"
+  },
+  "build": {
+    "exit": 0,
+    "log_sha256": "fef0617130d2a46b05c7a44a493eb1708619ede247f914389a83ae5a94f95209",
+    "command": "tools/build.cmd",
+    "production_commit": "9c82862ab",
+    "ntvdm_sha256": "372a3287d5c82b4f6e57690e851406511cb3a6d3b319acbe73dcf0e3c5400af8"
+  }
+}

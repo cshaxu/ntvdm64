@@ -1,0 +1,201 @@
+{
+  "scope": "One independently instrumented Win31 guest, exact content checks pass; attribution not performance comparison",
+  "all_content_endpoints": true,
+  "menu_events": [
+    {
+      "qpc": 8971540248363,
+      "ms": 18.7682,
+      "event": "data_before_lock",
+      "video": "000001CF9E35E4A0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 67
+    },
+    {
+      "qpc": 8971540248720,
+      "ms": 18.8039,
+      "event": "data_locked",
+      "video": "000001CF9E35E4A0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 351
+    },
+    {
+      "qpc": 8971540248960,
+      "ms": 18.8279,
+      "event": "publish_enter",
+      "video": "000001CF9E35E4A0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 62
+    },
+    {
+      "qpc": 8971540249088,
+      "ms": 18.8407,
+      "event": "publish_locked",
+      "video": "000001CF9E35E4A0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 124
+    },
+    {
+      "qpc": 8971540249263,
+      "ms": 18.8582,
+      "event": "pending_complete",
+      "video": "000001CF9E35E4A0",
+      "serial": 20,
+      "error": 0,
+      "prior_trace_cost_ticks": 55
+    },
+    {
+      "qpc": 8971540249351,
+      "ms": 18.867,
+      "event": "receiver_committed",
+      "video": "000001CF9E35E4A0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 56
+    },
+    {
+      "qpc": 8971540249414,
+      "ms": 18.8733,
+      "event": "data_dispatched",
+      "video": "000001CF9E35E4A0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 75
+    },
+    {
+      "qpc": 8971540251408,
+      "ms": 19.0727,
+      "event": "decode_begin",
+      "video": "000001CF9E35E4A0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 100
+    },
+    {
+      "qpc": 8971540255474,
+      "ms": 19.4793,
+      "event": "decode_end",
+      "video": "000001CF9E35E4A0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 481
+    },
+    {
+      "qpc": 8971540260525,
+      "ms": 19.9844,
+      "event": "present_done",
+      "video": "000001CF9E35E4A0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 102
+    },
+    {
+      "qpc": 8971544003954,
+      "ms": 394.3273,
+      "event": "data_before_lock",
+      "video": "000001CF9E35E4A0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 58
+    },
+    {
+      "qpc": 8971544004346,
+      "ms": 394.3665,
+      "event": "data_locked",
+      "video": "000001CF9E35E4A0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 386
+    },
+    {
+      "qpc": 8971544004635,
+      "ms": 394.3954,
+      "event": "publish_enter",
+      "video": "000001CF9E35E4A0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 56
+    },
+    {
+      "qpc": 8971544004778,
+      "ms": 394.4097,
+      "event": "publish_locked",
+      "video": "000001CF9E35E4A0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 139
+    },
+    {
+      "qpc": 8971544004936,
+      "ms": 394.4255,
+      "event": "pending_complete",
+      "video": "000001CF9E35E4A0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 56
+    },
+    {
+      "qpc": 8971544005030,
+      "ms": 394.4349,
+      "event": "receiver_committed",
+      "video": "000001CF9E35E4A0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 55
+    },
+    {
+      "qpc": 8971544005091,
+      "ms": 394.441,
+      "event": "data_dispatched",
+      "video": "000001CF9E35E4A0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 73
+    },
+    {
+      "qpc": 8971544006797,
+      "ms": 394.6116,
+      "event": "decode_begin",
+      "video": "000001CF9E35E4A0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 280
+    },
+    {
+      "qpc": 8971544013235,
+      "ms": 395.2554,
+      "event": "decode_end",
+      "video": "000001CF9E35E4A0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 121
+    }
+  ],
+  "menu_total_ms": 397.0669,
+  "final_frame_stage_ms": {
+    "outer_lock_including_trace": 0.0392,
+    "publish_recursive_lock_including_trace": 0.0143,
+    "before_outer_lock_to_logical_commit": 0.1076,
+    "decode": 0.6438,
+    "logical_commit_to_EndPaint": 2.632
+  },
+  "interpretation": "This sample has final VIDEO_DATA dispatch reaching the pre-lock point at394.3273ms. The measured outer critical-section acquisition interval is0.0392ms including trace overhead. Frontend lock waiting does not explain the397.0669ms complete menu latency in this run.",
+  "remaining_boundary": "Pre-lock hook follows request receipt and small local validation. It does not separate worker guest rendering, source capture/rate scheduling, pipe transmission or earlier channel scheduling.",
+  "next": "Instrument source invalidation/capture and send begin/end using independent worker/adapter copies. Correlate payload/serial identity without adding production queue/state.",
+  "limitations": [
+    "One run does not attribute the earlier five-pair regression to a particular production change.",
+    "Trace writes alter timing; prior-call cost tracked, last per-thread call cost omitted.",
+    "Present may complete asynchronously; absence of present_done before EndPaint must not be treated as failed frame.",
+    "Historical frozen package components with current diagnostic source are not latest-base cumulative acceptance."
+  ],
+  "work": {
+    "production_delta": 0,
+    "mirror_delta": 0,
+    "extra_trace_records_per_DIB_final_chunk": 5,
+    "time_complexity": "O(1) stage metadata per frame, no extra full-pixel validation added by these stage hooks",
+    "persistent_production_bytes": 0
+  }
+}

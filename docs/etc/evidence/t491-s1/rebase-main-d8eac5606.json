@@ -1,0 +1,14 @@
+{
+  "old_head": "a6dfe3d67ff28870deb8893b76916d1cbd798a1c",
+  "rebased_head": "a6a5d3e3dd9908d504ef9d2d9dee5b8b4e2f875f",
+  "base": "d8eac5606cba7df1b93c8aea029134060452b046",
+  "replayed_commits": 110,
+  "preserved_t491_files": 297,
+  "preserved_source_test_tool_files": 35,
+  "conflicts": [
+    "docs/states/CURRENT.md",
+    "docs/etc/README.md"
+  ],
+  "conflict_resolution": "Retain T491 active packet and both evidence indices; retain upstream S19 governance facts.",
+  "verification": "Blob equality for every T491 changed file except the two merged state/index documents. Existing runtime receipts remain historical; no new-base runtime acceptance claimed."
+}

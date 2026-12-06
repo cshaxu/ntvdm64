@@ -1,0 +1,186 @@
+{
+  "design": {
+    "head": "aa5e8c1016accbb12cf3288eb8f6af55a45a0fcb",
+    "diagnostic_only": true,
+    "hypothesis": "All current production external registrations originate in nt_mem Add/Remove; initial low1MiB is reserved, original free/reallocate reject it, EMS windows are native views. Low accesses need no external resolver. Keep public B mapping contract unchanged.",
+    "prior_budget": {
+      "low_per_N": {
+        "owner_queries_before": "N",
+        "owner_queries_after": 0,
+        "page_reads_with_remap_before": "N",
+        "page_reads_after": 0,
+        "new_integer_comparisons": "N"
+      },
+      "high_per_N": {
+        "query_change": 0,
+        "new_integer_comparisons": "N"
+      },
+      "persistent_bytes_delta": 0,
+      "time_complexity": "O(1) per pointer, unchanged",
+      "space_complexity": "O(1) per pointer, unchanged"
+    },
+    "limits": [
+      "No whole-guest gain promised; original allocator invariant must remain true.",
+      "Benchmark covers low/high ordinary and high external with/without remap.",
+      "Does not change scalar loops or backing layout.",
+      "Production mirror change pending review; one existing line replacement +1/-1."
+    ],
+    "source_sha256": "44b885df2d20d958ab53e0213dd0e39e5b921f6e09e7e12226037cabeaad1794"
+  },
+  "results": [
+    {
+      "remap": 0,
+      "kind": "native_low",
+      "baseline_ms": 55.0691,
+      "candidate_ms": 12.0968,
+      "change_percent": -78.03341619892099,
+      "candidate_faster_pairs": 5,
+      "samples": {
+        "baseline": [
+          55.0691,
+          51.3345,
+          51.3111,
+          70.3553,
+          58.915
+        ],
+        "candidate": [
+          11.9482,
+          12.3304,
+          12.8895,
+          10.6755,
+          12.0968
+        ]
+      }
+    },
+    {
+      "remap": 0,
+      "kind": "ordinary_high",
+      "baseline_ms": 53.5867,
+      "candidate_ms": 53.3504,
+      "change_percent": -0.4409676281614705,
+      "candidate_faster_pairs": 3,
+      "samples": {
+        "baseline": [
+          53.5867,
+          51.7563,
+          51.3264,
+          55.4587,
+          55.3496
+        ],
+        "candidate": [
+          52.2322,
+          59.8353,
+          51.6855,
+          55.092,
+          53.3504
+        ]
+      }
+    },
+    {
+      "remap": 0,
+      "kind": "external_range",
+      "baseline_ms": 51.8879,
+      "candidate_ms": 53.0295,
+      "change_percent": 2.200127582731226,
+      "candidate_faster_pairs": 1,
+      "samples": {
+        "baseline": [
+          51.6471,
+          51.8879,
+          54.7763,
+          55.92,
+          51.77
+        ],
+        "candidate": [
+          53.0295,
+          69.1909,
+          51.5782,
+          57.0897,
+          52.3094
+        ]
+      }
+    },
+    {
+      "remap": 1,
+      "kind": "native_low",
+      "baseline_ms": 60.232,
+      "candidate_ms": 10.2425,
+      "change_percent": -82.99491964404304,
+      "candidate_faster_pairs": 5,
+      "samples": {
+        "baseline": [
+          60.6037,
+          58.6129,
+          60.232,
+          67.0764,
+          53.3289
+        ],
+        "candidate": [
+          10.2425,
+          10.0389,
+          11.1977,
+          13.9303,
+          10.2343
+        ]
+      }
+    },
+    {
+      "remap": 1,
+      "kind": "ordinary_high",
+      "baseline_ms": 55.5699,
+      "candidate_ms": 57.7598,
+      "change_percent": 3.9408024847984224,
+      "candidate_faster_pairs": 2,
+      "samples": {
+        "baseline": [
+          62.2768,
+          60.1828,
+          55.5699,
+          55.3257,
+          53.3918
+        ],
+        "candidate": [
+          57.7598,
+          62.6931,
+          53.0444,
+          62.8034,
+          55.223
+        ]
+      }
+    },
+    {
+      "remap": 1,
+      "kind": "external_range",
+      "baseline_ms": 56.5904,
+      "candidate_ms": 56.1268,
+      "change_percent": -0.8192202210975719,
+      "candidate_faster_pairs": 2,
+      "samples": {
+        "baseline": [
+          69.123,
+          60.6104,
+          56.5904,
+          54.318,
+          55.3383
+        ],
+        "candidate": [
+          53.2302,
+          68.8591,
+          53.7898,
+          68.9332,
+          56.1268
+        ]
+      }
+    }
+  ],
+  "checks": "10 runs exit0; 60 mode checksums equal independent arithmetic oracle; boundary pointers checked each run",
+  "scope": "Isolated c_GetPhyAdd pointer resolution only, not scalar loads or whole guest. Optimizer may exploit the pure native branch; this is part of the local result, not a guest prediction.",
+  "production_applied": false,
+  "integration_pending": [
+    "Actual CCPU build with candidate",
+    "Original allocator low-reservation negative contracts",
+    "Real guest low/high access distribution and endpoint acceptance",
+    "Mirror census/review of exact existing-point single-line substitution"
+  ],
+  "archive_sha256": "1490ac65e15ac3a4d18cea40fcf56e5e8ac7a8df7927c31388f9a9e1f5212aa6"
+}

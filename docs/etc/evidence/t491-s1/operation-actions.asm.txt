@@ -1,0 +1,61 @@
+push ds
+push word perf_class-data
+push word 0
+push word 0
+api 2,50
+test ax,ax
+jnz fatal
+xor ax,ax
+call perf_mark
+push ds
+push word perf_app-data
+push word 1
+api 1,166
+cmp ax,32
+jb fatal
+perf_wait_visible:
+api 1,29
+push ds
+push word perf_class-data
+push word 0
+push word 0
+api 2,50
+test ax,ax
+jz perf_wait_visible
+mov [perf_hwnd-data],ax
+push ax
+api 2,49
+test ax,ax
+jz perf_wait_visible
+mov ax,1
+call perf_mark
+perf_paint:
+api 1,29
+mov word [perf_dirty-data],0
+mov word [perf_windows-data],0
+mov ax,[perf_hwnd-data]
+call perf_tree
+cmp word [perf_dirty-data],0
+jne perf_paint
+cmp word [perf_windows-data],2
+jb perf_paint
+mov ax,2
+call perf_mark
+mov ax,3
+call perf_mark
+push word [perf_hwnd-data]
+push word 0x10
+push word 0
+push word 0
+push word 0
+api 2,110
+test ax,ax
+jz fatal
+perf_wait_close:
+api 1,29
+push word [perf_hwnd-data]
+api 2,47
+test ax,ax
+jnz perf_wait_close
+mov ax,4
+call perf_mark

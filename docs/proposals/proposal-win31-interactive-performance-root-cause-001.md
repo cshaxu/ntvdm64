@@ -2,13 +2,14 @@
 
 ## Status and owner request
 
-This is an unnumbered candidate T; [Queue](../states/QUEUE.md) owns its order.
-It preserves the result of the
-paused `M0 T440` investigation rather than treating partial optimizations as a
-solution.  Its purpose is to identify the actual reason that an installed
-Windows 3.1 Standard desktop remains visibly sluggish while the read-only
-SoftPC comparison is substantially smoother.  It does not admit a numeric T,
-change the active packet, or authorize a product change.
+This scope reference is admitted by the owner as T491 in this independent
+checkout; [Current](../states/CURRENT.md) owns the active packet. The queue
+entry has been removed here, without changing main's concurrent task.
+Historical T440 observations below are inputs, not current measured defects.
+The 2026-12-04 [implementation admission plan](../etc/operations/win31-execution-performance-repair-plan-20261204.md)
+controls current evidence, task order and mirror approval gates. Current
+repeated mouse tests did not establish a backlog; execution/mapping/event
+costs and state contracts remain the admitted work.
 
 The owner directs that correct, independently useful optimizations remain in
 the baseline.  Only an experiment that changes guest time semantics without a

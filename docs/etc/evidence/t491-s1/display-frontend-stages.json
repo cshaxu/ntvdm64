@@ -1,0 +1,172 @@
+{
+  "status": "one_diagnostic_guest_pass_not_performance_acceptance",
+  "complete_content": true,
+  "intervals_ms": {
+    "-1": 13542.708299999998,
+    "2": 430.1284,
+    "3": 333.75129999999996,
+    "4": 438.2974,
+    "6": 441.7213
+  },
+  "menu_events": [
+    {
+      "qpc": 8968559471018,
+      "since_marker_ms": 0.7874,
+      "event": "pending_complete",
+      "video": "000001DBC0C500B0",
+      "serial": 20,
+      "error": 0,
+      "prior_trace_cost_ticks": 67
+    },
+    {
+      "qpc": 8968559471534,
+      "since_marker_ms": 0.839,
+      "event": "receiver_committed",
+      "video": "000001DBC0C500B0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 466
+    },
+    {
+      "qpc": 8968559474351,
+      "since_marker_ms": 1.1207,
+      "event": "decode_begin",
+      "video": "000001DBC0C500B0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 276
+    },
+    {
+      "qpc": 8968559489912,
+      "since_marker_ms": 2.6768,
+      "event": "decode_end",
+      "video": "000001DBC0C500B0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 957
+    },
+    {
+      "qpc": 8968559496030,
+      "since_marker_ms": 3.2886,
+      "event": "present_done",
+      "video": "000001DBC0C500B0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 186
+    },
+    {
+      "qpc": 8968559679949,
+      "since_marker_ms": 21.6805,
+      "event": "pending_complete",
+      "video": "000001DBC0C500B0",
+      "serial": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 84
+    },
+    {
+      "qpc": 8968559680372,
+      "since_marker_ms": 21.7228,
+      "event": "receiver_committed",
+      "video": "000001DBC0C500B0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 374
+    },
+    {
+      "qpc": 8968559682046,
+      "since_marker_ms": 21.8902,
+      "event": "decode_begin",
+      "video": "000001DBC0C500B0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 284
+    },
+    {
+      "qpc": 8968559685963,
+      "since_marker_ms": 22.2819,
+      "event": "decode_end",
+      "video": "000001DBC0C500B0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 348
+    },
+    {
+      "qpc": 8968559688422,
+      "since_marker_ms": 22.5278,
+      "event": "present_done",
+      "video": "000001DBC0C500B0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 93
+    },
+    {
+      "qpc": 8968562780883,
+      "since_marker_ms": 331.7739,
+      "event": "pending_complete",
+      "video": "000001DBC0C500B0",
+      "serial": 22,
+      "error": 0,
+      "prior_trace_cost_ticks": 78
+    },
+    {
+      "qpc": 8968562781427,
+      "since_marker_ms": 331.8283,
+      "event": "receiver_committed",
+      "video": "000001DBC0C500B0",
+      "serial": 23,
+      "error": 0,
+      "prior_trace_cost_ticks": 499
+    },
+    {
+      "qpc": 8968562783452,
+      "since_marker_ms": 332.0308,
+      "event": "decode_begin",
+      "video": "000001DBC0C500B0",
+      "serial": 23,
+      "error": 0,
+      "prior_trace_cost_ticks": 70
+    },
+    {
+      "qpc": 8968562789730,
+      "since_marker_ms": 332.6586,
+      "event": "decode_end",
+      "video": "000001DBC0C500B0",
+      "serial": 23,
+      "error": 0,
+      "prior_trace_cost_ticks": 386
+    },
+    {
+      "qpc": 8968562793329,
+      "since_marker_ms": 333.0185,
+      "event": "present_done",
+      "video": "000001DBC0C500B0",
+      "serial": 23,
+      "error": 0,
+      "prior_trace_cost_ticks": 265
+    }
+  ],
+  "menu_final_frame": {
+    "logical_commit_to_paint_ms": 1.923,
+    "decode_ms": 0.6278,
+    "commit_to_decode_start_ms": 0.2025
+  },
+  "finding": "In this sample most menu latency precedes the final frame logical commit. Decoder/presentation after commit takes about1.923ms, not the333.7513ms total.",
+  "limits": [
+    "pending_complete is immediately before frontend_video_commit_pending inside publish_video, after earlier work/locking. It is not first byte arrival or channel entry.",
+    "The latest successful present before matching EndPaint is temporally associated, not a cross-process source sequence proof.",
+    "Trace writes add synchronous I/O, with previous-call cost logged; last per-thread trace cost is not recorded. Use for attribution, not speed comparison.",
+    "One sample does not establish cause of five-pair baseline/candidate difference.",
+    "Existing frozen package hosts plus current frontend_session diagnostic source; not latest-base cumulative acceptance."
+  ],
+  "next": "Timestamp publish_video entry and lock acquisition plus channel final-data entry before assigning the precommit wait to guest generation or pipe delivery.",
+  "production_changes": 0,
+  "mirror_changes": 0,
+  "trace_calls_per_dib": 5,
+  "diagnostic_work": "Five QPC-tagged log records per decoded/published DIB; O(1) metadata per stage, no extra full-pixel scan beyond existing EndPaint observer.",
+  "source_hashes": {
+    "frontend_session.c": "c3897d577f483055fafa246e81bff0d898c763d556fbf93ac214b477e14d17cb",
+    "stage_trace.h": "6feca19fb1a66d419b56fa44c3b0e32ae2fd692b4120c47322aa6bdee2febf61",
+    "component-diagnostic.c": "269f54ce58c5bb33d21b97f3c3ee9d40187a9517a5efc554634fadc5f6720fe9",
+    "window_frame.c": "a29ac73b2fb975cd9b267c0672b41ab451cedd0399b481545a7f0fa9a09ea47d"
+  }
+}

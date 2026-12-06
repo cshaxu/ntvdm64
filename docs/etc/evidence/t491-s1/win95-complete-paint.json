@@ -1,0 +1,1091 @@
+{
+  "rows": [
+    {
+      "valid_paints": 47,
+      "variant": "baseline",
+      "complete": false,
+      "intervals": {
+        "-1": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 877.418,
+          "first": {
+            "paint_qpc": 8642488899974,
+            "hash_done_qpc": 8642488908157,
+            "prior_cost_ticks": 7918,
+            "frequency": 10000000,
+            "sequence_before": 31,
+            "sequence_after": 31,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 330.0443,
+          "first": {
+            "paint_qpc": 8642517557236,
+            "hash_done_qpc": 8642517564572,
+            "prior_cost_ticks": 8253,
+            "frequency": 10000000,
+            "sequence_before": 37,
+            "sequence_after": 37,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 441.4868,
+          "first": {
+            "paint_qpc": 8642548899369,
+            "hash_done_qpc": 8642548907232,
+            "prior_cost_ticks": 7717,
+            "frequency": 10000000,
+            "sequence_before": 38,
+            "sequence_after": 38,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        }
+      },
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-dc04eb69ad24458586e3f93497878aeb",
+      "pixel_hash_iterations": 13721600,
+      "pair": 1
+    },
+    {
+      "pixel_hash_iterations": 14540800,
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 21098.3703,
+          "first": {
+            "paint_qpc": 8648688850303,
+            "hash_done_qpc": 8648688857914,
+            "prior_cost_ticks": 7453,
+            "frequency": 10000000,
+            "sequence_before": 35,
+            "sequence_after": 35,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 1255.2644,
+          "first": {
+            "paint_qpc": 8648724768103,
+            "hash_done_qpc": 8648724775842,
+            "prior_cost_ticks": 9322,
+            "frequency": 10000000,
+            "sequence_before": 37,
+            "sequence_after": 37,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12926753902766333737,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 391.4481,
+          "first": {
+            "paint_qpc": 8648752211137,
+            "hash_done_qpc": 8648752219161,
+            "prior_cost_ticks": 8182,
+            "frequency": 10000000,
+            "sequence_before": 42,
+            "sequence_after": 42,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 596.9872,
+          "first": {
+            "paint_qpc": 8648784564689,
+            "hash_done_qpc": 8648784572785,
+            "prior_cost_ticks": 8500,
+            "frequency": 10000000,
+            "sequence_before": 43,
+            "sequence_after": 43,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12926753902766333737,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 503.664,
+          "first": {
+            "paint_qpc": 8648813722109,
+            "hash_done_qpc": 8648813729063,
+            "prior_cost_ticks": 6647,
+            "frequency": 10000000,
+            "sequence_before": 48,
+            "sequence_after": 48,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "valid_paints": 50,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-11ad5c7175214a8ab1bdcad8e829a51f",
+      "variant": "candidate",
+      "pair": 1
+    },
+    {
+      "pixel_hash_iterations": 14540800,
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 21062.983500000002,
+          "first": {
+            "paint_qpc": 8649897121920,
+            "hash_done_qpc": 8649897130347,
+            "prior_cost_ticks": 8836,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 771.7174,
+          "first": {
+            "paint_qpc": 8649930609353,
+            "hash_done_qpc": 8649930617413,
+            "prior_cost_ticks": 8697,
+            "frequency": 10000000,
+            "sequence_before": 35,
+            "sequence_after": 35,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 437.525,
+          "first": {
+            "paint_qpc": 8649960815350,
+            "hash_done_qpc": 8649960823053,
+            "prior_cost_ticks": 8429,
+            "frequency": 10000000,
+            "sequence_before": 41,
+            "sequence_after": 41,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 441.16319999999996,
+          "first": {
+            "paint_qpc": 8649991034279,
+            "hash_done_qpc": 8649991042537,
+            "prior_cost_ticks": 8256,
+            "frequency": 10000000,
+            "sequence_before": 42,
+            "sequence_after": 42,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 613.2756,
+          "first": {
+            "paint_qpc": 8650022863904,
+            "hash_done_qpc": 8650022871606,
+            "prior_cost_ticks": 8733,
+            "frequency": 10000000,
+            "sequence_before": 48,
+            "sequence_after": 48,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "valid_paints": 50,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-b2fd542ed0a74c868945a8e7406427c7",
+      "variant": "candidate",
+      "pair": 2
+    },
+    {
+      "pixel_hash_iterations": 15411200,
+      "complete": false,
+      "intervals": {
+        "-1": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 657.0637,
+          "first": {
+            "paint_qpc": 8651117322314,
+            "hash_done_qpc": 8651117328755,
+            "prior_cost_ticks": 8678,
+            "frequency": 10000000,
+            "sequence_before": 37,
+            "sequence_after": 37,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 392.1827,
+          "first": {
+            "paint_qpc": 8651148696121,
+            "hash_done_qpc": 8651148703800,
+            "prior_cost_ticks": 8159,
+            "frequency": 10000000,
+            "sequence_before": 43,
+            "sequence_after": 43,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 329.766,
+          "first": {
+            "paint_qpc": 8651178326919,
+            "hash_done_qpc": 8651178333347,
+            "prior_cost_ticks": 8123,
+            "frequency": 10000000,
+            "sequence_before": 44,
+            "sequence_after": 44,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12926753902766333737,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        }
+      },
+      "valid_paints": 53,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-113362fa7d864772a2139abc72f8ab51",
+      "variant": "baseline",
+      "pair": 2
+    },
+    {
+      "pixel_hash_iterations": 15155200,
+      "complete": false,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 21229.657199999998,
+          "first": {
+            "paint_qpc": 8652317554673,
+            "hash_done_qpc": 8652317560967,
+            "prior_cost_ticks": 9167,
+            "frequency": 10000000,
+            "sequence_before": 34,
+            "sequence_after": 34,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "3": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "4": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 551.7058000000001,
+          "first": {
+            "paint_qpc": 8652437868286,
+            "hash_done_qpc": 8652437877120,
+            "prior_cost_ticks": 7314,
+            "frequency": 10000000,
+            "sequence_before": 49,
+            "sequence_after": 49,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "valid_paints": 52,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-3f679e46c03b47c18921b652b9b25cde",
+      "variant": "baseline",
+      "pair": 3
+    },
+    {
+      "pixel_hash_iterations": 15411200,
+      "complete": false,
+      "intervals": {
+        "-1": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 692.0631999999999,
+          "first": {
+            "paint_qpc": 8653547146692,
+            "hash_done_qpc": 8653547154616,
+            "prior_cost_ticks": 7058,
+            "frequency": 10000000,
+            "sequence_before": 38,
+            "sequence_after": 38,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 331.10339999999997,
+          "first": {
+            "paint_qpc": 8653577996440,
+            "hash_done_qpc": 8653578005802,
+            "prior_cost_ticks": 8437,
+            "frequency": 10000000,
+            "sequence_before": 44,
+            "sequence_after": 44,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 393.6793,
+          "first": {
+            "paint_qpc": 8653608791117,
+            "hash_done_qpc": 8653608798861,
+            "prior_cost_ticks": 9837,
+            "frequency": 10000000,
+            "sequence_before": 45,
+            "sequence_after": 45,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12926753902766333737,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        }
+      },
+      "valid_paints": 53,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-c5aaa2cc96024390ac0ef82251491e6f",
+      "variant": "candidate",
+      "pair": 3
+    },
+    {
+      "pixel_hash_iterations": 14899200,
+      "complete": false,
+      "intervals": {
+        "-1": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 756.1084999999999,
+          "first": {
+            "paint_qpc": 8654834153815,
+            "hash_done_qpc": 8654834161368,
+            "prior_cost_ticks": 7943,
+            "frequency": 10000000,
+            "sequence_before": 38,
+            "sequence_after": 38,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 283.02139999999997,
+          "first": {
+            "paint_qpc": 8654862856239,
+            "hash_done_qpc": 8654862862450,
+            "prior_cost_ticks": 8206,
+            "frequency": 10000000,
+            "sequence_before": 43,
+            "sequence_after": 43,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 421.584,
+          "first": {
+            "paint_qpc": 8654894571868,
+            "hash_done_qpc": 8654894578666,
+            "prior_cost_ticks": 6683,
+            "frequency": 10000000,
+            "sequence_before": 44,
+            "sequence_after": 44,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12926753902766333737,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        }
+      },
+      "valid_paints": 51,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4",
+      "variant": "candidate",
+      "pair": 4
+    },
+    {
+      "pixel_hash_iterations": 15718400,
+      "complete": false,
+      "intervals": {
+        "-1": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 704.0828,
+          "first": {
+            "paint_qpc": 8656056716493,
+            "hash_done_qpc": 8656056724032,
+            "prior_cost_ticks": 7728,
+            "frequency": 10000000,
+            "sequence_before": 39,
+            "sequence_after": 39,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 266.8094,
+          "first": {
+            "paint_qpc": 8656086915365,
+            "hash_done_qpc": 8656086923437,
+            "prior_cost_ticks": 8092,
+            "frequency": 10000000,
+            "sequence_before": 44,
+            "sequence_after": 44,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 438.99379999999996,
+          "first": {
+            "paint_qpc": 8656119455306,
+            "hash_done_qpc": 8656119462285,
+            "prior_cost_ticks": 8475,
+            "frequency": 10000000,
+            "sequence_before": 45,
+            "sequence_after": 45,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12926753902766333737,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        }
+      },
+      "valid_paints": 54,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-413f583a45ad4c7396e4d06eb9f280ae",
+      "variant": "baseline",
+      "pair": 4
+    },
+    {
+      "pixel_hash_iterations": 14028800,
+      "complete": false,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 18041.716999999997,
+          "first": {
+            "paint_qpc": 8657203630775,
+            "hash_done_qpc": 8657203638202,
+            "prior_cost_ticks": 8846,
+            "frequency": 10000000,
+            "sequence_before": 32,
+            "sequence_after": 32,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "3": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "4": {
+          "matched": false,
+          "observed_interval_ms": null,
+          "first": null
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 552.5314,
+          "first": {
+            "paint_qpc": 8657334332183,
+            "hash_done_qpc": 8657334340606,
+            "prior_cost_ticks": 6695,
+            "frequency": 10000000,
+            "sequence_before": 47,
+            "sequence_after": 47,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "valid_paints": 48,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-98008ae639d5429ca2e28d54630811e6",
+      "variant": "baseline",
+      "pair": 5
+    },
+    {
+      "pixel_hash_iterations": 13465600,
+      "complete": true,
+      "intervals": {
+        "-1": {
+          "matched": true,
+          "observed_interval_ms": 19717.4723,
+          "first": {
+            "paint_qpc": 8658333329583,
+            "hash_done_qpc": 8658333336964,
+            "prior_cost_ticks": 6684,
+            "frequency": 10000000,
+            "sequence_before": 31,
+            "sequence_after": 31,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        },
+        "2": {
+          "matched": true,
+          "observed_interval_ms": 955.1121999999999,
+          "first": {
+            "paint_qpc": 8658363820911,
+            "hash_done_qpc": 8658363829436,
+            "prior_cost_ticks": 7568,
+            "frequency": 10000000,
+            "sequence_before": 33,
+            "sequence_after": 33,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 18036362652082138713,
+            "painted": 1
+          }
+        },
+        "3": {
+          "matched": true,
+          "observed_interval_ms": 282.0116,
+          "first": {
+            "paint_qpc": 8658391617900,
+            "hash_done_qpc": 8658391625853,
+            "prior_cost_ticks": 9962,
+            "frequency": 10000000,
+            "sequence_before": 39,
+            "sequence_after": 39,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12680350425104143597,
+            "painted": 1
+          }
+        },
+        "4": {
+          "matched": true,
+          "observed_interval_ms": 393.9951,
+          "first": {
+            "paint_qpc": 8658422894644,
+            "hash_done_qpc": 8658422902396,
+            "prior_cost_ticks": 8544,
+            "frequency": 10000000,
+            "sequence_before": 40,
+            "sequence_after": 40,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 12926753902766333737,
+            "painted": 1
+          }
+        },
+        "6": {
+          "matched": true,
+          "observed_interval_ms": 442.8958,
+          "first": {
+            "paint_qpc": 8658453641708,
+            "hash_done_qpc": 8658453649852,
+            "prior_cost_ticks": 8421,
+            "frequency": 10000000,
+            "sequence_before": 46,
+            "sequence_after": 46,
+            "width": 640,
+            "height": 480,
+            "rgb_hash": 13353371165203681669,
+            "painted": 1
+          }
+        }
+      },
+      "valid_paints": 46,
+      "run": "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\private-drives\\win95-a5b2386442a944999127ba67e464dea2",
+      "variant": "candidate",
+      "pair": 5
+    }
+  ],
+  "metrics": {
+    "Startup": {
+      "valid_pairs": 1,
+      "pairs": [
+        [
+          5,
+          18041.716999999997,
+          19717.4723
+        ]
+      ],
+      "statistics": {
+        "baseline": {
+          "median_ms": 18041.716999999997,
+          "min_ms": 18041.716999999997,
+          "max_ms": 18041.716999999997
+        },
+        "candidate": {
+          "median_ms": 19717.4723,
+          "min_ms": 19717.4723,
+          "max_ms": 19717.4723
+        }
+      },
+      "candidate_faster": 0
+    },
+    "Open": {
+      "valid_pairs": 3,
+      "pairs": [
+        [
+          1,
+          877.418,
+          1255.2644
+        ],
+        [
+          2,
+          657.0637,
+          771.7174
+        ],
+        [
+          4,
+          704.0828,
+          756.1084999999999
+        ]
+      ],
+      "statistics": {
+        "baseline": {
+          "median_ms": 704.0828,
+          "min_ms": 657.0637,
+          "max_ms": 877.418
+        },
+        "candidate": {
+          "median_ms": 771.7174,
+          "min_ms": 756.1084999999999,
+          "max_ms": 1255.2644
+        }
+      },
+      "candidate_faster": 0
+    },
+    "File menu": {
+      "valid_pairs": 3,
+      "pairs": [
+        [
+          1,
+          330.0443,
+          391.4481
+        ],
+        [
+          2,
+          392.1827,
+          437.525
+        ],
+        [
+          4,
+          266.8094,
+          283.02139999999997
+        ]
+      ],
+      "statistics": {
+        "baseline": {
+          "median_ms": 330.0443,
+          "min_ms": 266.8094,
+          "max_ms": 392.1827
+        },
+        "candidate": {
+          "median_ms": 391.4481,
+          "min_ms": 283.02139999999997,
+          "max_ms": 437.525
+        }
+      },
+      "candidate_faster": 0
+    },
+    "Cancel menu": {
+      "valid_pairs": 3,
+      "pairs": [
+        [
+          1,
+          441.4868,
+          596.9872
+        ],
+        [
+          2,
+          329.766,
+          441.16319999999996
+        ],
+        [
+          4,
+          438.99379999999996,
+          421.584
+        ]
+      ],
+      "statistics": {
+        "baseline": {
+          "median_ms": 438.99379999999996,
+          "min_ms": 329.766,
+          "max_ms": 441.4868
+        },
+        "candidate": {
+          "median_ms": 441.16319999999996,
+          "min_ms": 421.584,
+          "max_ms": 596.9872
+        }
+      },
+      "candidate_faster": 1
+    },
+    "Close/restore desktop": {
+      "valid_pairs": 1,
+      "pairs": [
+        [
+          5,
+          552.5314,
+          442.8958
+        ]
+      ],
+      "statistics": {
+        "baseline": {
+          "median_ms": 552.5314,
+          "min_ms": 552.5314,
+          "max_ms": 552.5314
+        },
+        "candidate": {
+          "median_ms": 442.8958,
+          "min_ms": 442.8958,
+          "max_ms": 442.8958
+        }
+      },
+      "candidate_faster": 1
+    }
+  },
+  "paint_records": {
+    "baseline": 254,
+    "candidate": 250
+  },
+  "pixel_iterations": {
+    "baseline": 74035200,
+    "candidate": 72857600
+  },
+  "complete_runs": 3,
+  "frozen_sources_verified": true,
+  "resume_policy": {
+    "reason": "First baseline native content unmatched for desktop endpoints; supplemental baseline matches original oracle, cause of first mismatch not established",
+    "original_sample_replaced": false,
+    "measurement_config_changed": false,
+    "collection_policy": "resume remaining nine, retain null endpoints instead of stopping collection; collection exit0 is not full content acceptance",
+    "script_before": "bdb70fb23ccc7042936f434125e9465696349405c3df519970399e7ccac1cc84",
+    "script_after": "351da76d57df126c402ada4be644eecc1e6424193a90dd8b19c87c44e9cce74d",
+    "same_per_run_source_hashes": true
+  },
+  "mirror_delta": 0,
+  "production_change": false,
+  "archive": {
+    "bytes": 1705379,
+    "sha256": "293933685f869b8d2f28194718a3faea03af17a8c98cdcbe7587c308fdd3e039",
+    "members": {
+      "probe/actions-win95.inc": "5c95e69ab05b50456662793954dca04682d55d2238e0fa621ba8e1e924cd8b17",
+      "probe/analyze-win95.py": "1c6ba205fa97897cbcd48024dc7e8616d8af4860f3ee9dca8651baf80cb18542",
+      "probe/attempt1-win95-pairs.exit": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+      "probe/attempt1-win95-pairs.failure.txt": "1093bc0b9be8195f5e0b9538ccabfa3c85feb8d4e91e6172e0c192829b7257bd",
+      "probe/attempt1-win95-pairs.log": "8d099ff37c83d45b0dc3cc284421cfa0931a19bc3f08259173eed08817d35caf",
+      "probe/compat95-frozen.json": "a77dabb4c314700d2b7004d58516f0405382725dbe67b1bfdebbeb32e46af7d5",
+      "probe/correlate.py": "9f12451abdc66c8592162c825b7022eee7bbb9d90d2d3fe2a8260d8470f83624",
+      "probe/data-win95.inc": "482ab039fd60bf8fc817a3119ecf5472552900118ddba8d5b8f9e8ac0c1ca165",
+      "probe/matrix-win95.ps1": "001b406b01eedf8f8163bb9ee61366e441f56197550eae15004cd682036b67da",
+      "probe/routines.inc": "90ef28f61496953aa6c1b5bfd9aa28fd7fc2192de21d6cc6d8f693f3e32b5cd0",
+      "probe/run-win95-operation.ps1": "bf9c68ac95518c4edec8fcc13258f72ec80d217db94e23b584d8b46bb2dc0f91",
+      "probe/run-win95-pairs.ps1": "351da76d57df126c402ada4be644eecc1e6424193a90dd8b19c87c44e9cce74d",
+      "probe/watch.c": "2a30c4e04424d666d1fb73e9ff7c981f740985873c680327cdfb2231d1a0aa36",
+      "probe/win95-baseline-content-pilot.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "probe/win95-baseline-content-pilot.log": "426b4e336b304a7f2114980c5f2672d0964b29f42bf65f8b95428655abba1503",
+      "probe/win95-content-investigation.json": "c4754b761edbd3d6539ca9b951f5f2cd28418063578673c92189edb12136b17f",
+      "probe/win95-pair-1-baseline.log": "eb0495eaf9a3a2dcef14cac823fdbcd0ea00a5a15565981acd3ab28859356cea",
+      "probe/win95-pair-1-candidate.log": "a69d2434a9e8b8e5d136a52c790b976a643edf3ac4d79d537a1023b919d76ba1",
+      "probe/win95-pair-2-baseline.log": "dc4315e377df596ab830e6b5bbcd9e6dbc989e376271df0f7476aa32391d381c",
+      "probe/win95-pair-2-candidate.log": "0e09b0ad10e2c0f0dd53304fb8972f0a75b277db19db634820df6c3cde401eae",
+      "probe/win95-pair-3-baseline.log": "c2324d118df98df48c1fe251dfe9082755bb8a7f2ca23a3c967f0ea507c90cc0",
+      "probe/win95-pair-3-candidate.log": "58f6abdc2e6ad2d6b5b17847ae97c13617a5b8a44e87bb81ad687ac7228c120d",
+      "probe/win95-pair-4-baseline.log": "1352f58c3fd80853fda6a4c00689fc1068bd1e76fb7745155286db5438db34ac",
+      "probe/win95-pair-4-candidate.log": "88a911ec19c82ef04c3c52c63e50686b7344def6df47d24bb8320d6a2a097dae",
+      "probe/win95-pair-5-baseline.log": "d1378bb8f01bd1a542ffc547d21c880399354e43397400838aa1392b682c248c",
+      "probe/win95-pair-5-candidate.log": "b0ee2217802f4e38a160297707c16ec8c33cb716589668ffbf83e91bd665e5d7",
+      "probe/win95-pair-inputs.json": "e88fe12ab1e76196a85f08fab971f5fdfa7b696dbcedb051c659a39be27ff480",
+      "probe/win95-pairs-launch-error.log": "0974b5dd0e7cb7f1c2eba268161823d051e6632708911e2b7042bde7d81ceea2",
+      "probe/win95-pairs-resume.log": "f7429aae5bf125baff50aae3a326ea01c5096b45a52a684bc87dd612e8d41741",
+      "probe/win95-pairs.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "probe/win95-pairs.failure.txt": "1093bc0b9be8195f5e0b9538ccabfa3c85feb8d4e91e6172e0c192829b7257bd",
+      "probe/win95-pairs.json": "b1b3eb42ced98e4846628d61dd2549a6f9033bc25d679c40a62a98d064ec71d4",
+      "probe/win95-pairs.log": "8d099ff37c83d45b0dc3cc284421cfa0931a19bc3f08259173eed08817d35caf",
+      "probe/win95-pilot.exit": "f1b2f662800122bed0ff255693df89c4487fbdcf453d3524a42d4ec20c3d9c04",
+      "probe/win95-pilot.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "probe/win95-pilot2.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "probe/win95-pilot2.log": "70aee5c421f66d660b12a8a7ac310d185468e62139e9edbab6f4a2b2073a602e",
+      "probe/win95-pilot3.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "probe/win95-pilot3.log": "08b11a4aea61ab3e89dca59eea561951fa005d61461a5057d3f121fcd06fa66e",
+      "probe/win95-pilot4.exit": "13bf7b3039c63bf5a50491fa3cfd8eb4e699d1ba1436315aef9cbe5711530354",
+      "probe/win95-pilot4.log": "73465b147fad777f1b44542045096e6c50871b1b833d02dd995e71cbdd61d3c0",
+      "probe/win95-resume-policy.json": "285571db07e30236ca8fce790352b0a64ad0ca4f7902e67f47086511c9d6cbd3",
+      "probe/win95-reviewed-content.json": "acf1640a71203e6737b23692412a78477474a275c73937f1f32873dc9d483a78",
+      "runs/win95-dc04eb69ad24458586e3f93497878aeb/paint-analysis.json": "5183b775afa0d6a7afce3644a1a51d610fc772b8b13a5a0c04ff7bb6d0bf6392",
+      "runs/win95-dc04eb69ad24458586e3f93497878aeb/operation-times.txt": "e032467fd168b6fc64bceb28fb2aca58d48d6d2c6634de8b5d91ef50af7578f0",
+      "runs/win95-dc04eb69ad24458586e3f93497878aeb/components.json": "9432cc7b6cb8defbfb14605c3e2098c6fdaa1bb258913095bd68a6c203e7f656",
+      "runs/win95-dc04eb69ad24458586e3f93497878aeb/package-cleanup.json": "6858fdd28e141420ea52d7ade893abfccf8ee7e5ec8d4b37f56a358f26db1f00",
+      "runs/win95-dc04eb69ad24458586e3f93497878aeb/source-unchanged.txt": "aa276381e6110cfd5bc932bc3ff99bc1d57d14cd1426f792d4b3c27d4e69fc4a",
+      "runs/win95-dc04eb69ad24458586e3f93497878aeb/matrix/launch-clock.json": "c81ddba2ae4d86646765e726468bb7af92353bd0ef928499094479b61d788f04",
+      "runs/win95-dc04eb69ad24458586e3f93497878aeb/matrix/matrix-results.json": "d60260af82c59a40899291e4b961b1b9df79d42c733bb120aeabc87743d90215",
+      "runs/win95-dc04eb69ad24458586e3f93497878aeb/matrix/386-dosonly0.windows.txt": "35ae9252430bad42e9fb6ca60d30ad4e8163455934c0be404696a1baa535bf23",
+      "traces/paint-2004-24208-8642653160688.csv": "4df0cb72db9ac6e104cbe0efb078b1ec693dc76018bfe4682b43ff6cd20c95c4",
+      "traces/paint-2004-30880-8642291595920.csv": "8c534398ff291de62c540bbb306cc5e91232d173b00a99505c22539b792ab053",
+      "traces/paint-2004-3968-8642376662267.csv": "7e7bfdd504b095a7b1e6f2e84f10cdf5b7ad73759778ab5b291432854c9b9d1e",
+      "runs/win95-11ad5c7175214a8ab1bdcad8e829a51f/paint-analysis.json": "f0dee2f5973db6efee0a062b8c0725f1c097088479a1e39a99da2bf2a8f2c94c",
+      "runs/win95-11ad5c7175214a8ab1bdcad8e829a51f/operation-times.txt": "920edc49173d0c156444fcb1f9005a44d4f6ee0152f6bda47a02a91dbd69781a",
+      "runs/win95-11ad5c7175214a8ab1bdcad8e829a51f/components.json": "73583bdf134e8b17f9712965790d6958a65cdab2485866836afb1677bd15614a",
+      "runs/win95-11ad5c7175214a8ab1bdcad8e829a51f/package-cleanup.json": "55c0912c8eea0cc70f302f365f7a402f15d9f3f1ba9a436bf1f5f402ee58b08d",
+      "runs/win95-11ad5c7175214a8ab1bdcad8e829a51f/source-unchanged.txt": "aa276381e6110cfd5bc932bc3ff99bc1d57d14cd1426f792d4b3c27d4e69fc4a",
+      "runs/win95-11ad5c7175214a8ab1bdcad8e829a51f/matrix/launch-clock.json": "b416fb644a5e5653e6ee2c3ae2de6eb9a43e18932457076e11d11da89e16eaa4",
+      "runs/win95-11ad5c7175214a8ab1bdcad8e829a51f/matrix/matrix-results.json": "ee7c0b85573500a65a724c486c1da92fd22ed5b886ee7c18aa385712f4c76fc8",
+      "runs/win95-11ad5c7175214a8ab1bdcad8e829a51f/matrix/386-dosonly0.windows.txt": "932f02ef0c9ea129376edf267ec28553ee11c85e8518a447d15ca1f8e001f085",
+      "traces/paint-29460-27036-8648497745278.csv": "bdbb1938eee432454611b8120dea4a8eadab27117fee4cb3a99134a7a017a001",
+      "traces/paint-29460-31068-8648887884695.csv": "244e4fb844fbb00ab097b8dc7a4a80076e6840ac26350cf03e350b881c1a146f",
+      "traces/paint-29460-8368-8648590847474.csv": "7628db332e9bb893537127ac3647d2b70446379ddfd634781bc9130656b07700",
+      "runs/win95-b2fd542ed0a74c868945a8e7406427c7/paint-analysis.json": "ab3ac53c4ba7e386925b904d1a0a041e3c32650804197e0a9e3961916b0e91ed",
+      "runs/win95-b2fd542ed0a74c868945a8e7406427c7/operation-times.txt": "7876cbe769d88bc65a5af0fabe48a3fd6c0ed6e58bae9e62b62f4256ccc15cda",
+      "runs/win95-b2fd542ed0a74c868945a8e7406427c7/components.json": "73583bdf134e8b17f9712965790d6958a65cdab2485866836afb1677bd15614a",
+      "runs/win95-b2fd542ed0a74c868945a8e7406427c7/package-cleanup.json": "706c2a0e24d94b752bfce5b79b181ae985bb311699f3794df64d05de767916aa",
+      "runs/win95-b2fd542ed0a74c868945a8e7406427c7/source-unchanged.txt": "aa276381e6110cfd5bc932bc3ff99bc1d57d14cd1426f792d4b3c27d4e69fc4a",
+      "runs/win95-b2fd542ed0a74c868945a8e7406427c7/matrix/launch-clock.json": "99eadb92c31b2075fcadeb18a2e48429461ee6cf0821ff7190b1cdb5313a6e3a",
+      "runs/win95-b2fd542ed0a74c868945a8e7406427c7/matrix/matrix-results.json": "1b7abd5ed59f58448f45fdf9b524272fb4a24a7837f3786174a23e13c71fe2cb",
+      "runs/win95-b2fd542ed0a74c868945a8e7406427c7/matrix/386-dosonly0.windows.txt": "af268b07f79ea32c4ac9808f7ab7f2bdd031e1b5eb89310f08799e38085b21a1",
+      "traces/paint-6540-12232-8650096367358.csv": "6651aae486d8851841065683ec88affa8e90dc4126caece6567141c9b2bf57f6",
+      "traces/paint-6540-19244-8649797827357.csv": "80f9e7ab7edf9fe050cee0f3872a0d3afdafdf7cb3817ef867524af6c0dade57",
+      "traces/paint-6540-35280-8649706258575.csv": "98b5a043ce9f4a4f44a3d5bf1abd41e57487b078dd06917dc514c81cb1579e42",
+      "runs/win95-113362fa7d864772a2139abc72f8ab51/paint-analysis.json": "413107a0081fdb0eab5429199868bcbe6edad8a6045411217e062d02fbd76a39",
+      "runs/win95-113362fa7d864772a2139abc72f8ab51/operation-times.txt": "0580ce23cc2862c76b35dd0fcdd4b660938516353a5fc644427173e208ecd11f",
+      "runs/win95-113362fa7d864772a2139abc72f8ab51/components.json": "9432cc7b6cb8defbfb14605c3e2098c6fdaa1bb258913095bd68a6c203e7f656",
+      "runs/win95-113362fa7d864772a2139abc72f8ab51/package-cleanup.json": "cb0e4e3b729f6ad0e55b6b322ef949062718c53b83f221ba0c95cd84cc5491ba",
+      "runs/win95-113362fa7d864772a2139abc72f8ab51/source-unchanged.txt": "aa276381e6110cfd5bc932bc3ff99bc1d57d14cd1426f792d4b3c27d4e69fc4a",
+      "runs/win95-113362fa7d864772a2139abc72f8ab51/matrix/launch-clock.json": "3c2f146ec2e83d9c42788f5f5737b305577a41704c69a3cad837e3174f576678",
+      "runs/win95-113362fa7d864772a2139abc72f8ab51/matrix/matrix-results.json": "1df1d8335479383022ded1d554e68661d7d67b1716b9b1711674db1153421ef7",
+      "runs/win95-113362fa7d864772a2139abc72f8ab51/matrix/386-dosonly0.windows.txt": "fbde4d5e85c50aa659ba82739d7e3e19d5fa2dfec3f41d9b099f8e74bcbf98e4",
+      "traces/paint-1316-4568-8650898653369.csv": "01f44a9ffdd7ed35cf38c1dd33386b62011cac1bbb6a18b25518aa3c9adc8471",
+      "traces/paint-1316-6036-8650992855007.csv": "c20b0b6a474136c4abfe8fb7e0c415e63e6f3bd62edbd0f630fe3bf300e2e4fa",
+      "traces/paint-1316-8660-8651289754446.csv": "4810087ea3afc522ddbdafe4b905a7b26b7de458f5368840abeec47abbe37015",
+      "runs/win95-3f679e46c03b47c18921b652b9b25cde/paint-analysis.json": "7aed00eed5e871764a350330010e1a4ac09d25daa317d119e7a619ea0f84cba6",
+      "runs/win95-3f679e46c03b47c18921b652b9b25cde/operation-times.txt": "922556479d80119cad8b35370214a3632c9de127afa59a927baab4fc3a45cdd4",
+      "runs/win95-3f679e46c03b47c18921b652b9b25cde/components.json": "9432cc7b6cb8defbfb14605c3e2098c6fdaa1bb258913095bd68a6c203e7f656",
+      "runs/win95-3f679e46c03b47c18921b652b9b25cde/package-cleanup.json": "83104ae8f6d69a68ed9250b44df1a8d8428afa39ab0b2e2c18b654a5996062ac",
+      "runs/win95-3f679e46c03b47c18921b652b9b25cde/source-unchanged.txt": "aa276381e6110cfd5bc932bc3ff99bc1d57d14cd1426f792d4b3c27d4e69fc4a",
+      "runs/win95-3f679e46c03b47c18921b652b9b25cde/matrix/launch-clock.json": "faf2d98e9daafbf3831f101bc7543c804985476009e667f3e776d906dccf7e17",
+      "runs/win95-3f679e46c03b47c18921b652b9b25cde/matrix/matrix-results.json": "a817bef3dfa0e7bc7862e74efe26ccfac65ccbc69761ea5cf79349e09a414844",
+      "runs/win95-3f679e46c03b47c18921b652b9b25cde/matrix/386-dosonly0.windows.txt": "0fe16452a237827ee0145a8fbc3d3c793ba9857fa8007db135cc81487eed9196",
+      "traces/paint-13076-10532-8652219410937.csv": "d49fe1c5f07e3711e027d358c712f0eb2ec663ca75b3bb46d8e7f5f2c65f9e19",
+      "traces/paint-13076-27956-8652125231330.csv": "ee802dc82425ff0ce3ca80f96c5825169a8b7620a68587f72d1bd6f83b0680f0",
+      "traces/paint-13076-29388-8652519652112.csv": "b6f35cc1420daaaccb04bd21f566002cc1b2c692f29e0cffeda91997d210e313",
+      "runs/win95-c5aaa2cc96024390ac0ef82251491e6f/paint-analysis.json": "05bcfbaac5643fc6bb38fd75555954d7ebc3cd0231b73d668dd894b1cb3db1f7",
+      "runs/win95-c5aaa2cc96024390ac0ef82251491e6f/operation-times.txt": "e134367b7ee7bf7db1c9fcf21a9e8110fd58cfbec33d6bb88c02fceb535cb317",
+      "runs/win95-c5aaa2cc96024390ac0ef82251491e6f/components.json": "73583bdf134e8b17f9712965790d6958a65cdab2485866836afb1677bd15614a",
+      "runs/win95-c5aaa2cc96024390ac0ef82251491e6f/package-cleanup.json": "7044a3c9b7fc9fd8970c9107a95fe337bc1aeaf9ef18d9f71b1a71b32cb0c200",
+      "runs/win95-c5aaa2cc96024390ac0ef82251491e6f/source-unchanged.txt": "aa276381e6110cfd5bc932bc3ff99bc1d57d14cd1426f792d4b3c27d4e69fc4a",
+      "runs/win95-c5aaa2cc96024390ac0ef82251491e6f/matrix/launch-clock.json": "f4a78c3b65f766c396dd92a2bf1ba820cc7f8d16257b77a762282cb03918e74c",
+      "runs/win95-c5aaa2cc96024390ac0ef82251491e6f/matrix/matrix-results.json": "b951b6d8d796a9683db8108c0a607bab057497e6e5881eda1e26bd8644d6bbe9",
+      "runs/win95-c5aaa2cc96024390ac0ef82251491e6f/matrix/386-dosonly0.windows.txt": "7bb65b264b4cf81c03f104f80fdc4fe2f92f20fe0e5db9e406f10073998b8e67",
+      "traces/paint-28488-14688-8653421280637.csv": "fa52b5f9ece2fb050aaf7b841050b1f0ea6a6cc4fb1aa8d05df0fc925e3e26c4",
+      "traces/paint-28488-17320-8653721095728.csv": "1d1b0968f432f0808674cdffffe9482fbaadda1423a39ed68d1f9324779208cb",
+      "traces/paint-28488-8900-8653323529301.csv": "36329f0d0fdf068da213752cfc14e1cea04d1f47029640fe45b0ea61e4c76a31",
+      "runs/win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4/paint-analysis.json": "9ac2e9d2ec4a0e599ec0052b967c17850e045c7ad3c09b100af2e3d0f5642385",
+      "runs/win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4/operation-times.txt": "f167fe0849bb43da3a745c6e177aef7da568bfc8d703459aa42fea5613e86837",
+      "runs/win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4/components.json": "73583bdf134e8b17f9712965790d6958a65cdab2485866836afb1677bd15614a",
+      "runs/win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4/package-cleanup.json": "ae5c2dc4c022fed2ac80de8999489a145eb614f459b16e559af11a5e10940295",
+      "runs/win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4/source-unchanged.txt": "aa276381e6110cfd5bc932bc3ff99bc1d57d14cd1426f792d4b3c27d4e69fc4a",
+      "runs/win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4/matrix/launch-clock.json": "b9dce86c442b78aac31dbdac23d6cbcf49297f59976db06ab57235b040afad2c",
+      "runs/win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4/matrix/matrix-results.json": "30db52db924516a2290139afc30e25a92801676d8915ab1ebbcb5f24fdd6103c",
+      "runs/win95-fc2ec349d0b64dcf83f6f0fdbfd8bba4/matrix/386-dosonly0.windows.txt": "dad6ef9c5c404b5f5ad9a5f77db85aa2e822025cf7c5744dd605680620640321",
+      "traces/paint-24316-22200-8654613273063.csv": "ee3f6923ff3454b275a7b4a25596a38350e6109c948fbde2dd59856c044be01a",
+      "traces/paint-24316-2260-8654707643853.csv": "888d9a875257ed659bc14e7ccedbd3f2604a7e224bad4717ca385648473776e1",
+      "traces/paint-24316-36392-8655000944447.csv": "b859d97cd1f7a9dfe461ff141c07fd6228fa9bd1f4f2adb56435b7c9e98bf266",
+      "runs/win95-413f583a45ad4c7396e4d06eb9f280ae/paint-analysis.json": "c9e997563b176a46a62fed5c03ee4c77913f3e8e075693a4010381c2f232e66b",
+      "runs/win95-413f583a45ad4c7396e4d06eb9f280ae/operation-times.txt": "4e2550929a2c4434bf26a688ed61457c7aee5a69c4b7d2b58fc3e6dd266ab6f1",
+      "runs/win95-413f583a45ad4c7396e4d06eb9f280ae/components.json": "9432cc7b6cb8defbfb14605c3e2098c6fdaa1bb258913095bd68a6c203e7f656",
+      "runs/win95-413f583a45ad4c7396e4d06eb9f280ae/package-cleanup.json": "7f8e558276fb96bd97e0c9dd600b3c4d513441c70703da0085db22e7a6aba83e",
+      "runs/win95-413f583a45ad4c7396e4d06eb9f280ae/source-unchanged.txt": "aa276381e6110cfd5bc932bc3ff99bc1d57d14cd1426f792d4b3c27d4e69fc4a",
+      "runs/win95-413f583a45ad4c7396e4d06eb9f280ae/matrix/launch-clock.json": "ed5f0fb3649908cb16e27dfcf333f97931f45c1be1498bc37c502f42eefdb386",
+      "runs/win95-413f583a45ad4c7396e4d06eb9f280ae/matrix/matrix-results.json": "34f97d4fd289a3ca185e496496bf377e61340051fa259e48bed7389b33d9a704",
+      "runs/win95-413f583a45ad4c7396e4d06eb9f280ae/matrix/386-dosonly0.windows.txt": "8b988591b2943f2c78cf2d2e16cd2fbeff36896db5352618806bac0e97c9a163",
+      "traces/paint-3856-24208-8656230862665.csv": "9690d1f5ee3a081724b6db7bb97b52b305e93f00b5a3241ec68fc6e18ac7056b",
+      "traces/paint-3856-31228-8655840054184.csv": "314aaedfa92df525bff37286e3d75b3bb99c1d5df536e683aaf0e2586d83aef6",
+      "traces/paint-3856-32880-8655931777740.csv": "0b06d84c7c2e1a34ddd2631d5dbe839e434869a008b6c23d91abb6abad9ecd4f",
+      "runs/win95-98008ae639d5429ca2e28d54630811e6/paint-analysis.json": "18b9c8610c27ac1a09ba2cf9f3302f6b25478ccef3fd40be8b4702f1df918b9a",
+      "runs/win95-98008ae639d5429ca2e28d54630811e6/operation-times.txt": "784d4229310b6fcaf0a03547bb71df7b1972d9e4b5967740b2901f0a9cea93d8",
+      "runs/win95-98008ae639d5429ca2e28d54630811e6/components.json": "9432cc7b6cb8defbfb14605c3e2098c6fdaa1bb258913095bd68a6c203e7f656",
+      "runs/win95-98008ae639d5429ca2e28d54630811e6/package-cleanup.json": "7bd21e67fd65be345fcba84ec1df0ab115d51bf402fbf90863e1c5da96a1d653",
+      "runs/win95-98008ae639d5429ca2e28d54630811e6/source-unchanged.txt": "aa276381e6110cfd5bc932bc3ff99bc1d57d14cd1426f792d4b3c27d4e69fc4a",
+      "runs/win95-98008ae639d5429ca2e28d54630811e6/matrix/launch-clock.json": "c8e769efaf761690f45efe8746535c5a5454ee472957ea00e617e6fa00156f85",
+      "runs/win95-98008ae639d5429ca2e28d54630811e6/matrix/matrix-results.json": "34f7147453cfabf2d349d47fe77e5aa4f0d06707d686b4d0bbc49e964ff24c8e",
+      "runs/win95-98008ae639d5429ca2e28d54630811e6/matrix/386-dosonly0.windows.txt": "3432a1ffd87cdb8bb447d46d8c9b80deeafd7597612ee4e2f968e87ca3b950f8",
+      "traces/paint-16364-12776-8657125333593.csv": "4da2a279ea3e9c33629be44b5a3b186fe5829bd34e08e549bc65b57681e82983",
+      "traces/paint-16364-16828-8657042508061.csv": "58005838b5b809459b357fb36924cb3d407381570b99d54b5df7c44d7a578e41",
+      "traces/paint-16364-21828-8657406362624.csv": "bd667c1b667987b69157905fd17694f7ee4c901a22a09b732459511e7d385284",
+      "runs/win95-a5b2386442a944999127ba67e464dea2/paint-analysis.json": "ee4e11254aad54c9decbf0d6751e99842c96ad70570cc0d8af33c786187ad135",
+      "runs/win95-a5b2386442a944999127ba67e464dea2/operation-times.txt": "ba42aead485b1010dbc36dabf18faf78927bf1150f09cc34376238f4a23762b9",
+      "runs/win95-a5b2386442a944999127ba67e464dea2/components.json": "73583bdf134e8b17f9712965790d6958a65cdab2485866836afb1677bd15614a",
+      "runs/win95-a5b2386442a944999127ba67e464dea2/package-cleanup.json": "f2a1541c7507b7638aedb872f1e42e1bc36b5375ec7a1de203a1cbb92d7ccae8",
+      "runs/win95-a5b2386442a944999127ba67e464dea2/source-unchanged.txt": "aa276381e6110cfd5bc932bc3ff99bc1d57d14cd1426f792d4b3c27d4e69fc4a",
+      "runs/win95-a5b2386442a944999127ba67e464dea2/matrix/launch-clock.json": "1c3360f3fe31717161501f92ae91c15ce4d25ee3404d9028a088fb2649d88e0e",
+      "runs/win95-a5b2386442a944999127ba67e464dea2/matrix/matrix-results.json": "d96785748a404d159bba008023b211d969c440d13a1365960aaeacbfdce5c108",
+      "runs/win95-a5b2386442a944999127ba67e464dea2/matrix/386-dosonly0.windows.txt": "f1a47631cd1676938b0f0d6654cf09621147a98e96384513f2dbbc81ee90f7fa",
+      "traces/paint-31916-15652-8658527725084.csv": "5d21d1b95e2c996439908880ea5322ad60a33e14615e52d6edafed26f32ddc85",
+      "traces/paint-31916-29832-8658163447798.csv": "7097288ae4f20c1388e827ff3018f625ffd1316d08a051594fd0d7a69e6cc13a",
+      "traces/paint-31916-30932-8658248454492.csv": "f3e835bb2b32e1bf5374c5d3c3af87535c13852f8248fb45be0dc0f354ddb04a",
+      "observer/paint_trace.h": "94d05b8298312faa7da4da4cfd4ff2d08b5028497af5cbac83a2525a66126703",
+      "observer/component-diagnostic.c": "a9f280346d19fdde1e78eab63479b3c8f6923efd998a7b9d005508a9edc76117",
+      "observer/build-diagnostic.cmd": "efda2e906162c722131e6c3c70c3746b3433ef64bd289ca944fb4f1cb18b6f61",
+      "observer/preparation.json": "6ffed9fb13aa6c0956757a76ecf3e189008d830fd2feb4cc92aceae36b6246a9",
+      "observer/logger-cost.json": "4ade3ae2c0a55c05aef71bb47468575acbe845930febf3b00afc23329db61fea",
+      "observer/package-id.txt": "321d70caa54fc00aad197667fb11151686dd315d3c73ac6ac4ab744093572c60",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-1.bmp": "d5e55f8b64ac57f0bde1e6978dfdd1b950074f809045bf75f5cd3ec07b585fa2",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-10.bmp": "5742e70a362b3f59e98618dc614b245989894279f789fd4a1e4c57a41d3066e8",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-11.bmp": "296cedc0e0f8dc3cd9743143385a48a4a42f976fb017b3f2169628f5a067cb98",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-12.bmp": "d7d78c28fd9607b91f9355ce9620a87507af64040cab8b59bc5ca585f9abad25",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-13.bmp": "4686d93f009754f836d912a61629996821215b78d70c20ffd72e2fe08a41266b",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-14.bmp": "863622609378ea7beff0383418ae1b657b8ae78ebb6683a4cfa45dd6e66d79fb",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-15.bmp": "863622609378ea7beff0383418ae1b657b8ae78ebb6683a4cfa45dd6e66d79fb",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-2.bmp": "d5e55f8b64ac57f0bde1e6978dfdd1b950074f809045bf75f5cd3ec07b585fa2",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-3.bmp": "d5e55f8b64ac57f0bde1e6978dfdd1b950074f809045bf75f5cd3ec07b585fa2",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-4.bmp": "f9aa65dd2f73849bda53b0a851028aea95cb30e8303dd97e94dc320e280070bf",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-5.bmp": "c46acb18df6e7aec44d8e70a5c2d95e92fbecfff38e14e656ba9e81ec60e7877",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-6.bmp": "c46acb18df6e7aec44d8e70a5c2d95e92fbecfff38e14e656ba9e81ec60e7877",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-7.bmp": "5742e70a362b3f59e98618dc614b245989894279f789fd4a1e4c57a41d3066e8",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-8.bmp": "5742e70a362b3f59e98618dc614b245989894279f789fd4a1e4c57a41d3066e8",
+      "witnesses/win95-2b416911ef24456fbf19ce1cf37720b1/386-dosonly0.surface-9.bmp": "5742e70a362b3f59e98618dc614b245989894279f789fd4a1e4c57a41d3066e8",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-1.bmp": "edf645564a7489c5c46dfe4515afa390e8c58c4bb6c3a9ffa5cfd84252cde12f",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-10.bmp": "7dd8279097d7572f4b4bce77ff6ba93eae68148900d420ee13b216f61cbb7bc3",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-11.bmp": "7dd8279097d7572f4b4bce77ff6ba93eae68148900d420ee13b216f61cbb7bc3",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-12.bmp": "75ad731a14cf46ec0d636b2b3f8b7b3398a9625993e2ec8ffe1d6eb9fa681b4f",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-13.bmp": "edf645564a7489c5c46dfe4515afa390e8c58c4bb6c3a9ffa5cfd84252cde12f",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-14.bmp": "edf645564a7489c5c46dfe4515afa390e8c58c4bb6c3a9ffa5cfd84252cde12f",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-15.bmp": "edf645564a7489c5c46dfe4515afa390e8c58c4bb6c3a9ffa5cfd84252cde12f",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-2.bmp": "edf645564a7489c5c46dfe4515afa390e8c58c4bb6c3a9ffa5cfd84252cde12f",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-3.bmp": "edf645564a7489c5c46dfe4515afa390e8c58c4bb6c3a9ffa5cfd84252cde12f",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-4.bmp": "43a9a763f939a54668eea8c4ccc44e4192ab3327d921de814e6832723499a701",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-5.bmp": "7dd8279097d7572f4b4bce77ff6ba93eae68148900d420ee13b216f61cbb7bc3",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-6.bmp": "7dd8279097d7572f4b4bce77ff6ba93eae68148900d420ee13b216f61cbb7bc3",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-7.bmp": "1563cc76e34b4a0b93563a01dd24471c62b877ec7b112089ce3415a203e40af0",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-8.bmp": "1563cc76e34b4a0b93563a01dd24471c62b877ec7b112089ce3415a203e40af0",
+      "witnesses/win95-8d7b77ea62224c21abd34f0488edd1d2/386-dosonly0.surface-9.bmp": "1563cc76e34b4a0b93563a01dd24471c62b877ec7b112089ce3415a203e40af0"
+    }
+  }
+}

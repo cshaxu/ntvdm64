@@ -1,0 +1,210 @@
+{
+  "scope": "One actual Win31 run with independent adapter worker and frontend diagnostics; not paired performance acceptance",
+  "complete": true,
+  "menu_total_ms": 381.0025,
+  "menu_source_events": [
+    {
+      "qpc": 8975429521729,
+      "ms": 19.3903,
+      "event": "capture_begin",
+      "identity": "01247E68",
+      "value": 0,
+      "error": 0,
+      "prior_trace_cost_ticks": 63
+    },
+    {
+      "qpc": 8975429522570,
+      "ms": 19.4744,
+      "event": "bitmap_copy_begin",
+      "identity": "01247E68",
+      "value": 307200,
+      "error": 0,
+      "prior_trace_cost_ticks": 732
+    },
+    {
+      "qpc": 8975429523092,
+      "ms": 19.5266,
+      "event": "bitmap_copy_end",
+      "identity": "01247E68",
+      "value": 307200,
+      "error": 0,
+      "prior_trace_cost_ticks": 112
+    },
+    {
+      "qpc": 8975429523195,
+      "ms": 19.5369,
+      "event": "capture_end",
+      "identity": "0C8B9820",
+      "value": 308248,
+      "error": 0,
+      "prior_trace_cost_ticks": 92
+    },
+    {
+      "qpc": 8975429523274,
+      "ms": 19.5448,
+      "event": "send_before_lock",
+      "identity": "0C8B9820",
+      "value": 0,
+      "error": 0,
+      "prior_trace_cost_ticks": 75
+    },
+    {
+      "qpc": 8975429523428,
+      "ms": 19.5602,
+      "event": "send_locked",
+      "identity": "0C8B9820",
+      "value": 0,
+      "error": 0,
+      "prior_trace_cost_ticks": 148
+    },
+    {
+      "qpc": 8975429523499,
+      "ms": 19.5673,
+      "event": "wire_begin",
+      "identity": "012428C4",
+      "value": 20,
+      "error": 0,
+      "prior_trace_cost_ticks": 142
+    },
+    {
+      "qpc": 8975429532415,
+      "ms": 20.4589,
+      "event": "wire_done",
+      "identity": "012428C4",
+      "value": 20,
+      "error": 0,
+      "prior_trace_cost_ticks": 130
+    },
+    {
+      "qpc": 8975429532777,
+      "ms": 20.4951,
+      "event": "send_done",
+      "identity": "0C8B9820",
+      "value": 0,
+      "error": 0,
+      "prior_trace_cost_ticks": 66
+    },
+    {
+      "qpc": 8975433108024,
+      "ms": 378.0198,
+      "event": "invalidate",
+      "identity": "01247E68",
+      "value": 1,
+      "error": 0,
+      "prior_trace_cost_ticks": 860
+    },
+    {
+      "qpc": 8975433109258,
+      "ms": 378.1432,
+      "event": "capture_begin",
+      "identity": "01247E68",
+      "value": 0,
+      "error": 0,
+      "prior_trace_cost_ticks": 69
+    },
+    {
+      "qpc": 8975433109507,
+      "ms": 378.1681,
+      "event": "bitmap_copy_begin",
+      "identity": "01247E68",
+      "value": 307200,
+      "error": 0,
+      "prior_trace_cost_ticks": 177
+    },
+    {
+      "qpc": 8975433109749,
+      "ms": 378.1923,
+      "event": "bitmap_copy_end",
+      "identity": "01247E68",
+      "value": 307200,
+      "error": 0,
+      "prior_trace_cost_ticks": 74
+    },
+    {
+      "qpc": 8975433109831,
+      "ms": 378.2005,
+      "event": "capture_end",
+      "identity": "0C8B9820",
+      "value": 308248,
+      "error": 0,
+      "prior_trace_cost_ticks": 74
+    },
+    {
+      "qpc": 8975433109903,
+      "ms": 378.2077,
+      "event": "send_before_lock",
+      "identity": "0C8B9820",
+      "value": 0,
+      "error": 0,
+      "prior_trace_cost_ticks": 103
+    },
+    {
+      "qpc": 8975433110027,
+      "ms": 378.2201,
+      "event": "send_locked",
+      "identity": "0C8B9820",
+      "value": 0,
+      "error": 0,
+      "prior_trace_cost_ticks": 120
+    },
+    {
+      "qpc": 8975433110094,
+      "ms": 378.2268,
+      "event": "wire_begin",
+      "identity": "012428C4",
+      "value": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 355
+    },
+    {
+      "qpc": 8975433116975,
+      "ms": 378.9149,
+      "event": "wire_done",
+      "identity": "012428C4",
+      "value": 21,
+      "error": 0,
+      "prior_trace_cost_ticks": 120
+    },
+    {
+      "qpc": 8975433117160,
+      "ms": 378.9334,
+      "event": "send_done",
+      "identity": "0C8B9820",
+      "value": 0,
+      "error": 0,
+      "prior_trace_cost_ticks": 62
+    }
+  ],
+  "final_publication": {
+    "invalidate_to_capture_ms": 0.1234,
+    "bitmap_copy_ms": 0.0242,
+    "client_lock_interval_including_trace_ms": 0.0124,
+    "wire_begin_to_final_reply_ms": 0.6881,
+    "invalidate_to_EndPaint_ms": 2.9827,
+    "pixel_bytes": 307200,
+    "description_plus_pixels_bytes": 308248
+  },
+  "finding": "Final observed source invalidation at378.0198ms precedes complete menu at381.0025ms by2.9827ms. In this sample the long wait precedes source invalidation; capture, transport and frontend do not dominate.",
+  "limits": [
+    "An invalidation hook follows acquisition of the graphics state lock; original painting/bitmap lock and scheduling before this point remain to measure.",
+    "No guest menu-ready marker exists: this cannot distinguish guest drawing delay from delayed VGA flush.",
+    "This trace cannot explain the five-pair regression causally; worker was relinked from current cache while other package components remain frozen.",
+    "Synchronous diagnostic logs perturb scheduling; record counts/timing are attribution only.",
+    "Source payload and wire serial correlated by same-thread call chronology; no new cross-process identity protocol introduced."
+  ],
+  "next": "Trace original host_graphics_tick and painter update entry/exit in approved diagnostic copies; compare selected original scheduling logic and adaptation boundaries before proposing a repair.",
+  "work_accounting": {
+    "production_changes": 0,
+    "mirror_changes": 0,
+    "source_pixel_copy_per_captured_frame": 307200,
+    "new_diagnostic_pixel_scans": 0,
+    "runtime_complexity_change": "None: stage logging O(number of observed events), not a production optimization."
+  },
+  "inputs": {
+    "console_graphics.c": "7de9f1a6213b9c22c85d3cd28dd758b7bf7b3cf2cfa5bb014ff1e3faa4419759",
+    "console_services.c": "e4513ebb9a923a071988dae90c3868304dc5c73bdc007672414143a8fd524285",
+    "console_transport.c": "c96ec58843a703fd7cd8327407ec63ae81fe68607815e7c56fb32caf64841452",
+    "stage_trace.h": "b925f6fc5fe503c6fa70040269d9e0d98a7eb36510dd904fb2f7f5ce6a4cd72e",
+    "ntvdm.exe": "f30fa86546f9517ae0b2ca12cc4114804208a10028d7e76903b0c2dee3bbb5d6"
+  }
+}

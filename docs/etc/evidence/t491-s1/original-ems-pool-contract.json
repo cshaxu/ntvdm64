@@ -1,0 +1,58 @@
+{
+  "runs": [
+    {
+      "arch": "x86",
+      "repeat": 1,
+      "exit": 0,
+      "stdout": "BITMAP pointer_bytes=4 pages=256 allocate_calls=384 free_calls=384 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=0.110500 PASS\nBITMAP pointer_bytes=4 pages=2048 allocate_calls=3072 free_calls=3072 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=7.031500 PASS\n"
+    },
+    {
+      "arch": "x86",
+      "repeat": 2,
+      "exit": 0,
+      "stdout": "BITMAP pointer_bytes=4 pages=256 allocate_calls=384 free_calls=384 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=0.111000 PASS\nBITMAP pointer_bytes=4 pages=2048 allocate_calls=3072 free_calls=3072 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=7.544500 PASS\n"
+    },
+    {
+      "arch": "x86",
+      "repeat": 3,
+      "exit": 0,
+      "stdout": "BITMAP pointer_bytes=4 pages=256 allocate_calls=384 free_calls=384 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=0.110800 PASS\nBITMAP pointer_bytes=4 pages=2048 allocate_calls=3072 free_calls=3072 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=7.065100 PASS\n"
+    },
+    {
+      "arch": "x64",
+      "repeat": 1,
+      "exit": 0,
+      "stdout": "BITMAP pointer_bytes=8 pages=256 allocate_calls=384 free_calls=384 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=0.115000 PASS\nBITMAP pointer_bytes=8 pages=2048 allocate_calls=3072 free_calls=3072 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=6.498500 PASS\n"
+    },
+    {
+      "arch": "x64",
+      "repeat": 2,
+      "exit": 0,
+      "stdout": "BITMAP pointer_bytes=8 pages=256 allocate_calls=384 free_calls=384 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=0.114100 PASS\nBITMAP pointer_bytes=8 pages=2048 allocate_calls=3072 free_calls=3072 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=6.829500 PASS\n"
+    },
+    {
+      "arch": "x64",
+      "repeat": 3,
+      "exit": 0,
+      "stdout": "BITMAP pointer_bytes=8 pages=256 allocate_calls=384 free_calls=384 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=0.111300 PASS\nBITMAP pointer_bytes=8 pages=2048 allocate_calls=3072 free_calls=3072 bitmap_bytes=256 commit_calls=0 decommit_calls=0 empty_restore=1 elapsed_ms=6.421100 PASS\n"
+    }
+  ],
+  "source": "XP x86_emm.c host_alloc_page and host_free_page bodies retained unchanged",
+  "default_pool_bytes": 4194304,
+  "maximum_pool_bytes": 33554432,
+  "holder_bytes": 16384,
+  "production_delta": 0,
+  "mirror_delta": 0,
+  "limits": [
+    "Diagnostic bitmap calls only; no guest allocation API acceptance.",
+    "Caller must not allocate when full; fixture respects original precondition.",
+    "No latency A/B comparison.",
+    "Precommit changes commitment, recycled contents and failure timing relative to selected CCPU provider."
+  ],
+  "hashes": {
+    "bitmap.c": "a0ec9b5131aa86df6ae8122b0fca7c0e0a73fd3f7f881672dee6aa59141717cf",
+    "build-bitmap.cmd": "0f6724aeb78455a218a66a83d1fd876af04dc256f50de6fe2e7ea093024138ff",
+    "bitmap-x86.exe": "3361dd680ade291f78a50269e3321fbdc6f5abda9ce0b39a0bbf44636b8f784c",
+    "bitmap-x64.exe": "ec0cc0e7edec74f65358dfcd797e80eab8811282b024978a167809a847c07344"
+  }
+}

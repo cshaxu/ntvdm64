@@ -1,0 +1,51 @@
+{
+  "status": "design_boundary_review_not_implementation",
+  "selected_branch": "CCPU40, not MONITOR",
+  "inputs": {
+    "src/mvdm-host/softpc.new/host/src/nt_emm.c": "ee6295950d83e02609bdb8f39fdc35b8bb5369800f381716228f0c3ce9e75bd4",
+    "src/mvdm-host/softpc.new/host/src/nt_mem.c": "6e7dc2c8899fed1279ba08b52751aaa4dcdadd4ca68ca73333c929574e690449",
+    "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c": "44b885df2d20d958ab53e0213dd0e39e5b921f6e09e7e12226037cabeaad1794",
+    "src/mvdm-host/softpc.new/base/cvidc/ev_glue.c": "6e90af8b8a0ee9be242ff3895cabbd95b7d70452128f6d3a6d0a39bfd1276058",
+    "src/compat/physical_mapping.c": "b30e9537811f0bf9df6a532907a6132ce0870a9c77703298de1a0ce63934fdf3"
+  },
+  "responsibilities": [
+    {
+      "contract": "Logical page ownership",
+      "owner": "Original EM_pagemap_address bitmap and middle-layer unallocated_pages",
+      "decision": "Keep original authority; no second allocation bitmap."
+    },
+    {
+      "contract": "Commit and release backing",
+      "original": "host_alloc_page -> VdmCommitVirtualMemory; host_free_page -> VdmDeCommitVirtualMemory before clearing allocation bit",
+      "current": "Whole shared pool committed at creation; logical free only clears original bitmap",
+      "decision": "Unresolved semantic mismatch: allocation failure timing, committed memory release and reused-page contents. Native alias coherence does not discharge this contract."
+    },
+    {
+      "contract": "Compiled-code invalidation on release",
+      "source": "nt_mem.c:516 -> c_sas_overwrite_memory; ccpusas4.c:473 body only UNUSED parameters; ev_glue.c:878 installs this function",
+      "decision": "No work for selected CCPU. Do not introduce cache invalidation or tracking state to emulate other branches."
+    },
+    {
+      "contract": "Host operation target",
+      "source": "VdmCommitVirtualMemory/VdmDeCommitVirtualMemory use intelMem + guest address; current shared pool uses external registration",
+      "decision": "Mechanical restoration of original calls would target the wrong backing."
+    }
+  ],
+  "excluded_shortcuts": [
+    "Zeroing retains full committed charge and does not restore decommit; not an equivalent fix.",
+    "SEC_RESERVE shared-section commit does not provide per-range decommit: existing x86/x64 native witnesses return error87.",
+    "Per-page section handles or a new recovery lifecycle cannot be introduced as an unreviewed substitute for the single original backing owner."
+  ],
+  "next_required_design": "Find a host backing mechanism preserving native aliases and original per-page resource release, or explicitly account for why that combination is unavailable before proposing a semantic tradeoff. No production change admitted by this receipt.",
+  "work_accounting": {
+    "production_changes": 0,
+    "new_mirror_points": 0,
+    "persistent_bytes_added": 0,
+    "performance_measurement": "Not applicable: source contract audit, no candidate executed.",
+    "selected_ccpu_invalidation_calls_doing_work": 0
+  },
+  "related_evidence": [
+    "original-ems-backing-boundary.json",
+    "ems-reuse-observation.json"
+  ]
+}

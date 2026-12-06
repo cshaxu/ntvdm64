@@ -1,0 +1,16 @@
+{
+  "source_sha256": "a750937cbe533fa2d54c87f49b960cb0b1d2ba7703ef4e5449bdab79894c1241",
+  "cases": [
+    "WAIT_OBJECT_0",
+    "WAIT_TIMEOUT",
+    "WAIT_FAILED"
+  ],
+  "each": {
+    "wait": 1,
+    "signal": 1,
+    "critical_sections_deleted": 2,
+    "handles_closed": 9,
+    "buffer_freed": 1
+  },
+  "real_thread_or_port": false
+}

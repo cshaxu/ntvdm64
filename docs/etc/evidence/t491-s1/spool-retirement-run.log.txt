@@ -1,0 +1,19 @@
+-- Configuring done (0.6s)
+-- Generating done (0.1s)
+-- Build files have been written to: O:/.codex/worktrees/t491-win31-performance/ntvdm64/build/t491-spool-retirement/cache
+[1/4] Building C object CMakeFiles\candidate.dir\contract.c.obj
+[2/4] Building C object CMakeFiles\contract.dir\contract.c.obj
+[3/4] Linking C executable contract.exe
+[4/4] Linking C executable candidate.exe
+case=0 child_exit=0 create=1 resume=1 record_retired=1
+case=1 child_exit=77 create=1 resume=1 record_retired=1
+case=2 child_exit=77 create=1 resume=1 record_retired=1
+case=3 child_exit=77 create=1 resume=1 record_retired=1
+case=4 child_exit=0 create=1 resume=0 record_retired=1
+PASS five exact-source schedules; controlled native boundaries, not a printer integration test
+case=0 child_exit=0 create=1 resume=1 record_retired=1
+case=1 child_exit=0 create=0 resume=0 record_retired=1
+case=2 child_exit=0 create=0 resume=0 record_retired=1
+case=3 child_exit=0 create=0 resume=0 record_retired=1
+case=4 child_exit=0 create=1 resume=0 record_retired=1
+PASS five exact-source schedules; controlled native boundaries, not a printer integration test

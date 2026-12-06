@@ -598,8 +598,7 @@ static int fixture_high_linear_page(void)
     /* Original nt_mem can register native-owned backing; the publisher need
      * not retain a guest lease or call the CPU from its own thread. This
      * checks the mapping, not asynchronous timer or worker teardown policy. */
-    if (!mvdm_softpc_physical_mapping_initialize(c_GetPhyAdd(0),
-            c_sas_memory_size())) goto done;
+    /* sas_init already establishes the native arena through InitIntelMemory. */
     external_page = (LONG *)VirtualAlloc(NULL, 8192u,
         MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     if (external_page == NULL) goto done;
@@ -740,7 +739,8 @@ int main(void)
     SetUnhandledExceptionFilter(fixture_unhandled_exception);
     fputs("sas-init\n", stderr);
     session_initialize(&physical_owner, 2u);
-    if (!session_activate(&physical_owner) ||
+    if (!session_select_machine_backend(&physical_owner, SESSION_MACHINE_BACKEND_SOFTPC) ||
+        !session_activate(&physical_owner) ||
         !session_thread_bind(&physical_owner)) return 1;
     sas_init(UINT32_C(0x00200000));
     if (Sas.Sas_hw_at != cSasPtrs.Sas_hw_at ||
@@ -848,42 +848,19 @@ int main(void)
          * operation.  `c_sas_store` is a linear BIOS/SAS entry and is not a
          * proof that the external physical page was selected. */
         *c_GetPhyAdd(intel_address) = UINT8_C(0x6d);
-        if (VdmMapDosMemory(UINT32_C(0x100), intel_address >> 12,
-                UINT32_C(1)) != STATUS_SUCCESS ||
-            *c_GetPhyAdd(UINT32_C(0x00100000)) != UINT8_C(0x6d)) {
-            fputs("source-shaped DOS physical-page alias was not installed\n",
-                stderr);
-            (void)session_thread_unbind(&physical_owner);
-            (void)session_dispose(&physical_owner);
-            sas_term();
-            (void)VirtualFree(external_page, 0u, MEM_RELEASE);
-            return 1;
-        }
-        *c_GetPhyAdd(UINT32_C(0x00100000)) = UINT8_C(0x7a);
-        if (external_page[0] != UINT8_C(0x7a) ||
-            *c_GetPhyAdd(intel_address) != UINT8_C(0x7a) ||
-            VdmUnmapDosMemory(UINT32_C(0x100), UINT32_C(1)) !=
-                STATUS_SUCCESS ||
-            VdmUnmapDosMemory(UINT32_C(0x100), UINT32_C(1)) !=
-                (NTSTATUS)UINT32_C(0xc0000225) ||
+        /* External registration is independent of EMS. Original EMS callers
+         * map four pages into low-memory windows; this is a 4KiB external page. */
+        if (external_page[0] != UINT8_C(0x6d) ||
+            VdmMapDosMemory(UINT32_C(0x100), intel_address >> 12,
+                UINT32_C(1)) != (NTSTATUS)UINT32_C(0xc000000d) ||
             VdmRemoveVirtualMemory(intel_address) != STATUS_SUCCESS ||
-            mvdm_softpc_physical_mapping_resolve(intel_address,
-                &resolved_page)) {
-            fputs("external physical-page binding did not remain live and release\n",
-                stderr);
-            (void)session_thread_unbind(&physical_owner);
-            (void)session_dispose(&physical_owner);
+            mvdm_softpc_physical_mapping_resolve(intel_address, &resolved_page)) {
+            fputs("external physical-page binding contract failed\n", stderr);
             sas_term();
             (void)VirtualFree(external_page, 0u, MEM_RELEASE);
             return 1;
         }
-        if (!session_thread_unbind(&physical_owner) ||
-            !session_dispose(&physical_owner)) {
-            fputs("external physical-page binding teardown failed\n", stderr);
-            sas_term();
-            (void)VirtualFree(external_page, 0u, MEM_RELEASE);
-            return 1;
-        }
+        /* Keep the SAS arena owner alive through subsequent CPU execution. */
         (void)VirtualFree(external_page, 0u, MEM_RELEASE);
     }
     fputs("cpu-init\n", stderr);
@@ -1014,16 +991,11 @@ int main(void)
      * the CCPU executor.  Under CPU_40_STYLE+CCPU its untouched source body
      * resolves cpu_simulate to c_cpu_simulate. */
     {
-        session owner;
-        session_initialize(&owner, 1u);
-        if (!session_select_machine_backend(&owner, SESSION_MACHINE_BACKEND_SOFTPC) ||
-            !session_activate(&owner) ||
-            !mvdm_softpc_execution_run_until_return(&owner)) {
+        if (!mvdm_softpc_execution_run_until_return(&physical_owner)) {
             fputs("SoftPC outer return failed\n", stderr);
             sas_term();
             return 1;
         }
-        (void)session_dispose(&owner);
     }
     fputs("returned-start\n", stderr);
     if (c_getIP() != UINT16_C(0xfffd) ||

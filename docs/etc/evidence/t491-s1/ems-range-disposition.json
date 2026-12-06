@@ -1,0 +1,233 @@
+{
+  "status": "do_not_apply_current_interval_candidate; preserve original-allocation design finding and measured costs",
+  "production_changes": 0,
+  "mirror_delta_points": 0,
+  "mirror_delta_lines": 0,
+  "persistent_state_added": 0,
+  "contracts": "Actual original allocator, simultaneous external mapping, live low alias zero, create/destroy/recreate, handle balance and DIB sharing passed. Existing fixture duplicate-symbol/FORCE link warnings retained.",
+  "maintenance_budget": "For a pool of P4KiB pages, remove2P external-registration/retirement table iterations; native allocation, placeholder, section/view and handle work remains. Persistent page table storage is unchanged.",
+  "first_measurement": [
+    {
+      "mode": 0,
+      "kind": 0,
+      "baseline_ms": 20.8402,
+      "candidate_ms": 20.2363,
+      "change_percent": -2.897764896690047,
+      "faster_pairs": 5
+    },
+    {
+      "mode": 0,
+      "kind": 1,
+      "baseline_ms": 20.1642,
+      "candidate_ms": 20.2192,
+      "change_percent": 0.27276063518513194,
+      "faster_pairs": 1
+    },
+    {
+      "mode": 0,
+      "kind": 2,
+      "baseline_ms": 69.8632,
+      "candidate_ms": 75.3723,
+      "change_percent": 7.885553481661289,
+      "faster_pairs": 0
+    },
+    {
+      "mode": 0,
+      "kind": 3,
+      "baseline_ms": 68.8177,
+      "candidate_ms": 75.7563,
+      "change_percent": 10.08258049891233,
+      "faster_pairs": 0
+    },
+    {
+      "mode": 1,
+      "kind": 0,
+      "baseline_ms": 20.675,
+      "candidate_ms": 20.9421,
+      "change_percent": 1.2918984280531953,
+      "faster_pairs": 1
+    },
+    {
+      "mode": 1,
+      "kind": 1,
+      "baseline_ms": 20.7477,
+      "candidate_ms": 20.8713,
+      "change_percent": 0.595728683179364,
+      "faster_pairs": 3
+    },
+    {
+      "mode": 1,
+      "kind": 2,
+      "baseline_ms": 76.7388,
+      "candidate_ms": 77.4053,
+      "change_percent": 0.8685306520300085,
+      "faster_pairs": 2
+    },
+    {
+      "mode": 1,
+      "kind": 3,
+      "baseline_ms": 68.7512,
+      "candidate_ms": 76.1403,
+      "change_percent": 10.747594223809909,
+      "faster_pairs": 0
+    },
+    {
+      "mode": 2,
+      "kind": 0,
+      "baseline_ms": 7.3282,
+      "candidate_ms": 7.065,
+      "change_percent": -3.5916050326137317,
+      "faster_pairs": 4
+    }
+  ],
+  "refined_measurement": [
+    {
+      "mode": 0,
+      "kind": 0,
+      "baseline_ms": 20.2608,
+      "candidate_ms": 20.0673,
+      "change_percent": -0.955046197583509,
+      "faster_pairs": 4
+    },
+    {
+      "mode": 0,
+      "kind": 1,
+      "baseline_ms": 20.0804,
+      "candidate_ms": 20.0006,
+      "change_percent": -0.39740244218243737,
+      "faster_pairs": 4
+    },
+    {
+      "mode": 0,
+      "kind": 2,
+      "baseline_ms": 68.0843,
+      "candidate_ms": 70.7918,
+      "change_percent": 3.9766877238952336,
+      "faster_pairs": 3
+    },
+    {
+      "mode": 0,
+      "kind": 3,
+      "baseline_ms": 67.8749,
+      "candidate_ms": 68.6026,
+      "change_percent": 1.0721194432699033,
+      "faster_pairs": 2
+    },
+    {
+      "mode": 1,
+      "kind": 0,
+      "baseline_ms": 21.419,
+      "candidate_ms": 21.4937,
+      "change_percent": 0.3487557775806449,
+      "faster_pairs": 2
+    },
+    {
+      "mode": 1,
+      "kind": 1,
+      "baseline_ms": 20.2849,
+      "candidate_ms": 21.1103,
+      "change_percent": 4.069036574003304,
+      "faster_pairs": 2
+    },
+    {
+      "mode": 1,
+      "kind": 2,
+      "baseline_ms": 67.3359,
+      "candidate_ms": 73.184,
+      "change_percent": 8.684965969119007,
+      "faster_pairs": 0
+    },
+    {
+      "mode": 1,
+      "kind": 3,
+      "baseline_ms": 67.2076,
+      "candidate_ms": 68.6479,
+      "change_percent": 2.1430612014117667,
+      "faster_pairs": 2
+    },
+    {
+      "mode": 2,
+      "kind": 0,
+      "baseline_ms": 20.2032,
+      "candidate_ms": 20.2134,
+      "change_percent": 0.05048705155619171,
+      "faster_pairs": 2
+    },
+    {
+      "mode": 2,
+      "kind": 1,
+      "baseline_ms": 20.3483,
+      "candidate_ms": 20.5822,
+      "change_percent": 1.149481774890293,
+      "faster_pairs": 2
+    },
+    {
+      "mode": 2,
+      "kind": 2,
+      "baseline_ms": 68.9456,
+      "candidate_ms": 69.1714,
+      "change_percent": 0.32750458332366783,
+      "faster_pairs": 2
+    },
+    {
+      "mode": 2,
+      "kind": 3,
+      "baseline_ms": 66.8099,
+      "candidate_ms": 66.7978,
+      "change_percent": -0.01811108832673325,
+      "faster_pairs": 2
+    },
+    {
+      "mode": 3,
+      "kind": 0,
+      "baseline_ms": 25.1009,
+      "candidate_ms": 23.5617,
+      "change_percent": -6.132051041994513,
+      "faster_pairs": 4
+    },
+    {
+      "mode": 3,
+      "kind": 1,
+      "baseline_ms": 20.5397,
+      "candidate_ms": 20.5896,
+      "change_percent": 0.24294415205674547,
+      "faster_pairs": 2
+    },
+    {
+      "mode": 3,
+      "kind": 2,
+      "baseline_ms": 67.6167,
+      "candidate_ms": 76.7197,
+      "change_percent": 13.462650499063123,
+      "faster_pairs": 0
+    },
+    {
+      "mode": 3,
+      "kind": 3,
+      "baseline_ms": 70.0006,
+      "candidate_ms": 66.9235,
+      "change_percent": -4.395819464404593,
+      "faster_pairs": 4
+    },
+    {
+      "mode": 4,
+      "kind": 0,
+      "baseline_ms": 6.9724,
+      "candidate_ms": 7.2926,
+      "change_percent": 4.5923928632895405,
+      "faster_pairs": 2
+    }
+  ],
+  "reason": "Interval representation moves work from infrequent table maintenance into each high-address fallback. With external mappings an ordinary high access still reads a zero table slot then evaluates pool membership. It has no saved page read on that path. Machine code confirms added interval-field loads and branches.",
+  "cache_limit": "Hot-cache explanation is an inference from repeated small working-set access and instruction shape; cache-miss hardware counters were not collected.",
+  "decision": "No more predicate tuning without a new architectural hypothesis or measured guest distribution. Retain one lookup representation for production while investigating whether backing can reside at canonical base+guest; do not add a second allocator/FSM or implicit copy. Correct restoration is not inferred merely from a passing fixture.",
+  "pending": "Real guest counts blocked by wave-output environment; two current-package audio gates pending. Generic manually overwritten EMS intervals are not covered by original Add/Remove producer closure.",
+  "archive_sha256": "4653b95b060b9e5b32e005052bbb726f4413961640129a4b6fe70d113f60f899",
+  "binary_inputs": {
+    "build\\t491-ems-range\\integration.exe": "23d04bf3a1f20958934549df59e6a169f9530155d9986796070176a9b490af17",
+    "build\\t491-ems-range\\baseline\\integration.exe": "b6d44cb82dd57489c3a897c0bdd85554440b821d868d3ea811a6918fe79091b8",
+    "build\\t491-ems-range\\candidate\\integration.exe": "b6e588ecd56f56e566ee1927c01484eb887ba1a32075b19ff468979dc914a1cd",
+    "build\\t491-ems-range-refined\\baseline\\integration.exe": "37738a499535f00c9ad2bf2bf264a47a3f75c0d818d403633ab2f83899d52f36",
+    "build\\t491-ems-range-refined\\candidate\\integration.exe": "91254a8aa6a69f7e5f2fe3632fc97569d11efe5cbb428a43eff43b6f639acb99"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "source_head": "f319c33a378d91ec93ccf2c10cebc242a52df1ad",
+  "formal_package": "1269F86D-DA8F-408C-988D-6326E784E33B",
+  "rows": [
+    {
+      "trial": 1,
+      "zeroBytes": 16384,
+      "retainedPatternBytes": 0,
+      "otherBytes": 0
+    },
+    {
+      "trial": 2,
+      "zeroBytes": 16384,
+      "retainedPatternBytes": 0,
+      "otherBytes": 0
+    },
+    {
+      "trial": 3,
+      "zeroBytes": 16384,
+      "retainedPatternBytes": 0,
+      "otherBytes": 0
+    }
+  ],
+  "normal_launcher_exit": 0,
+  "interpretation": "Actual DOS INT67 unmap/free/reallocate/map observations now zero all 16KiB in three trials, unlike earlier whole-pool retention. Combined with selected-original per-page commit/decommit source and host contracts this accepts this specific restoration; not a claim of complete XP runtime equivalence or speedup.",
+  "performance_claim": null,
+  "archive": {
+    "name": "ems-production-reuse.zip",
+    "sha256": "2ca5c0fa5a2cbf7711f424e5b9c9b78fa28cf5e8540f18faa3dfee00fa8bc38c",
+    "bytes": 6252
+  }
+}

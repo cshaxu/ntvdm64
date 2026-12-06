@@ -1317,11 +1317,8 @@ c_GetPhyAdd IFN1(PHY_ADDR, addr)
 {
 	IU8 *retVal;
 
-	/* MVDM-HOST-DIV-036/097: resolve original host remaps and EMS aliases. */
-	uint32_t translated_address;
-	mvdm_softpc_physical_mapping_translate(addr, &translated_address);
-	addr = (PHY_ADDR)translated_address;
-	if (mvdm_softpc_physical_mapping_resolve(addr, &retVal))
+	/* MVDM-HOST-DIV-036: resolve original external host remaps. */
+	if (addr >= 0x110000u && mvdm_softpc_physical_mapping_resolve(addr, &retVal))
 		return(retVal);
 #line 1313
 #ifdef BACK_M

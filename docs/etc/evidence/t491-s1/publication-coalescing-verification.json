@@ -1,0 +1,56 @@
+{
+  "dirty_epoch_runs": [
+    {
+      "round": 1,
+      "exit": 0,
+      "output": [
+        "signals=1 calls=1000000 ms=23.215700",
+        "mixed_inputs_delivered=1 sends=2"
+      ],
+      "wall_ms": 2015.2433
+    },
+    {
+      "round": 2,
+      "exit": 0,
+      "output": [
+        "signals=1 calls=1000000 ms=24.263400",
+        "mixed_inputs_delivered=1 sends=2"
+      ],
+      "wall_ms": 78.0971
+    },
+    {
+      "round": 3,
+      "exit": 0,
+      "output": [
+        "signals=1 calls=1000000 ms=21.264700",
+        "mixed_inputs_delivered=1 sends=2"
+      ],
+      "wall_ms": 68.9074
+    },
+    {
+      "round": 4,
+      "exit": 0,
+      "output": [
+        "signals=1 calls=1000000 ms=23.391500",
+        "mixed_inputs_delivered=1 sends=2"
+      ],
+      "wall_ms": 71.2881
+    },
+    {
+      "round": 5,
+      "exit": 0,
+      "output": [
+        "signals=1 calls=1000000 ms=24.098600",
+        "mixed_inputs_delivered=1 sends=2"
+      ],
+      "wall_ms": 66.3872
+    }
+  ],
+  "graphics_result": "PASS graphics source: host flush publishes a valid unselected software-VGA DIB; 200 invalidations coalesce before one deferred full-frame capture/send; palette-late DIB defers without poisoning publication\n",
+  "copied_result": "PASS production publisher: latest of200, >=20ms, no-submit idle, explicit repeat, palette-only change, deferred source capture, forced final drain, resume, sticky failed send, 50 stop/join cycles without handle leaks\n",
+  "copied_exit": 0,
+  "source_sha256": {
+    "src\\compat\\publication.c": "9c37ba90dab5519655aef2bbd02c504b772af5e085eaaf8a8176e0d394d2b842",
+    "test\\observation\\publication_dirty_epoch_fixture.c": "cafbe7ff789157b64c1eb5d32cdb7c1a43caf7d7545e66728db96edd6b901a89"
+  }
+}

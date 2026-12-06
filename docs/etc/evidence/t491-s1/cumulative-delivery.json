@@ -1,0 +1,311 @@
+{
+  "production_commit": "9c82862ab",
+  "review_head": "f3091e236",
+  "package_id": "FAA6EA91-5B69-4437-AA22-36057B75A015",
+  "publication": [
+    {
+      "sha256": "ED46323AF0760CB20FFA9F9EA1DAB54AC10405877FF37FCA662F08C44BE9ABCD",
+      "location": "package-a",
+      "name": "NTVDMD.DLL",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "8AB6BF56DC90C99900FEA18F97826C585C011D8FADCA2299152659C2BE628A72",
+      "location": "package-a",
+      "name": "VJOY.DLL",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "0EFB912323E544D89FE5C85931415B92012C4417AB9ED9982402EB805D30E7D3",
+      "location": "package-a",
+      "name": "VCDEX.DLL",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "FF86B2F98E8E28A803B43EDF18ED12D1CEFE03F738283D6836847DB5AD6A154C",
+      "location": "package-a",
+      "name": "run16.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "6DAEECCBE31982F838620F713434FC66D2EC7B6FE3F45B4DA809BF083AE66A97",
+      "location": "package-a",
+      "name": "ntsrv.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "A98B9643FBBE674AADCB41A1773E7764273019A0C16A8ADB8DFD6C2AC700DBF1",
+      "location": "package-a",
+      "name": "ntcon.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "5CDE45C9A3751D32E8254905FAFE65A2148F81AE4583E5FCC6E2C75FB58BD811",
+      "location": "package-a",
+      "name": "ntvdm.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "67D8FEF05448640F95B4F83352E12CBFCC898C7C8806FE831237023814B2581B",
+      "location": "package-a",
+      "name": "ntvwm.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "6FB3D50F454B5168F0A4753715E857A5D681587E65A4A44D675E5ABCD00C9303",
+      "location": "package-a",
+      "name": "ntmon.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "9CC86DBEAAA0AD030AA335878A2EF98956AE9656FCB0447EC47DC5DECBB9F6B1",
+      "location": "package-a",
+      "name": "WOW32.DLL",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "B5D9DA4E10DD6A03FC298A4DAA0F65657AFFB2EC3EEAD9861E08E3F8FDC680C6",
+      "location": "package-a",
+      "name": "VDMREDIR.DLL",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "12841CB062FC9FFC6315D673EB21E94E11631ED083DD347AC65FC79F01B59E10",
+      "location": "package-a",
+      "name": "nthook32.dll",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "1FD0ED1A5FA64A3A7EF86CDDFD3324B510761CAE9CF0D2332DB4116427F7715A",
+      "location": "package-a",
+      "name": "nthook64.dll",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "ED46323AF0760CB20FFA9F9EA1DAB54AC10405877FF37FCA662F08C44BE9ABCD",
+      "location": "package-b",
+      "name": "NTVDMD.DLL",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "8AB6BF56DC90C99900FEA18F97826C585C011D8FADCA2299152659C2BE628A72",
+      "location": "package-b",
+      "name": "VJOY.DLL",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "0EFB912323E544D89FE5C85931415B92012C4417AB9ED9982402EB805D30E7D3",
+      "location": "package-b",
+      "name": "VCDEX.DLL",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "FF86B2F98E8E28A803B43EDF18ED12D1CEFE03F738283D6836847DB5AD6A154C",
+      "location": "package-b",
+      "name": "run16.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "6DAEECCBE31982F838620F713434FC66D2EC7B6FE3F45B4DA809BF083AE66A97",
+      "location": "package-b",
+      "name": "ntsrv.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "A98B9643FBBE674AADCB41A1773E7764273019A0C16A8ADB8DFD6C2AC700DBF1",
+      "location": "package-b",
+      "name": "ntcon.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "5CDE45C9A3751D32E8254905FAFE65A2148F81AE4583E5FCC6E2C75FB58BD811",
+      "location": "package-b",
+      "name": "ntvdm.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "67D8FEF05448640F95B4F83352E12CBFCC898C7C8806FE831237023814B2581B",
+      "location": "package-b",
+      "name": "ntvwm.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "6FB3D50F454B5168F0A4753715E857A5D681587E65A4A44D675E5ABCD00C9303",
+      "location": "package-b",
+      "name": "ntmon.exe",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "9CC86DBEAAA0AD030AA335878A2EF98956AE9656FCB0447EC47DC5DECBB9F6B1",
+      "location": "package-b",
+      "name": "WOW32.DLL",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "B5D9DA4E10DD6A03FC298A4DAA0F65657AFFB2EC3EEAD9861E08E3F8FDC680C6",
+      "location": "package-b",
+      "name": "VDMREDIR.DLL",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "12841CB062FC9FFC6315D673EB21E94E11631ED083DD347AC65FC79F01B59E10",
+      "location": "package-b",
+      "name": "nthook32.dll",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    },
+    {
+      "sha256": "1FD0ED1A5FA64A3A7EF86CDDFD3324B510761CAE9CF0D2332DB4116427F7715A",
+      "location": "package-b",
+      "name": "nthook64.dll",
+      "package": "FAA6EA91-5B69-4437-AA22-36057B75A015"
+    }
+  ],
+  "first_full_attempt": [
+    {
+      "Gate": "guest-media",
+      "ElapsedMs": 1626,
+      "CleanupMs": 539,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win30-enhanced",
+      "ElapsedMs": 133327,
+      "CleanupMs": 663,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-standard",
+      "ElapsedMs": 67454,
+      "CleanupMs": 573,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-enhanced",
+      "ElapsedMs": 114591,
+      "CleanupMs": 654,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95",
+      "ElapsedMs": 188711,
+      "CleanupMs": 559,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "compat95-version",
+      "ElapsedMs": 83800,
+      "CleanupMs": 534,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "fatadd",
+      "ElapsedMs": 266,
+      "CleanupMs": 520,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": "Stale addon input: tools/build/addon/CMakeLists.txt",
+      "EnvironmentFailure": null
+    }
+  ],
+  "first_attempt_exit": 1,
+  "fatadd_receipt_correction": {
+    "reason": "Inherited FATADD build-script receipt stale at T491 base; no T491 addon source change",
+    "old": "3e4a22e8297e33055a179fc891b35854cdf45681a18220bafa55de00db4df807",
+    "new": "698d429bc629474417ad35fbce3c238f0571ea1a2212b61c4799ba45927fc990",
+    "source": "tools/build/addon/CMakeLists.txt",
+    "fatadd_sys_rebuild_equals_release": true,
+    "sys_sha256": "fde3545bc99b0eac547b463731b6baafb6edde059a6daf45140fe61dd832a297",
+    "fatadd_dll": "Rebuilt DLL differs by hash; no DLL replacement or equivalence claim. Existing release DLL and all its recorded source inputs remain unchanged and match manifest."
+  },
+  "fatadd_build_inputs": {
+    "schema": 1,
+    "target": "fatadd",
+    "file": "FATADD.SYS",
+    "sources": [
+      {
+        "path": "src/addon/fatadd/fatadd.asm",
+        "sha256": "0b7b76751aad7ce171e2174ab3a0f685227455a8d50e430bd9866e82773129ab"
+      },
+      {
+        "path": "tools/build/addon/CMakeLists.txt",
+        "sha256": "698d429bc629474417ad35fbce3c238f0571ea1a2212b61c4799ba45927fc990"
+      }
+    ],
+    "tools": [
+      {
+        "path": "C:/Users/neko/AppData/Local/Microsoft/WinGet/Packages/BrechtSanders.WinLibs.POSIX.MSVCRT_Microsoft.Winget.Source_8wekyb3d8bbwe/mingw64/bin/nasm.exe",
+        "sha256": "08ad4879e8e327f7b5f830a76df6a6418ffa9aea50febfd399efff747ad32ef8"
+      }
+    ]
+  },
+  "continuation": "FATADD passed; guest-lfn stopped for missing logon-environment.exe. Built existing x64 fixture target successfully; remaining28 run in full-rest2.",
+  "performance_claim": "No new timing A/B; gate duration includes preparation and is not guest interaction latency.",
+  "second_attempt": [
+    {
+      "Gate": "fatadd",
+      "ElapsedMs": 197758,
+      "CleanupMs": 514,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "guest-lfn",
+      "ElapsedMs": 60513,
+      "CleanupMs": 543,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop"
+      ],
+      "Failure": "Exception calling \"Start\" with \"1\" argument(s): \"An error occurred trying to start process 'O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64/build/.ninja/fixtures-x64/logon-environment.exe' with working directory 'O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64'. The system cannot find the file specified.\"",
+      "EnvironmentFailure": null
+    }
+  ]
+}

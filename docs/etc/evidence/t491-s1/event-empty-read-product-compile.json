@@ -1,0 +1,13 @@
+{
+  "unchanged_product_inputs": {
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\src\\mvdm-host\\softpc.new\\base\\ccpu386\\c_main.c": "97df65027ecf66ffc4a286244e8ddbb7fb82df7e4cad96a284b78428fae815c0",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\obj\\ccpu\\c_main.obj": "f637fd8585c49a15e209c9fa1ee75902607011bfbaaae8e96d2b73c9486651b1",
+    "O:\\.codex\\worktrees\\t491-win31-performance\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\ntvdm.exe": "10e13c7666a33f4c4aac88037e8040423e3ec48d6ecc34d350e0f3b597a18c28"
+  },
+  "diagnostic_object_sha256": "fb3b9d3649b897687df006a17d17b042605c6f0318e561b84510ddf0a10c97b2",
+  "diagnostic_source_sha256": "1650abfbec96368e1861b427b7f018d0ec153d25c59a125b51f3d6d840de597a",
+  "compile_exit": 0,
+  "warning_count": 364,
+  "linked": false,
+  "guest_tested": false
+}

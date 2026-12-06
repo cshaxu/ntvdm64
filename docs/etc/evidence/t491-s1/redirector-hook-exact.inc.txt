@@ -1,0 +1,346 @@
+BOOLEAN
+VrInitialize(
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Performs 32-bit side initialization when the redir TSR is loaded
+
+Arguments:
+
+    None. ES:BX in VDM context is place to return computer name, CX is size
+    of buffer in VDM context for computer name
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    LPBYTE lpVdmVrInitialized;
+
+#if DBG
+#error DIVERGENCE MVDM-HOST-DIV-516: DBG debug branch is not selected; see mirror register.
+
+
+
+#endif
+
+    //
+    // if we are already initialized return TRUE. Not sure if this should
+    // really happen?
+    //
+
+    if (IsVrInitialized) {
+        return TRUE;
+    }
+
+    //
+    // register our hooks
+    //
+
+    if (!VDDInstallUserHook(GetModuleHandle("VDMREDIR"),
+                            (PFNVDD_UCREATE)NULL,  // 16-bit process create hook
+                            (PFNVDD_UTERMINATE)NULL,  // 16-bit process terminate hook
+                            (PFNVDD_UBLOCK)VrSuspendHook,
+                            (PFNVDD_URESUME)VrResumeHook
+                            )) {
+        return FALSE;
+    }
+
+    //
+    // do the rest of the initialization - none of this can fail
+    //
+
+    InitializeCriticalSection(&VrNmpRequestQueueCritSec);
+    InitializeCriticalSection(&AsyncEventQueueCritSec);
+    InitializeCriticalSection(&QueuedInterruptCritSec);
+    InitializeCriticalSection(&VrNamedPipeCancelCritSec);
+    VrNetbios5cInitialize();
+    VrDlcInitialize();
+    IsVrInitialized = TRUE;
+
+    //
+    // deferred loading: we need to let the VDM redir know that the 32-bit
+    // support is loaded. Set the VrInitialized flag in the VDM Redir at
+    // the known address
+    //
+
+    lpVdmVrInitialized = LPBYTE_FROM_WORDS(getCS(), (DWORD)(&(((VDM_LOAD_INFO*)0)->VrInitialized)));
+    *lpVdmVrInitialized = 1;
+
+    //
+    // VrPeekNamedPipe idle processing
+    //
+
+    VrPeekNamedPipeTickCount = GetTickCount();
+    setCF(0);   // no carry == successful initialization
+
+    //
+    // inform 32-bit caller of successful initialization
+    //
+
+    return TRUE;
+}
+
+
+VOID
+VrUninitialize(
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    Performs 32-bit side uninitialization when the redir TSR is removed
+
+Arguments:
+
+    None.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    IF_DEBUG(DLL) {
+        DPUT("VrUninitialize\n");
+    }
+
+    if (IsVrInitialized) {
+        DeleteCriticalSection(&VrNmpRequestQueueCritSec);
+        DeleteCriticalSection(&AsyncEventQueueCritSec);
+        DeleteCriticalSection(&QueuedInterruptCritSec);
+        DeleteCriticalSection(&VrNamedPipeCancelCritSec);
+    }
+    IsVrInitialized = FALSE;
+    setCF(0);   // no carry == successful uninitialization
+}
+
+
+
+VOID
+VrSuspendHook(
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This is the hook called by NTVDM.EXE for the VDD handle owned by VDMREDIR.DLL.
+    The hook is called when NTVDM is about to execute a 32-bit process and it
+    suspends the 16-bit context
+
+    Within the queued interrupt critical section we note that the 16-bit context
+    has been frozen and snapshot the outstanding interrupt request count
+
+    N.B. We don't expect that this function will be called again before an
+    intervening call to VrResumeHook
+
+Arguments:
+
+    None.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    EnterCriticalSection(&QueuedInterruptCritSec);
+    FrozenVdmContext = TRUE;
+    FrozenInterrupts = QueuedInterrupts;
+
+        IF_DEBUG(HW_INTERRUPTS) {
+            DBGPRINT("VrSuspendHook - FrozenInterrupts = %d\n", FrozenInterrupts);
+        }
+
+    LeaveCriticalSection(&QueuedInterruptCritSec);
+}
+
+
+
+VOID
+VrResumeHook(
+    VOID
+    )
+
+/*++
+
+Routine Description:
+
+    This hook is called when NTVDM resumes the 16-bit context after executing a
+    32-bit process
+
+    Within the queued interrupt critical section we note that the 16-bit context
+    has been resumed and we compare the current queued interrupt request count
+    with the snapshot value we took when the context was suspended. If during the
+    intervening period, interrupt requests have been made, we call
+    VrDismissInterrupt to generate the next interrupt
+
+    N.B. We don't expect that this function will be called again before an
+    intervening call to VrSuspendHook
+
+Arguments:
+
+    None.
+
+Return Value:
+
+    None.
+
+--*/
+
+{
+    EnterCriticalSection(&QueuedInterruptCritSec);
+
+    IF_DEBUG(HW_INTERRUPTS) {
+        DBGPRINT("VrResumeHook - FrozenInterrupts = %d QueuedInterrupts = %d\n",
+                 FrozenInterrupts,
+                 QueuedInterrupts
+                 );
+    }
+
+    FrozenVdmContext = FALSE;
+    if (QueuedInterrupts > FrozenInterrupts) {
+
+        //
+        // interrupts were queued while the 16-bit context was suspended. If
+        // the QueuedInterrupts count was -1 when we took the snapshot then
+        // we must interrupt the VDM. The count has already been updated to
+        // account for the interrupt, but none was delivered. Do it here
+        //
+
+//        if (FrozenInterrupts == -1) {
+
+            IF_DEBUG(HW_INTERRUPTS) {
+                DBGPRINT("*** VrResumeHook: interrupting VDM ***\n");
+            }
+
+            call_ica_hw_interrupt(NETWORK_ICA, NETWORK_LINE, 1);
+//        }
+    }
+    LeaveCriticalSection(&QueuedInterruptCritSec);
+}
+
+BOOL VDDInstallUserHook (
+     HANDLE             hVDD,
+     PFNVDD_UCREATE     Ucr_Handler,
+     PFNVDD_UTERMINATE  Uterm_Handler,
+     PFNVDD_UBLOCK      Ublock_handler,
+     PFNVDD_URESUME     Uresume_handler
+)
+{
+    PVDD_USER_HANDLERS puh = UserHookHead;
+    PVDD_USER_HANDLERS puhNew;
+
+
+    if (!hVDD)  {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        return FALSE;
+    }
+
+    if ((puhNew = (PVDD_USER_HANDLERS) malloc (sizeof(VDD_USER_HANDLERS))) == NULL) {
+        SetLastError (ERROR_OUTOFMEMORY);
+        return FALSE;
+    }
+
+    // now set up  the new node to get to know it
+    puhNew->hvdd = hVDD;
+    puhNew->ucr_handler = Ucr_Handler;
+    puhNew->uterm_handler = Uterm_Handler;
+    puhNew->ublock_handler = Ublock_handler;
+    puhNew->uresume_handler = Uresume_handler;
+
+    // Check if the record is to be added in the begining
+    if (UserHookHead == NULL) {
+        puhNew->next = NULL;
+        UserHookHead = puhNew;
+        return TRUE;
+    }
+
+    puhNew->next = UserHookHead;
+    UserHookHead = puhNew;
+    return TRUE;
+}
+
+
+BOOL VDDDeInstallUserHook (
+     HANDLE hVDD)
+{
+
+    PVDD_USER_HANDLERS puh = UserHookHead;
+    PVDD_USER_HANDLERS puhLast = NULL;
+
+
+    if (!hVDD) {
+        SetLastError(ERROR_INVALID_PARAMETER);
+        return FALSE;
+    }
+
+    while (puh) {
+        if (puh->hvdd == hVDD) {
+
+            if (puhLast)
+                puhLast->next = puh->next;
+            else
+                UserHookHead = puh->next;
+
+            free(puh);
+            return TRUE;
+        }
+        puhLast = puh;
+        puh = puh->next;
+    }
+
+    SetLastError (ERROR_INVALID_PARAMETER);
+    return FALSE;
+}
+
+
+VOID VDDBlockUserHook(VOID)
+{
+
+    PVDD_USER_HANDLERS puh = UserHookHead;
+
+    while(puh) {
+        if(puh->ublock_handler)
+            (puh->ublock_handler)();
+        puh = puh->next;
+    }
+    return;
+}
+
+/*** VDDResumeUserHook - This service is provided for VDDs to hook
+ *                            for callback services
+ *
+ * INPUT:
+ *      None
+ *
+ * OUTPUT
+ *      None
+ *
+ */
+
+VOID VDDResumeUserHook(VOID)
+{
+
+    PVDD_USER_HANDLERS puh = UserHookHead;
+
+    while(puh) {
+        if(puh->uresume_handler)
+            (puh->uresume_handler)();
+        puh = puh->next;
+    }
+    return;
+}
+

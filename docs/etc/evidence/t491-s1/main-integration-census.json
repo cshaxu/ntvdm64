@@ -1,0 +1,114 @@
+{
+  "baseline": "19bddc801",
+  "side": "19f5c13cb",
+  "current_counts": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 900,
+      "nonerror_points": 1330,
+      "nonerror_lines": 6312
+    },
+    "src/non-mvdm": {
+      "files": 344,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 427,
+      "nonerror_lines": 26320
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "previous_counts": {
+    "src/mvdm-host": {
+      "files": 1073,
+      "byte_identical": 642,
+      "nonerror_identical": 900,
+      "nonerror_points": 1325,
+      "nonerror_lines": 6352
+    },
+    "src/non-mvdm": {
+      "files": 344,
+      "byte_identical": 236,
+      "nonerror_identical": 281,
+      "nonerror_points": 427,
+      "nonerror_lines": 26320
+    },
+    "src/mvdm-guest": {
+      "files": 1746,
+      "byte_identical": 1746,
+      "nonerror_identical": 1746,
+      "nonerror_points": 0,
+      "nonerror_lines": 0
+    }
+  },
+  "non_guest": {
+    "files": 1417,
+    "byte_identical": 878,
+    "nonerror_identical": 1181,
+    "nonerror_different": 236,
+    "points": 1757,
+    "lines": 32632,
+    "delta_points": 5,
+    "delta_lines": -40
+  },
+  "unresolved": 0,
+  "guest_files": 1746,
+  "guest_identical": 1746,
+  "files": [
+    {
+      "order": 262,
+      "path": "src/mvdm-host/softpc.new/base/ccpu386/ccpusas4.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/base/ccpu386/ccpusas4.c",
+      "original_blob": "57aa76d5ef8fcdecee960896caac3cea4420c9c2",
+      "original_sha256": "1673d63843341ed4861a1cada87e9c62bcc8d020587e68638fb97a663fceaab5",
+      "current_sha256": "76ac12a3ec4422c51b1a516ebc727ff6347984e662a01fbe8ebde14351cc5e32",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 29,
+      "raw_lines": 373,
+      "nonerror_points": 14,
+      "nonerror_lines": 285,
+      "exclusions": 10,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 756,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_emm.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_emm.c",
+      "original_blob": "0c127c8e074f40e6f1c2842f4078df9354a705a7",
+      "original_sha256": "a130504950d262065c05627d53d60714146f309174954f48901b6f2f0652ab56",
+      "current_sha256": "b2376d9aa2657898bcba4693da759c3af0a860a4040f822098a095ffac80e482",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 12,
+      "raw_lines": 51,
+      "nonerror_points": 7,
+      "nonerror_lines": 15,
+      "exclusions": 5,
+      "unresolved_exclusions": 0
+    },
+    {
+      "order": 768,
+      "path": "src/mvdm-host/softpc.new/host/src/nt_mem.c",
+      "original_path": "Source/XPSP1/NT/base/mvdm/softpc.new/host/src/nt_mem.c",
+      "original_blob": "8bad15a2abd4f78f117612edbcd74676ade63212",
+      "original_sha256": "1d3e8d06438fe8881691c092886e77b87a0100bb835bfe01867bd353925674f0",
+      "current_sha256": "6e7dc2c8899fed1279ba08b52751aaa4dcdadd4ca68ca73333c929574e690449",
+      "byte_identical": false,
+      "prior_hash_matches": false,
+      "raw_points": 46,
+      "raw_lines": 203,
+      "nonerror_points": 9,
+      "nonerror_lines": 25,
+      "exclusions": 26,
+      "unresolved_exclusions": 0
+    }
+  ],
+  "note": "Complete raw-byte-sensitive lexical census excluding evidenced original error branches. Source-input identities retained; main HEAD still pre-merge until delivery commit."
+}

@@ -1,0 +1,43 @@
+#include <windows.h>
+#include <stdio.h>
+#include "compat/include/host_context.h"
+#include "compat/include/physical_mapping_host.h"
+#define REQUIRE(x) do { if (!(x)) return __LINE__; } while (0)
+int main(void) {
+    unsigned sizes[] = {0, 1, 64, 512, 2048}; unsigned scenario, round, i;
+    LARGE_INTEGER f, a, b;
+    QueryPerformanceFrequency(&f);
+    for (scenario=0; scenario<5; ++scenario) for (round=0; round<5; ++round) {
+        compat_host_context owner[2] = {0}; unsigned n=sizes[scenario]; uint32_t address;
+        owner[0].state=owner[1].state=COMPAT_HOST_CONTEXT_ACTIVE;
+        /* Interleaved owners; releasing owner 0 retains every preceding owner 1. */
+        for(i=0;i<n;++i) {
+            REQUIRE(compat_host_context_bind(&owner[0]));
+            REQUIRE(VdmMapDosMemory(0x100+i,0x10000+i,1)==0);
+            REQUIRE(compat_host_context_unbind(&owner[0]));
+            REQUIRE(compat_host_context_bind(&owner[1]));
+            REQUIRE(VdmMapDosMemory(0x100+i,0x20000+i,1)==0);
+            REQUIRE(compat_host_context_unbind(&owner[1]));
+        }
+        REQUIRE(compat_host_context_bind(&owner[0]));
+        QueryPerformanceCounter(&a);
+        mvdm_softpc_physical_mapping_release();
+        QueryPerformanceCounter(&b);
+        printf("%u,%u,%.9f\n",n,round,1000.0*(b.QuadPart-a.QuadPart)/f.QuadPart);
+        for(i=0;i<n;++i) REQUIRE(!mvdm_softpc_physical_mapping_translate((0x100+i)*4096,&address));
+        mvdm_softpc_physical_mapping_release();
+        REQUIRE(compat_host_context_unbind(&owner[0]));
+        compat_host_context_dispose(&owner[0]);
+        REQUIRE(compat_host_context_bind(&owner[1]));
+        for(i=0;i<n;++i) {
+            REQUIRE(mvdm_softpc_physical_mapping_translate((0x100+i)*4096+7,&address));
+            REQUIRE(address==(0x20000+i)*4096+7);
+        }
+        REQUIRE(compat_host_context_unbind(&owner[1]));
+        compat_host_context_dispose(&owner[1]);
+        REQUIRE(compat_host_context_bind(&owner[0]));
+        REQUIRE(!mvdm_softpc_physical_mapping_translate(0x100000,&address));
+        REQUIRE(compat_host_context_unbind(&owner[0]));
+    }
+    return 0;
+}

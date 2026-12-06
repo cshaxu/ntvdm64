@@ -1,0 +1,80 @@
+{
+  "status": "profile_install_and_selection_passed_guest_gates_running",
+  "base": "2c12d1c49",
+  "initial_gates": [
+    {
+      "Gate": "win31-standard",
+      "ElapsedMs": 57992,
+      "CleanupMs": 433,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win31-enhanced",
+      "ElapsedMs": 110311,
+      "CleanupMs": 436,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": null,
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95",
+      "ElapsedMs": 39707,
+      "CleanupMs": 456,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output"
+      ],
+      "Failure": "Could not select the installed win95 profile",
+      "EnvironmentFailure": null
+    }
+  ],
+  "failure_stage": "Win95 profile installation before guest execution",
+  "failure_text": "Missing lfncmp95.386.",
+  "cause": "S18 WIN.CMD requires lfncmp95.386 and LFNCMP95.DLL; select-guest-launch.cmd install path still staged the pre-S18 set.",
+  "repair": "Add the two released inputs to the existing owned-copy prepare-test-inputs invocation; no new staging mechanism.",
+  "change": {
+    "files": 1,
+    "added_lines": 1,
+    "deleted_lines": 1,
+    "production_mirror_delta": 0,
+    "runtime_state_delta": 0,
+    "additional_staged_files": 2,
+    "time_complexity": "O(total staged bytes), unchanged",
+    "space_complexity": "O(total staged bytes), unchanged",
+    "performance_claim": "None; test preparation correctness repair."
+  },
+  "retry_gates": [
+    "win95",
+    "startup-presentation",
+    "console-font-restore",
+    "Window-17",
+    "nested-window-handoff",
+    "dos4gw-nesticle"
+  ],
+  "retained_passes": [
+    "win31-standard",
+    "win31-enhanced"
+  ],
+  "validation": {
+    "install_log": "",
+    "select_log": "DOSONLY [0=host commands, 1=guest DOS] (default 0): Enable NTVDM64.386 multitask payloads [0=yes, 1=no] (default 0): \n",
+    "released_input_hashes": {
+      "lfncmp95.386": "58399cf26a38b87182328959c7555c017b753186c1489b6e9ceccd52e8633c96",
+      "LFNCMP95.DLL": "b65f0ddee4ac8bacfbd5c1c3df0f9e9ad209447e0a2bb69d0d1dc5ab4748a76e"
+    }
+  }
+}
