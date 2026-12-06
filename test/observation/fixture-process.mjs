@@ -6,6 +6,21 @@ import { fileURLToPath } from 'node:url';
 
 export const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
 
+export function fixtureOptions(required, optional = [], args = process.argv.slice(2)) {
+    const result = {};
+    for (let index = 0; index < args.length; index += 2) {
+        const argument = args[index].toLowerCase();
+        const key = [...required, ...optional].find(name => {
+            const long = name.replace(/[A-Z]/g, (letter, offset) => (offset ? '-' : '') + letter.toLowerCase());
+            return argument === '-' + name.toLowerCase() || argument === '--' + long;
+        });
+        if (!key || !args[index + 1] || Object.hasOwn(result, key)) throw new Error('Invalid fixture option: ' + args[index]);
+        result[key] = args[index + 1];
+    }
+    for (const key of required) if (!Object.hasOwn(result, key)) throw new Error('Missing required fixture option: ' + key);
+    return result;
+}
+
 export function freshEvidence(option, argument = process.argv.slice(2)) {
     const [name, destination] = argument;
     const dashName = option.replace(/[A-Z]/g, (letter, index) => (index ? '-' : '') + letter.toLowerCase());
@@ -48,17 +63,18 @@ export function buildFixture(args, options) {
 }
 
 export async function runOwned(file, args, {
-    stdout, stderr, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env
+    stdout, stderr, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env
 }) {
     const started = new Date().toISOString();
-    const output = fs.openSync(stdout, 'wx');
+    const flags = overwrite ? 'w' : 'wx';
+    const output = fs.openSync(stdout, flags);
     let errorOutput;
     let child;
     try {
-        errorOutput = fs.openSync(stderr, 'wx');
+        if (stderr !== undefined) errorOutput = fs.openSync(stderr, flags);
         child = spawn(file, args, {
             cwd, env, windowsHide: true, windowsVerbatimArguments,
-            stdio: ['ignore', output, errorOutput]
+            stdio: ['ignore', output, errorOutput ?? output]
         });
     } finally {
         fs.closeSync(output);

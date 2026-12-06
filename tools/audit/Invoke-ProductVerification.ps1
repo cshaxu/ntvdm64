@@ -240,7 +240,8 @@ try {
     }
     if ($Suite -eq 'Full') {
         Invoke-Gate 'mouse-callback-reentry' {
-            & "$repo/test/observation/verify-mouse-callback-reentry.ps1" -BuildRoot "$log/mouse-callback-reentry"
+            & $Node "$repo/test/observation/verify-mouse-callback-reentry.mjs" --build-root "$log/mouse-callback-reentry"
+            if($LASTEXITCODE){throw 'Mouse callback frame regression'}
         }
         $desktopFailures=@()
         foreach ($desktop in 'win30-enhanced','win31-standard','win31-enhanced','win95') {
@@ -340,8 +341,7 @@ try {
         if($LASTEXITCODE){throw "Presentation gate failed: console-font-restore ($LASTEXITCODE)"}
     }
     Invoke-Gate 'console-input-batch' {
-        # The standalone compiler fixture imports VS environment variables.
-        & (Get-Process -Id $PID).Path -NoProfile -File "$repo/test/observation/verify-console-input-batch.ps1" -BuildRoot "$log/console-input-batch" -LogPath "$log/console-input-batch/run.log" *> "$log/console-input-batch.txt"
+        & $Node "$repo/test/observation/verify-console-input-batch.mjs" --build-root "$log/console-input-batch" --log-path "$log/console-input-batch/run.log" *> "$log/console-input-batch.txt"
         if($LASTEXITCODE){throw 'Console input batch regression failed'}
     }
     Invoke-Gate 'ntvdm-export-ordinals' {
