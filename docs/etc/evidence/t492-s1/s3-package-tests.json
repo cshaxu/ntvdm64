@@ -1,0 +1,88 @@
+{
+  "removed": [
+    "test/observation/verify-system32-package-staging.ps1",
+    "test/observation/verify-package-resources.ps1"
+  ],
+  "remaining": 399,
+  "resources": {
+    "cases": [
+      {
+        "architecture": "x86",
+        "name": "package-layout-fixture",
+        "exit": 0
+      },
+      {
+        "architecture": "x86",
+        "name": "softpc-firmware-resource-fixture",
+        "exit": 0
+      },
+      {
+        "architecture": "x86",
+        "name": "softpc-wow-boot-environment-fixture",
+        "exit": 0
+      },
+      {
+        "architecture": "x86",
+        "name": "softpc-media-resource-fixture",
+        "exit": 0
+      },
+      {
+        "architecture": "x86",
+        "name": "flat-media-rejection",
+        "exit": 0
+      },
+      {
+        "architecture": "x64",
+        "name": "package-layout-fixture",
+        "exit": 0
+      },
+      {
+        "architecture": "x64",
+        "name": "softpc-firmware-resource-fixture",
+        "exit": 0
+      },
+      {
+        "architecture": "x64",
+        "name": "softpc-wow-boot-environment-fixture",
+        "exit": 0
+      },
+      {
+        "architecture": "x64",
+        "name": "softpc-media-resource-fixture",
+        "exit": 0
+      },
+      {
+        "architecture": "x64",
+        "name": "flat-media-rejection",
+        "exit": 0
+      }
+    ],
+    "inputs": [
+      {
+        "path": "system32/NTIO.SYS",
+        "sha256": "560532C538BBCEF4DDA5FFF0F9146E906F7ADC3AF5765D342A6DF080EDB58F02"
+      },
+      {
+        "path": "system.ini",
+        "sha256": "F20A94235712C26B0499D61E7CC080B612BBFE230DE0C65A6832494FDBB1ACAA"
+      }
+    ]
+  },
+  "stage": {
+    "components": 13,
+    "overlayMovedByteExactly": true,
+    "sourcePreserved": true,
+    "mixedLayoutRejected": true,
+    "conflictingOverlaysRejected": true,
+    "rejectedCases": [
+      "wrong-worker",
+      "missing-hook64",
+      "outside-worker",
+      "outside-diagnostic",
+      "missing-diagnostic-map",
+      "missing-vcdex",
+      "empty-identity"
+    ]
+  },
+  "scope": "Focused package and native resource checks. No product publication or Full run."
+}

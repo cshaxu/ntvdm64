@@ -63,7 +63,7 @@ runs native input/text checks on an owned private desktop and font snapshots.
 
 `build-fixtures.cmd x86|x64 package-resources` produces package-layout,
 firmware rejection, media-path and WOW initial-environment fixtures.
-`test/observation/verify-package-resources.ps1` runs both architectures with
+`test/observation/verify-package-resources.mjs` runs both architectures with
 an explicit runtime input and fresh build evidence directory; media copying
 belongs to test setup, not a configure-time generator.
 
