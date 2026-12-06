@@ -128,7 +128,7 @@ constraints are unchanged: no host image or original guest binary was
 modified, and the published adapter is only under the independent
 worktree's assets/release. Non-error mirror delta is zero hunks and zero
 lines. The canonical publisher regenerated 23 add-on receipts and images,
-including ten changed native artifacts from rebuilding in this worktree
+including eleven changed native artifacts from rebuilding in this worktree
 and the new NE adapter. All published image and source hashes match.
 
 The documentation gate passed the active packet and evidence-index
