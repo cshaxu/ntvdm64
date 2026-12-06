@@ -43,8 +43,11 @@ if(begin LESS 0 OR NOT begin EQUAL last)
   message(FATAL_ERROR "ThunkNLS initialization boundary changed")
 endif()
 string(SUBSTRING "${nls_text}" ${begin} -1 remainder)
-string(FIND "${remainder}" "#ifdef DEBUG" length)
-if(length LESS 1)
+string(FIND "${remainder}" "    }
+
+#ifdef DEBUG" end)
+math(EXPR length "${end}+6")
+if(end LESS 0)
   message(FATAL_ERROR "ThunkNLS initialization end missing")
 endif()
 string(SUBSTRING "${remainder}" 0 ${length} BODY)

@@ -1,0 +1,68 @@
+{
+  "replacements": {
+    "test/observation/verify-xms-block-boundaries.ps1": "test/observation/verify-host-object-fixtures.mjs",
+    "test/mvdm-host/verify-wow-thunk-nls.ps1": "test/observation/verify-host-object-fixtures.mjs",
+    "test/mvdm-host/dos/command/verify-cmdredir.ps1": "test/observation/verify-host-object-fixtures.mjs",
+    "test/mvdm-host/verify-modesw-guards.ps1": "test/mvdm-host/verify-modesw-guards.mjs"
+  },
+  "remaining": 285,
+  "host": {
+    "passed": [
+      {
+        "suite": "xms-allocation",
+        "architecture": "x86",
+        "nativeRuns": 1
+      },
+      {
+        "suite": "xms-move",
+        "architecture": "x86",
+        "nativeRuns": 1
+      },
+      {
+        "suite": "wow-thunk-nls",
+        "architecture": "x86",
+        "nativeRuns": 1
+      },
+      {
+        "suite": "command-redirection",
+        "architecture": "x86",
+        "nativeRuns": 1
+      }
+    ]
+  },
+  "cached": {
+    "passed": [
+      {
+        "suite": "command-redirection",
+        "architecture": "x86",
+        "nativeRuns": 1
+      }
+    ]
+  },
+  "modes": [
+    {
+      "target": "modesw-guard-1",
+      "exit": 0,
+      "expectedRejection": false,
+      "originalLine": 110
+    },
+    {
+      "target": "modesw-guard-1-negative",
+      "exit": 2,
+      "expectedRejection": true,
+      "originalLine": 110
+    },
+    {
+      "target": "modesw-guard-2",
+      "exit": 0,
+      "expectedRejection": false,
+      "originalLine": 172
+    },
+    {
+      "target": "modesw-guard-2-negative",
+      "exit": 2,
+      "expectedRejection": true,
+      "originalLine": 172
+    }
+  ]
+}

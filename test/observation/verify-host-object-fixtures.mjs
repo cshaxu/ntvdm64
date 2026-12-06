@@ -120,7 +120,22 @@ Object.assign(profiles, {
     'redirector-lifecycle': {
         arches: ['x86', 'x64'], cases: [one('t290_s3_vrmisc_fixture'), one('t290_s3_vrinit_failure_fixture')]
     },
-    'command-redirection': { worker: true, timeout: 15000, cases: [one('command-redirection-fixture', [], { localTemp: true })] },
+    'command-redirection': {
+        worker: true, timeout: 15000, workerBuild: true,
+        cases: [one('command-redirection-fixture', [], { localTemp: true, copy: true })]
+    },
+    'wow-thunk-nls': {
+        artifacts: ['wow-thunk-nls.c'], after: ['src/mvdm-host/wow32/wow32.c'], timeout: 30000,
+        cases: [one('wow-thunk-nls', [], { copy: true })]
+    },
+    ...Object.fromEntries([
+        ['allocation', ['xmsAllocBlock', 'xmsReallocBlock', 'xmsFreeBlock']], ['move', ['xmsMoveBlock']]
+    ].map(([kind, symbols]) => ['xms-' + kind, {
+        worker: true, after: ['src/mvdm-host/xms.486/xmsblock.c'],
+        cases: [one('xms-' + kind + '-fixture', [/assertions=\d+ failures=0/], {
+            copy: true, map: symbols.map(symbol => mapOwner(symbol, 'provider.obj'))
+        })]
+    }])),
     'video7-packed-painter': {
         worker: true, timeout: 60000, cases: [one('video7-packed-painter', ['PASS actual packed painter'], {
             copy: true, map: [mapOwner('nt_v7vga_hi_graph_std', 'nt_vga.obj')]
@@ -159,7 +174,8 @@ assert(Suite === 'all' || Suite === 'redirector-family' || requested.every(name 
     'Unknown fixture suite: ' + Suite);
 assert(!Architecture || (requested.every(name => ['guest-memory', 'blocked-video-tick', 'thread-lifecycle'].includes(name)) &&
     ['x86', 'x64'].includes(Architecture)), 'Architecture applies to guest-memory, blocked-video-tick or thread-lifecycle');
-assert(!WorkerBuild || requested.every(name => profiles[name]?.prebuilt), 'WorkerBuild is for the prebuilt CCPU fixtures');
+assert(!WorkerBuild || requested.every(name => profiles[name]?.prebuilt || profiles[name]?.workerBuild),
+    'WorkerBuild applies to CCPU and command-redirection fixtures');
 const defaultRoot = Suite === 'pm-entry-contract' ? 'build/M0-T422/S2/pm-entry-contract'
     : Suite === 'guest-memory' ? 'build/M0-T430/S6/lease' : undefined;
 assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), 'Expected a fresh output root');
@@ -183,21 +199,23 @@ async function runSuite(name, root) {
     for (const arch of architectures) {
         const out = architectures.length > 1 ? path.join(root, arch) : root;
         if (out !== root) fs.mkdirSync(out);
-        const cache = profile.prebuilt && WorkerBuild ? fs.realpathSync(WorkerBuild)
+        const cache = (profile.prebuilt || profile.workerBuild) && WorkerBuild ? fs.realpathSync(WorkerBuild)
             : profile.worker ? worker : 'build/.ninja/fixtures-' + arch;
         const frozen = hashes((profile.before ?? (() => []))(arch));
         if (!(profile.prebuilt && WorkerBuild)) {
             const logs = { stdout: path.join(out, 'build.log'), stderr: path.join(out, 'build.err') };
-            const build = profile.worker && workerConfigured
+            const existing = profile.workerBuild && WorkerBuild;
+            const build = profile.worker && workerConfigured && !existing
                 ? await runOwned(process.env.ComSpec || 'cmd.exe',
                     ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, cache, 'run-ninja-parallel.cmd'), [name])],
                     { ...logs, windowsVerbatimArguments: true, timeout: 300000 })
-                : await buildFixture([arch, name], logs);
-            workerConfigured ||= Boolean(profile.worker);
+                : await buildFixture([arch, name, ...(existing ? [cache] : [])], logs);
+            workerConfigured ||= Boolean(profile.worker && !existing);
             assert.equal(build.exit, 0, 'Build failed: ' + name + '/' + arch);
         }
         for (const artifact of profile.artifacts ?? []) fs.copyFileSync(path.resolve(repo, cache, artifact), path.join(out, artifact));
-        const inputs = [runner, ...(profile.after ?? [])];
+        const inputs = [runner, ...(profile.after ?? []), ...(profile.artifacts ?? []).map(file => path.resolve(repo, cache, file))];
+        if (name === 'command-redirection') inputs.push(path.resolve(repo, cache, 'obj/command/cmdredir.obj'));
         if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c');
         if (profile.redirector) {
             const source = JSON.parse(fs.readFileSync(path.join(repo, cache, 'source-manifest.json'), 'utf8').replace(/^\uFEFF/, ''));
