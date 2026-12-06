@@ -1,0 +1,24 @@
+{
+  "remaining": 191,
+  "retired": [
+    {
+      "path": "test/observation/inspect-win31-frame-resources.ps1",
+      "owner": "Retired Win16 Style",
+      "evidence": "The OEM bitmap comparator was used by T445. The component, demo, and all five comparison headers were removed by db91004e5a630e2de6ecf487c00a2809ad02f65b. The read-only NE segment/dialog/metrics checks remain in inspect-win31-ne.mjs.",
+      "sha256": "707719CAD15FEA02C57686DC5E914EB443B7AD0049F8FD8A82DE127BCB4B0CD1"
+    },
+    {
+      "path": "test/observation/compare-win16-style.ps1",
+      "owner": "Retired Win16 Style",
+      "evidence": "Uses fixed coordinates for two specific images in the T445 S3 experiment. The experiment is preserved in Git and its evidence note. There is no current caller.",
+      "sha256": "B7F7D80B07CC76AAD5DA0F7EB228B4EE715323DE3A2F6021D8CF3C5B5EC67B8C"
+    },
+    {
+      "path": "test/observation/start-wow-user-visual-observation.ps1",
+      "owner": "T422 manual visual observation",
+      "evidence": "An uncalled historical entrypoint that temporarily rewrites SYSTEM.INI in the selected installed package and requires separately gathered UI evidence. The current verify-wow-mine-gameplay.ps1 uses an isolated package and asserts flag/counter, reset, open cell, close and launcher completion.",
+      "sha256": "ABF17F47CB3CF13314521E9973D36A3AF11A35DB84A9A6B5D10F42E7DBAAFB92"
+    }
+  ],
+  "verification": "Current source/link search, retirement history and maintained isolated gameplay entrypoint. No live execution."
+}

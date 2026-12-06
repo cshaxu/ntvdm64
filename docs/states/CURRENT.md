@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 243 of 437 PowerShell entrypoints. 194 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-win31-ne-readers.json) covers actual Win31 segment, dialog and scroll metrics data.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 246 of 437 PowerShell entrypoints. 191 remain. The latest [retirement review](../etc/evidence/t492-s1/s3-retired-visual-diagnostics.json) removes obsolete Win16 Style and installed-package visual diagnostics.
 
 ## S1 Closure Record
 
