@@ -151,3 +151,5 @@ After the cached product build, run `node test/tools/build/verify-build-tools.mj
 To rebuild the Win1.01 control fixtures using the current worker cache, run `tools/build-fixtures.cmd x86 win101-control-fixtures build/.ninja/msvc-x86-release/worker`.
 
 For the current guest INI contract, run `tools/build-addon.cmd ini` and then `python.exe -B test/addon/ini/verify.py --tool build/.ninja/addon/ini/ini.exe --out build/check-ini`.
+
+Use `node test/observation/build-wow-diagnostic.mjs --kind all --output-root build/wow-diagnostics` to build all WOW diagnostic providers against the current cached WOW32. Use an individual kind to select one provider. The command records distinct diagnostic and normal DLL hashes.

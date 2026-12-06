@@ -1,0 +1,75 @@
+{
+  "removed": [
+    "test/observation/build-wow-sizing-diagnostic.ps1",
+    "test/observation/build-wow-callback-abort-provider.ps1",
+    "test/observation/new-wow-common-return-diagnostic.ps1",
+    "test/observation/build-wow-host-attach-failure.ps1",
+    "test/observation/build-wow-message-transaction-provider.ps1",
+    "test/observation/build-wow-startup-failure-provider.ps1"
+  ],
+  "remaining": 289,
+  "replacement": "test/observation/build-wow-diagnostic.mjs",
+  "variants": [
+    {
+      "diagnostic": "window-sizing",
+      "sha256": "7095BBC79120B369D5F03A7BB64F9BA217CBDE7ABF84BFEFE5AC67323D0F8125",
+      "normalProvider": "8B90143EC4A795010B4948D3780373830948A6307626E89A466D996C262CBEDB",
+      "publishable": false,
+      "exit": 0
+    },
+    {
+      "diagnostic": "callback-abort",
+      "sha256": "531E11D7AB5522CCDE1FC62D4F8CFCEDC4A37964E305D5704E961B3F4C5D5F98",
+      "normalProvider": "8B90143EC4A795010B4948D3780373830948A6307626E89A466D996C262CBEDB",
+      "publishable": false,
+      "exit": 0
+    },
+    {
+      "diagnostic": "common-return",
+      "sha256": "2FC3115E2AA74545AE87CF55A0AB0052EB67EFDC78CA4CCE5A62240B317149A8",
+      "normalProvider": "8B90143EC4A795010B4948D3780373830948A6307626E89A466D996C262CBEDB",
+      "publishable": false,
+      "exit": 0
+    },
+    {
+      "diagnostic": "attach-failure",
+      "sha256": "2E8B63810744F51A643045F31A69ECF5BC0760FC2B231114422AE5AEF8A7729F",
+      "normalProvider": "8B90143EC4A795010B4948D3780373830948A6307626E89A466D996C262CBEDB",
+      "publishable": false,
+      "exit": 0
+    },
+    {
+      "diagnostic": "missing-init",
+      "sha256": "1844044AD575F83510928C59AEA4403CA88EBD3CF6387CA6CE1C5BC1CABFF1B5",
+      "normalProvider": "8B90143EC4A795010B4948D3780373830948A6307626E89A466D996C262CBEDB",
+      "publishable": false,
+      "exit": 0
+    },
+    {
+      "diagnostic": "message-transaction",
+      "sha256": "A460DE07542C1B5A7A8AE7AB9ECC8BC8076328C28F37468E3548B6664ACE5B6D",
+      "normalProvider": "8B90143EC4A795010B4948D3780373830948A6307626E89A466D996C262CBEDB",
+      "publishable": false,
+      "exit": 0
+    },
+    {
+      "diagnostic": "startup-failure",
+      "sha256": "D22E945AA303FC60C5DC6087F2BD3282621E209273226B7CB81C317AA97B640B",
+      "normalProvider": "8B90143EC4A795010B4948D3780373830948A6307626E89A466D996C262CBEDB",
+      "publishable": false,
+      "exit": 0
+    },
+    {
+      "diagnostic": "shell-exception",
+      "sha256": "4179ECBD51DDB24A60BE0153BC4F00DDB13B38E457C0D268E7D20A6185D69C79",
+      "normalProvider": "8B90143EC4A795010B4948D3780373830948A6307626E89A466D996C262CBEDB",
+      "publishable": false,
+      "exit": 0
+    }
+  ],
+  "producerRepairs": [
+    "Reuse existing x86 register import aliases and compile requirements for diagnostic objects.",
+    "Use the current WOWFileWrite thunk and wire declaration for the common-return file receipt."
+  ],
+  "scope": "Build and provenance evidence for diagnostic providers. Normal cached WOW32 hash remained unchanged. No guest runtime, release or Full run."
+}

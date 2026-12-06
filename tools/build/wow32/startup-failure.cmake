@@ -6,5 +6,4 @@ wow_diagnostic_provider(shell-exception obj_compat_wow_shell_callback_obj
   "${CMAKE_BINARY_DIR}/wow32-x86.def")
 
 # The witness inspects original TD/VDM stack state, unlike the leaf provider.
-get_target_property(witness_flags original_wshell COMPILE_FLAGS)
-set_target_properties(diagnostic_shell_exception_object PROPERTIES COMPILE_FLAGS "${witness_flags}")
+wow_diagnostic_compile_profile(diagnostic_shell_exception_object original_wshell)

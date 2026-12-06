@@ -13,7 +13,7 @@ extern __declspec(thread) wow_diag_destroy_record wow_diag_destroy;
 static void wow_diag_failure_report(LPFNW32 thunk, PVDMFRAME frame)
 {
     DWORD saved = GetLastError(), metadata = 0, owner = 0, written;
-    FILEIOWRITE16 args;
+    WOWFILEWRITE16 args;
     BYTE *data;
     WORD error, dialog;
     ULONG *pair;
@@ -21,7 +21,7 @@ static void wow_diag_failure_report(LPFNW32 thunk, PVDMFRAME frame)
     HANDLE file;
     char path[MAX_PATH], line[512], kind[96] = {0};
     int bytes;
-    if (thunk != WK32FileWrite) return;
+    if (thunk != WK32WOWFileWrite) return;
     CopyMemory(&args, &frame->bArgs, sizeof(args));
     if (args.bufsize != 24 || !HIWORD(args.lpBuf)) return;
     data = (BYTE *)GetPModeVDMPointer(args.lpBuf, 24);

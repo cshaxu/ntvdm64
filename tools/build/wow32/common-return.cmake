@@ -55,6 +55,4 @@ wow_diagnostic_provider(common-return
   "obj_compat_wow_user_task_lifecycle_obj;obj_compat_wow_user_thunk_scope_obj"
   "${sources}" "${CMAKE_BINARY_DIR}/wow32-x86.def")
 # Diagnostic-only inspection of original VDMFRAME and file-write arguments.
-get_target_property(witness_flags original_wcall16 COMPILE_FLAGS)
-set_target_properties(diagnostic_common_return_object1
-  PROPERTIES COMPILE_FLAGS "${witness_flags}")
+wow_diagnostic_compile_profile(diagnostic_common_return_object1 original_wcall16)
