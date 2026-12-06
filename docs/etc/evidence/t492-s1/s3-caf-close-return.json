@@ -1,0 +1,172 @@
+{
+  "remaining": 163,
+  "removed": [
+    "test/integration/verify-console-caf-self-delete.ps1",
+    "test/integration/verify-dos-console-handoff.ps1"
+  ],
+  "entry": "test/integration/verify-console-caf-return.mjs",
+  "results": [
+    {
+      "mode": "NaturalExit",
+      "harnessSha256": "177CD920C69485807AC1FF3B5EB617E1EF41568F124FA20F354D87836AC4F4E0",
+      "observerSha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99",
+      "results": [
+        {
+          "target": "cmd",
+          "pid": 21300,
+          "exit": 0,
+          "started": "2026-12-06T14:33:19.261Z",
+          "finished": "2026-12-06T14:33:27.158Z",
+          "passed": true,
+          "witness": [
+            "caf-natural-exit-returned=1 input-mode=0x000001e7 echo=1 cell=12,6 frontend-alive=1"
+          ]
+        },
+        {
+          "target": "command",
+          "pid": 27628,
+          "exit": 0,
+          "started": "2026-12-06T14:33:32.615Z",
+          "finished": "2026-12-06T14:33:41.238Z",
+          "passed": true,
+          "witness": [
+            "caf-natural-exit-returned=1 input-mode=0x000001e7 echo=1 cell=12,6 frontend-alive=1"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "SelfDelete",
+      "harnessSha256": "177CD920C69485807AC1FF3B5EB617E1EF41568F124FA20F354D87836AC4F4E0",
+      "observerSha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99",
+      "results": [
+        {
+          "target": "cmd",
+          "pid": 16936,
+          "exit": 0,
+          "started": "2026-12-06T14:33:35.735Z",
+          "finished": "2026-12-06T14:33:48.584Z",
+          "passed": true,
+          "witness": [
+            "self-ntmon-confirmed=1 target=5612",
+            "management-close-complete=1 input-mode=0x000001e7",
+            "echo-before-enter=1 echo-after-enter=0 cell=12,1",
+            "active-echo-before-enter=1 active-echo-after-enter=0 active-cell=12,1 active-buffer=1"
+          ]
+        },
+        {
+          "target": "command",
+          "pid": 35980,
+          "exit": 0,
+          "started": "2026-12-06T14:33:54.612Z",
+          "finished": "2026-12-06T14:34:08.839Z",
+          "passed": true,
+          "witness": [
+            "self-ntmon-confirmed=1 target=22636",
+            "management-close-complete=1 input-mode=0x000001e7",
+            "echo-before-enter=1 echo-after-enter=0 cell=12,1",
+            "active-echo-before-enter=1 active-echo-after-enter=0 active-cell=12,1 active-buffer=1"
+          ]
+        },
+        {
+          "target": "ntmon",
+          "pid": 35796,
+          "exit": 0,
+          "started": "2026-12-06T14:34:13.889Z",
+          "finished": "2026-12-06T14:34:26.195Z",
+          "passed": true,
+          "witness": [
+            "self-ntmon-confirmed=1 target=9928",
+            "management-close-complete=1 input-mode=0x000001e7",
+            "echo-before-enter=1 echo-after-enter=0 cell=12,1",
+            "active-echo-before-enter=1 active-echo-after-enter=0 active-cell=12,1 active-buffer=1"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "ExternalClose",
+      "harnessSha256": "177CD920C69485807AC1FF3B5EB617E1EF41568F124FA20F354D87836AC4F4E0",
+      "observerSha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99",
+      "results": [
+        {
+          "target": "cmd",
+          "pid": 33312,
+          "exit": 0,
+          "started": "2026-12-06T14:33:34.462Z",
+          "finished": "2026-12-06T14:33:41.945Z",
+          "passed": true,
+          "witness": [
+            "management-console-close-exit=0x00000000",
+            "management-close-complete=1 input-mode=0x000001e7",
+            "echo-before-enter=1 echo-after-enter=0 cell=12,5",
+            "active-echo-before-enter=1 active-echo-after-enter=0 active-cell=12,5 active-buffer=1"
+          ]
+        },
+        {
+          "target": "command",
+          "pid": 12692,
+          "exit": 0,
+          "started": "2026-12-06T14:33:47.437Z",
+          "finished": "2026-12-06T14:33:55.874Z",
+          "passed": true,
+          "witness": [
+            "management-console-close-exit=0x00000000",
+            "management-close-complete=1 input-mode=0x000001e7",
+            "echo-before-enter=1 echo-after-enter=0 cell=12,5",
+            "active-echo-before-enter=1 active-echo-after-enter=0 active-cell=12,5 active-buffer=1"
+          ]
+        },
+        {
+          "target": "ntmon",
+          "pid": 20476,
+          "exit": 0,
+          "started": "2026-12-06T14:34:01.523Z",
+          "finished": "2026-12-06T14:34:09.037Z",
+          "passed": true,
+          "witness": [
+            "management-console-close-exit=0x00000000",
+            "management-close-complete=1 input-mode=0x000001e7",
+            "echo-before-enter=1 echo-after-enter=0 cell=12,1",
+            "active-echo-before-enter=1 active-echo-after-enter=0 active-cell=12,1 active-buffer=1"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "ManagedHandoff",
+      "harnessSha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99",
+      "observerSha256": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99",
+      "results": [
+        {
+          "target": "command",
+          "pid": 35676,
+          "exit": 0,
+          "started": "2026-12-06T14:33:34.955Z",
+          "finished": "2026-12-06T14:33:48.470Z",
+          "passed": true,
+          "witness": [
+            "management-console-close-exit=0x00000000",
+            "management-close-complete=1 input-mode=0x000001e7",
+            "echo-before-enter=1 echo-after-enter=0 cell=12,5",
+            "active-echo-before-enter=1 active-echo-after-enter=0 active-cell=12,5 active-buffer=1"
+          ]
+        },
+        {
+          "target": "cmd",
+          "pid": 27108,
+          "exit": 0,
+          "started": "2026-12-06T14:33:54.722Z",
+          "finished": "2026-12-06T14:34:07.385Z",
+          "passed": true,
+          "witness": [
+            "management-console-close-exit=0x00000000",
+            "management-close-complete=1 input-mode=0x000001f7",
+            "echo-before-enter=1 echo-after-enter=0 cell=12,5",
+            "active-echo-before-enter=1 active-echo-after-enter=0 active-cell=12,5 active-buffer=1"
+          ]
+        }
+      ]
+    }
+  ]
+}
