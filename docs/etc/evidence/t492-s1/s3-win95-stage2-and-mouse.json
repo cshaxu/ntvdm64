@@ -1,0 +1,98 @@
+{
+  "task": "T492 S3",
+  "baseline": "b21bee458",
+  "scope": "test scripts only",
+  "handled": 417,
+  "remaining": 20,
+  "stage2": {
+    "packageProfile": {
+      "stage": "O:\\tmp\\nF70",
+      "packageId": "AB381AE0-1F31-4B2C-9B39-F1EDA8DBE914",
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      },
+      "observerState": "timeout",
+      "launcherExit": "53504354",
+      "desktopReceipt": "5733314325180000a800"
+    },
+    "setverControl": {
+      "stage": "O:\\tmp\\n5CD",
+      "packageId": "8C074E5A-9CB3-4499-8869-66FC0FF3014B",
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      },
+      "observerState": "exited",
+      "launcherExit": "00000000",
+      "preparation": {
+        "WIN.COM": 0,
+        "VMM32.VXD": 0,
+        "WININIT.EXE": 0,
+        "SETTEST.COM": 0
+      },
+      "initReceipt": "494e49310532a004190400000532a00419040700"
+    }
+  },
+  "mouse": [
+    {
+      "passed": true,
+      "quickPairs": 6,
+      "heldPairs": 1,
+      "display": "7777777",
+      "dosMode": "0",
+      "scope": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      },
+      "packageId": "B2D7A595-5B8E-431D-B14E-BA744F817A01",
+      "retryObserved": false,
+      "screenshot": {
+        "path": "build/t492-stage2-final-click-0/held-up.bmp",
+        "sha256": "C0260A60A86262BEDC7AB081E89BFC031F5EF3EAC3D7AF2C0E0A41CC8E08FE9C"
+      },
+      "worker": "D793BFA6708BF33D84B079D19A647E028657FC9AC7CF52759CEDF8A0DD8C9EFC"
+    },
+    {
+      "passed": true,
+      "quickPairs": 6,
+      "heldPairs": 1,
+      "display": "7777777",
+      "dosMode": "1",
+      "scope": {
+        "stageRemoved": true,
+        "scopeStopped": true,
+        "completionNotInferred": true
+      },
+      "packageId": "F8496AF2-8F5A-41D5-809E-EC09AFD4B129",
+      "retryObserved": false,
+      "screenshot": {
+        "path": "build/t492-stage2-final-click-1/held-up.bmp",
+        "sha256": "C0260A60A86262BEDC7AB081E89BFC031F5EF3EAC3D7AF2C0E0A41CC8E08FE9C"
+      },
+      "worker": "0A8717004C17087A8EE30EEE7E501F335A304792F29EBCFE7D05DB9DFA612A06"
+    }
+  ],
+  "existingMetadataHelper": "test/observation/copy_guest_metadata.py",
+  "fullRun": false,
+  "limits": [
+    "Package profile observed desktop on an already installed read-only input; no claim of a fresh install.",
+    "Mouse input was normalized frontend input. The runner retired its owned observer and stage.",
+    "The mouse fixture combined a copy of the installed C-drive tree with a separate copied media PATCH."
+  ],
+  "lfn": {
+    "stage": "O:\\tmp\\nEFD",
+    "packageId": "0C4EDF0C-8B3E-4921-8BBF-D31FD9B80FC7",
+    "cleanup": {
+      "stageRemoved": true,
+      "scopeStopped": true,
+      "completionNotInferred": true
+    },
+    "observerState": "timeout",
+    "launcherExit": "53504354",
+    "verdict": "ordinary-seven-file-cases-pass"
+  }
+}

@@ -332,6 +332,21 @@ node test/integration/private-drives/run-worker-pair.mjs --package-root <package
 
 The Win31 identity runner's -Reuse -ReuseMapRoot <backing root> additionally checks mapped read/write in the reused VM after old-generation rejection. Caller supplies REUSE.TXT=REUSE-MAP and fresh output; host C paths must be absent. Ordinary package suffices; no continuation input hook is used.
 
+### Win95 Setup stage 2 and Calculator input
+
+Run `node test/integration/private-drives/run-setup-stage2.mjs` with
+`--installed-root` pointing to a read-only C-drive input, `--package-root`
+and a fresh `--output-root`. Build the guest witnesses with
+`test/integration/private-drives/build-setup-stage2.cmd` first.
+The observation retains the copied tree and cleanup receipt. Use the
+separate stage2 verifier when the input comes from an actual first-stage install.
+
+Run `node test/integration/private-drives/verify-mouse-click-order.mjs`
+with the same roots and `--dos-mode 0` or `--dos-mode 1` for the live
+Calculator test. Its input needs both the installed and media PATCH files.
+It records six quick clicks, one held release, the Calculator display,
+and cleanup of the private session.
+
 ### Main integration runner requirements
 
 Run `run-win31.ps1` with PowerShell 7 (`pwsh`). The VM-only

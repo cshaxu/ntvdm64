@@ -7,7 +7,7 @@ Windows binary is patched. Build the ordinary driver with
 `tools/build-addon.cmd lfncmp95` and COMPAT95 with target `compat95`.
 
 Run builds/tests as owned background jobs according to EXECUTION.md.
-Use `test/integration/private-drives/run-setup-stage2.ps1` with an immutable
+Use `node test/integration/private-drives/run-setup-stage2.mjs` with an immutable
 installed-copy input, an isolated package, `-PackageProfile -Relaunch`,
 `-CompatDriver` identifying the built COMPAT95, `-WitnessExe` identifying the
 fixture above, `-ExtraVxd` identifying LFNCMP95.386, `-ExtraVdd` identifying
