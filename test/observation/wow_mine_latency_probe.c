@@ -27,6 +27,7 @@ int main(int argc, char **argv)
     HDESK desk;
     DWORD before, counter, previous, current, operation;
     ULONGLONG deadline;
+    LARGE_INTEGER ready_qpc;
     char ready[MAX_PATH];
     FILE *file;
     BOOL inherited;
@@ -70,6 +71,8 @@ int main(int argc, char **argv)
 #ifdef T447_CALLBACK_COST
     fprintf(file,"callback-thread=%lu\n",GetWindowThreadProcessId(mine,NULL));
 #endif
+    QueryPerformanceCounter(&ready_qpc);
+    fprintf(file, "ready-qpc=%lld\n", ready_qpc.QuadPart);
     fclose(file);
     if (WaitForSingleObject(gate, 20000) != WAIT_OBJECT_0) return 68;
     CloseHandle(gate);

@@ -10,7 +10,6 @@ $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned diagnostic root required'}
 $null=New-Item -ItemType Directory $root
-$shell=(Get-Process -Id $PID).Path
 $node=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 function Owned($name,$exe,$line,$seconds,$working=$repo){
  $p=Start-Process $exe -ArgumentList $line -WindowStyle Hidden -WorkingDirectory $working -PassThru -RedirectStandardOutput "$root/$name.stdout.txt" -RedirectStandardError "$root/$name.stderr.txt";$null=$p.Handle
@@ -20,7 +19,7 @@ function Owned($name,$exe,$line,$seconds,$working=$repo){
 }
 try{
  $source="$repo/src/compat/mvdm_softpc_wow_page_domain.c"
- $inputs=@($source,$PSCommandPath,"$PSScriptRoot/../observation/wow_page_cost_instrument.h","$PSScriptRoot/../observation/wow_page_cost_data.h","$PSScriptRoot/../observation/wow_page_cost_probe.h","$PSScriptRoot/../observation/wow_mine_latency_probe.c","$PSScriptRoot/../observation/wow_mine_gameplay_probe.c","$PSScriptRoot/verify-wow-mine-latency.ps1",$Observer,$CompilerDriver,"$repo/assets/winnt.zip","$WorkerBuildRoot/build.ninja","$WorkerBuildRoot/ntvdm.exe","$WorkerBuildRoot/ntvdm.exe.map","$WorkerBuildRoot/ntvdm.lib","$ProviderBuildRoot/wow32.dll","$ProviderBuildRoot/wow32.dll.map")
+ $inputs=@($source,$PSCommandPath,"$PSScriptRoot/../observation/wow_page_cost_instrument.h","$PSScriptRoot/../observation/wow_page_cost_data.h","$PSScriptRoot/../observation/wow_page_cost_probe.h","$PSScriptRoot/../observation/wow_mine_latency_probe.c","$PSScriptRoot/../observation/wow_mine_gameplay_probe.c","$PSScriptRoot/verify-wow-mine-latency.mjs",$Observer,$CompilerDriver,"$repo/assets/winnt.zip","$WorkerBuildRoot/build.ninja","$WorkerBuildRoot/ntvdm.exe","$WorkerBuildRoot/ntvdm.exe.map","$WorkerBuildRoot/ntvdm.lib","$ProviderBuildRoot/wow32.dll","$ProviderBuildRoot/wow32.dll.map")
  $inputs=@($inputs|Where-Object {$_})
  $inputs+=@(Get-ChildItem $WorkerBuildRoot -File -Filter '*.lib').FullName
  $inputs|Sort-Object -Unique|Get-FileHash|Export-Csv -NoTypeInformation "$root/inputs.csv"
@@ -47,11 +46,11 @@ try{
  if($BuildOnly){@{nativeBuildPassed=$true;guestRuntimeExecuted=$false;rva=$rva}|ConvertTo-Json|Set-Content "$root/result.json";0|Set-Content "$root/exit.txt";return}
  Owned prepare-baseline $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$repo+'/assets/release" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'""') 120
  $package="$root/media/WINNT"
- Owned baseline $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -CompilerDriver "'+$CompilerDriver+'" -BuildRoot "'+$root+'/baseline" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/wow32.dll.map"') 300
+ Owned baseline $node ('"'+$PSScriptRoot+'/verify-wow-mine-latency.mjs" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -CompilerDriver "'+$CompilerDriver+'" -BuildRoot "'+$root+'/baseline" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/wow32.dll.map"') 300
  Owned prepare-measurement $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/instrumented" "'+$repo+'/assets/release" "'+$WorkerBuildRoot+'" "'+$ProviderBuildRoot+'" "'+$diagnostic+'/ntvdm.exe""') 120
  $package="$root/instrumented/WINNT"
  Owned ems $node ('"'+$PSScriptRoot+'/verify-cpu-guest-programs.mjs" --workload Mapping --package-root "'+$package+'" --observer "'+$Observer+'" --build-root "'+$root+'/ems"') 180
- Owned measurement $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -CompilerDriver "'+$CompilerDriver+'" -BuildRoot "'+$root+'/measurement" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/wow32.dll.map" -PageCostRva '+$rva.ToString('X8')) 300
+ Owned measurement $node ('"'+$PSScriptRoot+'/verify-wow-mine-latency.mjs" -PackageRoot "'+$package+'" -Observer "'+$Observer+'" -CompilerDriver "'+$CompilerDriver+'" -BuildRoot "'+$root+'/measurement" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/wow32.dll.map" -PageCostRva '+$rva.ToString('X8')) 300
  foreach($input in Import-Csv "$root/inputs.csv"){if((Get-FileHash $input.Path).Hash -ne $input.Hash){throw 'Frozen production/diagnostic input changed'}}
  foreach($input in Import-Csv "$root/diagnostic-inputs.csv"){if((Get-FileHash $input.Path).Hash -ne $input.Hash){throw 'Frozen diagnostic image changed'}}
  0|Set-Content "$root/exit.txt"

@@ -8,7 +8,7 @@ param([Parameter(Mandatory)][string]$BuildRoot,
 $ErrorActionPreference='Stop'
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'));$root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned graph diagnostic required'}
-$null=New-Item -ItemType Directory $root;$shell=(Get-Process -Id $PID).Path
+$null=New-Item -ItemType Directory $root;$node=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 if(!$WorkerBuildRoot){$WorkerBuildRoot="$repo/build/.ninja/msvc-x86-release/worker"}
 if(!$ProviderBuildRoot){$ProviderBuildRoot="$repo/build/.ninja/msvc-x86-release/wow32"}
 $provider=[IO.Path]::GetFullPath($ProviderBuildRoot);$worker=[IO.Path]::GetFullPath($WorkerBuildRoot)
@@ -27,7 +27,7 @@ try{
  $test="$PSScriptRoot/../observation"
  $inputs=@($PSCommandPath,$source,$compiler,$observer,"$repo/assets/winnt.zip","$provider/build.ninja","$provider/wow32.dll","$provider/wow32.dll.map","$provider/wow32-x86.def","$worker/ntvdm.exe","$worker/ntvdm.exe.map","$worker/ntvdm.lib","$repo/assets/release/release-manifest.json","$repo/tools/build/wow32/graph-cost.cmake")
  foreach($name in @('wow_graph_cost_instrument.h','wow_graph_cost_fixture.c','wow_page_cost_data.h','wow_page_cost_probe.h','wow_mine_latency_probe.c','wow_mine_gameplay_probe.c','wow_native_pc_sample.c')){$inputs+="$test/$name"}
- $inputs+="$PSScriptRoot/verify-wow-mine-latency.ps1"
+ $inputs+="$PSScriptRoot/verify-wow-mine-latency.mjs"
  $images=@(Get-Content "$repo/assets/release/release-manifest.json" -Raw|ConvertFrom-Json)
  if(!$images.Count -or @($images.name|Sort-Object -Unique).Count -ne $images.Count){throw 'Coherent current manifest required'}
  foreach($image in $images){foreach($dir in @("$repo/assets/release",'O:\winnt\system32')){if((Get-FileHash "$dir/$($image.name)").Hash -ne $image.sha256){throw 'Installed manifest mismatch'};$inputs+="$dir/$($image.name)"}}
@@ -63,13 +63,13 @@ try{
   0|Set-Content "$root/exit.txt"
   return
  }
- Get-FileHash "$root/graph-profile.c","$root/graph-profile.obj","$root/WOW32.DLL","$root/WOW32.DLL.map","$root/wow_page_cost_probe.h","$PSScriptRoot/verify-wow-mine-latency.ps1"|Export-Csv -NoTypeInformation "$root/diagnostic-inputs.csv"
+ Get-FileHash "$root/graph-profile.c","$root/graph-profile.obj","$root/WOW32.DLL","$root/WOW32.DLL.map","$root/wow_page_cost_probe.h","$PSScriptRoot/verify-wow-mine-latency.mjs"|Export-Csv -NoTypeInformation "$root/diagnostic-inputs.csv"
  Owned prepare-baseline $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/media" "'+$repo+'/assets/release" "'+$worker+'" "'+$provider+'""') 120
  $package="$root/media/WINNT"
- Owned baseline $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$observer+'" -CompilerDriver "'+$compiler+'" -BuildRoot "'+$root+'/baseline" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/wow32.dll.map"') 360
+ Owned baseline $node ('"'+$PSScriptRoot+'/verify-wow-mine-latency.mjs" -PackageRoot "'+$package+'" -Observer "'+$observer+'" -CompilerDriver "'+$compiler+'" -BuildRoot "'+$root+'/baseline" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/wow32.dll.map"') 360
  Owned prepare-measurement $env:ComSpec ('/d /s /c ""'+$repo+'/tools/test/prepare-wow-diagnostic.cmd" "'+$root+'/instrumented" "'+$repo+'/assets/release" "'+$worker+'" "'+$provider+'" "'+$diagnostic+'/WOW32.DLL""') 120
  $package="$root/instrumented/WINNT"
- Owned measurement $shell ('-NoProfile -File "'+$PSScriptRoot+'/verify-wow-mine-latency.ps1" -PackageRoot "'+$package+'" -Observer "'+$observer+'" -CompilerDriver "'+$compiler+'" -BuildRoot "'+$root+'/measurement" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/WOW32.DLL.map" -GraphCost -PageCostRva '+$rva.ToString('X8')) 360
+ Owned measurement $node ('"'+$PSScriptRoot+'/verify-wow-mine-latency.mjs" -PackageRoot "'+$package+'" -Observer "'+$observer+'" -CompilerDriver "'+$compiler+'" -BuildRoot "'+$root+'/measurement" -WorkerMap "'+$package+'/system32/ntvdm.exe.map" -WowMap "'+$package+'/system32/WOW32.DLL.map" -GraphCost -PageCostRva '+$rva.ToString('X8')) 360
  foreach($list in @('inputs.csv','diagnostic-inputs.csv')){foreach($input in Import-Csv "$root/$list"){if((Get-FileHash $input.Path).Hash -ne $input.Hash){throw 'Frozen graph diagnostic input changed'}}}
  @{namedGroupPassed=$true;productionChanged=$false;published=$false;interpretationPending=$true}|ConvertTo-Json|Set-Content "$root/result.json"
  0|Set-Content "$root/exit.txt"

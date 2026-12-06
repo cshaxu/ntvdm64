@@ -1,0 +1,40 @@
+{
+  "removed": [
+    "verify-wow-mine-latency.ps1",
+    "verify-wow-paired-latency.ps1",
+    "verify-wow-observer-cost.ps1"
+  ],
+  "releaseManifestSha256": "5AB54B787A2C310512F65E97EB4155D65F1635DD73C2A6F34179D8DCE66DF522",
+  "plain": {
+    "normal": 12,
+    "normal-sampled": 12,
+    "private": 12
+  },
+  "hostWordInterval": {
+    "ready": "10245421358516",
+    "observed": "10245428254773",
+    "lastInput": "10245431664073",
+    "frequency": "10000000"
+  },
+  "paired": {
+    "sameImages": true,
+    "sequence": [
+      "baseline",
+      "composed",
+      "composed-repeat",
+      "baseline-repeat"
+    ],
+    "postedInputs": 144,
+    "emsControls": 4
+  },
+  "observerCost": {
+    "operations": 60,
+    "unit": true,
+    "actualGuest": true,
+    "nativeReference": true,
+    "productionChanged": false,
+    "interpretationPending": true,
+    "installedComparison": "Independent byte-matching release copy"
+  },
+  "limits": "No performance improvement inferred. The product-installed direct mode and the remaining specialist graph/page/callback entrypoints were not executed in this batch."
+}
