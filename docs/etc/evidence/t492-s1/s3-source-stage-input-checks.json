@@ -1,0 +1,180 @@
+{
+  "remaining": 235,
+  "replacements": {
+    "test/observation/verify-dos-frontend-handoff-source.ps1": "test/observation/verify-dos-source-contracts.mjs --suite handoff",
+    "test/observation/verify-dos-video-source-contract.ps1": "test/observation/verify-dos-source-contracts.mjs --suite video",
+    "test/observation/audit-dos-console-build-surface.ps1": "test/observation/audit-dos-console-build-surface.mjs",
+    "test/observation/verify-input-source-handoff.ps1": "test/observation/verify-input-source-handoff.mjs",
+    "test/observation/verify-wow-spool-profile.ps1": "test/observation/verify-wow-spool-profile.mjs",
+    "test/observation/verify-wow-diagnostic-stage.ps1": "test/observation/verify-wow-diagnostic-stage.mjs",
+    "test/observation/verify-wow-client-view-translation-contract.ps1": "test/observation/verify-wow-client-view-translation-contract.mjs",
+    "test/observation/verify-wow-native-query-contract.ps1": "test/observation/verify-wow-native-query-contract.mjs"
+  },
+  "handoff": [
+    "PASS source order: suspend before output drain and native mode restoration",
+    "PASS source order: EXEC yields before native thread and original command wait",
+    "PASS source order: native execution remains original re-entry owner",
+    "PASS source order: DOS mode setup precedes timer restart",
+    "PASS source order: DOS keyboard recovery precedes input wakeup",
+    "PASS source order: queued DOS resumes even while native parent remains alive"
+  ],
+  "video": [
+    "PASS source: monochrome bitmap is one-bit",
+    "PASS source: CGA host bitmap is eight-bit indexed",
+    "PASS source: EGA host bitmap is eight-bit indexed",
+    "PASS source: VGA host bitmap is eight-bit indexed",
+    "PASS source: original DIB has top-down height",
+    "PASS source: uncompressed original host DIB",
+    "PASS source: palette table uses WORD indices",
+    "PASS source: original graphics buffer ABI",
+    "PASS source: palette publication uses original buffer",
+    "PASS source: Video7 packed width",
+    "PASS source: Video7 DIB bounds",
+    "PASS source: bitmap completes before dirty-region publication",
+    "PASS source: dirty rectangle right edge is inclusive",
+    "PASS source: dirty rectangle bottom edge is inclusive",
+    "PASS source: final handoff settles pending mode before paint",
+    "PASS source: guest witness returns from mode 13h to text"
+  ],
+  "console": {
+    "selected": 402,
+    "lexical": 186,
+    "callsites": 186,
+    "mirrorObjects": 387
+  },
+  "spool": {
+    "result": "XP_WINSPOOL_NE_PROFILE_OK",
+    "source": "O:\\winnt\\system32\\WINSPOOL.EXE",
+    "sha256": "B54AF935980E4FC146DEABDC34CFE62AEB931D4571F35F9DCFCF4EA3D332973B",
+    "bytes": 2112,
+    "role": "Immutable original WOW16 printing facade",
+    "imports": [
+      "KERNEL"
+    ],
+    "limitations": [
+      "Original ExtTextOut export executes int 3"
+    ]
+  },
+  "translation": {
+    "result": "WOW_CLIENT_VIEW_TRANSLATION_CONTRACT_OK",
+    "evidenceKind": "Bounded arithmetic and source check",
+    "tebDeskInfoForm": "client",
+    "rebasedHeapFields": "server-form, bounded then delta-subtracted",
+    "positive": {
+      "clientDeskInfo": "0x00100000",
+      "clientObject": "0x00100400",
+      "delta": "0x70000000",
+      "serverBase": "0x70100000",
+      "serverObject": "0x70100400",
+      "serverLimit": "0x70110000"
+    },
+    "overflowRejected": true
+  },
+  "stage": {
+    "images": 13,
+    "manifestHash": "5AB54B787A2C310512F65E97EB4155D65F1635DD73C2A6F34179D8DCE66DF522",
+    "cases": [
+      {
+        "name": "normal",
+        "exit": 0
+      },
+      {
+        "name": "release-only",
+        "exit": 0
+      },
+      {
+        "name": "existing",
+        "exit": 2
+      },
+      {
+        "name": "unsupported",
+        "exit": 2
+      },
+      {
+        "name": "invalid-manifest",
+        "exit": 1
+      },
+      {
+        "name": "mismatch",
+        "exit": 1
+      }
+    ]
+  },
+  "query": {
+    "result": "pass",
+    "checks": 231,
+    "rows": 8,
+    "originalBindings": [
+      "GetClientRect",
+      "GetWindowRect",
+      "GetClassNameA",
+      "GetPropA",
+      "SetPropA",
+      "RemovePropA",
+      "ExcludeUpdateRgn",
+      "InvalidateRgn",
+      "ValidateRgn"
+    ]
+  },
+  "input": {
+    "image": "EBEF1DBC264BFFDA2CEF4444121C6F814AC71B159A17A0894C86555F35B2FC05",
+    "cases": [
+      {
+        "name": "consumed",
+        "exit": 0
+      },
+      {
+        "name": "unread",
+        "exit": 0
+      },
+      {
+        "name": "owner",
+        "exit": 0
+      },
+      {
+        "name": "returned",
+        "exit": 0
+      },
+      {
+        "name": "repeat",
+        "exit": 0
+      },
+      {
+        "name": "late",
+        "exit": 0
+      },
+      {
+        "name": "late_unread",
+        "exit": 0
+      },
+      {
+        "name": "late_neutral",
+        "exit": 0
+      },
+      {
+        "name": "window_owner",
+        "exit": 0
+      },
+      {
+        "name": "no_return",
+        "exit": 0
+      },
+      {
+        "name": "live_repeat",
+        "exit": 0
+      },
+      {
+        "name": "receipt",
+        "exit": 0
+      },
+      {
+        "name": "compact",
+        "exit": 0
+      },
+      {
+        "name": "mixed",
+        "exit": 0
+      }
+    ]
+  }
+}
