@@ -15,7 +15,7 @@ spool changes remain excluded. Resume only a bounded, evidence-backed next
 step after integration. Reduce mirror difference and needless adaptation,
 recover original interfaces/algorithms/semantics; report performance separately.
 
-Main P2 resumes A-03 with current source projections and correct canonical EMS fixture callbacks. [Current evidence](../evidence/t491-s1/main-scalar-resume.md) records bounded contracts and three-scope timing; whole-guest comparison and production admission remain open.
+Main P2 resumes A-03 with current source projections and correct canonical EMS fixture callbacks. [Current evidence](../evidence/t491-s1/main-scalar-resume.md) records bounded contracts and three-scope timing; P3 subsequently completes the bounded guest comparison and does not admit the current combination; see [decision](../evidence/t491-s1/main-scalar-guest-decision.md).
 
 ## Owner-directed objective reset: original-first restoration
 
@@ -96,7 +96,7 @@ Current original-first conditional-candidate decisions: [explicit dispositions a
 | D-03 | 服务入口合同已验证；保留既有职责边界 | time_tick/RtcTick 与图形、idle、串并口、软驱、DEM、声音逐项列输入输出和顺序；不新建服务框架。 |
 | A-01 | 已提交原生直接寻址及 canonical EMS 恢复；当前两适配单元LTO已准入本轮交接 | fea04deb0覆盖原版0x110000保留区及wrap，低地址免owner及页表查询；80a216cbf恢复canonical EMS原版分配/释放入口，镜像减少2点/11行；25afd37e6消除resolver重复输出写入。历史三编译单元LTO已完成对照且不准入；当前配置仅覆盖两个适配单元，高地址调用2→1，查询仍O(1)，无新增镜像diff或状态，见[adapter-lto](../evidence/t491-s1/adapter-lto.json)。两版本证据不能混用，当前客体五对已完成，Full35已通过，阶段提交收口，见V-01。 |
 | A-02 | 软件 alias 查询已消除；稀疏 backing 已集成，正式集成验收通过 | 不新增软件索引或同页缓存。逐页候选读热路径不增查询，提交/撤销扫描固定64页框关系，增加原生 section/view 操作以恢复原版释放和清零。资源元数据及代码增长均披露；实际端到端提速未证明，不将语义恢复冒充速度提升。 |
-| A-03 | 候选保留；待真实工作负载归因后决定准入 | 历史合同及同页收益、跨页代价保留；fea04deb0后低于0x110000的地址已无外部查询，旧微测不能作为当前组合验收，见[更新预算](../evidence/t491-s1/scalar-after-native-low-budget.json)。不能仅据跨页回退否定净收益。四份真实总量中跨页word占比均低于0.0001%，不能据跨页微测单独否定候选；用户要求本轮后交接，因此当前组合的独立诊断客体对照留给接手方，不在本工作树启动。阶段拆分用于解释阶段收益，不再作为启动对照的前置阻塞；生产镜像审批尚未取得，见 [准入更正](../evidence/t491-s1/scalar-workload-admission.json)及[当前微测](../evidence/t491-s1/scalar-current-review.json)。 |
+| A-03 | 当前读写组合候选不准入；保留原版生产实现 | 主树 P3 完成五对/系统的尝试，Win31 有4个完整配对且收益混合；Win95 仅1个完整配对、五个终点均偏慢，另4个样本画面不完整，不能宣称稳定提速或稳定回退。不是依据跨页微测单独否定，而是当前真实载荷证据不足以支持增加镜像diff。历史微测和失败样本保留，0生产修改；见[当前客体取舍](../evidence/t491-s1/main-scalar-guest-decision.md)。 |
 | A-04 | 诊断候选已验证局部收益；生产暂缓 | acquire汇编、争用合同和独立包均有证据；Win31改善不一致、Win95结果混合，事件状态准入和镜像审批未完成。候选已停测并清理旧二进制，不能阻塞已验证适配层修复。 |
 | A-05 | 整次应用跳过不实施；独立前端重复校验修复已提交 | Q 未证明，尺寸相同不代表回调恢复等副作用等价；不建缓存。resizeWindow 重复尺寸判断已核实原版同形，等尺寸适配路径已有零网格复制分支；本T不改该原版判断、不加缓存。已提交前端 palette 校验替代一次 decoded-pixel 扫描的独立适配修复；640×480每帧减少306944检查，Win95新版精确判定五对10/10完整，中位数下降但逐对混合；不宣称稳定整体提速，保留已证明的局部去重收益。 |
 | A-06 | 整体 deadline 改写不实施；消费者特定候选另行准入 | 完成 D-03 消费者合同及 S-06 的不改变既有停启语义审查后，才申请 deadline 相位改动；已拒绝的心跳 H1–H4 不是前置依赖；明确合并、暂停/恢复、溢出及设备时序，不能拿回放当 UI 提速。 |

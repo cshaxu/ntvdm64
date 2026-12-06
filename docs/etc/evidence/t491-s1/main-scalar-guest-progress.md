@@ -61,3 +61,5 @@ traces before any candidate disposition. S1 and A-03 remain open.
 No tracked source, original guest, mirror or formal publication changes in this
 checkpoint. Mirror increment:0 points/0 lines. This record does not supersede
 the completed [microbenchmark checkpoint](main-scalar-resume.md).
+
+Superseded for current disposition by the [completed bounded comparison](main-scalar-guest-decision.md). Initial failures above remain evidence.

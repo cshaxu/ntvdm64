@@ -3304,3 +3304,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T491 main scalar resumption](evidence/t491-s1/main-scalar-resume.md).
 
 - [T491 current guest comparison progress](evidence/t491-s1/main-scalar-guest-progress.md).
+
+- [T491 current scalar guest decision](evidence/t491-s1/main-scalar-guest-decision.md).
