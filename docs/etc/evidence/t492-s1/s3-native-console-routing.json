@@ -1,0 +1,31 @@
+{
+  "host": [
+    {
+      "name": "direct",
+      "exit": 0,
+      "rootPreserved": true
+    },
+    {
+      "name": "dos-native",
+      "exit": 0,
+      "rootPreserved": true
+    },
+    {
+      "name": "nested-dos-native",
+      "exit": 0,
+      "rootPreserved": true
+    }
+  ],
+  "redirect": [
+    {
+      "name": "redirection",
+      "exit": 23,
+      "witnesses": [
+        "redirect",
+        "append",
+        "pipeline",
+        "ver"
+      ]
+    }
+  ]
+}
