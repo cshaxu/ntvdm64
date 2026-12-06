@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 263 of 437 PowerShell entrypoints. 174 remain. The latest [broker I/O handoff checks](../etc/evidence/t492-s1/s3-broker-io-handoff.json) replace the Full nested Window handoff entrypoint and passed four configurations directly.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 264 of 437 PowerShell entrypoints. 173 remain. The latest [DLC provider check](../etc/evidence/t492-s1/s3-dlc-provider.json) returned status 07 in the isolated DOS runtime.
 
 ## S1 Closure Record
 

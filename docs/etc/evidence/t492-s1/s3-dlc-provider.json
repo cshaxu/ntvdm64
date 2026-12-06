@@ -1,0 +1,40 @@
+{
+  "remaining": 173,
+  "removed": "test/integration/verify-dlc-provider-boundary.ps1",
+  "entry": "test/integration/verify-dlc-provider-boundary.mjs",
+  "results": {
+    "result": "pass",
+    "status": "07",
+    "exit": 0,
+    "scope": "Original unavailable-provider status",
+    "inputs": [
+      {
+        "file": "O:\\repos.hobby\\ntvdm64\\test\\observation\\vdmredir_dlc_probe.asm",
+        "sha256": "BB99905A11F8AE313E5A38369FEDD1C00CD15C7FA1B8222173C4BA885C41416F"
+      },
+      {
+        "file": "O:\\tmp\\nC17\\tests\\VDMDLC.COM",
+        "sha256": "1FE427AF2239F5B544295E27DD2B0A0FC77C0D9A504810C3466E12BE5986A251"
+      },
+      {
+        "file": "O:\\tmp\\nC17\\system32\\VDMREDIR.DLL",
+        "sha256": "2B7D92AE2A6DC55A79A3CB7F7C7DEDE8793FEE792234D731DECD8B102A4C46E0"
+      }
+    ]
+  },
+  "printDlg": [
+    {
+      "case": "cancel",
+      "status": "result=timeout",
+      "exit": "exit=0x53504354",
+      "capturedGuestReport": false
+    },
+    {
+      "case": "default",
+      "status": "result=timeout",
+      "exit": "exit=0x53504354",
+      "capturedGuestReport": false
+    }
+  ],
+  "printDlgDisposition": "Both existing PowerShell entries retained pending attribution of timeout in the isolated test package."
+}
