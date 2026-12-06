@@ -457,26 +457,8 @@ try {
         Invoke-ShortRuntime {
             $env:MVDM_OBSERVER_SHORT_HISTORY='1'
             Invoke-Gate 'version-negatives' {
-                # These configure only the version test runner. Do not
-                # leak its long diagnostic paths into later guest requests.
-                # Restore the incoming environment even if Node throws or
-                # reports a failed negative; never strip a caller's values.
-                $versionNames=@('OPENNT_VERSION_TEST_BUILD',
-                    'OPENNT_VERSION_TEST_LOGS','OPENNT_VERSION_TEST_RUNTIME')
-                $versionSaved=@{}
-                foreach($name in $versionNames){$versionSaved[$name]=[Environment]::GetEnvironmentVariable($name,'Process')}
-                try {
-                    $env:OPENNT_VERSION_TEST_BUILD="$log/version-negative"
-                    $env:OPENNT_VERSION_TEST_LOGS="$log/version-negative/logs"
-                    $env:OPENNT_VERSION_TEST_RUNTIME=$runtime
-                    & $Node "$repo/tools/audit/Verify-ProductVersions.mjs"
-                    if($LASTEXITCODE){throw 'Version negative gate failed'}
-                }finally{
-                    foreach($name in $versionNames){
-                        if($null -eq $versionSaved[$name]){Remove-Item -LiteralPath ('Env:'+$name) -ErrorAction SilentlyContinue}
-                        else{[Environment]::SetEnvironmentVariable($name,$versionSaved[$name],'Process')}
-                    }
-                }
+                & $Node "$repo/tools/audit/Verify-ProductVersions.mjs" --build-root "$log/version-negative" --log-root "$log/version-negative/logs" --runtime $runtime
+                if($LASTEXITCODE){throw 'Version negative gate failed'}
             }
             if($TerminalObserver){
                 Invoke-Gate 'strict-dir' {

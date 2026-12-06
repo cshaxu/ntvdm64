@@ -452,6 +452,8 @@ if(NTVDM_ARCH STREQUAL "x64")
 endif()
 fixture(win31-probe-paths CL test/observation/win31_probe_paths.c)
 fixture(addon-publication-file-lock CL test/addon/addon_publication_file_lock.c)
+fixture(startup-modal-fixture CL test/observation/startup_modal_fixture.c)
+set_property(TARGET startup-modal-fixture_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 
 if(NTVDM_ARCH STREQUAL "x64")
   fixture(ntvwm-carrier-game CL test/observation/ntvwm_carrier_game_test.c)

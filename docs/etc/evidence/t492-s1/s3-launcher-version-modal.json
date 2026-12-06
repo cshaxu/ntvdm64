@@ -1,0 +1,161 @@
+{
+  "remaining": 230,
+  "replacements": {
+    "test/compat/verify-native-resolution.ps1": "test/compat/verify-native-resolution.cmake",
+    "test/observation/verify-native-launcher-abi.ps1": "test/observation/verify-native-launcher-abi.mjs",
+    "test/observation/verify-oemuni-pif-caller.ps1": "test/observation/verify-oemuni-pif-caller.mjs",
+    "test/observation/verify-startup-modal-observer.ps1": "test/observation/verify-startup-modal-observer.mjs",
+    "test/observation/test-product-version-environment.ps1": "Real version gate with CLI overrides and conflicting inherited settings"
+  },
+  "launcher": [
+    {
+      "name": "native-capture-test",
+      "arch": "x64",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\native-capture-test.exe",
+      "hash": "9C92E81D3274746A035810FFA23C197E4A26BC839E04A57C60CD761C5408B1F2",
+      "exit": 0
+    },
+    {
+      "name": "frontend-scope-lifetime-test",
+      "arch": "x64",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\frontend-scope-lifetime-test.exe",
+      "hash": "85229C33D6435903B745222256AD6C6DBB9B2551E61A34AD788715198BABF010",
+      "exit": 0
+    },
+    {
+      "name": "rtl-x86-fixture",
+      "arch": "x64",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\rtl-x86-fixture.exe",
+      "hash": "7E70C55DCC70DD22DDBC3A9610B08D9CFD2EF21ADBF091C9AEA16AA8538A4033",
+      "exit": 0
+    },
+    {
+      "name": "native-capture-test",
+      "arch": "x86",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\native-capture-test.exe",
+      "hash": "DA017DACB7B010F6C68D3595134FF7D59625E67F5B2C413E95AB91B7953C46E8",
+      "exit": 0
+    },
+    {
+      "name": "frontend-scope-lifetime-test",
+      "arch": "x86",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\frontend-scope-lifetime-test.exe",
+      "hash": "DC9B262BAC14E6A3743B857B8A89533703818026A3B599A01C86D6D7CB93F8F3",
+      "exit": 0
+    },
+    {
+      "name": "rtl-x86-fixture",
+      "arch": "x86",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\rtl-x86-fixture.exe",
+      "hash": "8A86E7DFBCAF6D12C65E25B1A96F7797718A64303EE79067F277DBB5E745455D",
+      "exit": 0
+    },
+    {
+      "name": "application-search-test",
+      "arch": "x64",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\application-search-test.exe",
+      "hash": "6E70112BD3C7DB21AD54AB5DE74A31033A072A4278E486D90008A87348886971",
+      "exit": 0
+    },
+    {
+      "name": "run16-image-classification-test",
+      "arch": "x64",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\run16-image-classification-test.exe",
+      "hash": "02C9E846672915DD7ADC3D84423C6A94174B29F11360B72C8BC756727A392269",
+      "exit": 0
+    }
+  ],
+  "resolution": {
+    "result": "pass",
+    "cases": 29,
+    "failures": 0,
+    "fixture_sha256": "fa9476180ac963ec280bc966568589dcb761ad7ff61af616ff18f91992b2aa49"
+  },
+  "pif": {
+    "result": "pass",
+    "cases": [
+      {
+        "name": "normal",
+        "exit": 0,
+        "witness": "S37_ORIGINAL_PIF_CALLER_OEM_PATH_ERRORS_CLEANUP_OK"
+      },
+      {
+        "name": "long-directory",
+        "exit": 0,
+        "witness": "S37_ORIGINAL_PIF_LONG_STARTDIR_REJECT_OK"
+      }
+    ],
+    "removed": true
+  },
+  "version": {
+    "results": [
+      {
+        "name": "old-app",
+        "image": "run16.exe",
+        "exit": 1306
+      },
+      {
+        "name": "old-app",
+        "image": "ntvdm.exe",
+        "exit": 1306
+      },
+      {
+        "name": "wrong-protocol",
+        "image": "run16.exe",
+        "exit": 1306
+      },
+      {
+        "name": "wrong-protocol",
+        "image": "ntvdm.exe",
+        "exit": 1306
+      },
+      {
+        "name": "reply-app",
+        "image": "run16.exe",
+        "exit": 1306
+      },
+      {
+        "name": "reply-app",
+        "image": "ntvdm.exe",
+        "exit": 1306
+      },
+      {
+        "name": "reply-protocol",
+        "image": "run16.exe",
+        "exit": 1306
+      },
+      {
+        "name": "reply-protocol",
+        "image": "ntvdm.exe",
+        "exit": 1306
+      },
+      {
+        "name": "legacy-interface",
+        "image": "run16.exe",
+        "exit": 1306
+      },
+      {
+        "name": "legacy-interface",
+        "image": "ntvdm.exe",
+        "exit": 1306
+      }
+    ],
+    "explicitOverridesEnvironment": true,
+    "stageRemoved": true
+  },
+  "modalObserver": {
+    "result": "expected timeout",
+    "title": "NTVDM-STARTUP-MODAL-WITNESS",
+    "pid": "22492"
+  },
+  "cleanup": [
+    {
+      "Path": "build/t492-launcher-and-window",
+      "Owner": "T492 S3 launcher and window checks",
+      "Files": 300,
+      "Bytes": 14084569,
+      "InventorySha256": "8D806E16AA350927BC28FBF4FAA20D1FB7771967CEA33D619930D2537998BCDB",
+      "Applied": true
+    }
+  ]
+}

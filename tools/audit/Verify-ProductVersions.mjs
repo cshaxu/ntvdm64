@@ -3,10 +3,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import {spawn, spawnSync} from 'node:child_process';
-const build=path.resolve(process.env.OPENNT_VERSION_TEST_BUILD || 'build/version-negative');
-const logs=path.resolve(process.env.OPENNT_VERSION_TEST_LOGS || path.join(build,'logs'));
-const runtime=process.env.OPENNT_VERSION_TEST_RUNTIME;
-if(!runtime)throw Error('OPENNT_VERSION_TEST_RUNTIME must name the deployed runtime directory');
+import { parseArgs } from 'node:util';
+const { values } = parseArgs({ options: {
+    'build-root': { type: 'string' }, 'log-root': { type: 'string' }, runtime: { type: 'string' }
+} });
+const build = path.resolve(values['build-root'] ?? (process.env.OPENNT_VERSION_TEST_BUILD || 'build/version-negative'));
+const logs = path.resolve(values['log-root'] ?? (process.env.OPENNT_VERSION_TEST_LOGS || path.join(build, 'logs')));
+const configuredRuntime = values.runtime ?? process.env.OPENNT_VERSION_TEST_RUNTIME;
+assert(configuredRuntime, 'Specify --runtime for the deployed test package');
+const runtime = path.resolve(configuredRuntime);
+const excluded = new Set(['OPENNT_VERSION_TEST_BUILD', 'OPENNT_VERSION_TEST_LOGS', 'OPENNT_VERSION_TEST_RUNTIME']);
+const childEnv = Object.fromEntries(Object.entries(process.env).filter(([name]) => !excluded.has(name.toUpperCase())));
 const runtimeBinary=fs.existsSync(path.join(runtime,'system32','run16.exe'))?path.join(runtime,'system32'):runtime;
 fs.mkdirSync(build,{recursive:true});fs.mkdirSync(logs,{recursive:true});
 const source=fs.readFileSync('src/ntsrv-exe/main.c','utf8');
@@ -22,7 +29,7 @@ for (const name of variants) {
     const serverFixture=path.join(runtimeBinary,`version-negative-${name}.exe`);
     assert(fs.existsSync(serverFixture),`Missing prepared version fixture: ${serverFixture}`);
     const server=spawn(serverFixture,[],{cwd:build,windowsHide:true,
-        env:process.env,stdio:['ignore','pipe','pipe']});
+        env:childEnv,stdio:['ignore','pipe','pipe']});
     let output='',timer;
     const done=new Promise(resolve=>server.once('close',resolve));
     server.stdout.on('data',d=>output+=d);server.stderr.on('data',d=>output+=d);
@@ -36,7 +43,7 @@ for (const name of variants) {
         clearTimeout(timer);
         for(const [exe,args] of [['run16.exe',['MEM.EXE']],['ntvdm.exe',[]]]) {
             const start=Date.now();
-            const r=spawnSync(path.join(runtimeBinary,exe),args,{cwd:runtime,windowsHide:true,encoding:'utf8',timeout:4000});
+            const r=spawnSync(path.join(runtimeBinary,exe),args,{cwd:runtime,windowsHide:true,encoding:'utf8',timeout:4000,env:childEnv});
             fs.writeFileSync(path.join(logs,`${name}-${exe}.json`),JSON.stringify({status:r.status,error:r.error?.message,ms:Date.now()-start,stdout:r.stdout,stderr:r.stderr},null,2));
             assert.equal(r.status,1306,`${name} ${exe}: expected ERROR_REVISION_MISMATCH, not retry/timeout`);
             assert.match(r.stderr,/version mismatch/);
