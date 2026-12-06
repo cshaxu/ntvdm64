@@ -1,0 +1,43 @@
+{
+  "remaining": 175,
+  "removed": [
+    "test/integration/verify-dos-nonzero-continue.ps1",
+    "test/integration/verify-dos-native-gui.ps1"
+  ],
+  "entry": "test/integration/verify-dos-command-continuation.mjs",
+  "results": [
+    {
+      "name": "dos-batch",
+      "exit": 0,
+      "witness": [
+        "S38_EXEC_CHILD_TAIL_OK",
+        "S2-DOS-EXIT-7-RETAINED",
+        "S38_FAIL_EXEC_CHILD_TAIL",
+        "S2-DOS-EXIT-99-RETAINED",
+        "bytes total conventional memory",
+        "S2-DOS-AFTER-NONZERO"
+      ],
+      "workerSha256": "8DFE99E48D65B37B7A97C6373AFB646465996ABB63755063E14FCCAF0691EEF5"
+    },
+    {
+      "name": "native-batch",
+      "exit": 1,
+      "witness": [
+        "S38_EXEC_CHILD_TAIL_OK",
+        "S2-DOS-EXIT-7-RETAINED",
+        "S38_FAIL_EXEC_CHILD_TAIL",
+        "S2-DOS-EXIT-99-RETAINED",
+        "bytes total conventional memory",
+        "S2-DOS-AFTER-NONZERO"
+      ],
+      "workerSha256": "FBE171775340F7F8DA7383CDF9BCD50C094877B0F34E107521586484D1299BCA"
+    },
+    {
+      "name": "native-gui",
+      "exit": 1,
+      "witness": "S9-GUI-TARGET-EXECUTED, then MEM",
+      "workerSha256": "857E63CAC6D728832C32D785241FF06A917C1CD920CB8C0F7C2FD5C98C10ACCC"
+    }
+  ],
+  "scope": "Real DOS COMMAND workloads and private-desktop observer"
+}
