@@ -1,0 +1,52 @@
+{
+  "remaining": 160,
+  "removed": [
+    "test/integration/verify-ntvwm-carrier-product.ps1",
+    "test/integration/verify-ntvwm-carrier-game.ps1",
+    "test/integration/verify-native-modal-control.ps1"
+  ],
+  "entries": [
+    "test/integration/verify-ntvwm-carrier.mjs",
+    "test/integration/verify-native-modal-control.mjs"
+  ],
+  "carrier": [
+    {
+      "case": "candidate",
+      "exit": 0,
+      "witness": "PASS product guard/reuse: two direct requests, exit=37, outer=00000000033A0978 carrier=0000000001B10C50",
+      "fixtureSha256": "A6D233293B400D2F9BDEBDFE2431F6FC7203F7FA380FF2098EF0D560A99D38CB",
+      "workerHash": "85015823F3D46CB99927C5F6FE656993954F56E2D31A659B011402B06C4EA12E"
+    },
+    {
+      "case": "game",
+      "exit": 0,
+      "witness": "game-pid=14656 game-window=00000000022E0BDE carrier=0000000001B20C50 exit=0 hidden=1",
+      "fixtureSha256": "FDD3FF3D1D88F853B1166D5DD3130E0A57DCD58F6B176BA7CA12E88FA032234D",
+      "workerHash": "85015823F3D46CB99927C5F6FE656993954F56E2D31A659B011402B06C4EA12E",
+      "gameSha256": "BAD201751B9CA7F2C2A029C7A4B945720A6DDD1A93758EDFCB712ECB2D43C8B5"
+    }
+  ],
+  "modal": {
+    "exit": 0,
+    "witnesses": [
+      "NATIVE_CONTROL MessageBox=1",
+      "NATIVE_CONTROL ShellAbout=1"
+    ],
+    "observer": {
+      "pid": 18060,
+      "exit": 0,
+      "started": "2026-12-06T14:38:03.828Z",
+      "finished": "2026-12-06T14:38:04.773Z"
+    },
+    "peer": {
+      "pid": 35700,
+      "exit": 0,
+      "started": "2026-12-06T14:38:04.227Z",
+      "finished": "2026-12-06T14:38:04.691Z"
+    }
+  },
+  "negativeCarrier": {
+    "status": "unverified",
+    "reason": "This batch used the current package. The legacy negative contract requires a pre-fix package."
+  }
+}

@@ -68,7 +68,7 @@ export function buildFixture(args, options) {
 }
 
 export async function runOwned(file, args, {
-    stdin, stdout, stderr, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal
+    stdin, stdout, stderr, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal, onSpawn
 }) {
     signal?.throwIfAborted();
     const started = new Date().toISOString();
@@ -104,6 +104,9 @@ export async function runOwned(file, args, {
             clearTimeout(timer);
             signal?.removeEventListener('abort', cancel);
         };
+        if (onSpawn) child.once('spawn', () => {
+            try { onSpawn(child.pid); } catch (error) { stop(error); }
+        });
         child.once('error', error => {
             clear();
             reject(error);
