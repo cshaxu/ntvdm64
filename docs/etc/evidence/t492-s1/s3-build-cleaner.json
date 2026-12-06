@@ -1,0 +1,49 @@
+{
+  "removed": [
+    "tools/build/Clear-BuildOutput.ps1",
+    "test/build/Test-BuildHygiene.ps1"
+  ],
+  "remaining": 388,
+  "assertions": [
+    "residual inspection reports disposable output",
+    "default preview does not delete",
+    "apply requires owner attestation",
+    "preflight protects unreviewed configuration",
+    "later unsafe target leaves earlier target intact",
+    "unexpected files cannot inherit ownership",
+    "inventory identifies the exact sensitive file",
+    "refuses unsafe path build/../assets",
+    "refuses unsafe path C:/Windows",
+    "refuses unsafe path build/.ninja",
+    "refuses unsafe path build/.ninja/msvc-x86-release",
+    "refuses unsafe path build/.ccache",
+    "refuses unsafe path build/.ccache/tmp",
+    "refuses unsafe path build/.tools",
+    "refuses unsafe path build/*",
+    "refuses unsafe path build/.ninja.",
+    "refuses unsafe path build/.ccache ",
+    "refuses unknown ownership",
+    "refuses unreviewed .git",
+    "refuses unreviewed disk.img",
+    "refuses junction traversal",
+    "junction target remains intact",
+    "reviewed generated targets are deleted",
+    "native policy rejects outside-Ninja configuration",
+    "native policy accepts an unconfigured inside-Ninja prefix CMake Warning (dev) at tools/build/BuildTree.cmake:8 (file):\n  Given path:\n\n    O:/repos.hobby/ntvdm64/build/.ninja/hygiene-check-hdSqq9\n\n  does not refer to an existing path on disk.\nThis warning is for project developers.  Use -Wno-dev to suppress it.\n\n",
+    "native policy fixes cache settings despite caller environment",
+    "unchanged native cache command preserves bytes and time",
+    "cache-off removes the optional launcher",
+    "temporary policy prefix is removed"
+  ],
+  "cli": [
+    "inventory",
+    "preview",
+    "apply",
+    "check-residual"
+  ],
+  "persistent": [
+    "build/.ccache",
+    "build/.ninja",
+    "build/.tools"
+  ]
+}

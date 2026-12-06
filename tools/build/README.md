@@ -4,7 +4,7 @@ This directory contains tracked build entry points. The
 [execution policy](../../docs/rules/EXECUTION.md#build-cache-and-disposable-lifetime)
 is the sole output/cache/lifetime authority. CMake presets select native
 architecture/configuration trees; original source-owner manifest generators
-retain their source lists and historical flags. Clear-BuildOutput.ps1 alone
+retain their source lists and historical flags. Clear-BuildOutput.mjs alone
 owns exact-target disposal and final residual inspection.
 
 Root-level compiler/linker products are prohibited and deliberately are not

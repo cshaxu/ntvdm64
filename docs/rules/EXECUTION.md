@@ -635,8 +635,7 @@ baseline files during replacement.
 #### Build cache and disposable lifetime
 
 Owner's Td build-hygiene policy supersedes older task-specific build-root and
-build/output retention instructions throughout this document. Exactly two
-roots may be reused across tasks: `build/.ninja/` for stable configuration
+build/output retention instructions throughout this document. Use two reusable roots for build output: `build/.ninja/` for stable configuration
 trees, and `build/.ccache/` for the optional compiler cache (temporary files
 in `.ccache/tmp`, maximum 5G). Objects, libraries, generated sources, CMake
 metadata and dependency logs stay within their configuration's Ninja tree.
@@ -652,6 +651,9 @@ compile CCACHE_DIR, CCACHE_TEMPDIR and CCACHE_MAXSIZE. Non-cache presets clear
 old compiler launchers. Direct cmake --build must obey the same routing;
 statistics explicitly select this repository's cache. Existing source-owner
 generators reuse that configuration, not another preset parser or validator.
+
+The provisioned Open Watcom compiler under build/.tools is also persistent.
+Do not use it to store task output.
 
 Every other build child is disposable: task scripts, probes, logs, captures,
 test media, staging, old configure trees and old output packages. The active
@@ -671,10 +673,12 @@ links and active use before deletion; preserve and report any unsafe or active
 directory. Never remove unmarked user data, original guest installations or
 another task's active files to satisfy cleanup.
 
-[Clear-BuildOutput.ps1](../../tools/build/Clear-BuildOutput.ps1) is the single
-default-preview deletion and residual-inspection tool. Supply exact reviewed
+[Clear-BuildOutput.mjs](../../tools/build/Clear-BuildOutput.mjs) is the single
+default-preview deletion and residual-inspection tool. Run it with Node.js.
+Use --inventory for the reviewed target list and --check-residual for closure.
+Supply exact reviewed
 repository-relative targets and an ownership manifest; Apply requires actual
-process quiescence and explicit TasksExited attestation, not an assumption
+process quiescence and explicit --tasks-exited attestation, not an assumption
 that the switch detects processes. All targets pass safety inspection before
 deletion. Reject traversal, persistent cache roots/configured Ninja trees,
 links/junctions and Git data;

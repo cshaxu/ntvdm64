@@ -99,7 +99,7 @@ observer defaults; caller-owned observers/logon helpers are explicit. This
 adjacent sweep expands the initial file-count estimate; it does not resume
 performance work or change their runtime algorithms.
 
-Clear-BuildOutput.ps1 owns inventory, default preview, Apply and residual
+Clear-BuildOutput.mjs owns inventory, default preview, Apply and residual
 inspection. Ownership includes a sorted path/length/timestamp digest, not
 just an extension or a directory label: a new personal.txt cannot inherit
 approval from an old generated directory. Sensitive files additionally need
