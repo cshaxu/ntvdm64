@@ -35,7 +35,7 @@ Font-data success/size query, glyph metrics/bitmap/size query and kerning size
 query retain their observed outputs and returns.
 
 The [independent Win16 witness](../../../test/integration/wow_kerning_guest.asm)
-and [isolated runner](../../../test/integration/verify-wow-kerning-guest.ps1)
+and [isolated runner](../../../test/integration/verify-wow-guest-api.mjs)
 exercise real GDI16 ordinal 332 through WOW32, native GDI and the original
 six-byte KERNINGPAIR16 converter. It creates a DC/font, requests 123 pairs,
 checks the 120 result and the final three sentinel entries, restores selection,

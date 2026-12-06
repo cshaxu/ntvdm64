@@ -64,7 +64,7 @@ object passes populated close, shutdown, stale rejection and non-reuse.
 Mock parent exports are explicit; this is not a guest execution claim.
 
 The [independent Win16 witness](../../../test/integration/wow_embedding_guest.asm)
-and [isolated runner](../../../test/integration/verify-wow-embedding-guest.ps1)
+and [isolated runner](../../../test/integration/verify-wow-guest-api.mjs)
 wait beyond the original two-second freshness window and call genuine KERNEL
 GetProfileString for all embedding keys. The previous S23 package reaches
 phase 1 and times out inside that call. Root/string-only candidate reaches

@@ -37,13 +37,13 @@ A few examples of the distinction:
 
 - `adapter-basesrv/verify-service-fixtures.ps1`: in-process provider unit checks.
 - `integration/verify-s7-rpc-fixtures.ps1`: actual package RPC and participants.
-- `integration/verify-wow-palette-guest.ps1`: actual Win16 GDI caller and report.
+- `integration/verify-wow-guest-api.mjs --case palette`: actual Win16 GDI caller and report.
 - `integration/verify-dos-identity-pair.ps1`: a diagnostic integration
   reproducer of the still-unresolved identity defect, not a passing gate.
 
-`integration/support/wow-guest-probe.ps1` owns the common self-reporting WOW
-setup: assembly, isolated package, environment, observer lifetime, report copy
-and cleanup. Palette, kerning and embedding retain their own record assertions.
+`integration/verify-wow-guest-api.mjs` shares assembly, runtime staging,
+observer lifetime and cleanup across the palette, kerning, embedding and
+controls cases. Each case checks its own guest receipt.
 `observation/isolated_package_cleanup.ps1` remains the single package-scope
 helper shared by runners; do not duplicate its path/identity/process checks.
 Dependencies point from a case to helpers and selected providers. Shared setup

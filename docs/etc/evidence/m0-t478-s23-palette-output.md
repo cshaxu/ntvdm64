@@ -39,7 +39,7 @@ original assignment-in-condition and unsigned fixture constants; these were
 test build issues, not additional product defects.
 
 The [independent Win16 witness](../../../test/integration/wow_palette_guest.asm)
-and [isolated runner](../../../test/integration/verify-wow-palette-guest.ps1)
+and [isolated runner](../../../test/integration/verify-wow-guest-api.mjs)
 create the same palette via real GDI16 ordinal 360 and query ordinal 363.
 The prior S22 package returns one but fails the three-entry tail sentinel.
 The current package passes and exits zero. The witness also checks exact two-entry
