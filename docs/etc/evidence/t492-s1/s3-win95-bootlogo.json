@@ -1,0 +1,142 @@
+{
+  "entrypoint": "test/integration/verify-win95-bootlogo.mjs",
+  "remainingSampler": "test/observation/capture-win95-bootlogo.py",
+  "source": "O:/drivec/WINDOWS",
+  "layout": {
+    "info": 16,
+    "pixels": 28,
+    "width": 144,
+    "height": 140,
+    "pitch": 4,
+    "chain4": 72,
+    "seq4": 80,
+    "actual_pitch": 0,
+    "colour256": 12
+  },
+  "cases": [
+    {
+      "inputs": {
+        "inputSha256": "C299A9819D4F7F7E37E82BF14D5FC63976A94D3167914F27BB0101F1CAA8EA37",
+        "mapSha256": "B0B915C7C11187D3903006E0693FD257F9BB8462EC01A70C91D33089A0C6CD49",
+        "layoutSha256": "6E37D8ABBA30445620E2F2232215B11B16342D343E74CBAFFB1F044B90091E37",
+        "logoSha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F",
+        "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+        "listingSha256": "067DDC64C501FB2938D9F0557988E3A6C7B3A15A003E3AF615228E8992514208",
+        "guestObserverSha256": "41139D7FD4641E9CDF1B2C109F29CDA8AB1C5BFCFBA323FCFFAD95F4660D6538"
+      },
+      "result": {
+        "passed": true,
+        "logoCase": "Enabled",
+        "logoExact": true,
+        "animationPhases": [
+          12,
+          13,
+          15,
+          16,
+          17,
+          0
+        ],
+        "animationRetired": true,
+        "postHandoffSamples": 38,
+        "desktopAfterLogo": true,
+        "samples": 52,
+        "observerExit": 0,
+        "guestExitObserved": true,
+        "inputInjected": false,
+        "workerSha256": "DB7FEFFC5994209BAD0C8F678BF9B5B0CB66C58F47AC8F1C5C5EDED005243E2A",
+        "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+        "originalFiles": 1077,
+        "originalChanged": []
+      },
+      "guestExit": 1
+    },
+    {
+      "inputs": {
+        "inputSha256": "C299A9819D4F7F7E37E82BF14D5FC63976A94D3167914F27BB0101F1CAA8EA37",
+        "mapSha256": "B0B915C7C11187D3903006E0693FD257F9BB8462EC01A70C91D33089A0C6CD49",
+        "layoutSha256": "6E37D8ABBA30445620E2F2232215B11B16342D343E74CBAFFB1F044B90091E37",
+        "logoSha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F",
+        "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+        "listingSha256": "067DDC64C501FB2938D9F0557988E3A6C7B3A15A003E3AF615228E8992514208",
+        "guestObserverSha256": "41139D7FD4641E9CDF1B2C109F29CDA8AB1C5BFCFBA323FCFFAD95F4660D6538"
+      },
+      "result": {
+        "passed": true,
+        "logoCase": "Disabled",
+        "logoExact": false,
+        "animationPhases": [],
+        "animationRetired": false,
+        "postHandoffSamples": 0,
+        "desktopAfterLogo": true,
+        "samples": 63,
+        "observerExit": 0,
+        "guestExitObserved": true,
+        "inputInjected": false,
+        "workerSha256": "10C53E8F5024D877E4486A585DA0DE77514EDCC488C825DC43078E57C4475A8D",
+        "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+        "originalFiles": 1077,
+        "originalChanged": []
+      },
+      "guestExit": 1
+    },
+    {
+      "inputs": {
+        "inputSha256": "C299A9819D4F7F7E37E82BF14D5FC63976A94D3167914F27BB0101F1CAA8EA37",
+        "mapSha256": "B0B915C7C11187D3903006E0693FD257F9BB8462EC01A70C91D33089A0C6CD49",
+        "layoutSha256": "6E37D8ABBA30445620E2F2232215B11B16342D343E74CBAFFB1F044B90091E37",
+        "logoSha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F",
+        "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+        "listingSha256": "067DDC64C501FB2938D9F0557988E3A6C7B3A15A003E3AF615228E8992514208",
+        "guestObserverSha256": "41139D7FD4641E9CDF1B2C109F29CDA8AB1C5BFCFBA323FCFFAD95F4660D6538"
+      },
+      "result": {
+        "passed": true,
+        "logoCase": "Missing",
+        "logoExact": false,
+        "animationPhases": [],
+        "animationRetired": false,
+        "postHandoffSamples": 0,
+        "desktopAfterLogo": true,
+        "samples": 62,
+        "observerExit": 0,
+        "guestExitObserved": true,
+        "inputInjected": false,
+        "workerSha256": "2720F5274CBDADE5E8DD48BEB0FFF2D453177F752DA649019CB082D42563491E",
+        "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+        "originalFiles": 1077,
+        "originalChanged": []
+      },
+      "guestExit": 1
+    },
+    {
+      "inputs": {
+        "inputSha256": "C299A9819D4F7F7E37E82BF14D5FC63976A94D3167914F27BB0101F1CAA8EA37",
+        "mapSha256": "B0B915C7C11187D3903006E0693FD257F9BB8462EC01A70C91D33089A0C6CD49",
+        "layoutSha256": "6E37D8ABBA30445620E2F2232215B11B16342D343E74CBAFFB1F044B90091E37",
+        "logoSha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F",
+        "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+        "listingSha256": "067DDC64C501FB2938D9F0557988E3A6C7B3A15A003E3AF615228E8992514208",
+        "guestObserverSha256": "41139D7FD4641E9CDF1B2C109F29CDA8AB1C5BFCFBA323FCFFAD95F4660D6538"
+      },
+      "result": {
+        "passed": true,
+        "logoCase": "Invalid",
+        "logoExact": false,
+        "animationPhases": [],
+        "animationRetired": false,
+        "postHandoffSamples": 0,
+        "desktopAfterLogo": true,
+        "samples": 61,
+        "observerExit": 0,
+        "guestExitObserved": true,
+        "inputInjected": false,
+        "workerSha256": "395BA2AA97F8D4F40035FB4F231975970895A70CBB97455D728C7B2EB3606262",
+        "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+        "originalFiles": 1077,
+        "originalChanged": []
+      },
+      "guestExit": 1
+    }
+  ],
+  "scope": "Matched release worker input, x86 map/layout and Compat95 listing with actual boot and desktop frames. Python frame sampler replacement is deferred to the Python stage."
+}

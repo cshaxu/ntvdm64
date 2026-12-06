@@ -195,8 +195,8 @@ The offline DS decoder's MIT attribution/license is in the Python header and
 
 ## Verification
 
-[verify-win95-bootlogo.ps1](../../../../test/integration/verify-win95-bootlogo.ps1)
-uses the existing owned Win95 copy, physical package stage and private desktop.
+[verify-win95-bootlogo.mjs](../../../../test/integration/verify-win95-bootlogo.mjs)
+runs with Node and uses the existing owned Win95 copy, physical package stage and private desktop.
 Provide the source installation and a fresh short path of equal length under
 `O:\tmp`, plus a build-owned directory for evidence. The current launcher
 generates the copied profile and retains its `/ROOT` option. The source
@@ -204,7 +204,7 @@ installation is read-only throughout the test.
 
 Supply the sealed runtime, matching worker build directory (EXE and MAP),
 matching native-layout JSON, released add-on build (SYS and NASM listing),
-local BMP, native observer and Python. Build the authored guest shell witness
+local BMP, native observer and Python for the read-only frame sampler. Build the authored guest shell witness
 with `tools\build-fixtures.cmd x86 win95-probes` and use
 `build\.ninja\fixtures-x86\win95-bootlogo\DSP95.EXE` as `GuestObserver`.
 The witness logs actual taskbar and Program Manager windows inside the guest

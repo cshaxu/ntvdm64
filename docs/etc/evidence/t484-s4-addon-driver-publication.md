@@ -17,7 +17,7 @@ Compat95 includes its three source hashes. Utilities retain native AMD64 PE
 validation. Every file is prepared before any published file is replaced.
 
 Publication does not grant new verified status. The real four-case Compat95
-runtime assertions remain in `test/integration/verify-win95-bootlogo.ps1`;
+runtime assertions are maintained in `test/integration/verify-win95-bootlogo.mjs`;
 reviewed identity-matching runtime evidence is required before upgrading
 qualification. There is no publisher switch that bypasses that requirement.
 
