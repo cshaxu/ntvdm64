@@ -145,3 +145,9 @@ to build and check Win95 diagnostic images. Select loader, menu, dos_restart or 
 Use `node test/integration/verify-patch-utilities.mjs --suite all --build-root build/patch-utilities` to check PIF, HASH and SZDD. The individual suites are `pif-hash`, `pif-root` and `szdd`.
 
 Use `test/integration/verify-win31-groups.mjs` with Node to check configured program groups or GRP byte edits. The broader `test/addon/winpath/verify-packages.py` covers Win3.1 journal recovery together with the other supported targets.
+
+After the cached product build, run `node test/tools/build/verify-build-tools.mjs --suite all --output-root build/check-build-tools` for the font and C-VID generator tests and the x86 product TIB map/COFF checks.
+
+To rebuild the Win1.01 control fixtures using the current worker cache, run `tools/build-fixtures.cmd x86 win101-control-fixtures build/.ninja/msvc-x86-release/worker`.
+
+For the current guest INI contract, run `tools/build-addon.cmd ini` and then `python.exe -B test/addon/ini/verify.py --tool build/.ninja/addon/ini/ini.exe --out build/check-ini`.

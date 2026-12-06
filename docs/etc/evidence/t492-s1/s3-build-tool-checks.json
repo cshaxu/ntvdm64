@@ -1,0 +1,141 @@
+{
+  "removed": [
+    "test/tools/build/verify-tib-check.ps1",
+    "test/tools/build/verify-font-generator.ps1",
+    "test/tools/build/verify-cvidc-generator.ps1",
+    "test/observation/rebuild-win101-control-fixtures.ps1",
+    "test/observation/verify-guest-ini.ps1"
+  ],
+  "remaining": 295,
+  "replacement": "test/tools/build/verify-build-tools.mjs",
+  "instructions": [
+    "node test/tools/build/verify-build-tools.mjs --suite all --output-root build/check-build-tools",
+    "tools/build-fixtures.cmd x86 win101-control-fixtures build/.ninja/msvc-x86-release/worker",
+    "tools/build-addon.cmd ini",
+    "python.exe -B test/addon/ini/verify.py --tool build/.ninja/addon/ini/ini.exe --out build/check-ini"
+  ],
+  "outcomes": [
+    {
+      "suite": "font",
+      "toolSha256": "B4074144C0545D1D1C7ACB6E74F700C1D2A865940557F52B05617B4A847189A7",
+      "cases": [
+        {
+          "name": "exact-production-font-header",
+          "exit": 0,
+          "expectedSuccess": true
+        },
+        {
+          "name": "unchanged-output",
+          "exit": 0,
+          "expectedSuccess": true
+        },
+        {
+          "name": "wrong-rom",
+          "exit": 1,
+          "expectedSuccess": false
+        },
+        {
+          "name": "truncated-rom",
+          "exit": 1,
+          "expectedSuccess": false
+        },
+        {
+          "name": "missing-destination",
+          "exit": 1,
+          "expectedSuccess": false
+        }
+      ],
+      "romSha256": "970F105CD9E42EE56F07AAE695BAC89786D3455AB9D4C1EA9A1D1643B1E8F6F0",
+      "headerSha256": "B295271C7D37D9D409B77FB9E01D429FBA8091F428AD7746A6A5073963790D83",
+      "sourcePreserved": true
+    },
+    {
+      "suite": "cvidc",
+      "toolSha256": "628618F46AACCF02DC6B251D9D814C7C31CACDCA37B0E4201B5C5C08334BA309",
+      "cases": [
+        {
+          "name": "production-projection",
+          "exit": 0,
+          "expectedSuccess": true
+        },
+        {
+          "name": "unchanged-output",
+          "exit": 0,
+          "expectedSuccess": true
+        },
+        {
+          "name": "changed-metadata-rejected",
+          "exit": 1,
+          "expectedSuccess": false
+        }
+      ],
+      "outputs": {
+        "cvidc_cpu_binding.inc": "F6F480D0BFF8A1CAB2C495506C831E69BF17276D82775F4037F435578C7D5E7E",
+        "cvidc_selected_providers.inc": "E088FA7905FC642FFA2B2726A5D2301C2869335D7E3149FBBFDF42B52E836B67",
+        "cvidc_accessor_cases.inc": "F69B1244CD763084239D4775C76A6D5414009DDAC7B1AD2C02BF926616CF3A49",
+        "v7_selected_plane.h": "4B29B95AE0C805B0383A73F42306E60CBE16177B7F3D46A67BDC48B50BC0F856"
+      }
+    },
+    {
+      "suite": "tib",
+      "toolSha256": "A39E9368D04A732FC8F9C399FCCFA0F8A54FF2F9E1C8F2A6242881CB35661937",
+      "cases": [
+        {
+          "name": "actual-product",
+          "exit": 0,
+          "expectedSuccess": true
+        },
+        {
+          "name": "wrong-owner",
+          "exit": 1,
+          "expectedSuccess": false
+        },
+        {
+          "name": "missing-startup-binding",
+          "exit": 1,
+          "expectedSuccess": false
+        },
+        {
+          "name": "overlapping-symbol",
+          "exit": 1,
+          "expectedSuccess": false
+        },
+        {
+          "name": "truncated-0",
+          "exit": 1,
+          "expectedSuccess": false
+        },
+        {
+          "name": "truncated-19",
+          "exit": 1,
+          "expectedSuccess": false
+        },
+        {
+          "name": "truncated-100",
+          "exit": 1,
+          "expectedSuccess": false
+        },
+        {
+          "name": "wrong-machine",
+          "exit": 1,
+          "expectedSuccess": false
+        },
+        {
+          "name": "common-definition",
+          "exit": 1,
+          "expectedSuccess": false
+        },
+        {
+          "name": "short-storage",
+          "exit": 1,
+          "expectedSuccess": false
+        }
+      ],
+      "objectSha256": "B854B1368E28F808B32744956F09A9D5A0D6A8F2C8140A77E129DC6AEE27ACDC",
+      "mapSha256": "B0B915C7C11187D3903006E0693FD257F9BB8462EC01A70C91D33089A0C6CD49"
+    }
+  ],
+  "iniNativeChecks": 68,
+  "win101ControlFixturesRebuilt": 2,
+  "scope": "Actual native producer/validator runs plus documented direct substitutions. The existing Python INI test is retained for S4."
+}
