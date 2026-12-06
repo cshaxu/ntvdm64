@@ -1,0 +1,88 @@
+import { spawn, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const repo = path.resolve(fileURLToPath(new URL('../../', import.meta.url)));
+
+export function freshEvidence(option, argument = process.argv.slice(2)) {
+    const [name, destination] = argument;
+    const dashName = option.replace(/[A-Z]/g, (letter, index) => (index ? '-' : '') + letter.toLowerCase());
+    if (argument.length !== 2 || !destination || !['-' + option.toLowerCase(), '--' + dashName].includes(name.toLowerCase())) {
+        throw new Error('Expected --' + dashName + ' <fresh build directory>');
+    }
+    const build = fs.realpathSync(path.join(repo, 'build'));
+    const requested = path.resolve(destination);
+    const lexical = path.relative(path.join(repo, 'build'), requested);
+    const leaf = path.basename(requested);
+    const target = path.join(fs.realpathSync(path.dirname(requested)), leaf);
+    const relative = path.relative(build, target);
+    const allowed = value => value && !path.isAbsolute(value) && value.split(path.sep).every(part =>
+        !['..', '.ninja', '.ccache', '.tools'].includes(part.toLowerCase()));
+    if (!allowed(lexical) || !allowed(relative) || /[ .]$/.test(leaf)) throw new Error('Fresh disposable build evidence required');
+    fs.mkdirSync(target);
+    return target;
+}
+
+export function hashFile(file) {
+    return createHash('sha256').update(fs.readFileSync(file)).digest('hex').toUpperCase();
+}
+
+export function writeJson(file, data) {
+    fs.writeFileSync(file, JSON.stringify(data, null, 2) + '\n');
+}
+
+export function cmdLine(script, args) {
+    const quote = value => {
+        if (/["%\r\n]/.test(value)) throw new Error('Unsupported CMD argument spelling');
+        return '"' + value + '"';
+    };
+    return ['"', [script, ...args].map(quote).join(' '), '"'].join('');
+}
+
+export function buildFixture(args, options) {
+    return runOwned(process.env.ComSpec || 'cmd.exe',
+        ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'tools/build-fixtures.cmd'), args)],
+        { ...options, windowsVerbatimArguments: true, timeout: 300000 });
+}
+
+export async function runOwned(file, args, {
+    stdout, stderr, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env
+}) {
+    const started = new Date().toISOString();
+    const output = fs.openSync(stdout, 'wx');
+    let errorOutput;
+    let child;
+    try {
+        errorOutput = fs.openSync(stderr, 'wx');
+        child = spawn(file, args, {
+            cwd, env, windowsHide: true, windowsVerbatimArguments,
+            stdio: ['ignore', output, errorOutput]
+        });
+    } finally {
+        fs.closeSync(output);
+        if (errorOutput !== undefined) fs.closeSync(errorOutput);
+    }
+    return new Promise((resolve, reject) => {
+        let timedOut = false;
+        const timer = setTimeout(() => {
+            if (child.exitCode !== null || child.signalCode !== null || !child.pid) return;
+            timedOut = true;
+            const stop = spawnSync('taskkill.exe', ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true, timeout: 10000 });
+            if (stop.status !== 0 && child.exitCode === null) child.kill();
+        }, timeout);
+        child.once('error', error => {
+            clearTimeout(timer);
+            reject(error);
+        });
+        child.once('close', (exit, signal) => {
+            clearTimeout(timer);
+            if (timedOut || signal || exit === null) {
+                reject(new Error(timedOut ? 'Owned process deadline: ' + file : 'Owned process interrupted: ' + file));
+                return;
+            }
+            resolve({ pid: child.pid, exit, started, finished: new Date().toISOString() });
+        });
+    });
+}

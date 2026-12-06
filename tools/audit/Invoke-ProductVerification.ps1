@@ -332,10 +332,12 @@ try {
         }
     }
     Invoke-Gate 'startup-presentation' {
-        & "$repo/test/ntvdm-exe/softpc/verify-presentation-contracts.ps1" -Kind startup -OutputRoot "$log/startup-presentation" *> "$log/startup-presentation.txt"
+        & $Node "$repo/test/ntvdm-exe/softpc/verify-presentation-contracts.mjs" --kind startup --output-root "$log/startup-presentation" *> "$log/startup-presentation.txt"
+        if($LASTEXITCODE){throw "Presentation gate failed: startup-presentation ($LASTEXITCODE)"}
     }
     Invoke-Gate 'console-font-restore' {
-        & "$repo/test/ntvdm-exe/softpc/verify-presentation-contracts.ps1" -Kind font -OutputRoot "$log/console-font-restore" *> "$log/console-font-restore.txt"
+        & $Node "$repo/test/ntvdm-exe/softpc/verify-presentation-contracts.mjs" --kind font --output-root "$log/console-font-restore" *> "$log/console-font-restore.txt"
+        if($LASTEXITCODE){throw "Presentation gate failed: console-font-restore ($LASTEXITCODE)"}
     }
     Invoke-Gate 'console-input-batch' {
         # The standalone compiler fixture imports VS environment variables.

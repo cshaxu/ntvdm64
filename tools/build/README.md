@@ -82,7 +82,7 @@ isolated-package staging and matching manifest before a guest diagnostic run.
 
 `tools/build-fixtures.cmd x86 cpu-contracts` builds the NEG64, leaf declaration,
 CPU-notification and native INT-prefix fixtures. The assertion entry is
-`test/observation/verify-cpu-contracts.ps1 -EvidenceRoot <fresh-build-path>`;
+`node test/observation/verify-cpu-contracts.mjs --evidence-root <fresh-build-path>`;
 it also requires the explicit negative ABI targets to fail with C4113.
 
 For serial worker compilation, set `MVDM_BUILD_JOBS=1` and call the generated

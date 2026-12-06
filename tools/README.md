@@ -58,7 +58,7 @@ session lifecycle and the shared-binding DLL fixtures. The existing
 `-Architecture` defaults to x86 and also supports x64.
 
 `build-fixtures.cmd x86 console-contracts` uses the worker's current providers;
-`presentation-font` supports x86/x64. `test/observation/verify-console-contracts.ps1`
+`presentation-font` supports x86/x64. `node test/observation/verify-console-contracts.mjs --output-root <fresh-build-path>`
 runs native input/text checks on an owned private desktop and font snapshots.
 
 `build-fixtures.cmd x86|x64 package-resources` produces package-layout,
