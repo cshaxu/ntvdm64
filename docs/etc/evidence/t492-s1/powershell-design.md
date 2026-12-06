@@ -15,8 +15,7 @@ not disjoint work counts. A dynamic command can be an EXE or scriptblock;
 941 is NOT a count of hidden PowerShell dependencies or defects.
 
 powershell-plan.csv covers all446 files with stable inventory IDs, batch,
-proposed treatment and review depth. Fifteen bodies have been read for bounded
-source conclusions below; the other431 have structural inspection only. None is
+proposed treatment and review depth. Fifteen bodies have bounded source conclusions below. The all-language ledger records the subsequent fast per-file static review; the remaining files do not all have equivalent deep call-chain evidence. None is
 implemented, runtime-validated or delivered as a removal. The old literal graph
 is useful evidence but not a complete invocation graph.
 
@@ -27,7 +26,7 @@ is useful evidence but not a complete invocation graph.
 | A0318-A0322 | Historical extractors pin NT4 hashes and slice historical source; each directs current testing to verify-wow-selected-fixtures.ps1. That current runner selects present lifecycle/bitmap/input tests. Current tools/test/build source scan finds no caller of the old extractor names. | Retire the five historical executable extractors, not port their obsolete pinned fragments. Keep historical conclusions in Git/evidence and current XP fixture owners. |
 | A0323 | Historical USER profile hardcodes the old guest hash, offsets and PMODE32 mapping count. No current executable caller was found. | Retire this obsolete profile checker. Do not transplant its old ABI constants into a new tool or remove current guest manifest/ABI coverage. |
 | A0531 | Historical archive-presence report takes MinNTArchive/OldSourceArchive and an outside-project build root; no current build/test caller found. | Retire the old workflow checker; it does not own current source policy. |
-| A0331 | Nine-line adapter converts hashtable arguments, calls stage-system32.cmd and propagates its output/error. | Update its four literal caller files to the existing CMD provider, then delete. Test quoting and nonzero exit propagation. |
+| A0331 | Nine-line adapter converts hashtable arguments, calls stage-system32.cmd and propagates its output/error. | The four live PS callers require this adapter today; convert the caller group to the existing CMD provider and remove the adapter together in S3. Test quoting and nonzero exit propagation. |
 | A0055, A0332 | Both already build via build-fixtures.cmd; they also own bounded waiting, process/exit receipts and file selection. A0332 checks PE machine and Windows version fields. | Share bounded launch mechanics; preserve the individual timeout and output/PE contracts. Do not replace with unbounded CALL or lose PE version checks. |
 | A0317 | Validates ZIP hash, member declaration, destination boundary, member size/hash; additionally maps known COMMAND hashes to banner expectations. | Preserve verified input supply. Reuse existing immutable media supply/hash tools; add only missing member checks to their owner, no alternate guest source or second ZIP parser. |
 | A0333 | Stage creation already uses generated stage-runtime.cmd; package identity already uses ntvdm-package-id. Remaining owner checks include exact image paths, pinned process handles/start identity, prior-user rejection and guest-copy cleanup. | Move missing host mechanics once into test/tool code, reuse staging and identity. Preserve process ownership and cleanup ordering; do not add a broker/service or production session state. |
@@ -73,5 +72,4 @@ behavior. A script extension change is not proof of that contract. Current docs,
 CI, generated launchers and dynamic process commands are part of final checks.
 
 Current scope accounting:446 PS structural inspections,15 bounded body reviews,
-0 retired,0 migrated. The532-file PS/PY inventory must be extended to all current
-script types for S1; it is not a complete all-language audit.
+0 retired,0 migrated. The all-language inventory is now recorded in all-scripts.json; the original 532-file PS/PY census remains a subset.

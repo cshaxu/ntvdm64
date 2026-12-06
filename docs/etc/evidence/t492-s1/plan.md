@@ -33,7 +33,7 @@ this is a review lead, not a count of interpreter dependencies or proof of
 complete dynamic-call resolution. S2 must recheck deletion candidates and S3/S4
 must replace actual callers, generated commands and CI before retiring an entry.
 
-Static disposition totals (895 tracked scripts): PS 446 = 8 S2 + 438 S3;
+Static disposition totals (895 tracked scripts): PS 446 = 9 S2 + 437 S3;
 PY 86 = 6 S2 + 80 S4; other 363 = 3 S2 + 34 S3 support + 326 retain.
 These are proposed dispositions, not changes already delivered. The 74 protected
 original build scripts are included in the retained total.
@@ -135,3 +135,9 @@ Existing runtime evidence: all 26 host image hashes in the T491 closure record s
 Byte-identical duplicate scan: no duplicate SHA-256 groups among the 821 non-protected tracked scripts. This does not rule out duplicated behavior or different wrappers.
 
 All 895 entries now separately record the declared entrypoint/input form, with source declaration line when statically located. Protected originals remain identified separately; a script having an entrypoint does not prove it was invoked. Where no declaration was found, the line is explicitly null, not a claimed caller.
+
+A second static caller sweep checked 742 unique script basenames against 1,651 tracked operational/test/governance/source files. It found three additional input references in an existing WOW performance runner, recorded on their rows; no previously unreferenced row acquired a static reference. Duplicate basenames, assembled names, external/manual calls and files outside the scanned scope still require their own evidence.
+
+The unique-basename caller sweep additionally checked all 22 tracked CMakeLists.txt files, including the root; it found no new references beyond those already indexed. This does not resolve dynamically assembled names or undocumented manual invocation.
+
+The historical-input preflight S0844 is an S2 deletion candidate (archived manual documentation is historical). The System32 PS adapter S0478 remains needed by four current PS callers; replace the whole group against the existing CMD provider in S3, preserving error output.

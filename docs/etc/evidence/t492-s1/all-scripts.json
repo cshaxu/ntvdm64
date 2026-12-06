@@ -14190,6 +14190,12 @@
         "line": 33,
         "evidence": "unique basename literal",
         "role": "static reference; invocation not established"
+      },
+      {
+        "caller": "test/integration/verify-wow-callback-cost.ps1",
+        "line": 23,
+        "evidence": "unique basename static match",
+        "role": "reference lead; invocation not established"
       }
     ],
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
@@ -19095,10 +19101,10 @@
     "status": "audited",
     "purpose": "System32 CMD staging断言包装",
     "callers": "test/observation/test-native-monitor-package-inputs.ps1:13; test/observation/test-native-worker-package-inputs.ps1:12; test/observation/verify-native-frontend.ps1:12; test/observation/verify-system32-package-staging.ps1:26",
-    "necessity": "保留现有用途；公共实现统一复用。",
+    "necessity": "The four current PS callers use its hashtable conversion and exception-on-failure contract; it becomes redundant once these callers use the existing CMD provider directly during S3.",
     "disposition": "consolidate-convert",
     "stage": "S3",
-    "replacement": "复用现有原生/CMD机制，复杂编排和数据解析转为共享JS。",
+    "replacement": "Convert the four callers with the existing stage-system32.cmd provider in S3; retire this adapter in that same batch and preserve nonzero output/error behavior.",
     "validation": "现有CMD负责生产，参数及失败传播不变；失败不计通过。",
     "qualifiedReferences": [
       {
@@ -22842,6 +22848,12 @@
         "line": 22,
         "evidence": "unique basename literal",
         "role": "static reference; invocation not established"
+      },
+      {
+        "caller": "test/integration/verify-wow-callback-cost.ps1",
+        "line": 23,
+        "evidence": "unique basename static match",
+        "role": "reference lead; invocation not established"
       }
     ],
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
@@ -25899,6 +25911,12 @@
         "line": 41,
         "evidence": "unique basename literal",
         "role": "static reference; invocation not established"
+      },
+      {
+        "caller": "test/integration/verify-wow-callback-cost.ps1",
+        "line": 23,
+        "evidence": "unique basename static match",
+        "role": "reference lead; invocation not established"
       }
     ],
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
@@ -42787,12 +42805,12 @@
     "references": [],
     "status": "audited",
     "purpose": "文档治理或历史构建输入验证：tools/governance/Test-HistoricalBuildInputs.ps1",
-    "callers": "参数化手动入口。",
-    "necessity": "现有治理流程或历史输入核验；CI引用必须维护。",
-    "disposition": "consolidate-convert",
-    "stage": "S3",
-    "replacement": "共享JS治理检查，CI同步切换；简易调用用CMD。",
-    "validation": "完整链接、文档规则和构建输入负例不降低。",
+    "callers": "No active test, CI, tool, state or rule invokes this historical preflight. An archived historical document describes manual use.",
+    "necessity": "The checker only verifies availability and hashes for legacy MinNT and old NT source archives and an outside-project historical build directory; it is not used by the current XP-baseline build or regression workflow.",
+    "disposition": "delete",
+    "stage": "S2",
+    "replacement": "Remove the obsolete historical build preflight in S2; retain historical documentation as historical evidence, and use current build input checks for current builds.",
+    "validation": "Check active references, preserve archived statements without implying they are current, and confirm current build and governance entrypoints do not use it.",
     "qualifiedReferences": [],
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
