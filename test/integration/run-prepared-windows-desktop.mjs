@@ -14,7 +14,9 @@ export async function runGuestCommand(name, args, out, log, timeout = 180000) {
 }
 
 export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Observer, OutputRoot, Case, Windows95 = false,
-    Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, SurfaceObserver, FatLog, TimeoutMs = 150000 }) {
+    Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, SurfaceObserver, FatLog,
+    RegistrySnapshotMonitor, RegistrySnapshotMarker, ObserverEnvironment = process.env, TimeoutMs = 150000 }) {
+    assert.equal(Boolean(RegistrySnapshotMonitor), Boolean(RegistrySnapshotMarker), 'Registry snapshot requires a monitor and marker');
     assert(/^(std|386)-dosonly[01]$/.test(Case), 'Unknown prepared Windows profile');
     assert(Number.isInteger(TimeoutMs) && TimeoutMs >= 10000 && TimeoutMs <= 600000, 'Invalid desktop timeout');
     const enhanced = Case.startsWith('386-');
@@ -56,13 +58,20 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     const originals = [win, config, autoexec].map(file => fs.readFileSync(file));
     assert.equal(/^\s*dosonly\s*$/im.test(originals[1].toString('latin1')), dosOnly, 'Prepared DOSONLY setting differs');
     const report = path.join(out, Case + '.observer.txt');
+    const stageOptions = { freshPackageIdentity: true, retireOwnedUsers: true };
+    if (RegistrySnapshotMonitor) {
+        const monitor = path.join(out, 'matrix-monitor.exe');
+        fs.copyFileSync(fs.realpathSync(RegistrySnapshotMonitor), monitor, fs.constants.COPYFILE_EXCL);
+        stageOptions.testFiles = [monitor];
+        stageOptions.bindTestIdentity = true;
+    }
     let error;
     const matrix = { case: Case, dosonly: dosOnly, enhanced, observer: report };
     try {
         await runGuestCommand('prepare-win31-matrix', ['prepare', install, out, '0', '0'], out, 'matrix-prepare.log');
         await withPhysicalRuntimeStage(packageRoot, observer, async (stage, binary) => {
             const ntvdm = path.join(binary, 'ntvdm.exe');
-            const env = { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32') + ';' + process.env.SystemRoot,
+            const env = { ...ObserverEnvironment, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32') + ';' + process.env.SystemRoot,
                 TEMP: 'O:\\tmp', TMP: 'O:\\tmp', MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' };
             for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT',
                 'MVDM_OBSERVER_FULLSCREEN_READY', 'MVDM_OBSERVER_PROMPT_PAIR', 'MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP']) delete env[key];
@@ -91,20 +100,30 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                 signal: controller.signal, onSpawn: pid => { observerPid = pid; }
             }).then(result => ({ result }), error => ({ error })).finally(() => { done = true; });
             try {
-                if (SurfaceObserver) {
-                    const surface = fs.realpathSync(SurfaceObserver);
-                    const frontend = path.join(binary, 'ntcon.exe').toLowerCase();
-                    for (let index = 0; index < 40 && !done;) {
+                const surface = SurfaceObserver && fs.realpathSync(SurfaceObserver);
+                const frontend = path.join(binary, 'ntcon.exe').toLowerCase();
+                let surfaceCount = 0;
+                let registryCaptured = false;
+                while (!done && ((surface && surfaceCount < 40) || (RegistrySnapshotMonitor && !registryCaptured))) {
+                    if (RegistrySnapshotMonitor && !registryCaptured && fs.existsSync(RegistrySnapshotMarker)) {
+                        const snapshot = path.join(out, Case + '.registry.json');
+                        const result = await runOwned(path.join(binary, 'matrix-monitor.exe'), ['--tree-json'],
+                            { stdout: snapshot, stderr: snapshot + '.err', timeout: 10000 });
+                        assert.equal(result.exit, 0, 'Read-only registry snapshot failed');
+                        registryCaptured = true;
+                    }
+                    if (surface && surfaceCount < 40 && observerPid && !done) {
                         const rows = runtimePackageUsers(observer, stage).split(/\r?\n/).map(line => line.split('\t'));
                         const current = rows.filter(([, image]) => image?.toLowerCase() === frontend);
-                        if (observerPid && current.length === 1 && !done) {
-                            const base = path.join(out, Case + '.surface-' + (++index));
+                        if (current.length === 1) {
+                            const base = path.join(out, Case + '.surface-' + (++surfaceCount));
                             await runOwned(surface, [current[0][0], 'NTVDMConsoleTest-' + observerPid, base + '.bmp'],
                                 { stdout: base + '.log', timeout: 10000 });
                         }
-                        await delay(500);
                     }
+                    if (!done) await delay(500);
                 }
+                assert(!RegistrySnapshotMonitor || registryCaptured, 'Registry readiness marker was not observed');
                 const completed = await pending;
                 if (completed.error) throw completed.error;
                 assert.equal(completed.result.exit, 0, 'Desktop observer failed');
@@ -145,7 +164,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
             fs.copyFileSync(dosResult, path.join(out, Case + '.dosonly.bin'));
             fs.copyFileSync(ready, path.join(out, Case + '.ready.bin'));
             assert(matrix.probeStarted && matrix.progmanAndMode, 'Windows did not enter the expected desktop and DOS mode');
-        }, { freshPackageIdentity: true, retireOwnedUsers: true });
+        }, stageOptions);
         matrix.passed = true;
     } catch (failure) {
         matrix.passed = false;

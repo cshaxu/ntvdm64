@@ -284,6 +284,12 @@ VM identities or normal Win95 shutdown. Do not combine it with `-MouseMenu`.
 Add `-ReadWriteWitness` to seed both files with distinct existing text and
 verify that the saved results contain the original text and the new edits.
 
+For the Win31 dual editor witness, run `node test/integration/ntvdm64-386/verify-win31-editors.mjs` with
+`--package-root` (a staged VM-continuation diagnostic package), `--interrupt-observer`, `--observer`,
+`--install-source` and a fresh `--output-root`. Use `--save-witness 1 --mouse-menu 1` to check
+both saved files and mouse-driven menu exit. Use `--dos-only 1 --registry-snapshot-monitor MONITOR`
+to check that the DOS edit path creates no host payload. Optional Boolean fixture flags take 0 or 1.
+
 `verify-win95-identity.ps1 -Reuse` uses the same disposable Win95 copy and
 loads the same NTVDM64.386 as Win3.1 and checks two concurrent VM identities, 320 callbacks, actual handle reuse, and
 old-generation wake rejection. `-InitializationFailure` instead requires the

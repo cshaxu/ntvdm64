@@ -1,0 +1,39 @@
+{
+  "removed": "test/integration/ntvdm64-386/verify-win31-editors.ps1",
+  "replacement": "test/integration/ntvdm64-386/verify-win31-editors.mjs",
+  "cases": [
+    {
+      "mode": "dos",
+      "result": {
+        "dosonly": 1,
+        "guestEditorMenu": true,
+        "mouseMenu": false,
+        "hostCommandAdmissions": 0,
+        "hostRegistryVerified": true,
+        "normalExit": true
+      },
+      "workerSha256": "0CE6D7B5D05F8B587BC0C7BFFA4349E0EA3A79C8AA2FD08FF9A0E300C5EC9411",
+      "controllerSha256": "BA2CD1AFC5CD6E355937A22BC75B579572B7DC5FE8862CD92938D64B1D0277C8",
+      "packageId": "D00975D5C35AD4428F8AF4226E97B499"
+    },
+    {
+      "mode": "dual",
+      "result": {
+        "firstExit": "Native",
+        "nativeVm": "8082a000",
+        "dosVm": "8078a000",
+        "menus": true,
+        "completed": 2,
+        "mouseMenu": true,
+        "mouseExitVerified": true,
+        "saveVerified": true,
+        "firstDosBeforeSecond": false,
+        "stagedMenuFrames": false
+      },
+      "workerSha256": "03BA72909DAE59D7CC3C9D2EAD00E311AAAEC24F7B2DAB0A4D0BF1C31CE929F7",
+      "controllerSha256": "E0F0A0134D40AA4646714A8CA1863CD2EDB00167378AEE8FBDDC400660F7C983",
+      "packageId": "1E2E535176C0E74590D0ABAAF152F70D"
+    }
+  ],
+  "scope": "Two Win31 enhanced profiles, private desktop and test-only continuation worker. Existing option variants are retained. Full was not run."
+}
