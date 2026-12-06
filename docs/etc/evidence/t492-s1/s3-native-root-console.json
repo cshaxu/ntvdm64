@@ -1,0 +1,86 @@
+{
+  "root": [
+    {
+      "name": "output",
+      "exit": 37,
+      "marker": "ROOT-NATIVE-VISIBLE",
+      "frontendRetired": true
+    },
+    {
+      "name": "input",
+      "exit": 23,
+      "marker": "ROOT-INPUT-OK",
+      "frontendRetired": true
+    },
+    {
+      "name": "shell",
+      "exit": 0,
+      "marker": "ROOT-SHELL-VISIBLE",
+      "frontendRetired": true
+    },
+    {
+      "name": "native-nested",
+      "exit": 23,
+      "marker": "INNER-NATIVE-RETURNED",
+      "frontendRetired": true
+    },
+    {
+      "name": "native-interactive",
+      "exit": 23,
+      "marker": "OUTER-INTERACTIVE-RETURN-37",
+      "frontendRetired": true
+    },
+    {
+      "name": "history",
+      "exit": 19,
+      "marker": "ROOT-HISTORY-OK",
+      "frontendRetired": true
+    },
+    {
+      "name": "gui-boundary",
+      "exit": 37,
+      "marker": "GUI-NO-FRONTEND-CAPABILITY",
+      "frontendRetired": true
+    },
+    {
+      "name": "gui-segments",
+      "exit": 37,
+      "marker": "GUI-NO-FRONTEND-CAPABILITY",
+      "frontendRetired": true,
+      "owners": {
+        "BEFORE": 28528,
+        "INNER": 14472,
+        "AFTER": 28528
+      }
+    }
+  ],
+  "host": [
+    {
+      "name": "direct",
+      "exit": 0,
+      "rootPreserved": true
+    },
+    {
+      "name": "dos-native",
+      "exit": 0,
+      "rootPreserved": true
+    },
+    {
+      "name": "nested-dos-native",
+      "exit": 0,
+      "rootPreserved": true
+    }
+  ],
+  "redirection": [
+    {
+      "name": "redirection",
+      "exit": 23,
+      "witnesses": [
+        "redirect",
+        "append",
+        "pipeline",
+        "ver"
+      ]
+    }
+  ]
+}
