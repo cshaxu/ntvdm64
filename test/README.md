@@ -154,6 +154,8 @@ For the current guest INI contract, run `tools/build-addon.cmd ini` and then `py
 
 Run `node test/integration/verify-win16-guest-contracts.mjs --case CASE --package-root PACKAGE --observer OBSERVER --build-root build/win16-case` for DC, raw spool, HDC printing, or dialog checks. Case names are `dc`, `raw-spool`, `print`, `dialog` and `common-dialog`. The DDEML runner takes an explicit `--ddeml-image` and `--expected-ddeml-sha256` for the approved app-local input.
 
+For installed Win95 launch configuration, run `node test/integration/multitask/verify-win95-launch-profiles.mjs --win95-source WINDOWS --build-root build/win95-launch-profiles`. The runner checks the four profiles and no-write controls without starting the guest.
+
 Use `test/observation/verify-wow-task-lifecycle.mjs` with Node and a fresh `--build-root` to run a named native WOW lifecycle case. The `verify-wow-selected-fixtures.mjs` runner selects the Alias, Subclass, Create, Bitmap, Lock, Input, Class and Cleanup groups. These fixtures verify native and CCPU contracts. Real guest acceptance runs through the integration suite.
 
 Use `node test/observation/build-wow-diagnostic.mjs --kind all --output-root build/wow-diagnostics` to build all WOW diagnostic providers against the current cached WOW32. Use an individual kind to select one provider. The command records distinct diagnostic and normal DLL hashes.
