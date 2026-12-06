@@ -37,7 +37,7 @@ source reader needed the existing src/mvdm-host -> src/mvdm baseline-path
 translation; only that test lookup is corrected. This suite uses controlled
 lower services and is not actual guest execution or proof of every caller.
 
-The [guest runner](../../../test/integration/verify-wow-edit-tabstop-guest.ps1)
+The [guest runner](../../../test/integration/verify-wow-edit-tabstop-guest.mjs)
 uses the existing independently authored NE probe, assembled without modifying
 original guest media. An isolated same-package copy runs on a private desktop.
 The staged manifest binds the raw build DLL before map-derived symbol lookup;

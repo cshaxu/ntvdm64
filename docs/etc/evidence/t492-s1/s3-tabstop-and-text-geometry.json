@@ -1,0 +1,148 @@
+{
+  "tabstop": {
+    "snapshots": [
+      {
+        "stage": 1,
+        "pid": 27688,
+        "image": "O:\\tmp\\n265\\system32\\ntvdm.exe",
+        "moduleBase": "71320000",
+        "rva": 777940,
+        "wordBreak": 0,
+        "recordSize": 138,
+        "nonAtomic": true
+      },
+      {
+        "stage": 2,
+        "pid": 27688,
+        "image": "O:\\tmp\\n265\\system32\\ntvdm.exe",
+        "moduleBase": "71320000",
+        "rva": 777940,
+        "wordBreak": 0,
+        "recordSize": 184,
+        "nonAtomic": true
+      }
+    ],
+    "records": [
+      {
+        "phase": 0,
+        "errors": 0,
+        "tabstop": 0,
+        "reset": 0
+      },
+      {
+        "phase": 1,
+        "errors": 0,
+        "tabstop": 0,
+        "reset": 0
+      },
+      {
+        "phase": 2,
+        "errors": 0,
+        "tabstop": 0,
+        "reset": 0
+      },
+      {
+        "phase": 48,
+        "errors": 0,
+        "tabstop": 1,
+        "reset": 0
+      },
+      {
+        "phase": 3,
+        "errors": 0,
+        "tabstop": 1,
+        "reset": 1
+      }
+    ],
+    "launcherExit": 0,
+    "probeSha256": "B496F0B899CD5B84B53DB7E4F70B933D7C467FE633337760B42AB122A4D70DDF",
+    "readerSha256": "D727F1193240045FBFD936818ED21582EA80B9F981D798D8001F9075C3394D2A",
+    "stagedWow32Sha256": "68B80C278D734E0A8A6FF1D6435AD8BDAD955C41A3DC2415F41759B426CFB366"
+  },
+  "geometry": {
+    "cases": [
+      {
+        "rows": 22,
+        "passed": false,
+        "launcherExit": "0x00000001",
+        "cycles": 0,
+        "children": 2,
+        "failure": "FAIL line=61 error=0",
+        "fixture": [
+          "BEFORE cycle=0 view=0,200,79,221 buffer=80x1000",
+          "CHILD arguments=\"O:\\tmp\\nA89\\tests\\GRID.COM\" 22 result=0",
+          "CHILD arguments=command.com /c mem.exe result=0",
+          "FAIL line=61 error=0"
+        ]
+      },
+      {
+        "rows": 25,
+        "passed": false,
+        "launcherExit": "0x00000001",
+        "cycles": 0,
+        "children": 2,
+        "failure": "FAIL line=61 error=0",
+        "fixture": [
+          "BEFORE cycle=0 view=0,200,79,224 buffer=80x1000",
+          "CHILD arguments=\"O:\\tmp\\n1F9\\tests\\GRID.COM\" 25 result=0",
+          "CHILD arguments=command.com /c mem.exe result=0",
+          "FAIL line=61 error=0"
+        ]
+      },
+      {
+        "rows": 28,
+        "passed": false,
+        "launcherExit": "0x00000001",
+        "cycles": 0,
+        "children": 2,
+        "failure": "FAIL line=61 error=0",
+        "fixture": [
+          "BEFORE cycle=0 view=0,200,79,227 buffer=80x1000",
+          "CHILD arguments=\"O:\\tmp\\nA93\\tests\\GRID.COM\" 28 result=0",
+          "CHILD arguments=command.com /c mem.exe result=0",
+          "FAIL line=61 error=0"
+        ]
+      },
+      {
+        "rows": 43,
+        "passed": false,
+        "launcherExit": "0x00000001",
+        "cycles": 0,
+        "children": 2,
+        "failure": "FAIL line=61 error=0",
+        "fixture": [
+          "BEFORE cycle=0 view=0,200,79,242 buffer=80x1000",
+          "CHILD arguments=\"O:\\tmp\\n40D\\tests\\GRID.COM\" 43 result=0",
+          "CHILD arguments=command.com /c mem.exe result=0",
+          "FAIL line=61 error=0"
+        ]
+      },
+      {
+        "rows": 50,
+        "passed": false,
+        "launcherExit": "0x00000001",
+        "cycles": 0,
+        "children": 2,
+        "failure": "FAIL line=61 error=0",
+        "fixture": [
+          "BEFORE cycle=0 view=0,200,79,249 buffer=80x1000",
+          "CHILD arguments=\"O:\\tmp\\nCBE\\tests\\GRID.COM\" 50 result=0",
+          "CHILD arguments=command.com /c mem.exe result=0",
+          "FAIL line=61 error=0"
+        ]
+      }
+    ],
+    "inputs": [
+      {
+        "copy": "O:\\repos.hobby\\ntvdm64\\build\\t492-tabstop-geometry-final\\GEOMH.EXE",
+        "sha256": "6C625763B8FACD6B0B7EFD8B5A832E4F80DE46058291F07E7AD297DDAA5EDEF7"
+      },
+      {
+        "copy": "O:\\repos.hobby\\ntvdm64\\build\\t492-tabstop-geometry-final\\GRID.COM",
+        "sha256": "A03E5DDB80B9C70ADE391FF277D3C6FC3654BF423834BBD1047A305915645313"
+      }
+    ]
+  },
+  "tabstopReader": "The CLR default module list omitted WOW32 for the x86 worker. Explicit x86 module enumeration resolves the same package-bound provider.",
+  "geometryDisposition": "All five geometry profiles preserve the existing assertions. DOS GRID and MEM return zero, then the established 1000-row scrollback check fails."
+}
