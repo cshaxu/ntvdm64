@@ -1,0 +1,303 @@
+{
+  "remainingPowerShell": 103,
+  "remainingPython": 79,
+  "removed": [
+    "test/integration/verify-guest-windows-audio.ps1",
+    "test/observation/verify-twelve-chain-records.ps1"
+  ],
+  "cases": [
+    {
+      "name": "win31-wav",
+      "result": "pass",
+      "version": "31",
+      "kind": "wav",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "C8AC7673434B61389AB4470554893D281D7F45BF5BACF26D8A07D763C2FE1D17",
+      "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+      "normalExit": true,
+      "knownExitOne": false,
+      "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim",
+      "ntvdmSha256": "BF6C59C1B1DFAEFA931778B47E567760220E4309E4B915C1F7D79DBE5C477C73",
+      "operations": [
+        {
+          "round": 1,
+          "phase": 1,
+          "guestElapsedMs": 110
+        },
+        {
+          "round": 1,
+          "phase": 2,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 1,
+          "phase": 3,
+          "guestElapsedMs": 714
+        },
+        {
+          "round": 1,
+          "phase": 4,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 2,
+          "phase": 1,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 2,
+          "phase": 2,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 2,
+          "phase": 3,
+          "guestElapsedMs": 1043
+        },
+        {
+          "round": 2,
+          "phase": 4,
+          "guestElapsedMs": 0
+        }
+      ],
+      "hostMciTiming": [
+        {
+          "records": 2,
+          "hostElapsedMs": 299
+        },
+        {
+          "records": 4,
+          "hostElapsedMs": 1042
+        },
+        {
+          "records": 6,
+          "hostElapsedMs": 1070
+        }
+      ]
+    },
+    {
+      "name": "win31-midi",
+      "result": "pass",
+      "version": "31",
+      "kind": "midi",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "65AFDE1A0F865B2359A00D7053A18424C1FFA5F25B8ADDFF319C3853EF3AED5D",
+      "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+      "normalExit": true,
+      "knownExitOne": false,
+      "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim",
+      "ntvdmSha256": "C7618A013979D08FC80397B00851AF86117158324B9BEB21BB14BFBC6EEFC9C3",
+      "operations": [
+        {
+          "round": 1,
+          "phase": 1,
+          "guestElapsedMs": 55
+        },
+        {
+          "round": 1,
+          "phase": 2,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 1,
+          "phase": 3,
+          "guestElapsedMs": 2911
+        },
+        {
+          "round": 1,
+          "phase": 4,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 2,
+          "phase": 1,
+          "guestElapsedMs": 55
+        },
+        {
+          "round": 2,
+          "phase": 2,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 2,
+          "phase": 3,
+          "guestElapsedMs": 2801
+        },
+        {
+          "round": 2,
+          "phase": 4,
+          "guestElapsedMs": 0
+        }
+      ],
+      "hostMciTiming": [
+        {
+          "records": 2,
+          "hostElapsedMs": 264
+        }
+      ]
+    },
+    {
+      "name": "win95-wav",
+      "result": "pass",
+      "version": "95",
+      "kind": "wav",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "FBF7CD2E07FBD1631D03F5456475DC9892660EAF3042617F18AADA2BDE8B48FF",
+      "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+      "normalExit": false,
+      "knownExitOne": true,
+      "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim",
+      "ntvdmSha256": "44278828125E6CB2FF7EC0113F5F93B2065D8339896223CADD74DBEEB6D0D416",
+      "operations": [
+        {
+          "round": 1,
+          "phase": 1,
+          "guestElapsedMs": 280
+        },
+        {
+          "round": 1,
+          "phase": 2,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 1,
+          "phase": 3,
+          "guestElapsedMs": 1756
+        },
+        {
+          "round": 1,
+          "phase": 4,
+          "guestElapsedMs": 2
+        },
+        {
+          "round": 2,
+          "phase": 1,
+          "guestElapsedMs": 165
+        },
+        {
+          "round": 2,
+          "phase": 2,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 2,
+          "phase": 3,
+          "guestElapsedMs": 1697
+        },
+        {
+          "round": 2,
+          "phase": 4,
+          "guestElapsedMs": 4
+        }
+      ],
+      "hostMciTiming": [
+        {
+          "records": 2,
+          "hostElapsedMs": 418
+        }
+      ],
+      "retirement": {
+        "beforeScopeCleanup": true,
+        "observed": [
+          35452
+        ],
+        "survivors": []
+      }
+    },
+    {
+      "name": "win95-midi",
+      "result": "pass",
+      "version": "95",
+      "kind": "midi",
+      "mciOperations": 8,
+      "midiPort": -1,
+      "reopenRounds": 2,
+      "endpoint": "500Hz then1000Hz",
+      "probeSha256": "E381B695493AC6D6F817AF0A35DAF6D75CCD21C1BC40F04A6536A9D585F883CC",
+      "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+      "normalExit": false,
+      "knownExitOne": true,
+      "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim",
+      "ntvdmSha256": "9F2C6354CA747CF89346CC88D437C242C1C7181CC90DD04E89A058676F2924CA",
+      "operations": [
+        {
+          "round": 1,
+          "phase": 1,
+          "guestElapsedMs": 165
+        },
+        {
+          "round": 1,
+          "phase": 2,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 1,
+          "phase": 3,
+          "guestElapsedMs": 2252
+        },
+        {
+          "round": 1,
+          "phase": 4,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 2,
+          "phase": 1,
+          "guestElapsedMs": 55
+        },
+        {
+          "round": 2,
+          "phase": 2,
+          "guestElapsedMs": 0
+        },
+        {
+          "round": 2,
+          "phase": 3,
+          "guestElapsedMs": 3132
+        },
+        {
+          "round": 2,
+          "phase": 4,
+          "guestElapsedMs": 0
+        }
+      ],
+      "hostMciTiming": [
+        {
+          "records": 2,
+          "hostElapsedMs": 299
+        }
+      ],
+      "retirement": {
+        "beforeScopeCleanup": true,
+        "observed": [
+          7532
+        ],
+        "survivors": []
+      }
+    }
+  ],
+  "chainParser": {
+    "cases": [
+      "WDW-DWD",
+      "DDW-WWD"
+    ],
+    "rejected": [
+      "restored task mismatch",
+      "missing first DOS stack",
+      "unfinished final DOS record"
+    ],
+    "scope": "Synthetic receipt parser tests only. The live twelve-target runner is unchanged except for invoking the replacement reader."
+  },
+  "observerSha256": "0FC6187117573C9F400422431BDEDDE664F2EAC5333B23F257ABB200EF0ABE9A",
+  "scope": "Targeted installed Windows 3.1 and 95 WAV/MIDI runs. Default MIDI mapper. Windows 95 source O:/drivec/WINDOWS. Not the complete Full suite.",
+  "retained": "Explicit MIDI port and optional surface capture remain supported; this batch exercised the default Full configuration."
+}

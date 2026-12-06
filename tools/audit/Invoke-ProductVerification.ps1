@@ -327,9 +327,10 @@ try {
             try {
                 Invoke-Gate $gate {
                     $install=if($version -eq '95'){$Win95InstallRoot}else{$Win31InstallRoot}
-                    $audioOptions=@{}
-                    if($version -eq '95' -and $Win95ProbeRoot){$audioOptions.ProbeInstallRoot=$Win95ProbeRoot}
-                    & "$repo/test/integration/verify-guest-windows-audio.ps1" -Version $version -Kind $kind -InstallSource $install -PackageRoot $sourceRuntime -Observer $observerPath -OutputRoot "$log/$gate" @audioOptions
+                    $audioOptions=@()
+                    if($version -eq '95' -and $Win95ProbeRoot){$audioOptions=@('--probe-install-root',$Win95ProbeRoot)}
+                    & $Node "$repo/test/integration/verify-guest-windows-audio.mjs" --version $version --kind $kind --install-source $install --package-root $sourceRuntime --observer $observerPath --output-root "$log/$gate" @audioOptions
+                    if($LASTEXITCODE){throw "Windows audio gate failed: $gate (exit $LASTEXITCODE)"}
                 }
             } catch {$windowsAudioFailures+="${gate}: $($_.Exception.Message)"}
         }}

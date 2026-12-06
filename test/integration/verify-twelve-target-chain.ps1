@@ -162,7 +162,8 @@ try {
         $summary.Add([pscustomobject]@{Case=$case;EventsPath=$events;Nesting='pass';Identity='pass';Results='pass';
             Frontend1=$owners[1];Frontend2=$owners[2];LiveTopology='pass';InteractiveIO='pass';Retention='live-chain-pass';Retirement='empty-frontends-pass'})
         $summary | ConvertTo-Json -Depth 4 | Set-Content (Join-Path $EvidenceRoot 'summary.json')
-        & "$PSScriptRoot/../observation/verify-twelve-chain-records.ps1" -EvidenceRoot $EvidenceRoot
+        & node "$PSScriptRoot/../observation/verify-twelve-chain-records.mjs" --evidence-root $EvidenceRoot
+        if($LASTEXITCODE){throw 'Twelve-target task record verification failed'}
         Write-Output "PASS twelve-target nesting/identity/results/topology/visible-input-output/retirement $case"
         # Independent idle workers may outlive their frontend. Candidate-only
         # test housekeeping, NOT a normal worker-retirement assertion.
