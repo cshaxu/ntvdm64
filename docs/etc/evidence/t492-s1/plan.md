@@ -34,7 +34,7 @@ complete dynamic-call resolution. S2 must recheck deletion candidates and S3/S4
 must replace actual callers, generated commands and CI before retiring an entry.
 
 Static disposition totals (895 tracked scripts): PS 446 = 8 S2 + 438 S3;
-PY 86 = 4 S2 + 82 S4; other 363 = 2 S2 + 34 S3 support + 327 retain.
+PY 86 = 4 S2 + 82 S4; other 363 = 3 S2 + 34 S3 support + 326 retain.
 These are proposed dispositions, not changes already delivered. The 74 protected
 original build scripts are included in the retained total.
 
@@ -114,4 +114,10 @@ Caller-index qualification: the ledger now separately exposes 1,398 path or uniq
 
 A static missing-path sweep found three historical source-witness fixtures (S0461-S0463) with stale standalone paths. Their current manual runner S0538 deliberately rewrites those paths, hashes and assertions before execution. They are therefore not classified as deletable solely because the frozen standalone paths are missing; S4 can consolidate the group while preserving the witness.
 
-S0678 is a stale standalone JS checker: its adapter source path no longer exists and its graph assumptions predate the current build. A live console-input fixture retains the four-byte capacity assertion, but the remaining painter/graph checks require comparison before the checker can be retired or repaired. Its original retain classification is provisional, not evidence that the checker runs.
+S0678 is a stale standalone JS checker: its adapter source path no longer exists and its graph assumptions predate the current build. A live console-input fixture retains the four-byte capacity assertion, but the remaining painter/graph checks require comparison before the checker can be retired or repaired. S2 should delete this obsolete checker after consolidating any unique assertions into an existing current test.
+
+The missing-path sweep also reviewed S0659, S0673, S0677, S0681 and S0686: their apparently absent paths are explicit synthetic forbidden dependencies or retired wrappers in negative assertions. They are not broken source inputs and are not deletion evidence.
+
+Ten additional apparent missing tools were traced to generated build/.ninja producers or fixture inputs (S0121, S0130, S0218, S0230, S0241, S0312, S0370, S0480, S0530, S0580); their missing source-tree suffix is not evidence of obsolete scripts. Producer and identity contracts are recorded in the individual ledger rows.
+
+Each of the 821 non-protected rows now carries one or two indexed source lines as a review aid; the other 74 rows are protected original scripts. File hashes and excerpt locations were checked against all 895 files. An excerpt shows source content, not proof that a test is currently invoked or necessary; fallback lines explicitly require context review.

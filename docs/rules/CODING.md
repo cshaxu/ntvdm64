@@ -33,7 +33,7 @@ Owner2026-12-05 authorizes CMD/CMake first and JavaScript where they are unsuita
 for necessary PS/PY replacements. This supersedes the earlier CMD-only prohibition
 for work admitted under T492, including its tool/build workflows. Reuse current
 native tools; do not introduce PS/PY wrappers, duplicate engines or a new native
-program merely to avoid JavaScript. Document the JS runtime and dependencies.
+program merely to avoid JavaScript. The separate owner prohibition on new JavaScript in tools and addon packages remains in force. Document the JS runtime and dependencies.
 
 ## CMD-only build scripting
 
