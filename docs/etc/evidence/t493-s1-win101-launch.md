@@ -252,3 +252,31 @@ The build produced all 13 components locally. WOW32 required regenerating
 its worktree-local CMake graph with a shorter object-file path after
 the first link reported missing long-path objects. The checked-in build
 configuration remains unchanged.
+### Return while a native process is still running
+
+DOSONLY=0 tests used private restamped copies of the final 13-image host
+package 7A5DAD13-C985-4DBF-8099-26344C120970. These tests used a visible
+Win32 GUI with a real message loop and an explicit release marker. The
+earlier short-lived PE32 marker did not establish this timing.
+
+| Case | Live action before the native target exited |
+| --- | --- |
+| 101-0d2e0, original COMMAND | The visible T493GuiHold window stayed open while the original DOS prompt executed ECHO and wrote DOS-LIVE. The test released and closed the host window only after reading that marker. |
+| 101-c0461, original double-click plus loader probe | With no EXE association and after the original PIF confirmation, Alt+F opened the original MS-DOS Executive File menu while the visible host GUI process was still alive. The same guest remained visible after the host window closed. |
+| 101-fcee4, original COMMAND and native text | The existing Console received T493 NATIVE TEXT ACTIVE while the native text target was held open. The KVM frame was unavailable in that interval. After console-process exit, original COMMAND accepted ECHO and wrote TEXT-RETURNED. |
+
+Run16 already distinguishes startup and completion. COMMAND waits for
+the inner Run16 process. For a direct GUI image, no --wait means Run16
+waits for the NTVWM startup acknowledgement, which follows creation,
+target binding and ResumeThread. NTSRV independently keeps the exit
+watch. For a direct text image, Run16 waits for the task completion and
+Console return. Preserve these existing policies in the S1 adapter.
+The Win1.01 low-level probe is still diagnostic. The nested DOS re-entry
+gap recorded above remains open and is separate from this GUI timing.
+No production code, release images or guest files changed in this run.
+
+Raw frames, the probe source and compiled fixture identities remain
+under build/t493-return. The GUI witness SHA-256 is
+7702A4A10CB593EB3E1E2126C0F571D872E51D7FB2977F4A9F2A3E150FCC1034.
+The console witness SHA-256 is
+3C6852F1023350D1E9E3F225B7193F74A838642D1DB2466610DE7880EE664F17.
