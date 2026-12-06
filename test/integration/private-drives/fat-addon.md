@@ -32,7 +32,7 @@ After publication, use the actual delivered package:
 ```powershell
 node test/integration/private-drives/run-multivol.mjs --package-root build/t490-s2/runtime
 node test/integration/private-drives/run-multivol.mjs --package-root build/t490-s2/runtime --missing-dll
-pwsh -NoProfile -File test/integration/private-drives/run-win95.ps1 -PackageRoot build/t490-s2/runtime -Fatadd
+node test/integration/private-drives/run-win95.mjs --package-root build/t490-s2/runtime --fatadd 1
 ```
 
 The DOS test compares C/D ordinary-file bytes with FAT reads, checks INT25/26

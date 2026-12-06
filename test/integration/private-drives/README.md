@@ -208,7 +208,7 @@ denial is an explicit prerequisite failure (66), not a runtime verdict. Use the
 desktop-capable token. These controlled BIOS inputs do not replace guest tests.
 
 
-`run-win95.ps1 -PackageRoot <package> [-NoMapping]` uses the real installed
+`run-win95.mjs --package-root <package> [--no-mapping 1]` uses the real installed
 O:/WINDOWS as read-only input, an equal-length owned copy and the shared Win95
 matrix. Run as an owned background process under the desktop-capable token.
 The mapping case reuses W31MAP.EXE; its WIN31-MAP-OK marker names the authored
@@ -334,7 +334,7 @@ The Win31 identity runner's -Reuse -ReuseMapRoot <backing root> additionally che
 
 ### Main integration runner requirements
 
-Run `run-win31.ps1` and `run-win95.ps1` with PowerShell 7 (`pwsh`). The VM-only
+Run `run-win31.ps1` with PowerShell 7 (`pwsh`). The VM-only
 `-VmPair -ExecParent -InstanceDriver` profile now uses the shared DRVCFG tool to
 select one INSIGNIA and disable NTVDM64 in its owned copy, independently of the
 source installation's last launch selection. `-NativePair` keeps its separate

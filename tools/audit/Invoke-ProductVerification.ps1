@@ -299,7 +299,8 @@ try {
             if($LASTEXITCODE){throw "FATADD missing-duplicate guest verification failed"}
             & $Node "$repo/test/integration/private-drives/run-multivol.mjs" --package-root $sourceRuntime --output-root "$log/fatadd-duplicate" --duplicate-driver *> "$log/fatadd-duplicate.txt"
             if($LASTEXITCODE){throw "FATADD duplicate guest verification failed"}
-            & "$repo/test/integration/private-drives/run-win95.ps1" -PackageRoot $sourceRuntime -InstallSource $Win95InstallRoot -Fatadd *> "$log/fatadd-win95.txt"
+            & $Node "$repo/test/integration/private-drives/run-win95.mjs" --package-root $sourceRuntime --install-source $Win95InstallRoot --observer $observerPath --output-root "$log/fatadd-win95" --fatadd 1 *> "$log/fatadd-win95.txt"
+            if($LASTEXITCODE){throw 'FATADD Win95 guest verification failed'}
         }
         Invoke-Gate 'guest-lfn' {
             foreach($arch in 'x86','x64') {

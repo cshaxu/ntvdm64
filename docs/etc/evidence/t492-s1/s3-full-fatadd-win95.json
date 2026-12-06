@@ -1,0 +1,26 @@
+{
+  "remainingPowerShell": 102,
+  "remainingPython": 79,
+  "removed": [
+    "test/integration/private-drives/run-win95.ps1"
+  ],
+  "result": {
+    "passed": true,
+    "noMapping": false,
+    "guestFile": true,
+    "normalExit": false,
+    "knownExitOne": true,
+    "matrixExit": 0
+  },
+  "retirement": {
+    "beforeScopeCleanup": true,
+    "observed": [
+      10284
+    ],
+    "survivors": []
+  },
+  "ntvdmSha256": "AC8332E73A595084490C3F0005FD3629C9865EA1A70EAFFF29FAD02568ED2DF8",
+  "guestReceipt": "WIN95 PM C=80 D=81 FILE=FAT BOOT=PRIVATE",
+  "sourceInstallationUnchanged": true,
+  "scope": "Targeted FATADD Win95 on an owned copy of O:/drivec/WINDOWS. The standalone mapping controls remain available. No Full invocation."
+}

@@ -14,7 +14,7 @@ export async function runGuestCommand(name, args, out, log, timeout = 180000) {
 }
 
 export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Observer, OutputRoot, Case, Windows95 = false,
-    Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, SurfaceObserver, TimeoutMs = 150000 }) {
+    Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, SurfaceObserver, FatLog, TimeoutMs = 150000 }) {
     assert(/^(std|386)-dosonly[01]$/.test(Case), 'Unknown prepared Windows profile');
     assert(Number.isInteger(TimeoutMs) && TimeoutMs >= 10000 && TimeoutMs <= 600000, 'Invalid desktop timeout');
     const enhanced = Case.startsWith('386-');
@@ -67,6 +67,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
             for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT',
                 'MVDM_OBSERVER_FULLSCREEN_READY', 'MVDM_OBSERVER_PROMPT_PAIR', 'MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP']) delete env[key];
             if (enhanced) env.MVDM_OBSERVER_SERIAL_NTVDM = ntvdm;
+            if (FatLog) env.NTVDM_FAT_LOG = FatLog;
             const args = [path.join(process.env.SystemRoot, 'System32/cmd.exe'), install, report, '/d', '/c', 'call',
                 path.join(binary, 'run16.exe'), pif, '--observation-timeout-ms', String(TimeoutMs)];
             if (FullscreenRoundtrip) {
