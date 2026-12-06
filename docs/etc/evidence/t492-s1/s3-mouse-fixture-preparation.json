@@ -1,0 +1,200 @@
+{
+  "remaining": 213,
+  "replacements": {
+    "audit-win101-mouse-contract.ps1": "audit-mouse-driver.mjs --driver ... [--snapshot ...]",
+    "build-win101-mouse-driver.ps1": "build-mouse-driver-fixtures.mjs --family win101",
+    "build-win31-mouse-driver.ps1": "build-mouse-driver-fixtures.mjs --family win31",
+    "prepare-win101-image-test.ps1": "prepare-mouse-fixtures.mjs win101-image",
+    "prepare-win101-mouse-install.ps1": "prepare-mouse-fixtures.mjs win101-install",
+    "prepare-win31-mouse-test.ps1": "prepare-mouse-fixtures.mjs win31-ini"
+  },
+  "build": {
+    "kind": "guest mouse build and NE structure",
+    "families": "all",
+    "source": "O:\\repos.hobby\\ntvdm64\\src\\addon\\mouse-drv\\mouse.asm",
+    "sourceSha256": "A8C6509CF04D1F7289EB0845BBDEA1E272E75A24BD2FA960356DEAADF88C171B",
+    "assemblerVersion": "NASM version 3.01 compiled on Jun 10 2026",
+    "driver": "O:\\repos.hobby\\ntvdm64\\build\\t492-mouse-fixtures\\MOUSE.DRV",
+    "driverSha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+    "inputs": [
+      {
+        "name": "M101TEST.COM",
+        "sha256": "8D2BD85BB40B3B0DB464109617EED0316D4C52CBD57D0D70EF828EED8868941E"
+      },
+      {
+        "name": "M101REAL.COM",
+        "sha256": "01C838DC74B70F8B8D81AE4A22F74247BED05D23E1F9B8B63ADCA940EB3216DF"
+      },
+      {
+        "name": "M31TEST.COM",
+        "sha256": "61D3C2E376D856CA740EF0A9759FF50FCEEB2481823D887F4D54F6F927E80AEC"
+      },
+      {
+        "name": "M31REENT.COM",
+        "sha256": "E59B962C8727103DAD12A99C746C52182EAD1C2106C18C4B8C533C0E43EFDD8F"
+      },
+      {
+        "name": "M31PM.COM",
+        "sha256": "6C8E5E057FDF9F93464E36F013768380E38FD6A3F4D53BCEDA3F99616279E310"
+      },
+      {
+        "name": "M31REAL.COM",
+        "sha256": "C6B399EB13A576EBFB3350F7B0183858CCFB844B7F38F75676AD0658851FCB5C"
+      },
+      {
+        "name": "M31CTX.COM",
+        "sha256": "8D822AC8A6DA6A126E43BED57E5D5C1E68276A9E60B638A72FC393AA9DF9A1C8"
+      },
+      {
+        "name": "M31WIN.EXE",
+        "sha256": "5822AD854356B1D9F9934E5C914743F32AD64F2CAD1DECAB255F480A360BAB81"
+      },
+      {
+        "name": "M31SWAP.EXE",
+        "sha256": "8FE212F79DA1AD40FBEF5C1676C445C7872E5FAA500E17A1647C16C33B572AD0"
+      },
+      {
+        "name": "M31ALOC.EXE",
+        "sha256": "9198330AC673379173E1F0A9AF3547F16D7DD37FF9BB458F446AC4E7AE58AD56"
+      },
+      {
+        "name": "M31VM.EXE",
+        "sha256": "61A2614E133040E2D07514FF6579E41EB139EA033027B03862F470FCD6B3BFBD"
+      },
+      {
+        "name": "M31VMCTL.EXE",
+        "sha256": "A9303C1C9AABB8DF5952707D7B82E4F52499F256E595FD47F5E2813BCDBA79A5"
+      },
+      {
+        "name": "M31CHLD.COM",
+        "sha256": "90D9B6EC22EB2C0EBB4B0772C1C1430FE309B4EBABA72EF4E0AF1E429786A6EF"
+      },
+      {
+        "name": "M31VXD.COM",
+        "sha256": "845B3663F23C9D51B8723195295CF19ABF91FB66DC3559476DD9429DE29A7294"
+      },
+      {
+        "name": "M31OWNR.EXE",
+        "sha256": "B0A78B35AE5AD0524EAC5BC3238BC405AABE64DCFFC320608B66CD7028489775"
+      },
+      {
+        "name": "M31CTRL.EXE",
+        "sha256": "B0DD9DF42D940D1CEB8D58FEF9314D4D907C48CF7377CC51A17C799E410C49EF"
+      }
+    ],
+    "contract": {
+      "kind": "read-only NE and IVT audit",
+      "driver": "O:\\repos.hobby\\ntvdm64\\build\\t492-mouse-fixtures\\MOUSE.DRV",
+      "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+      "neOffset": 1024,
+      "neVersion": 0,
+      "neFlags": 32769,
+      "automaticDataSegment": 2,
+      "segments": [
+        {
+          "number": 1,
+          "offset": 1168,
+          "length": 1105,
+          "flags": 320
+        },
+        {
+          "number": 2,
+          "offset": 2304,
+          "length": 105,
+          "flags": 65
+        }
+      ],
+      "entries": [
+        {
+          "ordinal": 1,
+          "segment": 1,
+          "offset": 198,
+          "flags": 3
+        },
+        {
+          "ordinal": 2,
+          "segment": 1,
+          "offset": 442,
+          "flags": 3
+        },
+        {
+          "ordinal": 3,
+          "segment": 1,
+          "offset": 809,
+          "flags": 3
+        },
+        {
+          "ordinal": 4,
+          "segment": 1,
+          "offset": 835,
+          "flags": 3
+        },
+        {
+          "ordinal": 8,
+          "segment": 1,
+          "offset": 871,
+          "flags": 3
+        }
+      ],
+      "imports": [],
+      "residentNames": [
+        {
+          "name": "MOUSE",
+          "ordinal": 0
+        },
+        {
+          "name": "WEP",
+          "ordinal": 8
+        }
+      ],
+      "nonresidentNames": [
+        {
+          "name": "NTVDM Mouse",
+          "ordinal": 0
+        }
+      ],
+      "vectors": []
+    }
+  },
+  "releaseSha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+  "prep": {
+    "paths": [
+      "win101-image",
+      "win101-install",
+      "win31-ini"
+    ],
+    "rejected": [
+      "existing output",
+      "changed guard",
+      "duplicate mouse INI entry",
+      "short IVT snapshot"
+    ],
+    "releaseMatches": true,
+    "snapshot": [
+      {
+        "interrupt": "INT0A",
+        "address": "0000:0000"
+      },
+      {
+        "interrupt": "INT33",
+        "address": "1234:3456"
+      },
+      {
+        "interrupt": "INT71",
+        "address": "0000:0000"
+      }
+    ],
+    "inScope": "Native builds and preparation tests, without launching Windows"
+  },
+  "guestRuntimeTested": false,
+  "cleanup": [
+    {
+      "Path": "build/t492-mouse-fixtures",
+      "Owner": "T492 S3 mouse build and preparation",
+      "Files": 54,
+      "Bytes": 67950,
+      "InventorySha256": "F1DF00761D32D9013498B3AD45827505625FF397B5B886F28DCBF0ECFB7B5960",
+      "Applied": true
+    }
+  ]
+}

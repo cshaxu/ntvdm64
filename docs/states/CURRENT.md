@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 218 of 437 PowerShell entrypoints. 219 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-broker-frontend-lifetime.json) covers broker retirement, direct failure receipts, frontend lifetime and independent-session survival.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 224 of 437 PowerShell entrypoints. 213 remain. The latest [focused verification](../etc/evidence/t492-s1/s3-mouse-fixture-preparation.json) covers both mouse test builds, one shared NE inspection and three preparation workflows.
 
 ## S1 Closure Record
 
