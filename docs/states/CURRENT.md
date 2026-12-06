@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 294 of 437 PowerShell entrypoints. 143 remain. The latest [desktop copy preparation checks](../etc/evidence/t492-s1/s3-desktop-copy-preparation.json) verified Win3.0, Win3.1 and Win95 copies, original source hashes and the Win3.1 owned preparation matrix.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 298 of 437 PowerShell entrypoints. 139 remain. The latest [window and mouse checks](../etc/evidence/t492-s1/s3-window-mouse-and-edit.json) passed the isolated dialog and mouse mock cases; direct execution confirmed the native edit fixture retains four existing word-break failures.
 
 ## S1 Closure Record
 

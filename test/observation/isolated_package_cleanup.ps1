@@ -175,6 +175,22 @@ function Remove-PhysicalRuntimeStage([string]$Stage) {
     if($active.Count){throw 'Test stage still has running processes; stop the owned scope before removal'}
     Remove-Item -LiteralPath $root -Recurse -Force
 }
+function Initialize-TestWindowInspector([string]$OutputRoot) {
+    $repo=(Resolve-Path (Join-Path $script:IsolatedPackageCleanupRoot '../..')).Path
+    & "$repo/tools/build-fixtures.cmd" x64 window-inspector *> "$OutputRoot/window-inspector-build.txt"
+    if($LASTEXITCODE){throw 'Window inspector build failed'}
+    return (Join-Path $repo 'build/.ninja/fixtures-x64/window-inspector.exe')
+}
+
+function Read-TestSessionWindows([string]$Inspector,[string]$Desktop,[int]$Actions,[int[]]$ProcessIds) {
+    $arguments=@($Desktop,[string]$Actions)+@($ProcessIds | ForEach-Object {[string]$_})
+    $encoded=@(& $Inspector @arguments 2>$null)
+    if($LASTEXITCODE){throw [System.ComponentModel.Win32Exception]::new($LASTEXITCODE)}
+    if(!$encoded.Count){return ''}
+    if($encoded.Count -ne 1){throw 'Unexpected window inspection response'}
+    return [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encoded[0]))
+}
+
 function New-GuestProbeCopy {
     param(
         [Parameter(Mandatory)][ValidateSet('31','95')][string]$Version,

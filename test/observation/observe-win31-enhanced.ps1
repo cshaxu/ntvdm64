@@ -102,10 +102,14 @@ if($RequiredTempDirectory){
     [IO.File]::WriteAllText("$root/launch-precondition.txt",'existing-temp='+
         (Resolve-Path -LiteralPath $RequiredTempDirectory).Path+"`r`n")
 }
-# Load the bounded dialog inspector before the observation timer starts.
+# Build the bounded dialog inspector before the observation timer starts.
 $allowDeniedDisk=[bool]$IgnoreDeniedDiskWarning
 $allowIllegalOpcode=[bool]$IgnoreIllegalOpcodeWarning
-. "$PSScriptRoot/inspect-session-windows.ps1" -ProcessIds @(0) -BuildRoot $root
+. "$PSScriptRoot/isolated_package_cleanup.ps1"
+$windowInspector=Initialize-TestWindowInspector $root
+$dialogActions=1
+if($allowDeniedDisk){$dialogActions=$dialogActions -bor 2}
+if($allowIllegalOpcode){$dialogActions=$dialogActions -bor 4}
 $savedDesktop=$env:MVDM_OBSERVER_PRIVATE_DESKTOP
 $env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
 $pins=@();$pinImages=@{};$recordedExits=@{};$controller=$null
@@ -157,7 +161,7 @@ try {
             $nextDiscovery=[DateTime]::UtcNow.AddMilliseconds($(if($EarlyGuestSnapshot){100}else{1000}))
         }
         RecordPinnedExits
-        try {$text=[WindowInspector]::Read([int[]]$known,$desktop,$true,$allowDeniedDisk,$allowIllegalOpcode)}catch {
+        try {$text=Read-TestSessionWindows $windowInspector $desktop $dialogActions $known}catch {
             [IO.File]::AppendAllText("$root/probe-errors.txt",[DateTime]::UtcNow.ToString('o')+' '+$_.Exception.Message+"`r`n")
             continue
         }

@@ -84,13 +84,13 @@ foreach($required in @("PROGRAM=$install\WIN.COM", "DIRECTORY=$install", "ARGUME
 New-Item -ItemType Directory -Path $output | Out-Null
 # The private-desktop inspector only dismisses the identified, test-owned
 # missing serial-port dialogs. Other errors remain visible to the observer.
-. "$repo/test/observation/inspect-session-windows.ps1" -ProcessIds @(0) -BuildRoot $output
+. "$repo/test/observation/isolated_package_cleanup.ps1"
+$windowInspector=Initialize-TestWindowInspector $output
 # An extended witness must retain the boot/ready record contract below.
 $probeArgs=@()
 if($WindowsProbeImage){$probeArgs+=@('--windows-probe-image',$WindowsProbeImage)}
 & $runtimeNode "$PSScriptRoot/prepare-guest-probes.mjs" win31 --output-root $output @probeArgs
 if($LASTEXITCODE){throw 'Guest probe preparation failed'}
-. "$repo/test/observation/isolated_package_cleanup.ps1"
 $winBytes = [IO.File]::ReadAllBytes($winIni)
 $configBytes = [IO.File]::ReadAllBytes($config)
 $autoBytes = [IO.File]::ReadAllBytes($autoexec)
@@ -260,7 +260,8 @@ try {
                         if ($row.ParentProcessId -in $known -and $row.ProcessId -notin $known) { $known += $row.ProcessId }
                     }
                 }
-                try { $observation = [WindowInspector]::Read([int[]]$known,$desktop,(!$CloseSerialWarning),$false,$false,[bool]$CloseSerialWarning) }
+                $serialAction=if($CloseSerialWarning){8}else{1}
+                try { $observation = Read-TestSessionWindows $windowInspector $desktop $serialAction $known }
                 catch [System.ComponentModel.Win32Exception] {
                     if ($_.Exception.NativeErrorCode -ne 2) { throw }
                     continue # The observer has not created its desktop yet.

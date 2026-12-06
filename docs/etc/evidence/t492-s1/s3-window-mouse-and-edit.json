@@ -1,0 +1,99 @@
+{
+  "remaining": 139,
+  "inspector": {
+    "receipts": [
+      {
+        "action": "1",
+        "code": "0x00000000",
+        "marker": "serial-ignore=True"
+      },
+      {
+        "action": "8",
+        "code": "0x00000025",
+        "marker": "serial-close=True"
+      }
+    ],
+    "missingDesktopExit": 2,
+    "nonPrivateActionExit": 64,
+    "inspector": "788839E7DFD24C6D184CDB37EB1E0D579AFA44A19DD9356849037B98D9071496"
+  },
+  "mouse": [
+    {
+      "name": "mock",
+      "role": "CCPU40-guest-mock-not-real-DPMI-or-Windows-pass",
+      "fixtureSha256": "61D3C2E376D856CA740EF0A9759FF50FCEEB2481823D887F4D54F6F927E80AEC",
+      "checks": 62,
+      "completed": true,
+      "exitCode": 0,
+      "source": "test/observation/win31_mouse_driver_guest.asm"
+    },
+    {
+      "name": "prior-pm",
+      "role": "CCPU40-mock-prior-PM-owner-not-real-DPMI",
+      "fixtureSha256": "6C8E5E057FDF9F93464E36F013768380E38FD6A3F4D53BCEDA3F99616279E310",
+      "checks": 65,
+      "completed": true,
+      "exitCode": 0,
+      "source": "test/observation/win31_mouse_driver_guest.asm"
+    }
+  ],
+  "edit": {
+    "checks": 30,
+    "passed": 26,
+    "failed": [
+      {
+        "case": "wordbreak-guest-ldt",
+        "exit": 4,
+        "output": "guest-ldt ret=80040077 word16=80040077 word32=80040077 callbacks=1 reason=27 ordinal=537"
+      },
+      {
+        "case": "wordbreak-guest-high",
+        "exit": 4,
+        "output": "guest-high ret=80000077 word16=80000077 word32=80000077 callbacks=1 reason=27 ordinal=537"
+      },
+      {
+        "case": "wordbreak-native-fail",
+        "exit": 4,
+        "output": "native-fail ret=00123456 word16=00123456 word32=00123456 callbacks=1 reason=27 ordinal=537"
+      },
+      {
+        "case": "wordbreak-native-success",
+        "exit": 4,
+        "output": "native-success ret=00123456 word16=12345678 word32=00123456 callbacks=1 reason=27 ordinal=537"
+      }
+    ],
+    "standalone": [
+      {
+        "case": "wordbreak-guest-ldt",
+        "exit": 4,
+        "output": "guest-ldt ret=80040077 word16=80040077 word32=80040077 callbacks=1 reason=27 ordinal=537"
+      },
+      {
+        "case": "wordbreak-guest-high",
+        "exit": 4,
+        "output": "guest-high ret=80000077 word16=80000077 word32=80000077 callbacks=1 reason=27 ordinal=537"
+      },
+      {
+        "case": "wordbreak-native-fail",
+        "exit": 4,
+        "output": "native-fail ret=00123456 word16=00123456 word32=00123456 callbacks=1 reason=27 ordinal=537"
+      },
+      {
+        "case": "wordbreak-native-success",
+        "exit": 4,
+        "output": "native-success ret=00123456 word16=12345678 word32=00123456 callbacks=1 reason=27 ordinal=537"
+      }
+    ],
+    "object": {
+      "path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\CMakeFiles\\original_wmsgem.dir\\O_\\repos.hobby\\ntvdm64\\src\\mvdm-host\\wow32\\wmsgem.c.obj",
+      "sha256": "94294989903205C6D15C5D45C8AD7A180E0368C08AFA693121E060719C1DA67D"
+    }
+  },
+  "scope": "The dialog uses a synthetic private window with real controls. DOS probes exercise mocked callbacks, not real DPMI or Windows. The native editor probe gate still fails on the four matching source fixture exits. Desktop matrix and Full were not run.",
+  "removed": [
+    "test/observation/inspect-session-windows.ps1",
+    "test/integration/verify-win31-mouse-mock.ps1",
+    "test/integration/verify-win31-mouse-prior-pm.ps1",
+    "test/integration/verify-wow-edit-tabstop.ps1"
+  ]
+}

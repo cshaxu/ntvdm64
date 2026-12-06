@@ -441,13 +441,19 @@ if(NTVDM_ARCH STREQUAL "x64")
     string(REPLACE "-" "_" source_name "${name}")
     set(source "${NTVDM_REPO}/test/observation/${source_name}.cs")
     file(TO_NATIVE_PATH "${source}" native_source)
-    file(TO_NATIVE_PATH "${CMAKE_BINARY_DIR}/${name}.dll" native_output)
-    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${name}.dll"
-      COMMAND "${observer_compiler}" /nologo /target:library /platform:anycpu
+    set(extension dll)
+    set(target_kind library)
+    if(name STREQUAL "window-inspector")
+      set(extension exe)
+      set(target_kind exe)
+    endif()
+    file(TO_NATIVE_PATH "${CMAKE_BINARY_DIR}/${name}.${extension}" native_output)
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${name}.${extension}"
+      COMMAND "${observer_compiler}" /nologo "/target:${target_kind}" /platform:anycpu
         "/out:${native_output}" "${native_source}"
       DEPENDS "${source}" "${observer_compiler}"
       VERBATIM)
-    add_custom_target(${name} DEPENDS "${CMAKE_BINARY_DIR}/${name}.dll")
+    add_custom_target(${name} DEPENDS "${CMAKE_BINARY_DIR}/${name}.${extension}")
   endforeach()
 endif()
 fixture(win31-probe-paths CL test/observation/win31_probe_paths.c)
