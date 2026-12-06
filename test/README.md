@@ -47,6 +47,16 @@ helper shared by runners; do not duplicate its path/identity/process checks.
 Dependencies point from a case to helpers and selected providers. Shared setup
 must not import individual cases or silently decide their expected result.
 
+## Native contract runner
+
+Run one suite with `node test/observation/verify-native-contracts.mjs --suite wow-dib-contracts --output-root build/dib-check`.
+Use a fresh output directory under `build/`. The suite builds the existing CMD targets and saves their logs and fixture output.
+
+The suite names are `redir-contracts`, `wow-dib-contracts`, `wow-provider-contracts`,
+`wow-font-contracts`, `wow-metafile-host`, `wow-session-contracts`, `wow-file-contracts`,
+`native-hook-packet`, `netlib-packstr`, `ccpu-event-consumers` and `wow-user-declarations`.
+Use `--suite all` to run them sequentially with a separate evidence subdirectory for each.
+
 ## Basic acceptance and selective execution
 
 ### Environment labels: check before diagnosing a product regression

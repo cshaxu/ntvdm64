@@ -32,7 +32,7 @@ Do not claim these transitions are universally safe or newly repaired.
 ## Verification
 
 [Fixture](../../../test/integration/wow_dib_retirement_test.c),
-[runner](../../../test/integration/verify-wow-dib-contracts.ps1), and
+the original `verify-wow-dib-contracts.ps1` runner, and
 [receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/dib-retirement-s21-results.json).
 The runner extracts the five complete current bodies and original DIBINFO and
 FindAndReleaseDib argument declarations, compiling x86 with MSVC /W4 /WX.
@@ -58,3 +58,5 @@ e6000fef-d461-4e0f-b17c-decb791bd449. Its 16/16 Full result remains applicable
 to unchanged product bytes. No new product build/publication or Full run is
 claimed; only the new bounded host fixture was compiled/run. No O:/winnt write,
 push, guest modification or external repository write. S22/finding 51 follows.
+
+The current equivalent is the `wow-dib-contracts` suite in the [native contract runner](../../../test/observation/verify-native-contracts.mjs).

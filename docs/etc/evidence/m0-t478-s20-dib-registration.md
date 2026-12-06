@@ -38,7 +38,7 @@ admitted valid-contract repair or explicit owner scope.
 ## Bounded native verification
 
 [Fixture](../../../test/integration/wow_dib_failure_cleanup_test.c) and
-[runner](../../../test/integration/verify-wow-dib-contracts.ps1) extract
+the original `verify-wow-dib-contracts.ps1` runner extract
 only the actual W32HandleDibDrv finally block and compile it with MSVC. This is
 not whole-owner/guest execution. Real native DCs, temporary delete-on-close
 files, sections and selected DIB bitmaps model each acquisition prefix. Both
@@ -64,3 +64,5 @@ records original identities, focused baseline/current results, Full timings and
 all ten release hashes. Package e6000fef-d461-4e0f-b17c-decb791bd449
 is published only to this worktree assets/release. DOS4GW/NESticle remain
 owner-excluded, not counted as passing. No O:/winnt write or push. S21 follows.
+
+The current equivalent is the `wow-dib-contracts` suite in the [native contract runner](../../../test/observation/verify-native-contracts.mjs).
