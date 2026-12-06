@@ -27,6 +27,7 @@ param(
 # Entire actual-guest message group. Invoke as an owned hidden background run.
 # No original guest is changed or rebuilt; only independently authored probes.
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 if($TransactionDiagnosticManifest){
  if(!$Construction -or $NativeHost){throw 'Transaction fault requires the whole normal construction group and freshly built peer'}
@@ -171,10 +172,10 @@ try{
  # Complete supported logon environment, not a hand-picked variable allowlist.
  # Known inherited large-environment COMMAND failure is retained separately.
  Invoke-MessageProducer environment-build x64 logon-environment
- . "$PSScriptRoot/../observation/logon-environment.ps1"
  $environmentExe=Join-Path $repo 'build/.ninja/fixtures-x64/logon-environment.exe'
- Get-FileHash $environmentExe,"$PSScriptRoot/../observation/logon-environment.ps1"|Export-Csv -NoTypeInformation "$root/environment-inputs.csv"
- $entries=Read-TestLogonEnvironment $environmentExe "$root/environment-process.json"
+ Get-FileHash $environmentExe,"$PSScriptRoot/../observation/logon-environment.mjs"|Export-Csv -NoTypeInformation "$root/environment-inputs.csv"
+ $entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" $environmentExe "$root/environment-process.json" | ConvertFrom-Json)
+ if($LASTEXITCODE){throw 'Current-token environment query failed'}
  $info=[Diagnostics.ProcessStartInfo]::new((Resolve-Path $Observer).Path)
  $info.UseShellExecute=$false;$info.CreateNoWindow=$true;$info.EnvironmentVariables.Clear()
  foreach($entry in $entries){$split=$entry.IndexOf('=',1);$info.EnvironmentVariables[$entry.Substring(0,$split)]=$entry.Substring($split+1)}

@@ -12,6 +12,7 @@ param([Parameter(Mandatory)][string]$PackageRoot,
  [switch]$CallbackWorkload,
  [switch]$Installed,[switch]$GraphCost)
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned root required'}
@@ -78,8 +79,8 @@ try{
  $sampleExe="$cache/wow-native-sample.exe"
  Get-FileHash $latencyExe,$sampleExe,$environmentExe,"$PSScriptRoot/../observation/logon_environment.c","$repo/tools/build/fixtures/wow-latency.cmake","$repo/tools/build/fixtures/graph-probe.cmake"|Export-Csv -NoTypeInformation -Append "$root/inputs.csv"
  # Capture the current-token block in memory only; never log environment values.
- . "$PSScriptRoot/../observation/logon-environment.ps1"
- $entries=Read-TestLogonEnvironment $environmentExe "$root/environment-process.json"
+ $entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" $environmentExe "$root/environment-process.json" | ConvertFrom-Json)
+ if($LASTEXITCODE){throw 'Current-token environment query failed'}
  $entries|ForEach-Object {$at=$_.IndexOf('=',1);[pscustomobject]@{name=$_.Substring(0,$at);characters=$_.Length+1}}|Export-Csv -NoTypeInformation "$root/environment-shape.csv"
  foreach($case in @('normal','normal-sampled','private')){
   $out="$root/$case";$null=New-Item -ItemType Directory $out

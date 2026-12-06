@@ -5,6 +5,7 @@ param(
     [Parameter(Mandatory)][string]$BuildRoot
 )
 $ErrorActionPreference = 'Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo = (Resolve-Path "$PSScriptRoot/../..").Path
 $out = [IO.Path]::GetFullPath($BuildRoot)
 if (!$out.StartsWith(($repo + '\build\'), [StringComparison]::OrdinalIgnoreCase) -or (Test-Path $out)) {
@@ -31,8 +32,8 @@ try {
         ConvertTo-Json | Set-Content "$out\vdd-hashes.json"
     $start = [Diagnostics.ProcessStartInfo]::new($Observer)
     $start.UseShellExecute = $false; $start.CreateNoWindow = $true
-    . "$PSScriptRoot/../observation/logon-environment.ps1"
-    $entries = Read-TestLogonEnvironment "$repo/build/.ninja/fixtures-x64/logon-environment.exe" "$out/environment-process.json"
+    $entries = @(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" "$repo/build/.ninja/fixtures-x64/logon-environment.exe" "$out/environment-process.json" | ConvertFrom-Json)
+    if($LASTEXITCODE){throw 'Current-token environment query failed'}
     $start.EnvironmentVariables.Clear()
     foreach ($entry in $entries) {
         $at = $entry.IndexOf('=', 1)

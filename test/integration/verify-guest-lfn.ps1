@@ -1,17 +1,20 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$PackageRoot,
       [Parameter(Mandatory)][string]$Observer,
-      [Parameter(Mandatory)][string]$BuildRoot)
+      [Parameter(Mandatory)][string]$BuildRoot,
+    [string]$Node='node'
+)
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command $Node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned evidence root required'}
 $null=New-Item -ItemType Directory $root
 . "$repo/test/observation/isolated_package_cleanup.ps1"
-. "$repo/test/observation/logon-environment.ps1"
 & "$repo/tools/build-fixtures.cmd" x86 guest-lfn *> "$root/build.log"
 if($LASTEXITCODE){throw 'LFN fixture assembly failed'}
-$entries=Read-TestLogonEnvironment "$repo/build/.ninja/fixtures-x64/logon-environment.exe" "$root/environment-process.json"
+$entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" "$repo/build/.ninja/fixtures-x64/logon-environment.exe" "$root/environment-process.json" | ConvertFrom-Json)
+if($LASTEXITCODE){throw 'Current-token environment query failed'}
 $results=@();$runs=@();$stage=$null;$scope=$null
 try {
 $stage=New-PhysicalRuntimeStage (Resolve-Path $PackageRoot).Path

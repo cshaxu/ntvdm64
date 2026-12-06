@@ -9,7 +9,7 @@ param(
     [string[]]$RuntimeImages=@('run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','ntvwm.exe')
 )
 $ErrorActionPreference='Stop'
-
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $Observer=(Resolve-Path -LiteralPath $Observer).Path
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
@@ -20,8 +20,8 @@ $null=New-Item -ItemType Directory $root
 $process=$null;$runtime=$null;$scope=$null
 $saved=@{};foreach($name in @('TEMP','TMP','PATH','MVDM_OBSERVER_PRIVATE_DESKTOP')){$saved[$name]=[Environment]::GetEnvironmentVariable($name)}
 try {
-    . "$PSScriptRoot/Invoke-WowAppProbeBuild.ps1"
-    Invoke-WowAppProbeBuild -OutputRoot $root -Name sol-gameplay
+    & $runtimeNode "$PSScriptRoot/prepare-guest-probes.mjs" wow-app --output-root $root --name sol-gameplay
+    if($LASTEXITCODE){throw 'Guest probe preparation failed'}
     $runtime=New-PhysicalRuntimeStage $PackageRoot -RuntimeImages $RuntimeImages
     $scope=New-IsolatedPackageScope $runtime
     $manifest=Get-Content "$repo\assets\release\release-manifest.json" -Raw | ConvertFrom-Json

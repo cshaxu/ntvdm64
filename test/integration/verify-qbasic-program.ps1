@@ -6,10 +6,10 @@ param(
     [Parameter(Mandatory)][string]$LogRoot
 )
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
 $guestNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $guestArchive="$PSScriptRoot/../observation/guest-archive.mjs"
-. "$PSScriptRoot/../observation/logon-environment.ps1"
 New-Item -ItemType Directory -Force $LogRoot|Out-Null
 $logs=(Resolve-Path $LogRoot).Path
 $report=Join-Path $logs 'qbasic.txt'
@@ -34,7 +34,8 @@ try {
     ) -join "`r`n"
     [IO.File]::WriteAllText("$stage/QBTEST.BAS",$program+"`r`n",[Text.Encoding]::ASCII)
     Copy-Item "$stage/QBTEST.BAS" "$logs/input.bas"
-    $entries=Read-TestLogonEnvironment $probePath "$logs/environment-process.json"
+    $entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" $probePath "$logs/environment-process.json" | ConvertFrom-Json)
+    if($LASTEXITCODE){throw 'Current-token environment query failed'}
     $info=[Diagnostics.ProcessStartInfo]::new($observerPath)
     $info.UseShellExecute=$false
     $info.CreateNoWindow=$true

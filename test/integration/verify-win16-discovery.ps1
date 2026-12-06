@@ -5,6 +5,7 @@ param(
 )
 # Run only from an owned hidden background supervisor.
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned output required'}
@@ -13,8 +14,8 @@ $null=New-Item -ItemType Directory $root
 $runtime=$null;$scope=$null;$process=$null;$peer=$null
 $saved=@{};foreach($name in @('TEMP','TMP','PATH','MVDM_OBSERVER_PRIVATE_DESKTOP')){$saved[$name]=[Environment]::GetEnvironmentVariable($name)}
 try {
- . "$PSScriptRoot/Invoke-Win16ProbeBuild.ps1"
- Invoke-Win16ProbeBuild -OutputRoot $root -Name DISCOVER
+ & $runtimeNode "$PSScriptRoot/prepare-guest-probes.mjs" win16 --output-root $root --name DISCOVER
+ if($LASTEXITCODE){throw 'Guest probe preparation failed'}
  $runtime=New-PhysicalRuntimeStage (Resolve-Path $PackageRoot).Path
  $scope=New-IsolatedPackageScope $runtime
  $tests=Join-Path $runtime 'tests';$null=New-Item -ItemType Directory $tests -Force

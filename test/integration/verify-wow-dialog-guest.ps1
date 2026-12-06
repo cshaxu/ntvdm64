@@ -11,6 +11,7 @@ param(
 # is copied into an exact, owned physical stage; this runner never alters it.
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or
@@ -28,8 +29,8 @@ try {
     $probeName=if($CommonDialog){'CDLPROBE'}else{'DLGPROBE'}
     $sourceName=if($CommonDialog){'win16_common_dialog_probe.asm'}else{'win16_dialog_probe.asm'}
     $source=Join-Path $PSScriptRoot ('../observation/'+$sourceName)
-    . "$PSScriptRoot/Invoke-Win16ProbeBuild.ps1"
-    Invoke-Win16ProbeBuild -OutputRoot $root -Name $probeName
+    & $runtimeNode "$PSScriptRoot/prepare-guest-probes.mjs" win16 --output-root $root --name $probeName
+    if($LASTEXITCODE){throw 'Guest probe preparation failed'}
     Get-FileHash $source,"$root\$probeName.EXE",$observer,
         "$package\product-system32-manifest.json" |
         Export-Csv -NoTypeInformation "$root\inputs.csv"

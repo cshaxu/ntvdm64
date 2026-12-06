@@ -10,6 +10,7 @@ param([Parameter(Mandatory)][string]$PackageRoot,
 # Current-package runner for existing independently authored DDEML probes.
 # Original DLL remains unchanged and app-local. Owned background invocation only.
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 if(($SelfCallbackControl -or $WindowWordControl) -and $Case -ne 'register'){throw 'Callback/window controls require register'}
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
@@ -48,10 +49,10 @@ try {
  Get-FileHash $source,$PSCommandPath,$Observer,$assembler,$probeImage,$dll|Export-Csv -NoTypeInformation "$root/inputs.csv"
  Get-ChildItem "$runtime/system32" -File|Get-FileHash|Export-Csv -NoTypeInformation "$root/runtime-inputs.csv"
  Owned environment-build $env:ComSpec ('/d /s /c ""'+$repo+'/tools/build-fixtures.cmd" x64 logon-environment"') 300
- . "$PSScriptRoot/../observation/logon-environment.ps1"
  $environmentExe=Join-Path $repo 'build/.ninja/fixtures-x64/logon-environment.exe'
- Get-FileHash $environmentExe,"$PSScriptRoot/../observation/logon-environment.ps1"|Export-Csv -NoTypeInformation "$root/environment-inputs.csv"
- $entries=Read-TestLogonEnvironment $environmentExe "$root/environment-process.json"
+ Get-FileHash $environmentExe,"$PSScriptRoot/../observation/logon-environment.mjs"|Export-Csv -NoTypeInformation "$root/environment-inputs.csv"
+ $entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" $environmentExe "$root/environment-process.json" | ConvertFrom-Json)
+ if($LASTEXITCODE){throw 'Current-token environment query failed'}
  $info=[Diagnostics.ProcessStartInfo]::new((Resolve-Path $Observer).Path);$info.UseShellExecute=$false;$info.CreateNoWindow=$true
  $info.EnvironmentVariables.Clear()
  foreach($entry in $entries){$at=$entry.IndexOf('=',1);$info.EnvironmentVariables[$entry.Substring(0,$at)]=$entry.Substring($at+1)}

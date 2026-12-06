@@ -8,10 +8,13 @@ param([Parameter(Mandatory)][string]$PackageRoot,
  [switch]$AppLocalMmsystem,
  [switch]$NoTimer,
  [switch]$UserTimer,
- [string]$DebugObserver)
+ [string]$DebugObserver,
+    [string]$Node='node'
+)
 # Independently authored fixed Win16 DLL callback; original MMSYSTEM unchanged.
 # No Win16 Style modes or original guest build. Owned background invocation only.
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command $Node -CommandType Application -ErrorAction Stop).Source
 if($UserTimer -and ($LoadOnly -or $MciOle -or $OleServer -or $AppLocalMmsystem -or $NoTimer)){throw 'UserTimer is a separate USER callback probe'}
 if(($MciOle -and $OleServer) -or (($MciOle -or $OleServer) -and ($LoadOnly -or $NoTimer -or $AppLocalMmsystem))){throw 'Choose one independent DLL probe mode'}
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
@@ -54,10 +57,10 @@ try {
  Get-FileHash $source,$PSCommandPath,$Observer,$assembler,"$root/$probe.EXE"|Export-Csv -NoTypeInformation "$root/inputs.csv"
  Get-ChildItem "$runtime/system32" -File|Get-FileHash|Export-Csv -NoTypeInformation "$root/runtime-inputs.csv"
  Owned environment-build $env:ComSpec ('/d /s /c ""'+$repo+'/tools/build-fixtures.cmd" x64 logon-environment"') 300
- . "$PSScriptRoot/../observation/logon-environment.ps1"
  $environmentExe=Join-Path $repo 'build/.ninja/fixtures-x64/logon-environment.exe'
- Get-FileHash $environmentExe,"$PSScriptRoot/../observation/logon-environment.ps1"|Export-Csv -NoTypeInformation -Append "$root/inputs.csv"
- $entries=Read-TestLogonEnvironment $environmentExe "$root/environment-process.json"
+ Get-FileHash $environmentExe,"$PSScriptRoot/../observation/logon-environment.mjs"|Export-Csv -NoTypeInformation -Append "$root/inputs.csv"
+ $entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" $environmentExe "$root/environment-process.json" | ConvertFrom-Json)
+ if($LASTEXITCODE){throw 'Current-token environment query failed'}
  $info=[Diagnostics.ProcessStartInfo]::new((Resolve-Path $Observer).Path);$info.UseShellExecute=$false;$info.CreateNoWindow=$true
  $info.EnvironmentVariables.Clear()
  foreach($entry in $entries){$at=$entry.IndexOf('=',1);$info.EnvironmentVariables[$entry.Substring(0,$at)]=$entry.Substring($at+1)}

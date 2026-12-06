@@ -4,12 +4,12 @@ param(
  [Parameter(Mandatory)][string]$PackageRoot
 )
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath("$PSScriptRoot/../..")
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned evidence required'}
 $null=New-Item -ItemType Directory $root
 . "$repo/test/observation/isolated_package_cleanup.ps1"
-. "$repo/test/integration/Invoke-Win31ProbeBuild.ps1"
 $enc=[Text.Encoding]::GetEncoding(28591)
 $dest='O:\tmp\e31'
 $copy=$null
@@ -43,7 +43,8 @@ try {
  if($LASTEXITCODE -or (Get-FileHash "$PackageRoot/system32/MEM.EXE").Hash -ne (Get-FileHash $rootWitness).Hash -or
     (Test-Path "$dest/PATCH/STAGED.COM")){throw 'Root staging destination or file bytes changed'}
  $matrix="$root/matrix";$null=New-Item -ItemType Directory $matrix
- Invoke-Win31ProbeBuild -OutputRoot $matrix
+ & $runtimeNode "$repo/test/integration/prepare-guest-probes.mjs" win31 --output-root $matrix
+ if($LASTEXITCODE){throw 'Guest probe preparation failed'}
  $before=@{}
  foreach($file in 'WIN.INI','PATCH/CONFIG.NT','PATCH/AUTOEXEC.NT'){$before[$file]=(Get-FileHash "$dest/$file").Hash}
  & "$repo/tools/test/prepare-win31-matrix.cmd" prepare $dest $matrix 0 0 *> "$root/matrix.log"

@@ -1,5 +1,6 @@
 param([Parameter(Mandatory)][string]$PackageRoot,[Parameter(Mandatory)][string]$Observer,[Parameter(Mandatory)][string]$BuildRoot)
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'));$root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $root)){throw 'Require a fresh build-owned evidence root'}
 $null=New-Item -ItemType Directory -Path $root
@@ -8,8 +9,8 @@ $runtime=$null;$scope=$null;$process=$null;$saved=@{}
 foreach($name in @('TEMP','TMP','PATH','MVDM_OBSERVER_PRIVATE_DESKTOP')){$saved[$name]=[Environment]::GetEnvironmentVariable($name)}
 try{
  $source=Join-Path $PSScriptRoot '../observation/win16_printdlg_default_probe.asm'
- . "$PSScriptRoot/Invoke-Win16ProbeBuild.ps1"
- Invoke-Win16ProbeBuild -OutputRoot $root -Name PDGPROBE
+ & $runtimeNode "$PSScriptRoot/prepare-guest-probes.mjs" win16 --output-root $root --name PDGPROBE
+ if($LASTEXITCODE){throw 'Guest probe preparation failed'}
  $runtime=New-PhysicalRuntimeStage (Resolve-Path -LiteralPath $PackageRoot).Path;$scope=New-IsolatedPackageScope $runtime;$binary=Get-PackageBinaryRoot $runtime;$tests=Join-Path $runtime 'tests'
  $null=New-Item -ItemType Directory -Path $tests -Force
  Copy-Item "$root/PDGPROBE.EXE" "$tests/PDGPROBE.EXE"

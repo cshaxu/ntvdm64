@@ -302,7 +302,7 @@ try {
                 & "$repo/build/.ninja/fixtures-$arch/rtl-counted-oem.exe"
                 if($LASTEXITCODE){throw "Counted OEM contract failed: $arch"}
             }
-            & "$repo/test/integration/verify-guest-lfn.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/guest-lfn"
+            & "$repo/test/integration/verify-guest-lfn.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/guest-lfn" -Node $Node
         }
         Invoke-Gate 'guest-audio' {
             & "$repo/tools/build-fixtures.cmd" x86 sound-midi
@@ -310,9 +310,9 @@ try {
             & "$repo/build/.ninja/msvc-x86-release/worker/sound-midi.exe"
             if($LASTEXITCODE){throw 'MIDI assembler completion contract failed'}
             foreach($kind in 'media','dosaudio') {
-                & "$repo/test/integration/verify-win16-shell-hook-probe.ps1" -Case $kind -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/audio-$kind"
+                & "$repo/test/integration/verify-win16-shell-hook-probe.ps1" -Case $kind -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/audio-$kind" -Node $Node
             }
-            & "$repo/test/integration/verify-win16-multimedia-timer-probe.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/audio-timer"
+            & "$repo/test/integration/verify-win16-multimedia-timer-probe.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/audio-timer" -Node $Node
         }
         $windowsAudioFailures=@()
         foreach($version in '31','95'){foreach($kind in 'wav','midi'){
@@ -328,10 +328,10 @@ try {
         }}
         if($windowsAudioFailures.Count){throw ($windowsAudioFailures -join [Environment]::NewLine)}
         Invoke-Gate 'wow-native-launch' {
-            & "$repo/test/integration/verify-win16-native-launch.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/wow-native-launch"
+            & "$repo/test/integration/verify-win16-native-launch.ps1" -PackageRoot $sourceRuntime -Observer $observerPath -BuildRoot "$log/wow-native-launch" -Node $Node
         }
         Invoke-Gate 'wow-sol-options' {
-            & "$repo/test/integration/verify-wow-sol-options.ps1" -PackageRoot $sourceRuntime -BuildRoot "$log/sol-options" -NoTrace
+            & "$repo/test/integration/verify-wow-sol-options.ps1" -PackageRoot $sourceRuntime -BuildRoot "$log/sol-options" -NoTrace -Node $Node
         }
     }
     Invoke-Gate 'startup-presentation' {
@@ -490,7 +490,7 @@ try {
                     }
                 }
             }else{throw 'Control gate requires the retained Terminal observer'}
-            Invoke-Gate 'modern-edit-return' {& "$repo/test/integration/verify-command-native-edit-return.ps1" -Observer $observerPath -PackageRoot $sourceRuntime -ReportPath "$log/modern-edit.txt" -LogonEnvironment}
+            Invoke-Gate 'modern-edit-return' {& "$repo/test/integration/verify-command-native-edit-return.ps1" -Observer $observerPath -PackageRoot $sourceRuntime -ReportPath "$log/modern-edit.txt" -LogonEnvironment -Node $Node}
             Invoke-Gate 'cooked-return' {& "$repo/test/integration/verify-frontend-relaunch.ps1" -Observer $observerPath -PackageRoot $runtime -ReportPath "$log/cooked-return.txt"}
             Invoke-Gate 'rapid-relaunch' {& "$repo/test/integration/verify-frontend-rapid-relaunch.ps1" -Observer $observerPath -PackageRoot $runtime -ReportPath "$log/rapid.txt"}
             Invoke-Gate 'interactive-relaunch' {& "$repo/test/integration/verify-frontend-rapid-interactive.ps1" -Observer $observerPath -PackageRoot $runtime -ReportPath "$log/interactive.txt"}

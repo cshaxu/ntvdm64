@@ -9,6 +9,7 @@ param(
 # Actual immutable-guest ToolHelp exercise. Invoke only from an owned hidden
 # background supervisor; the stage and copied DLL are test inputs, not media.
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $root)){
@@ -19,8 +20,8 @@ $null=New-Item -ItemType Directory -Path $root
 $runtime=$null;$scope=$null;$process=$null
 try {
  $probe="$PSScriptRoot/../observation/win16_toolhelp_probe.asm"
- . "$PSScriptRoot/Invoke-Win16ProbeBuild.ps1"
- Invoke-Win16ProbeBuild -OutputRoot $root -Name THPROBE -Listing toolhelp-probe.lst
+ & $runtimeNode "$PSScriptRoot/prepare-guest-probes.mjs" win16 --output-root $root --name THPROBE --listing toolhelp-probe.lst
+ if($LASTEXITCODE){throw 'Guest probe preparation failed'}
  if(!$ToolHelpImage){$ToolHelpImage=Join-Path (Get-PackageBinaryRoot (Resolve-Path -LiteralPath $PackageRoot).Path) 'TOOLHELP.DLL'}
  $toolhelp=(Resolve-Path -LiteralPath $ToolHelpImage).Path
  $runtime=New-PhysicalRuntimeStage (Resolve-Path -LiteralPath $PackageRoot).Path
@@ -35,8 +36,8 @@ try {
   $start=[Diagnostics.ProcessStartInfo]::new((Resolve-Path -LiteralPath $Observer).Path)
   & "$repo/tools/build-fixtures.cmd" x64 logon-environment
   if($LASTEXITCODE){throw 'Environment reader build failed'}
-  . "$PSScriptRoot/../observation/logon-environment.ps1"
-  $entries=Read-TestLogonEnvironment "$repo/build/.ninja/fixtures-x64/logon-environment.exe" "$root/environment-process.json"
+  $entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" "$repo/build/.ninja/fixtures-x64/logon-environment.exe" "$root/environment-process.json" | ConvertFrom-Json)
+  if($LASTEXITCODE){throw 'Current-token environment query failed'}
   $start.UseShellExecute=$false;$start.CreateNoWindow=$true
   $start.EnvironmentVariables.Clear()
   foreach($entry in $entries){$at=$entry.IndexOf('=',1);$start.EnvironmentVariables[$entry.Substring(0,$at)]=$entry.Substring($at+1)}

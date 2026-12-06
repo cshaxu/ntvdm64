@@ -3,9 +3,11 @@ param(
     [Parameter(Mandatory)][string]$Observer,
     [Parameter(Mandatory)][string]$PackageRoot,
     [Parameter(Mandatory)][string]$ReportPath,
-    [switch]$LogonEnvironment
+    [switch]$LogonEnvironment,
+    [string]$Node='node'
 )
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command $Node -CommandType Application -ErrorAction Stop).Source
 if($env:MVDM_OBSERVER_WINDOW_INPUT){
     throw 'This Ctrl+Q fixture uses real Console input records, not synthetic Window modifier state'
 }
@@ -41,8 +43,8 @@ try {
         $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
         & "$repo/tools/build-fixtures.cmd" x64 logon-environment *> ($ReportPath+'.environment-build.log')
         if($LASTEXITCODE){throw 'Native environment reader build failed'}
-        . "$PSScriptRoot/../observation/logon-environment.ps1"
-        $entries=Read-TestLogonEnvironment "$repo/build/.ninja/fixtures-x64/logon-environment.exe" ($ReportPath+'.environment-process.json')
+        $entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" "$repo/build/.ninja/fixtures-x64/logon-environment.exe" ($ReportPath+'.environment-process.json') | ConvertFrom-Json)
+        if($LASTEXITCODE){throw 'Current-token environment query failed'}
         $start.EnvironmentVariables.Clear()
         foreach($entry in $entries){
             $at=$entry.IndexOf('=',1)

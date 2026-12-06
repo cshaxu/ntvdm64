@@ -1,0 +1,43 @@
+{
+  "removed": [
+    "test/observation/logon-environment.ps1",
+    "test/integration/Invoke-Win16ProbeBuild.ps1",
+    "test/integration/Invoke-Win31ProbeBuild.ps1",
+    "test/integration/Invoke-WowAppProbeBuild.ps1"
+  ],
+  "remaining": 379,
+  "probes": [
+    [
+      "win16",
+      "THPROBE.EXE",
+      "toolhelp-probe.lst"
+    ],
+    [
+      "discovery",
+      "DISCOVER.EXE",
+      "probe.lst",
+      "peer.exe"
+    ],
+    [
+      "win31",
+      "W31CHECK.EXE",
+      "W31DOS.COM"
+    ],
+    [
+      "wow-app",
+      "probe.exe"
+    ]
+  ],
+  "environment": {
+    "entryCount": 45,
+    "actualCurrentToken": true,
+    "invalidBlockRejected": true,
+    "sanitizedPath": true,
+    "receiptFields": [
+      "pid",
+      "started",
+      "image"
+    ]
+  },
+  "scope": "Native environment probe and cached fixture preparation. Caller paths updated; no Full run."
+}

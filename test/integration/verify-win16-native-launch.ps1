@@ -3,11 +3,13 @@ param(
  [Parameter(Mandatory)][string]$PackageRoot,
  [Parameter(Mandatory)][string]$Observer,
  [Parameter(Mandatory)][string]$BuildRoot,
- [string]$OriginalModule=''
+ [string]$OriginalModule='',
+    [string]$Node='node'
 )
 # Actual Win16 -> native process -> original WINOLDAP retirement.
 # OriginalModule is an explicit admission experiment; defaults never patch a package.
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command $Node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path -LiteralPath $root)){
@@ -22,8 +24,8 @@ try {
  if(!$OriginalModule){$OriginalModule=Join-Path (Get-PackageBinaryRoot $package) 'WINOLDAP.MOD'}
  $original=(Resolve-Path -LiteralPath $OriginalModule).Path
  if((Get-FileHash $original).Hash -ne '506718E946B08B485E637DCCD62BD786B242618045DFD2F51E8FD6DE830A29DD'){throw 'Original XP WINOLDAP identity mismatch'}
- . "$PSScriptRoot/Invoke-Win16ProbeBuild.ps1"
- Invoke-Win16ProbeBuild -OutputRoot $root -Name WOACALL
+ & $runtimeNode "$PSScriptRoot/prepare-guest-probes.mjs" win16 --output-root $root --name WOACALL
+ if($LASTEXITCODE){throw 'Guest probe preparation failed'}
  $probe="$root/WOACALL.EXE"
  $runtime=New-PhysicalRuntimeStage (Resolve-Path -LiteralPath $PackageRoot).Path
  $scope=New-IsolatedPackageScope $runtime
@@ -37,8 +39,8 @@ try {
   $binary=Get-PackageBinaryRoot $runtime
   $env:TEMP=$runtime;$env:TMP=$runtime;$env:PATH="$binary;"+$env:SystemRoot+'\System32';$env:MVDM_OBSERVER_PRIVATE_DESKTOP='1'
   $start=[Diagnostics.ProcessStartInfo]::new((Resolve-Path -LiteralPath $Observer).Path)
-  . "$repo/test/observation/logon-environment.ps1"
-  $entries=Read-TestLogonEnvironment "$repo/build/.ninja/fixtures-x64/logon-environment.exe" "$root/environment-process.json"
+  $entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" "$repo/build/.ninja/fixtures-x64/logon-environment.exe" "$root/environment-process.json" | ConvertFrom-Json)
+  if($LASTEXITCODE){throw 'Current-token environment query failed'}
   $start.UseShellExecute=$false;$start.CreateNoWindow=$true
   $start.EnvironmentVariables.Clear()
   foreach($entry in $entries){$at=$entry.IndexOf('=',1);$start.EnvironmentVariables[$entry.Substring(0,$at)]=$entry.Substring($at+1)}

@@ -7,6 +7,7 @@ param([Parameter(Mandatory)][string]$PackageRoot,
 # Use the complete supported Userenv logon block, not an environment allowlist.
 # This is not a read of another user's existing shell or a product env change.
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){throw 'Fresh build-owned evidence required'}
@@ -29,8 +30,8 @@ try{
  if($PrerequisiteRoot -and (Get-Content "$PrerequisiteRoot/exit.txt" -Raw).Trim() -ne '0'){throw 'Prerequisite failed'}
  & "$repo/tools/build-fixtures.cmd" x64 logon-environment *> "$root/environment-build.log"
  if($LASTEXITCODE){throw 'Native environment reader build failed'}
- . "$PSScriptRoot/../observation/logon-environment.ps1"
- $entries=Read-TestLogonEnvironment "$repo/build/.ninja/fixtures-x64/logon-environment.exe" "$root/environment-process.json"
+ $entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" "$repo/build/.ninja/fixtures-x64/logon-environment.exe" "$root/environment-process.json" | ConvertFrom-Json)
+ if($LASTEXITCODE){throw 'Current-token environment query failed'}
  $shape=@($entries|ForEach-Object{$split=$_.IndexOf('=',1);[pscustomobject]@{name=$_.Substring(0,$split);characters=$_.Length+1}})
  $shape|Export-Csv -NoTypeInformation "$root/environment-shape.csv"
  @{source='CreateEnvironmentBlock current token inherit=false';entries=$shape.Count;characters=1+($shape|Measure-Object characters -Sum).Sum;filtering=$false;limit='Logon block, not a snapshot of an already-running shell'}|ConvertTo-Json|Set-Content "$root/environment-contract.json"

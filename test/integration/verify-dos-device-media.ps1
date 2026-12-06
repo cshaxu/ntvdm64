@@ -8,10 +8,10 @@ param(
     [string]$DefaultsProbe
 )
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
 $guestNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $guestArchive="$PSScriptRoot/../observation/guest-archive.mjs"
-. "$PSScriptRoot/../observation/logon-environment.ps1"
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 $logs=[IO.Path]::GetFullPath($LogRoot)
 if(!$logs.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or
@@ -19,7 +19,8 @@ if(!$logs.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or
 $null=New-Item -ItemType Directory -Path $logs
 $observerPath=(Resolve-Path $Observer).Path
 Assert-TestEnvironment $observerPath @('private-desktop') "$logs/environment.txt"
-$entries=Read-TestLogonEnvironment (Resolve-Path $EnvironmentProbe).Path "$logs/environment-process.json"
+$entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" (Resolve-Path $EnvironmentProbe).Path "$logs/environment-process.json" | ConvertFrom-Json)
+if($LASTEXITCODE){throw 'Current-token environment query failed'}
 if($Cases -contains 'defaults'){
     if(!$DefaultsProbe){$DefaultsProbe="$repo/build/.ninja/fixtures-x86/guest-probes/api/DEFAULTS.COM"}
     $DefaultsProbe=(Resolve-Path -LiteralPath $DefaultsProbe).Path

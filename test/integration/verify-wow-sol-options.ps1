@@ -11,10 +11,11 @@ param(
     [ValidateRange(10000,120000)][int]$DialogWaitMs=10000,
     [ValidateRange(0,300)][int]$ExternalWindows=0,
     [ValidateSet('run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','ntvwm.exe')]
-    [string[]]$RuntimeImages=@('run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','ntvwm.exe')
+    [string[]]$RuntimeImages=@('run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','ntvwm.exe'),
+    [string]$Node='node'
 )
 $ErrorActionPreference='Stop'
-
+$runtimeNode=(Get-Command $Node -CommandType Application -ErrorAction Stop).Source
 if($VisibleDesktop -and !$Observer){throw 'Visible desktop requires the console observer'}
 if(!$VisibleDesktop -and $Rounds -ne 1){throw 'Repeated Options requires a PID-bound visible-desktop probe'}
 $observationMs=[Math]::Max(60000+($Rounds-1)*15000, ($Rounds*2+1)*$DialogWaitMs)
@@ -29,8 +30,8 @@ $null=New-Item -ItemType Directory $root
 $process=$null;$runtime=$null;$scope=$null
 $saved=@{};foreach($name in @('TEMP','TMP','PATH','MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_SOL_OPTIONS_PROBE','MVDM_WOW_SOL_OPTIONS_NO_DEBUG','MVDM_WOW_SOL_DIALOG_WAIT_MS','MVDM_SOL_EXTERNAL_WINDOWS','MVDM_WOW_WINDOW_TRACE_PATH','MVDM_WOW_DIALOG_PROCEDURE_TRACE_PATH','MVDM_WOW_DIALOG_CREATE_TRACE_PATH','MVDM_WOW_CALLPROC_TRACE_PATH')){$saved[$name]=[Environment]::GetEnvironmentVariable($name)}
 try {
-    . "$PSScriptRoot/Invoke-WowAppProbeBuild.ps1"
-    Invoke-WowAppProbeBuild -OutputRoot $root -Name sol-options
+    & $runtimeNode "$PSScriptRoot/prepare-guest-probes.mjs" wow-app --output-root $root --name sol-options
+    if($LASTEXITCODE){throw 'Guest probe preparation failed'}
     $runtime=New-PhysicalRuntimeStage $PackageRoot -RuntimeImages $RuntimeImages
     Save-IsolatedPackageManifest $runtime "$root\manifest.json"
     $scope=New-IsolatedPackageScope $runtime

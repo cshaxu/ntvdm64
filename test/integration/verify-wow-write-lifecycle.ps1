@@ -7,6 +7,7 @@ param(
     [string[]]$RuntimeImages=@('run16.exe','ntsrv.exe','ntcon.exe','ntvdm.exe','ntvwm.exe')
 )
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or (Test-Path $root)){
@@ -23,8 +24,8 @@ foreach($name in @('TEMP','TMP','PATH',
     $saved[$name]=[Environment]::GetEnvironmentVariable($name)
 }
 try {
-    . "$PSScriptRoot/Invoke-WowAppProbeBuild.ps1"
-    Invoke-WowAppProbeBuild -OutputRoot $root -Name write-lifecycle
+    & $runtimeNode "$PSScriptRoot/prepare-guest-probes.mjs" wow-app --output-root $root --name write-lifecycle
+    if($LASTEXITCODE){throw 'Guest probe preparation failed'}
     $runtime=New-PhysicalRuntimeStage $PackageRoot -RuntimeImages $RuntimeImages
     $scope=New-IsolatedPackageScope $runtime
     $env:TEMP=$runtime;$env:TMP=$runtime;$env:PATH="$runtime\system32;"+$env:SystemRoot+'\System32'

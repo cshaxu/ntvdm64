@@ -8,6 +8,7 @@ param(
 # Disposable independently authored NE; original guest files stay unchanged.
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $root=[IO.Path]::GetFullPath($BuildRoot)
 if(!$root.StartsWith($repo+'\build\',[StringComparison]::OrdinalIgnoreCase) -or
@@ -21,8 +22,8 @@ try {
     $package=(Resolve-Path -LiteralPath $PackageRoot).Path
     $observer=(Resolve-Path -LiteralPath $Observer).Path
     $source=Join-Path $PSScriptRoot '../observation/win16_dc_probe.asm'
-    . "$PSScriptRoot/Invoke-Win16ProbeBuild.ps1"
-    Invoke-Win16ProbeBuild -OutputRoot $root -Name DCPROBE
+    & $runtimeNode "$PSScriptRoot/prepare-guest-probes.mjs" win16 --output-root $root --name DCPROBE
+    if($LASTEXITCODE){throw 'Guest probe preparation failed'}
     Get-FileHash $source,"$root\DCPROBE.EXE",$observer,"$package\system32\WOW32.DLL" |
         Export-Csv -NoTypeInformation "$root\inputs.csv"
     $runtime=New-PhysicalRuntimeStage $package

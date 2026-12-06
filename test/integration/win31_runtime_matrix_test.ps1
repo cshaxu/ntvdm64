@@ -28,6 +28,7 @@ param(
     [switch]$AllowUserInstallation
 )
 $ErrorActionPreference = 'Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 if($Win95ExitBoundary -and !$Windows95){throw 'Exit-code boundary applies only to Win95'}
 if($Win95ExitBoundary -and $env:MVDM_OBSERVER_OWN_JOB){throw 'Natural retirement requires an observer without forced job cleanup'}
 if([bool]$RegistrySnapshotMonitor -ne [bool]$RegistrySnapshotMarker){throw 'Registry snapshot requires both monitor and marker'}
@@ -85,8 +86,10 @@ New-Item -ItemType Directory -Path $output | Out-Null
 # missing serial-port dialogs. Other errors remain visible to the observer.
 . "$repo/test/observation/inspect-session-windows.ps1" -ProcessIds @(0) -BuildRoot $output
 # An extended witness must retain the boot/ready record contract below.
-. "$PSScriptRoot/Invoke-Win31ProbeBuild.ps1"
-Invoke-Win31ProbeBuild -OutputRoot $output -WindowsProbeImage $WindowsProbeImage
+$probeArgs=@()
+if($WindowsProbeImage){$probeArgs+=@('--windows-probe-image',$WindowsProbeImage)}
+& $runtimeNode "$PSScriptRoot/prepare-guest-probes.mjs" win31 --output-root $output @probeArgs
+if($LASTEXITCODE){throw 'Guest probe preparation failed'}
 . "$repo/test/observation/isolated_package_cleanup.ps1"
 $winBytes = [IO.File]::ReadAllBytes($winIni)
 $configBytes = [IO.File]::ReadAllBytes($config)

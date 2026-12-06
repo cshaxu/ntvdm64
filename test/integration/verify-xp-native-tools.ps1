@@ -6,10 +6,10 @@ param(
  [Parameter(Mandatory)][string]$LogRoot
 )
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
 $guestNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $guestArchive="$PSScriptRoot/../observation/guest-archive.mjs"
-. "$PSScriptRoot/../observation/logon-environment.ps1"
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 if(Test-Path $LogRoot){throw 'Use fresh evidence'}
 New-Item -ItemType Directory $LogRoot|Out-Null
@@ -25,7 +25,8 @@ try {
  & $guestNode $guestArchive copy $stage 'WINNT/SYSTEM32/FORCEDOS.EXE' 'system32/FORCEDOS.EXE' 'WINNT/SYSTEM32/GRAFTABL.COM' 'system32/GRAFTABL.COM' 'WINNT/SYSTEM32/WIN.COM' 'system32/WIN.COM' | Set-Content "$logs/guest-media.json"
  if($LASTEXITCODE){throw 'Guest archive preparation failed'}
  Copy-Item "$repo/build/.ninja/fixtures-x86/guest-probes/forcedos/DUAL.EXE" "$stage/DUAL.EXE"
- $entries=Read-TestLogonEnvironment $probePath "$logs/environment-process.json"
+ $entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" $probePath "$logs/environment-process.json" | ConvertFrom-Json)
+ if($LASTEXITCODE){throw 'Current-token environment query failed'}
  $cases=@(
   @{Name='forcedos';Args=@("$stage\system32\FORCEDOS.EXE","$stage\DUAL.EXE");Exit='00000035';Text='FORCEDOS_STUB_MARKER'},
   @{Name='win-forward';Args=@("$stage\system32\WIN.COM",'/r',"$env:SystemRoot\System32\cmd.exe",'/d','/c','exit','37');Exit='00000025';Text=$null},

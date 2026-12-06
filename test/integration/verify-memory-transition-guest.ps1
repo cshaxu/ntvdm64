@@ -8,6 +8,7 @@ param(
     [ValidateSet(0,1)][int]$DosOnly=0
 )
 $ErrorActionPreference='Stop'
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
 $repo=(Resolve-Path "$PSScriptRoot/../..").Path
 . "$PSScriptRoot/../observation/isolated_package_cleanup.ps1"
 $baseline=(Resolve-Path $RuntimeRoot).Path
@@ -137,8 +138,8 @@ Get-FileHash (Join-Path $binary 'DOSX.EXE'),(Join-Path $binary 'HIMEM.SYS') |
     $report=Join-Path $out 'guest.txt'
     $start=[Diagnostics.ProcessStartInfo]::new()
     $start.FileName=$observerPath; $start.UseShellExecute=$false; $start.CreateNoWindow=$true
-    . "$PSScriptRoot/../observation/logon-environment.ps1"
-    $entries=Read-TestLogonEnvironment "$cache/logon-environment.exe" "$out/environment-process.json"
+    $entries=@(& $runtimeNode "$PSScriptRoot/../observation/logon-environment.mjs" "$cache/logon-environment.exe" "$out/environment-process.json" | ConvertFrom-Json)
+    if($LASTEXITCODE){throw 'Current-token environment query failed'}
     $start.EnvironmentVariables.Clear()
     foreach($entry in $entries){$at=$entry.IndexOf('=',1);$start.EnvironmentVariables[$entry.Substring(0,$at)]=$entry.Substring($at+1)}
     $start.EnvironmentVariables['PATH']=$binary+';'+$start.EnvironmentVariables['PATH']
