@@ -9,7 +9,9 @@ const source = fs.realpathSync(Win95Source);
 const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const release = path.join(repo, 'assets/release');
 const setup = path.join(repo, 'tools/win95-setup/SETUP.CMD');
-const immutable = ['WIN.COM', 'SYSTEM/VMM32.VXD', 'SYSTEM/KRNL386.EXE', 'SYSTEM/IOSUBSYS/RMM.PDR'];
+const mouse = 'SYSTEM/MOUSE.DRV';
+const immutable = ['WIN.COM', 'SYSTEM/VMM32.VXD', 'SYSTEM/KRNL386.EXE', 'SYSTEM/IOSUBSYS/RMM.PDR', mouse];
+const backups = ['SYSTEM/VMM32.VXD.BAK', 'SYSTEM/MOUSE.DRV.BAK'];
 const sourceHashes = Object.fromEntries(immutable.map(name => [name, hashFile(path.join(source, name))]));
 const labels = ['commented-only', 'multiple-active', 'dos0-driver0', 'dos0-driver1', 'dos1-driver0', 'dos1-driver1',
     'existing-preparation', 'missing-win'];
@@ -29,13 +31,21 @@ await withShortSetupStage(async stage => {
         const target = path.join(stage, 'W95P' + index);
         const config = path.join(target, 'SYSTEM.INI');
         const patch = path.join(target, 'PATCH');
-        const rmm = path.join(target, immutable.at(-1));
+        const rmm = path.join(target, 'SYSTEM/IOSUBSYS/RMM.PDR');
         const system = () => fs.readFileSync(config, 'utf8');
         fs.mkdirSync(path.dirname(rmm), { recursive: true });
         for (const relative of immutable) {
             if (relative !== 'WIN.COM' || name !== 'missing-win') fs.copyFileSync(path.join(source, relative), path.join(target, relative));
         }
-        fs.copyFileSync(path.join(release, 'MOUSE.DRV'), path.join(target, 'SYSTEM/MOUSE.DRV'));
+        const repeated = name === 'dos0-driver0';
+        const existingBackups = new Map();
+        if (repeated) {
+            for (const relative of backups) {
+                const file = path.join(target, relative);
+                fs.writeFileSync(file, 'existing backup: ' + relative);
+                existingBackups.set(relative, hashFile(file));
+            }
+        }
         const ignoredMouseLines = [';mouse.drv=backup.drv', '#mouse.drv=another.drv'];
         const invalid = index < 2;
         const existing = name === 'existing-preparation';
@@ -75,7 +85,15 @@ await withShortSetupStage(async stage => {
         assert(!fs.existsSync(privateSetver), 'Obsolete private SETVER retained');
         assert(line(system(), 'mouse.drv=' + path.join(patch, 'MOUSE.DRV')), 'Wrong active mouse selection');
         for (const comment of ignoredMouseLines) assert(line(system(), comment), 'Mouse comment changed');
-        assert.equal(hashFile(rmm), sourceHashes[immutable.at(-1)], 'Original RMM modified');
+        if (repeated) await invoke(setup, ['--install'], 'reapply', target + '\r\n', 0);
+        for (const [relative, digest] of Object.entries(sourceHashes)) {
+            assert.equal(hashFile(path.join(target, relative)), digest, 'Original input changed by apply or reapply: ' + relative);
+        }
+        const actualBackups = fs.readdirSync(target, { recursive: true, withFileTypes: true })
+            .filter(entry => entry.isFile() && /\.bak$/i.test(entry.name))
+            .map(entry => path.relative(target, path.join(entry.parentPath, entry.name)).replaceAll('\\', '/')).sort();
+        assert.deepEqual(actualBackups, [...existingBackups.keys()].sort(), 'Installed backup inventory changed');
+        for (const [relative, digest] of existingBackups) assert.equal(hashFile(path.join(target, relative)), digest, 'Existing backup changed');
         assert(!fs.existsSync(rmm + '.BAK'), 'Unexpected RMM backup');
         const dosOnly = Number(name[3]);
         const multitask = Number(name.at(-1));
@@ -83,6 +101,9 @@ await withShortSetupStage(async stage => {
         const nt = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
         assert(!/SETVER\.EXE/i.test(nt), 'Obsolete SETVER configuration');
         assert.equal(/^dosonly\s*$/im.test(nt), dosOnly === 1, 'Wrong DOSONLY value');
+        for (const name of ['PDBCMP95.386', 'KRNLEXEC.SYS', 'ioscmp95.386', 'MOUSE.DRV']) {
+            assert.equal(hashFile(path.join(patch, name)), hashFile(path.join(release, name)), 'Released payload differs: ' + name);
+        }
         for (const driver of ['INSIGNIA.386', 'NTVDM64.386', 'rmmcmp95.386']) {
             const installed = path.join(patch, driver);
             assert.equal(hashFile(installed), hashFile(path.join(release, driver)), 'Released driver differs: ' + driver);
@@ -90,10 +111,11 @@ await withShortSetupStage(async stage => {
             assert(line(system(), prefix + 'device=' + installed), 'Wrong selected driver state: ' + driver);
         }
         assert.equal(fs.readFileSync(path.join(patch, 'MOUSE.REF'), 'utf8').trim().toUpperCase(), 'MOUSE.DRV', 'Original mouse reference lost');
-        assert.equal(hashFile(path.join(target, 'SYSTEM/MOUSE.DRV')), hashFile(path.join(release, 'MOUSE.DRV')), 'Original mouse file changed');
-        assert.equal(hashFile(rmm), sourceHashes[immutable.at(-1)], 'RMM changed by launch selection');
+        for (const [relative, digest] of Object.entries(sourceHashes)) {
+            assert.equal(hashFile(path.join(target, relative)), digest, 'Original input changed by launch selection: ' + relative);
+        }
         assert(!fs.existsSync(config + '.BAK') && !fs.existsSync(rmm + '.BAK'), 'Unexpected installed-system backup');
-        results.push({ name, exit: 0, dosOnly, multitask, originalInputsPreserved: true });
+        results.push({ name, exit: 0, dosOnly, multitask, originalInputsPreserved: true, reapplied: repeated, backups: existingBackups.size });
     }
 });
 for (const [name, digest] of Object.entries(sourceHashes)) assert.equal(hashFile(path.join(source, name)), digest, 'Original input changed');

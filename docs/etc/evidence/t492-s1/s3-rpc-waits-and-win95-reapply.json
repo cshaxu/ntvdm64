@@ -1,0 +1,99 @@
+{
+  "rpc": [
+    {
+      "name": "rpc-wait-reply",
+      "exit": 0,
+      "imageSha256": "F83AB7884191A82205484EFD9D48804971E174D0C2F85C336EE5D841A866CE6E"
+    },
+    {
+      "name": "rpc-wait-connect",
+      "exit": 0,
+      "imageSha256": "F50D08541E2E703990DC920C53D5B874D81932CBEE9971592861FC8643C22489"
+    },
+    {
+      "name": "rpc-wait-disconnect",
+      "exit": 0,
+      "imageSha256": "D9293700FC2551969227D105E069C6E97ADA8320323265AF5690CD7041DEDD31"
+    },
+    {
+      "name": "rpc-wait-loss",
+      "exit": 0,
+      "imageSha256": "32FAB31F7ED701C50BDA11ACB5BBA3B27029FAFE1D477E5E3929010CD8A0D83D"
+    },
+    {
+      "name": "rpc-wait-bootstrap",
+      "exit": 0,
+      "imageSha256": "48C2CCFA6BF20A00A112D31B6351C06B0EF1E425979522383A43BD119489C34F"
+    }
+  ],
+  "win95": {
+    "passed": true,
+    "cases": [
+      {
+        "name": "commented-only",
+        "exit": 5,
+        "configurationUnchanged": true
+      },
+      {
+        "name": "multiple-active",
+        "exit": 5,
+        "configurationUnchanged": true
+      },
+      {
+        "name": "dos0-driver0",
+        "exit": 0,
+        "dosOnly": 0,
+        "multitask": 0,
+        "originalInputsPreserved": true,
+        "reapplied": true,
+        "backups": 2
+      },
+      {
+        "name": "dos0-driver1",
+        "exit": 0,
+        "dosOnly": 0,
+        "multitask": 1,
+        "originalInputsPreserved": true,
+        "reapplied": false,
+        "backups": 0
+      },
+      {
+        "name": "dos1-driver0",
+        "exit": 0,
+        "dosOnly": 1,
+        "multitask": 0,
+        "originalInputsPreserved": true,
+        "reapplied": false,
+        "backups": 0
+      },
+      {
+        "name": "dos1-driver1",
+        "exit": 0,
+        "dosOnly": 1,
+        "multitask": 1,
+        "originalInputsPreserved": true,
+        "reapplied": false,
+        "backups": 0
+      },
+      {
+        "name": "existing-preparation",
+        "exit": 5,
+        "configurationUnchanged": true
+      },
+      {
+        "name": "missing-win",
+        "exit": 2,
+        "configurationUnchanged": true
+      }
+    ],
+    "sourceHashes": {
+      "WIN.COM": "56423F6C7328B3B587E400C4AB57E8FAC1C6A943563D96E04F9886A9D6D0CFCD",
+      "SYSTEM/VMM32.VXD": "2E88D5D2FA6A8E5C61F0371A70065918C662FD0559DC813C530C9E9E72909C88",
+      "SYSTEM/KRNL386.EXE": "8DC06DD276B72A5C69558C649CFEB342398A4B05966D45BBB5CA33D1B8BE8A73",
+      "SYSTEM/IOSUBSYS/RMM.PDR": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "SYSTEM/MOUSE.DRV": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0"
+    },
+    "guestExecution": false
+  },
+  "scope": "RPC completion and transport lifecycle witnesses. Win95 profile generation and installed reapply with preserved original inputs and backups. Media rollback is covered separately."
+}

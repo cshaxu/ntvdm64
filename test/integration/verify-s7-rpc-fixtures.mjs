@@ -10,6 +10,7 @@ import { assertNoConflictingPackageBroker, readPackageIdentity, requirePrivateDe
 
 const workerCases = ['ntvwm-execution', 'ntvwm-public-startup', 'frontend-root-parent', 'admitted-vdm',
     'frontend-io-fault', 'worker-console-exit'];
+const waits = new Set(['reply', 'connect', 'disconnect', 'loss', 'bootstrap'].map(name => 'rpc-wait-' + name));
 const workerOverrides = new Set(['admitted-vdm', 'frontend-io-fault', 'worker-console-exit']);
 const frontendFixtures = new Set(['startup-rejections', 'native-io-error', 'frontend-instances']);
 const brokerCases = ['bootstrap', ...frontendFixtures, 'native-worker-failure', 'native-completed-worker-loss',
@@ -19,15 +20,17 @@ const cases = {
     'monitor-rpc': 'monitor-rpc-test.exe',
     'native-command': 'basesrv-service-reservation-test.exe',
     'native-registry': 'basesrv-service-reservation-test.exe',
-    ...Object.fromEntries(workerCases.map(name => [name, 'base-client-rpc-first-test.exe'])),
+    ...Object.fromEntries([...workerCases, ...waits].map(name => [name, 'base-client-rpc-first-test.exe'])),
     ...Object.fromEntries(brokerCases.map(name => [name, 'broker-frontend-bootstrap-test.exe']))
 };
 const siblings = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe', 'WOW32.DLL',
     'VDMREDIR.DLL', 'NTVDMD.DLL', 'nthook32.dll', 'nthook64.dll'];
 const args = process.argv.slice(2);
-const { Observer, PackageRoot, ReportPrefix, Cases } = fixtureOptions(['Observer', 'PackageRoot', 'ReportPrefix', 'Cases'], [], args);
+const { Observer, PackageRoot, ReportPrefix, Cases, Fixture } = fixtureOptions(['Observer', 'PackageRoot', 'ReportPrefix', 'Cases'], ['Fixture'], args);
 const selected = Cases.toLowerCase().split(',');
 assert(selected.every(name => Object.hasOwn(cases, name)) && selected.length === new Set(selected).size, 'Invalid RPC cases');
+assert(!Fixture || selected.every(name => waits.has(name)), 'Fixture override is for RPC wait cases only');
+const fixture = Fixture && fs.realpathSync(Fixture);
 const observer = fs.realpathSync(Observer);
 const binary = fs.realpathSync(PackageRoot);
 const root = path.dirname(binary);
@@ -49,14 +52,14 @@ function packageUsers(directory) {
 }
 
 async function casePackage(name, image) {
-    if (!workerOverrides.has(name) && !frontendFixtures.has(name)) return binary;
+    if (!workerOverrides.has(name) && !frontendFixtures.has(name) && !waits.has(name)) return binary;
     const targetRoot = prefix + '-' + name + '-package';
     fs.mkdirSync(targetRoot);
     const target = path.join(targetRoot, 'system32');
     fs.mkdirSync(target);
     const files = [...new Set([image, ...siblings])];
     for (const file of files) {
-        const source = path.join(binary, file);
+        const source = fixture && waits.has(name) && file === image ? fixture : path.join(binary, file);
         const output = path.join(target, file);
         fs.copyFileSync(source, output, fs.constants.COPYFILE_EXCL);
         assert.equal(hashFile(output), hashFile(source), 'Test package copy differs: ' + file);
@@ -87,7 +90,7 @@ for (const name of selected) {
     let serviceExit;
     const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' };
     try {
-        if (workerCases.includes(name)) {
+        if (workerCases.includes(name) || waits.has(name)) {
             service = spawn(broker, [], { windowsHide: true, stdio: 'ignore' });
             serviceExit = once(service, 'exit', { signal: AbortSignal.timeout(65000) });
             serviceExit.catch(() => {});
@@ -95,7 +98,8 @@ for (const name of selected) {
             // Allow service startup. The fixture must independently authenticate Connect.
             await delay(200);
         }
-        const mode = name === 'native-registry' ? ['--native-worker'] :
+        const wait = waits.has(name) ? name.slice('rpc-wait-'.length) : undefined;
+        const mode = wait ? ['--rpc-wait', wait] : name === 'native-registry' ? ['--native-worker'] :
             (['client', 'bootstrap', 'monitor-rpc'].includes(name) ? [] : ['--' + name]);
         const result = await runOwned(observer, [image, directory, report, ...mode, '--observation-timeout-ms', '45000'], {
             timeout: 55000, env, stdout: report + '.observer.txt'
@@ -103,7 +107,9 @@ for (const name of selected) {
         assert.equal(result.exit, 0, 'Observer failed: ' + name);
         const lines = fs.readFileSync(report, 'utf8').split(/\r?\n/);
         assert(lines.includes('result=exited') && lines.includes('exit=0x00000000'), 'Fixture did not exit zero: ' + name);
-        assert.match(fs.readFileSync(report + '.console.txt', 'utf8'), /PASS/i, 'Missing fixture witness: ' + name);
+        const screen = fs.readFileSync(report + '.console.txt', 'utf8');
+        if (wait) assert(screen.includes('PASS RPC wait contract: ' + wait), 'Missing wait witness: ' + wait);
+        else assert.match(screen, /PASS/i, 'Missing fixture witness: ' + name);
         rows.push({ name, exit: result.exit, imageSha256: hashFile(image) });
         console.log('PASS ' + name + ' actual fixture exit zero and assertion output');
     } finally {

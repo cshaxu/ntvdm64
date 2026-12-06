@@ -168,7 +168,7 @@ For Win31 PATINVERT, use `node test/integration/verify-win31-patinvert.mjs --pac
 
 For Win31 empty INI and Program Manager DDE checks, use `node test/integration/multitask/verify-win31-profile-witness.mjs --witness profile --package-root PACKAGE --install-source WINDOWS --observer OBSERVER --output-root build/win31-profile`. Use `--witness dde` for the DDE probe. Optional `--case` selects the DOSONLY and Windows mode.
 
-For installed Win95 launch configuration, run `node test/integration/multitask/verify-win95-launch-profiles.mjs --win95-source WINDOWS --build-root build/win95-launch-profiles`. The runner checks the four profiles and no-write controls without starting the guest.
+For installed Win95 launch configuration, run `node test/integration/multitask/verify-win95-launch-profiles.mjs --win95-source WINDOWS --build-root build/win95-launch-profiles`. The runner checks the four profiles, no-write controls, and repeated install with original backup preservation without starting the guest.
 
 Use `test/observation/verify-wow-task-lifecycle.mjs` with Node and a fresh `--build-root` to run a named native WOW lifecycle case. The `verify-wow-selected-fixtures.mjs` runner selects the Alias, Subclass, Create, Bitmap, Lock, Input, Class and Cleanup groups. These fixtures verify native and CCPU contracts. Real guest acceptance runs through the integration suite.
 
