@@ -331,9 +331,8 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 4,
+        "excerpt": "call \"%~dp0..\\..\\..\\tools\\build-addon.cmd\" fatadd"
       }
     ]
   },
@@ -356,9 +355,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 5,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" krnlexec"
+      },
+      {
+        "line": 8,
+        "excerpt": "copy /b /y \"%NTVDM_ROOT%\\build\\.ninja\\addon\\krnlexec\\KRNLEXEC.SYS\" \"%~f1\" >nul"
       }
     ]
   },
@@ -381,9 +383,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 5,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" sftcon"
+      },
+      {
+        "line": 8,
+        "excerpt": "copy /b /y \"%NTVDM_ROOT%\\build\\.ninja\\addon\\sftcon\\SFTCON.SYS\" \"%~f1\" >nul"
       }
     ]
   },
@@ -406,9 +411,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" grp"
+      },
+      {
+        "line": 9,
+        "excerpt": "copy /b /y \"%NTVDM_ROOT%\\build\\.ninja\\addon\\grp\\grp.exe\" \"%OUTPUT%\" >nul"
       }
     ]
   },
@@ -431,9 +439,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" hash"
+      },
+      {
+        "line": 9,
+        "excerpt": "copy /b /y \"%NTVDM_ROOT%\\build\\.ninja\\addon\\hash\\hash.exe\" \"%OUTPUT%\" >nul"
       }
     ]
   },
@@ -456,9 +467,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" lnk"
+      },
+      {
+        "line": 9,
+        "excerpt": "copy /b /y \"%NTVDM_ROOT%\\build\\.ninja\\addon\\lnk\\lnk.exe\" \"%OUTPUT%\" >nul"
       }
     ]
   },
@@ -481,9 +495,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" pif"
+      },
+      {
+        "line": 9,
+        "excerpt": "copy /b /y \"%NTVDM_ROOT%\\build\\.ninja\\addon\\pif\\pif.exe\" \"%OUTPUT%\" >nul"
       }
     ]
   },
@@ -506,9 +523,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" szdd"
+      },
+      {
+        "line": 9,
+        "excerpt": "copy /b /y \"%NTVDM_ROOT%\\build\\.ninja\\addon\\szdd\\szdd.exe\" \"%OUTPUT%\" >nul"
       }
     ]
   },
@@ -600,9 +620,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" ioscmp95"
+      },
+      {
+        "line": 9,
+        "excerpt": "copy /b /y \"%NTVDM_ROOT%\\build\\.ninja\\addon\\ioscmp95\\ioscmp95.386\" \"%~f1\" >nul"
       }
     ]
   },
@@ -625,9 +648,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" pdbcmp95"
+      },
+      {
+        "line": 9,
+        "excerpt": "copy /b /y \"%NTVDM_ROOT%\\build\\.ninja\\addon\\pdbcmp95\\pdbcmp95.386\" \"%~f1\" >nul"
       }
     ]
   },
@@ -650,9 +676,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" rmmcmp95"
+      },
+      {
+        "line": 9,
+        "excerpt": "copy /b /y \"%NTVDM_ROOT%\\build\\.ninja\\addon\\rmmcmp95\\rmmcmp95.386\" \"%~f1\" >nul"
       }
     ]
   },
@@ -675,9 +704,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 6,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" winpath"
+      },
+      {
+        "line": 8,
+        "excerpt": "copy /b /y \"%NTVDM_ROOT%\\build\\.ninja\\addon\\winpath\\winpath.exe\" \"%~f1\" >nul"
       }
     ]
   },
@@ -2897,9 +2929,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "\"%~1\" --wait \"%~2\" > \"%~3\"",
-        "kind": "source line; purpose requires contextual review"
+        "line": 5,
+        "excerpt": "echo GUI-RETURN-%GUI_RESULT%"
       }
     ]
   },
@@ -2937,9 +2968,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "\"%~1\" \"%~3\" --identity BEFORE",
-        "kind": "source line; purpose requires contextual review"
+        "line": 8,
+        "excerpt": "echo GUI-SEGMENT-RETURN-%GUI_RESULT%"
       }
     ]
   },
@@ -5585,9 +5615,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT /I src test\\integration\\private-drives\\application.c src\\compat\\guest_application.c src\\compat\\guest_drives.c src\\compat\\application_search.c /Fo:build\\p"
       }
     ]
   },
@@ -5625,9 +5658,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT /I src test\\integration\\private-drives\\device-map-query.c src\\compat\\guest_device_map.c src\\compat\\guest_drives.c src\\compat\\guest_files.c src\\compat\\gue"
       }
     ]
   },
@@ -5678,9 +5714,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 5,
+        "excerpt": "call tools\\build-addon.cmd fatadd-tests"
+      },
+      {
+        "line": 7,
+        "excerpt": "nasm -f bin test\\integration\\private-drives\\multivol-dos.asm -o build\\private-drives\\setup-addon\\MULTIDOS.COM"
       }
     ]
   },
@@ -5718,9 +5757,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT /I src test\\integration\\private-drives\\guest-path-concurrency.c src\\compat\\guest_drives.c /Fo:build\\private-drives\\ /Fe:build\\private-drives\\guest-path-c"
       }
     ]
   },
@@ -5758,9 +5800,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT /I src test\\integration\\private-drives\\guest-paths.c src\\compat\\guest_drives.c src\\compat\\guest_files.c src\\compat\\guest_oem.c src\\compat\\guest_fs.c src\\"
       }
     ]
   },
@@ -5838,8 +5883,11 @@
     "sourceEvidence": [
       {
         "line": 2,
-        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x64 -host_arch=x64 >nul",
-        "kind": "source line; purpose requires contextual review"
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x64 -host_arch=x64 >nul"
+      },
+      {
+        "line": 4,
+        "excerpt": "cl /nologo /MT /W4 /WX test\\integration\\private-drives\\worker_exit.c /Fobuild\\private-drives\\worker-exit.obj /Febuild\\private-drives\\worker-exit.exe"
       }
     ]
   },
@@ -5877,9 +5925,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT /I src test\\integration\\private-drives\\launch-directory.c src\\compat\\mvdm_command_launch.c src\\compat\\guest_drives.c src\\compat\\guest_application.c src\\c"
       }
     ]
   },
@@ -5956,9 +6007,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT test\\integration\\private-drives\\native-launch.c /Fobuild\\private-drives\\native-launch.obj /Febuild\\private-drives\\HOST.EXE"
       }
     ]
   },
@@ -5996,9 +6050,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT test\\integration\\private-drives\\native-pair.c /Fobuild\\private-drives\\native-pair.obj /Febuild\\private-drives\\HOSTPAIR.EXE"
       }
     ]
   },
@@ -6037,8 +6094,7 @@
     "sourceEvidence": [
       {
         "line": 2,
-        "excerpt": "nasm -f bin test\\integration\\private-drives\\nested-map.asm -o build\\private-drives\\NESTCHK.COM",
-        "kind": "source line; purpose requires contextual review"
+        "excerpt": "nasm -f bin test\\integration\\private-drives\\nested-map.asm -o build\\private-drives\\NESTCHK.COM"
       }
     ]
   },
@@ -6076,9 +6132,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT /I src test\\integration\\private-drives\\niddb-drive-context.c src\\compat\\guest_drives.c src\\compat\\guest_files.c src\\compat\\guest_fs.c /Fo:build\\private-d"
       }
     ]
   },
@@ -6116,9 +6175,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 6,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT /I src /c /Dcompat_guest_drives_clone_context=fixture_clone /DNIDDB_Allocate_Instance_Data=fixture_register src\\ntvdm-exe\\softpc\\guest_fs_instances.c /Fo"
       }
     ]
   },
@@ -6141,9 +6203,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT test\\integration\\ntvdm64-386\\ordered-command.c /Fobuild\\private-drives\\ordered-command.obj /Febuild\\private-drives\\ORDER.EXE"
       }
     ]
   },
@@ -6181,9 +6246,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /O2 /MT test\\integration\\private-drives\\path-boundary-probe.c /Fo:build\\private-drives\\path-boundary-probe.obj /Fe:build\\private-drives\\path-boundary-probe.exe winmm"
       }
     ]
   },
@@ -6206,9 +6274,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT test\\integration\\private-drives\\retire-hold.c /Fobuild\\private-drives\\retire-hold.obj /Febuild\\private-drives\\HOLD.EXE"
       }
     ]
   },
@@ -6246,9 +6317,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT /I src test\\integration\\private-drives\\search-core.c src\\compat\\guest_drives.c src\\compat\\guest_files.c src\\compat\\guest_fs.c /Fo:build\\private-drives\\ /"
       }
     ]
   },
@@ -6286,9 +6360,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT /I src test\\integration\\private-drives\\search-binding-gap.c src\\compat\\guest_drives.c src\\compat\\guest_files.c src\\compat\\guest_fs.c /Fo:build\\private-dr"
       }
     ]
   },
@@ -6326,9 +6403,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT test\\integration\\private-drives\\search-native.c /Fo:build\\private-drives\\search-native.obj /Fe:build\\private-drives\\search-native.exe"
       }
     ]
   },
@@ -6351,9 +6431,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 5,
+        "excerpt": "nasm -f bin test\\integration\\private-drives\\version-wrapper-control.asm -o build\\private-drives\\setup-addon\\INIT95.COM"
+      },
+      {
+        "line": 7,
+        "excerpt": "nasm -f bin test\\integration\\private-drives\\setup-boot.asm -o build\\private-drives\\setup-addon\\BOOT95.COM"
       }
     ]
   },
@@ -6391,9 +6474,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x64 -host_arch=x64 >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "cl /nologo /W4 /WX /O2 /MT test\\observation\\ccpu_worker_snapshot.c /Fobuild\\private-drives\\ccpu-snapshot.obj /Febuild\\private-drives\\ccpu-snapshot.exe"
       }
     ]
   },
@@ -6484,9 +6570,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 4,
-        "excerpt": "set \"swap_op=append\"",
-        "kind": "source line; purpose requires contextual review"
+        "line": 9,
+        "excerpt": "copy /b /y \"%~1\\SYSTEM.SWAP\" \"%~1\\SYSTEM.INI\" >nul"
+      },
+      {
+        "line": 17,
+        "excerpt": "copy /b /y \"%~1\\SYSTEM.TEST\" \"%~1\\SYSTEM.INI\" >nul"
       }
     ]
   },
@@ -6524,9 +6613,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "if not exist \"%~1\\.private-drives-test-owner\" exit /b 2",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "copy /b /y assets\\release\\INSIGNIA.386 \"%~1\\PATCH\\INSIGNIA.386\" >nul"
+      },
+      {
+        "line": 6,
+        "excerpt": "call tools\\common\\drvcfg.cmd \"%~1\\SYSTEM.INI\" \"%~1\\SYSTEM.INSTANCE\" build\\.ninja\\addon\\ini\\ini.exe install \"%~1\" \"on=INSIGNIA.386;off=NTVDM64.386\""
       }
     ]
   },
@@ -6564,9 +6656,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 8,
+        "excerpt": "copy /b \"%~2\" \"%~1\\tests\\%~nx2\" >nul"
       }
     ]
   },
@@ -6617,9 +6708,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "copy /b \"%~1\\tests\\DRVTEST.COM\" \"%~1\\drivec\\BIN\\DRVTEST.COM\" >nul || exit /b 1"
+      },
+      {
+        "line": 9,
+        "excerpt": "copy /b test\\observation\\fixtures\\memory-profile.pif \"%~1\\tests\\DRVSRCH.PIF\" >nul || exit /b 1"
       }
     ]
   },
@@ -6657,9 +6751,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 16,
+        "excerpt": "copy /b /y \"%~1\\PATCH\\CONFIG.MAP\" \"%~1\\PATCH\\CONFIG.NT\" >nul"
+      },
+      {
+        "line": 19,
+        "excerpt": "call tools\\test\\build-dos-identity.cmd \"%~2\\pair\" \"%~1\""
       }
     ]
   },
@@ -13441,9 +13538,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 9,
+        "excerpt": "call \"%NTVDM_VSDEVCMD%\" -arch=x64 -host_arch=x64 >nul"
+      },
+      {
+        "line": 11,
+        "excerpt": "nasm -f bin \"%~dp0envcount.asm\" -o \"%SOUND_OUT%\\ENVCOUNT.COM\""
       }
     ]
   },
@@ -13673,9 +13773,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 18,
+        "excerpt": "echo %FIXTURE%| call \"%~dp0..\\..\\tools\\win95-setup\\SETUP.CMD\" --install"
+      },
+      {
+        "line": 22,
+        "excerpt": "echo %FIXTURE%| call \"%~dp0..\\..\\tools\\win95-setup\\REMOVE.CMD\""
       }
     ]
   },
@@ -13769,9 +13872,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 6,
+        "excerpt": "call \"C:/Program Files (x86)/Microsoft Visual Studio/2022/BuildTools/Common7/Tools/VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 10,
+        "excerpt": "cl.exe /nologo /O2 /MT /W3 /D_CRT_SECURE_NO_WARNINGS /I \"%~dp0.\" /I \"%PERF_REPO%\\test\\observation\" /Fo\"%PERF_BUILD%\\timeline-probe.obj\" /Fe\"%PERF_BUILD%\\timeline-probe.exe\" \"%~dp0t"
       }
     ]
   },
@@ -14014,7 +14120,8 @@
         "line": 19,
         "excerpt": "add_library(process_hook STATIC \"${P}/staging.c\" \"${P}/helper.c\" \"${P}/payload.c\""
       }
-    ]
+    ],
+    "auditCaveat": "CMake constructs the full MinHook paths through P; both hde32.c and hde64.c exist in src/lib-win32/process-hook/minhook/src/hde."
   },
   {
     "id": "S0407",
@@ -14472,9 +14579,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "call \"C:\\Program Files (x86)\\Microsoft Visual Studio\\2022\\BuildTools\\Common7\\Tools\\VsDevCmd.bat\" -arch=x86 -host_arch=x64 >nul"
+      },
+      {
+        "line": 9,
+        "excerpt": "cl /nologo /MT /W4 /DUNICODE /D_UNICODE /I \"%repo%\\src\\non-mvdm\\public\\internal\\net\\inc\" /Fo\"%out%\\conversion.obj\" /Fe\"%out%\\conversion.exe\" \"%~dp0conversion.c\" \"%repo%\\build\\.ninj"
       }
     ]
   },
@@ -14814,7 +14924,8 @@
         "line": 24,
         "excerpt": "if (-not (Test-Path -LiteralPath $full -PathType Leaf)) { throw \"Missing selected source: $full\" }"
       }
-    ]
+    ],
+    "auditCaveat": "The nt_event.c fragment is an EndsWith match against a full compiler-source path, not a root-relative input."
   },
   {
     "id": "S0432",
@@ -15605,7 +15716,7 @@
     ],
     "status": "audited",
     "purpose": "DOS测试载荷：dos-native-dos-loss",
-    "callers": "tools/audit/Verify-BrokerFinalLifecycle.ps1:162",
+    "callers": "tools/audit/Verify-BrokerFinalLifecycle.ps1:162 dynamically selects this batch for NestedDosChild.",
     "necessity": "被测试guest COMMAND执行的BAT载荷；不能以宿主JS替换其语义。",
     "disposition": "retain",
     "stage": "none",
@@ -15645,7 +15756,7 @@
     ],
     "status": "audited",
     "purpose": "DOS测试载荷：dos-native-loss",
-    "callers": "tools/audit/Verify-BrokerFinalLifecycle.ps1:162",
+    "callers": "tools/audit/Verify-BrokerFinalLifecycle.ps1:162 dynamically selects this batch for the normal case.",
     "necessity": "被测试guest COMMAND执行的BAT载荷；不能以宿主JS替换其语义。",
     "disposition": "retain",
     "stage": "none",
@@ -15685,7 +15796,7 @@
     ],
     "status": "audited",
     "purpose": "DOS测试载荷：dos-nonzero-continue",
-    "callers": "tools/build/fixtures/guest-probes.cmake:151",
+    "callers": "tools/build/fixtures/guest-probes.cmake:151 configures this tracked BAT fixture.",
     "necessity": "被测试guest COMMAND执行的BAT载荷；不能以宿主JS替换其语义。",
     "disposition": "retain",
     "stage": "none",
@@ -15725,7 +15836,7 @@
     ],
     "status": "audited",
     "purpose": "DOS测试载荷：dos-nonzero-native",
-    "callers": "tools/build/fixtures/guest-probes.cmake:153",
+    "callers": "tools/build/fixtures/guest-probes.cmake:153 configures this tracked BAT fixture.",
     "necessity": "被测试guest COMMAND执行的BAT载荷；不能以宿主JS替换其语义。",
     "disposition": "retain",
     "stage": "none",
@@ -15782,9 +15893,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "ver",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "@NATIVE_CMD@ /c echo S4-NATIVE-RETURN>N.OK"
       }
     ]
   },
@@ -15805,7 +15915,7 @@
     ],
     "status": "audited",
     "purpose": "DOS测试载荷：dpmi_debug_lifetime",
-    "callers": "test/integration/verify-dpmi-debug-context.ps1:25",
+    "callers": "test/integration/verify-dpmi-debug-context.ps1:25 selects this debug lifetime fixture.",
     "necessity": "被测试guest COMMAND执行的BAT载荷；不能以宿主JS替换其语义。",
     "disposition": "retain",
     "stage": "none",
@@ -15845,7 +15955,7 @@
     ],
     "status": "audited",
     "purpose": "DOS测试载荷：dpmi_pm_lifetime",
-    "callers": "test/integration/verify-memory-transition-guest.ps1:78",
+    "callers": "test/integration/verify-memory-transition-guest.ps1:78 selects this protected-mode lifetime batch.",
     "necessity": "被测试guest COMMAND执行的BAT载荷；不能以宿主JS替换其语义。",
     "disposition": "retain",
     "stage": "none",
@@ -15885,7 +15995,7 @@
     ],
     "status": "audited",
     "purpose": "DOS测试载荷：dpmi_tsr_lifetime",
-    "callers": "test/integration/verify-memory-transition-guest.ps1:78",
+    "callers": "test/integration/verify-memory-transition-guest.ps1:78 selects this TSR lifetime batch.",
     "necessity": "被测试guest COMMAND执行的BAT载荷；不能以宿主JS替换其语义。",
     "disposition": "retain",
     "stage": "none",
@@ -15949,7 +16059,8 @@
         "line": 34,
         "excerpt": "if depth: raise RuntimeError('unbalanced function')"
       }
-    ]
+    ],
+    "auditCaveat": "The manual S0538 runner rewrites the frozen old source path before executing this witness."
   },
   {
     "id": "S0462",
@@ -15992,7 +16103,8 @@
         "line": 54,
         "excerpt": "raise ValueError(\"unbalanced body\")"
       }
-    ]
+    ],
+    "auditCaveat": "The manual S0538 runner rewrites the frozen old source path before executing this witness."
   },
   {
     "id": "S0463",
@@ -16035,7 +16147,8 @@
         "line": 52,
         "excerpt": "if depth: raise RuntimeError('unbalanced body')"
       }
-    ]
+    ],
+    "auditCaveat": "The manual S0538 runner rewrites the frozen old source path before executing this witness."
   },
   {
     "id": "S0464",
@@ -19509,9 +19622,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "echo BEGIN:@CASE@>@TRACE@",
-        "kind": "source line; purpose requires contextual review"
+        "line": 11,
+        "excerpt": "call @CHILD@"
       }
     ]
   },
@@ -19539,7 +19651,7 @@
     ],
     "status": "audited",
     "purpose": "DOS/原生命令交接测试BAT载荷：mixed_batch_child",
-    "callers": "test/integration/verify-mixed-batch.ps1:52; test/integration/verify-mixed-batch.ps1:98",
+    "callers": "test/integration/verify-mixed-batch.ps1:52,98 selects and configures this child template.",
     "necessity": "真实命令处理器执行的测试载荷，不能由宿主JS替代。",
     "disposition": "retain",
     "stage": "none",
@@ -19585,7 +19697,7 @@
     ],
     "status": "audited",
     "purpose": "DOS/原生命令交接测试BAT载荷：mixed_batch_native",
-    "callers": "test/integration/verify-mixed-batch.ps1:52",
+    "callers": "test/integration/verify-mixed-batch.ps1:52 selects this native batch template.",
     "necessity": "真实命令处理器执行的测试载荷，不能由宿主JS替代。",
     "disposition": "retain",
     "stage": "none",
@@ -19642,9 +19754,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "echo SEARCHBEGIN:@CASE@>@TRACE@",
-        "kind": "source line; purpose requires contextual review"
+        "line": 11,
+        "excerpt": "call FIND"
       }
     ]
   },
@@ -19665,7 +19776,7 @@
     ],
     "status": "audited",
     "purpose": "DOS/原生命令交接测试BAT载荷：mixed_batch_wow",
-    "callers": "test/integration/verify-mixed-batch.ps1:52",
+    "callers": "test/integration/verify-mixed-batch.ps1:52 selects this WOW batch template.",
     "necessity": "真实命令处理器执行的测试载荷，不能由宿主JS替代。",
     "disposition": "retain",
     "stage": "none",
@@ -19705,7 +19816,7 @@
     ],
     "status": "audited",
     "purpose": "DOS/原生命令交接测试BAT载荷：native_guest_output",
-    "callers": "tools/build/fixtures/native-probes.cmake:34",
+    "callers": "tools/build/fixtures/native-probes.cmake:34 configures this native/guest output fixture.",
     "necessity": "真实命令处理器执行的测试载荷，不能由宿主JS替代。",
     "disposition": "retain",
     "stage": "none",
@@ -21034,7 +21145,8 @@
         "line": 4,
         "excerpt": "if($LASTEXITCODE){throw 'Late Console fixture build failed'}"
       }
-    ]
+    ],
+    "auditCaveat": "The T475 name is only a parameterized default output path, not a required frozen input. Consolidate it into the shared fresh-output policy during S3; the name alone is not evidence that this test is obsolete."
   },
   {
     "id": "S0532",
@@ -21176,7 +21288,8 @@
         "line": 12,
         "excerpt": "$p=Start-Process \"$root/build/.ninja/fixtures-$arch/observer-console.exe\" -WorkingDirectory $dir -RedirectStandardOutput \"$build/$arch.stdout\" -RedirectStandardError \"$build/$arch."
       }
-    ]
+    ],
+    "auditCaveat": "The T475 name is only a parameterized default output path, not a required frozen input. Consolidate it into the shared fresh-output policy during S3; the name alone is not evidence that this test is obsolete."
   },
   {
     "id": "S0536",
@@ -21652,7 +21765,8 @@
         "line": 6,
         "excerpt": "if($LASTEXITCODE){throw \"Guard fixture build failed\"}"
       }
-    ]
+    ],
+    "auditCaveat": "The T475 name is only a parameterized default output path, not a required frozen input. Consolidate it into the shared fresh-output policy during S3; the name alone is not evidence that this test is obsolete."
   },
   {
     "id": "S0551",
@@ -22173,7 +22287,8 @@
         "line": 9,
         "excerpt": "if($LASTEXITCODE){throw \"palette observer build failed\"}"
       }
-    ]
+    ],
+    "auditCaveat": "The T475 name is only a parameterized default output path, not a required frozen input. Consolidate it into the shared fresh-output policy during S3; the name alone is not evidence that this test is obsolete."
   },
   {
     "id": "S0568",
@@ -23179,7 +23294,8 @@
         "line": 12,
         "excerpt": "function Invoke-Case($name,$output,$inputImages,$diagnostic,$success,$releaseOnly=$false){"
       }
-    ]
+    ],
+    "auditCaveat": "The diagnostic-stage helper is generated in build/.ninja/build-tools."
   },
   {
     "id": "S0599",
@@ -25053,9 +25169,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "cd \\WIN101",
-        "kind": "source line; purpose requires contextual review"
+        "line": 13,
+        "excerpt": "echo MOUSE101-DOS-RETURN-COMPLETE"
       }
     ]
   },
@@ -25093,9 +25208,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "cd \\WIN101",
-        "kind": "source line; purpose requires contextual review"
+        "line": 8,
+        "excerpt": "echo MOUSE101-DOS-RETURN-COMPLETE"
       }
     ]
   },
@@ -25224,7 +25338,7 @@
     ],
     "status": "audited",
     "purpose": "guest运行BAT载荷：xms_repeat",
-    "callers": "tools/build/fixtures/guest-probes.cmake:167",
+    "callers": "tools/build/fixtures/guest-probes.cmake:167 configures this XMS batch fixture.",
     "necessity": "实际COMMAND执行内容。",
     "disposition": "retain",
     "stage": "none",
@@ -25322,9 +25436,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 1,
-        "excerpt": "\"\"\"Preserve proven original exclusions across diagnostic-only source edits.\"\"\"",
-        "kind": "source line; purpose requires contextual review"
+        "line": 29,
+        "excerpt": "return inventory.reference_error_pairs(**values)"
+      },
+      {
+        "line": 50,
+        "excerpt": "for suffix in (b'call();\\n', b'/* changed */\\n', b'#define X 1\\n'):"
       }
     ]
   },
@@ -25348,9 +25465,12 @@
     "auditCaveat": "The missing ntcsrsrv.h path is a synthetic dependency supplied to a mocked Ninja output in a negative boundary test, not a missing required runtime input.",
     "sourceEvidence": [
       {
-        "line": 1,
-        "excerpt": "\"\"\"Boundary gate must resolve compiler paths, not grant blanket B exceptions.\"\"\"",
-        "kind": "source line; purpose requires contextual review"
+        "line": 15,
+        "excerpt": "def check_unit(self, source, header, include=None, prerequisite=None):"
+      },
+      {
+        "line": 17,
+        "excerpt": "command = f'cl /I\"{ROOT / \"src\"}\" /Fo{obj} {ROOT / \"src/compat\" / source}'"
       }
     ]
   },
@@ -25380,7 +25500,8 @@
         "line": 19,
         "excerpt": "if($LASTEXITCODE){throw 'Original metadata generation failed'}"
       }
-    ]
+    ],
+    "auditCaveat": "cpu/src/evid/vglob.c is a path relative to the selected SoftPC source base, not the repository root."
   },
   {
     "id": "S0661",
@@ -25803,12 +25924,12 @@
     "references": [],
     "status": "audited",
     "purpose": "镜像未命中排除规划",
-    "callers": "参数化手动入口；静态引用未发现自动调用。",
-    "necessity": "保留独立验收或审计能力；合并重复准备和解析。",
-    "disposition": "consolidate-convert",
-    "stage": "S4",
-    "replacement": "复用CMD/CMake及现有原生工具，复杂数据和编排采用共享JS。",
-    "validation": "输入分支和具体提议，不自动改镜像；保留输入身份和失败结果。",
+    "callers": "No current test, tool, CI, active proposal or rule references this historical T476 planner/stager; historical records may describe it.",
+    "necessity": "One-off T476 experiment requires build/t476-s1, exactly 1018 old compilation contexts and frozen file hashes; its pre-migration measurements cannot serve the current XP baseline. Current user policy protects mirror sources and does not authorize using this old staging process.",
+    "disposition": "delete",
+    "stage": "S2",
+    "replacement": "Retire this T476-only experiment in S2; preserve historic conclusions/evidence, and use current approved mirror audit tooling for future work.",
+    "validation": "Before deletion check active references and preserve historical records; do not modify mirror files or substitute old measurements for current baseline.",
     "qualifiedReferences": [],
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
@@ -25831,12 +25952,12 @@
     "references": [],
     "status": "audited",
     "purpose": "镜像排除候选生成",
-    "callers": "参数化手动入口；静态引用未发现自动调用。",
-    "necessity": "保留独立验收或审计能力；合并重复准备和解析。",
-    "disposition": "consolidate-convert",
-    "stage": "S4",
-    "replacement": "复用CMD/CMake及现有原生工具，复杂数据和编排采用共享JS。",
-    "validation": "受控条件和候选输出，不改正式镜像；保留输入身份和失败结果。",
+    "callers": "No current test, tool, CI, active proposal or rule references this historical T476 planner/stager; historical records may describe it.",
+    "necessity": "One-off T476 experiment requires build/t476-s1, exactly 1018 old compilation contexts and frozen file hashes; its pre-migration measurements cannot serve the current XP baseline. Current user policy protects mirror sources and does not authorize using this old staging process.",
+    "disposition": "delete",
+    "stage": "S2",
+    "replacement": "Retire this T476-only experiment in S2; preserve historic conclusions/evidence, and use current approved mirror audit tooling for future work.",
+    "validation": "Before deletion check active references and preserve historical records; do not modify mirror files or substitute old measurements for current baseline.",
     "qualifiedReferences": [],
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
@@ -31136,9 +31257,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 10,
+        "excerpt": "call \"%repo%\\tools\\build\\addon\\check-destination.cmd\" \"%output%\""
+      },
+      {
+        "line": 34,
+        "excerpt": "copy /b /y \"%stage%\\%%I\" \"%output%\\%%I\" >nul"
       }
     ]
   },
@@ -32047,9 +32171,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 1,
-        "excerpt": "if(NTVDM_ARCH STREQUAL \"x86\")",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "fixture(dpmi-buffer-state CL test/mvdm-host/dpmi_buffer_state_fixture.c)"
       }
     ]
   },
@@ -32266,9 +32389,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 1,
-        "excerpt": "fixture(window-render LINKDEFAULT src/lib-nxvm/lib/kvm-window/render.c",
-        "kind": "source line; purpose requires contextual review"
+        "line": 12,
+        "excerpt": "fixture(${kind} LINK ${publisher} src/compat/mvdm_softpc_mouse_input.c"
       }
     ]
   },
@@ -32349,9 +32471,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "if(NTVDM_ARCH STREQUAL \"x86\")",
-        "kind": "source line; purpose requires contextual review"
+        "line": 4,
+        "excerpt": "ntvdm_source_projection(mouse-callback-return.inc \"${mouse}\""
+      },
+      {
+        "line": 18,
+        "excerpt": "fixture(mouse-callback-reentry CL test/observation/fixtures/mouse_callback_reentry.c"
       }
     ]
   },
@@ -32396,7 +32521,8 @@
         "line": 49,
         "excerpt": "add_custom_command(OUTPUT \"${CMAKE_BINARY_DIR}/unpaired-${kind}.exe\""
       }
-    ]
+    ],
+    "auditCaveat": "Native probe executables are fixture build outputs, not source-root tools."
   },
   {
     "id": "S0721",
@@ -32482,7 +32608,8 @@
         "line": 44,
         "excerpt": "add_custom_target(console-api-late-contract DEPENDS console-api-probes \"${CMAKE_BINARY_DIR}/console-api/ntcon.exe\")"
       }
-    ]
+    ],
+    "auditCaveat": "MinHook source paths are joined to the hook component root."
   },
   {
     "id": "S0723",
@@ -32604,9 +32731,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "if(NTVDM_ARCH STREQUAL \"x86\")",
-        "kind": "source line; purpose requires contextual review"
+        "line": 6,
+        "excerpt": "fixture(serial-baud CL test/mvdm-host/serial_baud_test.c)"
+      },
+      {
+        "line": 10,
+        "excerpt": "fixture(serial-medium CL test/mvdm-host/nt_com_mock_fixture.c)"
       }
     ]
   },
@@ -32866,7 +32996,8 @@
         "line": 70,
         "excerpt": "add_custom_target(window-contracts DEPENDS ${window_tests})"
       }
-    ]
+    ],
+    "auditCaveat": "ntvdm-font.exe is generated under build/.ninja/build-tools."
   },
   {
     "id": "S0732",
@@ -33584,9 +33715,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 1,
-        "excerpt": "if(NOT NTVDM_ARCH STREQUAL \"x86\")",
-        "kind": "source line; purpose requires contextual review"
+        "line": 2,
+        "excerpt": "return()"
+      },
+      {
+        "line": 12,
+        "excerpt": "fixture(wow-owned-read CL test/observation/wow_owned_view_read_fixture.c)"
       }
     ]
   },
@@ -33758,9 +33892,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 1,
-        "excerpt": "if(NOT NTVDM_ARCH STREQUAL \"x86\")",
-        "kind": "source line; purpose requires contextual review"
+        "line": 2,
+        "excerpt": "return()"
+      },
+      {
+        "line": 56,
+        "excerpt": "string(APPEND bodies \"\\n\\nBOOL ThunkHelp(LPMSGPARAMEX lpmpex){LONG lParam=lpmpex->Parm16.WndProc.lParam;PLONG plParamNew=&lpmpex->lParam;switch(lpmpex->Parm16.WndProc.wMsg){\\n${bod"
       }
     ]
   },
@@ -33848,7 +33985,8 @@
         "line": 19,
         "excerpt": "add_custom_command(OUTPUT \"${rpc}/service.h\" \"${rpc}/service_c.c\" \"${rpc}/service_s.c\""
       }
-    ]
+    ],
+    "auditCaveat": "rtl/error.h is generated under build/.ninja/build-tools."
   },
   {
     "id": "S0755",
@@ -33910,9 +34048,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"@NTVDM_VSDEVCMD@\" -arch=x64 -host_arch=x64 >nul"
       }
     ]
   },
@@ -33942,7 +34079,8 @@
         "line": 9,
         "excerpt": "message(FATAL_ERROR \"Select one native product component\")"
       }
-    ]
+    ],
+    "auditCaveat": "ntvdm-font.exe is generated under build/.ninja/build-tools."
   },
   {
     "id": "S0757",
@@ -34102,7 +34240,8 @@
         "line": 124,
         "excerpt": "add_custom_target(product ALL DEPENDS \"${CMAKE_BINARY_DIR}/run16.exe\")"
       }
-    ]
+    ],
+    "auditCaveat": "rtl/error.h is generated under build/.ninja/build-tools."
   },
   {
     "id": "S0761",
@@ -34148,8 +34287,7 @@
     "sourceEvidence": [
       {
         "line": 1,
-        "excerpt": "include(\"${CMAKE_CURRENT_LIST_DIR}/../NxvmImports.cmake\")",
-        "kind": "source line; purpose requires contextual review"
+        "excerpt": "include(\"${CMAKE_CURRENT_LIST_DIR}/../NxvmImports.cmake\")"
       }
     ]
   },
@@ -34175,7 +34313,8 @@
         "line": 120,
         "excerpt": "add_custom_target(product ALL DEPENDS \"${CMAKE_BINARY_DIR}/ntsrv.exe\")"
       }
-    ]
+    ],
+    "auditCaveat": "rtl/error.h is generated under build/.ninja/build-tools."
   },
   {
     "id": "S0764",
@@ -34242,7 +34381,8 @@
         "line": 126,
         "excerpt": "add_custom_target(product ALL DEPENDS \"${CMAKE_BINARY_DIR}/ntvwm.exe\")"
       }
-    ]
+    ],
+    "auditCaveat": "rtl/error.h is generated under build/.ninja/build-tools."
   },
   {
     "id": "S0766",
@@ -34321,9 +34461,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 51,
+        "excerpt": "copy /b /y \"%~f1\" \"%output%\\%leaf%\" >nul || exit /b 1"
       }
     ]
   },
@@ -34361,9 +34500,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 44,
+        "excerpt": "call :check \"%images%\\%%A\" \"%%D\""
+      },
+      {
+        "line": 46,
+        "excerpt": "if defined worker if /i \"%%A\"==\"ntvdm.exe\" call :check \"%worker%\\%%A\" \"%%E\""
       }
     ]
   },
@@ -34401,9 +34543,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 37,
+        "excerpt": "call :check \"%%A\" \"%%D\""
+      },
+      {
+        "line": 53,
+        "excerpt": "call :stamp \"%%A\" \"%%B\" \"%%E\""
       }
     ]
   },
@@ -34441,9 +34586,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 69,
+        "excerpt": "if /i not \"%~1\"==\"-Include\" exit /b 2"
+      },
+      {
+        "line": 71,
+        "excerpt": "call :leaf"
       }
     ]
   },
@@ -34481,9 +34629,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 27,
+        "excerpt": "call :within \"%OutputRoot%\""
+      },
+      {
+        "line": 33,
+        "excerpt": "set \"failure=Require a build-owned diagnostic NTVDM image and link map\""
       }
     ]
   },
@@ -34996,7 +35147,8 @@
         "line": 18,
         "excerpt": "message(FATAL_ERROR \"Missing diagnostic owner: ${member}\")"
       }
-    ]
+    ],
+    "auditCaveat": "MinHook sources are joined to the hook component root."
   },
   {
     "id": "S0781",
@@ -35168,7 +35320,8 @@
         "line": 41,
         "excerpt": "add_custom_command(OUTPUT \"${CMAKE_BINARY_DIR}/frontend-font/native_pc_font.h\""
       }
-    ]
+    ],
+    "auditCaveat": "ntvdm-cvidc.exe and ntvdm-font.exe are generated tools; cpu/src/evid/vglob.c is relative to the selected SoftPC source base."
   },
   {
     "id": "S0785",
@@ -35283,8 +35436,7 @@
     "sourceEvidence": [
       {
         "line": 1,
-        "excerpt": "include(\"${CMAKE_CURRENT_LIST_DIR}/../NxvmImports.cmake\")",
-        "kind": "source line; purpose requires contextual review"
+        "excerpt": "include(\"${CMAKE_CURRENT_LIST_DIR}/../NxvmImports.cmake\")"
       }
     ]
   },
@@ -35545,8 +35697,11 @@
     "sourceEvidence": [
       {
         "line": 1,
-        "excerpt": "set(profile_1 \"/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID ",
-        "kind": "source line; purpose requires contextual review"
+        "excerpt": "set(profile_1 \"/nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_MUTATION /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID "
+      },
+      {
+        "line": 2,
+        "excerpt": "set(profile_2 \"/I \\\"${NTVDM_REPO}/src/mvdm-host/softpc.new/base/cvidc\\\" /nologo /TC /c /MT /W4 /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DMVDM_SOFTPC_NO_HOST_BOOT_FILE_"
       }
     ]
   },
@@ -35623,9 +35778,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"@NTVDM_VSDEVCMD@\" -arch=x86 -host_arch=x64 >nul"
       }
     ]
   },
@@ -35749,9 +35903,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 1,
-        "excerpt": "worker_original_sources(names \"${NTVDM_REPO}/src/mvdm-host/softpc.new/base/ccpu386/sources\")",
-        "kind": "source line; purpose requires contextual review"
+        "line": 266,
+        "excerpt": "string(APPEND flags \" /DMVDM_NT_MEMORY_BINDING /FI\\\"${NTVDM_REPO}/src/compat/include/nt_memory_win32.h\\\"\")"
+      },
+      {
+        "line": 267,
+        "excerpt": "list(APPEND dependencies \"${NTVDM_REPO}/src/compat/include/nt_memory_win32.h\")"
       }
     ]
   },
@@ -35796,7 +35953,8 @@
         "line": 33,
         "excerpt": "add_custom_command(OUTPUT \"${destination}\""
       }
-    ]
+    ],
+    "auditCaveat": "ntvdm-tib.exe is generated under build/.ninja/build-tools."
   },
   {
     "id": "S0801",
@@ -35817,11 +35975,15 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "worker_unit(\"obj/vcdex/vcdex.obj\" \"${NTVDM_REPO}/src/mvdm-host/vdd/mscdex/vdd/vcdex.c\" \"${profile_18}\")",
-        "kind": "source line; purpose requires contextual review"
+        "line": 27,
+        "excerpt": "worker_resource(\"obj/host/softpc-resource.res\" \"${CMAKE_BINARY_DIR}/generated/softpc-embedded-roms.rc\" \"/nologo /d PROD /I \\\"${NTVDM_REPO}/src/lib-nxvm\\\" /I \\\"${NTVDM_REPO}/src\\\" /"
+      },
+      {
+        "line": 727,
+        "excerpt": "worker_resource(\"obj/redir/vdmredir.res\" \"${NTVDM_REPO}/src/mvdm-host/vdmredir/vdmredir.rc\" \"/nologo /d PROD /I \\\"${NTVDM_REPO}/src/lib-nxvm\\\" /I \\\"${NTVDM_REPO}/src\\\" /I \\\"${NTVDM"
       }
-    ]
+    ],
+    "auditCaveat": "rtl/error.h is generated under build/.ninja/build-tools."
   },
   {
     "id": "S0802",
@@ -36644,9 +36806,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal",
-        "kind": "source line; purpose requires contextual review"
+        "line": 7,
+        "excerpt": "call \"%~2\\ptag.bat\" ptag.tmp ptag.h"
       }
     ]
   },
@@ -36965,9 +37126,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "set(root \"${CMAKE_BINARY_DIR}/diagnostics/message-transaction\")",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "configure_file(\"${NTVDM_REPO}/src/mvdm-host/wow32/wmdisp32.c\""
       }
     ]
   },
@@ -37061,9 +37221,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"@NTVDM_VSDEVCMD@\" -arch=x86 -host_arch=x64 >nul"
       }
     ]
   },
@@ -37216,8 +37375,11 @@
     "sourceEvidence": [
       {
         "line": 2,
-        "excerpt": "set(cflags \"/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /",
-        "kind": "source line; purpose requires contextual review"
+        "excerpt": "set(cflags \"/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWIN32 /DWINNT /DNTVDM /DCPU_40_STYLE /DNEW_CPU /DCCPU /DC_VID /DSPC386 /DSIM32 /DV7VGA /DANSI /DPROD /"
+      },
+      {
+        "line": 4,
+        "excerpt": "set(adapter_cflags \"/nologo /TC /c /MT /W3 /Gz /showIncludes /D_NO_CRT_STDIO_INLINE /DWINNT /FI \\\"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h\\\" /I \\\"${NTVDM_REPO}/src\\\" /I \\\"${N"
       }
     ]
   },
@@ -37500,9 +37662,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 14,
+        "excerpt": "copy /b /y \"%INPUTS%\" \"%RECEIPT%.inputs.json.new\" >nul"
       }
     ]
   },
@@ -38359,9 +38520,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 4,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 23,
+        "excerpt": "for %%D in (%ITEMS%) do call :remember \"%%~D\""
+      },
+      {
+        "line": 26,
+        "excerpt": "for /f \"tokens=1,2 delims==\" %%A in (\"%%~D\") do call :driver \"%%A\" \"%%B\""
       }
     ]
   },
@@ -38992,9 +39156,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 4,
+        "excerpt": "call \"%repo%\\tools\\build\\addon\\check-destination.cmd\" \"%~1\""
+      },
+      {
+        "line": 6,
+        "excerpt": "call \"%repo%\\tools\\build\\bootstrap.cmd\""
       }
     ]
   },
@@ -39110,9 +39277,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 30,
+        "excerpt": "call \"%~dp0..\\build-fixtures.cmd\" x86 memory-profiles"
+      },
+      {
+        "line": 38,
+        "excerpt": "copy /b /y \"%PROBES%\\xms-common\\%%F\" \"%OUTPUT%\\%%F\" >nul"
       }
     ]
   },
@@ -39345,9 +39515,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 20,
+        "excerpt": "call \"%~dp0..\\build-fixtures.cmd\" x86 wow-%~1"
+      },
+      {
+        "line": 22,
+        "excerpt": "copy /b \"%ROOT%\\build\\.ninja\\fixtures-x86\\wow-%~1.exe\" \"%OUTPUT%\\probe.exe\" >nul"
       }
     ]
   },
@@ -39411,9 +39584,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 9,
+        "excerpt": "call \"%~dp0create-guest-probe.cmd\" \"%target%\" \"%~f3\""
+      },
+      {
+        "line": 12,
+        "excerpt": "robocopy \"%source%\" \"%target%\" /E /COPY:DAT /DCOPY:DAT /R:0 /W:0 /XF .ntvdm64-guest-owner .t479-owner"
       }
     ]
   },
@@ -39582,9 +39758,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 3,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 25,
+        "excerpt": "call \"%~dp0..\\build-addon.cmd\" ini"
+      },
+      {
+        "line": 27,
+        "excerpt": "call \"%ROOT%\\tools\\common\\drvcfg.cmd\" \"%DEST%\\SYSTEM.INI\" \"%TASK%\\identity-no-insignia.ini\" \"%INI%\" remove \"%DEST%\" \"on=INSIGNIA.386\""
       }
     ]
   },
@@ -39648,9 +39827,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 12,
+        "excerpt": "copy /b \"%STAGE%\\tests\\S6PROBE.COM\" \"%BINARY%\\E30.COM\" >nul"
+      },
+      {
+        "line": 14,
+        "excerpt": "call \"%~dp0prepare-memory-pif.cmd\" \"%BINARY%\" --close-on-exit"
       }
     ]
   },
@@ -39740,9 +39922,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 4,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 24,
+        "excerpt": "if \"%~2\"==\"WfwNet\" for /f \"delims=\" %%H in ('call \"%ROOT%\\assets\\release\\HASH.EXE\" \"%STAGE%\\system\\WFWNET.DRV\"') do set \"HASH=%%H\""
+      },
+      {
+        "line": 45,
+        "excerpt": "call \"%ROOT%\\tools\\build-addon.cmd\" ini"
       }
     ]
   },
@@ -39871,9 +40056,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 3,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 16,
+        "excerpt": "if \"%~4\"==\"controller\" call \"%~dp0prepare-test-inputs.cmd\" -GuestPatch \"%DEST%\" \"%TASK%\" \"%~f3\" VMTEST.EXE"
+      },
+      {
+        "line": 19,
+        "excerpt": "if \"%~4\"==\"prompts\" call \"%~dp0prepare-test-inputs.cmd\" -GuestPatch \"%DEST%\" \"%TASK%\" \"%~f3\\system32\\COMMAND.COM\" COMMAND.COM"
       }
     ]
   },
@@ -39911,9 +40099,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 30,
+        "excerpt": "copy /b \"%CACHE%\\s45-cmdkeyb-shadow-fixture.exe\" \"%OUTPUT%\\system32\\s45-cmdkeyb-shadow-fixture.exe\" >nul"
+      },
+      {
+        "line": 35,
+        "excerpt": "copy /b \"%ROOT%\\test\\observation\\fixtures\\keyboard-profile.pif\" \"%PROFILE%.stage\" >nul || exit /b 1"
       }
     ]
   },
@@ -40055,9 +40246,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 4,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 58,
+        "excerpt": "copy /b \"%TEMPLATE%\" \"%CANDIDATE%\" >nul || exit /b 1"
+      },
+      {
+        "line": 61,
+        "excerpt": "call :config \"%~4\" >\"%DEST%\\%STEM%.NT\""
       }
     ]
   },
@@ -40095,9 +40289,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 18,
+        "excerpt": "copy /b \"%source%\\%%I\" \"%stage%\\%%I\" >nul || set \"invalid=1\""
       }
     ]
   },
@@ -40967,9 +41160,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"%~dp0..\\build\\bootstrap.cmd\" >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "call \"%~dp0..\\..\\build\\.ninja\\build-tools\\prepare-test-inputs.cmd\" %*"
       }
     ]
   },
@@ -41020,9 +41216,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 3,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 25,
+        "excerpt": "if not \"%~4\"==\"-\" copy /b \"%DEST%\\PATCH\\AUTOEXEC.NT\"+\"%TASK%\\editor-autoexec.append\" \"%TASK%\\editor-autoexec.candidate\" >nul"
+      },
+      {
+        "line": 29,
+        "excerpt": "call \"%~dp0prepare-guest-witness.cmd\" \"%DEST%\" \"%TASK%\" \"%PACKAGE%\" prompts %WITNESS% defer-load"
       }
     ]
   },
@@ -41190,9 +41389,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 4,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 29,
+        "excerpt": "if \"%~1\"==\"launch\" call \"%ROOT%\\tools\\build-addon.cmd\" ini"
+      },
+      {
+        "line": 52,
+        "excerpt": "if \"%~1\"==\"prepare\" call \"%ROOT%\\tools\\build-addon.cmd\" ini"
       }
     ]
   },
@@ -41230,9 +41432,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 18,
+        "excerpt": "call \"%~dp0..\\win95-setup\\SETUP.CMD\" --install <\"%TASK%\\apply-input.txt\""
       }
     ]
   },
@@ -41387,9 +41588,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 3,
+        "excerpt": "call \"%~dp0..\\build\\bootstrap.cmd\" >nul"
+      },
+      {
+        "line": 5,
+        "excerpt": "call \"%~dp0..\\..\\build\\.ninja\\build-tools\\prepare-wow-diagnostic.cmd\" %*"
       }
     ]
   },
@@ -41453,9 +41657,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 4,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 20,
+        "excerpt": "copy /b /y \"%~dp0..\\win95-setup\\WIN.CMD\" \"%PATCH%\\WIN.CMD\" >nul || exit /b 1"
+      },
+      {
+        "line": 21,
+        "excerpt": "copy /b /y \"%~dp0..\\common\\drvcfg.cmd\" \"%PATCH%\\DRVCFG.CMD\" >nul || exit /b 1"
       }
     ]
   },
@@ -41571,9 +41778,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 24,
+        "excerpt": "copy /b /y \"%TASK%\\path-rebase.candidate\" \"%%F\" >nul"
+      },
+      {
+        "line": 38,
+        "excerpt": "copy /b /y \"%TASK%\\path-rebase.candidate\" \"%DEST%\\PATCH\\ROOT.DOS\" >nul || exit /b 1"
       }
     ]
   },
@@ -41637,9 +41847,8 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 21,
+        "excerpt": "copy /b /y \"%TASK%\\%%H.CANDIDATE\" \"%DEST%\\%%H\" >nul"
       }
     ]
   },
@@ -41872,9 +42081,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 3,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 38,
+        "excerpt": "if \"%~6\"==\"install\" call \"%~dp0prepare-test-inputs.cmd\" -GuestPatch \"%DEST%\" \"%TASK%\" \"%~dp0..\\%LAUNCHER%\\WIN.CMD\" WIN.CMD \"%~dp0..\\common\\drvcfg.cmd\" DRVCFG.CMD \"%~dp0..\\..\\assets"
+      },
+      {
+        "line": 40,
+        "excerpt": "if \"%~6\"==\"install\" if \"%~3\"==\"95\" call \"%~dp0prepare-test-inputs.cmd\" -GuestPatch \"%DEST%\" \"%TASK%\" \"%~dp0..\\..\\assets\\release\\rmmcmp95.386\" rmmcmp95.386 \"%~dp0..\\..\\assets\\releas"
       }
     ]
   },
@@ -41964,9 +42176,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 4,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build\\bootstrap.cmd\" >nul"
+      },
+      {
+        "line": 6,
+        "excerpt": "call \"%NTVDM_ROOT%\\tools\\build-addon.cmd\" hash >nul"
       }
     ]
   },
@@ -42039,9 +42254,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions EnableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 31,
+        "excerpt": "for /f \"delims=\" %%H in ('call \"%RELEASE%\\HASH.EXE\" \"%RELEASE%\\MOUSE.DRV\"') do set \"NEW_HASH=%%H\""
+      },
+      {
+        "line": 41,
+        "excerpt": "for /f \"delims=\" %%H in ('call \"%RELEASE%\\HASH.EXE\" \"%PATCH%\\MOUSE.DRV\"') do set \"OLD_PATCH_HASH=%%H\""
       }
     ]
   },
@@ -42064,9 +42282,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 43,
+        "excerpt": "call \"%RUN16%\" \"%PATCH%\\SETUP.PIF\""
+      },
+      {
+        "line": 50,
+        "excerpt": "call :configure_installed \"%INSTALL_ROOT%\" || set \"RESULT=1\""
       }
     ]
   },
@@ -42089,9 +42310,8 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 8,
+        "excerpt": "copy /y \"%TARGET%\\MOUSE.DRV.BAK\" \"%TARGET%\\MOUSE.DRV\" >nul || exit /b 5"
       }
     ]
   },
@@ -42114,9 +42334,8 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 39,
+        "excerpt": "call \"%RUN16%\" \"%PATCH%WIN.PIF\""
       }
     ]
   },
@@ -42139,9 +42358,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions EnableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 31,
+        "excerpt": "for /f \"delims=\" %%H in ('call \"%RELEASE%\\HASH.EXE\" \"%RELEASE%\\MOUSE.DRV\"') do set \"NEW_HASH=%%H\""
+      },
+      {
+        "line": 41,
+        "excerpt": "for /f \"delims=\" %%H in ('call \"%RELEASE%\\HASH.EXE\" \"%PATCH%\\MOUSE.DRV\"') do set \"OLD_PATCH_HASH=%%H\""
       }
     ]
   },
@@ -42164,9 +42386,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 46,
+        "excerpt": "call :run_setup \"%RUN16%\" \"%PATCH%\\SETUP.PIF\" \"%SystemRoot%\" \"%MEDIA%;%RUNTIME%\" \"%TEMP%\""
+      },
+      {
+        "line": 54,
+        "excerpt": "call :configure_installed \"%INSTALL_ROOT%\" || set \"RESULT=1\""
       }
     ]
   },
@@ -42189,9 +42414,8 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 8,
+        "excerpt": "copy /y \"%TARGET%\\MOUSE.DRV.BAK\" \"%TARGET%\\MOUSE.DRV\" >nul || exit /b 5"
       }
     ]
   },
@@ -42214,9 +42438,8 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 39,
+        "excerpt": "call \"%RUN16%\" \"%PATCH%WIN.PIF\""
       }
     ]
   },
@@ -42239,9 +42462,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 6,
+        "excerpt": "set /p \"TARGET=Target Windows 3.0 installation-media copy: \""
+      },
+      {
+        "line": 23,
+        "excerpt": "for %%F in (SETUP.CMD WIN.CMD) do copy /y \"%~dp0%%F\" \"%PATCH%\\%%F\" >nul || goto rollback"
       }
     ]
   },
@@ -42264,9 +42490,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 39,
+        "excerpt": "call :run_setup \"%RUN16%\" \"%TEMP%\\SETUP.PIF\" \"%SystemRoot%\" \"%MEDIA%;%RUNTIME%\" \"%TEMP%\""
+      },
+      {
+        "line": 70,
+        "excerpt": "for %%F in (WIN.CMD DRVCFG.CMD PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS SFTCON.SYS) do copy /y \"%~dp0%%F\" \"%DEST%\\%%F\" >nul || exit /b 5"
       }
     ]
   },
@@ -42289,9 +42518,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 4,
+        "excerpt": "set /p \"TARGET=Target prepared Windows 3.0 installation-media copy: \""
+      },
+      {
+        "line": 8,
+        "excerpt": "for %%F in (MOUSE.DRV) do copy /y \"%TARGET%\\%%F.BAK\" \"%TARGET%\\%%F\" >nul || exit /b 5"
       }
     ]
   },
@@ -42314,9 +42546,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 32,
+        "excerpt": "call \"%PATCH%DRVCFG.CMD\" \"%INI%\" \"%WORK%\\SYSTEM.INI\" \"%PATCH%INI.EXE\" %INI_ACTION% \"%ROOT%\" \"%BASE_DRIVER%=INSIGNIA.386;%MULTITASK_DRIVER%=NTVDM64.386\" || (echo Cannot configure dr"
+      },
+      {
+        "line": 66,
+        "excerpt": "call run16 \"%PATCH%WIN.PIF\""
       }
     ]
   },
@@ -42339,9 +42574,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions EnableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 6,
+        "excerpt": "set /p \"TARGET=Target Windows 3.1 installation-media copy: \""
+      },
+      {
+        "line": 25,
+        "excerpt": "copy /y \"%TARGET%\\MOUSE.DR_\" \"%WORK%\\MOUSE-CURRENT.DR_\" >nul || (set \"RESULT=6\"& goto cleanup)"
       }
     ]
   },
@@ -42392,9 +42630,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 39,
+        "excerpt": "call :run_setup \"%RUN16%\" \"%TEMP%\\SETUP.PIF\" \"%SystemRoot%\" \"%MEDIA%;%RUNTIME%\" \"%TEMP%\""
+      },
+      {
+        "line": 70,
+        "excerpt": "for %%F in (WIN.CMD DRVCFG.CMD PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS SFTCON.SYS) do copy /y \"%~dp0%%F\" \"%DEST%\\%%F\" >nul || exit /b 5"
       }
     ]
   },
@@ -42417,9 +42658,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 4,
+        "excerpt": "set /p \"TARGET=Target prepared Windows 3.1 installation-media copy: \""
+      },
+      {
+        "line": 8,
+        "excerpt": "for %%F in (MOUSE.DR_) do copy /y \"%TARGET%\\%%F.BAK\" \"%TARGET%\\%%F\" >nul || exit /b 5"
       }
     ]
   },
@@ -42457,9 +42701,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 32,
+        "excerpt": "call \"%PATCH%DRVCFG.CMD\" \"%INI%\" \"%WORK%\\SYSTEM.INI\" \"%PATCH%INI.EXE\" %INI_ACTION% \"%ROOT%\" \"%BASE_DRIVER%=INSIGNIA.386;%MULTITASK_DRIVER%=NTVDM64.386\" || (echo Cannot configure dr"
+      },
+      {
+        "line": 63,
+        "excerpt": "call run16 \"%PATCH%WIN.PIF\""
       }
     ]
   },
@@ -42497,9 +42744,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 4,
+        "excerpt": "if not defined TARGET set /p \"TARGET=Target Windows 95 installation-media copy: \""
+      },
+      {
+        "line": 20,
+        "excerpt": "call \"%~dp0PREPARE-CABS.CMD\" \"%TARGET%\" \"%WORK%\" \"%PAYLOAD%\\CAB.EXE\" \"%PAYLOAD%\\MOUSE.DRV\" \"%PAYLOAD%\\INI.EXE\" \"%PAYLOAD%\\COMMAND.COM\" || goto fail"
       }
     ]
   },
@@ -42550,9 +42800,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 23,
+        "excerpt": "copy /b \"%WORK%\\catalog\\files\\LAYOUT.INF\" \"%WORK%\\main\\layout.inf\" >nul || goto fail"
+      },
+      {
+        "line": 24,
+        "excerpt": "for /f \"usebackq tokens=1-7 delims=\t\" %%A in (\"%WORK%\\main\\members.tsv\") do call :layout \"%%B\" \"%%C\" \"%%E\" \"%%F\" \"%%G\" || goto fail"
       }
     ]
   },
@@ -42720,9 +42973,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 60,
+        "excerpt": "call :configure_installed \"%TARGET%\" \"%PATCH%.\" \"%PATCH%DRVCFG.CMD\" || exit /b 4"
+      },
+      {
+        "line": 61,
+        "excerpt": "for %%F in (FATADD.SYS FATADD.DLL) do copy /b /y \"%PATCH%%%F\" \"%TARGET%\\PATCH\\%%F\" >nul || exit /b 4"
       }
     ]
   },
@@ -42745,9 +43001,12 @@
     "callerEvidenceScope": "No qualified static reference indexed; actual callers and indirect Full membership remain unproven.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 13,
+        "excerpt": "for /f \"usebackq tokens=1,2 delims=|\" %%H in (\"%PATCH%\\CABORIG.TXT\") do call :verify \"%TARGET%\\%%I.BAK\" \"%%H\" || goto fail"
+      },
+      {
+        "line": 14,
+        "excerpt": "for /f \"usebackq tokens=1,2 delims=|\" %%H in (\"%PATCH%\\CABNEW.TXT\") do call :verify \"%TARGET%\\%%I\" \"%%H\" || goto fail"
       }
     ]
   },
@@ -42870,9 +43129,12 @@
     "callerEvidenceScope": "Static reference leads only; inspect dynamic and manual callers before changing behavior.",
     "sourceEvidence": [
       {
-        "line": 2,
-        "excerpt": "setlocal EnableExtensions DisableDelayedExpansion",
-        "kind": "source line; purpose requires contextual review"
+        "line": 32,
+        "excerpt": "call \"%PATCH%DRVCFG.CMD\" \"%INI%\" \"%WORK%\\SYSTEM.INI\" \"%PATCH%INI.EXE\" %INI_ACTION% \"%DOSROOT%\" \"on=lfncmp95.386;on=INSIGNIA.386;%MULTITASK_DRIVER%=NTVDM64.386;on=rmmcmp95.386;on=io"
+      },
+      {
+        "line": 84,
+        "excerpt": "call run16 \"%PATCH%WIN.PIF\""
       }
     ]
   }

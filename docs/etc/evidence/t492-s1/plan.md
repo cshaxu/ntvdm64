@@ -34,7 +34,7 @@ complete dynamic-call resolution. S2 must recheck deletion candidates and S3/S4
 must replace actual callers, generated commands and CI before retiring an entry.
 
 Static disposition totals (895 tracked scripts): PS 446 = 8 S2 + 438 S3;
-PY 86 = 4 S2 + 82 S4; other 363 = 3 S2 + 34 S3 support + 326 retain.
+PY 86 = 6 S2 + 80 S4; other 363 = 3 S2 + 34 S3 support + 326 retain.
 These are proposed dispositions, not changes already delivered. The 74 protected
 original build scripts are included in the retained total.
 
@@ -121,3 +121,13 @@ The missing-path sweep also reviewed S0659, S0673, S0677, S0681 and S0686: their
 Ten additional apparent missing tools were traced to generated build/.ninja producers or fixture inputs (S0121, S0130, S0218, S0230, S0241, S0312, S0370, S0480, S0530, S0580); their missing source-tree suffix is not evidence of obsolete scripts. Producer and identity contracts are recorded in the individual ledger rows.
 
 Each of the 821 non-protected rows now carries one or two indexed source lines as a review aid; the other 74 rows are protected original scripts. File hashes and excerpt locations were checked against all 895 files. An excerpt shows source content, not proof that a test is currently invoked or necessary; fallback lines explicitly require context review.
+
+The 35-row simple missing-path lead sweep was resolved statically: besides the stale S0678 checker, the other leads are generated tools, paths relative to a component root, explicit negative inputs, or the historical witnesses reconstructed by S0538. Per-row caveats retain the concrete distinction. The sweep is not an exhaustive runtime path guarantee.
+
+Twelve BAT fixtures were checked as a group against the actual dynamic selections and CMake configure_file entries; the precise source locations are recorded in S0453-S0460, S0486-S0490 and S0655. These are test inputs, not unsupported standalone scripts. The only ignored top-level directory reported by Git is build/.
+
+S0670-S0671 are T476-only planners/stagers pinned to 1,018 historical compilation contexts, old file hashes and build/t476-s1. No current operational caller was found. They are S2 deletion candidates, not generic tools to port; historical evidence and the current protected-mirror rule remain.
+
+Four T475-named PS tests (S0531, S0535, S0550, S0567) use that name as a parameterized output default, rather than as a frozen input. Their output location should be normalized when S3 consolidates shared setup; the old name by itself is not deletion evidence.
+
+Existing runtime evidence: all 26 host image hashes in the T491 closure record still match the two published locations. T491 records Full36/36 on the accepted package; this identity check is not a new build or a new Full run. Any reuse at S1 closure is subject to the repository unchanged-code and test-input rules.
