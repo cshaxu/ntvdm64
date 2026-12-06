@@ -1,0 +1,81 @@
+{
+  "remaining": 154,
+  "entry": "test/integration/verify-dos-frame-publication.mjs",
+  "removed": [
+    "test/integration/verify-dos-idle-frame-publication.ps1",
+    "test/integration/verify-dos-mouse-frame-publication.ps1",
+    "test/observation/console_wire_diagnostic.ps1"
+  ],
+  "images": {
+    "diagnosticOnly": true,
+    "productWorker": "2D07D180046314966835A63585378789775FDD7A670684E0022A4F20EAF1E713",
+    "wireWorker": "362A9CDF3EB36A89DF9712DEE21412E75B70FA870F4E8167743A02BBD31FC32C",
+    "observer": "40A2DD6C946406B7F9A241EE30D88BF3D865B50BED5433F6312C6D1D5AF25D99"
+  },
+  "editorInputs": [
+    {
+      "name": "EDIT.COM",
+      "sha256": "E0A0B24FEE4037CB050670661C30AD7ECC0EA9483938152FCA3D807C443E8A46"
+    },
+    {
+      "name": "QBASIC.EXE",
+      "sha256": "2EE9483838DD9D1E960AFD30B6035D856FB2CA2B04E685220252F9AB447B05B1"
+    }
+  ],
+  "tests": [
+    {
+      "variant": "Mouse",
+      "display": "Window",
+      "frames": 5,
+      "orderedStates": 3
+    },
+    {
+      "variant": "Registers",
+      "display": "Window",
+      "frames": 5,
+      "orderedStates": 3
+    },
+    {
+      "variant": "Route",
+      "display": "Window",
+      "frames": 6,
+      "orderedStates": 3
+    },
+    {
+      "variant": "command",
+      "display": "Console",
+      "totalPublications": 0,
+      "idleIntervalMs": 5000,
+      "changed": 0,
+      "redundant": 0,
+      "otherRequests": 53
+    },
+    {
+      "variant": "edit",
+      "display": "Console",
+      "totalPublications": 1,
+      "idleIntervalMs": 5000,
+      "changed": 0,
+      "redundant": 0,
+      "otherRequests": 53
+    },
+    {
+      "variant": "command",
+      "display": "Window",
+      "totalPublications": 4,
+      "idleIntervalMs": 5000,
+      "changed": 0,
+      "redundant": 0,
+      "otherRequests": 54
+    },
+    {
+      "variant": "edit",
+      "display": "Window",
+      "totalPublications": 19,
+      "idleIntervalMs": 5000,
+      "changed": 1,
+      "redundant": 0,
+      "otherRequests": 55
+    }
+  ]
+}

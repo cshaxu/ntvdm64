@@ -40,7 +40,7 @@ candidates retain their order.
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
-S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 280 of 437 PowerShell entrypoints. 157 remain. The latest [video frame delivery check](../etc/evidence/t492-s1/s3-video-frame-delivery.json) verified graphics-to-text return with the product package and exact pixel, palette and TEXT delivery with the independent receiver.
+S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-result.json). S3 has handled 283 of 437 PowerShell entrypoints. 154 remain. The latest [DOS frame publication checks](../etc/evidence/t492-s1/s3-dos-frame-publication.json) verified cursor and mouse frame transitions plus COMMAND and EDIT idle publication.
 
 ## S1 Closure Record
 
