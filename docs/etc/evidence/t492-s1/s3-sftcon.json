@@ -1,0 +1,28 @@
+{
+  "remaining": 179,
+  "removed": "test/integration/prepare-sftcon.ps1",
+  "entry": "test/integration/verify-sftcon.mjs",
+  "results": [
+    {
+      "case": "SFTTEST",
+      "marker": "SFT.OK",
+      "phase": 6,
+      "exit": 0,
+      "passed": true,
+      "workerSha256": "E77E5867143F10BA816C88AE7019A39DFED0F9F5C3920C6040BA8FC2DC0E14A1"
+    },
+    {
+      "case": "NODRIVER",
+      "marker": "SFT.BAD",
+      "phase": 1,
+      "exit": 0,
+      "passed": true,
+      "workerSha256": "ABBEBA65ACE0E53A5151F0AF9D50D6A30067B133A368B9901F68328896998051"
+    }
+  ],
+  "scope": "Real DOS probes in independently staged package with a private desktop",
+  "pending": {
+    "desktop": "The existing run-sftcon.ps1 aliases still forward to the Windows desktop gate.",
+    "krnlexec": "Independent KRNLEXEC probe with driver returned direct exit 1; launch contract not yet revalidated."
+  }
+}
