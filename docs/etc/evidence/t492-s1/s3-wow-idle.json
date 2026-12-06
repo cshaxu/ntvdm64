@@ -1,0 +1,239 @@
+{
+  "siblings": [
+    {
+      "case": "cbt",
+      "inputs": [
+        {
+          "name": "IDLEHOST.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-cbt-final\\IDLEHOST.EXE",
+          "sha256": "2DFB3DA494C732E4725143D1AE17CD3FF0B261568C92EED975F663FC77E616E5"
+        },
+        {
+          "name": "IDLPROBE.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-cbt-final\\IDLPROBE.EXE",
+          "sha256": "D8A2B4374D399691F6B968F22F1C52AD51C67E6200D26DFA28A2AF64F34D0E71"
+        },
+        {
+          "name": "CBTPROB.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-cbt-final\\CBTPROB.EXE",
+          "sha256": "C133EEF5D498F91D2C06B80DB83DEA480129D2CECD24DFFC516141EBD8E4A7B6"
+        }
+      ],
+      "observer": {
+        "pid": 32272,
+        "exit": 0,
+        "started": "2026-12-06T19:50:32.506Z",
+        "finished": "2026-12-06T19:50:40.658Z"
+      },
+      "worker": 9672,
+      "registrar": 6063,
+      "peer": 5999,
+      "survivingIdle": true
+    },
+    {
+      "case": "dialog",
+      "inputs": [
+        {
+          "name": "IDLEHOST.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-dialog-final\\IDLEHOST.EXE",
+          "sha256": "2DFB3DA494C732E4725143D1AE17CD3FF0B261568C92EED975F663FC77E616E5"
+        },
+        {
+          "name": "IDLPROBE.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-dialog-final\\IDLPROBE.EXE",
+          "sha256": "D8A2B4374D399691F6B968F22F1C52AD51C67E6200D26DFA28A2AF64F34D0E71"
+        },
+        {
+          "name": "CDLPROBE.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-dialog-final\\CDLPROBE.EXE",
+          "sha256": "406D84F9E4EA04CD269045B354E95C47A342C986E0400A2C4F6A58DC818D3A02"
+        }
+      ],
+      "observer": {
+        "pid": 12828,
+        "exit": 0,
+        "started": "2026-12-06T19:51:31.830Z",
+        "finished": "2026-12-06T19:51:40.403Z"
+      },
+      "worker": 14280,
+      "registrar": 6063,
+      "peer": 5999,
+      "survivingIdle": true
+    }
+  ],
+  "workers": [
+    {
+      "case": "separate",
+      "inputs": [
+        {
+          "name": "IDLEHOST.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-separate\\IDLEHOST.EXE",
+          "sha256": "C126F5E6CC2EF862C3777E3F25F18B77A4382BB8D80DFE58907A1B8991DAA746"
+        },
+        {
+          "name": "IDLPROBE.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-separate\\IDLPROBE.EXE",
+          "sha256": "080881A754E5871E739174C0DAF7EC93EBAFAF243BA5D1A8D9C5D6CEF08FD5F9"
+        },
+        {
+          "name": "IDLPEER.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-separate\\IDLPEER.EXE",
+          "sha256": "D6083E486DDB413E257236637FDFCBC93CB29246C4E54DDCAE9B60C8E6DF5C50"
+        }
+      ],
+      "observer": {
+        "pid": 13980,
+        "exit": 0,
+        "started": "2026-12-06T19:49:15.242Z",
+        "finished": "2026-12-06T19:49:23.153Z"
+      },
+      "tasks": [
+        {
+          "name": "IDLPROBE",
+          "task": "000017A7",
+          "ticks": 2,
+          "idles": 1,
+          "cross": 0,
+          "crossTask": null
+        },
+        {
+          "name": "IDLPEER",
+          "task": "000017AF",
+          "ticks": 12,
+          "idles": 11,
+          "cross": 0,
+          "crossTask": null
+        }
+      ],
+      "workers": [
+        {
+          "pid": 22196,
+          "task": "000017A7",
+          "exit": 0
+        },
+        {
+          "pid": 21816,
+          "task": "000017AF",
+          "exit": 0
+        }
+      ],
+      "survivingIdle": true
+    },
+    {
+      "case": "lifecycle",
+      "inputs": [
+        {
+          "name": "IDLEHOST.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-workers-life\\IDLEHOST.EXE",
+          "sha256": "2DFB3DA494C732E4725143D1AE17CD3FF0B261568C92EED975F663FC77E616E5"
+        },
+        {
+          "name": "IDLPROBE.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-workers-life\\IDLPROBE.EXE",
+          "sha256": "D8A2B4374D399691F6B968F22F1C52AD51C67E6200D26DFA28A2AF64F34D0E71"
+        },
+        {
+          "name": "IDLPEER.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-workers-life\\IDLPEER.EXE",
+          "sha256": "9852AD2E63CD4D3AFEE68F7DBE9E077C5EFB8E16D48D3C176CDBA023762BEBD5"
+        }
+      ],
+      "observer": {
+        "pid": 13716,
+        "exit": 0,
+        "started": "2026-12-06T19:49:28.306Z",
+        "finished": "2026-12-06T19:49:36.518Z"
+      },
+      "tasks": [
+        {
+          "name": "IDLPROBE",
+          "task": "000017AF",
+          "ticks": 16,
+          "idles": 19,
+          "cross": 4,
+          "crossTask": "0000176F"
+        },
+        {
+          "name": "IDLPEER",
+          "task": "0000176F",
+          "ticks": 4,
+          "idles": 0,
+          "cross": 0,
+          "crossTask": "00000000"
+        }
+      ],
+      "worker": 16444,
+      "survivingIdle": true,
+      "lifecycleOnly": true
+    },
+    {
+      "case": "shared",
+      "inputs": [
+        {
+          "name": "IDLEHOST.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-workers-cross\\IDLEHOST.EXE",
+          "sha256": "2DFB3DA494C732E4725143D1AE17CD3FF0B261568C92EED975F663FC77E616E5"
+        },
+        {
+          "name": "IDLPROBE.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-workers-cross\\IDLPROBE.EXE",
+          "sha256": "D8A2B4374D399691F6B968F22F1C52AD51C67E6200D26DFA28A2AF64F34D0E71"
+        },
+        {
+          "name": "IDLPEER.EXE",
+          "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-workers-cross\\IDLPEER.EXE",
+          "sha256": "9852AD2E63CD4D3AFEE68F7DBE9E077C5EFB8E16D48D3C176CDBA023762BEBD5"
+        }
+      ],
+      "observer": {
+        "pid": 6444,
+        "exit": 0,
+        "started": "2026-12-06T19:50:05.445Z",
+        "finished": "2026-12-06T19:50:13.575Z"
+      },
+      "tasks": [
+        {
+          "name": "IDLPROBE",
+          "task": "000017AF",
+          "ticks": 16,
+          "idles": 19,
+          "cross": 4,
+          "crossTask": "0000176F"
+        },
+        {
+          "name": "IDLPEER",
+          "task": "0000176F",
+          "ticks": 4,
+          "idles": 0,
+          "cross": 0,
+          "crossTask": "00000000"
+        }
+      ],
+      "worker": 23624,
+      "survivingIdle": true,
+      "lifecycleOnly": false
+    }
+  ],
+  "build": {
+    "nativeBuildPassed": true,
+    "guestRuntimeExecuted": false,
+    "case": "lifecycle",
+    "inputs": [
+      {
+        "name": "IDLEHOST.EXE",
+        "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-workers-build\\IDLEHOST.EXE",
+        "sha256": "2DFB3DA494C732E4725143D1AE17CD3FF0B261568C92EED975F663FC77E616E5"
+      },
+      {
+        "name": "IDLPROBE.EXE",
+        "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-workers-build\\IDLPROBE.EXE",
+        "sha256": "D8A2B4374D399691F6B968F22F1C52AD51C67E6200D26DFA28A2AF64F34D0E71"
+      },
+      {
+        "name": "IDLPEER.EXE",
+        "file": "O:\\repos.hobby\\ntvdm64\\build\\t492-idle-workers-build\\IDLPEER.EXE",
+        "sha256": "9852AD2E63CD4D3AFEE68F7DBE9E077C5EFB8E16D48D3C176CDBA023762BEBD5"
+      }
+    ]
+  }
+}

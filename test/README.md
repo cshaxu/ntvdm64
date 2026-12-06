@@ -164,6 +164,8 @@ and SHA256), `verify-ntvdm-export-live` (explicit VDD test DLL), `verify-win16-d
 (Mock or Real fixture from `build-mouse-driver-fixtures.mjs`). For VGA cursor disable/enable use
 `verify-dos-frame-publication.mjs --case Registers --display Window` with the wire observer.
 
+For WOW idle and retirement, use `node test/integration/verify-wow-idle-shared.mjs --package-root PACKAGE --observer OBSERVER --build-root build/wow-idle --case CASE`. The cases are `cbt`, `dialog`, `separate`, `lifecycle`, and `shared`. The worker cases accept `--build-only 1` for fixture production without launching a guest.
+
 For WOW application interaction, use `node test/integration/verify-wow-app-interaction.mjs --package-root PACKAGE --observer OBSERVER --build-root build/wow-app --case sol` or select `--case dialog --mode MODE --guest APP.EXE`. The dialog modes are `notepad`, `progman`, `winmine`, `calc`, `calc-arithmetic`, and `write`. Private desktops are the default.
 
 For the guest redirector, run `node test/integration/verify-redirector-guest.mjs --package-root PACKAGE --observer OBSERVER --output-root build/redirector --case CASE`. Use `remote` for the native-provider/DOS comparison or `guest-boundary --terminal-observer TERMINAL` for async and NetAPI contracts. `--modes async,async-write,netapi,message` also selects the message case. The async fixture requires its configured local machine name.
