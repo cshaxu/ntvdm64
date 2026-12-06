@@ -152,7 +152,9 @@ To rebuild the Win1.01 control fixtures using the current worker cache, run `too
 
 For the current guest INI contract, run `tools/build-addon.cmd ini` and then `python.exe -B test/addon/ini/verify.py --tool build/.ninja/addon/ini/ini.exe --out build/check-ini`.
 
-Run `node test/integration/verify-win16-guest-contracts.mjs --case CASE --package-root PACKAGE --observer OBSERVER --build-root build/win16-case` for DC, raw spool, HDC printing, or dialog checks. Case names are `dc`, `raw-spool`, `print`, `dialog` and `common-dialog`. The DDEML runner takes an explicit `--ddeml-image` and `--expected-ddeml-sha256` for the approved app-local input.
+Run `node test/integration/verify-win16-guest-contracts.mjs --case CASE --package-root PACKAGE --observer OBSERVER --build-root build/win16-case` for DC, raw spool, HDC printing, or dialog checks. Case names are `dc`, `raw-spool`, `print`, `dialog` and `common-dialog`. For Win95 DOSONLY routing run `node test/integration/multitask/verify-win95-guest-only.mjs --package-root PACKAGE --install-source WINDOWS --observer OBSERVER --output-root build/win95-guest-only`. Supply `--reject-native-image` to validate a pinned AMD64 DOS refusal stub.
+
+The DDEML runner takes an explicit `--ddeml-image` and `--expected-ddeml-sha256` for the approved app-local input.
 
 For Win31 empty INI and Program Manager DDE checks, use `node test/integration/multitask/verify-win31-profile-witness.mjs --witness profile --package-root PACKAGE --install-source WINDOWS --observer OBSERVER --output-root build/win31-profile`. Use `--witness dde` for the DDE probe. Optional `--case` selects the DOSONLY and Windows mode.
 

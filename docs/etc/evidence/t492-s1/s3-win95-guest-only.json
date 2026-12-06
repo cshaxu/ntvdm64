@@ -1,0 +1,59 @@
+{
+  "removed": "test/integration/multitask/verify-win95-guest-only.ps1",
+  "replacement": "test/integration/multitask/verify-win95-guest-only.mjs",
+  "cases": [
+    {
+      "guest": "PASS",
+      "multitask": 0,
+      "nativeStub": false,
+      "users": [
+        "O:\\tmp\\n691\\SYSTEM32\\run16.exe",
+        "O:\\tmp\\n691\\SYSTEM32\\ntsrv.exe",
+        "O:\\tmp\\n691\\SYSTEM32\\ntcon.exe",
+        "O:\\tmp\\n691\\SYSTEM32\\ntvdm.exe"
+      ]
+    },
+    {
+      "guest": "PASS",
+      "multitask": 1,
+      "nativeStub": true,
+      "users": [
+        "O:\\tmp\\n03C\\SYSTEM32\\run16.exe",
+        "O:\\tmp\\n03C\\SYSTEM32\\ntsrv.exe",
+        "O:\\tmp\\n03C\\SYSTEM32\\ntcon.exe",
+        "O:\\tmp\\n03C\\SYSTEM32\\ntvdm.exe"
+      ]
+    }
+  ],
+  "nativeStub": {
+    "sha256": "BAD201751B9CA7F2C2A029C7A4B945720A6DDD1A93758EDFCB712ECB2D43C8B5",
+    "expectedDosExit": 1
+  },
+  "runtime": [
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "AF26FFA020F86868FFF849AE8967B7F84EA684CD7DFA9BDFF3A3CFA7AEDAFE0A",
+      "Machine": 34404,
+      "PackageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "InputSha256": "4747B134D583F1EA39AB358AD0271272B208ED66F185996A3E3C0DA0A8D35FE5"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "7F9FFB4CAE033F39C5D4DA65B66219CF4A00CE9A99CA2E6D677555B003EF8952",
+      "Machine": 34404,
+      "PackageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "InputSha256": "A2F4FAA6AFB291A9D6960F8D9F5E5CF4A32D0C3B44E264F63247066112A99973"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "8BFE7904A5482948ABB817BEC492C01A1E76B54845FCDD233CC9542319DB4423",
+      "Machine": 332,
+      "PackageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+      "InputSha256": "C299A9819D4F7F7E37E82BF14D5FC63976A94D3167914F27BB0101F1CAA8EA37"
+    }
+  ],
+  "scope": "Private desktop and independently copied Win95. Process inventory sampled while the DOS prompt was live. Owned teardown, not guest shutdown."
+}
