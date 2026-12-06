@@ -1,0 +1,73 @@
+{
+  "runner": "test/broker/verify-broker-packages.mjs",
+  "remaining": 255,
+  "replacements": {
+    "test/broker/verify-package-identity.ps1": "identity",
+    "test/broker/verify-package-copy-identity.ps1": "copy-identity",
+    "test/broker/verify-package-fresh-stage.ps1": "fresh-stage",
+    "test/broker/verify-package-isolation.ps1": "isolation",
+    "test/broker/verify-package-session-isolation.ps1": "session-isolation"
+  },
+  "results": {
+    "identity": {
+      "mode": "identity",
+      "endpoints": [
+        "identity=76675d4bd0f6c8408c52433548f09b8b endpoint=ntvdm-basesrv-4-00000002-af320951-76675d4bd0f6c8408c52433548f09b8b",
+        "identity=3f71ed6cf2af7b4a857635d31ca7a7ff endpoint=ntvdm-basesrv-4-00000002-af320951-3f71ed6cf2af7b4a857635d31ca7a7ff"
+      ],
+      "moduleScope": true,
+      "mixedRejected": true,
+      "missingRejected": true
+    },
+    "copy-identity": {
+      "mode": "copy-identity",
+      "samePackageIdentity": "C06BC1217D374549B4C5FA9E0F67FEE5",
+      "duplicateRejected": true,
+      "ownerAlive": true
+    },
+    "fresh-stage": {
+      "mode": "fresh-stage",
+      "isolation": {
+        "ids": [
+          "9277FAFD-A910-43D2-A0E6-8301D9EBEA98",
+          "F7B7A499-4CA9-4C7C-A5FB-AA6D3D7B25F4"
+        ],
+        "bothConnected": true,
+        "sameIdentityRejected": true,
+        "reconnectedB": true,
+        "noFallthrough": true
+      },
+      "sessions": {
+        "ids": [
+          "9277FAFD-A910-43D2-A0E6-8301D9EBEA98",
+          "F7B7A499-4CA9-4C7C-A5FB-AA6D3D7B25F4"
+        ],
+        "kind": "dos",
+        "exits": [
+          0,
+          0
+        ]
+      },
+      "cleanedStages": [
+        "O:\\tmp\\n30A",
+        "O:\\tmp\\n57A"
+      ]
+    },
+    "session-isolation": {
+      "mode": "session-isolation",
+      "ids": [
+        "39A860B0-B8FC-43BB-B0E8-7DAD3003526B",
+        "CC9DBE44-C63A-4C74-8F1A-F3424198536A"
+      ],
+      "kind": "native",
+      "exits": [
+        0,
+        0
+      ]
+    }
+  },
+  "additionalNotes": [
+    "Fresh-stage invokes the same service and session test functions used by the separate CLI modes.",
+    "The DOS COMMAND and native CMD session modes both produced observed exit zero."
+  ]
+}
