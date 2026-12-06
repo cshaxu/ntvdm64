@@ -1,0 +1,367 @@
+{
+  "remaining": 208,
+  "replacements": {
+    "verify-cab-tool.ps1": "verify-cab-tool.mjs",
+    "verify-setup-cabs.ps1": "verify-win95-setup-media.mjs",
+    "verify-setup-media.ps1": "verify-win95-setup-media.mjs",
+    "verify-setup-profile.ps1": "verify-setup-profile.mjs"
+  },
+  "retired": {
+    "file": "verify-setup-package.ps1",
+    "reason": "Separate Windows 95 setup package generation was retired in 2c12d1c49f9b3604898e4d2584ab55d20fbc4a07. The maintained product runs APPLY.CMD from the repository and has no PACKAGE.CMD or REMOVE.CMD."
+  },
+  "cabinet": {
+    "passed": true,
+    "cabinets": 9,
+    "toolSha256": "45B9F7F547740386F7EB0052E76D8F2120B885CC21B42BACE7BC22454FEA59E4",
+    "steps": [
+      {
+        "name": "pack",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "list",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "extract",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "repack",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "extract-repacked",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "local-spanning-refusal",
+        "exit": 1,
+        "expectedSuccess": false
+      },
+      {
+        "name": "local-source",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "local-change",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "local-extract",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "local-identity",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "local-missing",
+        "exit": 2,
+        "expectedSuccess": false
+      },
+      {
+        "name": "local-duplicate",
+        "exit": 2,
+        "expectedSuccess": false
+      },
+      {
+        "name": "existing-output",
+        "exit": 2,
+        "expectedSuccess": false
+      },
+      {
+        "name": "missing-member",
+        "exit": 2,
+        "expectedSuccess": false
+      },
+      {
+        "name": "duplicate-replacement",
+        "exit": 2,
+        "expectedSuccess": false
+      },
+      {
+        "name": "bad-option",
+        "exit": 64,
+        "expectedSuccess": false
+      },
+      {
+        "name": "bad-capacity",
+        "exit": 64,
+        "expectedSuccess": false
+      },
+      {
+        "name": "duplicate-output",
+        "exit": 2,
+        "expectedSuccess": false
+      },
+      {
+        "name": "invalid-cabinet",
+        "exit": 1,
+        "expectedSuccess": false
+      },
+      {
+        "name": "nested-directory",
+        "exit": 1,
+        "expectedSuccess": false
+      },
+      {
+        "name": "oversize-input",
+        "exit": 1,
+        "expectedSuccess": false
+      }
+    ]
+  },
+  "media": {
+    "source": "O:/assets/mswindos/pwin95",
+    "files": 45,
+    "memberCount": 1968,
+    "memberManifestSha256": "F45E099D2515FE01C277B2CC2B38EB8B89B4812A157E6CCFB924A6C124D122CB",
+    "replacements": [
+      {
+        "group": "mini",
+        "member": "MOUSE.DRV",
+        "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+        "replaced": true
+      },
+      {
+        "group": "main",
+        "member": "mouse.drv",
+        "sha256": "4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0",
+        "replaced": true
+      },
+      {
+        "group": "precopy",
+        "member": "command.com",
+        "sha256": "1A06FD74CEAD8820DA111C42312A517AA239931F6BDC8C5FE8F586BC7E1A4ACE",
+        "replaced": true
+      },
+      {
+        "group": "precopy",
+        "member": "layout.inf",
+        "sha256": "5427D7D1781BC11E75B4D7E25B3835E65E003718D786B893E6CCD96CBCBDA51C",
+        "replaced": true
+      }
+    ],
+    "cabinets": [
+      {
+        "name": "MINI.CAB",
+        "changed": false
+      },
+      {
+        "name": "MINI1.CAB",
+        "changed": true
+      },
+      {
+        "name": "WIN95_03.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_04.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_05.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_06.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_07.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_08.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_09.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_10.CAB",
+        "changed": true
+      },
+      {
+        "name": "WIN95_11.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_12.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_13.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_14.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_15.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_16.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_17.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_18.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_19.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_20.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_21.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_22.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_23.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_24.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_25.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_26.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_27.CAB",
+        "changed": false
+      },
+      {
+        "name": "PRECOPY1.CAB",
+        "changed": true
+      },
+      {
+        "name": "PRECOPY2.CAB",
+        "changed": true
+      }
+    ],
+    "steps": [
+      {
+        "name": "prepare",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "apply",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "reject-backup",
+        "exit": 4,
+        "expectedSuccess": false
+      },
+      {
+        "name": "reject-current",
+        "exit": 4,
+        "expectedSuccess": false
+      },
+      {
+        "name": "unapply",
+        "exit": 0,
+        "expectedSuccess": true
+      }
+    ],
+    "sourceUnchanged": true,
+    "unrelatedPatchPreserved": true
+  },
+  "profile": {
+    "passed": true,
+    "phases": [
+      {
+        "name": "ordinary",
+        "exit": 0
+      },
+      {
+        "name": "skip-scan",
+        "exit": 0
+      },
+      {
+        "name": "invalid-option",
+        "exit": 64
+      }
+    ],
+    "unchangedOnRefusal": true,
+    "guestExecution": false,
+    "stageRemoved": true
+  },
+  "guestInstallationTested": false,
+  "cleanup": [
+    {
+      "Path": "build/t492-cab-check",
+      "Owner": "T492 S3 Win95 setup scripts",
+      "Files": 94,
+      "Bytes": 3384003,
+      "InventorySha256": "6A0145BA078EED248ABEE58B97DC80019746596AE4892EDE28DAB7673AA46848",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-win95-media",
+      "Owner": "T492 S3 Win95 setup scripts",
+      "Files": 4208,
+      "Bytes": 364765069,
+      "InventorySha256": "D2E9CB79A3E06918E9D871E0BAC0CE67001E9742262BBDFE0B8D39018E5248AA",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-win95-media-final",
+      "Owner": "T492 S3 Win95 setup scripts",
+      "Files": 4191,
+      "Bytes": 359418611,
+      "InventorySha256": "AEC632046302B21E35DE40A927598CC2555D238C0C41F285231ED717D1838974",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-win95-prof",
+      "Owner": "T492 S3 Win95 setup scripts",
+      "Files": 13,
+      "Bytes": 582690,
+      "InventorySha256": "A96DF31BBACD79C751584BB386B30A14934DA7588AF9FEA722A8997CB483DD5C",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-win95-prof-final",
+      "Owner": "T492 S3 Win95 setup scripts",
+      "Files": 9,
+      "Bytes": 1965,
+      "InventorySha256": "03742824F9531145BFD3478DEB8C3C12BC30C88A52AFC3AB41607FE664F816D1",
+      "Applied": true
+    }
+  ]
+}
