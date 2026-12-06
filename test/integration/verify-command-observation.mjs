@@ -5,9 +5,9 @@ import { fixtureOptions, freshEvidence, hashFile, writeJson } from '../observati
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { verifyCommandExitStatus } from '../../tools/audit/Verify-CommandExitStatus.mjs';
 
-const { Case, RuntimeRoot, Observer, LogRoot, LogPrefix, Iterations = '4' } =
-    fixtureOptions(['Case', 'RuntimeRoot', 'Observer', 'LogRoot'], ['LogPrefix', 'Iterations']);
-assert(['cold-start', 'window-input'].includes(Case), 'Unknown command observation case');
+const { Case, RuntimeRoot, Observer, LogRoot, LogPrefix, Iterations = '4', Modes, Cases } =
+    fixtureOptions(['Case', 'RuntimeRoot', 'Observer', 'LogRoot'], ['LogPrefix', 'Iterations', 'Modes', 'Cases']);
+assert(['cold-start', 'window-input', 'typeahead'].includes(Case), 'Unknown command observation case');
 const iterations = Number(Iterations);
 assert(Number.isInteger(iterations) && iterations >= 1 && iterations <= 100, 'Iterations must be 1 through 100');
 if (Case === 'cold-start') assert.match(LogPrefix ?? '', /^[a-z0-9-]+$/i, 'Cold starts require a valid log prefix');
@@ -31,6 +31,41 @@ if (Case === 'cold-start') {
         }
     }
     console.log('PASS ' + results.length + ' isolated cold starts');
+} else if (Case === 'typeahead') {
+    const modes = (Modes ?? 'Console,Window').split(',');
+    const names = (Cases ?? 'nested-mem-typeahead,dos-native-typeahead').split(',');
+    assert(new Set(modes).size === modes.length && modes.every(mode => ['Console', 'Window'].includes(mode)), 'Invalid typeahead modes');
+    assert(new Set(names).size === names.length && names.every(name =>
+        ['nested-mem-typeahead', 'dos-native-typeahead'].includes(name)), 'Invalid typeahead cases');
+    for (const key of ['MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT',
+        'MVDM_OBSERVER_AFTER_FIRST_LINE_EVENT', 'MVDM_OBSERVER_WAIT_PROMPT_AFTER_FIRST_LINE']) delete env[key];
+    env.MVDM_OBSERVER_SHORT_HISTORY = 'blank';
+    writeJson(path.join(out, 'inputs.json'), { observer: hashFile(observer) });
+    const timings = [];
+    try {
+        for (const mode of modes) {
+            const prefix = mode.toLowerCase() + '-typeahead';
+            const options = { ...env };
+            if (mode === 'Window') options.MVDM_OBSERVER_WINDOW_INPUT = '1';
+            const started = Date.now();
+            let passed = false;
+            try {
+                await withPhysicalRuntimeStage(RuntimeRoot, observer, async root => {
+                    saveRuntimeManifest(root, path.join(out, prefix + '-manifest.json'));
+                    const summary = await verifyCommandExitStatus({ Observer: observer, PackageRoot: root, LogRoot: out,
+                        LogPrefix: prefix, Cases: names.join(','), XpGuestMedia: '1', ObservationTimeoutMs: '60000', env: options });
+                    assert(summary.length === names.length && summary.every(row =>
+                        names.includes(row.Case) && row.Actual === row.Expected), 'Incorrect typeahead case verdict');
+                    results.push(...summary.map(row => ({ mode, ...row })));
+                }, { freshPackageIdentity: true, retireOwnedUsers: true });
+                passed = true;
+            } finally {
+                timings.push({ Mode: mode, Passed: passed, ElapsedMs: Date.now() - started });
+            }
+        }
+    } finally {
+        writeJson(path.join(out, 'timings.json'), timings);
+    }
 } else {
     writeJson(path.join(out, 'inputs.json'), { path: observer, sha256: hashFile(observer) });
     Object.assign(env, { MVDM_OBSERVER_WINDOW_INPUT: '1', MVDM_OBSERVER_MILESTONE_INPUT: '1' });

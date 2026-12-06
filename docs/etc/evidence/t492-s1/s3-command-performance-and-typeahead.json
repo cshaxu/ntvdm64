@@ -1,0 +1,114 @@
+{
+  "remaining": 133,
+  "missingMarker": [
+    {
+      "Instrumentation": false,
+      "Exit": 7,
+      "Ready": false
+    },
+    {
+      "Instrumentation": true,
+      "Exit": 7,
+      "Ready": false
+    }
+  ],
+  "baseline": {
+    "total": 24,
+    "instrumented": 18,
+    "uninstrumented": 6
+  },
+  "paired": {
+    "total": 36,
+    "warmups": 12,
+    "comparison": "Two fresh independent copies of the same input runtime; no speed comparison."
+  },
+  "typeahead": [
+    {
+      "mode": "Console",
+      "case": "nested-mem-typeahead",
+      "exit": 1,
+      "witnesses": [
+        {
+          "Command": "mem",
+          "Size": "529888",
+          "FirstSnapshot": 3
+        },
+        {
+          "Command": "mem",
+          "Size": "532496",
+          "FirstSnapshot": 5
+        },
+        {
+          "Command": "mem",
+          "Size": "535104",
+          "FirstSnapshot": 7
+        }
+      ]
+    },
+    {
+      "mode": "Console",
+      "case": "dos-native-typeahead",
+      "exit": 1,
+      "witnesses": [
+        {
+          "Command": "run16 mem",
+          "Size": "535104",
+          "FirstSnapshot": 2
+        },
+        {
+          "Command": "mem",
+          "Size": "535104",
+          "FirstSnapshot": 4
+        }
+      ],
+      "frontends": 1
+    },
+    {
+      "mode": "Window",
+      "case": "nested-mem-typeahead",
+      "exit": 1,
+      "witnesses": [
+        {
+          "Command": "mem",
+          "Size": "529888",
+          "FirstSnapshot": 4
+        },
+        {
+          "Command": "mem",
+          "Size": "532496",
+          "FirstSnapshot": 6
+        },
+        {
+          "Command": "mem",
+          "Size": "535104",
+          "FirstSnapshot": 7
+        }
+      ]
+    },
+    {
+      "mode": "Window",
+      "case": "dos-native-typeahead",
+      "exit": 1,
+      "witnesses": [
+        {
+          "Command": "run16 mem",
+          "Size": "535104",
+          "FirstSnapshot": 2
+        },
+        {
+          "Command": "mem",
+          "Size": "535104",
+          "FirstSnapshot": 5
+        }
+      ],
+      "frontends": 1
+    }
+  ],
+  "scope": "Real isolated native and guest COMMAND observations in private Console and Window. No entire Full run.",
+  "removed": [
+    "test/integration/verify-performance-milestones.ps1",
+    "test/observation/measure-edit-baseline.ps1",
+    "test/observation/compare-execution-performance.ps1",
+    "test/integration/verify-typeahead.ps1"
+  ]
+}

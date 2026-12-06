@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { buildOwnedPath, fixtureOptions, repo, runOwned, writeJson } from '../../test/observation/fixture-process.mjs';
 import { verifiedGuestCommandBanner } from '../../test/observation/guest-archive.mjs';
 import { assertNoConflictingPackageBroker, packageBinaryRoot, retirePhysicalRuntimeUsers,
     runtimePackageUsers, verifiedPackageManifest, withPhysicalRuntimeStage } from '../../test/observation/runtime-package.mjs';
+import { assertTypeaheadWitness } from '../../test/observation/typeahead-witness.mjs';
 import { mergeConsoleTextSnapshots } from './Merge-ConsoleTextSnapshots.mjs';
 
 const readText = file => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');
@@ -20,7 +22,7 @@ const fixtures = {
     'D7.CMD': '@echo off\r\necho S10_DIRECT_SEVEN\r\nexit /b 7\r\n',
 };
 
-function ordinaryCases(root, banner) {
+function commandCases(root, banner) {
     const test = file => path.join(root, 'tests', file);
     const invokeNative = file => ['COMMAND.COM', '/c', 'cmd', '/c', test(file)];
     return [
@@ -42,6 +44,12 @@ function ordinaryCases(root, banner) {
         { name: 'command-c-mem', args: ['COMMAND.COM', '/c', 'MEM.EXE'], code: 0, markers: [mem] },
         { name: 'direct-seven', args: ['cmd.exe', '/c', test('D7.CMD')], code: 7, markers: ['S10_DIRECT_SEVEN'] },
         { name: 'edit', edit: true, code: 1, markers: [mem] },
+        { name: 'nested-mem-typeahead', supplemental: true, text: 'command\rcommand\rmem\rexit\rmem\rexit\rmem\rexit\r',
+            lineDelay: 0, code: 1, markers: [mem], witnesses: ['mem', 'mem', 'mem'], witnessLines: [3, 5, 7] },
+        { name: 'dos-native-typeahead', supplemental: true, text: 'cmd.exe /d\rrun16 mem\rexit\rmem\rexit\r',
+            lineDelay: 0, code: 1, markers: [mem, nativeVer], witnesses: ['run16 mem', 'mem'], witnessLines: [2, 4],
+            independentFrontend: true },
+
     ];
 }
 
@@ -50,13 +58,23 @@ const markerKey = marker => marker.replace(/\s/g, '');
 function checkConsole(caseData, report, window) {
     const actualPath = report + '.console.txt';
     let screen = readText(actualPath);
-    if (caseData.text && !caseData.memLines && window) {
+    if (caseData.text && !caseData.memLines && !caseData.witnesses && window) {
         const folder = path.dirname(report);
         const prefix = path.basename(report) + '.line-';
         const snapshots = fs.readdirSync(folder).filter(name => name.startsWith(prefix) && name.endsWith('.console.txt')).sort();
         assert(snapshots.length, 'Missing Window command snapshots: ' + caseData.name);
         screen = mergeConsoleTextSnapshots([...snapshots.map(name => readText(path.join(folder, name))), screen]);
         fs.writeFileSync(report + '.transcript.txt', screen, { flag: 'wx' });
+    }
+    if (caseData.witnesses) {
+        const before = readText(report + '.pre-input-console.txt.console.txt');
+        const count = [...caseData.text.matchAll(/\r/g)].length;
+        const pages = Array.from({ length: count }, (_, index) => ({
+            line: index + 1, text: readText(report + '.line-' + String(index + 1).padStart(2, '0') + '.console.txt'),
+        }));
+        pages.push({ line: count + 1, text: screen });
+        writeJson(report + '.execution.json', assertTypeaheadWitness(before, pages, caseData.witnesses, caseData.witnessLines));
+        screen += pages.map(page => page.text).join('\n');
     }
     const plain = stripRows(screen);
     assert(caseData.expectedGuestError ||
@@ -92,6 +110,7 @@ function checkResult(caseData, report, window, timeout) {
     const actual = Number(fields.exit);
     assert.equal(actual, caseData.code, 'Wrong exit: ' + caseData.name);
     if (caseData.text || caseData.edit) assert.equal(input, 'delivered', 'Input was not delivered: ' + caseData.name);
+    if (caseData.witnesses) assert.match(readText(report), /milestone-waits=0/, 'Typeahead must use continuous input');
     checkConsole(caseData, report, window);
     return actual;
 }
@@ -104,6 +123,38 @@ function guestProbe(file) {
     const image = fs.readFileSync(input);
     assert(image.equals(exitSevenBytes), 'Guest fixture does not contain the expected exit-seven witness');
     return image;
+}
+
+async function runCaseObserver(observer, args, options, root, binary, report, captureFrontend) {
+    if (!captureFrontend) return runOwned(observer, args, options);
+    const abort = new AbortController();
+    const parentImage = path.join(binary, 'ntcon.exe').toLowerCase();
+    const frontends = new Set();
+    let done = false;
+    const watching = runOwned(observer, args, { ...options, signal: abort.signal })
+        .then(result => ({ result }), error => ({ error })).finally(() => { done = true; });
+    try {
+        // The physical package was unused at launch and only this observer
+        // submits work to it. Retain each independent frontend seen on that
+        // exact image path while the guest/native/DOS chain is live.
+        while (!done) {
+            for (const line of runtimePackageUsers(observer, root).split(/\r?\n/)) {
+                const [pid, image] = line.split('\t');
+                if (image?.toLowerCase() === parentImage) frontends.add(Number(pid));
+            }
+            if (!done) await Promise.race([watching, delay(100)]);
+        }
+        const { result, error } = await watching;
+        if (error) throw error;
+        const found = [...frontends];
+        writeJson(report + '.frontend-pids.json', found);
+        const launcher = Number(/^pid=(\d+)\r?$/m.exec(readText(report))?.[1]);
+        assert(found.length === 1 && found[0] !== launcher, 'Expected one observed independent frontend');
+        return result;
+    } finally {
+        if (!done) abort.abort(new Error('Frontend observation ended'));
+        await watching;
+    }
 }
 
 export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPackageRoot, LogRoot, LogPrefix,
@@ -132,7 +183,7 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
         'Window input requires the exact launcher of an explicitly owned Console');
     }
     const banner = verifiedGuestCommandBanner(path.join(binary, 'COMMAND.COM'), XpGuestMedia === '1');
-    const known = ordinaryCases(source, banner).map(entry => entry.name);
+    const known = commandCases(source, banner).map(entry => entry.name);
     assert(!selection || (new Set(selection).size === selection.length && selection.every(name => known.includes(name))),
         'Unknown or duplicate ordinary command case');
     const hasGuest = !selection || selection.includes('guest-seven');
@@ -146,7 +197,7 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
         assert.equal(fs.realpathSync(tests).toLowerCase(), tests.toLowerCase(), 'Test directory is linked');
         const generated = [];
         const inputs = { ...fixtures, ...(program ? { 'G7.COM': program } : {}) };
-        const selected = ordinaryCases(root, banner).filter(caseData => !selection || selection.includes(caseData.name));
+        const selected = commandCases(root, banner).filter(caseData => selection ? selection.includes(caseData.name) : !caseData.supplemental);
         try {
             for (const [file, bytes] of Object.entries(inputs)) {
                 const destination = path.join(tests, file);
@@ -170,8 +221,9 @@ export async function verifyCommandExitStatus({ Observer, PackageRoot, ProcessPa
                 const started = Date.now();
                 let observed;
                 try {
-                    const result = await runOwned(observer, args, { cwd: root, env: childEnv, timeout: Math.max(55000, timeout + 15000),
-                        stdout: report + '.observer-out.txt', stderr: report + '.observer-err.txt' });
+                    const result = await runCaseObserver(observer, args, { cwd: root, env: childEnv, timeout: Math.max(55000, timeout + 15000),
+                        stdout: report + '.observer-out.txt', stderr: report + '.observer-err.txt' },
+                    root, stageBinary, report, caseData.independentFrontend);
                     assert.equal(result.exit, 0, 'Observer failed: ' + caseData.name);
                     observed = { Case: caseData.name, Expected: caseData.code, Actual: checkResult(caseData, report, window, timeout),
                         Report: report, BodyMs: Date.now() - started, CleanupMs: 0 };
