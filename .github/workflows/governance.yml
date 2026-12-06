@@ -11,12 +11,17 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - name: Governance self-test and gate
         shell: pwsh
         run: |
           ./tools/governance/Verify-DocumentationGovernance.ps1 -SelfTest
           ./tools/governance/Verify-DocumentationGovernance.ps1
-          ./tools/governance/Test-DocumentationRelativeLinks.ps1
+      - name: Documentation relative links
+        shell: cmd
+        run: node tools/governance/Test-DocumentationRelativeLinks.mjs
       - name: Whitespace check
-        shell: pwsh
+        shell: cmd
         run: git diff --check HEAD~1 HEAD
