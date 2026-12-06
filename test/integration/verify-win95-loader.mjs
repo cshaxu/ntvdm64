@@ -80,7 +80,7 @@ try {
             }
         }
     } finally {
-        removeGuestProbeCopy(destination, task);
+        removeGuestProbeCopy(destination, task, InstallSource);
     }
 }
 

@@ -88,6 +88,6 @@ try {
             fs.writeFileSync(path.join(out, 'source-unchanged.txt'), 'PASS original installation hashes unchanged\n');
         }
     } finally {
-        removeGuestProbeCopy(destination, copyRoot);
+        removeGuestProbeCopy(destination, copyRoot, InstallSource);
     }
 }

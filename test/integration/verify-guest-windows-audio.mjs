@@ -135,6 +135,6 @@ try {
             if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, name));
         }
     } finally {
-        removeGuestProbeCopy(destination, copyRoot);
+        removeGuestProbeCopy(destination, copyRoot, InstallSource);
     }
 }

@@ -98,7 +98,7 @@ try {
             assert.equal(hashFile(copy.Source + row.path), row.sha256, 'Source changed: ' + row.path);
         }
     } finally {
-        removeGuestProbeCopy(install, out);
+        removeGuestProbeCopy(install, out, InstallSource);
     }
 }
 console.log('PASS Win3.1 ' + Witness + ' witness: ' + Case);

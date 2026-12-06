@@ -92,7 +92,7 @@ try {
     try {
         if (copy && fs.existsSync(logPath)) fs.copyFileSync(logPath, at('OBS95.LOG'), fs.constants.COPYFILE_EXCL);
     } finally {
-        removeGuestProbeCopy(destination, task);
+        removeGuestProbeCopy(destination, task, InstallSource);
     }
 }
 

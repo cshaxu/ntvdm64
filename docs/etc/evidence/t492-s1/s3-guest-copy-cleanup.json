@@ -1,0 +1,92 @@
+{
+  "stage": "T492 S3",
+  "migrated": "test/observation/verify-owned-guest-cleanup.mjs",
+  "shared": "test/integration/prepare-guest-probe-copy.mjs",
+  "processQuery": "Windows Script Host JavaScript and existing Win32_Process WMI fields",
+  "sourceReadOnly": true,
+  "cleanup": {
+    "passed": true,
+    "results": [
+      "DOS 8.3 path lengths 2 through 12 and overlong rejection",
+      "Local owned cleanup independent of TEMP",
+      "Wrong owner, linked evidence, Git data and junction rejected",
+      "Actual process with guest path in command line prevented cleanup",
+      "Nested cleanup, changed witness retained and unchanged source witness excluded",
+      "Failed Win31 preparation cleaned and malformed Win95 source rejected"
+    ]
+  },
+  "preparation": {
+    "result": "pass",
+    "checks": [
+      {
+        "name": "editors",
+        "exit": 0
+      },
+      {
+        "name": "pif-A",
+        "exit": 0
+      },
+      {
+        "name": "pif-B",
+        "exit": 0
+      },
+      {
+        "name": "GuestPatch-wrong-owner",
+        "exit": 2
+      },
+      {
+        "name": "GuestPatch-right-owner",
+        "exit": 0
+      },
+      {
+        "name": "GuestRoot-wrong-owner",
+        "exit": 2
+      },
+      {
+        "name": "GuestRoot-right-owner",
+        "exit": 0
+      },
+      {
+        "name": "guest-probes",
+        "exit": 0
+      },
+      {
+        "name": "prepare",
+        "exit": 0
+      },
+      {
+        "name": "matrix-0",
+        "exit": 0
+      },
+      {
+        "name": "matrix-1",
+        "exit": 0
+      },
+      {
+        "name": "matrix-2",
+        "exit": 0
+      },
+      {
+        "name": "restore",
+        "exit": 0
+      },
+      {
+        "name": "reused-prepare",
+        "exit": 2
+      },
+      {
+        "name": "empty-load-launch",
+        "exit": 0
+      }
+    ],
+    "dosOnly": [
+      0,
+      1,
+      0
+    ]
+  },
+  "fullRun": false,
+  "limits": [
+    "Win95 malformed source rejected before staging; no Win95 guest boot in this batch."
+  ]
+}

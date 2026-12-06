@@ -101,7 +101,7 @@ export async function verifyGuestDesktopStartup(options) {
             if (ExitReturnTrace === '1') capture(['EXITRET.BIN'], false);
             if (DosFullscreenRoundtrip === '1') capture(handshakeNames, false);
         } finally {
-            removeGuestProbeCopy(destination, out);
+            removeGuestProbeCopy(destination, out, InstallSource);
         }
     }
 }

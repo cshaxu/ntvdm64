@@ -103,7 +103,7 @@ try {
             for (const row of copy.Original) assert.equal(hashFile(copy.Source + row.path), row.sha256, 'Original changed: ' + row.path);
         }
     } finally {
-        removeGuestProbeCopy(install, out);
+        removeGuestProbeCopy(install, out, InstallSource);
     }
 }
 console.log(guestOnly ? 'PASS DOSONLY editor and native refusal' : 'PASS dual Win31 editor menu and exit');

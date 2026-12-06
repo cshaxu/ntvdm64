@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { packageBinaryRoot } from '../observation/runtime-package.mjs';
-import { prepareGuestProbeCopy } from '../integration/prepare-guest-probe-copy.mjs';
+import { prepareGuestProbeCopy, removeGuestProbeCopy } from '../integration/prepare-guest-probe-copy.mjs';
 
 const { BuildRoot, InstallSource, PackageRoot } = fixtureOptions(['BuildRoot', 'InstallSource', 'PackageRoot']);
 const out = freshEvidence('BuildRoot', ['--build-root', path.resolve(BuildRoot)]);
@@ -39,16 +39,7 @@ async function withPreparedCopy(name, use) {
             assert.equal(hashFile(copy.Source + original.path), original.sha256, 'Installed source changed: ' + original.path);
         }
     } finally {
-        // Preparation-only tests never launch a guest. All native preparation
-        // commands have completed here, and only this receipt owns the copy.
-        if (fs.existsSync(target)) {
-            const owner = path.join(target, '.ntvdm64-guest-owner');
-            assert(/^O:\\tmp\\e[0-9a-f]{2}$/i.test(fs.realpathSync(target)) && fs.lstatSync(owner).isFile() &&
-                read(owner).trim().toLowerCase() === fs.realpathSync(task).toLowerCase(), 'Guest copy owner mismatch');
-            assert(fs.readdirSync(target, { recursive: true, withFileTypes: true })
-                .every(item => !item.isSymbolicLink() && item.name.toLowerCase() !== '.git'), 'Guest copy contains a link or Git data');
-            fs.rmSync(target, { recursive: true });
-        }
+        removeGuestProbeCopy(target, task, InstallSource);
     }
 }
 
