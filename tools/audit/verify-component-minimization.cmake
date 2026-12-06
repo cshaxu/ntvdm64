@@ -1,0 +1,56 @@
+cmake_minimum_required(VERSION 3.20)
+
+if(NOT DEFINED BUILD_ROOT OR NOT DEFINED NATIVE_BUILD_ROOT)
+  message(FATAL_ERROR "Set BUILD_ROOT and NATIVE_BUILD_ROOT")
+endif()
+get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../.." ABSOLUTE)
+file(READ "${BUILD_ROOT}/build.ninja" graph)
+string(REPLACE "\\" "/" graph "${graph}")
+if(graph MATCHES "src/product-package|obj/product-package|NTCON_CONPTY_TEST_RELEASE")
+  message(FATAL_ERROR "Retired package owner or test-only release in production graph")
+endif()
+if(NOT graph MATCHES "src/ntvdm-exe/package_layout[.]c")
+  message(FATAL_ERROR "Worker package binding missing")
+endif()
+if(NOT EXISTS "${repo}/src/ntvdm-exe/win32/wow_hard_error_dialog.h"
+    OR EXISTS "${repo}/src/compat/include/wow_hard_error_dialog.h")
+  message(FATAL_ERROR "Worker-private hard-error declaration missing or duplicated")
+endif()
+if(graph MATCHES "mvdm_base_vdm_environment"
+    OR EXISTS "${repo}/src/ntvdm-exe/win32/mvdm_base_vdm_environment.c"
+    OR EXISTS "${repo}/src/ntvdm-exe/win32/mvdm_base_vdm_environment.h")
+  message(FATAL_ERROR "Retired environment wrapper remains in production")
+endif()
+
+file(READ "${NATIVE_BUILD_ROOT}/frontend/ntcon.exe.map" frontend)
+foreach(symbol IN ITEMS run16_native_capture_begin run16_native_capture_read run16_native_capture_end
+    run16_native_view_wait frontend_service_launch frontend_service_wait ntcon_conpty_release
+    run16_native_launch_start run16_native_screen_apply run16_native_cells_write ntcon_conpty_launch
+    run16_native_view_begin run16_native_view_present)
+  if(frontend MATCHES "${symbol}")
+    message(FATAL_ERROR "Obsolete frontend symbol: ${symbol}")
+  endif()
+endforeach()
+file(READ "${NATIVE_BUILD_ROOT}/worker/ntvwm.exe.map" worker)
+foreach(symbol IN ITEMS ntvwm_screen_apply ntvwm_cells_write)
+  if(NOT worker MATCHES "${symbol}")
+    message(FATAL_ERROR "Native worker provider missing: ${symbol}")
+  endif()
+endforeach()
+
+if(NOT DEFINED DUMPBIN_EXECUTABLE)
+  file(STRINGS "${NATIVE_BUILD_ROOT}/monitor/CMakeCache.txt" linker REGEX "^CMAKE_LINKER:FILEPATH=" LIMIT_COUNT 1)
+  string(REGEX REPLACE "^CMAKE_LINKER:FILEPATH=" "" linker "${linker}")
+  get_filename_component(linker_directory "${linker}" DIRECTORY)
+  find_program(DUMPBIN_EXECUTABLE NAMES dumpbin.exe HINTS "${linker_directory}" REQUIRED)
+endif()
+execute_process(COMMAND "${DUMPBIN_EXECUTABLE}" /nologo /imports "${NATIVE_BUILD_ROOT}/monitor/ntmon.exe"
+  RESULT_VARIABLE result OUTPUT_VARIABLE imports ERROR_VARIABLE error TIMEOUT 30)
+if(NOT result STREQUAL "0")
+  message(FATAL_ERROR "NTMon import inspection failed: ${result} ${error}")
+endif()
+string(TOLOWER "${imports}" imports)
+if(imports MATCHES "user32[.]dll|wsprintfw")
+  message(FATAL_ERROR "NTMon still imports presentation-only formatting")
+endif()
+message(STATUS "PASS component consolidation, obsolete symbols absent, worker providers and NTMon imports")

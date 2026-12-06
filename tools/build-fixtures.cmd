@@ -209,6 +209,7 @@ if "%TARGET%"=="native-modal-probes" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="ntvwm-carrier-game" set "SELECTED=1"
 if "%TARGET%"=="ntvwm-carrier-game" if not "%~1"=="x64" exit /b 2
 if "%TARGET%"=="win31-probe-paths" set "SELECTED=1"
+if "%TARGET%"=="addon-publication-file-lock" set "SELECTED=1"
 if "%TARGET%"=="window-inspector" set "SELECTED=1"
 if "%TARGET%"=="window-inspector" if not "%~1"=="x64" exit /b 2
 if "%TARGET%"=="tabstop-reader" set "SELECTED=1"

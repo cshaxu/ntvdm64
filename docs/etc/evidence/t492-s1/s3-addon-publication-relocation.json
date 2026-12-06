@@ -1,0 +1,147 @@
+{
+  "remaining": 248,
+  "replacements": {
+    "test/addon/path95/verify-relocation.ps1": "test/addon/path95/verify-relocation.mjs",
+    "test/addon/verify-publication-inputs.ps1": "test/addon/verify-addon-publication.mjs",
+    "test/build/Test-AddonPublication.ps1": "test/addon/verify-addon-publication.mjs",
+    "tools/audit/verify-component-minimization.ps1": "tools/audit/verify-component-minimization.cmake"
+  },
+  "hive": {
+    "result": "pass",
+    "cases": [
+      {
+        "name": "discover",
+        "exit": 0
+      },
+      {
+        "name": "SYSTEM.DAT-forward",
+        "exit": 0
+      },
+      {
+        "name": "SYSTEM.DAT-canonical",
+        "exit": 0
+      },
+      {
+        "name": "SYSTEM.DAT-reverse",
+        "exit": 0
+      },
+      {
+        "name": "SYSTEM.DAT-noop",
+        "exit": 0
+      },
+      {
+        "name": "SYSTEM.DAT-existing",
+        "exit": 1
+      },
+      {
+        "name": "SYSTEM.DAT-unequal",
+        "exit": 64
+      },
+      {
+        "name": "SYSTEM.DAT-truncated",
+        "exit": 1
+      },
+      {
+        "name": "USER.DAT-forward",
+        "exit": 0
+      },
+      {
+        "name": "USER.DAT-canonical",
+        "exit": 0
+      },
+      {
+        "name": "USER.DAT-reverse",
+        "exit": 0
+      },
+      {
+        "name": "USER.DAT-noop",
+        "exit": 0
+      },
+      {
+        "name": "USER.DAT-existing",
+        "exit": 1
+      },
+      {
+        "name": "USER.DAT-unequal",
+        "exit": 64
+      },
+      {
+        "name": "USER.DAT-truncated",
+        "exit": 1
+      },
+      {
+        "name": "literal-text",
+        "exit": 0
+      },
+      {
+        "name": "hive-as-text",
+        "exit": 1
+      }
+    ],
+    "hives": [
+      {
+        "name": "SYSTEM.DAT",
+        "original": "3FC985EBF529A926B87F7DE116E8DAA48C918AA581F72B876211E5BCBE303030",
+        "relocated": "D53146279F3F41722906ECC3090FF627B43C3BFB21A4608D87837DC8B3BA83F5"
+      },
+      {
+        "name": "USER.DAT",
+        "original": "BAF90800F91365D7CB7E4A0F996BE0D1B7C6BE0CC445D942057A8F8B4F924437",
+        "relocated": "AEF5981F64974A179CBADB0E4A9760C377C3FC8A284EB4CF95EEA2045E8CA28C"
+      }
+    ]
+  },
+  "publication": {
+    "result": "pass",
+    "utilities": 9,
+    "drivers": 13,
+    "retiredAliases": 8,
+    "cases": [
+      {
+        "name": "publication",
+        "exit": 0
+      },
+      {
+        "name": "reject-missing-input",
+        "exit": 1
+      },
+      {
+        "name": "reject-changed-input",
+        "exit": 1
+      },
+      {
+        "name": "reject-bad-receipt",
+        "exit": 1
+      },
+      {
+        "name": "changed-driver",
+        "exit": 0
+      },
+      {
+        "name": "reject-missing-manifest",
+        "exit": 2
+      },
+      {
+        "name": "reject-locked-alias",
+        "exit": 1
+      },
+      {
+        "name": "recover-after-alias",
+        "exit": 0
+      },
+      {
+        "name": "reject-locked-destination",
+        "exit": 1
+      }
+    ],
+    "boundary": {
+      "passed": true,
+      "destinationCases": 8,
+      "publisherChecks": 2,
+      "guestMembers": 73,
+      "archiveSha256": "619e5ce541ef8eb06aa4faf05fdd4ca5c8c273c3a22bcee108440c776c6c234d"
+    }
+  },
+  "componentAudit": "-- PASS component consolidation, obsolete symbols absent, worker providers and NTMon imports",
+  "scope": "Released WINPATH with real read-only hives and generated CMD addon publisher on disposable copies."
+}
