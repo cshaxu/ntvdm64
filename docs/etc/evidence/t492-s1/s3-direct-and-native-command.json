@@ -1,0 +1,186 @@
+{
+  "direct": [
+    {
+      "name": "DOS",
+      "kind": 0,
+      "records": 1,
+      "queryReadOnly": true,
+      "inputDelivered": true,
+      "exited": true,
+      "expectedExit": "0x00000000",
+      "actualExit": "0x00000000",
+      "witness": true,
+      "monitorSha256": "E3A1FEAB8C994C3EC0366AC5BE3C452EAFF50875E7C53AEE4217046FA52D52EC",
+      "passed": true
+    },
+    {
+      "name": "NestedDOS",
+      "kind": 0,
+      "records": 1,
+      "queryReadOnly": true,
+      "inputDelivered": true,
+      "exited": true,
+      "expectedExit": "0x00000000",
+      "actualExit": "0x00000000",
+      "witness": true,
+      "monitorSha256": "8EB449150E1A6646D491124764868056BCFEFB9DF4B384BA4BDBF1ACE0314046",
+      "passed": true
+    },
+    {
+      "name": "Native",
+      "kind": 3,
+      "records": 1,
+      "queryReadOnly": true,
+      "inputDelivered": true,
+      "exited": true,
+      "expectedExit": "0x00000025",
+      "actualExit": "0x00000025",
+      "witness": true,
+      "monitorSha256": "8DF7EE6FD09D6F0872F3073EA987DFC05E24EC15FBD1F9E181EB52D947700A7D",
+      "passed": true
+    },
+    {
+      "name": "Native32",
+      "kind": 2,
+      "records": 1,
+      "queryReadOnly": true,
+      "inputDelivered": true,
+      "exited": true,
+      "expectedExit": "0x00000025",
+      "actualExit": "0x00000025",
+      "witness": true,
+      "monitorSha256": "E495A1A7B90A8B00388C8584B411EC4365E5569FA32576B2EEA3899BAD8D0D8D",
+      "passed": true
+    }
+  ],
+  "hooks": [
+    {
+      "machine": "I386",
+      "results": [
+        {
+          "name": "absolute",
+          "marker": "MS-DOS Version 5.00.500",
+          "launcherExit": 0
+        },
+        {
+          "name": "bare",
+          "marker": "MS-DOS Version 5.00.500",
+          "launcherExit": 0
+        },
+        {
+          "name": "bare-command-stem",
+          "marker": "MS-DOS Version 5.00.500",
+          "launcherExit": 0
+        },
+        {
+          "name": "bare-mem-stem",
+          "marker": "bytes total conventional memory",
+          "launcherExit": 0
+        },
+        {
+          "name": "bare-mem-extension",
+          "marker": "bytes total conventional memory",
+          "launcherExit": 0
+        },
+        {
+          "name": "absolute-mem",
+          "marker": "bytes total conventional memory",
+          "launcherExit": 0
+        },
+        {
+          "name": "mem-parent-return",
+          "marker": "bytes total conventional memory",
+          "after": "MEM-PARENT-RETURN",
+          "launcherExit": 0
+        },
+        {
+          "name": "interactive-mem",
+          "marker": "bytes total conventional memory",
+          "after": "MEM-INTERACTIVE-RETURN",
+          "launcherExit": 0
+        },
+        {
+          "name": "parent-return",
+          "marker": "MS-DOS Version 5.00.500",
+          "after": "HOOK-PARENT-RETURN",
+          "launcherExit": 0
+        },
+        {
+          "name": "explicit-launcher",
+          "marker": "MS-DOS Version 5.00.500",
+          "launcherExit": 0
+        },
+        {
+          "name": "winmine",
+          "signature": "window=00000000026A0690 class=Minesweeper visible=1 text=Minesweeper",
+          "launcherExit": 0,
+          "gameplayVerified": false
+        }
+      ]
+    },
+    {
+      "machine": "AMD64",
+      "results": [
+        {
+          "name": "absolute",
+          "marker": "MS-DOS Version 5.00.500",
+          "launcherExit": 0
+        },
+        {
+          "name": "bare",
+          "marker": "MS-DOS Version 5.00.500",
+          "launcherExit": 0
+        },
+        {
+          "name": "bare-command-stem",
+          "marker": "MS-DOS Version 5.00.500",
+          "launcherExit": 0
+        },
+        {
+          "name": "bare-mem-stem",
+          "marker": "bytes total conventional memory",
+          "launcherExit": 0
+        },
+        {
+          "name": "bare-mem-extension",
+          "marker": "bytes total conventional memory",
+          "launcherExit": 0
+        },
+        {
+          "name": "absolute-mem",
+          "marker": "bytes total conventional memory",
+          "launcherExit": 0
+        },
+        {
+          "name": "mem-parent-return",
+          "marker": "bytes total conventional memory",
+          "after": "MEM-PARENT-RETURN",
+          "launcherExit": 0
+        },
+        {
+          "name": "interactive-mem",
+          "marker": "bytes total conventional memory",
+          "after": "MEM-INTERACTIVE-RETURN",
+          "launcherExit": 0
+        },
+        {
+          "name": "parent-return",
+          "marker": "MS-DOS Version 5.00.500",
+          "after": "HOOK-PARENT-RETURN",
+          "launcherExit": 0
+        },
+        {
+          "name": "explicit-launcher",
+          "marker": "MS-DOS Version 5.00.500",
+          "launcherExit": 0
+        },
+        {
+          "name": "winmine",
+          "signature": "window=0000000001C10CDC class=Minesweeper visible=1 text=Minesweeper",
+          "launcherExit": 0,
+          "gameplayVerified": false
+        }
+      ]
+    }
+  ]
+}

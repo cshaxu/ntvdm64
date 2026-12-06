@@ -2620,6 +2620,32 @@ static int wait_exact_process_exit(const char *pid_text, const char *expected)
     return result;
 }
 
+static int control_test_input_event(const char *name)
+{
+    static const char prefix[] = "Local\\NtvTestInput-";
+    HANDLE event;
+    int result = 1;
+    const char *id;
+
+    if (strncmp(name, prefix, sizeof(prefix) - 1)) return 2;
+    id = name + sizeof(prefix) - 1;
+    if (strlen(id) != 32 || strspn(id, "0123456789abcdef") != 32) return 2;
+    event = CreateEventA(NULL, TRUE, FALSE, name);
+    if (!event) return 1;
+    if (GetLastError() != ERROR_ALREADY_EXISTS) {
+        puts("ready");
+        fflush(stdout);
+        if (getchar() == '1' && SetEvent(event)) {
+            puts("released");
+            fflush(stdout);
+            /* Keep the event alive until the caller finishes observing the guest. */
+            result = getchar() == EOF ? 0 : 2;
+        }
+    }
+    CloseHandle(event);
+    return result;
+}
+
 int main(int argc, char **argv)
 {
     command_exit_capture command_capture = {0};
@@ -2718,6 +2744,8 @@ int main(int argc, char **argv)
         return observe_package_processes(NULL, FALSE);
     if (argc == 4 && strcmp(argv[1], "--wait-exact-process-exit") == 0)
         return wait_exact_process_exit(argv[2], argv[3]);
+    if (argc == 3 && strcmp(argv[1], "--control-test-input-event") == 0)
+        return control_test_input_event(argv[2]);
     if (argc == 3 && strcmp(argv[1], "--package-users") == 0)
         return observe_package_processes(argv[2], FALSE);
     if (argc == 3 && strcmp(argv[1], "--retire-package-users") == 0)

@@ -164,6 +164,8 @@ and SHA256), `verify-ntvdm-export-live` (explicit VDD test DLL), `verify-win16-d
 (Mock or Real fixture from `build-mouse-driver-fixtures.mjs`). For VGA cursor disable/enable use
 `verify-dos-frame-publication.mjs --case Registers --display Window` with the wire observer.
 
+For DIRECT task trace checks, use `node test/integration/verify-direct-task-trace.mjs --package-root PACKAGE --observer OBSERVER --monitor-rpc MONITOR --log-root build/direct-trace --case All`. For the native CMD chain, use `node test/integration/verify-native-hook-chain.mjs --runtime-root PACKAGE --observer OBSERVER --window-observer WINDOW_OBSERVER --native-machine I386 --log-root build/hook-chain`. Repeat with `AMD64` to exercise the native 64-bit route.
+
 For guest XMS checks, use `node test/integration/verify-xms-block-guest.mjs --package-root PACKAGE --observer OBSERVER --output-root build/xms-guest --case All`. The observer pins the worker before releasing each invalid-transport probe.
 
 For DOS window mouse checks, use `node test/integration/verify-window-mouse.mjs --package-root PACKAGE --observer OBSERVER --output-root build/window-mouse`. Use `--only` with a comma-separated case list for a subset.
