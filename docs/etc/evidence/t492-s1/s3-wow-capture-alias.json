@@ -1,0 +1,40 @@
+{
+  "runner": "test/observation/verify-native-contracts.mjs",
+  "remaining": 263,
+  "suites": [
+    {
+      "old": "test/observation/verify-wow-module-alias-bounds.ps1",
+      "suite": "wow-module-alias",
+      "cases": [
+        {
+          "name": "run",
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\t492-wow-capture-unwind\\wow-module-alias\\fixture.exe",
+          "args": [],
+          "exit": 0
+        }
+      ]
+    },
+    {
+      "old": "test/observation/verify-wow-native-chain-capture.ps1",
+      "suite": "wow-capture-contracts",
+      "cases": [
+        {
+          "name": "chain",
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\wow-capture-chain.exe",
+          "args": [],
+          "exit": 0
+        },
+        {
+          "name": "reacquire",
+          "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\wow-capture-reacquire.exe",
+          "args": [],
+          "exit": 0
+        }
+      ]
+    }
+  ],
+  "followUp": {
+    "script": "test/observation/verify-wow-projection-return-unwind.ps1",
+    "reason": "Existing exact-body fixtures fail to compile because current class metadata and terminal-menu dependencies are absent from the fixtures."
+  }
+}

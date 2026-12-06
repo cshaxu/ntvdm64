@@ -71,7 +71,11 @@ static BOOL WINAPI wow_window_words_project_observed(ULONG count,
 }
 #define GetWindow query_window
 #define GetAncestor query_ancestor
+/* The extracted body records graph reuse and can choose either projection mode. */
+static ULONGLONG ResearchReuse[7];
+#define wow_window_words_project_current wow_window_words_project_observed
 #include "capture_exact_body.h"
+#undef wow_window_words_project_current
 #undef GetWindow
 #undef GetAncestor
 static void run(unsigned selected_mode)

@@ -8,6 +8,29 @@ import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
 
 const observation = 'test/observation/';
 const profiles = {
+    'wow-module-alias': {
+        cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
+        frozenInputs: ['src/mvdm-host/wow32/wole2.c', 'test/adapter-mvdm-host-out/wow/wow_module_alias_fixture.c'],
+        generatedInputs: ['module-alias.exe.map'], map: { file: 'module-alias.exe.map' },
+        cases: [{ image: 'module-alias', name: 'run', copyAs: 'fixture.exe',
+            marker: /^WOW_MODULE_ALIAS_BOUNDS_AND_LIFETIME_OK\r\n$/ }]
+    },
+    'wow-capture-contracts': {
+        evidence: true, inOutput: true, timeout: 30000,
+        frozenInputs: ['src/compat/wow_user_object_bindings.c', 'src/compat/wow_window_capture.c',
+            observation + 'wow_native_capture_reacquire_fixture.c', observation + 'wow_native_chain_capture_fixture.c'],
+        generatedInputs: ['chain_exact_body.h', 'capture_exact_body.h'],
+        cases: [
+            { image: 'wow-capture-chain', name: 'chain', markers: [
+                ...[0, 1, 2].map(edge => new RegExp('^edge=' + edge +
+                    ' same-pid=1 valid-native-interleave=1 mixed-rejected=1 error=13 live-accepted=1\\r?$', 'm')),
+                /NATIVE_CHAIN_CONTROL errors=0 production-cause-proven=0/
+            ] },
+            { image: 'wow-capture-reacquire', name: 'reacquire',
+                marker: /CAPTURE_REACQUIRE cases=15 errors=0 production-cause-proven=0/ }
+        ],
+        note: 'Native capture controls on an isolated desktop.'
+    },
     'wow-callback-abort-ccpu': {
         worker: true, evidence: true, inOutput: true, timeout: 180000,
         frozenInputs: ['c_main.c', 'c_xtrn.c', 'ntthread.c'].map(file => 'src/mvdm-host/softpc.new/base/ccpu386/' + file),
