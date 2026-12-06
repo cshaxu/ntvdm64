@@ -1,0 +1,136 @@
+{
+  "remaining": 186,
+  "removed": "test/observation/observe-ccpu-header-selection.ps1",
+  "entry": "test/observation/observe-ccpu-header-selection.mjs",
+  "result": "pass",
+  "units": [
+    {
+      "unit": "c_div64",
+      "source": "src/mvdm-host/softpc.new/base/ccpu386/c_div64.c",
+      "sha256": "D24F4CAFBD8EB55DD50682C3D00DF7D9A7AFF3E4501F071DD867F7B58F6FAEFE",
+      "bytes": 2158046
+    },
+    {
+      "unit": "c_tlb",
+      "source": "src/mvdm-host/softpc.new/base/ccpu386/c_tlb.c",
+      "sha256": "8D7333F98376C9F54F5C094A06A47D2D57C56841027868CE189C248753071F7F",
+      "bytes": 2281968
+    },
+    {
+      "unit": "c_tsksw",
+      "source": "src/mvdm-host/softpc.new/base/ccpu386/c_tsksw.c",
+      "sha256": "6E541EAB70A2FE1E110B338EB44BC8D0C6970032BA6B5F12FD355D2A86499170",
+      "bytes": 2331457
+    },
+    {
+      "unit": "c_xfer",
+      "source": "src/mvdm-host/softpc.new/base/ccpu386/c_xfer.c",
+      "sha256": "DFDB09CD45FC9C06468D0725DEFD5433243E5FEF1CF60265C44A1A82FBD73C7F",
+      "bytes": 2166078
+    },
+    {
+      "unit": "c_xtrn",
+      "source": "src/mvdm-host/softpc.new/base/ccpu386/c_xtrn.c",
+      "sha256": "0ACA14B69A43B0825D3D03B0F6303E4E4A02A79AA67AC04961B8281EF1409513",
+      "bytes": 2269493
+    },
+    {
+      "unit": "c_main",
+      "source": "src/mvdm-host/softpc.new/base/ccpu386/c_main.c",
+      "sha256": "3E16402293DAA41014C9B82BBC82D636318C0674AF9F786CC1CF654E713A6363",
+      "bytes": 2649510
+    },
+    {
+      "unit": "c_reg",
+      "source": "src/mvdm-host/softpc.new/base/ccpu386/c_reg.c",
+      "sha256": "624E1F503C6C4714C7FFFF9148F76FDCBB18D6F810BD045B3E05817AC04F770A",
+      "bytes": 2182373
+    },
+    {
+      "unit": "zfrsrvd",
+      "source": "src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c",
+      "sha256": "356E8A29734EC98874A47DA11892C82503D8D56C0D1FB738178C720C932FC64B",
+      "bytes": 2300951
+    }
+  ],
+  "productionChanged": false,
+  "scope": "Selected compiler preprocessing and Ninja dependencies",
+  "cachedProducts": [
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/CMakeFiles/unit_obj_ccpu_c_div64_obj.dir/O_/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386/c_div64.c.obj",
+      "sha256": "6C3301871408BB10F96F37BC1EF483B14A31C78039FACFBA71792DF5D08BE399"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/CMakeFiles/unit_obj_ccpu_c_tlb_obj.dir/O_/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386/c_tlb.c.obj",
+      "sha256": "91DB0C9A07396ABAAEB9958EB3F3E64E0A36119899D2177D0A40D2182DD5B5B4"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/CMakeFiles/unit_obj_ccpu_c_tsksw_obj.dir/O_/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386/c_tsksw.c.obj",
+      "sha256": "DE4E072F62BF0AAAC47CC907E1E1E5EDCD29255A26C6A5D7D0E95EA0874E5F86"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/CMakeFiles/unit_obj_ccpu_c_xfer_obj.dir/O_/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386/c_xfer.c.obj",
+      "sha256": "8BD3B55B398F42ABD60BD7AD83D59C5988C97B52D2FBC8A35C6D96A3B2D9A42E"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/CMakeFiles/unit_obj_ccpu_c_xtrn_obj.dir/O_/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386/c_xtrn.c.obj",
+      "sha256": "A3C66F4F011228ED39C2AD0B9171A55277DB4C5337A79D99D7ED0E74F2FF7A7B"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/CMakeFiles/unit_obj_ccpu_c_main_obj.dir/O_/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386/c_main.c.obj",
+      "sha256": "6F78593EF25ECEE73156ADC8C1BC1A94F4D4632622EE38B1A63F96BDA587D7F4"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/CMakeFiles/unit_obj_ccpu_c_reg_obj.dir/O_/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386/c_reg.c.obj",
+      "sha256": "30F674359C9A36254CC9D504BAD558D235C1E3C5E177003DF7B1A38C287ECF3A"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/CMakeFiles/unit_obj_ccpu_zfrsrvd_obj.dir/O_/repos.hobby/ntvdm64/src/mvdm-host/softpc.new/base/ccpu386/zfrsrvd.c.obj",
+      "sha256": "8D2EFCFA46352B485FE8B440BB3D44BE2DFFC3270075103C31AEBC50FAA82770"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/obj/ccpu/c_div64.obj",
+      "sha256": "6C3301871408BB10F96F37BC1EF483B14A31C78039FACFBA71792DF5D08BE399"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/obj/ccpu/c_tlb.obj",
+      "sha256": "91DB0C9A07396ABAAEB9958EB3F3E64E0A36119899D2177D0A40D2182DD5B5B4"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/obj/ccpu/c_tsksw.obj",
+      "sha256": "DE4E072F62BF0AAAC47CC907E1E1E5EDCD29255A26C6A5D7D0E95EA0874E5F86"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/obj/ccpu/c_xfer.obj",
+      "sha256": "8BD3B55B398F42ABD60BD7AD83D59C5988C97B52D2FBC8A35C6D96A3B2D9A42E"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/obj/ccpu/c_xtrn.obj",
+      "sha256": "A3C66F4F011228ED39C2AD0B9171A55277DB4C5337A79D99D7ED0E74F2FF7A7B"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/obj/ccpu/c_main.obj",
+      "sha256": "6F78593EF25ECEE73156ADC8C1BC1A94F4D4632622EE38B1A63F96BDA587D7F4"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/obj/ccpu/c_reg.obj",
+      "sha256": "30F674359C9A36254CC9D504BAD558D235C1E3C5E177003DF7B1A38C287ECF3A"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/obj/ccpu/zfrsrvd.obj",
+      "sha256": "8D2EFCFA46352B485FE8B440BB3D44BE2DFFC3270075103C31AEBC50FAA82770"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/original-ccpu386.lib",
+      "sha256": "680C4523C8FA7325462F5758701AC124B884D8CA0AD213DE347AE8338E9C6F9B"
+    },
+    {
+      "path": "build/.ninja/msvc-x86-release/worker/ntvdm.exe",
+      "sha256": "C299A9819D4F7F7E37E82BF14D5FC63976A94D3167914F27BB0101F1CAA8EA37"
+    }
+  ],
+  "followUp": {
+    "entry": "test/observation/verify-ccpu-callback.ps1",
+    "reason": "Both callback witnesses were reached, including CCPU_CALLF_RETF_OK; the existing high-linear-page fixture still returned 1 later, so this migration was not delivered."
+  }
+}
