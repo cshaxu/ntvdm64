@@ -1,0 +1,356 @@
+{
+  "replacements": {
+    "test/observation/verify-native-payload-probes.ps1": "test/observation/verify-native-payload-checks.mjs --suite native-payload-probes",
+    "test/observation/verify-window-contracts.ps1": "test/observation/verify-native-payload-checks.mjs --suite window-contracts",
+    "test/observation/verify-wow32-client-view-gap.ps1": "test/observation/verify-wow32-client-view-gap.mjs"
+  },
+  "remaining": 277,
+  "results": [
+    {
+      "result": "pass",
+      "suite": "native-payload-probes",
+      "cases": [
+        {
+          "case": "build-x86",
+          "pid": 25280,
+          "exit": 0,
+          "started": "2026-12-06T11:34:18.477Z",
+          "finished": "2026-12-06T11:34:35.988Z"
+        },
+        {
+          "case": "observation-x86",
+          "pid": 12852,
+          "exit": 2,
+          "started": "2026-12-06T11:34:35.988Z",
+          "finished": "2026-12-06T11:34:36.772Z"
+        },
+        {
+          "case": "batch-x86-cui-empty",
+          "pid": 2360,
+          "exit": 64,
+          "started": "2026-12-06T11:34:36.773Z",
+          "finished": "2026-12-06T11:34:37.372Z"
+        },
+        {
+          "case": "batch-x86-cui",
+          "pid": 12996,
+          "exit": 37,
+          "started": "2026-12-06T11:34:37.372Z",
+          "finished": "2026-12-06T11:34:37.432Z"
+        },
+        {
+          "case": "batch-x86-gui-empty",
+          "pid": 9300,
+          "exit": 64,
+          "started": "2026-12-06T11:34:37.433Z",
+          "finished": "2026-12-06T11:34:37.565Z"
+        },
+        {
+          "case": "batch-x86-gui",
+          "pid": 35676,
+          "exit": 37,
+          "started": "2026-12-06T11:34:37.565Z",
+          "finished": "2026-12-06T11:34:37.596Z"
+        },
+        {
+          "case": "build-x64",
+          "pid": 25848,
+          "exit": 0,
+          "started": "2026-12-06T11:34:37.597Z",
+          "finished": "2026-12-06T11:34:43.097Z"
+        },
+        {
+          "case": "observation-x64",
+          "pid": 15456,
+          "exit": 2,
+          "started": "2026-12-06T11:34:43.098Z",
+          "finished": "2026-12-06T11:34:43.641Z"
+        },
+        {
+          "case": "batch-x64-cui-empty",
+          "pid": 11508,
+          "exit": 64,
+          "started": "2026-12-06T11:34:43.642Z",
+          "finished": "2026-12-06T11:34:44.204Z"
+        },
+        {
+          "case": "batch-x64-cui",
+          "pid": 12028,
+          "exit": 37,
+          "started": "2026-12-06T11:34:44.205Z",
+          "finished": "2026-12-06T11:34:44.257Z"
+        },
+        {
+          "case": "batch-x64-gui-empty",
+          "pid": 16960,
+          "exit": 64,
+          "started": "2026-12-06T11:34:44.258Z",
+          "finished": "2026-12-06T11:34:44.360Z"
+        },
+        {
+          "case": "batch-x64-gui",
+          "pid": 28324,
+          "exit": 37,
+          "started": "2026-12-06T11:34:44.360Z",
+          "finished": "2026-12-06T11:34:44.393Z"
+        },
+        {
+          "case": "unpaired-cui-empty",
+          "pid": 30160,
+          "exit": 1,
+          "started": "2026-12-06T11:34:44.394Z",
+          "finished": "2026-12-06T11:34:44.533Z"
+        },
+        {
+          "case": "unpaired-gui-empty",
+          "pid": 22284,
+          "exit": 1,
+          "started": "2026-12-06T11:34:44.533Z",
+          "finished": "2026-12-06T11:34:44.646Z"
+        },
+        {
+          "case": "pif-template",
+          "pid": 33364,
+          "exit": 0,
+          "started": "2026-12-06T11:34:44.646Z",
+          "finished": "2026-12-06T11:34:48.495Z"
+        },
+        {
+          "case": "pif",
+          "pid": 23452,
+          "exit": 0,
+          "started": "2026-12-06T11:34:48.495Z",
+          "finished": "2026-12-06T11:34:48.523Z"
+        },
+        {
+          "case": "pif-existing",
+          "pid": 2748,
+          "exit": 2,
+          "started": "2026-12-06T11:34:48.534Z",
+          "finished": "2026-12-06T11:34:52.318Z"
+        },
+        {
+          "case": "pif-read",
+          "pid": 14472,
+          "exit": 0,
+          "started": "2026-12-06T11:34:52.319Z",
+          "finished": "2026-12-06T11:34:52.359Z"
+        },
+        {
+          "case": "pif-nt-template-0",
+          "pid": 29260,
+          "exit": 0,
+          "started": "2026-12-06T11:34:52.360Z",
+          "finished": "2026-12-06T11:34:56.139Z"
+        },
+        {
+          "case": "pif-nt-update-0",
+          "pid": 27228,
+          "exit": 0,
+          "started": "2026-12-06T11:34:56.139Z",
+          "finished": "2026-12-06T11:34:56.182Z"
+        },
+        {
+          "case": "pif-nt-read-0",
+          "pid": 22796,
+          "exit": 0,
+          "started": "2026-12-06T11:34:56.182Z",
+          "finished": "2026-12-06T11:34:56.220Z"
+        },
+        {
+          "case": "pif-nt-template-1",
+          "pid": 7652,
+          "exit": 0,
+          "started": "2026-12-06T11:34:56.221Z",
+          "finished": "2026-12-06T11:35:00.157Z"
+        },
+        {
+          "case": "pif-nt-update-1",
+          "pid": 30272,
+          "exit": 0,
+          "started": "2026-12-06T11:35:00.157Z",
+          "finished": "2026-12-06T11:35:00.184Z"
+        },
+        {
+          "case": "pif-nt-read-1",
+          "pid": 18100,
+          "exit": 0,
+          "started": "2026-12-06T11:35:00.184Z",
+          "finished": "2026-12-06T11:35:00.221Z"
+        },
+        {
+          "case": "mouse-probe-empty",
+          "pid": 20456,
+          "exit": 64,
+          "started": "2026-12-06T11:35:00.222Z",
+          "finished": "2026-12-06T11:35:00.317Z"
+        },
+        {
+          "case": "mouse-console-snapshot-empty",
+          "pid": 31616,
+          "exit": 64,
+          "started": "2026-12-06T11:35:00.318Z",
+          "finished": "2026-12-06T11:35:00.400Z"
+        }
+      ],
+      "product_changed": false,
+      "guest_changed": false,
+      "inputs": [
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\native-observation-probe.exe",
+          "Hash": "59D2FB457D598C6B45F70FB666BFD948FE35B80AF039FC610A34BA331EAD7D87"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\mixed-batch-cui.exe",
+          "Hash": "80B90ED5E7DE1AEFF521421EFCCC957D9E18208A6D96DAE08CA2A283E92B8DEE"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\mixed-batch-gui.exe",
+          "Hash": "394EA7509FD4CC41F10E457A2AF143F8B3DACEC7007D93236B9406CA7EC6977B"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\native-observation-probe.exe",
+          "Hash": "7E5576689DD7093323F94BC4F76377D84C1FBCFB4F80C8D6BD7639400EA712AA"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\mixed-batch-cui.exe",
+          "Hash": "624F394CC59841BC271B22F93EFD83B58F74F9C06E833D629F69C42F790919F0"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\mixed-batch-gui.exe",
+          "Hash": "88F0B088BBC93DC2151767A451D524C44862D0AA7ACB940FEC3D217156DA14B4"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\unpaired-cui.exe",
+          "Hash": "ABDC3962B62559E3497FA8ED9D23AEF8D64296757BEA50DFB520C7CBF039FBB2"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\unpaired-gui.exe",
+          "Hash": "AF8821F68A2A95C17FDF0B0DABEB18B15134F83BEDA70C7A3A63E1BA4947078E"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\PIF.EXE",
+          "Hash": "31F2793179A96AA36CA8419EA9053B8DF59A5C0AA47C77067E39771F3FDEE13A"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\mouse-tools\\probe.exe",
+          "Hash": "8E8AAC5332B2E5EB42DA2264966268D12D89C11F3F9E7CA99676BB1516FAC651"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\mouse-tools\\console-snapshot.exe",
+          "Hash": "B1F0C7398E2B267579E9DD1D11918BD62986B8B314B54F7ED952CDE97A1900DC"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\mouse-tools\\mouse-hook.dll",
+          "Hash": "7C8937A0089FD9272C7CAE48A20522D8ED209721521219E8B5BBAC77D1368C42"
+        }
+      ]
+    },
+    {
+      "result": "pass",
+      "suite": "window-contracts",
+      "cases": [
+        {
+          "case": "build-x64",
+          "pid": 13420,
+          "exit": 0,
+          "started": "2026-12-06T11:35:00.543Z",
+          "finished": "2026-12-06T11:35:10.003Z"
+        },
+        {
+          "case": "native-input-geometry",
+          "pid": 22996,
+          "exit": 0,
+          "started": "2026-12-06T11:35:10.004Z",
+          "finished": "2026-12-06T11:35:10.128Z"
+        },
+        {
+          "case": "native-window-sizing",
+          "pid": 3828,
+          "exit": 0,
+          "started": "2026-12-06T11:35:10.129Z",
+          "finished": "2026-12-06T11:35:11.111Z"
+        },
+        {
+          "case": "ntvwm-carrier-guard",
+          "pid": 4516,
+          "exit": 0,
+          "started": "2026-12-06T11:35:11.113Z",
+          "finished": "2026-12-06T11:35:14.480Z"
+        },
+        {
+          "case": "ntvwm-carrier-order",
+          "pid": 34976,
+          "exit": 0,
+          "started": "2026-12-06T11:35:14.484Z",
+          "finished": "2026-12-06T11:35:14.605Z"
+        },
+        {
+          "case": "ntvwm-close-priority",
+          "pid": 14508,
+          "exit": 0,
+          "started": "2026-12-06T11:35:14.606Z",
+          "finished": "2026-12-06T11:35:15.042Z"
+        },
+        {
+          "case": "ntvwm-console-state",
+          "pid": 29052,
+          "exit": 0,
+          "started": "2026-12-06T11:35:15.042Z",
+          "finished": "2026-12-06T11:35:15.877Z"
+        },
+        {
+          "case": "ntvwm-palette-geometry",
+          "pid": 13920,
+          "exit": 0,
+          "started": "2026-12-06T11:35:15.878Z",
+          "finished": "2026-12-06T11:35:16.285Z"
+        },
+        {
+          "case": "native-console-capture",
+          "pid": 32064,
+          "exit": 0,
+          "started": "2026-12-06T11:35:16.286Z",
+          "finished": "2026-12-06T11:35:16.649Z"
+        }
+      ],
+      "product_changed": false,
+      "guest_changed": false,
+      "inputs": [
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\native-input-geometry.exe",
+          "Hash": "1AC53A3B87C89433CFC2B35B40562A9A806E3C8EA6C3385105236D5CB22DE0F3"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\native-window-sizing.exe",
+          "Hash": "2364F56ADAADEEC30D1775A046E1DCC3E9C4A8DAAD36A38B63F57BC5C9A3F511"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\ntvwm-carrier-guard.exe",
+          "Hash": "A6D233293B400D2F9BDEBDFE2431F6FC7203F7FA380FF2098EF0D560A99D38CB"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\ntvwm-carrier-order.exe",
+          "Hash": "B607A284133B46A3C59FF130E81CD330EAA3D334712114CC0139B430360DDBE5"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\ntvwm-close-priority.exe",
+          "Hash": "540C1B180B53D8AED1D4B0CEF0A734F7D70083A563A130814D5255622E3A8BF6"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\ntvwm-console-state.exe",
+          "Hash": "D9515FE62E3DE0DC8AA4EECB9ED15486EEFA300D2872CD82AEF1FEDBC0068158"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\ntvwm-palette-geometry.exe",
+          "Hash": "23E8B30B37A0386DC8B6D4896750FCE8F56A76DA80AAF653DD2A2D44AA9670E4"
+        },
+        {
+          "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\native-console-capture.exe",
+          "Hash": "48E337A422AC11E2769F5F3D8E0E252C92CCF368D7F88FCCB134FF3941416A71"
+        }
+      ]
+    }
+  ],
+  "clientView": "WOW32_CLIENT_VIEW_B1_OK"
+}
