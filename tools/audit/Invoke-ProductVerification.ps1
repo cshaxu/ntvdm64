@@ -270,7 +270,8 @@ try {
             if((Get-IsolatedFileSha256 "$repo/assets/release/$($entry[0].file)") -ine $entry[0].sha256){throw 'Stale COMPAT95 image'}
             & "$repo/tools/build-addon.cmd" compat95-tests *> "$log/compat95-version-build.txt"
             if($LASTEXITCODE){throw 'DOS version fixture build failed'}
-            & "$repo/test/integration/private-drives/run-dos-version.ps1" -PackageRoot $sourceRuntime -Driver "$repo/assets/release/compat95.sys" -OutputRoot "$log/compat95-version" *> "$log/compat95-version.txt"
+            & $Node "$repo/test/integration/private-drives/run-dos-version.mjs" --package-root $sourceRuntime --driver "$repo/assets/release/compat95.sys" --output-root "$log/compat95-version" *> "$log/compat95-version.txt"
+            if($LASTEXITCODE){throw "DOS version guest verification failed"}
         }
         Invoke-Gate 'fatadd' {
             $addonManifest=Get-Content "$repo/assets/release/addon-manifest.json" -Raw|ConvertFrom-Json
@@ -289,10 +290,14 @@ try {
                 & "$repo/build/.ninja/addon-x86/fatadd-contract.exe" ('build\private-drives\fat-check-full-'+[Guid]::NewGuid().ToString('N')) *> "$log/fatadd-native.txt"
                 if($LASTEXITCODE){throw 'FATADD native contracts failed'}
             } finally {Pop-Location}
-            & "$repo/test/integration/private-drives/run-multivol.ps1" -PackageRoot $sourceRuntime *> "$log/fatadd-dos.txt"
-            & "$repo/test/integration/private-drives/run-multivol.ps1" -PackageRoot $sourceRuntime -MissingDll *> "$log/fatadd-missing.txt"
-            & "$repo/test/integration/private-drives/run-multivol.ps1" -PackageRoot $sourceRuntime -MissingDll -DuplicateDriver *> "$log/fatadd-missing-duplicate.txt"
-            & "$repo/test/integration/private-drives/run-multivol.ps1" -PackageRoot $sourceRuntime -DuplicateDriver *> "$log/fatadd-duplicate.txt"
+            & $Node "$repo/test/integration/private-drives/run-multivol.mjs" --package-root $sourceRuntime --output-root "$log/fatadd-dos" *> "$log/fatadd-dos.txt"
+            if($LASTEXITCODE){throw "FATADD dos guest verification failed"}
+            & $Node "$repo/test/integration/private-drives/run-multivol.mjs" --package-root $sourceRuntime --output-root "$log/fatadd-missing" --missing-dll *> "$log/fatadd-missing.txt"
+            if($LASTEXITCODE){throw "FATADD missing guest verification failed"}
+            & $Node "$repo/test/integration/private-drives/run-multivol.mjs" --package-root $sourceRuntime --output-root "$log/fatadd-missing-duplicate" --missing-dll --duplicate-driver *> "$log/fatadd-missing-duplicate.txt"
+            if($LASTEXITCODE){throw "FATADD missing-duplicate guest verification failed"}
+            & $Node "$repo/test/integration/private-drives/run-multivol.mjs" --package-root $sourceRuntime --output-root "$log/fatadd-duplicate" --duplicate-driver *> "$log/fatadd-duplicate.txt"
+            if($LASTEXITCODE){throw "FATADD duplicate guest verification failed"}
             & "$repo/test/integration/private-drives/run-win95.ps1" -PackageRoot $sourceRuntime -InstallSource $Win95InstallRoot -Fatadd *> "$log/fatadd-win95.txt"
         }
         Invoke-Gate 'guest-lfn' {

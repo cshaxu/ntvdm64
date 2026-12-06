@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
+import { withPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
+
+export const observer = path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe');
+
+export function stageDos(packageRoot, testFiles, run) {
+    return withPhysicalRuntimeStage(packageRoot, observer, run, {
+        freshPackageIdentity: true, testFiles, retireOwnedUsers: true
+    });
+}
+
+export async function observeDos(stage, binary, log, guests, environment = {}) {
+    const report = path.join(log, 'observer.txt');
+    const args = [path.join(binary, 'run16.exe'), stage, report, '--wait', path.join(binary, 'FORCEDOS.EXE'),
+        ...guests.map(name => path.join(stage, 'tests', name)), '--observation-timeout-ms', '30000'];
+    const result = await runOwned(observer, args, {
+        stdout: path.join(log, 'observer.log'), stderr: path.join(log, 'observer.err'), timeout: 45000,
+        env: { ...process.env, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32'),
+            MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1', ...environment }
+    });
+    writeJson(path.join(log, 'run.json'), { ...result, arguments: args });
+    assert.equal(result.exit, 0, 'Version or volume observer failed: ' + report);
+    assert.match(fs.readFileSync(report, 'utf8'), /^result=exited\r?$/m, 'DOS program did not return');
+}

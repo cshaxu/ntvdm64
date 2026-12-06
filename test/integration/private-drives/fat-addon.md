@@ -30,8 +30,8 @@ There is no required MARKER.TXT or fixed directory prefix in production.
 After publication, use the actual delivered package:
 
 ```powershell
-pwsh -NoProfile -File test/integration/private-drives/run-multivol.ps1 -PackageRoot build/t490-s2/runtime
-pwsh -NoProfile -File test/integration/private-drives/run-multivol.ps1 -PackageRoot build/t490-s2/runtime -MissingDll
+node test/integration/private-drives/run-multivol.mjs --package-root build/t490-s2/runtime
+node test/integration/private-drives/run-multivol.mjs --package-root build/t490-s2/runtime --missing-dll
 pwsh -NoProfile -File test/integration/private-drives/run-win95.ps1 -PackageRoot build/t490-s2/runtime -Fatadd
 ```
 

@@ -1,0 +1,577 @@
+{
+  "remaining": 225,
+  "replacements": {
+    "test/integration/private-drives/run-dos-version.ps1": "test/integration/private-drives/run-dos-version.mjs",
+    "test/integration/private-drives/run-multivol.ps1": "test/integration/private-drives/run-multivol.mjs"
+  },
+  "version": {
+    "passed": true,
+    "cases": 12,
+    "probe": "1B6C576D1E8056D1C9D66A990EAE86444C3694C10067294A8789C9FDF684EE61",
+    "driver": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F"
+  },
+  "observations": [
+    {
+      "mode": "native",
+      "name": "CONTROL.COM",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "native",
+      "name": "WIN.COM",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "native",
+      "name": "VMM32.VXD",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "native",
+      "name": "WININIT.EXE",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "compat",
+      "name": "CONTROL.COM",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 0
+    },
+    {
+      "mode": "compat",
+      "name": "WIN.COM",
+      "ah30": [
+        7,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        7,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 0
+    },
+    {
+      "mode": "compat",
+      "name": "VMM32.VXD",
+      "ah30": [
+        7,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        7,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 0
+    },
+    {
+      "mode": "compat",
+      "name": "WININIT.EXE",
+      "ah30": [
+        7,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        7,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 0
+    },
+    {
+      "mode": "duplicate",
+      "name": "CONTROL.COM",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "duplicate",
+      "name": "WIN.COM",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "duplicate",
+      "name": "VMM32.VXD",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    },
+    {
+      "mode": "duplicate",
+      "name": "WININIT.EXE",
+      "ah30": [
+        5,
+        65280,
+        0,
+        39612,
+        4951,
+        13980,
+        29187
+      ],
+      "ax3306": [
+        13062,
+        12805,
+        22136,
+        4096,
+        4951,
+        13980,
+        29187
+      ],
+      "presence": 59288
+    }
+  ],
+  "volumes": [
+    {
+      "scenario": "dos",
+      "missingDll": false,
+      "duplicateDriver": false,
+      "passed": true,
+      "guestChecksPassed": true,
+      "normalExit": true,
+      "isolated": true,
+      "witness": "MULTIDOS.TXT",
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      },
+      "inputs": [
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\FATADD.SYS",
+          "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297"
+        },
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\FATADD.DLL",
+          "sha256": "2C63AB581CC4C4E9A3C9ECBAD27A4B0342DF870C05A1A2CAA3C48552E78875BF"
+        },
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\setup-addon\\MULTIDOS.COM",
+          "sha256": "40B354873BAB4934DC5EB12A65B5AAA5AB696AB9CD521E94C1239C98CAAF54A4"
+        }
+      ]
+    },
+    {
+      "scenario": "missing",
+      "missingDll": true,
+      "duplicateDriver": false,
+      "passed": true,
+      "guestChecksPassed": true,
+      "normalExit": true,
+      "isolated": true,
+      "witness": "NOADDON.TXT",
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      },
+      "inputs": [
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\FATADD.SYS",
+          "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297"
+        },
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\FATADD.DLL",
+          "sha256": "2C63AB581CC4C4E9A3C9ECBAD27A4B0342DF870C05A1A2CAA3C48552E78875BF"
+        },
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\setup-addon\\MULTINOD.COM",
+          "sha256": "D60052000A31FCB30EB954BE7967AC1BE16AF2268EB5F4C09510BDDF86A7FA7E"
+        }
+      ]
+    },
+    {
+      "scenario": "missing-duplicate",
+      "missingDll": true,
+      "duplicateDriver": true,
+      "passed": true,
+      "guestChecksPassed": true,
+      "normalExit": true,
+      "isolated": true,
+      "witness": "NOADDON.TXT",
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      },
+      "inputs": [
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\FATADD.SYS",
+          "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297"
+        },
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\FATADD.DLL",
+          "sha256": "2C63AB581CC4C4E9A3C9ECBAD27A4B0342DF870C05A1A2CAA3C48552E78875BF"
+        },
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\setup-addon\\MULTINOD.COM",
+          "sha256": "D60052000A31FCB30EB954BE7967AC1BE16AF2268EB5F4C09510BDDF86A7FA7E"
+        }
+      ]
+    },
+    {
+      "scenario": "duplicate",
+      "missingDll": false,
+      "duplicateDriver": true,
+      "passed": true,
+      "guestChecksPassed": true,
+      "normalExit": true,
+      "isolated": true,
+      "witness": "MULTIDOS.TXT",
+      "cleanup": {
+        "stageRemoved": true,
+        "scopeStopped": true
+      },
+      "inputs": [
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\FATADD.SYS",
+          "sha256": "FDE3545BC99B0EAC547B463731B6BAAFB6EDDE059A6DAF45140FE61DD832A297"
+        },
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\assets\\release\\FATADD.DLL",
+          "sha256": "2C63AB581CC4C4E9A3C9ECBAD27A4B0342DF870C05A1A2CAA3C48552E78875BF"
+        },
+        {
+          "path": "O:\\repos.hobby\\ntvdm64\\build\\private-drives\\setup-addon\\MULTIDOS.COM",
+          "sha256": "40B354873BAB4934DC5EB12A65B5AAA5AB696AB9CD521E94C1239C98CAAF54A4"
+        }
+      ]
+    }
+  ],
+  "packageManifest": [
+    {
+      "Name": "NTVDMD.DLL",
+      "RelativePath": "system32\\NTVDMD.DLL",
+      "Sha256": "EAA02587A6A79D3857B05769C37659BA708676E74FA55EDC88EE892568571E06",
+      "Machine": 332,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "1E129D0809300738F1A4B332B8C3B177195EEF726DFC36AF879B325D0B1FBB44"
+    },
+    {
+      "Name": "VJOY.DLL",
+      "RelativePath": "system32\\VJOY.DLL",
+      "Sha256": "4A4A91B5AC78C6DCC0BF88EEC8712D08EDC3D73CF2D4D8AC2F5BC61DECB9C15C",
+      "Machine": 332,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "05F6889E07F3C9E8FF9B13E4D3D91FD2E274CBB3FF62B6E9F4896EC8CB9BF06F"
+    },
+    {
+      "Name": "VCDEX.DLL",
+      "RelativePath": "system32\\VCDEX.DLL",
+      "Sha256": "9529D28E69B62EB164A00026672634E19F04B9AF7FE4B5C239D53E24C3B6E9C5",
+      "Machine": 332,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "51DA5062EA05289924934B92A4CA3D93043A3C10339C7BC4CF25F2A4F3752782"
+    },
+    {
+      "Name": "run16.exe",
+      "RelativePath": "system32\\run16.exe",
+      "Sha256": "0802775BC48066DC8E6F65CCD8370FBFDEF2C1A7D56018DABFD92005EDB97AAF",
+      "Machine": 34404,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "4747B134D583F1EA39AB358AD0271272B208ED66F185996A3E3C0DA0A8D35FE5"
+    },
+    {
+      "Name": "ntsrv.exe",
+      "RelativePath": "system32\\ntsrv.exe",
+      "Sha256": "9981D4828634AC24209A48F5117346541A09809DC0BFA8BBE06A551E222270A3",
+      "Machine": 34404,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "A2F4FAA6AFB291A9D6960F8D9F5E5CF4A32D0C3B44E264F63247066112A99973"
+    },
+    {
+      "Name": "ntcon.exe",
+      "RelativePath": "system32\\ntcon.exe",
+      "Sha256": "5F014E048478E2C07314A6317C677CDF2C2EE4044B608800350AF9DDB9207226",
+      "Machine": 34404,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "B5FA6A20EACFB86CFDD997B805FDE81C4692C7211FB04E1827AF827E4D9E39CA"
+    },
+    {
+      "Name": "ntvdm.exe",
+      "RelativePath": "system32\\ntvdm.exe",
+      "Sha256": "3427A9CD7224B8969B30B399068E86BE88EA61E781A9BA05DCE58DCCAF9D2CF1",
+      "Machine": 332,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "C299A9819D4F7F7E37E82BF14D5FC63976A94D3167914F27BB0101F1CAA8EA37"
+    },
+    {
+      "Name": "ntvwm.exe",
+      "RelativePath": "system32\\ntvwm.exe",
+      "Sha256": "84B571BCA0A3DC93E92DC6C309A4206D6106A4B5147B6D8CDFD8C86E62EBD15D",
+      "Machine": 34404,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "C405A34F8425C63AE064DDD0537F56E89A8FB8133F1C6DBB9CB2B7060E64698E"
+    },
+    {
+      "Name": "ntmon.exe",
+      "RelativePath": "system32\\ntmon.exe",
+      "Sha256": "7910C863FEC1857110F0231E156362FF833160CE32EE098C70A367A92E06B3DA",
+      "Machine": 34404,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "C70D2F70029FCFF91162DC3AA99308E79D8681D0987B7E229D96F74526EB0D84"
+    },
+    {
+      "Name": "WOW32.DLL",
+      "RelativePath": "system32\\WOW32.DLL",
+      "Sha256": "589919009D7F5B7E7BB59521D67E7E71D386711FDD1F083CA0D7DDCF6B0A3986",
+      "Machine": 332,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "8B90143EC4A795010B4948D3780373830948A6307626E89A466D996C262CBEDB"
+    },
+    {
+      "Name": "VDMREDIR.DLL",
+      "RelativePath": "system32\\VDMREDIR.DLL",
+      "Sha256": "CAEFBE4CAFB961B08A18F436BB6FDFCC62ECDFB398C262A5B12CF42D4CD66DE5",
+      "Machine": 332,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "ED15F0EE09B5F280CB8B41142E247F6FAFE361F4BA5BAFDC363BA538E81C0C23"
+    },
+    {
+      "Name": "nthook32.dll",
+      "RelativePath": "system32\\nthook32.dll",
+      "Sha256": "38D8289C2510F0BBF3EA0E10F32FF88FFAA09FB40EC2AE246F1124035FDD3865",
+      "Machine": 332,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "32514CBB46BC6C7FB00473AE4DF3761422FC79D89E80AA1540E78E68A80A2002"
+    },
+    {
+      "Name": "nthook64.dll",
+      "RelativePath": "system32\\nthook64.dll",
+      "Sha256": "DAD71A604669C5FD6B19959E8FDA24A5012593F7532A4CF194BAC0C7DC60ADE2",
+      "Machine": 34404,
+      "PackageId": "BC018D4B-06CC-4790-8EF5-3BC5A79BE148",
+      "InputSha256": "35D7FCB6D8F36387E08AE9B425EA073E941985614E111CB9A205A3CE5A4581EA"
+    }
+  ],
+  "cleanup": [
+    {
+      "Path": "build/t492-dos-version",
+      "Owner": "T492 S3 private drive gates",
+      "Files": 135,
+      "Bytes": 102638,
+      "InventorySha256": "11821CD1993D4C9861B52B0C6ADD5A02A45D72DC0D30DD86D369D266C900D42F",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-drive-runtime",
+      "Owner": "T492 S3 private drive gates",
+      "Files": 160,
+      "Bytes": 11629025,
+      "InventorySha256": "EF77F8C7C8D46971B72F3A4B3099328505C9A0E986D297A4D94E77CA8EDE3574",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-multi-dos",
+      "Owner": "T492 S3 private drive gates",
+      "Files": 17,
+      "Bytes": 11466,
+      "InventorySha256": "D0B5FAB03F5EA55381A3C648BBA17D428A3B1AE9C3178DC40297B58AF4BF714E",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-multi-missing",
+      "Owner": "T492 S3 private drive gates",
+      "Files": 16,
+      "Bytes": 9281,
+      "InventorySha256": "8FBBA57C19CD91E4C47A14BCDB73F06E7FE40F1062F621824DF24E2CC6D36226",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-multi-missing-duplicate",
+      "Owner": "T492 S3 private drive gates",
+      "Files": 16,
+      "Bytes": 9332,
+      "InventorySha256": "0D72AF33B2B7BD796E65754B8EBF7E1511729326DBEC307369BBFA92DDB9BE00",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-multi-duplicate",
+      "Owner": "T492 S3 private drive gates",
+      "Files": 17,
+      "Bytes": 11513,
+      "InventorySha256": "9641533E6C5A8B468C92FF57DA317BDD2F8E70C2A2926CD7FD6E539896C4C870",
+      "Applied": true
+    },
+    {
+      "Path": "build/t492-multivol-dos",
+      "Owner": "T492 S3 private drive gates",
+      "Files": 4,
+      "Bytes": 4304,
+      "InventorySha256": "98C0015734B84A46400C51058D966AE9ABA5312B693099257103D1511080D14F",
+      "Applied": true
+    },
+    {
+      "Path": "build/private-drives",
+      "Owner": "T492 S3 private drive gates",
+      "Files": 4,
+      "Bytes": 10073,
+      "InventorySha256": "ABE7228A795F2D15B1871E3BAD80E1815B535EDF23B8801352479F394D10E03C",
+      "Applied": true
+    }
+  ]
+}
