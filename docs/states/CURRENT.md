@@ -31,14 +31,13 @@ S1 uses independent development and package identities. See the [S1 launch evide
 | Original Owner Request | 开设独立工作树，准入 T493 执行，S1 做好 Win101 双击和 DOS 启动外界 Win32 程序的适配驱动。 |
 | Similar-Issue Sweep | Distinguish EXEC from load-only, and PE acceptance from DOS/NE classification and COMMAND input. |
 
-The S1 add-on and setup integration are built and published in this independent worktree. PE32 double-click and DOS typing, original guest NE and DOS execution, and the DOSONLY policy control have isolated evidence. Return to the Win1.01 desktop after host execution still needs interactive verification. The S1 packet stays active.
+The extension-association pilot remains historical evidence. The owner requires a DOSONLY=0 adapter at the actual program-launch boundary, with a host lifecycle reusable by Win2.03 and Win3.x. An unassociated Win1.01 loader proof and the unchanged DOS command path both completed ordinary host PE32 round trips on the isolated graphics-resume repair. The proof still fails the nested DOS re-entry that original COMMAND completes. Do not deliver the proof as an adapter or close S1.
 
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current T491 integration package:
-D5D36B27-D90B-45A2-9ED4-59657AE6EC8B. All13 host images match assets/release
-and O:/WINNT/SYSTEM32 (26 hashes). Joint acceptance is complete;10 retained gate results remain tied to the initial merged package. Previous S21 package Full36/36 passed through
+VCDEX.DLL and VJOY.DLL. Prior T491 integration package:
+D5D36B27-D90B-45A2-9ED4-59657AE6EC8B. Its acceptance verified13 host images at the then-current publication destinations. Joint acceptance is complete;10 retained gate results remain tied to the initial merged package. Previous S21 package Full36/36 passed through
 recorded continuations; earlier failures remain in the S21 receipt. Real
 Win95 CALC fast/held clicks pass with DOSONLY0 and1. This is normalized
 frontend input coverage, not raw RDP capture. In that S21 batch only ntvdm.exe's source-input
@@ -48,7 +47,7 @@ are excluded from O:/WINNT and winnt.zip; their release artifacts remain in
 assets/release and entrypoints under tools.
 Source baseline: XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89.
 Non-guest mirrors:1417 files,878 byte-identical,1181 identical after evidenced
-#error exclusions,236 different,1757 points/32632 changed lines (T491 integration +5 points/-40 lines).
+#error exclusions,236 different,1758 points/32638 changed lines (T493 graphics resume +1 point/+6 lines).
 Raw newline, EOF and #line differences count. S13 measured delta +4 points/+8
 lines; separately corrected stale ntstubs.c accounting by +1 point/+4 lines.
 T490 S1 mirror delta0 total files/+25 points/+61 lines (13 changed mirrors). The
