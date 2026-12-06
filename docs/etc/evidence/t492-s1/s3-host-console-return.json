@@ -1,0 +1,33 @@
+{
+  "removed": [
+    "test/integration/verify-command-native-edit-return.ps1",
+    "test/integration/verify-run16-dos-control.ps1",
+    "test/integration/verify-root-carrier-exit.ps1"
+  ],
+  "remaining": 369,
+  "edit": {
+    "menuAndStatus": true,
+    "realCtrlQ": true,
+    "cmdEcho": true,
+    "dosMem": true,
+    "originalExit": 1
+  },
+  "controls": [
+    "PASS DOS c real control event, VER/MEM output and original exit 1",
+    "PASS DOS break real control event, VER/MEM output and original exit 1"
+  ],
+  "carrierCases": [
+    "outer-cmd-cmd-mem-ver-exit",
+    "outer-cmd-cmd-ver-mem-exit",
+    "outer-cmd-command-mem-ver-exit",
+    "outer-cmd-command-ver-mem-exit",
+    "root-cmd-exit",
+    "root-cmd-mem-ver-exit",
+    "root-cmd-ver-mem-exit",
+    "root-command-exit",
+    "root-command-mem-ver-exit",
+    "root-command-ver-mem-exit"
+  ],
+  "ownedStagesRemoved": true,
+  "scope": "Targeted real private-desktop Console runs with released components; Full was not rerun."
+}

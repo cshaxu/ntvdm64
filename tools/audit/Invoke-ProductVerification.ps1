@@ -490,7 +490,11 @@ try {
                     }
                 }
             }else{throw 'Control gate requires the retained Terminal observer'}
-            Invoke-Gate 'modern-edit-return' {& "$repo/test/integration/verify-command-native-edit-return.ps1" -Observer $observerPath -PackageRoot $sourceRuntime -ReportPath "$log/modern-edit.txt" -LogonEnvironment -Node $Node}
+            Invoke-Gate 'modern-edit-return' {
+                & $Node "$repo/test/integration/verify-command-native-edit-return.mjs" --observer $observerPath `
+                    --package-root $sourceRuntime --report-path "$log/modern-edit.txt" --logon-environment 1
+                if($LASTEXITCODE){throw 'Modern EDIT return verification failed'}
+            }
             Invoke-Gate 'cooked-return' {
                 & $Node "$repo/test/integration/verify-frontend-relaunch.mjs" --case cooked-return --observer $observerPath --package-root $runtime --report-path "$log/cooked-return.txt"
                 if($LASTEXITCODE){throw 'cooked-return frontend regression failed'}

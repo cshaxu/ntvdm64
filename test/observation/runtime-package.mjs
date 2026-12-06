@@ -130,8 +130,8 @@ export function removePhysicalRuntimeStage(stage, observer) {
     fs.rmSync(root, { recursive: true });
 }
 
-export async function withPhysicalRuntimeStage(packageRoot, observer, run) {
-    const stage = stagePhysicalRuntime(packageRoot);
+export async function withPhysicalRuntimeStage(packageRoot, observer, run, options) {
+    const stage = stagePhysicalRuntime(packageRoot, options);
     const binary = packageBinaryRoot(stage.root);
     function liveUsers() {
         const observed = spawnSync(observer, ['--package-users', stage.root], {
@@ -153,4 +153,18 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run) {
         }
         removePhysicalRuntimeStage(stage, observer);
     }
+}
+
+export function saveRuntimeManifest(root, output) {
+    verifiedPackageManifest(root);
+    fs.copyFileSync(path.join(root, 'product-system32-manifest.json'), output, fs.constants.COPYFILE_EXCL);
+}
+
+export function requirePrivateDesktop(observer, report) {
+    const result = spawnSync(observer, ['--environment-check', '1', report], {
+        windowsHide: true, encoding: 'utf8', timeout: 10000
+    });
+    if (result.error) throw result.error;
+    if (result.status === 42) throw new Error('ENVIRONMENT_BLOCKED [private-desktop]: inspect ' + report);
+    assert.equal(result.status, 0, 'Private desktop environment check failed: ' + report);
 }
