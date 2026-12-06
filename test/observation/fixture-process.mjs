@@ -68,8 +68,9 @@ export function buildFixture(args, options) {
 }
 
 export async function runOwned(file, args, {
-    stdout, stderr, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env
+    stdout, stderr, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal
 }) {
+    signal?.throwIfAborted();
     const started = new Date().toISOString();
     const flags = overwrite ? 'w' : 'wx';
     const output = fs.openSync(stdout, flags);
@@ -86,21 +87,28 @@ export async function runOwned(file, args, {
         if (errorOutput !== undefined) fs.closeSync(errorOutput);
     }
     return new Promise((resolve, reject) => {
-        let timedOut = false;
-        const timer = setTimeout(() => {
+        let failure;
+        const stop = error => {
             if (child.exitCode !== null || child.signalCode !== null || !child.pid) return;
-            timedOut = true;
+            failure = error;
             const stop = spawnSync('taskkill.exe', ['/pid', String(child.pid), '/t', '/f'], { windowsHide: true, timeout: 10000 });
             if (stop.status !== 0 && child.exitCode === null) child.kill();
-        }, timeout);
-        child.once('error', error => {
+        };
+        const timer = setTimeout(() => stop(new Error('Owned process deadline: ' + file)), timeout);
+        const cancel = () => stop(signal.reason);
+        signal?.addEventListener('abort', cancel, { once: true });
+        const clear = () => {
             clearTimeout(timer);
+            signal?.removeEventListener('abort', cancel);
+        };
+        child.once('error', error => {
+            clear();
             reject(error);
         });
-        child.once('close', (exit, signal) => {
-            clearTimeout(timer);
-            if (timedOut || signal || exit === null) {
-                reject(new Error(timedOut ? 'Owned process deadline: ' + file : 'Owned process interrupted: ' + file));
+        child.once('close', (exit, exitSignal) => {
+            clear();
+            if (failure || exitSignal || exit === null) {
+                reject(failure ?? new Error('Owned process interrupted: ' + file));
                 return;
             }
             resolve({ pid: child.pid, exit, started, finished: new Date().toISOString() });

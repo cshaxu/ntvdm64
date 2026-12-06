@@ -1,0 +1,12 @@
+{
+  "removed": [
+    "test/integration/verify-wow-sol-options.ps1"
+  ],
+  "replacement": "test/integration/verify-wow-sol-options.mjs",
+  "remaining": 341,
+  "witness": "PASS SOL Options command, modal dialog, close and parent recovery",
+  "manifestSha256": "F7B53F4F9FF8F78E3D6D1B2ED22DBAF4A29A88CFF57ACBE14FEEADB1947E28D4",
+  "probeSha256": "8527871D7725CEDB6A99D51722C2A214BA7042E7A5B6A4FEA76BF61EDC908559",
+  "cancellationChecked": true,
+  "scope": "Targeted Full leaf on a private desktop. Visible-desktop diagnostic mode and the complete Full suite were not executed."
+}

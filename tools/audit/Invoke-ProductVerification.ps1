@@ -333,7 +333,8 @@ try {
             if($LASTEXITCODE){throw 'wow-native-launch failed'}
         }
         Invoke-Gate 'wow-sol-options' {
-            & "$repo/test/integration/verify-wow-sol-options.ps1" -PackageRoot $sourceRuntime -BuildRoot "$log/sol-options" -NoTrace -Node $Node
+            & $Node "$repo/test/integration/verify-wow-sol-options.mjs" --package-root $sourceRuntime --build-root "$log/sol-options" --observer $observerPath --no-trace 1
+            if($LASTEXITCODE){throw 'sol-options failed'}
         }
     }
     Invoke-Gate 'startup-presentation' {
