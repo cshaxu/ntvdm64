@@ -1,0 +1,498 @@
+{
+  "remainingPowerShell": 93,
+  "remainingPython": 79,
+  "replacements": {
+    "test/observation/verify-wow-task-lifecycle.ps1": "test/observation/verify-wow-task-lifecycle.mjs",
+    "test/observation/verify-wow-selected-fixtures.ps1": "test/observation/verify-wow-selected-fixtures.mjs",
+    "test/observation/verify-wow-cleanup-bounds.ps1": "test/observation/verify-wow-cleanup-bounds.mjs",
+    "test/observation/verify-wow-recovered-owner-bodies.ps1": "test/observation/verify-wow-recovered-owner-bodies.mjs",
+    "test/observation/verify-wow-native-slot-group.ps1": "test/observation/verify-wow-native-slot-group.mjs",
+    "test/observation/verify-wow-creation-boundaries.ps1": "test/observation/verify-wow-creation-boundaries.mjs",
+    "test/observation/verify-native-fixture-exceptions.ps1": "test/observation/verify-native-fixture-exceptions.mjs",
+    "test/observation/verify-wow-control-boundaries.ps1": "test/observation/verify-wow-control-boundaries.mjs"
+  },
+  "originalDispatcherWitnesses": 135,
+  "direct": [
+    {
+      "name": "task-lifecycle",
+      "exit": 0
+    },
+    {
+      "name": "native-nested",
+      "exit": 0
+    },
+    {
+      "name": "window-borrow",
+      "exit": 0
+    },
+    {
+      "name": "graph-snapshot",
+      "exit": 0
+    },
+    {
+      "name": "dialog-lifecycle",
+      "exit": 0
+    },
+    {
+      "name": "task-close-result",
+      "exit": 0
+    },
+    {
+      "name": "process-retirement",
+      "exit": 0
+    },
+    {
+      "name": "window-reclaim",
+      "exit": 0
+    },
+    {
+      "name": "standard-class",
+      "exit": 0
+    },
+    {
+      "name": "class-query",
+      "exit": 0
+    },
+    {
+      "name": "class-client",
+      "exit": 0
+    },
+    {
+      "name": "class-lifetime",
+      "exit": 0
+    },
+    {
+      "name": "window-procedure",
+      "exit": 0
+    },
+    {
+      "name": "class-procedure",
+      "exit": 0
+    },
+    {
+      "name": "native-creation",
+      "exit": 0
+    },
+    {
+      "name": "native-creation-creation-unwind",
+      "exit": 0
+    },
+    {
+      "name": "task-lifecycle-retirement-lock-probe",
+      "exit": 0
+    },
+    {
+      "name": "window-borrow-callback-graph-overlap",
+      "exit": 0
+    }
+  ],
+  "selectedAndCreationRuns": [
+    {
+      "name": "native-group",
+      "exit": 1
+    },
+    {
+      "name": "cleanup",
+      "exit": 1
+    },
+    {
+      "name": "recovered",
+      "exit": 0
+    },
+    {
+      "name": "creation-hook",
+      "exit": 0
+    },
+    {
+      "name": "creation-menu",
+      "exit": 0
+    },
+    {
+      "name": "creation-idle",
+      "exit": 0
+    },
+    {
+      "name": "creation-idle-logic",
+      "exit": 0
+    },
+    {
+      "name": "creation-dialog",
+      "exit": 0
+    }
+  ],
+  "frozenSlotGroup": {
+    "initial": [
+      {
+        "name": "window-borrow",
+        "exit": 0,
+        "elapsedSeconds": 9.3963438
+      },
+      {
+        "name": "native-dispatch-gate",
+        "exit": 1,
+        "elapsedSeconds": 9.121180500000001
+      },
+      {
+        "name": "window-procedure",
+        "exit": 0,
+        "elapsedSeconds": 8.0364372
+      },
+      {
+        "name": "class-client",
+        "exit": 0,
+        "elapsedSeconds": 7.1932236999999954
+      },
+      {
+        "name": "class-query",
+        "exit": 0,
+        "elapsedSeconds": 8.4107379
+      },
+      {
+        "name": "class-procedure",
+        "exit": 0,
+        "elapsedSeconds": 10.7281803
+      },
+      {
+        "name": "class-lifetime",
+        "exit": 0,
+        "elapsedSeconds": 8.246249200000006
+      },
+      {
+        "name": "native-creation",
+        "exit": 0,
+        "elapsedSeconds": 10.033801200000001
+      },
+      {
+        "name": "standard-class",
+        "exit": 0,
+        "elapsedSeconds": 9.700182799999995
+      },
+      {
+        "name": "task-lifecycle",
+        "exit": 0,
+        "elapsedSeconds": 8.229480200000005
+      },
+      {
+        "name": "process-retirement",
+        "exit": 0,
+        "elapsedSeconds": 6.303436799999996
+      },
+      {
+        "name": "dialog-lifecycle",
+        "exit": 0,
+        "elapsedSeconds": 8.018884599999991
+      },
+      {
+        "name": "native-send",
+        "exit": 0,
+        "elapsedSeconds": 11.7241584
+      },
+      {
+        "name": "native-nested",
+        "exit": 0,
+        "elapsedSeconds": 12.9086731
+      },
+      {
+        "name": "native-foreign",
+        "exit": 0,
+        "elapsedSeconds": 16.744532500000002
+      },
+      {
+        "name": "native-indirect",
+        "exit": 0,
+        "elapsedSeconds": 14.150245900000009
+      },
+      {
+        "name": "creation-unwind",
+        "exit": 0,
+        "elapsedSeconds": 12.052755000000005
+      },
+      {
+        "name": "init-rollback",
+        "exit": 0,
+        "elapsedSeconds": 12.001632500000007
+      },
+      {
+        "name": "graph-negative",
+        "exit": 0,
+        "elapsedSeconds": 18.539203600000008
+      }
+    ],
+    "rechecked": [
+      {
+        "name": "native-dispatch-gate",
+        "exit": 0
+      }
+    ]
+  },
+  "repairedCleanup": [
+    {
+      "name": "cleanup",
+      "exit": 0
+    }
+  ],
+  "explicitPageDomain": [
+    {
+      "name": "page-domain",
+      "exit": 0
+    }
+  ],
+  "retainedClassAndInput": {
+    "input": [
+      {
+        "name": "input-lifetime",
+        "exit": 0
+      }
+    ],
+    "classes": [
+      {
+        "name": "class-client",
+        "exit": 0
+      },
+      {
+        "name": "class-lifetime",
+        "exit": 0
+      }
+    ],
+    "pinnedProbeBodies": true
+  },
+  "nativeControlCases": [
+    {
+      "name": "wow_dialog_getset_fixture",
+      "exit": 0,
+      "sha256": "75C4B9137D30BE2463901D7006BDFD91E99EEBECBB48996D1ABED9675011F07B"
+    },
+    {
+      "name": "wow_window_client_message_fixture",
+      "exit": 0,
+      "sha256": "2CDF9B8E190F1FDDFD1CA2A863957FA669C95A9E6C265BBC25A210884F5BB958"
+    },
+    {
+      "name": "wow_dialog_creator_lifetime_fixture",
+      "exit": 0,
+      "sha256": "55782A9305872E895D10A47ABB03C5C4B8C7D3A38AFF369567BD92D24F595603"
+    },
+    {
+      "name": "wow_dialog_lifetime_fixture",
+      "exit": 0,
+      "sha256": "4C4A8C0EFF6A6ADC17A6313CEBC3081A59D62AE168242DD7313BC77771C743C0"
+    },
+    {
+      "name": "wow_default_messages_fixture",
+      "exit": 0,
+      "sha256": "E185CE82AABCBCAACFAC1197DC8615880F14F31A69CA48C4DC4225142C749EE3"
+    },
+    {
+      "name": "wow_default_state_fixture",
+      "exit": 0,
+      "sha256": "13EA9074FCA51024E85C3030D12DFADD37141527AB722EBB060806CA8304F5F8"
+    },
+    {
+      "name": "wow_dialog_call_fixture",
+      "exit": 0,
+      "sha256": "A37F720276535B1B5A3724571AF8F49681E335A5E171E47F8360A3DACA513103"
+    },
+    {
+      "name": "wow_edit_call_fixture",
+      "exit": 0,
+      "sha256": "5B92528559C46FECEB945C07D185F6FE37AF1AD068E4B10F178BC55AFE8BC596"
+    },
+    {
+      "name": "wow_edit_memory_callbacks_fixture",
+      "exit": 0,
+      "sha256": "50F22EFF4728E7049F85DD0867B9CB9556E7C8AD452FA4DD7716F449C83F9C8D"
+    },
+    {
+      "name": "wow_control_brush_fixture",
+      "exit": 0,
+      "sha256": "81FA5B315F35CE410C3E36FE56246D91120D123B5C00F7E53FAC4FC36F634F82"
+    },
+    {
+      "name": "wow_default_window_binding_fixture",
+      "exit": 0,
+      "sha256": "B6FAAA278BC5329A66E7ABF4701786D90406EECEBEE96A75CCBF6A30D46E6196"
+    },
+    {
+      "name": "wow_default_native_fixture",
+      "exit": 0,
+      "sha256": "91AB065A6F7E00A3167B11A351E4B814FE3D4DA5C68AAF739F31343B0656E741"
+    },
+    {
+      "name": "wow_dialog_context_fixture",
+      "exit": 0,
+      "sha256": "35CCD5A5F72B2C9197BFB4C78C241DC7A7AA1B57E035881F57DA883CDDA3FAFB"
+    },
+    {
+      "name": "wow_dialog_creation_entry_fixture",
+      "exit": 0,
+      "sha256": "C49847E5A5FE122F6216F4BBCC9C1626B751FC7FBB96DCCE940C266CBAF054F0"
+    },
+    {
+      "name": "wow_dialog_finalization_fixture",
+      "exit": 0,
+      "sha256": "2B5FAE6CBD48AFA3326B17675799591A8C16B95FE2ED4DA7CB2785A0A63A3ADF"
+    },
+    {
+      "name": "wow_dialog_end_original_fixture",
+      "exit": 0,
+      "sha256": "9A838F32AC1E59C40476863A12457E506E2866B78181AB55E468366E79316121"
+    },
+    {
+      "name": "wow_dialog_keyboard_entry_fixture",
+      "exit": 0,
+      "sha256": "AF5181C5ACA71F4B8930B1BC0B954F1CD21170B44A493DEA0F62442AB8FAD34B"
+    },
+    {
+      "name": "wow_dialog_mnemonic_lifetime_fixture",
+      "exit": 0,
+      "sha256": "3F8D9DD35BC4EDF18578D883B1FC62A6BDBEC3BF0C2AC0F81CD65B1783D3F6BA"
+    },
+    {
+      "name": "wow_dialog_keyboard_lifetime_fixture",
+      "exit": 0,
+      "sha256": "D9C5F20E91B9724FC62CBD7B93BA9607F537FE31BC0A1B992D667433154D6820"
+    },
+    {
+      "name": "wow_control_string_fixture",
+      "exit": 0,
+      "sha256": "DE1C86D901E236C2F5285A840BA59946D9631504D7CD5F6244D6478AA9F3F660"
+    },
+    {
+      "name": "wow_text_measure_failure_fixture",
+      "exit": 0,
+      "sha256": "7EA7D26F64FA742D3E69B2BAC3DF36CAC9CF785E46A5645D5BDFE3B1CA72D906"
+    },
+    {
+      "name": "wow_mnemonic_drawing_fixture",
+      "exit": 0,
+      "sha256": "7CA6DA4DD6E99D95E4C3F1FDB85A200691D752E597243B4AB8D4BC0B630856AA"
+    },
+    {
+      "name": "wow_default_original_fixture",
+      "exit": 0,
+      "sha256": "568890C6F5ED371060103C08CCED96DD69CD071FAFA6A0D3FC072FEBA488FDB3"
+    },
+    {
+      "name": "wow_button_drawing_fixture",
+      "exit": 0,
+      "sha256": "A93432C343F0C824FD6076A0EBA64159F81B3D4B1ECD220C319CB8DCCC287611"
+    },
+    {
+      "name": "wow_button_resources_fixture",
+      "exit": 0,
+      "sha256": "C87E5E4236FB8638B781BF339421E3C3E5692855784530CC8B6C3264627DFA6B"
+    },
+    {
+      "name": "wow_control_draw_state_fixture",
+      "exit": 0,
+      "sha256": "07E625891CAE4114B2D862FAB5752E63F8374B12C1DB8BEE64E9650016A1E1BA"
+    },
+    {
+      "name": "wow_dialog_navigation_fixture",
+      "exit": 0,
+      "sha256": "AEA0AF7FED82A24C218224288A0662AC13A0639065739C80F0BB691478022913"
+    },
+    {
+      "name": "wow_edit_view_fixture",
+      "exit": 0,
+      "sha256": "F3C6639C105A986B0181AF3C811645D15D62110A71B80E88B8373B8D5BB7EE2E"
+    },
+    {
+      "name": "wow_button_lifetime_fixture",
+      "exit": 0,
+      "sha256": "0BA7E656843F851A06C7CD75C005490031FF87B818353782E97843C3056382BA"
+    },
+    {
+      "name": "wow_button_dc_fixture",
+      "exit": 0,
+      "sha256": "C6A2C2BBF4D3A990D0D12695E627DDD42D930CF95EA8E193AC30F13857A43A2B"
+    },
+    {
+      "name": "wow_dialog_native_owner_probe",
+      "exit": 0,
+      "sha256": "D276F970409674B803DA54693544FC1F2C1DAE84843FC12BA8AC0C76F28158B2"
+    },
+    {
+      "name": "wow_control_fnid_fixture",
+      "exit": 0,
+      "sha256": "C9C3EF59A9E4F409354E0E9816297369A38E59EF8C470DD98873D32C4D0F3EF8"
+    },
+    {
+      "name": "wow_native_controls_fixture",
+      "exit": 0,
+      "sha256": "D694D829F71CBCCFE46FC45F955C975E5B0F381CE556FAE3142419DFC8DD58C6"
+    },
+    {
+      "name": "wow_dialog_initialization_fixture",
+      "exit": 0,
+      "sha256": "B6D7C56133BDC2A2B66C972E37FD8120235D04A08329DDB728B24FB1649F5D5F"
+    },
+    {
+      "name": "wow_dialog_template_fixture",
+      "exit": 0,
+      "sha256": "CB6E30BDD090D228DB8CEE9D22F114F6039649D02A66B2735B748B22EACA77CB"
+    },
+    {
+      "name": "wow_task_profile_fixture",
+      "exit": 0,
+      "sha256": "CCC106B3CD876D4109B2189C42BB739606F6BDCB1BF41FEFF6EB1768D2030ED9"
+    },
+    {
+      "name": "wow_task_profile_existing_fixture",
+      "exit": 0,
+      "sha256": "E93890C967ACA9E9BFDE3830258DB5DBA7D097AB93860C2FF7580DC00EE24AB8"
+    },
+    {
+      "name": "wow_edit_lookaside_fixture",
+      "exit": 0,
+      "sha256": "CE6444CF24B4A45E9F8FFEDA2B9BFAA50E8631129BAE36F52A2AFF5B31A6664D"
+    },
+    {
+      "name": "wow_edit_conversion_fixture",
+      "exit": 0,
+      "sha256": "BC56C4463D6867FB79EF0FC2501C360B0CF8DB3D613D79652C31D8B8BA192D80"
+    },
+    {
+      "name": "wow_def_window_bits_fixture",
+      "exit": 0,
+      "sha256": "BF9D39A8145A6C9C7EE253D8FEA1609232755541C74400F506279F57250C7C77"
+    },
+    {
+      "name": "wow_original_dde_free_fixture",
+      "exit": 0,
+      "sha256": "172209CAD23BFACF805CDE9B5380D23D83DBDF8DBF1F9B29DC5268C2B9139F5C"
+    },
+    {
+      "name": "wow_user_capture_fixture",
+      "exit": 0,
+      "sha256": "0BE5AD926DB5246A4E937D24532158BA4E45AC16DD6DA7C7FDEF4D175EC9DFFE"
+    }
+  ],
+  "debugObservation": {
+    "sameImageForBothSlots": true,
+    "results": [
+      {
+        "version": "baseline",
+        "round": 1,
+        "processId": "33416",
+        "fixtureExit": "00000000",
+        "complete": true,
+        "heapCorruption": false
+      },
+      {
+        "version": "candidate",
+        "round": 1,
+        "processId": "11192",
+        "fixtureExit": "00000000",
+        "complete": true,
+        "heapCorruption": false
+      }
+    ]
+  },
+  "repairs": [
+    "The native dispatch fixture included the unguarded original wowuserp.h twice after the shared USER ABI began including it. Removing the redundant test include restored the fixture without changing the original header.",
+    "The cleanup checker expected the moved class bound in cleanup.c. It now compares the selected user.h ICLS_MAX definition against the same pinned XP header and retains both array and failed-unlink checks."
+  ],
+  "scope": "Targeted native/CCPU fixture tests using the canonical x86 cache. The initial slot group recorded 18 passes and one failure followed by a focused pass after the test include fix. No host publication, real Win16 guest acceptance, or Full run.",
+  "retainedManualCases": "The three optional native-control research profiles and original lifecycle selectors remain available. The default 42 fixture controls were exercised."
+}
