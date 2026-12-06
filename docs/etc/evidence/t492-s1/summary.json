@@ -114,14 +114,15 @@
   "allScripts": {
     "ledger": "all-scripts.json",
     "total": 895,
-    "audited": null,
-    "pending": null,
+    "audited": 895,
+    "pending": 0,
     "protectedAudited": 74,
     "deleted": 0,
     "migrated": 0,
     "invocationCompletenessSweepComplete": false,
-    "auditStatus": "All files received a fast static review and proposed disposition. A complete per-file proof of actual use or necessity is not claimed; unobserved callers remain explicitly unknown.",
-    "staticReviewed": 895
+    "auditStatus": "Rapid static review and proposed dispositions recorded; actual manual/dynamic use and necessity may remain unknown and require recheck before implementation.",
+    "staticReviewed": 895,
+    "staticAuditClosed": true
   },
   "baselineSubsetScope": "Top-level trackedScripts/languages/groups/reference counts describe the initial PS/PY census only; allScripts owns current all-language audit progress."
 }

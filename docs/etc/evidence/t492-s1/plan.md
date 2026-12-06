@@ -4,7 +4,7 @@
 
 Owner2026-12-05 supersedes the initial two-stage plan. S1 audits all current
 scripts; S2 deletes unnecessary scripts; S3 converts remaining necessary PS;
-S4 converts remaining necessary PY. Only S1 is active. CMD/CMake are preferred;
+S4 converts remaining necessary PY. S1 is closed; S2 is planned but not yet admitted. CMD/CMake are preferred;
 JavaScript is the approved fallback when they cannot cleanly provide the behavior.
 No new native rewrite is required just to avoid JavaScript. Reuse existing tools.
 
@@ -13,7 +13,7 @@ No new native rewrite is required just to avoid JavaScript. Reuse existing tools
 Baseline HEAD10371f9f9b051abd2ec8e2298f3bf45b02c24014. The authoritative
 [all-language ledger](all-scripts.json) contains895 scripts /57964 source lines,
 ordered by case-insensitive repository-relative path with stable S identifiers.
-Current rows with preliminary dispositions: 895. Caller and necessity evidence is incomplete for part of the inventory; a provisional disposition is not proof of completed per-file investigation. Audited rows
+All 895 rows received the requested rapid static review and a proposed disposition. Caller and necessity evidence is incomplete for part of the inventory; a disposition is not proof of runtime usage or complete coverage. Audited rows
 include74 protected original build scripts; these are retained, not migrated.
 No production scripts have been deleted or migrated. Proposed dispositions are
 future work, not completed cleanup.
@@ -184,3 +184,5 @@ S0664 is the old T476 COFF comparison utility, referenced only by historical evi
 [Static verification](static-verification.json) checks the 895 script hashes and order, stage totals and the 26 unchanged published-image hashes against the existing Full36 receipt. It is not an S1 closure or a new runtime test; 532 rows have no indexed literal reference, and undocumented manual or dynamic usage remains unknown.
 
 The 821 non-protected entries now index 3,605 exact source locations for observable contract leads (assertions, process execution, inputs, identities, cleanup, output, environment, timeout and generation); all recorded excerpts and line numbers were checked against the source. Twenty of those entries are generic source anchors that require full context; all are text-level leads, not proof that any path ran or that every occurrence is semantically relevant. They support per-file S2-S4 preservation and consolidation decisions.
+
+S1 is closed as a rapid static audit; see [closure receipt](closure.json). Unknown manual/dynamic callers and unproven necessity remain explicit. S2-S4 must recheck affected behavior before implementing changes.

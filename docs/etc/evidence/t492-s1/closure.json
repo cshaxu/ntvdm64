@@ -1,0 +1,29 @@
+{
+  "task": "M0 T492 S1",
+  "status": "rapid-static-audit-closed",
+  "reviewedHead": "fb3d14721cb5f0df3f79c3bfef6f30973be503d3",
+  "baseline": "10371f9f9b051abd2ec8e2298f3bf45b02c24014",
+  "entries": 895,
+  "stages": {
+    "none": 326,
+    "S2": 19,
+    "S4": 79,
+    "S3": 471
+  },
+  "protectedOriginalScripts": 74,
+  "withoutIndexedLiteralReferences": 532,
+  "sourceHashesVerified": 895,
+  "powershellPlanRows": 446,
+  "priorPackage": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+  "priorFullGates": 36,
+  "publishedHashesVerified": 26,
+  "sourceAndTestChanges": "none since baseline",
+  "scriptsDeleted": 0,
+  "scriptsMigrated": 0,
+  "limitations": [
+    "Unknown manual and dynamic callers are explicitly recorded as unknown and must be checked before S2-S4 changes.",
+    "S2 deletion candidates and conservative S3/S4 plans are proposed dispositions, not proof all retained behaviors are necessary.",
+    "S1 did not run a new product build, publication or Full test. The matching package identity and T491 Full36 evidence are retained."
+  ],
+  "next": "S2 planned, not admitted by S1 closure."
+}
