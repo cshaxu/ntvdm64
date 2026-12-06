@@ -1,0 +1,49 @@
+{
+  "runner": "test/observation/verify-wow-reply-payload.mjs",
+  "remaining": 260,
+  "replacements": {
+    "test/observation/verify-wow-reply-payload-control.ps1": "native-controls",
+    "test/observation/verify-wow-reply-payload-report.ps1": "report-controls",
+    "test/observation/wow_reply_payload_report.ps1": "read"
+  },
+  "native": [
+    {
+      "name": "normal",
+      "exit": 0,
+      "expectedFailure": false
+    },
+    {
+      "name": "wrong-reply",
+      "exit": 1,
+      "expectedFailure": true
+    },
+    {
+      "name": "timeout",
+      "exit": 0,
+      "expectedFailure": false
+    }
+  ],
+  "report": {
+    "result": "pass",
+    "nativeInput": true,
+    "fieldNegatives": 9,
+    "modeNegative": 1,
+    "byteNegatives": 2,
+    "unconstrainedFailureOutputControls": 2
+  },
+  "guest": {
+    "scope": "Synthetic guest-shaped format control",
+    "cases": [
+      {
+        "name": "normal",
+        "timeout": false,
+        "receiverAlias": 4294967295
+      },
+      {
+        "name": "timeout",
+        "timeout": true,
+        "receiverAlias": 4294967295
+      }
+    ]
+  }
+}

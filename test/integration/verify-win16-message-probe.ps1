@@ -149,7 +149,7 @@ try{
  & "$repo/tools/test/prepare-test-inputs.cmd" @copyArgs
  if($LASTEXITCODE){throw 'Message input preparation failed'}
  Get-FileHash $assembly,$native,$PSCommandPath,"$root/MSGSEND.EXE","$root/MSGRECV.EXE","$root/MSGHOST.DLL"|Export-Csv -NoTypeInformation "$root/probe-inputs.csv"
- if($ReplyPayloadLifetime){Get-FileHash "$PSScriptRoot/../observation/wow_reply_payload_lifetime.h","$PSScriptRoot/../observation/wow_reply_payload_report.ps1"|Export-Csv -NoTypeInformation "$root/reply-source-inputs.csv"}
+ if($ReplyPayloadLifetime -or $TimeoutPayloadLifetime){Get-FileHash "$PSScriptRoot/../observation/wow_reply_payload_lifetime.h","$PSScriptRoot/../observation/verify-wow-reply-payload.mjs"|Export-Csv -NoTypeInformation "$root/reply-source-inputs.csv"}
  $testInputs=@("$root/MSGSEND.EXE","$root/MSGRECV.EXE","$root/MSGHOST.DLL")
  if($CrossWorkerCoordinator){$testInputs+="$root/MSGXHOST.EXE"}
  if($ExternalNativePeer){$testInputs+="$root/MSGPEER.EXE"}
@@ -332,16 +332,17 @@ try{
  }
  if($CopyDataProc32 -and ($nativeReport.proc32Fresh -ne 1 -or $nativeReport.proc32Borrowed -ne 1)){throw 'Actual original Proc32 fresh/active-borrow paths incomplete'}
  if($ReplyPayloadLifetime){
-  . "$PSScriptRoot/../observation/wow_reply_payload_report.ps1"
-  $replyPayload=Read-WowReplyPayloadReport "$root/MSGREPLY.bin"
+  $replyPayload= & node "$PSScriptRoot/../observation/verify-wow-reply-payload.mjs" read --report "$root/MSGREPLY.bin"
+  if($LASTEXITCODE){throw "Early-reply payload report verification failed"}
+  $replyPayload=$replyPayload|ConvertFrom-Json
   $replyPayload|ConvertTo-Json|Set-Content "$root/reply-payload.json"
-  Assert-WowReplyPayloadReport $replyPayload
   if($replyPayload.senderThread -ne $nativeReport.nativeThread -or $replyPayload.receiverThread -ne $nativeReport.senderThread){throw 'Actual early-reply sender/receiver identity mismatch'}
  }
  if($TimeoutPayloadLifetime){
-  $timeoutPayload=Read-WowReplyPayloadReport "$root/MSGTIME.bin"
+  $timeoutPayload= & node "$PSScriptRoot/../observation/verify-wow-reply-payload.mjs" read --report "$root/MSGTIME.bin" --timeout
+  if($LASTEXITCODE){throw "Timed-out payload report verification failed"}
+  $timeoutPayload=$timeoutPayload|ConvertFrom-Json
   $timeoutPayload|ConvertTo-Json|Set-Content "$root/timeout-payload.json"
-  Assert-WowReplyPayloadReport $timeoutPayload -Timeout
   if($timeoutPayload.senderThread -ne $nativeReport.nativeThread -or $timeoutPayload.receiverThread -ne $nativeReport.senderThread){throw 'Actual timed-out native send/Win16 receiver identity mismatch'}
  }
  if($NativeExtension){
