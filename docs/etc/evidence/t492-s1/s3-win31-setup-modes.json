@@ -1,0 +1,284 @@
+{
+  "stage": "T492 S3",
+  "replaced": "test/integration/multitask/verify-win31-setup-modes.ps1",
+  "runner": "test/integration/multitask/verify-win31-setup-modes.mjs",
+  "packageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+  "installSource": "O:/W31 read-only",
+  "default": [
+    {
+      "multitask": 0,
+      "configuredMultitask": 1,
+      "name": "std-dosonly0",
+      "label": "std-dosonly0",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 21,
+      "exit": 0,
+      "ntvdmSha256": "D4632A48312DB6189F54C467A173E52DE277829D7F27747929A389EB6A58FAE6"
+    },
+    {
+      "multitask": 0,
+      "configuredMultitask": 1,
+      "name": "std-dosonly1",
+      "label": "std-dosonly1",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 21,
+      "exit": 0,
+      "ntvdmSha256": "4D1A8C321BBDD276001648B1BA357125FC7CBCF4F8488F98829EC4B8558ECF44"
+    },
+    {
+      "multitask": 1,
+      "configuredMultitask": 1,
+      "name": "386-dosonly0",
+      "label": "386-dosonly0",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "6CC49EE94FB25546DB3EEAE0558F43347CDAE2A328D52C97B5AEABD8D7C2E9A1",
+      "scheduling": {
+        "passed": true,
+        "expected": "nonblocking",
+        "heartbeatBefore": 566,
+        "heartbeatAtRelease": 2900,
+        "heartbeatAfter": 2904,
+        "mouseComplete": true,
+        "observedRun16": false
+      }
+    },
+    {
+      "multitask": 1,
+      "configuredMultitask": 1,
+      "name": "386-dosonly1",
+      "label": "386-dosonly1",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "55BEA4AF268DC57896708DF1150A9F566CE2B8023BB3FCB1234294E98480A0B0",
+      "scheduling": {
+        "passed": true,
+        "expected": "nonblocking",
+        "heartbeatBefore": 130,
+        "heartbeatAtRelease": 857,
+        "heartbeatAfter": 858,
+        "mouseComplete": true,
+        "observedRun16": false
+      }
+    },
+    {
+      "multitask": 1,
+      "configuredMultitask": 1,
+      "name": "386-dosonly1",
+      "label": "386-dosonly1-fullscreen",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "0F9CCB243D642B935A65DBDA29DD320E7A2797885F4CF34504EDBE1601C257E9",
+      "fullscreen": {
+        "altEnterEvents": true,
+        "windowVisible": true
+      }
+    },
+    {
+      "multitask": 1,
+      "configuredMultitask": 1,
+      "name": "386-dosonly0",
+      "label": "386-dosonly0-fullscreen",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "08A2EA03ED8E9AA07805220EDEB981FD2DE31DD29242A77DA37E40C826CB8C0C",
+      "fullscreen": {
+        "altEnterEvents": true,
+        "windowVisible": true
+      }
+    },
+    {
+      "multitask": 1,
+      "configuredMultitask": 1,
+      "name": "386-dosonly1",
+      "label": "386-dosonly1-pair",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "A9D3680362B1CAD46487CE7B352720D3242B033FFC17AB758543702590C00B25",
+      "vmIds": [
+        2,
+        3
+      ]
+    },
+    {
+      "multitask": 0,
+      "configuredMultitask": 0,
+      "name": "std-dosonly0",
+      "label": "std-dosonly0",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 21,
+      "exit": 0,
+      "ntvdmSha256": "88718E90D510479170F0F659FF43E9EFB3931A33C4CEADF52B3F1CC98105FDA1",
+      "scheduling": {
+        "passed": true,
+        "expected": "blocking",
+        "heartbeatBefore": 7,
+        "heartbeatAtRelease": 7,
+        "heartbeatAfter": 9,
+        "mouseComplete": true,
+        "observedRun16": false
+      }
+    },
+    {
+      "multitask": 0,
+      "configuredMultitask": 0,
+      "name": "std-dosonly1",
+      "label": "std-dosonly1",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 21,
+      "exit": 0,
+      "ntvdmSha256": "79C8D76425D00C1AA37D7DBAFA6175058B7A5CBF1B7B13F979BD95D5AB551269",
+      "scheduling": {
+        "passed": true,
+        "expected": "blocking",
+        "heartbeatBefore": 7,
+        "heartbeatAtRelease": 7,
+        "heartbeatAfter": 9,
+        "mouseComplete": true,
+        "observedRun16": false
+      }
+    },
+    {
+      "multitask": 0,
+      "configuredMultitask": 0,
+      "name": "386-dosonly0",
+      "label": "386-dosonly0",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "B19BE4A4072DD15BC556E85D42CFCB36FF1624BE7268F215F682160F21E7C6EC",
+      "scheduling": {
+        "passed": true,
+        "expected": "blocking",
+        "heartbeatBefore": 133,
+        "heartbeatAtRelease": 133,
+        "heartbeatAfter": 134,
+        "mouseComplete": true,
+        "observedRun16": false
+      }
+    },
+    {
+      "multitask": 0,
+      "configuredMultitask": 0,
+      "name": "386-dosonly1",
+      "label": "386-dosonly1",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "94597D1B21F33D17F357671850BEAA4EAD3F39C4D770483296E1EC49C27CC926",
+      "scheduling": {
+        "passed": true,
+        "expected": "nonblocking",
+        "heartbeatBefore": 105,
+        "heartbeatAtRelease": 958,
+        "heartbeatAfter": 959,
+        "mouseComplete": true,
+        "observedRun16": false
+      }
+    },
+    {
+      "multitask": 0,
+      "configuredMultitask": 0,
+      "name": "386-dosonly1",
+      "label": "386-dosonly1-fullscreen",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "ECE331C38E2C68E99F1D6429B933B06036C3A174BC336F41589D0BCE7226CB82",
+      "fullscreen": {
+        "altEnterEvents": true,
+        "windowVisible": true
+      }
+    },
+    {
+      "multitask": 0,
+      "configuredMultitask": 0,
+      "name": "386-dosonly0",
+      "label": "386-dosonly0-fullscreen",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "B01D9DB2E655B6F0A781E063F64051E33DABD717BF8CDFF010C129F18FA2F33C",
+      "fullscreen": {
+        "altEnterEvents": true,
+        "windowVisible": true
+      }
+    },
+    {
+      "multitask": 0,
+      "configuredMultitask": 0,
+      "name": "386-dosonly1",
+      "label": "386-dosonly1-pair",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "B4673714E64BCB23C54C77B4BD06DADDD2F86B5AE50E115F675004EE0103B86A",
+      "vmIds": [
+        2,
+        3
+      ]
+    }
+  ],
+  "dosReentry": [
+    {
+      "multitask": 1,
+      "configuredMultitask": 1,
+      "name": "386-dosonly0",
+      "label": "386-dosonly0",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "EDC5E7817D47083C0403D62F7AD18956287F5BC14A64F97766AB17BD6EF429AD",
+      "scheduling": {
+        "passed": true,
+        "expected": "nonblocking",
+        "heartbeatBefore": 831,
+        "heartbeatAtRelease": 3339,
+        "heartbeatAfter": 3342,
+        "mouseComplete": true,
+        "observedRun16": true
+      }
+    },
+    {
+      "multitask": 0,
+      "configuredMultitask": 0,
+      "name": "386-dosonly0",
+      "label": "386-dosonly0",
+      "passed": true,
+      "hwnd": 4456,
+      "flags": 2085,
+      "exit": 0,
+      "ntvdmSha256": "50A13017CC9379C94C2D2A1F17068D0D9CA4F41268A541D1FEF39AAF11BE604A",
+      "scheduling": {
+        "passed": true,
+        "expected": "nonblocking",
+        "heartbeatBefore": 331,
+        "heartbeatAtRelease": 1101,
+        "heartbeatAfter": 1124,
+        "mouseComplete": true,
+        "observedRun16": true
+      }
+    }
+  ],
+  "scope": "Real Windows desktop, native/DOS scheduling, both mouse transitions, fullscreen keyboard and isolated prompt-pair evidence. Fixture runs real Setup finalization with its existing run16 shim."
+}

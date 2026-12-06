@@ -14,13 +14,13 @@ export async function runGuestCommand(name, args, out, log, timeout = 180000) {
 }
 
 export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Observer, OutputRoot, Case, Windows95 = false,
-    Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, SurfaceObserver, FatLog,
+    Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, FullscreenKey = false, PromptPair = false, SurfaceObserver, FatLog,
     RegistrySnapshotMonitor, RegistrySnapshotMarker, ObserverEnvironment = process.env, RuntimeWatch, TimeoutMs = 150000 }) {
     assert.equal(Boolean(RegistrySnapshotMonitor), Boolean(RegistrySnapshotMarker), 'Registry snapshot requires a monitor and marker');
     assert(/^(std|386)-dosonly[01]$/.test(Case), 'Unknown prepared Windows profile');
     assert(Number.isInteger(TimeoutMs) && TimeoutMs >= 10000 && TimeoutMs <= 600000, 'Invalid desktop timeout');
     const enhanced = Case.startsWith('386-');
-    assert(enhanced || (!Windows95 && !FullscreenRoundtrip), 'Windows 95 and fullscreen roundtrip require enhanced mode');
+    assert(enhanced || (!Windows95 && !FullscreenRoundtrip && !FullscreenKey && !PromptPair), 'Windows 95 and fullscreen roundtrip require enhanced mode');
     const install = fs.realpathSync(InstallRoot);
     const observer = fs.realpathSync(Observer);
     const packageRoot = fs.realpathSync(PackageRoot);
@@ -79,10 +79,11 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
             if (FatLog) env.NTVDM_FAT_LOG = FatLog;
             const args = [path.join(process.env.SystemRoot, 'System32/cmd.exe'), install, report, '/d', '/c', 'call',
                 path.join(binary, 'run16.exe'), pif, '--observation-timeout-ms', String(TimeoutMs)];
-            if (FullscreenRoundtrip) {
-                env.MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP = '1';
+            if (FullscreenRoundtrip || FullscreenKey || PromptPair) {
+                if (FullscreenRoundtrip) env.MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP = '1';
+                if (PromptPair) env.MVDM_OBSERVER_PROMPT_PAIR = '1';
                 env.MVDM_OBSERVER_WINDOW_INPUT = '1';
-                env.MVDM_OBSERVER_FULLSCREEN_READY = path.join(patch, 'FULL.RUN');
+                env.MVDM_OBSERVER_FULLSCREEN_READY = path.join(patch, PromptPair ? 'B.RUN' : 'FULL.RUN');
                 args.push('--observe-console-input-marker', 'S14_DOS_FULLSCREEN_READY', '--observe-console-input-escaped', 'k');
             }
             const inputs = { case: Case, package: packageRoot, stage, packageId: readPackageIdentity(ntvdm),
