@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 REPO = Path(__file__).resolve().parents[2]
-DRIVERS = ("rmmcmp95.386", "compat95.sys", "ioscmp95.386", "pdbcmp95.386")
+DRIVERS = ("rmmcmp95.386", "compat95.sys", "ioscmp95.386", "pdbcmp95.386", "lfncmp95.386", "LFNCMP95.DLL")
 
 def main():
     helper = REPO / "build/.ninja/build-tools/prepare-test-inputs.cmd"
@@ -42,7 +42,7 @@ def main():
                 (patch / name).write_bytes(("existing:" + name).encode("ascii"))
             if missing in DRIVERS:
                 (release / missing).unlink()
-            command = f'call "{tools / "test/select-guest-launch.cmd"}" "{dest}" "{task}" 95 0 0 install'
+            command = f'call "{tools / "test/select-guest-launch.cmd"}" "{dest}" "{task}" 95 0 1 install'
             run = subprocess.run(f'"{os.environ.get("COMSPEC", "cmd.exe")}" /d /c {command}', capture_output=True, timeout=30)
             (task / "output.txt").write_bytes(run.stdout + run.stderr)
             if missing is None:

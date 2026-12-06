@@ -130,11 +130,11 @@ for (const version of Version ? [Version] : ['30', '31']) {
         assert.equal(hashFile(path.join(dest, name)), hashFile(path.join(patch, name)), name);
     }
     assertAbsent(dest, ['WIN.PIF', ...legacy]);
-    const settings = [[0, 0, 1], [0, 1, 0], [1, 0, 0], [1, 0, 1], [1, 1, 0], [0, 0, 0], [0, 0, 1]];
-    if (version === '30') settings.push([0, 2, 0], [1, 2, 0]);
-    for (const [index, [dos, mode, multitask]] of settings.entries()) {
+    const settings = [[0, 0], [0, 1], [1, 0], [1, 1], [0, 0]];
+    if (version === '30') settings.push([0, 2], [1, 2], [0, 0]);
+    for (const [index, [dos, mode]] of settings.entries()) {
         const tag = 'profile-' + index;
-        const choices = [dos, mode, ...(mode === 0 ? [multitask] : [])].join('\r\n') + '\r\n';
+        const choices = [dos, mode, 'unexpected-extra-prompt'].join('\r\n') + '\r\n';
         await run(tag, win, [], choices);
         assert.equal(fs.readFileSync(launches, 'utf8').trim().split(/\r?\n/).at(-1), path.join(dest, 'WIN.PIF'));
         const pif = await run(tag + '-pif', path.join(dest, 'PIF.EXE'), ['show', path.join(dest, 'WIN.PIF')]);
@@ -155,7 +155,7 @@ for (const version of Version ? [Version] : ['30', '31']) {
         const krnl = config.indexOf('device=' + dest + '\\KRNLEXEC.SYS');
         assert(krnl >= 0 && krnl < config.indexOf('device=' + dest + '\\SFTCON.SYS'), 'Wrong DOS driver order');
         const actual = normalizeIni(fs.readFileSync(systemIni, 'utf8'));
-        for (const [name, enabled] of [['INSIGNIA.386', mode === 0], ['NTVDM64.386', mode === 0 && multitask === 0]]) {
+        for (const [name, enabled] of [['INSIGNIA.386', mode === 0], ['NTVDM64.386', mode === 0]]) {
             const matches = actual.split('\n').filter(line => line.includes(name));
             assert.deepEqual(matches, [(enabled ? '' : ';') + 'device=' + dest + '\\' + name]);
         }

@@ -2,7 +2,7 @@
 
 ## Status and objective
 
-Owner2026-12-05 admitted T492 and revised its route into four stages.
+The owner admitted T492 on 2026-12-05 and added runtime optimization on 2026-12-06.
 [Current](../states/CURRENT.md) owns admission. This is its scope reference,
 not an additional queued candidate. Remove unnecessary scripts, then eliminate
 project-owned PowerShell and Python execution dependencies while preserving
@@ -12,10 +12,22 @@ necessary behavior. Python is no longer a best-effort minimization objective.
 
 | Stage | Responsibility | Completion boundary |
 | --- | --- | --- |
-| S1 | Audit all current scripts, including PS/PY/CMD/BAT/CMake/JavaScript and other discovered active script types; trace callers, shared logic and actual use. | Complete evidenced dispositions and S2-S4 implementation/validation plan; no migration required in this stage. |
+| S1 | Audit all current scripts, including PS/PY/CMD/BAT/CMake/JavaScript and other discovered active script types; trace callers, shared logic and actual use. | Complete evidenced dispositions and script cleanup implementation and validation plan; no migration required in this stage. |
 | S2 | Delete all unnecessary scripts and repair current callers/documentation. | No obsolete or redundant script left from the audited deletion scope; do not port retired mechanisms. |
 | S3 | Convert all remaining necessary PowerShell scripts. | Required behavior and callers run without PowerShell, including generated and transitive commands. |
-| S4 | Convert all remaining necessary Python scripts. | Required behavior and callers run without Python, including generated and transitive commands. |
+| S4 | Optimize runtime overhead in migrated tests. | Record before/after timings and pass affected checks with preserved coverage and isolation. |
+| S5 | Convert all remaining necessary Python scripts. | Required behavior and callers run without Python, including generated and transitive commands. |
+
+## S4 runtime optimization
+
+Start after S3 closes. Compare the same release package and cases before and after. Record preparation, execution and cleanup durations, stage counts, and per-case results. Preserve coverage, isolation, test assertions and ownership.
+
+1. Reuse a stage across serial redirector modes after proving per-mode reset and process retirement.
+2. Replace fixed Console input waits with readiness-gated line submission where the test does not check per-key behavior.
+3. Consolidate redundant process scans and hash checks during teardown. Preserve identity checks before termination and the final active-process check.
+4. Build the VT verifier and its actual dependencies through CMD/CMake. Reuse matching build inputs and verify both x86 and x64 producers.
+
+Run affected targeted tests in S4. Final Full verification follows S5.
 
 ## Replacement order
 
@@ -42,7 +54,7 @@ Original mirrors, lib-nxvm and original guest remain protected. Separate inert
 historical provenance from executable workflows; do not delete protected files
 merely by extension. No original guest modification/rebuild.
 
-S1 and S2 are closed. S3 is active under the owner instruction to execute S2 through S4. Apply each stage's actual delivery rules: audit-only changes
+S1 and S2 are closed. S3 is active under the owner instruction to execute the revised cleanup route through S5. Apply each stage's actual delivery rules: audit-only changes
 need documentation/ledger checks; replacement batches need the affected final
 workflow checks, including failure and clean/cached paths. Final verification
 must exercise required entrypoints without PS/PY. At task closure clean temporary

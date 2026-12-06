@@ -73,18 +73,16 @@ const results = await withShortSetupStage(async stage => {
         assert(!fs.existsSync(path.join(patch, 'FATADD.SYS')), 'LFN control depends on FATADD');
 
         for (const dos of [0, 1]) {
-            for (const multi of [0, 1]) {
-                const name = 'launch-' + dos + '-' + multi;
-                await launch(name, dos + '\r\n' + multi + '\r\n');
-                assert.equal([...text().matchAll(activeLfn)].length, 1, 'LFN disabled by launch choice');
-                const transcript = fs.readFileSync(path.join(out, name + '.log'), 'utf8');
-                const first = /^PATH=([^;\r\n]+)/im.exec(transcript)?.[1].replace(/[\\/]+$/, '');
-                assert.equal(first?.toLowerCase(), patch.toLowerCase(), 'Missing DLL search directory');
-                const config = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
-                assert(config.includes('device=' + path.join(patch, 'compat95.sys') + ' /ROOT=' + target), 'Missing COMPAT95');
-                assert.equal(/^dosonly\s*$/im.test(config), dos === 1, 'Wrong DOSONLY profile');
-                assert.equal(/^device=.*\\NTVDM64\.386\s*$/im.test(text()), multi === 0, 'Wrong multitask profile');
-            }
+            const name = 'launch-' + dos;
+            await launch(name, dos + '\r\nunexpected-extra-prompt\r\n');
+            assert.equal([...text().matchAll(activeLfn)].length, 1, 'LFN disabled by launch choice');
+            const transcript = fs.readFileSync(path.join(out, name + '.log'), 'utf8');
+            const first = /^PATH=([^;\r\n]+)/im.exec(transcript)?.[1].replace(/[\\/]+$/, '');
+            assert.equal(first?.toLowerCase(), patch.toLowerCase(), 'Missing DLL search directory');
+            const config = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
+            assert(config.includes('device=' + path.join(patch, 'compat95.sys') + ' /ROOT=' + target), 'Missing COMPAT95');
+            assert.equal(/^dosonly\s*$/im.test(config), dos === 1, 'Wrong DOSONLY profile');
+            assert.equal(/^device=.*\\NTVDM64\.386\s*$/im.test(text()), true, 'NTVDM64.386 should always load');
         }
         const profile = path.join(patch, 'WIN.PIF');
         const before = hashFile(profile);
@@ -106,7 +104,7 @@ const results = await withShortSetupStage(async stage => {
         await install('install');
         for (const name of fat) fs.copyFileSync(path.join(payload, name), path.join(patch, name));
         assert.equal(fs.readFileSync(path.join(patch, 'ROOT.DOS'), 'utf8').trim().toLowerCase(), target.toLowerCase());
-        await launch('pending-initializer', '0\r\n0\r\n');
+        await launch('pending-initializer', '0\r\n');
         const config = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
         assert(config.includes('device=' + path.join(patch, 'FATADD.SYS')) && !/SETVER/i.test(config), 'Wrong disk/version devices');
         const autoexec = () => fs.readFileSync(path.join(patch, 'AUTOEXEC.NT'), 'utf8');
@@ -119,7 +117,7 @@ const results = await withShortSetupStage(async stage => {
         const pending = path.join(target, 'WININIT.INI');
         fs.copyFileSync(pending, path.join(out, 'pending-wininit.ini'));
         fs.unlinkSync(pending);
-        await launch('ordinary-launch', '0\r\n0\r\n');
+        await launch('ordinary-launch', '0\r\n');
         assert(!/WININIT\.EXE/i.test(autoexec()), 'Initializer scheduled after its INI was removed');
     }
     return cases;

@@ -49,9 +49,9 @@ const dosPatch = guest + '\\PATCH\\';
 const configPath = path.join(patch, 'CONFIG.NT');
 const mouseIni = profileIni.replace('mouse.drv=mouse.drv', 'mouse.drv=' + install + '\\PATCH\\MOUSE.DRV');
 shim(0);
-const profiles = [[0, 1], [0, 0], [1, 1], [1, 0], [0, 1]];
-for (const [index, [dos, multitask]] of profiles.entries()) {
-    await run('profile-' + index, win, [], dos + '\r\n' + multitask + '\r\n');
+const profiles = [0, 1, 0];
+for (const [index, dos] of profiles.entries()) {
+    await run('profile-' + index, win, [], dos + '\r\nunexpected-extra-prompt\r\n');
     assert.equal(readText(launches).trim().split(/\r?\n/).at(-1), path.join(patch, 'WIN.PIF'));
     const fields = (await run('pif-' + index, path.join(patch, 'PIF.EXE'), ['show', path.join(patch, 'WIN.PIF')])).split(/\r?\n/);
     for (const expected of ['PROGRAM=' + guest + '\\WIN.COM', 'DIRECTORY=' + guest, 'ARGUMENTS=',
@@ -68,8 +68,7 @@ for (const [index, [dos, multitask]] of profiles.entries()) {
     assert.doesNotMatch(readText(path.join(patch, 'AUTOEXEC.NT')), /^SET PROMPT=/im);
     const actual = normalizeIni(readText(systemIni));
     for (const name of drivers) {
-        const prefix = name === 'NTVDM64.386' && multitask === 1 ? ';' : '';
-        assert.deepEqual(actual.split('\n').filter(line => line.includes(name)), [prefix + 'device=' + dosPatch + name]);
+        assert.deepEqual(actual.split('\n').filter(line => line.includes(name)), ['device=' + dosPatch + name]);
     }
     assert.equal(actual.replace(/^;?device=.*(?:INSIGNIA|NTVDM64|ioscmp95|rmmcmp95|pdbcmp95|lfncmp95)\.386\n/gim, ''),
         normalizeIni(mouseIni));
@@ -77,22 +76,22 @@ for (const [index, [dos, multitask]] of profiles.entries()) {
 }
 let launched = count();
 fs.copyFileSync(path.join(release, 'FATADD.SYS'), path.join(patch, 'FATADD.SYS'));
-await run('fatadd-incomplete', win, [], '1\r\n0\r\n', 5);
+await run('fatadd-incomplete', win, [], '1\r\n', 5);
 assert.equal(count(), launched);
 fs.copyFileSync(path.join(release, 'FATADD.DLL'), path.join(patch, 'FATADD.DLL'));
-await run('fatadd-complete', win, [], '1\r\n0\r\n');
+await run('fatadd-complete', win, [], '1\r\n');
 assert.equal(count(), launched + 1);
 assertAbsent(patch, ['FATADD.INI']);
 const lastPath = readText(path.join(bin, 'path.txt')).split(/\r?\n/).filter(line => /^path=/i.test(line)).at(-1);
 assert(lastPath.toLowerCase().startsWith(('PATH=' + patch + '\\;').toLowerCase()), 'Child PATH omits FATADD DLL directory');
 assert(readText(configPath).split(/\r?\n/).includes('device=' + dosPatch + 'FATADD.SYS'));
 shim(37);
-await run('child-error', win, [], '1\r\n0\r\n', 37);
+await run('child-error', win, [], '1\r\n', 37);
 shim(0);
 launched = count();
 await run('invalid-choice', win, [], '9\r\n', 4);
 fs.writeFileSync(systemIni, '[boot]\r\nkeep=value\r\n');
-await run('invalid-ini', win, [], '1\r\n0\r\n', 5);
+await run('invalid-ini', win, [], '1\r\n', 5);
 assert.equal(count(), launched);
 for (const [file, sha256] of before) assert.equal(hashFile(file), sha256, 'Guest input changed: ' + file);
 assertAbsent(patch, ['WINSTD.CMD', 'WIN386.CMD', 'WINSTD.PIF', 'WIN386.PIF', 'MULTITASK.CMD',

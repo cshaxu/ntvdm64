@@ -7,15 +7,12 @@ for %%F in (WIN.COM SYSTEM.INI SYSTEM\MOUSE.DRV) do if not exist "%ROOT%\%%F" (e
 for %%F in (PIF.EXE INI.EXE DRVCFG.CMD INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS SFTCON.SYS) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "MODE=0"
 set "DOSMODE=0"
-set "MULTITASK=0"
 if /i "%~1"=="--install" goto configure
 where run16 >nul 2>nul || (echo run16.exe must be available through PATH.& exit /b 2)
 set /p "DOSMODE=DOSONLY [0=host commands, 1=guest DOS] (default 0): "
 if not "%DOSMODE%"=="0" if not "%DOSMODE%"=="1" (echo Choose 0 or 1.& exit /b 4)
 set /p "MODE=Windows mode [0=386 Enhanced, 1=Standard, 2=Real] (default 0): "
 if not "%MODE%"=="0" if not "%MODE%"=="1" if not "%MODE%"=="2" (echo Choose 0, 1 or 2.& exit /b 4)
-if "%MODE%"=="0" set /p "MULTITASK=Enable NTVDM64.386 multitask payloads [0=yes, 1=no] (default 0): "
-if not "%MULTITASK%"=="0" if not "%MULTITASK%"=="1" (echo Choose 0 or 1.& exit /b 4)
 if not "%MODE%"=="0" echo Standard and real modes do not load enhanced-mode drivers.
 :configure
 rem One short-lived staging directory also rejects overlapping reconfiguration.
@@ -23,13 +20,10 @@ set "WORK=%PATCH%WINCFG"
 mkdir "%WORK%" 2>nul || (echo Cannot create configuration staging directory.& exit /b 5)
 set "RESULT=5"
 set "INI_ACTION=select"
-set "BASE_DRIVER=on"
-set "MULTITASK_DRIVER=off"
-if "%MULTITASK%"=="0" set "MULTITASK_DRIVER=on"
+set "ENHANCED_DRIVERS=on"
 if /i "%~1"=="--install" set "INI_ACTION=install"
-if not "%MODE%"=="0" set "BASE_DRIVER=off"
-if not "%MODE%"=="0" set "MULTITASK_DRIVER=off"
-call "%PATCH%DRVCFG.CMD" "%INI%" "%WORK%\SYSTEM.INI" "%PATCH%INI.EXE" %INI_ACTION% "%ROOT%" "%BASE_DRIVER%=INSIGNIA.386;%MULTITASK_DRIVER%=NTVDM64.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
+if not "%MODE%"=="0" set "ENHANCED_DRIVERS=off"
+call "%PATCH%DRVCFG.CMD" "%INI%" "%WORK%\SYSTEM.INI" "%PATCH%INI.EXE" %INI_ACTION% "%ROOT%" "%ENHANCED_DRIVERS%=INSIGNIA.386;%ENHANCED_DRIVERS%=NTVDM64.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
 if /i "%~1"=="--install" goto install_ini
 set "ARG=/S"
 set "TITLE=Windows 3.0 Standard"

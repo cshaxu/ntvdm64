@@ -101,8 +101,7 @@ Use `SETUP.CMD --install` and enter an already installed Windows 95 directory.
 Automation may supply `--install host-directory payload-directory drvcfg-path`.
 This calls the same integrated configuration routine used after installation.
 UNAPPLY.CMD restores installation
-media instead. WIN.CMD retains the DOSONLY and multitask choices, with INSIGNIA
-always loaded. ROOT.DOS records the direct installation path for WIN.CMD.
+media instead. WIN.CMD asks for DOSONLY and automatically loads INSIGNIA.386 and NTVDM64.386. ROOT.DOS records the direct installation path for WIN.CMD.
 No separate win95-launch package is required.
 
 ## Long filenames
@@ -110,7 +109,7 @@ No separate win95-launch package is required.
 The package carries COMPAT95.SYS, LFNCMP95.386 and LFNCMP95.DLL together.
 APPLY places them in the media PATCH; SETUP's installed-directory step (also
 used by --install) copies the trio and registers LFNCMP95.386 in [386Enh].
-Reapplying leaves one registration, before the other package VxDs, preserving the qualified S17 loading order. All four DOSONLY/multitask choices retain
+Reapplying leaves one registration, before the other package VxDs, preserving the qualified S17 loading order. Both DOSONLY settings retain
 LFN support. WIN.CMD prepends the installed host PATCH to its child PATH so
 the existing VDD loader can find LFNCMP95.DLL, even without FATADD. It rejects
 missing members before changing the launch profile. No additional user choice,

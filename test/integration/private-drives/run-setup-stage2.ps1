@@ -196,8 +196,7 @@ try {
  $arguments=@("$stage\system32\run16.exe",$stage,"$out/observer.txt",'--wait',"$stage/tests/BOOT95.PIF",'--observation-timeout-ms',"$TimeoutMs")
  if($PackageProfile){
   $arguments=@($env:ComSpec,$stage,"$out/observer.txt",'/d','/c',"$patch\WIN.CMD",'--observation-timeout-ms',"$TimeoutMs",
-    '--observe-console-input-marker','"DOSONLY"','--observe-console-input-escaped',($DosMode+'\r'),
-    '--observe-console-input-next-marker','"Enable NTVDM64.386"','--observe-console-input-next-escaped','0\r')
+    '--observe-console-input-marker','"DOSONLY"','--observe-console-input-escaped',($DosMode+'\r'))
  }
  if($ExtraVdd){
   Copy-Item -LiteralPath $ExtraVdd -Destination (Join-Path $patch ([IO.Path]::GetFileName($ExtraVdd)))

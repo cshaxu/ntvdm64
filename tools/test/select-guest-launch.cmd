@@ -1,5 +1,5 @@
 @echo off
-rem Owned install, evidence owner, 30|31|95, DOSONLY, multitask, install|select, optional Win3.x mode 1|2 and selection label
+rem Owned install, evidence owner, 30|31|95, DOSONLY, test fixture multitask, install|select, optional Win3.x mode 1|2 and selection label
 setlocal EnableExtensions DisableDelayedExpansion
 set "WIN3="
 if "%~3"=="30" set "WIN3=1"
@@ -12,8 +12,6 @@ if not "%~7"=="" if not "%~7"=="1" if not "%~7"=="2" exit /b 2
 if "%~7"=="1" if not "%~5"=="0" exit /b 2
 set "MODE=0"
 if "%~7"=="1" set "MODE=1"
-set "DRIVER_CHOICE=1"
-if "%~5"=="1" set "DRIVER_CHOICE=0"
 if not "%~6"=="install" if not "%~6"=="select" exit /b 2
 if not defined WIN3 if not "%~3"=="95" exit /b 2
 for %%V in ("%~4" "%~5") do if not "%%~V"=="0" if not "%%~V"=="1" exit /b 2
@@ -51,9 +49,17 @@ if errorlevel 1 exit /b 1
 (
  echo %~4
  if defined WIN3 echo %MODE%
- if not "%MODE%"=="1" echo %DRIVER_CHOICE%
 ) >"%INPUT%"
 if errorlevel 1 exit /b 1
 set "PATH=%SELECTOR%;%PATH%"
 call "%DEST%\PATCH\WIN.CMD" <"%INPUT%"
+if errorlevel 1 exit /b %errorlevel%
+if "%MODE%"=="1" exit /b 0
+if "%~5"=="1" exit /b 0
+rem Exercise driver-disabled scheduling only in this owned copy, after the launcher stub exits.
+set "GUEST_ROOT=%DEST%"
+if "%~3"=="95" if exist "%DEST%\PATCH\ROOT.DOS" set /p "GUEST_ROOT="<"%DEST%\PATCH\ROOT.DOS"
+set "DRIVER_OUTPUT=%SELECTOR%\SYSTEM.INI"
+call "%DEST%\PATCH\DRVCFG.CMD" "%DEST%\SYSTEM.INI" "%DRIVER_OUTPUT%" "%DEST%\PATCH\INI.EXE" select "%GUEST_ROOT%" "off=NTVDM64.386" || exit /b 1
+move /y "%DRIVER_OUTPUT%" "%DEST%\SYSTEM.INI" >nul
 exit /b %errorlevel%

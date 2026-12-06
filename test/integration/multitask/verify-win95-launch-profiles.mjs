@@ -13,7 +13,7 @@ const mouse = 'SYSTEM/MOUSE.DRV';
 const immutable = ['WIN.COM', 'SYSTEM/VMM32.VXD', 'SYSTEM/KRNL386.EXE', 'SYSTEM/IOSUBSYS/RMM.PDR', mouse];
 const backups = ['SYSTEM/VMM32.VXD.BAK', 'SYSTEM/MOUSE.DRV.BAK'];
 const sourceHashes = Object.fromEntries(immutable.map(name => [name, hashFile(path.join(source, name))]));
-const labels = ['commented-only', 'multiple-active', 'dos0-driver0', 'dos0-driver1', 'dos1-driver0', 'dos1-driver1',
+const labels = ['commented-only', 'multiple-active', 'dos0', 'dos1',
     'existing-preparation', 'missing-win'];
 const results = [];
 const at = name => path.join(out, name);
@@ -37,7 +37,7 @@ await withShortSetupStage(async stage => {
         for (const relative of immutable) {
             if (relative !== 'WIN.COM' || name !== 'missing-win') fs.copyFileSync(path.join(source, relative), path.join(target, relative));
         }
-        const repeated = name === 'dos0-driver0';
+        const repeated = name === 'dos0';
         const existingBackups = new Map();
         if (repeated) {
             for (const relative of backups) {
@@ -96,8 +96,7 @@ await withShortSetupStage(async stage => {
         for (const [relative, digest] of existingBackups) assert.equal(hashFile(path.join(target, relative)), digest, 'Existing backup changed');
         assert(!fs.existsSync(rmm + '.BAK'), 'Unexpected RMM backup');
         const dosOnly = Number(name[3]);
-        const multitask = Number(name.at(-1));
-        await invoke(path.join(patch, 'WIN.CMD'), [], 'select', dosOnly + '\r\n' + (1 - multitask) + '\r\n', 0, testEnv);
+        await invoke(path.join(patch, 'WIN.CMD'), [], 'select', dosOnly + '\r\nunexpected-extra-prompt\r\n', 0, testEnv);
         const nt = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
         assert(!/SETVER\.EXE/i.test(nt), 'Obsolete SETVER configuration');
         assert.equal(/^dosonly\s*$/im.test(nt), dosOnly === 1, 'Wrong DOSONLY value');
@@ -107,17 +106,16 @@ await withShortSetupStage(async stage => {
         for (const driver of ['INSIGNIA.386', 'NTVDM64.386', 'rmmcmp95.386']) {
             const installed = path.join(patch, driver);
             assert.equal(hashFile(installed), hashFile(path.join(release, driver)), 'Released driver differs: ' + driver);
-            const prefix = driver === 'NTVDM64.386' && !multitask ? ';' : '';
-            assert(line(system(), prefix + 'device=' + installed), 'Wrong selected driver state: ' + driver);
+            assert(line(system(), 'device=' + installed), 'Wrong selected driver state: ' + driver);
         }
         assert.equal(fs.readFileSync(path.join(patch, 'MOUSE.REF'), 'utf8').trim().toUpperCase(), 'MOUSE.DRV', 'Original mouse reference lost');
         for (const [relative, digest] of Object.entries(sourceHashes)) {
             assert.equal(hashFile(path.join(target, relative)), digest, 'Original input changed by launch selection: ' + relative);
         }
         assert(!fs.existsSync(config + '.BAK') && !fs.existsSync(rmm + '.BAK'), 'Unexpected installed-system backup');
-        results.push({ name, exit: 0, dosOnly, multitask, originalInputsPreserved: true, reapplied: repeated, backups: existingBackups.size });
+        results.push({ name, exit: 0, dosOnly, originalInputsPreserved: true, reapplied: repeated, backups: existingBackups.size });
     }
 });
 for (const [name, digest] of Object.entries(sourceHashes)) assert.equal(hashFile(path.join(source, name)), digest, 'Original input changed');
 writeJson(at('result.json'), { passed: true, cases: results, sourceHashes, guestExecution: false });
-console.log('PASS four Win95 launch profiles and four no-write controls');
+console.log('PASS two Win95 launch profiles and four no-write controls');

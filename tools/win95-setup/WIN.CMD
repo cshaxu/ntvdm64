@@ -12,24 +12,18 @@ for %%F in (WIN.COM SYSTEM.INI) do if not exist "%ROOT%\%%F" (echo Missing %%F.&
 for %%F in (INI.EXE DRVCFG.CMD) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 for %%F in (PIF.EXE KRNLEXEC.SYS compat95.sys INSIGNIA.386 NTVDM64.386 rmmcmp95.386 ioscmp95.386 pdbcmp95.386 lfncmp95.386 LFNCMP95.DLL) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "DOSMODE=0"
-set "MULTITASK=0"
 if /i "%~1"=="--install" goto configure
 where run16 >nul 2>nul || (echo run16.exe must be available through PATH.& exit /b 2)
 set /p "DOSMODE=DOSONLY [0=host commands, 1=guest DOS] (default 0): "
 if not "%DOSMODE%"=="0" if not "%DOSMODE%"=="1" (echo Choose 0 or 1.& exit /b 4)
-set /p "MULTITASK=Enable NTVDM64.386 multitask payloads [0=yes, 1=no] (default 0): "
-if not "%MULTITASK%"=="0" if not "%MULTITASK%"=="1" (echo Choose 0 or 1.& exit /b 4)
 :configure
 rem One short-lived staging directory also rejects overlapping reconfiguration.
 set "WORK=%PATCH%WINCFG"
 mkdir "%WORK%" 2>nul || (echo Cannot create configuration staging directory.& exit /b 5)
 set "RESULT=5"
 set "INI_ACTION=select"
-set "BASE_DRIVER=on"
-set "MULTITASK_DRIVER=off"
-if "%MULTITASK%"=="0" set "MULTITASK_DRIVER=on"
 if /i "%~1"=="--install" set "INI_ACTION=install"
-call "%PATCH%DRVCFG.CMD" "%INI%" "%WORK%\SYSTEM.INI" "%PATCH%INI.EXE" %INI_ACTION% "%DOSROOT%" "on=lfncmp95.386;on=INSIGNIA.386;%MULTITASK_DRIVER%=NTVDM64.386;on=rmmcmp95.386;on=ioscmp95.386;on=pdbcmp95.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
+call "%PATCH%DRVCFG.CMD" "%INI%" "%WORK%\SYSTEM.INI" "%PATCH%INI.EXE" %INI_ACTION% "%DOSROOT%" "on=lfncmp95.386;on=INSIGNIA.386;on=NTVDM64.386;on=rmmcmp95.386;on=ioscmp95.386;on=pdbcmp95.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
 if /i "%~1"=="--install" goto install_ini
 set "LOGO_OPTION="
 if exist "%PATCH%LOGO.SYS" set "LOGO_OPTION= /LOGO=%DOSPATCH%LOGO.SYS"

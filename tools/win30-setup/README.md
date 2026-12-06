@@ -20,9 +20,8 @@ Installed PATCH\WIN.CMD asks, in order:
 
 1. DOSONLY: 0 = host commands, 1 = guest DOS.
 2. Mode: 0 = 386 Enhanced, 1 = Standard, 2 = Real.
-3. Enhanced only: NTVDM64.386, 0 = enabled, 1 = disabled.
 
-Every default is 0. Enhanced mode always enables INSIGNIA.386. Standard and
+Every default is 0. Enhanced mode automatically loads INSIGNIA.386 and NTVDM64.386. Standard and
 Real modes comment both enhanced-driver entries. Each launch regenerates one
 WIN.PIF, CONFIG.NT and AUTOEXEC.NT. All modes use the same MOUSE.DRV. Do not reconfigure a running installation.
 
