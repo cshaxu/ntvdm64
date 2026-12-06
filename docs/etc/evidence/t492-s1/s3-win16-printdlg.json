@@ -1,0 +1,62 @@
+{
+  "remainingPowerShell": 124,
+  "remainingPython": 79,
+  "packageId": "D5D36B27-D90B-45A2-9ED4-59657AE6EC8B",
+  "cases": [
+    {
+      "name": "cancel",
+      "guest": {
+        "result": 0,
+        "extendedError": 0,
+        "hooks": 1,
+        "freed": 1
+      },
+      "observerExit": 0,
+      "inputs": [
+        {
+          "name": "win16_printdlg_cancel_probe.asm",
+          "sha256": "4197398204C04584D136C7F6E3DC08099971CDF9F4CF6CE43E91699273B84941"
+        },
+        {
+          "name": "PDCANCEL.EXE",
+          "sha256": "23028B9EB20FB22F6FB0B5CA63E6CC624589F80E00FBD7B2EE6A4291C1B1D5B6"
+        },
+        {
+          "name": "WOW32.DLL",
+          "sha256": "785F7745C746E8D8CFB778A4D93C670AD8F853F90A1F4F9F0F792945E97D2DE0"
+        }
+      ]
+    },
+    {
+      "name": "default",
+      "guest": {
+        "result": 1,
+        "extendedError": 0,
+        "devMode": 6110,
+        "devNames": 6086,
+        "freeDevMode": 0,
+        "freeDevNames": 0
+      },
+      "observerExit": 0,
+      "inputs": [
+        {
+          "name": "win16_printdlg_default_probe.asm",
+          "sha256": "4020B532C10FA44BBC8CE67089C2860C64B2134864B3A43841C3A3FC5BFA0713"
+        },
+        {
+          "name": "PDGPROBE.EXE",
+          "sha256": "1F82AFB1E02925942BBA5476C84AC8D810C755E74FDF6CDCEA7CF74A0B750338"
+        },
+        {
+          "name": "WOW32.DLL",
+          "sha256": "F165D3843A09F9A285C291AB5DD8B9AB27872DEA73143239A6188BE32372AB79"
+        }
+      ]
+    }
+  ],
+  "scope": "Verified release inputs and original guest archive staged in independent private-desktop runtimes. No product binary or guest changes. No Full run.",
+  "removed": [
+    "test/integration/verify-win16-printdlg-cancel.ps1",
+    "test/integration/verify-win16-printdlg-default.ps1"
+  ]
+}
