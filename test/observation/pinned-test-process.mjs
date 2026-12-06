@@ -62,8 +62,8 @@ export function stageProcessRows(root, observerPid = 0) {
     return processRows([root, String(process.pid), String(observerPid)]);
 }
 
-export function processRowsForImage(image) {
-    return processRows([image, '']);
+export function processRowsForImage(image, commandFragment = '') {
+    return processRows([image, commandFragment]);
 }
 
 function processRows(args) {

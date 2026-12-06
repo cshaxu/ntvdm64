@@ -55,6 +55,14 @@ check with `observation/verify-cleanup-identity.mjs --output-root <fresh-build-p
 WinMine request using `--kind native|wow`. The WOW case requires `--readiness-probe`
 from the `wow-mine-host` fixture. Use `--require-carrier-cleanup` to verify
 natural carrier and native descendant retirement before containment.
+The `integration/verify-dos-wow-isolation.mjs` runner uses the existing
+console observer and worker window snapshot to prove DOS recovery after a
+separate WOW worker stops. Supply `--observer`, `--window-reader`,
+`--package-root`, `--build-root` and `--log-prefix`.
+`integration/verify-mixed-batch.mjs` accepts `--cases Mixed,Search,Native,Wow`
+with `--shells COMMAND,CMD32,CMD64` and `--modes Console,Window`.
+Use the authored CUI and GUI probes, G7.COM, and the worker window snapshot for WOW.
+
 Dependencies point from a case to helpers and selected providers. Shared setup
 must not import individual cases or silently decide their expected result.
 

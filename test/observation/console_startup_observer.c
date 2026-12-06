@@ -2652,16 +2652,43 @@ static int wait_exact_process_exit(const char *pid_text, const char *expected)
     return result;
 }
 
-static int control_test_input_event(const char *name)
+static BOOL test_event_base(const char *name)
 {
     static const char prefix[] = "Local\\NtvTestInput-";
+    const char *id;
+    if (strncmp(name, prefix, sizeof(prefix) - 1)) return FALSE;
+    id = name + sizeof(prefix) - 1;
+    return strlen(id) == 32 &&
+        strspn(id, "0123456789abcdef") == 32;
+}
+
+static int hold_test_event_group(const char *base, int count, char **suffixes)
+{
+    HANDLE events[8] = {0};
+    char name[96];
+    int result = 1;
+    if (!test_event_base(base) || count < 1 || count > (int)ARRAYSIZE(events)) return 2;
+    for (int i = 0; i < count; ++i) {
+        size_t length = strlen(suffixes[i]);
+        if (!length || length > 24 || strspn(suffixes[i], "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-") != length ||
+            sprintf_s(name, sizeof(name), "%s-%s", base, suffixes[i]) < 0) goto done;
+        events[i] = CreateEventA(NULL, TRUE, FALSE, name);
+        if (!events[i] || GetLastError() == ERROR_ALREADY_EXISTS) goto done;
+    }
+    puts("ready");
+    fflush(stdout);
+    result = getchar() == EOF ? 0 : 2;
+done:
+    for (int i = 0; i < count; ++i) if (events[i]) CloseHandle(events[i]);
+    return result;
+}
+
+static int control_test_input_event(const char *name)
+{
     HANDLE event;
     int result = 1;
-    const char *id;
 
-    if (strncmp(name, prefix, sizeof(prefix) - 1)) return 2;
-    id = name + sizeof(prefix) - 1;
-    if (strlen(id) != 32 || strspn(id, "0123456789abcdef") != 32) return 2;
+    if (!test_event_base(name)) return 2;
     event = CreateEventA(NULL, TRUE, FALSE, name);
     if (!event) return 1;
     if (GetLastError() != ERROR_ALREADY_EXISTS) {
@@ -2778,6 +2805,8 @@ int main(int argc, char **argv)
         return stop_exact_package_process(argv[2], argv[3], argv[4], argv[5]);
     if (argc == 4 && strcmp(argv[1], "--wait-exact-process-exit") == 0)
         return wait_exact_process_exit(argv[2], argv[3]);
+    if (argc >= 4 && strcmp(argv[1], "--hold-test-event-group") == 0)
+        return hold_test_event_group(argv[2], argc - 3, argv + 3);
     if (argc == 3 && strcmp(argv[1], "--control-test-input-event") == 0)
         return control_test_input_event(argv[2]);
     if (argc == 3 && strcmp(argv[1], "--package-users") == 0)

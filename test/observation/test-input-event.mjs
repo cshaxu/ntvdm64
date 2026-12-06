@@ -5,9 +5,19 @@ import { once } from 'node:events';
 import { createInterface } from 'node:readline';
 import { setTimeout as delay } from 'node:timers/promises';
 
-export async function withTestInputEvent(observer, run) {
+export function withTestInputEvent(observer, run) {
+    return withTestEvents(observer, [], run);
+}
+
+export function withTestEventGroup(observer, suffixes, run) {
+    assert(suffixes.length, 'Expected named test event suffixes');
+    return withTestEvents(observer, suffixes, ({ name }) => run(name));
+}
+
+async function withTestEvents(observer, suffixes, run) {
     const name = 'Local\\NtvTestInput-' + randomUUID().replaceAll('-', '');
-    const child = spawn(observer, ['--control-test-input-event', name], {
+    const args = suffixes.length ? ['--hold-test-event-group', name, ...suffixes] : ['--control-test-input-event', name];
+    const child = spawn(observer, args, {
         windowsHide: true, stdio: ['pipe', 'pipe', 'ignore']
     });
     const output = createInterface({ input: child.stdout });
@@ -49,6 +59,6 @@ export async function withTestInputEvent(observer, run) {
             throw new Error('Input event controller did not retire');
         }
         if (done.error) throw done.error;
-        if (released) assert.equal(done.exit, 0, 'Input event controller failed after release');
+        if (released || suffixes.length) assert.equal(done.exit, 0, 'Input event controller failed after release');
     }
 }

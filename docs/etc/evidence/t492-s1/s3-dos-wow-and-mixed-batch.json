@@ -1,0 +1,253 @@
+{
+  "task": "T492 S3",
+  "baseline": "6d877b80a",
+  "scope": "test scripts and native observer fixture only",
+  "handled": 419,
+  "remaining": 18,
+  "nativeBuild": "tools/build-fixtures.cmd x64 observation-tools",
+  "isolation": [
+    {
+      "stage": "O:\\tmp\\nDA7",
+      "wowPid": 2748,
+      "dosPid": 18860,
+      "frontendPid": 12908,
+      "wowExited": true,
+      "dosAndFrontendAliveBeforeRelease": true,
+      "networkProfile": true,
+      "signature": "window=0000000002270C86 class=Minesweeper visible=1 text=Minesweeper",
+      "packageId": "D1741A5B-3523-4209-AD00-2F97DEEC1DB2",
+      "commandExit": 1
+    },
+    {
+      "stage": "O:\\tmp\\n8FA",
+      "wowPid": 8264,
+      "dosPid": 20148,
+      "frontendPid": 17384,
+      "wowExited": true,
+      "dosAndFrontendAliveBeforeRelease": true,
+      "networkProfile": false,
+      "signature": "window=00000000039D08EA class=Static visible=1 text=Cannot find NETWORK.DRV",
+      "packageId": "2EE05381-4BFA-4745-B865-A1D6DACE9F46",
+      "commandExit": 1
+    }
+  ],
+  "mixed": [
+    {
+      "group": "Mixed",
+      "packageId": "20134FF2-BD8D-46F2-B57B-0B0777C2C43F",
+      "cases": [
+        {
+          "Shell": "COMMAND",
+          "Mode": "Console",
+          "Kind": "Mixed",
+          "Passed": true,
+          "ElapsedMs": 6938
+        },
+        {
+          "Shell": "CMD32",
+          "Mode": "Console",
+          "Kind": "Mixed",
+          "Passed": true,
+          "ElapsedMs": 2471
+        },
+        {
+          "Shell": "CMD64",
+          "Mode": "Console",
+          "Kind": "Mixed",
+          "Passed": true,
+          "ElapsedMs": 2119
+        },
+        {
+          "Shell": "COMMAND",
+          "Mode": "Window",
+          "Kind": "Mixed",
+          "Passed": true,
+          "ElapsedMs": 4812
+        },
+        {
+          "Shell": "CMD32",
+          "Mode": "Window",
+          "Kind": "Mixed",
+          "Passed": true,
+          "ElapsedMs": 2561
+        },
+        {
+          "Shell": "CMD64",
+          "Mode": "Window",
+          "Kind": "Mixed",
+          "Passed": true,
+          "ElapsedMs": 2468
+        }
+      ]
+    },
+    {
+      "group": "Search",
+      "packageId": "22A61EDD-BC2A-4996-9058-201963965D8E",
+      "cases": [
+        {
+          "Shell": "COMMAND",
+          "Mode": "Console",
+          "Kind": "Search",
+          "Passed": true,
+          "ElapsedMs": 15617
+        },
+        {
+          "Shell": "CMD32",
+          "Mode": "Console",
+          "Kind": "Search",
+          "Passed": true,
+          "ElapsedMs": 2772
+        },
+        {
+          "Shell": "CMD64",
+          "Mode": "Console",
+          "Kind": "Search",
+          "Passed": true,
+          "ElapsedMs": 2447
+        },
+        {
+          "Shell": "COMMAND",
+          "Mode": "Window",
+          "Kind": "Search",
+          "Passed": true,
+          "ElapsedMs": 4499
+        },
+        {
+          "Shell": "CMD32",
+          "Mode": "Window",
+          "Kind": "Search",
+          "Passed": true,
+          "ElapsedMs": 2660
+        },
+        {
+          "Shell": "CMD64",
+          "Mode": "Window",
+          "Kind": "Search",
+          "Passed": true,
+          "ElapsedMs": 2346
+        }
+      ]
+    },
+    {
+      "group": "Native",
+      "packageId": "9DDC7221-76EC-4B2F-B3D3-05C74E029269",
+      "cases": [
+        {
+          "Shell": "CMD32",
+          "Mode": "Console",
+          "Kind": "Native",
+          "Passed": true,
+          "ElapsedMs": 5282
+        },
+        {
+          "Shell": "CMD64",
+          "Mode": "Console",
+          "Kind": "Native",
+          "Passed": true,
+          "ElapsedMs": 2612
+        },
+        {
+          "Shell": "CMD32",
+          "Mode": "Window",
+          "Kind": "Native",
+          "Passed": true,
+          "ElapsedMs": 2800
+        },
+        {
+          "Shell": "CMD64",
+          "Mode": "Window",
+          "Kind": "Native",
+          "Passed": true,
+          "ElapsedMs": 2843
+        }
+      ]
+    },
+    {
+      "group": "Wow",
+      "packageId": "4CE13E80-A2F3-4486-9E57-1C6FEFF0DB49",
+      "cases": [
+        {
+          "Shell": "COMMAND",
+          "Mode": "Console",
+          "Kind": "Wow",
+          "Passed": true,
+          "ElapsedMs": 10211
+        },
+        {
+          "Shell": "CMD32",
+          "Mode": "Console",
+          "Kind": "Wow",
+          "Passed": true,
+          "ElapsedMs": 7339
+        },
+        {
+          "Shell": "CMD64",
+          "Mode": "Console",
+          "Kind": "Wow",
+          "Passed": true,
+          "ElapsedMs": 6898
+        },
+        {
+          "Shell": "COMMAND",
+          "Mode": "Window",
+          "Kind": "Wow",
+          "Passed": true,
+          "ElapsedMs": 9158
+        },
+        {
+          "Shell": "CMD32",
+          "Mode": "Window",
+          "Kind": "Wow",
+          "Passed": true,
+          "ElapsedMs": 7200
+        },
+        {
+          "Shell": "CMD64",
+          "Mode": "Window",
+          "Kind": "Wow",
+          "Passed": true,
+          "ElapsedMs": 6801
+        }
+      ]
+    },
+    {
+      "group": "Typeahead",
+      "packageId": "63AA7998-9546-46C9-80C0-D9A616BE65C5",
+      "cases": [
+        {
+          "Shell": "COMMAND",
+          "Mode": "Console",
+          "Kind": "Mixed",
+          "Passed": true,
+          "ElapsedMs": 7281
+        },
+        {
+          "Shell": "CMD64",
+          "Mode": "Console",
+          "Kind": "Mixed",
+          "Passed": true,
+          "ElapsedMs": 5992
+        },
+        {
+          "Shell": "COMMAND",
+          "Mode": "Window",
+          "Kind": "Mixed",
+          "Passed": true,
+          "ElapsedMs": 6621
+        },
+        {
+          "Shell": "CMD64",
+          "Mode": "Window",
+          "Kind": "Mixed",
+          "Passed": true,
+          "ElapsedMs": 6018
+        }
+      ]
+    }
+  ],
+  "unit": {
+    "suite": "batch-journal",
+    "passed": 8
+  },
+  "fullRun": false
+}
