@@ -71,7 +71,7 @@ runtime dependency waiver. Historical inert text is not an active script.
 Per-row JS choices are provisional for nontrivial parsing or orchestration;
 S3/S4 must first check whether an existing CMD/CMake or native tool already
 handles the job cleanly. Do not create JS wrappers merely to replace PS/PY,
-and preserve the user ban on JS in tools and addon packages.
+and record the runtime and dependencies for any JavaScript replacement.
 
 
 
@@ -131,3 +131,5 @@ S0670-S0671 are T476-only planners/stagers pinned to 1,018 historical compilatio
 Four T475-named PS tests (S0531, S0535, S0550, S0567) use that name as a parameterized output default, rather than as a frozen input. Their output location should be normalized when S3 consolidates shared setup; the old name by itself is not deletion evidence.
 
 Existing runtime evidence: all 26 host image hashes in the T491 closure record still match the two published locations. T491 records Full36/36 on the accepted package; this identity check is not a new build or a new Full run. Any reuse at S1 closure is subject to the repository unchanged-code and test-input rules.
+
+Byte-identical duplicate scan: no duplicate SHA-256 groups among the 821 non-protected tracked scripts. This does not rule out duplicated behavior or different wrappers.

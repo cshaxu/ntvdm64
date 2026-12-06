@@ -22,7 +22,7 @@ necessary behavior. Python is no longer a best-effort minimization objective.
 Prefer existing CMD/BAT entrypoints and CMake for straightforward orchestration,
 build graphs, generation and simple checks. Where CMD/CMake cannot express the
 required behavior cleanly and reliably, use JavaScript. Reuse existing JS/native
-tools before introducing another utility. This owner direction supersedes the Python-retention plan. The existing prohibition on new JavaScript in tools and addon packages remains in force; use JavaScript elsewhere only when CMD/CMake are unsuitable.
+tools before introducing another utility. This owner direction supersedes the earlier script-language prohibition and Python-retention plan for T492. Use JavaScript only when CMD/CMake cannot provide the required behavior cleanly.
 Do not build giant CMD parsers or a collection of new C/C++ programs solely to
 avoid JS. Existing native providers still own required Win32 operations; JS may
 orchestrate them but must not launch PS/PY behind a renamed wrapper. Record the
