@@ -1,0 +1,24 @@
+{
+  "retired": [
+    "test/integration/win95-sound/verify-audio-frequency.ps1",
+    "test/integration/win95-sound/audio-frequency-watch.ps1",
+    "test/integration/win95-sound/watch-lifecycle-clock-aligned.ps1"
+  ],
+  "archiveCommit": "2f4c87093f7f2fbaf3bfb91e151ea7173417c874",
+  "active": "test/integration/verify-guest-windows-audio.mjs",
+  "targetedRun": {
+    "result": "pass",
+    "version": "95",
+    "kind": "wav",
+    "mciOperations": 8,
+    "midiPort": -1,
+    "reopenRounds": 2,
+    "endpoint": "500Hz then1000Hz",
+    "probeSha256": "2361D88DE0237906B164777301E20B05B427E5D2F6B035C98493A4466F9A12C3",
+    "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+    "normalExit": false,
+    "knownExitOne": true,
+    "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+  },
+  "decision": "Retire the historical single-machine wrapper and its two watchers. Current Full owns installed Win95 MCI, endpoint frequencies and lifecycle. The original ten-round and clock-alignment experiment is retained as historical evidence."
+}
