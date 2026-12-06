@@ -1,14 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
+import { runSetupCommand, withShortSetupStage } from './win95-setup-fixture.mjs';
 
 const { Output } = fixtureOptions(['Output']);
 const out = freshEvidence('Output', ['--output', Output]);
-const scratch = fs.realpathSync('O:/tmp');
-const stage = fs.mkdtempSync(path.join(scratch, 'p'));
-let result;
-try {
+const result = await withShortSetupStage(async stage => {
     const media = path.join(stage, 'media');
     const patch = path.join(media, 'PATCH');
     const bin = path.join(stage, 'bin');
@@ -29,11 +27,7 @@ try {
     const pifFile = path.join(patch, 'TEMP/SETUP.PIF');
     const phases = [];
     async function prepare(name, options, expectedExit) {
-        const command = cmdLine(setup, [...options, '--prepare-only']);
-        const result = await runOwned(process.env.ComSpec || 'cmd.exe', ['/d', '/v:off', '/s', '/c', command], {
-            cwd: media, env, timeout: 30000, windowsVerbatimArguments: true,
-            stdout: path.join(out, name + '.log'), stderr: path.join(out, name + '.err')
-        });
+        const result = await runSetupCommand(setup, [...options, '--prepare-only'], { cwd: media, env, out, name });
         assert.equal(result.exit, expectedExit, 'Profile preparation: ' + name);
         phases.push({ name, exit: result.exit });
     }
@@ -54,10 +48,7 @@ try {
     const before = hashFile(pifFile);
     await prepare('invalid-option', ['--invalid-option'], 64);
     assert.equal(hashFile(pifFile), before, 'Invalid option changed the profile');
-    result = { passed: true, phases, unchangedOnRefusal: true, guestExecution: false };
-} finally {
-    assert.equal(path.dirname(fs.realpathSync(stage)).toLowerCase(), scratch.toLowerCase(), 'Stage outside O:/tmp');
-    fs.rmSync(stage, { recursive: true });
-}
+    return { passed: true, phases, unchangedOnRefusal: true, guestExecution: false };
+});
 writeJson(path.join(out, 'result.json'), { ...result, stageRemoved: true });
 console.log('PASS default and explicit ScanDisk suppression, profile paths and invalid option refusal');

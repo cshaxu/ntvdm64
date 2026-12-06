@@ -68,21 +68,24 @@ export function buildFixture(args, options) {
 }
 
 export async function runOwned(file, args, {
-    stdout, stderr, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal
+    stdin, stdout, stderr, overwrite = false, timeout = 60000, cwd = repo, windowsVerbatimArguments = false, env = process.env, signal
 }) {
     signal?.throwIfAborted();
     const started = new Date().toISOString();
     const flags = overwrite ? 'w' : 'wx';
     const output = fs.openSync(stdout, flags);
     let errorOutput;
+    let input;
     let child;
     try {
         if (stderr !== undefined) errorOutput = fs.openSync(stderr, flags);
+        if (stdin !== undefined) input = fs.openSync(stdin, 'r');
         child = spawn(file, args, {
             cwd, env, windowsHide: true, windowsVerbatimArguments,
-            stdio: ['ignore', output, errorOutput ?? output]
+            stdio: [input ?? 'ignore', output, errorOutput ?? output]
         });
     } finally {
+        if (input !== undefined) fs.closeSync(input);
         fs.closeSync(output);
         if (errorOutput !== undefined) fs.closeSync(errorOutput);
     }

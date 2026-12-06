@@ -1,0 +1,76 @@
+{
+  "remaining": 205,
+  "replacements": {
+    "verify-setup-stage1.ps1": "verify-win95-setup-stage.mjs stage1",
+    "verify-setup-stage2.ps1": "verify-win95-setup-stage.mjs stage2",
+    "verify-setup-workflow.ps1": "verify-setup-workflow.mjs"
+  },
+  "stage": {
+    "positive": [
+      "stage1",
+      "stage1-with-deployment",
+      "stage2",
+      "stage2-package-profile-relaunch"
+    ],
+    "refused": [
+      "wrong deployment root",
+      "unrestored INT21 vector",
+      "incomplete second-stage log"
+    ],
+    "evidenceKind": "Constructed retained receipts, not a real guest installation"
+  },
+  "workflow": {
+    "passed": true,
+    "stageRemoved": true,
+    "cases": [
+      {
+        "name": "empty-target",
+        "exit": 3
+      },
+      {
+        "name": "missing-target",
+        "exit": 3
+      },
+      {
+        "name": "incomplete-target",
+        "exit": 3
+      },
+      {
+        "name": "complete-host-target",
+        "exit": 0
+      }
+    ],
+    "launcherFixtureExit": 233
+  },
+  "profile": {
+    "passed": true,
+    "phases": [
+      {
+        "name": "ordinary",
+        "exit": 0
+      },
+      {
+        "name": "skip-scan",
+        "exit": 0
+      },
+      {
+        "name": "invalid-option",
+        "exit": 64
+      }
+    ],
+    "unchangedOnRefusal": true,
+    "guestExecution": false,
+    "stageRemoved": true
+  },
+  "guestInstallationTested": false,
+  "cleanup": [
+    {
+      "Path": "build/t492-setup-stages",
+      "Owner": "T492 S3 Win95 setup stages",
+      "Files": 94,
+      "Bytes": 7843,
+      "InventorySha256": "4AD68AB2EAED684A5E24FC27F0D1FACA0586CC590A7154B5C4485DCB21CD60F7",
+      "Applied": true
+    }
+  ]
+}
