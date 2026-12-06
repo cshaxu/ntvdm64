@@ -1,0 +1,116 @@
+{
+  "remaining": 187,
+  "removed": [
+    "test/observation/verify-frame-codepage.ps1",
+    "test/observation/verify-dpmi-mapped-code-known-gap.ps1"
+  ],
+  "frame": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "x86",
+        "architecture": "x86",
+        "exit": 0,
+        "observerPid": 22100,
+        "sha256": "A0B5127120E0601835569D0C9E767565FEBDE3BDD8F54A12F70FFFF0D5985E3D",
+        "witness": "FRAME-CODEPAGE checks=45046 failures=0 production-import=yes repeated-frame=yes"
+      },
+      {
+        "name": "x64",
+        "architecture": "x64",
+        "exit": 0,
+        "observerPid": 32184,
+        "sha256": "DD70D88D3C81DD5068111DF3E2599BF0E36C7F88BBA13403D3CE515E15C8BAA0",
+        "witness": "FRAME-CODEPAGE checks=45046 failures=0 production-import=yes repeated-frame=yes"
+      }
+    ],
+    "scope": "frame-codepage"
+  },
+  "console": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "console-display-toggle",
+        "architecture": "x86",
+        "exit": 0,
+        "observerPid": 1964,
+        "sha256": "E240A044E94A291D36908F60387A9EDEB11D1B188545A35DC76E72F3E9CE07BF"
+      },
+      {
+        "name": "console-input-contract",
+        "architecture": "x86",
+        "exit": 0,
+        "observerPid": 25928,
+        "sha256": "3B8235DC8113334512FC00D8EF385F693D3242E5B9660BBFDE10D7DBFF8F0B65"
+      }
+    ],
+    "scope": "console"
+  },
+  "boundary": {
+    "nativeRuns": 62,
+    "sha256": "2DAD767BAAE7342C518E2205ABDC018A583D62BEB122B10D9B441193F682B854",
+    "verifiedCases": [
+      {
+        "id": 93,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=1 eip=00001002"
+      },
+      {
+        "id": 94,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=1 eip=00001002"
+      },
+      {
+        "id": 95,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=1 eip=00001001"
+      },
+      {
+        "id": 96,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=1 eip=00001002"
+      },
+      {
+        "id": 97,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=1 eip=00001002"
+      },
+      {
+        "id": 98,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=1 eip=00001001"
+      },
+      {
+        "id": 99,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=1 eip=00001002"
+      },
+      {
+        "id": 100,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=1 eip=00001002"
+      },
+      {
+        "id": 101,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=1 eip=00001001"
+      },
+      {
+        "id": 104,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=0 eip=00001000"
+      },
+      {
+        "id": 105,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=0 eip=00001000"
+      },
+      {
+        "id": 106,
+        "exit": 0,
+        "witness": "DPMI_REMAPPED_CODE handled=0 eip=00000fff"
+      }
+    ]
+  },
+  "scope": "Native fixtures and private-desktop console observer"
+}

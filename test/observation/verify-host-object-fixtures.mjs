@@ -23,11 +23,19 @@ const profiles = Object.fromEntries(bindings.map(([name, object, role, source, m
         'test/compat/' + source + '.c', 'src/compat/' + source + '.c', 'src/compat/include/' + source + '.h'
     ]
 }]));
+// The maintained fixture asserts correct decoding through the guest page tables.
+const mappedCodeMarkers = Object.fromEntries([
+    [[93, 94, 96, 97, 99, 100], 'handled=1 eip=00001002'],
+    [[95, 98, 101], 'handled=1 eip=00001001'],
+    [[104, 105], 'handled=0 eip=00001000'],
+    [[106], 'handled=0 eip=00000fff']
+].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
     'ccpu-monitor-boundary': {
         worker: true, prebuilt: true,
         cases: [49, 76, ...range(93, 106), ...range(109, 115), 117, ...range(148, 156), ...range(160, 188)]
-            .map(number => one('ccpu-monitor-boundary-test', [], { name: 'case-' + number, args: () => [String(number)] }))
+            .map(number => one('ccpu-monitor-boundary-test', mappedCodeMarkers[number] ?? [],
+                { name: 'case-' + number, args: () => [String(number)] }))
     },
     'ccpu-debug-context': {
         worker: true, prebuilt: true, cases: [one('debug-register-binding-test'), one('ccpu-halt-reset-test')]
