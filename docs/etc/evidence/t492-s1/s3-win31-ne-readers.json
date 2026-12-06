@@ -1,0 +1,60 @@
+{
+  "remaining": 194,
+  "replacements": {
+    "inspect-win31-ne-segment.ps1": "inspect-win31-ne.mjs segment",
+    "inspect-win31-dialogs.ps1": "inspect-win31-ne.mjs dialogs",
+    "inspect-win31-scroll-metrics.ps1": "inspect-win31-ne.mjs scroll-metrics"
+  },
+  "evidence": {
+    "segment": {
+      "sha256": "98036967F8396B387DA431699A9D3BE95EB56FCD0118F529E1FC2F25105EFAC6",
+      "number": 3,
+      "offset": 64160,
+      "length": 10140,
+      "relocations": 83
+    },
+    "dialogs": {
+      "sha256": "667422428E0934D947C9B56D622CFFE6ACD576F8014CA3692D7639D5457044D6",
+      "count": 3,
+      "about": {
+        "id": 1,
+        "class": "#128",
+        "style": "0x50010001",
+        "text": "OK"
+      }
+    },
+    "metrics": {
+      "userSha256": "98036967F8396B387DA431699A9D3BE95EB56FCD0118F529E1FC2F25105EFAC6",
+      "driverSha256": "53312ED013BDA513C74E33659F4EE7D1B4F2B1CF1A06AED672432A8FBC4A820A",
+      "userDataSegment": 45,
+      "userTypeOffset": "01E2",
+      "resourceType": "OEMBIN",
+      "resourceId": 1,
+      "resourceOffset": 37024,
+      "resourceLength": 112,
+      "verticalThumb": 17,
+      "horizontalThumb": 17
+    },
+    "refused": [
+      "invalid segment",
+      "unpinned USER image",
+      "truncated NE image"
+    ]
+  },
+  "actualInputs": [
+    "O:/W31/SYSTEM/USER.EXE",
+    "O:/W31/SYSTEM/SHELL.DLL",
+    "O:/assets/mswindos/ewin31/VGA.DR_"
+  ],
+  "guestExecution": false,
+  "cleanup": [
+    {
+      "Path": "build/t492-ne-readers",
+      "Owner": "T492 S3 Win31 NE readers",
+      "Files": 13,
+      "Bytes": 260111,
+      "InventorySha256": "91A184BA315BAC9CA6AA6E3997ED740096C32DDBD1AB97A35697DB30DFC761FB",
+      "Applied": true
+    }
+  ]
+}
