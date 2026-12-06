@@ -1,3 +1,8 @@
+# Archived scope — T491
+
+Owner-closed; see [final disposition](m0-t491-closure.md). The original
+planning narrative below is historical, not an active packet or queue.
+
 # Proposal — Win3.1 interactive performance root-cause recovery
 
 ## Status and owner request

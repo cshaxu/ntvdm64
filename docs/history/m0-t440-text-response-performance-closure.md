@@ -26,7 +26,7 @@ trace was obtained because the test preflight used a denied CIM query before
 starting the workload. That is a test-tool defect, not evidence for a product
 repair.
 
-The queue-tail [Win3.1 interactive performance root-cause proposal](../proposals/proposal-win31-interactive-performance-root-cause-001.md)
+The queue-tail [Win3.1 interactive performance root-cause proposal](../history/m0-t491-performance-scope.md)
 owns a CIM-free active measurement, attribution, and only then a narrowly
 measured repair. It explicitly preserves the accepted T440 work and forbids
 reviving global pacing as a default based only on CPU occupancy.

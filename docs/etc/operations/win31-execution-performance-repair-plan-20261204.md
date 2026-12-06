@@ -1,5 +1,12 @@
 # Win3.1 / Win95 implementation admission review — 2026-12-04
 
+## Final disposition
+
+T491 S1 and T491 are owner-closed. The [closure](../../history/m0-t491-closure.md)
+records the final16-item dispositions and verified delivery. Earlier open or
+candidate language below is historical and does not reopen work or authorize
+unadmitted patches. No further production change followed main integration.
+
 ## Main-worktree takeover
 
 The owner transfers the complete branch through19f5c13cb onto main19bddc801.

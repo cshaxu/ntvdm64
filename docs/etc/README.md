@@ -3308,3 +3308,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T491 current scalar guest decision](evidence/t491-s1/main-scalar-guest-decision.md).
 
 - [T491 remaining disposition reconciliation](evidence/t491-s1/main-remaining-review.md).
+
+- T491 closure verification: [receipt](evidence/t491-s1/closure-result.json), [raw build and gate evidence](evidence/t491-s1/closure-raw-evidence.zip).

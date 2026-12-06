@@ -102,5 +102,5 @@ The owner closed the admitted DOS restart investigation with its bare WIN
 boundary accepted. It is not requeued; the remaining candidates retain their order.
 See the latest closure linked from [Current](CURRENT.md).
 
-The owner admits the Win3.1 performance candidate through [Current](CURRENT.md);
-its remaining work continues there, not as a queued duplicate.
+The Win3.1 performance candidate is [owner-closed](CURRENT.md#recent-m0-closures).
+It is not requeued; the four remaining candidates keep their order.
