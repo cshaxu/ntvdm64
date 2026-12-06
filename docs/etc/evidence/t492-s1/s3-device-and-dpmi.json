@@ -1,0 +1,75 @@
+{
+  "remaining": 169,
+  "entries": [
+    "test/integration/verify-dos-device-media.mjs",
+    "test/integration/verify-dpmi-prebuilt-cleanup.mjs"
+  ],
+  "removed": [
+    "test/integration/verify-dos-device-media.ps1",
+    "test/integration/verify-dpmi-prebuilt-cleanup.ps1"
+  ],
+  "media": [
+    {
+      "case": "share",
+      "exit": 0,
+      "workerSha256": "6FC33A07CFFBCDC72DE75902DF2F79CA95CC65AAE2BCCFCDDA4A24DA0818AC40",
+      "media": [
+        {
+          "source": "assets/winnt.zip:WINNT/SYSTEM32/SHARE.EXE",
+          "sha256": "69DABBDB754B358AC4FE4B22DE04C0E4C93076816F14BB0730CAA9FD223996FC"
+        }
+      ]
+    },
+    {
+      "case": "ansi-absent",
+      "exit": 2,
+      "workerSha256": "810A7C12F118EBA83AAB8AD1DF0983C305EA0983EF30DE9DD00D886B9FD171E6",
+      "media": [
+        {
+          "source": "assets/winnt.zip:WINNT/SYSTEM32/ANSI.SYS",
+          "sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85"
+        }
+      ]
+    },
+    {
+      "case": "ansi-loaded",
+      "exit": 0,
+      "workerSha256": "B1C138F4101DC9757290DC721504B64D79DACE7E19621F17B627B86A6774BFAF",
+      "media": [
+        {
+          "source": "assets/winnt.zip:WINNT/SYSTEM32/ANSI.SYS",
+          "sha256": "C929C0893BBA4C6454632D3408EE4F7661B51CF5C2CE20035DCD4283CD623C85"
+        }
+      ]
+    },
+    {
+      "case": "defaults",
+      "exit": 0,
+      "workerSha256": "F2A40384B96F8B8E9CB3ED2C2A5A71BE79F8FA8D1ECD13E7F767F5EE36588C34",
+      "media": [
+        {
+          "source": "assets/winnt.zip:WINNT/SYSTEM32/autoexec.nt",
+          "sha256": "730F91694EEAA5043E6BF4E999F6CC4324CCE87799FA35DAA037D50827FA5193"
+        },
+        {
+          "source": "assets/winnt.zip:WINNT/SYSTEM32/config.nt",
+          "sha256": "EBC37F53E865370B569FA2D6E7F864FBACB625B0033E91215D1AC8CBE30E715F"
+        }
+      ]
+    }
+  ],
+  "ansiRendered": {
+    "row": 4,
+    "column": 7
+  },
+  "defaults": {
+    "files": 40,
+    "blaster": "matched AUTOEXEC.NT"
+  },
+  "dpmi": {
+    "passed": true,
+    "exit": 0,
+    "liveOnExit": 4,
+    "capacityRestored": true
+  }
+}
