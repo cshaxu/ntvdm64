@@ -1,0 +1,110 @@
+# T492 S7 Win3.1 window continuity
+
+## Cause and ownership
+
+The S6 runtime retired the NTCON frame during temporary SoftPC graphics
+buffer release. The old worker called ResetConsoleState before unbinding,
+and the compatibility console adapter sent VIDEO_TEXT even though the
+guest still selected graphics. NTCON dropped the committed frame and its
+KVM window. The baseline also captured a second retirement during a
+post-resume graphics resize. Five DOSONLY=0 enhanced-mode EDIT.COM runs
+with NTVDM64.386 reproduced window loss at both launch and exit. Native
+EDIT.EXE never retired the frame in the corresponding five runs.
+
+The SoftPC call site now passes the existing screen mode to the adapter.
+The adapter drains the publisher and deactivates the retiring DIB before
+the original buffer and handle disposal. A real text selection still
+sends VIDEO_TEXT. NTCON keeps its own committed frame through release and
+acquisition, detaches the previous channel's data and freezes the
+existing Window input source until the next authorized connection commits
+a complete frame and installs its mouse geometry. Binding alone does not
+resume input. The next complete frame replaces the retained frame. A replacement allocation
+failure publishes retirement and preserves the allocation error.
+
+NTSRV retains authorization and lifetime ownership. Its existing Park,
+Return Console and Final Close decisions drive frontend restoration.
+The patch adds no NTSRV code or protocol operation.
+
+The window controller's input hold represents one presentation fact: its
+retained image still belongs to the preceding binding. It does not admit or
+schedule a task. Existing modal holds are composed with it at the single
+native freeze operation. A successful replacement frame clears the hold;
+Park, Console return and destruction retain their existing cleanup paths.
+Old channel buffers and publication rights are dropped at unbind, so keeping
+the copied image cannot keep a worker buffer or old writer alive.
+
+## Mirror accounting
+
+| XP SP1 mirror | Non-excluded points | Non-excluded lines | Exclusions |
+| --- | ---: | ---: | ---: |
+| `nt_graph.c` before | 17 | 159 | 59 |
+| `nt_graph.c` candidate | 18 | 161 | 59 |
+
+Only the selected call in closeGraphicsBuffer changes. The line
+replacement counts as one additional point and two changed lines.
+The fixed original blob is `c23e8c4069f3fce478dfa6cf0b77f9fc1061a6a9`.
+The paired mirror receipts are in
+`build/w31-black-frame-side/s7-mirror-{head,candidate}/files.json`.
+
+## Isolated acceptance
+
+The baseline and candidate used copies of O:/W31 with the same guest
+components. The instrumented repeat uses the production worker and an
+NTCON rebuilt with event probes. Original guest binaries are unchanged.
+The probe tracks the window object's lifetime and frame commit, not
+individual screen pixels. Build and runtime products for this repair
+were staged outside the regular hand-test installation.
+
+| Case | Observed result |
+| --- | --- |
+| EDIT.COM, DOSONLY=0, enhanced with drivers | Zero retirements and zero observed window removals during launch and exit in the candidate run. Four binding transitions kept the existing Window visible. Launch released and reacquired the same channel. Exit released that channel and acquired a different one. |
+| EDIT.EXE, same settings | Zero observed window removals during launch and exit. Menu and save witnesses passed. |
+| DOSONLY=1, enhanced with drivers | Both EDIT.COM sessions had menu and save witnesses. No window removals were observed during either launch or exit. |
+| Genuine graphics-to-text and return to the borrowed Console | The traced candidate cleared the frame on genuine display transitions outside the editor markers. The terminal path reported Park success. |
+| Replacement DIB rejection | `verify-console-graphics-publication.mjs --build-root build/w31-black-frame-side/s7-graphics-publication` passed. It verifies final drain, no retirement on temporary handle close, frame retirement on replacement rejection and on genuine text selection. |
+
+Raw comparison evidence is under `build/w31-black-frame-side`. The five
+baseline results are in `repeat-comparison.jsonl`. In the candidate's
+`s7-candidate` directory, `editors-marked` and `editors-dosonly1`
+hold marker times and guest witnesses. Binary NTCON traces can be
+decoded with `binding-comparison.mjs`. The editor witnesses did not
+establish normal guest shutdown. The uninstrumented isolated package
+and Full evidence are under `s7-release` and `full-final`, respectively.
+
+## Final-package delivery and closure
+
+After explicitly authorizing both publication destinations, the owner admitted
+publication of package `EB51321D-A58B-4675-B206-18B687A93519`. The cached full
+build passed; all thirteen host-image hashes match in assets/release and
+O:/WINNT/SYSTEM32 (26 checks). O:/W31 and original guest files are unchanged.
+The publication receipt is `build/w31-black-frame-side/publication.json`.
+
+The final native graphics-handoff case passed: it preserves the HWND across
+same/different connection bindings, releases held keyboard and mouse input,
+prevents capture before replacement-frame publication, and retires the
+window for real text and Park. Its receipt is
+`build/w31-black-frame-side/s7-final-graphics-handoff.txt.console.txt`.
+
+Full passed all 36 gates in one run against a snapshot of the exact published
+bytes, under `build/w31-black-frame-side/s7-final-full`. The durable
+[final receipt](s7-final-verification.json) preserves all gate results and
+the matching thirteen-file identity. Earlier candidate results above are
+supplementary and do not substitute for final-package acceptance.
+S7 closes with this delivery commit; the following S8 is not started here.
+
+The final-code editor repeats in `s7-candidate-final` passed menu and save
+witnesses for DOSONLY=0 and DOSONLY=1. All eight launch/exit observation
+intervals reported zero window disappearance. These are instrumented frontend
+observations, distinct from Full on the uninstrumented published images.
+The final input-source suite passed all fourteen cases, and retirement with
+full deadlines passed all four DOS/native worker/frontend failure cases with
+natural broker exit and no remaining owned runtime users. The architecture
+gate checked 348 A/B objects across eight production build graphs.
+
+The final binding audit found no invisible-window event in any of the eight
+editor intervals. In the final DOSONLY=0 run, EDIT.COM changed channels at
+both launch and return while retaining the window. Same-channel rebinding
+is covered by the native final fixture and the earlier traced candidate.
+No change to NTSRV, original guest, addons or the user's O:/W31 installation
+was needed. The remaining mirror cost is one point / two diff lines, recorded
+as X08367. No claim is made that a window-event trace is a recording of pixels.

@@ -25,6 +25,7 @@ DWORD frontend_window_create(frontend_window_controller **,
     const frontend_window_callbacks *,const char *title);
 HANDLE frontend_window_wake(frontend_window_controller *);
 DWORD frontend_window_modal(frontend_window_controller *,BOOL acquire,DWORD count);
+DWORD frontend_window_suspend_input(frontend_window_controller *,BOOL suspend);
 DWORD frontend_window_select(frontend_window_controller *,frontend_display_mode);
 /* Raster carrier != DOS graphics: native Console rasters pass FALSE. */
 /* Fill only the current writer, then commit. Do not retain it after present. */
@@ -32,9 +33,10 @@ kvm_window_frame_storage *frontend_window_writer(frontend_window_controller *);
 DWORD frontend_window_present(frontend_window_controller *,BOOL dos_graphics);
 DWORD frontend_window_set_title(frontend_window_controller *,const char *);
 DWORD frontend_window_poll(frontend_window_controller *);
-/* Execution-owner handoff discards stale pixels, but retains display policy. */
+/* Discard the current presentation while retaining display policy. */
 DWORD frontend_window_clear(frontend_window_controller *);
 DWORD frontend_window_destroy(frontend_window_controller *);
 BOOL frontend_window_visible(const frontend_window_controller *);
+BOOL frontend_window_graphics_visible(const frontend_window_controller *);
 frontend_display_mode frontend_window_mode(const frontend_window_controller *);
 #endif

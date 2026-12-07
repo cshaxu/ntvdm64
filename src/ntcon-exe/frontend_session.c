@@ -780,6 +780,9 @@ static DWORD present_loop(frontend_session *frontend)
                         video->description.kind==CONSOLE_VIDEO_DIB);
                     if(!error && frontend->window_active)
                         error=frontend_window_mouse_enter(&frontend->window_mouse,window_records,frontend);
+                    /* A retained frame still has the old owner's geometry.
+                     * Accept Window input only after its replacement commits. */
+                    if(!error)error=frontend_window_suspend_input(frontend->window,FALSE);
                 } else error=frontend_window_clear(frontend->window);
                 if(!error) {
                     *published=serial;
@@ -1006,7 +1009,9 @@ static DWORD apply_binding(frontend_session *frontend,const void *owner,BOOL act
         frontend->handoff_title_valid=FALSE;
         ++frontend->title_epoch;
     }
-    if(frontend->window_mouse.width)
+    if(!active && frontend_window_graphics_visible(frontend->window))
+        error=frontend_window_suspend_input(frontend->window,TRUE);
+    else if(frontend->window_mouse.width)
         error=frontend_window_mode(frontend->window)==FRONTEND_DISPLAY_WINDOW ?
             frontend_window_poll(frontend->window) : frontend_window_clear(frontend->window);
     if(error)return error;

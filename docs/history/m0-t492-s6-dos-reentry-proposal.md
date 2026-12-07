@@ -137,3 +137,4 @@ or nonlaunchable image as controls. Test old-driver registration plus new-host
 support, and false/true/missing profile values on each guest. Use CMD/native
 probes and existing integration facilities, with no changes to the original
 guest. No runtime test of the proposed policy has yet been run.
+<!-- The owner accepted host-side DOS re-entry. The driver opt-in was deferred. -->

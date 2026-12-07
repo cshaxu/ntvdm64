@@ -1,11 +1,22 @@
 # T492 follow-on execution plan
 
-S1 through S5 are closed. [Current](../../states/CURRENT.md) owns the
-active S6 DOS re-entry packet. After S6 closes, profile and optimize Full
-as S7, rename the addons as S8, clean up C1 host API bindings as S9,
-and audit C tools as S10.
+S1 through S7 are closed. [Current](../../states/CURRENT.md) records the
+delivered S7 DOS window continuity repair. The remaining plan is to profile and optimize
+Full as S8, rename the addons as S9, clean up C1 host API bindings as S10,
+and audit C tools as S11.
 
-## S7 Profile and reduce Full verification time
+## S7 Preserve the window across temporary DOS graphics-buffer release
+
+Closed by [final-package acceptance](../evidence/t492-s1/s7-window-continuity.md):
+Full 36/36, window continuity, input retirement and failure cleanup passed.
+
+Use isolated copies for Windows 3.1 and the host package. Correlate physical
+window visibility with graphics retirement, binding changes, resize, and real
+Console return. Retain the original buffer and input ownership contracts.
+Verify DOS and native launches, DOSONLY controls, real display transitions,
+ordered input retirement, and failure or cancellation cleanup.
+
+## S8 Profile and reduce Full verification time
 
 The retained [S6 Full receipt](../evidence/t492-s1/s6-full-verification.json)
 reports 36 passing gates and 30m 53s of summed gate time. The ten slowest
@@ -32,7 +43,7 @@ baseline on equivalent inputs and record wall time, each affected gate,
 setup cost, and coverage. On unchanged inputs, retry failed or unexecuted
 gates only. Report any remaining bottlenecks with measured costs.
 
-## S8 Rename the early Windows PE hook and multitasking VxD
+## S9 Rename the early Windows PE hook and multitasking VxD
 
 - Rename `src/addon/pehkw101-exe` to `src/addon/pehook16-exe` and release
   `pehook16.exe`. Rename `src/addon/ntvdm64-386` to `src/addon/multitsk-386`
@@ -54,7 +65,7 @@ gates only. Report any remaining bottlenecks with measured costs.
   `tools`. Follow the project addon-only delivery and S-closure gates.
   Target zero non-excluded mirror diff and preserve original guest inputs.
 
-## S9 Use host APIs for eligible C1 call sites
+## S10 Use host APIs for eligible C1 call sites
 
 For each candidate, record the production caller, effective provider,
 guest-to-host argument translation and observable behavior. Use the
@@ -85,7 +96,7 @@ tests against it, commit and push. Follow the existing Full gate at ten
 production files or S closure. Report the APIs switched, actual import
 providers, verified behaviors, retained paths and mirror delta.
 
-## S10 Audit and simplify existing C tools
+## S11 Audit and simplify existing C tools
 
 Inventory every existing standalone C tool in repository DIR order. Trace
 executable targets back to their source and real callers, including tools

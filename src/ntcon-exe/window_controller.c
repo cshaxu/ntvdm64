@@ -16,6 +16,7 @@ struct frontend_window_controller {
     volatile LONG failure,requested_console,requested_mouse_release;
     LONG epoch;
     DWORD modal_holds;
+    BOOL input_suspended;
     frontend_display_mode display;
     BOOL graphics,frame_valid,frame_dirty,route_known,route_window,route_graphics;
     char title[KVM_WINDOW_TITLE_CAPACITY];
@@ -130,7 +131,7 @@ static DWORD apply(frontend_window_controller *owner)
         options.component.failure_context=owner;
         options.component.failure_sink=window_failure;
         options.initial_title=owner->title;
-        options.initial_frozen=owner->modal_holds!=0;
+        options.initial_frozen=owner->modal_holds!=0 || owner->input_suspended;
         kvm_hotkey_registry_initialize(&options.component.hotkeys);
         error=status_error(kvm_hotkey_registry_register(&options.component.hotkeys,
             'F',BASE_KEY_MODIFIER_CONTROL|BASE_KEY_MODIFIER_ALT,"console"));
@@ -195,22 +196,39 @@ DWORD frontend_window_poll(frontend_window_controller *owner)
     if(requested && requested==owner->epoch)owner->display=FRONTEND_DISPLAY_CONSOLE;
     return apply(owner);
 }
+static DWORD set_input_hold(frontend_window_controller *owner,DWORD modal_holds,BOOL suspended)
+{
+    BOOL was_held=owner->modal_holds!=0 || owner->input_suspended;
+    BOOL held=modal_holds!=0 || suspended;
+    if(owner->window && held!=was_held) {
+        DWORD error=status_error(kvm_window_set_frozen(owner->window,held));
+        if(error) {
+            fail(owner,error);
+            return error;
+        }
+    }
+    owner->modal_holds=modal_holds;
+    owner->input_suspended=suspended;
+    return ERROR_SUCCESS;
+}
+
+DWORD frontend_window_suspend_input(frontend_window_controller *owner,BOOL suspend)
+{
+    DWORD error;
+    if(!owner)return ERROR_INVALID_PARAMETER;
+    if(owner->input_suspended==suspend)return ERROR_SUCCESS;
+    error=set_input_hold(owner,owner->modal_holds,suspend);
+    return error ? error : drain_input(owner);
+}
+
 DWORD frontend_window_modal(frontend_window_controller *window,BOOL acquire,DWORD count)
 {
-    DWORD holds,error;
+    DWORD holds;
     if(!window || !count)return ERROR_INVALID_PARAMETER;
     if(acquire && count>MAXDWORD-window->modal_holds)return ERROR_ARITHMETIC_OVERFLOW;
     if(!acquire && count>window->modal_holds)return ERROR_INVALID_PARAMETER;
     holds=acquire ? window->modal_holds+count : window->modal_holds-count;
-    if(window->window && ((holds!=0)!=(window->modal_holds!=0))) {
-        error=status_error(kvm_window_set_frozen(window->window,holds!=0));
-        if(error) {
-            fail(window,error);
-            return error;
-        }
-    }
-    window->modal_holds=holds;
-    return ERROR_SUCCESS;
+    return set_input_hold(window,holds,window->input_suspended);
 }
 
 DWORD frontend_window_select(frontend_window_controller *owner,frontend_display_mode display)
@@ -273,6 +291,10 @@ DWORD frontend_window_destroy(frontend_window_controller *owner)
 BOOL frontend_window_visible(const frontend_window_controller *owner)
 {
     return owner && owner->window!=NULL;
+}
+BOOL frontend_window_graphics_visible(const frontend_window_controller *owner)
+{
+    return frontend_window_visible(owner) && owner->frame_valid && owner->graphics;
 }
 frontend_display_mode frontend_window_mode(const frontend_window_controller *owner)
 {

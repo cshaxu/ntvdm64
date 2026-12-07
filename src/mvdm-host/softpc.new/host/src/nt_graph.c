@@ -687,7 +687,7 @@ GLOBAL VOID closeGraphicsBuffer IFN0()
 
 
 #endif // NEC_98
-                if( !SetConsoleActiveScreenBuffer( sc.OutputHandle ) ){
+                if( !MvdmSelectConsoleTextBuffer( sc.OutputHandle, sc.ModeType == GRAPHICS ) ){
                         assert2( NO, "VDM: SCASB() failed:%#x H=%#x",
                                 GetLastError(), sc.OutputHandle );
                 }

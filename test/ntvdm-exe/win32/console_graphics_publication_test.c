@@ -14,14 +14,21 @@
 static ntvdm_console_graphics *current;
 static HANDLE delivered;
 static volatile LONG sends;
+static DWORD retirements;
+static worker_base_publication *publisher;
 static BYTE final_pixel;
 
 ntvdm_console_graphics *ntvdm_console_graphics_context(void) { return current; }
 BOOL ntvdm_console_publish_video(const console_video_description *description,
     const void *pixels,size_t capacity)
 {
-    (void)description;(void)pixels;(void)capacity;
+    if(!description && !pixels && !capacity)++retirements;
     return TRUE;
+}
+BOOL ntvdm_console_video_async(BOOL active)
+{
+    DWORD error=worker_base_publication_active(publisher,active);
+    SetLastError(error);return !error;
 }
 
 static DWORD send_frame(void *context,const void *payload,SIZE_T bytes)
@@ -40,7 +47,6 @@ int main(void)
     struct { BITMAPINFOHEADER header;RGBQUAD colours[256]; } bitmap={0};
     CONSOLE_GRAPHICS_BUFFER_INFO info={0};
     SMALL_RECT dirty={0,0,7,1};
-    worker_base_publication *publisher;
     ntvdm_console_graphics *graphics;
     HANDLE surface,shutdown,mutex;
     DWORD index;
@@ -91,10 +97,17 @@ int main(void)
     CHECK(WaitForSingleObject(mutex,5000)==WAIT_OBJECT_0);
     memset(info.lpBitMap,0x6b,16);CHECK(ReleaseMutex(mutex));
     CHECK(ntvdm_console_graphics_invalidate(surface,&dirty)==1);
-    CHECK(!worker_base_publication_active(publisher,FALSE));
+    CHECK(MvdmSelectConsoleTextBuffer(GetStdHandle(STD_OUTPUT_HANDLE),TRUE));
     CHECK(sends==4 && final_pixel==0x6b);
     CHECK(MvdmCloseConsoleHandle(surface));
+    CHECK(!retirements);
     CloseHandle(mutex);
+    bitmap.header.biWidth=0;
+    CHECK(MvdmCreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
+        FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_GRAPHICS_BUFFER,&info)==INVALID_HANDLE_VALUE);
+    CHECK(GetLastError()==ERROR_INVALID_PARAMETER && retirements==1);
+    CHECK(MvdmSelectConsoleTextBuffer(GetStdHandle(STD_OUTPUT_HANDLE),FALSE));
+    CHECK(retirements==2);
     worker_base_publication_destroy(publisher);ntvdm_console_graphics_destroy(graphics);current=NULL;
     CloseHandle(delivered);CloseHandle(shutdown);
     /* PAL-colour graphics become active before the palette arrives. The

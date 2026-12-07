@@ -5,6 +5,7 @@ static const common_frontend_key fixture_frontend={7,11};
  * Only broker attachment is substituted; this is not an RPC/authentication
  * or guest test. Run on an unswitched private-desktop Console. */
 #include <windows.h>
+#include "compat/include/console_mouse.h"
 #include <stdio.h>
 #include <stddef.h>
 #include <tlhelp32.h>
@@ -198,9 +199,12 @@ static void test_console_source_owner_handoff(void)
 static void test_window_source_owner_handoff(void)
 {
     int owner_a=0,owner_b=0;DWORD count,i,down=0,up=0;
-    INPUT_RECORD records[16];frontend_video video={0},text={0};
+    INPUT_RECORD records[16];frontend_video video={0},replacement={0},text={0};
+    frontend_base_cancel cancel={0};
     console_video_description description={4,2,4,8,8,{0}};
     BYTE pixels[8]={0};HWND window=NULL;ULONGLONG deadline;
+    GUITHREADINFO gui={sizeof(gui)};DWORD window_thread;DWORD_PTR ignored;
+    BOOL button=FALSE;
     CHECK(!frontend_session_bind(test_frontend,&owner_a,TRUE));
     CHECK(!frontend_video_begin(&video,1,&description));
     CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
@@ -208,24 +212,56 @@ static void test_window_source_owner_handoff(void)
     deadline=GetTickCount64()+5000;
     while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
     CHECK(window && PostMessageW(window,WM_KEYDOWN,'A',0x001e0001));
+    window_thread=GetWindowThreadProcessId(window,NULL);CHECK(window_thread);
+    CHECK(SendMessageTimeoutW(window,WM_LBUTTONDOWN,MK_LBUTTON,0x00100010,
+        SMTO_ABORTIFHUNG,3000,&ignored));
+    CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
+    CHECK(SendMessageTimeoutW(window,WM_LBUTTONDOWN,MK_LBUTTON,0x00100010,
+        SMTO_ABORTIFHUNG,3000,&ignored));
     deadline=GetTickCount64()+5000;
     do {
         CHECK(!frontend_session_enter(test_frontend,&owner_a));
         CHECK(!frontend_session_read(test_frontend,FALSE,records,16,&count));
         frontend_session_leave(test_frontend);
-        for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
-            records[i].Event.KeyEvent.wVirtualScanCode==0x1e) {
-            if(records[i].Event.KeyEvent.bKeyDown)++down;else ++up;
+        for(i=0;i<count;++i) {
+            if(records[i].EventType==KEY_EVENT && records[i].Event.KeyEvent.wVirtualScanCode==0x1e) {
+                if(records[i].Event.KeyEvent.bKeyDown)++down;else ++up;
+            } else if(records[i].EventType==CONSOLE_INPUT_FRAME_MOUSE) {
+                console_frame_mouse_input mouse;
+                memcpy(&mouse,&records[i].Event,sizeof(mouse));
+                if(mouse.buttons)button=TRUE;
+            }
         }
-        if(!down)Sleep(10);
-    }while(!down && GetTickCount64()<deadline);
+        if(!down || !button)Sleep(10);
+    }while((!down || !button) && GetTickCount64()<deadline);
     if(up)fprintf(private_report ? private_report : stderr,"window owner: release preceded handoff: %lu\n",up);
-    CHECK(down==1 && up==0);
+    CHECK(down==1 && up==0 && button);
     CHECK(!frontend_session_bind(test_frontend,&owner_a,FALSE));
+    CHECK(IsWindow(window));
+    CHECK(GetGUIThreadInfo(window_thread,&gui) && !gui.hwndCapture);
+    CHECK(frontend_session_video(test_frontend,&owner_a,&video,FALSE)==ERROR_NOT_READY);
+    frontend_video_dispose(&video);
     CHECK(!frontend_session_bind(test_frontend,&owner_b,TRUE));
+    CHECK(IsWindow(window));
+    CHECK(SendMessageTimeoutW(window,WM_LBUTTONDOWN,MK_LBUTTON,0x00100010,
+        SMTO_ABORTIFHUNG,3000,&ignored));
+    CHECK(GetGUIThreadInfo(window_thread,&gui) && !gui.hwndCapture);
+    description.width=2;
+    CHECK(!frontend_video_begin(&replacement,1,&description));
+    CHECK(!frontend_video_data(&replacement,1,0,pixels,sizeof(pixels)));
+    CHECK(!frontend_session_video(test_frontend,&owner_b,&replacement,FALSE));
+    cancel.stop=cancel.worker=CreateEventW(NULL,TRUE,FALSE,NULL);
+    CHECK(cancel.stop);
+    CHECK(!frontend_session_present_barrier(test_frontend,&owner_b,&replacement,1,&cancel));
+    CloseHandle(cancel.stop);
+    CHECK(IsWindow(window));
+    /* Same owner rebinding must also preserve the window. After an actual
+     * text publication, the original automatic route still closes it. */
+    CHECK(!frontend_session_bind(test_frontend,&owner_b,FALSE));
+    CHECK(!frontend_session_bind(test_frontend,&owner_b,TRUE));
+    CHECK(IsWindow(window));
     text.published_serial=2;
     CHECK(!frontend_session_video(test_frontend,&owner_b,&text,FALSE));
-    CHECK(!frontend_session_display(test_frontend,FALSE));
     deadline=GetTickCount64()+5000;
     while(IsWindow(window) && GetTickCount64()<deadline)Sleep(10);
     CHECK(!IsWindow(window));
@@ -243,8 +279,20 @@ static void test_window_source_owner_handoff(void)
     for(i=0;i<count;++i)if(records[i].EventType==KEY_EVENT &&
         records[i].Event.KeyEvent.wVirtualScanCode==0x1e && !records[i].Event.KeyEvent.bKeyDown)++up;
     CHECK(up==1);
-    CHECK(!frontend_session_bind(test_frontend,&owner_a,FALSE));
+    CHECK(!frontend_video_begin(&video,1,&description));
+    CHECK(!frontend_video_data(&video,1,0,pixels,sizeof(pixels)));
+    CHECK(!frontend_session_video(test_frontend,&owner_a,&video,FALSE));
+    deadline=GetTickCount64()+5000;
+    while(!(window=FindWindowW(L"LibKvmWindow",NULL)) && GetTickCount64()<deadline)Sleep(10);
+    CHECK(window);
+    /* An abandoned producer releases its channel, then management parks the
+     * borrowed Console because there is no authorized successor. */
+    frontend_session_forget(test_frontend,&owner_a);
+    CHECK(IsWindow(window));
+    CHECK(!frontend_session_park(test_frontend));
+    CHECK(!IsWindow(window));
     frontend_video_dispose(&video);
+    frontend_video_dispose(&replacement);
 }
 /* Exercise replay after retaining non-contiguous receipts. Intermediate
  * unretained transitions still determine each key's final state. */
@@ -771,6 +819,20 @@ static void run_case(unsigned mode,unsigned round)
         CHECK(frontend_video_begin(&channel->console.video,serial,&stale)==ERROR_INVALID_DATA);
         puts("PASS ownership return discards stale pixels but retains the anti-replay serial");
     }
+    if(mode==0 && round<4) {
+        ULONGLONG deadline;
+        /* The next fixture starts in text mode. End the graphics scenario
+         * explicitly, independently of closing this worker's channel. */
+        ++request.sequence;request.operation=CONSOLE_IO_VIDEO_TEXT;
+        request.state=(console_io_state){0};
+        request.state.mode=channel->console.video.serial+1;
+        request.bytes=0;
+        peer_request(&request);
+        peer_io(FALSE,&reply,(DWORD)offsetof(console_io_reply,data));CHECK(reply.result);
+        deadline=GetTickCount64()+5000;
+        while(FindWindowW(L"LibKvmWindow",NULL) && GetTickCount64()<deadline)Sleep(10);
+        CHECK(!FindWindowW(L"LibKvmWindow",NULL));
+    }
     if(mode==1) {
         if(!round)verify_dos_input_queue(channel);
         request.sequence=2;request.operation=CONSOLE_IO_READ_INPUT;
@@ -970,7 +1032,6 @@ static void run_case(unsigned mode,unsigned round)
     started=GetTickCount64();
     CHECK(!frontend_io_channel_stop(channel));
     CHECK(GetTickCount64()-started<5000);
-    if(mode==0 && round<4)CHECK(!FindWindowW(L"LibKvmWindow",NULL));
     CHECK(WaitForSingleObject(thread,0)==WAIT_OBJECT_0);
     CHECK(GetExitCodeThread(thread,&exit_code) && exit_code!=STILL_ACTIVE && exit_code!=0);
     CHECK(WaitForSingleObject(ready,0)==WAIT_OBJECT_0);
@@ -1720,6 +1781,13 @@ int main(int argc,char **argv)
         result=management_return();
         if(private_report)fclose(private_report);
         return result;
+    }
+    if(argc==2 && !strcmp(argv[1],"--graphics-handoff")) {
+        CHECK(!frontend_session_create(&test_frontend));
+        test_window_source_owner_handoff();
+        CHECK(!frontend_session_destroy(test_frontend));
+        puts("PASS graphics handoff preserves HWND, releases held input, and clears on text or park");
+        return 0;
     }
     if(argc==3 && !strcmp(argv[1],"--private-desktop"))return run_private_desktop(argv[2],TRUE);
     if(argc==3 && !strcmp(argv[1],"--private-desktop-full"))return run_private_desktop(argv[2],FALSE);

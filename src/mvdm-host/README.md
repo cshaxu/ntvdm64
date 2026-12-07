@@ -3714,3 +3714,18 @@ integration limits are indexed in
 The diagnostic image passed Win31/Win95; final provider-bound guest gates
 and the complete task acceptance remain recorded separately. No guest code
 or binaries are modified.
+
+MVDM-HOST-DIV-914 (T492 S7): `softpc.new/host/src/nt_graph.c`
+passes its existing graphics/text mode at `closeGraphicsBuffer` to the
+B-owned console adapter. The original Console buffer switch is still needed
+before disposal; it must not also discard the independently committed NTCON
+frame during a temporary graphics-buffer release. Five isolated EDIT.COM
+runs demonstrated that retirement before channel handoff. B drains the
+publisher and deactivates the old buffer, while F retains only its copied
+frame and uses existing input retirement until a replacement frame commits.
+Actual text selection still retires the frame. No guest or NTSRV changes,
+new queue, alternate renderer or application-name condition are introduced.
+The single replaced line adds one non-error point and two diff lines against
+XP SP1; original exclusions and line mappings are unchanged. See
+[S7 evidence](../../docs/etc/evidence/t492-s1/s7-window-continuity.md) and
+X08367 in the main and pending mirror registers.

@@ -16,6 +16,7 @@ static void *capture_context;
 ntvdm_console_graphics *ntvdm_console_graphics_context(void) { return graphics; }
 BOOL ntvdm_console_publish_video(const console_video_description *d,const void *p,size_t n)
 { (void)d;(void)p;(void)n;return TRUE; }
+BOOL ntvdm_console_video_async(BOOL active) { (void)active;return TRUE; }
 DWORD worker_base_publication_set_capture(worker_base_publication *p,worker_base_publication_capture_fn f,void *c)
 { (void)p;capture_fn=f;capture_context=c;return 0; }
 DWORD worker_base_publication_signal(worker_base_publication *p)

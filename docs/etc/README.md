@@ -3321,3 +3321,6 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T492 S5 Python migration closure](evidence/t492-s1/s5-closure.md).
 
 - [T492 follow-on execution plan](operations/t492-follow-on-plan.md).
+[T492 S6 shared classifier delivery](evidence/t492-s1/s6-shared-classifier.md) records the published DOS re-entry bundle and completed verification.
+
+- [T492 S7 Win3.1 window continuity](evidence/t492-s1/s7-window-continuity.md).

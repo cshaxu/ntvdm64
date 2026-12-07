@@ -187,7 +187,26 @@ HANDLE WINAPI MvdmCreateConsoleScreenBuffer(DWORD access,DWORD share,
     }
     result=state->identity;info->hMutex=mutex;info->lpBitMap=pixels;
 done:
-    ReleaseSRWLockExclusive(&state->lock);SetLastError(error);return result;
+    ReleaseSRWLockExclusive(&state->lock);
+    /* No replacement can present after allocation failed. Retire any frame
+     * still held by the frontend, preserving the original allocation error. */
+    if(error && error!=ERROR_ALREADY_EXISTS)
+        (void)ntvdm_console_publish_video(NULL,NULL,0);
+    SetLastError(error);return result;
+}
+
+BOOL MvdmSelectConsoleTextBuffer(HANDLE output,BOOL retain_frame)
+{
+    ntvdm_console_graphics *state=ntvdm_console_graphics_context();
+    if(!retain_frame || !state || output!=GetStdHandle(STD_OUTPUT_HANDLE))
+        return MvdmSetConsoleActiveScreenBuffer(output);
+    /* The old capture must finish before the bitmap is released. The
+     * frontend's committed copy survives independently of this handle. */
+    if(!ntvdm_console_video_async(FALSE))return FALSE;
+    AcquireSRWLockExclusive(&state->lock);
+    state->active=FALSE;
+    ReleaseSRWLockExclusive(&state->lock);
+    return TRUE;
 }
 
 BOOL WINAPI MvdmSetConsoleActiveScreenBuffer(HANDLE output)

@@ -20,6 +20,7 @@ DWORD WINAPI MvdmGetFileType(HANDLE);
  * is copied to the authenticated frontend. Non-owned handles remain native. */
 HANDLE WINAPI MvdmCreateConsoleScreenBuffer(DWORD,DWORD,const SECURITY_ATTRIBUTES *,DWORD,void *);
 BOOL WINAPI MvdmSetConsoleActiveScreenBuffer(HANDLE);
+BOOL MvdmSelectConsoleTextBuffer(HANDLE,BOOL);
 BOOL WINAPI MvdmCloseConsoleHandle(HANDLE);
 #define CreateConsoleScreenBuffer MvdmCreateConsoleScreenBuffer
 #define SetConsoleActiveScreenBuffer MvdmSetConsoleActiveScreenBuffer

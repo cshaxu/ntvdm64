@@ -2,33 +2,35 @@
 
 ## Current Work
 
-**Active: M0 T492 S6** — NTVDM64.386 DOS re-entry. Ordinary Mode.
-The owner reopens T492 for this additional stage. The completed script
-migration and its Full delivery remain recorded in the [prior closure](../history/m0-t492-closure.md).
-No earlier delivery is deferred.
+**No active M/T/S packet.** T492 S7 is closed. T492 remains open.
+Win3.1 windowed DOS display continuity was delivered in Ordinary Mode.
+The final published package passed Full 36/36 and the dedicated window/input
+checks. S8 remains planned, not admitted by this closure.
 
-[T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules Full runtime optimization as S7, addon renames as S8, C1 host API cleanup as S9, and the C tool audit as S10.
+The [T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules
+Full runtime optimization as S8, addon renames as S9, C1 host API cleanup as
+S10, and the C tool audit as S11.
 
-## Active Packet
+## Completed S7 Packet
 
 | Packet field | Admitted scope |
 | --- | --- |
-| Candidate Proposal | [NTVDM64.386 DOS takeover opt-in](../proposals/proposal-ntvdm64-dos16-opt-in-001.md). |
-| Identifier Mode | M0 T492 S6; Ordinary Mode. |
-| Admission And Approval | Owner approves pre-callback host dispatch. The enable-dos16 option is deferred. |
-| Objective | Route confirmed DOS programs through ordinary COMMAND re-entry while preserving the native text bridge. |
-| Non-goals | No original guest edits, DOSONLY changes, or additional Run16 options. |
-| Reference Baseline | Published host and driver, and the delivered S5 Full evidence below. |
-| Files And ABI Surface | NTVDM64.386 initialization, callback registration, host V86 dispatch, guest path resolution and existing PE image metadata. |
+| Candidate Proposal | [Windowed DOS display continuity](../history/m0-t492-s7-window-continuity-proposal.md). |
+| Identifier Mode | M0 T492 S7; Ordinary Mode. |
+| Admission And Approval | Owner admits the repair and isolated acceptance matrix, then explicitly authorizes publishing all thirteen host images and the manifest to assets/release and O:/WINNT/SYSTEM32. |
+| Objective | Preserve the last committed frame across temporary graphics-buffer release and frontend handoff. |
+| Non-goals | No original guest rebuild, fixed delays, or changes to the user's installed Windows directories. Guest verification uses isolated copies. |
+| Reference Baseline | S6 commit 04f20a10b and package DA8E38A8-A4D8-4349-A226-785DA5875E32. |
+| Files And ABI Surface | SoftPC graphics buffer release, compat publication, NTCON presentation and input. NTSRV only if existing lifecycle notifications prove insufficient. |
 | Applicable Rules | Execution, coding, architecture and documentation rules. |
-| Verification | Cached host build, COMMAND ingress and capture fixtures, and isolated guest witnesses for DOS re-entry and native text dispatch. |
-| Expected Markers | Exact admission boundary, original fallback, and separate console PE versus DOS behavior. |
-| Asset Needs | Authored addon, existing host and private Win3.1 enhanced and Win95 fixtures. |
-| Reporting Requirements | Confirmed source findings, feasibility, production assumptions to test and remaining behavior. |
-| Stop Conditions | A required protected-source change, unresolved ABI choice, or loss of the ordinary DOS path. |
-| Exit Criteria | Repeatable real guest evidence that confirmed DOS requests return to the original Console, worker and VM, with native text routing preserved, followed by the applicable delivery checks. |
-| Original Owner Request | Default to native 32/64-bit text PE takeover. Allow DOS re-entry into the existing worker. Enable the current broader text takeover only on explicit opt-in. |
-| Similar-Issue Sweep | Check mixed host-driver pairing, batch and builtin requests, DOSONLY, and enhanced-mode profiles. |
+| Verification | Private-desktop [window/frame witnesses and delivery status](../etc/evidence/t492-s1/s7-window-continuity.md), native PE and DOSONLY controls, and current host delivery gates. |
+| Expected Markers | Continuous existing window for DOS launch and exit, and observed cleanup for true Console return or failure. |
+| Asset Needs | Isolated copy of O:/W31, existing EDIT.COM, QBASIC.EXE and EDIT.EXE, and independently staged host package. |
+| Reporting Requirements | Mirror point/line delta, actual handoff evidence, retained lifecycle behavior and delivery state. |
+| Stop Conditions | Unapproved mirror expansion, original guest edits, or unresolved ownership or cleanup. |
+| Exit Criteria | Verified window continuity and true retirement, with existing keyboard and mouse lifecycle preserved and required delivery gates complete. |
+| Original Owner Request | Repair intermittent black flashes starting and exiting DOS editors inside the Win3.1 DOS window. |
+| Similar-Issue Sweep | Same and different connection handoff, resize, text transitions, cancellations, publisher failure and worker exit. |
 
 ## S1 Closure Record
 
@@ -50,13 +52,23 @@ No earlier delivery is deferred.
 
 [Migration closure and Full evidence](../etc/evidence/t492-s1/s5-closure.md).
 
+## S6 Closure Record
+
+[Final delivery](../etc/evidence/t492-s1/s6-shared-classifier.md) records
+commit 04f20a10b, both publication locations, and Full 36/36. The proposed
+VxD option remained deferred after the owner selected host-side routing.
+
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current publication package is
-DA8E38A8-A4D8-4349-A226-785DA5875E32. All 13 host images match assets/release
-and O:/WINNT/SYSTEM32 (26 hashes). S6 [Full verification](../etc/evidence/t492-s1/s6-shared-classifier.md)
-passed 36/36 across three continuations on these exact published bytes. The
+VCDEX.DLL and VJOY.DLL. Current S7 publication package is
+EB51321D-A58B-4675-B206-18B687A93519. All 13 host images match assets/release
+and O:/WINNT/SYSTEM32 (26 hashes); its [Full verification](../etc/evidence/t492-s1/s7-final-verification.json)
+passed 36/36 in one run. The [S7 closure](../etc/evidence/t492-s1/s7-window-continuity.md)
+also records 14 input cases, four retirement cases and eight editor intervals.
+S6 [Full verification](../etc/evidence/t492-s1/s6-shared-classifier.md)
+passed 36/36 across three continuations on preceding package
+DA8E38A8-A4D8-4349-A226-785DA5875E32. The
 [previous S6 receipt](../etc/evidence/t492-s1/s6-full-verification.json) records
 package 258192CF-7BA4-49C3-B862-237DDA905369. The previous S5 package
 7C322028-C5A3-4D51-9481-FA202742FCE5 passed all 36 gates under a single
@@ -73,6 +85,8 @@ Non-guest mirrors:1417 files,878 byte-identical,1181 identical after evidenced
 #error exclusions,236 different,1757 points/32632 changed lines (T491 integration +5 points/-40 lines).
 Raw newline, EOF and #line differences count. S13 measured delta +4 points/+8
 lines; separately corrected stale ntstubs.c accounting by +1 point/+4 lines.
+T492 S7 adds one non-error mirror point and two diff lines in nt_graph.c;
+the current file hash and residual are synchronized in both registers.
 T490 S1 mirror delta0 total files/+25 points/+61 lines (13 changed mirrors). The
 [main register](../etc/evidence/t485-s1/s22-points.csv) and
 [remaining inventory](../etc/evidence/t485-s1/s22-pending-decisions.csv) retain
@@ -116,4 +130,5 @@ the host export and coherent LFN pair are verified together. S18's direct
 tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
-owner-closed. T492 S6 covers DOS re-entry. Three candidates remain queued.
+owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
+window continuity delivery; S8-S11 remain in the follow-on plan.
