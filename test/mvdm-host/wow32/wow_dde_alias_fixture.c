@@ -1,4 +1,4 @@
-/* Exact original DDE list/free bodies are supplied by the observation driver.
+/* Exact original DDE list/free bodies are supplied by the fixture build.
  * Service doubles exercise ownership and reentry, not the guest ABI, actual
  * heap implementation, DDE transport, native BASE or complete conversations.
  * Keep the original algorithm under test: no copied list implementation. */

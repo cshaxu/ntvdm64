@@ -2221,14 +2221,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "68ee54d101022fb90dc0bfb4b5b79e800c521be9ca837a7e9b710dc24b92dd96",
-      "delivery": "unchanged",
+      "delivery": "P30 unit ownership and native runner selection",
       "buildEvidence": [],
       "assertionMarkers": [
         "printf(\"WOW_FILE_ATTRIBUTES checks=%d failures=%d\\n\",checks,failures);return failures?1:0;"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_file_attributes_cleanup_fixture.c"
     },
     {
       "order": 109,
@@ -2444,16 +2445,17 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "138d36086165a83eb91ba8fbe6bf0208a5b5b9fd972c35eea365c540af8e4c96",
-      "delivery": "unchanged",
+      "reviewedSha256": "68f2e66a90e04c4a313d5ccc3b58bdc72802a364a3a39fe63dad6a1b2bdb6bf6",
+      "delivery": "P30 unit ownership and native runner selection",
       "buildEvidence": [
         "tools/build/wow32/input-tests.cmake"
       ],
       "assertionMarkers": [
         "printf(\"WOW_INPUT_MEMBERSHIP errors=%u original_fixed_point=1 pre_tdb=1 explicit_edge=1 release=1 rejoin=1\\n\",errors);"
-      ]
+      ],
+      "currentPath": "test/compat/wow_input_membership_fixture.c"
     },
     {
       "order": 122,
@@ -2492,14 +2494,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "9ade0d097918b064e66f1eb7aca85f86d7b889865a31170da33a89cfc405de6c",
-      "delivery": "unchanged",
+      "delivery": "P30 unit ownership and native runner selection",
       "buildEvidence": [],
       "assertionMarkers": [
         "printf(\"KNOWN_DLL checks=%u failures=%u\\n\",checks,failures);return failures?1:0;"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_known_dll_fixture.c"
     },
     {
       "order": 125,
@@ -2572,12 +2575,13 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "0fa9b495119f64687f8d10abc0994ec1e58d9019c93496cfe2e45830d8fbb711",
-      "delivery": "unchanged",
+      "delivery": "P30 unit ownership and native runner selection",
       "buildEvidence": [],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/mvdm-host/wow32/wow_module_filename_boundary_fixture.c"
     },
     {
       "order": 130,
@@ -15240,14 +15244,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "b8ef2aa3a5a75f3b014a9667851fdee5097a3955658f321589f3ff69a2fa8fab",
-      "delivery": "unchanged",
+      "delivery": "P30 unit ownership and native runner selection",
       "evidence": "Verify controlled prompt response and failure semantics",
       "evidenceBasis": "T485 S25 exact source object 04922bc87429655f77d0ef28850201b15d6a6bce; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/console-contracts.cmake"
-      ]
+      ],
+      "currentPath": "test/compat/softpc_observer_error_test.c"
     },
     {
       "order": 1095,
@@ -18282,13 +18287,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "delivery": "P30 unit ownership and native runner selection",
       "evidence": "Selected DDE alias owner and cleanup order with counted fixture leaves.",
-      "reviewedSha256": "79600c685103031b144fef3ac790697bc3b4edab5c3423701a88dbbcac7ea544",
+      "reviewedSha256": "88617b4032db3247dbb97a021362bb6cf89a3b38fdf66d8c0fe1f5dc73a5b539",
       "currentReferenceCandidates": [
         "tools/build/fixtures/wow-dde.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_dde_alias_fixture.c"
     },
     {
       "order": 1313,
@@ -18296,11 +18302,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "delivery": "P30 unit ownership and native runner selection",
       "evidence": "Selected 16-bit DDE conversion controls.",
-      "reviewedSha256": "aee697b7bc62665266a1cad886b3df658a58f0d18d7e4b2d963a1fc92598c35d",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "reviewedSha256": "2b101ba7599d1f9130ae649993033faa539df8ce24080512c4b6cf4e53d9ecf6",
+      "selectionEvidence": "Selected by the native-contract audit and verified in the retained unit profile.",
+      "currentPath": "test/mvdm-host/wow32/wow_dde_conversion16_fixture.c"
     },
     {
       "order": 1314,
@@ -18308,11 +18315,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "delivery": "P30 unit ownership and native runner selection",
       "evidence": "Selected 32-bit DDE conversion controls.",
       "reviewedSha256": "68fa018a5606b6a1744ec3932fac66203bd9ce33d3b91d18e9c5cc166de2df4b",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Selected by the native-contract audit and verified in the retained unit profile.",
+      "currentPath": "test/mvdm-host/wow32/wow_dde_conversion32_fixture.c"
     },
     {
       "order": 1315,
@@ -18320,14 +18328,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "c1d13c64fc774c83d64382e02029043256ec195b7933248dbe05824d1c431a4a",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "reviewedSha256": "f0fbf18b950814a9e945944888abd3a1ef57d70c4ae70bc22bc3d441cf0c66df",
+      "delivery": "P30 unit ownership and native runner selection",
       "evidence": "Verify explicit provider results and ownership",
       "evidenceBasis": "T485 S25 exact source object af12cb0e7ac15d859699eab2471668f625fa06ec; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-dde.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_dde_execute_fixture.c"
     },
     {
       "order": 1316,

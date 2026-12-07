@@ -729,3 +729,32 @@ The x86 and x64 registered runs passed 94 instances
 (`unit-ctest-p29b`); the worker composition and CCPU halt/reset passed
 (`worker-binding-p29c`). The production CCPU, worker and Compat files
 are unchanged.
+
+### P30 consolidate native file/DDE coverage and record admission
+
+The native file and DDE selections ran the same two converter executables
+with the same arguments. The DDE selection now runs both cases once and
+retains the original file selection's exact four-scenario output check.
+The file selection still exercises attribute/cleanup, known DLL and
+filename boundary behavior. All seven C2 fixtures live in the WOW32
+mirror component's test directory. Compat input membership and SoftPC
+observer error source also moved to their production owner's test root.
+
+The native runner now offers the explicit `audited-units` selection.
+It classifies at the case level for mixed input and font families, and
+records each outside case as host integration or pending review. The
+report also lists compile-only selections. This is an audit lane and
+does not establish the complete project unit gate.
+
+The measured selection passed all 25 architecture-specific runs
+(Compat 15, MVDM host 8, Common 2), with 57 named cases pending further
+review, 8 identified host integration cases and two compile-only
+selections. Wall time was 67.018 s including 63.199 s of builds with
+regeneration, 0.042 s preparing the selection and 3.777 s of execution
+and evidence collection. The per-case and per-cache logs are in
+`build/t492-s8/native-units-p30`.
+The warm repeat passed the same 25 runs in 25.007 s, with 23.271 s
+of cached builds, 0.036 s of preparation and 1.700 s of execution and
+evidence collection. Its case-duration sums were 1.022 s for Compat,
+0.433 s for MVDM host and 0.090 s for Common. Evidence:
+`build/t492-s8/native-units-p30-warm/timings.json`.

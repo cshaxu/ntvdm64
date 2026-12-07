@@ -1,4 +1,4 @@
-#include "wow_input_group_bindings.h"
+#include "compat/include/wow_input_group_bindings.h"
 #include <stdio.h>
 
 static unsigned errors,releases;

@@ -1,4 +1,4 @@
-/* Diagnostic only: exact conversion body, bounded memory/service doubles.
+/* Exact conversion body with bounded memory and service doubles.
  * Detect use after guest release, not a guest allocator or transport test. */
 #include <windows.h>
 #include <dde.h>

@@ -3,7 +3,7 @@ set(input_tests)
 foreach(name IN ITEMS wow_native_input_group_fixture wow_native_input_focus_fixture
     wow_input_membership_fixture wow_input_lifetime_fixture)
   if(name STREQUAL "wow_input_membership_fixture")
-    set(source "test/adapter-mvdm-host-out/wow/${name}.c")
+    set(source "test/compat/${name}.c")
   else()
     set(source "test/integration/wow-host/${name}.c")
   endif()

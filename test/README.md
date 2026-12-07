@@ -165,6 +165,10 @@ The suite names are `redir-contracts`, `wow-dib-contracts`, `wow-provider-contra
 `wow-dde`, `wow-copydata-lifetime`, `wow-common-dialog`, `wow-hook-native-binding`,
 `wow-hard-error-decoder`, `wow-winsock-provider`, `wow-owned-read` and `wow-parameter-map`.
 Use `--suite all` to run them sequentially with a separate evidence subdirectory for each.
+Use `--suite audited-units` for the explicitly classified native unit cases.
+Its timing receipt lists pending reviews, host integration and compile-only
+selections separately. DDE conversion runs through `wow-dde`; the file
+contracts target covers only file behavior.
 Use `--suite wow-output-contracts` for the embedding, fax and font output
 component fixtures. The Win16 GDI witness runs independently through
 `test/integration/verify-wow-output-contracts.mjs`.

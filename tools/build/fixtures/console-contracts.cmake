@@ -35,7 +35,7 @@ if(NTVDM_ARCH STREQUAL "x64")
 endif()
 
 fixture(softpc-observer-error CL src/compat/mvdm_softpc_observation.c
-  test/observation/softpc_observer_error_probe.c)
+  test/compat/softpc_observer_error_test.c)
 set_property(TARGET softpc-observer-error_objects PROPERTY COMPILE_OPTIONS
   /nologo /TC /O2 /Gy /W3 /FIwindows.h)
 fixture(software-video-publisher LINK src/compat/publication.c

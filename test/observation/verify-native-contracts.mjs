@@ -10,13 +10,14 @@ import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
 const observation = 'test/observation/';
 const profiles = {
     'vjoy-gameport': {
-        worker: true, testKind: 'unit', cases: [
+        component: 'mvdm-host', worker: true, testKind: 'unit', cases: [
             { image: 'vjoy-gameport-test', marker: /^VJOY_GAMEPORT_PASS/m }
         ]
     },
     'softpc-observer-error': {
+        component: 'compat', testKind: 'unit',
         architectures: ['x86', 'x64'], evidence: true, inOutput: true, timeout: 20000,
-        frozenInputs: ['src/compat/mvdm_softpc_observation.c', observation + 'softpc_observer_error_probe.c'],
+        frozenInputs: ['src/compat/mvdm_softpc_observation.c', 'test/compat/softpc_observer_error_test.c'],
         cases: ['disabled', 'long', 'missing', 'enabled'].map(mode => {
             const trace = mode === 'missing' ? 'absent/trace.txt' : mode + '.trace';
             return { image: 'softpc-observer-error', name: mode, args: [trace, mode],
@@ -97,7 +98,7 @@ const profiles = {
         generatedPaths: ['input-membership-object.txt'],
         frozenInputs: ['test/integration/wow-host/wow_input_lifetime_fixture.c',
             'test/integration/wow-host/wow_input_queue_witness.h', 'src/compat/wow_input_membership.c',
-            'test/adapter-mvdm-host-out/wow/wow_input_membership_fixture.c',
+            'test/compat/wow_input_membership_fixture.c',
             ...['wow_native_input_group_fixture', 'wow_native_input_focus_fixture']
                 .map(stem => 'test/integration/wow-host/' + stem + '.c'),
             'src/compat/wow_input_group_lifetime.c', ...['wow_input_group_lifetime.h', 'wow_input_group_bindings.h',
@@ -108,7 +109,7 @@ const profiles = {
             { image: 'wow_native_input_focus_fixture', name: 'focus', args: ['--verify'], timeout: 30000,
                 marker: /WOW_NATIVE_INPUT_FOCUS errors=0 private_desktop=1 capture=1 callbacks=0/ },
             { image: 'wow_input_membership_fixture', name: 'membership-original', args: ['--verify'], timeout: 30000,
-                testKind: 'unit',
+                component: 'compat', testKind: 'unit',
                 marker: /WOW_INPUT_MEMBERSHIP errors=0 .*original_fixed_point=1 pre_tdb=1 explicit_edge=1 release=1 rejoin=1/ },
             { image: 'wow_input_lifetime_fixture', name: 'membership', args: ['--verify'], markerOnStderr: true,
                 markers: [/INPUT_NATIVE_CONTROL private_caret=1 before_group=1/,
@@ -205,6 +206,7 @@ const profiles = {
         report: () => verifyWowRegistration(repo)
     },
     'wow-gdi-alias': {
+        component: 'compat', testKind: 'unit',
         architectures: ['x86', 'x64'], inOutput: true, evidence: true, timeout: 30000,
         cases: [{ image: 'wow-gdi-alias', marker: /WOW_GDI_ALIAS errors=0/ }]
     },
@@ -215,6 +217,7 @@ const profiles = {
         note: 'WOW_PUBLIC_MEMORY_ABI_OK (production /Gz compilation only)'
     },
     'wow-registry-shutdown': {
+        component: 'compat', testKind: 'unit',
         cache: 'msvc-x86-release/wow32', evidence: true, timeout: 30000,
         generatedPaths: ['registry-shutdown-provider.txt'],
         frozenInputs: ['test/compat/wow_registry_shutdown_fixture.c'],
@@ -278,6 +281,7 @@ const profiles = {
         inOutput: true, timeout: 10000
     },
     'wow-font-contracts': {
+        component: 'compat',
         testKind: 'host-integration',
         cases: ['glyph', 'etm', 'etm-native', 'tracking', 'tracking-search'].map(name => ({
             image: 'wow-font-' + name, name,
@@ -290,19 +294,16 @@ const profiles = {
     },
     'wow-session-contracts': { cases: [{ image: 'wow-session-binding' }, { image: 'wow-runtime-independent' }] },
     'wow-file-contracts': {
+        component: 'mvdm-host', testKind: 'unit',
         cases: [
             { image: 'wow-file-file_attributes_cleanup' },
             { image: 'wow-file-known_dll' },
-            { image: 'wow-file-module_filename_boundary' },
-            ...[16, 32].map(width => ({
-                image: 'wow-dde-conversion' + width,
-                marker: new RegExp('conversion' + width + '_errors=0 guest_proof=0', 'i'),
-                lineCount: 4
-            }))
+            { image: 'wow-file-module_filename_boundary' }
         ],
         inOutput: true, timeout: 30000
     },
     'native-hook-packet': {
+        component: 'common', testKind: 'unit',
         cases: [{ image: 'native-hook-packet' }],
         architectures: ['x86', 'x64']
     },
@@ -315,13 +316,15 @@ const profiles = {
         worker: true, inOutput: true, timeout: 10000
     },
     'wow-dde': {
+        component: 'mvdm-host', testKind: 'unit',
         cases: Object.entries({
             // The invalid empty-list deletion case was retired in 277ca306a.
             alias: /DDE_ALIAS cases=95 errors=0 nodes=0 guest_proof=0 transport_proof=0/,
             execute: /DDE_EXECUTE cases=38 errors=0 modes=7 guest_proof=0/,
             conversion16: /conversion16_errors=0 guest_proof=0/,
             conversion32: /conversion32_errors=0 guest_proof=0/
-        }).map(([name, marker]) => ({ name, image: 'wow-dde-' + name, marker, reject: /^FAIL /m })),
+        }).map(([name, marker]) => ({ name, image: 'wow-dde-' + name, marker, reject: /^FAIL /m,
+            ...(name.startsWith('conversion') ? { lineCount: 4 } : {}) })),
         evidence: true, inOutput: true, timeout: 30000
     },
     'wow-copydata-lifetime': {
@@ -344,6 +347,7 @@ const profiles = {
         evidence: true, inOutput: true, timeout: 30000
     },
     'wow-hook-native-binding': {
+        component: 'compat', testKind: 'unit',
         cases: [{ image: 'wow-hook-native-binding', name: 'fixture', copyAs: 'fixture.exe', args: ['--boundary'],
             marker: /WOW_HOOK_NATIVE_BOUNDARY errors=0 calls=24 local=17 global=1 invalid=1 null=1 mismatch=1 callback=1 dead=1 foreign=1 handles=([0-9]+)\/\1/i }],
         frozenInputs: ['test/compat/wow_hook_native_binding_fixture.c', 'src/compat/wow_hook_native_binding.c',
@@ -478,6 +482,7 @@ async function runProfile(name, profile, destination, frozen, timings) {
             });
             const expectedExit = verify.expectedExit ?? 0;
             timings.cases.push({ profile: name, case: verify.name ?? verify.image, architecture: arch,
+                component: verify.component ?? profile.component,
                 elapsedMs: duration(start), exit: result.exit, expectedExit, passed: false });
             if (profile.evidence) writeJson(path.join(out, label + '.process.json'), { image, args, timeout: verify.timeout ?? profile.timeout, ...result });
             if (verify.recordExit || profile.evidence) fs.writeFileSync(path.join(out, label + '.exit'), String(result.exit) + '\n');
@@ -534,7 +539,13 @@ const names = [...Object.keys(profiles), 'wow-user-declarations'];
 const { Suite, OutputRoot, Architecture, Only, Object: ObjectPath } =
     fixtureOptions(['Suite', 'OutputRoot'], ['Architecture', 'Only', 'Object']);
 assert(!ObjectPath || Suite === 'wow-file-cache', '--object applies only to wow-file-cache');
-const selected = Suite === 'all' ? names : Suite.split(',');
+const caseKind = (profile, item) => item.testKind ?? profile.testKind ?? 'pending-review';
+const unitCases = profile => profile.cases.filter(item => caseKind(profile, item) === 'unit');
+const auditedUnits = Suite === 'audited-units';
+assert(!auditedUnits || !Architecture && !Only, 'Audited units require the complete selected architecture matrix');
+const selected = Suite === 'all' ? names : auditedUnits
+    ? Object.keys(profiles).filter(name => unitCases(profiles[name]).length)
+    : Suite.split(',');
 assert(selected.every(name => names.includes(name)) && new Set(selected).size === selected.length, 'Choose suites from: ' + names.join(', '));
 assert(!Architecture || (selected.every(name => profiles[name]?.architectures?.includes(Architecture))), 'Architecture unsupported by suite');
 const only = Only?.split(',');
@@ -546,10 +557,20 @@ if (only) {
 const output = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const start = performance.now();
 const timings = { builds: [], cases: [] };
+if (auditedUnits) {
+    timings.outsideSelection = Object.entries(profiles).flatMap(([profile, definition]) => definition.cases
+        .filter(item => caseKind(definition, item) !== 'unit')
+        .map(item => ({profile, case: item.name ?? item.image, kind: caseKind(definition, item)})));
+    timings.compileOnly = names.filter(name => !profiles[name] || !profiles[name].cases.length);
+}
 const runs = new Map();
 const targets = [];
 for (const name of selected.filter(name => profiles[name])) {
     const profile = { ...profiles[name] };
+    if (auditedUnits) {
+        profile.cases = unitCases(profile);
+        assert(profile.cases.every(item => item.component ?? profile.component), 'Unit has no component: ' + name);
+    }
     if (Architecture) profile.architectures = [Architecture];
     if (only) profile.cases = profile.cases.filter(item => only.includes(item.name ?? item.image));
     runs.set(name, {profile, frozen: prebuildInputs(profile)});
@@ -575,3 +596,5 @@ try {
 } finally {
     writeJson(path.join(output, 'timings.json'), { ...timings, elapsedMs: duration(start) });
 }
+if (auditedUnits) console.log('PASS ' + timings.cases.length + ' audited native unit runs; ' +
+    timings.outsideSelection.length + ' other cases listed in timings.json');

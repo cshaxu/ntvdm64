@@ -1,4 +1,4 @@
-/* Exact forward EXECUTE case; bounded allocation/alias doubles, not guest proof. */
+/* Exact forward EXECUTE case with bounded allocation and alias doubles. */
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
