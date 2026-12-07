@@ -1,0 +1,87 @@
+{
+  "comparison": "Same verified runtime source and observer. Each mode was repeated three times and independently staged.",
+  "sampleMs": [
+    [
+      {
+        "live": false,
+        "cleanupMs": 270.257
+      },
+      {
+        "live": true,
+        "cleanupMs": 332.725
+      },
+      {
+        "live": false,
+        "cleanupMs": 259.248
+      },
+      {
+        "live": true,
+        "cleanupMs": 359.268
+      },
+      {
+        "live": false,
+        "cleanupMs": 273.193
+      },
+      {
+        "live": true,
+        "cleanupMs": 330.556
+      }
+    ],
+    [
+      {
+        "live": false,
+        "cleanupMs": 101.349
+      },
+      {
+        "live": true,
+        "cleanupMs": 247.141
+      },
+      {
+        "live": false,
+        "cleanupMs": 96.898
+      },
+      {
+        "live": true,
+        "cleanupMs": 247.543
+      },
+      {
+        "live": false,
+        "cleanupMs": 100.619
+      },
+      {
+        "live": true,
+        "cleanupMs": 253.158
+      }
+    ]
+  ],
+  "medianMs": {
+    "idle": [
+      270.257,
+      100.619
+    ],
+    "activeBroker": [
+      332.725,
+      247.543
+    ]
+  },
+  "processQueries": {
+    "idle": [
+      3,
+      1
+    ],
+    "activeBroker": [
+      3,
+      2
+    ]
+  },
+  "scopeChecks": [
+    "Verified ownership once in each teardown before any termination.",
+    "Required the last process observation to be empty and refused linked or version-control paths.",
+    "Every benchmark scope was removed, and each controlled active broker returned 1223 on explicit retirement."
+  ],
+  "verification": [
+    "Existing package identity suite passed, including owner and path rejections, malformed manifests and refusal to remove an active stage.",
+    "Real command cases native-zero, direct-mem and command-c returned 0."
+  ],
+  "fullRun": false
+}

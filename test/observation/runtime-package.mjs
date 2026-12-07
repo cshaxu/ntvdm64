@@ -139,10 +139,7 @@ export function runtimePackageUsers(observer, root) {
     return observed.stdout.trim();
 }
 
-export function removePhysicalRuntimeStage(stage, observer) {
-    verifyRuntimeStage(stage);
-    const { root } = stage;
-    assert.equal(runtimePackageUsers(observer, root), '', 'Test stage still has running processes');
+function removeVerifiedStageDirectory(root) {
     for (const entry of fs.readdirSync(root, { recursive: true, withFileTypes: true })) {
         assert(!entry.isSymbolicLink() && !['.git', '.hg', '.svn'].includes(entry.name.toLowerCase()),
             'Runtime stage contains a linked or version-control entry');
@@ -150,20 +147,35 @@ export function removePhysicalRuntimeStage(stage, observer) {
     fs.rmSync(root, { recursive: true, maxRetries: 8, retryDelay: 150 });
 }
 
-export function retirePhysicalRuntimeUsers(stage, observer) {
-    verifyRuntimeStage(stage);
-    const retirement = spawnSync(observer, ['--retire-package-users', stage.root], {
+function stopVerifiedStageUsers(root, observer) {
+    const retirement = spawnSync(observer, ['--retire-package-users', root], {
         windowsHide: true, encoding: 'utf8', timeout: 15000
     });
     if (retirement.error) throw retirement.error;
-    assert.equal(retirement.status, 0, 'Owned runtime retirement failed: ' + stage.root);
-    assert.equal(runtimePackageUsers(observer, stage.root), '', 'Test stage still has running processes');
+    assert.equal(retirement.status, 0, 'Owned runtime retirement failed: ' + root);
     return retirement.stdout.trim();
+}
+
+function assertNoStageUsers(root, observer) {
+    assert.equal(runtimePackageUsers(observer, root), '', 'Test stage still has running processes');
+}
+
+export function removePhysicalRuntimeStage(stage, observer) {
+    verifyRuntimeStage(stage);
+    assertNoStageUsers(stage.root, observer);
+    removeVerifiedStageDirectory(stage.root);
+}
+
+export function retirePhysicalRuntimeUsers(stage, observer) {
+    verifyRuntimeStage(stage);
+    const retired = stopVerifiedStageUsers(stage.root, observer);
+    assertNoStageUsers(stage.root, observer);
+    return retired;
 }
 
 export function retirePhysicalRuntimeStage(stage, observer) {
     const retired = retirePhysicalRuntimeUsers(stage, observer);
-    removePhysicalRuntimeStage(stage, observer);
+    removeVerifiedStageDirectory(stage.root);
     return retired;
 }
 
@@ -178,17 +190,21 @@ export async function withPhysicalRuntimeStage(packageRoot, observer, run, optio
         owned = true;
         return await run(stage.root, binary);
     } finally {
+        verifyRuntimeStage(stage);
         const deadline = Date.now() + 5000;
-        if (owned && options?.retireOwnedUsers && liveUsers()) {
-            const retired = retirePhysicalRuntimeStage(stage, observer);
+        let remaining = liveUsers();
+        if (owned && options?.retireOwnedUsers && remaining) {
+            const retired = stopVerifiedStageUsers(stage.root, observer);
+            assertNoStageUsers(stage.root, observer);
             if (retired) console.log('Retired owned runtime processes:\n' + retired);
         } else {
-            while (liveUsers()) {
+            while (remaining) {
                 if (Date.now() >= deadline) throw new Error('Owned stage job did not retire; stage preserved at ' + stage.root);
                 await delay(100);
+                remaining = liveUsers();
             }
-            removePhysicalRuntimeStage(stage, observer);
         }
+        removeVerifiedStageDirectory(stage.root);
     }
 }
 

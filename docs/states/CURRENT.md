@@ -65,6 +65,7 @@ The [native observation receipt](../etc/evidence/t492-s1/s3-native-observation-l
 
 The [S4 redirector staging receipt](../etc/evidence/t492-s1/s4-redirector-shared-stage.json) records four passing modes with identical inputs. One stage replaces four, with terminal-job exit, empty process inventory, and unchanged files verified before reuse.
 The [Console prompt readiness receipt](../etc/evidence/t492-s1/s4-redirector-prompt-readiness.json) records the same four guest cases with bounded prompts and actual completion output. The terminal observer retains the pipe-transfer and exit-code checks.
+The [runtime cleanup receipt](../etc/evidence/t492-s1/s4-runtime-cleanup-cost.json) records fewer process queries and package identity checks. Package ownership, active-stage refusal, and final process and path checks passed.
 
 ## S1 Closure Record
 
