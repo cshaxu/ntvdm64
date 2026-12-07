@@ -44,7 +44,7 @@ occurs outside the original lock; completion preserves the active context and
 suppresses guest delivery for retired records. Failed unresolved cancellation
 keeps the provider buffer alive until completion; a sibling task remains live.
 
-test/integration/wow_winsock_rundown_test.c compiles exact production bodies
+test/mvdm-host/wow_winsock_rundown_test.c compiles exact production bodies
 and header layout through tools/build/fixtures/wow-provider-contracts.cmake.
 It checks owner/alias overlap, six provider outcomes, reentrant and delayed
 completion, no early/double release, no repeated cancellation, sibling

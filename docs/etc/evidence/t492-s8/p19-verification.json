@@ -1,0 +1,38 @@
+{
+  "moved": [
+    "wow_dib_failure_cleanup_test.c",
+    "wow_dib_retirement_test.c",
+    "wow_embedding_root_test.c",
+    "wow_fax_failure_test.c",
+    "wow_font_output_test.c",
+    "wow_spool_failure_test.c",
+    "wow_spool_loader_failure_test.c",
+    "wow_winsock_rundown_test.c"
+  ],
+  "componentCases": {
+    "wow-dib-contracts": {
+      "failure_cleanup": "DIB_FAILURE_CLEANUP checks=82 failures=0",
+      "retirement": "ORIGINAL failed-restore lockcount=0 node-retained=1\r\nORIGINAL nested-find-release lockcount=1 result=0\r\nDIB_RETIREMENT checks=69 failures=0"
+    },
+    "wow-provider-contracts": {
+      "spool_failure": "WOW_SPOOL_FAILURE checks=72 failures=0",
+      "spool_loader_failure": "WOW_SPOOL_LOADER_FAILURE checks=56 failures=0",
+      "winsock_rundown": "WOW_WINSOCK_RUNDOWN checks=353 failures=0"
+    },
+    "wow-output-contracts": {
+      "embedding_root": "EMBEDDING_ROOT checks=33 failures=0",
+      "fax_failure": "WOW_FAX_FAILURE checks=135 failures=0",
+      "font_output": "NATIVE metrics return=48 first=00 last=00\r\nNATIVE bitmap return=60 tail=00 last=00\r\nNATIVE kerning return=120 tail=a5 last=a5\r\nFONT_OUTPUT checks=16 failures=0"
+    }
+  },
+  "embeddingFixtureRetired": true,
+  "guest": [
+    {
+      "name": "win16-gdi-output",
+      "exit": 0,
+      "witness": "GDIOK.DAT",
+      "launcherSha256": "98184803E755441EA2684375F9FC5BCB8D7A1FFA30377C7530FC158025CB57F8"
+    }
+  ],
+  "reviewed": 1283
+}

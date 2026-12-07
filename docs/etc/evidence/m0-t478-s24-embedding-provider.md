@@ -36,7 +36,7 @@ values. This S corrects new legacy writes, not old overlays by migration.
 
 ## Focused evidence
 
-[Provider/owner fixture](../../../test/integration/wow_embedding_root_test.c)
+[Provider/owner fixture](../../../test/mvdm-host/wow_embedding_root_test.c)
 and [runner](../../../test/integration/verify-wow-output-contracts.mjs) compile
 the actual parent provider and exact original all-key/parser bodies. The
 product-path seam points only to a fresh build-owned file, created with

@@ -30,7 +30,7 @@ This is a concrete resource-API defect in the original failure path, not
 diagnostic drift or an adapter dependency. Changing a single call is smaller
 than introducing a resource wrapper or rewriting the original cleanup.
 
-Existing test/integration/wow_dib_failure_cleanup_test.c obtains real native
+Existing test/mvdm-host/wow_dib_failure_cleanup_test.c obtains real native
 DC/file/section/bitmap resources and inserts the exact production finally
 body. It checks success/failure at five acquisition prefixes, invalid-handle
 exceptions, GDI resource count and kernel-handle lifetime. The original faulty

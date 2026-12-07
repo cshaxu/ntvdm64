@@ -42,7 +42,7 @@ Keep the original allocation, conversion helper, free and return behavior;
 the one guarded conversion is smaller than changing the shared helper's
 semantics or moving original code to an adapter.
 
-Concrete evidence is test/integration/wow_font_output_test.c: it compares the
+Concrete evidence is test/mvdm-host/wow_font_output_test.c: it compares the
 actual native count with capacity count+3, checks untouched tail sentinels,
 and verifies zero-return failure performs no output copy. The separate original
 guest kerning test checks the same short-return boundary. Existing tests are

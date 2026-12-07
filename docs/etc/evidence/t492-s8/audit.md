@@ -424,4 +424,17 @@ still reaches `window_inspector.cs` and `tabstop_reader.cs`; both retained
 targets built in the existing x64 cache.
 See the [P18 verification](p18-verification.json).
 
-Current progress is 1,213/1,398 baseline files reviewed.
+Progress through P18 was 1,213/1,398 baseline files reviewed.
+
+## WOW output component and guest separation
+
+P19 uses the existing component profile runner for embedding, fax and font
+output. The profile preserves the explicit fixture environment and asserts
+that the embedding input is retired. Eight provider, DIB and output
+fixtures moved to `test/mvdm-host`; all passed their 816 assertions.
+The remaining Win16 GDI integration runner boots its guest once and passed
+with its real GDIOK.DAT receipt and normal exit. Running component checks
+alone now needs no staged runtime or guest.
+See the [P19 verification](p19-verification.json).
+
+Current progress is 1,283/1,398 baseline files reviewed.

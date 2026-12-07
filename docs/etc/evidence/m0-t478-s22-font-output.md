@@ -22,7 +22,7 @@ about every native GDI failure buffer.
 
 ## Evidence and limits
 
-[Host fixture](../../../test/integration/wow_font_output_test.c) and
+[Host fixture](../../../test/mvdm-host/wow_font_output_test.c) and
 [extracting runner](../../../test/integration/verify-wow-output-contracts.mjs)
 compile three exact thunk bodies and original argument declarations with x86
 MSVC /W4 /WX. Guest pointer/handle translation and pair conversion are explicit

@@ -254,6 +254,13 @@ const profiles = {
         ],
         note: 'Queue case characterizes the existing allocation-failure exception.'
     },
+    'wow-output-contracts': {
+        cases: ['embedding_root', 'fax_failure', 'font_output'].map(name => ({
+            image: 'wow-output-' + name, name, artifacts: { 'NTVDM.REG': null }
+        })),
+        inOutput: true, evidence: true, timeout: 10000,
+        environment: out => ({ ...process.env, T478_EMBEDDING_ROOT: out })
+    },
     'wow-dib-contracts': {
         cases: ['failure_cleanup', 'retirement'].map(name => ({ image: 'wow-dib-' + name, name })),
         inOutput: true, timeout: 10000
@@ -459,6 +466,7 @@ async function runProfile(name, profile, destination) {
             ];
             const result = await runOwned(image, args, {
                 cwd: profile.inOutput ? out : repo,
+                env: profile.environment?.(out),
                 stdout, stderr,
                 timeout: verify.timeout ?? profile.timeout
             });

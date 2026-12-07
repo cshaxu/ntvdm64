@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 1213
+    "reviewed": 1283
   },
   "directories": {
     "adapter-basesrv": {
@@ -7986,9 +7986,9 @@
       "disposition": "retain",
       "classification": "guest-integration",
       "currentPath": "test/integration/verify-wow-output-contracts.mjs",
-      "delivery": "unchanged",
-      "reviewedSha256": "b892844bd8351f101d92e2c1b6f4640d5d85b3450b548421695a44c97e810929",
-      "evidence": "Guest GDI output and actual isolated cleanup."
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "51f1c04ef30106cfd10089131629c937faa95e42bdb6a0c8caa7a331147c069b",
+      "evidence": "Runs the actual Win16 GDI probe, receives GDIOK.DAT and verifies independent package retirement."
     },
     {
       "order": 585,
@@ -8436,15 +8436,31 @@
       "order": 619,
       "path": "test/integration/wow_dib_failure_cleanup_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "evidence": "Selected component bodies run with explicit fixture inputs in wow-dib-contracts.",
+      "currentPath": "test/mvdm-host/wow_dib_failure_cleanup_test.c",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "bb504ec8f89fa5cb4b6489fe166a864324765e8cdbd2b735bbc1bf654f5a2854",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-dib-contracts.cmake"
+      ]
     },
     {
       "order": 620,
       "path": "test/integration/wow_dib_retirement_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "evidence": "Selected component bodies run with explicit fixture inputs in wow-dib-contracts.",
+      "currentPath": "test/mvdm-host/wow_dib_retirement_test.c",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "b4b03da246ac2879b76a0cad54b55ce49ba120f95369717a1d77b328087811dc",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-dib-contracts.cmake"
+      ]
     },
     {
       "order": 621,
@@ -8477,15 +8493,31 @@
       "order": 623,
       "path": "test/integration/wow_embedding_root_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "evidence": "Selected component bodies run with explicit fixture inputs in wow-output-contracts.",
+      "currentPath": "test/mvdm-host/wow_embedding_root_test.c",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "b50368026eac0d184f4f1c0a2f8f3b85a39d922c12de61e706ec02c9f9c9602c",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-output-contracts.cmake"
+      ]
     },
     {
       "order": 624,
       "path": "test/integration/wow_fax_failure_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "evidence": "Selected component bodies run with explicit fixture inputs in wow-output-contracts.",
+      "currentPath": "test/mvdm-host/wow_fax_failure_test.c",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "4d6e7784c94c029106fe28690430795716a03ad88c2077c6450d0ad539c9db5e",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-output-contracts.cmake"
+      ]
     },
     {
       "order": 625,
@@ -8507,8 +8539,16 @@
       "order": 626,
       "path": "test/integration/wow_font_output_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "evidence": "Selected component bodies run with explicit fixture inputs in wow-output-contracts.",
+      "currentPath": "test/mvdm-host/wow_font_output_test.c",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "3a0d458f3e86ed5994fab3e7e24aa86fd27ff25751538c212453755c3f6dd485",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-output-contracts.cmake"
+      ]
     },
     {
       "order": 627,
@@ -8544,22 +8584,46 @@
       "order": 629,
       "path": "test/integration/wow_spool_failure_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "evidence": "Selected component bodies run with explicit fixture inputs in wow-provider-contracts.",
+      "currentPath": "test/mvdm-host/wow_spool_failure_test.c",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "fbd11000620081ea967a645183d3c73fd42bc44b4e2cbd40ab0c69aa557c70de",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-provider-contracts.cmake"
+      ]
     },
     {
       "order": 630,
       "path": "test/integration/wow_spool_loader_failure_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "evidence": "Selected component bodies run with explicit fixture inputs in wow-provider-contracts.",
+      "currentPath": "test/mvdm-host/wow_spool_loader_failure_test.c",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "2a9ab9bff28a35cf5ca420c35eff1f04dd17ff347fefa7474fedccfb91147a16",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-provider-contracts.cmake"
+      ]
     },
     {
       "order": 631,
       "path": "test/integration/wow_winsock_rundown_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "evidence": "Selected component bodies run with explicit fixture inputs in wow-provider-contracts.",
+      "currentPath": "test/mvdm-host/wow_winsock_rundown_test.c",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "300038a834db5dc8ed57125337147537f7b541e83959fe8183c7da23126effe8",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-provider-contracts.cmake"
+      ]
     },
     {
       "order": 632,
@@ -12094,8 +12158,13 @@
       "order": 885,
       "path": "test/observation/audit-dos-console-build-surface.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Checks compiled frontend boundary and mirror selection using current object and package receipts.",
+      "currentPath": "test/observation/audit-dos-console-build-surface.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "c671614b75c9f63a1e75edfa300f3f210c461ca22ae1e77929254b79ef228ebb"
     },
     {
       "order": 886,
@@ -13305,8 +13374,13 @@
       "order": 972,
       "path": "test/observation/extract-win95-logo.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "offline-media-tool",
+      "evidence": "Explicit offline bitmap extraction and format checks.",
+      "currentPath": "test/observation/extract-win95-logo.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "22e7491e4820920306cb1d9d1b875aa0c0d543c0e7b3e92de308cb5d13c68074"
     },
     {
       "order": 973,
@@ -13584,15 +13658,25 @@
       "order": 992,
       "path": "test/observation/inspect-win31-ne.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Reads and reports bounded legacy executable sections and fields.",
+      "currentPath": "test/observation/inspect-win31-ne.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "b18ce083f64f185f5de0e3d3637473bac9ebc6cac4934ebc55a90104fd1755f4"
     },
     {
       "order": 993,
       "path": "test/observation/inspect-win386-dosmgr.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Reads DOSMGR image and fixup data for compatibility investigation.",
+      "currentPath": "test/observation/inspect-win386-dosmgr.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "b4f089469bf360b43c3f59631c8dbd579716e43f42a77ba823dfe33873a1dfee"
     },
     {
       "order": 994,
@@ -13693,8 +13777,13 @@
       "order": 1001,
       "path": "test/observation/measure-native.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Explicit runner for selected native timing fixtures and architectures.",
+      "currentPath": "test/observation/measure-native.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "76979369ed2fc2cce68a5324e244ecdafeb82f972310fa1187f9e6dd960d955a"
     },
     {
       "order": 1002,
@@ -14363,8 +14452,13 @@
       "order": 1048,
       "path": "test/observation/observe-ccpu-header-selection.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Eight CPU translation-unit selections and read-only input comparison.",
+      "currentPath": "test/observation/observe-ccpu-header-selection.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "660797e079c7b005b7bc5af54beed71e57fec18366f82779c7dd931cfc5f2b26"
     },
     {
       "order": 1049,
@@ -14384,8 +14478,16 @@
       "order": 1050,
       "path": "test/observation/observe-wow-frontiers.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration-observer",
+      "evidence": "Full runner observes actual owned WOW process, messages and callback boundaries.",
+      "currentPath": "test/observation/observe-wow-frontiers.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "26113fd43f0461429380ab2ff7ab751f2334e758c9703623752cf5b292c5a55f",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 1051,
@@ -14512,8 +14614,13 @@
       "order": 1062,
       "path": "test/observation/prepare-mouse-fixtures.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Builds and writes case-specific copies for the authored mouse fixtures.",
+      "currentPath": "test/observation/prepare-mouse-fixtures.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "c94b692c2a185309080e30eac68bb9c165cb21203f4f60ec17747d92afd41061"
     },
     {
       "order": 1063,
@@ -14619,8 +14726,13 @@
       "order": 1070,
       "path": "test/observation/read-keyboard-observation.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "evidence": "Decodes retained keyboard observation bytes.",
+      "currentPath": "test/observation/read-keyboard-observation.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "1e636019c3dcf1f0e4cbbd6e3943597ee3e4a5a583f8c2dfbca92c957e43beac"
     },
     {
       "order": 1071,
@@ -14951,8 +15063,13 @@
       "order": 1096,
       "path": "test/observation/summarize-frame-codepage-comparison.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "evidence": "Reads captured frame snapshots and validates comparable successful phases.",
+      "currentPath": "test/observation/summarize-frame-codepage-comparison.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "be756c576a867baf0254f85625b2fef866760b43a529cc4cb96cce740d0c86d3"
     },
     {
       "order": 1097,
@@ -14972,22 +15089,37 @@
       "order": 1098,
       "path": "test/observation/summarize-wow-callback-samples.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "evidence": "Validates and summarizes recorded callback timing samples.",
+      "currentPath": "test/observation/summarize-wow-callback-samples.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "aef1b13d3e31ee9d00001185bda03d934ec00de7caf0022eb5e99bd0de80a87e"
     },
     {
       "order": 1099,
       "path": "test/observation/summarize-wow-cost.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "evidence": "Validates operation counts and reads retained timing results.",
+      "currentPath": "test/observation/summarize-wow-cost.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "71983fc4e6d7d56154e493fd76e6c02acfe0df157952d79dade34c6017f3194b"
     },
     {
       "order": 1100,
       "path": "test/observation/summarize-wow-mine-latency.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "evidence": "Reads actual active-input results and compares recorded timings.",
+      "currentPath": "test/observation/summarize-wow-mine-latency.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "22fcdb71e6bcad45cd0c52bdec57afcc54bf3e2e562263501db4dec8a4d1a292"
     },
     {
       "order": 1101,
@@ -15503,29 +15635,58 @@
       "order": 1137,
       "path": "test/observation/verify-ccpu-execution-fixtures.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Runs chosen CPU objects over bounded original state and buffers.",
+      "currentPath": "test/observation/verify-ccpu-execution-fixtures.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "3e87e32cab7d53dbebc7779e0be0626a9f106651a8230cdbc97e49152487018a",
+      "buildEvidence": [
+        "tools/build/README.md"
+      ]
     },
     {
       "order": 1138,
       "path": "test/observation/verify-ccpu-linked-image.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Checks the linked CPU object graph and relocation owners.",
+      "currentPath": "test/observation/verify-ccpu-linked-image.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "b3bfe9c9bb5f28dc87ecc2393435fd85c6ed1c0ed5bcc526f9680db4b1c72bc1",
+      "buildEvidence": [
+        "tools/build/README.md"
+      ]
     },
     {
       "order": 1139,
       "path": "test/observation/verify-cleanup-identity.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Native identity checks including missing/mismatched identity refusal.",
+      "currentPath": "test/observation/verify-cleanup-identity.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "9b93f9b9e03d1d2a7d6efa8d0178e72f45dc059130355e83e954730154930ce2",
+      "buildEvidence": [
+        "test/README.md"
+      ]
     },
     {
       "order": 1140,
       "path": "test/observation/verify-command-performance.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Selects known and absent command performance witnesses and actual exit.",
+      "currentPath": "test/observation/verify-command-performance.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "9a4ace3891939431395cc8e9df21be30254c0215c2424aadb683838d691a88b8"
     },
     {
       "order": 1141,
@@ -15543,50 +15704,97 @@
       "order": 1142,
       "path": "test/observation/verify-console-graphics-publication.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Runs the scoped graphics publication fixture from current cached provider.",
+      "currentPath": "test/observation/verify-console-graphics-publication.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "3a604c49feba9c2a2f7711096b00c7ab5a8f62c852f8a1a7d793625570538095"
     },
     {
       "order": 1143,
       "path": "test/observation/verify-console-input-batch.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Bounded Console input event fixture selected by Full.",
+      "currentPath": "test/observation/verify-console-input-batch.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "adf5775765647bcd7289396164d0e0d3687cda27314433bfea2704d9868e05d8",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 1144,
       "path": "test/observation/verify-cpu-contracts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Runs defined stable CPU cast/flag and build-side contracts.",
+      "currentPath": "test/observation/verify-cpu-contracts.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "8220215af0645aa531e2ec89211c1404734753077c6c46cc2fe84d016b0e1c14",
+      "buildEvidence": [
+        "tools/build/README.md"
+      ]
     },
     {
       "order": 1145,
       "path": "test/observation/verify-dos-source-contracts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Checks selected DOS source frontiers, handoff and video state.",
+      "currentPath": "test/observation/verify-dos-source-contracts.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "75f78c722c1282c71e410979b0e5fe7b1799c8b79a5d9ccb2262055cf6a157e8"
     },
     {
       "order": 1146,
       "path": "test/observation/verify-guest-media.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Read-only archive bytes and declared host identities, used by Full.",
+      "currentPath": "test/observation/verify-guest-media.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "a445280b6eef867ed762d0e0c962ae64129e77a17898e41144f3b7b305eaba71",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 1147,
       "path": "test/observation/verify-host-object-fixtures.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Runs selected host objects and marker rules for declared architectures.",
+      "currentPath": "test/observation/verify-host-object-fixtures.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "6925abf97bb4470fd062fa97f97093b6c53f792bae74c296f5db17bc6dc95924",
+      "buildEvidence": [
+        "test/README.md"
+      ]
     },
     {
       "order": 1148,
       "path": "test/observation/verify-input-source-handoff.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component-runner",
+      "evidence": "Independent native fixture verifies handoff, return and retirement.",
+      "currentPath": "test/observation/verify-input-source-handoff.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "3b02b91471717521e5ff0b91f3f46ca2eb73efd61d8ba2a2fc9da1cfb790779b"
     },
     {
       "order": 1149,
@@ -15604,40 +15812,67 @@
       "order": 1150,
       "path": "test/observation/verify-keyboard-controller-pic.cmake",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-build-and-provider",
+      "evidence": "Build and run original controller/PIC linkage plus independent host assertions.",
+      "currentPath": "test/observation/verify-keyboard-controller-pic.cmake",
+      "delivery": "unchanged",
+      "reviewedSha256": "1a6b141dcab4f154df7949f2c2f3e365267ead6cd3ebd005a6aa198087deee4b"
     },
     {
       "order": 1151,
       "path": "test/observation/verify-mouse-callback-reentry.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Two original callback provider controls with no guest boot, selected by Full.",
+      "currentPath": "test/observation/verify-mouse-callback-reentry.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "8698596a6fcb6913f741a2d297c788d2b6a53c49d1d64e30f908671fae5233c5",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 1152,
       "path": "test/observation/verify-native-acquisition-interval.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Read-only worker source assertions for cancellable waits and event timing.",
+      "currentPath": "test/observation/verify-native-acquisition-interval.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "327aaa65afc10bc67c182837d1e7fa96b975c36ff7469a6364c2cccd8e4173ea"
     },
     {
       "order": 1153,
       "path": "test/observation/verify-native-contracts.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "refine-selection",
-      "classification": "mixed-provider-runner",
-      "evidence": "Preserve selected assertions; distinguish controlled input/font cases from native host cases in classification receipts. Build owned input dependency target, not complete WOW32 product.",
-      "reviewedSha256": "abeb971fd05ed1beaf9d3207b902476ba8d28f3ad6ab9e3e4efd7c710b6a9395",
-      "delivery": "targeted-verification-passed"
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Existing profile runner owns the three WOW output component cases and reuses its fixture build, environment and evidence handling.",
+      "reviewedSha256": "8138f2b63b47f12182bbca01dfdf024b49842a7565302e015f4ef7e6ab625ff3",
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/observation/verify-native-contracts.mjs",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-output-contracts.cmake"
+      ]
     },
     {
       "order": 1154,
       "path": "test/observation/verify-native-fixture-exceptions.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component-runner",
+      "evidence": "Observed fixture outcomes and exact completion controls.",
+      "currentPath": "test/observation/verify-native-fixture-exceptions.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "ed3d91a3ca09c50976070e6e9eee75ed8761c588505cb1f716da004656215834"
     },
     {
       "order": 1155,
@@ -15657,113 +15892,205 @@
       "order": 1157,
       "path": "test/observation/verify-native-observers.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component-runner",
+      "evidence": "Independent observer inputs and native setup guard checks.",
+      "currentPath": "test/observation/verify-native-observers.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "c12329e843b1cc0e2beaa81134cd6e06b08fb4a72a3bf711cf8daae7554baf18"
     },
     {
       "order": 1158,
       "path": "test/observation/verify-native-payload-checks.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component-runner",
+      "evidence": "Optional narrow native and selected guest test inputs grouped by suite.",
+      "currentPath": "test/observation/verify-native-payload-checks.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "ee75b9e7af77c0f91b86905ce28258238c2cc5c8490795f19423c334128a30f9"
     },
     {
       "order": 1159,
       "path": "test/observation/verify-ntvdm-export-ordinals.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Compares published binary exports to the acknowledged ordinal manifest.",
+      "currentPath": "test/observation/verify-ntvdm-export-ordinals.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "5edc982ed737e631113833a754bc8da5f56c4f096d5c5141aeeb4a7f4a255f33",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 1160,
       "path": "test/observation/verify-ntvwm-modern-edit-mouse.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Uses actual native editor fixture and mouse/menu witnesses.",
+      "currentPath": "test/observation/verify-ntvwm-modern-edit-mouse.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "de1c83ed97c4e588b20be66729e2b284a4953e28745045e8d28f04f0a81fb980"
     },
     {
       "order": 1161,
       "path": "test/observation/verify-oemuni-pif-caller.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Runs selected real PIF caller object with controlled provider input.",
+      "currentPath": "test/observation/verify-oemuni-pif-caller.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "5f31d2f24c5a9982f762cd6d6a58353dc9121a412a5d83ce6946ff6fa3ea921f"
     },
     {
       "order": 1162,
       "path": "test/observation/verify-owned-guest-cleanup.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "tool-contract",
+      "evidence": "Tests owned fixture cleanup with native process identity and scoped negative cases.",
+      "currentPath": "test/observation/verify-owned-guest-cleanup.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "8f651f698b73e7f6f27d2557e607eea23383004bf994c98cec67539325b561e4",
+      "buildEvidence": [
+        "test/README.md"
+      ]
     },
     {
       "order": 1163,
       "path": "test/observation/verify-package-resources.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Verifies actual binary resource and archive identities in both widths.",
+      "currentPath": "test/observation/verify-package-resources.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "3111cbc7b3a34a70eb2b840425efcbc64ff37ae90d9ac5a0f09fb1c509259a01",
+      "buildEvidence": [
+        "tools/README.md"
+      ]
     },
     {
       "order": 1164,
       "path": "test/observation/verify-pe-bindings.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Checks named export/import linkage on selected binary files.",
+      "currentPath": "test/observation/verify-pe-bindings.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "0059e1d757fedb49f287004c4478fdacf63b4f827c400c7e8e2c030e0e4c0cd1"
     },
     {
       "order": 1165,
       "path": "test/observation/verify-softpc-object-contract.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Scoped execution of selected SoftPC object fixtures.",
+      "currentPath": "test/observation/verify-softpc-object-contract.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "780f0b7ac222380de45f699e086c0da74f6d9fd22668811dc91b02eeaf37d378"
     },
     {
       "order": 1166,
       "path": "test/observation/verify-startup-modal-observer.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Actual observer detects an owned private-desktop modal before a test watchdog.",
+      "currentPath": "test/observation/verify-startup-modal-observer.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "03c10996458a373b3e21abe5144cd7a1a2638d85b67c91d1d6c19b8dd10c9e42"
     },
     {
       "order": 1167,
       "path": "test/observation/verify-system32-package-staging.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "tool-contract",
+      "evidence": "Checks owned staging and untouched unrelated registry content.",
+      "currentPath": "test/observation/verify-system32-package-staging.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "740ef9917926461a07f5c125a26bfeda000f8d457a6a7508b8831e32608b937d"
     },
     {
       "order": 1168,
       "path": "test/observation/verify-test-input-preparation.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "tool-contract",
+      "evidence": "Commands use generated native test input utility with refusal controls.",
+      "currentPath": "test/observation/verify-test-input-preparation.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "4d9be80963813b3d935c5800bfa08da781e2e7af3471575c797dbf899ee5898c"
     },
     {
       "order": 1169,
       "path": "test/observation/verify-twelve-chain-records.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "evidence": "Validates recorded DOS program identities, return and observation results.",
+      "currentPath": "test/observation/verify-twelve-chain-records.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "30268e2ac0c68a9f1b4360a90d94384c08d16b48337657e594fa03daaad51651",
+      "buildEvidence": [
+        "test/integration/verify-twelve-target-chain.mjs"
+      ]
     },
     {
       "order": 1170,
       "path": "test/observation/verify-win31-mouse-reports.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "evidence": "Decodes paired mouse callback and allocation records.",
+      "currentPath": "test/observation/verify-win31-mouse-reports.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "0477bc5a560b0c4a188986ce48e1a57c6500dd0b4e028ddd7adf7bf1fe83bcd7"
     },
     {
       "order": 1171,
       "path": "test/observation/verify-wow-cleanup-bounds.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Selected fixture runner plus static cleanup boundary checks.",
+      "currentPath": "test/observation/verify-wow-cleanup-bounds.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "229311f7fd23abf1ac599c2c481d68dcb786559101839adc1c1597fbdfd01f63"
     },
     {
       "order": 1172,
       "path": "test/observation/verify-wow-client-view-translation-contract.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Coordinates and range assertions over fixture-controlled client views.",
+      "currentPath": "test/observation/verify-wow-client-view-translation-contract.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "673b5e1a97a93c2b7eaaf2eceef5507d323027c051b311d37c6dd033c264506a"
     },
     {
       "order": 1173,
@@ -15780,127 +16107,229 @@
       "order": 1174,
       "path": "test/observation/verify-wow-creation-boundaries.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Runs original creation boundaries, selecting logic-only if requested.",
+      "currentPath": "test/observation/verify-wow-creation-boundaries.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "d7573a065a1f5ccc7d6147ec67bc8bf26154c9f274c4ce33a57726e348c12d10"
     },
     {
       "order": 1175,
       "path": "test/observation/verify-wow-diagnostic-stage.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "tool-contract",
+      "evidence": "Checks owned instrumented package staging and expected refusal controls.",
+      "currentPath": "test/observation/verify-wow-diagnostic-stage.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "13ea86cdff2dba666edbe66d5850d0ee8b0831c7bded60eada5e8422af97b990"
     },
     {
       "order": 1176,
       "path": "test/observation/verify-wow-message-capture.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "evidence": "Checks recorded copy-in/copy-out and early-reply witnesses.",
+      "currentPath": "test/observation/verify-wow-message-capture.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "065902617c6bc7b578df532e87654782d6d41ced2b72dbfd0110f61e4eb2ef5f"
     },
     {
       "order": 1177,
       "path": "test/observation/verify-wow-message-construction.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Selected original message construction modes and controlled expectations.",
+      "currentPath": "test/observation/verify-wow-message-construction.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "1f98cd15eb1483c81df3bb0da5524fcace41f72a80e5804072bdcfd3207546bf"
     },
     {
       "order": 1178,
       "path": "test/observation/verify-wow-native-query-contract.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component-runner",
+      "evidence": "Checks native query reference results and selected object binding.",
+      "currentPath": "test/observation/verify-wow-native-query-contract.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "e71f5c34f8255d4c383fde75154bdfdff84b98431a9de4ed634e7fbf0987de95"
     },
     {
       "order": 1179,
       "path": "test/observation/verify-wow-native-slot-group.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Selectively dispatches the current native slot lifecycle fixtures.",
+      "currentPath": "test/observation/verify-wow-native-slot-group.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "f8dd1a5a02b39c372a57eaffa4df4fe29d178d047b8acf2adb80f8283ed1fc62"
     },
     {
       "order": 1180,
       "path": "test/observation/verify-wow-output-composition.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Configured composition, owner checks and optional local registration evidence.",
+      "currentPath": "test/observation/verify-wow-output-composition.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "c9e05b61f8db36169c6c8389b0810e68952acc699322d768b79c66f124d5e91f"
     },
     {
       "order": 1181,
       "path": "test/observation/verify-wow-print-provider.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component-runner",
+      "evidence": "Calls controlled print fixture and verifies output/cancellation witness.",
+      "currentPath": "test/observation/verify-wow-print-provider.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "63f360bffe7f20fc0c0110d19c77eb93a0f6cc667fbba720f368f478fedb5a99"
     },
     {
       "order": 1182,
       "path": "test/observation/verify-wow-receipts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "evidence": "Verifies retained worker identity and application receipt consistency.",
+      "currentPath": "test/observation/verify-wow-receipts.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "25d07c0971e77e15ec4fd429cd465bee46d19c658031a89d919a047512a0870d"
     },
     {
       "order": 1183,
       "path": "test/observation/verify-wow-recovered-owner-bodies.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Selected retained original and adapted owner body compatibility proof.",
+      "currentPath": "test/observation/verify-wow-recovered-owner-bodies.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "1fb68b8179a21c6441a7740375f9ef0e25d2a95d328abae0b23f711915925385"
     },
     {
       "order": 1184,
       "path": "test/observation/verify-wow-reply-payload.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "evidence": "Verifies payload contents from the actual message probe.",
+      "currentPath": "test/observation/verify-wow-reply-payload.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "e7db5364d558b8295e28881e57fa7a6e574c663b236c656807d6d6fc17303334",
+      "buildEvidence": [
+        "test/integration/verify-win16-message-probe.mjs"
+      ]
     },
     {
       "order": 1185,
       "path": "test/observation/verify-wow-selected-fixtures.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Selected test objects and referenced lifecycle controls.",
+      "currentPath": "test/observation/verify-wow-selected-fixtures.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "18621d735a6614be462bc283ffeb3a375c85abd657fc9396a1b851b62fe67335",
+      "buildEvidence": [
+        "test/README.md"
+      ]
     },
     {
       "order": 1186,
       "path": "test/observation/verify-wow-spool-profile.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Checks selected spooler provider/profile on owned fixture inputs.",
+      "currentPath": "test/observation/verify-wow-spool-profile.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "3dc487f9b3bd83f475e62d3e51c2d77a483c1fc6b097e79ba175f0ec0dda302b"
     },
     {
       "order": 1187,
       "path": "test/observation/verify-wow-task-lifecycle.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Declared task fixture milestones and cleanup state selection.",
+      "currentPath": "test/observation/verify-wow-task-lifecycle.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "31e355d4b81e7bf4c68ff8069e8030b9ddb4d759c84d04eb78e89d016394baa5",
+      "buildEvidence": [
+        "test/README.md"
+      ]
     },
     {
       "order": 1188,
       "path": "test/observation/verify-wow-user-callback-abi.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Reads generated product linkage and checks expected callback ABI boundaries.",
+      "currentPath": "test/observation/verify-wow-user-callback-abi.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "b65fcb8b9c443922c1f876de7d5ec302fa3dcd15bb7c6c0b48c623cbc82f4545"
     },
     {
       "order": 1189,
       "path": "test/observation/verify-wow32-client-view-gap.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Compares selected client view scopes and original owner references.",
+      "currentPath": "test/observation/verify-wow32-client-view-gap.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "b36a930437583ad83d91e8e4ab4601557721542ae3fef2ff1e6af4dfad111b28"
     },
     {
       "order": 1190,
       "path": "test/observation/verify-wow32-dynamic-host-surface.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Checks declared dynamic host API boundary and source metadata.",
+      "currentPath": "test/observation/verify-wow32-dynamic-host-surface.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "11452365084a739ebb5eecf04a5798099b7117884a259930e0feebb194e2f3e3"
     },
     {
       "order": 1191,
       "path": "test/observation/verify-wow32-registration-surface.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "evidence": "Reads confirmed selected registration surfaces.",
+      "currentPath": "test/observation/verify-wow32-registration-surface.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "6d5ad36a5403c551ffdab91754c28cb459d63d8ade80b533387ad8d4908da3a7",
+      "buildEvidence": [
+        "test/observation/verify-native-contracts.mjs"
+      ]
     },
     {
       "order": 1192,
