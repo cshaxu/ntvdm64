@@ -71,6 +71,13 @@ or `--gui-target` with a matching authored PE fixture. The
 WOW and detached GUI identities in one private package and checks independent
 retirement using the actual management client.
 
+`integration/verify-native-observation.mjs` uses a staged runtime, a
+native observation probe and an identity-bound monitor client. Select a
+specific case with `--case`. The ReportDenied and ReportSlow selectors
+require diagnostic packages for a denied publication or a 2-second server
+delay. Delayed publication must return the real child fact and must preserve
+child exit 23 and Direct exit 37.
+
 Dependencies point from a case to helpers and selected providers. Shared setup
 must not import individual cases or silently decide their expected result.
 

@@ -2429,15 +2429,16 @@ static int stop_exact_package_process(const char *root, const char *role, const 
     HANDLE process;
     int result = 1;
     const WCHAR *name;
-    if (!strcmp(role, "worker")) name = L"ntvdm.exe";
-    else if (!strcmp(role, "broker")) name = L"ntsrv.exe";
+    if (!strcmp(role, "worker")) name = L"system32\\ntvdm.exe";
+    else if (!strcmp(role, "broker")) name = L"system32\\ntsrv.exe";
+    else if (!strcmp(role, "observation-child")) name = L"tests\\OBS\\P.EXE";
     else return 64;
     if (!pid_text[0] || strspn(pid_text, "0123456789") != strlen(pid_text) ||
             !(pid = strtoul(pid_text, NULL, 10)) || pid == ULONG_MAX ||
             strlen(creation) != 16 || strspn(creation, "0123456789abcdefABCDEF") != 16 ||
             !MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory)) ||
             !owned_test_stage(directory) ||
-            swprintf_s(image, ARRAYSIZE(image), L"%ls\\system32\\%ls", directory, name) < 0) return 64;
+            swprintf_s(image, ARRAYSIZE(image), L"%ls\\%ls", directory, name) < 0) return 64;
     process = open_session_process(pid, image);
     if (!process) return 65;
     if (GetProcessTimes(process, &created, &exited, &kernel, &user) &&
