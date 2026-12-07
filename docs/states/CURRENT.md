@@ -91,6 +91,8 @@ The [PE binding receipt](../etc/evidence/t492-s1/s5-pe-bindings.json) records th
 
 The [CCPU linked-image receipt](../etc/evidence/t492-s1/s5-ccpu-linked-images.json) records the five script replacements, exact legacy correspondence evidence, and the separate Product ordinal gate after the shared PE reader change.
 
+The [native CPU fixture receipt](../etc/evidence/t492-s1/s5-ccpu-execution-fixtures.json) records nine script replacements, 322 matching CCPU case reports, the PIC/BIOS, NIDDB and DPMI checks, and refusal of an unrelated link MAP.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.

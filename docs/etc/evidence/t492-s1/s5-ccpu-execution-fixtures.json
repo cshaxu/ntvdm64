@@ -1,0 +1,17 @@
+{
+  "entry": "node test/observation/verify-ccpu-execution-fixtures.mjs",
+  "migration": {
+    "bitFault": 13,
+    "bitMatrix": 118,
+    "farException": 2,
+    "portPrivilege": 117,
+    "x87Pages": 64,
+    "x87Span": 8,
+    "slaveBiosChecks": 79,
+    "niddbRollbackMarkers": 10,
+    "dpmiBufferChecks": 133
+  },
+  "legacyCpuReports": "322 cases matched, including fixture identities, MAP ownership, exit and captured output",
+  "wrongLinkMapRejectedBeforeExecution": true,
+  "full": false
+}
