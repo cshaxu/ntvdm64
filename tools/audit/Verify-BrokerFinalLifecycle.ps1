@@ -4,7 +4,6 @@ param(
     [string]$PackageRoot='O:\winnt',
     [string]$LogRoot='O:\winnt\Logs2',
     [Parameter(Mandatory)][string]$LogPrefix,
-    [string]$BarrierBroker,
     [switch]$BrokerLoss,
     [switch]$WorkerLoss,
     [switch]$LauncherLoss,
@@ -20,7 +19,7 @@ param(
 $ErrorActionPreference='Stop'
 if($RootTargetLoss -and (!$NestedWorkerLoss -or $NestedInteractive -or $MiddleLayerLoss -or
     $MiddleLayerInputProbe -or $BrokerLoss -or $WorkerLoss -or $FrontendLoss -or
-    $LauncherLoss -or $TwoWorkers -or $BarrierBroker)){
+    $LauncherLoss -or $TwoWorkers)){
     throw 'RootTargetLoss requires only NestedWorkerLoss'
 }
 if($MiddleLayerInputProbe -and !$MiddleLayerLoss){throw 'MiddleLayerInputProbe requires MiddleLayerLoss'}
@@ -46,12 +45,10 @@ if((PackageProcesses).Count){throw 'Package already in use'}
 $owned=[Collections.Generic.HashSet[int]]::new()
 $observers=[Collections.Generic.List[object]]::new()
 $results=[Collections.Generic.List[string]]::new()
-$previous=[Environment]::GetEnvironmentVariable('MVDM_BASESRV_TRACE_PATH')
 $previousGate=[Environment]::GetEnvironmentVariable('MVDM_OBSERVER_INPUT_GATE')
 $previousPostExit=[Environment]::GetEnvironmentVariable('MVDM_OBSERVER_POST_EXIT_MS')
 $inputGate=$null
 $postFrontend=@()
-function TraceText {if(Test-Path -LiteralPath $trace){Get-Content -LiteralPath $trace -Raw}else{''}}
 function CollectOwned {
     foreach($o in $observers){
         if(Test-Path -LiteralPath $o.Report){
@@ -73,7 +70,7 @@ function StartObserved([string]$name,[string]$target,[string]$inputText=''){
     $start.UseShellExecute=$false
     $start.WindowStyle=[Diagnostics.ProcessWindowStyle]::Hidden
     $start.WorkingDirectory=$PackageRoot
-    foreach($key in @('MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_INPUT_GATE','MVDM_BASESRV_TRACE_PATH')){
+    foreach($key in @('MVDM_OBSERVER_PRIVATE_DESKTOP','MVDM_OBSERVER_INPUT_GATE')){
         $value=[Environment]::GetEnvironmentVariable($key)
         if($value){$start.EnvironmentVariables[$key]=$value}
     }
@@ -104,7 +101,6 @@ try {
     # Retain the native Console after root death: observer teardown must not
     # deliver CTRL_CLOSE_EVENT and masquerade as launcher-driven termination.
     if($FrontendLoss -or $LauncherLoss -or $RootTargetLoss -or $MiddleLayerInputProbe){$env:MVDM_OBSERVER_POST_EXIT_MS='5000'}
-    [Environment]::SetEnvironmentVariable('MVDM_BASESRV_TRACE_PATH',$trace)
     if($NestedWorkerLoss){
         if(($BrokerLoss -or $FrontendLoss) -and $NestedInteractive){throw 'Interactive recovery selects worker or inner launcher loss only'}
         $failureCode=if($BrokerLoss){1722}else{1067}
@@ -331,26 +327,6 @@ try {
         $after=StartObserved 'after-loss' 'MEM.EXE'; FinishObserved $after 0
         $memText=(Get-Content -LiteralPath ($after.Report+'.console.txt') -Raw) -replace '\s',''
         if($memText -notmatch 'bytesavailableXMSmemory'){throw 'MEM did not print its real memory report after loss'}
-    } elseif($BarrierBroker){
-        $BarrierBroker=(Resolve-Path -LiteralPath $BarrierBroker).Path
-        if($BarrierBroker -notmatch '\\build\\M0-T412\\S10\\'){throw 'Barrier binary must remain in S10 build'}
-        $ready=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::ManualReset,'Local\MvdmS10TimerReady')
-        $release=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::ManualReset,'Local\MvdmS10TimerRelease')
-        $barrier=Start-Process -FilePath $BarrierBroker -WindowStyle Hidden -PassThru
-        try {
-            if(!$ready.WaitOne(75000)){throw 'Timer callback barrier not reached'}
-            $arrival=StartObserved 'callback-arrival' 'MEM.EXE'
-            Start-Sleep -Milliseconds 750
-            [void]$release.Set()
-            FinishObserved $arrival 0
-            if(!$barrier.WaitForExit(10000)){throw 'Old empty broker did not exit'}
-            if((TraceText) -notmatch 'phase=empty-stop'){throw 'Missing stopped epoch'}
-            $results.Add('PASS callback-in-progress: original callback wins; launcher retries against fresh broker')
-        } finally {
-            [void]$release.Set()
-            if(!$barrier.HasExited){Stop-Process -Id $barrier.Id}
-            $ready.Dispose();$release.Dispose()
-        }
     } else {
         throw 'Use node test/broker/verify-broker-packages.mjs lifecycle for default broker lifecycle checks.'
     }
@@ -361,7 +337,6 @@ try {
     foreach($p in (ObservedProcesses | Where-Object {$_.Name -eq 'cmd.exe' -and $owned.Contains([int]$_.ProcessId)})){Stop-Process -Id $p.ProcessId -ErrorAction SilentlyContinue}
     foreach($o in $observers){if(!$o.Process.HasExited){Stop-Process -Id $o.Process.Id -ErrorAction SilentlyContinue}}
     foreach($entry in @{
-        MVDM_BASESRV_TRACE_PATH=$previous
         MVDM_OBSERVER_INPUT_GATE=$previousGate
         MVDM_OBSERVER_POST_EXIT_MS=$previousPostExit
     }.GetEnumerator()){

@@ -1,0 +1,40 @@
+{
+  "entry": "test/integration/verify-nested-broker-lifecycle.mjs",
+  "status": "Targeted migration in progress. The corresponding legacy assertions remain in the PowerShell file until the observed differences are explained.",
+  "casePackage": "build/default-dac/dac-rgb-fixed-runtime",
+  "layout": "Three launcher processes and two native CMDs. Native targets are children of the staged carrier, while Run16 waiters follow their submitting CMD.",
+  "controls": [
+    "Rebuilt the existing x64 wow_message_observer target.",
+    "The normal chain and a new MEM run passed.",
+    "x86 and x64 basesrv-idle-policy-test passed."
+  ],
+  "sameInjectionValue": [
+    {
+      "name": "normal",
+      "rootExit": 0,
+      "exits": {
+        "inner": 0,
+        "middle": 0,
+        "middleShell": 0,
+        "root": 0,
+        "outerShell": 0,
+        "worker": 255
+      },
+      "beforeScopeCleanup": true,
+      "passed": true
+    },
+    {
+      "name": "worker",
+      "passed": false,
+      "reason": "Wrong exit for middle\n+ actual - expected\n\n+ 3221225786\n- 1067\n"
+    },
+    {
+      "name": "broker",
+      "passed": false,
+      "reason": "Wrong exit for inner\n\n6 !== 1722\n"
+    }
+  ],
+  "firstRound": "11 fault cases ran. See per-case build evidence.",
+  "historicalBarrier": "Retired the T412 external barrier branch. The current tree contains no producer for the named events or trace, and current five-second idle deadlines are independently asserted by the native fixture and the already delivered lifecycle case. The archived timed interleaving was not replayed.",
+  "fullRun": false
+}

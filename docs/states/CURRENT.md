@@ -50,6 +50,7 @@ The [Run16 service-loss receipt](../etc/evidence/t492-s1/s3-run16-service-loss.j
 The [broker lifecycle receipt](../etc/evidence/t492-s1/s3-broker-lifecycle.json) records the default Node case. One explicit DOS interruption produced exit 1067, the peer returned 0, and the same broker accepted another command, retired on idle and was replaced on restart.
 The [native Console-close receipt](../etc/evidence/t492-s1/s3-native-console-close.json) records the actual control event and handle-based exit receipts for the direct and nested layouts, before containment.
 The [DOS and native CMD recovery receipt](../etc/evidence/t492-s1/s3-dos-native-loss.json) records five isolated cases, including propagation to DOS, nested child survival, the normal control, and rejection of stale or unrelated process identities.
+The [nested broker lifecycle receipt](../etc/evidence/t492-s1/s3-nested-broker-lifecycle.json) records a passing no-fault control and the differences still blocking retirement of the old nested scenario. The historical T412 barrier driver has been retired.
 
 The [private DOS and worker overlap receipt](../etc/evidence/t492-s1/s3-private-dos-workers.json) records the mapped DOS cases, both cancellation modes, true two-worker overlap and the stopped Setup observation. The current package fails the same two historical runtime-drive assertions under both runners.
 
