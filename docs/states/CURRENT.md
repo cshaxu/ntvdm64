@@ -87,6 +87,8 @@ The [addon format migration receipt](../etc/evidence/t492-s1/s5-addon-formats.js
 
 The [build and selector migration receipt](../etc/evidence/t492-s1/s5-build-and-selector.json) records the Ninja profile and MAP checks, both architectures' endian fixtures, and the Win95 owned-copy selector cases.
 
+The [PE binding receipt](../etc/evidence/t492-s1/s5-pe-bindings.json) records the replacement of the NTVDM MAP owner and Win95 import checks, and the Product ordinal gate using their shared PE reader.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.

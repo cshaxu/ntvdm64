@@ -1,0 +1,24 @@
+{
+  "entry": "node test/observation/verify-pe-bindings.mjs",
+  "ntvdmExports": {
+    "checked": 9,
+    "verifiedCurrentIcaOwner": "_mvdm_public_ica_interrupt@12",
+    "ownerEvidence": "tools/build/worker/exports.cmake and same-image linker MAP",
+    "wrongMapRejected": true
+  },
+  "win95Imports": {
+    "witness": "LFNTEST.EXE",
+    "namedImports": 45,
+    "providers": 1,
+    "legacyJsonMatched": true,
+    "wrongProviderRejected": true
+  },
+  "ordinalGate": {
+    "suite": "Product targeted",
+    "releaseImagesMatchedCache": 13,
+    "contractEntries": 305,
+    "namedExports": 316,
+    "controlsPassed": 6
+  },
+  "full": false
+}
