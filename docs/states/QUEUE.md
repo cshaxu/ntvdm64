@@ -104,5 +104,6 @@ See the latest closure linked from [Current](CURRENT.md).
 The Win3.1 performance candidate is [owner-closed](CURRENT.md#recent-m0-closures).
 It is not requeued; the four remaining candidates keep their order.
 
-Owner2026-12-05 admits project-wide script cleanup through Current.
-The admitted scope audits all scripts, removes unnecessary ones, then converts necessary PowerShell and Python using CMD/CMake or JavaScript. It is no longer a queued duplicate.
+The owner admitted project-wide script cleanup on 2026-12-05. The audit, script
+retirement and PowerShell and Python migration are [closed](CURRENT.md#recent-m0-closures).
+The remaining queue order is unchanged.

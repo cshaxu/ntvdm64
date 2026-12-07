@@ -17,8 +17,8 @@ all eleven PE text sections matched P4. Receipts are under build/t483-s11-p6.
 S11 P4 isolates A-library compilation in the x86 worker and native x64 product
 graphs. The generators select library flags by source ownership and keep
 service IDL prerequisites on product code. The cached x86 and x64 release
-builds passed. The [production library boundary check](../../../tools/audit/verify-library-build-boundary.py)
-verified 110 library object contexts across eight graphs. The link-map and
+builds passed. The production library boundary check, recorded in Git before
+`987da46db`, verified 110 library object contexts across eight graphs. The link-map and
 COFF review found zero outward library symbol bindings. Targeted CRT,
 thread, pipe, launch, file identity, handle, process attribute and frontend
 window tests passed. The frontend test required building its explicit Ninja

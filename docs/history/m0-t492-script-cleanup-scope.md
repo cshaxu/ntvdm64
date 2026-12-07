@@ -3,8 +3,8 @@
 ## Status and objective
 
 The owner admitted T492 on 2026-12-05 and added runtime optimization on 2026-12-06.
-[Current](../states/CURRENT.md) owns admission. This is its scope reference,
-not an additional queued candidate. Remove unnecessary scripts, then eliminate
+The [closure](m0-t492-closure.md) records delivery. This archived scope set
+out to remove unnecessary scripts, then eliminate
 project-owned PowerShell and Python execution dependencies while preserving
 necessary behavior. Python is no longer a best-effort minimization objective.
 
@@ -54,7 +54,7 @@ Original mirrors, lib-nxvm and original guest remain protected. Separate inert
 historical provenance from executable workflows; do not delete protected files
 merely by extension. No original guest modification/rebuild.
 
-S1 through S4 are closed. S5 is active under the owner instruction to execute the revised cleanup route. Apply each stage's actual delivery rules: audit-only changes
+This historical plan records the delivery rules for S1–S5. Audit-only changes
 need documentation/ledger checks; replacement batches need the affected final
 workflow checks, including failure and clean/cached paths. Final verification
 must exercise required entrypoints without PS/PY. At task closure clean temporary

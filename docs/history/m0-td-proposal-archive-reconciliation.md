@@ -23,7 +23,7 @@ queue. This archive does not claim full runtime coverage of those families.
 ## Retained proposals
 
 - Queued: [proposal-hardware-virtualized-guest-cpu-001.md](../proposals/proposal-hardware-virtualized-guest-cpu-001.md).
-- Queued: [proposal-project-powershell-python-cleanup-001.md](../proposals/proposal-project-powershell-python-cleanup-001.md).
+- Closed T492: [project script migration scope](m0-t492-script-cleanup-scope.md).
 - Formerly active, now closed: [retained runtime scope](../history/m0-t489-retained-runtime-proposal.md).
 - Queued: [proposal-win31-bidirectional-launch-routing-001.md](../proposals/proposal-win31-bidirectional-launch-routing-001.md).
 - Queued: [proposal-win31-host-window-presentation-001.md](../proposals/proposal-win31-host-window-presentation-001.md).

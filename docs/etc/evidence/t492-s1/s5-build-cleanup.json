@@ -1,0 +1,12 @@
+{
+  "targetsRemoved": 405,
+  "files": 22659,
+  "bytes": 1294157818,
+  "retained": [],
+  "preservedCaches": [
+    "build/.ninja",
+    "build/.ccache",
+    "build/.tools"
+  ],
+  "scope": "T492-owned scratch and the three short-path targeted setup outputs. Other chats and user installations are outside this cleanup."
+}
