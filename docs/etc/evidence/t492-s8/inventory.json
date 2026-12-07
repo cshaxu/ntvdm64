@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 1019
+    "reviewed": 1097
   },
   "directories": {
     "adapter-basesrv": {
@@ -7244,15 +7244,25 @@
       "order": 524,
       "path": "test/integration/verify-native-hook-chain.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-guest-integration",
+      "currentPath": "test/integration/verify-native-hook-chain.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "093ed02cbadbf2612a6da1fd04f9c115c90f5874c75afd26d5946fc462b6eb38",
+      "evidence": "Real WOW application startup following the selected native launch chain."
     },
     {
       "order": 525,
       "path": "test/integration/verify-native-machine-projection.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "currentPath": "test/integration/verify-native-machine-projection.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "45a9593dfe3e8dfa27e4fb9ea922b863b17bb3daf6bacee363fc9c5b1f524683",
+      "evidence": "Actual process width and detached lifecycle selection with independent ownership witnesses."
     },
     {
       "order": 526,
@@ -7330,22 +7340,43 @@
       "order": 532,
       "path": "test/integration/verify-ntvwm-carrier.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "currentPath": "test/integration/verify-ntvwm-carrier.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "2e1bfc1e40ac78b41a1c76271165b2f890a7f0cb4edca579c3e6b3f01d73bb94",
+      "evidence": "Actual carrier visibility and same front-end reuse controls."
     },
     {
       "order": 533,
       "path": "test/integration/verify-ntvwm-session-management.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "currentPath": "test/integration/verify-ntvwm-session-management.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "0987295e82b6b3358f3e64ec4862333d11ea72f09e554fdb45db8356ec70343f",
+      "evidence": "Real private session management, sibling lifetime and claimed process identity.",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 534,
       "path": "test/integration/verify-original-dos-programs.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-original-dos-programs.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "dbaccbeec587d0e76b159ca8ca150ae4c3fbea66e255d38cea3bde8ff1f6d36e",
+      "evidence": "Original DOS program paths and selected TSR cleanup/return.",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 535,
@@ -7358,50 +7389,88 @@
       "order": 536,
       "path": "test/integration/verify-pic-reset-eoi.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-pic-reset-eoi.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "efdee9e6ab9a4f8a12a203b8c0eadcb1da88369c5778e105754aebab1bb84240",
+      "evidence": "Real DOS IRQ0 and EOI modes with observed state."
     },
     {
       "order": 537,
       "path": "test/integration/verify-redirector-guest.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-redirector-guest.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "0a363a15b63e1e149af925d002e12a885b90fe113c996470441bcf28c7949493",
+      "evidence": "Real DOS redirector responses in a staged isolated package."
     },
     {
       "order": 538,
       "path": "test/integration/verify-root-carrier-exit.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "currentPath": "test/integration/verify-root-carrier-exit.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "078b7f14482153f4baec9c6e3310f47ae35742e867c764c202a7a1184a11633d",
+      "evidence": "Actual native root carrier selection and output/exit boundary."
     },
     {
       "order": 539,
       "path": "test/integration/verify-run16-dos-control.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-run16-dos-control.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "c9ecbc305272c4cd31a9077c00de10c6e857e5e10e06c4d43852286712f6b39c",
+      "evidence": "Real Console control event with DOS output and exit evidence."
     },
     {
       "order": 540,
       "path": "test/integration/verify-run16-service-loss.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "currentPath": "test/integration/verify-run16-service-loss.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "b717dd41207cd70c0761211ad989067b27397dbb57f5672d8729e1b9e83ffcce",
+      "evidence": "Service disconnect lifecycle and actual Run16 completion."
     },
     {
       "order": 541,
       "path": "test/integration/verify-s44-vdd-shadow.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-s44-vdd-shadow.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "6782ad9bc695481e22d15968ba36da00bcfbd9ff8b980917897be7523df66af7",
+      "evidence": "Actual VDD startup, memory and termination against isolated shadow inputs."
     },
     {
       "order": 542,
       "path": "test/integration/verify-s7-rpc-fixtures.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "currentPath": "test/integration/verify-s7-rpc-fixtures.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "fc3de69d7c5cd82861c5fe3f2c49347c5839c11532f844d8717733816d4ab82f",
+      "evidence": "Actual local RPC and lifecycle cases selected by Full.",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 543,
@@ -7414,141 +7483,247 @@
       "order": 544,
       "path": "test/integration/verify-sftcon.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-sftcon.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "2b44b774685eacadfb9fb16ff855989d7497564b41a9bae936fc0bc5917a92d7",
+      "evidence": "Actual SFT console behavior and authored guest file/stream observations."
     },
     {
       "order": 545,
       "path": "test/integration/verify-shadow-readers.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-shadow-readers.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "59ff1723053a1b8a664b208a07e426f1f4b5604849834c4732229439911cb553",
+      "evidence": "Real shadow registry read cases in private runtime."
     },
     {
       "order": 546,
       "path": "test/integration/verify-text-geometry-handoff.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-text-geometry-handoff.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "ec557d7627e082a1dda2a2c83be4123b03e417fefafb2a19e32d1d41dd063070",
+      "evidence": "Actual DOS text geometry across the Console/Window path."
     },
     {
       "order": 547,
       "path": "test/integration/verify-twelve-target-chain.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-guest-integration",
+      "currentPath": "test/integration/verify-twelve-target-chain.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "dca0dcd4683e12f503af39493d3028dead1bc56d9b378d0ecef479ee0650bc80",
+      "evidence": "Real nested target chain with independent frontends and natural return."
     },
     {
       "order": 548,
       "path": "test/integration/verify-video-frame-delivery.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-video-frame-delivery.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "e4fdb2719d0645abd92bc89b861c226bcf935806dc6f8189a934c30b15d533f6",
+      "evidence": "Guest graphics-to-text display and independent replacement-frame observation."
     },
     {
       "order": 549,
       "path": "test/integration/verify-video7-mode-flags.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-video7-mode-flags.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "ad90661131f5b822fe54bc23d84287ed771038a720a9d3edaafc077b341e9a9e",
+      "evidence": "Actual DOS Video7 mode state/preserve semantics and known refusal."
     },
     {
       "order": 550,
       "path": "test/integration/verify-win101-mouse-driver-guest.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win101-mouse-driver-guest.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "5a1b49ccee307dde772af2b0056b2c2902981c150ba95e1baa9300ea248d0c9d",
+      "evidence": "Mouse provider probe executes through CPU with positive and rejection markers."
     },
     {
       "order": 551,
       "path": "test/integration/verify-win16-boundary-probes.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win16-boundary-probes.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "945151b09c639a14ab48e18f2bb569e201351d480c8ac9ca6445de93b1d00d35",
+      "evidence": "Actual Win16 boundary contract and normal process retirement."
     },
     {
       "order": 552,
       "path": "test/integration/verify-win16-ddeml-probe.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win16-ddeml-probe.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "c84082164d983ee1a83008e4bb5af79e4f07687c6829cf3959c3eb404bcd9e33",
+      "evidence": "Win16 DDEML lifecycle and explicitly selected callback controls."
     },
     {
       "order": 553,
       "path": "test/integration/verify-win16-directory-probe.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win16-directory-probe.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "c2012779810feba7a8ce9c02e3821bb45958ce3abc9fb3ca1e5ec1e01201537f",
+      "evidence": "Guest APIs read effective directories in a relocated package."
     },
     {
       "order": 554,
       "path": "test/integration/verify-win16-guest-contracts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win16-guest-contracts.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "7b6bb912bb8a6afe0508f5d9690b25e141d3e7e8363c6d7cca3357aa9a3815fb",
+      "evidence": "Explicitly selected inner guest API and branch witnesses."
     },
     {
       "order": 555,
       "path": "test/integration/verify-win16-message-probe.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win16-message-probe.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "581404af9e36dde1acfba5f67e2748385f9039462a3ded08bdbc750ed7a962db",
+      "evidence": "Actual Win16/Win32 messaging and independent worker retirement."
     },
     {
       "order": 556,
       "path": "test/integration/verify-win16-multimedia-timer-probe.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win16-multimedia-timer-probe.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "6acdd93d0bbb46b7bb3ac4a1a3cb111fc23ec8881beed4b684be7b22656f46a9",
+      "evidence": "Actual Win16 timer callback/cancellation markers selected by Full.",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 557,
       "path": "test/integration/verify-win16-native-launch.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win16-native-launch.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "8d3e68be57b40b9255f7794c19739c8b548d639d5b8289833baec9b2af636693",
+      "evidence": "Actual WINOLDAP/native output and cleanup selected by Full.",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 558,
       "path": "test/integration/verify-win16-printdlg.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win16-printdlg.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "16433e1d0b18a92bd3aeb3aece546fc1d91974bc5718109e1615fda2ec9fcf95",
+      "evidence": "Guest PrintDlg return and handle retirement."
     },
     {
       "order": 559,
       "path": "test/integration/verify-win16-service-probes.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win16-service-probes.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "45b022f2e2e012076d753bb5058139f19c10ae4f511b577b0d4864f018414a36",
+      "evidence": "Guest service-specific evidence including ToolHelp and WinSock selectors."
     },
     {
       "order": 560,
       "path": "test/integration/verify-win16-shell-hook-probe.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win16-shell-hook-probe.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "7de594556f4a89ec9a2ec982c3438f0fc87e5efcaa5b5c858c94ba2c73749359",
+      "evidence": "Guest shell, window controls and independent callback assertions."
     },
     {
       "order": 561,
       "path": "test/integration/verify-win31-groups.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "tool-contract",
+      "currentPath": "test/integration/verify-win31-groups.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "fff05dbb155efc20a40817fa1562c4db2c73ef4119832d2af48dacfd0bf9b35c",
+      "evidence": "Program-group state/metadata checks inside the installed-profile integration runner."
     },
     {
       "order": 562,
       "path": "test/integration/verify-win31-mouse-mocks.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win31-mouse-mocks.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "2597c7227f7a83465f1426005a13fab520b2881957c7ba8a99593bfa8ccf4cb9",
+      "evidence": "Authored guest mouse branches use a controlled driver provider but run under real Run16."
     },
     {
       "order": 563,
       "path": "test/integration/verify-win31-patinvert.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win31-patinvert.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "f9a1b0b5aaa02aa34de43649a39467e02b35d149307c02bfec8d5fa027018a7c",
+      "evidence": "Actual Win3.1 GDI display and pixel witnesses."
     },
     {
       "order": 564,
@@ -7566,29 +7741,49 @@
       "order": 565,
       "path": "test/integration/verify-win95-bootlogo.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win95-bootlogo.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "a96e4c521b0e5e69d1af65a01cdbbf0977793b31fed38071d69afde2cdbe66cc",
+      "evidence": "Guest startup animated display and stopped ownership across handoff."
     },
     {
       "order": 566,
       "path": "test/integration/verify-win95-loader.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win95-loader.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "70fbb43bf0f42ba687482d99cc90e75dc3ae3dae6a36be28899495b66d10858b",
+      "evidence": "Real Win95 loader, graphical menu, paging mode and guest receipt."
     },
     {
       "order": 567,
       "path": "test/integration/verify-win95-paging-result.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "currentPath": "test/integration/verify-win95-paging-result.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "35b90c2be398256dd957a7188ae5e40aff690d5d9b7c83933b39c94c46f1b498",
+      "evidence": "Compares retained paging on/off guest results without booting guest."
     },
     {
       "order": 568,
       "path": "test/integration/verify-win95-rmm.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-win95-rmm.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "1223a4c70152359b7d5b2361a1d6a3ecb4755b27a99a105fc12a38591e86f689",
+      "evidence": "Actual Win95 startup and interaction with different RMM adapter profiles."
     },
     {
       "order": 569,
@@ -7606,36 +7801,61 @@
       "order": 570,
       "path": "test/integration/verify-window-mouse.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-window-mouse.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "e5750079ebd20437e4d9c5e1fc098f6fbc9d56558fe3f91ea67f25c5a43d5453",
+      "evidence": "Guest mouse output/acknowledgement with actual frontend and button records."
     },
     {
       "order": 571,
       "path": "test/integration/verify-wow-app-interaction.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-app-interaction.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "37ac8659950898a2723a4dff8e40dbaa80638b6be327a1185c035d44a623e067",
+      "evidence": "Real historical app UI and guest calculation/normal exit assertions."
     },
     {
       "order": 572,
       "path": "test/integration/verify-wow-clipboard-transfer.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-clipboard-transfer.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "ab9af9be9803c9bb15e81f9c3d87d6154fc3d1760cdbb584c770ad8007e90e14",
+      "evidence": "Actual Win16 and native clipboard ownership/transfer under selected desktop scope."
     },
     {
       "order": 573,
       "path": "test/integration/verify-wow-diagnostic-cost.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "currentPath": "test/integration/verify-wow-diagnostic-cost.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "732ad0bd7e6d5933f80dd167649e54b6a2b6dcf68f95f791d729aa88b87fc8f4",
+      "evidence": "Optional diagnostic cost comparisons for page, graph and callback instrumentation."
     },
     {
       "order": 574,
       "path": "test/integration/verify-wow-edit-tabstop-guest.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-edit-tabstop-guest.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "96fe377eb61977e04244796346882ee2aff8c9371391615c0725c927a6d748d0",
+      "evidence": "Real Win16 EDIT tab stops and explicit set/reset record."
     },
     {
       "order": 575,
@@ -7648,190 +7868,364 @@
       "order": 576,
       "path": "test/integration/verify-wow-external-native.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-external-native.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "137011ed4a1c05e50b8b1094b4a7e82604ebd3dec81442daabd36c71d120f1a6",
+      "evidence": "Explicit native candidate profile and matching Win16 data exchange witness."
     },
     {
       "order": 577,
       "path": "test/integration/verify-wow-guest-api.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-guest-api.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "17fd6f06c306031ad581d26dc7069f0d8fd5289e7348399423689125a8d9e670",
+      "evidence": "Actual guest output for each selected API path."
     },
     {
       "order": 578,
       "path": "test/integration/verify-wow-host-attach-failure.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-host-attach-failure.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "d77be59340ce2dca35bd7f0666f2ecda29edd6b83bd6a4554195a1410b1ad316",
+      "evidence": "Real WOW startup attach failure and normal error propagation, both launch styles."
     },
     {
       "order": 579,
       "path": "test/integration/verify-wow-idle-shared.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-idle-shared.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "e1ddd01bbc895affb1b086bd9442eaf032d7b24e218239fb7d5060b8cc4b8c77",
+      "evidence": "Actual shared WOW worker callbacks after a different app exits."
     },
     {
       "order": 580,
       "path": "test/integration/verify-wow-logon-gameplay.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-logon-gameplay.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "e0fd33e27354e5b36ef9a042a707ec4671886d6e4ca3cacf18d35a56230989bb",
+      "evidence": "Real WinMine action and launcher completion with the full logon environment."
     },
     {
       "order": 581,
       "path": "test/integration/verify-wow-mine-gameplay.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-mine-gameplay.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "0b548829dcae849b4110b9852fceb4dcb4e5fd3c42feb361c085fd75ae10d725",
+      "evidence": "Real game state/action and normal launcher completion."
     },
     {
       "order": 582,
       "path": "test/integration/verify-wow-mine-latency.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "currentPath": "test/integration/verify-wow-mine-latency.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "90da22de33e307b06e88bdd8cdbd7574514e101ff38df9a221f4997ee13995a3",
+      "evidence": "Optional native/guest latency comparison with input and output receipts."
     },
     {
       "order": 583,
       "path": "test/integration/verify-wow-observer-cost.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "currentPath": "test/integration/verify-wow-observer-cost.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "d44459659dc7842922b58179e0d786e852bb4dbd7332500b26f018881c8b531b",
+      "evidence": "Optional observer timing cost with native control comparison."
     },
     {
       "order": 584,
       "path": "test/integration/verify-wow-output-contracts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-output-contracts.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "b892844bd8351f101d92e2c1b6f4640d5d85b3450b548421695a44c97e810929",
+      "evidence": "Guest GDI output and actual isolated cleanup."
     },
     {
       "order": 585,
       "path": "test/integration/verify-wow-paired-callback-cost.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "currentPath": "test/integration/verify-wow-paired-callback-cost.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "e83d4fd3eca86cc8ca7095ea06ca05b95692688ebe5d9523a23ce807e99ad44e",
+      "evidence": "Paired instrumentation cost with frozen candidate identity."
     },
     {
       "order": 586,
       "path": "test/integration/verify-wow-paired-latency.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "currentPath": "test/integration/verify-wow-paired-latency.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "395ae8e90b8660343e9c2679c982512fac8e294c17bf5e8d004f06bb3737a6b9",
+      "evidence": "Fixed ABBA latency replay for two runtime candidates."
     },
     {
       "order": 587,
       "path": "test/integration/verify-wow-sol-options.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-sol-options.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "e421bbeafe0d1c28174a391efd9bdf956cde79fbb702a579720ed8e34959d748",
+      "evidence": "Real Solitaire modal route and launch completion selected by Full.",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 588,
       "path": "test/integration/verify-wow-write-lifecycle.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-wow-write-lifecycle.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "365023e74515db205d299fddf8878403fb10073839232879d4ae86de08862597",
+      "evidence": "Actual Write edit/save/content/exit and clean restart."
     },
     {
       "order": 589,
       "path": "test/integration/verify-xms-block-guest.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "currentPath": "test/integration/verify-xms-block-guest.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "88e4360244f423185df385d2a0fe3d8aa6bbc51d6a3d1b20c988c52b6b0a6f01",
+      "evidence": "Actual invalid and valid guest memory/provider boundaries with isolated result."
     },
     {
       "order": 590,
       "path": "test/integration/win31_empty_profile_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "currentPath": "test/integration/win31_empty_profile_probe.asm",
+      "delivery": "unchanged",
+      "reviewedSha256": "7f33674a0ff5a98bb322a7c72b2e6cebf98c321afe2079acc694ae42cba68a30",
+      "evidence": "Guest marker for a clean profile.",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ]
     },
     {
       "order": 591,
       "path": "test/integration/win31_patinvert_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "currentPath": "test/integration/win31_patinvert_probe.asm",
+      "delivery": "unchanged",
+      "reviewedSha256": "105375711f5a168e924155d194ed63b7d4883ccaa47cbb0587acf1a8288e32b8",
+      "evidence": "Guest drawing payload consumed by the Win31 pixel test.",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ]
     },
     {
       "order": 592,
       "path": "test/integration/win31_progman_dde_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "currentPath": "test/integration/win31_progman_dde_probe.asm",
+      "delivery": "unchanged",
+      "reviewedSha256": "9e37bad17405ea35d6e558aa0e284e61feda9917ff0566ae33adfbb3004a127c",
+      "evidence": "Guest Program Manager DDE witness in the authored probe graph.",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ]
     },
     {
       "order": 593,
       "path": "test/integration/win95-machine/compat.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "currentPath": "test/addon/win95-machine/compat.c",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "b758851975105d563d6426d349b8b39f2ba41f36c8048ae2f19184a96402dc0a",
+      "evidence": "Original COMPAT95 instructions with synthetic DOS services; valid and rejected setup cases.",
+      "buildEvidence": [
+        "tools/build/win95-machine/CMakeLists.txt"
+      ]
     },
     {
       "order": 594,
       "path": "test/integration/win95-machine/ios.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "currentPath": "test/addon/win95-machine/ios.c",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "e56aaa1bd0b68eeb68093635a208328b1831f7593d0b0ffd6224821f1c070810",
+      "evidence": "Authored IOS adapter instructions with deterministic nested entry and one-shot handling.",
+      "buildEvidence": [
+        "tools/build/win95-machine/CMakeLists.txt"
+      ]
     },
     {
       "order": 595,
       "path": "test/integration/win95-machine/krnl.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "currentPath": "test/addon/win95-machine/krnl.c",
+      "delivery": "build-verified",
+      "reviewedSha256": "d6d9f3d0b62f825217ee897f7cda920139a08f2c392685132a727402622f4c04",
+      "evidence": "KRNLEXEC instruction cases with selected DOS image and owned fixture input controls.",
+      "buildEvidence": [
+        "tools/build/win95-machine/CMakeLists.txt"
+      ]
     },
     {
       "order": 596,
       "path": "test/integration/win95-machine/machine.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "fixture-support",
+      "currentPath": "test/addon/win95-machine/machine.c",
+      "delivery": "build-verified",
+      "reviewedSha256": "6f9ecc83617407818ab10fdc7332528098ca5d062c14b20e870ebec81324643a",
+      "evidence": "Shared Unicorn runtime and selector for the addon instruction cases.",
+      "buildEvidence": [
+        "tools/build/win95-machine/CMakeLists.txt"
+      ]
     },
     {
       "order": 597,
       "path": "test/integration/win95-machine/machine.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "fixture-support",
+      "currentPath": "test/addon/win95-machine/machine.h",
+      "delivery": "build-verified",
+      "reviewedSha256": "d735c11c6427503ca21f118cc5e58ad03835a09cb537bf3a10b5ee9be2831586",
+      "evidence": "Common Unicorn fixture interface used by every addon case.",
+      "buildEvidence": [
+        "tools/build/win95-machine/CMakeLists.txt"
+      ]
     },
     {
       "order": 598,
       "path": "test/integration/win95-machine/pdb.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "currentPath": "test/addon/win95-machine/pdb.c",
+      "delivery": "build-verified",
+      "reviewedSha256": "1da9778920a82f20d839989ea8ead8df0da4e579bccd8d9e25dadbe6fc2da665",
+      "evidence": "Selected PDB instructions with mocked services, PSP/DTA and ownership cases.",
+      "buildEvidence": [
+        "tools/build/win95-machine/CMakeLists.txt"
+      ]
     },
     {
       "order": 599,
       "path": "test/integration/win95-machine/README.md",
       "kind": "documentation",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "documentation",
+      "currentPath": "test/addon/win95-machine/README.md",
+      "delivery": "build-verified",
+      "reviewedSha256": "058d244f5368b54c45233032a58d0f9e2132d7f09d5fe14db8401460ee09a74a",
+      "evidence": "Pin SDK and document invocation and inputs for each case.",
+      "buildEvidence": [
+        "tools/build/win95-machine/CMakeLists.txt"
+      ]
     },
     {
       "order": 600,
       "path": "test/integration/win95-machine/rmm.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "currentPath": "test/addon/win95-machine/rmm.c",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "856a655d4eb102f844f84253025baf4bf3d135f5706d9c5e8ab70d0e38f473bd",
+      "evidence": "Authored RMM instructions and original driver signature input, with deterministic caller and VM controls.",
+      "buildEvidence": [
+        "tools/build/win95-machine/CMakeLists.txt"
+      ]
     },
     {
       "order": 601,
       "path": "test/integration/win95-machine/verify.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider-runner",
+      "currentPath": "test/addon/win95-machine/verify.mjs",
+      "delivery": "build-verified",
+      "reviewedSha256": "4d3a7097ce2095082b08c2c37d2667e519b08928e0011d96160a005e79535a2a",
+      "evidence": "Fixture build, input checks and receipt creation without booting Windows.",
+      "buildEvidence": [
+        "tools/build/win95-machine/CMakeLists.txt"
+      ]
     },
     {
       "order": 602,
       "path": "test/integration/win95-sound/.gitattributes",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "currentPath": "test/integration/win95-sound/.gitattributes",
+      "delivery": "unchanged",
+      "reviewedSha256": "daca0dc3d64a40503f0ee511f367802f47593545c6710ac52f7af15d906aa6e0",
+      "evidence": "Preserves the maintained WAV fixture format."
     },
     {
       "order": 603,
@@ -7940,50 +8334,85 @@
       "order": 612,
       "path": "test/integration/wow-performance/build.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "currentPath": "test/integration/wow-performance/build.cmd",
+      "delivery": "unchanged",
+      "reviewedSha256": "263a48eae4cb450cafe4ebbc2e401d65456dffa02b78beadaf6911738f0a07ce",
+      "evidence": "Build entry for the optional performance observer."
     },
     {
       "order": 613,
       "path": "test/integration/wow-performance/profile/research-profile.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "currentPath": "test/integration/wow-performance/profile/research-profile.h",
+      "delivery": "unchanged",
+      "reviewedSha256": "875b11f9e615c792a078af53e006532412c1d4300525a0bb9473cd6409edd49e",
+      "evidence": "Supplies the optional performance profile only."
     },
     {
       "order": 614,
       "path": "test/integration/wow-performance/provenance.json",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "currentPath": "test/integration/wow-performance/provenance.json",
+      "delivery": "unchanged",
+      "reviewedSha256": "aedd23fa0d00b1409b119384869116c191c259d26ced06ff8604de9d835440a5",
+      "evidence": "Records the observer source provenance for the optional tooling."
     },
     {
       "order": 615,
       "path": "test/integration/wow-performance/README.md",
       "kind": "documentation",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "documentation",
+      "currentPath": "test/integration/wow-performance/README.md",
+      "delivery": "unchanged",
+      "reviewedSha256": "2099cf0555acabb35419dc5723b67e319db1cec2be8a791dd054d39dea1dcde3",
+      "evidence": "Documents the independent optional performance suite."
     },
     {
       "order": 616,
       "path": "test/integration/wow-performance/timeline-probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "currentPath": "test/integration/wow-performance/timeline-probe.c",
+      "delivery": "unchanged",
+      "reviewedSha256": "cefb1f93f1a5ec9b318e6c051df9f146dd56db5d542c23f623449511cd1e92d1",
+      "evidence": "Native timeline observation used by the optional real-app measurements."
     },
     {
       "order": 617,
       "path": "test/integration/wow-performance/verify.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "currentPath": "test/integration/wow-performance/verify.mjs",
+      "delivery": "unchanged",
+      "reviewedSha256": "a58f9af733be66a61711523483dd584553745dcd0a7dcded1a5eddf54d35ef47",
+      "evidence": "Runs opt-in timing measurements against a selected application."
     },
     {
       "order": 618,
       "path": "test/integration/wow-performance/visual-observer.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "currentPath": "test/integration/wow-performance/visual-observer.h",
+      "delivery": "unchanged",
+      "reviewedSha256": "38646d217e8204ae93ba6863bfd948ce44072e016e8b45383f75c8c9f7480d9e",
+      "evidence": "Provides frame observation to the timeline probe."
     },
     {
       "order": 619,
@@ -8010,8 +8439,16 @@
       "order": 622,
       "path": "test/integration/wow_embedding_guest.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "currentPath": "test/integration/wow_embedding_guest.asm",
+      "delivery": "unchanged",
+      "reviewedSha256": "ef384d4d5a04aa1e9b6c2723572038619a6db7e6916e037afdde9759a9402551",
+      "evidence": "Guest embedding operations built in guest probe graph.",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ]
     },
     {
       "order": 623,
@@ -8054,15 +8491,31 @@
       "order": 627,
       "path": "test/integration/wow_kerning_guest.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "currentPath": "test/integration/wow_kerning_guest.asm",
+      "delivery": "unchanged",
+      "reviewedSha256": "96465a8f9395011cee21a158e184c5ab0772abefa2d91c79edd7761beb9c3520",
+      "evidence": "Guest kerning witness built by guest probe graph.",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ]
     },
     {
       "order": 628,
       "path": "test/integration/wow_palette_guest.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "currentPath": "test/integration/wow_palette_guest.asm",
+      "delivery": "unchanged",
+      "reviewedSha256": "5d5190855178e5c6859d0d7a91a46a18b6a08e0019d15d0f3523f10707de7b77",
+      "evidence": "Guest palette witness built by guest probe graph.",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ]
     },
     {
       "order": 629,

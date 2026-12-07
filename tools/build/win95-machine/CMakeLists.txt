@@ -24,7 +24,7 @@ if(NOT library_hash STREQUAL "60a95ffb6572942b7db1f57901d23e664ed22a54a7d92dfcad
 endif()
 
 get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
-set(test_dir "${repo}/test/integration/win95-machine")
+set(test_dir "${repo}/test/addon/win95-machine")
 set(addons "${repo}/src/addon/win95-drv")
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
 add_executable(win95-machine-tests "${test_dir}/machine.c" "${test_dir}/rmm.c" "${test_dir}/ios.c"

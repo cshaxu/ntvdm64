@@ -1,0 +1,200 @@
+{
+  "cases": {
+    "ios": {
+      "case": "ios",
+      "sdkArchiveSha256": "D7107500C64CE5C168FBFF6BEF9485B5DB1350050036F4CEA568650CF8BDBDF5",
+      "fixtureSha256": "1543CB6CC51C74E3210DDBAE51ED085D8B176BAED74A7C33A57020E6DAB655BC",
+      "payloadSha256": "5876A62ABCA9E637714BE014A81D8D45C4AEA0D7A717E71F03B7FB5748037662",
+      "build": {
+        "pid": 13796,
+        "exit": 0,
+        "started": "2026-12-07T21:14:35.454Z",
+        "finished": "2026-12-07T21:14:43.847Z"
+      },
+      "execution": {
+        "pid": 27364,
+        "exit": 0,
+        "started": "2026-12-07T21:14:43.847Z",
+        "finished": "2026-12-07T21:14:44.539Z"
+      },
+      "result": {
+        "result": "pass",
+        "scope": "authored machine instructions with synthetic nested entries; not proof of Windows interrupt scheduling",
+        "nested_entry_instruction_points": [
+          "0x200026",
+          "0x200027",
+          "0x200028",
+          "0x20002f",
+          "0x200035",
+          "0x200038",
+          "0x20003e",
+          "0x200042",
+          "0x200044",
+          "0x200046",
+          "0x20004c",
+          "0x200052",
+          "0x200054",
+          "0x20005a",
+          "0x200060",
+          "0x200062",
+          "0x200068",
+          "0x20006a",
+          "0x200071",
+          "0x200073",
+          "0x20007a",
+          "0x20007c",
+          "0x200082",
+          "0x200084",
+          "0x20008e",
+          "0x200090",
+          "0x20009a",
+          "0x20009c",
+          "0x2000a3",
+          "0x2000a5",
+          "0x2000aa",
+          "0x2000ac",
+          "0x2000df"
+        ],
+        "interrupt_disabled_instruction_points": [
+          "0x2000ad",
+          "0x2000b4",
+          "0x2000b6",
+          "0x2000bc",
+          "0x2000c1",
+          "0x2000c7",
+          "0x2000cd",
+          "0x2000d3",
+          "0x2000dd",
+          "0x2000de"
+        ],
+        "discarded_icode_after_one_shot": "pass",
+        "hook_install": [
+          {
+            "failed": false,
+            "carry": false
+          },
+          {
+            "failed": true,
+            "carry": true
+          }
+        ],
+        "patched_query_rejected": true
+      }
+    },
+    "rmm": {
+      "case": "rmm",
+      "sdkArchiveSha256": "D7107500C64CE5C168FBFF6BEF9485B5DB1350050036F4CEA568650CF8BDBDF5",
+      "fixtureSha256": "1543CB6CC51C74E3210DDBAE51ED085D8B176BAED74A7C33A57020E6DAB655BC",
+      "payloadSha256": "958561EA0105579E6A3F1AD787C150CBDEBC13EF163870927BF790297664F246",
+      "originalSha256": "209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0",
+      "build": {
+        "pid": 17932,
+        "exit": 0,
+        "started": "2026-12-07T21:14:44.749Z",
+        "finished": "2026-12-07T21:14:50.211Z"
+      },
+      "execution": {
+        "pid": 33744,
+        "exit": 0,
+        "started": "2026-12-07T21:14:50.211Z",
+        "finished": "2026-12-07T21:14:50.438Z"
+      },
+      "result": "PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation"
+    },
+    "compat": {
+      "case": "compat",
+      "sdkArchiveSha256": "D7107500C64CE5C168FBFF6BEF9485B5DB1350050036F4CEA568650CF8BDBDF5",
+      "fixtureSha256": "1543CB6CC51C74E3210DDBAE51ED085D8B176BAED74A7C33A57020E6DAB655BC",
+      "payloadSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+      "listingSha256": "067DDC64C501FB2938D9F0557988E3A6C7B3A15A003E3AF615228E8992514208",
+      "build": {
+        "pid": 23908,
+        "exit": 0,
+        "started": "2026-12-07T21:14:50.634Z",
+        "finished": "2026-12-07T21:14:55.969Z"
+      },
+      "execution": {
+        "pid": 8040,
+        "exit": 0,
+        "started": "2026-12-07T21:14:55.977Z",
+        "finished": "2026-12-07T21:14:56.415Z"
+      },
+      "result": {
+        "result": "pass",
+        "scope": "real instructions, synthetic DOS data",
+        "cases": [
+          {
+            "case": "good",
+            "status": "0x100"
+          },
+          {
+            "case": "open-lpt3",
+            "status": "0x810c"
+          },
+          {
+            "case": "open-com2",
+            "status": "0x810c"
+          },
+          {
+            "case": "wrong-name",
+            "status": "0x810c"
+          },
+          {
+            "case": "wrong-attribute",
+            "status": "0x810c"
+          },
+          {
+            "case": "wrong-strategy",
+            "status": "0x810c"
+          },
+          {
+            "case": "cycle",
+            "status": "0x810c"
+          },
+          {
+            "case": "missing-predecessor",
+            "status": "0x810c"
+          },
+          {
+            "case": "duplicate-ios",
+            "status": "0x810c"
+          },
+          {
+            "case": "duplicate-compat",
+            "status": "0x810c"
+          },
+          {
+            "case": "unbounded-sft",
+            "status": "0x810c"
+          },
+          {
+            "case": "invalid-root",
+            "status": "0x810c"
+          },
+          {
+            "case": "duplicate-setver",
+            "status": "0x810c"
+          }
+        ]
+      }
+    }
+  },
+  "componentBuild": "win95-machine-tests",
+  "guestBoots": 0,
+  "notExecuted": [
+    "krnl",
+    "pdb"
+  ],
+  "relocated": [
+    "compat.c",
+    "ios.c",
+    "krnl.c",
+    "machine.c",
+    "machine.h",
+    "pdb.c",
+    "README.md",
+    "rmm.c",
+    "verify.mjs"
+  ],
+  "reviewed": 1097
+}

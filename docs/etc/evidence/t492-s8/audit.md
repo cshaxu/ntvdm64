@@ -380,4 +380,17 @@ See the [P15 verification](p15-verification.json).
 
 P15 also reviewed 47 integration/support entries. Their scope, current
 runner attachments where applicable and retained boundaries are in the
-inventory. Current progress is 1,019/1,398 baseline files reviewed.
+inventory. Progress through P15 was 1,019/1,398 baseline files reviewed.
+
+## Win95 addon instruction fixtures
+
+P16 moves the shared instruction fixtures under `test/addon`, updates their
+CMake source path and keeps the existing selector and pinned SDK. These
+cases emulate selected instructions with controlled services. The real Win95
+startup, display and RMM integration suites still run in their existing
+scope. The [P16 verification](p16-verification.json) records the successful
+IOS, RMM and COMPAT95 cases. KRNLEXEC and PDB compiled with the same
+executable; their special-input cases were not run in this batch.
+
+P16 also records 69 integration, probe, support and optional performance
+entries. Current progress is 1,097/1,398 baseline files reviewed.
