@@ -1,7 +1,7 @@
 # Diagnostic images reuse the actual product graph. Only the explicitly
 # selected original translation unit is wrapped; production inputs are intact.
 worker_unit("obj/tests/frontend_frame_codepage.obj"
-  "${NTVDM_REPO}/test/app/frontend_frame_codepage_test.c"
+  "${NTVDM_REPO}/test/ntcon-exe/frontend_frame_codepage_test.c"
   "${profile_49} /std:c11 /I\"${NTVDM_REPO}/src/ntcon-exe\"" "obj/basesrv/service.h")
 get_target_property(frame_inputs image_console_frame_failure_test_exe WORKER_LINK_INPUTS)
 list(REMOVE_ITEM frame_inputs "obj/tests/console_frame_failure.obj")

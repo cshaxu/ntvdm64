@@ -360,7 +360,7 @@ add_custom_target(redirector-lifecycle DEPENDS ${redirector_lifecycle_targets})
 set(resource_session src/compat/guest_memory_lease.c
   src/ntvdm-exe/session/session.c src/compat/host_context.c)
 fixture(package-layout-fixture LINK ${resource_session}
-  src/ntvdm-exe/package_layout.c src/compat/system_root.c test/app/package_layout_fixture.c)
+  src/ntvdm-exe/package_layout.c src/compat/system_root.c test/ntvdm-exe/package_layout_fixture.c)
 fixture(softpc-firmware-resource-fixture LINK src/compat/mvdm_firmware.c
   test/compat/softpc_firmware_resource_fixture.c)
 fixture(softpc-media-resource-fixture LINK src/compat/host_context.c

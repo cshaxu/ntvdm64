@@ -47,14 +47,8 @@ The BaseSrv unit runner lives in ntsrv-exe/opennt/source; native-worker fixture 
 live in ntvwm-exe. A unit may link multiple inner components. Production code
 and generic libraries must never depend on test helpers or outer fixtures.
 
-The unit-test component path mirrors the production component under `src/`.
-Within each component, group by the production subsystem that owns the
-assertions. A unit target may link inward for real dependencies or use a test
-double at its own boundary. It may not link or test a production implementation
-in an outer component. The inner unit owns its input/output, error and resource
-assertions. Outer unit tests cover only their own orchestration, propagation,
-ownership and cleanup at the handoff. End-to-end integration supplies evidence
-that the real implementations work together.
+Follow the [unit-test hierarchy](../docs/rules/ARCHITECTURE.md#unit-test-hierarchy)
+for component paths, allowed dependencies and assertion ownership.
 
 ## Setup tool tests
 

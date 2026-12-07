@@ -55,6 +55,30 @@ protocol can connect two products without either importing the other's
 private implementation. Requiring a specific peer image still creates a
 runtime dependency even when its name never appears in a source include.
 
+### Unit-test hierarchy
+
+The unit-test component tree mirrors the production component tree. Place
+each unit under `test/<component>/` with the same component name as
+`src/<component>/`, and follow the production subsystem path where one
+exists. Classify by the owner of the behavior under assertion. Shared test
+support and integration entrypoints have separate directories and ownership.
+
+1. Each layer owns unit coverage of its component contracts, including
+   relevant normal behavior, boundaries, failures and resource lifetime.
+2. An outer unit asserts its own decisions, handoff, state transitions,
+   rollback and result propagation. It may use permitted inner dependencies,
+   with the inner component's own tests covering that provider's behavior.
+3. A unit must never test or require a production implementation in an
+   outer layer. Follow the production component boundaries for same-layer
+   dependencies as well. A test double may supply a boundary input without
+   linking or running the outer provider. Test a real cross-component
+   composition as integration.
+4. Check the actual provider of the asserted behavior, the source and
+   headers used to build the unit, and the production symbols it exercises.
+   An archive name, a fixture's directory or a passing runner alone cannot
+   establish ownership or coverage. Record the owning assertion before
+   removing a duplicate from an outer unit.
+
 ### Cross-image ABI and implementation ownership
 
 A product image may publish an interface implemented by another component.

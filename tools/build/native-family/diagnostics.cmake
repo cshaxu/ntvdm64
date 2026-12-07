@@ -23,7 +23,7 @@ function(family_diagnostic name image member source)
 endfunction()
 if(NTVDM_COMPONENT STREQUAL "frontend")
   family_unit("obj/tests/frontend_frame_codepage.obj"
-    "${NTVDM_REPO}/test/app/frontend_frame_codepage_test.c"
+    "${NTVDM_REPO}/test/ntcon-exe/frontend_frame_codepage_test.c"
     "${native_flags} /std:c11 /we4013 /I\"${NTVDM_REPO}/src/ntcon-exe\"" "obj/basesrv/service.h")
   get_target_property(inputs image_console_frame_failure_test_exe FAMILY_LINK_INPUTS)
   get_target_property(flags image_console_frame_failure_test_exe FAMILY_LINK_FLAGS)

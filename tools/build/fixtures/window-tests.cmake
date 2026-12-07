@@ -32,12 +32,12 @@ fixture(native-input-geometry CL test/ntvwm-exe/native_input_geometry_test.c)
 fixture(native-window-sizing CL test/observation/native_window_sizing_probe.c)
 fixture(ntvwm-carrier-guard CL test/observation/ntvwm_carrier_guard_test.c
   src/ntvwm-exe/console_state.c ${window_diagnostics})
-fixture(ntvwm-carrier-order CL test/app/ntvwm_carrier_order_test.c)
-fixture(ntvwm-close-priority CL test/app/ntvwm_close_priority_test.c src/worker-base/shutdown_close.c)
+fixture(ntvwm-carrier-order CL test/ntvwm-exe/ntvwm_carrier_order_test.c)
+fixture(ntvwm-close-priority CL test/ntvwm-exe/ntvwm_close_priority_test.c src/worker-base/shutdown_close.c)
 fixture(ntvwm-console-state CL test/observation/ntvwm_console_state_test.c
   src/ntvwm-exe/console_state.c ${window_diagnostics})
-fixture(ntvwm-palette-geometry CL test/app/ntvwm_palette_geometry_test.c ${window_diagnostics})
-fixture(native-console-capture CL test/app/native_console_capture_test.c
+fixture(ntvwm-palette-geometry CL test/ntvwm-exe/ntvwm_palette_geometry_test.c ${window_diagnostics})
+fixture(native-console-capture CL test/ntvwm-exe/native_console_capture_test.c
   src/ntvwm-exe/console_state.c ${window_diagnostics})
 set(window_tests native-input-geometry native-window-sizing ntvwm-carrier-guard
   ntvwm-carrier-order ntvwm-close-priority ntvwm-console-state ntvwm-palette-geometry native-console-capture)

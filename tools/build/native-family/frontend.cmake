@@ -86,7 +86,7 @@ family_image("frontend-base-service-test.exe" "/nologo /machine:x64 /subsystem:c
 family_unit("obj/tests/frontend_base_video.obj" "${NTVDM_REPO}/test/frontend-base/video_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("frontend-base-video-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_base_video.obj" "frontend-base.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/frontend_session_arguments.obj" "${NTVDM_REPO}/test/app/frontend_session_arguments_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/frontend_session_arguments.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_session_arguments_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("frontend-session-arguments-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_session_arguments.obj" "obj/frontend/session_arguments.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/frontend_window_library.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_library_test.c" "${native_flags} /std:c11 /we4013 /I \"${NTVDM_REPO}/src/ntcon-exe\" /I \"${CMAKE_BINARY_DIR}/frontend-font\" /O2" "obj/basesrv/service.h")
@@ -108,22 +108,22 @@ family_image("frontend-window-lifetime-test.exe" "/nologo /machine:x64 /subsyste
 family_unit("obj/tests/frontend_window_payload.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_payload_test.c" "${native_flags} /std:c11 /we4013 /I \"${NTVDM_REPO}/src/ntcon-exe\" /I \"${CMAKE_BINARY_DIR}/frontend-font\" /O2" "obj/basesrv/service.h")
 family_image("frontend-window-payload-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_window_payload.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/native_console_text_frame.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/console_frontend_test.obj" "${NTVDM_REPO}/test/app/console_frontend_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/console_frontend_test.obj" "${NTVDM_REPO}/test/ntcon-exe/console_frontend_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("console-frontend-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/console_frontend_test.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/console_video.obj" "${NTVDM_REPO}/test/app/console_video_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/console_video.obj" "${NTVDM_REPO}/test/ntcon-exe/console_video_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("console-video-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/console_video.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/frontend_text_handoff.obj" "${NTVDM_REPO}/test/app/frontend_text_handoff_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/frontend_text_handoff.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_text_handoff_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("frontend-text-handoff-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_text_handoff.obj" "obj/frontend/frontend_session.obj" "frontend-window.lib" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/console_channel_lifetime.obj" "${NTVDM_REPO}/test/app/console_channel_lifetime_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/console_channel_lifetime.obj" "${NTVDM_REPO}/test/ntcon-exe/console_channel_lifetime_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("console-channel-lifetime-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/console_channel_lifetime.obj" "frontend-base.lib" "obj/frontend/frontend_session.obj" "frontend-window.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/console_frame_failure.obj" "${NTVDM_REPO}/test/app/console_frame_failure_test.c" "${native_flags} /std:c11 /we4013 /I \"${NTVDM_REPO}/src/ntcon-exe\" /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/console_frame_failure.obj" "${NTVDM_REPO}/test/ntcon-exe/console_frame_failure_test.c" "${native_flags} /std:c11 /we4013 /I \"${NTVDM_REPO}/src/ntcon-exe\" /O2" "obj/basesrv/service.h")
 family_image("console-frame-failure-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/console_frame_failure.obj" "frontend-base.lib" "frontend-window.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/console_pointer_dispatch_test.obj" "${NTVDM_REPO}/test/app/console_pointer_dispatch_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/console_pointer_dispatch_test.obj" "${NTVDM_REPO}/test/ntcon-exe/console_pointer_dispatch_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("console-pointer-contract-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/console_pointer_dispatch_test.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 add_custom_target(product ALL DEPENDS "${CMAKE_BINARY_DIR}/ntcon.exe")

@@ -575,3 +575,17 @@ Remaining ownership groups include the legacy adapter, app, broker, OEM,
 OpenNT and observation families. Their source paths, target ownership and
 assertions still need disposition. The Full priority and 600-second work
 starts after unit cleanup.
+
+P24 moves 20 `test/app` sources and support files to their matching
+`compat`, `ntcon-exe`, `ntvdm-exe`, `ntvwm-exe`, `run16-exe` and
+`worker-base` components. This batch preserves their assert bodies.
+The existing x86 NTVWM close-events target was missing the inner Win32
+process-observation archive. Linking that existing archive fixes its unit
+build. The focused x86 units, five native window-contract processes, ten
+package-resource cases and AMD64 frontend controls/frame-failure selection
+passed. Mixed-owner app cases remain open for assertion separation.
+
+The owner-directed [unit-test hierarchy](../../../rules/ARCHITECTURE.md#unit-test-hierarchy)
+now governs the rest of the audit. A lower-layer source compile including
+an outer production header or a linked outer implementation needs
+disposition even when the case already has the right directory name.
