@@ -135,7 +135,7 @@ worker_group(dem-directory-reset "dem-directory-reset-test.exe")
 get_target_property(planar_flags unit_obj_host_nt_ega_obj COMPILE_FLAGS)
 string(REPLACE "/D_NO_CRT_STDIO_INLINE" "" planar_flags "${planar_flags}")
 worker_unit("obj/tests/planar_painter_object_fixture.obj"
-  "${NTVDM_REPO}/test/mvdm-host/planar_painter_object_fixture.c" "${planar_flags}")
+  "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/planar_painter_object_fixture.c" "${planar_flags}")
 worker_link("planar-object.exe" "/nologo /opt:ref /out:$out /map:$out.map"
   "kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/planar_painter_object_fixture.obj" "obj/host/nt_cga.obj"

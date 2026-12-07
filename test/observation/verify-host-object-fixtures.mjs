@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
+import { buildUnitGroups } from '../build/unit-targets.mjs';
 
 const worker = 'build/.ninja/msvc-x86-release/worker';
 const host = 'src/mvdm-host/softpc.new/host/src/';
@@ -151,7 +152,7 @@ Object.assign(profiles, {
     },
     'planar-painter': {
         worker: true, timeout: 120000, freezeAfterBuild: true, cases: [
-            one('planar-object', ['PLANAR_OBJECT_CONTRACT checks=182801 failures=0 callbacks=26114 cases=26114 wrong_oracle=0'], {
+            one('planar-object', ['PLANAR_OBJECT_CONTRACT checks=182801 failures=0 callbacks=26114 cases=26114'], {
                 name: 'normal', copy: true, map: [
                     ...['std', 'big', 'huge'].flatMap(scale => [
                         ...['med', 'hi'].map(family => mapOwner('nt_ega_' + family + '_graph_' + scale, 'nt_ega.obj')),
@@ -159,11 +160,8 @@ Object.assign(profiles, {
                     ]),
                     ...['', '_big', '_huge'].map(suffix => mapOwner('ega_colour_hi_munge' + suffix, 'nt_munge.obj'))
                 ]
-            }),
-            one('planar-object', [/failures=[1-9]\d* callbacks=1 cases=1 wrong_oracle=1/], {
-                name: 'negative', exit: 1, args: () => ['--wrong-pixel']
             })
-        ], after: ['test/mvdm-host/planar_painter_object_fixture.c', worker + '/build.ninja',
+        ], after: ['test/mvdm-host/softpc.new/host/src/planar_painter_object_fixture.c', worker + '/build.ninja',
             ...['nt_cga', 'nt_ega', 'nt_munge'].flatMap(name => [host + name + '.c', worker + '/obj/host/' + name + '.obj'])]
     },
     'guest-memory': {
@@ -192,7 +190,9 @@ assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), '
 const names = Suite === 'all' ? Object.keys(profiles) : Suite === 'redirector-family' ? family : requested;
 const destination = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot ?? BuildRoot ?? defaultRoot)]);
 const rows = [];
-let workerConfigured = false;
+const timings = { builds: [], cases: [] };
+const start = performance.now();
+const duration = tick => Math.round(performance.now() - tick);
 
 function hashes(files) {
     return [...new Set(files)].map(relative => {
@@ -203,78 +203,88 @@ function hashes(files) {
 function checkFrozen(files) {
     for (const file of files) assert.equal(hashFile(file.path), file.sha256, 'Input drift: ' + file.path);
 }
-async function runSuite(name, root) {
+const selections = names.flatMap(name => {
     const profile = profiles[name];
-    const architectures = Architecture ? [Architecture] : profile.arches ?? ['x86'];
-    for (const arch of architectures) {
-        const out = architectures.length > 1 ? path.join(root, arch) : root;
-        if (out !== root) fs.mkdirSync(out);
-        const cache = (profile.prebuilt || profile.workerBuild) && WorkerBuild ? fs.realpathSync(WorkerBuild)
-            : profile.worker ? worker : 'build/.ninja/fixtures-' + arch;
-        const frozen = hashes((profile.before ?? (() => []))(arch));
-        if (!(profile.prebuilt && WorkerBuild)) {
-            const logs = { stdout: path.join(out, 'build.log'), stderr: path.join(out, 'build.err') };
-            const existing = profile.workerBuild && WorkerBuild;
-            const build = profile.worker && workerConfigured && !existing
-                ? await runOwned(process.env.ComSpec || 'cmd.exe',
-                    ['/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, cache, 'run-ninja-parallel.cmd'), [name])],
-                    { ...logs, windowsVerbatimArguments: true, timeout: 300000 })
-                : await buildFixture([arch, name, ...(existing ? [cache] : [])], logs);
-            workerConfigured ||= Boolean(profile.worker && !existing);
-            assert.equal(build.exit, 0, 'Build failed: ' + name + '/' + arch);
-        }
-        for (const artifact of profile.artifacts ?? []) fs.copyFileSync(path.resolve(repo, cache, artifact), path.join(out, artifact));
-        const inputs = [runner, ...(profile.after ?? []), ...(profile.artifacts ?? []).map(file => path.resolve(repo, cache, file))];
-        if (name === 'command-redirection') inputs.push(path.resolve(repo, cache, 'obj/command/cmdredir.obj'));
-        if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c');
-        if (profile.redirector) {
-            const source = JSON.parse(fs.readFileSync(path.join(repo, cache, 'source-manifest.json'), 'utf8').replace(/^\uFEFF/, ''));
-            inputs.push(...source.sources.filter(({ object }) => object.startsWith('obj/tests/redirector/') &&
-                (profile.redirector === 'providers' ? !object.endsWith('/capacity.obj') :
-                    !/\/(providers|async|vrnetapi|vrnmpipe)\.obj$/.test(object))).map(({ path }) => path));
-        }
-        const after = hashes(inputs);
-        writeJson(path.join(out, 'inputs.json'), [...frozen, ...after]);
-        const runs = [];
-        for (const item of profile.cases) {
-            const origin = path.resolve(repo, cache, item.image + '.exe');
-            const image = item.copy ? path.join(out, path.basename(origin)) : origin;
-            if (item.copy) fs.copyFileSync(origin, image);
-            if (item.map || item.copyMap) {
-                if (item.copy) fs.copyFileSync(origin + '.map', image + '.map');
-                const map = fs.readFileSync(image + '.map', 'utf8');
-                for (const owner of item.map ?? []) assert.match(map, owner, 'Link owner missing: ' + item.image);
-            }
-            const label = item.name ?? item.image;
-            const stdout = path.join(out, label + '.stdout.txt');
-            const stderr = path.join(out, label + '.stderr.txt');
-            const args = item.args?.(out) ?? [];
-            const result = await runOwned(image, args, { cwd: out, stdout, stderr,
-                timeout: item.timeout ?? profile.timeout ?? 10000, env: { ...process.env, ...profile.env, ...(item.localTemp ? { TEMP: out, TMP: out } : {}) } });
-            assert.equal(result.exit, item.exit ?? 0, name + ' unexpected exit: ' + label);
-            const output = fs.readFileSync(stdout, 'utf8');
-            const error = fs.readFileSync(stderr, 'utf8');
-            const witness = output + error;
-            for (const marker of item.markers) {
-                if (typeof marker === 'string') assert(witness.toLowerCase().includes(marker.toLowerCase()), 'Missing witness: ' + marker);
-                else assert.match(witness, marker);
-            }
-            const sources = item.source ? hashes([item.source]) : [];
-            runs.push({ ...result, name: label, image, sha256: hashFile(image), sources });
-            if (output) process.stdout.write(output);
-        }
-        checkFrozen(frozen);
-        if (profile.freezeAfterBuild) checkFrozen(after);
-        const row = { suite: name, architecture: arch, exit: 0, runs };
-        writeJson(path.join(out, 'result.json'), row);
-        rows.push(row);
-        console.log('PASS ' + name + ' ' + arch);
+    const arches = Architecture ? [Architecture] : profile.arches ?? ['x86'];
+    return arches.map(arch => ({name, profile, arch, separate: arches.length > 1,
+        frozen: hashes((profile.before ?? (() => []))(arch))}));
+});
+timings.preparationMs = duration(start);
+
+async function runSuite({name, profile, arch, separate, frozen}, root) {
+    const out = separate ? path.join(root, arch) : root;
+    if (out !== root) fs.mkdirSync(out);
+    const cache = (profile.prebuilt || profile.workerBuild) && WorkerBuild ? fs.realpathSync(WorkerBuild)
+        : profile.worker ? worker : 'build/.ninja/fixtures-' + arch;
+    if (WorkerBuild && profile.workerBuild) {
+        const begin = performance.now();
+        const logs = { stdout: path.join(out, 'build.log'), stderr: path.join(out, 'build.err') };
+        const build = await buildFixture([arch, name, cache], logs);
+        timings.builds.push({ architecture: arch, targets: [name], elapsedMs: duration(begin), ...build });
+        assert.equal(build.exit, 0, 'Build failed: ' + name + '/' + arch);
     }
+    for (const artifact of profile.artifacts ?? []) fs.copyFileSync(path.resolve(repo, cache, artifact), path.join(out, artifact));
+    const inputs = [runner, ...(profile.after ?? []), ...(profile.artifacts ?? []).map(file => path.resolve(repo, cache, file))];
+    if (name === 'command-redirection') inputs.push(path.resolve(repo, cache, 'obj/command/cmdredir.obj'));
+    if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c');
+    if (profile.redirector) {
+        const source = JSON.parse(fs.readFileSync(path.join(repo, cache, 'source-manifest.json'), 'utf8').replace(/^\uFEFF/, ''));
+        inputs.push(...source.sources.filter(({ object }) => object.startsWith('obj/tests/redirector/') &&
+            (profile.redirector === 'providers' ? !object.endsWith('/capacity.obj') :
+                !/\/(providers|async|vrnetapi|vrnmpipe)\.obj$/.test(object))).map(({ path }) => path));
+    }
+    const after = hashes(inputs);
+    writeJson(path.join(out, 'inputs.json'), [...frozen, ...after]);
+    const runs = [];
+    for (const item of profile.cases) {
+        const origin = path.resolve(repo, cache, item.image + '.exe');
+        const image = item.copy ? path.join(out, path.basename(origin)) : origin;
+        if (item.copy) fs.copyFileSync(origin, image);
+        if (item.map || item.copyMap) {
+            if (item.copy) fs.copyFileSync(origin + '.map', image + '.map');
+            const map = fs.readFileSync(image + '.map', 'utf8');
+            for (const owner of item.map ?? []) assert.match(map, owner, 'Link owner missing: ' + item.image);
+        }
+        const label = item.name ?? item.image;
+        const stdout = path.join(out, label + '.stdout.txt');
+        const stderr = path.join(out, label + '.stderr.txt');
+        const args = item.args?.(out) ?? [];
+        const begin = performance.now();
+        const result = await runOwned(image, args, { cwd: out, stdout, stderr,
+            timeout: item.timeout ?? profile.timeout ?? 10000, env: { ...process.env, ...profile.env, ...(item.localTemp ? { TEMP: out, TMP: out } : {}) } });
+        const timing = { suite: name, case: label, architecture: arch,
+            elapsedMs: duration(begin), exit: result.exit, expectedExit: item.exit ?? 0, passed: false };
+        timings.cases.push(timing);
+        assert.equal(result.exit, item.exit ?? 0, name + ' unexpected exit: ' + label);
+        const output = fs.readFileSync(stdout, 'utf8');
+        const error = fs.readFileSync(stderr, 'utf8');
+        const witness = output + error;
+        for (const marker of item.markers) {
+            if (typeof marker === 'string') assert(witness.toLowerCase().includes(marker.toLowerCase()), 'Missing witness: ' + marker);
+            else assert.match(witness, marker);
+        }
+        const sources = item.source ? hashes([item.source]) : [];
+        runs.push({ ...result, name: label, image, sha256: hashFile(image), sources });
+        timing.passed = true;
+        if (output) process.stdout.write(output);
+    }
+    checkFrozen(frozen);
+    if (profile.freezeAfterBuild) checkFrozen(after);
+    const row = { suite: name, architecture: arch, exit: 0, runs };
+    writeJson(path.join(out, 'result.json'), row);
+    rows.push(row);
+    console.log('PASS ' + name + ' ' + arch);
 }
-for (const name of names) {
-    const root = names.length > 1 ? path.join(destination, name) : destination;
-    if (root !== destination) fs.mkdirSync(root);
-    await runSuite(name, root);
+try {
+    if (!WorkerBuild) await buildUnitGroups(selections.map(({name, profile, arch}) =>
+        ({ architecture: arch, graph: profile.worker ? 'worker' : 'fixtures', target: name })), destination, timings.builds);
+    for (const run of selections) {
+        const root = names.length > 1 ? path.join(destination, run.name) : destination;
+        if (root !== destination && !fs.existsSync(root)) fs.mkdirSync(root);
+        await runSuite(run, root);
+    }
+} finally {
+    writeJson(path.join(destination, 'timings.json'), {...timings, elapsedMs: duration(start)});
 }
 writeJson(path.join(destination, 'suite.json'), { passed: rows.map(({ suite, architecture, runs }) =>
     ({ suite, architecture, nativeRuns: runs.length })) });

@@ -204,6 +204,10 @@ ULONG c_getESI(void)
 { abort(); return 0; }
 ULONG c_getEBX(void)
 { abort(); return 0; }
+USHORT c_getDS(void)
+{ abort(); return 0; }
+USHORT c_getES(void)
+{ abort(); return 0; }
 int c_getPE(void)
 { abort(); return 0; }
 void c_setEAX(ULONG value)

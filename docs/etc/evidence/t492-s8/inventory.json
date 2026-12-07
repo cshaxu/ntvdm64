@@ -10001,9 +10001,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "bounded-provider",
-      "reviewedSha256": "ee8dacf48f44679f6b31af605581bf3fab24c3392727fe007d218a504e56f57a",
-      "delivery": "unchanged",
-      "evidence": "Verify register and pending state binding",
+      "reviewedSha256": "c3b812f9a805d3263d3e9e53071af5e52c823efa6e6b3f0067793eff56eb2f90",
+      "delivery": "P27 fixture link fixed; component separation open",
+      "evidence": "Verify register and pending state binding. DS/ES accessors referenced by the current F registration table have fail-fast doubles; the tested debug path must not call them. The fixture also includes B and F source and still needs assertion ownership separation.",
       "evidenceBasis": "T485 S25 exact source object 3d10b0b05beb73067bf3d870042a096abadb8661; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
@@ -10602,9 +10602,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "bounded-provider",
-      "reviewedSha256": "97b631a0ae31d9d1258a90e6fc564f88fd6ebbd7d2ddfb75a301ae3008453bf6",
-      "delivery": "unchanged",
-      "evidence": "Verify writes and unchanged canaries",
+      "currentPath": "test/mvdm-host/softpc.new/host/src/planar_painter_object_fixture.c",
+      "reviewedSha256": "e59505941821b5184ef4ec909d8d3ebbe814a3718e2a4b14379007a7a863e1c6",
+      "delivery": "P27 ownership and oracle self-check removal",
+      "evidence": "Verify writes, unchanged canaries, publication after complete pixels, dirty region, synchronization and repeat initialization. The deliberate wrong-expected-pixel self-check was removed from the daily product assertions after the independent witness passed.",
       "evidenceBasis": "T485 S25 exact source object 6b0adb74e2f57605c9600ee7dec15e4f34446e28; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"

@@ -36,7 +36,6 @@ enum{PITCH=256,ROWS=64,GUARD=64,BYTES=PITCH*ROWS+2*GUARD};
 static unsigned char source[1024],saved_source[1024],frame[BYTES],expected[BYTES];
 static unsigned checks,failures,callbacks,cases;
 static SMALL_RECT observed;
-static int wrong_pixel;
 #define CHECK(x) do{++checks;if(!(x)){if(failures<8)fprintf(stderr,"FAIL %d: %s\n",__LINE__,#x);++failures;}}while(0)
 BOOL WINAPI InvalidateConsoleDIBits(HANDLE output,PSMALL_RECT rect)
 {
@@ -79,7 +78,6 @@ static void ega_case(unsigned sample,unsigned mask,unsigned scale,int medium)
         }
         dy+=repeat;
     }
-    if(wrong_pixel)expected[GUARD+top*PITCH+left]^=1;
     (medium?ega_med[scale]:ega_hi[scale])(offset,x,y,width,height);
     finish_case(before,left,top,width*pixels,dy-top);
 }
@@ -103,28 +101,24 @@ static void cga_case(unsigned sample,unsigned scale,unsigned parity)
     cga_med[scale](offset,x,y,len,1);
     finish_case(before,left,top,len*pixels,(int)(2+scale));
 }
-int main(int argc,char **argv)
+int main(void)
 {
     BITMAPINFO info;unsigned sample,mask,scale,parity,before;int medium;
-    (void)argv;wrong_pixel=argc>1;
     memset(&info,0,sizeof(info));info.bmiHeader.biWidth=PITCH;info.bmiHeader.biHeight=-ROWS;info.bmiHeader.biBitCount=8;
     sc.ScreenBufHandle=(HANDLE)1;sc.ConsoleBufInfo.lpBitMapInfo=&info;sc.ConsoleBufInfo.lpBitMap=frame+GUARD;
     sc.ConsoleBufInfo.hMutex=CreateMutex(NULL,FALSE,NULL);if(!sc.ConsoleBufInfo.hMutex)return 2;
     EGA_GRAPH.regen_ptr[0]=source;PCDisplay.screen_ptr=source;
     nt_init_ega_med_graph();nt_init_ega_hi_graph();nt_init_cga_colour_med_graph();
     CHECK(sc.BitsPerPixel==8);
-    if(wrong_pixel){ega_case(0,15,0,1);}
-    else{
-        for(sample=0;sample<256;++sample)for(mask=0;mask<16;++mask)
-            for(scale=0;scale<3;++scale)for(medium=0;medium<2;++medium)ega_case(sample,mask,scale,medium);
-        for(sample=0;sample<256;++sample)for(scale=0;scale<3;++scale)for(parity=0;parity<2;++parity)cga_case(sample,scale,parity);
-        /* Reinitialization must leave the same conversion data. */
-        nt_init_ega_med_graph();nt_init_ega_hi_graph();nt_init_cga_colour_med_graph();ega_case(91,7,1,1);cga_case(91,1,1);
-        before=callbacks;sc.ScreenBufHandle=NULL;
-        for(scale=0;scale<3;++scale){ega_med[scale](0,0,0,1,1);ega_hi[scale](0,0,0,1,1);cga_med[scale](0,0,0,1,1);}
-        CHECK(callbacks==before);
-    }
+    for(sample=0;sample<256;++sample)for(mask=0;mask<16;++mask)
+        for(scale=0;scale<3;++scale)for(medium=0;medium<2;++medium)ega_case(sample,mask,scale,medium);
+    for(sample=0;sample<256;++sample)for(scale=0;scale<3;++scale)for(parity=0;parity<2;++parity)cga_case(sample,scale,parity);
+    /* Reinitialization must leave the same conversion data. */
+    nt_init_ega_med_graph();nt_init_ega_hi_graph();nt_init_cga_colour_med_graph();ega_case(91,7,1,1);cga_case(91,1,1);
+    before=callbacks;sc.ScreenBufHandle=NULL;
+    for(scale=0;scale<3;++scale){ega_med[scale](0,0,0,1,1);ega_hi[scale](0,0,0,1,1);cga_med[scale](0,0,0,1,1);}
+    CHECK(callbacks==before);
     CHECK(CloseHandle(sc.ConsoleBufInfo.hMutex));
-    printf("PLANAR_OBJECT_CONTRACT checks=%u failures=%u callbacks=%u cases=%u wrong_oracle=%d\n",checks,failures,callbacks,cases,wrong_pixel);
+    printf("PLANAR_OBJECT_CONTRACT checks=%u failures=%u callbacks=%u cases=%u\n",checks,failures,callbacks,cases);
     return failures?1:0;
 }

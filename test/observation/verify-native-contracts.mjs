@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
-import { buildUnitTargets } from '../build/unit-targets.mjs';
+import { buildUnitGroups } from '../build/unit-targets.mjs';
 
 import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
 
@@ -547,27 +547,19 @@ const output = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, 
 const start = performance.now();
 const timings = { builds: [], cases: [] };
 const runs = new Map();
-const groups = new Map();
+const targets = [];
 for (const name of selected.filter(name => profiles[name])) {
     const profile = { ...profiles[name] };
     if (Architecture) profile.architectures = [Architecture];
     if (only) profile.cases = profile.cases.filter(item => only.includes(item.name ?? item.image));
     runs.set(name, {profile, frozen: prebuildInputs(profile)});
     for (const architecture of profile.architectures ?? ['x86']) {
-        const graph = buildGraph(profile);
-        const key = architecture + '-' + graph;
-        if (!groups.has(key)) groups.set(key, {architecture, graph, targets: new Set()});
-        groups.get(key).targets.add(profile.target ?? name);
+        targets.push({architecture, graph: buildGraph(profile), target: profile.target ?? name});
     }
 }
 timings.preparationMs = duration(start);
 try {
-    for (const [name, {architecture, graph, targets}] of groups) {
-        const begin = performance.now();
-        const result = await buildUnitTargets(architecture, graph, [...targets], path.join(output, name + '-build'));
-        timings.builds.push({architecture, graph, targets: [...targets], elapsedMs: duration(begin), ...result});
-        assert.equal(result.exit, 0, 'Fixture build failed: ' + name);
-    }
+    await buildUnitGroups(targets, output, timings.builds);
     for (const name of selected) {
         const destination = selected.length > 1 ? path.join(output, name) : output;
         if (destination !== output) fs.mkdirSync(destination);

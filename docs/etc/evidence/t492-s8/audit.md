@@ -646,3 +646,37 @@ Verification evidence is saved in `build/t492-s8/unit-ctest-p26b`,
 `native-contracts-p26b`, `guest-memory-p26-final`, and `native-worker-p26-final`.
 The shared default release gate and remaining unclassified test owners are
 still open. This batch changes tests and their build routes only.
+
+### P27 host object coverage and fixture setup
+
+The host-object runner shares the native-contract runner's grouped build
+implementation. It has three build invocations for 30 profile/architecture
+selections over x86 fixture, x64 fixture and x86 worker graphs. Each result
+retains its own output, input receipts, expected exit and elapsed time.
+Explicit alternate worker builds still use their own build path.
+
+The first sweep found two missing test endpoints for DS and ES in the
+debug-register binding fixture. Both are referenced by the real registration
+table and both now fail the fixture if unexpectedly called. The common
+runner caught the missing link without changes to production bindings. The
+fixture still mixes Compat assertions with F registration and remains on
+the component separation list.
+
+The planar painter test now lives with the C2 host renderer. Removed one
+deliberately false oracle comparison that tested the harness rather than a
+new product behavior. Kept coverage across 256 byte values, 16 plane masks,
+all scalings, EGA high/medium and CGA lane parity, plus initialization,
+publication order, frame/dirty boundaries, source preservation and mutex
+release. This preserves 26,114 actual renderer invocations and 182,801
+assertions within one process.
+
+The 112-run baseline after the fixture link repair took 59.138 s wall,
+including 43.823 s of builds, 0.020 s preparing inputs and 15.295 s of
+execution and evidence collection. The x86 worker graph regenerated in
+that measurement. The removed oracle self-check took 1.230 s in that run.
+The final 111 runs all passed in 52.725 s wall, with 41.120 s for builds,
+0.020 s preparing inputs and 11.585 s of execution and evidence collection.
+That build also regenerated the worker graph. The reports are in
+`build/t492-s8/host-objects-p27-final`.
+The grouped native-contract sample passed 10 runs across all supported
+selected graphs, with evidence in `build/t492-s8/native-p27b`.
