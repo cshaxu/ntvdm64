@@ -336,4 +336,18 @@ scope. The CRT runner checks selected source ownership and expected link
 failures in addition to the formatting behavior. No test executable or
 runner changed in this audit batch.
 
-Current progress is 752/1,398 baseline files reviewed.
+Progress through P12 was 752/1,398 baseline files reviewed.
+
+## Existing live fixtures
+
+P13 reconciles 147 existing entries using the exact reviewed T485 S25
+source object plus an active build or runner reference for each file.
+This covers 67 guest probes, 28 support files, 21 bounded provider
+fixtures, 21 host/guest integration fixtures and 10 optional diagnostics.
+A retained probe is an input or witness for its runner; it does not add
+a default guest boot. Historical timing and input diagnostics remain
+opt-in. Startup modal, text geometry and the native job research pair
+still need direct caller and overlap review.
+
+Current progress is 899/1,398 baseline files reviewed. P13 changes audit
+records only and does not record new runtime results.

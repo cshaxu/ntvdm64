@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 752
+    "reviewed": 899
   },
   "directories": {
     "adapter-basesrv": {
@@ -7632,8 +7632,16 @@
       "order": 611,
       "path": "test/integration/worker_identity_version_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "d3beabf7c396da779cb550607bb2068798c63fa1091aad1459b339c75e9c120e",
+      "evidence": "Real service/worker identity profile, matching app/protocol and explicit prior-app/bad-protocol negatives through current Worker fixture; old version used deliberately.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 85611d4c47d8446a9d2c8bb950a915354439b308 and direct current build or runner reference."
     },
     {
       "order": 612,
@@ -8833,8 +8841,16 @@
       "order": 707,
       "path": "test/mvdm-host/ccpu_bounded_execution_fixture_seams.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "613aa02e95c40507c596d40e80280db0fdba4feb3c3bc276cf54fd9a5c5d17c1",
+      "evidence": "Supply fixture-scoped completion and state observation",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 073fb5ee5078f82ab4a586fe304385d6e8272633 and direct current build or runner reference."
     },
     {
       "order": 708,
@@ -8907,8 +8923,16 @@
       "order": 713,
       "path": "test/mvdm-host/ccpu_host_fixture_seams.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "fcd9ef3c72fa932b353670ee14fb385d708d924ca4b1918a89e9ddb164fff6b5",
+      "evidence": "Fixture links with selected CPU objects",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 11f3ef8f0ffc3d6f5ce27e63de1d5e9a03ef6349 and direct current build or runner reference."
     },
     {
       "order": 714,
@@ -9039,8 +9063,16 @@
       "order": 725,
       "path": "test/mvdm-host/cvidc_sas_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "e16aaa78f46af2942d0f54136376d812bd5340770ae65c6fe80b5227b2e1379f",
+      "evidence": "Verify video access dispatch in current ownership",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 3fa71462b30c949f92f73680f9c27cd58435d7f0 and direct current build or runner reference."
     },
     {
       "order": 726,
@@ -9068,22 +9100,46 @@
       "order": 728,
       "path": "test/mvdm-host/debugger_event_transport_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "eaffee2000550711e976dce8f2c336771d393174d0c6fb36ec3bf2c2c10acf22",
+      "evidence": "Verify ordering, framing and completion",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 86756435e72327121b55a960690721e8d40d4ff2 and direct current build or runner reference."
     },
     {
       "order": 729,
       "path": "test/mvdm-host/debugger_module_event_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "4f3384ae9176d5a1c22766c26a7c292f8f6948dba773a9110c5d69027bbbff04",
+      "evidence": "Verify publish/clear and expected delivery",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 9c322e6674ccaab90d99479fa29e627d263401ef and direct current build or runner reference."
     },
     {
       "order": 730,
       "path": "test/mvdm-host/debugger_worker_module_observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "7713969a32b8bb48d63e5b431d2c74df27f09cdb9170edc807d6f7ba71cfefd7",
+      "evidence": "Witness actual module entry/exit and runtime ownership",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 50ffa37143215956ce09599a457a98ff4bfeefe4 and direct current build or runner reference."
     },
     {
       "order": 731,
@@ -9399,8 +9455,16 @@
       "order": 765,
       "path": "test/mvdm-host/ntvdm_export_live_vdd.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "a2f61ac02ecfd82c7b9f640db105f004ad2a2d037ec1ec83a2f4bb977ac6ccf7",
+      "evidence": "Check exported service shape on running worker",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 033264e0c54e1f3ce6ebd573471623f68640d416 and direct current build or runner reference."
     },
     {
       "order": 766,
@@ -9465,8 +9529,17 @@
       "order": 771,
       "path": "test/mvdm-host/s44_test_vdd.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "b27cdc5305cf988c3860398396cee9fb12ed1600b2737ea15ff25d7c39215f73",
+      "evidence": "Verify load/event/teardown across independent test modes",
+      "buildEvidence": [
+        "test/integration/verify-win16-shell-hook-probe.mjs",
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 849bc51f5538fbe5f2071411087087196c5f0125 and direct current build or runner reference."
     },
     {
       "order": 772,
@@ -9552,8 +9625,16 @@
       "order": 780,
       "path": "test/mvdm-host/softpc.new/base/keymouse/original_mouse_text_cursor_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "b36009febc6170322ea67a1ea678493ffd8bce43c380f4925076a07a966fa836",
+      "evidence": "Verify restore and update with synthetic cells",
+      "buildEvidence": [
+        "test/mvdm-host/softpc.new/base/keymouse/original_mouse_restore_dispatch_test.c"
+      ],
+      "evidenceBasis": "T485 S25 exact source 0215b109a57a674002560539cd4ef57fe5411c1c and direct current build or runner reference."
     },
     {
       "order": 781,
@@ -9616,8 +9697,16 @@
       "order": 788,
       "path": "test/mvdm-host/sound_dma_boundary.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "d725a90cce62d72d48b7b97beb5a7ba80043216d9512ee03af2bce2e9f47a553",
+      "evidence": "Align fixture linkage with selected DSP test object",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 757e5cd8da81c0982bdd6b93fc8f101c0cbb6acc and direct current build or runner reference."
     },
     {
       "order": 789,
@@ -9681,8 +9770,16 @@
       "order": 795,
       "path": "test/mvdm-host/t461_registry_overlay_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "a8c853ab91dfcd044c2f9c8d3d7a56cdad2b7e380154324498644a9319c88f9c",
+      "evidence": "Check value selection and missing input",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 544032c74face586737a99a62cb309df856ce80c and direct current build or runner reference."
     },
     {
       "order": 796,
@@ -9770,8 +9867,16 @@
       "order": 803,
       "path": "test/mvdm-host/vdmredir/redirector_netapi_fixture_binding.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "ed4b1b0e11e543cf4724f540ef151ea0af85c6d50cc0b71d10781e084c085af3",
+      "evidence": "Force-include Win32 NetAPI substitutions for the exact selected provider",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 5cc105fc4721666f6c078f4ae2825e40a8f70e1c and direct current build or runner reference."
     },
     {
       "order": 804,
@@ -9799,8 +9904,16 @@
       "order": 806,
       "path": "test/mvdm-host/vdmredir/redirector_oem_fixture_binding.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "3e802e97f67f91bbd2ae17c68206fc768ccfcce3d4b8e06474d31c219c5caf84",
+      "evidence": "Force-include only the character conversion call used by the capacity fixture",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 246c0eba55c33520ac42e63192ff9d6b3a4504bc and direct current build or runner reference."
     },
     {
       "order": 807,
@@ -9907,8 +10020,16 @@
       "order": 818,
       "path": "test/mvdm-host/wow_dialog_page_faults.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "2b9b559e63e580a8293b722c0c11a0c3102762631204c6f95aebbd259eee3bac",
+      "evidence": "Verify page dispatch and cleanup during callback",
+      "buildEvidence": [
+        "tools/build/worker/lifecycle-tests.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source b458152dd31fe1d3b4aaf29e504066f061d48fb0 and direct current build or runner reference."
     },
     {
       "order": 819,
@@ -9959,8 +10080,16 @@
       "order": 822,
       "path": "test/mvdm-host/wow_dll_loader_provider.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "2a1a37b49045ee647fa1569b54bc25dab614de95889373f6270647d1e82a3a6f",
+      "evidence": "Bind selected loader to test DLL",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-entry-abi.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 02550bcecac40c62b6ea2de818926ef73f5e645b and direct current build or runner reference."
     },
     {
       "order": 823,
@@ -10315,8 +10444,17 @@
       "order": 851,
       "path": "test/ntcon-exe/frontend_window_controller_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "47b8c96df6a36cb752fc91fe638979057c785f70b0b4aa7184fd3ba1f4ae1cbb",
+      "evidence": "Window/Console route policy across graphics, text and no-frame states",
+      "buildEvidence": [
+        "tools/build/native-family/frontend.cmake",
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 7f1c0cbc94431eddc68992d743eddd25b7bce87f and direct current build or runner reference."
     },
     {
       "order": 852,
@@ -10354,8 +10492,17 @@
       "order": 854,
       "path": "test/ntcon-exe/frontend_window_lifetime_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "726695e935cb809849519e08f98591537155bb389614fa8849094cb87d87684f",
+      "evidence": "Frontend queued repaint/lifetime and destroy ownership",
+      "buildEvidence": [
+        "tools/build/native-family/frontend.cmake",
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 8b529a0ef916774af9cd7b84d87df3aff3885774 and direct current build or runner reference."
     },
     {
       "order": 855,
@@ -10473,8 +10620,16 @@
       "order": 865,
       "path": "test/ntvdm-exe/softpc/mvdm_vm_execute_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "0904098716ad15598c977011e27f3928806460b117b72d681c36c0cedcecf55e",
+      "evidence": "Real child wait and cleanup with controlled launch inputs.",
+      "buildEvidence": [
+        "test/ntvdm-exe/softpc/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source 382c083e3ea3f0afe93978e5a57cf9c394dfc559 and direct current build or runner reference."
     },
     {
       "order": 866,
@@ -10487,8 +10642,16 @@
       "order": 867,
       "path": "test/ntvdm-exe/softpc/mvdm_vm_io_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "0455ce73c231534c9a2ca610d61a381e38827b39c922a644a892616b3ad26f5a",
+      "evidence": "VM notification fixture exercises controlled guest I/O.",
+      "buildEvidence": [
+        "test/ntvdm-exe/softpc/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source 9881dc1b5f3f6ea7831ddc32463a729e91f31f36 and direct current build or runner reference."
     },
     {
       "order": 868,
@@ -10581,8 +10744,16 @@
       "order": 877,
       "path": "test/ntvdm-exe/win32/console_client_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "e3a7c11de49722555452a7a51ee8b3fd5722a5f3cdfc26768a4bc4e1a0bffb3d",
+      "evidence": "Console client broker waits, passthrough failures, exit and video notifications",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source f5c10136d6950dae17e68ce12369c19a3249d43e and direct current build or runner reference."
     },
     {
       "order": 878,
@@ -10647,15 +10818,32 @@
       "order": 883,
       "path": "test/observation/application_search_identity_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "d6721cbd0535e613a3ce53328a4334a213a7d9b6b2d587cedea9b25ce42825da",
+      "evidence": "Independent Win32 application identity/launch report, provenance must be explicit",
+      "buildEvidence": [
+        "tools/build/fixtures/native-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source a4bcfa13b113c097559bd25d3cb1e32569bc4509 and direct current build or runner reference."
     },
     {
       "order": 884,
       "path": "test/observation/audio_output_observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "cc29e0650b543730937937c22fb5348fc31a86ff0cb7eff8a554898b304e89eb",
+      "evidence": "Read native WAV/MIDI endpoint sample, accepted frequencies and phases",
+      "buildEvidence": [
+        "test/integration/verify-guest-audio-output.mjs",
+        "tools/build/fixtures/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source ace949a629ba79f6b2b55de726193862e52e1316 and direct current build or runner reference."
     },
     {
       "order": 885,
@@ -10873,8 +11061,16 @@
       "order": 906,
       "path": "test/observation/clean_console_command_integration.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "c02467baddbe010caf7036a0102fc3dd76345cc49de5f2e7c0fb00bc06bf4b94",
+      "evidence": "Fresh user-mode command and console cleanup integration contract",
+      "buildEvidence": [
+        "tools/build/fixtures/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source 953234c0a7b090d12f6e652ba983e8e56f3d6df6 and direct current build or runner reference."
     },
     {
       "order": 907,
@@ -10939,8 +11135,16 @@
       "order": 912,
       "path": "test/observation/command_stream_observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "27c4b00f355c80ce7e33606534e72598d3e2060909e76245d708f5ac4cf243b6",
+      "evidence": "External stream observation for ordinary redirected command",
+      "buildEvidence": [
+        "tools/build/fixtures/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source 930476bd0980ac9edecd248bc108b44eaddc93e0 and direct current build or runner reference."
     },
     {
       "order": 913,
@@ -10991,8 +11195,16 @@
       "order": 916,
       "path": "test/observation/console_channel_observed.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "6dcaa2e7c5b89f0d6e721998d4cacefc7e36086a240731a2086d158b155e35d1",
+      "evidence": "Console-channel adapter for observed worker variants",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 96d7c938644edeb8306410279be84679a5951549 and direct current build or runner reference."
     },
     {
       "order": 917,
@@ -11005,8 +11217,16 @@
       "order": 918,
       "path": "test/observation/console_client_observed.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "d9034086ce1045807a0429abd878fda14b97a0c8d9c3d17d1bf1345b8ff440cf",
+      "evidence": "Observer substitutes for production console client call shape",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 787ec1e3c086e1c3da6f0e4c38f444396e34707e and direct current build or runner reference."
     },
     {
       "order": 919,
@@ -11019,22 +11239,46 @@
       "order": 920,
       "path": "test/observation/console_grid_diagnostic.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "reviewedSha256": "ea556ee3da63ac8dc071fdce2659917c3939704c8c6587c436142e3a5282278f",
+      "evidence": "Native Console exact grid diagnostic in current native-family graph",
+      "buildEvidence": [
+        "tools/build/native-family/diagnostics.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source f0f991609aeb9bc568b117ee95f3052b89955416 and direct current build or runner reference."
     },
     {
       "order": 921,
       "path": "test/observation/console_handoff_pty_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "reviewedSha256": "f136d91efbe0256fcb88f30cfc39d9214b4b432137c6350f19e610f138162b61",
+      "evidence": "Historical PTY and handoff Console observation",
+      "buildEvidence": [
+        "tools/build/fixtures/native-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source a456f1c6a62e8915044eecc1c9dbf8fd04a420c1 and direct current build or runner reference."
     },
     {
       "order": 922,
       "path": "test/observation/console_live_snapshot.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "43bda0abd0cf5ca1e6b5e847a490041bf365e60b246255fd1881478cb955c470",
+      "evidence": "Actual Console window/buffer snapshot with modern geometry/API checks",
+      "buildEvidence": [
+        "tools/build/fixtures/native-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source e0b46b69df281344a32403fb1a645c5aab6d2500 and direct current build or runner reference."
     },
     {
       "order": 923,
@@ -11327,8 +11571,16 @@
       "order": 953,
       "path": "test/observation/dpmi_exec_child.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "a4e98b445bde580cc5610989b5892af4ac2817c7c524db21f22032ada511ff03",
+      "evidence": "Publish and keep the actual child return controls and verify subsequent MEM.",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 463e88f982067bc904c90977afc1938fb3273da8 and direct current build or runner reference."
     },
     {
       "order": 954,
@@ -11378,8 +11630,17 @@
       "order": 958,
       "path": "test/observation/dpmi_memory_info.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "1f2eedcda2852fbcd5e6f3c6f8837527e3f8d5a139c475ccf2cfceb1824ba60e",
+      "evidence": "Query field consistency, allocate/free accounting and high EDI guard",
+      "buildEvidence": [
+        "test/integration/verify-memory-transition-guest.mjs",
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 294b6ad48c1ff68590573003ce5cfa22242ab199 and direct current build or runner reference."
     },
     {
       "order": 959,
@@ -11414,8 +11675,17 @@
       "order": 962,
       "path": "test/observation/dpmi_task_cleanup.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "22e23ada26cd7f3bf8f70bad2d6b9bd4e86afc043801500bb22ff2f2e15aaa03",
+      "evidence": "Current task-cleanup fixture checks same client capacity after preceding live allocation client exits.",
+      "buildEvidence": [
+        "test/integration/verify-memory-transition-guest.mjs",
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 74bbc3add8f4167e551f53a83a432afb3c2e1cfb and direct current build or runner reference."
     },
     {
       "order": 963,
@@ -11479,22 +11749,47 @@
       "order": 969,
       "path": "test/observation/ems_capability.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "d7a7b701fc3001892f8c6521b361284873271faec3e21e7cf1c96aa03c47988a",
+      "evidence": "Current E30 profile source checks EMS capability against original XP media through profile and monitor interface.",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 523e7837e7efe1ee5384025c5a22d351e0f33ed4 and direct current build or runner reference."
     },
     {
       "order": 970,
       "path": "test/observation/ems_mapping_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "793bf764ab110e3b4f193a44c2b755cc0ae469b753bc10cbba7af046f3350198",
+      "evidence": "Actual EMS mapping probe exercising current Intel/PIF paths and mapper return evidence.",
+      "buildEvidence": [
+        "test/integration/verify-cpu-guest-programs.mjs",
+        "tools/build/fixtures/cpu-guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source d3195992ffd589db0d60e2b2724f0b571811535c and direct current build or runner reference."
     },
     {
       "order": 971,
       "path": "test/observation/event_thread_startup_failure.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "10209a42132e183e096032f92d11190a30a095ee2548f4519fa1686ed047d277",
+      "evidence": "Current worker fixture wraps event-thread startup failure and OEM initialization cleanup; explicit selector, not historical.",
+      "buildEvidence": [
+        "tools/build/worker/oem-tests.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 9922caafa63f7982ffe5ed02b3dead30a716a080 and direct current build or runner reference."
     },
     {
       "order": 972,
@@ -11521,8 +11816,16 @@
       "order": 975,
       "path": "test/observation/fixtures/console_api_late_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "3d77168b81d5cecede2d886dbd5a450fd59b0ee8c5beca83d046a75e0378a3d9",
+      "evidence": "Verify readiness and application output on late attachment",
+      "buildEvidence": [
+        "tools/build/fixtures/observer-contracts.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 8fb7c40c35bfb77e3076709aa7949d3e1d47639d and direct current build or runner reference."
     },
     {
       "order": 976,
@@ -11591,8 +11894,16 @@
       "order": 985,
       "path": "test/observation/forcedos_parent_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "67e2ca388f88d2bd8b8fd2e4672bb91322d0827bbf392a6ce4d171d11fe7a2fc",
+      "evidence": "Current authored native forceDOS parent probe tests actual routing/parent mode; historical XP migration receipt corroborates source.",
+      "buildEvidence": [
+        "tools/build/fixtures/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source 4c57ef58269a73a78de20e8c22f67d49189b4a9d and direct current build or runner reference."
     },
     {
       "order": 986,
@@ -11679,8 +11990,16 @@
       "order": 994,
       "path": "test/observation/keyba_observed.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "1c6769b75e486c64eb77e05f0b326ef9d1e2ae3098bf90da9b4822ab07a14de3",
+      "evidence": "Current specialized worker/keyboard observation object captures KVM queue/IRQ state through real keyboard path; test diagnostic only.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source fbcee441b69dcf90671b37320ae088d65a4505ec and direct current build or runner reference."
     },
     {
       "order": 995,
@@ -11759,22 +12078,47 @@
       "order": 1002,
       "path": "test/observation/measure-window-render.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "reviewedSha256": "00e56e38c77ceca0d79e40508edc610b78f8af7cc78064c868d7e63bbfbaf1f6",
+      "evidence": "Current optional window-render timing fixture, explicit measurement build target and native GDI dependencies.",
+      "buildEvidence": [
+        "tools/build/fixtures/measurements.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source a5ae55defd905c84251a501eed1f9f245659019a and direct current build or runner reference."
     },
     {
       "order": 1003,
       "path": "test/observation/measure-worker-primitives.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "reviewedSha256": "31eeafbb36d1b71f58dddc9bff9744f833a2967a74d19668e57844f12f31fecf",
+      "evidence": "Current optional worker primitive timing fixture through declared CMD-target measurement build; no production hook.",
+      "buildEvidence": [
+        "tools/build/fixtures/measurements.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 8a2c874055792be4139c17331c729282c4a10aa4 and direct current build or runner reference."
     },
     {
       "order": 1004,
       "path": "test/observation/midi_tones.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "5f0d86bcea0561b642c18f2dafa09959a5bc3edc6838137a565d52e7d68da9c1",
+      "evidence": "Current authored MIDI tones used by multiple Windows guest audio harness branches; actual tone-frequency evidence required rather than mere process completion.",
+      "buildEvidence": [
+        "test/integration/verify-guest-windows-audio.mjs",
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 95cf9ff99a424f388679476856a8bfa32fc67d96 and direct current build or runner reference."
     },
     {
       "order": 1005,
@@ -11830,8 +12174,17 @@
       "order": 1011,
       "path": "test/observation/monitor_layout_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "fbd8907d0b1580668ee82b865f85ffdf76fcd959d6cc9a1c29faff3e8cbc346e",
+      "evidence": "Current monitor layout unit covers column/viewport contract under native/worker fixture builds.",
+      "buildEvidence": [
+        "tools/build/native-family/monitor.cmake",
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source ca814a7c58103487f323d474e13d3873b8a3e4d4 and direct current build or runner reference."
     },
     {
       "order": 1012,
@@ -11853,8 +12206,17 @@
       "order": 1013,
       "path": "test/observation/monitor_session_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "6fba2240e90969c691e1a4503e3f2e85cbc86494155c3b91ba378bce01c6280f",
+      "evidence": "Current monitor session test provides baseline session graph/presentation evidence, not a guest DLL test.",
+      "buildEvidence": [
+        "tools/build/native-family/monitor.cmake",
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 1dd36524b5f14ded0d4dacc04b83d9dae3b95529 and direct current build or runner reference."
     },
     {
       "order": 1014,
@@ -11876,29 +12238,61 @@
       "order": 1015,
       "path": "test/observation/mouse-cursor-count.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "d8ebe755dccc03b52a663c4c81314caaa2d45d1184132737ad2a94e0514471cd",
+      "evidence": "Exact signed visibility-count sequence with reset",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 3fb10b905146face7eb83d233dcdb6ceec6d8c5e and direct current build or runner reference."
     },
     {
       "order": 1016,
       "path": "test/observation/mouse-cursor-route.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "9065498c7c7ff661fdc8b32e4b3fabcaaa9e8f35c3e3a3f9d211d5f9e1d75419",
+      "evidence": "Preserve the specific cursor probe's ordered state witness.",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 23f1674262f26c179930f2ca2e0afb21be07c523 and direct current build or runner reference."
     },
     {
       "order": 1017,
       "path": "test/observation/mouse-cursor-text.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "5a0fb7f0d618626520031bfdbea650587cf4440a52617d45ed007eb7585b34ec",
+      "evidence": "Preserve the specific cursor probe's ordered state witness.",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source faf86510858e3d5da4c42383b64b47dbf17c5b19 and direct current build or runner reference."
     },
     {
       "order": 1018,
       "path": "test/observation/mouse-cursor-video.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "4ccc534bcef35a400a366f483fd2184fdecb61149c8c3eea0cc2db8822b03469",
+      "evidence": "Mode 13h draws cursor pixels and hide restores VGA memory",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 197af750351323aa7ec54af96d6dacf495e0dcba and direct current build or runner reference."
     },
     {
       "order": 1019,
@@ -11918,8 +12312,16 @@
       "order": 1021,
       "path": "test/observation/native_guest_output_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "e15406e6a4bc3c0e81d6fc7c56a519986ac7a50ea331bc1b28b5464d11cefe99",
+      "evidence": "Active native probe wrapper checks guest stdout/exit handling, compiled by named native-probes target.",
+      "buildEvidence": [
+        "tools/build/fixtures/native-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 3c537108acc5345f3af0ab43e9d41e8e81b5161d and direct current build or runner reference."
     },
     {
       "order": 1022,
@@ -11970,8 +12372,17 @@
       "order": 1026,
       "path": "test/observation/native_modal_control.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "8436688de314545b4d51b8ecd36a9db6a232ece10c914a9632f0c399c566689b",
+      "evidence": "Current native-modal control fixture provides real control/dialog behavior for WOW comparison with declared build input.",
+      "buildEvidence": [
+        "test/integration/verify-native-modal-control.mjs",
+        "tools/build/fixtures/wow-ui-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 677c53ce2264c9e65ed9c8e98fae314dba95b82e and direct current build or runner reference."
     },
     {
       "order": 1027,
@@ -11993,8 +12404,16 @@
       "order": 1028,
       "path": "test/observation/native_window_sizing_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "reviewedSha256": "8b8e4ea2565f52b6ddcc8effc5429d745ddb410f777779a85797a9d5c3ae666d",
+      "evidence": "Current window-sizing diagnostic compiles via window-tests, validates expected native resize/dimensions, explicit fixture.",
+      "buildEvidence": [
+        "tools/build/fixtures/window-tests.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source f5b835a674244bb2777f3cd3856824e1efc3eb93 and direct current build or runner reference."
     },
     {
       "order": 1029,
@@ -12007,8 +12426,16 @@
       "order": 1030,
       "path": "test/observation/nt_event_observed.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "48786018a381951ff2cf9167e8233a8f538c0e798e1a218c8cd3535dca82ef2a",
+      "evidence": "Current worker event observer paired with keyboard observer, instrumented native queue/runtime but not production.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 55cf66a194ebd846cf3856b6fa1b32d4f296af9a and direct current build or runner reference."
     },
     {
       "order": 1031,
@@ -12043,22 +12470,46 @@
       "order": 1034,
       "path": "test/observation/ntvwm_carrier_game_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "c226aeab09807ee337592c08cf1b1146053c4110536ea85f222c306ccb1f7460",
+      "evidence": "Current carrier-game fixture covers actual native carrier visibility routing in fixture target.",
+      "buildEvidence": [
+        "tools/build/fixtures/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source 79935614c47e25f1122ed41b274ea07538c04156 and direct current build or runner reference."
     },
     {
       "order": 1035,
       "path": "test/observation/ntvwm_carrier_guard_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "39a5ebfd2ab24f4081798b1f95ab47d9fd516710442f64e3dd448951cb3ba494",
+      "evidence": "Current carrier guard fixture checks private carrier/background visibility state and its restoration.",
+      "buildEvidence": [
+        "tools/build/fixtures/window-tests.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 27e5decf328a2ab9f3749bbbda3553fd5ca993fa and direct current build or runner reference."
     },
     {
       "order": 1036,
       "path": "test/observation/ntvwm_close_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "a85e5ea8a5882f1ab37b0db10851d2d51f97b005f3cfe12f5b632ea232ccbb0a",
+      "evidence": "Current window close fixture makes WM_CLOSE and lifecycle assertions through existing worker.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 1f5b3442db2423cfb9158d7c2d8ff1d778e9779a and direct current build or runner reference."
     },
     {
       "order": 1037,
@@ -12078,22 +12529,47 @@
       "order": 1039,
       "path": "test/observation/ntvwm_execution_lifetime_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "ce444b95756cf07380b15c0e82a231ce0aa1867c854596cf08be7c88a8e3ded4",
+      "evidence": "Current worker-execution lifetime ownership fixture, current x86 and native family provider selection.",
+      "buildEvidence": [
+        "tools/build/native-family/worker.cmake",
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 2bb11c4e952971220afbfc57b4f3fe49acad65ae and direct current build or runner reference."
     },
     {
       "order": 1040,
       "path": "test/observation/ntvwm_geometry_handoff_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "41dac4c81331308e13aa4e2c4f8927fa9966ba3131aa274cac2e5b72121d4ecc",
+      "evidence": "Current authored geometry handoff probe detects transitions/resize and foreground dimensions against actual worker.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 08b248c49a0eca102e19bc48df779ed6514054c2 and direct current build or runner reference."
     },
     {
       "order": 1041,
       "path": "test/observation/ntvwm_modern_edit_mouse_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "e10d6a0c49ba621c38567a773300f968589b6e46083658c97a9b66def3040be4",
+      "evidence": "Current modern EDIT mouse fixture checks actual text before/after native click/menu operations, controls native host executable explicitly.",
+      "buildEvidence": [
+        "tools/build/fixtures/console-contracts.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 58028ab3e7ef93421ecf1164d6c8fb8d189e3530 and direct current build or runner reference."
     },
     {
       "order": 1042,
@@ -12121,15 +12597,32 @@
       "order": 1044,
       "path": "test/observation/ntvwm_presentation_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "1c78cb865adb4b8ef2fd8d07b6bfd9603369a7c1112a29de6422dcc145c79d83",
+      "evidence": "Current native presentation fixture links shared presenter and checks controlled output projections and lifetimes.",
+      "buildEvidence": [
+        "tools/build/native-family/worker.cmake",
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source dea9d250d241b72af7311901272c5d5518564899 and direct current build or runner reference."
     },
     {
       "order": 1045,
       "path": "test/observation/ntvwm_surviving_client_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "ad62de03e0bd7a253f073cc216281b736d5f00390587736107ad50677ac50edf",
+      "evidence": "Current survive-native-client fixture validates parent return status and child-session evidence; C:/ prompt is authored synthetic control.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 974907a2a7be2af68cf50927bbd9e95afd747d64 and direct current build or runner reference."
     },
     {
       "order": 1046,
@@ -12178,8 +12671,16 @@
       "order": 1051,
       "path": "test/observation/oem_file_contract.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "f9e968ba0383d58a4f65e379f464e96e4400ba85b224fbd2db7a364ea30d72dd",
+      "evidence": "Check OEM file conversion and data paths",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 55456bc7b5cbc04513066ca6786d471575b1773d and direct current build or runner reference."
     },
     {
       "order": 1052,
@@ -12298,8 +12799,16 @@
       "order": 1067,
       "path": "test/observation/publication_high_resolution_measured.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "reviewedSha256": "c99cc804f6fe93f1e2ac0e2e6caa32ed2a0c607223886630e0352bf38be5492e",
+      "evidence": "Measure controlled publication sample intervals",
+      "buildEvidence": [
+        "tools/build/fixtures/measurements.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 709933456d7fa03db5387937102e461b7dd40720 and direct current build or runner reference."
     },
     {
       "order": 1068,
@@ -12341,15 +12850,33 @@
       "order": 1072,
       "path": "test/observation/rtc_alarm_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "a8f27fd7e79d0a9e7b2427eb966d51557127eac0b8085d0b604768ad5ba42d63",
+      "evidence": "Verify alarm/time witness through selected CCPU",
+      "buildEvidence": [
+        "test/integration/verify-cpu-guest-programs.mjs",
+        "tools/build/fixtures/cpu-guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source dcba1108826de3cd2883d36eb3b1ee394ddc61ca and direct current build or runner reference."
     },
     {
       "order": 1073,
       "path": "test/observation/rtc_entry_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "95a98c3dcddb459ee080664a835143a01911a6609a80ee8817a6e131d6636252",
+      "evidence": "Verify selected RTC path and report",
+      "buildEvidence": [
+        "test/integration/verify-cpu-guest-programs.mjs",
+        "tools/build/fixtures/cpu-guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 1c66d706648d77d3c5fca3c366a95b55dfde16c7 and direct current build or runner reference."
     },
     {
       "order": 1074,
@@ -12390,8 +12917,16 @@
       "order": 1079,
       "path": "test/observation/run16_unpaired_native_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "2a6297a1400d67fefb580a6005132cc9b1e9abf5ec3e94ce522bb953a62d484b",
+      "evidence": "Check handling and cleanup of nonmatching image",
+      "buildEvidence": [
+        "tools/build/fixtures/native-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 242bd5b083bae3ac094b80326075bda716df31bc and direct current build or runner reference."
     },
     {
       "order": 1080,
@@ -12577,22 +13112,48 @@
       "order": 1101,
       "path": "test/observation/support_capability.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "059874a0e94da68b1c99a836bd5248b47478f6d99a9bb4593c31d78890003bba",
+      "evidence": "Exercise documented support subset and mark",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source fd1bc17886a9c679351ed6b73c85bc3429f42956 and direct current build or runner reference."
     },
     {
       "order": 1102,
       "path": "test/observation/system_capability.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "e73d47e20626ad1ea1531cd570f98bbfd29b86e7d966d14b45c3d0567e71b872",
+      "evidence": "Verify real selected system behavior and outcome",
+      "buildEvidence": [
+        "test/integration/verify-cpu-guest-programs.mjs",
+        "tools/build/fixtures/cpu-guest-probes.cmake",
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 9767efb5a20ad7fcc57f2039bfd9755ad7c621a5 and direct current build or runner reference."
     },
     {
       "order": 1103,
       "path": "test/observation/t448_dem_delete_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "8467a6bb25c7939db35e49fe2b611d747794aed6309b67b28c5a6766a558b14e",
+      "evidence": "Verify deletion results plus failure/unchanged variants",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 3b4f0ac91e2b3c0d6acef7dda4aa71fbbd08ec9c and direct current build or runner reference."
     },
     {
       "order": 1104,
@@ -12605,8 +13166,16 @@
       "order": 1105,
       "path": "test/observation/t448_mouse_checksum_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "7a5147e92faffd485fd385d5f0c8f1298e020ec138bbd102f235fe398009ca38",
+      "evidence": "Verify data preservation across probe",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 598de258de0198a413390e27222888252bab3dc1 and direct current build or runner reference."
     },
     {
       "order": 1106,
@@ -12683,36 +13252,77 @@
       "order": 1115,
       "path": "test/observation/vdmredir_dlc_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "bb99905a11f8ae313e5a38369fedd1c00cd15c7fa1b8222173c4ba885c41416f",
+      "evidence": "Verify explicit unsupported provider result",
+      "buildEvidence": [
+        "test/integration/verify-dlc-provider-boundary.mjs",
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 0c21e425f6307b1162efa6689b5497b8c62bebfd and direct current build or runner reference."
     },
     {
       "order": 1116,
       "path": "test/observation/vdmredir_mailslot.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "076cc59667eb2bc95f2250bbcdd25df4b1e6dbba91c8e457db9badec1723544a",
+      "evidence": "Verify designated local mailslot operations",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 1e787a93de4e08f31b9ba1d4918146216cd202f8 and direct current build or runner reference."
     },
     {
       "order": 1117,
       "path": "test/observation/vdmredir_message.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "f113ea22b017b45912edba1729ebed3a08edef45437d553530647b1d0ea8ec53",
+      "evidence": "Verify selected provider replies",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 1bc2085404fcf213051116bde9d661e7c6933c0e and direct current build or runner reference."
     },
     {
       "order": 1118,
       "path": "test/observation/vdmredir_net_enum_info.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "105b68ec05ec6ebc356f4a8616400437e4917ee14d46c7a493495ee2bf9415c5",
+      "evidence": "Verify enumeration and info response shape",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 7c48384508fbd25aac171db316fad330870668b2 and direct current build or runner reference."
     },
     {
       "order": 1119,
       "path": "test/observation/vdmredir_netapi.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "042be476e18adb935307dec86b6fff72556ab7bac82d1150c25adbfec9bf9bfc",
+      "evidence": "Verify request/result contract on controlled fixture",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source ed3cc7b4b30fb6b27b05ba41c0aef1a91d807b15 and direct current build or runner reference."
     },
     {
       "order": 1120,
@@ -12733,71 +13343,151 @@
       "order": 1121,
       "path": "test/observation/vdmredir_netbios_async.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "f2ddef371a03ad0e90d5b901b9da7180512a6ed2a0d981dbc5499607bb4ebcdd",
+      "evidence": "Verify asynchronous result and completion",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source c3765a466b9f7658f90ffc56a7b1a0cf4eb3dde2 and direct current build or runner reference."
     },
     {
       "order": 1122,
       "path": "test/observation/vdmredir_pipe_async.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "8590ae236985b37da7997deeec8f0e6b9dfd27030c48bd8c51761b7c5bc3df2a",
+      "evidence": "Verify pending and completed results",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source af730c99d894f0142282bed32696c1d37d54094c and direct current build or runner reference."
     },
     {
       "order": 1123,
       "path": "test/observation/vdmredir_pipe_async_write.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "33512b82a368de41ef2abef73d7e010509377d77979a3a6878f68e05c1b533d6",
+      "evidence": "Verify write status, transfer and completion",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 83ff867f5090298c1aeffd5524e2829c39053223 and direct current build or runner reference."
     },
     {
       "order": 1124,
       "path": "test/observation/vdmredir_pipe_call.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "5a1c3e3d2637ba6b5bca48004af63e8a4edbaa25143e614863672c6a70fe5ea4",
+      "evidence": "Verify request/result transfer",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 0d5d2fb4f65be55e4c4589992f4fd5691cf9bf9a and direct current build or runner reference."
     },
     {
       "order": 1125,
       "path": "test/observation/vdmredir_pipe_open_read.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "c117e106336abf915e02d8b7a9738793a5a0b2b8898a360ff50f28e5b3becb0f",
+      "evidence": "Verify open and read and expected status",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 67d28b05fd02d48e0b2705ec15aea62a36af3c4b and direct current build or runner reference."
     },
     {
       "order": 1126,
       "path": "test/observation/vdmredir_pipe_timeout.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "a6b9beb279d86c522ee68d41d6cbae32255255a2aa4a82c0f5830a8832cce7b0",
+      "evidence": "Verify timeout/cancellation results",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 726625d474967c652f1619d70d1e0a30a4fd7ac6 and direct current build or runner reference."
     },
     {
       "order": 1127,
       "path": "test/observation/vdmredir_pipe_transact.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "58d46b03c1bbd6b1c8f8582982d271ed701ef9125848f2b75db73c3f2eda59cd",
+      "evidence": "Verify combined exchange result",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 77903b49c7e56740e33ce7662c54d478d28e60cd and direct current build or runner reference."
     },
     {
       "order": 1128,
       "path": "test/observation/vdmredir_remote_unavailable.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "0c311a2e8de39853b402c601f6d0db470dcb13309e95ce267dc08350d95c4987",
+      "evidence": "Verify selected unsupported result",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 25a563bc2dfdb5dba77f3660034d774c1f21abd2 and direct current build or runner reference."
     },
     {
       "order": 1129,
       "path": "test/observation/vdmredir_service.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "fa53c6fd51f0adc308581c11b7e70c1076e0011d39523e14e7c80cb8d1b5cb61",
+      "evidence": "Verify configured service query outcome",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 28c3649b4f210b3495250a619455d844d733ecab and direct current build or runner reference."
     },
     {
       "order": 1130,
       "path": "test/observation/vdmredir_terminate_check.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "f613ea31a7ffb9b1e8af16f5df8a47a75115f1dc55f4d4438da0d0b37f443b39",
+      "evidence": "Check resource state after owner exit",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source d9508cd2873cada79cf5ef8215ae73fc6f10b0be and direct current build or runner reference."
     },
     {
       "order": 1131,
@@ -12818,36 +13508,76 @@
       "order": 1132,
       "path": "test/observation/vdmredir_use_enum.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "cd1cf23b10f3bbb59f1f3110d499f904030190a52a2f9fd3ecc2f8a00201288a",
+      "evidence": "Verify enumeration response and return shape",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 4956d32d4e12fc7fec3956fa4a63ea9a1124ebb1 and direct current build or runner reference."
     },
     {
       "order": 1133,
       "path": "test/observation/vdmredir_use_info.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "19ee34a7a8b1cc310b09579121894af97fdf3a84077c0ce990cb7a9acf293ae0",
+      "evidence": "Verify info result fields",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 0af0cf773452ffecc6692e9bed329744a3a37091 and direct current build or runner reference."
     },
     {
       "order": 1134,
       "path": "test/observation/vdmredir_use_lifecycle.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "3b832351712826d440240a46fb80de87c793a5901a464bf6a41566d8b160f848",
+      "evidence": "Verify change and removal lifecycle",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 1957b5212cf01da0bfc683c316c4eb7bd6d9639c and direct current build or runner reference."
     },
     {
       "order": 1135,
       "path": "test/observation/vdmredir_wksta.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "87f8b92913c60793c78214b862a7c6ee5c257bfb589c5e70b1da4c25ce709aa4",
+      "evidence": "Verify configured workstation response",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source fe1529937c8b2bbfc97bed278e8eac267c0c2622 and direct current build or runner reference."
     },
     {
       "order": 1136,
       "path": "test/observation/vdmredir_wksta_set.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "088d0949d7f8f7a2aee72c4502189fa08a24a9384a59c1ed06f513f294be4b93",
+      "evidence": "Verify expected acceptance or rejection from current configuration",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source ec818192eec063b274dd83df67e93c4f5be4ec27 and direct current build or runner reference."
     },
     {
       "order": 1137,
@@ -13256,8 +13986,16 @@
       "order": 1192,
       "path": "test/observation/vga-cursor-registers.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "726217a8cbfd470cab8e2743f1f75fc550c62d2aeca17826e3db3d4f58300ff4",
+      "evidence": "Preserve the specific cursor probe's ordered state witness.",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 37edeb0c7c98f696eba3c77f765ddc7078f946d8 and direct current build or runner reference."
     },
     {
       "order": 1193,
@@ -13328,8 +14066,17 @@
       "order": 1200,
       "path": "test/observation/video_graphics_vram.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "3a62f0a4c977e0857da8e1eaaba227c030b39e87182d85f4cac66f763463acbc",
+      "evidence": "Current graphics A000 painter authored mode probe emits known pattern and observed markers, current source check plus generated fixture.",
+      "buildEvidence": [
+        "test/observation/verify-dos-source-contracts.mjs",
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 6d62f9bb15da95395ea413d8d6cbd8fe8c50a24f and direct current build or runner reference."
     },
     {
       "order": 1201,
@@ -13357,8 +14104,16 @@
       "order": 1203,
       "path": "test/observation/win101_install_write_guard.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "reviewedSha256": "79c903e3ecff7e5f8be8aa288de0a413f2813aba1f7cab178922d4e0720b2072",
+      "evidence": "Current diagnostic Win101 install-write guard and shared Win31 test shim; protected installation roots are denial targets, owned logs only.",
+      "buildEvidence": [
+        "test/observation/win31_setup_write_guard.c"
+      ],
+      "evidenceBasis": "T485 S25 exact source 97dd8387833f98cfbe87d17686cf8686c199dc88 and direct current build or runner reference."
     },
     {
       "order": 1204,
@@ -13371,8 +14126,16 @@
       "order": 1205,
       "path": "test/observation/win101_mouse_driver_real.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "7c48ba50a0eb73732b504f82ef0a8d6f595446359f0e010a45df8ce37765353f",
+      "evidence": "Current addon build integrates Win101 real-mode authored sample/fixture per explicit target, no original binary rebuild declaration.",
+      "buildEvidence": [
+        "tools/build/addon/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source de9be4ee43aaf9c173c1bbd23d450f0f34b25f00 and direct current build or runner reference."
     },
     {
       "order": 1206,
@@ -13406,8 +14169,16 @@
       "order": 1210,
       "path": "test/observation/win16_caret_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "299409079add1b2fb6d582cefc37f78236b59b8422f7cc2405651115b63703d3",
+      "evidence": "Validate owner, solid and gray caret state, visibility, exact GetCaretPos and explicit cleanup",
+      "buildEvidence": [
+        "test/integration/verify-win16-shell-hook-probe.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source 71a84c38636370ab2fff81b2a9d02e0e126037dd and direct current build or runner reference."
     },
     {
       "order": 1211,
@@ -13473,8 +14244,16 @@
       "order": 1215,
       "path": "test/observation/win16_dc_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "f1b5151b07c6f3e542a8a927310a1b5bce92bcc3edee1b72d6ef079de4112cb9",
+      "evidence": "Current authored Win16 GDI DC probe assembled by real guest verifier; exact host/guest observed transition receipts.",
+      "buildEvidence": [
+        "test/integration/verify-win16-guest-contracts.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source 498e91114cbd6ec18f362f05b225d19faaa8d21c and direct current build or runner reference."
     },
     {
       "order": 1216,
@@ -13525,8 +14304,16 @@
       "order": 1219,
       "path": "test/observation/win16_dialog_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "08d1ded3de618029dfccf9a39b0f57991ffc30bbea6e5bc228804befb2c9b12a",
+      "evidence": "Current normal Win16 dialog guest compile selected by actual verifier and retained historical XP result.",
+      "buildEvidence": [
+        "test/integration/verify-win16-guest-contracts.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source ea58374649f4e82a913a024d435a8b2a237f324d and direct current build or runner reference."
     },
     {
       "order": 1220,
@@ -13539,15 +14326,31 @@
       "order": 1221,
       "path": "test/observation/win16_discovery_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "910b1054e300749434f01aa0e677c47b5f76abdecf657790383d9e42268819ba",
+      "evidence": "Verify guest/peer discovery against selected runtime",
+      "buildEvidence": [
+        "test/integration/verify-win16-boundary-probes.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source 2e08c99f74982fb071bd6d80c0ce9f4289eb3fcc and direct current build or runner reference."
     },
     {
       "order": 1222,
       "path": "test/observation/win16_gdi_output.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "99dcece6e604a853ba32789b0e394fdc07f9ee24bc093a08375ab8c4826c557e",
+      "evidence": "Exercise actual output fields and return contract",
+      "buildEvidence": [
+        "test/integration/verify-wow-output-contracts.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source fbb649b458506e9c0c2464842b5cfb2f7a32a992 and direct current build or runner reference."
     },
     {
       "order": 1223,
@@ -13568,8 +14371,17 @@
       "order": 1224,
       "path": "test/observation/win16_hook_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "cbf4ed368ef5759515c0309c21a06d4a3ed05a70de24465929b48033752d3dcd",
+      "evidence": "Verify actual hook entry and control flow",
+      "buildEvidence": [
+        "test/integration/verify-win16-shell-hook-probe.mjs",
+        "tools/build/fixtures/win16-shell.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 527bc3b4a0ada1fd148f658cb155df44e32d65c9 and direct current build or runner reference."
     },
     {
       "order": 1225,
@@ -13590,15 +14402,31 @@
       "order": 1226,
       "path": "test/observation/win16_keyboard_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "reviewedSha256": "b4828bfc83186891ac5453cfaf1056f3bece9cfa172f66df9e469b6a0582eb97",
+      "evidence": "Historical running/window key diagnostic, no current default selection",
+      "buildEvidence": [
+        "test/integration/verify-win16-shell-hook-probe.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source 3e3d38d08d7d0b28d16abcf685cf7d6567e66c54 and direct current build or runner reference."
     },
     {
       "order": 1227,
       "path": "test/observation/win16_media_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "reviewedSha256": "e0b523c9de6dc55f4ee0abeec8a9ef13ca9d2de26f95130cd68910f9a81d2fb5",
+      "evidence": "Historical capability witness independent of Full Win31/95 audio",
+      "buildEvidence": [
+        "test/integration/verify-guest-audio-output.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source ff500c7a83d44268e2dde074f5b0864828d4f3f1 and direct current build or runner reference."
     },
     {
       "order": 1228,
@@ -13619,15 +14447,33 @@
       "order": 1229,
       "path": "test/observation/win16_multimedia_timer_library.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "7c0f79bd280e8846c41d54c731570cfffb6e50516a858f74ec8fd1664f398d41",
+      "evidence": "Supply callback witness for real app/timer test",
+      "buildEvidence": [
+        "test/integration/verify-win16-multimedia-timer-probe.mjs",
+        "tools/build/fixtures/win16-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 5df8f1f5347a837049c8d59492b4b292e325bd4c and direct current build or runner reference."
     },
     {
       "order": 1230,
       "path": "test/observation/win16_multimedia_timer_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "87ba7af98d9a4f359b3cdf67ce95dae855204c45af24ed91936bc2b883d58ac4",
+      "evidence": "Verify timer start, callback, cancellation and order",
+      "buildEvidence": [
+        "test/integration/verify-win16-multimedia-timer-probe.mjs",
+        "tools/build/fixtures/win16-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 5983aadf3141952542d64af23a25ffb3722865f8 and direct current build or runner reference."
     },
     {
       "order": 1231,
@@ -13647,8 +14493,17 @@
       "order": 1233,
       "path": "test/observation/win16_optical_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "b61c7142433217f619244c6a773d5119ad40fb803b37effbe87a49bf321616f4",
+      "evidence": "Verify routed optical request and VDD lifetime",
+      "buildEvidence": [
+        "test/integration/verify-win16-shell-hook-probe.mjs",
+        "tools/build/fixtures/win16-shell.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source e3eccd841251f1adccbbd5747230d157b14e186b and direct current build or runner reference."
     },
     {
       "order": 1234,
@@ -13683,50 +14538,108 @@
       "order": 1237,
       "path": "test/observation/win16_raw_spool_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "931e38723bd1ca6ca526703cf07494f9dac8483ba2a9eeca926fabd95622bca6",
+      "evidence": "Verify expected OPENJOB/profile failure without host printer change",
+      "buildEvidence": [
+        "test/integration/verify-win16-guest-contracts.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source 9d96455c02a2b3aff903379b3e244d2a2d87bb03 and direct current build or runner reference."
     },
     {
       "order": 1238,
       "path": "test/observation/win16_shell_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "7704054ab65e6272c131f5bf2c9c7caa40e8dd414bd9abb89dd2b8f46d14cf2c",
+      "evidence": "Verify actual shell open and publication",
+      "buildEvidence": [
+        "test/integration/verify-win16-shell-hook-probe.mjs",
+        "tools/build/fixtures/win16-shell.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 7b6ba5948b3ad763f81faeefdfb83b01b53482d1 and direct current build or runner reference."
     },
     {
       "order": 1239,
       "path": "test/observation/win16_timer_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "ee7544a25db41afac8e27ef0b4ee37e57a524dd23423fb972a280771e132e96f",
+      "evidence": "Verify current timer milestones and return",
+      "buildEvidence": [
+        "test/integration/verify-win16-multimedia-timer-probe.mjs",
+        "tools/build/fixtures/win16-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 850f2d884377cf0d8ef6decd86125c5a82f6ea28 and direct current build or runner reference."
     },
     {
       "order": 1240,
       "path": "test/observation/win16_toolhelp_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "928f22c384ca46c34cc2e24657e8d164c4daaa34c240773330be27e2d28f3bab",
+      "evidence": "Verify original helper enumeration/callback surface",
+      "buildEvidence": [
+        "test/integration/verify-win16-service-probes.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source 74ca6393c778035e2be86e8223af8110b13a1996 and direct current build or runner reference."
     },
     {
       "order": 1241,
       "path": "test/observation/win16_window_word_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "01d05a86dc17d4351fb2410e30f55684144348178c978edb40c13c871a63ce1d",
+      "evidence": "Verify window word reads/writes and witnesses",
+      "buildEvidence": [
+        "test/integration/verify-win16-shell-hook-probe.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source 7fc044bad72ee01ec10666639d2f45c2543ec48e and direct current build or runner reference."
     },
     {
       "order": 1242,
       "path": "test/observation/win16_winsock_async_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "fd8a494baae7df1263273ba0a345e04957595820398c80880846f22c51473428",
+      "evidence": "Verify configured completion and result delivery",
+      "buildEvidence": [
+        "test/integration/verify-win16-service-probes.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source 4c9fd794d496a2dd52fb9ef0f7f7d7283b9d9142 and direct current build or runner reference."
     },
     {
       "order": 1243,
       "path": "test/observation/win16_winsock_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "6b831b5eaa8e8ba511b4c169d80c83a4bafd39f093d4f8171b5c1c28b2dd4fc8",
+      "evidence": "Verify original Winsock invocation and closure",
+      "buildEvidence": [
+        "test/integration/verify-win16-service-probes.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source f34a9f5fd87900c481bdac058a235f1c406440a7 and direct current build or runner reference."
     },
     {
       "order": 1244,
@@ -13765,8 +14678,16 @@
       "order": 1247,
       "path": "test/observation/win31_dos_pair.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "62da54063702fe7e00f051ebe7c2631521317a21058047cba6152ebe040a5fb4",
+      "evidence": "Both tasks must observe the peer before either exits",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 3a988c683146e40fca6d5768a4dc926d8ffb0218 and direct current build or runner reference."
     },
     {
       "order": 1248,
@@ -13787,8 +14708,16 @@
       "order": 1249,
       "path": "test/observation/win31_fullscreen_key.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "74ca1c91211b78a939672ab52a9c0f51239790878d20c2eca053578691d6db50",
+      "evidence": "Verify real text screen before transition",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 4e5442ca342fbf63343a937812e8835548711ec7 and direct current build or runner reference."
     },
     {
       "order": 1250,
@@ -13810,15 +14739,31 @@
       "order": 1251,
       "path": "test/observation/win31_mouse_callback_context.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "1efb17f166e04d820ec646908a602f66f9d774114a85b15fcccd90e3700f1625",
+      "evidence": "Verify actual register and mouse callback contract",
+      "buildEvidence": [
+        "tools/build/addon/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source 191fcb5cf6f6efdbcd004e46ebda2ec9dddd3dc1 and direct current build or runner reference."
     },
     {
       "order": 1252,
       "path": "test/observation/win31_mouse_dosalloc_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "c71cb6a4132ce516a72fa2ae9fedc6407a18015f595ab973319c074eddede8ec",
+      "evidence": "Observe allocation/free on selected runtime",
+      "buildEvidence": [
+        "tools/build/addon/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source 0faa7d9017c1f995960a88c60c4ee8a66f66009c and direct current build or runner reference."
     },
     {
       "order": 1253,
@@ -13846,29 +14791,61 @@
       "order": 1255,
       "path": "test/observation/win31_mouse_prior_owner_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "1aac5bb7d219b47db767e1e96d67392cc46613969604354c45d4726eb7ee4395",
+      "evidence": "Verify prior callback remains usable after setup/cleanup",
+      "buildEvidence": [
+        "tools/build/addon/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source cb6d3c78a3878844978fd2fe5cf50cd3f4d4e800 and direct current build or runner reference."
     },
     {
       "order": 1256,
       "path": "test/observation/win31_mouse_swap_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "67ce7d13b02be11e1c67c589d49a5ea5215925b8da121db1ffcae8685b08f81d",
+      "evidence": "Verify pointer/callback replacement and restore",
+      "buildEvidence": [
+        "tools/build/addon/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source b0bd4eef35eaccb4d0a16b6843d1f876a6ce9ff0 and direct current build or runner reference."
     },
     {
       "order": 1257,
       "path": "test/observation/win31_mouse_vm_child.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "7afd1d7895f989f300f29d3fb1ff8efb8a3dae90b15f101a3cb519c73849ae88",
+      "evidence": "Read owned record for expected callback state",
+      "buildEvidence": [
+        "tools/build/addon/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source 130839ac2aa271e2196eeab2ff06c04eab980ba4 and direct current build or runner reference."
     },
     {
       "order": 1258,
       "path": "test/observation/win31_mouse_windows_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "142f0c6906cb7cfd5656464631b7beeebd317f06ef393842e6618fd3c822b190",
+      "evidence": "Verify direct visible state and provider return",
+      "buildEvidence": [
+        "tools/build/addon/CMakeLists.txt"
+      ],
+      "evidenceBasis": "T485 S25 exact source 2536b5dd1fab211fc4e4bb91b034466eebc998bc and direct current build or runner reference."
     },
     {
       "order": 1259,
@@ -14040,8 +15017,16 @@
       "order": 1281,
       "path": "test/observation/window-mouse.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "reviewedSha256": "763f2fa96a96b4dbdf9629ceaecd8bb52979a465034cd8967cf0a300d673662d",
+      "evidence": "Retain historical pointer, geometry and input evidence",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 7f416496e5159123b0171aea85d9e66ad701251e and direct current build or runner reference."
     },
     {
       "order": 1282,
@@ -14175,15 +15160,32 @@
       "order": 1296,
       "path": "test/observation/wow_attach_failure_marker.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "4b5c94142c7caa5f18aeb3dbe6e318fa91b59063029476d6302f2e36a5ab0121",
+      "evidence": "Supply marker in explicitly selected test build",
+      "buildEvidence": [
+        "tools/build/wow32/host-attach-failure.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 38c70d302a2fa62bd489338213a3986cb4080a28 and direct current build or runner reference."
     },
     {
       "order": 1297,
       "path": "test/observation/wow_callback_abort_provider.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "cff759ef23aef0592fc654f973aa3b204bb5b1a05d037c7fae2510d7bc7d3849",
+      "evidence": "Verify abort cleanup and selected return behavior",
+      "buildEvidence": [
+        "test/observation/build-wow-diagnostic.mjs",
+        "tools/build/wow32/callback-abort.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 1cc6dea0ea668a0f2d4d22ed74f74e78bbd1ae09 and direct current build or runner reference."
     },
     {
       "order": 1298,
@@ -14268,8 +15270,17 @@
       "order": 1303,
       "path": "test/observation/wow_caret_native_observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "d3b76210bb42b31309bc0d21c4f279c8c58c352513a2e7a451da275e81b5ed92",
+      "evidence": "Verify caret state and validation of actual input/window",
+      "buildEvidence": [
+        "test/integration/verify-win16-shell-hook-probe.mjs",
+        "tools/build/fixtures/win16-shell.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 0910ab1cfc626d5115206cd0cff131dac230293c and direct current build or runner reference."
     },
     {
       "order": 1304,
@@ -14290,8 +15301,17 @@
       "order": 1305,
       "path": "test/observation/wow_clipboard_native_bridge.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "2f6262d21040ff730aa583935e7bd0c156f28af257757695ead2281b43e3689f",
+      "evidence": "Verify actual Win16/native transfer with bounded cleanup",
+      "buildEvidence": [
+        "test/integration/verify-wow-clipboard-transfer.mjs",
+        "tools/build/fixtures/wow-clipboard.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 7947a5886da4180848aae61890e006cc21340a9b and direct current build or runner reference."
     },
     {
       "order": 1306,
@@ -14312,8 +15332,16 @@
       "order": 1307,
       "path": "test/observation/wow_common_dialog_identity.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "a390613a102528ee67c3be70bc2d45ec5040680ef4d614338beda5a611d16587",
+      "evidence": "Verify identity consistency across selected dialog operations",
+      "buildEvidence": [
+        "test/build/wow-message-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 119eb51395a7b341a1009073e18af0bee594aeca and direct current build or runner reference."
     },
     {
       "order": 1308,
@@ -14348,8 +15376,17 @@
       "order": 1311,
       "path": "test/observation/wow_cross_worker_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "fc3b564939ac2a05ad0c04aba6553bb531db68cb9f5728a1d8f6837e3039148d",
+      "evidence": "Verify correct target result and state across workers",
+      "buildEvidence": [
+        "test/build/wow-message-probes.cmake",
+        "test/integration/verify-win16-message-probe.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source 806e75c701d573d79098a23280101ad975690394 and direct current build or runner reference."
     },
     {
       "order": 1312,
@@ -14406,22 +15443,50 @@
       "order": 1317,
       "path": "test/observation/wow_discovery_peer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "fcd1fadbe7e38923fe9c518ed2c3d1c98757f2fb3a595a10c8cee18ff99110f4",
+      "evidence": "Verify actual result with source and peer identity",
+      "buildEvidence": [
+        "test/integration/verify-win16-boundary-probes.mjs",
+        "tools/build/fixtures/win16-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 4203f77e13ccaef76e18e4542736d3ed8acad74a and direct current build or runner reference."
     },
     {
       "order": 1318,
       "path": "test/observation/wow_exception_observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "7922b7177f2159e0d27554760d80e0f4c88e71caf67f3bce0b03e18c7e800321",
+      "evidence": "Return scoped diagnostic evidence for actual injected stimuli",
+      "buildEvidence": [
+        "test/integration/verify-win16-guest-contracts.mjs",
+        "test/integration/verify-win16-multimedia-timer-probe.mjs",
+        "test/integration/verify-win16-shell-hook-probe.mjs"
+      ],
+      "evidenceBasis": "T485 S25 exact source d7c8966fc82af26512877f520b5e41ea88d4ccfe and direct current build or runner reference."
     },
     {
       "order": 1319,
       "path": "test/observation/wow_generic_callback_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "bcab4a707fb99b98cf46b729f8154d3cd7a1e5e58c01f377fdc13cf391262f22",
+      "evidence": "Observe real callback execution and expected results",
+      "buildEvidence": [
+        "test/integration/verify-wow-mine-gameplay.mjs",
+        "tools/build/fixtures/wow-mine.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source ce8e372e3152e850be201012023adcef9cc3f504 and direct current build or runner reference."
     },
     {
       "order": 1320,
@@ -14500,29 +15565,71 @@
       "order": 1328,
       "path": "test/observation/wow_message_construction_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "b2aee92e3ff7f9071f9e48844cae1523fa957a02eafc8062a5e32c0d905abe0b",
+      "evidence": "Verify parameter translation and callback/return",
+      "buildEvidence": [
+        "test/observation/verify-wow-message-construction.mjs",
+        "tools/build/fixtures/wow-construction.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 1502dd00dece6aeeb62b15b7dfcdf094dd783225 and direct current build or runner reference."
     },
     {
       "order": 1329,
       "path": "test/observation/wow_message_peer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "9f7a2534b6f02c0ae45f350903ee0f1fc373a2a8f97e0748441fb38c5764203d",
+      "evidence": "Verify expected message response and lifecycle",
+      "buildEvidence": [
+        "test/build/wow-message-probes.cmake",
+        "test/integration/verify-win16-message-probe.mjs",
+        "tools/build/fixtures/win16-message.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source ca10ae1d3f4b2decdd0bb487776150d8a18913aa and direct current build or runner reference."
     },
     {
       "order": 1330,
       "path": "test/observation/wow_message_transaction_provider.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "5119d38bae29966eac427e8c5e249491d2d27b9e85392166a9bac129df7816aa",
+      "evidence": "Observe selected message completion and ownership behavior",
+      "buildEvidence": [
+        "test/observation/build-wow-diagnostic.mjs",
+        "tools/build/wow32/message-transaction.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 330bddaa39d59d05a1b9065ca9e9826ba11d5115 and direct current build or runner reference."
     },
     {
       "order": 1331,
       "path": "test/observation/wow_mine_gameplay_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "1d069b65c2c655abcb88c092ed8573fa5c7dfd07f4a6a666b18095a22f98593c",
+      "evidence": "Require actual app output and independent guest witness",
+      "buildEvidence": [
+        "test/integration/verify-wow-diagnostic-cost.mjs",
+        "test/integration/verify-wow-mine-latency.mjs",
+        "test/integration/verify-wow-observer-cost.mjs",
+        "test/integration/verify-wow-paired-latency.mjs",
+        "test/observation/wow_mine_latency_probe.c",
+        "tools/build/fixtures/wow-latency.cmake",
+        "tools/build/fixtures/wow-mine.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 3e33582c16cfc8bfae63275b11de1dc6557f9ca0 and direct current build or runner reference."
     },
     {
       "order": 1332,
@@ -14535,8 +15642,17 @@
       "order": 1333,
       "path": "test/observation/wow_mine_native_cost_control.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "53aa5f3057be21b621d74cc9949ae461bd4b1e3c1acacb02252fdba9f61bdf42",
+      "evidence": "Provide native timing control separate from full guest",
+      "buildEvidence": [
+        "test/integration/verify-wow-observer-cost.mjs",
+        "tools/build/fixtures/wow-ui-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 457ec7cc2abb8fa8359c134c5ed4b2bc0e0518f6 and direct current build or runner reference."
     },
     {
       "order": 1334,
@@ -14556,15 +15672,33 @@
       "order": 1336,
       "path": "test/observation/wow_native_chain_capture_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "71c8467ec85b309c090fde615cfc9bd956a2c4a738a0e8d5fe22a9991fa4b9d9",
+      "evidence": "Verify actual owner and ordered release",
+      "buildEvidence": [
+        "test/observation/verify-native-contracts.mjs",
+        "tools/build/fixtures/wow-capture.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 4a4e654bf721f27fa9b5d6d42c6bb51be16c3c4f and direct current build or runner reference."
     },
     {
       "order": 1337,
       "path": "test/observation/wow_native_common_dialog_reference.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "94e942e515edf593e0a8eaf55b652e500608286ebc983baac18b90116c86ef29",
+      "evidence": "Compare expected host baseline result",
+      "buildEvidence": [
+        "test/observation/verify-native-contracts.mjs",
+        "tools/build/fixtures/wow-common-dialog.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source cf52eb4740c133b378e56f9c5d1b030be5de6c00 and direct current build or runner reference."
     },
     {
       "order": 1338,
@@ -14600,8 +15734,17 @@
       "order": 1340,
       "path": "test/observation/wow_native_query_contract.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "f5b631ed35d68db67563025df32c73a144252d040bd8db0d542114b7a3ec8c3e",
+      "evidence": "Verify actual supported reference fields",
+      "buildEvidence": [
+        "test/observation/verify-wow-native-query-contract.mjs",
+        "tools/build/wow32/native-references.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 3fc721da1289207f839b0a8a714949df5f4fe721 and direct current build or runner reference."
     },
     {
       "order": 1341,
@@ -14660,8 +15803,17 @@
       "order": 1345,
       "path": "test/observation/wow_ole_descriptor_roundtrip.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "c745376ca7b3094e88bee8c746983c0e5be0f6be8da0114c3ff692ef2c1143be",
+      "evidence": "Verify roundtrip and scoped data cleanup",
+      "buildEvidence": [
+        "test/integration/verify-win16-shell-hook-probe.mjs",
+        "tools/build/fixtures/win16-shell.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 99efe5524e69c7325e85147454eb7a6b8ce741e6 and direct current build or runner reference."
     },
     {
       "order": 1346,
@@ -14765,8 +15917,16 @@
       "order": 1352,
       "path": "test/observation/wow_pending_send_native_control.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-or-guest-integration-fixture",
+      "delivery": "unchanged",
+      "reviewedSha256": "fa51d1b01c13f801bb50bef3e71d76052a4c64e7a33a4517c63c47d84b7973ff",
+      "evidence": "Witness native completion and queued-state behavior",
+      "buildEvidence": [
+        "test/build/wow-message-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 66e0ea0d2bbd7950fcca781a0dde7b181706be11 and direct current build or runner reference."
     },
     {
       "order": 1353,
@@ -14873,8 +16033,17 @@
       "order": 1361,
       "path": "test/observation/wow_shell_exception_provider.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "d6362d5afe1a370fd2a640c2f9535dcae0b89b03d3d1e5e2e6d01497132bdc6b",
+      "evidence": "Supply explicit failure and cleanup observation",
+      "buildEvidence": [
+        "test/observation/build-wow-diagnostic.mjs",
+        "tools/build/wow32/startup-failure.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 18724db704f86aff84924a7f2f905ee3c47ccd6a and direct current build or runner reference."
     },
     {
       "order": 1362,
@@ -14917,8 +16086,17 @@
       "order": 1366,
       "path": "test/observation/wow_startup_failure_provider.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "1e8082f27183f2919470cf3d88a3e9a395b8150cdd8fca13073c77cc00fd7c22",
+      "evidence": "Inject controlled test outcome and preserve cleanup",
+      "buildEvidence": [
+        "test/observation/build-wow-diagnostic.mjs",
+        "tools/build/wow32/startup-failure.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source a40e29cdde0b13006780145bbbcb22f3532e259c and direct current build or runner reference."
     },
     {
       "order": 1367,
@@ -14945,8 +16123,16 @@
       "order": 1370,
       "path": "test/observation/wow_unload_marker.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "a4cdb74ad5fac16a549bf845b182cc9c36ceea7142cb65a610f42a2f30f77bea",
+      "evidence": "Observe expected teardown without product input",
+      "buildEvidence": [
+        "tools/build/wow32/host-attach-failure.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 2a988646247bb7cc4236e19caf84262e5333c570 and direct current build or runner reference."
     },
     {
       "order": 1371,
@@ -14959,8 +16145,16 @@
       "order": 1372,
       "path": "test/observation/wow_window_sizing_diagnostic.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "20d1919b0db8a427166741ea8fc9104dce32211eb583296d142dffd0d9db5d21",
+      "evidence": "Keep sizing evidence aligned with observed state",
+      "buildEvidence": [
+        "tools/build/wow32/window-sizing.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 63294773e6f3cb5763d0dc10c9e4f0120629b9dd and direct current build or runner reference."
     },
     {
       "order": 1373,
@@ -15003,15 +16197,32 @@
       "order": 1376,
       "path": "test/observation/xms_capability.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "942817afc6b8c1f55d984aee05c8d5f72d3de689c4a8f3f23354d00526b330bb",
+      "evidence": "Check actual allocation/move/release scope",
+      "buildEvidence": [
+        "test/integration/verify-memory-transition-guest.mjs",
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source cefad49e4ca8656f0762e1ca2e08cb29f9b341ff and direct current build or runner reference."
     },
     {
       "order": 1377,
       "path": "test/observation/xms_invalid_transport.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "e53f99711a6eb4efb132ad3b3cb08dfb0708d67aa3fb6785ad87a3f1af6aaa1f",
+      "evidence": "Require expected rejection and preserved output",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source 5a5bc22bbdbc7ba67714abcb6decb5ce190ce461 and direct current build or runner reference."
     },
     {
       "order": 1378,
@@ -15024,8 +16235,16 @@
       "order": 1379,
       "path": "test/observation/xms_umb_driver.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "reviewedSha256": "edb847faf52df6ac1f9eb12c3724897ad661a5cd3ff445d57501e89452263d0f",
+      "evidence": "Verify owned UMB allocation before config complete",
+      "buildEvidence": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source ddd04887dbe4f884b4ed67e30b7484a6e7a0a19a and direct current build or runner reference."
     },
     {
       "order": 1380,
@@ -15105,8 +16324,16 @@
       "order": 1387,
       "path": "test/run16-exe/broker_bootstrap_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "4a34bb48fb63f440cc7029355ec6e969675af14c0d23c1bba2d3319aa89bfa34",
+      "evidence": "Verify selecting proper broker package and fallback behavior",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "evidenceBasis": "T485 S25 exact source de04a392fc3475ebe5662b7a10e17682ca5db86a and direct current build or runner reference."
     },
     {
       "order": 1388,
