@@ -678,7 +678,7 @@ worker_link("wow-shared-clock-test.exe" "/nologo /out:$out" "libcmt.lib libvcrun
 worker_unit("obj/tests/wow_window_graph.obj" "${NTVDM_REPO}/test/compat/wow_window_graph_test.c" "${profile_24}")
 worker_link("wow-window-graph-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/wow_window_graph.obj" "obj/compat/wow_window_graph.obj")
-worker_unit("obj/tests/monitor_rpc_test.obj" "${NTVDM_REPO}/test/adapter-basesrv/monitor_rpc_test.c" "${profile_49}" "obj/basesrv/service.h")
+worker_unit("obj/tests/monitor_rpc_test.obj" "${NTVDM_REPO}/test/integration/monitor_rpc_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("monitor-rpc-test.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/monitor_rpc_test.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_unit("obj/tests/worker_identity_version.obj" "${NTVDM_REPO}/test/integration/worker_identity_version_test.c" "${profile_49}" "obj/basesrv/service.h")

@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 0
+    "reviewed": 12
   },
   "directories": {
     "adapter-basesrv": {
@@ -558,8 +558,13 @@
       "order": 1,
       "path": "test/adapter-basesrv/base_reservation_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit-with-console-contract",
+      "evidence": "Reservation identity, kind, generation, stream receipt ownership and abandonment. Console-handle subcase uses a real console; keep visible as a host capability requirement, not simulated console proof.",
+      "currentPath": "test/adapter-basesrv/base_reservation_test.c",
+      "reviewedSha256": "9c8ac5dc1fd2cbda1bdb61fa03729e3c5b37f50137f84b52ee006cab86cf6b7a",
+      "delivery": "unchanged"
     },
     {
       "order": 2,
@@ -579,78 +584,133 @@
       "order": 4,
       "path": "test/adapter-basesrv/connect_cleanup_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Five controlled Connect failures verify labels, event handles, wait registration and binding rollback; no guest or RPC server.",
+      "currentPath": "test/adapter-basesrv/connect_cleanup_test.c",
+      "reviewedSha256": "d7f278cb23594e2bbc931d7f18ca5726babcdc4ae6c74738c86708cfc926d630",
+      "delivery": "unchanged"
     },
     {
       "order": 5,
       "path": "test/adapter-basesrv/dos_observation_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Trusted observation seeds cover replay, parent, quota, PSP reuse and retirement. Does not replace guest observation integration.",
+      "currentPath": "test/adapter-basesrv/dos_observation_fixture.c",
+      "reviewedSha256": "ceeed322ae0514cbf30c630c44e8b5963fa0d0e908e20f6754f8c73dea12fae8",
+      "delivery": "unchanged"
     },
     {
       "order": 6,
       "path": "test/adapter-basesrv/get_cleanup_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Eighteen controlled export allocation/duplication cases and service wait-resolution failure verify aliased handles and EOF.",
+      "currentPath": "test/adapter-basesrv/get_cleanup_test.c",
+      "reviewedSha256": "84966e44d48eaa84e6a797e58cef4500c1258f373d7ad6b7e5c63f75c1eeab7a",
+      "delivery": "unchanged"
     },
     {
       "order": 7,
       "path": "test/adapter-basesrv/idle_policy_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Synthetic times test exact deadline, no renewal, cancellation, busy/stopping and overflow without sleeps or processes.",
+      "currentPath": "test/adapter-basesrv/idle_policy_test.c",
+      "reviewedSha256": "33fefdbdba749c23b94f77b4ed3b58d54da04800ec0bd1ae9be11eed8fcb9aca",
+      "delivery": "unchanged"
     },
     {
       "order": 8,
       "path": "test/adapter-basesrv/monitor_rpc_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "integration",
+      "evidence": "Actual NTSRV, authenticated RPC, Run16 launch and process lifecycle; move to integration, keep all assertions and executable name.",
+      "currentPath": "test/integration/monitor_rpc_test.c",
+      "reviewedSha256": "f3c1a236aeeed1b95bd7ce667a7d45532ff755180f7287ca0faefecfc9bd309c",
+      "delivery": "local-targeted-verification-passed"
     },
     {
       "order": 9,
       "path": "test/adapter-basesrv/native_capture_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Original allocator, ABI width, alignment, multi-string capture and probe exception contract; no CSR wire or guest.",
+      "currentPath": "test/adapter-basesrv/native_capture_test.c",
+      "reviewedSha256": "4d56d9aab26d58dc1c6c8e4e6f14c5e34c9f5f735372623358a0c23624c0be6d",
+      "delivery": "unchanged"
     },
     {
       "order": 10,
       "path": "test/adapter-basesrv/native_observation_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Trusted watch seeds and owned process handles test identity and rundown; real transport/admission remains separately covered.",
+      "currentPath": "test/adapter-basesrv/native_observation_fixture.c",
+      "reviewedSha256": "05672ddbd29af24a9e4e46b54606156854bb859ca7b2022be5b79694d204ad35",
+      "delivery": "unchanged"
     },
     {
       "order": 11,
       "path": "test/adapter-basesrv/native_service_layout_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Fixed wire sizes and architecture-specific local CSR layouts, including high numeric identity/tag roundtrip.",
+      "currentPath": "test/adapter-basesrv/native_service_layout_test.c",
+      "reviewedSha256": "b99517dd6bc9c668ede3ca0377c2ab59eaf48ded0ff91bf8d2b20a95f3d9df4f",
+      "delivery": "unchanged"
     },
     {
       "order": 12,
       "path": "test/adapter-basesrv/verify-original-guest-contracts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "runner",
+      "evidence": "Classifier and lifecycle have separate binaries and assertions; verified immutable media inputs are shared through the existing archive helper. No evidence of duplicate cases.",
+      "currentPath": "test/adapter-basesrv/verify-original-guest-contracts.mjs",
+      "reviewedSha256": "6d01b7b37d7ca26be0f34e72ae74ac1f68df481ab18faa6f648543c05f99317c",
+      "delivery": "unchanged"
     },
     {
       "order": 13,
       "path": "test/adapter-basesrv/verify-service-fixtures.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate",
+      "classification": "mixed-provider-runner",
+      "evidence": "Owns union of 50 service cases formerly selected 72 times across two entrypoints. Private desktop retained for Console/window cases; explicit FAIL/NOT_RUN receipts.",
+      "currentPath": "test/adapter-basesrv/verify-service-fixtures.mjs",
+      "reviewedSha256": "e1b1e87d0d073ae859a7dcdd9fb1cec086d4fc0d9b149916fba62e5ed52669ac",
+      "delivery": "local-targeted-verification-passed"
     },
     {
       "order": 14,
       "path": "test/adapter-basesrv/worker_wait_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Actual bounded process wait with controlled watch seed tests disconnect/exit ordering; sixteen race iterations are not duplicate guest boots.",
+      "currentPath": "test/adapter-basesrv/worker_wait_test.c",
+      "reviewedSha256": "3a1d5cb4c5de1c2802cda420aaf1729c22527ade276175be90222b6302b1463d",
+      "delivery": "unchanged"
     },
     {
       "order": 15,

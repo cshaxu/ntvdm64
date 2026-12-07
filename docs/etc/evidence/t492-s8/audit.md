@@ -51,6 +51,36 @@ the existing JavaScript runners.
    boot counts and stage timings. Use unchanged published product identity
    unless a separately justified product change is admitted.
 
-No test removal, session-sharing implementation or claimed runtime improvement
-has yet been delivered. The registry remains unreviewed until each source
-family's assertions and callers have been checked.
+## First family: adapter-basesrv
+
+Twelve of the fourteen baseline files have source-level dispositions in the
+inventory. Bounded reservation, cleanup, observation, idle, capture, layout and
+wait tests retain their distinct assertions. Owned native process/event/pipe
+objects do not make their controlled provider assertions guest acceptance.
+The reservation test also has a real Console-handle subcase; its environmental
+requirement must remain visible when arranging the suite.
+
+`monitor_rpc_test.c` instead starts the real service, calls the real launcher
+and checks actual RPC/task lifetimes. It moves to `test/integration` without
+changing its executable name or assertions. Both native-family and worker
+build selectors follow the new path. Native x64 and x86 monitor targets build;
+the actual RPC gate passes against the S7 isolated package. Relocated source
+bytes match the previous source exactly. Product source and images are unchanged.
+
+The service fixture and reservation implementation still need their mixed
+Console/window subcases separated from bounded state checks. The runner
+selection review is complete: their union has 50 unique service cases instead
+of 42 plus 30 selections across the service and close runners (22 repeats).
+One service catalogue now owns the union; the close runner retains its three
+unique callback/hung-callback/pipe-error cases. No unique case was removed.
+Neither prior runner has a discovered live Full call, so this change does not
+claim a saving in the measured Full runtime.
+
+The [P2 targeted receipt](p2-verification.json) records 50/50 service cases in
+8.621 seconds, 3/3 close cases and the RPC gate passing. The existing deliberate
+failure returns fixture code 91 and runner failure as expected. The runner now
+retains FAIL and NOT_RUN rows rather than dropping unexecuted selections.
+
+Current progress: 12/1,398 baseline files dispositioned, one relocation and
+22 duplicate selections removed, no unique cases removed or Full speedup claimed.
+Session-sharing implementation and final Full are outstanding.

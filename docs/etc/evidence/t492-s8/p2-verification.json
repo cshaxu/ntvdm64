@@ -1,0 +1,579 @@
+{
+  "package": "EB51321D-A58B-4675-B206-18B687A93519",
+  "productChanges": false,
+  "fullAcceptance": false,
+  "relocatedSourceByteIdentical": true,
+  "builds": [
+    "native x64 monitor fixture",
+    "x86 monitor fixture",
+    "native x64 service fixture"
+  ],
+  "coverage": {
+    "previousService": [
+      "frontend-chains",
+      "frontend-instances",
+      "parent-resume-origin",
+      "io-authority",
+      "route-cancellation",
+      "prepared-native-root-loss",
+      "frontend-unclaimed-stop",
+      "frontend-unclaimed-reconnect",
+      "frontend-delegated",
+      "frontend-wait",
+      "frontend-wait-root-loss",
+      "frontend-wait-request-loss",
+      "frontend-wait-worker-loss",
+      "frontend-rundown",
+      "reenter-before-return",
+      "reenter-after-return",
+      "reenter-nested-return",
+      "reenter-pending-command",
+      "reenter-before-increment",
+      "launcher-completed-rundown",
+      "completed-worker-loss",
+      "wow-start-late-query",
+      "default",
+      "frontend-authority",
+      "shared-worker-residency",
+      "native-command",
+      "native-worker",
+      "management-gui",
+      "management-frontend-close",
+      "frontend-completion-barrier",
+      "management-frontend-close-order",
+      "management-frontend-close-root-loss",
+      "management-frontend-prepare-pending",
+      "management-worker-then-console",
+      "management-console-then-worker",
+      "management-late-worker-close",
+      "worker-exit-then-console",
+      "console-then-worker-exit",
+      "worker-console-exit",
+      "preparing-worker-exit",
+      "management-terminate",
+      "unfinished-worker-exit"
+    ],
+    "previousClose": [
+      "default",
+      "native-worker",
+      "native-backend",
+      "frontend-root",
+      "native-command",
+      "frontend-unclaimed-stop",
+      "frontend-unclaimed-reconnect",
+      "frontend-delegated",
+      "management-late-worker-close",
+      "frontend-wait-root-loss",
+      "frontend-wait-request-loss",
+      "frontend-wait",
+      "frontend-wait-worker-loss",
+      "frontend-rundown",
+      "reenter-before-return",
+      "reenter-after-return",
+      "reenter-nested-return",
+      "reenter-pending-command",
+      "reenter-before-increment",
+      "launcher-completed-rundown",
+      "launcher-completed-uncollected",
+      "completed-worker-loss",
+      "completed-worker-exit",
+      "unfinished-worker-exit",
+      "management-terminate",
+      "launcher-exit-survival",
+      "launcher-disconnect-survival",
+      "completion-rundown-race",
+      "wow-start-late-query",
+      "console-identity"
+    ],
+    "retainedService": [
+      "frontend-chains",
+      "frontend-instances",
+      "parent-resume-origin",
+      "io-authority",
+      "route-cancellation",
+      "prepared-native-root-loss",
+      "frontend-unclaimed-stop",
+      "frontend-unclaimed-reconnect",
+      "frontend-delegated",
+      "frontend-wait",
+      "frontend-wait-root-loss",
+      "frontend-wait-request-loss",
+      "frontend-wait-worker-loss",
+      "frontend-rundown",
+      "reenter-before-return",
+      "reenter-after-return",
+      "reenter-nested-return",
+      "reenter-pending-command",
+      "reenter-before-increment",
+      "launcher-completed-rundown",
+      "completed-worker-loss",
+      "wow-start-late-query",
+      "default",
+      "frontend-authority",
+      "shared-worker-residency",
+      "native-command",
+      "native-worker",
+      "management-gui",
+      "management-frontend-close",
+      "frontend-completion-barrier",
+      "management-frontend-close-order",
+      "management-frontend-close-root-loss",
+      "management-frontend-prepare-pending",
+      "management-worker-then-console",
+      "management-console-then-worker",
+      "management-late-worker-close",
+      "worker-exit-then-console",
+      "console-then-worker-exit",
+      "worker-console-exit",
+      "preparing-worker-exit",
+      "management-terminate",
+      "unfinished-worker-exit",
+      "native-backend",
+      "frontend-root",
+      "launcher-completed-uncollected",
+      "completed-worker-exit",
+      "launcher-exit-survival",
+      "launcher-disconnect-survival",
+      "completion-rundown-race",
+      "console-identity"
+    ],
+    "retainedClose": [
+      "callback",
+      "hung-callback",
+      "pipe-error"
+    ],
+    "overlappingServiceCases": [
+      "default",
+      "native-worker",
+      "native-command",
+      "frontend-unclaimed-stop",
+      "frontend-unclaimed-reconnect",
+      "frontend-delegated",
+      "management-late-worker-close",
+      "frontend-wait-root-loss",
+      "frontend-wait-request-loss",
+      "frontend-wait",
+      "frontend-wait-worker-loss",
+      "frontend-rundown",
+      "reenter-before-return",
+      "reenter-after-return",
+      "reenter-nested-return",
+      "reenter-pending-command",
+      "reenter-before-increment",
+      "launcher-completed-rundown",
+      "completed-worker-loss",
+      "unfinished-worker-exit",
+      "management-terminate",
+      "wow-start-late-query"
+    ],
+    "note": "Source coverage mapping. Neither prior runner is a live Full gate; no Full speedup claimed."
+  },
+  "services": {
+    "Concurrency": 4,
+    "ElapsedMs": 8621,
+    "ObserverHash": "30E0A04A70486400B0AECC89F9F87567131D46DAF33BCBBD317FC4F377E8DA93",
+    "FixtureHash": "975EA7CC2941FCE29823890258096E9C0EDA3825608976C793A0C2F1FDCF86DC",
+    "Cases": [
+      {
+        "Case": "frontend-chains",
+        "ElapsedMs": 1185,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-instances",
+        "ElapsedMs": 807,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "parent-resume-origin",
+        "ElapsedMs": 704,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "io-authority",
+        "ElapsedMs": 733,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "route-cancellation",
+        "ElapsedMs": 573,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "prepared-native-root-loss",
+        "ElapsedMs": 581,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-unclaimed-stop",
+        "ElapsedMs": 652,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-unclaimed-reconnect",
+        "ElapsedMs": 600,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-delegated",
+        "ElapsedMs": 678,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-wait",
+        "ElapsedMs": 978,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-wait-root-loss",
+        "ElapsedMs": 786,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-wait-request-loss",
+        "ElapsedMs": 721,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-wait-worker-loss",
+        "ElapsedMs": 700,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-rundown",
+        "ElapsedMs": 624,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "reenter-before-return",
+        "ElapsedMs": 639,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "reenter-after-return",
+        "ElapsedMs": 638,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "reenter-nested-return",
+        "ElapsedMs": 614,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "reenter-pending-command",
+        "ElapsedMs": 688,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "reenter-before-increment",
+        "ElapsedMs": 710,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "launcher-completed-rundown",
+        "ElapsedMs": 663,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "completed-worker-loss",
+        "ElapsedMs": 600,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "wow-start-late-query",
+        "ElapsedMs": 832,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "default",
+        "ElapsedMs": 883,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-authority",
+        "ElapsedMs": 772,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "shared-worker-residency",
+        "ElapsedMs": 555,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "native-command",
+        "ElapsedMs": 624,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "native-worker",
+        "ElapsedMs": 890,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "management-gui",
+        "ElapsedMs": 697,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "management-frontend-close",
+        "ElapsedMs": 559,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-completion-barrier",
+        "ElapsedMs": 593,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "management-frontend-close-order",
+        "ElapsedMs": 591,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "management-frontend-close-root-loss",
+        "ElapsedMs": 565,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "management-frontend-prepare-pending",
+        "ElapsedMs": 538,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "management-worker-then-console",
+        "ElapsedMs": 550,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "management-console-then-worker",
+        "ElapsedMs": 561,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "management-late-worker-close",
+        "ElapsedMs": 687,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "worker-exit-then-console",
+        "ElapsedMs": 619,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "console-then-worker-exit",
+        "ElapsedMs": 587,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "worker-console-exit",
+        "ElapsedMs": 576,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "preparing-worker-exit",
+        "ElapsedMs": 547,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "management-terminate",
+        "ElapsedMs": 621,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "unfinished-worker-exit",
+        "ElapsedMs": 621,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "native-backend",
+        "ElapsedMs": 571,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "frontend-root",
+        "ElapsedMs": 540,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "launcher-completed-uncollected",
+        "ElapsedMs": 646,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "completed-worker-exit",
+        "ElapsedMs": 651,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "launcher-exit-survival",
+        "ElapsedMs": 667,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "launcher-disconnect-survival",
+        "ElapsedMs": 640,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "completion-rundown-race",
+        "ElapsedMs": 640,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      },
+      {
+        "Case": "console-identity",
+        "ElapsedMs": 512,
+        "Result": "PASS",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x00000000"
+      }
+    ]
+  },
+  "closed": [
+    {
+      "name": "callback",
+      "expected": "00000049",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "hung-callback",
+      "expected": "c000013a",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "pipe-error",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    }
+  ],
+  "rpc": [
+    {
+      "Gate": "rpc",
+      "ElapsedMs": 20548,
+      "CleanupMs": 159,
+      "Passed": true,
+      "Status": "passed",
+      "EnvironmentRequirements": [],
+      "Failure": null,
+      "EnvironmentFailure": null
+    }
+  ],
+  "expectedFailure": {
+    "Concurrency": 4,
+    "ElapsedMs": 487,
+    "ObserverHash": "30E0A04A70486400B0AECC89F9F87567131D46DAF33BCBBD317FC4F377E8DA93",
+    "FixtureHash": "975EA7CC2941FCE29823890258096E9C0EDA3825608976C793A0C2F1FDCF86DC",
+    "Cases": [
+      {
+        "Case": "runner-failure",
+        "ElapsedMs": 486,
+        "Result": "FAIL",
+        "ObserverExit": 0,
+        "Receipt": "exit=0x0000005b",
+        "Error": "Fixture assertion/actual exit failed: runner-failure"
+      }
+    ]
+  },
+  "initialAttempt": "RPC preflight failed because invocation omitted matching native Hook64 input; corrected invocation passed. No runtime defect inferred.",
+  "delivery": "Tests-only targeted batch; unchanged product package was reused, not republished."
+}

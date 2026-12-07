@@ -1,3 +1,4 @@
+import { serviceFixtureCases } from './service-fixture-cases.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,22 +11,10 @@ assert.match(FailureProbe, /^[01]$/, 'FailureProbe must be 0 or 1');
 const observer = fs.realpathSync(Observer);
 const fixture = fs.realpathSync(Fixture);
 const log = freshEvidence('LogRoot', ['--log-root', LogRoot]);
-const cases = FailureProbe === '1' ? ['runner-failure'] : [
-    'frontend-chains','frontend-instances','parent-resume-origin','io-authority','route-cancellation','prepared-native-root-loss','frontend-unclaimed-stop','frontend-unclaimed-reconnect','frontend-delegated','frontend-wait','frontend-wait-root-loss',
-        'frontend-wait-request-loss','frontend-wait-worker-loss','frontend-rundown',
-        'reenter-before-return','reenter-after-return','reenter-nested-return',
-        'reenter-pending-command','reenter-before-increment','launcher-completed-rundown',
-        'completed-worker-loss','wow-start-late-query','default','frontend-authority','shared-worker-residency',
-        'native-command','native-worker','management-gui','management-frontend-close',
-        'frontend-completion-barrier','management-frontend-close-order',
-        'management-frontend-close-root-loss','management-frontend-prepare-pending',
-        'management-worker-then-console','management-console-then-worker','management-late-worker-close',
-        'worker-exit-then-console','console-then-worker-exit','worker-console-exit','preparing-worker-exit',
-        'management-terminate','unfinished-worker-exit'
-];
+const cases = FailureProbe === '1' ? ['runner-failure'] : serviceFixtureCases;
 const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_OWN_JOB: '1' };
 const started = performance.now();
-const rows = new Array(cases.length);
+const rows = cases.map(Case => ({ Case, Result: 'NOT_RUN' }));
 let next = 0;
 let failure;
 
@@ -48,6 +37,8 @@ async function runCases() {
                 screen.includes('PASS'), 'Fixture assertion/actual exit failed: ' + name);
             rows[index].Result = 'PASS';
         } catch (error) {
+            rows[index] = { ...rows[index], Result: 'FAIL',
+                ElapsedMs: Math.round(performance.now() - launched), Error: error.message };
             failure ??= error;
         }
     }
@@ -55,7 +46,7 @@ async function runCases() {
 await Promise.all(Array.from({ length: Math.min(Number(Concurrency), cases.length) }, runCases));
 writeJson(path.join(log, 'timings.json'), {
     Concurrency: Number(Concurrency), ElapsedMs: Math.round(performance.now() - started), ObserverHash: hashFile(observer),
-    FixtureHash: hashFile(fixture), Cases: rows.filter(Boolean)
+    FixtureHash: hashFile(fixture), Cases: rows
 });
 if (failure) throw failure;
 console.log('PASS ' + cases.length + ' service fixture assertions');

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions, hashFile, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { requirePrivateDesktop, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 const { Observer, BuildRoot, PackageRoot, LogRoot, Prefix } =
@@ -11,16 +11,10 @@ const logs = buildOwnedPath(LogRoot);
 const observer = fs.realpathSync(Observer);
 const build = fs.realpathSync(BuildRoot);
 const client = path.join(build, 'console-client-test.exe');
-const service = path.join(build, 'basesrv-service-reservation-test.exe');
-const fixtureSource = fs.readFileSync(path.join(repo, 'test/adapter-basesrv/base_service_reservation_test.c'), 'utf8');
-const catalogue = /static const char \*modes\[\]\s*=\s*\{([^}]+)\}/.exec(fixtureSource)?.[1];
-assert(catalogue, 'Missing service fixture mode catalogue');
-const modes = [...catalogue.matchAll(/"(--[a-z-]+)"/g)].map(match => match[1]);
-assert(modes.includes('--reservation-child'), 'Missing service child mode');
 
 fs.mkdirSync(logs);
 requirePrivateDesktop(observer, path.join(logs, 'environment.txt'));
-writeJson(path.join(logs, 'inputs.json'), [observer, client, service].map(image => ({ image, sha256: hashFile(image) })));
+writeJson(path.join(logs, 'inputs.json'), [observer, client].map(image => ({ image, sha256: hashFile(image) })));
 const results = [];
 await withPhysicalRuntimeStage(PackageRoot, observer, async stage => {
     async function check(image, name, mode, expected) {
@@ -43,9 +37,6 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async stage => {
     await check(client, 'callback', '', '00000049');
     await check(client, 'hung-callback', '--close-hang', 'c000013a');
     await check(client, 'pipe-error', '--broken-pipe', '00000000');
-    await check(service, 'service-default', '', '00000000');
-    for (const mode of modes.filter(value => value !== '--reservation-child')) {
-        await check(service, 'service-' + mode.slice(2), mode, '00000000');
-    }
+    // Service-state cases are owned by adapter-basesrv/verify-service-fixtures.mjs.
 }, { freshPackageIdentity: true, retireOwnedUsers: true });
 writeJson(path.join(logs, 'results.json'), results);

@@ -24,7 +24,7 @@ family_archive("lib-rpc.lib"
   "obj/lib-win32/rpc/local_binding.obj" "obj/lib-win32/rpc/peer.obj")
 family_image("ntmon.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/monitor/main.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/monitor_rpc_test.obj" "${NTVDM_REPO}/test/adapter-basesrv/monitor_rpc_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/monitor_rpc_test.obj" "${NTVDM_REPO}/test/integration/monitor_rpc_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/broker-transport/rpc_security.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/rpc_security.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/broker-transport/vdm_receipt.obj" "${NTVDM_REPO}/src/compat/vdm_receipt.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4013 /O2")
 family_archive("broker-transport.lib"

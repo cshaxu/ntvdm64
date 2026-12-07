@@ -58,7 +58,15 @@ and observers are stimulus/measurement dependencies, not substitute providers.
 
 A few examples of the distinction:
 
-- `adapter-basesrv/verify-service-fixtures.mjs`: in-process provider contract checks; S8 audits environmental cases separately.
+- `adapter-basesrv/verify-service-fixtures.mjs`: the 50 unique service scenarios
+  formerly selected across this runner and the Console-close runner. Uses the
+  private-desktop observer for native Console/window subcases; this is not
+  real guest acceptance. Its receipt distinguishes failed and unexecuted cases.
+- `integration/verify-console-close-contract.mjs`: only the three Console
+  callback, hung-callback and pipe-error contracts. Run the service runner
+  separately for service-state coverage; it no longer repeats those scenarios.
+- `integration/monitor_rpc_test.c`: actual NTSRV/Run16 management RPC and task
+  lifecycle, built as the unchanged `monitor-rpc-test.exe` integration fixture.
 - `integration/verify-s7-rpc-fixtures.mjs`: actual package RPC and participants.
 - `integration/verify-wow-guest-api.mjs --case palette`: actual Win16 GDI caller and report.
 - `integration/verify-dos-identity-pair.mjs`: a diagnostic integration
