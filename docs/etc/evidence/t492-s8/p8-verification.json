@@ -1,0 +1,477 @@
+{
+  "buildTarget": "command-path-contracts",
+  "architecture": "x86",
+  "first": {
+    "exit": 1,
+    "cases": [
+      {
+        "name": "composition",
+        "image": "mvdm-command-guest-launch-test",
+        "args": [],
+        "pid": 16164,
+        "exit": 0,
+        "started": "2026-12-07T20:41:25.624Z",
+        "finished": "2026-12-07T20:41:25.908Z"
+      },
+      {
+        "name": "application",
+        "image": "guest-application-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\drives.ini"
+        ],
+        "pid": 21328,
+        "exit": 0,
+        "started": "2026-12-07T20:41:25.908Z",
+        "finished": "2026-12-07T20:41:26.174Z"
+      },
+      {
+        "name": "application-bom",
+        "image": "guest-application-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\rejected.ini",
+          "bad-bom"
+        ],
+        "pid": 35288,
+        "exit": 1,
+        "started": "2026-12-07T20:41:26.174Z",
+        "finished": "2026-12-07T20:41:26.284Z"
+      },
+      {
+        "name": "directory",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\mapped\\WORK"
+        ],
+        "pid": 29564,
+        "exit": 0,
+        "started": "2026-12-07T20:41:26.285Z",
+        "finished": "2026-12-07T20:41:26.502Z"
+      },
+      {
+        "name": "reject",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\mapped\\WORK",
+          "reject"
+        ],
+        "pid": 11388,
+        "exit": 0,
+        "started": "2026-12-07T20:41:26.502Z",
+        "finished": "2026-12-07T20:41:26.620Z"
+      },
+      {
+        "name": "spawn",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\mapped\\WORK",
+          "spawn"
+        ],
+        "pid": 15004,
+        "exit": 0,
+        "started": "2026-12-07T20:41:26.620Z",
+        "finished": "2026-12-07T20:41:26.810Z"
+      },
+      {
+        "name": "cmd",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\mapped\\WORK",
+          "cmd"
+        ],
+        "pid": 11964,
+        "exit": 0,
+        "started": "2026-12-07T20:41:26.811Z",
+        "finished": "2026-12-07T20:41:27.077Z"
+      },
+      {
+        "name": "direct",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\mapped\\WORK",
+          "direct"
+        ],
+        "pid": 7300,
+        "exit": 0,
+        "started": "2026-12-07T20:41:27.077Z",
+        "finished": "2026-12-07T20:41:27.190Z"
+      },
+      {
+        "name": "direct-path",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\mapped\\WORK",
+          "direct-path"
+        ],
+        "pid": 8908,
+        "exit": 0,
+        "started": "2026-12-07T20:41:27.190Z",
+        "finished": "2026-12-07T20:41:27.300Z"
+      },
+      {
+        "name": "direct-missing",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\mapped\\WORK",
+          "direct-missing"
+        ],
+        "pid": 22428,
+        "exit": 0,
+        "started": "2026-12-07T20:41:27.300Z",
+        "finished": "2026-12-07T20:41:27.423Z"
+      },
+      {
+        "name": "missing",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\missing.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8\\mapped\\WORK",
+          "missing"
+        ],
+        "pid": 14100,
+        "exit": 66,
+        "started": "2026-12-07T20:41:27.423Z",
+        "finished": "2026-12-07T20:41:27.550Z"
+      }
+    ]
+  },
+  "firstMissingOutput": "map-error=2",
+  "missingCorrectedRun": {
+    "exit": 1,
+    "cases": [
+      {
+        "name": "composition",
+        "image": "mvdm-command-guest-launch-test",
+        "args": [],
+        "pid": 21564,
+        "exit": 0,
+        "started": "2026-12-07T20:42:29.556Z",
+        "finished": "2026-12-07T20:42:29.810Z"
+      },
+      {
+        "name": "application",
+        "image": "guest-application-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\drives.ini"
+        ],
+        "pid": 10872,
+        "exit": 0,
+        "started": "2026-12-07T20:42:29.811Z",
+        "finished": "2026-12-07T20:42:30.045Z"
+      },
+      {
+        "name": "application-bom",
+        "image": "guest-application-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\rejected.ini",
+          "bad-bom"
+        ],
+        "pid": 30660,
+        "exit": 1,
+        "started": "2026-12-07T20:42:30.045Z",
+        "finished": "2026-12-07T20:42:30.151Z"
+      },
+      {
+        "name": "directory",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\mapped\\WORK"
+        ],
+        "pid": 28380,
+        "exit": 0,
+        "started": "2026-12-07T20:42:30.152Z",
+        "finished": "2026-12-07T20:42:30.392Z"
+      },
+      {
+        "name": "reject",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\mapped\\WORK",
+          "reject"
+        ],
+        "pid": 26908,
+        "exit": 0,
+        "started": "2026-12-07T20:42:30.392Z",
+        "finished": "2026-12-07T20:42:30.515Z"
+      },
+      {
+        "name": "spawn",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\mapped\\WORK",
+          "spawn"
+        ],
+        "pid": 14660,
+        "exit": 0,
+        "started": "2026-12-07T20:42:30.516Z",
+        "finished": "2026-12-07T20:42:30.710Z"
+      },
+      {
+        "name": "cmd",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\mapped\\WORK",
+          "cmd"
+        ],
+        "pid": 6224,
+        "exit": 0,
+        "started": "2026-12-07T20:42:30.711Z",
+        "finished": "2026-12-07T20:42:31.040Z"
+      },
+      {
+        "name": "direct",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\mapped\\WORK",
+          "direct"
+        ],
+        "pid": 3992,
+        "exit": 0,
+        "started": "2026-12-07T20:42:31.040Z",
+        "finished": "2026-12-07T20:42:31.200Z"
+      },
+      {
+        "name": "direct-path",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\mapped\\WORK",
+          "direct-path"
+        ],
+        "pid": 22896,
+        "exit": 0,
+        "started": "2026-12-07T20:42:31.201Z",
+        "finished": "2026-12-07T20:42:31.330Z"
+      },
+      {
+        "name": "direct-missing",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\mapped\\WORK",
+          "direct-missing"
+        ],
+        "pid": 23728,
+        "exit": 0,
+        "started": "2026-12-07T20:42:31.330Z",
+        "finished": "2026-12-07T20:42:31.470Z"
+      },
+      {
+        "name": "missing",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\missing.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-final\\mapped\\WORK",
+          "missing"
+        ],
+        "pid": 34456,
+        "exit": 0,
+        "started": "2026-12-07T20:42:31.471Z",
+        "finished": "2026-12-07T20:42:31.620Z"
+      }
+    ]
+  },
+  "correction": "Use a valid mapped root without the required child directory and an unsupported UTF-16BE BOM rather than supported UTF-16LE. The compiled fixtures were reused.",
+  "final": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "composition",
+        "image": "mvdm-command-guest-launch-test",
+        "args": [],
+        "pid": 15236,
+        "exit": 0,
+        "started": "2026-12-07T20:43:54.857Z",
+        "finished": "2026-12-07T20:43:55.035Z"
+      },
+      {
+        "name": "application",
+        "image": "guest-application-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\drives.ini"
+        ],
+        "pid": 19928,
+        "exit": 0,
+        "started": "2026-12-07T20:43:55.036Z",
+        "finished": "2026-12-07T20:43:55.187Z"
+      },
+      {
+        "name": "application-bom",
+        "image": "guest-application-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\rejected.ini",
+          "bad-bom"
+        ],
+        "pid": 14668,
+        "exit": 0,
+        "started": "2026-12-07T20:43:55.187Z",
+        "finished": "2026-12-07T20:43:55.318Z"
+      },
+      {
+        "name": "directory",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK"
+        ],
+        "pid": 27204,
+        "exit": 0,
+        "started": "2026-12-07T20:43:55.318Z",
+        "finished": "2026-12-07T20:43:55.467Z"
+      },
+      {
+        "name": "reject",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+          "reject"
+        ],
+        "pid": 27776,
+        "exit": 0,
+        "started": "2026-12-07T20:43:55.467Z",
+        "finished": "2026-12-07T20:43:55.653Z"
+      },
+      {
+        "name": "spawn",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+          "spawn"
+        ],
+        "pid": 10772,
+        "exit": 0,
+        "started": "2026-12-07T20:43:55.653Z",
+        "finished": "2026-12-07T20:43:55.886Z"
+      },
+      {
+        "name": "cmd",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+          "cmd"
+        ],
+        "pid": 30008,
+        "exit": 0,
+        "started": "2026-12-07T20:43:55.886Z",
+        "finished": "2026-12-07T20:43:56.216Z"
+      },
+      {
+        "name": "direct",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+          "direct"
+        ],
+        "pid": 26392,
+        "exit": 0,
+        "started": "2026-12-07T20:43:56.216Z",
+        "finished": "2026-12-07T20:43:56.349Z"
+      },
+      {
+        "name": "direct-path",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+          "direct-path"
+        ],
+        "pid": 3812,
+        "exit": 0,
+        "started": "2026-12-07T20:43:56.349Z",
+        "finished": "2026-12-07T20:43:56.474Z"
+      },
+      {
+        "name": "direct-missing",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\drives.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+          "direct-missing"
+        ],
+        "pid": 29188,
+        "exit": 0,
+        "started": "2026-12-07T20:43:56.474Z",
+        "finished": "2026-12-07T20:43:56.642Z"
+      },
+      {
+        "name": "missing",
+        "image": "guest-launch-directory-test",
+        "args": [
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\missing.ini",
+          "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+          "missing"
+        ],
+        "pid": 27092,
+        "exit": 0,
+        "started": "2026-12-07T20:43:56.643Z",
+        "finished": "2026-12-07T20:43:56.809Z"
+      }
+    ]
+  },
+  "logs": {
+    "composition": {
+      "stdout": "PASS 54 guest launch composition assertions",
+      "executableSha256": "6a8aaec19a2e41186654d637a86ab9779f6c1c589bbe278a55187e74317d0b3f"
+    },
+    "application": {
+      "stdout": "PASS guest application explicit/PATH/extension/missing isolation",
+      "executableSha256": "9e6aa71d22b05d7c729410adb9117763e79b21f8ce7e5ff62e9a10439a1e8f0d"
+    },
+    "application-bom": {
+      "stdout": "PASS unsupported INI BOM rejected without context",
+      "executableSha256": "9e6aa71d22b05d7c729410adb9117763e79b21f8ce7e5ff62e9a10439a1e8f0d"
+    },
+    "directory": {
+      "stdout": "error=0 prepares=1 observed=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+      "executableSha256": "76b8d51ec3314f4c1058d3fe12b6417aaa70debbf52e1b6fa098f1419ffd3002"
+    },
+    "reject": {
+      "stdout": "error=5 prepares=0 observed= expected=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+      "executableSha256": "76b8d51ec3314f4c1058d3fe12b6417aaa70debbf52e1b6fa098f1419ffd3002"
+    },
+    "spawn": {
+      "stdout": "error=0 prepares=1 observed=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK\r\nchild-pid=14544 child-directory-exit=0",
+      "executableSha256": "76b8d51ec3314f4c1058d3fe12b6417aaa70debbf52e1b6fa098f1419ffd3002"
+    },
+    "cmd": {
+      "stdout": "error=0 prepares=1 observed=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK\r\nchild-pid=35120 child-directory-exit=0",
+      "executableSha256": "76b8d51ec3314f4c1058d3fe12b6417aaa70debbf52e1b6fa098f1419ffd3002"
+    },
+    "direct": {
+      "stdout": "error=0 prepares=1 observed=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+      "executableSha256": "76b8d51ec3314f4c1058d3fe12b6417aaa70debbf52e1b6fa098f1419ffd3002"
+    },
+    "direct-path": {
+      "stdout": "error=0 prepares=1 observed=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK expected=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+      "executableSha256": "76b8d51ec3314f4c1058d3fe12b6417aaa70debbf52e1b6fa098f1419ffd3002"
+    },
+    "direct-missing": {
+      "stdout": "error=2 prepares=0 observed= expected=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+      "executableSha256": "76b8d51ec3314f4c1058d3fe12b6417aaa70debbf52e1b6fa098f1419ffd3002"
+    },
+    "missing": {
+      "stdout": "error=2 prepares=0 observed= expected=O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\command-paths-p8-corrected\\mapped\\WORK",
+      "executableSha256": "76b8d51ec3314f4c1058d3fe12b6417aaa70debbf52e1b6fa098f1419ffd3002"
+    }
+  },
+  "removed": [
+    "test/integration/private-drives/build-application.cmd",
+    "test/integration/private-drives/build-launch-directory.cmd"
+  ],
+  "reviewed": 712
+}

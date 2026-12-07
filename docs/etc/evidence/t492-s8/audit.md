@@ -259,7 +259,28 @@ build/runner checks passed after the move. The historical manual menu and
 font experiments have no current consumer and remain in Git at `7807e06a6`.
 See the [P7 verification receipt](p7-verification.json).
 
-Current progress: 640/1,398 baseline files reviewed for purpose/coverage,
+## Private-drive command path fixtures
+
+The direct application and launch-directory CMD recipes still referenced the
+old `src/compat/application_search.c` path. The cached
+`command-path-contracts` target now builds the existing composition test and
+both specialized path tests from one shared input archive. The application
+fixture belongs to compat. The launch-directory fixture exercises a real
+native child, including COMSPEC, and remains with host integration.
+
+The [P8 receipt](p8-verification.json) records all 11 passing cases and the
+initial seed errors. The corrected missing-directory case opens a valid map
+before rejecting its absent working directory. The encoding check uses
+unsupported UTF-16BE. The initial data used supported UTF-16LE. Production
+behavior and assertions were unchanged.
+
+The private-drive review also separates real DOS/Win95 mapping and Setup
+execution from static application, cabinet, profile and evidence checks.
+The FATADD missing and duplicate profiles retain independent launches because
+they load different inputs. Manual diagnostic callers and misplaced bounded
+fixtures remain open where explicitly recorded.
+
+Current progress: 712/1,398 baseline files reviewed for purpose/coverage,
 with the WOW instrumentation and app actions still pending. The delivered and local
 verification states are separate fields in the inventory. Cumulative changes
 remove 22 duplicate service selections, one Console process launch and six

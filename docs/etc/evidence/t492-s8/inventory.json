@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 640
+    "reviewed": 712
   },
   "directories": {
     "adapter-basesrv": {
@@ -4266,11 +4266,12 @@
       "path": "test/compat/command/CMakeLists.txt",
       "kind": "build-selector",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate",
       "classification": "fixture-support",
-      "evidence": "Root CMake registers command preparation target outside default build.",
-      "reviewedSha256": "5ac7284a2d4f87f2b9201c6e8f0a16ced715b38c643b774b2659c3b937b37601",
-      "delivery": "unchanged"
+      "evidence": "Single CMake archive and explicit target replaces legacy direct compilation.",
+      "reviewedSha256": "7b4173746c8e8662b1776323722032ab5156a61dcbb895a1c44e8081760e490a",
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/compat/command/CMakeLists.txt"
     },
     {
       "order": 263,
@@ -4279,9 +4280,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "evidence": "Selected command composition and argument rejection; also linked by the launch-directory builder.",
+      "evidence": "Existing command composition assertions use the same cached test archive.",
       "reviewedSha256": "25fa30b5171de5069c61d1ac54836d91328968f2541a238bccf892d53976120a",
-      "delivery": "unchanged"
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/compat/command/command_guest_launch.c"
     },
     {
       "order": 264,
@@ -5578,22 +5580,24 @@
       "path": "test/integration/private-drives/application.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "evidence": "Actual path isolation resolver with controlled guest map fixture; canonical CMake callers and standalone compiler recipe.",
+      "evidence": "Application path isolation and malformed INI input use the same cached command contract build.",
       "reviewedSha256": "478b14c288a0aa6f7888804e5b7125eab10743e7a9f2f305a9b7b365c73ff4e7",
-      "delivery": "unchanged"
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/compat/command/application.c"
     },
     {
       "order": 382,
       "path": "test/integration/private-drives/build-application.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "build-support",
-      "evidence": "Standalone compiler recipe for the application fixture. Compare CMake target before retirement.",
+      "disposition": "retire",
+      "classification": "obsolete-build-entry",
+      "evidence": "Removed stale direct compilation of deleted compat/application_search.c after validating the cached command-path-contracts target.",
       "reviewedSha256": "a6b57847387cf71a00d71dc33776591da1e71c845302563e89bfce410934be7f",
-      "delivery": "pending"
+      "delivery": "removed",
+      "currentPath": null
     },
     {
       "order": 383,
@@ -5655,11 +5659,12 @@
       "path": "test/integration/private-drives/build-launch-directory.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "build-support",
-      "evidence": "Direct compiler recipe for command and launch-directory fixtures. Compare CMake target before retirement.",
+      "disposition": "retire",
+      "classification": "obsolete-build-entry",
+      "evidence": "Removed stale direct compilation of deleted compat/application_search.c after validating the cached command-path-contracts target.",
       "reviewedSha256": "e9f2a1ccc901800384c67c25567c0d67e8aebe5b4047b687faec1d8fdf8023bf",
-      "delivery": "pending"
+      "delivery": "removed",
+      "currentPath": null
     },
     {
       "order": 389,
@@ -5764,505 +5769,794 @@
       "order": 398,
       "path": "test/integration/private-drives/build-search-gap.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-support",
+      "evidence": "Documented provider-gap characterization compile entry.",
+      "reviewedSha256": "bef4525cd42633972ad706c612e5935bb815b54b59151d9a9b89f79f8dd3ed0e",
+      "delivery": "unchanged"
     },
     {
       "order": 399,
       "path": "test/integration/private-drives/build-search-native.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-support",
+      "evidence": "Documented native SearchPathW comparison source build.",
+      "reviewedSha256": "3cf628a67a3be792356fafcbd8278ee09769f4de74d517c3dbae935d2e30767a",
+      "delivery": "unchanged"
     },
     {
       "order": 400,
       "path": "test/integration/private-drives/build-setup-stage2.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-support",
+      "evidence": "Stage-two Setup authored guest and observation binaries.",
+      "reviewedSha256": "ddfad29629355776ca9edf091f376189ef9de8673617a0e06457e40696826c59",
+      "delivery": "unchanged"
     },
     {
       "order": 401,
       "path": "test/integration/private-drives/build-snapshot.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "build-support",
+      "evidence": "Standalone scoped snapshot probe compile; check current dynamic invocation.",
+      "reviewedSha256": "81c92a9ca3fe6f226a616e88cb07e5ef10fa5544424abc4c6c4d588aa4c088cc",
+      "delivery": "pending"
     },
     {
       "order": 402,
       "path": "test/integration/private-drives/copy-win31-package.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Used by Win95 runtime preparation to copy a fresh package tree.",
+      "reviewedSha256": "4c5edbd5f6a4f7449a6b00617758c7a32ff2aa15447dfe5c6a4bb22831797e22",
+      "delivery": "unchanged"
     },
     {
       "order": 403,
       "path": "test/integration/private-drives/create-win31-profile.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "fixture-support",
+      "evidence": "Writes only owned Windows profile overlays; verify remaining manual caller.",
+      "reviewedSha256": "b44a437d7103181c45ad86cc7d9cbcf814dddc3f3ffd1ca45efef414ef0bd019",
+      "delivery": "pending"
     },
     {
       "order": 404,
       "path": "test/integration/private-drives/device-map-query.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "bounded-provider",
+      "evidence": "Actual host versus owned-map query, alias capacity and unchanged host mapping.",
+      "reviewedSha256": "bef9a713df330ca6de72d36098d7ac9b71f0ba5afc974aedd6ed116029906f39",
+      "delivery": "pending"
     },
     {
       "order": 405,
       "path": "test/integration/private-drives/disable-setup-vxds.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Configures selected VxD negatives in owned Setup stages with a separate verifier.",
+      "reviewedSha256": "89f9d69ce4194071936ce296a1cd0f661ca89edc0c3d80995fc1c45cb6594cb8",
+      "delivery": "unchanged"
     },
     {
       "order": 406,
       "path": "test/integration/private-drives/dos-version-exec.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Direct guest EXEC, independent of host suffix classification, selected by addon test build.",
+      "reviewedSha256": "2bdac2e37d369e54b4cdfdd4705634a58f1e855662ffa864adccb61ec3d1710a",
+      "delivery": "unchanged"
     },
     {
       "order": 407,
       "path": "test/integration/private-drives/dos-version.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Identical authored binary under listed and unlisted guest program names.",
+      "reviewedSha256": "7730618971ea2860772307dce2539085b5b8e20201088e6fc8fe450f833ed29e",
+      "delivery": "unchanged"
     },
     {
       "order": 408,
       "path": "test/integration/private-drives/drive_paths.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Authored DOS paths, mapping and LFN operations in copied runtime.",
+      "reviewedSha256": "1a49a7bf6d6dabe098d07e255c9d559ebf11f0495d5e2d0d07a0da2325a913e9",
+      "delivery": "unchanged"
     },
     {
       "order": 409,
       "path": "test/integration/private-drives/drive_win31.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Uses shared Win16 controller with private-drive actions and actual guest shutdown.",
+      "reviewedSha256": "e408cea59a9701028cfa4ebec335508096389838d7acf4ee1ef8f23f9d370259",
+      "delivery": "unchanged"
     },
     {
       "order": 410,
       "path": "test/integration/private-drives/enable-instance.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "fixture-support",
+      "evidence": "Owned stage helper for guest instance driver; verify current manual invocation.",
+      "reviewedSha256": "46b5bb93c9151dd88d238024248bd1beca4b6cc64e6e5b77f4f8cbbc12adc9c2",
+      "delivery": "pending"
     },
     {
       "order": 411,
       "path": "test/integration/private-drives/fat-addon-contract.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "bounded-provider",
+      "evidence": "Actual VDD-layout/provider test with controlled enumeration, session isolation and failure handling.",
+      "reviewedSha256": "41ba8ef874f78f8cb9b63e19bded43149a7dd74d3700450c1ddd52186bf12896",
+      "delivery": "pending"
     },
     {
       "order": 412,
       "path": "test/integration/private-drives/fat-addon.md",
       "kind": "documentation",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "instructions",
+      "evidence": "Names native tests, real guest profiles and driver-specific receipts.",
+      "reviewedSha256": "ae875f651cd313f9a39a51491cc7846d9775c7a62eb1dfdaa937b58ddde16f84",
+      "delivery": "unchanged"
     },
     {
       "order": 413,
       "path": "test/integration/private-drives/guest-path-concurrency.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "bounded-provider",
+      "evidence": "Owned path instances, real threads and retirement controls; no guest Windows.",
+      "reviewedSha256": "02eb519cd7c71d56d7c3c147fe85b1411d39ddc70762407867a163099db89252",
+      "delivery": "pending"
     },
     {
       "order": 414,
       "path": "test/integration/private-drives/guest-paths.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "bounded-provider",
+      "evidence": "Explicit-map API matrix, Unicode/OEM, short names and error boundaries with owned files.",
+      "reviewedSha256": "e10240fc899c725c27fd808befecdffb98d2f6f90d4c3ca02b0b45d264b7ccd0",
+      "delivery": "pending"
     },
     {
       "order": 415,
       "path": "test/integration/private-drives/guest-tree-copy.cpp",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Private build/test tree copy with junction refusal and namespace ownership.",
+      "reviewedSha256": "9367ebdb407de8843ec4d114e985ab18e30db46d519bcca54738b9e15322cd23",
+      "delivery": "unchanged"
     },
     {
       "order": 416,
       "path": "test/integration/private-drives/launch-directory.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Actual child-process and COMSPEC receive mapped cwd. Prelaunch failure cases assert no owned child admission.",
+      "reviewedSha256": "69c7b999db1a735c950a2e8e6f531957151f34b8fa56eb2806547a00f7d8a8b8",
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/integration/private-drives/launch-directory.c"
     },
     {
       "order": 417,
       "path": "test/integration/private-drives/lfn_file_actions.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared assembly for real DOS LFN calls and per-stage result.",
+      "reviewedSha256": "e1a726edd9d1477bd5e9a449a892c0bac1553b3ecf43bc20f989ec092a7c56aa",
+      "delivery": "unchanged"
     },
     {
       "order": 418,
       "path": "test/integration/private-drives/multivol-dos.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Actual multi-volume BIOS/DOS tests including independent missing-driver outcomes.",
+      "reviewedSha256": "309d228242b241d7b3a1d14d3189d0e2746879c86f46e065ae347f0bfd733d23",
+      "delivery": "unchanged"
     },
     {
       "order": 419,
       "path": "test/integration/private-drives/multivol-win-actions.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Protected-mode Win16 disk call and result actions.",
+      "reviewedSha256": "4b149d566d59cfb93bda4f425d7b6da065bd47b1bb96831cdc66edc935405ce8",
+      "delivery": "unchanged"
     },
     {
       "order": 420,
       "path": "test/integration/private-drives/multivol-win-data.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Protected-mode drive and path markers.",
+      "reviewedSha256": "ebb15f16d3fab7f63d8c16004d4cb452cad7717893d69b4a9857f8d94c1afbc4",
+      "delivery": "unchanged"
     },
     {
       "order": 421,
       "path": "test/integration/private-drives/multivol-win.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Existing Win16 controller with DPMI real-mode disk calls in installed Win95.",
+      "reviewedSha256": "6a832659c6c554fbf4b89afd2d3c9a4be024a2aff487e83eed15dea8a9700282",
+      "delivery": "unchanged"
     },
     {
       "order": 422,
       "path": "test/integration/private-drives/native-launch.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Actual DOS execution and return through native executable on mapped root.",
+      "reviewedSha256": "8fea4c6f0148a4fb86c1943860d23d576ed7793d2eae108389a2b3f3b49a124b",
+      "delivery": "unchanged"
     },
     {
       "order": 423,
       "path": "test/integration/private-drives/native-launch.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Owned native child writes current-directory marker and returns 42.",
+      "reviewedSha256": "fc015d699187c57787a690448899cd2af36f727a74064cc9df85347c8a83c94d",
+      "delivery": "unchanged"
     },
     {
       "order": 424,
       "path": "test/integration/private-drives/native-pair.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Two native children signal readiness/release and separate return markers.",
+      "reviewedSha256": "3feae90c455299fda8e3c1ebd7522be09e80751575dddaa223d0504457e8fa58",
+      "delivery": "unchanged"
     },
     {
       "order": 425,
       "path": "test/integration/private-drives/nested-map.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Nested DOS route and mapped path witness.",
+      "reviewedSha256": "ff6579357b9e93a6a158eefdc55d96c8460caae770e6a80a255933477260fb3b",
+      "delivery": "unchanged"
     },
     {
       "order": 426,
       "path": "test/integration/private-drives/niddb-drive-context.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "bounded-provider",
+      "evidence": "Original NIDDB placement with stub VMM and actual map/view; no guest boot.",
+      "reviewedSha256": "316ad9f18a46291bab0f9ae7441cc92c71304e5fb1d5625237ce0ffa1b798e16",
+      "delivery": "pending"
     },
     {
       "order": 427,
       "path": "test/integration/private-drives/niddb-selector.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "bounded-provider",
+      "evidence": "Actual provider context and scoped resource cases, uses reference main override.",
+      "reviewedSha256": "2fec5562e215eacbf22b98b0a67f95b8b206b035e8d370f2874447838c51b869",
+      "delivery": "pending"
     },
     {
       "order": 428,
       "path": "test/integration/private-drives/observe-private-dos.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared DOS runtime staging and observer setup for private-drive tests.",
+      "reviewedSha256": "b4a3c20f63c9e8776306d02cd6aa9be258784ba0ec44d296059470beb0d4999b",
+      "delivery": "unchanged"
     },
     {
       "order": 429,
       "path": "test/integration/private-drives/oem-boundary.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "bounded-provider",
+      "evidence": "Actual translation units and map validation with host identity restored.",
+      "reviewedSha256": "4596e2a56fe0c7a406394ae7f95c7888113f4d7428ff947eab0d615bc04ba819",
+      "delivery": "pending"
     },
     {
       "order": 430,
       "path": "test/integration/private-drives/open-error-probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "guest-probe",
+      "evidence": "Independent missing parent/leaf DOS errors, manual or dynamic consumer needs verification.",
+      "reviewedSha256": "8e310390491950c62907a207a222a42db71552b974bde5bcbcadb387977381f4",
+      "delivery": "pending"
     },
     {
       "order": 431,
       "path": "test/integration/private-drives/path-boundary-probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "research",
+      "evidence": "Documented alternative host namespace comparison, no product binding proof.",
+      "reviewedSha256": "b03de37b7ee388af6e670e39391f59b3533017b5627bd14e9b1d01c937aec3f5",
+      "delivery": "unchanged"
     },
     {
       "order": 432,
       "path": "test/integration/private-drives/prepare-cancel.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Prepares scoped cancellation case in private DOS test runtime.",
+      "reviewedSha256": "9a718d582ed3b792aa29b5731694412132d0bc1be5accb1e00c42ee3728f7422",
+      "delivery": "unchanged"
     },
     {
       "order": 433,
       "path": "test/integration/private-drives/prepare-search-pif.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Materializes selected guest search path PIF for scoped DOS execution.",
+      "reviewedSha256": "8c494400429d2ec32b48284df44664821e2967f63c8cce763527da393e55ef1b",
+      "delivery": "unchanged"
     },
     {
       "order": 434,
       "path": "test/integration/private-drives/prepare-vm-pair.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "fixture-support",
+      "evidence": "Owned VM pair builds and guest marker preparation; manual or dynamic caller review.",
+      "reviewedSha256": "4daa5844b4f12e2bc43024e7a4d4e297ed5ac2ee6a564ba9fdba8943448fbceb",
+      "delivery": "pending"
     },
     {
       "order": 435,
       "path": "test/integration/private-drives/raw-disk-boundary.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "bounded-provider",
+      "evidence": "Original fixed/floppy request policy with counted native traps, preserves refusal and exact selected request.",
+      "reviewedSha256": "e9d83ca772be36418e0dd6790f7059b6ecffa0118239518c80b72a698cd42816",
+      "delivery": "pending"
     },
     {
       "order": 436,
       "path": "test/integration/private-drives/README.md",
       "kind": "documentation",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "instructions",
+      "evidence": "Private-drive fixture ownership, commands and evidence expectations; stale script terminology updated.",
+      "reviewedSha256": "662925cee5a85076b0e8ff427fab0f34a47191a0a6f9f1cc936afa77f81337bc",
+      "delivery": "unchanged"
     },
     {
       "order": 437,
       "path": "test/integration/private-drives/retire-hold.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Owned native process release control paired with guest retirement tests.",
+      "reviewedSha256": "b20e6fd7f1c9d73ee137d92253e58fbb58c82e3ee205007b4900d3c34d160d08",
+      "delivery": "unchanged"
     },
     {
       "order": 438,
       "path": "test/integration/private-drives/retire-vm.lnk",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Linker response profile for the authored retirement driver.",
+      "reviewedSha256": "85ed0093b252bc01753deb824175e53268e49fd966c2856ed239b27da258b322",
+      "delivery": "unchanged"
     },
     {
       "order": 439,
       "path": "test/integration/private-drives/run-dos-version.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Actual COMPAT95 Full gate verifies version table and duplicate rejection under distinct configs.",
+      "reviewedSha256": "273d625acc3a8412793e43e345f933f0a3890f879d58c6cdc40e1bc3d0a1ded8",
+      "delivery": "unchanged"
     },
     {
       "order": 440,
       "path": "test/integration/private-drives/run-dos.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Actual DOS mapping, drive query and child behavior under explicit profiles.",
+      "reviewedSha256": "cde94a0559adfb20762e88c9e53f88d176b5ffc4ad50ee781024f8522c34125f",
+      "delivery": "unchanged"
     },
     {
       "order": 441,
       "path": "test/integration/private-drives/run-multivol.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Shared isolated DOS staging but separate missing/duplicate provider profiles; Full FATADD uses four cases.",
+      "reviewedSha256": "45186a49985208a3f088fce9040898030f95043c8cbd48aaca17b4589ddba8f4",
+      "delivery": "unchanged"
     },
     {
       "order": 442,
       "path": "test/integration/private-drives/run-setup-stage2.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Owned Setup boot through selected Windows guest, driver negatives and final desktop.",
+      "reviewedSha256": "3089ef3219b3c6eea93602afe713166ec5d9cc9f04655b08d038909f1742e835",
+      "delivery": "unchanged"
     },
     {
       "order": 443,
       "path": "test/integration/private-drives/run-win31.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Actual Win31 private mapping, guest readiness and optional serial termination.",
+      "reviewedSha256": "1c7c7bc418bf2c3b0b26c1ed1d0c9e3e9795793867e2197971b1db75aafa334b",
+      "delivery": "unchanged"
     },
     {
       "order": 444,
       "path": "test/integration/private-drives/run-win95.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Actual FATADD guest Win95 mapping and protected-mode VxD results, distinct from default desktop profile.",
+      "reviewedSha256": "94241bbb12eceea455f54955bee2df660f169885af39c4d93e82e93a8a386cf1",
+      "delivery": "unchanged"
     },
     {
       "order": 445,
       "path": "test/integration/private-drives/run-worker-pair.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Concurrent private mapped DOS workers, ordered release and isolated cleanup, two workers required.",
+      "reviewedSha256": "21f93ede6b477eea06e5cf7fc23542ed6cb14866e947f4e09493b26c015f17b9",
+      "delivery": "unchanged"
     },
     {
       "order": 446,
       "path": "test/integration/private-drives/search-binding-gap.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "bounded-provider",
+      "evidence": "Selected host-path masking, explicit mapped cwd and PATH with controlled file fixture.",
+      "reviewedSha256": "24913b3f13e722cbc264300faa497b74b4501a07b79563d4d461f84719d52591",
+      "delivery": "pending"
     },
     {
       "order": 447,
       "path": "test/integration/private-drives/search-core.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "bounded-provider",
+      "evidence": "Search list algorithm, path order, capacity, root/Unicode/overlap and target disappearance.",
+      "reviewedSha256": "8b632f0faf2f07da009f7031417372273e736363bfcd7fd06dbfc8a54258b69d",
+      "delivery": "pending"
     },
     {
       "order": 448,
       "path": "test/integration/private-drives/search-native.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-reference",
+      "evidence": "Windows SearchPathW explicit list and mode observations, separate from product policy.",
+      "reviewedSha256": "2711129e8652afdd55efa271c5f3ddcdf7daf789100f1ceecc9c597e09a9d042",
+      "delivery": "unchanged"
     },
     {
       "order": 449,
       "path": "test/integration/private-drives/setup-boot.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Original INIT95/WIN.COM execution and lifetime observation.",
+      "reviewedSha256": "eba923054c9538bfdd1b5275da9d10796bf90fbcc558c6fadb990e32db62ae97",
+      "delivery": "unchanged"
     },
     {
       "order": 450,
       "path": "test/integration/private-drives/setup-desktop-hold.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Waits only in owned guest Setup to observe the ready desktop.",
+      "reviewedSha256": "d60297786906d60ad308239fed6bb96f31ca1626ac6dcda2e99b851b0e838061",
+      "delivery": "unchanged"
     },
     {
       "order": 451,
       "path": "test/integration/private-drives/setup-desktop.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Reuses Win16 desktop and Setup completion witness.",
+      "reviewedSha256": "b425dad7b82768ea52da61b3a38ab945f5d37114f364e17e84f33f57301d9844",
+      "delivery": "unchanged"
     },
     {
       "order": 452,
       "path": "test/integration/private-drives/setup-observer.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "guest-probe",
+      "evidence": "Original SETUP guest EXEC observer, optional sector proof. Current manual or dynamic consumer requires verification.",
+      "reviewedSha256": "a7c011ab945381267484aab9fb00c4785562016f26e2d5773bfa721ad64061e4",
+      "delivery": "pending"
     },
     {
       "order": 453,
       "path": "test/integration/private-drives/subst_actions.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Guest private drive alias assignment and result checks, scoped by mapped test.",
+      "reviewedSha256": "2f59ed83cc00f3d21742fb26b0ae3801e6debd653c66411b6abd955952641316",
+      "delivery": "unchanged"
     },
     {
       "order": 454,
       "path": "test/integration/private-drives/system-transfer-observer.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "guest-probe",
+      "evidence": "Unmodified SYS execution observer. Current manual or dynamic consumer requires verification.",
+      "reviewedSha256": "b11934d19292dd7c30691d72525991bbf1b865f63654ad9f70179fd97dd4a73f",
+      "delivery": "pending"
     },
     {
       "order": 455,
       "path": "test/integration/private-drives/verify-cab-tool.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "tool-contract",
+      "evidence": "Owned synthetic cabinets, continuation inputs and CAB CLI results; no guest boot.",
+      "reviewedSha256": "1bbc650e88d0d919512c95dfdc6c86aaf0e487253c65b918bbcafb37a1ad300d",
+      "delivery": "pending"
     },
     {
       "order": 456,
       "path": "test/integration/private-drives/verify-disabled-vxd.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "tool-contract",
+      "evidence": "Owned direct/profile/refusal config edits and unrelated-entry preservation.",
+      "reviewedSha256": "5a15b7020574930ddd034016fe41cffb8345b2823946c7d6ad2c788281a60780",
+      "delivery": "pending"
     },
     {
       "order": 457,
       "path": "test/integration/private-drives/verify-mouse-click-order.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Real Calculator click and held-release order under DOSONLY variant.",
+      "reviewedSha256": "64d9871525f404fa36ffde7cabd7c5a4f59c6fbe758016decbfbd6d346d49609",
+      "delivery": "unchanged"
     },
     {
       "order": 458,
       "path": "test/integration/private-drives/verify-setup-profile.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "tool-contract",
+      "evidence": "Actual Setup PIF and configuration entrypoints with fixture-owned inputs; no guest boot.",
+      "reviewedSha256": "6724594dc3233244fb26a70b449b16bf415255a99090a953e173297c8ab3ab37",
+      "delivery": "pending"
     },
     {
       "order": 459,
       "path": "test/integration/private-drives/verify-setup-workflow.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "tool-contract",
+      "evidence": "Actual Setup CMD transaction and retry/refusal with controlled launcher exits.",
+      "reviewedSha256": "2047b3015201a5a6acc6a922a0a84db075ef8f6ab4e81ea03dadc0ed4640554a",
+      "delivery": "pending"
     },
     {
       "order": 460,
       "path": "test/integration/private-drives/verify-win95-installed-profile.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "tool-contract",
+      "evidence": "LFN/initializer installation configuration and missing input rollback; verifies native file changes only.",
+      "reviewedSha256": "92b1a51bd54eb747c518f30e343c6bfaa6011ff5560455f8ef7325092d28005c",
+      "delivery": "pending"
     },
     {
       "order": 461,
       "path": "test/integration/private-drives/verify-win95-setup-media.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "tool-contract",
+      "evidence": "Original cabinet media staging and exact committed stream checks, no installed guest boot.",
+      "reviewedSha256": "a0b83bb1b1003cb0e2cbb28960ae27f8c5813a4da69d00748bd006e02c3ecf73",
+      "delivery": "pending"
     },
     {
       "order": 462,
       "path": "test/integration/private-drives/verify-win95-setup-stage.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "receipt-verifier",
+      "evidence": "Validates existing captured guest Setup stage proof; never runs a separate guest.",
+      "reviewedSha256": "637198ffe1d331504e06bdc03a7ffd42d37992f585dff968d323e1b8ed2921ae",
+      "delivery": "unchanged"
     },
     {
       "order": 463,
       "path": "test/integration/private-drives/version-wrapper-control.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement-or-caller",
+      "classification": "historical-diagnostic",
+      "evidence": "Superseded DOS-version experiment. The setup builder still selects source; check runner before retiring.",
+      "reviewedSha256": "fb0ac0b85a66ef487832af2f3a86ce28b68adea646af0422afaa08cd262a8809",
+      "delivery": "pending"
     },
     {
       "order": 464,
       "path": "test/integration/private-drives/vm_pair.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Real Win31 private cwd and drive alias switching in two VMs.",
+      "reviewedSha256": "8c64a931d3af231b28e3a4871de3246297610104a8ab7e03b9830d233772a984",
+      "delivery": "unchanged"
     },
     {
       "order": 465,
       "path": "test/integration/private-drives/vm_parent.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Actual guest EXEC and parent return with separate interpreter control.",
+      "reviewedSha256": "27fb0a0f3a13a69798e6ddf968a84d3db43fd5c26a6b20a3acfbd922d53ffff3",
+      "delivery": "unchanged"
     },
     {
       "order": 466,
       "path": "test/integration/private-drives/win31_actions.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Real enhanced-mode Win16 mapped path and hidden host control actions.",
+      "reviewedSha256": "a033c0911132fa4b7e7a8f0ad22fab49f4c44cb626776fd0c67debfa2b9a324c",
+      "delivery": "unchanged"
     },
     {
       "order": 467,
       "path": "test/integration/private-drives/win31_data.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Owned Win31 mapping probe data and marker paths.",
+      "reviewedSha256": "c8b81c522019170ee78457e791fd1a28b5e0d57b6b991f2140f2002c07518add",
+      "delivery": "unchanged"
     },
     {
       "order": 468,
       "path": "test/integration/private-drives/win95-setup-fixture.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared owned short Setup stage and CMD orchestration used by profile tests.",
+      "reviewedSha256": "115c799324923c108bcdb8a43ff503a555487c3d41899e016176b803beed636e",
+      "delivery": "unchanged"
     },
     {
       "order": 469,
       "path": "test/integration/private-drives/worker_exit.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Owned worker completion watcher used by private DOS runner.",
+      "reviewedSha256": "017da8ee71d40dc05ac7faad9e844fe0e263f6a20f1ef35d03686684c0cdec7a",
+      "delivery": "unchanged"
     },
     {
       "order": 470,

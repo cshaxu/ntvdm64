@@ -1,7 +1,7 @@
 # Directory drive tests
 
-Run from repository root. Build and guest assembly entry points are CMD files;
-PowerShell scripts only own test processes, observations and cleanup.
+Run from repository root. CMake and CMD build the fixtures. The JavaScript
+runners own test processes, observations and cleanup.
 
 - `node test/integration/private-drives/run-dos.mjs --package-root <staged-package>` uses the repository's physical
   staging and private-desktop observer. The package must have coherent UUIDs
@@ -244,7 +244,15 @@ Build the optional read-only CPU/drive-table observer with build-snapshot.cmd. `
 
 For VmPair diagnostics, -SnapshotAfterPairInput delays the optional snapshot until PAIR9.STP (A window found and keys sent). It does not assert the DOS program has entered; A.PAR and A.RUN remain separate witnesses. The flag requires -VmPair and -SnapshotMap.
 
-Build-launch-directory.cmd builds the actual guest launch directory boundary fixture and the existing command composition test. launch-directory.exe takes an INI path and expected directory; optional reject/missing require failure before owned-request submission, while spawn creates an owned native child and checks its current-directory file identity. The cmd mode launches the same identity witness through the real host COMSPEC with /d /s /c, detecting CMD rejection and fallback that a direct child alone cannot detect. This does not replace full COMMAND/run16 acceptance.
+Configure the root `msvc-x86-release-ccache` preset in the x86 developer
+environment, then build `command-path-contracts` with the same build preset.
+The three executables are in the preset's `compat-command-tests` directory.
+`guest-application-test.exe` takes a mapped-drive INI with `C:\APP.EXE` and
+`C:\WORK`. `guest-launch-directory-test.exe` takes an INI and expected native
+directory. Use `reject` or `missing` for pre-launch failure, `spawn` for an
+owned child that checks its current directory, and `cmd` for the same check
+through host COMSPEC. `mvdm-command-guest-launch-test.exe` checks bounded
+command composition and exit without an installed guest.
 
 Build-native-launch.cmd prepares DRVNAT.COM and HOST.EXE. run-dos.mjs -NativeLaunchCheck -SkipBuild executes a native image present only in mapped C, checks guest return42 and a native cwd marker before accepting guest37. EXECSTAT.BIN retains AX/FLAGS from DOS EXEC. Host C:/HOST.EXE and C:/WORK must be absent; the runner never supplies original runtime media.
 
