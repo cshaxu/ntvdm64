@@ -417,9 +417,8 @@ try {
         }
 
         await runSetupGates(gate, group, runtime);
-        for (const [name, kind] of [['startup-presentation', 'startup'], ['console-font-restore', 'font']]) {
-            await gate(name, () => node(presentation, ['--kind', kind, '--output-root', report(name)], { stdout: report(name + '.txt') }));
-        }
+        await gate('presentation-contracts', () => node(presentation,
+            ['--output-root', report('presentation-contracts')], { stdout: report('presentation-contracts.txt') }));
         await gate('console-input-batch', () => node('test/observation/verify-console-input-batch.mjs', [
             '--build-root', report('console-input-batch'), '--log-path', report('console-input-batch/run.log')
         ], { stdout: report('console-input-batch.txt') }));

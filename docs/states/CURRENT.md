@@ -7,7 +7,7 @@ Ordinary Mode. The owner closes S7 and admits auditing all unit/integration
 tests, removing needless duplication, correcting their placement and reusing
 compatible guest sessions. S7's published package passed Full 36/36.
 
-S8 [ordered audit](../etc/evidence/t492-s8/audit.md): 899/1,398 baseline files
+S8 [ordered audit](../etc/evidence/t492-s8/audit.md): 967/1,398 baseline files
 reviewed for purpose/coverage. WOW instrumentation and app dispositions remain open.
 RPC and native host fixtures reclassified; 22 duplicate service selections,
 one Console process launch and six unused default build artifacts removed.
@@ -28,8 +28,9 @@ tool coverage and records the current UNAPPLY residue. P11 completes
 lib-nxvm test classification and consolidates 25 registrations while
 preserving the two desktop integrations. P12 completes the lib-win32
 inventory. P13 reconciles 147 unchanged fixtures against exact prior source
-and current build or runner references. The remaining inventory and final
-unfiltered Full are outstanding.
+and current build or runner references. P14 combines the startup and font
+component gates under one build and verifies all four selected cases.
+The remaining inventory and final unfiltered Full are outstanding.
 
 The [T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules
 Full runtime optimization as S8, addon renames as S9, C1 host API cleanup as

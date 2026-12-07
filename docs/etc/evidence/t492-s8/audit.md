@@ -349,5 +349,20 @@ a default guest boot. Historical timing and input diagnostics remain
 opt-in. Startup modal, text geometry and the native job research pair
 still need direct caller and overlap review.
 
-Current progress is 899/1,398 baseline files reviewed. P13 changes audit
+Progress through P13 was 899/1,398 baseline files reviewed. P13 changes audit
 records only and does not record new runtime results.
+
+## Component presentation gate
+
+`presentation-contracts` uses the existing aggregate build once and
+executes both startup and font fixture pairs. The four corrected and
+negative-control outcomes still run. The old two gate labels are replaced
+by one. The component gate has no private-desktop prerequisite, and
+`--kind startup` or `--kind font` remains available on the standalone runner.
+The [P14 verification](p14-verification.json) used the Full runner with only
+the new gate selected and the same published package inputs as S7.
+
+P14 also classified 68 entries, including the selected CCPU and SoftPC
+component fixtures, the shadow registry inputs and the bounded command
+fixtures. Their paths and roles are in the inventory. Current progress is
+967/1,398 baseline files reviewed.

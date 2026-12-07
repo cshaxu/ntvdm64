@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 899
+    "reviewed": 967
   },
   "directories": {
     "adapter-basesrv": {
@@ -8834,8 +8834,15 @@
       "order": 706,
       "path": "test/mvdm-host/ccpu_bounded_execution_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "793ef39f76ed03395bc7c634b089faf3fd89511f033fc2f50fb00470e0fdfb52",
+      "evidence": "Real selected core executes bounded instruction, state and dispatch controls.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ]
     },
     {
       "order": 707,
@@ -8871,8 +8878,15 @@
       "order": 709,
       "path": "test/mvdm-host/ccpu_event_consumers.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "903b7a494784f4391904c579311d5478c41c9ec61087303db0659e69f9cd4b7f",
+      "evidence": "Extracted CPU event consumers exercise dispatch without an IRQ runtime.",
+      "buildEvidence": [
+        "tools/build/worker/cpu-tests.cmake"
+      ]
     },
     {
       "order": 710,
@@ -8938,22 +8952,43 @@
       "order": 714,
       "path": "test/mvdm-host/ccpu_leaf_declarations.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "e58412243906653ee5478712bb67fb014e342d9aab97cd2f9d8c6983e6b374af",
+      "evidence": "Checks current CPU leaf ABI declarations with a compile-time negative control.",
+      "buildEvidence": [
+        "tools/build/worker/cpu-tests.cmake"
+      ]
     },
     {
       "order": 715,
       "path": "test/mvdm-host/ccpu_monitor_boundary_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "447d18fbb1b8c17e721d9c4a841b00ca7ab6f6a83d3648fc201ef467ba257016",
+      "evidence": "DPMI dispatch, frame rollback, instruction and BIOS descriptor contracts.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ]
     },
     {
       "order": 716,
       "path": "test/mvdm-host/ccpu_neg64_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "77f4126ca5a23431d90d4f2cda386879a751ecaa78c85a9f889606d0bbba3dc5",
+      "evidence": "Modular negation, guards and pointer-order controls under the selected CPU profile.",
+      "buildEvidence": [
+        "tools/build/worker/cpu-tests.cmake"
+      ]
     },
     {
       "order": 717,
@@ -8989,15 +9024,29 @@
       "order": 719,
       "path": "test/mvdm-host/ccpu_stack_transition_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "0e4859c786e122d2c992e7fef6bfbfeab6ebab223526f7dd8c2ba6d46b9dac7b",
+      "evidence": "Bounded CPU stack transition and translated stack contract.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ]
     },
     {
       "order": 720,
       "path": "test/mvdm-host/ccpu_thread_lifecycle_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "0bee9141e90b51ae89ae4db341ae4aecb9e64ca2ab2cf0a9de338d835550e5ad",
+      "evidence": "CPU thread lifecycle and completion ordering contract.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ]
     },
     {
       "order": 721,
@@ -9078,8 +9127,15 @@
       "order": 726,
       "path": "test/mvdm-host/cvidc_vector_binding_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "e27c5f3b0d6b986a7216609a3959d210fb3b8814e0d09a4f05f3ad33f06ead9b",
+      "evidence": "Original video vector bindings, read/write pairing and provider state.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ]
     },
     {
       "order": 727,
@@ -9145,15 +9201,29 @@
       "order": 731,
       "path": "test/mvdm-host/dem_directory_reset_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "9184918a04bf9a6aecf99471985d3bfbac13e6ec7f41ff0617c293efa9edbda1",
+      "evidence": "DEM directory reset scope and state results.",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ]
     },
     {
       "order": 732,
       "path": "test/mvdm-host/dos/command/command_service_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "876b0ed4872615cb4a252353646acdda852a34858a12dd9596fb4dae7bf09b06",
+      "evidence": "Selected COMMAND dispatch routes including rejected service cases.",
+      "buildEvidence": [
+        "tools/build/worker/oem-tests.cmake"
+      ]
     },
     {
       "order": 733,
@@ -9174,15 +9244,29 @@
       "order": 734,
       "path": "test/mvdm-host/dos/command/t290_s3_cmdredir_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "cb393ca6cd1f4727aca6f925020faa070def23c3bffed9992045a38f1a527171",
+      "evidence": "Selected COMMAND redirection state, errors and fixture-supplied providers.",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ]
     },
     {
       "order": 735,
       "path": "test/mvdm-host/dos/command/temp_file_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "c25996c1a0d4d9d89fde8f43bff4526959a6d1b9b329a5655f897d0b6aaf1e1f",
+      "evidence": "Original temp file creation with explicit owner, inheritance and cleanup checks.",
+      "buildEvidence": [
+        "tools/build/worker/oem-tests.cmake"
+      ]
     },
     {
       "order": 736,
@@ -9225,8 +9309,15 @@
       "order": 739,
       "path": "test/mvdm-host/dpmi/pm_entry_contract_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "37e7d7547198a0f0f61e72144b37ce1c82eb4a70d6ad6a88ee608c2ec3cfb7cf",
+      "evidence": "Protected-mode entry and descriptor transition controls.",
+      "buildEvidence": [
+        "tools/build/worker/dpmi-tests.cmake"
+      ]
     },
     {
       "order": 740,
@@ -9247,99 +9338,197 @@
       "order": 741,
       "path": "test/mvdm-host/dpmi_swint_selected_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "426e7fd47af795aa7a8664173c34f526987708771f7ba83c5dc4ef9149f9bcba",
+      "evidence": "Selected interrupt and IRET stack/nesting semantics.",
+      "buildEvidence": [
+        "tools/build/worker/dpmi-tests.cmake"
+      ]
     },
     {
       "order": 742,
       "path": "test/mvdm-host/fixtures/S44-ENTRY-HOOK-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "ed5e3a1840b2bea49b59aa5a850c7e63fbedd1afae9d1ee57f4fd2bd2fdd1017",
+      "evidence": "Selected isolated VDD shadow profile for S44-ENTRY-HOOK.",
+      "buildEvidence": [
+        "test/integration/verify-s44-vdd-shadow.mjs"
+      ]
     },
     {
       "order": 743,
       "path": "test/mvdm-host/fixtures/S44-MEMORY-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "627be1d92b522cda0cf4482a88a6b8dafbcf58e5cf16e466c9c6903943a0fb41",
+      "evidence": "Selected isolated VDD shadow profile for S44-MEMORY.",
+      "buildEvidence": [
+        "test/integration/verify-s44-vdd-shadow.mjs"
+      ]
     },
     {
       "order": 744,
       "path": "test/mvdm-host/fixtures/S44-TERMINATE-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "5d670592da8a45e48ea975ba6d471830cbbf724d190b90feed688852722d02ec",
+      "evidence": "Selected isolated VDD shadow profile for S44-TERMINATE.",
+      "buildEvidence": [
+        "test/integration/verify-s44-vdd-shadow.mjs"
+      ]
     },
     {
       "order": 745,
       "path": "test/mvdm-host/fixtures/S45-BOOTDRIVE-ABSENT-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "e3e217b97363c847ca03b8ba337cf27c53cab0979cb105995fda1c397fc8a767",
+      "evidence": "Distinct isolated shadow-reader input selected by BOOTDRIVE-ABSENT.",
+      "buildEvidence": [
+        "test/integration/verify-shadow-readers.mjs"
+      ]
     },
     {
       "order": 746,
       "path": "test/mvdm-host/fixtures/S45-BOOTDRIVE-MALFORMED-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "a0a460f6d8534f6d4a9d7507948dda2b5f1ef74680c6677b8a944578567952d5",
+      "evidence": "Distinct isolated shadow-reader input selected by BOOTDRIVE-MALFORMED.",
+      "buildEvidence": [
+        "test/integration/verify-shadow-readers.mjs"
+      ]
     },
     {
       "order": 747,
       "path": "test/mvdm-host/fixtures/S45-BOOTDRIVE-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "b81deb1e08d219242df603956f4deb60b66ba276d600021b04ea225210ea1f92",
+      "evidence": "Distinct isolated shadow-reader input selected by BOOTDRIVE.",
+      "buildEvidence": [
+        "test/integration/verify-shadow-readers.mjs"
+      ]
     },
     {
       "order": 748,
       "path": "test/mvdm-host/fixtures/S45-CPUENV-MALFORMED-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "55f833307e88b02caf42faa1ba3caa470d845c4dae843642d2b630b59bd43cd8",
+      "evidence": "Distinct isolated shadow-reader input selected by CPUENV-MALFORMED.",
+      "buildEvidence": [
+        "test/integration/verify-shadow-readers.mjs"
+      ]
     },
     {
       "order": 749,
       "path": "test/mvdm-host/fixtures/S45-CPUENV-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "6de9cf2d9b8bd952fecafec683f4ba728db653fef5b16a79b3c4618425f7bb61",
+      "evidence": "Distinct isolated shadow-reader input selected by CPUENV.",
+      "buildEvidence": [
+        "test/integration/verify-shadow-readers.mjs"
+      ]
     },
     {
       "order": 750,
       "path": "test/mvdm-host/fixtures/S45-KEYBOARD-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "db44da50b54f10a0e398e6fcb4eae8ac0cb67ff35181c3f8bcd7d3b15fc9a556",
+      "evidence": "Profile for the existing keyboard fixture staging CMD.",
+      "buildEvidence": [
+        "tools/test/prepare-keyboard-test.cmd"
+      ]
     },
     {
       "order": 751,
       "path": "test/mvdm-host/fixtures/S45-VDD-MULTILINE-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "237d2345d468bd4d23344f75935d26581ae03717989289e0c2b71ffe24a74dd7",
+      "evidence": "Selected isolated VDD shadow profile for S45-VDD-MULTILINE.",
+      "buildEvidence": [
+        "test/integration/verify-s44-vdd-shadow.mjs"
+      ]
     },
     {
       "order": 752,
       "path": "test/mvdm-host/fixtures/S45-WOW-CONFIG-MALFORMED-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "51152a1b4336585a79be0a65858dc6b3801810724dfd3e4593e63b7bc6cdee8f",
+      "evidence": "Distinct isolated shadow-reader input selected by WOW-CONFIG-MALFORMED.",
+      "buildEvidence": [
+        "test/integration/verify-shadow-readers.mjs"
+      ]
     },
     {
       "order": 753,
       "path": "test/mvdm-host/fixtures/S45-WOW-CONFIG-NTVDM.REG",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "delivery": "unchanged",
+      "reviewedSha256": "c0a1b8511ea16396eb0804fb285693337473088da1061185eec15e595b716680",
+      "evidence": "Distinct isolated shadow-reader input selected by WOW-CONFIG.",
+      "buildEvidence": [
+        "test/integration/verify-shadow-readers.mjs"
+      ]
     },
     {
       "order": 754,
       "path": "test/mvdm-host/gfi_object_contract_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "db2eb940f0451b9950a29e1f63b10e9a07e3e4e393ab9697fc5d42deef4a579a",
+      "evidence": "Floppy table/provider ABI with selected original objects and distinct ABI compile rejection.",
+      "buildEvidence": [
+        "tools/build/worker/object-contracts.cmake"
+      ]
     },
     {
       "order": 755,
@@ -9360,15 +9549,29 @@
       "order": 756,
       "path": "test/mvdm-host/heartbeat_stop_interleaving.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "reviewedSha256": "4e339b37a1c93565ab020ac740c3896052d4b2d06615702153bbecb7769c9a7a",
+      "evidence": "Historical positive reproducer, explicitly does not assert production correctness.",
+      "buildEvidence": [
+        "tools/build/fixtures/thread-tests.cmake"
+      ]
     },
     {
       "order": 757,
       "path": "test/mvdm-host/ios_object_contract_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "4146e3faaf9c95e601399eee8f0586f23a212f984700967c2ec4a71625c5c26a",
+      "evidence": "Port provider and width with selected original objects and distinct ABI compile rejection.",
+      "buildEvidence": [
+        "tools/build/worker/object-contracts.cmake"
+      ]
     },
     {
       "order": 758,
@@ -9389,8 +9592,15 @@
       "order": 759,
       "path": "test/mvdm-host/keycode_object_contract_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "da3fd677417eb38cd2087a0b516605e20f4f2db5724694431063e7eee3af793b",
+      "evidence": "Key events and guard storage with selected original objects and distinct ABI compile rejection.",
+      "buildEvidence": [
+        "tools/build/worker/object-contracts.cmake"
+      ]
     },
     {
       "order": 760,
@@ -9426,15 +9636,29 @@
       "order": 762,
       "path": "test/mvdm-host/niddb_object_contract_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "3f69bf0ee49a38f5cf6891355892502093ade3ff4f4edea035033b331c2fc707",
+      "evidence": "Instance ownership and surviving state with selected original objects and distinct ABI compile rejection.",
+      "buildEvidence": [
+        "tools/build/worker/object-contracts.cmake"
+      ]
     },
     {
       "order": 763,
       "path": "test/mvdm-host/nls_object_contract_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "c62e8f2bd0131db1b6d4f2361c9ac44721f1d334b633209b008f10d080623041",
+      "evidence": "Resource strings and output capacity with selected original objects and distinct ABI compile rejection.",
+      "buildEvidence": [
+        "tools/build/worker/object-contracts.cmake"
+      ]
     },
     {
       "order": 764,
@@ -9485,8 +9709,15 @@
       "order": 767,
       "path": "test/mvdm-host/original_external_memory_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "bb357841aececeaa91c2a4fa86d503eeef1a0148dc8d078addc4aa532b60993d",
+      "evidence": "Mapped external memory and ownership through the selected worker provider.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ]
     },
     {
       "order": 768,
@@ -9522,8 +9753,15 @@
       "order": 770,
       "path": "test/mvdm-host/qevnt_object_contract_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "0cd866a2ff3334fa7ed70359d52668c1a91a2bbdb508f3e91d3fa5368ed1350b",
+      "evidence": "Queue events and lock ownership with selected original objects and distinct ABI compile rejection.",
+      "buildEvidence": [
+        "tools/build/worker/object-contracts.cmake"
+      ]
     },
     {
       "order": 771,
@@ -9683,15 +9921,29 @@
       "order": 786,
       "path": "test/mvdm-host/softpc_delay_heartbeat_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "616fe5bce2812fab1ffaf421a625f3b6d4fef1904d3a50db1fdcd6af3d024da1",
+      "evidence": "Timing boundary with deterministic host thread/delay choices.",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ]
     },
     {
       "order": 787,
       "path": "test/mvdm-host/softpc_ica_lock_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "648d6ba6f2a9705a34e623601ef4c9624357376ccb1de9a13d979e9189ccdeb7",
+      "evidence": "ICA lock and eight controlled IRQ release cases.",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ]
     },
     {
       "order": 788,
@@ -9712,8 +9964,15 @@
       "order": 789,
       "path": "test/mvdm-host/sound_dma_physical_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "c57c841c4872af3f632f066d6ebf68c1f843256aca7b84df76981472c0018fd4",
+      "evidence": "Actual DSP/core objects with owned physical memory and completion controls.",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ]
     },
     {
       "order": 790,
@@ -9749,22 +10008,43 @@
       "order": 792,
       "path": "test/mvdm-host/t335_s3_callback_test_boundary.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "ed021c823c2ca52f8e4f4bae6dd4a52d0aa69449b803e9a78e6cdd52cb8a2727",
+      "evidence": "Supplies fixture register/interface boundaries.",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ]
     },
     {
       "order": 793,
       "path": "test/mvdm-host/t335_s3_original_callback_ccpu_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "67381761196017c7adabe193fb638903fe6102bc17e066cdaaff187ca19cb0ac",
+      "evidence": "Selected callback execution and ordering with actual CPU BOP path.",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ]
     },
     {
       "order": 794,
       "path": "test/mvdm-host/t335_s3_wcall16_unreachable_seams.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "4726a848177ba9cab2c6827347a1de3a10d2796aad62ac3544018773c3703100",
+      "evidence": "Provides unavailable routes and fail-fast seams in the callback fixture build.",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ]
     },
     {
       "order": 795,
@@ -9785,22 +10065,43 @@
       "order": 796,
       "path": "test/mvdm-host/umb_object_contract_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "364cea723a240d01356cb2e8163f73660d5401045246ab8e4f2d5a1859c1ee54",
+      "evidence": "Memory descriptor ownership with selected original objects and distinct ABI compile rejection.",
+      "buildEvidence": [
+        "tools/build/worker/object-contracts.cmake"
+      ]
     },
     {
       "order": 797,
       "path": "test/mvdm-host/vdd_object_contract_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "cd3cae198d25c30ee0991caab86817f43779a56078393df37915258710b473e4",
+      "evidence": "VDD provider ABI and error behavior with selected original objects and distinct ABI compile rejection.",
+      "buildEvidence": [
+        "tools/build/worker/object-contracts.cmake"
+      ]
     },
     {
       "order": 798,
       "path": "test/mvdm-host/vdm_control_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "8647d68ef6ecf193e41159686b495e10659099b1bbe318dab7d8de27052b0d98",
+      "evidence": "Original NtVdmControl ABI with rejected operations and immutable inputs.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ]
     },
     {
       "order": 799,
@@ -9882,8 +10183,15 @@
       "order": 804,
       "path": "test/mvdm-host/vdmredir/redirector_netapi_provider_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "61b4fa886b951fec7aa264ba4a175cf600bde8ed2e1c857aa7107781374dd176",
+      "evidence": "Selected native provider responses and per-operation failure results.",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ]
     },
     {
       "order": 805,
@@ -9934,29 +10242,57 @@
       "order": 808,
       "path": "test/mvdm-host/vdmredir/server_enum_fixture_binding.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "c26b308fa9c25eff1cbe98f1c32fb25a010a32a0d92d79a03511a2afe2aaa7f9",
+      "evidence": "Injects only declared provider seams for the enumeration fixture.",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ]
     },
     {
       "order": 809,
       "path": "test/mvdm-host/vdmredir/server_enum_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "2e8577fd997b969e1d20154a9ded68910980cbf0d225ee6aef8b1655839089d5",
+      "evidence": "Server enumeration count, return and layout controls with fixture responses.",
+      "buildEvidence": [
+        "tools/build/worker/observation-tests.cmake"
+      ]
     },
     {
       "order": 810,
       "path": "test/mvdm-host/vdmredir/t290_s3_vrinit_failure_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "c0698e7a84716a27ec15406ca9d134bc0cb39b0f835115a9a75149f83bcb50f6",
+      "evidence": "Redirector init failure and cleanup with synthetic providers.",
+      "buildEvidence": [
+        "tools/build/fixtures/CMakeLists.txt"
+      ]
     },
     {
       "order": 811,
       "path": "test/mvdm-host/vdmredir/t290_s3_vrmisc_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "e1ac0cf088e10e4a7c55bd8ba04c8e01be5808a1113957d7226358b537c536b5",
+      "evidence": "Redirector miscellaneous operations and status contracts.",
+      "buildEvidence": [
+        "tools/build/fixtures/CMakeLists.txt"
+      ]
     },
     {
       "order": 812,
@@ -10111,15 +10447,29 @@
       "order": 824,
       "path": "test/mvdm-host/wow_page_domain_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "eb2683606c7f2cd416fa0ad88479e809d37ddb0b2dd2e374f3a2945330061e14",
+      "evidence": "Selected WOW page-domain, view and return ownership assertions against controlled providers.",
+      "buildEvidence": [
+        "tools/build/worker/lifecycle-tests.cmake"
+      ]
     },
     {
       "order": 825,
       "path": "test/mvdm-host/wow_page_domain_reclaim_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "07c150cbbb369655913c353c9713d5c9df47457918770c20dfe4566e62be67ce",
+      "evidence": "WOW page-domain borrow/reclaim lifetime checks.",
+      "buildEvidence": [
+        "tools/build/worker/lifecycle-tests.cmake"
+      ]
     },
     {
       "order": 826,
@@ -10154,15 +10504,29 @@
       "order": 829,
       "path": "test/mvdm-host/wow_thunk_nls_fixture.c.in",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "9bdac1f23ecc315ccbe37692ae1f4473bbf25fca35a8da6212f8f96bd9dc401c",
+      "evidence": "Template for selected original WOW NLS thunk controls.",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-ui-probes.cmake"
+      ]
     },
     {
       "order": 830,
       "path": "test/mvdm-host/wow_thunk_provider.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "4f4d0985baf141989d4c235676696b542a89d7ba5b0c4b4a6553d13d9b67cd0c",
+      "evidence": "Fixture declarations shared between current WOW consumers and test bridge.",
+      "buildEvidence": [
+        "tools/build/wow32/templates/wow32-dll-entry-bridge.c"
+      ]
     },
     {
       "order": 831,
@@ -10430,15 +10794,29 @@
       "order": 849,
       "path": "test/non-mvdm/ds/netapi/rap/conversion.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "1cfdc9f830f5f0a57a1bec4a29aec569b720ac4e47506c93d782bb7c28468770",
+      "evidence": "Real selected RAP provider checks for fields, width and rejected arguments.",
+      "buildEvidence": [
+        "test/non-mvdm/ds/netapi/rap/verify.cmd"
+      ]
     },
     {
       "order": 850,
       "path": "test/non-mvdm/ds/netapi/rap/verify.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "delivery": "unchanged",
+      "reviewedSha256": "df0d6598c326e314b596079f31809b8498eda5c64b15f927d89ff1073fa3ad17",
+      "evidence": "Standalone fixture runner links existing product archives and returns the test exit.",
+      "buildEvidence": [
+        "test/non-mvdm/ds/netapi/rap/conversion.c"
+      ]
     },
     {
       "order": 851,
@@ -10540,29 +10918,57 @@
       "order": 857,
       "path": "test/ntvdm-exe/command/CMakeLists.txt",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "test-registration",
+      "delivery": "unchanged",
+      "reviewedSha256": "8799d33087b1dd5720d5029311a0d1981eae39ec873f1c581951ed8dc5bb92b7",
+      "evidence": "Selected command component fixtures in the project build.",
+      "buildEvidence": [
+        "CMakeLists.txt"
+      ]
     },
     {
       "order": 858,
       "path": "test/ntvdm-exe/command/command_capture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "16c46649f5f9579c3cdc9278dc580954ca4a32fd2a9a105e30cc09e7989b5b9e",
+      "evidence": "Capture input, output, handle and error contracts using controlled providers.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ]
     },
     {
       "order": 859,
       "path": "test/ntvdm-exe/command/command_launch.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "5db2d54a3fb090f9535a2ed7556b9f1d43f8066c3bdc1a7f2cec5ceac255154b",
+      "evidence": "Prepare per-request inputs, startup and streams; verify error cleanup.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ]
     },
     {
       "order": 860,
       "path": "test/ntvdm-exe/frontend/CMakeLists.txt",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "test-registration",
+      "delivery": "unchanged",
+      "reviewedSha256": "7f64c3f228e0f3905fd41b3db61311424c9c86bcb27e9eabc09a044b024dbcc9",
+      "evidence": "Frontend component fixtures in the project build.",
+      "buildEvidence": [
+        "CMakeLists.txt"
+      ]
     },
     {
       "order": 861,
@@ -10613,8 +11019,15 @@
       "order": 864,
       "path": "test/ntvdm-exe/softpc/CMakeLists.txt",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "test-registration",
+      "delivery": "unchanged",
+      "reviewedSha256": "aeea6cddf6aa72ae26773ac8fb85533218b8aa443c06ef13d311e5b68a873bc0",
+      "evidence": "Compile and register three bounded VM contract executables.",
+      "buildEvidence": [
+        "CMakeLists.txt"
+      ]
     },
     {
       "order": 865,
@@ -10635,8 +11048,15 @@
       "order": 866,
       "path": "test/ntvdm-exe/softpc/mvdm_vm_ingress_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "e1038162532f04bbdeea8a3685c7a50bf4fba36be922201d7442fd119eb4572d",
+      "evidence": "Ingress selection and prepared request ownership with mocked broker/core.",
+      "buildEvidence": [
+        "test/ntvdm-exe/softpc/CMakeLists.txt"
+      ]
     },
     {
       "order": 867,
@@ -10657,36 +11077,71 @@
       "order": 868,
       "path": "test/ntvdm-exe/softpc/mvdm_vm_notification_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "2f58d9db88a38f2bf28006693ca86aea2d919ab10cd92bacd889b92687ac2701",
+      "evidence": "Notification and IRQ-related ordering assertions with controlled providers.",
+      "buildEvidence": [
+        "test/ntvdm-exe/softpc/CMakeLists.txt"
+      ]
     },
     {
       "order": 869,
       "path": "test/ntvdm-exe/softpc/presentation_font.c.in",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "83a60c0ab7160637617305b577c079a6163fff2c7071ac5904c65a26fb92903a",
+      "evidence": "Font geometry and glyph preservation projection template.",
+      "buildEvidence": [
+        "tools/build/fixtures/presentation-contracts.cmake"
+      ]
     },
     {
       "order": 870,
       "path": "test/ntvdm-exe/softpc/presentation_startup.c.in",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "69e8a373c12574a381152a63db9e9bd6d39b1a81cbdd7850fc8aee9a731cee3b",
+      "evidence": "Presentation startup routes and failure projection template.",
+      "buildEvidence": [
+        "tools/build/fixtures/presentation-contracts.cmake"
+      ]
     },
     {
       "order": 871,
       "path": "test/ntvdm-exe/softpc/softpc_relative_mouse_bridge_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "76491edcb85691b6c9978ff880d405d9bc28089dd9d0515b7e8d1e25311fe219",
+      "evidence": "Relative movement, queue pressure, buttons and cancellation against fixture ICA.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ]
     },
     {
       "order": 872,
       "path": "test/ntvdm-exe/softpc/softpc_relative_mouse_guest_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "6ba31687b06de4c14f3a8905fd01bf5fdfa88e2ba058d1e74c5915442f2df4a7",
+      "evidence": "Original coordinate and guest mouse adapter behavior with controlled memory and IRQ.",
+      "buildEvidence": [
+        "test/mvdm-host/softpc.new/base/keymouse/verify-original-mouse-coordinates.cjs"
+      ]
     },
     {
       "order": 873,
@@ -10737,8 +11192,15 @@
       "order": 876,
       "path": "test/ntvdm-exe/softpc/verify-presentation-contracts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "4a4f592ee537c561094f2d80cac2bdaf311a009c93f26f86fb7c236a47cbc385",
+      "evidence": "Single build target and four fixed/negative display contracts.",
+      "buildEvidence": [
+        "tools/audit/Invoke-ProductVerification.mjs"
+      ]
     },
     {
       "order": 877,
@@ -10759,8 +11221,15 @@
       "order": 878,
       "path": "test/ntvdm-exe/win32/console_graphics_publication_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "61dd05d1cf804124cd8ff6c3737dab1a274bbf4fcfed611ed1d316a1f607c592",
+      "evidence": "Coalescing and valid frame publication using a fixture-owned DIB.",
+      "buildEvidence": [
+        "tools/build/fixtures/console-contracts.cmake"
+      ]
     },
     {
       "order": 879,
@@ -16310,8 +16779,15 @@
       "order": 1385,
       "path": "test/opennt-host/user_declarations.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "delivery": "unchanged",
+      "reviewedSha256": "a3644b278a5842e5d50a36a998aba77faabc80aa487584993002fc0c126c5aac",
+      "evidence": "Original declaration compile checks against the selected project header boundaries.",
+      "buildEvidence": [
+        "tools/build/wow32/declaration-tests.cmake"
+      ]
     },
     {
       "order": 1386,

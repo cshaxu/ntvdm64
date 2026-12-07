@@ -1,0 +1,26 @@
+{
+  "gate": {
+    "Gate": "presentation-contracts",
+    "ElapsedMs": 20938,
+    "CleanupMs": 117,
+    "Passed": true,
+    "Status": "passed",
+    "EnvironmentRequirements": [],
+    "Failure": null,
+    "EnvironmentFailure": null
+  },
+  "coverage": [
+    "PASS font fixed expected exit=0",
+    "PASS font regression-control expected exit=1",
+    "PASS startup fixed expected exit=0",
+    "PASS startup regression-control expected exit=1"
+  ],
+  "supersedesGates": [
+    "startup-presentation",
+    "console-font-restore"
+  ],
+  "fixtureBuildTarget": "presentation-contract-all",
+  "guestBoots": 0,
+  "componentFilesReviewed": 68,
+  "baselineFilesReviewed": 967
+}
