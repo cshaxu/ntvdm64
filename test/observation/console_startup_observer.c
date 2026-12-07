@@ -2444,11 +2444,13 @@ static int stop_exact_package_process(const char *root, const char *role, const 
     BOOL chain_launcher = !strcmp(role, "chain-launcher");
     BOOL chain_worker = !strcmp(role, "chain-worker");
     BOOL chain_broker = !strcmp(role, "chain-broker");
+    BOOL chain_frontend = !strcmp(role, "chain-frontend");
     if (chain_cmd != (owner_text != NULL)) return 64;
     if (chain_worker || !strcmp(role, "worker")) name = L"system32\\ntvdm.exe";
     else if (chain_broker || !strcmp(role, "broker")) name = L"system32\\ntsrv.exe";
     else if (!strcmp(role, "observation-child")) name = L"tests\\OBS\\P.EXE";
     else if (chain_launcher) name = L"system32\\run16.exe";
+    else if (chain_frontend) name = L"system32\\ntcon.exe";
     else if (!chain_cmd) return 64;
     if (!pid_text[0] || strspn(pid_text, "0123456789") != strlen(pid_text) ||
             !(pid = strtoul(pid_text, NULL, 10)) || pid == ULONG_MAX ||
@@ -2477,7 +2479,8 @@ static int stop_exact_package_process(const char *root, const char *role, const 
                 sprintf_s(actual, sizeof(actual), "%08lx%08lx", created.dwHighDateTime, created.dwLowDateTime) == 16) {
             if (_stricmp(actual, creation) || (owner && !is_session_child(pid, owner_pid))) result = 65;
             else if (TerminateProcess(process,
-                    chain_cmd || chain_launcher || chain_worker || chain_broker ? MAXDWORD : ERROR_CANCELLED) &&
+                    chain_cmd || chain_launcher || chain_worker || chain_broker || chain_frontend ?
+                    MAXDWORD : ERROR_CANCELLED) &&
                     WaitForSingleObject(process, 5000) == WAIT_OBJECT_0) result = 0;
         }
         CloseHandle(process);

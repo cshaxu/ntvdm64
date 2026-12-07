@@ -13,7 +13,7 @@ const modes = {
     identity: [['Fixture'], ['ScopeDll']],
     'copy-identity': [['PackageRoot'], ['Observer']],
     'fresh-stage': [['PackageRoot', 'RpcProbe', 'Observer', 'TempRoot'], []],
-    lifecycle: [['PackageRoot'], ['Observer']],
+    lifecycle: [['PackageRoot'], ['Observer', 'Fault']],
     isolation: [['PackageA', 'PackageB'], ['Observer']],
     'session-isolation': [['PackageA', 'PackageB', 'Observer', 'TempRoot'], ['Kind']]
 };
@@ -199,6 +199,8 @@ async function freshStages() {
 }
 
 async function lifecycle() {
+    const fault = options.Fault ?? 'worker';
+    assert(['worker', 'launcher', 'frontend', 'broker'].includes(fault), 'Unknown direct DOS lifecycle fault');
     requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
     return withPhysicalRuntimeStage(options.PackageRoot, observer, (stage, binary) =>
         useProcesses(out, async launch => {
@@ -259,31 +261,57 @@ async function lifecycle() {
                 const concurrent = await withTestInputEvent(observer, async gate => {
                     const first = observe('first', 'COMMAND.COM', gate);
                     const [firstWorker] = await workers(1, ['first']);
+                    const initial = rows();
+                    const firstLauncher = findPackageProcess(initial, binary, 'run16.exe');
+                    const firstFrontend = findPackageProcess(initial, binary, 'ntcon.exe');
                     const second = observe('peer', 'COMMAND.COM', gate);
                     const finish = [first, second];
                     const running = await workers(2, ['first', 'peer']);
                     const service = await pin(findPackageProcess(rows(), binary, 'ntsrv.exe'), 'first-broker');
-                    const victim = await pin(firstWorker, 'interrupted-worker');
+                    const firstProcess = await pin(firstWorker, 'first-worker');
+                    const victim = fault === 'worker' ? firstProcess : fault === 'broker' ? service :
+                        await pin(fault === 'launcher' ? firstLauncher : firstFrontend, 'interrupted-' + fault);
                     const peerRow = running.find(row => row.pid !== firstWorker.pid);
                     assert(running.some(row => row.pid === firstWorker.pid), 'First DOS worker was replaced');
                     const peer = await pin(peerRow, 'surviving-worker');
                     const duplicate = await launch('duplicate', brokerImage).result();
                     assert.equal(duplicate.exit, 1740, 'Same-package duplicate did not reject the endpoint');
                     assert(service.alive() && peer.alive() && victim.alive(), 'Duplicate disturbed the live package');
-                    const stopped = await stopTestPackageProcess(observer, stage, 'worker', victim, path.join(out, 'stop-worker'));
-                    assert.equal(stopped.exit, 0, 'Could not stop the exact staged worker');
-                    const workerExit = await victim.exit();
-                    assert(peer.alive() && service.alive(), 'Worker loss disturbed another participant');
+                    const role = fault === 'worker' ? 'worker' : 'chain-' + fault;
+                    const stopped = await stopTestPackageProcess(observer, stage, role, victim, path.join(out, 'stop-' + fault));
+                    assert.equal(stopped.exit, 0, 'Could not stop the exact staged ' + fault);
+                    const victimExit = await victim.exit();
+                    if (fault === 'launcher') assert(firstProcess.alive(), 'Launcher loss stopped the admitted worker');
+                    if (fault === 'frontend') await firstProcess.exit();
+                    if (fault !== 'broker') assert(peer.alive() && service.alive(), 'Fault disturbed another participant');
                     await gate.release();
                     const [failed, survived] = await Promise.all(finish.map(complete => complete()));
-                    assert.equal(failed.exit, 1067, 'Wrong explicit exit for first launcher');
-                    assert.equal(survived.exit, 0, 'Unrelated launcher did not complete');
-                    assert.match(survived.console, /^\[\d+\]\s+LIFECYCLE-PEER[ \t]*\r?$/m,
+                    if (fault === 'frontend') assert.notEqual(failed.exit, 0, 'Frontend loss reported success');
+                    else assert.equal(failed.exit, { worker: 1067, launcher: 0xffffffff, broker: 6 }[fault],
+                        'Wrong explicit exit for first launcher');
+                    assert.equal(survived.exit, fault === 'broker' ? 6 : 0, 'Wrong peer launcher exit');
+                    if (fault !== 'broker') assert.match(survived.console, /^\[\d+\]\s+LIFECYCLE-PEER[ \t]*\r?$/m,
                         'Unrelated guest did not print the actual command output');
-                    return { service, workerExit, duplicate: duplicate.exit,
+                    if (fault === 'broker') await Promise.all([firstProcess.exit(), peer.exit()]);
+                    const residualWorker = fault === 'launcher' && firstProcess.alive();
+                    if (residualWorker) {
+                        const request = await stopTestPackageProcess(observer, stage, 'worker', firstProcess,
+                            path.join(out, 'retire-surviving-worker'));
+                        assert.equal(request.exit, 0, 'Could not retire the observed surviving worker');
+                        await firstProcess.exit();
+                    }
+                    return { service, victimExit, residualWorker, duplicate: duplicate.exit,
                         outcomes: [failed, survived].map(({ name, exit }) => ({ name, exit })) };
                 });
                 await workers(0);
+                if (fault !== 'worker') {
+                    const mem = await observe('after-fault', 'MEM.EXE')();
+                    assert.equal(mem.exit, 0, 'Fresh MEM failed after the direct fault');
+                    assert.match(mem.console, /bytes available XMS memory/i, 'No actual MEM output after the direct fault');
+                    return { fault, victimExit: concurrent.victimExit, residualWorker: concurrent.residualWorker,
+                        duplicate: concurrent.duplicate, outcomes: concurrent.outcomes, freshMemExit: 0,
+                        verifiedBeforeContainment: true };
+                }
                 const grace = Number(/#define OPENNT_LIFECYCLE_GRACE_MS (\d+)u/.exec(
                     text(path.join(repo, 'src/common/protocol/frontend_lifecycle.h')))?.[1]);
                 assert(Number.isInteger(grace) && grace > 0 && grace <= 15000, 'Unexpected production idle deadline');
@@ -310,7 +338,7 @@ async function lifecycle() {
                 });
                 assert.equal(runtimePackageUsers(observer, stage), '', 'Package users remain before cleanup');
                 return { broker: concurrent.service.pid, created: concurrent.service.created, restarted,
-                    workerExit: concurrent.workerExit, duplicate: concurrent.duplicate, outcomes: concurrent.outcomes,
+                    workerExit: concurrent.victimExit, duplicate: concurrent.duplicate, outcomes: concurrent.outcomes,
                     idleDeadlineMs: grace, beforeScopeCleanup: true };
             } finally {
                 await Promise.all(pins.map(handle => handle.close()));

@@ -1,6 +1,6 @@
 {
   "entry": "test/integration/verify-nested-broker-lifecycle.mjs",
-  "status": "Targeted migration in progress. The corresponding legacy assertions remain in the PowerShell file until the observed differences are explained.",
+  "status": "The normal and broker-loss cases pass. Remaining nested fault assertions are retained for comparison with the older lifecycle evidence.",
   "casePackage": "build/default-dac/dac-rgb-fixed-runtime",
   "layout": "Three launcher processes and two native CMDs. Native targets are children of the staged carrier, while Run16 waiters follow their submitting CMD.",
   "controls": [
@@ -36,5 +36,25 @@
   ],
   "firstRound": "11 fault cases ran. See per-case build evidence.",
   "historicalBarrier": "Retired the T412 external barrier branch. The current tree contains no producer for the named events or trace, and current five-second idle deadlines are independently asserted by the native fixture and the already delivered lifecycle case. The archived timed interleaving was not replayed.",
-  "fullRun": false
+  "fullRun": false,
+  "rerunConfirmedBrokerDeath": {
+    "reason": "The common RPC client latches ERROR_INVALID_HANDLE when the authenticated broker process is signaled. The direct DOS pair and current Run16 service-loss check independently verify the result. The two native CMDs receive Console termination rather than a broker RPC status.",
+    "results": [
+      {
+        "name": "broker",
+        "rootExit": 6,
+        "exits": {
+          "inner": 6,
+          "middle": 6,
+          "middleShell": 3221225786,
+          "root": 6,
+          "outerShell": 3221225786,
+          "worker": 6,
+          "broker": 4294967295
+        },
+        "beforeScopeCleanup": true,
+        "passed": true
+      }
+    ]
+  }
 }

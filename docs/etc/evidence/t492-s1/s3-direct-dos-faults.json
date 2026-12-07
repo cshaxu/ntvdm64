@@ -1,0 +1,95 @@
+{
+  "entry": "test/broker/verify-broker-packages.mjs lifecycle --fault",
+  "package": "build/default-dac/dac-rgb-fixed-runtime",
+  "cases": [
+    {
+      "fault": "worker",
+      "mode": "lifecycle",
+      "broker": 20960,
+      "created": "01dd85fbd00545b3",
+      "restarted": {
+        "pid": 31660,
+        "created": "01dd85fbe0a96abc"
+      },
+      "workerExit": 1223,
+      "duplicate": 1740,
+      "outcomes": [
+        {
+          "name": "first",
+          "exit": 1067
+        },
+        {
+          "name": "peer",
+          "exit": 0
+        }
+      ],
+      "idleDeadlineMs": 5000,
+      "beforeScopeCleanup": true
+    },
+    {
+      "fault": "launcher",
+      "mode": "lifecycle",
+      "victimExit": 4294967295,
+      "residualWorker": false,
+      "duplicate": 1740,
+      "outcomes": [
+        {
+          "name": "first",
+          "exit": 4294967295
+        },
+        {
+          "name": "peer",
+          "exit": 0
+        }
+      ],
+      "freshMemExit": 0,
+      "verifiedBeforeContainment": true
+    },
+    {
+      "fault": "frontend",
+      "mode": "lifecycle",
+      "victimExit": 4294967295,
+      "residualWorker": false,
+      "duplicate": 1740,
+      "outcomes": [
+        {
+          "name": "first",
+          "exit": 1067
+        },
+        {
+          "name": "peer",
+          "exit": 0
+        }
+      ],
+      "freshMemExit": 0,
+      "verifiedBeforeContainment": true
+    },
+    {
+      "fault": "broker",
+      "mode": "lifecycle",
+      "victimExit": 4294967295,
+      "residualWorker": false,
+      "duplicate": 1740,
+      "outcomes": [
+        {
+          "name": "first",
+          "exit": 6
+        },
+        {
+          "name": "peer",
+          "exit": 6
+        }
+      ],
+      "freshMemExit": 0,
+      "verifiedBeforeContainment": true
+    }
+  ],
+  "contract": "Run16 reports ERROR_INVALID_HANDLE (6) on confirmed transport-peer death. The common client latches that value after the authenticated process handle is signaled. No raw RPC_S_SERVER_UNAVAILABLE (1722) is expected for the established connection.",
+  "notes": [
+    "The worker case verifies normal idle retirement and a subsequent broker generation.",
+    "Launcher loss was checked while the first DOS worker remained alive. The peer executed its output marker and returned 0.",
+    "Frontend loss waited for the affected DOS worker before releasing the peer.",
+    "Broker loss waited for both DOS workers, then exercised a fresh MEM run."
+  ],
+  "fullRun": false
+}

@@ -61,6 +61,8 @@ natural carrier and native descendant retirement before containment.
 `node test/broker/verify-broker-packages.mjs lifecycle --package-root <package>
 --output-root <fresh-build-path>` checks two live DOS sessions, duplicate
 broker rejection, an isolated worker interruption, and natural broker restart.
+Use `--fault launcher|frontend|broker` to select another direct interruption
+and verify an independent DOS command afterward.
 `node test/integration/verify-native-console-close.mjs --package-root <package>
 --output-root <fresh-build-path>` checks the native close event and each
 process exit in the direct and nested Console layouts.

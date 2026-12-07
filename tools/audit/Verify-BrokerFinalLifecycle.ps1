@@ -4,7 +4,6 @@ param(
     [string]$PackageRoot='O:\winnt',
     [string]$LogRoot='O:\winnt\Logs2',
     [Parameter(Mandatory)][string]$LogPrefix,
-    [switch]$BrokerLoss,
     [switch]$WorkerLoss,
     [switch]$LauncherLoss,
     [switch]$FrontendLoss,
@@ -13,17 +12,16 @@ param(
     [switch]$MiddleLayerLoss,
     [switch]$MiddleLayerInputProbe,
     [switch]$RootTargetLoss,
-    [string]$WorkerWindowObserver,
-    [switch]$TwoWorkers
+    [string]$WorkerWindowObserver
 )
 $ErrorActionPreference='Stop'
 if($RootTargetLoss -and (!$NestedWorkerLoss -or $NestedInteractive -or $MiddleLayerLoss -or
-    $MiddleLayerInputProbe -or $BrokerLoss -or $WorkerLoss -or $FrontendLoss -or
-    $LauncherLoss -or $TwoWorkers)){
+    $MiddleLayerInputProbe -or $WorkerLoss -or $FrontendLoss -or
+    $LauncherLoss)){
     throw 'RootTargetLoss requires only NestedWorkerLoss'
 }
 if($MiddleLayerInputProbe -and !$MiddleLayerLoss){throw 'MiddleLayerInputProbe requires MiddleLayerLoss'}
-if($MiddleLayerLoss -and (!$NestedWorkerLoss -or !$NestedInteractive -or $BrokerLoss -or $FrontendLoss)){
+if($MiddleLayerLoss -and (!$NestedWorkerLoss -or !$NestedInteractive -or $FrontendLoss)){
     throw 'Middle-layer test requires NestedWorkerLoss/NestedInteractive and no broker/frontend loss'
 }
 $Observer=(Resolve-Path -LiteralPath $Observer).Path
@@ -91,19 +89,13 @@ function FinishObserved($o,[long]$expected){
     if($actual -ne $expected){throw "$($o.Name): $actual expected $expected"}
     $results.Add("PASS $($o.Name): $actual")
 }
-function StopOwnedWorkers {
-    CollectOwned
-    foreach($p in (PackageProcesses | Where-Object {$_.Name -eq 'ntvdm.exe' -and $owned.Contains([int]$_.ProcessId)})){
-        Stop-Process -Id $p.ProcessId
-    }
-}
 try {
     # Retain the native Console after root death: observer teardown must not
     # deliver CTRL_CLOSE_EVENT and masquerade as launcher-driven termination.
     if($FrontendLoss -or $LauncherLoss -or $RootTargetLoss -or $MiddleLayerInputProbe){$env:MVDM_OBSERVER_POST_EXIT_MS='5000'}
     if($NestedWorkerLoss){
-        if(($BrokerLoss -or $FrontendLoss) -and $NestedInteractive){throw 'Interactive recovery selects worker or inner launcher loss only'}
-        $failureCode=if($BrokerLoss){1722}else{1067}
+        if(($FrontendLoss) -and $NestedInteractive){throw 'Interactive recovery selects worker or inner launcher loss only'}
+        $failureCode=1067
         $inputGate=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::ManualReset,('Local\MvdmNestedLoss-'+$PID))
         [Environment]::SetEnvironmentVariable('MVDM_OBSERVER_INPUT_GATE',('Local\MvdmNestedLoss-'+$PID))
         $target=if($NestedInteractive){'cmd.exe /d /k run16.exe cmd.exe /d /c run16.exe COMMAND.COM'}else{'cmd.exe /d /c run16.exe cmd.exe /d /c run16.exe COMMAND.COM'}
@@ -132,7 +124,7 @@ try {
         $inner=@($launchers | Where-Object {$_.ProcessId -eq $workers[0].ParentProcessId})
         if($inner.Count -ne 1){throw 'Cannot identify inner DOS launcher'}
         $survivors=if($NestedInteractive){@($root[0].ProcessId,$outerShell[0].ProcessId)}else{@()}
-        $retained=@($chain | Where-Object {$_.Name -in @('run16.exe','cmd.exe') -or (($BrokerLoss -or $FrontendLoss -or $LauncherLoss -or $MiddleLayerLoss -or $RootTargetLoss) -and $_.Name -eq 'ntvdm.exe')} | ForEach-Object {
+        $retained=@($chain | Where-Object {$_.Name -in @('run16.exe','cmd.exe') -or (($FrontendLoss -or $LauncherLoss -or $MiddleLayerLoss -or $RootTargetLoss) -and $_.Name -eq 'ntvdm.exe')} | ForEach-Object {
             $process=Get-Process -Id $_.ProcessId; [void]$process.Handle
             [pscustomobject]@{Process=$process;Name=$_.Name;Id=$_.ProcessId}
         })
@@ -175,7 +167,7 @@ try {
                 $results.Add('PASS separate descendant worker fault returns 1067; parent input recovery follows this release')
                 }
             } else {
-            $victimId=if($RootTargetLoss){$outerShell[0].ProcessId}elseif($BrokerLoss){$servers[0].ProcessId}elseif($FrontendLoss){$root[0].ProcessId}elseif($LauncherLoss){$inner[0].ProcessId}else{$workers[0].ProcessId}
+            $victimId=if($RootTargetLoss){$outerShell[0].ProcessId}elseif($FrontendLoss){$root[0].ProcessId}elseif($LauncherLoss){$inner[0].ProcessId}else{$workers[0].ProcessId}
             Stop-Process -Id $victimId
             foreach($item in @($retained | Where-Object {$_.Id -notin $survivors})){
                 $mustSurvive=($LauncherLoss -and $item.Name -eq 'ntvdm.exe')
@@ -205,7 +197,7 @@ try {
                 if($item.Process.HasExited){throw "Interactive owner unexpectedly exited: $($item.Name) PID=$($item.Id)"}
                 $results.Add("PASS interactive owner survives: $($item.Name) PID=$($item.Id)")
             }
-            if(!$BrokerLoss -and !(PackageProcesses | Where-Object {$_.ProcessId -eq $servers[0].ProcessId})){throw 'Broker died with nested worker'}
+            if(!(PackageProcesses | Where-Object {$_.ProcessId -eq $servers[0].ProcessId})){throw 'Broker died with nested worker'}
         } finally {foreach($item in $retained){$item.Process.Dispose()}}
         [void]$inputGate.Set()
         FinishObserved $loss $(if($NestedInteractive){23}elseif($FrontendLoss -or $LauncherLoss -or $RootTargetLoss){[uint32]::MaxValue}else{$failureCode})
@@ -218,115 +210,6 @@ try {
         if($NestedInteractive -and ((Get-Content -LiteralPath ($loss.Report+'.console.txt') -Raw) -notmatch '(?m)^\[\d+\]\s*NESTED-RECOVERED\s*$')){throw 'Interactive CMD did not execute the recovery command'}
         $after=StartObserved 'after-nested-loss' 'MEM.EXE'; FinishObserved $after 0
         if(((Get-Content -LiteralPath ($after.Report+'.console.txt') -Raw) -replace '\s','') -notmatch 'bytesavailableXMSmemory'){throw 'No real MEM output after nested loss'}
-    } elseif($BrokerLoss -or $WorkerLoss -or $LauncherLoss -or $FrontendLoss){
-        $inputGate=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::ManualReset,'Local\MvdmS10BrokerLost')
-        [Environment]::SetEnvironmentVariable('MVDM_OBSERVER_INPUT_GATE','Local\MvdmS10BrokerLost')
-        $loss=StartObserved 'broker-loss' 'COMMAND.COM' "exit`r"
-        $other=if($TwoWorkers){StartObserved 'unrelated-worker' 'COMMAND.COM' "echo ISOLATION-ALIVE`rexit`r"}else{$null}
-        $requiredTasks=if($TwoWorkers){2}else{1}
-        $deadline=[DateTime]::UtcNow.AddSeconds(15)
-        # Production trace hooks have been retired. The observer captures the
-        # real COMMAND prompt before blocking input; require that evidence.
-        $ready=@($loss); if($other){$ready+=@($other)}
-        do {
-            $readyCount=@($ready | Where-Object {
-                $screen=$_.Report+'.pre-input-console.txt.console.txt'
-                (Test-Path -LiteralPath $screen) -and
-                    ((Get-Content -LiteralPath $screen -Raw) -match '(?i)[a-z]:\\[^\r\n]*>')
-            }).Count
-            if($readyCount -eq $requiredTasks){break}
-            Start-Sleep -Milliseconds 50
-        } while([DateTime]::UtcNow -lt $deadline)
-        if($readyCount -ne $requiredTasks){throw 'No real COMMAND prompt before loss test'}
-        CollectOwned
-        $servers=@(PackageProcesses | Where-Object {$_.Name -eq 'ntsrv.exe' -and $owned.Contains([int]$_.ProcessId)})
-        if($servers.Count -ne 1){
-            [pscustomobject]@{Owned=@($owned);Processes=@(PackageProcesses |
-                Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,CreationDate);
-                Observers=@($observers | Select-Object Name,Report);
-                ReadyCount=$readyCount;RequiredTasks=$requiredTasks;
-                Reports=@($observers | ForEach-Object {Get-Content -LiteralPath $_.Report -Raw -ErrorAction SilentlyContinue})} |
-                ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $LogRoot "$LogPrefix-ownership.json") -Encoding utf8
-            throw 'Cannot identify owned broker; see ownership.json'
-        }
-        $workers=@(PackageProcesses | Where-Object {$_.Name -eq 'ntvdm.exe' -and $owned.Contains([int]$_.ProcessId)})
-        $launchers=@(PackageProcesses | Where-Object {$_.Name -eq 'run16.exe' -and $owned.Contains([int]$_.ProcessId)})
-        # The final report is written after exit, not while COMMAND waits.
-        # Follow only this live observer's verified relay/process ancestry.
-        $observedTree=@(ObservedProcesses)
-        $launcher=@($launchers | Where-Object {
-            $parentId=[int]$_.ParentProcessId
-            $belongs=$false
-            for($depth=0;$depth -lt 8 -and $parentId;++$depth){
-                if($parentId -eq $loss.Process.Id){$belongs=$true;break}
-                $parent=@($observedTree | Where-Object {$_.ProcessId -eq $parentId})
-                if($parent.Count -ne 1){break}
-                $parentId=[int]$parent[0].ParentProcessId
-            }
-            $belongs
-        })
-        if($launcher.Count -ne 1){throw 'Cannot identify observer-owned launcher'}
-        $launcherId=[int]$launcher[0].ProcessId
-        $worker=@($workers | Where-Object {$_.ParentProcessId -eq $launcherId})
-        if($workers.Count -ne $requiredTasks -or $worker.Count -ne 1){throw 'Cannot identify owned pairs'}
-        $frontend=@(PackageProcesses | Where-Object {
-            $_.Name -eq 'ntcon.exe' -and $owned.Contains([int]$_.ProcessId) -and
-            $_.ParentProcessId -eq $launcherId
-        })
-        if($FrontendLoss -and $frontend.Count -ne 1){throw 'Cannot identify launcher-owned NTCON frontend'}
-        $victim=if($WorkerLoss){$worker[0]}elseif($FrontendLoss){$frontend[0]}
-            elseif($LauncherLoss){$launcher[0]}else{$servers[0]}
-        # The independent NTCON process is the worker's I/O peer. Killing
-        # run16 alone is not a frontend-loss test after the S4 ownership move.
-        $frontendWorker=if($FrontendLoss){Get-Process -Id $worker[0].ProcessId}else{$null}
-        if($frontendWorker){[void]$frontendWorker.Handle} # retain before process exit
-        Stop-Process -Id $victim.ProcessId
-        if($TwoWorkers -and !$BrokerLoss){
-            Start-Sleep -Milliseconds 500
-            $otherWorker=$workers | Where-Object {$_.ProcessId -ne $worker[0].ProcessId}
-            if(!(PackageProcesses | Where-Object {$_.ProcessId -eq $otherWorker.ProcessId})){throw 'Unrelated worker was terminated'}
-        }
-        if($FrontendLoss){
-            if(!$frontendWorker.WaitForExit(8000)){throw 'Associated worker did not close after root session ended'}
-            $results.Add('PASS root session loss closes associated worker while unrelated Console remains held')
-            $frontendWorker.Dispose()
-        }
-        [void]$inputGate.Set()
-        if(!$loss.Process.WaitForExit(55000)){throw 'Broker-loss observer timeout'}
-        $record=Get-Content -LiteralPath $loss.Report -Raw
-        if($record -notmatch '(?m)^result=exited' -or $record -match '(?m)^exit=0x00000000'){
-            throw 'Process loss did not produce a bounded explicit failure'
-        }
-        $lossExit=[regex]::Match($record,'(?m)^exit=0x([0-9a-f]+)')
-        if(!$lossExit.Success){throw 'Missing explicit failure code'}
-        $actualLoss=[Convert]::ToUInt32($lossExit.Groups[1].Value,16)
-        if($BrokerLoss -and $actualLoss -ne 1722){throw 'Broker loss must return 1722'}
-        if($WorkerLoss -and $actualLoss -ne 1067){throw 'Worker loss must return 1067'}
-        if($other){FinishObserved $other $(if($BrokerLoss){1722}else{0})}
-        if($other -and !$BrokerLoss){
-            $otherText=Get-Content -LiteralPath ($other.Report+'.console.txt') -Raw
-            if($otherText -notmatch '(?m)^\[\d+\]\s*ISOLATION-ALIVE\s*$'){
-                throw 'Unrelated worker did not execute its post-fault command'
-            }
-            $results.Add('PASS unrelated worker: actual post-fault command output and normal exit')
-        }
-        if($BrokerLoss){
-            $deadline=[DateTime]::UtcNow.AddSeconds(5)
-            while((PackageProcesses | Where-Object {$_.Name -eq 'ntvdm.exe'}) -and [DateTime]::UtcNow -lt $deadline){Start-Sleep -Milliseconds 50}
-            if(PackageProcesses | Where-Object {$_.Name -eq 'ntvdm.exe'}){throw 'Worker survived broker loss'}
-            $results.Add('PASS broker loss: launcher and worker exit, no replay')
-        } else {
-            if(!(PackageProcesses | Where-Object {$_.ProcessId -eq $servers[0].ProcessId})){throw 'Unrelated broker terminated'}
-            if($LauncherLoss -and !(PackageProcesses | Where-Object {$_.ProcessId -eq $worker[0].ProcessId})){
-                throw 'Launcher death incorrectly terminated its admitted worker'
-            }
-            $results.Add("PASS $($victim.Name) loss: bounded parent outcome, broker survives")
-            StopOwnedWorkers
-        }
-        Start-Sleep -Seconds 2
-        $after=StartObserved 'after-loss' 'MEM.EXE'; FinishObserved $after 0
-        $memText=(Get-Content -LiteralPath ($after.Report+'.console.txt') -Raw) -replace '\s',''
-        if($memText -notmatch 'bytesavailableXMSmemory'){throw 'MEM did not print its real memory report after loss'}
     } else {
         throw 'Use node test/broker/verify-broker-packages.mjs lifecycle for default broker lifecycle checks.'
     }

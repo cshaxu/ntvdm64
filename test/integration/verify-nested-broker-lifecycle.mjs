@@ -15,7 +15,7 @@ const cases = {
     'worker-interactive': { victim: 'worker', status: 1067, interactive: true },
     launcher: { victim: 'inner', status: 0xffffffff, retainWorker: true },
     'launcher-interactive': { victim: 'inner', status: 0xffffffff, interactive: true, retainWorker: true },
-    broker: { victim: 'broker', status: 1722 },
+    broker: { victim: 'broker', status: 6, shellStatus: 0xc000013a },
     'root-launcher': { victim: 'root', status: 1067, endRoot: true },
     'root-target': { victim: 'outerShell', status: 1067, endRoot: true },
     'middle-target': { victim: 'middleShell', middle: true, interactive: true },
@@ -119,14 +119,14 @@ async function runCase(stage, bin, name, gate) {
             const rootStatus = test.endRoot ? unexpected : test.status;
             await wait('inner', test.status);
             await wait('middle', test.status);
-            await wait('middleShell', test.status);
+            await wait('middleShell', test.shellStatus ?? test.status);
             if (test.interactive) alive('root', 'outerShell');
             else {
                 await wait('root', rootStatus);
-                await wait('outerShell', test.victim === 'outerShell' ? unexpected : test.status);
+                await wait('outerShell', test.victim === 'outerShell' ? unexpected : test.shellStatus ?? test.status);
             }
             if (test.retainWorker) alive('worker');
-            else await wait('worker', test.victim === 'worker' ? unexpected : undefined);
+            else await wait('worker', test.victim === 'worker' ? unexpected : test.victim === 'broker' ? test.status : undefined);
             if (test.victim === 'broker') await wait('broker', unexpected);
             else if (!test.endRoot) alive('broker');
         }
