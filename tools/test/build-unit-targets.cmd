@@ -25,11 +25,13 @@ call "%NTVDM_VSDEVCMD%" -arch=%arch% -host_arch=x64 >nul
 if errorlevel 1 exit /b %errorlevel%
 pushd "%~dp0..\.." || exit /b 2
 if exist "%cache%\build.ninja" goto build
-if "%graph%"=="ctest" (
-  cmake --preset msvc-%arch%-release-ccache
-) else (
-  call tools\build-fixtures.cmd %arch% %first%
-)
+if "%graph%"=="ctest" goto configure_product
+if "%graph%"=="worker" goto configure_product
+call tools\build-fixtures.cmd %arch% %first%
+if errorlevel 1 exit /b 1
+goto build
+:configure_product
+cmake --preset msvc-%arch%-release-ccache
 if errorlevel 1 exit /b 1
 :build
 cmake --build "%cache%" --target %targets%

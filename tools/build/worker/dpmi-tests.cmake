@@ -47,7 +47,7 @@ foreach(entry IN ITEMS SetPMExec switch_to_protected_mode)
 endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/pm_entry_body.inc" CONTENT "${body}" @ONLY)
 worker_unit("obj/tests/pm-entry-contract.obj"
-  "${NTVDM_REPO}/test/mvdm-host/dpmi/pm_entry_contract_fixture.c"
+  "${NTVDM_REPO}/test/mvdm-host/dpmi32/pm_entry_contract_fixture.c"
   "/nologo /W4 /MT /TC /I\"${CMAKE_BINARY_DIR}\"" "pm_entry_body.inc")
 worker_link("pm-entry-contract.exe" "/nologo /out:$out" "kernel32.lib"
   INPUTS "obj/tests/pm-entry-contract.obj")

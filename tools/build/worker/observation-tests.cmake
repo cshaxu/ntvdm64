@@ -96,7 +96,7 @@ foreach(pair IN ITEMS "softpc-delay-heartbeat|softpc_delay_heartbeat_fixture|nt_
   list(GET parts 0 name)
   list(GET parts 1 source)
   list(GET parts 2 original)
-  worker_unit("obj/tests/${source}.obj" "${NTVDM_REPO}/test/mvdm-host/${source}.c" "${profile_1}")
+  worker_unit("obj/tests/${source}.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/${source}.c" "${profile_1}")
   worker_link("${name}.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
     "kernel32.lib ntdll.lib" INPUTS "obj/tests/${source}.obj" "obj/host/${original}.obj")
 endforeach()
@@ -182,7 +182,7 @@ worker_group(redirector-server-enum "server-enum-test.exe" "remote-provider-test
 get_target_property(video7_flags unit_obj_host_nt_vga_obj COMPILE_FLAGS)
 string(REPLACE "/D_NO_CRT_STDIO_INLINE" "" video7_flags "${video7_flags}")
 worker_unit("obj/tests/video7_packed_painter_test.obj"
-  "${NTVDM_REPO}/test/mvdm-host/video7_packed_painter_test.c" "${video7_flags}")
+  "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/video7_packed_painter_test.c" "${video7_flags}")
 worker_link("video7-packed-painter.exe" "/nologo /opt:ref /out:$out /map:$out.map"
   "kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/video7_packed_painter_test.obj" "obj/host/nt_vga.obj")

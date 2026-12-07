@@ -789,3 +789,53 @@ two separate compile-only selections. Wall time was 101.024 s, including
 The first warm repeat passed in 28.532 s, including 22.801 s in build
 commands and 5.685 s in execution and evidence collection. Evidence:
 `build/t492-s8/native-units-p31` and `native-units-p31-warm`.
+
+### P32 common component-audit checkpoint
+
+The host-object audit selects named cases with an established production
+owner. It separates the B-owned shutdown and mapping tests from the
+thread-start composition test and the direct Windows alert reference.
+The C2 renderer, timer, interrupt and protected-mode entry fixtures now
+live alongside the corresponding component and subsystem paths. The
+existing individual suite selectors remain available.
+
+One checkpoint runs CTest, the audited native contracts and the audited
+host-object cases. It preserves each runner's raw report, checks successful
+case receipts, and records overall wall time, preparation, cached builds,
+execution, component totals and slow cases. A failed lane fails the command;
+later lanes are explicitly unexecuted. This checkpoint still records
+unresolved cases and is not the delivery gate.
+
+The three lanes passed 94, 53 and 26 runs respectively, for 173
+architecture-specific runs. The first aggregate run took 113.691 s,
+including 97.434 s in builds with regeneration and 15.046 s in execution
+and evidence collection, at `build/t492-s8/audited-unit-p32/checkpoint.json`.
+The outstanding host-object review is concentrated in the 62 CCPU monitor
+cases, whose shared fixture imports worker session and guest-memory headers
+and links the worker objects. Those cases still need dependency separation.
+
+The final warm checkpoint passed the same 173 runs in 58.400 s.
+It recorded 0.351 s preparing selections and discovering CTest cases,
+44.330 s in cached builds, and 13.263 s executing cases and collecting
+evidence. The remaining wall time is child-launch and report overhead.
+The slower individual cases were lib-nxvm frame damage and mouse on
+x86 (1.467 s) and x64 (1.356 s), and the C2 planar painter (1.326 s).
+The checkpoint lists 96 pending named cases across its two external
+catalogues, 18 host integration cases, four host references and two
+compile-only selections. Additional standalone runners remain outside
+this checkpoint's inventory.
+
+| Execution owner | x86 runs | x64 runs | Sum of case duration |
+| --- | ---: | ---: | ---: |
+| lib-win32 | 14 | 14 | 1.689 s |
+| lib-nxvm | 25 | 25 | 5.637 s |
+| ntvdm-exe | 6 | 4 | 1.116 s |
+| Compat | 26 | 15 | 2.959 s |
+| ntmon-exe | 1 | 1 | 0.118 s |
+| mvdm-host | 34 | 3 | 4.756 s |
+| wow32-dll | 2 | 0 | 0.102 s |
+| Common | 1 | 1 | 0.068 s |
+| non-mvdm | 1 | 0 | 0.038 s |
+
+The case durations overlap where CTest runs cases in parallel.
+Evidence: `build/t492-s8/audited-unit-p32-warm/checkpoint.json`.

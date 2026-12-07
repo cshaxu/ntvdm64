@@ -10187,13 +10187,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "delivery": "P32 host unit ownership and checkpoint selection",
       "reviewedSha256": "37e7d7547198a0f0f61e72144b37ce1c82eb4a70d6ad6a88ee608c2ec3cfb7cf",
       "evidence": "Protected-mode entry and descriptor transition controls.",
       "buildEvidence": [
         "tools/build/worker/dpmi-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/dpmi32/pm_entry_contract_fixture.c"
     },
     {
       "order": 740,
@@ -10852,13 +10853,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "delivery": "P32 host unit ownership and checkpoint selection",
       "reviewedSha256": "616fe5bce2812fab1ffaf421a625f3b6d4fef1904d3a50db1fdcd6af3d024da1",
       "evidence": "Timing boundary with deterministic host thread/delay choices.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/softpc_delay_heartbeat_fixture.c"
     },
     {
       "order": 787,
@@ -10866,13 +10868,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "delivery": "P32 host unit ownership and checkpoint selection",
       "reviewedSha256": "648d6ba6f2a9705a34e623601ef4c9624357376ccb1de9a13d979e9189ccdeb7",
       "evidence": "ICA lock and eight controlled IRQ release cases.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/softpc_ica_lock_fixture.c"
     },
     {
       "order": 788,
@@ -11251,14 +11254,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "ef94d255a8d00d267151fbe52cd0ca8ea8a8d6072962696cba3732ab77dc8fbd",
-      "delivery": "unchanged",
+      "delivery": "P32 host unit ownership and checkpoint selection",
       "evidence": "Verify packed rendering and output boundaries",
       "evidenceBasis": "T485 S25 exact source object b3ce8ebf512fd2446e0e15f3edcf5e5dd609d7cd; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/video7_packed_painter_test.c"
     },
     {
       "order": 815,
@@ -11966,14 +11970,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "859b616291079caee3e3a51842ccd849285101374a603d75d2880dced3554122",
-      "delivery": "unchanged",
+      "delivery": "P32 host unit ownership and checkpoint selection",
       "evidence": "Blocked presentation/video writes keep non-presentation ticks live",
       "evidenceBasis": "T485 S25 exact source object 4e4ce46a992e06231733849fdc283ff7887cf2d7; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/blocked-video.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/blocked_video_tick_test.c"
     },
     {
       "order": 864,

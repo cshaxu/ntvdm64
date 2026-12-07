@@ -57,6 +57,13 @@ excludes the labeled desktop integration tests, and records per-case,
 build and execution times. The separate fixture runners described below
 have additional cases outside CTest.
 
+Run the S8 component-audit checkpoint with
+`node test/build/verify-audited-unit-checkpoint.mjs --output-root build/<fresh-unit-result>`.
+It runs the current CTest registrations and both audited external selections,
+then records phase times, component totals, slow cases and the cases still
+outside its selection. The complete delivery gate remains pending the ongoing
+ownership audit.
+
 ## Setup tool tests
 
 Run the Win1.01 installation patch checks with `node test/build/verify-early-windows-setup.mjs --version 101 --build-root build/w101`. For Win2.03, select `--version 203` and a separate short build directory. The tests use constructed media and a launcher stand-in to exercise the actual CMD tools.

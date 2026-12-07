@@ -1,0 +1,82 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+
+const start = performance.now();
+const { OutputRoot } = fixtureOptions(['OutputRoot']);
+const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
+const lanes = [
+    { name: 'ctest', script: 'test/build/verify-unit-ctest.mjs', report: 'result.json', args: [] },
+    { name: 'native-contracts', script: 'test/observation/verify-native-contracts.mjs', report: 'timings.json',
+        args: ['--suite', 'audited-units'] },
+    { name: 'host-objects', script: 'test/observation/verify-host-object-fixtures.mjs', report: 'timings.json',
+        args: ['--suite', 'audited-units'] }
+];
+const sum = (items, value) => items.reduce((total, item) => total + value(item), 0);
+const stage = lanes.map(({name}) => ({name, status: 'not-run'}));
+const cases = [];
+const outsideSelection = [];
+const driverPreparationMs = Math.round(performance.now() - start);
+
+function save() {
+    const components = new Map();
+    for (const item of cases) {
+        const component = components.get(item.component) ??
+            {name: item.component, x86: 0, x64: 0, aggregateCaseMs: 0};
+        ++component[item.architecture];
+        component.aggregateCaseMs += item.elapsedMs;
+        components.set(item.component, component);
+    }
+    writeJson(path.join(out, 'checkpoint.json'), {
+        scope: 'audited-unit-checkpoint',
+        passed: stage.every(lane => lane.status === 'passed'),
+        suites: stage, cases, outsideSelection, components: [...components.values()],
+        slowestCases: [...cases].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 10),
+        preparationMs: driverPreparationMs + sum(stage, lane => lane.preparationMs ?? 0),
+        buildMs: sum(stage, lane => lane.buildMs ?? 0),
+        executionMs: sum(stage, lane => lane.executionMs ?? 0),
+        elapsedMs: Math.round(performance.now() - start)
+    });
+}
+
+for (const [index, lane] of lanes.entries()) {
+    const status = stage[index];
+    const root = path.join(out, lane.name);
+    const executable = process.execPath;
+    const args = [path.join(repo, lane.script), ...lane.args, '--output-root', root];
+    const started = performance.now();
+    status.status = 'running';
+    save();
+    try {
+        const processResult = await runOwned(executable, args, {
+            stdout: root + '.stdout', stderr: root + '.stderr', timeout: 600000,
+            onSpawn: pid => writeJson(root + '.owner.json', {pid, executable, args, cwd: repo})
+        });
+        assert.equal(processResult.exit, 0, 'Unit checkpoint lane failed: ' + lane.name);
+        const report = JSON.parse(fs.readFileSync(path.join(root, lane.report), 'utf8'));
+        assert(report.cases.length && report.cases.every(item => item.passed && item.component &&
+            ['x86', 'x64'].includes(item.architecture) && Number.isFinite(item.elapsedMs)),
+        'Unit checkpoint lane has missing or failed case receipts: ' + lane.name);
+        cases.push(...report.cases.map(item => ({lane: lane.name, ...item})));
+        outsideSelection.push(...(report.outsideSelection ?? []).map(item => ({lane: lane.name, ...item})));
+        outsideSelection.push(...(report.compileOnly ?? []).map(profile => ({
+            lane: lane.name, profile, kind: 'compile-only'
+        })));
+        status.buildMs = report.buildMs ?? sum(report.builds, item => item.elapsedMs);
+        status.preparationMs = report.preparationMs + (report.discoveryMs ?? 0);
+        status.executionMs = report.executionMs ?? report.elapsedMs - status.buildMs - status.preparationMs;
+        status.runs = report.cases.length;
+        status.status = 'passed';
+        console.log('PASS ' + lane.name + ' ' + status.runs + ' runs');
+    } catch (error) {
+        status.status = 'failed';
+        status.error = error.message;
+        throw error;
+    } finally {
+        status.elapsedMs = Math.round(performance.now() - started);
+        save();
+    }
+}
+console.log('PASS audited unit checkpoint: ' + cases.length + ' runs; ' +
+    outsideSelection.length + ' cases outside this selection are recorded in checkpoint.json');

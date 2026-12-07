@@ -20,6 +20,6 @@ foreach(signature IN ITEMS "static void publish_text_update(void)" "void nt_grap
   string(APPEND video_body "${body}\n")
 endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/blocked_video_tick.inc" CONTENT "${video_body}" @ONLY)
-fixture(blocked-video-tick CL test/ntvdm-exe/softpc/blocked_video_tick_test.c)
+fixture(blocked-video-tick CL test/mvdm-host/softpc.new/host/src/blocked_video_tick_test.c)
 set_property(TARGET blocked-video-tick_objects PROPERTY COMPILE_OPTIONS /nologo /O2 /W4 /WX /TC)
 target_include_directories(blocked-video-tick_objects PRIVATE "${CMAKE_BINARY_DIR}")
