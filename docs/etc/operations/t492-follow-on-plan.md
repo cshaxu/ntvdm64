@@ -1,8 +1,8 @@
 # T492 follow-on execution plan
 
-S1 through S7 are closed. [Current](../../states/CURRENT.md) records the
-delivered S7 DOS window continuity repair. The remaining plan is to profile and optimize
-Full as S8, rename the addons as S9, clean up C1 host API bindings as S10,
+S1 through S7 are closed. [Current](../../states/CURRENT.md) admits the
+expanded S8 test audit and Full reuse work. The remaining plan is to
+rename the addons as S9, clean up C1 host API bindings as S10,
 and audit C tools as S11.
 
 ## S7 Preserve the window across temporary DOS graphics-buffer release
@@ -17,6 +17,22 @@ Verify DOS and native launches, DOSONLY controls, real display transitions,
 ordered input retirement, and failure or cancellation cleanup.
 
 ## S8 Profile and reduce Full verification time
+
+Owner expansion: audit all unit and integration tests in directory/file
+order, not only the current Full gates. Register purpose, real callers,
+unique assertions, environment dependencies and retain/merge/remove/reclassify
+disposition. Auxiliary files are not separate cases. Deterministic provider
+contracts should be unit tests; end-to-end and host-environment acceptance
+belong to integration. Add integration coverage only for an evidenced gap.
+
+Prefer one guest process for compatible Win95 or Win31 scenarios, with
+per-scenario readiness, cleanup/reset and receipts. Do not merge incompatible
+boot/driver profiles or eliminate independent startup, exit, failure and
+isolation coverage. An invalidated shared environment must not manufacture
+passing results for the scenarios that follow.
+
+The latest comparison baseline is the exact S7 package and
+[36-gate receipt](../evidence/t492-s1/s7-final-verification.json).
 
 The retained [S6 Full receipt](../evidence/t492-s1/s6-full-verification.json)
 reports 36 passing gates and 30m 53s of summed gate time. The ten slowest
@@ -37,7 +53,8 @@ Implement proven test-tool changes first. Reuse preparation with verified
 input identity and use observable readiness when it replaces a fixed wait.
 Parallelize only when workers, mutable fixtures, build outputs, desktops
 and audio endpoints are independently owned. Preserve all existing
-assertions, gate counts, live execution and failure reporting. Verify
+necessary behavior coverage, live execution and failure reporting. The owner
+permits reducing duplicate gate counts with an explicit coverage mapping. Verify
 changed gates individually. Compare the final Full run with the retained
 baseline on equivalent inputs and record wall time, each affected gate,
 setup cost, and coverage. On unchanged inputs, retry failed or unexecuted

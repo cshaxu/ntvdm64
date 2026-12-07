@@ -3324,3 +3324,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 [T492 S6 shared classifier delivery](evidence/t492-s1/s6-shared-classifier.md) records the published DOS re-entry bundle and completed verification.
 
 - [T492 S7 Win3.1 window continuity](evidence/t492-s1/s7-window-continuity.md).
+- [T492 S8 test coverage and Full environment reuse](evidence/t492-s8/audit.md).

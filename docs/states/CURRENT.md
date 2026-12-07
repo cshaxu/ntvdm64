@@ -2,14 +2,35 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T492 S7 is closed. T492 remains open.
-Win3.1 windowed DOS display continuity was delivered in Ordinary Mode.
-The final published package passed Full 36/36 and the dedicated window/input
-checks. S8 remains planned, not admitted by this closure.
+**Active: M0 T492 S8** — test coverage audit and Full environment reuse.
+Ordinary Mode. The owner closes S7 and admits auditing all unit/integration
+tests, removing needless duplication, correcting their placement and reusing
+compatible guest sessions. S7's published package passed Full 36/36.
 
 The [T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules
 Full runtime optimization as S8, addon renames as S9, C1 host API cleanup as
 S10, and the C tool audit as S11.
+
+## Active Packet
+
+| Packet field | Admitted scope |
+| --- | --- |
+| Candidate Proposal | [Test coverage and Full reuse](../proposals/proposal-test-coverage-and-full-reuse-001.md). |
+| Identifier Mode | M0 T492 S8; Ordinary Mode. |
+| Admission And Approval | Owner admits all-test audit, appropriate unit/integration placement, redundant-test removal and shared integration environments. |
+| Objective | Preserve necessary coverage with fewer redundant checks, staged copies and guest boots. |
+| Non-goals | No original guest or protected production-source changes; no weakened assertions or passing unexecuted cases. |
+| Reference Baseline | S7 ccb4047b4, package EB51321D-A58B-4675-B206-18B687A93519, Full 36/36. |
+| Files And ABI Surface | test, test build selectors and verification runners; no product ABI change planned. |
+| Applicable Rules | Architecture, coding, execution, documentation and test scope rules, with the owner's S8 classification and reuse requirements. |
+| Verification | Per-change targeted checks and final Full coverage/timing comparison on unchanged product identity. |
+| Expected Markers | Ordered inventory, explicit retained coverage mappings, per-scenario results, reduced redundant guest startup and measured runtime. |
+| Asset Needs | Existing immutable guest media, isolated Windows copies and existing native observers. |
+| Reporting Requirements | Files reviewed/total, test-family dispositions, coverage retained/merged, guest starts and timing before/after. |
+| Stop Conditions | Missing unique coverage, unsafe shared-state coupling, or required changes outside this admitted scope. |
+| Exit Criteria | Inventory dispositioned, necessary coverage preserved, final verification passed and applicable delivery complete. |
+| Original Owner Request | Audit all unit/integration tests; avoid needless repetition and reuse compatible Windows sessions instead of repeatedly booting them. |
+| Similar-Issue Sweep | Duplicate fixtures, stale callers, misplaced environmental tests, repeated media staging, boot and cleanup, and contaminated shared sessions. |
 
 ## Completed S7 Packet
 
@@ -57,6 +78,12 @@ S10, and the C tool audit as S11.
 [Final delivery](../etc/evidence/t492-s1/s6-shared-classifier.md) records
 commit 04f20a10b, both publication locations, and Full 36/36. The proposed
 VxD option remained deferred after the owner selected host-side routing.
+
+## S7 Closure Record
+
+[Window continuity delivery](../etc/evidence/t492-s1/s7-window-continuity.md)
+records commit ccb4047b4, dual publication, Full 36/36 and the dedicated
+window/input/lifetime results. The owner accepts S7 closure and admits S8.
 
 ## Current Technical Baseline
 
@@ -131,4 +158,4 @@ tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
-window continuity delivery; S8-S11 remain in the follow-on plan.
+window continuity delivery; S8 is admitted and S9-S11 remain planned.

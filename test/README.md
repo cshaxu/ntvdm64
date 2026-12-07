@@ -3,6 +3,29 @@
 Tests are classified by what they establish, not the number of components or
 processes they touch. Auxiliary files are not extra test cases.
 
+## Coverage and environment reuse
+
+T492 S8 audits every current test family and its live callers. Preserve a
+behavior-to-test mapping when merging, removing or reclassifying tests; a
+larger case count is not proof of better coverage. Repeated assertion of the
+same contract needs a distinct boundary, configuration or failure reason.
+
+Keep deterministic provider logic in unit tests. Tests whose result requires
+the real product chain or host desktop, clipboard, audio or device environment
+are integration tests, including native-only cases without a guest. Ordinary
+owned temporary files or native primitives alone do not make a test end to end.
+Split environmental acceptance from bounded logic where both are currently
+mixed. New integration cases require an identified coverage gap and explicit
+environment requirements.
+
+Reuse an isolated prepared environment and, where compatible, a running guest
+for multiple scenarios. Each scenario needs its own assertions, readiness,
+state reset and result. Keep distinct startup/exit and failure-isolation tests;
+incompatible boot profiles must not share a process. If a shared environment
+fails, mark dependent unexecuted scenarios explicitly and rebuild it before
+continuing. Never report skipped assertions as passing. Shared setup owns
+lifetime and cleanup, not individual scenarios' expected results.
+
 ## Unit tests
 
 A unit test calls a selected provider or bounded component contract, optionally
@@ -35,10 +58,10 @@ and observers are stimulus/measurement dependencies, not substitute providers.
 
 A few examples of the distinction:
 
-- `adapter-basesrv/verify-service-fixtures.ps1`: in-process provider unit checks.
+- `adapter-basesrv/verify-service-fixtures.mjs`: in-process provider contract checks; S8 audits environmental cases separately.
 - `integration/verify-s7-rpc-fixtures.mjs`: actual package RPC and participants.
 - `integration/verify-wow-guest-api.mjs --case palette`: actual Win16 GDI caller and report.
-- `integration/verify-dos-identity-pair.ps1`: a diagnostic integration
+- `integration/verify-dos-identity-pair.mjs`: a diagnostic integration
   reproducer of the still-unresolved identity defect, not a passing gate.
 
 `integration/verify-wow-guest-api.mjs` shares assembly, runtime staging,
