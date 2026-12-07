@@ -1,0 +1,24 @@
+{
+  "changedFixture": "test/adapter-mvdm-host-out/wow/wow_native_creation_binding_fixture.c",
+  "retired": [
+    "test/adapter-mvdm-host-out/wow/wow_name_allocation_probe.h",
+    "test/observation/s34_host_pipe_matrix.cmd"
+  ],
+  "currentChecks": {
+    "creation": {
+      "exit": 0,
+      "witnesses": [
+        "WOW_NATIVE_CREATION_BINDING errors=0 callbacks=208 nested=1 rejected=1 vetoed=1 destroyed=13 table_empty=1"
+      ]
+    },
+    "creation-unwind": {
+      "exit": 0,
+      "witnesses": [
+        "WOW_CREATION_UNWIND errors=0 tls=1 hooks=0 scope_release=1 restored=1 retry=1",
+        "WOW_NATIVE_CREATION_BINDING errors=0 callbacks=222 nested=1 rejected=1 vetoed=1 destroyed=15 table_empty=1"
+      ]
+    }
+  },
+  "reviewed": 1398,
+  "scope": "Initial file census complete; prior follow-up actions and final Full remain separate."
+}

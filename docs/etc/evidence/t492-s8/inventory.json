@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 1283
+    "reviewed": 1398
   },
   "directories": {
     "adapter-basesrv": {
@@ -2584,13 +2584,14 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_name_allocation_probe.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "investigate-retirement",
+      "disposition": "retire",
       "classification": "unselected-instrumentation",
-      "evidence": "No current build target selects WOW_NAME_ALLOC_PROBE or this forced include. The paired native creation fixture still contains conditional counters/failure injection; remove the obsolete instrumentation as one change after preserving the ordinary cases.",
+      "evidence": "No current target defines WOW_NAME_ALLOC_PROBE or applies its forced include. Reverified supported ordinary creation and unwind after removing the dormant instrumentation.",
       "reviewedSha256": "3f11ae3c6d50a4df65efd41e7fbe9f71e17243dead81fc920a40090489bd2886",
-      "delivery": "pending",
+      "delivery": "removed",
       "buildEvidence": [],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": null
     },
     {
       "order": 131,
@@ -2599,9 +2600,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "bounded-provider",
-      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "6c8b00b922e5141d18806061777ede0c1b9e5f315a35cd1cf923ff248c6ad67b",
-      "delivery": "unchanged",
+      "evidence": "Normal and unwind fixtures pass; obsolete optional allocation hook and no-op measurement calls removed.",
+      "reviewedSha256": "fe7b195b7e3de0cfaa85ccee1f546c04f5843874d2b0d5e88d8f2e2f21cae7f8",
+      "delivery": "targeted-verification-passed",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
@@ -6769,8 +6770,12 @@
       "order": 484,
       "path": "test/integration/verify-component-fixtures.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "mixed-scope-runner",
+      "delivery": "unchanged",
+      "evidence": "Explicit optional frontend, command, protocol and native worker profiles; only selected real provider profiles exercise a runtime.",
+      "reviewedSha256": "153b7733a55d41ff2157ce99920a15d2c3781c605ee737adab22a1f2361d9c78"
     },
     {
       "order": 485,
@@ -7058,8 +7063,12 @@
       "order": 508,
       "path": "test/integration/verify-frontend-transport-contracts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "delivery": "unchanged",
+      "evidence": "Observes actual Console streams, timeout/close cases and interactive transport, with optional neutral input.",
+      "reviewedSha256": "f070a9ffa58b7f39a3dfd2b5162a259f4b8ce2d693929c88831391b7130d1f9d"
     },
     {
       "order": 509,
@@ -7153,8 +7162,12 @@
       "order": 516,
       "path": "test/integration/verify-missing-hook-dll.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component-runner",
+      "delivery": "unchanged",
+      "evidence": "Checks four fixture architecture combinations under deliberate missing-file configuration.",
+      "reviewedSha256": "491aee4995046145f0b03e0c87e875d05219025d17a848d0dc6fd4b6cb61bd63"
     },
     {
       "order": 517,
@@ -9630,8 +9643,15 @@
       "order": 703,
       "path": "test/mvdm-host/ccpu_bios_width_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Checks mapped and fallback BIOS reads with controlled 16-bit and 32-bit values.",
+      "reviewedSha256": "9069029004f884b2ee1e744f7c63e19d973cbc1f3fe3e30d5c5ba79cc05ceea0",
+      "currentReferenceCandidates": [
+        "test/mvdm-host/verify-ccpu-bios-width.cjs"
+      ]
     },
     {
       "order": 704,
@@ -10120,8 +10140,12 @@
       "order": 737,
       "path": "test/mvdm-host/dos/verify-dem-source-contracts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "delivery": "unchanged",
+      "evidence": "Checks selected original DEM, slow IO and VDD source and build selection.",
+      "reviewedSha256": "7c0daf504aa222c176afa57b475d385b72a692cd15642ce5dbffa052fdccf9e5"
     },
     {
       "order": 738,
@@ -10631,8 +10655,13 @@
       "order": 773,
       "path": "test/mvdm-host/s45_serial_discovery_absent_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Standalone absent-serial API control; guest serial discovery has its independent retained test.",
+      "reviewedSha256": "24cbcc3a5f33f8d905821631d4a3f79712d8c2ca7bd04753ddba89f16c395557",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 774,
@@ -10668,29 +10697,57 @@
       "order": 776,
       "path": "test/mvdm-host/softpc.new/base/keymouse/original_mouse_coordinates_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Selected original coordinate scaling and clamping under exact input controls.",
+      "reviewedSha256": "4fd80aa0c50e9b659d182a1474c0f35afca9d4817224b1f5ae87a44a729358fe",
+      "currentReferenceCandidates": [
+        "test/mvdm-host/softpc.new/base/keymouse/verify-original-mouse-coordinates.cjs"
+      ]
     },
     {
       "order": 777,
       "path": "test/mvdm-host/softpc.new/base/keymouse/original_mouse_display_mode_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Eight display modes and VDD transitions without INT33.",
+      "reviewedSha256": "0e1677f568c7bb1f17826e6df804ce7548342b73c5a0da16a528285f934f563f",
+      "currentReferenceCandidates": [
+        "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-display-mode.cjs"
+      ]
     },
     {
       "order": 778,
       "path": "test/mvdm-host/softpc.new/base/keymouse/original_mouse_ega_restore_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "EGA restore and temporary geometry correctness.",
+      "reviewedSha256": "0569e65162e05f7dfccdc2b342b90125439c9d3588207d39a565559656929f17",
+      "currentReferenceCandidates": [
+        "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-ega-restore.cjs"
+      ]
     },
     {
       "order": 779,
       "path": "test/mvdm-host/softpc.new/base/keymouse/original_mouse_restore_dispatch_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Restore dispatch, text ownership and one consumption boundaries.",
+      "reviewedSha256": "7eea99018f1f8ff0aa937b9883b85d05a8af1e9ab0700ba408eca4b44177cacc",
+      "currentReferenceCandidates": [
+        "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-restore-dispatch.cjs"
+      ]
     },
     {
       "order": 780,
@@ -10711,29 +10768,48 @@
       "order": 781,
       "path": "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-display-mode.cjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "delivery": "unchanged",
+      "evidence": "Builds selected display mode bodies for scoped inputs.",
+      "reviewedSha256": "d77d4a88d3be03a8773a4a769cb1768f963c2d05d19badbc7e2bf37baf61f341"
     },
     {
       "order": 782,
       "path": "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-ega-restore.cjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "delivery": "unchanged",
+      "evidence": "Builds sole EGA restore fixture with original selected implementation.",
+      "reviewedSha256": "d53dddbefcd3ca6f007a80f473ca10f9b624e7fc65ce1d6eb7523d3db31f9887"
     },
     {
       "order": 783,
       "path": "test/mvdm-host/softpc.new/base/keymouse/verify-mouse-restore-dispatch.cjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "delivery": "unchanged",
+      "evidence": "Builds restore dispatch fixture and checks original scope.",
+      "reviewedSha256": "f7f662d9a173d88227fa280d9e1f96f9c5d3bafcca3333b373d35587d4173e64"
     },
     {
       "order": 784,
       "path": "test/mvdm-host/softpc.new/base/keymouse/verify-original-mouse-coordinates.cjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "delivery": "unchanged",
+      "evidence": "Original coordinate cases and production relative adapter in controlled fixtures.",
+      "reviewedSha256": "7eb11758773fe8f48226e83fe285b4a5ad58e1a7294b08b3247f62f8b4de8f83",
+      "currentReferenceCandidates": [
+        "test/integration/ntvdm64-386/mouse-coordinate-observer.c"
+      ]
     },
     {
       "order": 785,
@@ -11131,15 +11207,23 @@
       "order": 812,
       "path": "test/mvdm-host/verify-ccpu-bios-width.cjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "delivery": "unchanged",
+      "evidence": "Runs original BIOS width control standalone.",
+      "reviewedSha256": "f5c9d3d10c05f1c4c90426c671f7d3998717e112142da4c564b18338c713ea2f"
     },
     {
       "order": 813,
       "path": "test/mvdm-host/verify-modesw-guards.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "delivery": "unchanged",
+      "evidence": "Checks two selected compiler branches and two intended original-line rejections.",
+      "reviewedSha256": "0fd6cf73e8fe96ca5039fb715d0e2d120eebbf7bf052fd653211605acec7ec06"
     },
     {
       "order": 814,
@@ -11175,15 +11259,25 @@
       "order": 816,
       "path": "test/mvdm-host/wow_callback_abort_ccpu_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Selected core fixture verifies callback rejection/return resources and current descriptors.",
+      "reviewedSha256": "e6e73e71e4dc428562deaed4a826d5db0ee1cd2a0310365e867e76135fa79116",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 817,
       "path": "test/mvdm-host/wow_callback_abort_tls_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Controlled TLS boundary used by callback abort fixture.",
+      "reviewedSha256": "6d64df8185d48b433625de18829ed6408d77c66eb9cb89982c0569a9792a108b",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 818,
@@ -11308,15 +11402,25 @@
       "order": 826,
       "path": "test/mvdm-host/wow_palette_host_short_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Native palette short-read/control boundary using scoped inputs.",
+      "reviewedSha256": "71fec36882d28294cacf2d7f8e8425b2603719e2c31e1329912679fde8d61b16",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 827,
       "path": "test/mvdm-host/wow_palette_thunk_short_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Guest palette thunk validates short output and copied data results.",
+      "reviewedSha256": "1c4213233291a2247ddad53ce24a24ebca0229c6dd18372037d5561bea6f6125",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 828,
@@ -12281,8 +12385,13 @@
       "order": 894,
       "path": "test/observation/caf_keyboard_probe_hook.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Test-only CAF keyboard event observation.",
+      "reviewedSha256": "165225acdbcbeface57b689a7f9a773603d3b05758640ece60480da598af5704",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 895,
@@ -12638,8 +12747,13 @@
       "order": 919,
       "path": "test/observation/console_cooked_buffer_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Manual Console cooked-buffer observation and actual event boundary.",
+      "reviewedSha256": "e03fc2cf3ab6814562d2b03791ca592d45ad51689f0d1e530f5869edf75a8f84",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 920,
@@ -12690,8 +12804,13 @@
       "order": 923,
       "path": "test/observation/console_logical_geometry_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Scoped Console geometry observation for native controls.",
+      "reviewedSha256": "df238137f74535935412b583c06df632b12556c5f306265c0641834cf3f81e4b",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 924,
@@ -12782,8 +12901,13 @@
       "order": 930,
       "path": "test/observation/console_tsr_exit.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored minimal TSR exit input for lifetime observation.",
+      "reviewedSha256": "67cec93f4a9d806b98edf562c5d67558e06890edf8351bdb8a5fb5c1fe41e0d9",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 931,
@@ -12846,8 +12970,13 @@
       "order": 935,
       "path": "test/observation/direct_disk_return.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored direct backing/volume return-control witness.",
+      "reviewedSha256": "62ecec8dc1fd700d9c1869f7db1ca53d58040f63ebcdb2828c8ebfbd49aeeb33",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 936,
@@ -13726,8 +13855,13 @@
       "order": 997,
       "path": "test/observation/live_process_ip_snapshot.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Scoped process instruction snapshot helper; manual evidence only.",
+      "reviewedSha256": "4516fcf4fda52e9a827869874b3e6801de600701a13d82006b9d2fe55e4fd2f0",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 998,
@@ -14044,8 +14178,13 @@
       "order": 1019,
       "path": "test/observation/native_console_wait_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Independent host Console wait observation.",
+      "reviewedSha256": "d09bf47aba21c4bdff1675e66cf839caf229e874b886d3b2d0ac28990d8ea84e",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1020,
@@ -14317,8 +14456,13 @@
       "order": 1038,
       "path": "test/observation/ntvwm_console_winevent_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Native host window event observation.",
+      "reviewedSha256": "4505d5531f1cf189ff582b3877897f1f02d3aaa941819a800c87b8a6f5e6983b",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1039,
@@ -14445,8 +14589,13 @@
       "order": 1047,
       "path": "test/observation/ntvwm_unregistered_worker.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Independent worker admission control input.",
+      "reviewedSha256": "efc43ed81367727578fbe9d07b73d49641ffd0b60eb8fc55de0595f408c6bbc1",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1048,
@@ -14508,15 +14657,25 @@
       "order": 1052,
       "path": "test/observation/oem_pif_contract.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Guest OEM PIF environment and path witness.",
+      "reviewedSha256": "463859e59af789a1ee948f61bfcaa75b231d73870cf13dda3f3cd3110f16eed5",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1053,
       "path": "test/observation/original_guest_layout_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Explicit compatibility layout lookup control.",
+      "reviewedSha256": "e88cd43a1871b3f003cf91b55099e7a61c65069bdf706dd73ee9472a2bbfdced",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1054,
@@ -14536,15 +14695,25 @@
       "order": 1055,
       "path": "test/observation/pdbcmp95_dos_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored PDB adapter DOS program for focused private guest study.",
+      "reviewedSha256": "9bd821b71b20b1c04db5246207d205b10fa54fa90eb6929680b4b742713dda54",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1056,
       "path": "test/observation/pdbcmp95_tasks.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Shared task marker definitions for authored PDB probe.",
+      "reviewedSha256": "6f1fddb90c46250588336eddfff850e27c673a2156d070772bd030290532dd9b",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1057,
@@ -14607,8 +14776,13 @@
       "order": 1061,
       "path": "test/observation/placeholder_alias_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Independent native alias span overlap and cleanup assertions.",
+      "reviewedSha256": "cdfae938806cd87ed00a93ce9fcd07a9b8e57b41655c1ceb2a9bac92f3e47243",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1062,
@@ -14784,8 +14958,13 @@
       "order": 1074,
       "path": "test/observation/run16_control_event_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Native control event delivery and bounded cleanup around installed runner.",
+      "reviewedSha256": "aad58014d3797f9e088ef5e45b47d2f509d6fda06558073d2ec9d1e4d2b23930",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1075,
@@ -14819,15 +14998,25 @@
       "order": 1077,
       "path": "test/observation/run16_native_lifecycle_child.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Owned native child streams, GUI window, restoration and completion markers.",
+      "reviewedSha256": "f8a01e54b4726899eb9a59b7a2ea9e4fcfbaad65cf02d1ac00514ac34ebf05ed",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1078,
       "path": "test/observation/run16_new_console_lifecycle.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Owned Console attachment, input and return after direct process completion.",
+      "reviewedSha256": "51f749a63122867382d989eae1f34bfa8861d6f45ec760ceda6a76136b7e1570",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1079,
@@ -14862,8 +15051,12 @@
       "order": 1081,
       "path": "test/observation/s34_host_pipe_matrix.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retire",
+      "classification": "obsolete-fixture",
+      "delivery": "removed",
+      "evidence": "Ungated legacy script assumes absent installed fixture names and defaults to writing into the live runtime. Current isolated stream and mixed-batch checks cover the required behavior.",
+      "currentPath": null
     },
     {
       "order": 1082,
@@ -14885,8 +15078,13 @@
       "order": 1083,
       "path": "test/observation/s8_embedded_rom_resource_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Standalone embedded ROM provenance display/control helper.",
+      "reviewedSha256": "44b2e3ef71cdfa1bffe98efa0da15dc8a4961dab8edd20ab32af1db55bab8d14",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1084,
@@ -15172,8 +15370,13 @@
       "order": 1104,
       "path": "test/observation/t448_mem_exec_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored MEM/EXEC guest completion and state witness.",
+      "reviewedSha256": "47844a8ae60bf5400b7e64b41aae9b77eefb18ea5465aa8b7e64380ffbf408d5",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1105,
@@ -15222,8 +15425,13 @@
       "order": 1108,
       "path": "test/observation/terminal_size_request_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Independent native terminal size request witness.",
+      "reviewedSha256": "ce9cbcbbf74ade2d42f87c58453fb2aff50883a34f1fe8725bd4c547e1eefdc8",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1109,
@@ -15243,8 +15451,13 @@
       "order": 1110,
       "path": "test/observation/text_geometry_guest_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored DOS grid marker generator.",
+      "reviewedSha256": "d226f51c6f6401dfaace312f36e57177fd0a99a22c948b7c5411db8fc12dc131",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1111,
@@ -15878,15 +16091,23 @@
       "order": 1155,
       "path": "test/observation/verify-native-frontend.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "mixed-scope-runner",
+      "delivery": "unchanged",
+      "evidence": "Manual AMD64 sibling fixtures; unlike Full transport coverage, includes native window library, input and session-argument controls.",
+      "reviewedSha256": "1d305f5a214817ebd6cec4b6641e2f5859ac823bb38b152f4fc19cd83f5e5a7f"
     },
     {
       "order": 1156,
       "path": "test/observation/verify-native-launcher-abi.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "delivery": "unchanged",
+      "evidence": "Manual architecture-specific native launcher capture, search and image classification with direct fixture exits.",
+      "reviewedSha256": "a67a17c9c2f9648d307ee0bde0f3759255804ce173feea57a8c90cdeb1a397b9"
     },
     {
       "order": 1157,
@@ -16350,29 +16571,56 @@
       "order": 1193,
       "path": "test/observation/vga-mode/CMakeLists.txt",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "test-registration",
+      "delivery": "unchanged",
+      "evidence": "CMake build for scoped selected original VGA application and tick bodies.",
+      "reviewedSha256": "e757bb68fc44f8887f648e583ab0da5956d1242cbb7edb46d24a3e2ee82cb291",
+      "currentReferenceCandidates": [
+        "CMakeLists.txt",
+        "test/integration/verify-wow-diagnostic-cost.mjs",
+        "tools/build/addon/CMakeLists.txt"
+      ]
     },
     {
       "order": 1194,
       "path": "test/observation/vga-mode/contract.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Controlled VGA geometry, mode and invalidation results.",
+      "reviewedSha256": "5b88b5f5aadd8339132aed53f6ce69b7739959fc5feecb94f01dd5b905810181",
+      "currentReferenceCandidates": [
+        "test/observation/vga-mode/CMakeLists.txt"
+      ]
     },
     {
       "order": 1195,
       "path": "test/observation/vga-mode/run.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "delivery": "unchanged",
+      "evidence": "Compile and run both original-source VGA fixture bodies with scoped output.",
+      "reviewedSha256": "ca2da0220e8322b1be5251d1155fac5129d155a014bc1132759e25369b5e3a99"
     },
     {
       "order": 1196,
       "path": "test/observation/vga-mode/tick.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Graphics tick selection, pending requests and deferred publish behavior.",
+      "reviewedSha256": "9105def19b92bbac392f5c56da3cdc5f651457577f3f2cf7f0dbd1119b931c6c",
+      "currentReferenceCandidates": [
+        "test/observation/vga-mode/CMakeLists.txt"
+      ]
     },
     {
       "order": 1197,
@@ -16408,8 +16656,13 @@
       "order": 1199,
       "path": "test/observation/video_frame_delivery.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored graphics and text transition data witness.",
+      "reviewedSha256": "479fd42ae5dc20b6a8ea69870cffbbb5ef0dcbf133ca9cfbdeb65fe1fa66d967",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1200,
@@ -16501,29 +16754,59 @@
       "order": 1206,
       "path": "test/observation/win101_mouse_window_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Current native observer for real Win101 window and mouse results.",
+      "reviewedSha256": "bae77c16858279c1b4c39bb193372ed408baceab5b6270f1d5bcff88abe77178",
+      "currentReferenceCandidates": [
+        "tools/build/fixtures/native-probes.cmake"
+      ]
     },
     {
       "order": 1207,
       "path": "test/observation/win101_palette_trace.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Build-selected Win101 palette observation, used by native observer fixture and diagnostic worker.",
+      "reviewedSha256": "09816b5f8a8b02037ebddba6abea28ddcef07a42a410bdf6fc90e835ff8b8fa3",
+      "currentReferenceCandidates": [
+        "test/observation/verify-native-observers.mjs",
+        "tools/build/fixtures/observer-contracts.cmake",
+        "tools/build/worker/diagnostic-tests.cmake"
+      ]
     },
     {
       "order": 1208,
       "path": "test/observation/win101_repeat.bat",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Repeated-run selector used by prepared Win101 fixture experiments.",
+      "reviewedSha256": "ac9a828993c25f69363c2379990a255afa6425a4b81ee87f5bbd1c7ffaff052d",
+      "currentReferenceCandidates": [
+        "test/observation/prepare-mouse-fixtures.mjs"
+      ]
     },
     {
       "order": 1209,
       "path": "test/observation/win101_return.bat",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Guest return/recovery variant used in prepared Win101 fixture experiments.",
+      "reviewedSha256": "918893d4a4a9f299faf2709ab39db5c87b79d4c4b383ed34d81eb15284c4e851",
+      "currentReferenceCandidates": [
+        "test/observation/prepare-mouse-fixtures.mjs"
+      ]
     },
     {
       "order": 1210,
@@ -16679,8 +16962,13 @@
       "order": 1220,
       "path": "test/observation/win16_directory_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored Win16 directory API evidence.",
+      "reviewedSha256": "42cd404f69e7f85cd1c77372920f36fe1586f2de001a17970db038951ccd5fc0",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1221,
@@ -16839,15 +17127,27 @@
       "order": 1231,
       "path": "test/observation/win16_native_launch_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored WINOLDAP launch witness.",
+      "reviewedSha256": "749fe76e412c030f33a50b4ed77a99f6d678c5fdcb35063dfbc69001757b7443",
+      "currentReferenceCandidates": [
+        "tools/build/fixtures/win16-probes.cmake"
+      ]
     },
     {
       "order": 1232,
       "path": "test/observation/win16_native_modal_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Independent Win16 modal boundary witness.",
+      "reviewedSha256": "ef410fe6419b53132e3ffcc6120188db60f32f399df219274e8ea640de402ffd",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1233,
@@ -16884,15 +17184,29 @@
       "order": 1235,
       "path": "test/observation/win16_printdlg_cancel_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored cancellation-specific PrintDlg witness.",
+      "reviewedSha256": "4197398204c04584d136c7f6e3dc08099971cdf9f4cf6ce43e91699273b84941",
+      "currentReferenceCandidates": [
+        "tools/build/fixtures/win16-probes.cmake"
+      ]
     },
     {
       "order": 1236,
       "path": "test/observation/win16_printdlg_default_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored default path PrintDlg witness, distinct from cancellation.",
+      "reviewedSha256": "4020b532c10fa44bbc8ce67089c2860c64b2134864b3a43841c3a3fc5bfa0713",
+      "currentReferenceCandidates": [
+        "tools/build/fixtures/win16-probes.cmake"
+      ]
     },
     {
       "order": 1237,
@@ -17031,8 +17345,17 @@
       "order": 1246,
       "path": "test/observation/win31_console_trace.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Current Win31 Console observer variant consumed by diagnostic build and native observer controls.",
+      "reviewedSha256": "bc6b3253d99bf3db31137a92f8124bc43008d71d9c62747097e7dee2cd92c0c1",
+      "currentReferenceCandidates": [
+        "test/observation/verify-native-observers.mjs",
+        "tools/build/fixtures/observer-contracts.cmake",
+        "tools/build/worker/diagnostic-tests.cmake"
+      ]
     },
     {
       "order": 1247,
@@ -17232,8 +17555,16 @@
       "order": 1260,
       "path": "test/observation/win31_setup_write_guard.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Build-selected write guard variant used during owned setup.",
+      "reviewedSha256": "3516955544e5dd9fc9050217019cd5ff087c5be5f8c2937189a1d397d7498717",
+      "currentReferenceCandidates": [
+        "tools/build/fixtures/observer-contracts.cmake",
+        "tools/build/worker/diagnostic-tests.cmake"
+      ]
     },
     {
       "order": 1261,
@@ -17250,43 +17581,75 @@
       "order": 1262,
       "path": "test/observation/win31_vm_input_child.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Owned child startup and readiness evidence for VM input tests.",
+      "reviewedSha256": "67f30214457fe10594e0b8e4b726a9bd52e21fd7b92b54133654697c8f252bd0",
+      "currentReferenceCandidates": [
+        "test/observation/win31_vm_unread_input_child.c"
+      ]
     },
     {
       "order": 1263,
       "path": "test/observation/win31_vm_input_route.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored Win31 guest input-route witness.",
+      "reviewedSha256": "f2e0abb4cea383a16ec9144b49d8425f255313947d5f7fc4172f2a544ce5e5ba",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1264,
       "path": "test/observation/win31_vm_keyboard_decode.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Decoder for ordered VM key test records.",
+      "reviewedSha256": "1ab9d1348b4444922310fc1f66f5e12ca15850f482163ed47eca3d00e9cdb968",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1265,
       "path": "test/observation/win31_vm_paste_child.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored child input and paste confirmation marker.",
+      "reviewedSha256": "08770aef98b92b3320b3fa40ad85e1c9ebdaa6dba9718d022577ad630da3228a",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1266,
       "path": "test/observation/win31_vm_paste_route.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored VM paste route marker distinct from child response.",
+      "reviewedSha256": "a978b00851dd2ad5cd8e738473ee82b4c89aead0b4cb90f13fb82334a7476d3b",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1267,
       "path": "test/observation/win31_vm_unread_input_child.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Wait/readiness study helper for unread VM input lifecycle.",
+      "reviewedSha256": "5eb12005f9fe05627f9489ec2c2fbf33dd6215dc088fddec349ad5642223416a",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1268,
@@ -17321,8 +17684,13 @@
       "order": 1270,
       "path": "test/observation/win95_bootlogo_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Selected manual native observer for authored Win95 boot-logo controls.",
+      "reviewedSha256": "04a69d77b1dc42ec31847d006d6896091b20197e01cfd62f8b20d71e50562389",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1271,
@@ -17342,64 +17710,111 @@
       "order": 1272,
       "path": "test/observation/win95_dos_restart_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Case-specific restart and real native volume reporting.",
+      "reviewedSha256": "4f2b4831d48e369c70298f139dbd0fbedff4b84bf0eba60d22448e7df8550ef1",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1273,
       "path": "test/observation/win95_filetime_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored timestamp witness for the Win95 long-filename test.",
+      "reviewedSha256": "8dc11626117d99d119eccdf7bf56ad4610488bd2323dc885563746879217e0ec",
+      "currentReferenceCandidates": [
+        "tools/build/fixtures/win16-probes.cmake"
+      ]
     },
     {
       "order": 1274,
       "path": "test/observation/win95_ios_device_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored Win95 device-control witness.",
+      "reviewedSha256": "41e41efaaae4f64d79c2bf41997e8928b9e52a1b4a3aec5d0c3f5b7acc473c1c",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1275,
       "path": "test/observation/win95_ios_file_io.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Shared DOS file-I/O helpers for Win95 authored probes.",
+      "reviewedSha256": "e416bc797368ec70b86bd948d2177b5d388a1b8f115934b0c7a1b81f2fd565e9",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1276,
       "path": "test/observation/win95_loader_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Retained Win95 loader phase witness source.",
+      "reviewedSha256": "cb31df9bbe8b96d02e8dfaca95cad086a7340cd40d92681ca5dddadb6c66d1b3",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1277,
       "path": "test/observation/win95_menu_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Retained Win95 menu interaction/response witness source.",
+      "reviewedSha256": "7a7e4a1f2880c51db0cb84410607da67f8da38b8e5f2878e1cbd214e9cb06fc7",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1278,
       "path": "test/observation/win95_mouse_click_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Mouse click observer for controlled Win95 interaction.",
+      "reviewedSha256": "8baf8431917dafa17b28befb9eec0ac9de1fd632a85013640c4642dbf1f59c90",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1279,
       "path": "test/observation/win95_prompt_environment.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Authored DOS prompt environment witness inside Win95.",
+      "reviewedSha256": "893db10fb4c2cfa760d2abde94e0ff011e2a70a36a210acffb2436ce2ee15b7c",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1280,
       "path": "test/observation/win95_prompt_environment.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Helper definitions for the authored Win95 prompt environment probe.",
+      "reviewedSha256": "d4aab204978c63c966e9008e6f0dd887daca095ff9d05662798598ef7e6d1c3f",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1281,
@@ -17452,8 +17867,13 @@
       "order": 1284,
       "path": "test/observation/window_run_notepad.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Owned Window input diagnostic with explicit requirement for a separate output witness.",
+      "reviewedSha256": "cdad387406e18af06f85cfed1ab23c31192bc4d9bc68746ca82353581e934782",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1285,
@@ -17474,8 +17894,15 @@
       "order": 1286,
       "path": "test/observation/window_text_geometry_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Related historical geometry observation, retained separately from independent guest grid proof.",
+      "reviewedSha256": "bab24883e8c6b6f9cd12e88a9e09b7d9a4c65fb378c460fe79b85011daf64ad3",
+      "currentReferenceCandidates": [
+        "test/observation/input_milestone.h"
+      ]
     },
     {
       "order": 1287,
@@ -17495,8 +17922,13 @@
       "order": 1288,
       "path": "test/observation/worker_memory_watch.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Exact worker instance memory observation for retained studies.",
+      "reviewedSha256": "0ed229cfde221289ae44ed2e96b14c342575baab5164bdb8f6b6ec65d9cff411",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1289,
@@ -17516,8 +17948,13 @@
       "order": 1290,
       "path": "test/observation/worker_performance.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Test-only performance recorder and bounded measurement source retained for the documented T491 study.",
+      "reviewedSha256": "7612ac96f7b2a1279b000d53fcc0332d0463d110adc0b32c38f7980799f68e56",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1291,
@@ -17541,22 +17978,39 @@
       "order": 1292,
       "path": "test/observation/worker_performance_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Scoped measurement self-check and overflow accounting using companion source.",
+      "reviewedSha256": "698f9dfbf4bc5d48a3edac79532ff82d61f31368766aa7c721f765c7b601aff3",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1293,
       "path": "test/observation/worker_thread_snapshot.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Native worker-thread snapshot observations and scoped cleanup.",
+      "reviewedSha256": "a69d89dd93aba59d865f6a5006b1908c7c319d13eee0d4d1bcb5c7dd271427cc",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1294,
       "path": "test/observation/worker_window_snapshot.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Current native worker window snapshot built by fixture target.",
+      "reviewedSha256": "51af952030a18de7f0043528450c9396ce748558082a6003135c8c7faefa7873",
+      "currentReferenceCandidates": [
+        "tools/build/fixtures/CMakeLists.txt"
+      ]
     },
     {
       "order": 1295,
@@ -17763,8 +18217,13 @@
       "order": 1308,
       "path": "test/observation/wow_common_dialog_identity_reuse.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Independent same-window reuse witness requires its own provider prerequisite.",
+      "reviewedSha256": "d6e15471ca104898b91becb3c8239a6f924a12114657f94cccc7ffc3b8488a44",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1309,
@@ -17815,22 +18274,39 @@
       "order": 1312,
       "path": "test/observation/wow_dde_alias_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Selected DDE alias owner and cleanup order with counted fixture leaves.",
+      "reviewedSha256": "79600c685103031b144fef3ac790697bc3b4edab5c3423701a88dbbcac7ea544",
+      "currentReferenceCandidates": [
+        "tools/build/fixtures/wow-dde.cmake"
+      ]
     },
     {
       "order": 1313,
       "path": "test/observation/wow_dde_conversion16_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Selected 16-bit DDE conversion controls.",
+      "reviewedSha256": "aee697b7bc62665266a1cad886b3df658a58f0d18d7e4b2d963a1fc92598c35d",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1314,
       "path": "test/observation/wow_dde_conversion32_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Selected 32-bit DDE conversion controls.",
+      "reviewedSha256": "68fa018a5606b6a1744ec3932fac66203bd9ce33d3b91d18e9c5cc166de2df4b",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1315,
@@ -17915,15 +18391,25 @@
       "order": 1320,
       "path": "test/observation/wow_generic_helper_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Scoped WOW generic helper contract and fixture-owned values.",
+      "reviewedSha256": "b1e7493b6f30168704306e16fea74c2784178be7fba308c5cab4bf238481d169",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1321,
       "path": "test/observation/wow_generic_thunk_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Scoped native thunk stack, outcome and exception propagation.",
+      "reviewedSha256": "d8d3a7fd57ecf29f12a2f0d1abe7183360ce71c890a7fa4d537ffee5137bc976",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1322,
@@ -17960,22 +18446,40 @@
       "order": 1324,
       "path": "test/observation/wow_idle_tasks_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Actual task checkpoint and peer completion without destroying registrar.",
+      "reviewedSha256": "4f18f8a9d39a77b8716c08739b3ba7ec74ab9a22fe0c8438f20eb8f0f7d1b7ba",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1325,
       "path": "test/observation/wow_idle_workers_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Actual independent worker lifecycle and survival.",
+      "reviewedSha256": "625552ffbe7ec8e61f12897471a0622241efa93d5ea4380719de297052370c79",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1326,
       "path": "test/observation/wow_initial_environment_trace.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Current optional WOW startup environment diagnostic variant.",
+      "reviewedSha256": "4192981f6a62a0a31a3918ff4e473c2718935d0539a164e9cf4839d6c3e56e5e",
+      "currentReferenceCandidates": [
+        "test/build/verify-product-build.mjs",
+        "tools/build/worker/diagnostic-tests.cmake"
+      ]
     },
     {
       "order": 1327,
@@ -18065,8 +18569,17 @@
       "order": 1332,
       "path": "test/observation/wow_mine_latency_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Real board interaction witness used by latency and overhead studies.",
+      "reviewedSha256": "83effeacea031951f777e4b035658e12baaf985b1d7d16a065284840ed8e7e7a",
+      "currentReferenceCandidates": [
+        "test/integration/verify-wow-diagnostic-cost.mjs",
+        "test/integration/verify-wow-mine-latency.mjs",
+        "test/integration/verify-wow-observer-cost.mjs +2"
+      ]
     },
     {
       "order": 1333,
@@ -18088,15 +18601,30 @@
       "order": 1334,
       "path": "test/observation/wow_multi_dialog_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Real native/guest modal dialog and parent recovery witness.",
+      "reviewedSha256": "b4b46913a5fd63d18a35148f9e9756063bf70f39076d797f94a3ed9ec4fc601e",
+      "currentReferenceCandidates": [
+        "tools/build/fixtures/wow-ui-probes.cmake"
+      ]
     },
     {
       "order": 1335,
       "path": "test/observation/wow_native_capture_reacquire_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Window capture reacquisition controls with selected fixture providers.",
+      "reviewedSha256": "5f47419196512379a5f3792db938f252b9bc3cc2f19067b67976bbf60d772146",
+      "currentReferenceCandidates": [
+        "test/observation/verify-native-contracts.mjs",
+        "tools/build/fixtures/wow-capture.cmake"
+      ]
     },
     {
       "order": 1336,
@@ -18195,8 +18723,16 @@
       "order": 1342,
       "path": "test/observation/wow_native_wait_publication_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Wait publication ownership and failure handling controlled at component scope.",
+      "reviewedSha256": "6ea62066f69f87c4c0dc5644e7e397a7dd836f84ebe114a39e1d4892f297fa4e",
+      "currentReferenceCandidates": [
+        "test/observation/verify-native-contracts.mjs",
+        "tools/build/fixtures/wow-return-unwind.cmake"
+      ]
     },
     {
       "order": 1343,
@@ -18427,22 +18963,43 @@
       "order": 1357,
       "path": "test/observation/wow_required_root_capture_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Required root acquisition and rollback with fixture-owned graph.",
+      "reviewedSha256": "ac1c7b254f634c980c86e2a76dcf35ff2f9955cd91ed05eebf249e9378bedabf",
+      "currentReferenceCandidates": [
+        "test/observation/verify-native-contracts.mjs",
+        "tools/build/fixtures/wow-capture.cmake"
+      ]
     },
     {
       "order": 1358,
       "path": "test/observation/wow_reverse_construction_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Reverse construction and cleanup over selected component calls.",
+      "reviewedSha256": "d6cf13460e02ab0b1748ee107ce0e075853f331c4adae8ab29a2f071d0bbbeb4",
+      "currentReferenceCandidates": [
+        "test/observation/verify-native-contracts.mjs",
+        "tools/build/fixtures/wow-reverse-construction.cmake"
+      ]
     },
     {
       "order": 1359,
       "path": "test/observation/wow_shared_launch_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Real guest/native application shared launch and return readiness.",
+      "reviewedSha256": "29b565b184aaa902af86302212a24daca21e8441d507166102453bd410ebd84a",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1360,
@@ -18479,8 +19036,13 @@
       "order": 1362,
       "path": "test/observation/wow_sol_gameplay_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Actual Solitaire state mutations, explicit partial scope and normal close.",
+      "reviewedSha256": "b46c567bd0fc7262a70fc1a8fae6675d3f802340552791cea53150cf20087e3e",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1363,
@@ -18502,15 +19064,25 @@
       "order": 1364,
       "path": "test/observation/wow_sol_geometry_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "evidence": "Synthetic layout classification for the Solitaire observer.",
+      "reviewedSha256": "cd8b4ff664e0d79622159caf3af474207f746a56b0fec84570499a314b9d5f93",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1365,
       "path": "test/observation/wow_sol_options_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Actual Solitaire options and return observation.",
+      "reviewedSha256": "d1ea221f5715106361ae8008f043149868aa96092eb1548ec3de34b800b037a6",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1366,
@@ -18532,22 +19104,40 @@
       "order": 1367,
       "path": "test/observation/wow_startup_fault_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Guest startup failure and restart through actual owned application workers.",
+      "reviewedSha256": "9b58b27d7e7b5f7af8ec1b64bbf754888d7d43757c5fcac685634ccd7c3e4263",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1368,
       "path": "test/observation/wow_thread_exit_trace.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "evidence": "Current optional worker thread-exit diagnostic variant.",
+      "reviewedSha256": "3ecd391e9a7402b70eff8539340aef3cd6f697671b574e5bddb33a8835273084",
+      "currentReferenceCandidates": [
+        "test/build/verify-product-build.mjs",
+        "tools/build/worker/diagnostic-tests.cmake"
+      ]
     },
     {
       "order": 1369,
       "path": "test/observation/wow_thread_snapshot_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component",
+      "delivery": "unchanged",
+      "evidence": "Owned child normally resumes after snapshot and retires.",
+      "reviewedSha256": "bfe9b0ec22d36d5749a724f5f9422968b14d3b1daec81d6101e8207f15dfd4ba",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1370,
@@ -18568,8 +19158,13 @@
       "order": 1371,
       "path": "test/observation/wow_window_death_query_control.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component",
+      "delivery": "unchanged",
+      "evidence": "Independent native object query behavior while a fixture-owned target closes.",
+      "reviewedSha256": "999d0ec572a474afbb808ffe1968544ab98d563f21aeb046e81c3a03c9e8e542",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1372,
@@ -18605,8 +19200,13 @@
       "order": 1374,
       "path": "test/observation/wow_write_lifecycle_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Actual Write selection and save payload/retirement witness.",
+      "reviewedSha256": "0b8fa30da40d896d1fad39682f7b95754219ce4c17e28b7492c849bd87d6c544",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1375,
@@ -18658,8 +19258,15 @@
       "order": 1378,
       "path": "test/observation/xms_repeat.bat",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "delivery": "unchanged",
+      "evidence": "Batch source for repeated XMS guest calls.",
+      "reviewedSha256": "c62bede2113d3c590a1775e5e46fd28b466526bd64516632966cb259bc8eaf1e",
+      "currentReferenceCandidates": [
+        "tools/build/fixtures/guest-probes.cmake"
+      ]
     },
     {
       "order": 1379,
@@ -18680,8 +19287,13 @@
       "order": 1380,
       "path": "test/observation/xms_worker_reuse.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "delivery": "unchanged",
+      "evidence": "Exact observed worker reuse witness for guest XMS request sequence.",
+      "reviewedSha256": "08d0fec22a09be5b73539dd6a2a1d7338f56fca0c4bdfa5856c9500661608933",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1381,
@@ -18717,8 +19329,13 @@
       "order": 1383,
       "path": "test/opennt-host/ntuser_chartran_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Standalone original CHARTRAN conversion control, no default test selection.",
+      "reviewedSha256": "13ee47589758dfed262897f6b9cbf1296ea87e7101951f172ace33ab9ea80005",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1384,
@@ -18754,8 +19371,17 @@
       "order": 1386,
       "path": "test/README.md",
       "kind": "documentation",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "documentation",
+      "delivery": "unchanged",
+      "evidence": "Current unit, component, environment and integration entrypoint documentation.",
+      "reviewedSha256": "38ef24723a260d91da1d7cfd18ff2ba746b11414af2031ca28a5c31b7700289b",
+      "currentReferenceCandidates": [
+        "tools/audit/inventory-host-mirror-diffs.mjs",
+        "tools/governance/Verify-DocumentationGovernance.mjs",
+        "tools/win30-setup/README.txt +1"
+      ]
     },
     {
       "order": 1387,
@@ -18776,8 +19402,13 @@
       "order": 1388,
       "path": "test/session/backend_selection_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "delivery": "unchanged",
+      "evidence": "Standalone controlled session backend activation and invalid value fixture.",
+      "reviewedSha256": "3581327f45cb8d1a921f44b6403de9e13b8450487d2df7bbfba625f04347fb7e",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
     },
     {
       "order": 1389,
@@ -18843,22 +19474,34 @@
       "order": 1393,
       "path": "test/tools/audit/verify-host-mirror-diffs.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "delivery": "unchanged",
+      "evidence": "Tests the mirror-diff filter and witness rules using constructed comparisons.",
+      "reviewedSha256": "46f97ab5c72a3d0bf05ffba8a7323acee2412b9d9f22811b9ed981db526c5fc7"
     },
     {
       "order": 1394,
       "path": "test/tools/audit/verify-library-build-boundary.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "delivery": "unchanged",
+      "evidence": "Tests the current library boundary verifier against controlled declarations and rejected cases.",
+      "reviewedSha256": "af3c05321a6031d86a782ebc9af37e07dc96193eff59e111397da49b51af37ee"
     },
     {
       "order": 1395,
       "path": "test/tools/build/verify-build-tools.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "tool-contract",
+      "delivery": "unchanged",
+      "evidence": "Build helper source and artifact checks with opt-in selected suites.",
+      "reviewedSha256": "f51a8f4369656c8f9ae4384a71ebc3a0d877209c5ef345b064fe42cf7410de7f"
     },
     {
       "order": 1396,

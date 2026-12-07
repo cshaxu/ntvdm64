@@ -437,4 +437,19 @@ with its real GDIOK.DAT receipt and normal exit. Running component checks
 alone now needs no staged runtime or guest.
 See the [P19 verification](p19-verification.json).
 
-Current progress is 1,283/1,398 baseline files reviewed.
+Progress through P19 was 1,283/1,398 baseline files reviewed.
+
+## Baseline census completion
+
+P20 classifies the last 115 baseline files. Manual or historical probe
+sources without a verified selectable route receive no default-suite
+credit. The old S34 pipe script assumed installed fixture names that the
+current build does not provide and would write into the live runtime by
+default. Current isolated mixed-batch and native-output checks preserve the
+supported stream behavior. The dormant WOW name-allocation hooks had no
+build selector. Normal creation and unwind both passed after their removal.
+See the [P20 verification](p20-verification.json).
+
+All 1,398 baseline files are audited. Earlier placement and optional-runner
+follow-ups, final coherent publication and unfiltered Full are tracked
+separately.

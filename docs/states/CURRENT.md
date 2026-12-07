@@ -7,7 +7,7 @@ Ordinary Mode. The owner closes S7 and admits auditing all unit/integration
 tests, removing needless duplication, correcting their placement and reusing
 compatible guest sessions. S7's published package passed Full 36/36.
 
-S8 [ordered audit](../etc/evidence/t492-s8/audit.md): 1,283/1,398 baseline files
+S8 [ordered audit](../etc/evidence/t492-s8/audit.md): 1,398/1,398 baseline files
 reviewed for purpose/coverage. WOW instrumentation and app dispositions remain open.
 RPC and native host fixtures reclassified; 22 duplicate service selections,
 one Console process launch and six unused default build artifacts removed.
@@ -37,8 +37,9 @@ P17 separates WOW edit component tests from guest coverage and updates
 the word-break fixture to the XP ABI. P18 removes four obsolete observation
 sources and two unused fixture targets, with both retained targets building.
 P19 separates the WOW output component cases from Win16 GDI execution
-and verifies both paths. The remaining inventory and final unfiltered
-Full are outstanding.
+and verifies both paths. P20 completes the baseline census, removes
+unused test instrumentation and verifies both creation fixtures.
+Follow-up dispositions and final unfiltered Full remain outstanding.
 
 The [T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules
 Full runtime optimization as S8, addon renames as S9, C1 host API cleanup as

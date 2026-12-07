@@ -14,27 +14,6 @@
 #include "wow_user_object_bindings.h"
 #include <stdio.h>
 #include <string.h>
-#ifdef WOW_NAME_ALLOC_PROBE
-static LONG name_allocations, name_frees, name_queries, name_validations, name_fail_allocation;
-PVOID WINAPI wow_name_probe_alloc(HANDLE heap, DWORD flags, SIZE_T bytes)
-{
-    if (InterlockedIncrement(&name_allocations) == name_fail_allocation) {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY); return NULL;
-    }
-    return HeapAlloc(heap, flags, bytes);
-}
-BOOL WINAPI wow_name_probe_free(HANDLE heap, DWORD flags, PVOID memory)
-{ InterlockedIncrement(&name_frees); return HeapFree(heap, flags, memory); }
-int WINAPI wow_name_probe_query(HWND window, LPWSTR text, int capacity)
-{ InterlockedIncrement(&name_queries); return InternalGetWindowText(window, text, capacity); }
-BOOL WINAPI wow_name_probe_valid(HWND window)
-{ InterlockedIncrement(&name_validations); return IsWindow(window); }
-#define NAME_PROBE_START() name_allocations = name_frees = name_queries = name_validations = 0
-#define NAME_PROBE_REPORT(kind, mode, sample) fprintf(stderr, "%s_work mode=%u sample=%u allocations=%ld frees=%ld queries=%ld validations=%ld\n", kind, mode, sample, name_allocations, name_frees, name_queries, name_validations)
-#else
-#define NAME_PROBE_START() ((void)0)
-#define NAME_PROBE_REPORT(kind, mode, sample) ((void)0)
-#endif
 static unsigned errors, callbacks, nested, rejected, destroyed, vetoed, name_messages;
 /* Observe native HWND encoding independently of the statically linked XP
  * IsWindowUnicode, which reads the original borrowed client view. */
@@ -398,27 +377,6 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
         CHECK(!captured && length == 17 && capacity == 23);
     }
 #endif
-#ifdef WOW_NAME_ALLOC_PROBE
-    {
-        unsigned failure;
-        CHECK(SetWindowTextW(window, L"snapshot"));
-        CHECK(wow_window_words_refresh(window, binding));
-        for (failure = 1; failure <= 2; ++failure) {
-            PWND state = wow_window_words_client_state_value(binding);
-            WCHAR *old_text = state->strName.Buffer;
-            /* Controlled stale private snapshot: no reader thread exists yet.
-             * Failed preparation must not publish a partial replacement. */
-            old_text[0] = L'S';
-            NAME_PROBE_START(); name_fail_allocation = failure;
-            CHECK(!wow_window_words_refresh(window, binding));
-            CHECK(GetLastError() == ERROR_NOT_ENOUGH_MEMORY);
-            CHECK(state->strName.Buffer == old_text && old_text[0] == L'S');
-            name_fail_allocation = 0;
-            CHECK(wow_window_words_refresh(window, binding));
-            CHECK(!wcscmp(state->strName.Buffer, L"snapshot"));
-        }
-    }
-#endif
     if (GetEnvironmentVariableW(L"WOW_NAME_CAPTURE_BENCH", NULL, 0)) {
         LARGE_INTEGER frequency, start, end;
         unsigned mode, sample, n;
@@ -428,14 +386,12 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
             CHECK(SetWindowTextW(window, value));
             CHECK(wow_window_words_refresh(window, binding));
             for (sample = 0; sample < 9; ++sample) {
-                NAME_PROBE_START();
                 QueryPerformanceCounter(&start);
                 for (n = 0; n < 1000; ++n) {
                     if (mode == 3) CHECK(SetWindowTextW(window, n & 1 ? L"caption" : L"changed"));
                     CHECK(wow_window_words_refresh(window, binding));
                 }
                 QueryPerformanceCounter(&end);
-                NAME_PROBE_REPORT("name_capture", mode, sample);
                 fprintf(stderr, "name_capture mode=%u sample=%u calls=1000 us=%.3f\n", mode, sample,
                     (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
             }
@@ -470,11 +426,9 @@ static void name_concurrency_case(HWND window, wow_window_words_binding *binding
                 wow_window_words_release(held);
             }
             for (sample = 0; sample < 9; ++sample) {
-                NAME_PROBE_START();
                 QueryPerformanceCounter(&start);
                 for (n = 0; n < 1000; ++n) CHECK(wow_window_words_project_current(count, rows));
                 QueryPerformanceCounter(&end);
-                NAME_PROBE_REPORT("name_transaction", mode, sample);
                 fprintf(stderr, "name_transaction mode=%u sample=%u calls=1000 rows=%lu local=%lu names=%lu us=%.3f\n",
                     mode, sample, count, local, owned,
                     (double)(end.QuadPart-start.QuadPart)*1e6/frequency.QuadPart);
