@@ -1,0 +1,45 @@
+{
+  "entry": "test/broker/verify-broker-packages.mjs lifecycle",
+  "supersedes": "Unqualified Verify-BrokerFinalLifecycle.ps1 default case",
+  "live": {
+    "mode": "lifecycle",
+    "broker": 25800,
+    "created": "01dd85f8441e450b",
+    "restarted": {
+      "pid": 10716,
+      "created": "01dd85f853a34bec"
+    },
+    "workerExit": 1223,
+    "duplicate": 1740,
+    "outcomes": [
+      {
+        "name": "first",
+        "exit": 1067
+      },
+      {
+        "name": "peer",
+        "exit": 0
+      }
+    ],
+    "idleDeadlineMs": 5000,
+    "beforeScopeCleanup": true
+  },
+  "checks": [
+    "Both independent DOS COMMAND prompts reached before the selected worker was interrupted.",
+    "The peer produced the actual LIFECYCLE-PEER output; the first launcher returned 1067.",
+    "A new command kept the original broker alive past the previous idle deadline.",
+    "Both original and restarted brokers exited naturally; the stage was empty before containment."
+  ],
+  "legacyTrace": {
+    "status": "retired from default workflow",
+    "reason": "Current product no longer produces MVDM_BASESRV_TRACE_PATH events. Live process receipts cover the service lifetime; the compiled base_client_rpc_first_test remains the first-VDM contract."
+  },
+  "remaining": [
+    "Explicit native Console close and nested Console close",
+    "DOS/native nested target and launcher loss with recovery input",
+    "Nested worker, middle layer, and root target loss with per-process exit assertions",
+    "Standalone fault cases lacking equivalent final live coverage",
+    "Historical T412 barrier fixture retirement review"
+  ],
+  "fullRun": false
+}

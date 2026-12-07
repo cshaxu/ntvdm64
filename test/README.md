@@ -58,6 +58,9 @@ check with `observation/verify-cleanup-identity.mjs --output-root <fresh-build-p
 WinMine request using `--kind native|wow`. The WOW case requires `--readiness-probe`
 from the `wow-mine-host` fixture. Use `--require-carrier-cleanup` to verify
 natural carrier and native descendant retirement before containment.
+`node test/broker/verify-broker-packages.mjs lifecycle --package-root <package>
+--output-root <fresh-build-path>` checks two live DOS sessions, duplicate
+broker rejection, an isolated worker interruption, and natural broker restart.
 The `integration/verify-dos-wow-isolation.mjs` runner uses the existing
 console observer and worker window snapshot to prove DOS recovery after a
 separate WOW worker stops. Supply `--observer`, `--window-reader`,

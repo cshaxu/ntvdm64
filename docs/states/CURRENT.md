@@ -47,6 +47,7 @@ S2 retired the 19 scripts in the [deletion receipt](../etc/evidence/t492-s1/s2-r
 The [S44 VDD and package identity receipt](../etc/evidence/t492-s1/s3-s44-vdd-and-package-identity.json) records five live isolated cases and the identity-reader control. The worker-loss case also checks stale creation time and wrong executable before stopping the owned worker.
 
 The [Run16 service-loss receipt](../etc/evidence/t492-s1/s3-run16-service-loss.json) records the native and WOW readiness, disconnected request result and natural retirement checks, with an S44 shared-process-query regression.
+The [broker lifecycle receipt](../etc/evidence/t492-s1/s3-broker-lifecycle.json) records the default Node case. One explicit DOS interruption produced exit 1067, the peer returned 0, and the same broker accepted another command, retired on idle and was replaced on restart.
 
 The [private DOS and worker overlap receipt](../etc/evidence/t492-s1/s3-private-dos-workers.json) records the mapped DOS cases, both cancellation modes, true two-worker overlap and the stopped Setup observation. The current package fails the same two historical runtime-drive assertions under both runners.
 

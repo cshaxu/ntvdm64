@@ -5,12 +5,15 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { assertNoConflictingPackageBroker, packageBinaryRoot, readPackageIdentity, requirePrivateDesktop,
-    verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+    runtimePackageUsers, saveRuntimeManifest, verifiedPackageManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { findPackageProcess, pinTestProcess, stopTestPackageProcess } from '../observation/pinned-test-process.mjs';
+import { withTestInputEvent } from '../observation/test-input-event.mjs';
 
 const modes = {
     identity: [['Fixture'], ['ScopeDll']],
     'copy-identity': [['PackageRoot'], ['Observer']],
     'fresh-stage': [['PackageRoot', 'RpcProbe', 'Observer', 'TempRoot'], []],
+    lifecycle: [['PackageRoot'], ['Observer']],
     isolation: [['PackageA', 'PackageB'], ['Observer']],
     'session-isolation': [['PackageA', 'PackageB', 'Observer', 'TempRoot'], ['Kind']]
 };
@@ -195,9 +198,129 @@ async function freshStages() {
         }, staging), staging);
 }
 
+async function lifecycle() {
+    requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
+    return withPhysicalRuntimeStage(options.PackageRoot, observer, (stage, binary) =>
+        useProcesses(out, async launch => {
+            saveRuntimeManifest(stage, path.join(out, 'runtime-manifest.json'));
+            const brokerImage = path.join(binary, 'ntsrv.exe');
+            const workerImage = path.join(binary, 'ntvdm.exe').toLowerCase();
+            const rows = () => runtimePackageUsers(observer, stage).split(/\r?\n/).filter(Boolean).map(line => {
+                const [pid, image] = line.split('\t');
+                return { pid: Number(pid), image };
+            });
+            async function workers(count, prompts = []) {
+                const deadline = Date.now() + 12500;
+                do {
+                    const current = rows().filter(row => row.image.toLowerCase() === workerImage);
+                    if (current.length === count && prompts.every(name => {
+                        const file = path.join(out, name + '.txt.pre-input-console.txt.console.txt');
+                        return fs.existsSync(file) && /[a-z]:\\[^\r\n]*>/i.test(text(file));
+                    })) return current;
+                    await delay(40);
+                } while (Date.now() < deadline);
+                writeJson(path.join(out, 'readiness-failure.json'), { count, prompts, live: rows() });
+                throw new Error('Expected ' + count + ' live DOS workers with COMMAND prompts');
+            }
+
+            const system = path.join(process.env.SystemRoot, 'System32');
+            const env = { ...process.env, PATH: binary + ';' + system,
+                TEMP: stage, TMP: stage, MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' };
+            for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_WINDOW_INPUT',
+                'MVDM_OBSERVER_HOLD_INPUT', 'MVDM_OBSERVER_INPUT_GATE']) delete env[key];
+            function observe(name, target, gate) {
+                const report = path.join(out, name + '.txt');
+                const args = [path.join(binary, 'run16.exe'), stage, report, path.join(binary, target),
+                    '--observation-timeout-ms', '25000'];
+                const childEnv = { ...env };
+                if (gate) {
+                    const marker = 'LIFECYCLE-' + name.toUpperCase();
+                    args.push('--observe-console-input-text', 'echo ' + marker + '\rexit\r');
+                    childEnv.MVDM_OBSERVER_INPUT_GATE = gate.name;
+                }
+                const job = launch(name, observer, args, 40000, childEnv);
+                return async () => {
+                    assert.equal((await job.result()).exit, 0, name + ' observer failed');
+                    const record = text(report);
+                    assert.match(record, /^result=exited\r?$/m, name + ' did not exit');
+                    const exit = /^exit=0x([0-9a-f]{8})\r?$/im.exec(record);
+                    assert(exit, name + ' has no exit code');
+                    return { name, exit: Number.parseInt(exit[1], 16), console: text(report + '.console.txt') };
+                };
+            }
+            const pins = [];
+            async function pin(row, name) {
+                const handle = await pinTestProcess(observer, row.pid, row.image, path.join(out, name + '.handle'),
+                    { watchMs: 45000 });
+                pins.push(handle);
+                return handle;
+            }
+            try {
+                const concurrent = await withTestInputEvent(observer, async gate => {
+                    const first = observe('first', 'COMMAND.COM', gate);
+                    const [firstWorker] = await workers(1, ['first']);
+                    const second = observe('peer', 'COMMAND.COM', gate);
+                    const finish = [first, second];
+                    const running = await workers(2, ['first', 'peer']);
+                    const service = await pin(findPackageProcess(rows(), binary, 'ntsrv.exe'), 'first-broker');
+                    const victim = await pin(firstWorker, 'interrupted-worker');
+                    const peerRow = running.find(row => row.pid !== firstWorker.pid);
+                    assert(running.some(row => row.pid === firstWorker.pid), 'First DOS worker was replaced');
+                    const peer = await pin(peerRow, 'surviving-worker');
+                    const duplicate = await launch('duplicate', brokerImage).result();
+                    assert.equal(duplicate.exit, 1740, 'Same-package duplicate did not reject the endpoint');
+                    assert(service.alive() && peer.alive() && victim.alive(), 'Duplicate disturbed the live package');
+                    const stopped = await stopTestPackageProcess(observer, stage, 'worker', victim, path.join(out, 'stop-worker'));
+                    assert.equal(stopped.exit, 0, 'Could not stop the exact staged worker');
+                    const workerExit = await victim.exit();
+                    assert(peer.alive() && service.alive(), 'Worker loss disturbed another participant');
+                    await gate.release();
+                    const [failed, survived] = await Promise.all(finish.map(complete => complete()));
+                    assert.equal(failed.exit, 1067, 'Wrong explicit exit for first launcher');
+                    assert.equal(survived.exit, 0, 'Unrelated launcher did not complete');
+                    assert.match(survived.console, /^\[\d+\]\s+LIFECYCLE-PEER[ \t]*\r?$/m,
+                        'Unrelated guest did not print the actual command output');
+                    return { service, workerExit, duplicate: duplicate.exit,
+                        outcomes: [failed, survived].map(({ name, exit }) => ({ name, exit })) };
+                });
+                await workers(0);
+                const grace = Number(/#define OPENNT_LIFECYCLE_GRACE_MS (\d+)u/.exec(
+                    text(path.join(repo, 'src/common/protocol/frontend_lifecycle.h')))?.[1]);
+                assert(Number.isInteger(grace) && grace > 0 && grace <= 15000, 'Unexpected production idle deadline');
+                await withTestInputEvent(observer, async gate => {
+                    const complete = observe('grace-arrival', 'COMMAND.COM', gate);
+                    await workers(1, ['grace-arrival']);
+                    assert.equal(findPackageProcess(rows(), binary, 'ntsrv.exe').pid, concurrent.service.pid,
+                        'New client did not acquire the existing broker');
+                    await delay(grace + 100);
+                    assert(concurrent.service.alive(), 'Old idle deadline retired an active broker');
+                    await gate.release();
+                    assert.equal((await complete()).exit, 0, 'Arriving client did not complete');
+                });
+                assert.equal(await concurrent.service.exit(), 0, 'Empty broker did not retire normally');
+                const restarted = await withTestInputEvent(observer, async gate => {
+                    const complete = observe('restarted', 'COMMAND.COM', gate);
+                    await workers(1, ['restarted']);
+                    const service = await pin(findPackageProcess(rows(), binary, 'ntsrv.exe'), 'restarted-broker');
+                    assert.notEqual(service.created, concurrent.service.created, 'Restart did not create a fresh broker');
+                    await gate.release();
+                    assert.equal((await complete()).exit, 0, 'Fresh broker did not serve the next command');
+                    assert.equal(await service.exit(), 0, 'Fresh broker did not retire normally');
+                    return { pid: service.pid, created: service.created };
+                });
+                assert.equal(runtimePackageUsers(observer, stage), '', 'Package users remain before cleanup');
+                return { broker: concurrent.service.pid, created: concurrent.service.created, restarted,
+                    workerExit: concurrent.workerExit, duplicate: concurrent.duplicate, outcomes: concurrent.outcomes,
+                    idleDeadlineMs: grace, beforeScopeCleanup: true };
+            } finally {
+                await Promise.all(pins.map(handle => handle.close()));
+            }
+        }), { freshPackageIdentity: true, retireOwnedUsers: true });
+}
+
 const roots = [options.PackageA, options.PackageB].map(root => root && fs.realpathSync(root));
 const run = {
-    identity, 'copy-identity': twoCopies, 'fresh-stage': freshStages,
+    identity, 'copy-identity': twoCopies, 'fresh-stage': freshStages, lifecycle,
     isolation: () => serviceIsolation(roots, out),
     'session-isolation': () => sessionIsolation(roots, out, options.Kind ?? 'dos')
 };

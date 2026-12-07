@@ -518,50 +518,7 @@ try {
             $ready.Dispose();$release.Dispose()
         }
     } else {
-        $first=StartObserved 'concurrent-a' 'MEM.EXE'
-        $second=StartObserved 'concurrent-b' 'MEM.EXE'
-        FinishObserved $first 0; FinishObserved $second 0
-        $servers=@(PackageProcesses | Where-Object {$_.Name -eq 'ntsrv.exe'})
-        if($servers.Count -ne 1 -or !$owned.Contains([int]$servers[0].ProcessId)){throw 'Not exactly one owned broker'}
-        $serverId=[int]$servers[0].ProcessId
-        $text=TraceText
-        if([regex]::Matches($text,'phase=prepare ').Count -ne 2 -or [regex]::Matches($text,'phase=first-yes ').Count -ne 1){throw 'Concurrent command/first identity mismatch'}
-        $duplicate=Start-Process -FilePath (Join-Path $PackageRoot 'ntsrv.exe') -WindowStyle Hidden -PassThru
-        [void]$owned.Add($duplicate.Id)
-        if(!$duplicate.WaitForExit(5000) -or $duplicate.ExitCode -ne 1740){throw 'Duplicate broker did not reject endpoint'}
-        $results.Add('PASS concurrent startup and singleton: two commands, one broker, one first-VDM')
-        StopOwnedWorkers
-        Start-Sleep -Seconds 2
-        if((TraceText) -notmatch 'phase=worker-process-cleanup'){throw 'No original abrupt-worker cleanup'}
-        $again=StartObserved 'after-worker-exit' 'MEM.EXE'; FinishObserved $again 0
-        if(!(PackageProcesses | Where-Object {$_.ProcessId -eq $serverId})){throw 'Broker lost on worker cleanup'}
-        StopOwnedWorkers
-        Start-Sleep -Seconds 2
-        $before=TraceText
-        if($before -notmatch 'phase=empty-grace'){throw 'No empty grace'}
-        # Arrival during the real production 60-second grace cancels this epoch.
-        Start-Sleep -Seconds 35
-        $arrival=StartObserved 'grace-arrival' 'MEM.EXE'; FinishObserved $arrival 0
-        if(!(PackageProcesses | Where-Object {$_.ProcessId -eq $serverId})){throw 'Arrival failed to retain broker'}
-        StopOwnedWorkers
-        $deadline=[DateTime]::UtcNow.AddSeconds(75)
-        while((PackageProcesses | Where-Object {$_.ProcessId -eq $serverId}) -and [DateTime]::UtcNow -lt $deadline){Start-Sleep -Seconds 1}
-        if(PackageProcesses | Where-Object {$_.ProcessId -eq $serverId}){throw 'Empty broker did not stop'}
-        if((TraceText) -notmatch 'phase=empty-stop'){throw 'No empty-stop witness'}
-        $restart=StartObserved 'restart' 'MEM.EXE'; FinishObserved $restart 0
-        if([regex]::Matches((TraceText),'phase=first-yes ').Count -ne 2){throw 'Restart did not reset first-VDM exactly once'}
-        $results.Add('PASS abrupt cleanup, grace arrival cancellation, empty stop and fresh first-VDM')
-        $wow=StartObserved 'wow-boundary' 'system32\WRITE.EXE'
-        if(!$wow.Process.WaitForExit(55000)){throw 'WOW observer did not finish'}
-        CollectOwned
-        $wowRecord=Get-Content -LiteralPath $wow.Report -Raw
-        if((TraceText) -notmatch 'phase=get-dispatched state=00000102 status=00000000'){throw 'No successful shared WOW PIF request'}
-        $results.Add('PASS real worker shared-WOW PIF acquisition; completion is separately tested through original service fixture')
-        if($wowRecord -match '(?m)^result=timeout'){
-            $results.Add('LIMIT: WRITE timed out at 20 seconds after successful broker acquisition; not workload acceptance')
-        } elseif($wowRecord -match '(?m)^result=exited'){
-            $results.Add('OBSERVATION: WRITE returned; see exact exit code in report, not workload acceptance')
-        } else {throw 'Unclassified WOW observation'}
+        throw 'Use node test/broker/verify-broker-packages.mjs lifecycle for default broker lifecycle checks.'
     }
 } finally {
     CollectOwned
