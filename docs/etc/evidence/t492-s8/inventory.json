@@ -4749,10 +4749,10 @@
       "review": "reviewed",
       "disposition": "relocate",
       "classification": "bounded-provider",
-      "evidence": "Exact initialization body with injected thread boundary and owned events, no DLC provider loading; move to component fixtures.",
+      "evidence": "DLC event and thread creation, with separate rollback assertions for both event failures and thread failure.",
       "reviewedSha256": "db782df3ebce84c186721df0a6800efa7a436502741b3f89dc598cf2694092e1",
-      "delivery": "targeted-verification-passed",
-      "currentPath": "test/mvdm-host/dlc_worker_event_test.c"
+      "delivery": "audited-unit-checkpoint-passed",
+      "currentPath": "test/mvdm-host/vdmredir/dlc_worker_event_test.c"
     },
     {
       "order": 305,
@@ -6592,14 +6592,14 @@
       "review": "reviewed",
       "disposition": "relocate",
       "classification": "bounded-provider",
-      "reviewedSha256": "7e7b3fc026bcabb03fc5c3bccb9cb69685417a357d3ab491208719f0b8cb036d",
-      "delivery": "targeted-verification-passed",
-      "evidence": "Same source and component assertions, now selected from mvdm-host fixtures. The real guest route remains in integration.",
+      "reviewedSha256": "b99b0b6b54276b7834a7e0a3cd8c879c59605b36441eec1745d391c25d51e574",
+      "delivery": "audited-unit-checkpoint-passed",
+      "evidence": "Checks FIFO, deferred interrupt delivery, draining, allocation failure and reuse. Removes the historical intentional exception invocation.",
       "evidenceBasis": "T485 S25 exact source object 8676f3e2e447fbde0447343dd10c163cd9cf367c; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/redir-contracts.cmake"
       ],
-      "currentPath": "test/mvdm-host/redir_async_queue_test.c"
+      "currentPath": "test/mvdm-host/vdmredir/redir_async_queue_test.c"
     },
     {
       "order": 471,
@@ -6607,11 +6607,11 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "currentPath": "test/mvdm-host/redirector_loader_dll.c",
+      "currentPath": "test/mvdm-host/softpc.new/host/src/redirector_loader_dll.c",
       "classification": "fixture-support",
       "reviewedSha256": "f302306ebddb11ee630b09ce740664d675b6066f471a95ef599c7ff0111b62a3",
-      "evidence": "Same source and component assertions, now selected from mvdm-host fixtures. The real guest route remains in integration.",
-      "delivery": "targeted-verification-passed"
+      "evidence": "Controlled DLL for the C2 loader unit. No product DLL needed.",
+      "delivery": "audited-unit-checkpoint-passed"
     },
     {
       "order": 472,
@@ -6620,14 +6620,14 @@
       "review": "reviewed",
       "disposition": "relocate",
       "classification": "bounded-provider",
-      "reviewedSha256": "e44c30afa9f47c2156e871ed1e0a916a61d5da0cc2144f6e5395a5ff2a710e92",
-      "delivery": "targeted-verification-passed",
-      "evidence": "Same source and component assertions, now selected from mvdm-host fixtures. The real guest route remains in integration.",
+      "reviewedSha256": "a825829953de61fe1e293e6d43fe64682e5fbca4a8a0b4421689128a8e2da285",
+      "delivery": "audited-unit-checkpoint-passed",
+      "evidence": "Retains all nine missing-export rollback and retry scenarios, and invokes the full normal export set once.",
       "evidenceBasis": "T485 S25 exact source object 03d6d271ba7c1bda9312c9c40fe8cd8971fe56b4; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/redir-contracts.cmake"
       ],
-      "currentPath": "test/mvdm-host/redirector_loader_test.c"
+      "currentPath": "test/mvdm-host/softpc.new/host/src/redirector_loader_test.c"
     },
     {
       "order": 473,

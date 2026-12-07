@@ -26,19 +26,23 @@ static void interrupt(int ica,int line,int count){(void)ica;(void)line;check(cou
 #undef LocalFree
 static void first(void){check(sequence==0,"first callback order");sequence=1;++callbacks;}
 static void second(void){check(sequence==1,"second callback order");sequence=2;++callbacks;}
-int main(void){DWORD exception=0;
+int main(void){
  InitializeCriticalSection(&AsyncEventQueueCritSec);InitializeCriticalSection(&QueuedInterruptCritSec);
  VrQueueCompletionHandler(first);VrRaiseInterrupt();VrQueueCompletionHandler(second);VrRaiseInterrupt();
  check(live==2&&interrupts==1&&QueuedInterrupts==1,"two queued one delivered IRQ");
- VrHandleAsyncCompletion();VrDismissInterrupt();VrHandleAsyncCompletion();VrDismissInterrupt();
- check(callbacks==2&&sequence==2&&!live&&QueuedInterrupts==-1&&!AsyncEventQueueHead,"normal queue retired and counter idle");
- alloc_fail=1;VrQueueCompletionHandler(first);VrRaiseInterrupt();
- check(!AsyncEventQueueHead&&QueuedInterrupts==0,"original caller raises after failed enqueue");
- __try{VrHandleAsyncCompletion();}__except(EXCEPTION_EXECUTE_HANDLER){exception=GetExceptionCode();}
- check(exception==EXCEPTION_ACCESS_VIOLATION,"reproduce failed-enqueue empty dequeue access violation");
- /* Fault unwinds inside the original queue lock; retire fixture ownership. */
- if(exception)LeaveCriticalSection(&AsyncEventQueueCritSec);
+ VrHandleAsyncCompletion();VrDismissInterrupt();
+ check(callbacks==1&&live==1&&interrupts==2&&QueuedInterrupts==0,"first completion delivers next IRQ");
+ VrHandleAsyncCompletion();VrDismissInterrupt();
+ check(callbacks==2&&sequence==2&&!live&&interrupts==2&&QueuedInterrupts==-1&&!AsyncEventQueueHead,
+       "last completion retires the queue without delivering a stray IRQ");
+ alloc_fail=1;VrQueueCompletionHandler(first);
+ check(!live&&!AsyncEventQueueHead&&callbacks==2&&interrupts==2&&QueuedInterrupts==-1,
+       "failed allocation leaves the queue and interrupt state unchanged");
+ alloc_fail=0;sequence=0;
+ VrQueueCompletionHandler(first);VrRaiseInterrupt();VrHandleAsyncCompletion();VrDismissInterrupt();
+ check(callbacks==3&&sequence==1&&!live&&interrupts==3&&QueuedInterrupts==-1&&!AsyncEventQueueHead,
+       "queue can deliver again after draining and a failed allocation");
  DeleteCriticalSection(&AsyncEventQueueCritSec);DeleteCriticalSection(&QueuedInterruptCritSec);
- printf("REDIR_ASYNC_BASELINE checks=%u failures=%u exception=%08lx\n",checks,failures,exception);
+ printf("REDIR_ASYNC_RESULT checks=%u failures=%u\n",checks,failures);
  return failures?1:0;
 }

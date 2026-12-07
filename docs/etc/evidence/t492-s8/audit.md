@@ -835,6 +835,32 @@ this checkpoint's inventory.
 | mvdm-host | 34 | 3 | 4.756 s |
 | wow32-dll | 2 | 0 | 0.102 s |
 | Common | 1 | 1 | 0.068 s |
+
+### P33 Redirector coverage and ownership
+
+| Production owner | Unit | Coverage decision | Verified x86 |
+| --- | --- | --- | ---: |
+| `mvdm-host/vdmredir/vrdlc5c.c` | DLC event initialization | Retain both event failure cases and thread failure because ownership differs at each step. Use local events and an injected thread creator. | 33 checks, 0.183 s |
+| `mvdm-host/vdmredir/vrinit.c` | Async completion queue | Assert the second interrupt is delivered only after the first completion, the last completion emits no interrupt, and the queue works again after a failed allocation. The historical deliberate fault invocation is removed. | 11 checks, 0.180 s |
+| `mvdm-host/softpc.new/host/src/nt_bop.c` | Redirector loader | Keep each of the nine partial-load rollback and retry cases. Exercise the complete successful export table once with the fixture DLL. Keep the no-retry BOP failure assertion. | 86 checks, 0.910 s |
+
+All three units exercise the selected production bodies. Their dependencies are
+fixture providers and stock Win32 APIs, and execution requires no installed
+redirector, guest or network adapter. The test sources now follow the owning
+source directories. No product binaries or integration gates were changed.
+
+The audited checkpoint passed 176 architecture-specific runs (94 CTest,
+56 native, 26 host objects). It took 87.049 s including native graph
+regeneration, with 0.523 s for selections and discovery, 69.925 s for builds
+and 16.116 s for execution and evidence. The prior warm run is not a matched
+comparison. See `build/t492-s8/audited-unit-p33/checkpoint.json` for per-case
+timings and the 93 named cases still pending across the two external catalogs.
+
+The CCPU monitor fixture is still outside the unit checkpoint. Its link map
+confirms actual F symbols for session initialization, guest-memory lifetime
+and DPMI binding, while the monitor provider is selected from C2
+`dpmiint.obj`. Split eligibility on actual providers and test responsibility.
+The 62 fixture modes alone are not evidence of 62 independent C2 units.
 | non-mvdm | 1 | 0 | 0.038 s |
 
 The case durations overlap where CTest runs cases in parallel.

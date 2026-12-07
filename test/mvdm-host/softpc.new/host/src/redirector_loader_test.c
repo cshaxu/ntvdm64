@@ -77,13 +77,13 @@ int main(int argc,char **argv)
         CHECK(load_calls==1 && proc_calls==i && bad_close_calls==0);
         fail_export=0;
         CHECK(LoadVdmRedir());CHECK(IsVdmRedirLoaded());
-        CHECK(VrDispatch()==0 && VrInitialized()==0 && VrReadNamedPipe()==0 &&
-            VrWriteNamedPipe()==0 && VrIsNamedPipeName()==0 && VrIsNamedPipeHandle()==0 &&
-            VrAddOpenNamedPipeInfo()==0 && VrConvertLocalNtPipeName()==0 &&
-            VrRemoveOpenNamedPipeInfo()==0);
     }
     reset_fixture();CHECK(LoadVdmRedir());CHECK(IsVdmRedirLoaded());CHECK(hVdmRedir!=NULL);
     CHECK(load_calls==1 && proc_calls==9 && detached==0 && bad_close_calls==0);
+    CHECK(VrDispatch()==0 && VrInitialized()==0 && VrReadNamedPipe()==0 &&
+        VrWriteNamedPipe()==0 && VrIsNamedPipeName()==0 && VrIsNamedPipeHandle()==0 &&
+        VrAddOpenNamedPipeInfo()==0 && VrConvertLocalNtPipeName()==0 &&
+        VrRemoveOpenNamedPipeInfo()==0);
     CHECK(LoadVdmRedir());CHECK(load_calls==1 && proc_calls==9);
     reset_fixture();missing_library=1;guest_ip=100;
     MS_bop_7();CHECK(guest_cf==1 && guest_ax==ERROR_INVALID_FUNCTION && guest_ip==101);

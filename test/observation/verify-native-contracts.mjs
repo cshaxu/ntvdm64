@@ -270,11 +270,13 @@ const profiles = {
         evidence: true
     },
     'redir-contracts': {
+        component: 'mvdm-host', testKind: 'unit',
         cases: [
-            { image: 'dlc-event' }, { image: 'redir-queue' },
-            { image: 'redir-loader', inputs: ['redir-loader-provider.dll'] }
-        ],
-        note: 'Queue case characterizes the existing allocation-failure exception.'
+            { image: 'dlc-event', marker: /DLC_WORKER_EVENT checks=[1-9]\d* failures=0/ },
+            { image: 'redir-queue', marker: /REDIR_ASYNC_RESULT checks=[1-9]\d* failures=0/ },
+            { image: 'redir-loader', inputs: ['redir-loader-provider.dll'],
+                marker: /REDIR_LOADER_RESULT checks=[1-9]\d* failures=0 missing_exports=9 native_unload=1 no_bop_retry=1/ }
+        ]
     },
     'wow-output-contracts': {
         component: 'mvdm-host',
