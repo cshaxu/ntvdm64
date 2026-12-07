@@ -117,7 +117,7 @@ The [native Win95 instruction runner](../../test/integration/win95-machine/READM
 
 The native [COMPAT95 instruction fixture](../../test/integration/win95-machine/README.md) preserves all twelve original scenarios and adds occupied SETVER table refusal. The old synthetic BIOS pattern made the SETVER pointer nonzero, which the current driver correctly refused. With the fixture initialized to the DOS convention, both runners report the same status for the original scenarios.
 
-The same runner now covers KRNLEXEC, with 26 matching results across six Windows kernels, three ordinary NE programs, and synthetic DOS controls. One tracked Python fixture remains.
+The same runner now covers KRNLEXEC, with 26 matching results across six Windows kernels, three ordinary NE programs, and synthetic DOS controls. PDBCMP95 passes with the same registered VMM32 input and driver bytes as the original Python fixture. Its cancelled debug-input check invalidates the emulator translation of the rewritten test stub and requires an actual return. No tracked PowerShell or Python scripts remain. Final Full verification is pending.
 
 ## S1 Closure Record
 

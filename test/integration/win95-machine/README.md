@@ -34,3 +34,9 @@ to the same command shape as `compat`. It reads the pinned NTDOS from
 `assets/winnt.zip`, checks launch classification and the original EXEC return
 target, and exercises failure cleanup, Ctrl+C and vector ownership with mocked
 DOS services. It records every input identity and leaves the source files intact.
+
+The `pdb` case takes `--vmm PATH` pointing to the previously recorded expanded
+VMM32 image (SHA-256 `BAE0A8C385DA1E1E5F0DF920E54ED0FCB72EF1255234763B7AA8A0A643AF1C0C`).
+Use the expanded output of the retained media study, kept outside Git. The test
+checks the real service instruction slices with mocked VMM services, including
+the PSP/DTA distinction, per-VM ownership, DOSKey and qualified debug input.

@@ -1,0 +1,254 @@
+#include "machine.h"
+
+enum {
+    CONTROL, AREA, THREAD, SERVICE, DIAGNOSTIC, READY, FAULT, CALLS, PRIOR, PA, PT, IR, CR, IH, AC,
+    DEBUG_INPUT, DISPLAY_PDBS, PREVIOUS_DEBUG, DEBUG_CALLS, SYMBOL_COUNT
+};
+enum { VM = 0x50000, DOS = 0x60000, VMM = 0x100000, STACK = 0x180000, STOP = 0x190000, LOAD = 0x200000 };
+
+typedef struct {
+    uc_engine *cpu;
+    uint32_t symbols[SYMBOL_COUNT];
+    uint32_t notice[4];
+    unsigned fatals;
+    size_t debug_length;
+    char debug[4096];
+} pdb_machine;
+
+static void debug_char(pdb_machine *fixture, char value)
+{
+    CHECK(fixture->debug_length + 1 < sizeof(fixture->debug));
+    fixture->debug[fixture->debug_length++] = value;
+}
+
+static void interrupt(uc_engine *cpu, uint32_t number, void *user)
+{
+    pdb_machine *fixture = user;
+    uint32_t ip = machine_reg(cpu, UC_X86_REG_EIP);
+    uint32_t service = machine_get(cpu, ip);
+    uint32_t pointer, sp;
+    char value;
+    CHECK(number == 0x20);
+    switch (service) {
+    case 0x100be:
+        ++fixture->fatals;
+        UC(uc_emu_stop(cpu));
+        return;
+    case 0x10001:
+        machine_set(cpu, UC_X86_REG_EBX, VM);
+        break;
+    case 0x100c3:
+        debug_char(fixture, (char)machine_reg(cpu, UC_X86_REG_EAX));
+        break;
+    case 0x100c2:
+        pointer = machine_reg(cpu, UC_X86_REG_ESI);
+        do {
+            UC(uc_mem_read(cpu, pointer++, &value, 1));
+            if (value) debug_char(fixture, value);
+        } while (value);
+        break;
+    case 0x10004:
+        machine_set(cpu, UC_X86_REG_EFLAGS, machine_reg(cpu, UC_X86_REG_EFLAGS) & ~0x40u);
+        break;
+    case 0x15000e:
+    case 0x15800d:
+        fixture->notice[0] = service;
+        fixture->notice[1] = machine_reg(cpu, UC_X86_REG_EDX);
+        fixture->notice[2] = machine_reg(cpu, UC_X86_REG_ECX);
+        fixture->notice[3] = machine_reg(cpu, UC_X86_REG_ESI);
+        if (service == 0x15800d) {
+            sp = machine_reg(cpu, UC_X86_REG_ESP);
+            machine_set(cpu, UC_X86_REG_EIP, machine_get(cpu, sp));
+            machine_set(cpu, UC_X86_REG_ESP, sp + 4);
+            return;
+        }
+        break;
+    case 0x1004a:
+        break;
+    case 0x10090:
+        service = machine_reg(cpu, UC_X86_REG_EAX);
+        machine_set(cpu, UC_X86_REG_ESI, service == 0x10142 ? VMM : service == 0x100c4 ? 0x110010 : 0x110000);
+        machine_set(cpu, UC_X86_REG_EFLAGS, machine_reg(cpu, UC_X86_REG_EFLAGS) & ~1u);
+        break;
+    default:
+        fprintf(stderr, "Unexpected fixture VMM service %08x\n", service);
+        exit(1);
+    }
+    machine_set(cpu, UC_X86_REG_EIP, ip + 4);
+}
+
+static void run(pdb_machine *fixture, unsigned entry, uint32_t target, uint32_t handle, size_t limit)
+{
+    uc_engine *cpu = fixture->cpu;
+    machine_put(cpu, STACK, target);
+    machine_put(cpu, STACK + 4, STOP);
+    machine_set(cpu, UC_X86_REG_ESP, STACK);
+    machine_set(cpu, UC_X86_REG_EBX, handle);
+    UC(uc_emu_start(cpu, fixture->symbols[entry], target, 0, limit));
+    if (machine_reg(cpu, UC_X86_REG_EIP) != target && !fixture->fatals) {
+        fprintf(stderr, "PDB fixture entry %u returned to %08x, expected %08x\n", entry,
+            machine_reg(cpu, UC_X86_REG_EIP), target);
+        exit(1);
+    }
+}
+
+void run_pdb(machine_bytes payload, machine_bytes original)
+{
+    static const uint8_t ret = 0xc3, nop = 0x90;
+    static const uint8_t debug_key[] = {0xb0, 0x35, 0x0c, 0, 0xc3};
+    static const uint8_t debug_cancel[] = {0xb0, 0x35, 0x38, 0xc0, 0xc3};
+    static const uint8_t blank_command[41] = {0x20};
+    static const uint32_t termination[] = {0x15000e, 0x2345, 0x4217, 0x23450};
+    static const struct { unsigned symbol, target, slot, ready; } callers[] = {
+        {AREA, 0x12004e, 0x80010, 35}, {THREAD, 0x1300b6, 0x80020, 39}
+    };
+    static const uint32_t relocations[][2] = {
+        {VMM + 2, 0x80004}, {VMM + 0x5b, 0x80000},
+        {VMM + 0x0c, 0x81000}, {VMM + 0x19, 0x82000}, {VMM + 0x24, 0x80008},
+        {VMM + 0x3c, 0x80004}, {VMM + 0x47, 0x80004}, {0x80000, DOS + 0x330},
+        {0x140024, 0x80100}, {0x140060, 0x80104}, {0x140085, 0x91000}, {0x140092, 0x80108},
+        {0x150008, 0x80100}, {0x15000d, 0x80104}, {0x80100, DOS}, {0x80104, 0x100}, {0x80108, 0x90000}
+    };
+    pdb_machine fixture = {0};
+    uc_engine *cpu;
+    uc_hook intr;
+    unsigned i;
+    const uint32_t vm2 = 0x51000, frame = 0x70000, debug_return = 0x160080;
+    uint8_t before[0x400], instructions[0x41];
+    memcpy(fixture.symbols, machine_slice(payload, payload.size - sizeof(fixture.symbols),
+        sizeof(fixture.symbols)), sizeof(fixture.symbols));
+    CHECK(payload.size <= 0x200000);
+    for (i = 0; i < SYMBOL_COUNT; ++i)
+        CHECK(fixture.symbols[i] >= LOAD && fixture.symbols[i] - LOAD < payload.size - sizeof(fixture.symbols));
+    fixture.cpu = cpu = machine_open(UC_MODE_32, 0x400000);
+    UC(uc_mem_write(cpu, LOAD, payload.data, payload.size));
+    UC(uc_mem_write(cpu, VMM, machine_slice(original, 0x24240, 0x61), 0x61));
+    UC(uc_mem_write(cpu, 0x140000, machine_slice(original, 0x19f0f4, 0xc9), 0xc9));
+    UC(uc_mem_write(cpu, 0x150000, machine_slice(original, 0x1af24a, 0x3a), 0x3a));
+    for (i = 0; i < _countof(relocations); ++i) machine_put(cpu, relocations[i][0], relocations[i][1]);
+    machine_put_word(cpu, 0x703, DOS >> 4);
+    machine_put(cpu, DOS + 0x330, 0x12344567);
+    UC(uc_mem_write(cpu, STOP, &ret, 1));
+    UC(uc_mem_write(cpu, 0x110000, &ret, 1));
+    UC(uc_mem_write(cpu, 0x110010, debug_key, sizeof(debug_key)));
+    UC(uc_hook_add(cpu, &intr, UC_HOOK_INTR, (void *)(uintptr_t)interrupt, &fixture, 1, 0));
+    machine_set(cpu, UC_X86_REG_EAX, 0);
+    run(&fixture, CONTROL, STOP, VM, 1000);
+    CHECK(machine_get(cpu, fixture.symbols[READY]) == 33 && !machine_get(cpu, fixture.symbols[FAULT]));
+    CHECK(machine_get(cpu, 0x80000) == DOS + 0x332);
+
+    /* Relocate the existing caller samples inside the private machine. */
+    UC(uc_mem_write(cpu, 0x120000, machine_slice(original, 0x19c000, 0x4e), 0x4e));
+    machine_put(cpu, 0x120020, 0x80010);
+    UC(uc_mem_write(cpu, 0x13006b, machine_slice(original, 0x8b96b, 0x4b), 0x4b));
+    machine_put(cpu, 0x130079, 0x80020);
+    for (i = 0; i < _countof(callers); ++i) {
+        const uint32_t target = callers[i].target, slot = callers[i].slot;
+        UC(uc_mem_write(cpu, target, &ret, 1));
+        machine_put(cpu, slot, DOS + 0x330);
+        UC(uc_mem_read(cpu, DOS, before, sizeof(before)));
+        UC(uc_mem_read(cpu, target - 0x40, instructions, sizeof(instructions)));
+        machine_set(cpu, UC_X86_REG_EFLAGS, 0x246);
+        run(&fixture, callers[i].symbol, target, VM, 1000);
+        CHECK(machine_get(cpu, fixture.symbols[READY]) == callers[i].ready);
+        CHECK(machine_get(cpu, slot) == DOS + 0x332 && !machine_get(cpu, fixture.symbols[FAULT]));
+        machine_equal(cpu, DOS, before, sizeof(before));
+        machine_equal(cpu, target - 0x40, instructions, sizeof(instructions));
+        CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == 0x246);
+        run(&fixture, callers[i].symbol, target, VM, 1000);
+        CHECK(machine_get(cpu, slot) == DOS + 0x332);
+    }
+
+    machine_set(cpu, UC_X86_REG_ECX, 0);
+    run(&fixture, SERVICE, STOP, VM, 1000);
+    CHECK((machine_reg(cpu, UC_X86_REG_EAX) & 0xffff) == 0x1234);
+    machine_set(cpu, UC_X86_REG_EAX, 0x2345);
+    machine_set(cpu, UC_X86_REG_ECX, 1);
+    run(&fixture, SERVICE, STOP, VM, 1000);
+    CHECK(machine_get(cpu, DOS + 0x330) == 0x23454567);
+
+    machine_set(cpu, UC_X86_REG_EAX, 0x2f);
+    machine_set(cpu, UC_X86_REG_ESI, 0x140000);
+    run(&fixture, IR, STOP, VM, 1000);
+    CHECK(machine_reg(cpu, UC_X86_REG_ESI) == fixture.symbols[IH]);
+    CHECK(machine_get(cpu, fixture.symbols[READY]) == 47);
+    machine_set(cpu, UC_X86_REG_ESI, 0x150000);
+    run(&fixture, CR, STOP, VM, 1000);
+    CHECK(machine_reg(cpu, UC_X86_REG_ESI) == fixture.symbols[AC]);
+    CHECK(machine_get(cpu, fixture.symbols[READY]) == 63);
+    machine_set(cpu, UC_X86_REG_EBP, frame);
+    machine_put(cpu, VM + 0x100, 1);
+    machine_put(cpu, DOS + 0x334, 0x42179999);
+    run(&fixture, AC, STOP, VM, 1000);
+    CHECK(machine_get(cpu, VM + 0x100) == 0x23450031);
+    CHECK(fixture.notice[0] == 0x15800d && fixture.notice[1] == 0x2345);
+    machine_put(cpu, frame + 28, 0x1122);
+    run(&fixture, IH, STOP, VM, 1000);
+    CHECK(!memcmp(fixture.notice, termination, sizeof(termination)));
+    CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) & 1);
+
+    UC(uc_mem_write(cpu, 0x900af, "\x03" "abc\r", 5));
+    UC(uc_mem_write(cpu, 0x91000, machine_slice(original, 0x1a00f5, 6), 6));
+    UC(uc_mem_write(cpu, 0x92000, blank_command, sizeof(blank_command)));
+    machine_put(cpu, frame + 60, 0x9200);
+    machine_put(cpu, frame + 20, 0);
+    machine_put(cpu, frame + 28, 0x4810);
+    run(&fixture, IH, STOP, VM, 1000);
+    machine_equal(cpu, 0x92000, "\x20\x03" "abc\r", 6);
+    CHECK(!machine_get(cpu, frame + 28));
+    machine_put(cpu, frame + 28, 0x4810);
+    run(&fixture, IH, STOP, VM, 1000);
+    machine_equal(cpu, 0x92000, "\x20\x04" "exit\r", 7);
+    CHECK(machine_get(cpu, DOS + 0x330) == 0x23454567);
+    machine_put_word(cpu, VM + 0x102, 0x9999);
+    machine_put(cpu, frame + 28, 0x4810);
+    UC(uc_mem_read(cpu, 0x92000, before, 40));
+    run(&fixture, IH, STOP, VM, 1000);
+    CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) & 1);
+    machine_equal(cpu, 0x92000, before, 40);
+
+    machine_put(cpu, vm2 + 4, 0x10000);
+    machine_put(cpu, DOS + 0x10330, 0x56787777);
+    machine_put(cpu, vm2 + 0x100, 1);
+    run(&fixture, AC, STOP, vm2, 1000);
+    CHECK(machine_word(cpu, vm2 + 0x102) == 0x5678);
+    CHECK(fixture.notice[1] == 0x5678 && fixture.notice[3] == 0x66780);
+    machine_put_word(cpu, vm2 + 0x102, 0x9876);
+    run(&fixture, AC, STOP, vm2, 1000);
+    CHECK(machine_word(cpu, vm2 + 0x102) == 0x9876);
+    CHECK(machine_word(cpu, DOS + 0x10330) == 0x7777);
+
+    UC(uc_mem_write(cpu, debug_return, machine_slice(original, 0x199080, 0x108), 0x108));
+    machine_put_word(cpu, 0x23450 + 0x16, 0x1234);
+    machine_put_word(cpu, 0x23450 + 0x2c, 0x4321);
+    machine_put_word(cpu, 0x12340 + 0x16, 0x1234);
+    run(&fixture, DEBUG_INPUT, debug_return, VM, 100000);
+    CHECK(strstr(fixture.debug, "PDB 2345 parent=1234 environment=4321"));
+    CHECK(machine_get(cpu, fixture.symbols[DEBUG_CALLS]) == 1);
+    CHECK(!(machine_reg(cpu, UC_X86_REG_EAX) & 255));
+    CHECK(!(machine_reg(cpu, UC_X86_REG_EFLAGS) & 0x40));
+    CHECK(machine_get(cpu, debug_return + 0x101) == 0x330);
+    run(&fixture, DEBUG_INPUT, STOP, VM, 1000);
+    CHECK(machine_get(cpu, fixture.symbols[DEBUG_CALLS]) == 1);
+    CHECK((machine_reg(cpu, UC_X86_REG_EAX) & 255) == '5');
+    UC(uc_mem_write(cpu, 0x110010, debug_cancel, sizeof(debug_cancel)));
+    UC(uc_ctl_remove_cache(cpu, 0x110010, 0x110010 + sizeof(debug_cancel)));
+    run(&fixture, DEBUG_INPUT, debug_return, VM, 1000);
+    CHECK(machine_get(cpu, fixture.symbols[DEBUG_CALLS]) == 1);
+    CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) & 0x40);
+
+    machine_put(cpu, fixture.symbols[READY], 1);
+    machine_put(cpu, 0x80010, DOS + 0x330);
+    UC(uc_mem_write(cpu, 0x120019, &nop, 1));
+    run(&fixture, AREA, callers[0].target, VM, 1000);
+    CHECK(machine_get(cpu, fixture.symbols[READY]) == 1 && machine_get(cpu, 0x80010) == DOS + 0x330);
+    machine_set(cpu, UC_X86_REG_EAX, 2);
+    run(&fixture, CONTROL, STOP, VM, 1000);
+    CHECK((machine_get(cpu, fixture.symbols[FAULT]) & 2) && fixture.fatals == 1);
+    UC(uc_close(cpu));
+    puts("{\"result\":\"pass\",\"scope\":\"mocked VMM service boundaries plus original PSP read/write instructions; not a guest boot\","
+         "\"checks\":[\"three cache corrections\",\"DTA preserved\",\"PSP read/write\",\"one-shot\","
+         "\"flags preserved\",\"unknown caller rejected\",\"incomplete init rejected\",\"callback registration\","
+         "\"application ownership\",\"exit notification\",\"DOSKey first and repeated reads\","
+         "\"qualified debug caller\",\"unqualified and cancelled debug input\"]}");
+}

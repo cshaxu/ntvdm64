@@ -16,9 +16,9 @@ for (let i = 0; i < args.length; i += 2) {
         group.push(fs.realpathSync(args[i + 1]));
     }
 }
-const { Case, SdkArchive, OutputRoot, Rmm, Driver, Listing } = fixtureOptions(
-    ['Case', 'SdkArchive', 'OutputRoot'], ['Rmm', 'Driver', 'Listing'], remaining);
-assert(['rmm', 'ios', 'compat', 'krnl'].includes(Case), 'Expected rmm, ios, compat or krnl');
+const { Case, SdkArchive, OutputRoot, Rmm, Driver, Listing, Vmm } = fixtureOptions(
+    ['Case', 'SdkArchive', 'OutputRoot'], ['Rmm', 'Driver', 'Listing', 'Vmm'], remaining);
+assert(['rmm', 'ios', 'compat', 'krnl', 'pdb'].includes(Case), 'Expected rmm, ios, compat, krnl or pdb');
 assert(['compat', 'krnl'].includes(Case) ? Driver && Listing : !Driver && !Listing,
     'Supply the matching driver and listing only for compat or krnl');
 const kernels = sampleOptions.get('--kernel');
@@ -29,11 +29,17 @@ if (Case === 'krnl') {
     assert.equal(new Set(samples.map(file => file.toLowerCase())).size, samples.length, 'Sample paths must be distinct');
 } else assert.equal(samples.length, 0, 'Launch samples apply only to krnl');
 assert.equal(Boolean(Rmm), Case === 'rmm', 'Specify original RMM.PDR only for the rmm test');
-const original = Rmm && fs.realpathSync(Rmm);
+assert.equal(Boolean(Vmm), Case === 'pdb', 'Specify the expanded original VMM32 only for the pdb test');
+const inputImage = Rmm || Vmm;
+const original = inputImage && fs.realpathSync(inputImage);
 const originalHash = original && hashFile(original);
-if (original) {
+if (Rmm) {
     assert.equal(originalHash, '209F29406247807C4193BFC443661A003B69F9391C11BB0B4E4F8A60AEFBE2B0',
         'Expected the admitted original RMM.PDR');
+}
+if (Vmm) {
+    assert.equal(originalHash, 'BAE0A8C385DA1E1E5F0DF920E54ED0FCB72EF1255234763B7AA8A0A643AF1C0C',
+        'Expected the admitted original expanded VMM32');
 }
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const archive = fs.realpathSync(SdkArchive);
@@ -63,7 +69,7 @@ const report = path.join(out, 'test.txt');
 const execution = await runOwned(tester, [Case, payload, ...inputs],
     { stdout: report, stderr: report + '.err', timeout: 30000 });
 assert.equal(execution.exit, 0, 'Instruction fixture failed: ' + report + '.err');
-if (original) assert.equal(hashFile(original), originalHash, 'Original RMM changed');
+if (original) assert.equal(hashFile(original), originalHash, 'Original input changed');
 const result = fs.readFileSync(report, 'utf8').trim();
 const details = Case === 'rmm' ? undefined : JSON.parse(result);
 if (details) assert.equal(details.result, 'pass');
