@@ -189,7 +189,7 @@
     },
     {
       "path" : "tools/build/addon/fatadd/CMakeLists.txt",
-      "sha256" : "c526f7df93b0fd9ebe4e8a872ba022e700277a77295570d2ee109030711227b9"
+      "sha256" : "04c65fb6b634b3de926314f5832a78ca44d33f366932e77a422b8af63522ef69"
     },
     {
       "path" : "tools/build/addon/fatadd/build.cmd",
@@ -245,7 +245,7 @@
     },
     {
       "path" : "tools/build/addon/lfncmp95/CMakeLists.txt",
-      "sha256" : "60c00b6d3e3bee676d5b152375283ba08a9c12a442a2b10944bde19450dc2173"
+      "sha256" : "72f03b17c26f6d30c0c237b74b9a8a61711532270e3e1297a5fe078a2201c08e"
     },
     {
       "path" : "tools/build/addon/lfncmp95/build.cmd",

@@ -2,72 +2,11 @@
 
 ## Current Work
 
-**Active: M0 T492 S8** — test coverage audit and Full environment reuse.
-Ordinary Mode. The owner closes S7 and admits auditing all unit/integration
-tests, removing needless duplication, correcting their placement and reusing
-compatible guest sessions. S7's published package passed Full 36/36.
-
-S8 [ordered audit](../etc/evidence/t492-s8/audit.md): 1,398/1,398 baseline files
-reviewed for purpose/coverage. WOW instrumentation and app dispositions remain open.
-RPC and native host fixtures reclassified; 22 duplicate service selections,
-one Console process launch and six unused default build artifacts removed.
-Service50, close3, Console, controls42 and affected font/GDI/input cases pass.
-Optional native-button research fails its old host hypothesis and is not
-claimed as product acceptance. WAV and MIDI now pass in one isolated session
-per Windows version. Both audio gates passed, with the initial Win95 MIDI
-endpoint failure and targeted retry preserved. Four audio boots are now two.
-The combined desktop/fullscreen and audio gates passed for both systems,
-reducing six boots to two and 794.183 to 294.805 seconds of passing gate time.
-Three test placements are corrected and five historical test sources or
-scripts retired. P7 preserves six keyboard return scenarios in the shared
-fixture and verifies component-test moves. P8 retires two stale direct-build
-recipes and passes all 11 command path cases in the cached target. P9 relocates
-six offline Win95 setup checks to tool coverage and verifies seven invocations
-without launching a guest. P10 moves the Win1.01/Win2.03 setup check to
-tool coverage and records the current UNAPPLY residue. P11 completes
-lib-nxvm test classification and consolidates 25 registrations while
-preserving the two desktop integrations. P12 completes the lib-win32
-inventory. P13 reconciles 147 unchanged fixtures against exact prior source
-and current build or runner references. P14 combines the startup and font
-component gates under one build and verifies all four selected cases.
-P15 relocates four offline tool checks and their shared helper, and
-records the next group of integration purposes. P16 relocates the Win95
-instruction fixtures and verifies the IOS, RMM and COMPAT95 cases.
-P17 separates WOW edit component tests from guest coverage and updates
-the word-break fixture to the XP ABI. P18 removes four obsolete observation
-sources and two unused fixture targets, with both retained targets building.
-P19 separates the WOW output component cases from Win16 GDI execution
-and verifies both paths. P20 completes the baseline census, removes
-unused test instrumentation and verifies both creation fixtures.
-P21 completes all fifty follow-up dispositions, validates four fixture
-placements and removes six duplicate native selections. The final
-cached build, dual-location package check and unfiltered Full remain
-outstanding.
-
-The [T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules
-Full runtime optimization as S8, addon renames as S9, C1 host API cleanup as
-S10, and the C tool audit as S11.
-
-## Active Packet
-
-| Packet field | Admitted scope |
-| --- | --- |
-| Candidate Proposal | [Test coverage and Full reuse](../proposals/proposal-test-coverage-and-full-reuse-001.md). |
-| Identifier Mode | M0 T492 S8; Ordinary Mode. |
-| Admission And Approval | Owner admits all-test audit, appropriate unit/integration placement, redundant-test removal and shared integration environments. |
-| Objective | Preserve necessary coverage with fewer redundant checks, staged copies and guest boots. |
-| Non-goals | No original guest or protected production-source changes; no weakened assertions or passing unexecuted cases. |
-| Reference Baseline | S7 ccb4047b4, package EB51321D-A58B-4675-B206-18B687A93519, Full 36/36. |
-| Files And ABI Surface | test, test build selectors and verification runners; no product ABI change planned. |
-| Applicable Rules | Architecture, coding, execution, documentation and test scope rules, with the owner's S8 classification and reuse requirements. |
-| Verification | Per-change targeted checks and final Full coverage/timing comparison on unchanged product identity. |
-| Expected Markers | Ordered inventory, explicit retained coverage mappings, per-scenario results, reduced redundant guest startup and measured runtime. |
-| Asset Needs | Existing immutable guest media, isolated Windows copies and existing native observers. |
-| Reporting Requirements | Files reviewed/total, test-family dispositions, coverage retained/merged, guest starts and timing before/after. |
-| Stop Conditions | Missing unique coverage, unsafe shared-state coupling, or required changes outside this admitted scope. |
-| Exit Criteria | Inventory dispositioned, necessary coverage preserved, final verification passed and applicable delivery complete. |
-| Original Owner Request | Audit all unit/integration tests; avoid needless repetition and reuse compatible Windows sessions instead of repeatedly booting them. |
-| Similar-Issue Sweep | Duplicate fixtures, stale callers, misplaced environmental tests, repeated media staging, boot and cleanup, and contaminated shared sessions. |
+**No active M/T/S packet.** T492 S8 is closed. T492 remains open.
+The [S8 closure](../etc/evidence/t492-s8/audit.md#final-verification-and-closure)
+records the completed test audit and 31/31 Full gate results. The
+[follow-on plan](../etc/operations/t492-follow-on-plan.md) retains S9
+addon renames, S10 C1 host API cleanup, and S11 C tool audit for admission.
 
 ## Completed S7 Packet
 
@@ -121,6 +60,16 @@ VxD option remained deferred after the owner selected host-side routing.
 [Window continuity delivery](../etc/evidence/t492-s1/s7-window-continuity.md)
 records commit ccb4047b4, dual publication, Full 36/36 and the dedicated
 window/input/lifetime results. The owner accepts S7 closure and admits S8.
+
+## S8 Closure Record
+
+The [ordered audit](../etc/evidence/t492-s8/audit.md) covers 1,398 baseline
+test files and the roles of 119 external candidates. On the same S7 host
+and addon binaries, [Full](../etc/evidence/t492-s8/final-verification.json)
+passed 31/31 across the initial run and a scoped continuation. Passing gate
+time fell from 2,107.406 to 1,546.137 seconds. The combined Win3.1 enhanced
+and Win95 gates used two guest starts in place of six. Production sources,
+original guest and host publication hashes are unchanged.
 
 ## Current Technical Baseline
 
@@ -195,4 +144,4 @@ tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
-window continuity delivery; S8 is admitted and S9-S11 remain planned.
+window continuity delivery. S8 test reorganization is closed; S9-S11 remain planned.

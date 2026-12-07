@@ -466,5 +466,80 @@ See the [P21 verification](p21-verification.json).
 
 The existing private-drive host controls remain scoped to their own
 documented or explicit setup recipes. Historical observers and standalone
-controls do not create default Full runs. The remaining delivery is the
-final cached build, published package verification and unfiltered Full.
+controls do not create default Full runs.
+
+## Entrypoints and helpers outside test
+
+The 119 baseline paths under `externalRunnerCandidates` are still present.
+Their roles are recorded separately from the 1,398 files in `test/` and from
+the default gate count.
+
+| Paths | Count | Caller and disposition |
+| --- | ---: | --- |
+| `tools/build/fixtures/*.cmake` | 47 | Included by the fixture build. Individual targets supply bounded checks, guest probes, or opt-in measurements. Retain the selectors for their recorded consumers. |
+| `tools/build/native-family/*.cmake` | 7 | Used by the native-family project. Five are chosen by component name, diagnostics is included by the family, and the service includes its cleanup fixture. Retain the component and fixture build responsibilities. |
+| `tools/build/SourceProjection.cmake` | 1 | Shared source-selection helper for fixture, command, worker and WOW32 builds. Retain as build support. |
+| `tools/build/worker/*.cmake`, `tools/build/wow-controls/*.cmake`, `tools/build/wow32/*.cmake` | 42 | Included in their respective projects. Cover mixed production composition, test target definitions and diagnostic targets. Retain the live definitions. An included CMake file is not a runtime result. |
+| `tools/build-fixtures.cmd` | 1 | Common fixture builder used by the test runtime and focused runners. Retain shared selection and build caching. |
+| `tools/test/*.cmd` in the baseline list | 9 | The memory builder has an explicit documented manual entry. The other eight support guest probe build, DOS identity, guest witness, keyboard, PIF, Win31 editors/matrix, or guest launch selection. Their consumers are the corresponding integration or build checks, including the Full desktop matrix. Retain as input preparation. |
+| `tools/audit/Invoke-ProductVerification.mjs`, `Verify-CommandExitStatus.mjs`, `Verify-ProductVersions.mjs` | 3 | Default orchestration and invoked command/version assertions. The command checker is also used by observation and performance runners. Retain the shared checker and the two independent assertions. |
+| `tools/audit/audit-guest-archive.mjs`, `inventory-host-mirror-diffs.mjs`, `inventory-mirror-conditions.mjs` | 3 | Guest archive and mirror census tools. Retain outside the test case count. |
+| Other baseline `tools/audit` verifiers | 5 | Broker attachment has a documented standalone native-probe route. Frontend link ownership, generated-input stability, non-worker compiler closure and worker thread boundaries are selectable build/source audits. Keep these specialized tools outside the default runtime gate count. |
+| `tools/governance/Verify-DocumentationGovernance.mjs` | 1 | Documentation delivery check. Keep separate from runtime coverage. |
+
+Evidence is the current CMake include relationships, fixture build selection,
+the default product verifier's calls, and the focused runners' preparation
+calls. The specialty audits remain separately invocable. No new runtime pass
+is inferred from this source review.
+
+## Addon input receipts after fixture relocation
+
+The first unfiltered Full passed its first five gates, then rejected the
+FATADD VDD's stale input receipt before running the FATADD cases. The
+LFNCMP95 VDD had the same stale receipt. P21 changed the paths of the two
+`EXCLUDE_FROM_ALL` C test fixtures in their respective CMake projects.
+The driver targets, compiler/linker arguments and C implementation inputs
+are unchanged. The build has current source/tool receipts for both VDDs.
+For each, byte comparison of the rebuilt DLL against the published DLL
+finds differences only in the COFF and debug-directory timestamps.
+
+The addon manifest records the two current CMake input hashes. Its image
+hashes and the actual released driver bytes retain their baseline identities.
+The Full verifier's source/image checks remain active. The five completed
+gate receipts remain valid for the same package and unchanged gate inputs.
+
+## Final verification and closure
+
+The cached x86/x64 build completed from `63e7b6b9b`. All 13 build inputs
+before version stamping match the S7 host publication. SHA-256 verification
+of the existing host publication passed for all 13 images at both release
+destinations and in the isolated runtime. There was no host image republish.
+The two addon source-input receipt updates preserve the original DLL bytes.
+No product source, original guest or guest archive changed in S8.
+
+The [final receipt](final-verification.json) preserves the unfiltered run,
+the FATADD preflight failure, and the 26-gate continuation. All 31 required
+gates passed on the same product package. The retained gate names and
+replacement rows account for every one of S7's 36 gates, including real
+Win3.1 standard-mode startup and DOS4GW/NESticle. Optional diagnostics and
+manual probes remain outside this count.
+
+| Comparable gate execution | S7 | S8 |
+| --- | ---: | ---: |
+| Win3.1 enhanced desktop/fullscreen, WAV and MIDI | 348.839 s / 3 starts | 162.863 s / 1 start |
+| Win95 desktop/fullscreen, WAV and MIDI | 445.344 s / 3 starts | 186.624 s / 1 start |
+| Startup presentation and Console font | 41.511 s / 2 gates | 23.015 s / 1 gate |
+| All passing gate execution | 2,107.406 s / 36 gates | 1,546.137 s / 31 gates |
+| Cleanup for passing gates | 5.548 s | 4.772 s |
+| Runner preparation | 62.122 s / 1 attempt | 100.933 s / 2 attempts |
+| Elapsed time inside Full runner | 2,182.342 s | 1,665.849 s across both attempts |
+
+The 561.269-second reduction (26.6%) compares passing gate execution.
+The elapsed-time comparison includes the second preparation and the failed
+FATADD preflight on S8. It excludes time between the two attempts.
+Individual guest readiness and direct completion times are in the receipt,
+separate from staging and cleanup. Both combined gates observed a
+window/fullscreen round trip, real WAV and MIDI output, two reopen rounds
+and guest exit. Win95 retains its approved exit-code-1 boundary. The
+Win1.01/2.03 tool cleanup observation remains outside this test-refactor
+scope and is recorded under P10.

@@ -1,5 +1,9 @@
 # Test coverage and reusable Full environments
 
+Closed under T492 S8. The [audit and final disposition](../etc/evidence/t492-s8/audit.md)
+record source coverage, preserved assertions, reused guest sessions and
+31 passing Full gates against the S7 product identity.
+
 The owner admits T492 S8 after S7 closure. Audit all existing unit and
 integration tests in directory/file order, including test entrypoints outside
 test, their native fixtures, helpers, build selectors and live callers.

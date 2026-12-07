@@ -1,7 +1,7 @@
 # T492 follow-on execution plan
 
-S1 through S7 are closed. [Current](../../states/CURRENT.md) admits the
-expanded S8 test audit and Full reuse work. The remaining plan is to
+S1 through S8 are closed. [Current](../../states/CURRENT.md) records the
+completed S8 test audit and Full reuse work. The remaining plan is to
 rename the addons as S9, clean up C1 host API bindings as S10,
 and audit C tools as S11.
 
@@ -17,6 +17,8 @@ Verify DOS and native launches, DOSONLY controls, real display transitions,
 ordered input retirement, and failure or cancellation cleanup.
 
 ## S8 Profile and reduce Full verification time
+
+Closed by the [final coverage and timing record](../evidence/t492-s8/audit.md#final-verification-and-closure).
 
 Owner expansion: audit all unit and integration tests in directory/file
 order, not only the current Full gates. Register purpose, real callers,
