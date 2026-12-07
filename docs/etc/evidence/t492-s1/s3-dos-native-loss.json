@@ -1,0 +1,83 @@
+{
+  "entry": "test/integration/verify-dos-native-loss.mjs",
+  "observerBuild": "x64 wow_message_observer",
+  "casePackage": "build/default-dac/dac-rgb-fixed-runtime",
+  "ownership": "The native CMD is a direct child of the isolated NTVWM carrier. The corresponding Run16 waiter is a direct child of the DOS worker. The two relationships were verified separately.",
+  "rejected": [
+    "stale target creation timestamp",
+    "wrong native parent"
+  ],
+  "cases": [
+    {
+      "name": "target",
+      "rootExit": 0,
+      "pairExit": 4294967295,
+      "targetExit": 4294967295,
+      "nestedExit": null,
+      "markers": [
+        "S2-DOS-RECOVERED",
+        "bytes total conventional memory",
+        "S2-DOS-END",
+        "S2-NATIVE-EXIT-255"
+      ],
+      "beforeScopeCleanup": true
+    },
+    {
+      "name": "native-root",
+      "rootExit": 23,
+      "pairExit": 4294967295,
+      "targetExit": 4294967295,
+      "nestedExit": null,
+      "markers": [
+        "S2-DOS-RECOVERED",
+        "bytes total conventional memory",
+        "S2-DOS-END",
+        "S2-NATIVE-EXIT-255",
+        "OUTER-NATIVE-RECOVERED"
+      ],
+      "beforeScopeCleanup": true
+    },
+    {
+      "name": "nested-target",
+      "rootExit": 0,
+      "pairExit": 4294967295,
+      "targetExit": 4294967295,
+      "nestedExit": 5023,
+      "markers": [
+        "S2-DOS-RECOVERED",
+        "bytes total conventional memory",
+        "S2-DOS-END",
+        "S2-NATIVE-EXIT-255"
+      ],
+      "beforeScopeCleanup": true
+    },
+    {
+      "name": "nested-launcher",
+      "rootExit": 0,
+      "pairExit": 4294967295,
+      "targetExit": 0,
+      "nestedExit": 0,
+      "markers": [
+        "S2-DOS-RECOVERED",
+        "bytes total conventional memory",
+        "S2-DOS-END",
+        "S2-NATIVE-EXIT-255"
+      ],
+      "beforeScopeCleanup": true
+    },
+    {
+      "name": "nested-control",
+      "rootExit": 0,
+      "pairExit": 0,
+      "targetExit": 0,
+      "nestedExit": 0,
+      "markers": [
+        "S2-DOS-RECOVERED",
+        "bytes total conventional memory",
+        "S2-DOS-END"
+      ],
+      "beforeScopeCleanup": true
+    }
+  ],
+  "limits": "The nested-target case requires the waiting DOS launcher to survive the immediate CMD loss and subsequently exit. Its observed completion was 5023. This is a recorded result, not a required constant or a normal-return claim."
+}

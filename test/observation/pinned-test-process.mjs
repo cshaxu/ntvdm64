@@ -57,8 +57,10 @@ export async function pinTestProcess(observer, pid, image, log, { watchMs } = {}
     }
 }
 
-export function stopTestPackageProcess(observer, root, role, pinned, log) {
-    return runOwned(observer, ['--stop-exact-package-process', root, role, String(pinned.pid), pinned.created], {
+export function stopTestPackageProcess(observer, root, role, pinned, log, ownerPid) {
+    const args = ['--stop-exact-package-process', root, role, String(pinned.pid), pinned.created];
+    if (ownerPid !== undefined) args.push(String(ownerPid));
+    return runOwned(observer, args, {
         cwd: root, stdout: log, stderr: log + '.err', timeout: 10000
     });
 }

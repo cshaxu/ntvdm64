@@ -2426,34 +2426,60 @@ static HANDLE open_session_process(DWORD pid, const WCHAR *expected)
     return process;
 }
 
-static int stop_exact_package_process(const char *root, const char *role, const char *pid_text, const char *creation)
+static BOOL is_session_child(DWORD pid, DWORD parent);
+
+static int stop_exact_package_process(const char *root, const char *role, const char *pid_text,
+    const char *creation, const char *owner_text)
 {
-    WCHAR directory[MAX_PATH], image[MAX_PATH];
+    WCHAR directory[MAX_PATH], image[MAX_PATH], system[MAX_PATH];
+    DWORD owner_pid = 0, system_length;
+    HANDLE owner = NULL;
     FILETIME created, exited, kernel, user;
     char actual[17];
     DWORD pid;
     HANDLE process;
     int result = 1;
-    const WCHAR *name;
+    const WCHAR *name = NULL;
+    BOOL chain_cmd = !strcmp(role, "chain-cmd");
+    BOOL chain_launcher = !strcmp(role, "chain-launcher");
+    if (chain_cmd != (owner_text != NULL)) return 64;
     if (!strcmp(role, "worker")) name = L"system32\\ntvdm.exe";
     else if (!strcmp(role, "broker")) name = L"system32\\ntsrv.exe";
     else if (!strcmp(role, "observation-child")) name = L"tests\\OBS\\P.EXE";
-    else return 64;
+    else if (chain_launcher) name = L"system32\\run16.exe";
+    else if (!chain_cmd) return 64;
     if (!pid_text[0] || strspn(pid_text, "0123456789") != strlen(pid_text) ||
             !(pid = strtoul(pid_text, NULL, 10)) || pid == ULONG_MAX ||
             strlen(creation) != 16 || strspn(creation, "0123456789abcdefABCDEF") != 16 ||
             !MultiByteToWideChar(CP_ACP, MB_ERR_INVALID_CHARS, root, -1, directory, ARRAYSIZE(directory)) ||
-            !owned_test_stage(directory) ||
-            swprintf_s(image, ARRAYSIZE(image), L"%ls\\%ls", directory, name) < 0) return 64;
+            !owned_test_stage(directory)) return 64;
+    if (chain_cmd) {
+        if (!owner_text[0] || strspn(owner_text, "0123456789") != strlen(owner_text) ||
+                !(owner_pid = strtoul(owner_text, NULL, 10)) || owner_pid == ULONG_MAX ||
+                swprintf_s(image, ARRAYSIZE(image), L"%ls\\system32\\ntvwm.exe", directory) < 0)
+            return 64;
+        system_length = GetSystemDirectoryW(system, ARRAYSIZE(system));
+        if (!system_length || system_length >= ARRAYSIZE(system)) return 64;
+        owner = open_session_process(owner_pid, image);
+        if (!owner) return 65;
+        if (swprintf_s(image, ARRAYSIZE(image), L"%ls\\cmd.exe", system) < 0) {
+            CloseHandle(owner);
+            return 64;
+        }
+    } else if (swprintf_s(image, ARRAYSIZE(image), L"%ls\\%ls", directory, name) < 0) return 64;
+
     process = open_session_process(pid, image);
-    if (!process) return 65;
-    if (GetProcessTimes(process, &created, &exited, &kernel, &user) &&
-            sprintf_s(actual, sizeof(actual), "%08lx%08lx", created.dwHighDateTime, created.dwLowDateTime) == 16) {
-        if (_stricmp(actual, creation)) result = 65;
-        else if (TerminateProcess(process, ERROR_CANCELLED) && WaitForSingleObject(process, 5000) == WAIT_OBJECT_0)
-            result = 0;
+    if (!process) result = 65;
+    else {
+        if (GetProcessTimes(process, &created, &exited, &kernel, &user) &&
+                sprintf_s(actual, sizeof(actual), "%08lx%08lx", created.dwHighDateTime, created.dwLowDateTime) == 16) {
+            if (_stricmp(actual, creation) || (owner && !is_session_child(pid, owner_pid))) result = 65;
+            else if (TerminateProcess(process, chain_cmd || chain_launcher ? MAXDWORD : ERROR_CANCELLED) &&
+                    WaitForSingleObject(process, 5000) == WAIT_OBJECT_0) result = 0;
+        }
+        CloseHandle(process);
     }
-    CloseHandle(process);
+    if (owner) CloseHandle(owner);
     return result;
 }
 
@@ -2884,8 +2910,8 @@ int main(int argc, char **argv)
 
     if (argc == 2 && strcmp(argv[1], "--package-brokers") == 0)
         return observe_package_processes(NULL, FALSE);
-    if (argc == 6 && strcmp(argv[1], "--stop-exact-package-process") == 0)
-        return stop_exact_package_process(argv[2], argv[3], argv[4], argv[5]);
+    if ((argc == 6 || argc == 7) && strcmp(argv[1], "--stop-exact-package-process") == 0)
+        return stop_exact_package_process(argv[2], argv[3], argv[4], argv[5], argc == 7 ? argv[6] : NULL);
     if ((argc == 4 || argc == 5) && strcmp(argv[1], "--wait-exact-process-exit") == 0)
         return wait_exact_process_exit(argv[2], argv[3], argc == 5 ? argv[4] : NULL, NULL);
     if (argc == 5 && strcmp(argv[1], "--watch-exact-process") == 0)

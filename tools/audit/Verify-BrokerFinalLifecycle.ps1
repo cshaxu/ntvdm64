@@ -13,24 +13,14 @@ param(
     [switch]$NestedInteractive,
     [switch]$MiddleLayerLoss,
     [switch]$MiddleLayerInputProbe,
-    [switch]$DosNativeLoss,
-    [switch]$NestedDosChild,
-    [switch]$NestedDosChildControl,
-    [switch]$NativeRoot,
     [switch]$RootTargetLoss,
     [string]$WorkerWindowObserver,
     [switch]$TwoWorkers
 )
 $ErrorActionPreference='Stop'
-if($NestedDosChildControl -and (!$NestedDosChild -or $LauncherLoss)){throw 'NestedDosChildControl requires NestedDosChild without LauncherLoss'}
-if($NestedDosChild -and (!$DosNativeLoss -or $NativeRoot -or $NestedWorkerLoss -or $BrokerLoss -or $FrontendLoss -or $WorkerLoss -or $TwoWorkers -or $RootTargetLoss -or $BarrierBroker)){
-    throw 'NestedDosChild requires only DosNativeLoss and optional LauncherLoss'
-}
-if($NativeRoot -and !$DosNativeLoss){throw 'NativeRoot requires DosNativeLoss'}
-if($DosNativeLoss -and $LauncherLoss -and !$NestedDosChild){throw 'Launcher-loss survival requires NestedDosChild so the surviving native target can finish normally'}
 if($RootTargetLoss -and (!$NestedWorkerLoss -or $NestedInteractive -or $MiddleLayerLoss -or
     $MiddleLayerInputProbe -or $BrokerLoss -or $WorkerLoss -or $FrontendLoss -or
-    $LauncherLoss -or $DosNativeLoss -or $NativeRoot -or $TwoWorkers -or $BarrierBroker)){
+    $LauncherLoss -or $TwoWorkers -or $BarrierBroker)){
     throw 'RootTargetLoss requires only NestedWorkerLoss'
 }
 if($MiddleLayerInputProbe -and !$MiddleLayerLoss){throw 'MiddleLayerInputProbe requires MiddleLayerLoss'}
@@ -115,124 +105,7 @@ try {
     # deliver CTRL_CLOSE_EVENT and masquerade as launcher-driven termination.
     if($FrontendLoss -or $LauncherLoss -or $RootTargetLoss -or $MiddleLayerInputProbe){$env:MVDM_OBSERVER_POST_EXIT_MS='5000'}
     [Environment]::SetEnvironmentVariable('MVDM_BASESRV_TRACE_PATH',$trace)
-    if($DosNativeLoss){
-        $fixture=Join-Path $PackageRoot 'tests\S2NLOSS.BAT'
-        # Original DOS COMMAND requires CRLF command boundaries. Repository
-        # checkout line-ending policy must not turn this authored test into
-        # one multiline ECHO argument. No original guest media is changed.
-        $batchName=if($NestedDosChild){'dos-native-dos-loss.bat'}else{'dos-native-loss.bat'}
-        $batch=Get-Content -LiteralPath (Join-Path $PSScriptRoot "../../test/observation/$batchName") -Raw
-        [IO.File]::WriteAllText($fixture,($batch -replace '\r?\n',"`r`n"),[Text.Encoding]::ASCII)
-        $target='COMMAND.COM /c '+$fixture
-        if($NativeRoot){
-            $inputGate=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::ManualReset,('Local\MvdmNativeDosNative-'+$PID))
-            $env:MVDM_OBSERVER_INPUT_GATE='Local\MvdmNativeDosNative-'+$PID
-            $target='cmd.exe /d /k run16.exe '+$target
-        }
-        if($NestedDosChild){
-            $inputGate=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::ManualReset,('Local\MvdmDosNativeDos-'+$PID))
-            $env:MVDM_OBSERVER_INPUT_GATE='Local\MvdmDosNativeDos-'+$PID
-        }
-        $nativePattern=if($NestedDosChild){'/c run16.exe COMMAND.COM'}else{'/k echo S2-NATIVE-WAIT'}
-        $loss=StartObserved 'dos-native-loss' $target $(if($NativeRoot){"echo OUTER-NATIVE-RECOVERED`rexit /b 23`r"}elseif($NestedDosChild){"exit`r"}else{''})
-        $deadline=[DateTime]::UtcNow.AddSeconds(15)
-        $native=$null
-        do {
-            CollectOwned
-            $native=@(ObservedProcesses | Where-Object {
-                $owned.Contains([int]$_.ProcessId) -and $_.Name -eq 'cmd.exe' -and
-                $_.CommandLine -match [regex]::Escape($nativePattern)
-            }) | Select-Object -First 1
-            if($native -or $loss.Process.HasExited){break}
-            Start-Sleep -Milliseconds 100
-        } while([DateTime]::UtcNow -lt $deadline)
-        if(!$native){throw 'DOS did not create the selected native waiting target'}
-        ObservedProcesses | Where-Object {$owned.Contains([int]$_.ProcessId)} |
-            Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine |
-            ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $LogRoot "$LogPrefix-chain.json") -Encoding utf8
-        $pair=@(PackageProcesses | Where-Object {$_.ProcessId -eq $native.ParentProcessId -and $_.Name -eq 'run16.exe'})
-        if($pair.Count -ne 1){throw 'Native target has no exact direct run16 parent'}
-        $targetProcess=Get-Process -Id $native.ProcessId
-        $pairProcess=Get-Process -Id $pair[0].ProcessId
-        [void]$targetProcess.Handle;[void]$pairProcess.Handle
-        $dosParent=$null
-        $outerParent=$null
-        $nestedLauncher=$null
-        try {
-        if($NestedDosChild){
-            $screen=$loss.Report+'.pre-input-console.txt.console.txt'
-            $deadline=[DateTime]::UtcNow.AddSeconds(12)
-            do {
-                CollectOwned
-                $inner=@(PackageProcesses | Where-Object {$_.Name -eq 'run16.exe' -and $_.ParentProcessId -eq $native.ProcessId -and $owned.Contains([int]$_.ProcessId)})
-                if($inner.Count -eq 1 -and (Test-Path $screen) -and (Get-Content $screen -Raw) -match '(?i)[a-z]:\\[^\r\n]*>'){break}
-                Start-Sleep -Milliseconds 50
-            } while([DateTime]::UtcNow -lt $deadline)
-            if($inner.Count -ne 1 -or !(Test-Path $screen) -or (Get-Content $screen -Raw) -notmatch '(?i)[a-z]:\\[^\r\n]*>'){throw 'Nested DOS child did not reach prompt'}
-            $nestedLauncher=Get-Process -Id $inner[0].ProcessId;[void]$nestedLauncher.Handle
-            if($nestedLauncher.HasExited){throw 'Nested DOS launcher already exited'}
-        }
-        if($NativeRoot){
-            $workers=@(PackageProcesses | Where-Object {$owned.Contains([int]$_.ProcessId) -and $_.Name -eq 'ntvdm.exe'})
-            if($workers.Count -ne 1){throw 'Expected one DOS worker in native/DOS/native chain'}
-            $dosLaunchers=@(PackageProcesses | Where-Object {$_.ProcessId -eq $workers[0].ParentProcessId -and $_.Name -eq 'run16.exe'})
-            if($dosLaunchers.Count -ne 1){throw 'Cannot identify DOS command launcher'}
-            $outerShells=@(ObservedProcesses | Where-Object {$_.ProcessId -eq $dosLaunchers[0].ParentProcessId -and $_.Name -eq 'cmd.exe' -and $owned.Contains([int]$_.ProcessId)})
-            if($outerShells.Count -ne 1){throw 'DOS launcher has no outer native CMD parent'}
-            $dosParent=Get-Process -Id $dosLaunchers[0].ProcessId
-            $outerParent=Get-Process -Id $outerShells[0].ProcessId
-            [void]$dosParent.Handle;[void]$outerParent.Handle
-        }
-            if($NestedDosChildControl){[void]$inputGate.Set()}
-            elseif($LauncherLoss){$pairProcess.Kill()}else{$targetProcess.Kill()}
-            if(!$pairProcess.WaitForExit(5000)){throw 'Direct run16 did not finish'}
-            if($LauncherLoss){
-                if($targetProcess.WaitForExit(500)){throw 'Launcher death terminated its handed-off native target'}
-                $results.Add('PASS inner launcher ended; its native target survives')
-            } elseif(!$targetProcess.WaitForExit(5000)){throw 'Native target did not finish'}
-            $results.Add("OBSERVED launcher=$($pairProcess.ExitCode) launcher-loss=$([bool]$LauncherLoss)")
-            if($NestedDosChildControl){
-                if($pairProcess.ExitCode -ne $targetProcess.ExitCode){throw 'Normal native completion did not propagate'}
-            } elseif($pairProcess.ExitCode -ne -1 -or (!$LauncherLoss -and $targetProcess.ExitCode -ne -1)){throw 'Native termination code was not propagated to its launcher'}
-            if(!$LauncherLoss){$results.Add('PASS live launcher propagates its direct native target status')}
-            if($NestedDosChild){
-                if(!$NestedDosChildControl){
-                    if($nestedLauncher.HasExited){throw 'Middle native pair loss recursively terminated nested DOS launcher'}
-                    $results.Add('PASS nested DOS launcher remains alive after direct ancestor loss; no recursive kill')
-                }
-                [void]$inputGate.Set()
-                if(!$nestedLauncher.WaitForExit(10000)){throw 'Nested DOS exit input did not complete its launcher'}
-                $results.Add("OBSERVED nested DOS launcher exit=$($nestedLauncher.ExitCode) after normal exit input")
-                if($LauncherLoss){
-                    if(!$targetProcess.WaitForExit(5000) -or $targetProcess.ExitCode -ne $nestedLauncher.ExitCode){throw 'Surviving native CMD did not collect its own direct nested run16 result'}
-                    $results.Add("PASS native target continued after launcher death and returned nested result=$($targetProcess.ExitCode)")
-                }
-            }
-            if($NativeRoot){
-                if(!$dosParent.WaitForExit(10000) -or $dosParent.ExitCode -ne 0){throw 'DOS parent command did not recover and complete normally'}
-                if($outerParent.HasExited){throw 'Outer interactive native CMD died with inner pair'}
-                $results.Add('PASS DOS command launcher completes with 0 while outer interactive CMD survives')
-                [void]$inputGate.Set()
-            }
-        } finally {
-            $targetProcess.Dispose();$pairProcess.Dispose()
-            if($dosParent){$dosParent.Dispose()}
-            if($outerParent){$outerParent.Dispose()}
-            if($nestedLauncher){$nestedLauncher.Dispose()}
-        }
-        FinishObserved $loss $(if($NativeRoot){23}else{0})
-        $screen=Get-Content -LiteralPath ($loss.Report+'.console.txt') -Raw
-        $markers=@('S2-DOS-RECOVERED','bytes total conventional memory','S2-DOS-END')
-        if(!$NestedDosChildControl){$markers+= 'S2-NATIVE-EXIT-255'}
-        foreach($marker in $markers){
-            if($screen -notmatch [regex]::Escape($marker)){throw "DOS parent recovery missing: $marker"}
-        }
-        $results.Add($(if($NestedDosChildControl){'PASS original DOS parent executes MEM and completes its script after normal nested return'}else{'PASS original DOS parent observes low-byte 255, executes MEM, and completes its script'}))
-        if($NativeRoot){
-            if($screen -notmatch 'OUTER-NATIVE-RECOVERED'){throw 'Outer native CMD recovery output missing'}
-            $results.Add('PASS outer native CMD executes recovery input and root run16 returns 23')
-        }
-    } elseif($NestedWorkerLoss){
+    if($NestedWorkerLoss){
         if(($BrokerLoss -or $FrontendLoss) -and $NestedInteractive){throw 'Interactive recovery selects worker or inner launcher loss only'}
         $failureCode=if($BrokerLoss){1722}else{1067}
         $inputGate=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::ManualReset,('Local\MvdmNestedLoss-'+$PID))

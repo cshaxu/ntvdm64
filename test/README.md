@@ -64,6 +64,10 @@ broker rejection, an isolated worker interruption, and natural broker restart.
 `node test/integration/verify-native-console-close.mjs --package-root <package>
 --output-root <fresh-build-path>` checks the native close event and each
 process exit in the direct and nested Console layouts.
+`node test/integration/verify-dos-native-loss.mjs --package-root <package>
+--output-root <fresh-build-path>` checks DOS and native CMD exits in five
+layouts. Use the x64 `wow_message_observer` build target and optionally select a
+single layout with `--case`.
 The `integration/verify-dos-wow-isolation.mjs` runner uses the existing
 console observer and worker window snapshot to prove DOS recovery after a
 separate WOW worker stops. Supply `--observer`, `--window-reader`,
