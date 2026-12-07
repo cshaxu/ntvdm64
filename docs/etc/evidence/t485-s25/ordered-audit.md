@@ -2099,7 +2099,7 @@ Reviewed preimage SHA256 332b8c737d8964c13b67126c7109124dd78942f13fb31091603ffb9
 
 Named modern win32u/gdi32/user32 operations used by retained USER control routines. InitOnce publishes a complete table; modern system timer has three native parameters, rejecting unsupported callback rather than casting the original four-parameter ABI.
 
-Retain. x86 pointer assertion and exact native signatures are intentional current-host boundaries. GdiCleanCacheDC is not an omitted XP cache implementation: fixed XP windows/core/ntgdi/client/local.c:218 checks ALTDC then returns TRUE; actual wreldc.c release consumer uses the retained HDC path. Modern handle validation is not replaced with private XP tag decoding. Existing test/compat/wow_native_controls.c and P14-result fixture evidence may be reused by owner.
+Retain. x86 pointer assertion and exact native signatures are intentional current-host boundaries. GdiCleanCacheDC is not an omitted XP cache implementation: fixed XP windows/core/ntgdi/client/local.c:218 checks ALTDC then returns TRUE; actual wreldc.c release consumer uses the retained HDC path. Modern handle validation is not replaced with private XP tag decoding. Existing test/integration/fixtures/wow_native_controls.c and P14-result fixture evidence may be reused by owner.
 
 Reviewed preimage SHA256 ffa03bab753354c418b48c97d2a30297e396ad50dfb5d9a5f1b742e458daba18. Current SHA256 ffa03bab753354c418b48c97d2a30297e396ad50dfb5d9a5f1b742e458daba18.
 

@@ -225,6 +225,11 @@ Run the AMD64 frontend fixtures with the existing x64 cache and observation tool
 node test/observation/verify-native-frontend.mjs --native-build build/.ninja/msvc-x64-release/frontend --log-root build/frontend-check
 ```
 
+The native frontend smoke command covers the local window controls and frame
+failure. The Console transport and handoff cases use
+`test/integration/verify-frontend-transport-contracts.mjs`; add
+`--expanded-backend` for the text handoff.
+
 The System32 staging suite exercises worker input rejection. Supplying its native
 frontend and monitor selections also exercises their package input rejection.
 

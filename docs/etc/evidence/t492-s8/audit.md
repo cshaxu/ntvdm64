@@ -450,6 +450,21 @@ supported stream behavior. The dormant WOW name-allocation hooks had no
 build selector. Normal creation and unwind both passed after their removal.
 See the [P20 verification](p20-verification.json).
 
-All 1,398 baseline files are audited. Earlier placement and optional-runner
-follow-ups, final coherent publication and unfiltered Full are tracked
-separately.
+All 1,398 baseline files are audited.
+
+## Remaining placement and optional-runner decisions
+
+P21 resolves the fifty follow-up rows. Five duplicate native front-end
+cases now run through the private transport runner and the two-architecture
+scope lifetime check stays with the launcher ABI runner. The remaining six
+native front-end cases, five transport cases and eight launcher cases all
+passed. The two real UI fixtures belong with integration inputs and the
+FATADD/LFNCMP95 provider tests belong under addon contracts. All four
+passed. The FATADD fixture initially rejected an out-of-prefix output path;
+the required owned prefix passed on retry.
+See the [P21 verification](p21-verification.json).
+
+The existing private-drive host controls remain scoped to their own
+documented or explicit setup recipes. Historical observers and standalone
+controls do not create default Full runs. The remaining delivery is the
+final cached build, published package verification and unfiltered Full.

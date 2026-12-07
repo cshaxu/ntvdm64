@@ -5,7 +5,6 @@ import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } f
 import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
 
 const frontend = 'msvc-x64-release/frontend';
-const launcher = 'msvc-x64-release/launcher';
 const native = 'msvc-x64-release/worker';
 const worker = 'msvc-x86-release/worker';
 
@@ -14,7 +13,6 @@ const cases = [
     { name: 'console-frontend-test', family: frontend, witness: 'real Console stream' },
     { name: 'console-video-test', family: frontend, witness: 'copied frame chunks' },
     { name: 'console-pointer-contract-test', family: frontend, witness: 'mock host only' },
-    { name: 'frontend-scope-lifetime-test', family: launcher, witness: 'final join complete' },
     { name: 'frontend-request-client-test', family: worker,
         witness: 'PASS client-only RPC submission, authority stripping, real exit 37, I/O barrier and errors; no parent-resume entry' },
     { name: 'native-console-capture-test', family: worker, witness: 'native Console presentation' },

@@ -120,7 +120,7 @@ control_unit(button_dc_owner "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/cli
 control_unit(button_dc_fixture "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_button_dc_fixture.c" "")
 control_unit(button_dc_unreached "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_button_dc_unreached.c" "")
 control_unit(navigation_native "${NTVDM_REPO}/src/compat/wow_edit_native_bindings.c" "")
-control_unit(native_controls_fixture "${NTVDM_REPO}/test/compat/wow_native_controls.c" "")
+control_unit(native_controls_fixture "${NTVDM_REPO}/test/integration/fixtures/wow_native_controls.c" "")
 control_unit(native_resolution_fixture "${NTVDM_REPO}/test/compat/wow_native_resolution.c" "")
 control_unit(fill_window_fixture "${NTVDM_REPO}/test/integration/wow-host/wow_fill_window_fixture.c" "")
 control_unit(native_failure "${NTVDM_REPO}/src/compat/wow_user_failure.c" "")

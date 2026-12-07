@@ -18,8 +18,8 @@ target_compile_options(lfncmp95-vdd PRIVATE /TC /W4 /WX /wd4191)
 target_link_options(lfncmp95-vdd PRIVATE /EXPORT:LfnInit=_LfnInit@0 /EXPORT:LfnDispatch=_LfnDispatch@0)
 set_target_properties(lfncmp95-vdd PROPERTIES OUTPUT_NAME LFNCMP95
   RUNTIME_OUTPUT_DIRECTORY "${NTVDM_REPO}/build/.ninja/addon/lfncmp95-vdd")
-add_executable(lfncmp95-contract EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/integration/lfncmp95/vdd-contract.c")
-set_source_files_properties("${NTVDM_REPO}/test/integration/lfncmp95/vdd-contract.c"
+add_executable(lfncmp95-contract EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/addon/lfncmp95/vdd-contract.c")
+set_source_files_properties("${NTVDM_REPO}/test/addon/lfncmp95/vdd-contract.c"
   PROPERTIES OBJECT_DEPENDS "${lfn_identity}")
 target_compile_options(lfncmp95-contract PRIVATE /TC /W4 /WX /wd4191)
 

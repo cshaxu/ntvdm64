@@ -18,7 +18,7 @@ target_link_options(fatadd-vdd PRIVATE /EXPORT:FatInit=_FatInit@0 /EXPORT:FatDis
 set_target_properties(fatadd-vdd PROPERTIES OUTPUT_NAME FATADD
   RUNTIME_OUTPUT_DIRECTORY "${NTVDM_REPO}/build/.ninja/addon/fatadd-vdd")
 add_executable(fatadd-contract EXCLUDE_FROM_ALL
-  "${NTVDM_REPO}/test/integration/private-drives/fat-addon-contract.c")
-set_source_files_properties("${NTVDM_REPO}/test/integration/private-drives/fat-addon-contract.c"
+  "${NTVDM_REPO}/test/addon/fatadd/fat-addon-contract.c")
+set_source_files_properties("${NTVDM_REPO}/test/addon/fatadd/fat-addon-contract.c"
   PROPERTIES OBJECT_DEPENDS "${fatadd_identity}")
 target_compile_options(fatadd-contract PRIVATE /TC /W4 /WX /wd4191)

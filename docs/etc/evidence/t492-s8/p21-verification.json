@@ -1,0 +1,153 @@
+{
+  "nativeFrontend": [
+    {
+      "case": "frontend-session-arguments",
+      "exit": 0
+    },
+    {
+      "case": "frontend-window-library",
+      "exit": 0
+    },
+    {
+      "case": "frontend-window-controller",
+      "exit": 0
+    },
+    {
+      "case": "frontend-window-keyboard",
+      "exit": 0
+    },
+    {
+      "case": "frontend-window-mouse",
+      "exit": 0
+    },
+    {
+      "case": "console-frame-failure",
+      "exit": 0
+    }
+  ],
+  "transport": [
+    {
+      "name": "console-frontend-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-video-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-pointer-contract-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "console-channel-lifetime-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    },
+    {
+      "name": "frontend-text-handoff-test",
+      "expected": "00000000",
+      "observerExit": 0,
+      "result": "pass"
+    }
+  ],
+  "launcher": [
+    {
+      "name": "native-capture-test",
+      "arch": "x64",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\native-capture-test.exe",
+      "hash": "9C92E81D3274746A035810FFA23C197E4A26BC839E04A57C60CD761C5408B1F2",
+      "exit": 0
+    },
+    {
+      "name": "frontend-scope-lifetime-test",
+      "arch": "x64",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\frontend-scope-lifetime-test.exe",
+      "hash": "85229C33D6435903B745222256AD6C6DBB9B2551E61A34AD788715198BABF010",
+      "exit": 0
+    },
+    {
+      "name": "rtl-x86-fixture",
+      "arch": "x64",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\rtl-x86-fixture.exe",
+      "hash": "7E70C55DCC70DD22DDBC3A9610B08D9CFD2EF21ADBF091C9AEA16AA8538A4033",
+      "exit": 0
+    },
+    {
+      "name": "native-capture-test",
+      "arch": "x86",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\native-capture-test.exe",
+      "hash": "DA017DACB7B010F6C68D3595134FF7D59625E67F5B2C413E95AB91B7953C46E8",
+      "exit": 0
+    },
+    {
+      "name": "frontend-scope-lifetime-test",
+      "arch": "x86",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\frontend-scope-lifetime-test.exe",
+      "hash": "DC9B262BAC14E6A3743B857B8A89533703818026A3B599A01C86D6D7CB93F8F3",
+      "exit": 0
+    },
+    {
+      "name": "rtl-x86-fixture",
+      "arch": "x86",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\worker\\rtl-x86-fixture.exe",
+      "hash": "8A86E7DFBCAF6D12C65E25B1A96F7797718A64303EE79067F277DBB5E745455D",
+      "exit": 0
+    },
+    {
+      "name": "application-search-test",
+      "arch": "x64",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\application-search-test.exe",
+      "hash": "6E70112BD3C7DB21AD54AB5DE74A31033A072A4278E486D90008A87348886971",
+      "exit": 0
+    },
+    {
+      "name": "run16-image-classification-test",
+      "arch": "x64",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x64-release\\launcher\\run16-image-classification-test.exe",
+      "hash": "02C9E846672915DD7ADC3D84423C6A94174B29F11360B72C8BC756727A392269",
+      "exit": 0
+    }
+  ],
+  "placement": {
+    "glass": "WOW_START_GLASS errors=0 forwards=3 missing=2 native-private-desktop=1",
+    "controls": "WOW_FILL_WINDOW_NONUNIT_DC_OK\r\nWOW_FILL_WINDOW_CALLBACK_DESTROY_OK\r\nWOW_FILL_WINDOW_BOUNDARY_OK\r\nnative-controls failures=0",
+    "fatadd": "PASS: shrink, zero length, deletion/reuse, failed scan rollback, oversize rejection\r\nPASS: provider drive enumeration, in-memory boot read/write, session reset and release\r\nPASS: multi-volume DOS/BIOS identity, unknown-drive rejection, separate boot session state; OEM names, Unicode paths, real file write/readback, private boot session state, rejected unsupported writes",
+    "lfn": "PASS Unicode file bytes, dispositions, sharing, no-inherit, JFT failure cleanup, malformed request rejection, real DLL registration/dispatch ABI"
+  },
+  "moves": [
+    [
+      "test/compat/wow_native_controls.c",
+      "test/integration/fixtures/wow_native_controls.c"
+    ],
+    [
+      "test/compat/wow_start_glass_fixture.c",
+      "test/integration/fixtures/wow_start_glass_fixture.c"
+    ],
+    [
+      "test/integration/lfncmp95/vdd-contract.c",
+      "test/addon/lfncmp95/vdd-contract.c"
+    ],
+    [
+      "test/integration/private-drives/fat-addon-contract.c",
+      "test/addon/fatadd/fat-addon-contract.c"
+    ]
+  ],
+  "duplicatesRemoved": [
+    "console_channel_lifetime_test.c",
+    "console_frontend_test.c",
+    "console_pointer_dispatch_test.c",
+    "console_video_test.c",
+    "frontend_scope_lifetime_test.c",
+    "frontend_text_handoff_test.c"
+  ],
+  "followUps": 50,
+  "reviewed": 1398,
+  "firstFataddRefusal": "Runner used a path outside the fixture prefix; retry used build/private-drives/fat-check-s8-p21 and passed."
+}

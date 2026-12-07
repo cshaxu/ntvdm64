@@ -3363,9 +3363,9 @@
       "review": "reviewed",
       "disposition": "consolidate-runner",
       "classification": "host-integration",
-      "evidence": "Actual pipe, listener, Console and binding lifetimes. Native frontend and transport runners overlap for private-desktop-full default. Check source-handoff env variants separately.",
+      "evidence": "Retained under observed-private transport, including the handle-count and handoff witness.",
       "reviewedSha256": "e40ff217828897fd9a5955eb8973186982169981d49ca5f955cb73b236ccdd64",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 181,
@@ -3385,9 +3385,9 @@
       "review": "reviewed",
       "disposition": "consolidate-runner",
       "classification": "host-integration",
-      "evidence": "Actual Console stream/scroll/fill/cursor/mode cases and protocol negatives. Both frontend and transport runners select it. Compare native desktop requirement before consolidating.",
+      "evidence": "Retained under observed-private transport, including exact native Console stream markers.",
       "reviewedSha256": "38b55f3c5fcd6bfad8a6ad5137c4de2e3d08b3dbab63207110680d1fae9b4b08",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 183,
@@ -3451,9 +3451,9 @@
       "review": "reviewed",
       "disposition": "consolidate-runner",
       "classification": "unit",
-      "evidence": "Actual dispatch with substituted pointer APIs, bounds/null release/native error. Also selected by both frontend runners; consolidate invocation while retaining the unit.",
+      "evidence": "Retained under observed-private transport with explicit mock-host evidence.",
       "reviewedSha256": "d7be4bfdf3cf0ba1cb7d46e45acb30f5060c23cb92c740f51cc107eeaef43324",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 189,
@@ -3495,9 +3495,9 @@
       "review": "reviewed",
       "disposition": "consolidate-runner",
       "classification": "bounded-provider",
-      "evidence": "Dispatcher frame copy/atomicity/rejection/retirement; no real renderer. Duplicate selection under frontend and transport runners.",
+      "evidence": "Retained under observed-private transport with copied-frame witness.",
       "reviewedSha256": "892bf045b9ddff13fab9cc4e1b7a40fdb7a7761a1ebacf7af52986ab600711a9",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 193,
@@ -3594,9 +3594,9 @@
       "review": "reviewed",
       "disposition": "consolidate-runner",
       "classification": "bounded-provider",
-      "evidence": "Root-pump resource lifetime with broker discovery replaced. Verify-native-launcher-abi and transport runner both invoke fixture; its reclaim/control scenarios are retained.",
+      "evidence": "Retained under the direct launcher ABI runner in x86 and x64.",
       "reviewedSha256": "3e8067ffb501cf801eb2a9f61fdcfb69d23bfb33bd4db71a9bfcfbd40e990dd2",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 202,
@@ -3616,9 +3616,9 @@
       "review": "reviewed",
       "disposition": "consolidate-runner",
       "classification": "host-integration",
-      "evidence": "Actual Console geometry/cursor/palette preservation across bind. Both native frontend and expanded transport runners select the same report fixture.",
+      "evidence": "Retained under expanded observed-private transport with geometry/cursor/palette witness.",
       "reviewedSha256": "91ac9b9f70633126df4a5339b6fab4d15f4f022e86ae1bec6a27e762105ea722",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 204,
@@ -4168,11 +4168,11 @@
       "path": "test/common/rpc/interface_query_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement",
-      "classification": "host-integration",
-      "evidence": "Real local RPC management provider, isolation and poll budget; no guest start.",
+      "disposition": "retain",
+      "classification": "native-component",
+      "evidence": "Real local RPC management provider, isolation and poll budget; no guest start. Actual local RPC with an owned endpoint and fixture-specific lifecycle, built by worker units.",
       "reviewedSha256": "6f7e2a9d9ee2b2512767300e7ec97e1fa715c07edbd5ab294a34f55a2ff34479",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 254,
@@ -4456,11 +4456,11 @@
       "path": "test/compat/verify-native-resolution.cmake",
       "kind": "build-selector",
       "review": "reviewed",
-      "disposition": "review-placement",
-      "classification": "tool-contract",
-      "evidence": "Manual CMake launcher checks resolver presence, module and missing-symbol cohorts; confirm disposition with selected probe.",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "evidence": "Manual CMake launcher checks resolver presence, module and missing-symbol cohorts; confirm disposition with selected probe. Scoped resolver cohorts use the selected native fixture with explicit per-symbol failures. Keep the standalone component entry.",
       "reviewedSha256": "962d365bcf6719bff38a8b354c4157849f29718118c937f26fe973ff6bf51c63",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 280,
@@ -4511,11 +4511,12 @@
       "path": "test/compat/wow_native_controls.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement",
-      "classification": "host-integration",
+      "disposition": "relocate",
+      "classification": "host-integration-fixture",
       "evidence": "Creates owned native controls and checks native drawing/pixels; calls relocated fill-window fixture.",
       "reviewedSha256": "5c1ca1ecffc104ed7a54d3ae71abd0fffc950bf9974485f32ee8b9c5b34673e9",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/integration/fixtures/wow_native_controls.c"
     },
     {
       "order": 285,
@@ -4588,11 +4589,12 @@
       "path": "test/compat/wow_start_glass_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement",
-      "classification": "host-integration",
+      "disposition": "relocate",
+      "classification": "host-integration-fixture",
       "evidence": "Actual private desktop and controlled optional symbol resolution, fallback behavior.",
       "reviewedSha256": "eb4e08cfd1c3eee9ab06848fa926eb229d72eaf1fe7e28a933f829d231728ebf",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/integration/fixtures/wow_start_glass_fixture.c"
     },
     {
       "order": 292,
@@ -4857,11 +4859,12 @@
       "path": "test/integration/lfncmp95/vdd-contract.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement",
+      "disposition": "relocate",
       "classification": "bounded-provider",
       "evidence": "Host VDD ABI, Unicode paths, opens and rollback with test-owned files and controlled VDD leaves.",
       "reviewedSha256": "0308a142a80de8a2e61d90a0dca2d9c4fd81636b8a32aba84afa1ee16fdf908d",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/addon/lfncmp95/vdd-contract.c"
     },
     {
       "order": 316,
@@ -5078,11 +5081,11 @@
       "path": "test/integration/ntvdm64-386/assert-pointer-frames.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "analysis-helper",
-      "evidence": "Offline pointer-cell comparison over captured frontend frames; preserve as diagnostic pending current caller check.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Offline pointer-cell comparison over captured frontend frames; preserve as diagnostic pending current caller check. Standalone diagnostic or evidence input. Excluded from the default suite; retains the distinct witness described above.",
       "reviewedSha256": "b328f5ad38ed9aa3880ae4a9cbcde946cd2fae9b074844d81fa3ebb867b6daca",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 336,
@@ -5100,11 +5103,11 @@
       "path": "test/integration/ntvdm64-386/comspec-exit.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "fixture-support",
-      "evidence": "Short-lived COMSPEC status for production continuation. Check remaining recipe before retirement.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Short-lived COMSPEC status for production continuation. Check remaining recipe before retirement. Documented explicit native continuation status input in the NTVDM64.386 guide.",
       "reviewedSha256": "92c8cec5fd2236992589a1409f6dfdb351cc7cf778388c4928126238f1f76e06",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 338,
@@ -5331,77 +5334,77 @@
       "path": "test/integration/ntvdm64-386/io-operation-observer.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "instrumentation",
-      "evidence": "Pass-through observation of production VM I/O operations; no automatic current consumer found.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Pass-through observation of production VM I/O operations; no automatic current consumer found. Standalone diagnostic or evidence input. Excluded from the default suite; retains the distinct witness described above.",
       "reviewedSha256": "7952e57396cf80d3c54636ed3d155840c91a21aecdaffff7ae42fdbf4ed4111e",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 359,
       "path": "test/integration/ntvdm64-386/keyboard-handoff-observer.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "instrumentation",
-      "evidence": "Pass-through of original keyboard history at handoff; no automatic current consumer found.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Pass-through of original keyboard history at handoff; no automatic current consumer found. Standalone diagnostic or evidence input. Excluded from the default suite; retains the distinct witness described above.",
       "reviewedSha256": "5ca8229951d528f35cb985e86c9ca6f5c0b37d5a323bd1c4c23410cde1568395",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 360,
       "path": "test/integration/ntvdm64-386/mouse-coordinate-observer.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "instrumentation",
-      "evidence": "Original mouse-coordinate observer with separately generated owner; referenced script suffix needs caller check.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Original mouse-coordinate observer with separately generated owner; referenced script suffix needs caller check. Binds the separately generated original coordinate fixture body and supports the optional coordinate observation.",
       "reviewedSha256": "a59bf046372b1bd05620fcf552d4a3a06de083c22ec53d1a203a2ec788dac193",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 361,
       "path": "test/integration/ntvdm64-386/mouse-input-observer.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "instrumentation",
-      "evidence": "Pass-through of selected input loop; no automatic current consumer found.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Pass-through of selected input loop; no automatic current consumer found. Standalone diagnostic or evidence input. Excluded from the default suite; retains the distinct witness described above.",
       "reviewedSha256": "4041b29237bca57c5959a69dd05f64de2c3c6fa510cb9ffc0ce1951f19d33ee7",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 362,
       "path": "test/integration/ntvdm64-386/mouse-mode-observer.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "instrumentation",
-      "evidence": "Pass-through of original video-to-mouse notification; no automatic current consumer found.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Pass-through of original video-to-mouse notification; no automatic current consumer found. Standalone diagnostic or evidence input. Excluded from the default suite; retains the distinct witness described above.",
       "reviewedSha256": "870dcbf5cdbe44e90618aa0818e6bdb8677eb00e4d355993c2314b6f15b00816",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 363,
       "path": "test/integration/ntvdm64-386/mouse-vmd-callout.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "guest-probe",
-      "evidence": "Independent original mouse-provider callout control, no automatic current consumer found.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Independent original mouse-provider callout control, no automatic current consumer found. Standalone diagnostic or evidence input. Excluded from the default suite; retains the distinct witness described above.",
       "reviewedSha256": "69aba8f8e457528f5f3219bc671bc3a338f70afbbc604f9900b0eb4c48cdd0e0",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 364,
       "path": "test/integration/ntvdm64-386/native-input-observer.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "instrumentation",
-      "evidence": "Native Console input boundary pass-through; no automatic current consumer found.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Native Console input boundary pass-through; no automatic current consumer found. Standalone diagnostic or evidence input. Excluded from the default suite; retains the distinct witness described above.",
       "reviewedSha256": "c2175c552ba4378264a33ce5121e34eb3127981ea2111e67fed7f4b907519c77",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 365,
@@ -5441,22 +5444,22 @@
       "path": "test/integration/ntvdm64-386/sas-selector-observer.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "instrumentation",
-      "evidence": "Original SAS call observation around BIOS work without substitution; no automatic current consumer found.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Original SAS call observation around BIOS work without substitution; no automatic current consumer found. Standalone diagnostic or evidence input. Excluded from the default suite; retains the distinct witness described above.",
       "reviewedSha256": "cdf82ee0d7e652ffb1fb0ed2ad275c195d0a72b1ea75544cd4707b21825d6259",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 369,
       "path": "test/integration/ntvdm64-386/scanline-control.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "guest-probe",
-      "evidence": "Standalone diagnostic for the BIOS sequence; no automatic current consumer found.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Standalone diagnostic for the BIOS sequence; no automatic current consumer found. Standalone diagnostic or evidence input. Excluded from the default suite; retains the distinct witness described above.",
       "reviewedSha256": "a821e4dafb0e2c083722c521f8772079f1d96eb7ec0b8b29be32c21af3ab22bc",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 370,
@@ -5518,11 +5521,11 @@
       "path": "test/integration/ntvdm64-386/video-geometry-observer.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "instrumentation",
-      "evidence": "Diagnostic BIOS display/BDA witness with original calculation kept; no automatic current consumer found.",
+      "disposition": "retain",
+      "classification": "optional-diagnostic",
+      "evidence": "Diagnostic BIOS display/BDA witness with original calculation kept; no automatic current consumer found. Standalone diagnostic or evidence input. Excluded from the default suite; retains the distinct witness described above.",
       "reviewedSha256": "0a5763a775682f3f29582643422ace62dab08306aef19e909830fde0d39ee21e",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 376,
@@ -5608,11 +5611,11 @@
       "path": "test/integration/private-drives/build-device-map-query.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "build-support",
-      "evidence": "Standalone compiler recipe for owned map probe. No automatic consumer found; check documented manual entry before retirement.",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Standalone compiler recipe for owned map probe. No automatic consumer found; check documented manual entry before retirement. Documented native map-table control.",
       "reviewedSha256": "8c9f9e8bb2603be0a9646c161a3a0f4b9c5fddc859eefca9ec3c3ea814456fdb",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 384,
@@ -5675,33 +5678,33 @@
       "path": "test/integration/private-drives/build-native-launch.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "build-support",
-      "evidence": "Native child and guest caller pair compilation. No automatic consumer found; check existing manuals.",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Native child and guest caller pair compilation. No automatic consumer found; check existing manuals. Explicit optional three-way native launch and drive-map fixture build.",
       "reviewedSha256": "e30b42e1bf72e6352c324be0f363a4a67d645b389f30b57c1faed1d9b20f35fb",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 390,
       "path": "test/integration/private-drives/build-native-pair.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "build-support",
-      "evidence": "Standalone recipe for paired native execution controls. No automatic consumer found; check existing manuals.",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Standalone recipe for paired native execution controls. No automatic consumer found; check existing manuals. Documented native VM-pair input build.",
       "reviewedSha256": "75665360c913222b1632fc2b78084a3121ae85a58376d3490903c80dff29aefb",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 391,
       "path": "test/integration/private-drives/build-nested-map.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "build-support",
-      "evidence": "Builds the nested map COM control. No automatic consumer found; check existing manuals.",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Builds the nested map COM control. No automatic consumer found; check existing manuals. Documented nested mapped-file COM input build.",
       "reviewedSha256": "09782fc3cfa02b32cf7288b93fcaff91ec1501c9d75daaaa8f6d9c205496f6ed",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 392,
@@ -5719,55 +5722,55 @@
       "path": "test/integration/private-drives/build-niddb-selector.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "build-support",
-      "evidence": "Standalone NIDDB selector setup. No automatic consumer found; check existing manuals.",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Standalone NIDDB selector setup. No automatic consumer found; check existing manuals. Documented original NIDDB worker context control.",
       "reviewedSha256": "8ef77def39aa91c3d7d12faf261d52fa2ec43ebe66aba86a838467680a79baa5",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 394,
       "path": "test/integration/private-drives/build-ordered-command.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "build-support",
-      "evidence": "Documents selected real native ordered completion helper build. No automatic consumer found; check existing manuals.",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Documents selected real native ordered completion helper build. No automatic consumer found; check existing manuals. Standalone ORDER.EXE build for the distinct process ordering probe.",
       "reviewedSha256": "11ed674ab18c866212698be6d72763a311761c069ec826f9b8d179718674974e",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 395,
       "path": "test/integration/private-drives/build-path-boundary.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "build-support",
-      "evidence": "Documented alternative to canonical x86 path-boundary fixture build.",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Documented alternative to canonical x86 path-boundary fixture build. Documented alternative native x86 boundary probe, separate from guest startup.",
       "reviewedSha256": "ac62099b60c415412f0eb474cc56e8351a4443660ef734031978031eda2d6fc0",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 396,
       "path": "test/integration/private-drives/build-retire.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "build-support",
-      "evidence": "Builds paired guest VxD and held process helpers. No automatic consumer found; check existing manuals.",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Builds paired guest VxD and held process helpers. No automatic consumer found; check existing manuals. Standalone held-process and authored retire VxD witness build.",
       "reviewedSha256": "90707bdd5e120177bc53ea543055ccfc3e4fec2db05f45569783b1ea68474625",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 397,
       "path": "test/integration/private-drives/build-search-core.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "verify-manual-caller",
-      "classification": "build-support",
-      "evidence": "Standalone exact application search core recipe. No automatic consumer found; check current CMake selection.",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Standalone exact application search core recipe. No automatic consumer found; check current CMake selection. Documented native search list characterization fixture.",
       "reviewedSha256": "7b181384cbc33bfa2a9044d69f845944570643f97939e59f3069f3974d09aa90",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 398,
@@ -5807,11 +5810,11 @@
       "path": "test/integration/private-drives/build-snapshot.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
-      "classification": "build-support",
-      "evidence": "Standalone scoped snapshot probe compile; check current dynamic invocation.",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Standalone scoped snapshot probe compile; check current dynamic invocation. Documented optional CPU and drive-table snapshot build.",
       "reviewedSha256": "81c92a9ca3fe6f226a616e88cb07e5ef10fa5544424abc4c6c4d588aa4c088cc",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 402,
@@ -5829,22 +5832,22 @@
       "path": "test/integration/private-drives/create-win31-profile.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "retain",
       "classification": "fixture-support",
-      "evidence": "Writes only owned Windows profile overlays; verify remaining manual caller.",
+      "evidence": "Writes only owned Windows profile overlays; verify remaining manual caller. Selected by run-win31.mjs to prepare the executable profile.",
       "reviewedSha256": "b44a437d7103181c45ad86cc7d9cbcf814dddc3f3ffd1ca45efef414ef0bd019",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 404,
       "path": "test/integration/private-drives/device-map-query.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
-      "classification": "bounded-provider",
-      "evidence": "Actual host versus owned-map query, alias capacity and unchanged host mapping.",
+      "disposition": "retain",
+      "classification": "native-component",
+      "evidence": "Actual host versus owned-map query, alias capacity and unchanged host mapping. Independent host map query and owned-drive identity boundaries, built by build-device-map-query.cmd.",
       "reviewedSha256": "bef9a713df330ca6de72d36098d7ac9b71f0ba5afc974aedd6ed116029906f39",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 405,
@@ -5906,22 +5909,23 @@
       "path": "test/integration/private-drives/enable-instance.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "retain",
       "classification": "fixture-support",
-      "evidence": "Owned stage helper for guest instance driver; verify current manual invocation.",
+      "evidence": "Owned stage helper for guest instance driver; verify current manual invocation. Selected by run-win31.mjs for the explicit instance-driver profile.",
       "reviewedSha256": "46b5bb93c9151dd88d238024248bd1beca4b6cc64e6e5b77f4f8cbbc12adc9c2",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 411,
       "path": "test/integration/private-drives/fat-addon-contract.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "relocate",
       "classification": "bounded-provider",
       "evidence": "Actual VDD-layout/provider test with controlled enumeration, session isolation and failure handling.",
       "reviewedSha256": "41ba8ef874f78f8cb9b63e19bded43149a7dd74d3700450c1ddd52186bf12896",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/addon/fatadd/fat-addon-contract.c"
     },
     {
       "order": 412,
@@ -5939,22 +5943,22 @@
       "path": "test/integration/private-drives/guest-path-concurrency.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
-      "classification": "bounded-provider",
-      "evidence": "Owned path instances, real threads and retirement controls; no guest Windows.",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "evidence": "Owned path instances, real threads and retirement controls; no guest Windows. Real threads, filesystem and independent mapped instances; retains a distinct host environment contract.",
       "reviewedSha256": "02eb519cd7c71d56d7c3c147fe85b1411d39ddc70762407867a163099db89252",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 414,
       "path": "test/integration/private-drives/guest-paths.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
-      "classification": "bounded-provider",
-      "evidence": "Explicit-map API matrix, Unicode/OEM, short names and error boundaries with owned files.",
+      "disposition": "retain",
+      "classification": "host-integration-fixture",
+      "evidence": "Explicit-map API matrix, Unicode/OEM, short names and error boundaries with owned files. Explicit real mapped filesystem, short names, encoding and environment behavior.",
       "reviewedSha256": "e10240fc899c725c27fd808befecdffb98d2f6f90d4c3ca02b0b45d264b7ccd0",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 415,
@@ -6083,22 +6087,22 @@
       "path": "test/integration/private-drives/niddb-drive-context.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "retain",
       "classification": "bounded-provider",
-      "evidence": "Original NIDDB placement with stub VMM and actual map/view; no guest boot.",
+      "evidence": "Original NIDDB placement with stub VMM and actual map/view; no guest boot. Selected original object and actual scope/view mapping, owned by its independent private-drive fixture command.",
       "reviewedSha256": "316ad9f18a46291bab0f9ae7441cc92c71304e5fb1d5625237ce0ffa1b798e16",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 427,
       "path": "test/integration/private-drives/niddb-selector.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "retain",
       "classification": "bounded-provider",
-      "evidence": "Actual provider context and scoped resource cases, uses reference main override.",
+      "evidence": "Actual provider context and scoped resource cases, uses reference main override. Explicit provider selector and resource scoping control documented in the same area.",
       "reviewedSha256": "2fec5562e215eacbf22b98b0a67f95b8b206b035e8d370f2874447838c51b869",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 428,
@@ -6116,22 +6120,22 @@
       "path": "test/integration/private-drives/oem-boundary.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "retain",
       "classification": "bounded-provider",
-      "evidence": "Actual translation units and map validation with host identity restored.",
+      "evidence": "Actual translation units and map validation with host identity restored. Selected OEM build boundary reuses the OEM fixture build graph.",
       "reviewedSha256": "4596e2a56fe0c7a406394ae7f95c7888113f4d7428ff947eab0d615bc04ba819",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 430,
       "path": "test/integration/private-drives/open-error-probe.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "retain",
       "classification": "guest-probe",
-      "evidence": "Independent missing parent/leaf DOS errors, manual or dynamic consumer needs verification.",
+      "evidence": "Independent missing parent/leaf DOS errors, manual or dynamic consumer needs verification. Manual DOS missing-parent vs missing-leaf comparison, no Full selector.",
       "reviewedSha256": "8e310390491950c62907a207a222a42db71552b974bde5bcbcadb387977381f4",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 431,
@@ -6171,22 +6175,22 @@
       "path": "test/integration/private-drives/prepare-vm-pair.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "retain",
       "classification": "fixture-support",
-      "evidence": "Owned VM pair builds and guest marker preparation; manual or dynamic caller review.",
+      "evidence": "Owned VM pair builds and guest marker preparation; manual or dynamic caller review. Selected by run-win31.mjs for the requested VM-pair setup.",
       "reviewedSha256": "4daa5844b4f12e2bc43024e7a4d4e297ed5ac2ee6a564ba9fdba8943448fbceb",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 435,
       "path": "test/integration/private-drives/raw-disk-boundary.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "retain",
       "classification": "bounded-provider",
-      "evidence": "Original fixed/floppy request policy with counted native traps, preserves refusal and exact selected request.",
+      "evidence": "Original fixed/floppy request policy with counted native traps, preserves refusal and exact selected request. Selected raw request projection, with counted native traps and no physical disk.",
       "reviewedSha256": "e9d83ca772be36418e0dd6790f7059b6ecffa0118239518c80b72a698cd42816",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 436,
@@ -6303,22 +6307,22 @@
       "path": "test/integration/private-drives/search-binding-gap.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
-      "classification": "bounded-provider",
-      "evidence": "Selected host-path masking, explicit mapped cwd and PATH with controlled file fixture.",
+      "disposition": "retain",
+      "classification": "native-component",
+      "evidence": "Selected host-path masking, explicit mapped cwd and PATH with controlled file fixture. Local host files and mapped path behavior paired with its documented standalone recipe.",
       "reviewedSha256": "24913b3f13e722cbc264300faa497b74b4501a07b79563d4d461f84719d52591",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 447,
       "path": "test/integration/private-drives/search-core.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
-      "classification": "bounded-provider",
-      "evidence": "Search list algorithm, path order, capacity, root/Unicode/overlap and target disappearance.",
+      "disposition": "retain",
+      "classification": "native-component",
+      "evidence": "Search list algorithm, path order, capacity, root/Unicode/overlap and target disappearance. Host filesystem/search capacity and candidate disappearance cases paired with its recipe.",
       "reviewedSha256": "8b632f0faf2f07da009f7031417372273e736363bfcd7fd06dbfc8a54258b69d",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 448,
@@ -6369,11 +6373,11 @@
       "path": "test/integration/private-drives/setup-observer.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "retain",
       "classification": "guest-probe",
-      "evidence": "Original SETUP guest EXEC observer, optional sector proof. Current manual or dynamic consumer requires verification.",
+      "evidence": "Original SETUP guest EXEC observer, optional sector proof. Current manual or dynamic consumer requires verification. Manual guest Setup evidence used only with explicit trace builds.",
       "reviewedSha256": "a7c011ab945381267484aab9fb00c4785562016f26e2d5773bfa721ad64061e4",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 453,
@@ -6391,11 +6395,11 @@
       "path": "test/integration/private-drives/system-transfer-observer.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "retain",
       "classification": "guest-probe",
-      "evidence": "Unmodified SYS execution observer. Current manual or dynamic consumer requires verification.",
+      "evidence": "Unmodified SYS execution observer. Current manual or dynamic consumer requires verification. Manual actual SYS transfer witness, independent of guest-boot acceptance.",
       "reviewedSha256": "b11934d19292dd7c30691d72525991bbf1b865f63654ad9f70179fd97dd4a73f",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 455,
@@ -6496,11 +6500,11 @@
       "path": "test/integration/private-drives/version-wrapper-control.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
-      "classification": "historical-diagnostic",
-      "evidence": "Superseded DOS-version experiment. The setup builder still selects source; check runner before retiring.",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Superseded DOS-version experiment. The setup builder still selects source; check runner before retiring. Active setup-stage 2 builder and runner still select the INIT95 control variant.",
       "reviewedSha256": "fb0ac0b85a66ef487832af2f3a86ce28b68adea646af0422afaa08cd262a8809",
-      "delivery": "pending"
+      "delivery": "unchanged"
     },
     {
       "order": 464,
@@ -7064,11 +7068,11 @@
       "path": "test/integration/verify-frontend-transport-contracts.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate-runner",
       "classification": "host-integration",
-      "delivery": "unchanged",
+      "delivery": "targeted-verification-passed",
       "evidence": "Observes actual Console streams, timeout/close cases and interactive transport, with optional neutral input.",
-      "reviewedSha256": "f070a9ffa58b7f39a3dfd2b5162a259f4b8ce2d693929c88831391b7130d1f9d"
+      "reviewedSha256": "5baa68cfb9cb4e51b626379d9e75e1ff8f6443169276f12910a19963aa9a61ca"
     },
     {
       "order": 509,
@@ -16092,11 +16096,11 @@
       "path": "test/observation/verify-native-frontend.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate-runner",
       "classification": "mixed-scope-runner",
-      "delivery": "unchanged",
+      "delivery": "targeted-verification-passed",
       "evidence": "Manual AMD64 sibling fixtures; unlike Full transport coverage, includes native window library, input and session-argument controls.",
-      "reviewedSha256": "1d305f5a214817ebd6cec4b6641e2f5859ac823bb38b152f4fc19cd83f5e5a7f"
+      "reviewedSha256": "506e24174ca558169576c4154b599c72490a4b88ea3c32778b1901889709929f"
     },
     {
       "order": 1156,

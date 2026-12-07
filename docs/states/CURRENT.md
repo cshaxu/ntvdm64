@@ -39,7 +39,10 @@ sources and two unused fixture targets, with both retained targets building.
 P19 separates the WOW output component cases from Win16 GDI execution
 and verifies both paths. P20 completes the baseline census, removes
 unused test instrumentation and verifies both creation fixtures.
-Follow-up dispositions and final unfiltered Full remain outstanding.
+P21 completes all fifty follow-up dispositions, validates four fixture
+placements and removes six duplicate native selections. The final
+cached build, dual-location package check and unfiltered Full remain
+outstanding.
 
 The [T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules
 Full runtime optimization as S8, addon renames as S9, C1 host API cleanup as
