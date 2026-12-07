@@ -75,6 +75,8 @@ The [guest media receipt](../etc/evidence/t492-s1/s5-guest-media.json) records t
 
 The [Win95 stage2 metadata receipt](../etc/evidence/t492-s1/s5-guest-tree-copy.json) covers the test-only native copy fixture and the real SETVER control. Stage2 no longer invokes Python to preserve NTFS aliases and timestamps.
 
+The [guest archive audit receipt](../etc/evidence/t492-s1/s5-guest-archive-audit.json) records exact agreement with the previous Python audit across the archive and candidate rows. The current entry is `node tools/audit/audit-guest-archive.mjs --output build/<new-report>.json`.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.

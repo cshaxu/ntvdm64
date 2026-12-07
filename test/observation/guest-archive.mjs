@@ -24,12 +24,24 @@ export function verifiedGuestCommandBanner(command, requireXp = false) {
     throw new Error('Unexpected package COMMAND.COM identity: ' + command + ' (SHA256 ' + hash + ')');
 }
 
-export function readVerifiedGuestArchiveMember(member, row) {
+export function listGuestArchiveMembers() {
+    const result = spawnSync('tar.exe', ['-tf', guestArchive],
+        { encoding: 'utf8', windowsHide: true, timeout: 15000 });
+    if (result.error) throw result.error;
+    assert.equal(result.status, 0, 'Could not list guest archive members');
+    return result.stdout.split(/\r?\n/).filter(member => member && !member.endsWith('/'));
+}
+
+export function readGuestArchiveMember(member) {
     const extracted = spawnSync('tar.exe', ['-xOf', guestArchive, '--', member],
         { windowsHide: true, maxBuffer: 32 * 1024 * 1024, timeout: 15000 });
     if (extracted.error) throw extracted.error;
     assert.equal(extracted.status, 0, 'Could not extract declared guest: ' + member);
-    const bytes = extracted.stdout;
+    return extracted.stdout;
+}
+
+export function readVerifiedGuestArchiveMember(member, row) {
+    const bytes = readGuestArchiveMember(member);
     const sha256 = createHash('sha256').update(bytes).digest('hex').toUpperCase();
     assert(sha256 === row.sha256.toUpperCase() && bytes.length === row.bytes, 'Guest identity mismatch: ' + member);
     return { bytes, sha256 };

@@ -1,9 +1,8 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { hashFile } from './fixture-process.mjs';
-import { guestArchive, readVerifiedGuestArchiveMember } from './guest-archive.mjs';
+import { guestArchive, listGuestArchiveMembers, readVerifiedGuestArchiveMember } from './guest-archive.mjs';
 import { readObservationCsv } from './performance-evidence.mjs';
 
 const configurable = new Set(['system.ini', 'system32/autoexec.nt', 'system32/config.nt']);
@@ -22,8 +21,7 @@ function verifyArchive(manifest) {
     const rows = [...manifest.files, ...(manifest.archive_only ?? [])];
     const declared = new Map(rows.map(row => [row.path.toLowerCase(), row]));
     assert.equal(declared.size, rows.length, 'Duplicate archive manifest path');
-    const listing = execFileSync('tar.exe', ['-tf', guestArchive], { encoding: 'utf8', windowsHide: true, timeout: 15000 });
-    const members = listing.split(/\r?\n/).filter(member => member && !member.endsWith('/'));
+    const members = listGuestArchiveMembers();
     const keys = new Set(members.map(member => member.toLowerCase()));
     assert(members.length === declared.size && keys.size === members.length &&
         [...keys].every(key => declared.has(key)), 'Guest archive membership mismatch');

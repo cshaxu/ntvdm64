@@ -1,0 +1,13 @@
+{
+  "tool": "tools/audit/audit-guest-archive.mjs",
+  "comparison": "Complete comparison against the Python report, sorting candidate rows by path",
+  "archiveMembers": 73,
+  "candidateFiles": 22,
+  "missingStaticModules": [],
+  "sameNamesAndHashes": true,
+  "existingOutputRejected": true,
+  "guestMediaControl": {
+    "xpReceipts": 2,
+    "checkedIdentities": 69
+  }
+}
