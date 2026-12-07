@@ -7,7 +7,7 @@ The owner reopens T492 for this additional stage. The completed script
 migration and its Full delivery remain recorded in the [prior closure](../history/m0-t492-closure.md).
 No earlier delivery is deferred.
 
-[T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules S7 after S6.
+[T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules the addon rename as S7 and the C1 host API cleanup as S8.
 
 ## Active Packet
 

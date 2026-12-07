@@ -1,10 +1,32 @@
 # T492 follow-on execution plan
 
 S1 through S5 are closed. [Current](../../states/CURRENT.md) owns the
-active S6 DOS re-entry packet. The owner places S7 after S6, at the end
-of T492. S7 starts after S6 closes.
+active S6 DOS re-entry packet. On S6 closure, execute the component rename
+as S7, then the C1 host-API binding cleanup as S8.
 
-## S7 Use host APIs for eligible C1 call sites
+## S7 Rename the early Windows PE hook and multitasking VxD
+
+- Rename `src/addon/pehkw101-exe` to `src/addon/pehook16-exe` and release
+  `pehook16.exe`. Rename `src/addon/ntvdm64-386` to `src/addon/multitsk-386`
+  and release `multitsk.386`.
+- Update addon targets and selectors, release names and manifest hashes,
+  live build and test inputs, and current component documentation.
+  Preserve historical receipts as evidence for their original releases.
+- Update APPLY, SETUP, WIN and applicable UNAPPLY paths for Win1.01/2.03
+  and Win3.0/3.1/95. Check startup registration and installer driver lists.
+  On reapply, replace old managed startup and driver entries so that only
+  one component loads. Preserve unrelated profile entries and existing
+  backup and rollback behavior. Keep the guest-host protocol, VxD device
+  identity and launch behavior intact.
+- Build the two addons and verify package contents and manifest identity.
+  Verify both Win1.01/2.03 load the renamed PE hook and launch a host GUI
+  application. Verify Win3.0/3.1 enhanced and Win95 driver-on and driver-off
+  controls, including existing-install reapply and supported cleanup.
+  Publish the addons to `assets/release` and keep the setup entry points in
+  `tools`. Follow the project addon-only delivery and S-closure gates.
+  Target zero non-excluded mirror diff and preserve original guest inputs.
+
+## S8 Use host APIs for eligible C1 call sites
 
 For each candidate, record the production caller, effective provider,
 guest-to-host argument translation and observable behavior. Use the
