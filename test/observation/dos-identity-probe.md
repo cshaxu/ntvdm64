@@ -18,15 +18,15 @@ claim that instrumentation has zero timing or translation-cache effect.
   builds controller.exe, A.COM and B.COM using native CMake/NASM targets. The
   CMD producer accepts no existing output directory and changes no original
   guest. Execute builds and tests as owned background runs.
-- Run `test/integration/verify-dos-identity-pair.ps1` with `-BaselineRoot`
-  pointing to the approved guest-media package, `-Observer` pointing to
-  the current console startup observer and `-InstallSource` pointing to
+- Run `node test/integration/verify-dos-identity-pair.mjs` with `--baseline-root`
+  pointing to the approved guest-media package, `--observer` pointing to
+  the current console startup observer and `--install-source` pointing to
   the Win31 installation to copy. It builds and stages a fresh
   manifest-bound diagnostic package and prepares the guest copy through CMD.
-- Run `-DosOnly 1 -Run <label>` and `-DosOnly 0 -Run <label>` serially. Each uses
+- Run `--dos-only 1 --run <label>` and `--dos-only 0 --run <label>` serially. Each uses
   its own short O:/tmp copy, disables both addon device entries,
-  retains the copied startup devices, and reuses the existing private-desktop
-  Win31 matrix runner. The Win16 controller reads the final `ALL.DON` marker
+  retains the copied startup devices, and reuses the shared private-desktop
+  Windows runner. The Win16 controller reads the final `ALL.DON` marker
   by its DOS 8.3 name. The independent
   Win16 controller opens two interactive COMMAND prompts and types A.COM then
   B.COM. The independent DOS fixtures report role, PSP and INT2F/1683 VM ID.

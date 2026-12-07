@@ -66,14 +66,20 @@ export function processRowsForImage(image, commandFragment = '') {
     return processRows([image, commandFragment]);
 }
 
-function processRows(args) {
+export function processCommandRowsForImage(image) {
+    return processRows([image, "", "--command-line"], true);
+}
+
+function processRows(args, includeCommand = false) {
     const result = spawnSync('cscript.exe', ['//nologo', path.join(repo, 'test/observation/find-guest-copy-users.js'), ...args],
         { encoding: 'utf8', windowsHide: true, timeout: 10000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Test process query failed');
     return result.stdout.trim().split(/\r?\n/).filter(Boolean).map(line => {
-        const row = /^PID=(\d+) parent=(\d+) image=(.*)$/.exec(line);
+        const row = /^PID=(\d+) parent=(\d+) image=([^\t]*)(?:\t(.*))?$/.exec(line);
         assert(row, 'Malformed test process row');
-        return { pid: Number(row[1]), parent: Number(row[2]), image: row[3] };
+        const identity = { pid: Number(row[1]), parent: Number(row[2]), image: row[3] };
+        if (includeCommand) identity.commandLine = decodeURIComponent(row[4] ?? '');
+        return identity;
     });
 }
