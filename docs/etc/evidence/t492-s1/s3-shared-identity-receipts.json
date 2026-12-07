@@ -1,0 +1,38 @@
+{
+  "stage": "T492 S3",
+  "scope": "Migrate Win31 identity receipt checks and share base identity and reuse parsing with Win95.",
+  "checks": [
+    {
+      "case": "Win31 enhanced DOSONLY=0, two real DOS VMs",
+      "result": "PASS",
+      "guestExit": 0,
+      "callbackChecks": 320,
+      "report": "build/t492-win31-receipts-pair-final/runtime/vm-pair.json"
+    },
+    {
+      "case": "Win95 two real DOS VMs and handle reuse",
+      "result": "PASS",
+      "guestExit": 1,
+      "knownExitBoundary": true,
+      "callbackChecks": 320,
+      "staleWakesRejected": 2,
+      "report": "build/t492-win95-shared-receipts-final/runtime/vm-reuse.json"
+    },
+    {
+      "case": "Win31 malformed callback and Win95 corrupt reuse fields",
+      "result": "PASS",
+      "report": "build/t492-win31-receipts-final/receipt-controls.json"
+    },
+    {
+      "case": "Win31 reuse trial",
+      "result": "OBSERVER TIMEOUT",
+      "detail": "Both original VM identity receipts validated. The observer timed out before the reuse or normal exit witness, independently of the new receipt parser.",
+      "report": "build/t492-win31-receipts-final/runtime/matrix-results.json"
+    }
+  ],
+  "cleanup": "All four isolated guest copies and all four runtime stages checked absent.",
+  "limits": [
+    "Win31 lifecycle injection still uses its original PowerShell path.",
+    "Advanced Win31 receipt variants were ported from their prior checks; this batch did not execute every variant or Full."
+  ]
+}

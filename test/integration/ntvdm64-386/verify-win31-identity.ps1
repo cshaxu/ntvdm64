@@ -146,6 +146,7 @@ $hostSystem32=Join-Path $env:SystemRoot 'System32'
 $hostCmd=Join-Path $hostSystem32 'cmd.exe'
 $nativeCommand=if($hostCmd -match '\s'){('"'+$hostCmd+'"')}else{$hostCmd}
 $hostPath="$hostSystem32;$env:SystemRoot"
+$runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
 . "$PSScriptRoot/../../observation/isolated_package_cleanup.ps1"
 $copy=New-GuestProbeCopy -Version 31 -DriverImage $DriverImage -InstallSource $InstallSource -InstallRoot $InstallRoot -OutputRoot $OutputRoot -InterruptObserver $InterruptObserver -RetirementDriver $RetirementDriver -InstanceDriver $InstanceDriver -MouseDriver $MouseDriver
 $task=$copy.Task; $source=$copy.Source; $dest=$copy.Destination; $original=$copy.Original
@@ -313,7 +314,7 @@ if($LASTEXITCODE){throw 'Controller path binding failed'}
 $keep=@('SystemRoot','WINDIR','COMSPEC','PATHEXT','SYSTEMDRIVE','NUMBER_OF_PROCESSORS','PROCESSOR_ARCHITECTURE','PROCESSOR_IDENTIFIER','OS','PSExecutionPolicyPreference')
 $nasm=(Get-Command nasm.exe -CommandType Application | Select-Object -First 1).Source
 Get-ChildItem Env:|Where-Object {$_.Name -notin $keep}|ForEach-Object{Remove-Item -LiteralPath ('Env:'+ $_.Name)}
-$env:PATH=(Split-Path $nasm)+';'+$hostPath;$env:TEMP='O:\tmp';$env:TMP='O:\tmp'
+$env:PATH=(Split-Path $nasm)+';'+(Split-Path $runtimeNode)+';'+$hostPath;$env:TEMP='O:\tmp';$env:TMP='O:\tmp'
 if($ProductionComspecImage){$env:COMSPEC=$ProductionComspecImage}
 if($InitializationFailure){$env:MVDM_INIT_FAILURE_REPORT="$task/initialization-rollback.bin"}
 if($RealCommand){$env:MVDM_REAL_COMMAND='1'}
@@ -334,24 +335,6 @@ if($DirectoryNetCds){$env:MVDM_DIRECTORY_NETCDS='1'}
 if($DirectorySnapshotControl){$env:MVDM_DIRECTORY_SNAPSHOT='1'}
 if($LocalDirectoryControl){$env:MVDM_CONTINUATION_LOCAL='1'}
 if($DosWitnessImage){$env:MVDM_SCREEN_UNSEEDED='1'}
-function Confirm-Reuse($rows){
-  $b=[IO.File]::ReadAllBytes("$dest/PATCH/REUSE.BIN")
-  Copy-Item "$dest/PATCH/REUSE.BIN" "$task/runtime/REUSE.BIN"
-  $reportLength=if($ReuseMapRoot){40}else{36}
-  if($b.Length -ne $reportLength -or [Text.Encoding]::ASCII.GetString($b,0,4) -ne 'VRUS'){throw 'Invalid reuse report'}
-  $reuseResult=[ordered]@{vm=[BitConverter]::ToUInt32($b,4);generation=[BitConverter]::ToUInt64($b,8);oldGeneration=[BitConverter]::ToUInt64($b,16);error=[BitConverter]::ToUInt32($b,24);rejected=[BitConverter]::ToUInt32($b,28);consumed=[BitConverter]::ToUInt32($b,32)}
-  $reuseResult|ConvertTo-Json|Set-Content "$task/runtime/vm-reuse.json"
-  $previous=@($rows|Where-Object{$_.vm -eq $reuseResult.vm -and $_.generation -eq $reuseResult.oldGeneration})
-  if($reuseResult.error -or $previous.Count -ne 1 -or $reuseResult.generation -le $reuseResult.oldGeneration -or $reuseResult.rejected -ne 2 -or $reuseResult.consumed -ne 1){throw 'Actual VMM handle reuse or stale generation rejection not proved'}
-  if($ReuseMapRoot){
-   if([BitConverter]::ToUInt32($b,36) -ne 1 -or [IO.File]::ReadAllText("$ReuseMapRoot/REUSE.OK") -cne 'REUSE-MAP'){throw 'Reused VM mapped read/write failed'}
-   Copy-Item "$ReuseMapRoot/REUSE.OK" "$task/runtime/REUSE.OK"
-   'PASS reused VM reads and writes configured mapping after old VM retirement'
-  }
-  'PASS actual VMM handle reuse, old direct/queued wake rejection and new counted completion'
-  if($RetireCommand){'PASS reused VM executes a new native command and receives exit code37'}
-
-}
 try {
  if($ServiceLoss -or $WorkerCloseMonitor) {
   $retirementOptions=@{ServiceLossMarkers=@("$dest\PATCH\HOLD-A.txt","$dest\PATCH\HOLD-B.txt")}
@@ -364,203 +347,34 @@ try {
    '--timeout-ms','90000','--case',$RuntimeCase)
   if($RegistrySnapshotMonitor){$matrixArgs+=@('--registry-snapshot-monitor',$RegistrySnapshotMonitor,'--registry-snapshot-marker',$RegistrySnapshotMarker)}
   if($RetireCommand){$matrixArgs+=@('--retire-native-command','1')}
-  & node "$repo/test/integration/run-prepared-windows-desktop.mjs" @matrixArgs
+  & $runtimeNode "$repo/test/integration/run-prepared-windows-desktop.mjs" @matrixArgs
  }
  if($LASTEXITCODE){throw 'Guest matrix runner failed'}
- if($NativeGuestDirectoryRoot){
-  foreach($id in @('A','B')){
-   $marker="$NativeHostDirectoryRoot/V$id/CWD.OK"
-   $lines=[IO.File]::ReadAllLines($marker)
-   if($lines.Count -ne 3 -or $lines[0] -ne $id -or $lines[2] -ne 'DIRECTORY-ID-OK'){throw "Native mapped cwd mismatch: $id"}
-   Copy-Item $marker "$task/runtime/CWD-$id.OK"
-  }
- }
- if($GuestResumeOrder){
-  foreach($id in @('A','B')){
-   $ack=[IO.File]::ReadAllBytes("$dest/PATCH/ACK-$id.OK")
-   if($ack.Length -ne 1 -or $ack[0] -ne [byte][char]$id){throw "Guest resume acknowledgment failed: $id"}
-   Copy-Item "$dest/PATCH/ACK-$id.OK" "$task/runtime/ACK-$id.OK"
-  }
- }
  if($ServiceLoss -or $WorkerCloseMonitor){
   'PASS actual Win3.1 VM native chains retire after selected lifecycle action; no normal-exit claim'
   return
  }
- if(!(Test-Path "$dest/PATCH/VMLOAD.BIN")){throw 'No guest API result'}
- $b=[IO.File]::ReadAllBytes("$dest/PATCH/VMLOAD.BIN")
- Copy-Item "$dest/PATCH/VMLOAD.BIN" "$task/runtime/VMLOAD.BIN"
- $result=[ordered]@{api=[BitConverter]::ToUInt32($b,0);signature=[BitConverter]::ToUInt32($b,4);vm=[BitConverter]::ToUInt32($b,8);driver=(Get-FileHash "$dest/PATCH/NTVDM64.386").Hash}
- $result|ConvertTo-Json|Set-Content "$task/runtime/vxd-result.json"
- if($InitializationFailure){
-  $rollback=[IO.File]::ReadAllBytes("$task/initialization-rollback.bin")
-  if($rollback.Length -ne 4 -or [BitConverter]::ToUInt32($rollback,0) -ne 1 -or $result.signature -eq 0x4e544d56){throw 'Initialization failure and actual IRQ rollback not proved'}
-  'PASS injected arm failure, real guest rollback, released host IRQ/hook and normal Windows exit'
-  return
+ $checks=@()
+ $selected=@{
+  Retirement=$RetirementDriver; RetireCommand=$RetireCommand; InitializationFailure=$InitializationFailure;
+  Reuse=$Reuse; Continuation=$Continuation; RealCommand=$RealCommand; DirectImageOnly=$DirectImageOnly;
+  ProductionComspec=$ProductionComspecImage;
+  ProductionNative=$ProductionNative; GuestCodepage=$GuestCodepage; GuestGridControl=$GuestGridControl;
+  GuestGridSwitch=$GuestGridSwitch; Keyboard=$Keyboard; BlockedKeyboard=$BlockedKeyboard;
+  ConsumeKeyboard=$ConsumeKeyboard; VideoApplication=$VideoApplication; NestedCommand=$NestedCommand;
+  NestedMapMissing=$NestedMapMissing; ReentrantCommand=$ReentrantCommand; NestedRedirect=$NestedRedirect;
+  GuestResumeOrder=$GuestResumeOrder
  }
- if($result.signature -ne 0x4e544d56 -or !$result.vm){throw 'VxD API identity did not pass'}
-
- if($RetirementDriver){
-  $rows=@(foreach($id in 'A','B'){
-   $data=[IO.File]::ReadAllBytes("$dest/PATCH/$id.BIN")
-   Copy-Item "$dest/PATCH/$id.BIN" "$task/runtime/$id.BIN"
-   if($data.Length -ne 28 -or [Text.Encoding]::ASCII.GetString($data,0,4) -ne 'VRET'){throw 'Invalid retirement witness output'}
-   [pscustomobject]@{name=$id;vm=[BitConverter]::ToUInt32($data,4);generation=[BitConverter]::ToUInt64($data,8);error=[BitConverter]::ToUInt32($data,16);blocked=[BitConverter]::ToUInt32($data,20);rejected=[BitConverter]::ToUInt32($data,24)}
-  })
-  $rows|ConvertTo-Json|Set-Content "$task/runtime/vm-retirement.json"
-  if($rows[0].error -or $rows[1].error -or !$rows[0].vm -or !$rows[1].vm -or $rows[0].vm -eq $rows[1].vm -or $rows[1].blocked -ne 0x400 -or $rows[1].rejected -ne 1){throw 'Forced retirement/stale wake failed'}
-  if($RetireCommand){
-   if(!(Test-Path "$dest/PATCH/NATIVE.OK") -or (Get-Content "$dest/PATCH/NATIVE.OK" -Raw).Trim() -ne 'READY'){throw 'Native command execution before VM retirement not proved'}
-   Copy-Item "$dest/PATCH/NATIVE.OK" "$task/runtime/NATIVE.OK"
-   'PASS native command started before forced VM retirement through production ingress'
-  }
-  'PASS forced retirement of blocked VM, rejected late wake and normal Windows exit'
-  if($Reuse){Confirm-Reuse $rows}
-  return
- }
-
- $rows=@(foreach($id in 'A','B'){
-  $data=[IO.File]::ReadAllBytes("$dest/PATCH/$id.BIN")
-  Copy-Item "$dest/PATCH/$id.BIN" "$task/runtime/$id.BIN"
-  $expectedBytes=if($Continuation){76}else{72}
-  if($GuestCodepage){$expectedBytes+=8}
-  if($GuestGridControl){$expectedBytes+=16}
-  if($GuestGridSwitch){$expectedBytes+=2}
-  if($UnreadInputImage){$expectedBytes+=8}
-  if($VideoApplication){$expectedBytes+=10}
-  if($Keyboard){$expectedBytes+=2}
-  if($data.Length -ne $expectedBytes -or [Text.Encoding]::ASCII.GetString($data,0,4) -ne 'VMID'){throw 'Invalid witness output'}
-  $row=[ordered]@{name=$id;signature=[BitConverter]::ToUInt32($data,4);vm=[BitConverter]::ToUInt32($data,8);generation=[BitConverter]::ToUInt64($data,12);status=[BitConverter]::ToUInt16($data,20);negativeStatus=[BitConverter]::ToUInt16($data,22);negativeResult=[BitConverter]::ToUInt32($data,24);start=[BitConverter]::ToUInt32($data,28);finish=[BitConverter]::ToUInt32($data,32)}
-  if($row.signature -ne 0x4e544d56 -or !$row.vm -or !$row.generation -or ($row.status -band 1) -or !($row.negativeStatus -band 1) -or $row.negativeResult -ne 1){throw "Identity/negative API failed: $id"}
-  $row.callback=[BitConverter]::ToUInt32($data,36)
-  $row.callbackCount=[BitConverter]::ToUInt16($data,40)
-  $row.callbackErrors=[BitConverter]::ToUInt16($data,42)
-  if(!$row.callback -or $row.callbackCount -ne 160 -or $row.callbackErrors){throw "Callback identity/stack/register/flags failed: $id"}
-  $row.waitCount=[BitConverter]::ToUInt16($data,44)
-  $row.waitErrors=[BitConverter]::ToUInt16($data,46)
-  if($row.waitCount -ne 3 -or $row.waitErrors){throw "Counted precompletion/stale generation failed: $id"}
-  $row.pairCount=[BitConverter]::ToUInt16($data,48)
-  $row.pairErrors=[BitConverter]::ToUInt16($data,50)
-  if($row.pairCount -ne 1 -or $row.pairErrors){throw "Blocked cross-VM wait/wake failed: $id"}
-  $row.notificationPublished=[BitConverter]::ToUInt64($data,52)
-  $row.notificationSeen=[BitConverter]::ToUInt64($data,60)
-  $row.notificationIrq=[BitConverter]::ToUInt16($data,68)
-  $row.notificationErrors=[BitConverter]::ToUInt16($data,70)
-  if(!$row.notificationPublished -or $row.notificationSeen -lt $row.notificationPublished -or $row.notificationIrq -gt 15 -or $row.notificationErrors){throw "Actual PIC/VPICD notification failed: $id"}
-  if($Continuation){
-   if($GuestCodepage){Write-Host "$id codepage stage/actual/result/cell=$(@(0..3|ForEach-Object{[BitConverter]::ToUInt16($data,76+2*$_)}) -join ',')"}
-   if($VideoApplication){
-    $video=@(0..4|ForEach-Object{[BitConverter]::ToUInt16($data,76+2*$_)})
-    Write-Host "$id VIDEO stage/samples/height/offset=$($video -join ',')"
-   }
-   if($UnreadInputImage){
-    $inputState=@(0..3|ForEach-Object{[BitConverter]::ToUInt16($data,76+2*$_)})
-    Write-Host "$id unread stage/index/actual/expected=$($inputState -join ',')"
-   }
-   $row.continuationCount=[BitConverter]::ToUInt16($data,72)
-   $row.continuationErrors=[BitConverter]::ToUInt16($data,74)
-   if($GuestGridControl){Write-Host ("{0} grid stage={1} return={2:X8} row={3} height={4}" -f $id,[BitConverter]::ToUInt16($data,76),[BitConverter]::ToUInt32($data,78),[BitConverter]::ToUInt16($data,82),[BitConverter]::ToUInt16($data,84))}
-   if($GuestGridControl){
-    if($GuestGridSwitch){
-     $row.gridConfigurations=[BitConverter]::ToUInt16($data,92)
-     if($row.gridConfigurations -ne 3){throw "Guest grid transitions incomplete: $id"}
-    }
-    $row.fontNonzeroBytes=[BitConverter]::ToUInt16($data,86)
-    $row.palettePreservationChecks=[BitConverter]::ToUInt16($data,90)
-    if($row.palettePreservationChecks -ne 3){throw "Guest palette preservation not proved: $id"}
-    $row.fontPreservationChecks=[BitConverter]::ToUInt16($data,88)
-    Write-Host "$id actual font nonzero=$($row.fontNonzeroBytes) preservation-checks=$($row.fontPreservationChecks) palette-checks=$($row.palettePreservationChecks)"
-    if(!$row.fontNonzeroBytes -or $row.fontPreservationChecks -ne 3){throw "Actual nonempty guest glyph preservation not proved: $id"}
-   }
-   $expectedContinuations=if($DirectImageOnly){1}elseif($ProductionComspecImage){1}elseif($ProductionNative){2}else{3}
-   if($row.continuationCount -ne $expectedContinuations -or $row.continuationErrors){throw "Detached BOP continuation state failed: $id"}
-  }
-  if($Keyboard){
-   $row.keyboard=[BitConverter]::ToUInt16($data,$expectedBytes-2)
-   $expectedKey=if($id -eq 'A'){if($ConsumeKeyboard){0}else{0x1e61}}else{0x3062}
-   if($row.keyboard -ne $expectedKey){throw "Guest keyboard calibration failed: $id got $($row.keyboard)"}
-  }
-  [pscustomobject]$row
- })
- $rows|ConvertTo-Json|Set-Content "$task/runtime/vm-pair.json"
- if($BlockedKeyboard){
-  $trace=@(Get-Content "$task/continuation-trace.txt")
-  $blocked=-1;$sent=-1;$wake=-1;$target=''
-  for($i=0;$i -lt $trace.Count;++$i){
-   if($trace[$i] -match '^18 ([0-9a-f]{8}) ([0-9a-f]{8})$' -and $blocked -lt 0){
-    if(!([Convert]::ToUInt32($Matches[2],16) -band 0x400)){throw 'Stimulus target was not blocked'}
-    $blocked=$i;$target=$Matches[1]
-   }
-   if($blocked -ge 0 -and $sent -lt 0 -and $trace[$i] -match '^17 \w+ 00000041$'){$sent=$i}
-   if($sent -ge 0 -and $trace[$i] -match '^19 '){$wake=$i;break}
-  }
-  if($blocked -lt 0 -or $sent -le $blocked -or $wake -le $sent){throw 'Missing blocked/stimulus/wake ordering'}
-  $before=@()
-  if($wake -gt $sent+1){$before=@($trace[($sent+1)..($wake-1)]|Where-Object{$_ -match "^1033 $target "})}
-  if($ConsumeKeyboard){
-   $accepted=@($trace|Where-Object{$_ -match '^22 '})
-   if($accepted.Count -ne 2 -or $accepted[0] -ne "22 $target 0000001e" -or
-      $accepted[1] -ne "22 $target 0000009e"){throw 'Exact target make/break consumption not proved'}
-  }
-  [ordered]@{target=$target;blocked=$blocked;stimulus=$sent;firstHostWake=$wake;
-   irq1BeforeHostWake=$before.Count;traceSha256=(Get-FileHash "$task/continuation-trace.txt").Hash}|
-   ConvertTo-Json|Set-Content "$task/runtime/blocked-keyboard.json"
- }
- # These INT1A intervals start at .timing AFTER commands and peer wake;
- # they are not VM lifetime intervals. Requiring their overlap rejects valid
- # scheduling. The blocked-peer signal requires both generations to be live.
- if($rows[0].vm -eq $rows[1].vm -or $rows[0].generation -eq $rows[1].generation -or
-    @($rows|Where-Object {$_.pairCount -ne 1 -or $_.pairErrors}).Count){throw 'Distinct live VM identities and blocked-peer wake not proved'}
- 'PASS two concurrent DOS VMs, distinct identity/generation, negative API and 320 callback identity/stack/register/flags checks'
- if($NestedCommand){
-  foreach($id in 'A','B'){
-   $cells=[IO.File]::ReadAllBytes("$dest/PATCH/$id.TXT")
-   Copy-Item "$dest/PATCH/$id.TXT" "$task/runtime/$id.TXT"
-   if($cells.Length -ne 4000){throw 'Nested text extent mismatch'}
-   $chars=[byte[]]::new(2000)
-   for($i=0;$i -lt 2000;$i++){$chars[$i]=$cells[2*$i]}
-   $screen=[Text.Encoding]::ASCII.GetString($chars)
-   [IO.File]::WriteAllText("$task/runtime/$id.text.txt",$screen)
-   if($ReentrantCommand -and !$screen.Contains('command /c cmd /c mem')){throw "Reentrant command line absent in VM $id"}
-   if($NestedMapImage){
-    $nativeResult=if($NestedMapMissing){51}elseif($id -eq 'A'){37}else{38}
-    if(!$screen.Contains("NESTED-RC=$nativeResult")){throw "Inner mapped exit not returned to VM $id"}
-    $marker="$NestedMapRoot/NEST$id.OK"
-    if($NestedMapMissing){
-     if($screen.Contains("NESTED-MAP-$id") -or (Test-Path $marker)){throw 'Missing input produced a false success'}
-    }else{
-     if(!$screen.Contains("NESTED-MAP-$id") -or [IO.File]::ReadAllText($marker) -cne "NESTED-MAP-$id`r`n"){throw "Inner mapped output mismatch: $id"}
-     Copy-Item $marker "$task/runtime/NEST$id.OK"
-    }
-   }elseif($NestedRedirect){
-    $redirect=Join-Path "$directoryRoot/V$id" 'result.txt'
-    $text=[IO.File]::ReadAllText($redirect)
-    Copy-Item -LiteralPath $redirect -Destination "$task/runtime/$id.redirect.txt"
-    if($text -notmatch 'bytes total conventional memory' -or $text -notmatch 'largest executable program size' -or
-       $text -notmatch "(?m)^$id\s*$"){throw "Nested redirect/append content invalid in VM $id"}
-    if($screen -notmatch 'bytes total conventional memory'){throw "Nested pipe output absent in VM $id"}
-   } elseif($screen -notmatch 'bytes total conventional memory' -or $screen -notmatch 'largest executable program size'){throw "Actual MEM output not returned to VM $id"}
-  }
-  if($NestedMapMissing){'PASS missing inner DOS input returns51 without success markers, outer guests restored'}
-  elseif($NestedMapImage){'PASS inner mapped DOS read/write, distinct exit codes and outer guest restoration in both VMs'}
-  else{'PASS nested MEM output actually returned to both guest VMs before EXIT'}
- }
- if($UnreadInputImage){
-  foreach($id in 'A','B'){foreach($round in '0','1'){
-   $record="$dest/PATCH/INPUT-$id-$round.txt"
-   $first=Get-Content $record -TotalCount 1
-   $count=if($UnreadInputMode -eq 'sequence'){40}else{2}
-   if($first -notmatch "synthetic-unread=$UnreadInputMode .*requested=$count written=$count .*error=0$"){throw "Native unread records not proved: $id/$round"}
-   Copy-Item $record "$task/runtime/INPUT-$id-$round.txt"
-  }}
-  "PASS real native unread-input $UnreadInputMode returned through guest BIOS peek/read in both VMs and both command rounds"
- }
- if($ProductionComspecImage){'PASS production 54:0A with short-lived test COMSPEC in both DOS VMs; interactive input untested'}
- elseif($DirectImageOnly){'PASS direct image 54:08 AH=0 in both DOS VMs; shell branches untested'}
- elseif($ProductionNative){'PASS production native 54:08 AH=0/AH=1 in both DOS VMs; guest input and 54:0A untested'}
- elseif($RealCommand){'PASS real native 54:08 AH=0/AH=1 and 54:0A in both DOS VMs; 0A input is provider stimulus, full guest I/O untested'}
- elseif($Continuation){'PASS 54:08 AH=0/AH=1 and 54:0A in both actual DOS VMs; diagnostic results only'}
- if($Reuse){Confirm-Reuse $rows}
-
+ foreach($name in $selected.Keys){if($selected[$name]){$checks+=$name}}
+ $receiptArgs=@('--install-root',$dest,'--output-root',$task)
+ if($checks.Count){$receiptArgs+=@('--checks',($checks -join ','))}
+ if($ReuseMapRoot){$receiptArgs+=@('--reuse-map-root',$ReuseMapRoot)}
+ if($NestedMapImage){$receiptArgs+=@('--nested-map-root',$NestedMapRoot)}
+ if($NestedRedirect){$receiptArgs+=@('--directory-root',$directoryRoot)}
+ if($UnreadInputImage){$receiptArgs+=@('--unread-input-mode',$UnreadInputMode)}
+ if($NativeGuestDirectoryRoot){$receiptArgs+=@('--native-host-directory-root',$NativeHostDirectoryRoot)}
+ & $runtimeNode "$PSScriptRoot/verify-win31-identity-receipts.mjs" @receiptArgs
+ if($LASTEXITCODE){throw 'Win31 identity witness validation failed'}
 } finally {
  # Preserve guest-owned witnesses even when the matrix fails before validation.
  if(Test-Path "$task/runtime"){

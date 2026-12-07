@@ -6,6 +6,7 @@ import { buildFixture, fixtureOptions, hashFile, repo, runOwned, writeJson } fro
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
 import { prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
+import { readIdentityReceipt, readReuseReceipt, vmIdentitySignature, writeIdentityJson } from './vm-identity-receipts.mjs';
 
 const switches=['Reuse','InitializationFailure','NativeCommand','GuestInput','ReverseInputOrder','InstallViaLaunch','ShutdownWitness'];
 const flags=new Set(), argv=process.argv.slice(2), options=[];
@@ -33,7 +34,7 @@ const here=path.dirname(fileURLToPath(import.meta.url)), out=file=>path.join(tas
 const patch=file=>path.join(dest,'PATCH',file), runtime=file=>out('runtime/'+file);
 const bind=path.join(repo,'build/.ninja/fixtures-x64/win31-probe-paths.exe');
 const pif=path.join(repo,'assets/release/PIF.EXE');
-const roles=['A','B'], signature=0x4e544d56;
+const roles=['A','B'];
 const copy=(source,target)=>fs.copyFileSync(source,target,fs.constants.COPYFILE_EXCL);
 const read=file=>fs.readFileSync(file);
 const inputNames=roles.flatMap(role=>['READY','FOCUS','SENT','KEY'].map(phase=>phase+'-'+role+'.BIN'));
@@ -130,33 +131,14 @@ function guestFile(name){
     copy(patch(name),runtime(name));
     return data;
 }
-function wide(row){
-    return Object.fromEntries(Object.entries(row).map(([name,value])=>
-        [name,typeof value==='bigint'?JSON.rawJSON(value.toString()):value]));
-}
 function verifyIdentity(role){
-    const b=guestFile(role+'.BIN');
-    const u16=offset=>b.readUInt16LE(offset),u32=offset=>b.readUInt32LE(offset),u64=offset=>b.readBigUInt64LE(offset);
-    assert(b.length===(native?76:72)&&b.toString('ascii',0,4)==='VMID','Invalid witness '+role);
-    if(native)assert(u16(72)===(comspec?1:2)&&u16(74)===0,'Real native continuation failed: '+role);
-    const row={name:role,signature:u32(4),vm:u32(8),generation:u64(12),status:u16(20),negativeStatus:u16(22),
-        negativeResult:u32(24),start:u32(28),finish:u32(32),callback:u32(36),callbackCount:u16(40),callbackErrors:u16(42)};
-    assert(row.signature===signature&&row.vm&&row.generation&&!(row.status&1)&&(row.negativeStatus&1)&&row.negativeResult===1,
-        'Identity or negative API failed: '+role);
-    assert(row.callback&&row.callbackCount===160&&row.callbackErrors===0,'Callback state or identity failed: '+role);
-    assert(u16(44)===3&&u16(46)===0&&u16(48)===1&&u16(50)===0,'Counted or cross-VM wait failed: '+role);
-    assert(u64(52)>0n&&u64(60)>=u64(52)&&u16(68)<=15&&u16(70)===0,'PIC notification failed: '+role);
+    const data=guestFile(role+'.BIN');
+    const row=readIdentityReceipt(data,role,native?76:72);
+    if(native)assert(data.readUInt16LE(72)===(comspec?1:2)&&data.readUInt16LE(74)===0,'Real native continuation failed: '+role);
     return row;
 }
 function verifyReuse(pair){
-    const b=guestFile('REUSE.BIN');
-    assert(b.length===36&&b.toString('ascii',0,4)==='VRUS','Invalid reuse report');
-    const row={vm:b.readUInt32LE(4),generation:b.readBigUInt64LE(8),oldGeneration:b.readBigUInt64LE(16),
-        error:b.readUInt32LE(24),rejected:b.readUInt32LE(28),consumed:b.readUInt32LE(32)};
-    const matches=pair.filter(item=>item.vm===row.vm&&item.generation===row.oldGeneration);
-    assert(row.error===0&&matches.length===1&&row.generation>row.oldGeneration&&row.rejected===2&&row.consumed===1,
-        'Handle reuse or stale generation rejection not proved');
-    writeJson(runtime('vm-reuse.json'),wide(row));
+    writeIdentityJson(runtime('vm-reuse.json'),readReuseReceipt(guestFile('REUSE.BIN'),pair));
 }
 function verify(){
     const b=guestFile('VMLOAD.BIN');
@@ -167,14 +149,14 @@ function verify(){
     const exited=/^result=exited\r?$/m.test(observation);
     if(initializationFailure){
         const rollback=read(out('initialization-rollback.bin'));
-        assert(rollback.length===4&&rollback.readUInt32LE()===1&&result.signature!==signature&&exited,
+        assert(rollback.length===4&&rollback.readUInt32LE()===1&&result.signature!==vmIdentitySignature&&exited,
             'Initialization failure, IRQ rollback or Windows exit not proved');
         console.log('PASS injected initialization failure, guest rollback and host IRQ recovery');
         return;
     }
-    assert(result.signature===signature&&result.vm,'VxD API identity did not pass');
+    assert(result.signature===vmIdentitySignature&&result.vm,'VxD API identity did not pass');
     const pair=roles.map(verifyIdentity);
-    writeJson(runtime('vm-pair.json'),pair.map(wide));
+    writeIdentityJson(runtime('vm-pair.json'),pair);
     assert(pair[0].vm!==pair[1].vm&&pair[0].generation!==pair[1].generation&&
         Math.max(...pair.map(row=>row.start))<Math.min(...pair.map(row=>row.finish)),'Distinct concurrent VM identity not proved');
     if(guestInput){

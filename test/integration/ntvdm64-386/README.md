@@ -6,6 +6,8 @@ uses the existing private-desktop runtime matrix. The original installation
 is inventoried with hidden/system files and checked unchanged afterward.
 The probe checks actual VMM identities, callback registers/stack/flags,
 counted waits, blocked-state wake, notification serials and normal retirement.
+The Win3.1 verifier shares the base identity and reuse record checks with Win95.
+Guest-specific verdicts, including Win3.1 forced retirement, remain in their own drivers.
 It is not a replacement guest component or a complete command/I/O test.
 
 `host-wake.c` is an integration-only link seam for independent-thread wake.
