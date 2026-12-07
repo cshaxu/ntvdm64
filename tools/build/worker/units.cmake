@@ -669,9 +669,6 @@ worker_link("monitor-session-test.exe" "/nologo /out:$out" "libcmt.lib libvcrunt
 worker_unit("obj/tests/session_lifecycle.obj" "${NTVDM_REPO}/test/ntvdm-exe/session/session_lifecycle_test.c" "${profile_49}")
 worker_link("session-lifecycle-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/session_lifecycle.obj" "session.lib")
-worker_unit("obj/tests/guest_location.obj" "${NTVDM_REPO}/test/adapter-mvdm-host-out/softpc/t280_s20_mvdm_guest_location_fixture.c" "${profile_19}")
-worker_link("guest-location-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/guest_location.obj" "obj/compat/guest_location.obj" "session.lib" "obj/guest-memory-coordination.obj")
 worker_unit("obj/tests/wow_shared_clock.obj" "${NTVDM_REPO}/test/compat/wow_shared_clock_test.c" "${profile_24}")
 worker_link("wow-shared-clock-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/wow_shared_clock.obj" "obj/compat/wow_shared_clock.obj")

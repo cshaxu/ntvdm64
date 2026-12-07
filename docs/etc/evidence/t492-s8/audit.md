@@ -624,3 +624,25 @@ result directory. The slowest registered test was NXVM frame damage and
 mouse, at 1.648 s on x86 and 1.478 s on x64. The next was the four-fault
 window capture contract, at 0.496 s and 0.434 s. These figures apply solely
 to the registered CTest lane.
+
+### P26 coverage density and native fixture startup
+
+| Component and contract | Disposition |
+| --- | --- |
+| Compat guest location construction | Added five checks for a null output, splitting the far value and preserving both 16-bit halves. These run in the existing lease resource fixture (44 to 49 checks) and require no extra build invocation or process. |
+| CCPU guest location and addressing | Moved the existing real-address, bounds, zero-byte, commit failure and wrong-context cases to the CCPU source directory. Replaced the outer session setup with the existing Compat host context and bounded-memory fixture provider. The x86 and x64 host-object runs now execute this fixture with the other guest-memory tests. Removed the uncalled duplicate worker build target. |
+| VJOY game port | Added a missing deterministic test in the source owner's directory. It links the same VJOY object as the product DLL and exercises unavailable data, active-low buttons, ordered analog deadlines, timer wrap and rearming. Hardware discovery and the polling thread are outside this unit. The packaging DLL remains covered by package checks without another copy of the port tests. |
+
+The CTest and native-contract runners now use the same cache build helper.
+It configures a missing graph using the existing build entry points and
+batches targets that share an architecture and build graph. Execution still
+validates each fixture's own exit code, output and evidence where required.
+The four-profile native sample used two build invocations instead of five.
+Its 14 architecture-specific runs passed in 14.048 s wall time, including
+12.013 s for builds and 0.017 s for preparation. It is a mixed runner sample
+and is not a count or timing of the full unit suite.
+
+Verification evidence is saved in `build/t492-s8/unit-ctest-p26b`,
+`native-contracts-p26b`, `guest-memory-p26-final`, and `native-worker-p26-final`.
+The shared default release gate and remaining unclassified test owners are
+still open. This batch changes tests and their build routes only.

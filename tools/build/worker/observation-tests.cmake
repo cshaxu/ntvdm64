@@ -204,4 +204,10 @@ worker_link("wow-callback-abort-ccpu.exe" "/nologo /OPT:REF /force:multiple /out
 worker_group(wow-callback-abort-ccpu "wow-callback-abort-ccpu.exe")
 
 worker_group(ccpu-monitor-boundary "ccpu-monitor-boundary-test.exe")
+
+worker_unit("obj/tests/vjoy_gameport.obj" "${NTVDM_REPO}/test/mvdm-host/vdd/vjoy/gameport_test.c"
+  "${profile_18} /I \"${NTVDM_REPO}/src\"")
+worker_link("vjoy-gameport-test.exe" "/nologo /out:$out" "kernel32.lib"
+  INPUTS "obj/tests/vjoy_gameport.obj" "obj/vjoy/vjoy.obj")
+worker_group(vjoy-gameport "vjoy-gameport-test.exe")
 worker_group(ccpu-debug-context "debug-register-binding-test.exe" "ccpu-halt-reset-test.exe")

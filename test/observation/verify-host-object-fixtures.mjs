@@ -170,8 +170,10 @@ Object.assign(profiles, {
         arches: ['x86', 'x64'], cases: [
             one('guest_memory_lease_boundary_test', [], { copy: true, source: 'test/compat/guest_memory_lease_boundary_test.c' }),
             one('guest_memory_lease_test', [], { copy: true, source: 'test/ntvdm-exe/softpc/guest_memory_lease_test.c' }),
-            one('guest_memory_coordination_test', [], { copy: true, source: 'test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c' })
-        ], after: ['src/compat/guest_memory_lease.c', 'src/ntvdm-exe/session/session.c', 'src/compat/host_context.c']
+            one('guest_memory_coordination_test', [], { copy: true, source: 'test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c' }),
+            one('guest_location_test', [], { copy: true, source: 'test/mvdm-host/softpc.new/base/ccpu386/guest_location_test.c' })
+        ], after: ['src/compat/guest_memory_lease.c', 'src/compat/guest_location.c',
+            'src/ntvdm-exe/session/session.c', 'src/compat/host_context.c', 'test/support/guest_memory_provider.h']
     }
 });
 const family = ['redirector-lifecycle', 'command-redirection', 'redirector-capacity', 'redirector-providers'];

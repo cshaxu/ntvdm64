@@ -1,4 +1,5 @@
 #include "compat/include/guest_memory_lease.h"
+#include "compat/include/guest_location.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -11,8 +12,15 @@ int main(void)
     guest_memory_lease_context a = {0}, b = {0};
     guest_memory_lease *lease, *slots[GUEST_MEMORY_LEASE_MAXIMUM];
     guest_memory_lease foreign = {0};
+    mvdm_guest_location location = {0};
     uint8_t *bytes;
     unsigned checks = 0, i;
+
+    CHECK(!mvdm_guest_location_from_far_value(NULL, 0x89ab0123u));
+    CHECK(mvdm_guest_location_from_far_value(&location, 0x89ab0123u));
+    CHECK(location.valid && location.segment == 0x89abu && location.offset == 0x0123u);
+    CHECK(mvdm_guest_location_set_real_mode(&location, 0u, UINT16_MAX));
+    CHECK(location.valid && location.segment == 0u && location.offset == UINT16_MAX);
 
     CHECK(!guest_memory_lease_begin(NULL));
     CHECK(guest_memory_lease_begin(&a));

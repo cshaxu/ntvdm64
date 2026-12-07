@@ -146,6 +146,8 @@ if "%TARGET%"=="wow-accelerator" if not "%~1"=="x86" exit /b 2
 for %%T in (softpc-observer-error software-video-publisher) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="softpc-contracts" set "SELECTED=1"
 if "%TARGET%"=="netlib-packstr" set "SELECTED=1"
+if "%TARGET%"=="vjoy-gameport" set "SELECTED=1"
+if "%TARGET%"=="vjoy-gameport" if not "%~1"=="x86" exit /b 2
 for %%I in (modesw-guard-1 modesw-guard-2 modesw-guard-1-negative modesw-guard-2-negative) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (modesw-guard-1 modesw-guard-2 modesw-guard-1-negative modesw-guard-2-negative) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="netlib-packstr" if not "%~1"=="x86" exit /b 2
@@ -396,6 +398,7 @@ if "%TARGET%"=="softpc-contracts" goto worker
 if "%TARGET%"=="sound-midi" goto worker
 if "%TARGET%"=="sound-dma-physical" goto worker
 if "%TARGET%"=="netlib-packstr" goto worker
+if "%TARGET%"=="vjoy-gameport" goto worker
 for %%I in (modesw-guard-1 modesw-guard-2 modesw-guard-1-negative modesw-guard-2-negative) do if "%TARGET%"=="%%I" goto worker
 if "%TARGET%"=="video7-packed-painter" goto worker
 if "%TARGET%"=="planar-painter" goto worker

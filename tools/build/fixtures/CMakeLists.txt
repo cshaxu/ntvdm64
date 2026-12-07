@@ -199,12 +199,12 @@ fixture(base-console-handle-contract CL test/compat/base_console_handle_test.c
   src/compat/base_console_handle.c)
 set_property(TARGET base-console-handle-contract_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 fixture(guest_memory_lease_boundary_test CL test/compat/guest_memory_lease_boundary_test.c
-  src/compat/guest_memory_lease.c)
+  src/compat/guest_memory_lease.c src/compat/guest_location.c)
 fixture(guest_memory_lease_test CL test/ntvdm-exe/softpc/guest_memory_lease_test.c ${memory_sources})
 fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c
   ${memory_provider_sources})
 add_custom_target(guest-memory DEPENDS guest_memory_lease_boundary_test
-  guest_memory_lease_test guest_memory_coordination_test)
+  guest_memory_lease_test guest_memory_coordination_test guest_location_test)
 fixture(redirector_async_publication_test LINK
   test/mvdm-host/vdmredir/redirector_async_publication_test.c ${memory_sources}
   src/compat/mvdm_redirector_async.c src/compat/thread_start.c src/lib-win32/thread/thread.c)
@@ -214,7 +214,7 @@ add_custom_target(redirector-async DEPENDS redirector_async_publication_test)
 
 # The former T280 and T282 generators compiled the exact same source fixture.
 fixture(guest_location_test LINKDEFAULT
-  test/adapter-mvdm-host-out/softpc/t280_s20_mvdm_guest_location_fixture.c ${memory_sources})
+  test/mvdm-host/softpc.new/base/ccpu386/guest_location_test.c ${memory_provider_sources})
 target_compile_options(guest_location_test_objects PRIVATE /std:c11)
 add_custom_target(guest-location DEPENDS guest_location_test)
 fixture(wow_task_frame_test LINKDEFAULT

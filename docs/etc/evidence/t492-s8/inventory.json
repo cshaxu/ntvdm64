@@ -764,11 +764,11 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Guest location span, lease lifetime and owner rejection; fixture/worker selected providers.",
-      "currentPath": "test/adapter-mvdm-host-out/softpc/t280_s20_mvdm_guest_location_fixture.c",
-      "reviewedSha256": "985c959db7d1dbdf96440ddd021581428d3eed2e61c4a3ca5b410e1cda6bd01a",
-      "delivery": "unchanged"
+      "classification": "unit",
+      "evidence": "CCPU guest location span, lease wrapper lifetime and owner rejection, with an inward context and a test-scoped bounded provider. Integrated into guest-memory on both architectures; uncalled duplicate worker target removed.",
+      "currentPath": "test/mvdm-host/softpc.new/base/ccpu386/guest_location_test.c",
+      "reviewedSha256": "f2c66718af20669184c257f89f01c5b742599bfae996f22d2b18a67e792b3b0c",
+      "delivery": "P26 ownership and runner consolidation"
     },
     {
       "order": 19,
@@ -4304,9 +4304,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "evidence": "Per-owner bounded lease, epoch, begin/end and scratch behavior.",
-      "reviewedSha256": "5b44a4ff198988166b2395ce91d6d082fc2fc9931bfc32125396f668a13fd4a9",
-      "delivery": "unchanged"
+      "evidence": "Per-owner bounded lease, epoch, begin/end and scratch behavior. Added numeric 16:16 location construction and null validation in the same executable.",
+      "reviewedSha256": "f88e77424de8b1c74ee7a5f9352356c5085ab301c2ec126e4570c5d3adb69ff7",
+      "delivery": "P26 coverage addition"
     },
     {
       "order": 266,

@@ -3,11 +3,17 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
+import { buildUnitTargets } from '../build/unit-targets.mjs';
 
 import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
 
 const observation = 'test/observation/';
 const profiles = {
+    'vjoy-gameport': {
+        worker: true, testKind: 'unit', cases: [
+            { image: 'vjoy-gameport-test', marker: /^VJOY_GAMEPORT_PASS/m }
+        ]
+    },
     'softpc-observer-error': {
         architectures: ['x86', 'x64'], evidence: true, inOutput: true, timeout: 20000,
         frozenInputs: ['src/compat/mvdm_softpc_observation.c', observation + 'softpc_observer_error_probe.c'],
@@ -408,7 +414,14 @@ const profiles = {
     }
 };
 
-async function runProfile(name, profile, destination) {
+const snapshot = files => Object.fromEntries(files.map(file => [file, hashFile(file)]));
+const prebuildInputs = profile => profile.evidence
+    ? snapshot([fileURLToPath(import.meta.url), ...(profile.frozenInputs ?? []).map(file => path.join(repo, file))])
+    : {};
+const buildGraph = profile => profile.cache === 'msvc-x86-release/wow32' ? 'wow32' : profile.worker ? 'worker' : 'fixtures';
+const duration = tick => Math.round(performance.now() - tick);
+
+async function runProfile(name, profile, destination, frozen, timings) {
     if (profile.testKind) writeJson(path.join(destination, 'classification.json'), {
         suite: name, cases: profile.cases.map(item => ({
             name: item.name ?? item.image, kind: item.testKind ?? profile.testKind
@@ -420,14 +433,6 @@ async function runProfile(name, profile, destination) {
         const out = separate ? path.join(destination, arch) : destination;
         if (separate) fs.mkdirSync(out);
         const dual = architectures.length > 1 && !separate;
-        const buildLog = path.join(out, dual ? arch + '-build.log' : 'build.log');
-
-        const snapshot = files => Object.fromEntries(files.map(file => [file, hashFile(file)]));
-        const frozen = profile.evidence
-            ? snapshot([fileURLToPath(import.meta.url), ...(profile.frozenInputs ?? []).map(file => path.join(repo, file))])
-            : {};
-        const built = await buildFixture([arch, profile.target ?? name], { stdout: buildLog });
-        assert.equal(built.exit, 0, name + ' build failed; see ' + buildLog);
         const cache = path.join(repo, 'build/.ninja', profile.cache ?? (profile.worker ? 'msvc-x86-release/worker' : 'fixtures-' + arch));
 
         if (profile.map) {
@@ -464,12 +469,16 @@ async function runProfile(name, profile, destination) {
                 ...(verify.inputs ?? []).map(file => path.join(cache, file)),
                 ...(verify.outputs ?? []).map(file => path.join(out, file))
             ];
+            const start = performance.now();
             const result = await runOwned(image, args, {
                 cwd: profile.inOutput ? out : repo,
                 env: profile.environment?.(out),
                 stdout, stderr,
                 timeout: verify.timeout ?? profile.timeout
             });
+            const expectedExit = verify.expectedExit ?? 0;
+            timings.cases.push({ profile: name, case: verify.name ?? verify.image, architecture: arch,
+                elapsedMs: duration(start), exit: result.exit, expectedExit, passed: false });
             if (profile.evidence) writeJson(path.join(out, label + '.process.json'), { image, args, timeout: verify.timeout ?? profile.timeout, ...result });
             if (verify.recordExit || profile.evidence) fs.writeFileSync(path.join(out, label + '.exit'), String(result.exit) + '\n');
             const text = fs.readFileSync(stdout, 'utf8');
@@ -491,6 +500,7 @@ async function runProfile(name, profile, destination) {
                 } else assert(!fs.existsSync(artifact), 'Unexpected fixture artifact: ' + leaf);
             }
             if (verify.lineCount) assert.equal([...text.matchAll(/^case=/gm)].length, verify.lineCount, 'Incomplete converter results');
+            timings.cases.at(-1).passed = true;
         }
         for (const [file, hash] of Object.entries({ ...frozen, ...frozenGenerated })) {
             assert.equal(hashFile(file), hash, 'Fixture input changed: ' + file);
@@ -534,14 +544,42 @@ if (only) {
         && new Set(only).size === only.length, 'Select unique case names from a single suite');
 }
 const output = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
-for (const name of selected) {
-    const destination = selected.length > 1 ? path.join(output, name) : output;
-    if (destination !== output) fs.mkdirSync(destination);
-    if (name === 'wow-user-declarations') await userDeclarations(destination);
-    else {
-        const profile = { ...profiles[name] };
-        if (Architecture) profile.architectures = [Architecture];
-        if (only) profile.cases = profile.cases.filter(item => only.includes(item.name ?? item.image));
-        await runProfile(name, profile, destination);
+const start = performance.now();
+const timings = { builds: [], cases: [] };
+const runs = new Map();
+const groups = new Map();
+for (const name of selected.filter(name => profiles[name])) {
+    const profile = { ...profiles[name] };
+    if (Architecture) profile.architectures = [Architecture];
+    if (only) profile.cases = profile.cases.filter(item => only.includes(item.name ?? item.image));
+    runs.set(name, {profile, frozen: prebuildInputs(profile)});
+    for (const architecture of profile.architectures ?? ['x86']) {
+        const graph = buildGraph(profile);
+        const key = architecture + '-' + graph;
+        if (!groups.has(key)) groups.set(key, {architecture, graph, targets: new Set()});
+        groups.get(key).targets.add(profile.target ?? name);
     }
+}
+timings.preparationMs = duration(start);
+try {
+    for (const [name, {architecture, graph, targets}] of groups) {
+        const begin = performance.now();
+        const result = await buildUnitTargets(architecture, graph, [...targets], path.join(output, name + '-build'));
+        timings.builds.push({architecture, graph, targets: [...targets], elapsedMs: duration(begin), ...result});
+        assert.equal(result.exit, 0, 'Fixture build failed: ' + name);
+    }
+    for (const name of selected) {
+        const destination = selected.length > 1 ? path.join(output, name) : output;
+        if (destination !== output) fs.mkdirSync(destination);
+        if (name === 'wow-user-declarations') {
+            const begin = performance.now();
+            await userDeclarations(destination);
+            timings.declarationsMs = duration(begin);
+        } else {
+            const {profile, frozen} = runs.get(name);
+            await runProfile(name, profile, destination, frozen, timings);
+        }
+    }
+} finally {
+    writeJson(path.join(output, 'timings.json'), { ...timings, elapsedMs: duration(start) });
 }

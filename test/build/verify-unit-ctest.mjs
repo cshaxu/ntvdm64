@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { cmdLine, fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { buildUnitTargets } from './unit-targets.mjs';
 
 const started = performance.now();
 const { OutputRoot, Jobs = '4' } = fixtureOptions(['OutputRoot'], ['Jobs']);
@@ -9,7 +10,6 @@ assert(/^[1-8]$/.test(Jobs), 'Expected 1–8 parallel unit tests');
 const output = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const architectures = ['x86', 'x64'];
 const ctest = 'ctest.exe';
-const builder = path.join(repo, 'tools/test/build-unit-ctest.cmd');
 const phases = [];
 const cases = [];
 const preparationMs = Math.round(performance.now() - started);
@@ -21,15 +21,11 @@ const record = () => writeJson(path.join(output, 'result.json'), {
     jobs: Number(Jobs), cases, phases
 });
 
-async function run(architecture, phase, executable, args, options = {}) {
+async function run(architecture, phase, execute) {
     const prefix = path.join(output, architecture + '-' + phase);
     const begin = performance.now();
     try {
-        const result = await runOwned(executable, args, {
-            stdout: prefix + '.stdout', stderr: prefix + '.stderr', timeout: 600000,
-            onSpawn: pid => writeJson(prefix + '.owner.json', {pid, executable, args, cwd: repo}),
-            ...options
-        });
+        const result = await execute(prefix);
         phases.push({architecture, phase, elapsedMs: Math.round(performance.now() - begin), ...result});
         return result.exit;
     } catch (error) {
@@ -54,14 +50,18 @@ function readCases(file, architecture) {
 }
 
 for (const architecture of architectures) {
-    const built = await run(architecture, 'build', process.env.ComSpec ?? 'cmd.exe',
-        ['/d', '/v:off', '/s', '/c', cmdLine(builder, [architecture])], {windowsVerbatimArguments: true});
+    const built = await run(architecture, 'build', prefix =>
+        buildUnitTargets(architecture, 'ctest', ['unit-test-binaries'], prefix));
     assert.equal(built, 0, 'CTest fixture build failed: ' + architecture);
     const receipt = path.join(output, architecture + '.xml');
-    const result = await run(architecture, 'test', ctest, [
+    const args = [
         '--test-dir', path.join(repo, 'build/.ninja/msvc-' + architecture + '-release'),
         '--output-on-failure', '--no-tests=error', '--parallel', Jobs, '-LE', 'integration', '--output-junit', receipt
-    ]);
+    ];
+    const result = await run(architecture, 'test', prefix => runOwned(ctest, args, {
+        stdout: prefix + '.stdout', stderr: prefix + '.stderr', timeout: 600000,
+        onSpawn: pid => writeJson(prefix + '.owner.json', {pid, executable: ctest, args, cwd: repo})
+    }));
     cases.push(...readCases(receipt, architecture));
     record();
     assert.equal(result, 0, 'CTest unit cases failed: ' + architecture);

@@ -1,9 +1,8 @@
-#include "../../common/guest_memory_fixture.h"
+#include "../../../../support/guest_memory_provider.h"
 #include "compat/include/guest_location.h"
+#include "compat/include/host_context.h"
 
 #include <string.h>
-
-#include "ntvdm-exe/session/session.h"
 
 typedef struct fixture_memory {
     uint8_t bytes[0x20000];
@@ -34,17 +33,18 @@ static int write_memory(void *context, uint32_t address, uint8_t const *bytes,
 int main(void)
 {
     fixture_memory memory;
-    session instance;
+    guest_memory_lease_context leases = {0};
+    compat_host_context instance = {0};
     mvdm_guest_location location;
     mvdm_guest_location_lease lease;
     uint8_t replacement[] = { 0xa1u, 0xb2u, 0xc3u };
     uint32_t address = 0x12396u;
 
     memset(&memory, 0, sizeof(memory));
-    session_initialize(&instance, 1u);
-    if (!session_activate(&instance) ||
-        !fixture_session_memory_begin(&instance, &memory, read_memory,
-            write_memory) || !session_thread_bind(&instance) ||
+    instance.state = COMPAT_HOST_CONTEXT_ACTIVE;
+    instance.guest_memory = &leases;
+    if (!fixture_lease_memory_begin(&leases, &memory, read_memory,
+            write_memory) || !compat_host_context_bind(&instance) ||
         !mvdm_guest_location_set_real_mode(&location, 0x1234u, 0x0056u) ||
         !mvdm_guest_location_acquire(&location, 9u,
             GUEST_MEMORY_ACCESS_READ | GUEST_MEMORY_ACCESS_WRITE, &lease))
@@ -98,28 +98,32 @@ int main(void)
     if (mvdm_guest_location_release(&lease, 1) || lease.lease != NULL ||
         lease.bytes != NULL || mvdm_guest_location_release(&lease, 0)) return 17;
     {
-        session other;
+        guest_memory_lease_context other_leases = {0};
+        compat_host_context other = {0};
         mvdm_guest_location_lease saved;
         if (!mvdm_guest_location_acquire(&location, 1u,
                 GUEST_MEMORY_ACCESS_READ, &lease)) return 18;
         saved = lease;
-        if (!session_thread_unbind(&instance)) return 19;
-        session_initialize(&other, 2u);
-        if (!session_activate(&other) ||
-                !fixture_session_memory_begin(&other, &memory, read_memory, write_memory) ||
-                !session_thread_bind(&other)) return 20;
+        if (!compat_host_context_unbind(&instance)) return 19;
+        other.state = COMPAT_HOST_CONTEXT_ACTIVE;
+        other.guest_memory = &other_leases;
+        if (!fixture_lease_memory_begin(&other_leases, &memory, read_memory, write_memory) ||
+                !compat_host_context_bind(&other)) return 20;
         if (mvdm_guest_location_release(&lease, 0) || lease.lease || lease.bytes ||
                 !saved.lease->active) return 21;
-        if (!session_thread_unbind(&other) || !session_dispose(&other) ||
-                !session_thread_bind(&instance)) return 22;
+        if (!compat_host_context_unbind(&other) || !compat_host_context_bind(&instance))
+            return 22;
+        guest_memory_lease_end(&other_leases);
+        compat_host_context_dispose(&other);
         lease = saved;
         if (!mvdm_guest_location_release(&lease, 0)) return 23;
         /* Seed an inactive owner to test lease admission, not cancellation policy. */
-        instance.host_context.state = SESSION_STATE_CANCELLED;
+        instance.state = COMPAT_HOST_CONTEXT_CANCELLED;
         if (mvdm_guest_location_acquire(&location, 1u, GUEST_MEMORY_ACCESS_READ,
                     &lease) || lease.lease || lease.bytes) return 24;
     }
-    if (!session_thread_unbind(&instance)) return 11;
-    session_guest_memory_end(&instance);
-    return session_dispose(&instance) ? 0 : 12;
+    if (!compat_host_context_unbind(&instance)) return 11;
+    guest_memory_lease_end(&leases);
+    compat_host_context_dispose(&instance);
+    return 0;
 }

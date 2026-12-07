@@ -1,0 +1,38 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+if not "%~1"=="x86" if not "%~1"=="x64" exit /b 2
+set "arch=%~1"
+set "graph=%~2"
+set "cache="
+if "%graph%"=="ctest" set "cache=build\.ninja\msvc-%arch%-release"
+if "%graph%"=="fixtures" set "cache=build\.ninja\fixtures-%arch%"
+if "%arch%"=="x86" if "%graph%"=="worker" set "cache=build\.ninja\msvc-x86-release\worker"
+if "%arch%"=="x86" if "%graph%"=="wow32" set "cache=build\.ninja\msvc-x86-release\wow32"
+if not defined cache exit /b 2
+shift /1
+shift /1
+if "%~1"=="" exit /b 2
+set "first=%~1"
+set "targets="
+:target
+if "%~1"=="" goto configure
+set "targets=%targets% %~1"
+shift /1
+goto target
+:configure
+if not defined NTVDM_VSDEVCMD set "NTVDM_VSDEVCMD=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\Common7\Tools\VsDevCmd.bat"
+call "%NTVDM_VSDEVCMD%" -arch=%arch% -host_arch=x64 >nul
+if errorlevel 1 exit /b %errorlevel%
+pushd "%~dp0..\.." || exit /b 2
+if exist "%cache%\build.ninja" goto build
+if "%graph%"=="ctest" (
+  cmake --preset msvc-%arch%-release-ccache
+) else (
+  call tools\build-fixtures.cmd %arch% %first%
+)
+if errorlevel 1 exit /b 1
+:build
+cmake --build "%cache%" --target %targets%
+set "result=%errorlevel%"
+popd
+exit /b %result%
