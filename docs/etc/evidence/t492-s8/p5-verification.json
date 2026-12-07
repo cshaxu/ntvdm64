@@ -1,0 +1,354 @@
+{
+  "packageId": "EB51321D-A58B-4675-B206-18B687A93519",
+  "baseline": "S7 Full published-package receipt",
+  "run": {
+    "pid": 21444,
+    "args": [
+      "tools/audit/Invoke-ProductVerification.mjs",
+      "--runtime-root",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\published-source",
+      "--build-cache",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs",
+      "--observer",
+      "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+      "--window-observer",
+      "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\worker-window-snapshot.exe",
+      "--terminal-observer",
+      "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\terminal-observer.exe",
+      "--log-root",
+      "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\audio-gates\\full",
+      "--suite",
+      "Full",
+      "--xp-guest-media",
+      "1",
+      "--win95-install-root",
+      "O:/drivec/WINDOWS",
+      "--only-gates",
+      "win31-audio,win95-audio",
+      "--native-hook64",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\nthook64.dll",
+      "--native-worker",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntvwm.exe",
+      "--native-frontend",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntcon.exe",
+      "--native-monitor",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntmon.exe",
+      "--native-launcher",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\run16.exe",
+      "--native-service",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntsrv.exe"
+    ],
+    "cwd": "O:\\repos.hobby\\ntvdm64",
+    "start": "2026-12-07T20:05:53.975Z"
+  },
+  "retry": {
+    "pid": 7940,
+    "args": [
+      "tools/audit/Invoke-ProductVerification.mjs",
+      "--runtime-root",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\published-source",
+      "--build-cache",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs",
+      "--observer",
+      "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+      "--window-observer",
+      "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\worker-window-snapshot.exe",
+      "--terminal-observer",
+      "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\terminal-observer.exe",
+      "--log-root",
+      "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\audio-gates-win95-retry\\full",
+      "--suite",
+      "Full",
+      "--xp-guest-media",
+      "1",
+      "--win95-install-root",
+      "O:/drivec/WINDOWS",
+      "--only-gates",
+      "win95-audio",
+      "--native-hook64",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\nthook64.dll",
+      "--native-worker",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntvwm.exe",
+      "--native-frontend",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntcon.exe",
+      "--native-monitor",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntmon.exe",
+      "--native-launcher",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\run16.exe",
+      "--native-service",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntsrv.exe"
+    ],
+    "cwd": "O:\\repos.hobby\\ntvdm64",
+    "start": "2026-12-07T20:12:34.224Z"
+  },
+  "standalone": [
+    {
+      "version": "95",
+      "args": [
+        "test/integration/verify-guest-windows-audio.mjs",
+        "--version",
+        "95",
+        "--kind",
+        "both",
+        "--package-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\published-source",
+        "--install-source",
+        "O:/drivec/WINDOWS",
+        "--observer",
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+        "--output-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\audio-pair\\95"
+      ],
+      "pid": 5772,
+      "exit": 0,
+      "started": "2026-12-07T20:01:00.195Z",
+      "finished": "2026-12-07T20:03:34.812Z"
+    },
+    {
+      "version": "31",
+      "args": [
+        "test/integration/verify-guest-windows-audio.mjs",
+        "--version",
+        "31",
+        "--kind",
+        "both",
+        "--package-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\published-source",
+        "--install-source",
+        "O:/W31",
+        "--observer",
+        "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+        "--output-root",
+        "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\audio-pair\\31"
+      ],
+      "pid": 25908,
+      "exit": 0,
+      "started": "2026-12-07T20:03:34.814Z",
+      "finished": "2026-12-07T20:05:33.553Z"
+    }
+  ],
+  "failedWin95": {
+    "gate": {
+      "Gate": "win95-audio",
+      "ElapsedMs": 191305,
+      "CleanupMs": 125,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\audio-gates\\full\\commands\\005-node.exe.txt)\n\n1 !== 0\n",
+      "EnvironmentFailure": null
+    },
+    "result": {
+      "version": "95",
+      "desktopAttempted": true,
+      "cases": [
+        {
+          "result": "pass",
+          "version": "95",
+          "kind": "wav",
+          "mciOperations": 8,
+          "midiPort": -1,
+          "reopenRounds": 2,
+          "endpoint": "500Hz then1000Hz",
+          "probeSha256": "3D9856691A7DA79D5A1AE362A95F6EC737F38CE167ADF010AAAD0A08B76899B5",
+          "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+          "normalExit": false,
+          "knownExitOne": true,
+          "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+        },
+        {
+          "result": "fail",
+          "kind": "midi",
+          "error": "Expected rendered 500Hz/1000Hz sequence was not observed\n\n1 !== 0\n"
+        }
+      ]
+    },
+    "mci": [
+      {
+        "round": 1,
+        "phase": 1,
+        "guestElapsedMs": 55
+      },
+      {
+        "round": 1,
+        "phase": 2,
+        "guestElapsedMs": 0
+      },
+      {
+        "round": 1,
+        "phase": 3,
+        "guestElapsedMs": 2307
+      },
+      {
+        "round": 1,
+        "phase": 4,
+        "guestElapsedMs": 0
+      },
+      {
+        "round": 2,
+        "phase": 1,
+        "guestElapsedMs": 55
+      },
+      {
+        "round": 2,
+        "phase": 2,
+        "guestElapsedMs": 0
+      },
+      {
+        "round": 2,
+        "phase": 3,
+        "guestElapsedMs": 2747
+      },
+      {
+        "round": 2,
+        "phase": 4,
+        "guestElapsedMs": 0
+      }
+    ],
+    "endpointSummary": [
+      "audio-output metrics peak-rms=0.085088 audible-windows=57 peak-ratio-500=0.832362 peak-ratio-1000=0.569100",
+      "audio-output result=FAIL hresult=0x00000000 tones=0 first-windows=0 second-windows=0"
+    ]
+  },
+  "cases": [
+    {
+      "version": "31",
+      "before": {
+        "guestStarts": 2,
+        "wavMs": 108146,
+        "midiMs": 112827
+      },
+      "after": {
+        "guestStarts": 1,
+        "gate": {
+          "Gate": "win31-audio",
+          "ElapsedMs": 122237,
+          "CleanupMs": 110,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        "inputs": {
+          "version": "31",
+          "kind": "both",
+          "probe": "1C0612BBF34CD1CEE4C7AF70006351FC39F921F10AFE5B05B9B687A3B2D42B54",
+          "media": {
+            "wav": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+            "midi": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34"
+          },
+          "endpoint": "972A09205354C1981F939D45FF0517A4D8DC4C00802171CE0D60AF55FDD36A53",
+          "startupSource": "479DB8E5508ADA7D7E1499B9BE849D691E6A18E7F23963B846BE83DB4D6B1352",
+          "audioSource": "EC6A4D8656430A043C4CB721C989C34C3A810F84BF2AB0DF06F4FE7B98B47CCC"
+        },
+        "cases": [
+          {
+            "result": "pass",
+            "version": "31",
+            "kind": "wav",
+            "mciOperations": 8,
+            "midiPort": -1,
+            "reopenRounds": 2,
+            "endpoint": "500Hz then1000Hz",
+            "probeSha256": "1C0612BBF34CD1CEE4C7AF70006351FC39F921F10AFE5B05B9B687A3B2D42B54",
+            "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+            "normalExit": true,
+            "knownExitOne": false,
+            "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+          },
+          {
+            "result": "pass",
+            "version": "31",
+            "kind": "midi",
+            "mciOperations": 8,
+            "midiPort": -1,
+            "reopenRounds": 2,
+            "endpoint": "500Hz then1000Hz",
+            "probeSha256": "1C0612BBF34CD1CEE4C7AF70006351FC39F921F10AFE5B05B9B687A3B2D42B54",
+            "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+            "normalExit": true,
+            "knownExitOne": false,
+            "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+          }
+        ]
+      }
+    },
+    {
+      "version": "95",
+      "before": {
+        "guestStarts": 2,
+        "wavMs": 137087,
+        "midiMs": 146983
+      },
+      "after": {
+        "guestStarts": 1,
+        "gate": {
+          "Gate": "win95-audio",
+          "ElapsedMs": 139676,
+          "CleanupMs": 117,
+          "Passed": true,
+          "Status": "passed",
+          "EnvironmentRequirements": [
+            "private-desktop",
+            "wave-output",
+            "midi-output"
+          ],
+          "Failure": null,
+          "EnvironmentFailure": null
+        },
+        "inputs": {
+          "version": "95",
+          "kind": "both",
+          "probe": "6D488BBFB96D529E88D5A8D6F70ED4301A5D7E3F106A4FC8786CB0B6FC696BB5",
+          "media": {
+            "wav": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+            "midi": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34"
+          },
+          "endpoint": "972A09205354C1981F939D45FF0517A4D8DC4C00802171CE0D60AF55FDD36A53",
+          "startupSource": "479DB8E5508ADA7D7E1499B9BE849D691E6A18E7F23963B846BE83DB4D6B1352",
+          "audioSource": "EC6A4D8656430A043C4CB721C989C34C3A810F84BF2AB0DF06F4FE7B98B47CCC"
+        },
+        "cases": [
+          {
+            "result": "pass",
+            "version": "95",
+            "kind": "wav",
+            "mciOperations": 8,
+            "midiPort": -1,
+            "reopenRounds": 2,
+            "endpoint": "500Hz then1000Hz",
+            "probeSha256": "6D488BBFB96D529E88D5A8D6F70ED4301A5D7E3F106A4FC8786CB0B6FC696BB5",
+            "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+            "normalExit": false,
+            "knownExitOne": true,
+            "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+          },
+          {
+            "result": "pass",
+            "version": "95",
+            "kind": "midi",
+            "mciOperations": 8,
+            "midiPort": -1,
+            "reopenRounds": 2,
+            "endpoint": "500Hz then1000Hz",
+            "probeSha256": "6D488BBFB96D529E88D5A8D6F70ED4301A5D7E3F106A4FC8786CB0B6FC696BB5",
+            "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+            "normalExit": false,
+            "knownExitOne": true,
+            "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "Targeted Full audio gate selection. Final unfiltered Full remains outstanding."
+}

@@ -11,6 +11,8 @@
     "compat95-version": ["private-desktop"],
     "guest-lfn": ["private-desktop"],
     "guest-audio": ["private-desktop", "wave-output", "midi-output"],
+    "win31-audio": ["private-desktop", "wave-output", "midi-output"],
+    "win95-audio": ["private-desktop", "wave-output", "midi-output"],
     "win31-wav": ["private-desktop", "wave-output"],
     "win31-midi": ["private-desktop", "wave-output", "midi-output"],
     "win95-wav": ["private-desktop", "wave-output"],

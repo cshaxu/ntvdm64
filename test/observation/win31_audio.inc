@@ -1,5 +1,5 @@
 ; Independent MCI playback witness shared by real Win3.1 and Win95 probes.
-; W31_AUDIO=0: WAV; W31_AUDIO=1: Standard MIDI File. No Windows code modified.
+; First argument selects WAV (0) or MIDI (1). Second names the case files.
 %macro audio_call 2
  mov word [sound_phase-data],%2
  api 2,13
@@ -25,7 +25,7 @@
  or ax,[sound_result+2-data]
 %endmacro
 
-%macro audio_actions 0
+%macro audio_actions 2
  ; Match the existing MCI witness's startup settling interval. Windows can
  ; still own the wave device for its startup sound when the probe is loaded.
  api 2,13
@@ -37,7 +37,7 @@
  cmp ax,5000
  jb %%settle
  push ds
- push word sound_start-data
+ push word %2 %+ _start-data
  push word 0
  api 1,83
  cmp ax,-1
@@ -49,7 +49,7 @@
 %%wait:
  api 1,29                          ; Yield
  push ds
- push word sound_ready-data
+ push word %2 %+ _ready-data
  push word 0
  api 1,85
  cmp ax,-1
@@ -62,7 +62,7 @@
 %%ready:
  push ax
  api 1,81
-%if W31_AUDIO
+%if %1
  ; Record the actual guest's mapper and device capabilities, not host guesses.
  push ds
  push word sound_devices-data
@@ -131,7 +131,7 @@
  jb fatal
 %endif
  push ds
- push word sound_log-data
+ push word %2 %+ _log-data
  push word 0
  api 1,83
  cmp ax,-1
@@ -139,9 +139,9 @@
  mov [sound_log_handle-data],ax
  mov word [sound_round-data],1
 %%round:
- audio_call sound_open,1
+ audio_call %2 %+ _open,1
  jnz %%failed
-%if W31_AUDIO
+%if %1
  cmp byte [sound_port_command-data],0
  je %%mapper
  audio_call sound_port_command,6
@@ -167,7 +167,7 @@
  push word [sound_log_handle-data]
  api 1,81
 %%done:
-%if W31_AUDIO
+%if %1
  push ds
  push word sound_helper_done-data
  push word 0
@@ -179,10 +179,18 @@
 %endif
 %endmacro
 
+%macro audio_files 3
+%2 %+ _start: db W31_INSTALL,'\',%3,'SNDACT.BIN',0
+%2 %+ _ready: db W31_INSTALL,'\',%3,'SNDRDY.BIN',0
+%2 %+ _log: db W31_INSTALL,'\',%3,'MCI.BIN',0
+%if %1
+%2 %+ _open: db 'open ',W31_INSTALL,'\AUDIO.MID type sequencer alias probe',0
+%else
+%2 %+ _open: db 'open ',W31_INSTALL,'\AUDIO.WAV type waveaudio alias probe',0
+%endif
+%endmacro
+
 %macro audio_data 0
-sound_start: db W31_INSTALL,'\SNDACT.BIN',0
-sound_ready: db W31_INSTALL,'\SNDRDY.BIN',0
-sound_log: db W31_INSTALL,'\MCI.BIN',0
 sound_log_handle: dw 0
 sound_tick: dw 0
 sound_record: db 'MCI2'
@@ -202,9 +210,6 @@ sound_device_result: dw 0
 sound_device_caps: times 50 db 0
 sound_port_file: db W31_INSTALL,'\MIDIPORT.CMD',0
 sound_port_command: times 32 db 0
-sound_open: db 'open ',W31_INSTALL,'\AUDIO.MID type sequencer alias probe',0
-%else
-sound_open: db 'open ',W31_INSTALL,'\AUDIO.WAV type waveaudio alias probe',0
 %endif
 sound_seek: db 'seek probe to start',0
 sound_play: db 'play probe wait',0

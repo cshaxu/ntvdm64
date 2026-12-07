@@ -235,8 +235,9 @@ async function runSetupGates(gate, failures, runtime) {
         await node(integration + 'verify-guest-audio-output.mjs', [...sourceArgs, '--build-root', report('audio-output')]);
         await node(integration + 'verify-win16-multimedia-timer-probe.mjs', [...sourceArgs, '--build-root', report('audio-timer')]);
     });
-    await failures(['31', '95'].flatMap(version => ['wav', 'midi'].map(kind => [version, kind])), ([version, kind]) => {
-        const name = 'win' + version + '-' + kind;
+    const audioKinds = selected ? ['both', 'wav', 'midi'] : ['both'];
+    await failures(['31', '95'].flatMap(version => audioKinds.map(kind => [version, kind])), ([version, kind]) => {
+        const name = 'win' + version + '-' + (kind === 'both' ? 'audio' : kind);
         return gate(name, () => node(integration + 'verify-guest-windows-audio.mjs', [
             ...sourceArgs, '--version', version, '--kind', kind, '--install-source', version === '95' ? Win95InstallRoot : Win31InstallRoot,
             '--output-root', report(name), ...(version === '95' && Win95ProbeRoot ? ['--probe-install-root', Win95ProbeRoot] : [])

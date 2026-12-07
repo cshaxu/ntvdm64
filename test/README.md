@@ -279,6 +279,14 @@ For native Console routing, run `node test/integration/verify-native-console-rou
 
 For Win31 enhanced-mode observation, run `node test/observation/observe-win31-enhanced.mjs --observer OBSERVER --package-root PACKAGE --pif WIN.PIF --build-root build/win31-observation` with an isolated prepared PIF and the current native observation tools. Use `--surface-observer PROBE` for window pixels. To forward extra native observer arguments, put them after `--`. Optional diagnostic retention is bounded by `--retain-after-controller-exit-ms`. The runner records an unobserved guest exit as a failure.
 
+Full runs `win31-audio` and `win95-audio`. Each starts one isolated enhanced
+mode guest, exercises WAV then MIDI, checks both MCI logs and endpoint captures,
+and observes the final guest exit. The individual `win31-wav`, `win31-midi`,
+`win95-wav`, and `win95-midi` gate names remain available with `--only-gates`
+for focused reruns. Select `--kind both` in `verify-guest-windows-audio.mjs`
+to run the paired case directly. Its `wav` and `midi` evidence directories
+contain the independent capture, operation and result files.
+
 Use `--paged-guest-snapshot --guest-map <worker MAP>` to collect paging, CPU,
 BIOS, and display evidence from the pinned test worker. The MAP's sibling
 `ntvdm.exe`, or the path supplied via `--guest-worker-input`, must match the

@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 173
+    "reviewed": 335
   },
   "directories": {
     "adapter-basesrv": {
@@ -3260,869 +3260,1365 @@
       "order": 171,
       "path": "test/addon/addon_publication_file_lock.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Native helper for the publication locked-destination negative case. Selected by fixture CMake and consumed by the publication runner.",
+      "reviewedSha256": "e31d920c674d5c4435edff4d48b68b889d5508a549614e9b94d6029f7700f288",
+      "delivery": "unchanged"
     },
     {
       "order": 172,
       "path": "test/addon/format-evidence.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared sparse oversized-file and Shell Link prefix helper imported by verify-formats and winpath relocation. It has no separate case entrypoint.",
+      "reviewedSha256": "552d9790a19633161d2028c95e080caca1b9af50f1be528f921581ad579adf16",
+      "delivery": "unchanged"
     },
     {
       "order": 173,
       "path": "test/addon/ini/verify.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "mixed-runner",
+      "evidence": "Documented INI CLI contract plus integration with actual DRVCFG.CMD. Encoding, duplicate refusal and immutable inputs complement driver install/select/remove and staging cleanup.",
+      "reviewedSha256": "846e80fe7840f67185326310c402ebaafcba5b50fcc5239c905f7549977922ee",
+      "delivery": "unchanged"
     },
     {
       "order": 174,
       "path": "test/addon/path95/verify-relocation.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "tool-contract",
+      "evidence": "Direct PATH95 CLI check on supplied hives and literal text. No-op, unequal and truncated input rejection do not require booting Win95. S3 relocation receipt covers this entrypoint.",
+      "reviewedSha256": "ce9193d2d733577db908982244911758f07712d43f6bed1219655f1a33aaa6ae",
+      "delivery": "unchanged"
     },
     {
       "order": 175,
       "path": "test/addon/reg/verify-layout.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "tool-contract",
+      "evidence": "Direct REG modes hash/large/space/shared/batch/malformed cover layout, capacity, ownership and parser rejection; malformed tests also exercise selected WINPATH discovery. S5 REG receipt.",
+      "reviewedSha256": "75029961dcc088dfc5fc8d3b40b2d90cbeb1d2d541eac6d37e510466b6ba62c5",
+      "delivery": "unchanged"
     },
     {
       "order": 176,
       "path": "test/addon/verify-addon-publication.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Actual publication workflow and locked-destination rollback in owned output directory. S3 consolidated the two prior selectors here.",
+      "reviewedSha256": "e42f6ef0a744116f62f8410e9b3a134617b2c349a6ddacc2a25d8d4f97eaaeff",
+      "delivery": "unchanged"
     },
     {
       "order": 177,
       "path": "test/addon/verify-formats.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "tool-contract",
+      "evidence": "Documented GRP/LNK/PIF byte, codepage and invalid-input checks. Reuses sparse-file setup, distinct from package application and rollback.",
+      "reviewedSha256": "ada1157e053350509b1d530af39076be8e478af632637a3c6902a985d331b0fb",
+      "delivery": "unchanged"
     },
     {
       "order": 178,
       "path": "test/addon/winpath/verify-relocation.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "mixed-runner",
+      "evidence": "Documented links/INI/registry/MULTISZ tool checks and real setup CMD apply/repeat/refusal/undo. No guest boot is needed to inspect relocation transactions.",
+      "reviewedSha256": "f21de4d03eb7665b9af27fa804493be76258e24f685022ab8e26f134b31fba96",
+      "delivery": "unchanged"
     },
     {
       "order": 179,
       "path": "test/app/console_bitmap_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Packed bitmap/palette bounds and owned mutex busy/abandonment, separate from frame IPC and rendering. Worker units.",
+      "reviewedSha256": "d0776e501bbf88847edd487f5e492719c7a4b027ae7678bc6d441f4aa435e43d",
+      "delivery": "unchanged"
     },
     {
       "order": 180,
       "path": "test/app/console_channel_lifetime_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate-runner",
+      "classification": "host-integration",
+      "evidence": "Actual pipe, listener, Console and binding lifetimes. Native frontend and transport runners overlap for private-desktop-full default. Check source-handoff env variants separately.",
+      "reviewedSha256": "e40ff217828897fd9a5955eb8973186982169981d49ca5f955cb73b236ccdd64",
+      "delivery": "pending"
     },
     {
       "order": 181,
       "path": "test/app/console_frame_failure_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-with-console",
+      "evidence": "Actual import and dispatch with fixture-local allocation failure, cancellation and handle-count check. Includes shared channel fixture but selects different assertions. Native frontend runner.",
+      "reviewedSha256": "ca345f5cfb566c722805cd619b7fa157406c2b14fe134ab59bd4bf841571eed0",
+      "delivery": "unchanged"
     },
     {
       "order": 182,
       "path": "test/app/console_frontend_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate-runner",
+      "classification": "host-integration",
+      "evidence": "Actual Console stream/scroll/fill/cursor/mode cases and protocol negatives. Both frontend and transport runners select it. Compare native desktop requirement before consolidating.",
+      "reviewedSha256": "38b55f3c5fcd6bfad8a6ad5137c4de2e3d08b3dbab63207110680d1fae9b4b08",
+      "delivery": "pending"
     },
     {
       "order": 183,
       "path": "test/app/console_geometry_fixture.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared geometry declarations for Console dispatcher and channel fixtures.",
+      "reviewedSha256": "7a842fa1d046d76202c7acae4a337ca92aaecdbea1b70ebf887fdb982a5ddc14",
+      "delivery": "unchanged"
     },
     {
       "order": 184,
       "path": "test/app/console_graphics_native_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-reference",
+      "evidence": "Tests host historical graphics-buffer API directly for three depths with a text control. Selected worker probe, separate from the production software bitmap provider.",
+      "reviewedSha256": "cfeaf283ab62190907bc218405a3f3acdd3a8a09e9f4edeb14470167b5fb54d2",
+      "delivery": "unchanged"
     },
     {
       "order": 185,
       "path": "test/app/console_input_batch_stubs.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Controlled queue substitutes for input-batch, paired by console-contracts.cmake.",
+      "reviewedSha256": "ce8f6ecaf5d4ddd3af21753297061dc58f444304318dae1c1a7e2e1bf595e416",
+      "delivery": "unchanged"
     },
     {
       "order": 186,
       "path": "test/app/console_input_batch_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Full invokes real adapter with controlled input queue and original history. Tests receipt, prepend, ABI and duplicate normalization without native display.",
+      "reviewedSha256": "44f412f224e588f24edf7de81f30d2eeb076d814652f702bc7a8b09732ed0024",
+      "delivery": "unchanged"
     },
     {
       "order": 187,
       "path": "test/app/console_keyboard_layout_native_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-reference",
+      "evidence": "Historical Console keyboard-layout availability compared with local thread query and restoration. Worker probe, separate from guest KEYB.",
+      "reviewedSha256": "45910fe6ab25a2ec30558b7ab708bf760e8c33fbae1ba1323af828d9daa25c5d",
+      "delivery": "unchanged"
     },
     {
       "order": 188,
       "path": "test/app/console_pointer_dispatch_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate-runner",
+      "classification": "unit",
+      "evidence": "Actual dispatch with substituted pointer APIs, bounds/null release/native error. Also selected by both frontend runners; consolidate invocation while retaining the unit.",
+      "reviewedSha256": "d7be4bfdf3cf0ba1cb7d46e45acb30f5060c23cb92c740f51cc107eeaef43324",
+      "delivery": "pending"
     },
     {
       "order": 189,
       "path": "test/app/console_prepend_native_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-reference",
+      "evidence": "Native reference runner compares direct historical Console prepend success to unsupported availability; neither result proves product queue behavior.",
+      "reviewedSha256": "2e961da75d93c0704c9f2a4651f235cba631f97415e01ac91a604fd1f4107db9",
+      "delivery": "unchanged"
     },
     {
       "order": 190,
       "path": "test/app/console_title_native_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-reference",
+      "evidence": "Worker probe covers historical Console title, empty title and restoration in isolated desktop.",
+      "reviewedSha256": "cb9d26cac4e43c1e9a9452dca84ff50ae0d5de6d717831d51ca25e3e4c2779a7",
+      "delivery": "unchanged"
     },
     {
       "order": 191,
       "path": "test/app/console_video_observed.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Worker units select test-only publication/receiver reporting object; it is not a separately run case.",
+      "reviewedSha256": "5c3870fe5f96b9f9eb71495257207f9541462d60c128bff756ba3a5b84806ec4",
+      "delivery": "unchanged"
     },
     {
       "order": 192,
       "path": "test/app/console_video_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate-runner",
+      "classification": "bounded-provider",
+      "evidence": "Dispatcher frame copy/atomicity/rejection/retirement; no real renderer. Duplicate selection under frontend and transport runners.",
+      "reviewedSha256": "892bf045b9ddff13fab9cc4e1b7a40fdb7a7761a1ebacf7af52986ab600711a9",
+      "delivery": "pending"
     },
     {
       "order": 193,
       "path": "test/app/frontend-gui-boundary.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Real native Console routing gui-boundary case calls Run16 and returns child result.",
+      "reviewedSha256": "30456a2cd75cf681f75b2e4b18d9bf60eed81a733849d47703e9c3d98186486b",
+      "delivery": "unchanged"
     },
     {
       "order": 194,
       "path": "test/app/frontend-segments.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Real native Console routing gui-segments case checks route across before/GUI/after stages.",
+      "reviewedSha256": "008629b03c4e286f98dac3cd789fd07ba09f51fc073894390bdc1990d254a90f",
+      "delivery": "unchanged"
     },
     {
       "order": 195,
       "path": "test/app/frontend_capability_inheritance_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Native build target uses actual CMD nesting, handles, visible/hidden Console and helper loss. Distinct from service authorization and protocol fixtures.",
+      "reviewedSha256": "abe1af21203a1994680a10740704622c0601eb703d53dc5b59b881d46a597c14",
+      "delivery": "unchanged"
     },
     {
       "order": 196,
       "path": "test/app/frontend_chain_input.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Actual chain test helper reads owned Console output and supplies input acknowledgements.",
+      "reviewedSha256": "12636058a272c32227c87ded633fc1e5ab24fe17fae49a950fd3e4e71cd507f3",
+      "delivery": "unchanged"
     },
     {
       "order": 197,
       "path": "test/app/frontend_chain_target.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Actual twelve-target chain uses the GUI/CUI identity helper and separate original DOS execution.",
+      "reviewedSha256": "7f40e353b0312bd3f0653d5c028fa11f045f16e43c99d7687485b0520892029e",
+      "delivery": "unchanged"
     },
     {
       "order": 198,
       "path": "test/app/frontend_frame_codepage_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-with-console",
+      "evidence": "Production import and cache/query count with forced failure, real Console codepage change/restoration. Separate frame-codepage runner profile.",
+      "reviewedSha256": "4cab5b922c8a7f0bdc6021be419516baa026c5955cf7d633ebfbd799b75ba887",
+      "delivery": "unchanged"
     },
     {
       "order": 199,
       "path": "test/app/frontend_gui_boundary_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Windowless GUI child checks actual route stripping and descendant launch in native-console-routing; no separate invocation.",
+      "reviewedSha256": "4a061d6f7ebd86ade880cc2b50bd26151f9f756743c5a6a34a99dd44d06f6f09",
+      "delivery": "unchanged"
     },
     {
       "order": 200,
       "path": "test/app/frontend_request_client_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Controlled authenticated RPC around the real launcher request path, verifies authority stripping, child receipt and failure. Real transport belongs to monitor-rpc.",
+      "reviewedSha256": "4db5f443cb08243cc105886038d24d44b5fd1609adc2b79b5f487627d9f30413",
+      "delivery": "unchanged"
     },
     {
       "order": 201,
       "path": "test/app/frontend_scope_lifetime_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate-runner",
+      "classification": "bounded-provider",
+      "evidence": "Root-pump resource lifetime with broker discovery replaced. Verify-native-launcher-abi and transport runner both invoke fixture; its reclaim/control scenarios are retained.",
+      "reviewedSha256": "3e8067ffb501cf801eb2a9f61fdcfb69d23bfb33bd4db71a9bfcfbd40e990dd2",
+      "delivery": "pending"
     },
     {
       "order": 202,
       "path": "test/app/frontend_session_arguments_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Native frontend runner selects parser rejection and handle-width checks with no desktop input.",
+      "reviewedSha256": "f640017498d547e7d830da0ce39a97d155c5e1471d85efa362192f6394cdcc5d",
+      "delivery": "unchanged"
     },
     {
       "order": 203,
       "path": "test/app/frontend_text_handoff_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate-runner",
+      "classification": "host-integration",
+      "evidence": "Actual Console geometry/cursor/palette preservation across bind. Both native frontend and expanded transport runners select the same report fixture.",
+      "reviewedSha256": "91ac9b9f70633126df4a5339b6fab4d15f4f022e86ae1bec6a27e762105ea722",
+      "delivery": "pending"
     },
     {
       "order": 204,
       "path": "test/app/keyboard_bios_join_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Keyboard runner covers actual original BIOS join/return with controlled slots, including make/up and drain. Distinct from device generation.",
+      "reviewedSha256": "51bd2fbc74290572fdb4b5ed64b8d6beabbcf6242f76f71840c1011ed124a451",
+      "delivery": "unchanged"
     },
     {
       "order": 205,
       "path": "test/app/keyboard_origin_device_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Keyboard runner validates device slot attribution, EOI, held state and suspend reset with controlled IRQ delivery.",
+      "reviewedSha256": "a5794714d39e11df084086e139429032f5504740e2906750f3c58686d8e30f83",
+      "delivery": "unchanged"
     },
     {
       "order": 206,
       "path": "test/app/keyboard_origin_return_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate-runner",
+      "classification": "unit",
+      "evidence": "Keyboard runner checks original history, ring wrap, overwritten origins, stale records, pending output, failed Console prepend and cleanup. Can absorb direct return rows without a second executable.",
+      "reviewedSha256": "28e069701031b0d3d3fad2ce4c077ed4c23720aa35f2d88db3e6947b2d9335b2",
+      "delivery": "pending"
     },
     {
       "order": 207,
       "path": "test/app/native-console-nested.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Native Console routing fixture invokes real nested Run16 and verifies the immediate native exit before emitting its marker.",
+      "reviewedSha256": "80974057101de6f75596a6a45212d7828a5ace5ec0726b8a30a3e0d67bb4ccbc",
+      "delivery": "unchanged"
     },
     {
       "order": 208,
       "path": "test/app/native_console_capture_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Real Console storage and independently attached child, selected by frontend transport and used by palette-geometry. Distinct capture and palette assertions.",
+      "reviewedSha256": "13a97d858f38db2ee25e0a99104e5dcc0db8e0c7f7872ec5c92d31ca5aae9e0a",
+      "delivery": "unchanged"
     },
     {
       "order": 209,
       "path": "test/app/native_lifetime_pair_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Real Run16 and a windowless GUI child with an independently surviving descendant. Three modes cover lifetime differences. Worker units.",
+      "reviewedSha256": "f632ac1f05c3fa3854d01663fb1ae1e2bb7b86a15f01d56ac5435040aa160402",
+      "delivery": "unchanged"
     },
     {
       "order": 210,
       "path": "test/app/native_menu_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retire-review",
+      "classification": "historical-diagnostic",
+      "evidence": "T445 manual menu and native popup control. No active target or runner found and the prior S25 audit confirms manual provenance. Preserve its history before retiring it from the current test tree.",
+      "reviewedSha256": "da9d98db9fe8e12a8f87a5863650bfd89c243571f0b45caf7be30d0825a659f5",
+      "delivery": "pending"
     },
     {
       "order": 211,
       "path": "test/app/ntvwm_carrier_order_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Actual main call order with finite native substitutes. Eight final-I/O, hide, release and error checks. Native payload runner.",
+      "reviewedSha256": "08408051bbeb9c275af1227ca511cbab3fec42612fa0a0c206d6b4a1878b6309",
+      "delivery": "unchanged"
     },
     {
       "order": 212,
       "path": "test/app/ntvwm_close_events_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Worker fixture injects window/event-hook leaves and validates cleanup, unrelated event handling, WM_QUIT preservation and TLS restore.",
+      "reviewedSha256": "a76ed876e75e0a34d4bde68342a149dec02ae04e0643dbd851f827b2147f546a",
+      "delivery": "unchanged"
     },
     {
       "order": 213,
       "path": "test/app/ntvwm_close_priority_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Real worker shutdown/ack and termination with fixture-owned Console close. Eight priority paths differ from event classification. Native payload runner.",
+      "reviewedSha256": "46538581cc814dcc8008cb3227df491a1f21cb018aa0b3d6b17a5eab97599bae",
+      "delivery": "unchanged"
     },
     {
       "order": 214,
       "path": "test/app/ntvwm_palette_geometry_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Actual Console geometry and palette measured before restoration. Shares capture fixture setup with a different assertion. Native payload runner.",
+      "reviewedSha256": "8d1294ad308096c41cd23d04b62206c7c83585607f083e19f08a671c78103e8f",
+      "delivery": "unchanged"
     },
     {
       "order": 215,
       "path": "test/app/package_layout_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Build fixture checks runtime path resolution and session lifetime with controlled package root. No live product boot.",
+      "reviewedSha256": "1f4604d5e8a61f74cd44b4991acac86e2e1e6718c164df9dcad05b077c4a1892",
+      "delivery": "unchanged"
     },
     {
       "order": 216,
       "path": "test/app/run16_gui_wait_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Real Run16 supervisor and windowless GUI target, sixteen routing/wait cases plus DOS GUI prompt path. Worker units.",
+      "reviewedSha256": "5cc3ae07b5af1c3687891f4c19b3e212503662de4b9f3e66dd7415f00c5a3d9d",
+      "delivery": "unchanged"
     },
     {
       "order": 217,
       "path": "test/app/run16_launch_options_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Selected command parser handles accepted options, rejection and output capacity. No child launch. Worker units.",
+      "reviewedSha256": "d359e0d7ab47170df58757204f5d7ca1f07a17f8470d21259aa1da24dcd332ef",
+      "delivery": "unchanged"
     },
     {
       "order": 218,
       "path": "test/app/run16_package_observed.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Worker link substitute for self-relative package discovery in test executable. Production packages and callers retain real path lookup.",
+      "reviewedSha256": "09e1d1405b1286fb60ff3d93eb1cb4b2e75ef34c02717dbe7f60e6d9cd2ab83a",
+      "delivery": "unchanged"
     },
     {
       "order": 219,
       "path": "test/app/unused_key_return_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate-runner",
+      "classification": "unit",
+      "evidence": "Same original ReturnUnusedKeyEvents body as origin return fixture, with six direct count/present combinations and exact type/order/call/cleanup assertions. Carry these into the merged fixture before removing this target.",
+      "reviewedSha256": "5f3503563df831d5ed3172c35a7ce6dc4cbde817899b74b97f264538649604fb",
+      "delivery": "pending"
     },
     {
       "order": 220,
       "path": "test/app/v7_graphics_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Worker test checks Video7 graphics surface ownership, restoration and batched signal publication.",
+      "reviewedSha256": "98252dfb51300bd326c8f4aff38e7e1a8608dede3f31400e96a5bf99c3cc0c12",
+      "delivery": "unchanged"
     },
     {
       "order": 221,
       "path": "test/app/v7_pointer_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Worker pointer-only pixel composition, clipping and damage assertions. Complements the graphics buffer lifecycle test.",
+      "reviewedSha256": "4c5a02043fea77003375ff2b995e2acc94160930dbf80227092fcaff8d59906f",
+      "delivery": "unchanged"
     },
     {
       "order": 222,
       "path": "test/app/win31_font_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retire-review",
+      "classification": "historical-diagnostic",
+      "evidence": "Manual T445 FON/FNT memory composition observation with supplied file. Prior S25 audit and current search show no active target or caller.",
+      "reviewedSha256": "c33cd28ec10bdc95116e848a655cea61cc937fe10771dae97d705c4999d84eeb",
+      "delivery": "pending"
     },
     {
       "order": 223,
       "path": "test/app/worker_shutdown_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Worker termination tests close ordering and stable handle count. Worker units.",
+      "reviewedSha256": "5a5d1a10be81d06b90f80df694d615774c4c106b80d20b7ea5984d035a30eefe",
+      "delivery": "unchanged"
     },
     {
       "order": 224,
       "path": "test/app/worker_task_observation_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Controlled callback path proves copy/order/overflow and off-producer cancellation/join semantics, separate from isolated guest task observation. Worker units.",
+      "reviewedSha256": "a9110aea7b526316b7ddbb44b67009e7bbf7b2c0b1d8051b4487777975ee7926",
+      "delivery": "unchanged"
     },
     {
       "order": 225,
       "path": "test/app/wow_console_native_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-reference",
+      "evidence": "Native probes target proves independent GUI visibility and no-window Console I/O, without guest WOW execution.",
+      "reviewedSha256": "d667b3f2231be7ca399e12a622abfaab8224295b0a6c4f92309320468abeaa61",
+      "delivery": "unchanged"
     },
     {
       "order": 226,
       "path": "test/broker/ntsrv_idle_client.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Actual authenticated RPC observer client for the package lifecycle tests. Distinguishes real service absence from an error and does not create a VDM context. Worker units.",
+      "reviewedSha256": "846e7789ecd89edd525f3bbe1cc49a3addc8ae6520f8f00876b078f372ca62b4",
+      "delivery": "unchanged"
     },
     {
       "order": 227,
       "path": "test/broker/original_classifier.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Actual original classifier and process/suffix providers with immutable guest headers and owned synthetic files. Standalone guest contract runner stages the EXE and exact archive members.",
+      "reviewedSha256": "8a25de84ce552beb72ee43b67ea52f54873cb4fd19b1ff79fa29dec2757279f1",
+      "delivery": "unchanged"
     },
     {
       "order": 228,
       "path": "test/broker/original_server_lifecycle.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Exact srvvdm.c policy with controlled host mechanics. Record/queue capacity, events and rollback differ from real external RPC lifecycle. Worker original fixture group.",
+      "reviewedSha256": "be45067ead81801d47e9f5fed927a89203823375eeffb20ee96f0fdb36693637",
+      "delivery": "unchanged"
     },
     {
       "order": 229,
       "path": "test/broker/package_identity_dll_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Dll-linked package scope resolution witness consumed by matching package identity harness. Worker package-identity target.",
+      "reviewedSha256": "f23ffc9448cd26386b3871ab96538d6865e552453b46d13f848ed1262e333b8a",
+      "delivery": "unchanged"
     },
     {
       "order": 230,
       "path": "test/broker/package_identity_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Owned staged EXE and DLL validate mixed/missing identities and package endpoint identity. Package runner identity mode.",
+      "reviewedSha256": "34fbc476347b39c84bb0a3f85fc08c2cc779d8aefdcdb38b897d30b41c98e2a6",
+      "delivery": "unchanged"
     },
     {
       "order": 231,
       "path": "test/broker/resource_attachment.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Native RPC file/event attachment with shared file position and returned handle ownership. Test-only RPC protocol and actual native attachment providers.",
+      "reviewedSha256": "da947127778ab6613db99eea88aaec7e0ce9ea900e06d753cab0ae752e36a186",
+      "delivery": "unchanged"
     },
     {
       "order": 232,
       "path": "test/broker/resource_attachment.idl",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "MIDL input selected by worker resource-tests.cmake, builds the test-only attachment interface.",
+      "reviewedSha256": "18e6448714bf137c89b3bec5c243243cc0969d9b05e4be79da673879e38989ec",
+      "delivery": "unchanged"
     },
     {
       "order": 233,
       "path": "test/broker/resource_registration.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Attachment fixture bridge into actual private process binding. No second service implementation. Worker resource-tests.cmake.",
+      "reviewedSha256": "2ba0a49b3c3a07a355a71bce7ac4015f1e5ef5e6c97c23472fcaa57fce691e2f",
+      "delivery": "unchanged"
     },
     {
       "order": 234,
       "path": "test/broker/rpc_async_test.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared real asynchronous RPC call helpers used by idle observer, frontend chain and first-request integration.",
+      "reviewedSha256": "40926302c30ac1cd80f4e9f5ee352a4e6357f6fd6a1c7f07ef3e1f7b9282919e",
+      "delivery": "unchanged"
     },
     {
       "order": 235,
       "path": "test/broker/verify-broker-packages.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "mixed-runner",
+      "evidence": "Identity mode is a bounded package check. Copy identity, cold staged startup, lifecycle, package isolation and session isolation use the real runtime. Preserve separate process/copy requirements.",
+      "reviewedSha256": "787f18eed36cb717c91a290feb1831fa2c41329bd7a6ccf4bd8a1c5d677b15c9",
+      "delivery": "unchanged"
     },
     {
       "order": 236,
       "path": "test/build/host_cpu_endian_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Selected host register union byte ordering; endian mode in product build checks.",
+      "reviewedSha256": "9eb0da2518dde0753c9842018a3f3e41c214cdb62977fd28295982f13fcaed0c",
+      "delivery": "unchanged"
     },
     {
       "order": 237,
       "path": "test/build/Test-AddonBackdatedInputs.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-integration",
+      "evidence": "Actual addon ASM/C rebuild with older mtimes and source restoration; separate from static build hygiene.",
+      "reviewedSha256": "af98ed225fc5bfbc80db2eec52878dd33577fe6e653b2fcc8c40d524bbeb71ec",
+      "delivery": "unchanged"
     },
     {
       "order": 238,
       "path": "test/build/Test-BuildHygiene.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-integration",
+      "evidence": "Owned build tree layout, preservation and cleanup refusal; explicit cleanup-only mode.",
+      "reviewedSha256": "099092ded4098767edccfe5d860f9c00a4518dfd0a7f81863c7ee5de6ee43401",
+      "delivery": "unchanged"
     },
     {
       "order": 239,
       "path": "test/build/Test-PackageIdentityTool.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-integration",
+      "evidence": "Real package stamping, format refusal and owned live-process cleanup semantics.",
+      "reviewedSha256": "799d353ba4af09ce4a1ad12f011e6a2e740872f7f1453f28654e71f1f7fc00da",
+      "delivery": "unchanged"
     },
     {
       "order": 240,
       "path": "test/build/Test-PublicationBoundary.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-integration",
+      "evidence": "Called by addon publication runner; checks output destination and immutable archive identity.",
+      "reviewedSha256": "e45cc0c6dc54ba3a7a1c1943c286bd208ec7a432957ac80a87de4dbe089f93f3",
+      "delivery": "unchanged"
     },
     {
       "order": 241,
       "path": "test/build/verify-guest-path-preparation.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "tool-contract",
+      "evidence": "Owned guest directory rejection and source-preservation checks before boot.",
+      "reviewedSha256": "ff9f46a0c6ba3e28b5e695def782923ecc2d3acee6371cc4a9c7f75242adebbf",
+      "delivery": "unchanged"
     },
     {
       "order": 242,
       "path": "test/build/verify-product-build.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-integration",
+      "evidence": "Builds selected SoftPC profile and worker descriptors, checks link ownership and register endianness.",
+      "reviewedSha256": "56bbed91b201a68379ac47ea1d1729d5f0e83dbc1c1ab064492e2de763dcb848",
+      "delivery": "unchanged"
     },
     {
       "order": 243,
       "path": "test/build/verify-win31-preparation.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-integration",
+      "evidence": "Real setup CMD recipe, PIF destination and owned input restoration without guest boot.",
+      "reviewedSha256": "4f9666b6311ff8da7aa2684ad7e1b9c4bbc583745eb19e329da0ad41a2e0031c",
+      "delivery": "unchanged"
     },
     {
       "order": 244,
       "path": "test/build/verify-win31-probe-paths.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "tool-contract",
+      "evidence": "Checks marker width, offset and distinct binding for guest witnesses across versions.",
+      "reviewedSha256": "9be9b7ee39a904198e1a3b59e28b5b7e4ea0a166323f7a268e6ae48b0f0ef799",
+      "delivery": "unchanged"
     },
     {
       "order": 245,
       "path": "test/build/verify-win31-profile.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-integration",
+      "evidence": "Per-installation profile isolation, cache no-op and malformed short-path rejection.",
+      "reviewedSha256": "e82081d7745e7396f8b5f0ac453610fbccc4174fff61ae988aec0e96e49d5988",
+      "delivery": "unchanged"
     },
     {
       "order": 246,
       "path": "test/build/wow-message-probes.cmake",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Root CMake selects acceptance peers used by message capture runner only.",
+      "reviewedSha256": "a91ff2cdf72fae2aadac6a992e1f04ad497beeccea452d4d65fb15eb8ac5bb48",
+      "delivery": "unchanged"
     },
     {
       "order": 247,
       "path": "test/build/wow_thunk_macro_boundary.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "compile-only",
+      "evidence": "Preprocessor ABI split and product build profile check.",
+      "reviewedSha256": "088fa607b9e8aa8095ee6dfe8fce2d1ee3e368cb2599e5cdaaa1a954609f6802",
+      "delivery": "unchanged"
     },
     {
       "order": 248,
       "path": "test/common/application_search_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Explicit path, suffix, root/drive, Unicode and buffer limits through selected resolver.",
+      "reviewedSha256": "b4ffb54eb954180d3616991e7d82ab918b4bb2c4997edbdab5fe762dd8c1ebfb",
+      "delivery": "unchanged"
     },
     {
       "order": 249,
       "path": "test/common/base_srv/vdm_payload_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Eight serialized fields, truncated lengths, overlap and output preservation.",
+      "reviewedSha256": "0ea23b23bf7a43d5ae3a765bb923506f102b318ca5b12002a454eab2c3de47f7",
+      "delivery": "unchanged"
     },
     {
       "order": 250,
       "path": "test/common/guest_memory_fixture.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared injected guest memory for bounded adapter fixtures.",
+      "reviewedSha256": "8263356a61d880f01516610e71c3d1b20e4c447a5abb1c5bd9c85b56a490895e",
+      "delivery": "unchanged"
     },
     {
       "order": 251,
       "path": "test/common/native-hook/packet_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Local component context parsing and validation across architectures; fixture CMake target.",
+      "reviewedSha256": "e032824794ea889b50b1fd2b5370de92979813685bb08299d53e76981606fd88",
+      "delivery": "unchanged"
     },
     {
       "order": 252,
       "path": "test/common/rpc/frontend_control_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Controlled RPC stubs and actual resource balance verify frontend request mapping.",
+      "reviewedSha256": "ad1a6ee6d7222f0b6e0c41c464778f18f152232f1e2222c2dde2b1951efddda7",
+      "delivery": "unchanged"
     },
     {
       "order": 253,
       "path": "test/common/rpc/interface_query_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement",
+      "classification": "host-integration",
+      "evidence": "Real local RPC management provider, isolation and poll budget; no guest start.",
+      "reviewedSha256": "6f7e2a9d9ee2b2512767300e7ec97e1fa715c07edbd5ab294a34f55a2ff34479",
+      "delivery": "pending"
     },
     {
       "order": 254,
       "path": "test/common/rpc/management_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Controlled async transport, task receipt and allocation behavior.",
+      "reviewedSha256": "58c6317b1692a29652834ccaf4a5c6d3e27a4be10880836d6820c5a95b695b1f",
+      "delivery": "unchanged"
     },
     {
       "order": 255,
       "path": "test/common/rpc/native_command_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Controlled async launch result, exception propagation and resource cleanup.",
+      "reviewedSha256": "e953d51cda51677647ce9bc6223d32734b47d25c227216cfd8381aae7cba08c7",
+      "delivery": "unchanged"
     },
     {
       "order": 256,
       "path": "test/common/rpc/worker_control_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Worker request binding, cancellation and handle balance with controlled transport.",
+      "reviewedSha256": "2a5d9ed5875e1649def52306cad3fede90711f4adb0a872a8a7100e7329ddaa6",
+      "delivery": "unchanged"
     },
     {
       "order": 257,
       "path": "test/compat/base-dispatch/base_dispatch_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Eight same-thread callbacks, size/disconnect rejection and unbind with controlled transport.",
+      "reviewedSha256": "ca346a0d4e6364c03319f37f5c0401fb62b8a2ad92396706093dc48497dd9ae4",
+      "delivery": "unchanged"
     },
     {
       "order": 258,
       "path": "test/compat/base_classifier_path.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Actual selected host pathname provider with original layout, bounded path/scratch results.",
+      "reviewedSha256": "e258e81eeb3d641f1291d4bf45f52aded45bf1af7271d89e63500ed6b17af251",
+      "delivery": "unchanged"
     },
     {
       "order": 259,
       "path": "test/compat/base_resource.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Controlled duplication and close provider semantics.",
+      "reviewedSha256": "1f7ade87edea610d09cbb65a2de73f1cdb644ff51d956d51a1480d34dda3e0a3",
+      "delivery": "unchanged"
     },
     {
       "order": 260,
       "path": "test/compat/base_sound_sentry_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "BOOL/NTSTATUS conversion under mocked accessibility provider.",
+      "reviewedSha256": "b1604f0225ae2e14be18f3098e3eafc14798af1f6f003da97a95c48bc74b9039",
+      "delivery": "unchanged"
     },
     {
       "order": 261,
       "path": "test/compat/base_vdm_config.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Selected config provider snapshot, fallback reserve and unbind; linked by product build check.",
+      "reviewedSha256": "9270c6077df76e3f68ba79ea415461c9f6276f2bc6bfd4b82f31ba582c8dc708",
+      "delivery": "unchanged"
     },
     {
       "order": 262,
       "path": "test/compat/command/CMakeLists.txt",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Root CMake registers command preparation target outside default build.",
+      "reviewedSha256": "5ac7284a2d4f87f2b9201c6e8f0a16ced715b38c643b774b2659c3b937b37601",
+      "delivery": "unchanged"
     },
     {
       "order": 263,
       "path": "test/compat/command/command_guest_launch.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Selected command composition and argument rejection; also linked by the launch-directory builder.",
+      "reviewedSha256": "25fa30b5171de5069c61d1ac54836d91328968f2541a238bccf892d53976120a",
+      "delivery": "unchanged"
     },
     {
       "order": 264,
       "path": "test/compat/guest_environment_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "DOS environment root construction, allocation and refusal.",
+      "reviewedSha256": "22bd3aa117b922f1eac80edd119e165b1bdc32662e3bbda2692db190027adc0b",
+      "delivery": "unchanged"
     },
     {
       "order": 265,
       "path": "test/compat/guest_memory_lease_boundary_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Per-owner bounded lease, epoch, begin/end and scratch behavior.",
+      "reviewedSha256": "5b44a4ff198988166b2395ce91d6d082fc2fc9931bfc32125396f668a13fd4a9",
+      "delivery": "unchanged"
     },
     {
       "order": 266,
       "path": "test/compat/keyboard_origin_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Origin carrier overflow/age/reset distinct from actual keyboard return and device bridges.",
+      "reviewedSha256": "48f6bdf13aec7f2152b28d7cc6ab1609fa9b3b69615b7e11b34f35f6c41c49b6",
+      "delivery": "unchanged"
     },
     {
       "order": 267,
       "path": "test/compat/ntioapi_completion_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Controlled I/O status/completion state mapping.",
+      "reviewedSha256": "7591b4d4040b77a99016586507e02f2c09841a4e2be91a3494040642acb15912",
+      "delivery": "unchanged"
     },
     {
       "order": 268,
       "path": "test/compat/ntioapi_facade_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Read-only native reference and facade comparison on owned file. ABI and handle results.",
+      "reviewedSha256": "9478e00134287ac60f1fe1f9d9515cc1ad271f625bb7a6b968c9db0b5eb92633",
+      "delivery": "unchanged"
     },
     {
       "order": 269,
       "path": "test/compat/physical_mapping_ems_lifecycle_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Owned native views and EMS reserve/free, alias/redirect and balance.",
+      "reviewedSha256": "74d62a1332e3faf0fff1f89748e58adcba5cb7a221527e61ee414705c57b54ed",
+      "delivery": "unchanged"
     },
     {
       "order": 270,
       "path": "test/compat/physical_mapping_fixture.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared owned mapping providers with guest allocation and error stubs.",
+      "reviewedSha256": "a7f95b49385c6052d670c10cc19437ebe970859d24035787921859d5f5c4f86a",
+      "delivery": "unchanged"
     },
     {
       "order": 271,
       "path": "test/compat/physical_mapping_lifetime_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Allocation failure, capacity, reuse, idempotent release and handle balance.",
+      "reviewedSha256": "a998ed5f961d616bbc4e1b6592ffe70be5fd05eddb2cb5a9d201cc49233d6c75",
+      "delivery": "unchanged"
     },
     {
       "order": 272,
       "path": "test/compat/physical_mapping_query_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Two-owner reference model, address lookup and rejection.",
+      "reviewedSha256": "7957f10bac0e5be4501033a20198004353fce8f6e76552705983c063300fb577",
+      "delivery": "unchanged"
     },
     {
       "order": 273,
       "path": "test/compat/physical_mapping_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Native alias retention and owner isolation through actual views; stronger native primitive boundary than query model.",
+      "reviewedSha256": "88c5733037e90bae1ebb9f1aea6d48f33170ec5294c18df19cc02fbc6b394864",
+      "delivery": "unchanged"
     },
     {
       "order": 274,
       "path": "test/compat/rtl_counted_oem_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "OEM capacity, counted/string terminator differences, empty and conversion failures.",
+      "reviewedSha256": "0e753768892c820c95f2f64b44ff2666216d340b9b44ce6aa327522c4e44cee3",
+      "delivery": "unchanged"
     },
     {
       "order": 275,
       "path": "test/compat/softpc_event_thread_shutdown_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Actual owned threads and shutdown completion while a final operation is held.",
+      "reviewedSha256": "253d9c923622abcdd62e3484d7008c0609f7b4703cd496e5d223275426c31053",
+      "delivery": "unchanged"
     },
     {
       "order": 276,
       "path": "test/compat/softpc_wow_boot_environment_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "WOW environment block composition and failure preservation.",
+      "reviewedSha256": "d072c73919e9e2a49946827474bf6d0c1a40bb4f491e9ef29c643cac76ce1927",
+      "delivery": "unchanged"
     },
     {
       "order": 277,
       "path": "test/compat/software_video_publisher_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Actual owned publisher threads and controlled transport; batching, sequence, forced drain and stop.",
+      "reviewedSha256": "ee822d486e766768b13d28d6527de3665a0f96b8047c57c43bc97f026dc95c92",
+      "delivery": "unchanged"
     },
     {
       "order": 278,
       "path": "test/compat/system_root_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "ANSI/W root and size validation.",
+      "reviewedSha256": "a49fd0a3dbb59725f864ce6162d920a1608a48d5938afe11a54c373446e6393f",
+      "delivery": "unchanged"
     },
     {
       "order": 279,
       "path": "test/compat/verify-native-resolution.cmake",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement",
+      "classification": "tool-contract",
+      "evidence": "Manual CMake launcher checks resolver presence, module and missing-symbol cohorts; confirm disposition with selected probe.",
+      "reviewedSha256": "962d365bcf6719bff38a8b354c4157849f29718118c937f26fe973ff6bf51c63",
+      "delivery": "pending"
     },
     {
       "order": 280,
       "path": "test/compat/wow_gdi_alias_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Alias slot and owner checks plus real object lifetime; scale runner has separate purpose.",
+      "reviewedSha256": "ac7892bd62c84d51e43f999f7749c315d0e6f27ae9f9fafdb1e6d06f0f6f1bfe",
+      "delivery": "unchanged"
     },
     {
       "order": 281,
       "path": "test/compat/wow_gdi_alias_scale_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "performance",
+      "evidence": "Explicit scale target runs stress populations and emits operation timings.",
+      "reviewedSha256": "9f94e3dfd813dd341a29209dc97ad1b6301da6c76912a7c6e5a8795ceb909832",
+      "delivery": "unchanged"
     },
     {
       "order": 282,
       "path": "test/compat/wow_hook_native_binding_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Controlled native registration call matrix and process-handle binding.",
+      "reviewedSha256": "7a60853292bc78e197643528ea325bad0d014b0c091f7a46f02598b6de8efd9c",
+      "delivery": "unchanged"
     },
     {
       "order": 283,
       "path": "test/compat/wow_input_plan_scale_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "performance",
+      "evidence": "Explicit scale case with controlled USER boundaries; actual input lifetime has dedicated test.",
+      "reviewedSha256": "e01417ce72c1b0b2d24136b685f8189eb6d7123357c32b31f548c96b34948ff9",
+      "delivery": "unchanged"
     },
     {
       "order": 284,
       "path": "test/compat/wow_native_controls.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement",
+      "classification": "host-integration",
+      "evidence": "Creates owned native controls and checks native drawing/pixels; calls relocated fill-window fixture.",
+      "reviewedSha256": "5c1ca1ecffc104ed7a54d3ae71abd0fffc950bf9974485f32ee8b9c5b34673e9",
+      "delivery": "pending"
     },
     {
       "order": 285,
       "path": "test/compat/wow_native_resolution.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Controlled loader/symbol resolution and optional throughput measurement.",
+      "reviewedSha256": "2779e166f80950f42a322f38398bf9916be4adbfda201e1bedf69d1b5586e2a9",
+      "delivery": "unchanged"
     },
     {
       "order": 286,
       "path": "test/compat/wow_registration_trace_error_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Trace-only error reporting preserves selected error/status result.",
+      "reviewedSha256": "9f7b5d0c1e5000596368aad3a79515b4459dfe1bbb01104915e7f7916e462b19",
+      "delivery": "unchanged"
     },
     {
       "order": 287,
       "path": "test/compat/wow_registry_lease_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Controlled concurrent enum/close and token reuse with recovery.",
+      "reviewedSha256": "b4ba79edecd343449d9a2e688db918c43ef23e3e147d4a1dd8298c5197c36db0",
+      "delivery": "unchanged"
     },
     {
       "order": 288,
       "path": "test/compat/wow_registry_provider_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Owned registry file and native/WOW concurrent read/write providers, exceptional unlock.",
+      "reviewedSha256": "8d325dc2fcfb5f15a6e8ad7889279e103620720fb78cf22af9887a55a95146eb",
+      "delivery": "unchanged"
     },
     {
       "order": 289,
       "path": "test/compat/wow_registry_shutdown_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Stub provider validates handle retirement and shutdown ordering.",
+      "reviewedSha256": "5dc1647b108fa040b5867d657a66b338f220a15a7f5e2a5792a1f130805aab39",
+      "delivery": "unchanged"
     },
     {
       "order": 290,
       "path": "test/compat/wow_shared_clock_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Owned shared-clock lifetime including repeat start and failure cleanup.",
+      "reviewedSha256": "e9938bbd422e7c416818ed3f7520be34e3ac53e9c00428ae825abd95eb78cb9e",
+      "delivery": "unchanged"
     },
     {
       "order": 291,
       "path": "test/compat/wow_start_glass_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement",
+      "classification": "host-integration",
+      "evidence": "Actual private desktop and controlled optional symbol resolution, fallback behavior.",
+      "reviewedSha256": "eb4e08cfd1c3eee9ab06848fa926eb229d72eaf1fe7e28a933f829d231728ebf",
+      "delivery": "pending"
     },
     {
       "order": 292,
       "path": "test/compat/wow_user_runtime_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Callout release/reacquire synchronization and peer handoff.",
+      "reviewedSha256": "c21ed831734f2082de30edef963902e5b989e0b44a26dd8f0802b9288aeb0847",
+      "delivery": "unchanged"
     },
     {
       "order": 293,
       "path": "test/compat/wow_window_entry_scale_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "performance",
+      "evidence": "Actual x86 entry code with controlled dispatch, many target identities and negative offset checks.",
+      "reviewedSha256": "c35d1eb844ae3a094144703ec1b1c0a9e37fda4a99f10df468bfbf325a4fe73c",
+      "delivery": "unchanged"
     },
     {
       "order": 294,
       "path": "test/compat/wow_window_graph_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Window graph validation and bounds with synthetic rows.",
+      "reviewedSha256": "cd17435ead7ed99e50b4caaa50300fb453dc27c09745c1ca810f5ab95553509b",
+      "delivery": "unchanged"
     },
     {
       "order": 295,
@@ -4135,246 +4631,386 @@
       "order": 296,
       "path": "test/frontend-base/channel_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Production archive with local attachment provider and owned pipes/events/threads; framing rollback and cancellation ordering.",
+      "reviewedSha256": "70621a4b1f9943f41a2a481fcb76cb80326f306ae8f6b50b1364357318607637",
+      "delivery": "unchanged"
     },
     {
       "order": 297,
       "path": "test/frontend-base/service_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Controlled control callbacks and actual synchronization; release/ack ordering and failed join.",
+      "reviewedSha256": "7eb4d35f17c4176d1632972c1e4cc489ac43fc7fdf64738213e9847fb084f41a",
+      "delivery": "unchanged"
     },
     {
       "order": 298,
       "path": "test/frontend-base/video_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "evidence": "Explicit commit, cancellation and high-water, independent state and invalid style.",
+      "reviewedSha256": "f6ad1a5e6a70c2090a60427aafa296fae41d1d5e1f12838ac7c81db2e169afb1",
+      "delivery": "unchanged"
     },
     {
       "order": 299,
       "path": "test/integration/base_client_rpc_first_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Actual product BaseClient RPC admission, update, getting commands and event lifetime; used by RPC gate.",
+      "reviewedSha256": "c1a8da5a8d88d50c937c83c261c5de2b5de32d025466254370be6b3473947e06",
+      "delivery": "unchanged"
     },
     {
       "order": 300,
       "path": "test/integration/broker_frontend_bootstrap_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Actual authenticated broker and frontend startup, parent authority, barrier and service-loss results.",
+      "reviewedSha256": "fcff6c853102aca474ab584544c92adf2f3f97d3b9cd3e1bc4bc13c6fb04ac1b",
+      "delivery": "unchanged"
     },
     {
       "order": 301,
       "path": "test/integration/check-nesticle-frames.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Analyzes actual DOS4GW captures and pixel or Escape roundtrip witnesses for mandatory gate.",
+      "reviewedSha256": "d7f38b3bd494570e00f1ae9f297a472ee58d78debe4ee574d014aeba32eca8b8",
+      "delivery": "unchanged"
     },
     {
       "order": 302,
       "path": "test/integration/console_text_snapshots_test.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement",
+      "classification": "unit",
+      "evidence": "Synthetic transcript sequences exercise pure merge helper; move to build tests.",
+      "reviewedSha256": "21eeeb00befa5a8d07c0a4f9c562c28d83653155d70437137b2e84d7c1abd01b",
+      "delivery": "pending"
     },
     {
       "order": 303,
       "path": "test/integration/default_media_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Authored DOS SFT/media witness, selected by guest-probe build.",
+      "reviewedSha256": "f9423825729323bd628d6c66894bced3d5fe1629ca0aee9b196eae4749a745c9",
+      "delivery": "unchanged"
     },
     {
       "order": 304,
       "path": "test/integration/dlc_worker_event_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement",
+      "classification": "bounded-provider",
+      "evidence": "Exact initialization body with injected thread boundary and owned events, no DLC provider loading; move to component fixtures.",
+      "reviewedSha256": "db782df3ebce84c186721df0a6800efa7a436502741b3f89dc598cf2694092e1",
+      "delivery": "pending"
     },
     {
       "order": 305,
       "path": "test/integration/dos4gw-nesticle.md",
       "kind": "documentation",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "instructions",
+      "evidence": "Mandatory NESticle fixture input and fallback identity requirements.",
+      "reviewedSha256": "f2b4db4cfe31c21184119b2111b3f7cc3192b70aaf05649e3e8d8716e59f0b5e",
+      "delivery": "unchanged"
     },
     {
       "order": 306,
       "path": "test/integration/fixtures/tabstop-object-types.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Original ABI shapes shared by tabstop and wordbreak object fixtures.",
+      "reviewedSha256": "ff83c8e60bbf088442bc5b9616f12fcc903e74bbc2334bb33a557348603034fc",
+      "delivery": "unchanged"
     },
     {
       "order": 307,
       "path": "test/integration/fixtures/tabstop-release-seams.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Test-only release witness and unreachable branch enforcement for controlled WORD break tests.",
+      "reviewedSha256": "acf2eba42828887a131852eddcfe7e5aee130631217f85ee8e045feea7678c22",
+      "delivery": "unchanged"
     },
     {
       "order": 308,
       "path": "test/integration/fixtures/wordbreak-object-fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement",
+      "classification": "unit",
+      "evidence": "Actual thunk object and controlled callback result, no guest execution; review placement with paired edit fixture.",
+      "reviewedSha256": "38e34f213848f0822e1d8f6d8b95be3f0c259f3a5bae523c2e393574a4268c4c",
+      "delivery": "pending"
     },
     {
       "order": 309,
       "path": "test/integration/frontend-chain-plan.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared chain command generation for continuous-worker and twelve-target integration.",
+      "reviewedSha256": "8733121b1f4025fb8b09ac5d728320641e19fd9d817973ed33d9419486e169e8",
+      "delivery": "unchanged"
     },
     {
       "order": 310,
       "path": "test/integration/krnlexec_fixture.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Separate synthetic kernel input for DOS EXEC witness.",
+      "reviewedSha256": "7d3e28d927897d0a351a160af8299fc5a753ff2575749bbec816fd9347ccbcf6",
+      "delivery": "unchanged"
     },
     {
       "order": 311,
       "path": "test/integration/krnlexec_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "DOS entry and result witness for synthetic dual-format KERNEL.",
+      "reviewedSha256": "6a8a3c7a39ace5533d73cc8ac0a5fe57ff3ef4a73a41f56c8b7d2c8ec06fedb0",
+      "delivery": "unchanged"
     },
     {
       "order": 312,
       "path": "test/integration/krnlexec_windows_probe.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Independent WIN.COM wrapper logs real installed kernel EXEC; manual probe from prior audit.",
+      "reviewedSha256": "bb07015e3ce3f54aa0f6b84ec934c12da2ff68d368bc3dce38bf370af401eec8",
+      "delivery": "unchanged"
     },
     {
       "order": 313,
       "path": "test/integration/lfncmp95/read-result.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Asserts authored guest record layouts, contents and failure cases; documented CLI.",
+      "reviewedSha256": "5c0db824473dcec77fb61bfbe715ac08b4233a3a52466662932ab9979449a8e8",
+      "delivery": "unchanged"
     },
     {
       "order": 314,
       "path": "test/integration/lfncmp95/README.md",
       "kind": "documentation",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "instructions",
+      "evidence": "Build selectors, immutable input requirements and guest results.",
+      "reviewedSha256": "dfa2a7380c6be6be28520c79567f8821b326928cdede1377e2e6e30727be9b44",
+      "delivery": "unchanged"
     },
     {
       "order": 315,
       "path": "test/integration/lfncmp95/vdd-contract.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement",
+      "classification": "bounded-provider",
+      "evidence": "Host VDD ABI, Unicode paths, opens and rollback with test-owned files and controlled VDD leaves.",
+      "reviewedSha256": "0308a142a80de8a2e61d90a0dca2d9c4fd81636b8a32aba84afa1ee16fdf908d",
+      "delivery": "pending"
     },
     {
       "order": 316,
       "path": "test/integration/lfncmp95/vdd-load-failure.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Actual product DLL refusal and unloading when necessary exports are unavailable.",
+      "reviewedSha256": "24524bd11baafc1a5bc6925ea920f01a2e7f81392584fd205bbfb7d3e2f2e6ac",
+      "delivery": "unchanged"
     },
     {
       "order": 317,
       "path": "test/integration/lfncmp95/vdd-unavailable.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Negative guest loader variants, no release artifact.",
+      "reviewedSha256": "4c5bf643bddf499d052ddc871300d1c195e4912a39ceb2631b8a0f33f8c1e52a",
+      "delivery": "unchanged"
     },
     {
       "order": 318,
       "path": "test/integration/lfncmp95/win32-directory.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Actual guest directory namespace witness.",
+      "reviewedSha256": "01e6bd96448ca1e06769a314058c0ba76da12fe9baf3a47e42bb10546fb8f89f",
+      "delivery": "unchanged"
     },
     {
       "order": 319,
       "path": "test/integration/lfncmp95/win32-files.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Real Win95 file API caller, byte and lifetime results read outside guest.",
+      "reviewedSha256": "613b7f5e0e646e8d90125b6f5718712914564ec0ac0f0b002706aeb0c65de07d",
+      "delivery": "unchanged"
     },
     {
       "order": 320,
       "path": "test/integration/lfncmp95/win32-lifetime.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Timed guest exit/termination with owned open file.",
+      "reviewedSha256": "9bf20dfd56e29cc0755f1b5a071ec4e10c45b3f6a96c151cd5c6d2144bc9133d",
+      "delivery": "unchanged"
     },
     {
       "order": 321,
       "path": "test/integration/lib-nxvm/fixtures/window_frame.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared frame witness across KVM component and integration suites.",
+      "reviewedSha256": "ff5b58cda999240fcfb4a4b540d6244fd66457f68f6a6394b26fb18e1ea1a269",
+      "delivery": "unchanged"
     },
     {
       "order": 322,
       "path": "test/integration/lib-nxvm/integration/kvm_window_modal_smoke.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Owned real modal window, input and shutdown lifecycle.",
+      "reviewedSha256": "380d944a4a1a175590e1010669d3072418eda2f63b47f535bee2ed52fbfdc667",
+      "delivery": "unchanged"
     },
     {
       "order": 323,
       "path": "test/integration/lib-nxvm/integration/kvm_window_retirement_smoke.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Real windows and threads for frame retirement and one-shot callback semantics.",
+      "reviewedSha256": "ed296326b43c8245aa9ee11f0c034eb4d77d9b9b91bbf758d92588bedeb6d18e",
+      "delivery": "unchanged"
     },
     {
       "order": 324,
       "path": "test/integration/multitask/scheduling-witness.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Host CMD execution/release marker in Win31 and Win95 scheduling runners.",
+      "reviewedSha256": "b908c9b0c9e484853566669986137227437504c8ab49588cbd2c134e2b89c48b",
+      "delivery": "unchanged"
     },
     {
       "order": 325,
       "path": "test/integration/multitask/verify-win31-profile-witness.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Empty-load profile and Program Manager DDE cases select distinct guest probes.",
+      "reviewedSha256": "35cec9d8c11dafe6c01b2d52c661c6412d5cf514247b86d59c47e97b936acf66",
+      "delivery": "unchanged"
     },
     {
       "order": 326,
       "path": "test/integration/multitask/verify-win31-setup-modes.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Installed mode and scheduling cases with real Windows, VM ID and keyboard receipts.",
+      "reviewedSha256": "b1cea20599910cb9bf21d721781ae3d84ce187a4cbf42f1203f3adba93832c53",
+      "delivery": "unchanged"
     },
     {
       "order": 327,
       "path": "test/integration/multitask/verify-win95-guest-only.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Real DOS request observes guest worker without native CUI worker under selected multitask mode.",
+      "reviewedSha256": "939153bd1dd84c2c7a11dd25b26360c9e01ff0a4a8f0d8b4e559c34fc4d2821c",
+      "delivery": "unchanged"
     },
     {
       "order": 328,
       "path": "test/integration/multitask/verify-win95-launch-matrix.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Actual Windows startup, selected DOS/native route, multitask behavior and optional restart.",
+      "reviewedSha256": "4f4ce78a31d1fddd8f7a53422949b96a403753d3e46858c0ddb1eef9d93ea837",
+      "delivery": "unchanged"
     },
     {
       "order": 329,
       "path": "test/integration/multitask/verify-win95-launch-profiles.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "review-placement",
+      "classification": "tool-contract",
+      "evidence": "Synthetic installation profile validates launch script edits and refusal without booting Windows; review moving to build tests.",
+      "reviewedSha256": "c5953a435d710086d415c81ff297aabb1788e17435fe04dc1fde9f92718608b6",
+      "delivery": "pending"
     },
     {
       "order": 330,
       "path": "test/integration/multitask/win31-scheduling-child.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Distinct held DOS child and external release after Win16 progress is observed.",
+      "reviewedSha256": "9344c18a64e362052fd53a8d984ec5bd7faf26fdf7ddc3b1da22f364635cfe6a",
+      "delivery": "unchanged"
     },
     {
       "order": 331,
@@ -5654,8 +6290,12 @@
       "order": 513,
       "path": "test/integration/verify-guest-windows-audio.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate",
+      "classification": "guest-integration",
+      "evidence": "Paired WAV then MIDI on one guest startup, with separate endpoint and MCI receipts, plus single-case selection for targeted retry.",
+      "reviewedSha256": "c5dfea55989a97847a0e890e5eaab573b1f34e4955a0db0ea6bb6657a6b07ba1",
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 514,
@@ -10784,8 +11424,12 @@
       "order": 1244,
       "path": "test/observation/win31_audio.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate",
+      "classification": "fixture-support",
+      "evidence": "Shared MCI probe for WAV and MIDI. File handshake and operation log isolated by case. No individual runtime entrypoint.",
+      "reviewedSha256": "ec6a4d8656430a043c4cb721c989c34c3a810f84bf2ab0df06f4fe7b98b47ccc",
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 1245,
@@ -10903,8 +11547,12 @@
       "order": 1261,
       "path": "test/observation/win31_startup_contract.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate",
+      "classification": "guest-probe",
+      "evidence": "Fixture used by startup, fullscreen, input and audio profiles. Paired audio shares the existing probe entry and guest exit.",
+      "reviewedSha256": "479db8e5508ada7d7e1499b9be849d691e6a18e7f23963b846be83db4d6b1352",
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 1262,

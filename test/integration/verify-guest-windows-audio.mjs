@@ -10,8 +10,9 @@ import { runGuestCommand, runPreparedWindowsDesktop } from './run-prepared-windo
 const { Version, Kind, PackageRoot, InstallSource, Observer, OutputRoot, ProbeInstallRoot, SurfaceObserver, MidiPort = '-1' } =
     fixtureOptions(['Version', 'Kind', 'PackageRoot', 'InstallSource', 'Observer', 'OutputRoot'],
         ['ProbeInstallRoot', 'SurfaceObserver', 'MidiPort']);
-assert(['31', '95'].includes(Version) && ['wav', 'midi'].includes(Kind), 'Unknown Windows audio case');
-const midi = Kind === 'midi';
+assert(['31', '95'].includes(Version) && ['wav', 'midi', 'both'].includes(Kind), 'Unknown Windows audio case');
+const kinds = Kind === 'both' ? ['wav', 'midi'] : [Kind];
+const midi = kinds.includes('midi');
 const port = Number(MidiPort);
 assert(Number.isInteger(port) && port >= -1 && port <= 31 && (midi || port === -1), 'Invalid MIDI port for the selected case');
 const windows95 = Version === '95';
@@ -21,12 +22,18 @@ const release = path.join(repo, 'assets/release');
 const destination = path.resolve(ProbeInstallRoot ?? freshGuestProbePath(Version, source));
 const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const copyRoot = path.join(out, 'copy');
-const mci = path.join(destination, 'MCI.BIN');
 assert(!fs.existsSync(destination), 'Use a fresh owned installation');
+const cases = kinds.map(kind => {
+    const prefix = Kind === 'both' && kind === 'midi' ? 'M' : '';
+    const evidence = Kind === 'both' ? path.join(out, kind) : out;
+    if (evidence !== out) fs.mkdirSync(evidence);
+    return { kind, marker: path.join(destination, prefix + 'SNDACT.BIN'),
+        ready: path.join(destination, prefix + 'SNDRDY.BIN'),
+        mci: path.join(destination, prefix + 'MCI.BIN'), evidence,
+        port: kind === 'midi' ? port : -1 };
+});
 
-async function observeEndpoint(endpoint, signal) {
-    const marker = path.join(destination, 'SNDACT.BIN');
-    const ready = path.join(destination, 'SNDRDY.BIN');
+async function observeEndpoint(endpoint, { marker, ready, mci, evidence }, signal) {
     const deadline = Date.now() + 180000;
     while (!fs.existsSync(marker)) {
         assert(Date.now() < deadline, 'Guest MCI start marker timed out');
@@ -37,8 +44,8 @@ async function observeEndpoint(endpoint, signal) {
     let finished = false, seen = 0;
     const controller = new AbortController();
     const audio = runOwned(endpoint, [ready], {
-        signal: AbortSignal.any([signal, controller.signal]), stdout: path.join(out, 'audio-output.txt'), stderr: path.join(out, 'audio-output.err'), timeout: 70000,
-        onSpawn: pid => writeJson(path.join(out, 'audio-process.json'), { pid, path: endpoint, ready, start: new Date().toISOString() })
+        signal: AbortSignal.any([signal, controller.signal]), stdout: path.join(evidence, 'audio-output.txt'), stderr: path.join(evidence, 'audio-output.err'), timeout: 70000,
+        onSpawn: pid => writeJson(path.join(evidence, 'audio-process.json'), { pid, path: endpoint, ready, start: new Date().toISOString() })
     }).then(result => ({ result }), error => ({ error })).finally(() => { finished = true; });
     try {
         while (!finished) {
@@ -52,14 +59,14 @@ async function observeEndpoint(endpoint, signal) {
     } finally {
         controller.abort();
         await audio;
-        writeJson(path.join(out, 'host-mci-timing.json'), timing);
+        writeJson(path.join(evidence, 'host-mci-timing.json'), timing);
     }
     const { result, error } = await audio;
     if (error) throw error;
     assert.equal(result.exit, 0, 'Expected rendered 500Hz/1000Hz sequence was not observed');
 }
 
-function readOperations() {
+function readOperations({ mci, port }) {
     const bytes = fs.readFileSync(mci);
     const phases = port >= 0 ? [1, 6, 2, 3, 4] : [1, 2, 3, 4];
     assert.equal(bytes.length, 40 * phases.length, 'Expected two complete rounds of MCI records');
@@ -77,14 +84,15 @@ function readOperations() {
     return operations;
 }
 
-const preflight = await runOwned(observer, ['--environment-check', midi ? '25' : '9', path.join(out, 'environment.txt')],
-    { stdout: path.join(out, 'environment.stdout'), timeout: 15000 });
-assert.equal(preflight.exit, 0, 'Windows audio environment unavailable: ' + path.join(out, 'environment.txt'));
-const build = await buildFixture(['x64', 'audio-output-observer'], { stdout: path.join(out, 'audio-build.txt') });
-assert.equal(build.exit, 0, 'Audio endpoint observer build failed');
 const controller = new AbortController();
 let audio;
+let desktopStarted = false;
 try {
+    const preflight = await runOwned(observer, ['--environment-check', midi ? '25' : '9', path.join(out, 'environment.txt')],
+        { stdout: path.join(out, 'environment.stdout'), timeout: 15000 });
+    assert.equal(preflight.exit, 0, 'Windows audio environment unavailable: ' + path.join(out, 'environment.txt'));
+    const build = await buildFixture(['x64', 'audio-output-observer'], { stdout: path.join(out, 'audio-build.txt') });
+    assert.equal(build.exit, 0, 'Audio endpoint observer build failed');
     const copy = await prepareGuestProbeCopy({ Version, InstallSource: source, InstallRoot: destination, OutputRoot: copyRoot,
         DriverImage: path.join(release, 'ntvdm64.386'), InstanceDriver: path.join(release, 'insignia.386') });
     if (port >= 0) fs.writeFileSync(path.join(destination, 'MIDIPORT.CMD'), 'set probe port ' + port, 'ascii');
@@ -98,11 +106,16 @@ try {
     const cache = /^NTVDM_PROFILE_BIN=(.+)\r?$/m.exec(fs.readFileSync(profileLog, 'utf8'))?.[1].trim();
     assert(cache, 'Missing guest fixture output directory');
     const image = path.join(cache, Kind.toUpperCase() + '.EXE');
-    const media = midi ? path.join(cache, 'AUDIO.MID') : path.join(repo, 'test/integration/win95-sound/TADA.WAV');
     const endpoint = path.join(repo, 'build/.ninja/fixtures-x64/audio-output-observer.exe');
-    fs.copyFileSync(media, path.join(destination, midi ? 'AUDIO.MID' : 'AUDIO.WAV'));
+    for (const testCase of cases) {
+        const media = testCase.kind === 'midi' ? path.join(cache, 'AUDIO.MID') : path.join(repo, 'test/integration/win95-sound/TADA.WAV');
+        fs.copyFileSync(media, path.join(destination, testCase.kind === 'midi' ? 'AUDIO.MID' : 'AUDIO.WAV'));
+        testCase.mediaSha256 = hashFile(media);
+    }
     if (midi) fs.copyFileSync(path.join(cache, 'MIDIOK.EXE'), path.join(destination, 'MIDIOK.EXE'));
-    const inputs = { version: Version, kind: Kind, probe: hashFile(image), media: hashFile(media), endpoint: hashFile(endpoint),
+    const inputs = { version: Version, kind: Kind, probe: hashFile(image),
+        media: Kind === 'both' ? Object.fromEntries(cases.map(item => [item.kind, item.mediaSha256])) : cases[0].mediaSha256,
+        endpoint: hashFile(endpoint),
         startupSource: hashFile(path.join(repo, 'test/observation/win31_startup_contract.asm')),
         audioSource: hashFile(path.join(repo, 'test/observation/win31_audio.inc')) };
     writeJson(path.join(out, 'inputs.json'), inputs);
@@ -111,26 +124,48 @@ try {
         source: hashFile(path.join(repo, 'test/observation/win31_midi_warning.inc')),
         mediaSource: hashFile(path.join(repo, 'test/observation/midi_tones.asm'))
     });
-    audio = observeEndpoint(endpoint, controller.signal).then(() => null, error => error);
+    audio = (async () => {
+        for (const testCase of cases) {
+            try { await observeEndpoint(endpoint, testCase, controller.signal); }
+            catch (error) { testCase.endpointError = error; }
+        }
+    })();
+    desktopStarted = true;
     const matrix = await runPreparedWindowsDesktop({
         PackageRoot, InstallRoot: destination, Observer: observer, OutputRoot: path.join(out, 'runtime'),
         Case: '386-dosonly0', Windows95: windows95, WindowsProbeImage: image, SurfaceObserver
     });
-    const operations = readOperations();
-    writeJson(path.join(out, 'operations.json'), operations);
-    const audioError = await audio;
-    if (audioError) throw audioError;
-    writeJson(path.join(out, 'result.json'), {
-        result: 'pass', version: Version, kind: Kind, mciOperations: operations.length, midiPort: port,
-        reopenRounds: 2, endpoint: '500Hz then1000Hz', probeSha256: inputs.probe, mediaSha256: inputs.media,
-        normalExit: matrix.normalExit, knownExitOne: matrix.knownExitOne,
-        scope: 'Installed guest MCI and rendered endpoint; no process-exclusive capture claim'
+    await audio;
+    const results = cases.map(testCase => {
+        try {
+            const operations = readOperations(testCase);
+            writeJson(path.join(testCase.evidence, 'operations.json'), operations);
+            if (testCase.endpointError) throw testCase.endpointError;
+            return { result: 'pass', version: Version, kind: testCase.kind,
+                mciOperations: operations.length, midiPort: testCase.port, reopenRounds: 2,
+                endpoint: '500Hz then1000Hz', probeSha256: inputs.probe, mediaSha256: testCase.mediaSha256,
+                normalExit: matrix.normalExit, knownExitOne: matrix.knownExitOne,
+                scope: 'Installed guest MCI and rendered endpoint; no process-exclusive capture claim' };
+        } catch (error) { return { result: 'fail', kind: testCase.kind, error: error.message }; }
     });
+    for (const [index, result] of results.entries()) writeJson(path.join(cases[index].evidence, 'result.json'), result);
+    if (Kind === 'both') writeJson(path.join(out, 'result.json'), { version: Version, guestStarts: 1, cases: results });
+    assert(results.every(result => result.result === 'pass'), 'Audio failed: ' + JSON.stringify(results.filter(result => result.result !== 'pass')));
+} catch (error) {
+    const results = cases.map(({ kind, marker, evidence }) => {
+        const resultPath = path.join(evidence, 'result.json');
+        if (fs.existsSync(resultPath)) return JSON.parse(fs.readFileSync(resultPath, 'utf8'));
+        const result = { kind, result: fs.existsSync(marker) ? 'incomplete' : 'not-run', error: error.message };
+        writeJson(resultPath, result);
+        return result;
+    });
+    if (Kind === 'both') writeJson(path.join(out, 'result.json'), { version: Version, desktopAttempted: desktopStarted, cases: results });
+    throw error;
 } finally {
     controller.abort();
     await audio;
     try {
-        for (const name of ['MIDIDEV.BIN', 'MIDIACK.BIN', 'MCI.BIN']) {
+        for (const name of ['MIDIDEV.BIN', 'MIDIACK.BIN', ...cases.map(item => path.basename(item.mci))]) {
             const file = path.join(destination, name);
             if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, name));
         }

@@ -548,7 +548,12 @@ ret
 .finished:
 %endif
 %ifdef W31_AUDIO
-audio_actions
+%if W31_AUDIO = 2
+audio_actions 0,sound
+audio_actions 1,midi
+%else
+audio_actions W31_AUDIO,sound
+%endif
 %endif
 push ds
 push word ready_name-data
@@ -702,6 +707,12 @@ mouse_down: db W31_INSTALL,'\PATCH\MDOWN.BIN',0
 %endif
 %ifdef W31_AUDIO
 audio_data
+%if W31_AUDIO = 2
+audio_files 0,sound,''
+audio_files 1,midi,'M'
+%else
+audio_files W31_AUDIO,sound,''
+%endif
 %endif
 %ifdef W31_MIDI_WARNING
 warning_data

@@ -143,9 +143,70 @@ One audit action remains in this family: the unselected name-allocation
 instrumentation has conditional failure assertions in the creation fixture;
 its retirement must account for those before removing the header alone.
 
-Current progress: 173/1,398 baseline files reviewed for purpose/coverage,
-with the instrumentation action above still pending. The delivered and local
+## Addon tools and publication
+
+The eight addon entries are reviewed. The publication runner needs the
+real filesystem lock and independently proves staging and rollback. Its
+lock helper has no standalone case. Format and registry runners validate
+different parser, encoding and refusal contracts. The INI and WINPATH
+runners also exercise the actual setup commands, so those cases belong to
+host integration and can run without booting a guest. Keep the shared
+sparse-file helper and existing focused entrypoints.
+
+## Shared Windows audio sessions
+
+The default Full selection now pairs WAV and MIDI for each of Win3.1 enhanced
+and Win95. The old focused gate names still select their single cases. The
+paired probe uses the same MCI sequence for each kind and separate guest
+markers, logs and host endpoint captures. Its final exit receipt covers the
+single session. Each result still requires two complete open/seek/play/close
+rounds and both rendered tones. A failed or unexecuted phase remains visible.
+
+The initial isolated runs both passed. Win3.1 took 118.739 seconds and Win95
+took 154.617 seconds, including runner preparation and cleanup. S7's paired
+gate sums were 220.973 and 284.070 seconds respectively. The initial runner
+timings and S7 gate timings use different boundaries. The targeted Full gate
+run passed Win3.1 in 122.237 seconds. Win95 passed WAV, both MIDI MCI rounds
+and its accepted exit. Its MIDI endpoint witness failed the existing
+consecutive-window condition despite recorded spectral energy near both
+frequencies. The Win95-only retry passed in 139.676 seconds with the same
+criteria. The [P5 receipt](p5-verification.json) retains both attempts, per-case
+results, package identity and the passed Win3.1 receipt. Successful gate time
+totals 261.913 seconds versus 505.043 seconds in S7, down 243.130 seconds and
+two guest starts. This comparison excludes the extra failed attempt and
+does not measure aggregate Full time yet.
+
+## App fixtures
+
+The 47 app entries are reviewed. Native Console fixtures have real provider
+coverage, while pointer dispatch and input batching use controlled leaves.
+Build-only link witnesses and target-side CMD helpers belong to the cases that
+consume them. Audit actions remain for the overlapping native frontend and
+transport selectors, the duplicated keyboard return harness, and two manual
+historical probes with no current build or test entrypoint. The exact keyboard
+return matrix must survive any consolidation.
+
+## Broker fixtures
+
+All ten entries are reviewed. Keep the selected original classifier and
+server-policy fixtures for their bounded success and failure assertions.
+The package lifecycle and isolation scenarios, and the native RPC resource
+attachment test, exercise real process or transport boundaries. Shared RPC
+helpers, the resource schema and the package identity DLL are fixture inputs.
+Cold startup and separate package/session ownership require distinct instances.
+
+## Build, common, compat, frontend-base and integration
+
+Build/12, common/9, compat/38 and frontend-base/3 are reviewed. Selected
+provider fixtures preserve bounded state and failure coverage. Real local RPC,
+native pixel checks and optional desktop symbols have placement actions.
+The first 32 integration baseline entries and the audio runner/probe are
+classified. Snapshot merging, selected DLC initialization and standalone
+profile edits can move without requiring a Windows boot. Record moves after
+updating callers and testing the selected paths.
+
+Current progress: 335/1,398 baseline files reviewed for purpose/coverage,
+with the WOW instrumentation and app actions still pending. The delivered and local
 verification states are separate fields in the inventory. Cumulative changes
 remove 22 duplicate service selections, one Console process launch and six
-unexecuted default build artifacts; no selected regression assertions removed.
-Session-sharing implementation and final Full are outstanding.
+unexecuted default build artifacts. Final Full is outstanding.

@@ -7,13 +7,16 @@ Ordinary Mode. The owner closes S7 and admits auditing all unit/integration
 tests, removing needless duplication, correcting their placement and reusing
 compatible guest sessions. S7's published package passed Full 36/36.
 
-S8 [ordered audit](../etc/evidence/t492-s8/audit.md): 173/1,398 baseline files
-reviewed for purpose/coverage; one instrumentation retirement action pending.
+S8 [ordered audit](../etc/evidence/t492-s8/audit.md): 335/1,398 baseline files
+reviewed for purpose/coverage. WOW instrumentation and app dispositions remain open.
 RPC and native host fixtures reclassified; 22 duplicate service selections,
 one Console process launch and six unused default build artifacts removed.
 Service50, close3, Console, controls42 and affected font/GDI/input cases pass.
 Optional native-button research fails its old host hypothesis and is not
-claimed as product acceptance. Guest reuse and final Full remain outstanding.
+claimed as product acceptance. WAV and MIDI now pass in one isolated session
+per Windows version. Both audio gates passed, with the initial Win95 MIDI
+endpoint failure and targeted retry preserved. Four audio boots are now two.
+The remaining inventory and final unfiltered Full are outstanding.
 
 The [T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules
 Full runtime optimization as S8, addon renames as S9, C1 host API cleanup as
