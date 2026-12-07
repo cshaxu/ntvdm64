@@ -85,6 +85,7 @@ Use `node test/build/verify-product-build.mjs worker-diagnostics --root build/.n
 CPU-notification and native INT-prefix fixtures. The assertion entry is
 `node test/observation/verify-cpu-contracts.mjs --evidence-root <fresh-build-path>`;
 it also requires the explicit negative ABI targets to fail with C4113.
+Use `node test/observation/verify-ccpu-linked-image.mjs <case> --worker-build <worker-cache> --image <worker-exe> --output build/<new-report>.json` for read-only code and link correspondence. The cases are `sign-flag`, `transfer`, `alu`, `neg64` and `control`. NEG64 also takes `--fixture` pointing to the native witness. These reports complement the guest behavior tests.
 
 For serial worker compilation, set `MVDM_BUILD_JOBS=1` and call the generated
 `build/.ninja/msvc-x86-release/worker/run-ninja-parallel.cmd` with the target.

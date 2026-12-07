@@ -4,6 +4,7 @@ export function readPe(bytes) {
     assert.equal(bytes.readUInt16LE(0), 0x5a4d, 'Not an MZ image');
     const pe = bytes.readUInt32LE(0x3c);
     assert.equal(bytes.readUInt32LE(pe), 0x4550, 'Not a PE image');
+    const machine = bytes.readUInt16LE(pe + 4);
     const optional = pe + 24;
     const magic = bytes.readUInt16LE(optional);
     assert(magic === 0x10b || magic === 0x20b, 'Unknown PE optional header');
@@ -17,7 +18,7 @@ export function readPe(bytes) {
     const sections = Array.from({ length: bytes.readUInt16LE(pe + 6) }, (_, index) => {
         const section = sectionTable + index * 40;
         return { virtual: bytes.readUInt32LE(section + 12), length: bytes.readUInt32LE(section + 16),
-            raw: bytes.readUInt32LE(section + 20) };
+            raw: bytes.readUInt32LE(section + 20), flags: bytes.readUInt32LE(section + 36) };
     });
     function locate(rva, length) {
         const section = sections.find(row => rva >= row.virtual && rva - row.virtual < row.length);
@@ -45,7 +46,7 @@ export function readPe(bytes) {
         assert(rva && size, 'Empty PE data directory ' + index);
         return { rva, size };
     }
-    return { bytes, pe32, imageBase, locate, asciiName, directory };
+    return { bytes, machine, pe32, imageBase, sections, locate, asciiName, directory };
 }
 
 export function namedExports(pe) {

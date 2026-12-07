@@ -1,0 +1,20 @@
+{
+  "entry": "node test/observation/verify-ccpu-linked-image.mjs",
+  "workerSha256": "BBB7622B2B52C584F3B8F8DC458593B0F440DCD443EF15E91BEE9E49271CBEE5",
+  "reports": {
+    "alu": 12,
+    "control": 14,
+    "sign-flag": 11,
+    "transfer": 3,
+    "neg64": {
+      "images": 2,
+      "workerCallers": 2
+    }
+  },
+  "decoderReferences": 131,
+  "legacyParity": "All report fields matched except verifier and parser hashes",
+  "wrongWorkerImageRejectedWithoutReport": true,
+  "productOrdinalGateAfterSharedParser": "pass",
+  "guestRuntimeTested": false,
+  "full": false
+}

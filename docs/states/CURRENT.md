@@ -89,6 +89,8 @@ The [build and selector migration receipt](../etc/evidence/t492-s1/s5-build-and-
 
 The [PE binding receipt](../etc/evidence/t492-s1/s5-pe-bindings.json) records the replacement of the NTVDM MAP owner and Win95 import checks, and the Product ordinal gate using their shared PE reader.
 
+The [CCPU linked-image receipt](../etc/evidence/t492-s1/s5-ccpu-linked-images.json) records the five script replacements, exact legacy correspondence evidence, and the separate Product ordinal gate after the shared PE reader change.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.
