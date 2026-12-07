@@ -1,0 +1,56 @@
+{
+  "entry": "test/integration/verify-native-console-close.mjs",
+  "supersedes": "Verify-BrokerFinalLifecycle.ps1 -ConsoleClose (direct, and nested via -NestedWorkerLoss)",
+  "casePackage": "build/default-dac/dac-rgb-fixed-runtime",
+  "cases": [
+    {
+      "layout": "direct",
+      "controlEvent": 2,
+      "observerExit": 3221225786,
+      "processExits": [
+        {
+          "kind": "launcher",
+          "exit": 3221225786
+        },
+        {
+          "kind": "worker",
+          "exit": 255
+        }
+      ],
+      "beforeScopeCleanup": true
+    },
+    {
+      "layout": "nested",
+      "controlEvent": 2,
+      "observerExit": 3221225786,
+      "processExits": [
+        {
+          "kind": "launcher",
+          "exit": 3221225786
+        },
+        {
+          "kind": "worker",
+          "exit": 255
+        },
+        {
+          "kind": "shell",
+          "exit": 3221225786
+        },
+        {
+          "kind": "shell",
+          "exit": 3221225786
+        },
+        {
+          "kind": "launcher",
+          "exit": 3221225786
+        },
+        {
+          "kind": "launcher",
+          "exit": 3221225786
+        }
+      ],
+      "beforeScopeCleanup": true
+    }
+  ],
+  "brokerScope": "Each isolated broker was retired by containment. No natural broker retirement claim is made by these Console cases."
+}

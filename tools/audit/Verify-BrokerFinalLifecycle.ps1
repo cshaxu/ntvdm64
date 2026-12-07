@@ -19,19 +19,18 @@ param(
     [switch]$NativeRoot,
     [switch]$RootTargetLoss,
     [string]$WorkerWindowObserver,
-    [switch]$TwoWorkers,
-    [switch]$ConsoleClose
+    [switch]$TwoWorkers
 )
 $ErrorActionPreference='Stop'
 if($NestedDosChildControl -and (!$NestedDosChild -or $LauncherLoss)){throw 'NestedDosChildControl requires NestedDosChild without LauncherLoss'}
-if($NestedDosChild -and (!$DosNativeLoss -or $NativeRoot -or $NestedWorkerLoss -or $BrokerLoss -or $FrontendLoss -or $WorkerLoss -or $TwoWorkers -or $ConsoleClose -or $RootTargetLoss -or $BarrierBroker)){
+if($NestedDosChild -and (!$DosNativeLoss -or $NativeRoot -or $NestedWorkerLoss -or $BrokerLoss -or $FrontendLoss -or $WorkerLoss -or $TwoWorkers -or $RootTargetLoss -or $BarrierBroker)){
     throw 'NestedDosChild requires only DosNativeLoss and optional LauncherLoss'
 }
 if($NativeRoot -and !$DosNativeLoss){throw 'NativeRoot requires DosNativeLoss'}
 if($DosNativeLoss -and $LauncherLoss -and !$NestedDosChild){throw 'Launcher-loss survival requires NestedDosChild so the surviving native target can finish normally'}
 if($RootTargetLoss -and (!$NestedWorkerLoss -or $NestedInteractive -or $MiddleLayerLoss -or
     $MiddleLayerInputProbe -or $BrokerLoss -or $WorkerLoss -or $FrontendLoss -or
-    $LauncherLoss -or $DosNativeLoss -or $NativeRoot -or $TwoWorkers -or $ConsoleClose -or $BarrierBroker)){
+    $LauncherLoss -or $DosNativeLoss -or $NativeRoot -or $TwoWorkers -or $BarrierBroker)){
     throw 'RootTargetLoss requires only NestedWorkerLoss'
 }
 if($MiddleLayerInputProbe -and !$MiddleLayerLoss){throw 'MiddleLayerInputProbe requires MiddleLayerLoss'}
@@ -59,8 +58,6 @@ $observers=[Collections.Generic.List[object]]::new()
 $results=[Collections.Generic.List[string]]::new()
 $previous=[Environment]::GetEnvironmentVariable('MVDM_BASESRV_TRACE_PATH')
 $previousGate=[Environment]::GetEnvironmentVariable('MVDM_OBSERVER_INPUT_GATE')
-$previousClose=[Environment]::GetEnvironmentVariable('MVDM_OBSERVER_CLOSE_CONSOLE')
-$previousControlRecord=[Environment]::GetEnvironmentVariable('MVDM_OBSERVER_RECORD_CONTROL')
 $previousPostExit=[Environment]::GetEnvironmentVariable('MVDM_OBSERVER_POST_EXIT_MS')
 $inputGate=$null
 $postFrontend=@()
@@ -118,43 +115,7 @@ try {
     # deliver CTRL_CLOSE_EVENT and masquerade as launcher-driven termination.
     if($FrontendLoss -or $LauncherLoss -or $RootTargetLoss -or $MiddleLayerInputProbe){$env:MVDM_OBSERVER_POST_EXIT_MS='5000'}
     [Environment]::SetEnvironmentVariable('MVDM_BASESRV_TRACE_PATH',$trace)
-    if($ConsoleClose){
-        if($env:MVDM_OBSERVER_PRIVATE_DESKTOP -ne '1'){throw 'ConsoleClose requires a private desktop'}
-        $inputGate=[Threading.EventWaitHandle]::new($false,[Threading.EventResetMode]::ManualReset,('Local\MvdmConsoleClose-'+$PID))
-        $env:MVDM_OBSERVER_INPUT_GATE='Local\MvdmConsoleClose-'+$PID
-        $env:MVDM_OBSERVER_CLOSE_CONSOLE='1'
-        $env:MVDM_OBSERVER_RECORD_CONTROL='1'
-        $target=if($NestedWorkerLoss){'cmd.exe /d /k run16.exe cmd.exe /d /c run16.exe COMMAND.COM'}else{'COMMAND.COM'}
-        $closing=StartObserved 'console-close' $target "exit`r"
-        $screen=$closing.Report+'.pre-input-console.txt.console.txt'
-        $deadline=[DateTime]::UtcNow.AddSeconds(12)
-        do {
-            if((Test-Path $screen) -and ((Get-Content $screen -Raw) -match '(?i)[a-z]:\\[^\r\n]*>')){break}
-            Start-Sleep -Milliseconds 50
-        } while([DateTime]::UtcNow -lt $deadline)
-        if(!(Test-Path $screen) -or ((Get-Content $screen -Raw) -notmatch '(?i)[a-z]:\\[^\r\n]*>')){throw 'No live DOS prompt before Console close'}
-        CollectOwned
-        $members=@(ObservedProcesses | Where-Object {$owned.Contains([int]$_.ProcessId) -and $_.Name -in @('run16.exe','ntvdm.exe','cmd.exe')})
-        $expectedLaunchers=if($NestedWorkerLoss){3}else{1}
-        $expectedShells=if($NestedWorkerLoss){2}else{0}
-        if(@($members | Where-Object Name -eq 'run16.exe').Count -ne $expectedLaunchers -or
-           @($members | Where-Object Name -eq 'cmd.exe').Count -ne $expectedShells -or
-           @($members | Where-Object Name -eq 'ntvdm.exe').Count -ne 1){throw 'Unexpected process chain before close'}
-        $members | Select-Object ProcessId,ParentProcessId,Name,ExecutablePath,CommandLine |
-            ConvertTo-Json -Depth 3 | Set-Content (Join-Path $LogRoot "$LogPrefix-close-chain.json") -Encoding utf8
-        $retained=@($members | ForEach-Object {$p=Get-Process -Id $_.ProcessId;[void]$p.Handle; $p})
-        try {
-            [void]$inputGate.Set()
-            if(!$closing.Process.WaitForExit(15000)){throw 'Console owner did not close'}
-            foreach($p in $retained){
-                if(!$p.WaitForExit(10000)){throw "Console-close survivor: $($p.Id)"}
-                $results.Add("PASS native Console close: PID=$($p.Id) exit=$($p.ExitCode)")
-            }
-            $event=[IO.File]::ReadAllBytes($closing.Report+'.control.bin')
-            if($event.Length -ne 4 -or [BitConverter]::ToUInt32($event,0) -ne 2){throw 'No native CTRL_CLOSE_EVENT witness'}
-            $results.Add('PASS real CTRL_CLOSE_EVENT; all observed launchers, shells and worker completed before test cleanup')
-        } finally {foreach($p in $retained){$p.Dispose()}}
-    } elseif($DosNativeLoss){
+    if($DosNativeLoss){
         $fixture=Join-Path $PackageRoot 'tests\S2NLOSS.BAT'
         # Original DOS COMMAND requires CRLF command boundaries. Repository
         # checkout line-ending policy must not turn this authored test into
@@ -529,8 +490,6 @@ try {
     foreach($entry in @{
         MVDM_BASESRV_TRACE_PATH=$previous
         MVDM_OBSERVER_INPUT_GATE=$previousGate
-        MVDM_OBSERVER_CLOSE_CONSOLE=$previousClose
-        MVDM_OBSERVER_RECORD_CONTROL=$previousControlRecord
         MVDM_OBSERVER_POST_EXIT_MS=$previousPostExit
     }.GetEnumerator()){
         # Preserve absence, not an empty variable (which Win32 size queries
