@@ -589,3 +589,38 @@ The owner-directed [unit-test hierarchy](../../../rules/ARCHITECTURE.md#unit-tes
 now governs the rest of the audit. A lower-layer source compile including
 an outer production header or a linked outer implementation needs
 disposition even when the case already has the right directory name.
+
+### P25 registered-unit timing
+
+CTest registers 47 named cases per architecture. Two lib-nxvm real-desktop
+cases remain labeled integration. The remaining 45 names run in both
+architectures. The CTest baseline completed all 90 instances and took
+20.558 s of test invocation wall time; its cached builds took 38.171 s.
+The two separate native runner catalogs for native contracts and host
+objects alone contain 43 and 23 executable-profile entries, with 85 and
+97 case rows before architecture expansion. These are discovery counts:
+they include shared case identities and require scope and duplicate review.
+
+The CTest build now groups only required unit binaries under one target per
+architecture. The NxVM bounded registrations use independent process-local
+state or isolated temporary inputs and can run concurrently. Real-desktop
+tests keep the original serial registration. In the first current-code
+comparison all 90 unit instances passed with a combined 5.481 s of test
+invocation wall time. The source relocation triggered CMake regeneration;
+the 60.560 s build observation is not comparable to the previous warm build.
+The raw build and per-case JUnit reports are under
+`build/t492-s8/unit-ctest-baseline` and `unit-ctest-final-first`.
+
+The VM ingress and text tests exercise Compat implementations, so both
+move into `test/compat`. The ingress test now obtains its types from the
+existing Compat headers and no longer includes the NTVDM executor header.
+It still checks real admission, token, same-thread delivery and rollback
+using its executor double.
+
+The warm rerun of the final CTest composition passed all 90 instances in
+17.978 s wall time, including 12.002 s in cached build commands (including
+Visual Studio command setup), 5.968 s in CTest, and 0.002 s preparing the
+result directory. The slowest registered test was NXVM frame damage and
+mouse, at 1.648 s on x86 and 1.478 s on x64. The next was the four-fault
+window capture contract, at 0.496 s and 0.434 s. These figures apply solely
+to the registered CTest lane.

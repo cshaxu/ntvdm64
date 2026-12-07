@@ -80,6 +80,13 @@ before commit/push. Subsequent ordinary S26 batches retain targeted tests.
 
 ## Production-file Full checkpoint
 
+The owner's T492 S8 unit-test rule applies to both targeted and Full
+five-step delivery. The test step runs the complete maintained unit suite
+once, then the integration scope appropriate to that delivery. An integration
+selection does not filter the unit suite. Record the unit run's setup, cached
+build, execution and total elapsed time. A bounded development retry can
+select affected unit cases, with final delivery requiring the complete suite.
+
 Run Full after changes to ten distinct production code files have accumulated
 since the last Full, and at S closure. Complete the current file before
 starting the checkpoint. A production file counts once per checkpoint.

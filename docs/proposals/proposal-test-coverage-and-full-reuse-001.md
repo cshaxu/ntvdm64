@@ -12,11 +12,24 @@ setup, remove obsolete checks and retain meaningful boundary and failure cases.
 Record counts of unique cases, architecture variants, moved files, removed
 cases, and coverage gaps separately. Verify the affected unit families.
 
+Review density against behavior, not target or assertion totals. Merge
+equivalent assertions with the same boundary and inputs. Split files where
+distinct providers or external prerequisites obscure ownership. Add a case
+only for a specific uncovered behavior, especially an error path or lifetime
+transition. A package-only artifact inherits its implementation tests from
+the source owner and has separate build/ABI evidence where applicable.
+
 Apply the production dependency hierarchy to unit-test ownership. Each layer
 asserts its own contracts and has no dependency on a production implementation
 in an outer layer. When an outer caller is tested with a real inner component,
 retain assertions on the caller's decisions and observable handoff rather than
 duplicating the inner component's edge cases.
+
+Both targeted and Full delivery use the same complete unit suite. Selecting
+targeted integration gates must not narrow the required unit cases. Record
+unit setup, cached compilation, execution, and cleanup separately and include
+wall time, component totals and the slowest cases. Group shared build and test
+inputs where their state is compatible. Preserve failure and unexecuted results.
 
 Defer Full changes and execution until the unit work is complete. The second
 step reviews each Full gate's unique coverage, priority and cost, closes

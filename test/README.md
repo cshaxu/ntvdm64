@@ -50,6 +50,13 @@ and generic libraries must never depend on test helpers or outer fixtures.
 Follow the [unit-test hierarchy](../docs/rules/ARCHITECTURE.md#unit-test-hierarchy)
 for component paths, allowed dependencies and assertion ownership.
 
+Run the x86/x64 CTest unit registrations with
+`node test/build/verify-unit-ctest.mjs --output-root build/<fresh-unit-result>`.
+This builds the registered unit targets with the existing cached presets,
+excludes the labeled desktop integration tests, and records per-case,
+build and execution times. The separate fixture runners described below
+have additional cases outside CTest.
+
 ## Setup tool tests
 
 Run the Win1.01 installation patch checks with `node test/build/verify-early-windows-setup.mjs --version 101 --build-root build/w101`. For Win2.03, select `--version 203` and a separate short build directory. The tests use constructed media and a launcher stand-in to exercise the actual CMD tools.

@@ -66,7 +66,7 @@ foreach(fixture IN ITEMS
   else()
     add_test(NAME ${name} COMMAND ${name})
   endif()
-  set_tests_properties(${name} PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
+  set_tests_properties(${name} PROPERTIES TIMEOUT 30)
   list(APPEND nxvm_tests ${name})
 endforeach()
 add_custom_target(shared-nxvm-tests DEPENDS ${nxvm_tests})

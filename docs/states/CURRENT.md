@@ -20,10 +20,10 @@ the unit work is complete.
 | Reference Baseline | P22 bd5301b94; S7 host publication; P22 Full has 31 passing gates and exceeds ten minutes. |
 | Files And ABI Surface | Unit fixture sources, their build and runner callers, coverage evidence and documentation. |
 | Applicable Rules | Test scope and dependencies, architecture, coding, execution and documentation. |
-| Verification | Reconcile test executables and named cases by source component, verify layer-specific behavior and run affected unit tests. |
+| Verification | Reconcile executables and named cases by source component, verify layer-specific behavior, and run the common complete unit suite with preparation, cached build and execution timings. |
 | Expected Markers | Exact component paths, distinct assertions, explicit removal and replacement mapping and passing focused receipts. |
 | Asset Needs | Existing test inputs and cached build graphs. |
-| Reporting Requirements | Separate counts for sources, actual executable cases, architecture variants, gaps, moves and reductions. |
+| Reporting Requirements | Separate counts for sources, actual executable cases, architecture variants, gaps, moves and reductions. Report wall time, component totals and slow cases. |
 | Stop Conditions | Lost unique coverage, unresolved ownership or changes outside test scope. |
 | Exit Criteria | Unit tree matches src ownership and coverage is explained. Next verify default Full in at most 600 seconds including preparation and cleanup before closing S8. |
 | Original Owner Request | Clean, simplify and consolidate unit tests first; match the production component structure and verify assertions at the correct layer. |

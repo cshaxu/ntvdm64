@@ -60,5 +60,7 @@ if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
   target_link_options(shared-cross-payload PRIVATE -municode)
   target_link_options(shared-image-machine PRIVATE -municode)
 endif()
-add_custom_target(shared-win32-tests DEPENDS ${shared_tests} shared-hook-race
-  shared-image-machine shared-cross-payload shared-cross-helper unwind late_batch propagate)
+add_custom_target(shared-win32-unit-test-binaries DEPENDS ${shared_tests}
+  shared-hook-race unwind late_batch propagate)
+add_custom_target(shared-win32-tests DEPENDS shared-win32-unit-test-binaries
+  shared-image-machine shared-cross-payload shared-cross-helper)
