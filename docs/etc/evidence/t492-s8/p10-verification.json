@@ -1,0 +1,206 @@
+{
+  "test": "test/build/verify-early-windows-setup.mjs",
+  "guestBoots": 0,
+  "initialFailure": "Win1.01 expected an obsolete installed helper set and stopped before launching the fixture.",
+  "final": [
+    {
+      "version": "101",
+      "results": [
+        {
+          "label": "close-create",
+          "exit": 0
+        },
+        {
+          "label": "close-show",
+          "exit": 0
+        },
+        {
+          "label": "apply",
+          "exit": 0
+        },
+        {
+          "label": "reapply",
+          "exit": 0
+        },
+        {
+          "label": "setup",
+          "exit": 0
+        },
+        {
+          "label": "installed-pif",
+          "exit": 0
+        },
+        {
+          "label": "launch-0",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-0",
+          "exit": 0
+        },
+        {
+          "label": "launch-1",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-1",
+          "exit": 0
+        },
+        {
+          "label": "launch-2",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-2",
+          "exit": 0
+        },
+        {
+          "label": "launch-3",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-3",
+          "exit": 0
+        },
+        {
+          "label": "launch-invalid",
+          "exit": 4
+        },
+        {
+          "label": "unapply",
+          "exit": 0
+        },
+        {
+          "label": "repeat-unapply",
+          "exit": 2
+        },
+        {
+          "label": "preexisting-apply",
+          "exit": 0
+        },
+        {
+          "label": "preexisting-unapply",
+          "exit": 0
+        },
+        {
+          "label": "failure-apply",
+          "exit": 0
+        },
+        {
+          "label": "failure-setup",
+          "exit": 37
+        },
+        {
+          "label": "conflict",
+          "exit": 5
+        }
+      ],
+      "unapplyResidue": [
+        "INI.EXE",
+        "PEHKW101.CMD",
+        "PEHKW101.EXE"
+      ]
+    },
+    {
+      "version": "203",
+      "results": [
+        {
+          "label": "close-create",
+          "exit": 0
+        },
+        {
+          "label": "close-show",
+          "exit": 0
+        },
+        {
+          "label": "apply",
+          "exit": 0
+        },
+        {
+          "label": "reapply",
+          "exit": 0
+        },
+        {
+          "label": "setup",
+          "exit": 0
+        },
+        {
+          "label": "installed-pif",
+          "exit": 0
+        },
+        {
+          "label": "launch-0",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-0",
+          "exit": 0
+        },
+        {
+          "label": "launch-1",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-1",
+          "exit": 0
+        },
+        {
+          "label": "launch-2",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-2",
+          "exit": 0
+        },
+        {
+          "label": "launch-3",
+          "exit": 0
+        },
+        {
+          "label": "launch-pif-3",
+          "exit": 0
+        },
+        {
+          "label": "launch-invalid",
+          "exit": 4
+        },
+        {
+          "label": "unapply",
+          "exit": 0
+        },
+        {
+          "label": "repeat-unapply",
+          "exit": 2
+        },
+        {
+          "label": "preexisting-apply",
+          "exit": 0
+        },
+        {
+          "label": "preexisting-unapply",
+          "exit": 0
+        },
+        {
+          "label": "failure-apply",
+          "exit": 0
+        },
+        {
+          "label": "failure-setup",
+          "exit": 37
+        },
+        {
+          "label": "conflict",
+          "exit": 5
+        }
+      ],
+      "unapplyResidue": [
+        "INI.EXE",
+        "PEHKW101.CMD",
+        "PEHKW101.EXE"
+      ]
+    }
+  ],
+  "unapply": "Restoration and existing rollback assertions passed. Full cleanup is incomplete for both versions.",
+  "productChanges": [],
+  "baselineFilesReviewed": 721
+}

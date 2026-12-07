@@ -280,7 +280,7 @@ The FATADD missing and duplicate profiles retain independent launches because
 they load different inputs. Manual diagnostic callers and misplaced bounded
 fixtures remain open where explicitly recorded.
 
-Current progress: 712/1,398 baseline files reviewed for purpose/coverage,
+Progress through P9: 712/1,398 baseline files reviewed for purpose/coverage,
 including the six Win95 setup tool checks reclassified and verified in P9.
 Delivered and local verification states are separate fields in the inventory.
 The WOW instrumentation and app actions remain pending. Cumulative changes
@@ -299,3 +299,18 @@ The first media call was refused before staging because the output was
 outside `build`. The retry used the required owned evidence path.
 The setup-stage receipt verifier remains with guest Setup diagnostics.
 See the [P9 verification](p9-verification.json).
+
+## Early Windows setup and OEM component tests
+
+The Win1.01/Win2.03 setup verifier is an offline CMD/PIF tool check.
+The synthetic install now supplies WIN.INI and a COMMAND presence input
+for the startup profile and verifies its generated files and WIN.INI entry.
+Both versions pass the 22 command steps and descriptor checks. The original
+mouse bytes are restored and owner files preserved. Both UNAPPLY scripts
+still leave INI.EXE, PEHKW101.CMD and PEHKW101.EXE, an open tool cleanup issue
+recorded in the [P10 receipt](p10-verification.json).
+
+Eight remaining OEM entries cover distinct conversion, failure, font,
+PIF and media owner contracts. Their selected builds remain component
+tests and need no guest boot. All 14 files in `test/mvdm` are reviewed.
+Current progress is 721/1,398 baseline files reviewed.

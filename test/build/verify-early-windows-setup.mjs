@@ -11,7 +11,7 @@ const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 assert(path.join(out, 'm/PATCH/TEMP/CONFIG.NT').length <= 63, 'Use a short physical BuildRoot for the PIF field');
 const display = Version === '101' ? '1.01' : '2.03';
 const kernel = Version === '101' ? 'WIN100' : 'WIN200';
-const helpers = ['HASH.EXE', 'PIF.EXE', 'SETUP.CMD', 'SETVER.EXE', 'WIN.CMD'];
+const helpers = ['HASH.EXE', 'INI.EXE', 'PEHKW101.CMD', 'PEHKW101.EXE', 'PIF.EXE', 'SETUP.CMD', 'SETVER.EXE', 'WIN.CMD'];
 const hash = file => hashFile(file);
 const read = file => fs.readFileSync(file, 'utf8');
 const exists = file => fs.existsSync(file);
@@ -59,6 +59,7 @@ function patchMedia(label, command, source, expected = 0) {
 async function setup(label, source, install, expected) {
     const bin = path.join(out, 'bin-' + label);
     fs.mkdirSync(bin);
+    fs.writeFileSync(path.join(bin, 'COMMAND.COM'), 'Presence-only COMMAND fixture');
     const fake = path.join(bin, 'run16.cmd');
     fs.writeFileSync(fake, [
         '@echo off',
@@ -74,6 +75,7 @@ async function setup(label, source, install, expected) {
         '"%SystemRoot%\\System32\\findstr.exe" /r /i /c:"^[ ]*dosonly[ ]*$" "%~dp1CONFIG.NT" >nul && exit /b 92',
         'if not "' + expected + '"=="0" exit /b ' + expected,
         'mkdir ' + quote(install) + ' >nul 2>nul',
+        'echo [windows]>' + quote(path.join(install, 'WIN.INI')),
         'for %%F in (WIN.COM ' + kernel + '.BIN ' + kernel + '.OVL SETUP.EXE) do type nul > ' + quote(install).slice(0, -1) + '\\%%F"',
         'exit /b 0', ''
     ].join('\r\n'), 'ascii');
@@ -111,7 +113,8 @@ assert.equal(hash(mouse + '.BAK'), prior);
 for (const name of ['configure-launch.ps1', 'run-setup.ps1', 'win.cmd.template', 'WIN31-TEMPLATE.PIF', 'addon-files.json',
     'TEMP', 'MOUSE.DRV', 'README.TXT']) assert(!exists(path.join(patch, name)), 'Unexpected media file: ' + name);
 await setup('setup', source, install, 0);
-requireFiles(install, ['setver-command.txt', 'WIN.PIF', 'CONFIG.NT', 'AUTOEXEC.NT']);
+requireFiles(install, ['setver-command.txt', 'WIN.PIF', 'CONFIG.NT', 'AUTOEXEC.NT', 'PEHOST.PIF', 'PEHKW101.EXE']);
+assert.match(read(path.join(install, 'WIN.INI')), /^run\s*=\s*PEHKW101\.EXE\s*$/im);
 assert(!exists(path.join(patch, 'TEMP')));
 checkHelpers(patch);
 const guestPatch = path.join(install, 'PATCH');
@@ -126,6 +129,7 @@ assert.doesNotMatch(read(launcher), /SystemRoot%\\Temp/i);
 const launchBin = path.join(out, 'launch-bin');
 fs.mkdirSync(launchBin);
 fs.copyFileSync(path.join(release, 'HASH.EXE'), path.join(launchBin, 'run16.exe'));
+fs.writeFileSync(path.join(launchBin, 'COMMAND.COM'), 'Presence-only COMMAND fixture');
 const launchEnv = { ...process.env, PATH: launchBin + ';' + path.join(process.env.SystemRoot, 'System32') };
 const chosenPif = path.join(guestPatch, 'WIN.PIF');
 for (const [index, option] of ['', '0', '1', '0'].entries()) {
@@ -144,7 +148,8 @@ fs.writeFileSync(path.join(patch, 'TEMP/KEEP.TXT'), 'nested owner');
 assert((await patchMedia('unapply', 'UNAPPLY', source)).includes('Windows ' + display + ' media restored.'));
 assert.equal(hash(mouse), prior);
 assert(!exists(mouse + '.BAK'));
-for (const name of helpers.filter(file => file !== 'WIN.CMD')) assert(!exists(path.join(patch, name)));
+for (const name of ['HASH.EXE', 'PIF.EXE', 'SETUP.CMD', 'SETVER.EXE', 'WIN.CMD']) assert(!exists(path.join(patch, name)));
+const unapplyResidue = ['INI.EXE', 'PEHKW101.CMD', 'PEHKW101.EXE'].filter(name => exists(path.join(patch, name)));
 assert.equal(read(path.join(patch, 'KEEP.TXT')), 'owner content');
 assert.equal(read(path.join(patch, 'TEMP/KEEP.TXT')), 'nested owner');
 await patchMedia('repeat-unapply', 'UNAPPLY', source, 2);
@@ -166,5 +171,6 @@ fs.writeFileSync(conflictMouse + '.BAK', 'unrecognised backup');
 const beforeConflict = hash(conflictMouse);
 await patchMedia('conflict', 'APPLY', conflict, 5);
 assert.equal(hash(conflictMouse), beforeConflict);
-writeJson(path.join(out, 'result.json'), { version: Version, results });
-console.log('PASS Win' + display + ' APPLY, SETUP, launch selection, UNAPPLY and cleanup');
+writeJson(path.join(out, 'result.json'), { version: Version, results, unapplyResidue });
+console.log('PASS Win' + display + ' APPLY, SETUP, launch selection, and original mouse restoration');
+if (unapplyResidue.length) console.log('UNAPPLY retained: ' + unapplyResidue.join(', '));

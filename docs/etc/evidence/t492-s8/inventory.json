@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 712
+    "reviewed": 721
   },
   "directories": {
     "adapter-basesrv": {
@@ -6831,8 +6831,13 @@
       "order": 503,
       "path": "test/integration/verify-early-windows-setup.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "currentPath": "test/build/verify-early-windows-setup.mjs",
+      "classification": "tool-contract",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "a3b8481ce5231e622986b8319eef3c695b1cf3ed5990b824c9f7b80737f2cf04",
+      "evidence": "Both versions exercise actual package CMD and PIF tooling with a launcher stand-in. The new startup profile is asserted and UNAPPLY residue is reported."
     },
     {
       "order": 504,
@@ -9925,43 +9930,85 @@
       "order": 836,
       "path": "test/mvdm/oemuni/oemuni_dbcs_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "e7b450311e003fc7d5daf512ef4f17f0770754ab078b67b1309ba892f8c9c857",
+      "evidence": "DBCS conversion, path bounds and error preservation with deterministic native substitutes.",
+      "buildEvidence": [
+        "tools/build/worker/oem-tests.cmake"
+      ]
     },
     {
       "order": 837,
       "path": "test/mvdm/oemuni/oemuni_expand_failure_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "068a0a17552f48ba623127bcb3f3c3029a5af02cd2de696ea3458ca9bac3b5ff",
+      "evidence": "Expansion allocation/conversion failure ordering and cleanup.",
+      "buildEvidence": [
+        "tools/build/worker/oem-tests.cmake"
+      ]
     },
     {
       "order": 838,
       "path": "test/mvdm/oemuni/oemuni_failure_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "de49c81404bde90562d8eda75c5b43efe5e80f0ac4ed10e828a9bb81e8009992",
+      "evidence": "Bounded invalid input and native/OEM environment results.",
+      "buildEvidence": [
+        "tools/build/worker/oem-tests.cmake"
+      ]
     },
     {
       "order": 839,
       "path": "test/mvdm/oemuni/oemuni_family_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "6857249d9fb189934fb5a2543a508463a1eebebadfbf8287c100111f136b0194",
+      "evidence": "OEM file, directory, environment and font API family with fixture-owned inputs.",
+      "buildEvidence": [
+        "tools/build/worker/oem-tests.cmake"
+      ]
     },
     {
       "order": 840,
       "path": "test/mvdm/oemuni/oemuni_font_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "49e38f0d7d34196c5378396965cfa360dd7be16d802c4c7a640c92fae217013d",
+      "evidence": "OEM font conversion, provider failure and reuse of static Unicode storage.",
+      "buildEvidence": [
+        "tools/build/worker/oem-tests.cmake"
+      ]
     },
     {
       "order": 841,
       "path": "test/mvdm/oemuni/oemuni_font_retry_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "a93d3f0a5c99f7f3bd57028911f289766e7ae38c3d7ca734d611951ad1a73184",
+      "evidence": "Distinct DEM dialog, retry and font removal outcomes.",
+      "buildEvidence": [
+        "tools/build/worker/oem-tests.cmake"
+      ]
     },
     {
       "order": 842,
@@ -10027,15 +10074,29 @@
       "order": 846,
       "path": "test/mvdm/oemuni/oemuni_pif_root_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "ee97f213569bbcc73a2e08271fa737444707f688c7ccbb7ae201d4b76da49a79",
+      "evidence": "Original PIF parser and session root provider with bound/absent path checks.",
+      "buildEvidence": [
+        "tools/build/worker/oem-tests.cmake"
+      ]
     },
     {
       "order": 847,
       "path": "test/mvdm/oemuni/verify-media-owner.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider-runner",
+      "delivery": "unchanged",
+      "reviewedSha256": "39ea0cdc00baa91b073f1c38c98e6afb90425579b7626df87666c4391fa6a3f3",
+      "evidence": "Builds and compares selected DEM media results against the known original canary overwrite control.",
+      "buildEvidence": [
+        "tools/build/fixtures/media-owner.cmake"
+      ]
     },
     {
       "order": 848,
