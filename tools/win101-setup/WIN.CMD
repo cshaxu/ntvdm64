@@ -35,6 +35,7 @@ set "TMP=%TEMP%"
 if not exist "%TEMP%\" mkdir "%TEMP%" || exit /b 4
 set "RUN16="
 for /f "delims=" %%I in ('where run16.exe') do if not defined RUN16 set "RUN16=%%I"
+if exist "%PATCH%PEHKW101.CMD" call "%PATCH%PEHKW101.CMD" "%ROOT%" "%RUN16%" refresh || exit /b 5
 set "PATH=%ROOT%;%SystemRoot%\system32"
 pushd "%ROOT%" || exit /b 3
 call "%RUN16%" "%PATCH%WIN.PIF"

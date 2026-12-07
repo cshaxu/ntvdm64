@@ -389,3 +389,26 @@ were queried from new native processes. The targeted main rebuild matches
 the tested add-on SHA-256
 2FBBA39FC84B563CB671567C869C80054319A1304E676F1ED9DDECCF605830D1.
 No host binaries or original guest files changed.
+
+### Reuse of the runtime COMMAND.COM
+
+An isolated direct EXEC of the runtime's original COMMAND.COM launched
+O:/WINNT/calc.exe on both versions. Win1.01 returned to Executive, but
+Win2.03 left an Inactive COMMAND window despite a matching CloseOnExit PIF.
+An explicit EXEC of a dedicated PIF targeting the same original COMMAND.COM
+returned Win2.03 to Executive with no residual window. This supersedes the
+earlier executable-alias deployment.
+
+Setup now installs PEHOST.PIF and the profile helper. WIN.CMD refreshes its
+program path from the selected run16.exe directory. Setup removes the
+previously generated PEHKCMD files. It does not copy or modify COMMAND.COM.
+
+Final APPLY and post-install SETUP completed on both isolated copies, and
+the launched WIN.CMD generated PEHOST.PIF with CloseOnExit and the correct
+runtime COMMAND.COM. Graphical input verification used WIN.CMD's resulting
+WIN.PIF through the private observer. Executive double-clicked the real
+O:/WINNT/CALC.EXE in both copies. Identical native image paths were observed
+for Win1.01 PID 18996 and Win2.03 PID 33688. Both Executive File menus
+responded after launch. The add-on rebuilt and matched the verified binary
+D2FD2F7E1EE892B14F9D7FD3C910EBA180D7F13CDECD8AE943066550F9CA403A.
+Host and guest mirrors are unchanged.

@@ -610,7 +610,7 @@ receipt times 44 db 0
 argument dd 0
 instance dw 0
 cmd_launcher times 128 db 0
-command_file db 'PEHKCMD.COM',0
+command_file db 'PEHOST.PIF',0
 command_file_size equ $-command_file
 qualified_path times 128 db 0
 target times 120 db 0

@@ -32,9 +32,10 @@ task opened by Windows 1.01. DOSONLY still controls host command routing.
 After Setup, the real-mode Windows startup list loads one Win16 addon,
 `pehkw101.exe`. It forwards recognized PE launches to the host when DOSONLY
 is 0. Setup leaves EXE associations alone and preserves other startup entries.
-The install root also receives PEHKCMD.COM, a byte-exact copy of the selected
-runtime's COMMAND.COM, and its CloseOnExit PIF. The helper needs the original
-COMMAND.COM next to the selected run16.exe during Setup.
+The helper generates PEHOST.PIF with CloseOnExit, pointing to the original
+COMMAND.COM next to the selected run16.exe. The installed WIN.CMD refreshes
+that PIF from the runtime it actually starts. No copy of COMMAND.COM is
+installed in the guest Windows directory.
 
 Their temporary directory is under the corresponding `PATCH\TEMP`, rather than
 the host Windows installation. Setup removes its temporary directory only when
