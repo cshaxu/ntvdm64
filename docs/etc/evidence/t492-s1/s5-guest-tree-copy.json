@@ -1,0 +1,24 @@
+{
+  "gate": "Win95 Setup stage2 SETVER control",
+  "fixture": "tools/build-fixtures.cmd x64 guest-tree-copy",
+  "runtimeSourcePackage": "EFDFC1B9-0039-4786-BBAB-BD8C67470AF7",
+  "isolatedRuntimePackage": "59F87041-2F82-4946-B91C-BDB2777213A1",
+  "inputCopy": {
+    "filesAndDirectories": 1161,
+    "shortNames": 103
+  },
+  "retainedCopy": {
+    "filesAndDirectories": 1169,
+    "shortNames": 103
+  },
+  "setver": {
+    "WIN.COM": 0,
+    "VMM32.VXD": 0,
+    "WININIT.EXE": 0,
+    "SETTEST.COM": 0
+  },
+  "observerExit": 0,
+  "stageRemoved": true,
+  "existingDestinationRejected": true,
+  "full": false
+}

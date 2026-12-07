@@ -26,6 +26,11 @@ file(TO_NATIVE_PATH "${NTVDM_STAGE_REPO}" NTVDM_STAGE_REPO)
 configure_file(stage-system32.cmd.in stage-system32.cmd @ONLY NEWLINE_STYLE CRLF)
 configure_file(refresh-package.cmd.in refresh-package.cmd @ONLY NEWLINE_STYLE CRLF)
 configure_file(stage-runtime.cmd.in stage-runtime.cmd @ONLY NEWLINE_STYLE CRLF)
+add_executable(guest-tree-copy EXCLUDE_FROM_ALL
+  "${NTVDM_STAGE_REPO}/test/integration/private-drives/guest-tree-copy.cpp")
+target_compile_features(guest-tree-copy PRIVATE cxx_std_17)
+target_compile_options(guest-tree-copy PRIVATE /W4 /WX /EHsc)
+
 # Match the published UTF-8 text composition, excluding input BOMs.
 file(READ "${NTVDM_STAGE_REPO}/src/lib-win32/process-hook/LICENSE.win16style" hook_license)
 file(READ "${NTVDM_STAGE_REPO}/src/lib-win32/process-hook/minhook/LICENSE.txt" minhook_license)

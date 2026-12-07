@@ -194,6 +194,7 @@ if "%TARGET%"=="ccpu-alu-oracle" set "SELECTED=1"
 if "%TARGET%"=="ccpu-alu-oracle" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="native-vt-producer" set "SELECTED=1"
 if "%TARGET%"=="native-vt-verifier" if "%~1"=="x64" set "SELECTED=1"
+if "%TARGET%"=="guest-tree-copy" if "%~1"=="x64" set "SELECTED=1"
 if "%TARGET%"=="serial-port-mask" set "SELECTED=1"
 if "%TARGET%"=="wow-entry-abi" set "SELECTED=1"
 if "%TARGET%"=="wow-entry-abi" if not "%~1"=="x86" exit /b 2
@@ -374,6 +375,7 @@ if "%TARGET%"=="vm-continuation-observer" goto worker
 if "%TARGET%"=="wow-page-cost" if not "%~3"=="" goto worker_existing
 if "%TARGET%"=="wow-page-cost" goto worker
 if "%TARGET%"=="native-vt-verifier" goto vtverifier
+if "%TARGET%"=="guest-tree-copy" goto guest_tree_copy
 if "%TARGET%"=="version-negatives" goto nativediagnostics
 if "%TARGET%"=="native-diagnostics" goto nativediagnostics
 if "%TARGET%"=="frame-codepage" if "%~1"=="x86" goto worker
@@ -445,6 +447,11 @@ if not "%result%"=="0" exit /b %result%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release" --target wow32
 if errorlevel 1 exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32" --target %TARGET%
+exit /b %errorlevel%
+:guest_tree_copy
+cmake -S "%NTVDM_ROOT%\tools\build\native" -B "%NTVDM_ROOT%\build\.ninja\build-tools" -G Ninja -DCMAKE_BUILD_TYPE=Release
+if errorlevel 1 exit /b %errorlevel%
+cmake --build "%NTVDM_ROOT%\build\.ninja\build-tools" --target guest-tree-copy
 exit /b %errorlevel%
 :vtverifier
 cmake -S "%NTVDM_ROOT%\tools\build\native" -B "%NTVDM_ROOT%\build\.ninja\build-tools" -G Ninja -DCMAKE_BUILD_TYPE=Release

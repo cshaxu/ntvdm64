@@ -337,7 +337,8 @@ The Win31 identity runner's -Reuse -ReuseMapRoot <backing root> additionally che
 
 Run `node test/integration/private-drives/run-setup-stage2.mjs` with
 `--installed-root` pointing to a read-only C-drive input, `--package-root`
-and a fresh `--output-root`. Build the guest witnesses with
+and a fresh `--output-root`. The runner builds the native copy fixture to preserve
+NTFS alternate names and timestamps on its isolated copies. Build the guest witnesses with
 `test/integration/private-drives/build-setup-stage2.cmd` first.
 The observation retains the copied tree and cleanup receipt. Use the
 separate stage2 verifier when the input comes from an actual first-stage install.

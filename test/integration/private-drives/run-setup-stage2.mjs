@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
+import { buildFixture, buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
 import { inspectPhysicalRuntimeStage, retirePhysicalRuntimeUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
 import { disableSetupVxds } from './disable-setup-vxds.mjs';
 import { observer } from './observe-private-dos.mjs';
@@ -72,12 +72,13 @@ export async function runSetupStage2(input, { signal } = {}) {
     function native(label, name, args) {
         return run(label, path.join(assets, name), args);
     }
-    async function copyGuest(from, to, name) {
-        const metadata = path.join(repo, 'test/observation/copy_guest_metadata.py');
-        const manifest = out(name + '.json');
-        await run(name + '-capture', 'python.exe', [metadata, 'capture', from, manifest], { timeout: 180000 });
-        fs.cpSync(from, to, { recursive: true });
-        await run(name + '-restore', 'python.exe', [metadata, 'restore', to, manifest], { timeout: 180000 });
+    const copyBuild = await buildFixture(['x64', 'guest-tree-copy'], {
+        stdout: out('guest-tree-copy-build.log'), stderr: out('guest-tree-copy-build.err')
+    });
+    assert.equal(copyBuild.exit, 0, 'Could not build the guest metadata copy fixture');
+    const treeCopy = path.join(repo, 'build/.ninja/build-tools/guest-tree-copy.exe');
+    function copyGuest(from, to, name) {
+        return run(name, treeCopy, [from, to], { stdout: out(name + '.json'), timeout: 180000 });
     }
 
     let stageRoot;

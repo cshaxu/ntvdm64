@@ -55,7 +55,7 @@ The [direct DOS fault receipt](../etc/evidence/t492-s1/s3-direct-dos-faults.json
 
 The [private DOS and worker overlap receipt](../etc/evidence/t492-s1/s3-private-dos-workers.json) records the mapped DOS cases, both cancellation modes, true two-worker overlap and the stopped Setup observation. The current package fails the same two historical runtime-drive assertions under both runners.
 
-The [Win95 stage2 and Calculator receipt](../etc/evidence/t492-s1/s3-win95-stage2-and-mouse.json) records the package and SETVER controls, both DOSONLY Calculator runs and stage cleanup. The existing NTFS metadata utility remains a Python dependency until S5.
+The [Win95 stage2 and Calculator receipt](../etc/evidence/t492-s1/s3-win95-stage2-and-mouse.json) records the package and SETVER controls, both DOSONLY Calculator runs and stage cleanup.
 
 The [DOS/WOW isolation and mixed BAT receipt](../etc/evidence/t492-s1/s3-dos-wow-and-mixed-batch.json) records two live WinMine frontiers, DOS recovery, 22 shell/display matrix cases and four typeahead cases.
 
@@ -72,6 +72,8 @@ The [NTVDM ordinal gate receipt](../etc/evidence/t492-s1/s5-ntvdm-export-ordinal
 The [NESticle frame gate receipt](../etc/evidence/t492-s1/s5-nesticle-frames.json) records the removal of Python from the DOS4GW integration runner and the real menu, hidden, and restored captures. The verifier shares the existing NTMON RGB PNG encoder.
 
 The [guest media receipt](../etc/evidence/t492-s1/s5-guest-media.json) records the Node gate against the 13-image runtime with both XP receipts, and the missing-package control. Product verification no longer resolves a Python interpreter at startup. Indirect test dependencies remain in scope.
+
+The [Win95 stage2 metadata receipt](../etc/evidence/t492-s1/s5-guest-tree-copy.json) covers the test-only native copy fixture and the real SETVER control. Stage2 no longer invokes Python to preserve NTFS aliases and timestamps.
 
 ## S1 Closure Record
 
