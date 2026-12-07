@@ -2627,24 +2627,42 @@ static void report_command_exits(FILE *report, const command_exit_capture *captu
     }
 }
 
-static int wait_exact_process_exit(const char *pid_text, const char *expected)
+static int wait_exact_process_exit(const char *pid_text, const char *expected,
+                                   const char *creation_text)
 {
     char *end;
     DWORD pid = strtoul(pid_text, &end, 10), size = MAX_PATH, code;
+    ULONGLONG expected_creation = 0;
+    DWORD timeout = 30000;
     char image[MAX_PATH];
     FILETIME created, exited, kernel, user;
     HANDLE process;
     int result = 1;
 
     if (!pid || *end) return 2;
+    if (creation_text) {
+        if (strlen(creation_text) != 16 || strspn(creation_text, "0123456789abcdefABCDEF") != 16)
+            return 2;
+        expected_creation = _strtoui64(creation_text, NULL, 16);
+        if (!expected_creation) return 2;
+        timeout = 6600000;
+    }
     process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, pid);
     if (!process) return 1;
-    if (QueryFullProcessImageNameA(process, 0, image, &size) && !_stricmp(image, expected) &&
+    if (((creation_text && !strcmp(expected, "-")) ||
+         (QueryFullProcessImageNameA(process, 0, image, &size) && !_stricmp(image, expected))) &&
         GetProcessTimes(process, &created, &exited, &kernel, &user) &&
         WaitForSingleObject(process, 0) == WAIT_TIMEOUT) {
+        ULONGLONG actual_creation = ((ULONGLONG)created.dwHighDateTime << 32) | created.dwLowDateTime;
+        ULONGLONG difference = actual_creation > expected_creation
+                              ? actual_creation - expected_creation : expected_creation - actual_creation;
+        if (creation_text && difference > 10000000) {
+            CloseHandle(process);
+            return 1;
+        }
         printf("pinned pid=%lu created=%08lx%08lx\n", pid, created.dwHighDateTime, created.dwLowDateTime);
         fflush(stdout);
-        if (WaitForSingleObject(process, 30000) == WAIT_OBJECT_0 && GetExitCodeProcess(process, &code)) {
+        if (WaitForSingleObject(process, timeout) == WAIT_OBJECT_0 && GetExitCodeProcess(process, &code)) {
             printf("exit=%lu\n", code);
             result = 0;
         }
@@ -2824,13 +2842,14 @@ int main(int argc, char **argv)
     DWORD fixed_system_root_short_length = 0;
     FILE *report = NULL;
     int report_failed = 0;
+    BOOL own_job = FALSE;
 
     if (argc == 2 && strcmp(argv[1], "--package-brokers") == 0)
         return observe_package_processes(NULL, FALSE);
     if (argc == 6 && strcmp(argv[1], "--stop-exact-package-process") == 0)
         return stop_exact_package_process(argv[2], argv[3], argv[4], argv[5]);
-    if (argc == 4 && strcmp(argv[1], "--wait-exact-process-exit") == 0)
-        return wait_exact_process_exit(argv[2], argv[3]);
+    if ((argc == 4 || argc == 5) && strcmp(argv[1], "--wait-exact-process-exit") == 0)
+        return wait_exact_process_exit(argv[2], argv[3], argc == 5 ? argv[4] : NULL);
     if (argc == 5 && strcmp(argv[1], "--test-event-operation") == 0)
         return operate_test_event(argv[2], argv[3], argv[4]);
     if (argc >= 4 && strcmp(argv[1], "--hold-test-event-group") == 0)
@@ -2853,6 +2872,10 @@ int main(int argc, char **argv)
     }
     if (argc == 4 && strcmp(argv[1], "--environment-check") == 0)
         return observe_environment(argv[2], argv[3]);
+    if (argc > 4 && !strcmp(argv[argc - 1], "--observer-own-job")) {
+        own_job = TRUE;
+        argv[--argc] = NULL;
+    }
     if (argc < 4) return 64;
     {
         char delay[16];
@@ -2888,7 +2911,7 @@ int main(int argc, char **argv)
         return private_desktop_observer();
     if (GetEnvironmentVariableA("MVDM_OBSERVER_CLIPBOARD_ACCESS_PROBE", NULL, 0))
         return clipboard_access_probe(argv[3]);
-    if (GetEnvironmentVariableA("MVDM_OBSERVER_OWN_JOB", NULL, 0)) {
+    if (own_job || GetEnvironmentVariableA("MVDM_OBSERVER_OWN_JOB", NULL, 0)) {
         JOBOBJECT_EXTENDED_LIMIT_INFORMATION limits={0};
         HANDLE owned_job=CreateJobObjectW(NULL,NULL);
         limits.BasicLimitInformation.LimitFlags=JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;

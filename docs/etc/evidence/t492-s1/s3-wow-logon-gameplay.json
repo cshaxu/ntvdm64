@@ -1,0 +1,39 @@
+{
+  "replacement": "test/integration/verify-wow-logon-gameplay.mjs",
+  "sourceEntry": "test/integration/verify-wow-logon-gameplay.ps1",
+  "remainingPowerShell": 13,
+  "remainingPython": 79,
+  "evidence": {
+    "normal": {
+      "file": "build/t492-logon-normal/Normal/observer.txt",
+      "sha256": "567B2041988B3912E021702F80C0EBDA3AE6C5810E05640345A0548004CFD9B3"
+    },
+    "prerequisiteWait": {
+      "file": "build/t492-logon-controls/pinned/prerequisite-process.txt",
+      "sha256": "F21CED871E32641B77B9F7D72330E4C98EC25D2C0F0E082317FD253FD0EB4430"
+    },
+    "wrongIdentity": {
+      "file": "build/t492-logon-controls/wrong-identity/failure.txt",
+      "sha256": "633DB449B850DCA0FCDE67885008DEE573EA3E5B4E803FFE93C5B8EF80AE2BE2"
+    },
+    "failedPrerequisite": {
+      "file": "build/t492-logon-controls/failed-receipt/failure.txt",
+      "sha256": "32A8F7BC33FE95C23DDC9BD67874306713C2C3C0B916BA8BF0FDB1964F3B939F"
+    },
+    "installedPathRejected": {
+      "file": "build/t492-logon-controls/installed-reject.stderr",
+      "sha256": "828917D33EC0F4B2EFEA11BD4D714C4E9CCB8A34EBEE1231CFD90AE6DCDCD76D"
+    },
+    "ownedJobOnIsolatedPackage": {
+      "file": "build/t492-logon-controls/job-observer.txt",
+      "sha256": "546E54798A36B453F9A471C59691AA60904D67344E1B6B7FD99000648BA2C98D"
+    }
+  },
+  "environment": {
+    "source": "CreateEnvironmentBlock current token inherit=false",
+    "entries": 45,
+    "characters": 3349,
+    "filtering": false
+  },
+  "scope": "Real gameplay and natural Run16 exit in the inherited desktop from a freshly identified isolated package. The observer-owned job was exercised on a second isolated package; the installed O:\\WINNT route was not run. No Full run or product publication in this batch."
+}
