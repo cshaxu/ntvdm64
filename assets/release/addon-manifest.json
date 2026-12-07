@@ -271,7 +271,7 @@
 ,
 "sha256":"5B453190FEC7E289069EF50B508A6ECD7F1FF3C522A25B4B354775CDD73A13C3"}
 ,
-{"id":"pehkw101","file":"pehkw101.exe","architecture":"i386-win16-ne","source":"src/addon/pehkw101-exe/pehkw101.asm","sourceSha256":"8B71440F9F6E70D332784197BB9A4A5D35596C2153ADFAB1C60EC86E4634E51D","sha256":"C9B248405EC4E301D89B531392EE43CEAF8FC4A8144DC17DB7B447364DE67336","acceptance":"candidate"}
+{"id":"pehkw101","file":"pehkw101.exe","architecture":"i386-win16-ne","source":"src/addon/pehkw101-exe/pehkw101.asm","sourceSha256":"057AB2EC4C43E9F287D37058650745C176BB58D683BD3DD12E393A2101AC1D93","sha256":"2FBBA39FC84B563CB671567C869C80054319A1304E676F1ED9DDECCF605830D1","acceptance":"candidate"}
 ],"utilities":[
 {"id":"hash","file":"HASH.EXE","architecture":"amd64","source":"src/addon/tools-exe/hash/hash.c","sourceSha256":"2C143430F34EA275E0894F66F0F79BE5B894C5078938498F0732E3A594DB5B4B","sources":[{"path":"src/addon/tools-exe/hash/hash.c","sha256":"2c143430f34ea275e0894f66f0f79be5b894c5078938498f0732e3a594db5b4b"},{"path":"tools/build/addon/CMakeLists.txt","sha256":"b354ea7e749413a5787646d09d637aa9e019317fc5ae1d08ba1f10bb1df9b384"},{"path":"tools/build/BuildTree.cmake","sha256":"47d52375a2aa8c4e9f64c4a9e24f0dff020a190d828c8c931b1a5b2a0adba0ca"},{"path":"tools/build/addon/publish-addons.cmd.in","sha256":"d4d23a84e1899699346f4cefa8accc724b081f7c37c509e4016c5e505844e7d1"},{"path":"tools/build/addon/check-destination.cmd","sha256":"3cd708731292b7c256a835e1255befec944a4bb031750f2c31d10397e8628cba"}],
 "sha256":"F7B4D07617DD8137FFBDB166087A45CA50A18E7BA7CF84731810939CCE3786B9"}

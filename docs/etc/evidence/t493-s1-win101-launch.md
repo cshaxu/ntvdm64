@@ -360,3 +360,32 @@ The handoff leaves the separate O:/tmp/qf9 and O:/tmp/q99 installations ready
 via MANUAL.CMD. They contain the PE32.EXE GUI fixture and have no test process
 left running. The automated smoke used the Setup-generated PIF. Manual
 acceptance uses the normal installed WIN.CMD with DOSONLY=0.
+
+### Cross-directory double-click repair
+
+A test-only COM witness temporarily took the place of the COMMAND alias in
+two independent copies and recorded its actual PSP command tail and current
+directory. Double-clicks in the Executive O:/WINNT directory produced
+` /z MADSHOW.EXE` with cwd `O:\TMP\Q05` on Win1.01 and ` /z CALC.EXE`
+with cwd `O:\TMP\Q52` on Win2.03. The PIF switches to the installed Windows
+directory. Forwarding the basename made COMMAND resolve the name there.
+
+Both addon entry paths now call DOS Name Translate (INT 21h AX=6000h)
+before handing off to the PIF. Unresolvable paths or paths too long for the
+command tail decline the handoff. The fixed Win2.03 MadShow witness recorded
+` /z O:\WINNT\MADSHOW.EXE` with cwd `O:\TMP\QDA`. All acceptance pairs
+below used the unmodified XP COMMAND alias, with the witness absent.
+
+| Guest | Double-clicked file in Executive | Observed exact native process |
+| --- | --- | --- |
+| Win1.01 | O:/WINNT/CALC.EXE | O:/WINNT/calc.exe, PID 7480 |
+| Win1.01 | O:/WINNT/MADSHOW.EXE | O:/WINNT/madshow.exe, PID 16636 |
+| Win2.03 | O:/WINNT/CALC.EXE | O:/WINNT/calc.exe, PID 616 |
+| Win2.03 | O:/WINNT/MADSHOW.EXE | O:/WINNT/madshow.exe, PID 15024 |
+
+The Win2.03 MadShow observation used a fresh session after earlier click
+attempts in the Calc session did not yield a captured PID. Program images
+were queried from new native processes. The targeted main rebuild matches
+the tested add-on SHA-256
+2FBBA39FC84B563CB671567C869C80054319A1304E676F1ED9DDECCF605830D1.
+No host binaries or original guest files changed.

@@ -329,9 +329,13 @@ inspect_exec:
     jc .decline
     test al,al
     jnz .decline
-    xor bx,bx
-    mov bl,[new_tail]
-    mov byte [bx+new_tail+1],13
+    mov si,new_tail+1
+    call qualify_path
+    jc .decline
+    mov [new_tail],cl
+    mov di,new_tail+1
+    rep movsb
+    mov byte [es:di],13
     clc
     ret
 .close_fail:
@@ -397,17 +401,15 @@ launch_selected_pe:
     test al,al
     jnz die
 
-    push ds
-    pop es
     mov si,target
-    mov di,pe_tail+4
-    mov cx,[target_length]
-    cld
-    rep movsb
-    mov byte [es:di],13
-    mov al,[target_length]
+    call qualify_path
+    jc die
+    mov al,cl
     add al,3
     mov [pe_tail],al
+    mov di,pe_tail+4
+    rep movsb
+    mov byte [es:di],13
     mov [dos_params+4],ds
     mov [dos_params+8],ds
     mov [dos_params+12],ds
@@ -419,6 +421,31 @@ launch_selected_pe:
     mov ax,4c00h
     int 21h
 
+; Qualify the selected path before the COMMAND PIF changes directories.
+; DOS Name Translate writes up to 128 bytes including the NUL.
+; Return DS:SI at the qualified path and CX as its command-tail length.
+qualify_path:
+    push ds
+    pop es
+    mov di,qualified_path
+    mov ax,6000h
+    int 21h
+    jc .done
+    cld
+    mov di,qualified_path
+    mov cx,120
+    xor al,al
+    repne scasb
+    jne .long
+    mov si,qualified_path
+    mov cx,di
+    sub cx,qualified_path+1
+    clc
+.done:
+    ret
+.long:
+    stc
+    ret
 selected_path:
     push ds
     push es
@@ -472,7 +499,6 @@ selected_path:
     jz .bad
     cmp ax,119
     ja .bad
-    mov [es:target_length],ax
     xor al,al
     stosb
     pop es
@@ -586,7 +612,7 @@ instance dw 0
 cmd_launcher times 128 db 0
 command_file db 'PEHKCMD.COM',0
 command_file_size equ $-command_file
-target_length dw 0
+qualified_path times 128 db 0
 target times 120 db 0
 dos_params dw 0,pe_tail,0,fcb1,0,fcb2,0
 pe_tail db 0,'/z '
