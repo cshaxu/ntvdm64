@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 721
+    "reviewed": 732
   },
   "directories": {
     "adapter-basesrv": {
@@ -7788,8 +7788,12 @@
       "order": 632,
       "path": "test/lib-nxvm/CMakeLists.txt",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "consolidate",
+      "classification": "test-registration",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "707b9e303018d2947e49e6bb52eee1c92e68f0538fd29788ff8eeb4541af6b96",
+      "evidence": "25 bounded Win32 tests share one registration loop; 2 real desktop integrations retain their own targets and labels."
     },
     {
       "order": 633,
@@ -7825,29 +7829,45 @@
       "order": 635,
       "path": "test/lib-nxvm/lib/base/linux/clock_failure_smoke.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "upstream-linux",
+      "delivery": "unchanged",
+      "reviewedSha256": "bbded5824ad60af0d06fde04e129074300e62820bdcd8ae17fe03047d595564a",
+      "evidence": "Linux clock error paths use the Linux adapter source and stay outside the Windows selection."
     },
     {
       "order": 636,
       "path": "test/lib-nxvm/lib/base/linux/keyboard_decode_smoke.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "upstream-linux",
+      "delivery": "unchanged",
+      "reviewedSha256": "b251e9e79927202f694c90f1f3716f9942adc35bdc20c700cc8bc104b97f5333",
+      "evidence": "Linux key decoder covers that platform’s input records."
     },
     {
       "order": 637,
       "path": "test/lib-nxvm/lib/base/linux/sync_fakes.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "98f8419da993609d5a7516f8acae7318d4a55d538502ff9e85241589feef185e",
+      "evidence": "Linux synchronization fake shared with the adjacent synchronization smoke test."
     },
     {
       "order": 638,
       "path": "test/lib-nxvm/lib/base/linux/sync_smoke.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "upstream-linux",
+      "delivery": "unchanged",
+      "reviewedSha256": "6b53cf9c1f8f1f17b8a72e78d7066c13175e0db2f13e8e9b40e75ed9683710d1",
+      "evidence": "Linux wait and synchronization behavior, with deterministic provider failures."
     },
     {
       "order": 639,
@@ -7928,22 +7948,34 @@
       "order": 644,
       "path": "test/lib-nxvm/lib/fixtures/lifetime.cmake",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "b580265ab69dc1904cb028634a095f24767cd553775cf9b10ca58722a03ed718",
+      "evidence": "CTest entry executes capture lifetime normal and four isolated failure cases."
     },
     {
       "order": 645,
       "path": "test/lib-nxvm/lib/fixtures/lifetime.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "1d4e6a34be325c7abc6b8617ee8edfee0dc11a2e84108804466b92348c3c5569",
+      "evidence": "Shared lifetime fixture assertions for ownership and release."
     },
     {
       "order": 646,
       "path": "test/lib-nxvm/lib/fixtures/window_frame.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "ff5b58cda999240fcfb4a4b540d6244fd66457f68f6a6394b26fb18e1ea1a269",
+      "evidence": "Reused frame constructor for damage, input and capture fixtures."
     },
     {
       "order": 647,
@@ -8129,8 +8161,12 @@
       "order": 659,
       "path": "test/lib-nxvm/lib/kvm-window/linux/component_smoke.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "upstream-linux",
+      "delivery": "unchanged",
+      "reviewedSha256": "092738c9f496d7de69f51393532edf1e6b9362bc1f888df18694218f8dcb23b6",
+      "evidence": "Linux KVM window component exercise uses the Linux adapter source."
     },
     {
       "order": 660,
@@ -8151,8 +8187,12 @@
       "order": 661,
       "path": "test/lib-nxvm/lib/kvm-window/win32/kvm_window_capture_contract_smoke.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "2ea5d05b64b2b2cbd2e3325850143c9191aa6c538fe5e729a674d49ba6cbcc9b",
+      "evidence": "Uses fixture window identifiers and controlled capture/raw input providers to verify state, failure and release ordering."
     },
     {
       "order": 662,
@@ -8173,8 +8213,12 @@
       "order": 663,
       "path": "test/lib-nxvm/lib/kvm-window/win32/window_keyboard_lifetime_smoke.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "6004c2959af98063256fac63732c8a9c07fbedd0d70db8493c59160639c8a054",
+      "evidence": "Uses synthetic keyboard messages, reset and dependent mailbox state; no real desktop target."
     },
     {
       "order": 664,

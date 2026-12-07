@@ -1,0 +1,518 @@
+{
+  "buildTarget": "shared-nxvm-tests",
+  "architecture": "x86",
+  "unchangedRegistration": [
+    {
+      "name": "nxvm-base-base_text",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-base-clock",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-base-process_directory",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-base-win32-clock_failure",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-base-win32-keyboard_decode",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-base-win32-keyboard_layout",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-base-win32-sync",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-base-frame_exchange",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-base-hotkey_policy",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-base-input_delivery",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-base-kvm_component_contract",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-base-kvm_frame_lock",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-base-kvm_keyboard_lifetime",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-base-kvm_mailbox_selection",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-base-text_cursor",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-window-geometry",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-window-kvm_frame_copy",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-window-kvm_frame_damage_mouse",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-window-kvm_leaf_control_capacity",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-window-win32-kvm_input_admission",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-window-win32-kvm_window_capture_contract",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-window-win32-modifier_state",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-window-win32-window_keyboard_lifetime",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-kvm-window-window_failure_output",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-types-types_contract",
+      "properties": [
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 30
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-integration-kvm_window_modal",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "desktop",
+            "integration"
+          ]
+        },
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    },
+    {
+      "name": "nxvm-integration-kvm_window_retirement",
+      "properties": [
+        {
+          "name": "LABELS",
+          "value": [
+            "desktop",
+            "integration"
+          ]
+        },
+        {
+          "name": "RUN_SERIAL",
+          "value": true
+        },
+        {
+          "name": "TIMEOUT",
+          "value": 60
+        },
+        {
+          "name": "WORKING_DIRECTORY",
+          "value": "O:/repos.hobby/ntvdm64/build/.ninja/msvc-x86-release/nxvm-tests"
+        }
+      ]
+    }
+  ],
+  "baselineCommandsAvailable": [
+    "nxvm-kvm-window-win32-kvm_window_capture_contract"
+  ],
+  "passed": 25,
+  "desktopTestsExecuted": 0,
+  "separateDesktopTests": [
+    "nxvm-integration-kvm_window_modal",
+    "nxvm-integration-kvm_window_retirement"
+  ],
+  "results": [
+    " 1/25 Test #15: nxvm-base-base_text .................................   Passed    0.13 sec",
+    " 2/25 Test #16: nxvm-base-clock .....................................   Passed    0.13 sec",
+    " 3/25 Test #17: nxvm-base-process_directory .........................   Passed    0.13 sec",
+    " 4/25 Test #18: nxvm-base-win32-clock_failure .......................   Passed    0.10 sec",
+    " 5/25 Test #19: nxvm-base-win32-keyboard_decode .....................   Passed    0.11 sec",
+    " 6/25 Test #20: nxvm-base-win32-keyboard_layout .....................   Passed    0.12 sec",
+    " 7/25 Test #21: nxvm-base-win32-sync ................................   Passed    0.12 sec",
+    " 8/25 Test #22: nxvm-kvm-base-frame_exchange ........................   Passed    0.52 sec",
+    " 9/25 Test #23: nxvm-kvm-base-hotkey_policy .........................   Passed    0.13 sec",
+    "10/25 Test #24: nxvm-kvm-base-input_delivery ........................   Passed    0.14 sec",
+    "11/25 Test #25: nxvm-kvm-base-kvm_component_contract ................   Passed    0.12 sec",
+    "12/25 Test #26: nxvm-kvm-base-kvm_frame_lock ........................   Passed    0.13 sec",
+    "13/25 Test #27: nxvm-kvm-base-kvm_keyboard_lifetime .................   Passed    0.20 sec",
+    "14/25 Test #28: nxvm-kvm-base-kvm_mailbox_selection .................   Passed    0.14 sec",
+    "15/25 Test #29: nxvm-kvm-base-text_cursor ...........................   Passed    0.20 sec",
+    "16/25 Test #30: nxvm-kvm-window-geometry ............................   Passed    0.25 sec",
+    "17/25 Test #31: nxvm-kvm-window-kvm_frame_copy ......................   Passed    0.23 sec",
+    "18/25 Test #32: nxvm-kvm-window-kvm_frame_damage_mouse ..............   Passed    2.33 sec",
+    "19/25 Test #33: nxvm-kvm-window-kvm_leaf_control_capacity ...........   Passed    0.15 sec",
+    "20/25 Test #34: nxvm-kvm-window-win32-kvm_input_admission ...........   Passed    0.17 sec",
+    "21/25 Test #35: nxvm-kvm-window-win32-kvm_window_capture_contract ...   Passed    0.56 sec",
+    "22/25 Test #36: nxvm-kvm-window-win32-modifier_state ................   Passed    0.13 sec",
+    "23/25 Test #37: nxvm-kvm-window-win32-window_keyboard_lifetime ......   Passed    0.17 sec",
+    "24/25 Test #38: nxvm-kvm-window-window_failure_output ...............   Passed    0.14 sec",
+    "25/25 Test #39: nxvm-types-types_contract ...........................   Passed    0.12 sec",
+    "100% tests passed, 0 tests failed out of 25",
+    "Total Test time (real) =   6.74 sec"
+  ],
+  "baselineFilesReviewed": 732
+}

@@ -313,4 +313,17 @@ recorded in the [P10 receipt](p10-verification.json).
 Eight remaining OEM entries cover distinct conversion, failure, font,
 PIF and media owner contracts. Their selected builds remain component
 tests and need no guest boot. All 14 files in `test/mvdm` are reviewed.
-Current progress is 721/1,398 baseline files reviewed.
+Progress through P10 was 721/1,398 baseline files reviewed.
+
+## Library test registration
+
+All 34 lib-nxvm baseline entries are reviewed. One registration loop
+keeps the 25 bounded component cases and the capture case's four fault runs.
+Linux-specific cases remain outside the Windows preset. Modal and retirement
+use real desktop windows and retain their separate integration labels.
+All 27 registrations have identical names, order and CTest properties.
+The cached x86 component run passed 25/25 in 6.74 seconds. This run
+did not execute the two unchanged desktop tests.
+See the [P11 verification](p11-verification.json).
+
+Current progress is 732/1,398 baseline files reviewed.
