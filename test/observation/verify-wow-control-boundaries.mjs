@@ -13,11 +13,12 @@ const {
     'RepositoryRoot', 'BuildRoot', 'StyleNotificationResearch', 'DialogNativeOwnerResearch', 'ClassAddressResearch', 'VsDevCmd'
 ]);
 const research = [
-    [StyleNotificationResearch, 'wow_style_notification_probe'],
-    [DialogNativeOwnerResearch, 'wow_dialog_native_owner_probe'],
-    [ClassAddressResearch, 'wow_class_address_owner_probe']
+    [StyleNotificationResearch, 'wow_style_notification_probe', 'style-notification-research'],
+    [DialogNativeOwnerResearch, 'wow_dialog_native_owner_probe', 'dialog-native-owner-research'],
+    [ClassAddressResearch, 'wow_class_address_owner_probe', 'class-address-research']
 ];
 const selected = research.filter(([flag]) => flag === '1').map(([, name]) => name);
+const buildTarget = research.find(([flag]) => flag === '1')?.[2] ?? 'wow-controls';
 assert(research.every(([flag]) => /^[01]$/.test(flag)) && selected.length <= 1, 'Select one research cohort');
 assert.equal(fs.realpathSync(RepositoryRoot), fs.realpathSync(repo), 'Use the repository containing this test runner');
 assert.equal(path.resolve(BuildRoot), defaultCache, 'Use the canonical native control fixture cache');
@@ -43,7 +44,7 @@ function saveHashes(file, paths) {
 let exit = 1;
 try {
     const build = await runOwned(process.env.ComSpec || 'cmd.exe', [
-        '/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'tools/build-fixtures.cmd'), ['x86', 'wow-controls'])
+        '/d', '/v:off', '/s', '/c', cmdLine(path.join(repo, 'tools/build-fixtures.cmd'), ['x86', buildTarget])
     ], {
         stdout: report('build.log'), timeout: 900000, windowsVerbatimArguments: true,
         env: { ...process.env, NTVDM_VSDEVCMD: toolchain }

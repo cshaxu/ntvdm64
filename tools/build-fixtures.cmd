@@ -291,8 +291,8 @@ if "%TARGET%"=="keyboard-contracts" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="console-contracts" set "SELECTED=1"
 for %%T in (host-thread-boundaries ccpu-monitor-boundary ccpu-debug-context) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="ccpu-callback" set "SELECTED=1"
-if "%TARGET%"=="wow-controls" set "SELECTED=1"
-if "%TARGET%"=="wow-controls" if not "%~1"=="x86" exit /b 2
+for %%T in (wow-controls style-notification-research dialog-native-owner-research class-address-research cpd-normalization-research destroy-event-research button-focus-research) do if "%TARGET%"=="%%T" set "SELECTED=1"
+for %%T in (wow-controls style-notification-research dialog-native-owner-research class-address-research cpd-normalization-research destroy-event-research button-focus-research) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="ccpu-callback" if not "%~1"=="x86" exit /b 2
 for %%T in (host-thread-boundaries ccpu-monitor-boundary ccpu-debug-context) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="console-contracts" if not "%~1"=="x86" exit /b 2
@@ -403,7 +403,7 @@ if "%TARGET%"=="planar-painter" goto worker
 if "%TARGET%"=="dem-directory-reset" goto worker
 if "%TARGET%"=="wow-callback-abort-ccpu" goto worker
 if "%TARGET%"=="ccpu-callback" goto worker
-if "%TARGET%"=="wow-controls" goto controls
+for %%T in (wow-controls style-notification-research dialog-native-owner-research class-address-research cpd-normalization-research destroy-event-research button-focus-research) do if "%TARGET%"=="%%T" goto controls
 if "%TARGET%"=="command-redirection" if not "%~3"=="" goto worker_existing
 if "%TARGET%"=="command-redirection" goto worker
 for %%I in (redirector-providers redirector-capacity) do if "%TARGET%"=="%%I" goto worker
@@ -431,7 +431,7 @@ exit /b %errorlevel%
 :controls
 cmake -S "%NTVDM_ROOT%\tools\build\wow-controls" -B "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\call-boundaries-native" -G Ninja -DCMAKE_BUILD_TYPE=Release -DNTVDM_USE_CCACHE=ON
 if errorlevel 1 exit /b %errorlevel%
-cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\call-boundaries-native" --target wow-controls
+cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\call-boundaries-native" --target %TARGET%
 exit /b %errorlevel%
 :wowcallback
 set "CALLBACK_ROOT=%~3"
@@ -446,8 +446,6 @@ cmake --preset msvc-x86-release-ccache
 set "result=%errorlevel%"
 popd
 if not "%result%"=="0" exit /b %result%
-cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release" --target wow32
-if errorlevel 1 exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32" --target %TARGET%
 exit /b %errorlevel%
 :guest_tree_copy

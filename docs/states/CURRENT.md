@@ -7,12 +7,13 @@ Ordinary Mode. The owner closes S7 and admits auditing all unit/integration
 tests, removing needless duplication, correcting their placement and reusing
 compatible guest sessions. S7's published package passed Full 36/36.
 
-S8 [ordered audit](../etc/evidence/t492-s8/audit.md): 26/1,398 baseline files
-dispositioned; real RPC fixture reclassified and validated; 22 duplicate
-service selections consolidated with all 50 unique cases and three close
-cases passing. Two native Console fixtures now share one passing process;
-their blocking/nonblocking input and video assertions remain. No unique cases
-removed or Full runtime savings claimed yet.
+S8 [ordered audit](../etc/evidence/t492-s8/audit.md): 173/1,398 baseline files
+reviewed for purpose/coverage; one instrumentation retirement action pending.
+RPC and native host fixtures reclassified; 22 duplicate service selections,
+one Console process launch and six unused default build artifacts removed.
+Service50, close3, Console, controls42 and affected font/GDI/input cases pass.
+Optional native-button research fails its old host hypothesis and is not
+claimed as product acceptance. Guest reuse and final Full remain outstanding.
 
 The [T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules
 Full runtime optimization as S8, addon renames as S9, C1 host API cleanup as

@@ -107,7 +107,45 @@ The [P3 targeted receipt](p3-verification.json) records the merged executable
 identity and exit 0. Product source, published binaries and original guest
 inputs are unchanged. No final Full timing improvement is claimed yet.
 
-Current progress: 26/1,398 baseline files dispositioned, two relocations,
-22 duplicate service selections and one Console process launch removed,
-no unique assertions removed.
+## WOW adapter coverage and selected builds
+
+The remaining 145 WOW adapter files have purpose/coverage dispositions,
+including support headers, failure leaves, import cells and resources. These
+are not 145 independent runtime tests. Their distinct conversion, rollback,
+callback, allocation, ownership and lifetime checks remain; neither matching
+names nor shared fixture support proves duplicate coverage.
+
+Six actual native font/GDI/input fixtures and their shared input witness move
+unchanged to `test/integration/wow-host`. The controlled membership fixture
+remains a unit. The ETM and font-tracking sources each produce controlled and
+native variants; their runner now records the classification per executable
+instead of duplicating the source or labelling both variants identically.
+
+The native button focus program is different: it only researches USER API
+behavior and calls no product provider. Its unchanged suppression hypothesis
+fails on this host (22 assertions, exit 1). It moves to observation, remains
+opt-in, and is explicitly not a passing integration result or a product
+regression. The [P4 receipt](p4-verification.json) preserves this result.
+
+The 42-case default control runner formerly built six research artifacts it
+never ran. They are removed from that target's dependencies; explicit research
+requests build their own existing target. No default case is removed. The
+input fixture target also no longer builds the complete WOW32 product first:
+CMake already owns the actual membership object required by these fixtures.
+
+Verification on the final affected paths: 42/42 default control cases,
+the selected style research entry, five font cases, one GDI case and all five
+input cases passed (the terminal case correctly expects exit 91). The final
+input-only run passed after removing the full-product prerequisite. These
+results do not replace the outstanding guest reuse and final Full run.
+
+One audit action remains in this family: the unselected name-allocation
+instrumentation has conditional failure assertions in the creation fixture;
+its retirement must account for those before removing the header alone.
+
+Current progress: 173/1,398 baseline files reviewed for purpose/coverage,
+with the instrumentation action above still pending. The delivered and local
+verification states are separate fields in the inventory. Cumulative changes
+remove 22 duplicate service selections, one Console process launch and six
+unexecuted default build artifacts; no selected regression assertions removed.
 Session-sharing implementation and final Full are outstanding.

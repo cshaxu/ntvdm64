@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 26
+    "reviewed": 173
   },
   "directories": {
     "adapter-basesrv": {
@@ -858,1016 +858,2403 @@
       "order": 26,
       "path": "test/adapter-mvdm-host-out/wow/bitmap-native-fixture.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "4dca7ffcfa1fb2ecff12720b2c7b3573b7ee781b02ca18f24dfa9a7db44e8996",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/bitmap-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 27,
       "path": "test/adapter-mvdm-host-out/wow/button-lifetime/precomp.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "afd300870556651e54b64e333ee3ce981f0751721da7602854250b2529bd7738",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/projections.cmake",
+        "tools/build/wow-controls/units.cmake",
+        "tools/build/wow32/bitmap-tests.cmake",
+        "tools/build/wow32/common-return.cmake",
+        "tools/build/wow32/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 28,
       "path": "test/adapter-mvdm-host-out/wow/button-lifetime/resource-leaves.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "00c6226d215f9e06b5ac2092290e3b1b382cb450678a0e7e4891be4e46fe801d",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 29,
       "path": "test/adapter-mvdm-host-out/wow/button-resources/leaves.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "d4500734079283d7eda6cc53c9694261f302b8a8bde2d6e3c170d9735e0fccf3",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/worker/lifecycle-tests.cmake",
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 30,
       "path": "test/adapter-mvdm-host-out/wow/dialog-getset/precomp.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "c8d5323610703f5d8bd256bc9e001194a3179abbfbd544a2494f7356c59dd4ce",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/projections.cmake",
+        "tools/build/wow-controls/units.cmake",
+        "tools/build/wow32/bitmap-tests.cmake",
+        "tools/build/wow32/common-return.cmake",
+        "tools/build/wow32/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 31,
       "path": "test/adapter-mvdm-host-out/wow/dialog-lifetime/precomp.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "b7276dbabe4b797cb0eb7977d4423c89e57f41d9f95803553edf428bfcbaf216",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/projections.cmake",
+        "tools/build/wow-controls/units.cmake",
+        "tools/build/wow32/bitmap-tests.cmake",
+        "tools/build/wow32/common-return.cmake",
+        "tools/build/wow32/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 32,
       "path": "test/adapter-mvdm-host-out/wow/dialog-template/precomp.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "b8176b82b33405d180e3c53ecf7c009e2019282df217ffd5b8a6bd8b027b5b31",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/projections.cmake",
+        "tools/build/wow-controls/units.cmake",
+        "tools/build/wow32/bitmap-tests.cmake",
+        "tools/build/wow32/common-return.cmake",
+        "tools/build/wow32/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 33,
       "path": "test/adapter-mvdm-host-out/wow/draw-state-failure.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "40b6754b036140a5ad17007e30e83a04f481a423f76b2e9313526148f3691a16",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 34,
       "path": "test/adapter-mvdm-host-out/wow/edit-drawing/precomp.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "fd624884a586f895b204f761fea9b59b19b700a731631c041dd73b781edb3a51",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/projections.cmake",
+        "tools/build/wow-controls/units.cmake",
+        "tools/build/wow32/bitmap-tests.cmake",
+        "tools/build/wow32/common-return.cmake",
+        "tools/build/wow32/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 35,
       "path": "test/adapter-mvdm-host-out/wow/edit-view/precomp.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "370aba3a0fb86f33cc6e6095440124d077f7932eacdf22c30af35cb3e2e38e9e",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/projections.cmake",
+        "tools/build/wow-controls/units.cmake",
+        "tools/build/wow32/bitmap-tests.cmake",
+        "tools/build/wow32/common-return.cmake",
+        "tools/build/wow32/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 36,
       "path": "test/adapter-mvdm-host-out/wow/fixture-bitmap.bmp",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "9ea7226433ec28a1ccb9299b9c7f8c3d465b7ec50bf188feb3c4bfc80f3e6632",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/bitmap-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 37,
       "path": "test/adapter-mvdm-host-out/wow/mnemonic-drawing/precomp.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "a71a51c057b5e45144c40d750332e2cdc0d87f077c8cf22299c09fd893ee8e67",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/projections.cmake",
+        "tools/build/wow-controls/units.cmake",
+        "tools/build/wow32/bitmap-tests.cmake",
+        "tools/build/wow32/common-return.cmake",
+        "tools/build/wow32/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 38,
       "path": "test/adapter-mvdm-host-out/wow/t335_s3_wow_callback_frame_lease_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "4aa622fd087a079f6600397dfac9baf4544d82dbfae4c20bf91c2f7c9bfdb38b",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "puts(\"WOW_PROTECTED_RESOURCE_LEASE rejected=5 retry=1 writes=0\");"
+      ]
     },
     {
       "order": 39,
       "path": "test/adapter-mvdm-host-out/wow/text-measure/precomp.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "c8b7333fb99fa1e0190d643ffc9277dd7547676c63a2f233f2fc3630eed56fb0",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/projections.cmake",
+        "tools/build/wow-controls/units.cmake",
+        "tools/build/wow32/bitmap-tests.cmake",
+        "tools/build/wow32/common-return.cmake",
+        "tools/build/wow32/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 40,
       "path": "test/adapter-mvdm-host-out/wow/verify-clipboard-epoch.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit-runner",
+      "evidence": "Builds clipboard epoch fixture and validates failure count/clear count with controlled native sequence/owner; does not open the real Clipboard.",
+      "reviewedSha256": "dfb443807bdb9e3fe1caf680652af10b947b94b4e8ff1c9f82dc3058f21fab4a",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": []
     },
     {
       "order": 41,
       "path": "test/adapter-mvdm-host-out/wow/wow_accelerator_alias_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "efb3744c897b0be0ed688791751f740a04a4de06cec4e692e6b4c7275b8ab03c",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "printf(\"WOW_ACCEL_ALIAS_RETIRE errors=%u flags=%u destroys=%u\\n\",errors,flags,destroys);"
+      ]
     },
     {
       "order": 42,
       "path": "test/adapter-mvdm-host-out/wow/wow_accelerator_call_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "968752f6462a29bce7cbf6b78b54b0a0824a9b7bc7a924439598710b8ad90a09",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "printf(\"WOW_ACCEL_CREATE32 errors=%d entries=2 partial_tail=1\\n\",errors);"
+      ]
     },
     {
       "order": 43,
       "path": "test/adapter-mvdm-host-out/wow/wow_bitmap_binding_failure_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "be5d996479e17595090c5998867ec41b2185830e7bd965b79e0f715ad2788a0d",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "printf(\"WOW_BITMAP_BINDING_FAILURE_OK locks=%u screen=%u/%u\\n\","
+      ]
     },
     {
       "order": 44,
       "path": "test/adapter-mvdm-host-out/wow/wow_bitmap_binding_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "4e08fe2b6fb6094207143f201a495357f504a77e5def0e4684d7f2550270b5af",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/bitmap-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_BITMAP_BINDING_OK nested=30 parallel=4x50 named=2 missing=2 gdi-before=%lu gdi-after=%lu\\n\", before, after);"
+      ]
     },
     {
       "order": 45,
       "path": "test/adapter-mvdm-host-out/wow/wow_bitmap_binding_fixture.rc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "53cc9813d95404cfffa67f9ed37d7f6406a917b5706eac1e061897e60eb58796",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/bitmap-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 46,
       "path": "test/adapter-mvdm-host-out/wow/wow_bitmap_call_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "5e3ea61631d7474c1d608110c44ed758a506c9604c7ae934d7bba1a7196cc75f",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "printf(\"WOW_BITMAP_CALL_ORDER errors=%d output=%d\\n\", errors, output_calls);"
+      ]
     },
     {
       "order": 47,
       "path": "test/adapter-mvdm-host-out/wow/wow_bitmap_thunk_integration_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "1f741040e1b54efa7245214c07f1b7710c222de2cb311dd7ff15002195a0bc91",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/bitmap-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"WOW_BITMAP_THUNK_NATIVE_CHAIN_OK bytes=98304 pixels=2 rejected=1 leaks=0\");"
+      ]
     },
     {
       "order": 48,
       "path": "test/adapter-mvdm-host-out/wow/wow_button_dc_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "9783b60935d9d019f8b59ce1f12584f1d78208883cbb8d924d29909dd2ffdf1b",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"button_dc_failures=%u colors=%u cleanup=%u acquired=%u released=%u\\n\",failures,colors,logical_frees,acquired,released);"
+      ]
     },
     {
       "order": 49,
       "path": "test/adapter-mvdm-host-out/wow/wow_button_dc_unreached.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "82da09b00f129e5355fc9503657d394136662ca7c1c6955e4d9bb509678e1339",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 50,
       "path": "test/adapter-mvdm-host-out/wow/wow_button_focus_service_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate-research",
+      "classification": "optional-native-research",
+      "evidence": "Only host USER APIs; no product provider. Old suppression hypothesis fails on current host (22 assertions, exit1). Preserve observation and explicit target outside default regression, never report this as passing integration or weaken assertions.",
+      "reviewedSha256": "d3eee62fe1612547fb46a18c577e8c6b9bf196448a0afe412a3b675488b70601",
+      "delivery": "observed-not-acceptance",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"button_focus_service failures=%u\\n\",failures);"
+      ],
+      "currentPath": "test/observation/wow_button_focus_service_probe.c"
     },
     {
       "order": 51,
       "path": "test/adapter-mvdm-host-out/wow/wow_button_lifetime_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "1b77d11505c5363343952206cf79d81a924bb0a97e7312de85fbea3da20014a6",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"button_lifetime_failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 52,
       "path": "test/adapter-mvdm-host-out/wow/wow_button_resource_provider.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "5cd1872e10389b690ce14c63273a9ec543ff8a27b228da450149b787b3672f54",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/projections.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 53,
       "path": "test/adapter-mvdm-host-out/wow/wow_button_resources_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "db7dcb480381ce1d3f1123c22cc9149f91c7b505e1e5e17f035d83fbf6de4b38",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"button_resource_failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 54,
       "path": "test/adapter-mvdm-host-out/wow/wow_callback_abort_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "17e367d1689205635a13584fb5ffe6e7c75e697c09c59ef16d0deb53302c7cb7",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/native-extension-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 55,
       "path": "test/adapter-mvdm-host-out/wow/wow_class_address_owner_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-native-research",
+      "evidence": "Public USER behavior comparison has an explicit independent build target; it is not selected by the 42-case default runner. Remove from default build dependencies, retain opt-in research rather than counting it as executed regression coverage.",
+      "reviewedSha256": "244e942a4039282a0ff948d26c48b3045d17d4ade1ea16fc307448c3cd132d0b",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"TERMINAL_OBSERVER mode=%u before=%u body=%u after=%u failures=%u\\n\",",
+        "printf(\"TRANSIENT_DESTINATION read=%u encoding=%u message_result=%lX update_lost=%u install_error=%lu restore_error=%lu failures=%u\\n\",",
+        "printf(\"CLASS_ADDRESS_OWNER failures=%u\\n\",failures);"
+      ]
     },
     {
       "order": 56,
       "path": "test/adapter-mvdm-host-out/wow/wow_class_client_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "1658fbb4f5acf4b7ec66ee753e81dc068664bdc792b7a35709256905a38531bd",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_CLASS_SERVER_PROJECTION cases=%u invalid_cpd=%u errors=%u\\n\",",
+        "fprintf(stderr, \"WOW_CLASS_MODULE_SELECTION private=1 public=1 errors=%u\\n\", errors);",
+        "fprintf(stderr,\"WOW_CLASS_CLIENT errors=%u version_calls=%u version_domains=5 server_owner=1 cpd=%u\\n\",errors,version_calls,cpd_calls);"
+      ]
     },
     {
       "order": 57,
       "path": "test/adapter-mvdm-host-out/wow/wow_class_client_fixture_provider.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "23a145113010325f9d7371079db4c2c0eac8f450f469762492349564575b3f42",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": []
     },
     {
       "order": 58,
       "path": "test/adapter-mvdm-host-out/wow/wow_class_procedure_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "ff63d2fb1de3ef1718fb3000d95f7291b1338c030c1d9061939ff0df930ddca1",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr,\"WOW_CLASS_PROCEDURE errors=%u callbacks=%u\\n\", errors, calls);"
+      ]
     },
     {
       "order": 59,
       "path": "test/adapter-mvdm-host-out/wow/wow_class_query_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "84a7c1891dedb6f7db691e1295b41346623810e0f676825041c73ded6c1d1477",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_ORIGINAL_CLASS_QUERY errors=%u real_capture=1 real_tls=1\\n\", errors);",
+        "fprintf(stderr, \"WOW_CLASS_QUERY errors=%u queries=%u logical=1 native=1\\n\", errors, queries);",
+        "fprintf(stderr, \"WOW_CLASS_COMMIT errors=%u publications=%u rollback=1 original_task=1\\n\", errors, wow_class_fixture_publications);"
+      ]
     },
     {
       "order": 60,
       "path": "test/adapter-mvdm-host-out/wow/wow_clipboard_epoch_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "e389b2ba3ae4e7ba2b28fd336223ce7cbc8adcc5c2df8e973b071b323311cd02",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/fixtures/clipboard-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"clipboard-open assertions=%u failures=%u clears=%lu\\n\","
+      ]
     },
     {
       "order": 61,
       "path": "test/adapter-mvdm-host-out/wow/wow_clipboard_format_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "0bf0d09434ab57b1807596f79e63d25cf01a595757922a24f86a74cf83b477d4",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-host-contracts.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"cases=%u strict=%u failures=%u\\n\",cases,strict,failures);"
+      ]
     },
     {
       "order": 62,
       "path": "test/adapter-mvdm-host-out/wow/wow_combined_fixture_seams.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "b8f008beac6391c28c584e675bad44a1e4f350d087c8be2032b7cf88c3aa74cd",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 63,
       "path": "test/adapter-mvdm-host-out/wow/wow_common_dialog_callback_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "07038596dad079973bc87ab9d8d8bfae94bbf2a7ca92e0ef5c24337bc0fef85b",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "fprintf(stderr,\"WOW_COMMDLG_RESOURCE_ASSOCIATION errors=%u bound_before_callback=1 consumed_before_release=1 failures_fatal=2\\n\",errors);",
+        "fprintf(stderr, \"WOW_COMMDLG_RESOURCE_FAILURE errors=%u fatal_edges=3 skipped_free=0\\n\", errors);",
+        "fprintf(stderr, \"WOW_COMMDLG_EXIT_GUARD errors=%u entries=3 resource_branch=1 nested=1 exception=1 denied=3 early_order=1 rejected_free=1\\n\", errors);"
+      ]
     },
     {
       "order": 64,
       "path": "test/adapter-mvdm-host-out/wow/wow_control_brush_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "a4d0ab2e192eef1db48843b6741c2e8a2b344409e83a0b0bb15cb739a5c3c77b",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"control_brush_failures=%u calls=%u\\n\", failures, calls);"
+      ]
     },
     {
       "order": 65,
       "path": "test/adapter-mvdm-host-out/wow/wow_control_draw_state_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "7feb64304aa91e02ce23f13ce6a555c629e4834bfc3ef810ae90a0bbe2da814a",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"control_draw_state_failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 66,
       "path": "test/adapter-mvdm-host-out/wow/wow_control_entry_fixture_provider.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "c9e106010351f7f7262ad44d2bdd0c16c9276920907597e559ee5e1f7cc37f1d",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": []
     },
     {
       "order": 67,
       "path": "test/adapter-mvdm-host-out/wow/wow_control_string_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "8cd2af6bb65632ec1a1ab9caf1aa86f3cdf6f8065a201a48392455f99d6b3d48",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "if (!failures) puts(\"WOW_CONTROL_STRING_OK\");"
+      ]
     },
     {
       "order": 68,
       "path": "test/adapter-mvdm-host-out/wow/wow_cpd_class_normalization_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-native-research",
+      "evidence": "Public USER behavior comparison has an explicit independent build target; it is not selected by the 42-case default runner. Remove from default build dependencies, retain opt-in research rather than counting it as executed regression coverage.",
+      "reviewedSha256": "7988fc0114b6525ec1beb2e33f426f4f3f16c5b775f9427061241c7d986f5c88",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"cpd_class_normalization_probe failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 69,
       "path": "test/adapter-mvdm-host-out/wow/wow_creation_menu_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "28e25f5f581866a640c385f8bbcdd115baeffc0c6b865c2ef768eb57c2ed7ec8",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "fprintf(stderr,\"WOW_CREATION_MENU_SIZING errors=%u callbacks=%u\\n\",errors,sizing_callbacks);",
+        "fprintf(stderr,\"WOW_CREATION_MENU errors=%u loads=%u\\n\",errors,loads);"
+      ]
     },
     {
       "order": 70,
       "path": "test/adapter-mvdm-host-out/wow/wow_creation_owner_fixture.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "dc09bab4251e9cfc2642721516ddd76b291d2bd4c8b2dbce40724373faf2c9df",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": []
     },
     {
       "order": 71,
       "path": "test/adapter-mvdm-host-out/wow/wow_creation_unwind_injection.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "4d017ffa2c85f1556a6b0d4261fc3b64c98a1e7531fafaa64c0975eda0a639a6",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 72,
       "path": "test/adapter-mvdm-host-out/wow/wow_cursor_call_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "ef2777480a02a5b477a2d4645db4c015b9b73c4724db21227643c28288725aea",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "printf(\"WOW_CURSOR_CALL_ORDER errors=%u cases=3 output=%u aliases=%u output_errors=%u alias_errors=%u return_errors=%u\\n\","
+      ]
     },
     {
       "order": 73,
       "path": "test/adapter-mvdm-host-out/wow/wow_cursor_resource_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "b8f1c45102e84cceeb46bcd723cc297b35e6a483015592dca9b7656b924feaa3",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-boundaries.cmake"
+      ],
+      "assertionMarkers": [
+        "if (!failed) puts(\"WOW_CURSOR_RESOURCE_BOUNDARY_OK\");"
+      ]
     },
     {
       "order": 74,
       "path": "test/adapter-mvdm-host-out/wow/wow_def_window_bits_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "7efc5d5808808e13c63d0592d15e72b867c0cad1de0c368fbe8755914c953d7f",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"WOW_DEF_WINDOW_BITS_BOUNDARY_OK\");"
+      ]
     },
     {
       "order": 75,
       "path": "test/adapter-mvdm-host-out/wow/wow_default_messages_faults.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "4075adbc689cbff3490196cbbe5fd6d50f68a54985271630ffb400b8a9f151a2",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 76,
       "path": "test/adapter-mvdm-host-out/wow/wow_default_messages_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "fd31aeda1ff6eed1b4b4508b51ce90ac0c55f8ce0d2634332135873ba7fa9dad",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"default_messages_failures=%d\\n\", failures);"
+      ]
     },
     {
       "order": 77,
       "path": "test/adapter-mvdm-host-out/wow/wow_default_native_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "23a5f5c3727a2397693693f5bd10a0b4ed82a67aa69931f16025784eda255f65",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"default_native_failures=%d\\n\", failures);"
+      ]
     },
     {
       "order": 78,
       "path": "test/adapter-mvdm-host-out/wow/wow_default_original_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "aeb0c106b2e32afab0de17062380fad76fffb1ea7cf8cec42d93397f8429ddc2",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"original-default failures=%u\\n\",failures);"
+      ]
     },
     {
       "order": 79,
       "path": "test/adapter-mvdm-host-out/wow/wow_default_state_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "3d8fe4b00ef38c3ed1d01e07736925e258c43c6a8c6df34d6dc2f43266cec863",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"default_state_failures=%d\\n\", failures);"
+      ]
     },
     {
       "order": 80,
       "path": "test/adapter-mvdm-host-out/wow/wow_default_window_binding_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "b52c283c071563f678ee51675a9834b9280b173519b5b06fb38fb8396e4a7eee",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"default_window_binding_failures=%d\\n\", failures);"
+      ]
     },
     {
       "order": 81,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_call_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "f478b29c9d50d03d39f2039bae8de099c28984d78b5ed3309cc08246b10fc482",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"dialog-call failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 82,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_context_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "1b8aae0a8f213ff9e8053b0a467057dcd2b7038a44ddd83adaf16fa62488c58f",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"dialog_context_failures=%d\\n\", failures);"
+      ]
     },
     {
       "order": 83,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_creation_entry_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "495a2b6eeb0815775b453b24cccf326abb1a55b84c5daffe300dd3e4c3069634",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"dialog-creation-entry failures=%u\\n\", errors);"
+      ]
     },
     {
       "order": 84,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_creator_lifetime_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "3fdb3edb85947802c51a7c089bd6ec178ec4779df7ca3c747ea181fb1d3a232b",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"original-creator-lifetime failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 85,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_end_original_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "832bba8aac81de63b0a42cea62ee5da0520eb2915046dea0908143aad95b6455",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"dialog-end-original cases=22 failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 86,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_finalization_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "d624fdc6142bf30cec31f933bca62a83af3ab26711358a52bc3999ad05ad0e67",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"dialog-carriers failures=%u full=1 zero16=1 signed16=1 stale_full_rejected=1\\n\",errors);",
+        "printf(\"dialog-finalization failures=%u\\n\", errors);"
+      ]
     },
     {
       "order": 87,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_getset_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "45e63800bb31739fb96ee5861d98e082f42194b470d31f5afb843be22d0a4f01",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"dialog_getset_failures=%u conversions=%u style_writes=%u\\n\","
+      ]
     },
     {
       "order": 88,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_initialization_faults.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "49f2322f7facc2f62ac2f830ab2737f2914bf2d99d94e81849f9d18b7f586c1a",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 89,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_initialization_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "60a405c0626b506cb7ec65ea0f6b5c5d6a7b5980da3e3386372b9c54579ba29e",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_DIALOG_INITIALIZATION errors=%u cases=%u depth=%u\\n\", errors, cases, depth);"
+      ]
     },
     {
       "order": 90,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_keyboard_entry_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "4115f42ed67624c963919067f72430f60483c61e10e37087ae0b7910089a94da",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"dialog-keyboard-entry failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 91,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_keyboard_lifetime_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "03cf389865f2c5ad08979e65fa76a43bc7906512039e03786db1ac3e24ed53ae",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"original-keyboard-lifetime failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 92,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_keyboard_unreached.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "dd1dc8346bdb94c78b2e9cbcdd23c9e7c9ccb3b26797b35ae33ed280aa0e5f0a",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 93,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_lifetime_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "fb367475ba6ab7c127d3b2b876a4b6e24fdd6d6f9e58422a4d33ffe8e2f2c876",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"dialog_lifetime_failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 94,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_mnemonic_lifetime_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "945f22b35b772b1ea1d7c53d0070645722870caae45b61c4b94406d72e640c58",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"original-mnemonic-lifetime failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 95,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_native_creation_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "fb0f88e5b4ac3759e0e4e69efdd141a075485b9c1fa09791d480b479f794ec5c",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr, \"native_dialog_creation_failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 96,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_native_owner_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "e44777060061dedd01abde83a428f663a70b7ab7f39a6ae92244a146dccd72f0",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_DIALOG_NATIVE_OWNER errors=%u iterations=%u callbacks=%u terminal=%u\\n\","
+      ]
     },
     {
       "order": 97,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_navigation_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "3ec7a5ec72c3fc142b955e2a7e34a08ba7ac2982653cec14cd4de58f0d501586",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "if (!failures) puts(\"WOW_DIALOG_NAVIGATION_OK\");"
+      ]
     },
     {
       "order": 98,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_scope_faults.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "43634c36f5e10fd45b951190752f21a5f22d6fa4b7cacfd119820ff85a6dc178",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 99,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_template_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "dea6768787cd85b96a59ab8ecd3917847d4126c5127970d08c176a20e3825592",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"dialog_template_failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 100,
       "path": "test/adapter-mvdm-host-out/wow/wow_dispatch_exception_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "cb2b9cbce3733ffcea3aaf467e7543af5b9589be55ae71cf8240ee7d0632f92e",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/dispatch-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"WOW_WNDPROC_ORDINARY cases=4 success=1 false=1 suppressed=1 user16=1\");",
+        "puts(\"PASS selected W32Dispatch and W32Exception early/handled/resumable boundaries\");"
+      ]
     },
     {
       "order": 101,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_call_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "2414edb9d3cd81064009e74f211065b9b5c0754172c6c101ff6a09eb288e0880",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"edit_call_failures=%d\\n\", failures);"
+      ]
     },
     {
       "order": 102,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_conversion_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "3f21c531d63a3d567bc041f5563bd45fd902cea77fdc4d8c97ce2904b81b7571",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"conversion_transport_failures=%d\\n\", failures);"
+      ]
     },
     {
       "order": 103,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_drawing_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "3406ef16032b852270fafa1f7c359531a7584aca66bb2d766ddfa3d6908a00e6",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"original_edit_drawing_failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 104,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_drawing_resources_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "31f556e7d46783a4187aa4dad6bbac100566334ff85e446c0f0bbd88a662eb1b",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"edit-drawing-resources failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 105,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_lookaside_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "eb3131c59f89403cc69c1eb50c63e0cce34726a741f0f39d4c95ed3e0d169978",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_EDIT_LOOKASIDE errors=%u pool=4 overflow=1 reuse=1\\n\", errors);"
+      ]
     },
     {
       "order": 106,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_memory_callbacks_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "0b0f1cc8c61d8ac3c254a3cc8e439625b34b8ccb3f75386085645d84d2a7e09a",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_EDIT_ORIGINAL_MEMORY_MACROS failures=%u calls=%u\\n\", failures, calls);"
+      ]
     },
     {
       "order": 107,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_view_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "1d41d7ad7482e786f7442122f52682260aa2507c1450e587e9cb52a329e219b2",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"original_edit_view_failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 108,
       "path": "test/adapter-mvdm-host-out/wow/wow_file_attributes_cleanup_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "68ee54d101022fb90dc0bfb4b5b79e800c521be9ca837a7e9b710dc24b92dd96",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "printf(\"WOW_FILE_ATTRIBUTES checks=%d failures=%d\\n\",checks,failures);return failures?1:0;"
+      ]
     },
     {
       "order": 109,
       "path": "test/adapter-mvdm-host-out/wow/wow_fill_window_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "evidence": "Actual host GDI/font/pixel or native USER input/focus behavior, with real native provider and owned resources; move source/callers to integration, preserve assertions and capability requirements. Not guest acceptance.",
+      "reviewedSha256": "e2e3286343fc676c347280071685de194ca2c79c2fd62530448a0aee00f26365",
+      "delivery": "targeted-verification-passed",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"WOW_FILL_WINDOW_CALLBACK_DESTROY_OK\");",
+        "if (!passed) printf(\"WOW_FILL_WINDOW_ERROR=%lu callbacks=%u\\n\", GetLastError(), color_calls);",
+        "puts(passed ? \"WOW_FILL_WINDOW_BOUNDARY_OK\" : \"WOW_FILL_WINDOW_FAILED\");"
+      ],
+      "currentPath": "test/integration/wow-host/wow_fill_window_fixture.c"
     },
     {
       "order": 110,
       "path": "test/adapter-mvdm-host-out/wow/wow_font_tracking_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "mixed-build-variants",
+      "evidence": "Distinct compile variants: controlled error/provider results versus actual native font/search behavior. Keep one source to avoid duplicating the adapter invocation; classify individual runner cases, not both as unit or both as integration. Runner now writes per-case classification for the controlled and native variants; all five font cases passed.",
+      "reviewedSha256": "f05df0ee1c8c896d3e0f0555eadbb88ccd9f81c86c82205f20f850949be24ef6",
+      "delivery": "classification-verified",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-host-contracts.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"WOW_FONT_XP_REMOTE_BOOT_CLASSIFICATION_OK\");",
+        "puts(\"WOW_FONT_TASK_REFERENCE_AND_FAILURE_CONTRACT_OK\");",
+        "puts(\"WOW_FONT_SEARCH_ORDER_AND_UNICODE_UNLOAD_OK\");"
+      ]
     },
     {
       "order": 111,
       "path": "test/adapter-mvdm-host-out/wow/wow_gdi_etm_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "mixed-build-variants",
+      "evidence": "Distinct compile variants: controlled error/provider results versus actual native font/search behavior. Keep one source to avoid duplicating the adapter invocation; classify individual runner cases, not both as unit or both as integration. Runner now writes per-case classification for the controlled and native variants; all five font cases passed.",
+      "reviewedSha256": "05b58eabd3519e8a616aa9c002a2d53457038784e5a3b4e51cb902a864325119",
+      "delivery": "classification-verified",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-host-contracts.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"WOW_GDI_ETM_RESULT_CONTRACT_OK\");",
+        "puts(\"WOW_GDI_ETM_NATIVE_BOUNDARY_OK\");"
+      ]
     },
     {
       "order": 112,
       "path": "test/adapter-mvdm-host-out/wow/wow_glyph_outline_rotation_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "evidence": "Actual host GDI/font/pixel or native USER input/focus behavior, with real native provider and owned resources; move source/callers to integration, preserve assertions and capability requirements. Not guest acceptance.",
+      "reviewedSha256": "8317dad1d1a6ca640bfe6a6486c5e2f28c7c26467c41030cadfab5f37198974b",
+      "delivery": "targeted-verification-passed",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-host-contracts.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"WOW_GLYPH_OUTLINE_IGNORE_ROTATION_OK\");"
+      ],
+      "currentPath": "test/integration/wow-host/wow_glyph_outline_rotation_fixture.c"
     },
     {
       "order": 113,
       "path": "test/adapter-mvdm-host-out/wow/wow_hard_error_decoder_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "c8f7ce287ead4d46e497252300b642ae270f858c49d2479d83073bc282235d80",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-boundaries.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"PASS %s count=%u default=%u cancel=%u\\n\", name, buttons.count,",
+        "puts(\"PASS source-slot/default/cancel decoder contract\");"
+      ]
     },
     {
       "order": 114,
       "path": "test/adapter-mvdm-host-out/wow/wow_hard_error_request_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "9277ed0a5474f4f2e8759784021db29b415b5b607692fdc325aebcaee174ae9a",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-boundaries.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"PASS XP five-parameter request, response and rejection contract\");"
+      ]
     },
     {
       "order": 115,
       "path": "test/adapter-mvdm-host-out/wow/wow_hook_callback_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "eb7718587f7f1033839b18d3d0053eb486e7f6db826d12a6dcdce9b955c1a0e5",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_HOOK_CREATION_GUARD errors=%u enrollment=%u accepted=%u rollback=%u\\n\",",
+        "fprintf(stderr, \"WOW_HOOK_CALLBACK_SCOPE errors=%u calls=%u denied/normal/nested/exception checked\\n\", errors, original_calls);"
+      ]
     },
     {
       "order": 116,
       "path": "test/adapter-mvdm-host-out/wow/wow_idle_hook_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "a348a384b2cd5ae58c5d30c15579ae97271f301adc68f07056b087c6ae3d61c9",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_IDLE_NATIVE_CHAIN errors=%u next=%u registered_and_unregistered=1 direct_not_forwarded=1 trigger=private-queue foreground_notification=not-exercised\\n\", errors, next_calls);",
+        "fprintf(stderr, \"WOW_IDLE_HOOK_GUARD errors=%u calls=%u nested=1 exception=1 denied=2 foreign=2 retired=1 worker_shared=1\\n\",",
+        "fprintf(stderr, \"WOW_IDLE_NATIVE_CHAIN unavailable=logic-only\\n\");"
+      ]
     },
     {
       "order": 117,
       "path": "test/adapter-mvdm-host-out/wow/wow_init_allocation_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "09da60ba7a4e599760b8fab23c40493e689efb4c54e2e5bb442fd45c53deed04",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 118,
       "path": "test/adapter-mvdm-host-out/wow/wow_init_notification_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "993d672eb8113309767b4d77f5f243c174b75c793011a4bfee0d8f6a64e5b85e",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_INIT_NOTIFICATION errors=%u registration/retry/exhaustion/exception/retirement checked\\n\", errors);"
+      ]
     },
     {
       "order": 119,
       "path": "test/adapter-mvdm-host-out/wow/wow_init_release_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "89ba850a3438b75e91a14e051829363e143a541b9271fc6036b72ae9d4d2eb1b",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 120,
       "path": "test/adapter-mvdm-host-out/wow/wow_input_lifetime_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "evidence": "Actual host GDI/font/pixel or native USER input/focus behavior, with real native provider and owned resources; move source/callers to integration, preserve assertions and capability requirements. Not guest acceptance.",
+      "reviewedSha256": "e7e9bbaa5f21d533e906a5b40661b0afeb6505af00758a7f5dd28ac0d76b71b5",
+      "delivery": "targeted-verification-passed",
+      "buildEvidence": [
+        "tools/build/wow32/input-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr,\"WOW_INPUT_LIFETIME errors=%u original_components=1 private_native=1 allocation_failures=%ld idempotent=1 external_reference=1 origin_exit=1 rejoin=1 middle_exit=1 last_exit=1 scratch_escape=0 live=%ld\\n\",errors,prepare_allocations,live_allocations);"
+      ],
+      "currentPath": "test/integration/wow-host/wow_input_lifetime_fixture.c"
     },
     {
       "order": 121,
       "path": "test/adapter-mvdm-host-out/wow/wow_input_membership_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "138d36086165a83eb91ba8fbe6bf0208a5b5b9fd972c35eea365c540af8e4c96",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/input-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_INPUT_MEMBERSHIP errors=%u original_fixed_point=1 pre_tdb=1 explicit_edge=1 release=1 rejoin=1\\n\",errors);"
+      ]
     },
     {
       "order": 122,
       "path": "test/adapter-mvdm-host-out/wow/wow_input_queue_witness.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "9e3b6807c3ae8534a11c17de5fb10cce2b0ae69206574674e4d066f657a4925e",
+      "delivery": "targeted-verification-passed",
+      "buildEvidence": [],
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-host/wow_input_queue_witness.h"
     },
     {
       "order": 123,
       "path": "test/adapter-mvdm-host-out/wow/wow_keyboard_boundary_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "4dc644202d0e7cd24e494d2454a5fa7f37a281f87ed545d3a082d958087ef112",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-host-contracts.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"cases=7 failures=%d; controlled dead-key/DBCS result preservation only\\n\",failures);"
+      ]
     },
     {
       "order": 124,
       "path": "test/adapter-mvdm-host-out/wow/wow_known_dll_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "9ade0d097918b064e66f1eb7aca85f86d7b889865a31170da33a89cfc405de6c",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "printf(\"KNOWN_DLL checks=%u failures=%u\\n\",checks,failures);return failures?1:0;"
+      ]
     },
     {
       "order": 125,
       "path": "test/adapter-mvdm-host-out/wow/wow_metafile_host_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "evidence": "Actual host GDI/font/pixel or native USER input/focus behavior, with real native provider and owned resources; move source/callers to integration, preserve assertions and capability requirements. Not guest acceptance.",
+      "reviewedSha256": "1ac7a70462baef9acc688e3e5e1eb134eba8166e333623dbbea60ea0be201478",
+      "delivery": "targeted-verification-passed",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-host-contracts.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"WOW_METAFILE_PUBLIC_HOST_OK\");"
+      ],
+      "currentPath": "test/integration/wow-host/wow_metafile_host_fixture.c"
     },
     {
       "order": 126,
       "path": "test/adapter-mvdm-host-out/wow/wow_mnemonic_drawing_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "01df9e6e79ee74697604f76a64d36f880560050c13949a29cd7d9a6d0854486d",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"mnemonic_drawing_failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 127,
       "path": "test/adapter-mvdm-host-out/wow/wow_modal_native_unreached.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "1ac297ce1f3fd2a457fa485ec57e96cfc969f3b40362c0bdd7a5fd17efaf9a47",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 128,
       "path": "test/adapter-mvdm-host-out/wow/wow_module_alias_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "5ac704d0490083fa7662832948ff24bd7dbbf870dd3d83325bebbb50280ba0e6",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/module-alias-test.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 129,
       "path": "test/adapter-mvdm-host-out/wow/wow_module_filename_boundary_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "0fa9b495119f64687f8d10abc0994ec1e58d9019c93496cfe2e45830d8fbb711",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": []
     },
     {
       "order": 130,
       "path": "test/adapter-mvdm-host-out/wow/wow_name_allocation_probe.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "investigate-retirement",
+      "classification": "unselected-instrumentation",
+      "evidence": "No current build target selects WOW_NAME_ALLOC_PROBE or this forced include. The paired native creation fixture still contains conditional counters/failure injection; remove the obsolete instrumentation as one change after preserving the ordinary cases.",
+      "reviewedSha256": "3f11ae3c6d50a4df65efd41e7fbe9f71e17243dead81fc920a40090489bd2886",
+      "delivery": "pending",
+      "buildEvidence": [],
+      "assertionMarkers": []
     },
     {
       "order": 131,
       "path": "test/adapter-mvdm-host-out/wow/wow_native_creation_binding_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "6c8b00b922e5141d18806061777ede0c1b9e5f315a35cd1cf923ff248c6ad67b",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr,\"WOW_CLASS_TOKEN_IDENTITY errors=%u callbacks=%lu\\n\",errors,collision_calls);",
+        "fprintf(stderr, \"WOW_NATIVE_CREATION_ORDER early_minmax=%u errors=%u\\n\", early_minmax, errors);",
+        "fprintf(stderr,\"WOW_NATIVE_CREATION_BINDING errors=%u callbacks=%u nested=%u rejected=%u vetoed=%u destroyed=%u table_empty=1\\n\","
+      ]
     },
     {
       "order": 132,
       "path": "test/adapter-mvdm-host-out/wow/wow_native_dispatch_gate_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "ce57a0d4fdf90028c63139016ef3fd8ed6eba72b0a22f9fc9eaba0e53339707d",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_RAW_DISPATCH errors=%u guest=%u native=%u\\n\",",
+        "fprintf(stderr, \"WOW_NATIVE_CALLPROC token=%08lX calls=%u restored=1\\n\",",
+        "fprintf(stderr, \"WOW_NATIVE_DISPATCH_GATE errors=%u native=%u guest-entry=%u\\n\","
+      ]
     },
     {
       "order": 133,
       "path": "test/adapter-mvdm-host-out/wow/wow_native_extension_boundary_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "7a37e11c02a7aa22f2b8b84b108627167da16d7e78c5e34c29cb37a7280d3eb3",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/native-extension-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\");",
+        "printf(\"WOW_NATIVE_EXTENSION_BOUNDARY errors=%u inline_pairs=%u callbacks=%u ready_entries=%u resource_entries=%u unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11\\n\","
+      ]
     },
     {
       "order": 134,
       "path": "test/adapter-mvdm-host-out/wow/wow_native_input_focus_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "evidence": "Actual host GDI/font/pixel or native USER input/focus behavior, with real native provider and owned resources; move source/callers to integration, preserve assertions and capability requirements. Not guest acceptance.",
+      "reviewedSha256": "a273e16fdc9b617628b926b1bae177dd2672360dcb688e012ef22f111bf9ed02",
+      "delivery": "targeted-verification-passed",
+      "buildEvidence": [
+        "tools/build/wow32/input-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_NATIVE_INPUT_FOCUS errors=%u private_desktop=1 capture=1 callbacks=%ld\\n\",errors,callbacks);"
+      ],
+      "currentPath": "test/integration/wow-host/wow_native_input_focus_fixture.c"
     },
     {
       "order": 135,
       "path": "test/adapter-mvdm-host-out/wow/wow_native_input_group_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "evidence": "Actual host GDI/font/pixel or native USER input/focus behavior, with real native provider and owned resources; move source/callers to integration, preserve assertions and capability requirements. Not guest acceptance.",
+      "reviewedSha256": "e5d3d58d3da716634e63b4d6165f0e5efe9852825dc4874a1ffdbeaf0e573948",
+      "delivery": "targeted-verification-passed",
+      "buildEvidence": [
+        "tools/build/wow32/input-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_NATIVE_INPUT_GROUP errors=%u isolated=2 shared=1 self_reject=1 peer_exit=1 naive_join_split=1 maintained_join=1 repeated=1\\n\",errors);"
+      ],
+      "currentPath": "test/integration/wow-host/wow_native_input_group_fixture.c"
     },
     {
       "order": 136,
       "path": "test/adapter-mvdm-host-out/wow/wow_original_callback_frame_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "ef1a93426c9d409a5507ae7e022aa163e8d17add3eacea529732e0391dff8208",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "puts(\"WOW_ORIGINAL_FLUSH_OK argument_evaluation=1 provider_calls=1\");",
+        "puts(\"PASS selected CallBack16 frame/re-resolution/exception propagation/output preservation\");"
+      ]
     },
     {
       "order": 137,
       "path": "test/adapter-mvdm-host-out/wow/wow_original_dde_free_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "7f884a385016bb0b2d890ca6ed9907185377be0df47bfb4364c57dbbe0a408a1",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"WOW_ORIGINAL_DDE_FREE_OK release override bitmap palette dib metafile enhanced display-formats null\");"
+      ]
     },
     {
       "order": 138,
       "path": "test/adapter-mvdm-host-out/wow/wow_original_hook_cleanup_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "c6b9b244b07a6392987efbe40311fc4a81310e656369c622862e25e5d3ce9d3f",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr,\"WOW_ORIGINAL_HOOK_CLEANUP errors=%u removed=1 foreign_preserved=1 failed_unhook_cleared=1 reusable=1\\n\",errors);"
+      ]
     },
     {
       "order": 139,
       "path": "test/adapter-mvdm-host-out/wow/wow_original_menu_resource_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "7176cdcb8c1de24443f4d5e7b5e839de14c103964aead5c79f5684f93e2f6ab0",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_OWNER_DRAW_RESOURCE errors=%u\\n\", errors);",
+        "fprintf(stderr, \"WOW_ORIGINAL_MENU_RESOURCE errors=%u resource_cases=16 parser_cases=8 invalid_repeats=64\\n\", errors);",
+        "fprintf(stderr, \"WOW_MENU_INDEX_BOUNDARY errors=%u\\n\", errors);"
+      ]
     },
     {
       "order": 140,
       "path": "test/adapter-mvdm-host-out/wow/wow_original_menu_thunk_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "2f4416dc314db623a1db45e0f250e552be7097b165f44dc27b298f36064bed15",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_ORIGINAL_MENU_THUNKS errors=%u cases=6 allocations=%u\\n\",errors,allocations);"
+      ]
     },
     {
       "order": 141,
       "path": "test/adapter-mvdm-host-out/wow/wow_original_probe_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "d7c9ffbdc7b0af113f7162b25479aff7caef8d6f9158451e5b2690b8bd1f9420",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_ORIGINAL_PROBE errors=%u alignment=5 range=3 no_page_touch=1 access_fault_caught=1\\n\",errors);"
+      ]
     },
     {
       "order": 142,
       "path": "test/adapter-mvdm-host-out/wow/wow_page_domain_parent_stub.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "e8bd9daea35b3e1d14c70dd2bdee3a58935a05630a3cd0f035662b5ef09cba6a",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 143,
       "path": "test/adapter-mvdm-host-out/wow/wow_process_retirement_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "321d429ec4d8ee8d0360ad446b0851255f77f9f2686d127196235538802c5fa3",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_PROCESS_RETIREMENT errors=%u startup-rollback/cleanup-atomic/task/object/class/refusal/retry/event/native checked\\n\", errors);"
+      ]
     },
     {
       "order": 144,
       "path": "test/adapter-mvdm-host-out/wow/wow_public_callback_rejection_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "143694813f72777994be09ab51dd9b2d60d4365ed39e21e8995179a1713d2e05",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/native-extension-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "puts(\"WOW_PUBLIC_CALLBACK_REJECTION errors=0 dword_zero=1 bool_false=1 original_store=1 invalid_size_untouched=1 no_guest_entry=1\");"
+      ]
     },
     {
       "order": 145,
       "path": "test/adapter-mvdm-host-out/wow/wow_public_memory_abi_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "compile-only",
+      "evidence": "Typed function-pointer assignments enforce calling convention and production ABI; not a standalone runtime scenario.",
+      "reviewedSha256": "94861ec1768fb51117659858151ac6a3f1b8a952c8134d9504b0ac25a3175ecc",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/abi-registry-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 146,
       "path": "test/adapter-mvdm-host-out/wow/wow_shell_scope_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "4d740fc8524417a397ccb0a777f08bb58a4e0c26dfb8064e0a49676a49a635e1",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/shell-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 147,
       "path": "test/adapter-mvdm-host-out/wow/wow_standard_class_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "66a74df9088695006b521af3bdf7dd7bbe8ef2a3b95c3587a76779222c36f61a",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_STANDARD_PRIVATE_CLEANUP errors=%u\\n\", errors);",
+        "fprintf(stderr, \"WOW_STANDARD_CLASS errors=%u resolved=%u original_table=1\\n\", errors, resolved);",
+        "fprintf(stderr, \"WOW_STANDARD_STORAGE errors=%u classes=9 precedence=1 retirement=1\\n\", errors);"
+      ]
     },
     {
       "order": 148,
       "path": "test/adapter-mvdm-host-out/wow/wow_startup_td_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "83235c78f69a21a618ea06aff0690878bdb97f6a950b2f413dc049e25159c688",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 149,
       "path": "test/adapter-mvdm-host-out/wow/wow_style_notification_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-native-research",
+      "evidence": "Public USER behavior comparison has an explicit independent build target; it is not selected by the 42-case default runner. Remove from default build dependencies, retain opt-in research rather than counting it as executed regression coverage.",
+      "reviewedSha256": "71c8838fc7726ffc17c47de8b44f0da17ef6d3f8341bd582b7052594e1840e02",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"REENTRY independent_send=%u changing=%u changed=%u failures=%u\\n\","
+      ]
     },
     {
       "order": 150,
       "path": "test/adapter-mvdm-host-out/wow/wow_task_environment_fixture_provider.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "10ea77cd6e3074b9e57a8c9383ed2694a181887f916afc4c43093d75d7953e0f",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": []
     },
     {
       "order": 151,
       "path": "test/adapter-mvdm-host-out/wow/wow_task_lifecycle_fixture_provider.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "fc9efe4ebecda21e85fb8ecccbfcf030b95fa9081a0f4438aa881183ad45ab02",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": []
     },
     {
       "order": 152,
       "path": "test/adapter-mvdm-host-out/wow/wow_task_order_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "330b9af2bfd5d6d3aacad66b8f01654f2968a6050dd3f3182f5946de999eee69",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_ORIGINAL_TASK_ELIGIBILITY errors=%u persistent=1 events_preserved=1 lock=1 idle=1 hardware=1\\n\",errors);",
+        "printf(\"WOW_ORIGINAL_TASK_ORDER errors=%u sequences=5 send_reply=4 same_worker_nested=4 native_send=3 native_same_thread=1 destruction=7 waits=4 directed=6 registration=6 init=8\\n\",errors);"
+      ]
     },
     {
       "order": 153,
       "path": "test/adapter-mvdm-host-out/wow/wow_task_profile_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "244e7416029c53049a1e1c8e543f4c2be1eb25f627153f081491e30313c65506",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_PROFILE_EXISTING errors=%u repeats=32 success=1 truncation=2 missing=2 dword_success=1 dword_missing=1\\n\",errors);",
+        "printf(\"WOW_TASK_PROFILE errors=%u native_absence=1 repeats=32 invalid=4\\n\",errors);"
+      ]
     },
     {
       "order": 154,
       "path": "test/adapter-mvdm-host-out/wow/wow_text_drawing_context.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "cff7e7f91cfe624cb2e2b010b0f8b2898e07655a915d636364a99fd88d3fb01a",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 155,
       "path": "test/adapter-mvdm-host-out/wow/wow_text_measure_failure_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "2b7ec2b263bc84c46f8a02211a549a8cac537fdda2ca3936e56ac68fb26ba96d",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"text_measure_failure_failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 156,
       "path": "test/adapter-mvdm-host-out/wow/wow_typed_procedure_callers.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "a11f01f7179e2d3bc9cb0ecb67c276a000b6717e0e0ea70f9f54d7f2976ab883",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_TYPED_CLASS_EXTRA_NATIVE previous=%lu error=%lu size=%lu\\n\",",
+        "fprintf(stderr,\"WOW_TYPED_CLASS_EXTRA_AND_PREDECESSOR errors=%u\\n\",errors);",
+        "fprintf(stderr,\"WOW_TYPED_PROCEDURE_CALLERS errors=%u actual_wu32=4 guest_ffff=1 setters=4 getters=4\\n\",errors);"
+      ]
     },
     {
       "order": 157,
       "path": "test/adapter-mvdm-host-out/wow/wow_user_capture_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "350c3fedbe00e97c9cecc3618c77bc8ebfaa0dccd35c3623aca2931010192b7f",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_USER_CAPTURE errors=%u real_tls=1 real_conversion=1\\n\", errors);"
+      ]
     },
     {
       "order": 158,
       "path": "test/adapter-mvdm-host-out/wow/wow_user_client_view_layout_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "02e8235133e148d32b6f4f118658bfdfdf04614c4f1e1adeef01a85a954c0402",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 159,
       "path": "test/adapter-mvdm-host-out/wow/wow_user_session_binding_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "05c999075c2e73af57215747b4fefc16e222a257dbf218ba626c3e85132bbf17",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/fixtures/wow-host-contracts.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_USER_SESSION_BINDING errors=%ld child=%ld lifecycle=1\\n\","
+      ]
     },
     {
       "order": 160,
       "path": "test/adapter-mvdm-host-out/wow/wow_user_task_lifecycle_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "e1d19df777f259efcee79b20ea0da3783e8f63614f16ca4836f718d0aecb9a4f",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_IDLE_OBSERVER_LIFECYCLE errors=%u install_failures=%u live=%u\\n\",",
+        "fprintf(stderr, \"WOW_INIT_ROLLBACK errors=%u failed_allocations=2 name_releases=%u\\n\",",
+        "fprintf(stderr, \"WOW_USER_TASK_LIFECYCLE errors=%u native_direct=%u\\n\", errors, native_direct_calls);"
+      ]
     },
     {
       "order": 161,
       "path": "test/adapter-mvdm-host-out/wow/wow_user_thunk_scope_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "708b379693f3ff0607857b38f6baf049ac4ac1db69493a493cbff7a60bbe2f3e",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr,\"WOW_THUNK_TRACE case=%s errors=%u entries=%u returns=%u maxdepth=%u\\n\",kind,errors,entries,returns,maxdepth);",
+        "fprintf(stderr, \"WOW_USER_THUNK_SCOPE errors=%u calls=%u exception=%u\\n\", errors, calls, caught);"
+      ]
     },
     {
       "order": 162,
       "path": "test/adapter-mvdm-host-out/wow/wow_window_access_fixture_provider.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "6386f8bad88dcec7d60de4ec8085566e3aa52fb55d0b9de73b56606c069c3089",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": []
     },
     {
       "order": 163,
       "path": "test/adapter-mvdm-host-out/wow/wow_window_access_unreached.h",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "51c74b5d339adf2a9e0cc9c045f5274c5a3f9256601dca25e4249912dff5d46e",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": []
     },
     {
       "order": 164,
       "path": "test/adapter-mvdm-host-out/wow/wow_window_class_lifetime_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "729bd1b0de314a242329ae5ab79b3ad2f51d63622eea17046c7ce3cda178f04d",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_CLASS_CAPTURE_OWNERSHIP name=1 resource_menu=1 retained=1 errors=%u\\n\", errors);",
+        "fprintf(stderr,\"WOW_WINDOW_CLASS_SHARED_LIFETIME errors=%u callbacks=%u native_failure_retains_node=32\\n\", errors, callbacks);"
+      ]
     },
     {
       "order": 165,
       "path": "test/adapter-mvdm-host-out/wow/wow_window_client_message_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "6f4cc1f8cfd98a795637cb8a26cbfa4d5c6cfd55f13e5170bae80c38693b20fe",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"WOW_CONTROL_MESSAGE_BINDING failures=%u\\n\", failures);"
+      ]
     },
     {
       "order": 166,
       "path": "test/adapter-mvdm-host-out/wow/wow_window_destroy_event_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "optional-native-research",
+      "evidence": "Public USER behavior comparison has an explicit independent build target; it is not selected by the 42-case default runner. Remove from default build dependencies, retain opt-in research rather than counting it as executed regression coverage.",
+      "reviewedSha256": "dbf2c59bb6c58320795276cb57d278080ab077af3f1ecdb1ff215e534361ebd9",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow-controls/units.cmake"
+      ],
+      "assertionMarkers": [
+        "printf(\"DESTROY_EVENT_RESEARCH failures=%u semantic_equivalence=unproven\\n\", failures);"
+      ]
     },
     {
       "order": 167,
       "path": "test/adapter-mvdm-host-out/wow/wow_window_procedure_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "2635d286592704ed87e813f70cb81a85e4e5f5b39d004a7e3c1aa85f02738252",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_TRANSFERRED_CALLPROC unicode=%u source_retired=1 independent_destinations=2 text_calls=%u errors=%u\\n\",",
+        "fprintf(stderr, \"WOW_WINDOW_PROCEDURE errors=%u tagged_calls=%u\\n\", errors, calls);",
+        "fprintf(stderr, \"WOW_NATIVE_SUBCLASS errors=%u forwarded=%u preserved=1 missing_owner_rejected=1\\n\", errors, overlay_calls);"
+      ]
     },
     {
       "order": 168,
       "path": "test/adapter-mvdm-host-out/wow/wow_worker_lease_abi_fixture.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "reviewedSha256": "69d9ef610aea0673c7d16bfba0690202adb184ce71f6afba3ef14f8e6a48d628",
+      "delivery": "unchanged",
+      "buildEvidence": [],
+      "assertionMarkers": [
+        "fprintf(stderr, \"WOW_TASK_PARENT_TDB_FAIL line=%u error=%lu\\n\", __LINE__, GetLastError()); \\",
+        "puts(\"WOW_TASK_PARENT_TDB_OK acquire=6 release=5\");",
+        "puts(\"WOW_STDCALL_TO_CDECL_WORKER_LEASE_ABI_OK\");"
+      ]
     },
     {
       "order": 169,
       "path": "test/adapter-mvdm-host-out/wow/wow_worker_native_imports.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "df12b2d6fb949a1bb17cb0ea2372651667c8036f2bfc38d5b0a07effe5f292f7",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 170,
       "path": "test/adapter-mvdm-host-out/wow/wow_worker_static_imports.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "reviewedSha256": "65d135111949f3ebf8990b4b4bc954bbc2e1b1a67976bbf369606dec114f0e30",
+      "delivery": "unchanged",
+      "buildEvidence": [
+        "tools/build/wow32/lifecycle-tests.cmake"
+      ],
+      "assertionMarkers": []
     },
     {
       "order": 171,
@@ -8752,8 +10139,12 @@
       "order": 1153,
       "path": "test/observation/verify-native-contracts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "refine-selection",
+      "classification": "mixed-provider-runner",
+      "evidence": "Preserve selected assertions; distinguish controlled input/font cases from native host cases in classification receipts. Build owned input dependency target, not complete WOW32 product.",
+      "reviewedSha256": "abeb971fd05ed1beaf9d3207b902476ba8d28f3ad6ab9e3e4efd7c710b6a9395",
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 1154,
@@ -8892,8 +10283,12 @@
       "order": 1173,
       "path": "test/observation/verify-wow-control-boundaries.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "refine-selection",
+      "classification": "mixed-provider-runner",
+      "evidence": "Default42 cases unchanged. Research flags now select their existing individual build targets; six artifacts not run by default are no longer default dependencies.",
+      "reviewedSha256": "0faf2d369eed7409c1dfbbb1ce7c722104dede5621998379f66e948b9e561435",
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 1174,

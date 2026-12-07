@@ -1,0 +1,544 @@
+{
+  "baseline": "2cab2d5bf",
+  "scope": "Test selection, classification and unchanged-source relocation only",
+  "productPackageUnchanged": "EB51321D-A58B-4675-B206-18B687A93519",
+  "ownedFinalRun": {
+    "exit": 1,
+    "error": "Error: button exit 1",
+    "results": [
+      {
+        "name": "default",
+        "pid": 7288,
+        "exit": 0,
+        "started": "2026-12-07T19:54:17.638Z",
+        "finished": "2026-12-07T19:54:33.000Z"
+      },
+      {
+        "name": "style",
+        "pid": 12336,
+        "exit": 0,
+        "started": "2026-12-07T19:54:33.000Z",
+        "finished": "2026-12-07T19:54:41.181Z"
+      },
+      {
+        "name": "button-focus",
+        "pid": 3780,
+        "exit": 1,
+        "started": "2026-12-07T19:54:49.419Z",
+        "finished": "2026-12-07T19:54:49.695Z"
+      }
+    ]
+  },
+  "finalInput": {
+    "exit": 0,
+    "result": {
+      "pid": 22472,
+      "exit": 0,
+      "started": "2026-12-07T19:56:26.529Z",
+      "finished": "2026-12-07T19:57:01.350Z"
+    }
+  },
+  "controls": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "wow_dialog_getset_fixture",
+        "pid": 24492,
+        "exit": 0,
+        "started": "2026-12-07T19:54:28.621Z",
+        "sha256": "55F3B4AFB138F5477689312D4C3D2A6D11B3412FBBD80CC878CE9E9B0C7A206D"
+      },
+      {
+        "name": "wow_window_client_message_fixture",
+        "pid": 9928,
+        "exit": 0,
+        "started": "2026-12-07T19:54:28.678Z",
+        "sha256": "2BAE7A39E40596510EEB12C93A7115362BC8F2598A52F5CCC276925D100A937D"
+      },
+      {
+        "name": "wow_dialog_creator_lifetime_fixture",
+        "pid": 34044,
+        "exit": 0,
+        "started": "2026-12-07T19:54:28.756Z",
+        "sha256": "52BADC87F75F80E0E5195F67F596EC713CD349909F0FF4509C17B5DA14008159"
+      },
+      {
+        "name": "wow_dialog_lifetime_fixture",
+        "pid": 14184,
+        "exit": 0,
+        "started": "2026-12-07T19:54:28.903Z",
+        "sha256": "AE074A57AF4B236B703922BAEFA7650CBC63A553B2BE13F20E4941F639538B24"
+      },
+      {
+        "name": "wow_default_messages_fixture",
+        "pid": 2504,
+        "exit": 0,
+        "started": "2026-12-07T19:54:28.979Z",
+        "sha256": "D8DB54D05DD816691E32D7200D6C9704CD72FD73B9CF36D879A4493BC7B80BFC"
+      },
+      {
+        "name": "wow_default_state_fixture",
+        "pid": 28524,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.058Z",
+        "sha256": "C04DE7128DB0A5B13DB3C017BFB06B6E6BA2FFFFD638A4AC651EAF042A50FECA"
+      },
+      {
+        "name": "wow_dialog_call_fixture",
+        "pid": 27388,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.134Z",
+        "sha256": "43465A15D4BA1D620577381EAB55D8B121B89D68752FA781013FAFFE05B83060"
+      },
+      {
+        "name": "wow_edit_call_fixture",
+        "pid": 33000,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.181Z",
+        "sha256": "5BD8A4BFA1897E17E58B1FF31092BAC8ED2A62AAEBCF613A08670AB02448697F"
+      },
+      {
+        "name": "wow_edit_memory_callbacks_fixture",
+        "pid": 35700,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.234Z",
+        "sha256": "592ABAAF0954CA17966433AF21F47490EA68B4F00D8DFFEBCB79EB346547EF33"
+      },
+      {
+        "name": "wow_control_brush_fixture",
+        "pid": 12472,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.296Z",
+        "sha256": "E6901CA1781A91BC955724DF2CB37A49E83DC9249B2498607EB30EFB9597AC6E"
+      },
+      {
+        "name": "wow_default_window_binding_fixture",
+        "pid": 10704,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.357Z",
+        "sha256": "0AF78ADD88FDAA74382F59EA1B549D8D0AB14AEFECDA676105F184A6968902AF"
+      },
+      {
+        "name": "wow_default_native_fixture",
+        "pid": 32356,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.413Z",
+        "sha256": "60A4F11F972BF6A73CFAE65F5AB9F50D982B390C4F5D55E4EDF1E7CBA9FBA28D"
+      },
+      {
+        "name": "wow_dialog_context_fixture",
+        "pid": 16200,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.492Z",
+        "sha256": "E321BF804C38649E63E4364636D0F13A74F868F911E3E24B2C5EFDC6D2F3DA80"
+      },
+      {
+        "name": "wow_dialog_creation_entry_fixture",
+        "pid": 10216,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.566Z",
+        "sha256": "1EF96C472CDF7614EBDAAC41C2BEABFE6DA27CBB02C8DB581A1036C8EEA9959B"
+      },
+      {
+        "name": "wow_dialog_finalization_fixture",
+        "pid": 8776,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.629Z",
+        "sha256": "0C65CC67C06224104F09915D66DEB9821F88C1C2C94DCFAA7F9B07BF3B90BF8F"
+      },
+      {
+        "name": "wow_dialog_end_original_fixture",
+        "pid": 7004,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.699Z",
+        "sha256": "CC06DD09CB2A4E5AE55DC4434FA5D1CB2F920D0D2CA960FDFF487822F054CEAA"
+      },
+      {
+        "name": "wow_dialog_keyboard_entry_fixture",
+        "pid": 24432,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.818Z",
+        "sha256": "52467683ECAB846096195C529F768CA77FAC60D0ABFBA08F500DE8F968C66ECE"
+      },
+      {
+        "name": "wow_dialog_mnemonic_lifetime_fixture",
+        "pid": 35048,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.879Z",
+        "sha256": "9571531385BB28C54888B0B8F3B814770394112524591A85391A01525756D413"
+      },
+      {
+        "name": "wow_dialog_keyboard_lifetime_fixture",
+        "pid": 28668,
+        "exit": 0,
+        "started": "2026-12-07T19:54:29.992Z",
+        "sha256": "011E02E63996609D9D46FDA18AA320732C0BA948861A890E95445D85EC224A35"
+      },
+      {
+        "name": "wow_control_string_fixture",
+        "pid": 2908,
+        "exit": 0,
+        "started": "2026-12-07T19:54:30.109Z",
+        "sha256": "8CF2B45450BEE96959382B7E146954F75DEC5F9A86D85C009D5C953A5EC20AAD"
+      },
+      {
+        "name": "wow_text_measure_failure_fixture",
+        "pid": 31284,
+        "exit": 0,
+        "started": "2026-12-07T19:54:30.728Z",
+        "sha256": "CE02447A2F73F8AF9E436D7FEAD744C0B3D2532B9DD5A6D6C5901F4F5211A410"
+      },
+      {
+        "name": "wow_mnemonic_drawing_fixture",
+        "pid": 28680,
+        "exit": 0,
+        "started": "2026-12-07T19:54:30.790Z",
+        "sha256": "41A4B5FE340639BB3CABDF24C5B3B6A6DFC4507FFECCAF53F14C2E150AAB7FBF"
+      },
+      {
+        "name": "wow_default_original_fixture",
+        "pid": 30956,
+        "exit": 0,
+        "started": "2026-12-07T19:54:30.869Z",
+        "sha256": "F8EDEB1D27CD1EF8238D4FCC5AD76049DB7FA1C408E7D8112399564A42B39108"
+      },
+      {
+        "name": "wow_button_drawing_fixture",
+        "pid": 15916,
+        "exit": 0,
+        "started": "2026-12-07T19:54:30.943Z",
+        "sha256": "576E436F54DCA126EC5324869A66CA0B06FA8609F4151A2FFE2967EFE3E884C0"
+      },
+      {
+        "name": "wow_button_resources_fixture",
+        "pid": 7012,
+        "exit": 0,
+        "started": "2026-12-07T19:54:31.010Z",
+        "sha256": "0E440C9B8423DB8F15B2D9E8FBF323A6B5FFD2D27FC1C0CFDC55055A77CD9979"
+      },
+      {
+        "name": "wow_control_draw_state_fixture",
+        "pid": 9056,
+        "exit": 0,
+        "started": "2026-12-07T19:54:31.178Z",
+        "sha256": "8C1DE25C4D2ABBC707139CB311272E2A6B9996DCE2CCB2DB43BFC1877A3A4416"
+      },
+      {
+        "name": "wow_dialog_navigation_fixture",
+        "pid": 15132,
+        "exit": 0,
+        "started": "2026-12-07T19:54:31.282Z",
+        "sha256": "01CBB4A7BE89E084A449606709112936B5CE6310AF875240FF08988AB70862AB"
+      },
+      {
+        "name": "wow_edit_view_fixture",
+        "pid": 28296,
+        "exit": 0,
+        "started": "2026-12-07T19:54:31.355Z",
+        "sha256": "AB7BC35FE6E0057E305283FAEC756AD54568D685C37961E719A1D3EB9A65DF72"
+      },
+      {
+        "name": "wow_button_lifetime_fixture",
+        "pid": 2028,
+        "exit": 0,
+        "started": "2026-12-07T19:54:31.437Z",
+        "sha256": "FA5227E53962D15A93F3FFED9A2A48879AEC9981B264D1C6A9189807D3CE0C02"
+      },
+      {
+        "name": "wow_button_dc_fixture",
+        "pid": 31328,
+        "exit": 0,
+        "started": "2026-12-07T19:54:31.650Z",
+        "sha256": "8960F9F48A064D8F28C6BD9FDDC92A306309CFFF08C66E5CD4EE483D76FAF2C5"
+      },
+      {
+        "name": "wow_dialog_native_owner_probe",
+        "pid": 24196,
+        "exit": 0,
+        "started": "2026-12-07T19:54:31.762Z",
+        "sha256": "9AD0C16C1C00BA472E4A0E711DD97E09E6F9571269C22CA1C52D8E16BEC35718"
+      },
+      {
+        "name": "wow_control_fnid_fixture",
+        "pid": 29616,
+        "exit": 0,
+        "started": "2026-12-07T19:54:32.127Z",
+        "sha256": "91FE3ADE979FC789EA593F34DE59C8BF79DE89B59967E433142D22D7B6807CC2"
+      },
+      {
+        "name": "wow_native_controls_fixture",
+        "pid": 18916,
+        "exit": 0,
+        "started": "2026-12-07T19:54:32.180Z",
+        "sha256": "4961FF9F6A0A1A8CCC269EE365B0B034B120179DD36C40A93719F21E20F4EB2A"
+      },
+      {
+        "name": "wow_dialog_initialization_fixture",
+        "pid": 412,
+        "exit": 0,
+        "started": "2026-12-07T19:54:32.363Z",
+        "sha256": "61F738E4236E2CF39A925CDE3A30558AF0AEA293F62E9BA4123DB4263353F640"
+      },
+      {
+        "name": "wow_dialog_template_fixture",
+        "pid": 36376,
+        "exit": 0,
+        "started": "2026-12-07T19:54:32.446Z",
+        "sha256": "F0807DF9651B944CAD589781EE3887781CF96AE5C9FA06D7B4C0AA9E03B0E899"
+      },
+      {
+        "name": "wow_task_profile_fixture",
+        "pid": 28948,
+        "exit": 0,
+        "started": "2026-12-07T19:54:32.505Z",
+        "sha256": "224AF13AF847223A8A858D455FE9917CA6FFD9E04F9F852E76E1E22B2B8CDE2A"
+      },
+      {
+        "name": "wow_task_profile_existing_fixture",
+        "pid": 32048,
+        "exit": 0,
+        "started": "2026-12-07T19:54:32.560Z",
+        "sha256": "78B7AF86D8DA6CE1E2C43298AD8E7ACC19E27BC29E72080A2AE4FABA48D577FA"
+      },
+      {
+        "name": "wow_edit_lookaside_fixture",
+        "pid": 33316,
+        "exit": 0,
+        "started": "2026-12-07T19:54:32.628Z",
+        "sha256": "4E00C287285EDDD0421D9F46CEE39C8029414516F317EB3278B85947AA01E375"
+      },
+      {
+        "name": "wow_edit_conversion_fixture",
+        "pid": 35852,
+        "exit": 0,
+        "started": "2026-12-07T19:54:32.687Z",
+        "sha256": "D13DA8BA77B566715B03EF6615A2F0AD815285771D46011EE8E230884F541A14"
+      },
+      {
+        "name": "wow_def_window_bits_fixture",
+        "pid": 36428,
+        "exit": 0,
+        "started": "2026-12-07T19:54:32.761Z",
+        "sha256": "444A5212A7B8B7D37435381D3760A14BE094AE8C2E6E1EE9977D0DBD27B41970"
+      },
+      {
+        "name": "wow_original_dde_free_fixture",
+        "pid": 11760,
+        "exit": 0,
+        "started": "2026-12-07T19:54:32.843Z",
+        "sha256": "5EBA6C2F8E3D2A784E02C3337F7F6FFD24E543071272868682E9CED230EEAC7B"
+      },
+      {
+        "name": "wow_user_capture_fixture",
+        "pid": 12928,
+        "exit": 0,
+        "started": "2026-12-07T19:54:32.922Z",
+        "sha256": "68B47757C04448AFF99874AB4C5EB062C30864F6AD0EE537D03AD1549EA0C5BC"
+      }
+    ]
+  },
+  "relocated": [
+    {
+      "from": "test/adapter-mvdm-host-out/wow/wow_button_focus_service_probe.c",
+      "to": "test/observation/wow_button_focus_service_probe.c",
+      "sha256": "d3eee62fe1612547fb46a18c577e8c6b9bf196448a0afe412a3b675488b70601",
+      "identical": true
+    },
+    {
+      "from": "test/adapter-mvdm-host-out/wow/wow_fill_window_fixture.c",
+      "to": "test/integration/wow-host/wow_fill_window_fixture.c",
+      "sha256": "e2e3286343fc676c347280071685de194ca2c79c2fd62530448a0aee00f26365",
+      "identical": true
+    },
+    {
+      "from": "test/adapter-mvdm-host-out/wow/wow_glyph_outline_rotation_fixture.c",
+      "to": "test/integration/wow-host/wow_glyph_outline_rotation_fixture.c",
+      "sha256": "8317dad1d1a6ca640bfe6a6486c5e2f28c7c26467c41030cadfab5f37198974b",
+      "identical": true
+    },
+    {
+      "from": "test/adapter-mvdm-host-out/wow/wow_input_lifetime_fixture.c",
+      "to": "test/integration/wow-host/wow_input_lifetime_fixture.c",
+      "sha256": "e7e9bbaa5f21d533e906a5b40661b0afeb6505af00758a7f5dd28ac0d76b71b5",
+      "identical": true
+    },
+    {
+      "from": "test/adapter-mvdm-host-out/wow/wow_input_queue_witness.h",
+      "to": "test/integration/wow-host/wow_input_queue_witness.h",
+      "sha256": "9e3b6807c3ae8534a11c17de5fb10cce2b0ae69206574674e4d066f657a4925e",
+      "identical": true
+    },
+    {
+      "from": "test/adapter-mvdm-host-out/wow/wow_metafile_host_fixture.c",
+      "to": "test/integration/wow-host/wow_metafile_host_fixture.c",
+      "sha256": "1ac7a70462baef9acc688e3e5e1eb134eba8166e333623dbbea60ea0be201478",
+      "identical": true
+    },
+    {
+      "from": "test/adapter-mvdm-host-out/wow/wow_native_input_focus_fixture.c",
+      "to": "test/integration/wow-host/wow_native_input_focus_fixture.c",
+      "sha256": "a273e16fdc9b617628b926b1bae177dd2672360dcb688e012ef22f111bf9ed02",
+      "identical": true
+    },
+    {
+      "from": "test/adapter-mvdm-host-out/wow/wow_native_input_group_fixture.c",
+      "to": "test/integration/wow-host/wow_native_input_group_fixture.c",
+      "sha256": "e5d3d58d3da716634e63b4d6165f0e5efe9852825dc4874a1ffdbeaf0e573948",
+      "identical": true
+    }
+  ],
+  "classifications": {
+    "wow-font-contracts": {
+      "suite": "wow-font-contracts",
+      "cases": [
+        {
+          "name": "glyph",
+          "kind": "host-integration"
+        },
+        {
+          "name": "etm",
+          "kind": "unit"
+        },
+        {
+          "name": "etm-native",
+          "kind": "host-integration"
+        },
+        {
+          "name": "tracking",
+          "kind": "unit"
+        },
+        {
+          "name": "tracking-search",
+          "kind": "host-integration"
+        }
+      ]
+    },
+    "wow-metafile-host": {
+      "suite": "wow-metafile-host",
+      "cases": [
+        {
+          "name": "result",
+          "kind": "host-integration"
+        }
+      ]
+    },
+    "native-input-contracts": {
+      "suite": "native-input-contracts",
+      "cases": [
+        {
+          "name": "group",
+          "kind": "host-integration"
+        },
+        {
+          "name": "focus",
+          "kind": "host-integration"
+        },
+        {
+          "name": "membership-original",
+          "kind": "unit"
+        },
+        {
+          "name": "membership",
+          "kind": "host-integration"
+        },
+        {
+          "name": "terminal",
+          "kind": "host-integration"
+        }
+      ]
+    }
+  },
+  "inputResults": [
+    {
+      "case": "focus",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\wow_native_input_focus_fixture.exe",
+      "args": [
+        "--verify"
+      ],
+      "timeout": 30000,
+      "pid": 12108,
+      "exit": 0,
+      "started": "2026-12-07T19:57:00.663Z",
+      "finished": "2026-12-07T19:57:01.072Z"
+    },
+    {
+      "case": "group",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\wow_native_input_group_fixture.exe",
+      "args": [
+        "--verify"
+      ],
+      "timeout": 30000,
+      "pid": 20612,
+      "exit": 0,
+      "started": "2026-12-07T19:57:00.559Z",
+      "finished": "2026-12-07T19:57:00.658Z"
+    },
+    {
+      "case": "membership-original",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\wow_input_membership_fixture.exe",
+      "args": [
+        "--verify"
+      ],
+      "timeout": 30000,
+      "pid": 13324,
+      "exit": 0,
+      "started": "2026-12-07T19:57:01.076Z",
+      "finished": "2026-12-07T19:57:01.131Z"
+    },
+    {
+      "case": "membership",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\wow_input_lifetime_fixture.exe",
+      "args": [
+        "--verify"
+      ],
+      "timeout": 60000,
+      "pid": 34068,
+      "exit": 0,
+      "started": "2026-12-07T19:57:01.135Z",
+      "finished": "2026-12-07T19:57:01.241Z"
+    },
+    {
+      "case": "terminal",
+      "image": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\msvc-x86-release\\wow32\\wow_input_lifetime_fixture.exe",
+      "args": [
+        "--native-failure"
+      ],
+      "timeout": 60000,
+      "pid": 4476,
+      "exit": 91,
+      "started": "2026-12-07T19:57:01.245Z",
+      "finished": "2026-12-07T19:57:01.322Z"
+    }
+  ],
+  "firstNativeSuites": {
+    "exit": 0,
+    "result": {
+      "pid": 3492,
+      "exit": 0,
+      "started": "2026-12-07T19:51:32.017Z",
+      "finished": "2026-12-07T19:53:12.141Z"
+    }
+  },
+  "nativeSuites": [
+    "5 font cases passed; controlled/native variants distinguished",
+    "1 actual GDI metafile case passed",
+    "5 input cases passed, including expected terminal exit91"
+  ],
+  "buildSavings": {
+    "defaultUnexecutedArtifactsRemoved": 6,
+    "completeWow32ProductBuildRemovedFromInputTarget": true
+  },
+  "optionalResearch": {
+    "buttonFocus": {
+      "exit": 1,
+      "assertionFailures": 22,
+      "sourceUnchanged": true,
+      "conclusion": "Native BM_SETDONTCLICK hypothesis not supported by this host; no product provider invoked. Moved to observation, not regression acceptance."
+    }
+  },
+  "limitations": [
+    "No final Full runtime saving measured yet",
+    "Retained research is opt-in, not default executed coverage",
+    "Original guest unchanged; these are native/provider checks, not guest desktop acceptance"
+  ]
+}

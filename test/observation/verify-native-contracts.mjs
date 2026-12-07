@@ -86,12 +86,14 @@ const profiles = {
         ]
     },
     'native-input-contracts': {
+        testKind: 'host-integration',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 60000,
         generatedPaths: ['input-membership-object.txt'],
-        frozenInputs: ['test/adapter-mvdm-host-out/wow/wow_input_lifetime_fixture.c',
-            'test/adapter-mvdm-host-out/wow/wow_input_queue_witness.h', 'src/compat/wow_input_membership.c',
-            ...['wow_native_input_group_fixture', 'wow_native_input_focus_fixture', 'wow_input_membership_fixture']
-                .map(stem => 'test/adapter-mvdm-host-out/wow/' + stem + '.c'),
+        frozenInputs: ['test/integration/wow-host/wow_input_lifetime_fixture.c',
+            'test/integration/wow-host/wow_input_queue_witness.h', 'src/compat/wow_input_membership.c',
+            'test/adapter-mvdm-host-out/wow/wow_input_membership_fixture.c',
+            ...['wow_native_input_group_fixture', 'wow_native_input_focus_fixture']
+                .map(stem => 'test/integration/wow-host/' + stem + '.c'),
             'src/compat/wow_input_group_lifetime.c', ...['wow_input_group_lifetime.h', 'wow_input_group_bindings.h',
                 'wow_task_order_bindings.h'].map(file => 'src/compat/include/' + file)],
         cases: [
@@ -100,6 +102,7 @@ const profiles = {
             { image: 'wow_native_input_focus_fixture', name: 'focus', args: ['--verify'], timeout: 30000,
                 marker: /WOW_NATIVE_INPUT_FOCUS errors=0 private_desktop=1 capture=1 callbacks=0/ },
             { image: 'wow_input_membership_fixture', name: 'membership-original', args: ['--verify'], timeout: 30000,
+                testKind: 'unit',
                 marker: /WOW_INPUT_MEMBERSHIP errors=0 .*original_fixed_point=1 pre_tdb=1 explicit_edge=1 release=1 rejoin=1/ },
             { image: 'wow_input_lifetime_fixture', name: 'membership', args: ['--verify'], markerOnStderr: true,
                 markers: [/INPUT_NATIVE_CONTROL private_caret=1 before_group=1/,
@@ -262,11 +265,14 @@ const profiles = {
         inOutput: true, timeout: 10000
     },
     'wow-font-contracts': {
+        testKind: 'host-integration',
         cases: ['glyph', 'etm', 'etm-native', 'tracking', 'tracking-search'].map(name => ({
-            image: 'wow-font-' + name, name
+            image: 'wow-font-' + name, name,
+            testKind: ['etm', 'tracking'].includes(name) ? 'unit' : 'host-integration'
         }))
     },
     'wow-metafile-host': {
+        testKind: 'host-integration',
         cases: [{ image: 'wow-metafile-host', name: 'result', outputs: ['roundtrip.wmf'], marker: /WOW_METAFILE_PUBLIC_HOST_OK/i }]
     },
     'wow-session-contracts': { cases: [{ image: 'wow-session-binding' }, { image: 'wow-runtime-independent' }] },
@@ -396,6 +402,11 @@ const profiles = {
 };
 
 async function runProfile(name, profile, destination) {
+    if (profile.testKind) writeJson(path.join(destination, 'classification.json'), {
+        suite: name, cases: profile.cases.map(item => ({
+            name: item.name ?? item.image, kind: item.testKind ?? profile.testKind
+        }))
+    });
     const architectures = profile.architectures ?? ['x86'];
     for (const arch of architectures) {
         const separate = architectures.length > 1 && profile.cases.length > 1;

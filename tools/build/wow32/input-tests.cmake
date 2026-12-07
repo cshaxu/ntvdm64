@@ -2,7 +2,12 @@
 set(input_tests)
 foreach(name IN ITEMS wow_native_input_group_fixture wow_native_input_focus_fixture
     wow_input_membership_fixture wow_input_lifetime_fixture)
-  add_library(${name}_object OBJECT "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/${name}.c")
+  if(name STREQUAL "wow_input_membership_fixture")
+    set(source "test/adapter-mvdm-host-out/wow/${name}.c")
+  else()
+    set(source "test/integration/wow-host/${name}.c")
+  endif()
+  add_library(${name}_object OBJECT "${NTVDM_REPO}/${source}")
   set_target_properties(${name}_object PROPERTIES EXCLUDE_FROM_ALL TRUE)
   target_compile_options(${name}_object PRIVATE /nologo /MT /O2 /Gz /W4)
   target_include_directories(${name}_object PRIVATE "${NTVDM_REPO}/src"
