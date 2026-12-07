@@ -26,8 +26,9 @@ PowerShell scripts only own test processes, observations and cleanup.
   marker, reject host C:/WINDOWS/WIN.INI and write WIN31-MAP-OK. Acceptance also
   requires the original boot/Program Manager/enhanced-mode/normal-exit records.
   `-NoMapping` uses the standard startup witness as an installation baseline.
-  The matrix's default serial-warning action is Ignore; do not select its
-  separate CloseSerialWarning lifecycle case for startup acceptance.
+  The default serial-warning action is Ignore. Use `--capture-windows` for a
+  private-desktop window log. Use `--close-serial-warning` for a dedicated
+  termination case that requires the observed serial dialog and a guest exit.
 
 Each run retains a unique evidence directory beneath build/private-drives.
 `run-dos.mjs` saves `mapped-tree.json` before cleanup, recording leftover names

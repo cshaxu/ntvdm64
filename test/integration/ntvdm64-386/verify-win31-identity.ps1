@@ -353,12 +353,19 @@ function Confirm-Reuse($rows){
 
 }
 try {
- $retirementOptions=@{}
- if($RegistrySnapshotMonitor){$retirementOptions.RegistrySnapshotMonitor=$RegistrySnapshotMonitor;$retirementOptions.RegistrySnapshotMarker=$RegistrySnapshotMarker}
- if($ServiceLoss -or $WorkerCloseMonitor){$retirementOptions.ServiceLossMarkers=@("$dest\PATCH\HOLD-A.txt","$dest\PATCH\HOLD-B.txt")}
- if($WorkerCloseMonitor){$retirementOptions.WorkerCloseMonitor=$WorkerCloseMonitor;$retirementOptions.ConsoleClose=$ConsoleClose}
- if($RetireCommand){$retirementOptions.RetiredNativeCommandMarker="$dest\PATCH\NATIVE.OK"}
- & "$repo/test/integration/win31_runtime_matrix_test.ps1" -PreparedProfile -PackageRoot $PackageRoot -InstallRoot $dest -Observer $Observer -OutputRoot "$task/runtime" -WindowsProbeImage "$task/controller.exe" -TimeoutMs 90000 -Cases $RuntimeCase @retirementOptions
+ if($ServiceLoss -or $WorkerCloseMonitor) {
+  $retirementOptions=@{ServiceLossMarkers=@("$dest\PATCH\HOLD-A.txt","$dest\PATCH\HOLD-B.txt")}
+  if($RegistrySnapshotMonitor){$retirementOptions.RegistrySnapshotMonitor=$RegistrySnapshotMonitor;$retirementOptions.RegistrySnapshotMarker=$RegistrySnapshotMarker}
+  if($WorkerCloseMonitor){$retirementOptions.WorkerCloseMonitor=$WorkerCloseMonitor;$retirementOptions.ConsoleClose=$ConsoleClose}
+  & "$repo/test/integration/win31_runtime_matrix_test.ps1" -PreparedProfile -PackageRoot $PackageRoot -InstallRoot $dest -Observer $Observer -OutputRoot "$task/runtime" -WindowsProbeImage "$task/controller.exe" -TimeoutMs 90000 -Cases $RuntimeCase @retirementOptions
+ } else {
+  $matrixArgs=@('--package-root',$PackageRoot,'--install-root',$dest,'--observer',$Observer,
+   '--output-root',"$task/runtime",'--windows-probe-image',"$task/controller.exe",
+   '--timeout-ms','90000','--case',$RuntimeCase)
+  if($RegistrySnapshotMonitor){$matrixArgs+=@('--registry-snapshot-monitor',$RegistrySnapshotMonitor,'--registry-snapshot-marker',$RegistrySnapshotMarker)}
+  if($RetireCommand){$matrixArgs+=@('--retire-native-command','1')}
+  & node "$repo/test/integration/run-prepared-windows-desktop.mjs" @matrixArgs
+ }
  if($LASTEXITCODE){throw 'Guest matrix runner failed'}
  if($NativeGuestDirectoryRoot){
   foreach($id in @('A','B')){

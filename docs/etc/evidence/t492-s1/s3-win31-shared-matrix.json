@@ -1,0 +1,49 @@
+{
+  "stage": "T492 S3",
+  "scope": "Share Win31 window observation, serial dialog termination, and ordinary identity matrix execution.",
+  "source": "O:/w31 used read-only; separate owned copies and package identities.",
+  "checks": [
+    {
+      "case": "Enhanced mapped-drive with private-desktop windows",
+      "result": "PASS",
+      "exit": 0,
+      "guestWitness": "WIN31-MAP-OK",
+      "realSerialIgnore": [
+        1,
+        2,
+        4
+      ],
+      "report": "build/private-drives/win31-OZaBdR/matrix/386-dosonly0.windows.txt"
+    },
+    {
+      "case": "Enhanced serial warning termination",
+      "result": "PASS",
+      "exit": 255,
+      "serialClose": true,
+      "desktopAccepted": false,
+      "report": "build/private-drives/win31-gj9TQg/matrix/386-dosonly0.serial-dialogs.txt"
+    },
+    {
+      "case": "Shared desktop CLI",
+      "result": "PASS",
+      "exit": 0,
+      "guestWindow": 4456,
+      "observedDosOnly": 0,
+      "report": "build/t492-win31-shared-cli-test/runtime/matrix-results.json"
+    },
+    {
+      "case": "Native retirement observation controls",
+      "result": "PASS",
+      "knownLiveMatches": 1,
+      "afterExitMatches": 0,
+      "observerExcludedByConstruction": true,
+      "report": "build/t492-win31-shared-cli-test/query-control.json"
+    }
+  ],
+  "cleanup": "All five guest copies and package stages were absent after the checks.",
+  "limits": [
+    "The direct shared CLI and lookup controls ran independently of the legacy identity wrapper.",
+    "Win31 identity failure injection, managed worker close and console close remain on the legacy matrix, pending migration.",
+    "No original guest, product binaries or Full gate changed in this batch."
+  ]
+}

@@ -62,17 +62,27 @@ export function stageProcessRows(root, observerPid = 0) {
     return processRows([root, String(process.pid), String(observerPid)]);
 }
 
+export function testProcessDescendants(pid) {
+    assert(Number.isInteger(pid) && pid > 0, 'Invalid observer PID');
+    return processRows([String(pid), '--descendants']);
+}
+
 export function processRowsForImage(image, commandFragment = '') {
     return processRows([image, commandFragment]);
+}
+
+export function processRowsForCommand(fragment) {
+    assert(fragment, 'Expected a command marker');
+    return processRows(['--command-contains'], true, { ...process.env, NTVDM_TEST_COMMAND_MARKER: fragment });
 }
 
 export function processCommandRowsForImage(image) {
     return processRows([image, "", "--command-line"], true);
 }
 
-function processRows(args, includeCommand = false) {
+function processRows(args, includeCommand = false, env = process.env) {
     const result = spawnSync('cscript.exe', ['//nologo', path.join(repo, 'test/observation/find-guest-copy-users.js'), ...args],
-        { encoding: 'utf8', windowsHide: true, timeout: 10000 });
+        { env, encoding: 'utf8', windowsHide: true, timeout: 10000 });
     if (result.error) throw result.error;
     assert.equal(result.status, 0, 'Test process query failed');
     return result.stdout.trim().split(/\r?\n/).filter(Boolean).map(line => {

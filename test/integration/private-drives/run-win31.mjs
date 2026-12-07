@@ -8,7 +8,7 @@ import { saveRuntimeManifest } from '../../observation/runtime-package.mjs';
 import { freshShortGuestPath, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 
-const flags = ['NoMapping', 'StartupOnly', 'DisablePaging', 'CaptureSurface', 'SnapshotAfterPairInput',
+const flags = ['NoMapping', 'StartupOnly', 'DisablePaging', 'CaptureSurface', 'CaptureWindows', 'CloseSerialWarning', 'SnapshotAfterPairInput',
     'VmPair', 'NativePair', 'ExecParent', 'NoUmb', 'LowDos', 'InstanceDriver'];
 const args = process.argv.slice(2);
 const options = {};
@@ -23,11 +23,12 @@ for (let i = 0; i < args.length; i++) {
 }
 const { PackageRoot, InstallSource = 'O:\\w31', SnapshotMap, FirstVm = 'A' } =
     fixtureOptions(['PackageRoot'], ['InstallSource', 'SnapshotMap', 'FirstVm'], named);
-const { NoMapping, StartupOnly, DisablePaging, CaptureSurface, SnapshotAfterPairInput, VmPair, NativePair,
+const { NoMapping, StartupOnly, DisablePaging, CaptureSurface, CaptureWindows, CloseSerialWarning, SnapshotAfterPairInput, VmPair, NativePair,
     ExecParent, NoUmb, LowDos, InstanceDriver } = options;
 assert(['A', 'B'].includes(FirstVm), 'FirstVm requires A or B');
 assert(!NativePair || (VmPair && ExecParent && InstanceDriver && !NoMapping), 'Native pair requires mapped VM pair, EXEC parent and instance driver');
 assert(!VmPair || !StartupOnly, 'VM pair requires its controller');
+assert(!CloseSerialWarning || (!VmPair && !SnapshotMap), 'Serial close requires a standalone startup case');
 assert(!SnapshotAfterPairInput || (VmPair && SnapshotMap), 'Pair-input snapshot requires VmPair and SnapshotMap');
 
 const fixtures = path.join(repo, 'build/private-drives');
@@ -203,20 +204,26 @@ try {
 
     const matrix = await runPreparedWindowsDesktop({
         PackageRoot: packageRoot, InstallRoot: install, Observer: observer, OutputRoot: out('matrix'),
-        Case: '386-dosonly0', TimeoutMs: 90000, RuntimeWatch,
-        WindowsProbeImage: VmPair ? out('pair/controller.exe') : !NoMapping && !StartupOnly ? path.join(fixtures, 'W31MAP.EXE') : undefined,
+        Case: '386-dosonly0', TimeoutMs: 90000, RuntimeWatch, CaptureWindows, CloseSerialWarning,
+        WindowsProbeImage: CloseSerialWarning ? undefined : VmPair ? out('pair/controller.exe') : !NoMapping && !StartupOnly ? path.join(fixtures, 'W31MAP.EXE') : undefined,
         SurfaceObserver: CaptureSurface ? path.join(fixtures, 'surface.exe') : undefined
     });
-    const result = drive('W31MAP.TXT');
-    const guestFile = fs.existsSync(result);
-    if (guestFile) save(result, 'guest-result.txt');
-    const passed = matrix.normalExit && (VmPair ? pairDone : matrix.probeStarted && matrix.progmanAndMode &&
-        (NoMapping || StartupOnly ? !guestFile : guestFile && fs.readFileSync(result, 'ascii') === 'WIN31-MAP-OK\r\n'));
-    record('result.json', { passed, vmPair: !!VmPair, nativePair: !!NativePair, pairDone, firstVm: FirstVm,
-        noMapping: !!NoMapping, startupOnly: !!StartupOnly, pagingDisabled: !!DisablePaging, execParent: !!ExecParent,
-        lowDos: !!LowDos, noUmb: !!NoUmb, guestFile, matrixExit: 0 });
-    assert(passed, 'Win31 mapped-drive assertions failed: ' + output);
-    console.log('PASS Win31 enhanced mapped-drive assertions: ' + output);
+    if (CloseSerialWarning) {
+        assert(matrix.serialClosed, 'No real serial warning termination');
+        record('result.json', { passed: true, serialClosed: true, desktopAccepted: false });
+        console.log('PASS Win31 serial warning termination: ' + output);
+    } else {
+        const result = drive('W31MAP.TXT');
+        const guestFile = fs.existsSync(result);
+        if (guestFile) save(result, 'guest-result.txt');
+        const passed = matrix.normalExit && (VmPair ? pairDone : matrix.probeStarted && matrix.progmanAndMode &&
+            (NoMapping || StartupOnly ? !guestFile : guestFile && fs.readFileSync(result, 'ascii') === 'WIN31-MAP-OK\r\n'));
+        record('result.json', { passed, vmPair: !!VmPair, nativePair: !!NativePair, pairDone, firstVm: FirstVm,
+            noMapping: !!NoMapping, startupOnly: !!StartupOnly, pagingDisabled: !!DisablePaging, execParent: !!ExecParent,
+            lowDos: !!LowDos, noUmb: !!NoUmb, guestFile, matrixExit: 0 });
+        assert(passed, 'Win31 mapped-drive assertions failed: ' + output);
+        console.log('PASS Win31 enhanced mapped-drive assertions: ' + output);
+    }
 } catch (failure) {
     fs.writeFileSync(out('failure.txt'), failure.stack + '\n');
     if (owned) for (const role of ['A', 'B']) for (const ext of ['RUN', 'END', 'ERR', 'RET', 'PAR', 'DBG']) {

@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { cmdLine, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { readPackageIdentity, runtimePackageUsers, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { processRowsForCommand } from '../observation/pinned-test-process.mjs';
+import { buildWindowInspector, readPrivateDesktopWindows } from '../observation/private-desktop-windows.mjs';
 
 export async function runGuestCommand(name, args, out, log, timeout = 180000) {
     const script = path.join(repo, 'tools/test', name + '.cmd');
@@ -15,12 +18,15 @@ export async function runGuestCommand(name, args, out, log, timeout = 180000) {
 
 export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Observer, OutputRoot, Case, Windows95 = false,
     Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, FullscreenKey = false, PromptPair = false, SurfaceObserver, FatLog,
-    RegistrySnapshotMonitor, RegistrySnapshotMarker, ObserverEnvironment = process.env, RuntimeWatch, TimeoutMs = 150000 }) {
+    RegistrySnapshotMonitor, RegistrySnapshotMarker, CaptureWindows = false, CloseSerialWarning = false,
+    RetiredNativeCommandMarker, ObserverEnvironment = process.env, RuntimeWatch, TimeoutMs = 150000 }) {
     assert.equal(Boolean(RegistrySnapshotMonitor), Boolean(RegistrySnapshotMarker), 'Registry snapshot requires a monitor and marker');
     assert(/^(std|386)-dosonly[01]$/.test(Case), 'Unknown prepared Windows profile');
     assert(Number.isInteger(TimeoutMs) && TimeoutMs >= 10000 && TimeoutMs <= 600000, 'Invalid desktop timeout');
     const enhanced = Case.startsWith('386-');
     assert(enhanced || (!Windows95 && !FullscreenRoundtrip && !FullscreenKey && !PromptPair), 'Windows 95 and fullscreen roundtrip require enhanced mode');
+    assert(!CloseSerialWarning || (enhanced && !RuntimeWatch && !FullscreenRoundtrip && !FullscreenKey && !PromptPair &&
+        !RegistrySnapshotMonitor), 'Serial close requires a dedicated enhanced startup case');
     const install = fs.realpathSync(InstallRoot);
     const observer = fs.realpathSync(Observer);
     const packageRoot = fs.realpathSync(PackageRoot);
@@ -38,6 +44,7 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
         'Enhanced guest must not access a physical disk or permanent swap file');
     const out = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
     assert(!/\s/.test(out), 'Observer evidence path must be short and whitespace-free');
+    const inspector = CaptureWindows || SurfaceObserver || CloseSerialWarning ? await buildWindowInspector(out) : undefined;
     const pifLog = path.join(out, 'launch-pif.txt');
     const pifResult = await runOwned(path.join(repo, 'assets/release/PIF.EXE'), ['show', pif], {
         stdout: pifLog, timeout: 10000
@@ -75,7 +82,8 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                 TEMP: 'O:\\tmp', TMP: 'O:\\tmp', MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' };
             for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT',
                 'MVDM_OBSERVER_FULLSCREEN_READY', 'MVDM_OBSERVER_PROMPT_PAIR', 'MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP']) delete env[key];
-            if (enhanced) env.MVDM_OBSERVER_SERIAL_NTVDM = ntvdm;
+            delete env.MVDM_OBSERVER_SERIAL_NTVDM;
+            if (enhanced && !CloseSerialWarning) env.MVDM_OBSERVER_SERIAL_NTVDM = ntvdm;
             if (FatLog) env.NTVDM_FAT_LOG = FatLog;
             const args = [path.join(process.env.SystemRoot, 'System32/cmd.exe'), install, report, '/d', '/c', 'call',
                 path.join(binary, 'run16.exe'), pif, '--observation-timeout-ms', String(TimeoutMs)];
@@ -100,13 +108,24 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                 env, stdout: report + '.stdout', stderr: report + '.stderr', timeout: TimeoutMs + 15000,
                 signal: controller.signal, onSpawn: pid => { observerPid = pid; }
             }).then(result => ({ result }), error => ({ error })).finally(() => { done = true; });
+            let serialClosed = false;
             try {
                 const surface = SurfaceObserver && fs.realpathSync(SurfaceObserver);
                 const frontend = path.join(binary, 'ntcon.exe').toLowerCase();
                 let surfaceCount = 0;
                 let registryCaptured = false;
-                while (!done && (RuntimeWatch || (surface && surfaceCount < 40) || (RegistrySnapshotMonitor && !registryCaptured))) {
+                while (!done && (inspector || RuntimeWatch || (RegistrySnapshotMonitor && !registryCaptured))) {
                     if (RuntimeWatch && observerPid) await RuntimeWatch.sample(stage, binary, observerPid);
+                    if (inspector && observerPid && !done) {
+                        const windows = readPrivateDesktopWindows(inspector, observerPid, CloseSerialWarning && !serialClosed ? 8 : 0);
+                        if (windows !== undefined && (CaptureWindows || SurfaceObserver)) {
+                            fs.appendFileSync(path.join(out, Case + '.windows.txt'), new Date().toISOString() + '\r\n' + windows);
+                        }
+                        if (windows && /^serial-close=True\r?$/m.test(windows)) {
+                            fs.appendFileSync(path.join(out, Case + '.serial-dialogs.txt'), windows);
+                            serialClosed = true;
+                        }
+                    }
                     if (RegistrySnapshotMonitor && !registryCaptured && fs.existsSync(RegistrySnapshotMarker)) {
                         const snapshot = path.join(out, Case + '.registry.json');
                         const result = await runOwned(path.join(binary, 'matrix-monitor.exe'), ['--tree-json'],
@@ -138,6 +157,11 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
             matrix.normalExit = status.includes('exit=0x00000000');
             matrix.knownExitOne = Win95ExitBoundary && status.includes('exit=0x00000001');
             matrix.exitAccepted = matrix.normalExit || matrix.knownExitOne;
+            if (CloseSerialWarning) {
+                matrix.serialClosed = serialClosed;
+                assert(serialClosed && !status.includes('exit=0x00000078'), 'No successful serial warning termination was observed');
+                return;
+            }
             assert(matrix.exitAccepted, 'Unexpected Windows launcher exit');
             if (Win95ExitBoundary) {
                 const deadline = Date.now() + 10000;
@@ -152,6 +176,13 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                     beforeScopeCleanup: true, observed: [...retired], survivors: users ? users.split(/\r?\n/) : []
                 });
                 assert(!users, 'Windows 95 runtime did not naturally retire');
+            }
+            if (RetiredNativeCommandMarker) {
+                const remaining = processRowsForCommand(RetiredNativeCommandMarker);
+                writeJson(path.join(out, Case + '.native-retirement.json'), {
+                    marker: RetiredNativeCommandMarker, beforeScopeCleanup: true, remaining
+                });
+                assert(!remaining.length, 'Native command remains alive before scope cleanup');
             }
             RuntimeWatch?.verify();
             const [, , dosResult, boot, ready] = probes;
@@ -187,6 +218,23 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
         }
     }
     if (error) throw error;
-    console.log('PASS ' + Case + ' desktop and exit=' + (matrix.knownExitOne ? 1 : 0));
+    console.log('PASS ' + Case + (matrix.serialClosed ? ' serial warning termination' :
+        ' desktop and exit=' + (matrix.knownExitOne ? 1 : 0)));
     return matrix;
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+    const options = fixtureOptions(['PackageRoot', 'InstallRoot', 'Observer', 'OutputRoot', 'Case'],
+        ['WindowsProbeImage', 'RegistrySnapshotMonitor', 'RegistrySnapshotMarker', 'SurfaceObserver',
+            'TimeoutMs', 'RetireNativeCommand', 'CaptureWindows', 'CloseSerialWarning']);
+    const flags = ['RetireNativeCommand', 'CaptureWindows', 'CloseSerialWarning'];
+    for (const flag of flags) {
+        const value = options[flag] ?? '0';
+        assert(value === '0' || value === '1', 'Expected 0 or 1 for ' + flag);
+        options[flag] = value === '1';
+    }
+    if (options.RetireNativeCommand) options.RetiredNativeCommandMarker =
+        path.join(fs.realpathSync(options.InstallRoot), 'PATCH', 'NATIVE.OK');
+    if (options.TimeoutMs !== undefined) options.TimeoutMs = Number(options.TimeoutMs);
+    await runPreparedWindowsDesktop(options);
 }
