@@ -9999,11 +9999,12 @@
       "path": "test/mvdm-host/debug_register_binding_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "c3b812f9a805d3263d3e9e53071af5e52c823efa6e6b3f0067793eff56eb2f90",
-      "delivery": "P27 fixture link fixed; component separation open",
-      "evidence": "Verify register and pending state binding. DS/ES accessors referenced by the current F registration table have fail-fast doubles; the tested debug path must not call them. The fixture also includes B and F source and still needs assertion ownership separation.",
+      "disposition": "split",
+      "classification": "unit",
+      "currentPath": "test/compat/debug_registers_test.c",
+      "reviewedSha256": "f3dfdefd03993055cd0d5011895d4e47cbfca241eb99403a783a44a46980d438",
+      "delivery": "P29 separates Compat behavior from worker composition",
+      "evidence": "Compat CTest cases cover bounded register reads, descriptor/address projection, keyboard IRQ reset and suspended-register lifetime using a CPU contract double. Worker composition moved to test/ntvdm-exe/softpc/dpmi_binding_test.c (SHA256 a1685cb6461dee5ebf5f3a242d1b52edd54bcc075fd3dc30ff8b25e0c291b555). That fixture links the actual worker registration object.",
       "evidenceBasis": "T485 S25 exact source object 3d10b0b05beb73067bf3d870042a096abadb8661; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"

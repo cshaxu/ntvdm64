@@ -708,3 +708,24 @@ All 92 registered instances passed in 14.698 s wall including 9.368 s
 cached build, 0.292 s discovery and 5.023 s execution. Evidence:
 `build/t492-s8/unit-ctest-p28-warm/result.json`. The count applies only
 to the CTest lane; the external fixture owners still need reconciliation.
+
+### P29 split Compat register behavior from worker wiring
+
+Replaced the mixed CCPU/Compat/worker fixture with a Compat CTest unit
+and a worker composition fixture. Compat retains bounded span checks,
+copy rejection, descriptor projection, keyboard IRQ cancellation and
+suspended debug-state lifecycle. Its provider double accepts six
+registers without reproducing the physical register-index mapping.
+That mapping was previously exercised only inside the double. The
+Compat fixture no longer includes any CCPU or worker production headers.
+
+The worker fixture now links the actual production DPMI registration
+object and checks the published callback identities, including DS/ES,
+and repeated initialization against the Compat registry. It retains the
+interface rejection checks for null, incomplete and conflicting providers.
+The existing selected CCPU halt/debug execution is a separate fixture.
+
+The x86 and x64 registered runs passed 94 instances
+(`unit-ctest-p29b`); the worker composition and CCPU halt/reset passed
+(`worker-binding-p29c`). The production CCPU, worker and Compat files
+are unchanged.

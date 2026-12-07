@@ -837,9 +837,10 @@ worker_link("physical-mapping-observation-test.exe" "/nologo /force:multiple /ma
 worker_unit("obj/tests/ccpu_debug_match_test.obj" "${NTVDM_REPO}/test/mvdm-host/ccpu_debug_match_test.c" "${profile_1}")
 worker_link("ccpu-debug-match-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/ccpu_debug_match_test.obj" "obj/ccpu/c_debug.obj")
-worker_unit("obj/tests/debug_register_binding_test.obj" "${NTVDM_REPO}/test/mvdm-host/debug_register_binding_test.c" "${profile_1} /I \"${NTVDM_REPO}/src/ntvdm-exe/softpc/include\"")
+worker_unit("obj/tests/dpmi_binding_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/softpc/dpmi_binding_test.c"
+  "/nologo /TC /c /MT /W4 /WX /showIncludes /I \"${NTVDM_REPO}/src\"")
 worker_link("debug-register-binding-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/debug_register_binding_test.obj" "obj/compat/dpmi_services.obj" "obj/compat/mvdm_cpu_access.obj")
+  INPUTS "obj/tests/dpmi_binding_test.obj" "obj/adapter-softpc/mvdm_dpmi_binding.obj" "obj/compat/dpmi_services.obj" "obj/compat/mvdm_cpu_access.obj")
 worker_unit("obj/tests/debugger_event_transport_test.obj" "${NTVDM_REPO}/test/mvdm-host/debugger_event_transport_test.c" "${profile_1}")
 worker_link("debugger-event-transport-test.exe" "/nologo /force:multiple /map:$out.map /out:$out" "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/debugger_event_transport_test.obj")

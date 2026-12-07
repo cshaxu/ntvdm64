@@ -39,7 +39,12 @@ Object.assign(profiles, {
                 { name: 'case-' + number, args: () => [String(number)] }))
     },
     'ccpu-debug-context': {
-        worker: true, prebuilt: true, cases: [one('debug-register-binding-test'), one('ccpu-halt-reset-test')]
+        worker: true, prebuilt: true, cases: [
+            one('debug-register-binding-test', ['NTVDM_DPMI_BINDING_PASS'], {
+                source: 'test/ntvdm-exe/softpc/dpmi_binding_test.c'
+            }),
+            one('ccpu-halt-reset-test')
+        ]
     },
     'blocked-video-tick': {
         arches: ['x86', 'x64'], cases: [one('blocked-video-tick')], artifacts: ['blocked_video_tick.inc'],
