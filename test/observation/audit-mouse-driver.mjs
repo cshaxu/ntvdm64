@@ -51,7 +51,10 @@ export function inspectMouseDriver(file, snapshot) {
             const segment = movable ? bytes[cursor + 3] : segmentType;
             const entryOffset = word(cursor + (movable ? 4 : 1));
             assert(segments[segment - 1] && entryOffset < segments[segment - 1].length, 'Entry outside segment');
-            entries.push({ ordinal, segment, offset: entryOffset, flags: bytes[cursor] });
+            const code = segments[segment - 1];
+            const firstBytes = bytes.subarray(code.offset + entryOffset,
+                code.offset + Math.min(entryOffset + 24, code.length)).toString('hex').match(/../g).join(' ');
+            entries.push({ ordinal, segment, offset: entryOffset, flags: bytes[cursor], firstBytes });
             cursor += movable ? 6 : 3;
         }
     }
