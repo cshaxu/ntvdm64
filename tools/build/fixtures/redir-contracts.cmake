@@ -12,11 +12,11 @@ ntvdm_source_projection(redirector_loader_selected.inc
   "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_bop.c"
   "ULONG DefaultVrInitialized(VOID);"
   "/*::::::::::::::::::::::::::::::::::::::::::::::::::::::: More MS BOP stubs */" "" FALSE)
-foreach(pair IN ITEMS "dlc-event|dlc_worker_event_test.c" "redir-queue|redir_async_queue_test.c" "redir-loader|redirector_loader_test.c")
+foreach(pair IN ITEMS "dlc-event|mvdm-host/dlc_worker_event_test.c" "redir-queue|integration/redir_async_queue_test.c" "redir-loader|integration/redirector_loader_test.c")
   string(REPLACE "|" ";" parts "${pair}")
   list(GET parts 0 name)
   list(GET parts 1 source)
-  fixture(${name} CL "test/integration/${source}")
+  fixture(${name} CL "test/${source}")
   set_property(TARGET ${name}_objects PROPERTY COMPILE_OPTIONS /nologo /TC /O2)
   target_include_directories(${name}_objects PRIVATE "${CMAKE_BINARY_DIR}")
 endforeach()

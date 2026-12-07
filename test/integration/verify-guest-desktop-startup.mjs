@@ -7,6 +7,38 @@ import { packageBinaryRoot } from '../observation/runtime-package.mjs';
 import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from './prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from './run-prepared-windows-desktop.mjs';
 
+export async function prepareDosFullscreenRoundtrip({ cache, out, task = out, destination, packageRoot }) {
+    const patch = path.join(destination, 'PATCH');
+    const release = path.join(repo, 'assets/release');
+    await runGuestCommand('prepare-test-inputs', ['-GuestPatch', destination, task,
+        path.join(packageBinaryRoot(packageRoot), 'COMMAND.COM'), 'COMMAND.COM'], out, 'fullscreen-command.log');
+    await runGuestCommand('prepare-test-inputs', ['-GuestRoot', destination, task, path.join(cache, 'ROUNDKEY.COM'), 'FULLKEY.COM'],
+        out, 'fullscreen-key.log');
+    const args = ['create', path.join(destination, 'DOSCHECK.PIF'), '--title', 'DOS fullscreen roundtrip',
+        '--program', path.join(patch, 'COMMAND.COM'), '--directory', destination, '--arguments', '/c ' + path.join(destination, 'FULLKEY.COM'),
+        '--config', '', '--autoexec', '', '--close-on-exit', '--w386-flags', '0x21002', '--min-memory', '128', '--max-memory', '640'];
+    const pif = await runOwned(path.join(release, 'PIF.EXE'), args, { stdout: path.join(out, 'fullscreen-pif.log'), timeout: 15000 });
+    assert.equal(pif.exit, 0, 'Cannot configure windowed DOS prompt');
+}
+
+export function captureDosFullscreenRoundtrip(destination, out, required) {
+    for (const name of ['WINDOW.BIN', 'FULL.RUN', 'RETURN.REQ', 'RETURN.FOC', 'RETURN.KEY', 'EXEC.TXT']) {
+        const file = path.join(destination, 'PATCH', name);
+        if (required) assert(fs.existsSync(file), 'Missing guest handshake: ' + name);
+        if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, name));
+    }
+}
+
+export function verifyDosFullscreenRoundtrip(matrix, destination, out) {
+    const witness = fs.readFileSync(matrix.observer + '.roundtrip.txt', 'utf8').trim();
+    assert.equal(witness, 'window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1',
+        'Missing actual DOS window/fullscreen roundtrip');
+    captureDosFullscreenRoundtrip(destination, out, true);
+    const window = fs.readFileSync(path.join(out, 'WINDOW.BIN'));
+    assert(window.length === 14 && window.readUInt16LE(4) !== 0 &&
+        window.readInt16LE(10) > window.readInt16LE(6) && window.readInt16LE(12) > window.readInt16LE(8), 'Invalid guest window geometry');
+}
+
 export async function verifyGuestDesktopStartup(options) {
     const { Case, PackageRoot, InstallSource, Observer, OutputRoot, ProbeInstallRoot,
         DosFullscreenRoundtrip = '0', ExitReturnTrace = '0', ExitWaitTrace = '0', SurfaceObserver, NoExitSound = '0' } = options;
@@ -46,27 +78,10 @@ export async function verifyGuestDesktopStartup(options) {
         assert.equal(build.exit, 0, 'Fullscreen witnesses did not build');
         const cache = /^NTVDM_PROFILE_BIN=(.+)\r?$/m.exec(fs.readFileSync(log, 'utf8'))?.[1].trim();
         assert(cache, 'Missing fullscreen witness build directory');
-        await runGuestCommand('prepare-test-inputs', ['-GuestPatch', destination, out,
-            path.join(packageBinaryRoot(packageRoot), 'COMMAND.COM'), 'COMMAND.COM'], out, 'fullscreen-command.log');
-        await runGuestCommand('prepare-test-inputs', ['-GuestRoot', destination, out, path.join(cache, 'ROUNDKEY.COM'), 'FULLKEY.COM'],
-            out, 'fullscreen-key.log');
-        const args = ['create', path.join(destination, 'DOSCHECK.PIF'), '--title', 'DOS fullscreen roundtrip',
-            '--program', path.join(patch, 'COMMAND.COM'), '--directory', destination, '--arguments', '/c ' + path.join(destination, 'FULLKEY.COM'),
-            '--config', '', '--autoexec', '', '--close-on-exit', '--w386-flags', '0x21002', '--min-memory', '128', '--max-memory', '640'];
-        const pif = await runOwned(path.join(release, 'PIF.EXE'), args, { stdout: path.join(out, 'fullscreen-pif.log'), timeout: 15000 });
-        assert.equal(pif.exit, 0, 'Cannot configure windowed DOS prompt');
+        await prepareDosFullscreenRoundtrip({ cache, out, destination, packageRoot });
         const image = ExitWaitTrace === '1' ? 'ROUNDWAIT.EXE' : ExitReturnTrace === '1' ? 'ROUNDTRACE.EXE'
             : version === '30' ? 'ROUND30.EXE' : 'ROUND.EXE';
         return path.join(cache, image);
-    }
-
-    const handshakeNames = ['WINDOW.BIN', 'FULL.RUN', 'RETURN.REQ', 'RETURN.FOC', 'RETURN.KEY', 'EXEC.TXT'];
-    function capture(files, required) {
-        for (const name of files) {
-            const file = path.join(patch, name);
-            if (required) assert(fs.existsSync(file), 'Missing guest handshake: ' + name);
-            if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, name));
-        }
     }
 
     assert(!fs.existsSync(destination) && !fs.existsSync(out), 'Use a fresh owned installation and log root');
@@ -87,19 +102,12 @@ export async function verifyGuestDesktopStartup(options) {
             Case: (standard ? 'std' : '386') + '-dosonly0', Windows95: version === '95', WindowsProbeImage,
             FullscreenRoundtrip: DosFullscreenRoundtrip === '1', SurfaceObserver
         });
-        if (DosFullscreenRoundtrip === '1') {
-            const witness = fs.readFileSync(matrix.observer + '.roundtrip.txt', 'utf8').trim();
-            assert.equal(witness, 'window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1',
-                'Missing actual DOS window/fullscreen roundtrip');
-            capture(handshakeNames, true);
-            const window = fs.readFileSync(path.join(out, 'WINDOW.BIN'));
-            assert(window.length === 14 && window.readUInt16LE(4) !== 0 &&
-                window.readInt16LE(10) > window.readInt16LE(6) && window.readInt16LE(12) > window.readInt16LE(8), 'Invalid guest window geometry');
-        }
+        if (DosFullscreenRoundtrip === '1') verifyDosFullscreenRoundtrip(matrix, destination, out);
     } finally {
         try {
-            if (ExitReturnTrace === '1') capture(['EXITRET.BIN'], false);
-            if (DosFullscreenRoundtrip === '1') capture(handshakeNames, false);
+            const exitTrace = path.join(patch, 'EXITRET.BIN');
+            if (ExitReturnTrace === '1' && fs.existsSync(exitTrace)) fs.copyFileSync(exitTrace, path.join(out, 'EXITRET.BIN'));
+            if (DosFullscreenRoundtrip === '1') captureDosFullscreenRoundtrip(destination, out, false);
         } finally {
             removeGuestProbeCopy(destination, out, InstallSource);
         }

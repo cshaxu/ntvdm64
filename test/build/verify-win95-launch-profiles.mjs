@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../../observation/fixture-process.mjs';
-import { runSetupCommand, withShortSetupStage } from '../private-drives/win95-setup-fixture.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, writeJson } from '../observation/fixture-process.mjs';
+import { runSetupCommand, withShortSetupStage } from '../integration/private-drives/win95-setup-fixture.mjs';
 
 const { BuildRoot, Win95Source } = fixtureOptions(['BuildRoot', 'Win95Source']);
 const source = fs.realpathSync(Win95Source);

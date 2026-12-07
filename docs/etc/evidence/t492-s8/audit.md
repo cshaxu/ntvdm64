@@ -155,7 +155,7 @@ sparse-file helper and existing focused entrypoints.
 
 ## Shared Windows audio sessions
 
-The default Full selection now pairs WAV and MIDI for each of Win3.1 enhanced
+P5 paired WAV and MIDI for each of Win3.1 enhanced
 and Win95. The old focused gate names still select their single cases. The
 paired probe uses the same MCI sequence for each kind and separate guest
 markers, logs and host endpoint captures. Its final exit receipt covers the
@@ -175,6 +175,25 @@ results, package identity and the passed Win3.1 receipt. Successful gate time
 totals 261.913 seconds versus 505.043 seconds in S7, down 243.130 seconds and
 two guest starts. This comparison excludes the extra failed attempt and
 does not measure aggregate Full time yet.
+
+P6 puts the existing DOS window/fullscreen roundtrip before audio. Each
+combined gate requires the same window on return, the full guest handshake,
+both playback receipts and the normal or accepted Win95 exit. The original
+standalone desktop gates and per-kind audio gates remain targetable.
+
+| Guest | S7 desktop + WAV + MIDI | P6 combined | Starts |
+| --- | ---: | ---: | ---: |
+| Win3.1 enhanced | 348.839 s | 134.203 s | 3 to 1 |
+| Win95 | 445.344 s | 160.602 s | 3 to 1 |
+| Total | 794.183 s | 294.805 s | 6 to 2 |
+
+The first P6 attempt stopped before either guest started because setup used
+the report directory in place of the copy ownership directory. The corrected
+run passed both gates, with both attempts in the [P6 receipt](p6-verification.json).
+The comparison uses passing gate elapsed times and excludes the setup failure.
+The unchanged package identity and final unfiltered Full remain separately
+tracked. Windows standard mode and driver-specific scenarios retain their own
+installations and boots.
 
 ## App fixtures
 
@@ -205,7 +224,20 @@ classified. Snapshot merging, selected DLC initialization and standalone
 profile edits can move without requiring a Windows boot. Record moves after
 updating callers and testing the selected paths.
 
-Current progress: 335/1,398 baseline files reviewed for purpose/coverage,
+The integration review has also reached the VM identity/editors and initial
+private-drive builders. The guest identity, wake, reuse, display and editor
+scenarios keep separate witnesses. Several historical pass-through diagnostic
+wrappers and direct compiler recipes still need their documented callers
+reconciled before keeping or retiring their current paths.
+
+P6 moved the synthetic snapshot and Win95 launch profile tests to build tests
+and the DLC worker fixture to its component tests. The snapshot and launch
+profile paths passed their checks. The selected DLC fixture passed 33 checks.
+Five historical sound experiment files, including the standalone build
+recipe, were retired from the active suite. The historical input receipt and current
+synthetic WAV remain in the tree. The retired sources remain at `617dda6a8`.
+
+Current progress: 412/1,398 baseline files reviewed for purpose/coverage,
 with the WOW instrumentation and app actions still pending. The delivered and local
 verification states are separate fields in the inventory. Cumulative changes
 remove 22 duplicate service selections, one Console process launch and six

@@ -185,7 +185,8 @@ async function runSetupGates(gate, failures, runtime) {
     if (Suite !== 'Full') return;
     await gate('mouse-callback-reentry', () => node('test/observation/verify-mouse-callback-reentry.mjs',
         ['--build-root', report('mouse-callback-reentry')]));
-    await failures([...installRoots], ([name, root]) => gate(name, () => node(integration + 'verify-guest-desktop-startup.mjs', [
+    const desktopCases = [...installRoots].filter(([name]) => selected || !['win31-enhanced', 'win95'].includes(name));
+    await failures(desktopCases, ([name, root]) => gate(name, () => node(integration + 'verify-guest-desktop-startup.mjs', [
         ...sourceArgs, '--case', name, '--install-source', root, '--output-root', report(name),
         '--dos-fullscreen-roundtrip', name === 'win31-standard' ? '0' : '1',
         ...(name === 'win95' && Win95ProbeRoot ? ['--probe-install-root', Win95ProbeRoot] : [])
@@ -235,11 +236,13 @@ async function runSetupGates(gate, failures, runtime) {
         await node(integration + 'verify-guest-audio-output.mjs', [...sourceArgs, '--build-root', report('audio-output')]);
         await node(integration + 'verify-win16-multimedia-timer-probe.mjs', [...sourceArgs, '--build-root', report('audio-timer')]);
     });
-    const audioKinds = selected ? ['both', 'wav', 'midi'] : ['both'];
+    const audioKinds = selected ? ['desktop', 'both', 'wav', 'midi'] : ['desktop'];
     await failures(['31', '95'].flatMap(version => audioKinds.map(kind => [version, kind])), ([version, kind]) => {
-        const name = 'win' + version + '-' + (kind === 'both' ? 'audio' : kind);
+        const name = 'win' + version + '-' + (kind === 'desktop' ? 'desktop-audio' : kind === 'both' ? 'audio' : kind);
         return gate(name, () => node(integration + 'verify-guest-windows-audio.mjs', [
-            ...sourceArgs, '--version', version, '--kind', kind, '--install-source', version === '95' ? Win95InstallRoot : Win31InstallRoot,
+            ...sourceArgs, '--version', version, '--kind', kind === 'desktop' ? 'both' : kind,
+            ...(kind === 'desktop' ? ['--fullscreen-roundtrip', '1'] : []),
+            '--install-source', version === '95' ? Win95InstallRoot : Win31InstallRoot,
             '--output-root', report(name), ...(version === '95' && Win95ProbeRoot ? ['--probe-install-root', Win95ProbeRoot] : [])
         ], { timeout: 480000 }));
     });

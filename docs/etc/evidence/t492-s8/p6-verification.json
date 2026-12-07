@@ -1,0 +1,280 @@
+{
+  "packageId": "EB51321D-A58B-4675-B206-18B687A93519",
+  "owner": {
+    "pid": 28720,
+    "args": [
+      "tools/audit/Invoke-ProductVerification.mjs",
+      "--runtime-root",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\published-source",
+      "--build-cache",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs",
+      "--observer",
+      "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\console-startup-observer.exe",
+      "--window-observer",
+      "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\worker-window-snapshot.exe",
+      "--terminal-observer",
+      "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x64\\terminal-observer.exe",
+      "--log-root",
+      "O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\desktop-audio-gates-final\\full",
+      "--suite",
+      "Full",
+      "--xp-guest-media",
+      "1",
+      "--win95-install-root",
+      "O:/drivec/WINDOWS",
+      "--only-gates",
+      "win31-desktop-audio,win95-desktop-audio",
+      "--native-hook64",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\nthook64.dll",
+      "--native-worker",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntvwm.exe",
+      "--native-frontend",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntcon.exe",
+      "--native-monitor",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntmon.exe",
+      "--native-launcher",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\run16.exe",
+      "--native-service",
+      "O:\\repos.hobby\\ntvdm64\\build\\w31-black-frame-side\\s7-final-full-inputs\\ntsrv.exe"
+    ],
+    "cwd": "O:\\repos.hobby\\ntvdm64",
+    "start": "2026-12-07T20:22:43.508Z"
+  },
+  "priorAttempts": [
+    {
+      "Gate": "win31-desktop-audio",
+      "ElapsedMs": 67044,
+      "CleanupMs": 125,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\desktop-audio-gates\\full\\commands\\004-node.exe.txt)\n\n1 !== 0\n",
+      "EnvironmentFailure": null
+    },
+    {
+      "Gate": "win95-desktop-audio",
+      "ElapsedMs": 70504,
+      "CleanupMs": 107,
+      "Passed": false,
+      "Status": "failed",
+      "EnvironmentRequirements": [
+        "private-desktop",
+        "wave-output",
+        "midi-output"
+      ],
+      "Failure": "Command failed: node.exe (see O:\\repos.hobby\\ntvdm64\\build\\t492-s8\\desktop-audio-gates\\full\\commands\\005-node.exe.txt)\n\n1 !== 0\n",
+      "EnvironmentFailure": null
+    }
+  ],
+  "cases": [
+    {
+      "version": "31",
+      "baselineMs": 348839,
+      "gate": {
+        "Gate": "win31-desktop-audio",
+        "ElapsedMs": 134203,
+        "CleanupMs": 105,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      "desktop": {
+        "result": "pass",
+        "fullscreenRoundtrip": true,
+        "normalExit": true,
+        "knownExitOne": false
+      },
+      "roundtrip": "window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1",
+      "pair": {
+        "version": "31",
+        "guestStarts": 1,
+        "fullscreenRoundtrip": true,
+        "cases": [
+          {
+            "result": "pass",
+            "version": "31",
+            "kind": "wav",
+            "mciOperations": 8,
+            "midiPort": -1,
+            "reopenRounds": 2,
+            "endpoint": "500Hz then1000Hz",
+            "probeSha256": "2803F85DE3489B8B1BF76A662DB07310D5737ED3BAF553FFF29F0B065524BC42",
+            "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+            "normalExit": true,
+            "knownExitOne": false,
+            "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+          },
+          {
+            "result": "pass",
+            "version": "31",
+            "kind": "midi",
+            "mciOperations": 8,
+            "midiPort": -1,
+            "reopenRounds": 2,
+            "endpoint": "500Hz then1000Hz",
+            "probeSha256": "2803F85DE3489B8B1BF76A662DB07310D5737ED3BAF553FFF29F0B065524BC42",
+            "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+            "normalExit": true,
+            "knownExitOne": false,
+            "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+          }
+        ]
+      },
+      "inputs": {
+        "version": "31",
+        "kind": "both",
+        "probe": "2803F85DE3489B8B1BF76A662DB07310D5737ED3BAF553FFF29F0B065524BC42",
+        "media": {
+          "wav": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+          "midi": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34"
+        },
+        "endpoint": "972A09205354C1981F939D45FF0517A4D8DC4C00802171CE0D60AF55FDD36A53",
+        "startupSource": "479DB8E5508ADA7D7E1499B9BE849D691E6A18E7F23963B846BE83DB4D6B1352",
+        "audioSource": "EC6A4D8656430A043C4CB721C989C34C3A810F84BF2AB0DF06F4FE7B98B47CCC"
+      }
+    },
+    {
+      "version": "95",
+      "baselineMs": 445344,
+      "gate": {
+        "Gate": "win95-desktop-audio",
+        "ElapsedMs": 160602,
+        "CleanupMs": 124,
+        "Passed": true,
+        "Status": "passed",
+        "EnvironmentRequirements": [
+          "private-desktop",
+          "wave-output",
+          "midi-output"
+        ],
+        "Failure": null,
+        "EnvironmentFailure": null
+      },
+      "desktop": {
+        "result": "pass",
+        "fullscreenRoundtrip": true,
+        "normalExit": false,
+        "knownExitOne": true
+      },
+      "roundtrip": "window-input=1 fullscreen-text=1 returned-window-input=1 second-fullscreen=1 same-window=1",
+      "pair": {
+        "version": "95",
+        "guestStarts": 1,
+        "fullscreenRoundtrip": true,
+        "cases": [
+          {
+            "result": "pass",
+            "version": "95",
+            "kind": "wav",
+            "mciOperations": 8,
+            "midiPort": -1,
+            "reopenRounds": 2,
+            "endpoint": "500Hz then1000Hz",
+            "probeSha256": "A00BD6CBF6470D06D3B8ACECB5D4BDD9A1CDEDEEC4B25057326DFDD6344317F9",
+            "mediaSha256": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+            "normalExit": false,
+            "knownExitOne": true,
+            "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+          },
+          {
+            "result": "pass",
+            "version": "95",
+            "kind": "midi",
+            "mciOperations": 8,
+            "midiPort": -1,
+            "reopenRounds": 2,
+            "endpoint": "500Hz then1000Hz",
+            "probeSha256": "A00BD6CBF6470D06D3B8ACECB5D4BDD9A1CDEDEEC4B25057326DFDD6344317F9",
+            "mediaSha256": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34",
+            "normalExit": false,
+            "knownExitOne": true,
+            "scope": "Installed guest MCI and rendered endpoint; no process-exclusive capture claim"
+          }
+        ]
+      },
+      "inputs": {
+        "version": "95",
+        "kind": "both",
+        "probe": "A00BD6CBF6470D06D3B8ACECB5D4BDD9A1CDEDEEC4B25057326DFDD6344317F9",
+        "media": {
+          "wav": "E89154D2EADA5C9B22B507C3A69E6D3802B90CEEE0AF5EB8718719C263536CD5",
+          "midi": "DB4F656AAC810D11C7512BCDC7AD2A88E113BC9A49147F8E7612F360784FEF34"
+        },
+        "endpoint": "972A09205354C1981F939D45FF0517A4D8DC4C00802171CE0D60AF55FDD36A53",
+        "startupSource": "479DB8E5508ADA7D7E1499B9BE849D691E6A18E7F23963B846BE83DB4D6B1352",
+        "audioSource": "EC6A4D8656430A043C4CB721C989C34C3A810F84BF2AB0DF06F4FE7B98B47CCC"
+      }
+    }
+  ],
+  "fixtures": [
+    {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "snapshots",
+          "pid": 24684,
+          "exit": 0,
+          "started": "2026-12-07T20:20:45.334Z",
+          "finished": "2026-12-07T20:20:45.546Z"
+        },
+        {
+          "name": "win95-profiles",
+          "pid": 14724,
+          "exit": 0,
+          "started": "2026-12-07T20:20:45.546Z",
+          "finished": "2026-12-07T20:20:54.890Z"
+        }
+      ]
+    },
+    {
+      "exit": 0,
+      "cases": [
+        {
+          "name": "dlc-event",
+          "pid": 30148,
+          "exit": 0,
+          "started": "2026-12-07T20:24:33.750Z",
+          "finished": "2026-12-07T20:24:56.571Z"
+        }
+      ]
+    }
+  ],
+  "moved": [
+    {
+      "from": "test/integration/console_text_snapshots_test.mjs",
+      "to": "test/build/console_text_snapshots_test.mjs",
+      "initialSha256": "21eeeb00befa5a8d07c0a4f9c562c28d83653155d70437137b2e84d7c1abd01b",
+      "finalSha256": "21eeeb00befa5a8d07c0a4f9c562c28d83653155d70437137b2e84d7c1abd01b"
+    },
+    {
+      "from": "test/integration/dlc_worker_event_test.c",
+      "to": "test/mvdm-host/dlc_worker_event_test.c",
+      "initialSha256": "db782df3ebce84c186721df0a6800efa7a436502741b3f89dc598cf2694092e1",
+      "finalSha256": "db782df3ebce84c186721df0a6800efa7a436502741b3f89dc598cf2694092e1"
+    },
+    {
+      "from": "test/integration/multitask/verify-win95-launch-profiles.mjs",
+      "to": "test/build/verify-win95-launch-profiles.mjs",
+      "initialSha256": "c5953a435d710086d415c81ff297aabb1788e17435fe04dc1fde9f92718608b6",
+      "finalSha256": "4b5d580bce24c1df57a4b863264eabf22f083cfd4e3a80a613177aa53a2a0393"
+    }
+  ],
+  "retired": [
+    "audio-frequency-observer.c",
+    "build-inputs.cmd",
+    "envcount.asm",
+    "mci95-timed.asm",
+    "prepare-sound-enable.mjs"
+  ],
+  "scope": "Targeted Full gate selection and reclassified fixture verification"
+}

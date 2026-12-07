@@ -279,12 +279,14 @@ For native Console routing, run `node test/integration/verify-native-console-rou
 
 For Win31 enhanced-mode observation, run `node test/observation/observe-win31-enhanced.mjs --observer OBSERVER --package-root PACKAGE --pif WIN.PIF --build-root build/win31-observation` with an isolated prepared PIF and the current native observation tools. Use `--surface-observer PROBE` for window pixels. To forward extra native observer arguments, put them after `--`. Optional diagnostic retention is bounded by `--retain-after-controller-exit-ms`. The runner records an unobserved guest exit as a failure.
 
-Full runs `win31-audio` and `win95-audio`. Each starts one isolated enhanced
-mode guest, exercises WAV then MIDI, checks both MCI logs and endpoint captures,
-and observes the final guest exit. The individual `win31-wav`, `win31-midi`,
+Full runs `win31-desktop-audio` and `win95-desktop-audio`. Each starts one
+isolated enhanced mode guest, exercises the DOS window/fullscreen roundtrip
+followed by WAV and MIDI, checks both MCI logs and endpoint captures, and
+observes the final guest exit. The individual `win31-wav`, `win31-midi`,
 `win95-wav`, and `win95-midi` gate names remain available with `--only-gates`
 for focused reruns. Select `--kind both` in `verify-guest-windows-audio.mjs`
-to run the paired case directly. Its `wav` and `midi` evidence directories
+to run the paired audio case directly, with `--fullscreen-roundtrip 1` to
+include the desktop controls. Its `wav` and `midi` evidence directories
 contain the independent capture, operation and result files.
 
 Use `--paged-guest-snapshot --guest-map <worker MAP>` to collect paging, CPU,
@@ -304,7 +306,7 @@ For Win31 PATINVERT, use `node test/integration/verify-win31-patinvert.mjs --pac
 
 For Win31 empty INI and Program Manager DDE checks, use `node test/integration/multitask/verify-win31-profile-witness.mjs --witness profile --package-root PACKAGE --install-source WINDOWS --observer OBSERVER --output-root build/win31-profile`. Use `--witness dde` for the DDE probe. Optional `--case` selects the DOSONLY and Windows mode.
 
-For installed Win95 launch configuration, run `node test/integration/multitask/verify-win95-launch-profiles.mjs --win95-source WINDOWS --build-root build/win95-launch-profiles`. The runner checks the four profiles, no-write controls, and repeated install with original backup preservation without starting the guest.
+For installed Win95 launch configuration, run `node test/build/verify-win95-launch-profiles.mjs --win95-source WINDOWS --build-root build/win95-launch-profiles`. The runner checks two launch profiles, four no-write controls, and repeated install with original backup preservation.
 
 Use `test/observation/verify-wow-task-lifecycle.mjs` with Node and a fresh `--build-root` to run a named native WOW lifecycle case. The `verify-wow-selected-fixtures.mjs` runner selects the Alias, Subclass, Create, Bitmap, Lock, Input, Class and Cleanup groups. These fixtures verify native and CCPU contracts. Real guest acceptance runs through the integration suite.
 

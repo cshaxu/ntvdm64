@@ -6,11 +6,16 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from './prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from './run-prepared-windows-desktop.mjs';
+import { captureDosFullscreenRoundtrip, prepareDosFullscreenRoundtrip, verifyDosFullscreenRoundtrip } from './verify-guest-desktop-startup.mjs';
 
-const { Version, Kind, PackageRoot, InstallSource, Observer, OutputRoot, ProbeInstallRoot, SurfaceObserver, MidiPort = '-1' } =
+const { Version, Kind, PackageRoot, InstallSource, Observer, OutputRoot, ProbeInstallRoot, SurfaceObserver,
+    MidiPort = '-1', FullscreenRoundtrip = '0' } =
     fixtureOptions(['Version', 'Kind', 'PackageRoot', 'InstallSource', 'Observer', 'OutputRoot'],
-        ['ProbeInstallRoot', 'SurfaceObserver', 'MidiPort']);
+        ['ProbeInstallRoot', 'SurfaceObserver', 'MidiPort', 'FullscreenRoundtrip']);
 assert(['31', '95'].includes(Version) && ['wav', 'midi', 'both'].includes(Kind), 'Unknown Windows audio case');
+assert(FullscreenRoundtrip === '0' || (FullscreenRoundtrip === '1' && Kind === 'both'), 'Fullscreen roundtrip requires paired audio');
+const roundtrip = FullscreenRoundtrip === '1';
+const timeout = roundtrip ? 210000 : 150000;
 const kinds = Kind === 'both' ? ['wav', 'midi'] : [Kind];
 const midi = kinds.includes('midi');
 const port = Number(MidiPort);
@@ -34,7 +39,7 @@ const cases = kinds.map(kind => {
 });
 
 async function observeEndpoint(endpoint, { marker, ready, mci, evidence }, signal) {
-    const deadline = Date.now() + 180000;
+    const deadline = Date.now() + timeout + 30000;
     while (!fs.existsSync(marker)) {
         assert(Date.now() < deadline, 'Guest MCI start marker timed out');
         await delay(50, undefined, { signal });
@@ -105,7 +110,8 @@ try {
     assert.equal(profile.exit, 0, 'MCI witnesses did not build');
     const cache = /^NTVDM_PROFILE_BIN=(.+)\r?$/m.exec(fs.readFileSync(profileLog, 'utf8'))?.[1].trim();
     assert(cache, 'Missing guest fixture output directory');
-    const image = path.join(cache, Kind.toUpperCase() + '.EXE');
+    if (roundtrip) await prepareDosFullscreenRoundtrip({ cache, out, task: copy.Task, destination, packageRoot: PackageRoot });
+    const image = path.join(cache, roundtrip ? 'ROUNDAUD.EXE' : Kind.toUpperCase() + '.EXE');
     const endpoint = path.join(repo, 'build/.ninja/fixtures-x64/audio-output-observer.exe');
     for (const testCase of cases) {
         const media = testCase.kind === 'midi' ? path.join(cache, 'AUDIO.MID') : path.join(repo, 'test/integration/win95-sound/TADA.WAV');
@@ -133,7 +139,8 @@ try {
     desktopStarted = true;
     const matrix = await runPreparedWindowsDesktop({
         PackageRoot, InstallRoot: destination, Observer: observer, OutputRoot: path.join(out, 'runtime'),
-        Case: '386-dosonly0', Windows95: windows95, WindowsProbeImage: image, SurfaceObserver
+        Case: '386-dosonly0', Windows95: windows95, WindowsProbeImage: image, SurfaceObserver,
+        FullscreenRoundtrip: roundtrip, TimeoutMs: timeout
     });
     await audio;
     const results = cases.map(testCase => {
@@ -149,7 +156,12 @@ try {
         } catch (error) { return { result: 'fail', kind: testCase.kind, error: error.message }; }
     });
     for (const [index, result] of results.entries()) writeJson(path.join(cases[index].evidence, 'result.json'), result);
-    if (Kind === 'both') writeJson(path.join(out, 'result.json'), { version: Version, guestStarts: 1, cases: results });
+    if (roundtrip) {
+        verifyDosFullscreenRoundtrip(matrix, destination, out);
+        writeJson(path.join(out, 'desktop-result.json'), { result: 'pass', fullscreenRoundtrip: true,
+            normalExit: matrix.normalExit, knownExitOne: matrix.knownExitOne });
+    }
+    if (Kind === 'both') writeJson(path.join(out, 'result.json'), { version: Version, guestStarts: 1, fullscreenRoundtrip: roundtrip, cases: results });
     assert(results.every(result => result.result === 'pass'), 'Audio failed: ' + JSON.stringify(results.filter(result => result.result !== 'pass')));
 } catch (error) {
     const results = cases.map(({ kind, marker, evidence }) => {
@@ -165,6 +177,7 @@ try {
     controller.abort();
     await audio;
     try {
+        if (roundtrip) captureDosFullscreenRoundtrip(destination, out, false);
         for (const name of ['MIDIDEV.BIN', 'MIDIACK.BIN', ...cases.map(item => path.basename(item.mci))]) {
             const file = path.join(destination, name);
             if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, name));

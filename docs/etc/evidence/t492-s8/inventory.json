@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 335
+    "reviewed": 412
   },
   "directories": {
     "adapter-basesrv": {
@@ -4624,8 +4624,12 @@
       "order": 295,
       "path": "test/environment-requirements.json",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "gate-metadata",
+      "reviewedSha256": "6630e6c9fb4e782085a7492758512d2c9b32f08ade27f6460817a753f16014c1",
+      "evidence": "Combined desktop/audio gate retains actual roundtrip, desktop/exit and both endpoint witnesses. Original sound import records and synthetic media remain available.",
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 296,
@@ -4698,11 +4702,12 @@
       "path": "test/integration/console_text_snapshots_test.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement",
+      "disposition": "relocate",
       "classification": "unit",
       "evidence": "Synthetic transcript sequences exercise pure merge helper; move to build tests.",
       "reviewedSha256": "21eeeb00befa5a8d07c0a4f9c562c28d83653155d70437137b2e84d7c1abd01b",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/build/console_text_snapshots_test.mjs"
     },
     {
       "order": 303,
@@ -4720,11 +4725,12 @@
       "path": "test/integration/dlc_worker_event_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement",
+      "disposition": "relocate",
       "classification": "bounded-provider",
       "evidence": "Exact initialization body with injected thread boundary and owned events, no DLC provider loading; move to component fixtures.",
       "reviewedSha256": "db782df3ebce84c186721df0a6800efa7a436502741b3f89dc598cf2694092e1",
-      "delivery": "pending"
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/mvdm-host/dlc_worker_event_test.c"
     },
     {
       "order": 305,
@@ -4995,11 +5001,12 @@
       "path": "test/integration/multitask/verify-win95-launch-profiles.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement",
+      "disposition": "relocate",
       "classification": "tool-contract",
       "evidence": "Synthetic installation profile validates launch script edits and refusal without booting Windows; review moving to build tests.",
-      "reviewedSha256": "c5953a435d710086d415c81ff297aabb1788e17435fe04dc1fde9f92718608b6",
-      "delivery": "pending"
+      "reviewedSha256": "4b5d580bce24c1df57a4b863264eabf22f083cfd4e3a80a613177aa53a2a0393",
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/build/verify-win95-launch-profiles.mjs"
     },
     {
       "order": 330,
@@ -5016,470 +5023,738 @@
       "order": 331,
       "path": "test/integration/multitask/win95-guest-only.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Real guest DOS execution or native refusal variants selected by guest-probes and guest-only runner.",
+      "reviewedSha256": "fcb2ca80d29357de614f7b5416cb85294a15ea5646f3514e989325ff75d76eb8",
+      "delivery": "unchanged"
     },
     {
       "order": 332,
       "path": "test/integration/multitask/windows-scheduling.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared child, observer and scheduling receipt handling for Win31 and Win95 launch matrices.",
+      "reviewedSha256": "4bedad4b9cc54bc37c20bc55646329421e4454964f000ebabbffef57c36e9d00",
+      "delivery": "unchanged"
     },
     {
       "order": 333,
       "path": "test/integration/native_observation_probe.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Owned native descendants and journal markers for real native observation.",
+      "reviewedSha256": "b7f040fed3e466c5a5d73db0b9d1f197ec122786761afed38229d419dcde6db0",
+      "delivery": "unchanged"
     },
     {
       "order": 334,
       "path": "test/integration/nthook_install_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "host-integration",
+      "evidence": "Installed hook process behavior and payload failure cleanup using real subprocesses; selected hook and worker builds.",
+      "reviewedSha256": "fe432e3dad19046d4389d27509c6742c70a6557631a9e95e019f46e7b86db9a5",
+      "delivery": "unchanged"
     },
     {
       "order": 335,
       "path": "test/integration/ntvdm64-386/assert-pointer-frames.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "analysis-helper",
+      "evidence": "Offline pointer-cell comparison over captured frontend frames; preserve as diagnostic pending current caller check.",
+      "reviewedSha256": "b328f5ad38ed9aa3880ae4a9cbcde946cd2fae9b074844d81fa3ebb867b6daca",
+      "delivery": "pending"
     },
     {
       "order": 336,
       "path": "test/integration/ntvdm64-386/build-vm-identity.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared DOS/controller assembly and independent identity modes for both installed Windows runners.",
+      "reviewedSha256": "487b4ebe6a10145c59d04b129f449d7de7bcca504b817b1551797b0f445db3f2",
+      "delivery": "unchanged"
     },
     {
       "order": 337,
       "path": "test/integration/ntvdm64-386/comspec-exit.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "fixture-support",
+      "evidence": "Short-lived COMSPEC status for production continuation. Check remaining recipe before retirement.",
+      "reviewedSha256": "92c8cec5fd2236992589a1409f6dfdb351cc7cf778388c4928126238f1f76e06",
+      "delivery": "pending"
     },
     {
       "order": 338,
       "path": "test/integration/ntvdm64-386/comspec-input.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "A controlled COMSPEC chosen by VM triggers a readiness marker and requires the VM-specific key.",
+      "reviewedSha256": "6a134fe0c4598fa0f2360151a8039a866527874c44b7c7080e9f1a52eda48b95",
+      "delivery": "unchanged"
     },
     {
       "order": 339,
       "path": "test/integration/ntvdm64-386/dos-identity.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Shared VM and ordered command, I/O and retirement result witnesses for identity profiles.",
+      "reviewedSha256": "162ac31e01e12c512af392ec8bbb15d4722cfc78706c6f99fabab9f0b00e49a2",
+      "delivery": "unchanged"
     },
     {
       "order": 340,
       "path": "test/integration/ntvdm64-386/dos-retirement.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Forced retirement and cleanup marker, separate from successful continuation.",
+      "reviewedSha256": "4614e9972227709cca6535b1063b23c9faa8d7564649bfd74a7744cd2a65065e",
+      "delivery": "unchanged"
     },
     {
       "order": 341,
       "path": "test/integration/ntvdm64-386/dos-reuse.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "VM identity reuse and rejection of a prior generation after actual retirement.",
+      "reviewedSha256": "fdd712691156480e58a7a9f1b49719457aaf20ccb32c89b06925e3c7a8be131a",
+      "delivery": "unchanged"
     },
     {
       "order": 342,
       "path": "test/integration/ntvdm64-386/editor-actions.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared editor command sequencing and control handoff.",
+      "reviewedSha256": "b8f2154b3de622d8d39f2ae36f38703765c16b68b6647f7805ca12a4fc3df5c9",
+      "delivery": "unchanged"
     },
     {
       "order": 343,
       "path": "test/integration/ntvdm64-386/editor-blocking-actions.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Deliberate blocking profile selected for Win95 editor witness.",
+      "reviewedSha256": "14f061f082893189c6c3aa2833e041dabfa2fac9d27384bddc2fea9bc31d3e63",
+      "delivery": "unchanged"
     },
     {
       "order": 344,
       "path": "test/integration/ntvdm64-386/editor-data.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Separate editor test markers and frontend handshake data.",
+      "reviewedSha256": "1da1066f656669cb369b4e6fb41f4583d90000db0b80c2c73cfb06a622d6dbf5",
+      "delivery": "unchanged"
     },
     {
       "order": 345,
       "path": "test/integration/ntvdm64-386/editor-events.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Defined save and keyboard event tables for shared editor builds.",
+      "reviewedSha256": "470ee0d77c5a651393a728e49b407efcfb35e6c512c290e4c2f21191a3da8caf",
+      "delivery": "unchanged"
     },
     {
       "order": 346,
       "path": "test/integration/ntvdm64-386/editor-fullscreen-probe.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Native frontend and guest editor fullscreen observation used by Win95 editor runner.",
+      "reviewedSha256": "3d24b704a0852a9c675bffad9b57d7a423849cafc135243121cc655012ceea11",
+      "delivery": "unchanged"
     },
     {
       "order": 347,
       "path": "test/integration/ntvdm64-386/editor-production-key.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Select exact guest or frontend keyboard delivery for editor probes.",
+      "reviewedSha256": "175297cef9f3841e8b0081db83980d3e1261854a9b788bc489509f71dce07c90",
+      "delivery": "unchanged"
     },
     {
       "order": 348,
       "path": "test/integration/ntvdm64-386/editor-production-mouse.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Actual mouse actions for configured editor witness paths.",
+      "reviewedSha256": "9893c473ea008ba42698c22f14316e2b49965506ffc67be8332a1abcf189b93b",
+      "delivery": "unchanged"
     },
     {
       "order": 349,
       "path": "test/integration/ntvdm64-386/editor-routines.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Common editor selection, prompts, waiting and lifecycle behavior.",
+      "reviewedSha256": "83c3d7c2424f54a9d52d04d2348ffff1b882dae9710820de7e2ed00e448bb579",
+      "delivery": "unchanged"
     },
     {
       "order": 350,
       "path": "test/integration/ntvdm64-386/editor-text-child.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Finds the guest text child by actual window hierarchy for Win95.",
+      "reviewedSha256": "0baa238514165ce6e1592b2889bdeb60c8ffaade32de8baae57ffdc627f2eed5",
+      "delivery": "unchanged"
     },
     {
       "order": 351,
       "path": "test/integration/ntvdm64-386/editor-welcome.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Closes the matched welcome window inside the test installation.",
+      "reviewedSha256": "18cf33558e30695a3e534f9243d503d67dcbc4a95ce2b35b0c540cdd4bb1ac66",
+      "delivery": "unchanged"
     },
     {
       "order": 352,
       "path": "test/integration/ntvdm64-386/editor-win95-actions.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Selects shared or blocking editor actions.",
+      "reviewedSha256": "f0071903b3bfa562a9823f8045ef305f590fed24fc0938da6f9ae70562534961",
+      "delivery": "unchanged"
     },
     {
       "order": 353,
       "path": "test/integration/ntvdm64-386/frontend-mouse-request.inc",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Owned NTCON frontend handshake for mouse/key injection.",
+      "reviewedSha256": "473f10525be52e9fc152672c57a43cd824068266008cec7e7d7cb5933d4b1b24",
+      "delivery": "unchanged"
     },
     {
       "order": 354,
       "path": "test/integration/ntvdm64-386/host-continuation.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "instrumentation",
+      "evidence": "Selected worker diagnostic build proves operations on active VM ownership; not production evidence alone.",
+      "reviewedSha256": "8e43e1c5fad988e8f5c97cd9d3282fc0787a809484f123f5e88479ecdf9be424",
+      "delivery": "unchanged"
     },
     {
       "order": 355,
       "path": "test/integration/ntvdm64-386/host-init-failure.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "instrumentation",
+      "evidence": "Documented test-only failure seam for guest and host IRQ rollback.",
+      "reviewedSha256": "2146d417ec1275c24e566069d20abe77192264f77299e94f679157408bb6a69b",
+      "delivery": "unchanged"
     },
     {
       "order": 356,
       "path": "test/integration/ntvdm64-386/host-wake.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "instrumentation",
+      "evidence": "Documented test-only independent-thread wake carrier seam.",
+      "reviewedSha256": "99fe756f9af09fbdd072b233087dfae5747e61453e838956867e8e7704766556",
+      "delivery": "unchanged"
     },
     {
       "order": 357,
       "path": "test/integration/ntvdm64-386/interrupt-observer.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Authored VMM IRQ delivery and keyboard redirection witness; selected interrupt observer build.",
+      "reviewedSha256": "c3e1044dc4d62f4c2fd13fe782735eb56d3ba204298b679f9c067539d349d994",
+      "delivery": "unchanged"
     },
     {
       "order": 358,
       "path": "test/integration/ntvdm64-386/io-operation-observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "instrumentation",
+      "evidence": "Pass-through observation of production VM I/O operations; no automatic current consumer found.",
+      "reviewedSha256": "7952e57396cf80d3c54636ed3d155840c91a21aecdaffff7ae42fdbf4ed4111e",
+      "delivery": "pending"
     },
     {
       "order": 359,
       "path": "test/integration/ntvdm64-386/keyboard-handoff-observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "instrumentation",
+      "evidence": "Pass-through of original keyboard history at handoff; no automatic current consumer found.",
+      "reviewedSha256": "5ca8229951d528f35cb985e86c9ca6f5c0b37d5a323bd1c4c23410cde1568395",
+      "delivery": "pending"
     },
     {
       "order": 360,
       "path": "test/integration/ntvdm64-386/mouse-coordinate-observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "instrumentation",
+      "evidence": "Original mouse-coordinate observer with separately generated owner; referenced script suffix needs caller check.",
+      "reviewedSha256": "a59bf046372b1bd05620fcf552d4a3a06de083c22ec53d1a203a2ec788dac193",
+      "delivery": "pending"
     },
     {
       "order": 361,
       "path": "test/integration/ntvdm64-386/mouse-input-observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "instrumentation",
+      "evidence": "Pass-through of selected input loop; no automatic current consumer found.",
+      "reviewedSha256": "4041b29237bca57c5959a69dd05f64de2c3c6fa510cb9ffc0ce1951f19d33ee7",
+      "delivery": "pending"
     },
     {
       "order": 362,
       "path": "test/integration/ntvdm64-386/mouse-mode-observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "instrumentation",
+      "evidence": "Pass-through of original video-to-mouse notification; no automatic current consumer found.",
+      "reviewedSha256": "870dcbf5cdbe44e90618aa0818e6bdb8677eb00e4d355993c2314b6f15b00816",
+      "delivery": "pending"
     },
     {
       "order": 363,
       "path": "test/integration/ntvdm64-386/mouse-vmd-callout.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "guest-probe",
+      "evidence": "Independent original mouse-provider callout control, no automatic current consumer found.",
+      "reviewedSha256": "69aba8f8e457528f5f3219bc671bc3a338f70afbbc604f9900b0eb4c48cdd0e0",
+      "delivery": "pending"
     },
     {
       "order": 364,
       "path": "test/integration/ntvdm64-386/native-input-observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "instrumentation",
+      "evidence": "Native Console input boundary pass-through; no automatic current consumer found.",
+      "reviewedSha256": "c2175c552ba4378264a33ce5121e34eb3127981ea2111e67fed7f4b907519c77",
+      "delivery": "pending"
     },
     {
       "order": 365,
       "path": "test/integration/ntvdm64-386/ordered-command.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Actual ordered process completion/marker helper with frame resize and codepage controls.",
+      "reviewedSha256": "af2016c593b88da27ed68bfb9bdf70c1dc480113d1b63406fe1d7e0620da1e73",
+      "delivery": "unchanged"
     },
     {
       "order": 366,
       "path": "test/integration/ntvdm64-386/README.md",
       "kind": "documentation",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "instructions",
+      "evidence": "Fixture inputs, real versus diagnostic provider scopes and expected markers.",
+      "reviewedSha256": "5a59cdd9e2fcd82c3eb6593990bdf61ea4b4d63941eb55ec82bc48bc33c74236",
+      "delivery": "unchanged"
     },
     {
       "order": 367,
       "path": "test/integration/ntvdm64-386/retire-vm.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Builds test VxD to retire an ordinary owned test VM.",
+      "reviewedSha256": "dada8defecbfde78e3c36e1f4c87738af1c3e00e372e3d62544d7c791dff0e03",
+      "delivery": "unchanged"
     },
     {
       "order": 368,
       "path": "test/integration/ntvdm64-386/sas-selector-observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "instrumentation",
+      "evidence": "Original SAS call observation around BIOS work without substitution; no automatic current consumer found.",
+      "reviewedSha256": "cdf82ee0d7e652ffb1fb0ed2ad275c195d0a72b1ea75544cd4707b21825d6259",
+      "delivery": "pending"
     },
     {
       "order": 369,
       "path": "test/integration/ntvdm64-386/scanline-control.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "guest-probe",
+      "evidence": "Standalone diagnostic for the BIOS sequence; no automatic current consumer found.",
+      "reviewedSha256": "a821e4dafb0e2c083722c521f8772079f1d96eb7ec0b8b29be32c21af3ab22bc",
+      "delivery": "pending"
     },
     {
       "order": 370,
       "path": "test/integration/ntvdm64-386/verify-win31-editors.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Actual dual editor menu/save/exit and DOSONLY native refusal using selected probe modes.",
+      "reviewedSha256": "9ad49b89ffa9ca68804f455606db3934360fee88eca9def308c01879f95fce8b",
+      "delivery": "unchanged"
     },
     {
       "order": 371,
       "path": "test/integration/ntvdm64-386/verify-win31-identity-receipts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Checks owner, continuation, IRQ/keyboard and production versus diagnostic results per mode.",
+      "reviewedSha256": "bd89c03ef9079fcdff89464b6acb9226c5af7c4f5742a16edfb22dbf6c5a3e2c",
+      "delivery": "unchanged"
     },
     {
       "order": 372,
       "path": "test/integration/ntvdm64-386/verify-win31-identity.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Real isolated Win31 identity, input, directory and ownership matrix.",
+      "reviewedSha256": "bbd4ae105530d4eccab993e1356f0b253aab460ebbb0c4430e0d151f18d818e0",
+      "delivery": "unchanged"
     },
     {
       "order": 373,
       "path": "test/integration/ntvdm64-386/verify-win95-editors.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Real two-window editor cases with captured menu and saved contents, geometry and retirement.",
+      "reviewedSha256": "61b8a009bc0416e44086b63260ee995f7a4008247317b73d74c68a164a172433",
+      "delivery": "unchanged"
     },
     {
       "order": 374,
       "path": "test/integration/ntvdm64-386/verify-win95-identity.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "evidence": "Real Win95 runtime with explicit VM identity, native command and independent COMSPEC/guest input routes.",
+      "reviewedSha256": "71483c39d4b28c0b69c9a827acf1de6a589137f3a124970c42b09077d4b568ee",
+      "delivery": "unchanged"
     },
     {
       "order": 375,
       "path": "test/integration/ntvdm64-386/video-geometry-observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "instrumentation",
+      "evidence": "Diagnostic BIOS display/BDA witness with original calculation kept; no automatic current consumer found.",
+      "reviewedSha256": "0a5763a775682f3f29582643422ace62dab08306aef19e909830fde0d39ee21e",
+      "delivery": "pending"
     },
     {
       "order": 376,
       "path": "test/integration/ntvdm64-386/vm-identity-receipts.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared VM record, generation/retirement and notification assertion parsing.",
+      "reviewedSha256": "bc406e340cb2eb217f127d579ff5ccc2147301ea557bef81e01319ad15f047ed",
+      "delivery": "unchanged"
     },
     {
       "order": 377,
       "path": "test/integration/ntvdm64-386/win31-identity.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-probe",
+      "evidence": "Authored controller for startup modes, VM ownership, reuse and normal exit.",
+      "reviewedSha256": "38a56e544d81df9602bb3b654ea90ee7e50306f1486d0db0fd5733f347cf9be6",
+      "delivery": "unchanged"
     },
     {
       "order": 378,
       "path": "test/integration/ntvdm64-386/win31-lifecycle-watch.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Held tests and real service/worker/Console loss observations in Win31 identity runner.",
+      "reviewedSha256": "0da9e912fbd442b37565ff0395c0ab27d5f4c3db1674623b5204ec4609408c61",
+      "delivery": "unchanged"
     },
     {
       "order": 379,
       "path": "test/integration/prepare-guest-probe-copy.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Installation copy ownership, original identity, relocation and cleanup shared by both prepared Windows test families.",
+      "reviewedSha256": "be0291c5c86c6cccda6edc018a201b0c0e8523ae6e36fd0de3fa444582a5406f",
+      "delivery": "unchanged"
     },
     {
       "order": 380,
       "path": "test/integration/prepare-guest-probes.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "evidence": "Shared selected guest witness creation, staging and path binding, consumed by current prepared Windows and Win16 runners.",
+      "reviewedSha256": "c2e00cc6dbd64290be6a2ef2f1fc40d2cc30a8fb846cca4e9f6e5bd4aeef7a22",
+      "delivery": "unchanged"
     },
     {
       "order": 381,
       "path": "test/integration/private-drives/application.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "evidence": "Actual path isolation resolver with controlled guest map fixture; canonical CMake callers and standalone compiler recipe.",
+      "reviewedSha256": "478b14c288a0aa6f7888804e5b7125eab10743e7a9f2f305a9b7b365c73ff4e7",
+      "delivery": "unchanged"
     },
     {
       "order": 382,
       "path": "test/integration/private-drives/build-application.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "build-support",
+      "evidence": "Standalone compiler recipe for the application fixture. Compare CMake target before retirement.",
+      "reviewedSha256": "a6b57847387cf71a00d71dc33776591da1e71c845302563e89bfce410934be7f",
+      "delivery": "pending"
     },
     {
       "order": 383,
       "path": "test/integration/private-drives/build-device-map-query.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "build-support",
+      "evidence": "Standalone compiler recipe for owned map probe. No automatic consumer found; check documented manual entry before retirement.",
+      "reviewedSha256": "8c9f9e8bb2603be0a9646c161a3a0f4b9c5fddc859eefca9ec3c3ea814456fdb",
+      "delivery": "pending"
     },
     {
       "order": 384,
       "path": "test/integration/private-drives/build-fat-addon.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-support",
+      "evidence": "Full fatadd gate invokes this recipe to prepare selected probe dependencies.",
+      "reviewedSha256": "efb8a7f5d9f74fe24a541e9d89913d8068b40f7e713613f0be24e277d1e7d47c",
+      "delivery": "unchanged"
     },
     {
       "order": 385,
       "path": "test/integration/private-drives/build-guest-concurrency.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-support",
+      "evidence": "Documented standalone compiler recipe for multi-view guest-path concurrency control.",
+      "reviewedSha256": "c0f194f6b7fca0519b48045de136559b454833e4838bd1184a095abf9d13d923",
+      "delivery": "unchanged"
     },
     {
       "order": 386,
       "path": "test/integration/private-drives/build-guest-paths.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-support",
+      "evidence": "Documented separate selected-provider path fixture recipe.",
+      "reviewedSha256": "64dc14a136e43ae4e2babd397486cfed1a8782fcbdcb8ce4607d5cdd05d93d29",
+      "delivery": "unchanged"
     },
     {
       "order": 387,
       "path": "test/integration/private-drives/build-guest.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-support",
+      "evidence": "Consumed by DOS and Win31 private-map runners. Builds shared worker exit and guest path probes.",
+      "reviewedSha256": "2079608bc61540da5a587fedae6c5788cc62d537ed6b6ec5f0061a19917efb62",
+      "delivery": "unchanged"
     },
     {
       "order": 388,
       "path": "test/integration/private-drives/build-launch-directory.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "build-support",
+      "evidence": "Direct compiler recipe for command and launch-directory fixtures. Compare CMake target before retirement.",
+      "reviewedSha256": "e9f2a1ccc901800384c67c25567c0d67e8aebe5b4047b687faec1d8fdf8023bf",
+      "delivery": "pending"
     },
     {
       "order": 389,
       "path": "test/integration/private-drives/build-native-launch.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "build-support",
+      "evidence": "Native child and guest caller pair compilation. No automatic consumer found; check existing manuals.",
+      "reviewedSha256": "e30b42e1bf72e6352c324be0f363a4a67d645b389f30b57c1faed1d9b20f35fb",
+      "delivery": "pending"
     },
     {
       "order": 390,
       "path": "test/integration/private-drives/build-native-pair.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "build-support",
+      "evidence": "Standalone recipe for paired native execution controls. No automatic consumer found; check existing manuals.",
+      "reviewedSha256": "75665360c913222b1632fc2b78084a3121ae85a58376d3490903c80dff29aefb",
+      "delivery": "pending"
     },
     {
       "order": 391,
       "path": "test/integration/private-drives/build-nested-map.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "build-support",
+      "evidence": "Builds the nested map COM control. No automatic consumer found; check existing manuals.",
+      "reviewedSha256": "09782fc3cfa02b32cf7288b93fcaff91ec1501c9d75daaaa8f6d9c205496f6ed",
+      "delivery": "pending"
     },
     {
       "order": 392,
       "path": "test/integration/private-drives/build-niddb-drives.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "build-support",
+      "evidence": "Documented diagnostic link with current selected virtual mapping owner.",
+      "reviewedSha256": "918b8806b7c3f398b6edbe5e8a8144b586a4145a69178496115617ff865da300",
+      "delivery": "unchanged"
     },
     {
       "order": 393,
       "path": "test/integration/private-drives/build-niddb-selector.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "build-support",
+      "evidence": "Standalone NIDDB selector setup. No automatic consumer found; check existing manuals.",
+      "reviewedSha256": "8ef77def39aa91c3d7d12faf261d52fa2ec43ebe66aba86a838467680a79baa5",
+      "delivery": "pending"
     },
     {
       "order": 394,
       "path": "test/integration/private-drives/build-ordered-command.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "build-support",
+      "evidence": "Documents selected real native ordered completion helper build. No automatic consumer found; check existing manuals.",
+      "reviewedSha256": "11ed674ab18c866212698be6d72763a311761c069ec826f9b8d179718674974e",
+      "delivery": "pending"
     },
     {
       "order": 395,
       "path": "test/integration/private-drives/build-path-boundary.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "build-support",
+      "evidence": "Documented alternative to canonical x86 path-boundary fixture build.",
+      "reviewedSha256": "ac62099b60c415412f0eb474cc56e8351a4443660ef734031978031eda2d6fc0",
+      "delivery": "pending"
     },
     {
       "order": 396,
       "path": "test/integration/private-drives/build-retire.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "build-support",
+      "evidence": "Builds paired guest VxD and held process helpers. No automatic consumer found; check existing manuals.",
+      "reviewedSha256": "90707bdd5e120177bc53ea543055ccfc3e4fec2db05f45569783b1ea68474625",
+      "delivery": "pending"
     },
     {
       "order": 397,
       "path": "test/integration/private-drives/build-search-core.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "verify-manual-caller",
+      "classification": "build-support",
+      "evidence": "Standalone exact application search core recipe. No automatic consumer found; check current CMake selection.",
+      "reviewedSha256": "7b181384cbc33bfa2a9044d69f845944570643f97939e59f3069f3974d09aa90",
+      "delivery": "pending"
     },
     {
       "order": 398,
@@ -6269,8 +6544,12 @@
       "order": 510,
       "path": "test/integration/verify-guest-desktop-startup.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "guest-integration",
+      "reviewedSha256": "535ab1dbd7402420d9f4cb9ee4fbde0679a9401652ed7f7ea947b720c6ee29e9",
+      "evidence": "Combined desktop/audio gate retains actual roundtrip, desktop/exit and both endpoint witnesses. Original sound import records and synthetic media remain available.",
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 511,
@@ -6291,10 +6570,10 @@
       "path": "test/integration/verify-guest-windows-audio.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "consolidate",
+      "disposition": "retain",
       "classification": "guest-integration",
-      "evidence": "Paired WAV then MIDI on one guest startup, with separate endpoint and MCI receipts, plus single-case selection for targeted retry.",
-      "reviewedSha256": "c5dfea55989a97847a0e890e5eaab573b1f34e4955a0db0ea6bb6657a6b07ba1",
+      "evidence": "Combined desktop/audio gate retains actual roundtrip, desktop/exit and both endpoint witnesses. Original sound import records and synthetic media remain available.",
+      "reviewedSha256": "1837472c53c2f5f63ebd63fc163c29cc6581ae8c1c519578061c9933953aafe0",
       "delivery": "targeted-verification-passed"
     },
     {
@@ -6924,57 +7203,89 @@
       "order": 603,
       "path": "test/integration/win95-sound/audio-frequency-observer.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retire",
+      "classification": "historical-research",
+      "currentPath": null,
+      "evidence": "Historical Win95 SoftPC sound research inputs retained at 617dda6a8. No current regression consumer. Shared Windows audio gate covers MCI and actual endpoint output; ten-round and ENVCOUNT research receipts remain historical.",
+      "delivery": "removed"
     },
     {
       "order": 604,
       "path": "test/integration/win95-sound/build-inputs.cmd",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retire",
+      "classification": "historical-research",
+      "currentPath": null,
+      "evidence": "Historical Win95 SoftPC sound research inputs retained at 617dda6a8. No current regression consumer. Shared Windows audio gate covers MCI and actual endpoint output; ten-round and ENVCOUNT research receipts remain historical.",
+      "delivery": "removed"
     },
     {
       "order": 605,
       "path": "test/integration/win95-sound/envcount.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retire",
+      "classification": "historical-research",
+      "currentPath": null,
+      "evidence": "Historical Win95 SoftPC sound research inputs retained at 617dda6a8. No current regression consumer. Shared Windows audio gate covers MCI and actual endpoint output; ten-round and ENVCOUNT research receipts remain historical.",
+      "delivery": "removed"
     },
     {
       "order": 606,
       "path": "test/integration/win95-sound/inputs.json",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "historical-evidence",
+      "reviewedSha256": "fe3e5d69e56d1a1505fcadf81bae2f8a4757b0254dc344982dd57a96d9f9a5d9",
+      "evidence": "Combined desktop/audio gate retains actual roundtrip, desktop/exit and both endpoint witnesses. Original sound import records and synthetic media remain available.",
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 607,
       "path": "test/integration/win95-sound/mci95-timed.asm",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retire",
+      "classification": "historical-research",
+      "currentPath": null,
+      "evidence": "Historical Win95 SoftPC sound research inputs retained at 617dda6a8. No current regression consumer. Shared Windows audio gate covers MCI and actual endpoint output; ten-round and ENVCOUNT research receipts remain historical.",
+      "delivery": "removed"
     },
     {
       "order": 608,
       "path": "test/integration/win95-sound/prepare-sound-enable.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retire",
+      "classification": "historical-research",
+      "currentPath": null,
+      "evidence": "Historical Win95 SoftPC sound research inputs retained at 617dda6a8. No current regression consumer. Shared Windows audio gate covers MCI and actual endpoint output; ten-round and ENVCOUNT research receipts remain historical.",
+      "delivery": "removed"
     },
     {
       "order": 609,
       "path": "test/integration/win95-sound/README.md",
       "kind": "documentation",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "instructions",
+      "reviewedSha256": "e8df4341bdee9d5c120f6090b50b4851ed85820ce2c621d12c87fa53d04991ca",
+      "evidence": "Combined desktop/audio gate retains actual roundtrip, desktop/exit and both endpoint witnesses. Original sound import records and synthetic media remain available.",
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 610,
       "path": "test/integration/win95-sound/TADA.WAV",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-media",
+      "reviewedSha256": "e89154d2eada5c9b22b507c3a69e6d3802b90ceee0af5eb8718719c263536cd5",
+      "evidence": "Combined desktop/audio gate retains actual roundtrip, desktop/exit and both endpoint witnesses. Original sound import records and synthetic media remain available.",
+      "delivery": "targeted-verification-passed"
     },
     {
       "order": 611,
