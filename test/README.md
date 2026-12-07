@@ -45,8 +45,11 @@ A few examples of the distinction:
 observer lifetime and cleanup across the palette, kerning, embedding and
 controls cases. Each case checks its own guest receipt.
 `observation/runtime-package.mjs` provides package staging and cleanup for
-Node runners. Remaining PowerShell runners use `observation/isolated_package_cleanup.ps1`.
-Reuse the helper for the runner language. The S44 witness runs through
+Node runners. Use `integration/run-prepared-windows-desktop.mjs` for an isolated,
+prepared desktop profile. `--windows95 1` selects Windows 95, and
+`--win95-exit-boundary 1` accepts its recorded exit-1 boundary.
+Use the Win31 setup modes and Win95 launch matrix runners for scheduling and
+mouse checks. The S44 witness runs through
 `integration/verify-s44-vdd-shadow.mjs` with `--package-root`, `--observer`,
 `--vdd` and `--log-root`. Select `--case startup|memory|terminate|multiline`
 or `--worker-loss` for worker replacement. Run the read-only package identity

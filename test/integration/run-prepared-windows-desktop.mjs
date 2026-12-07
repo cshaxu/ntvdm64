@@ -249,13 +249,16 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
     const options = fixtureOptions(['PackageRoot', 'InstallRoot', 'Observer', 'OutputRoot', 'Case'],
         ['WindowsProbeImage', 'RegistrySnapshotMonitor', 'RegistrySnapshotMarker', 'SurfaceObserver',
-            'TimeoutMs', 'RetireNativeCommand', 'CaptureWindows', 'CloseSerialWarning']);
-    const flags = ['RetireNativeCommand', 'CaptureWindows', 'CloseSerialWarning'];
+            'TimeoutMs', 'RetireNativeCommand', 'CaptureWindows', 'CloseSerialWarning', 'Windows95',
+            'Win95ExitBoundary', 'FullscreenRoundtrip', 'FullscreenKey', 'PromptPair']);
+    const flags = ['RetireNativeCommand', 'CaptureWindows', 'CloseSerialWarning',
+        'Windows95', 'Win95ExitBoundary', 'FullscreenRoundtrip', 'FullscreenKey', 'PromptPair'];
     for (const flag of flags) {
         const value = options[flag] ?? '0';
         assert(value === '0' || value === '1', 'Expected 0 or 1 for ' + flag);
         options[flag] = value === '1';
     }
+    assert(!options.Win95ExitBoundary || options.Windows95, 'Win95 exit boundary requires Windows95');
     if (options.RetireNativeCommand) options.RetiredNativeCommandMarker =
         path.join(fs.realpathSync(options.InstallRoot), 'PATCH', 'NATIVE.OK');
     if (options.TimeoutMs !== undefined) options.TimeoutMs = Number(options.TimeoutMs);
