@@ -1,0 +1,221 @@
+{
+  "replacements": {
+    "test/integration/verify-win16-message-probe.ps1": "test/integration/verify-win16-message-probe.mjs",
+    "test/integration/verify-wow-external-native.ps1": "test/integration/verify-wow-external-native.mjs"
+  },
+  "remainingPowerShell": 10,
+  "remainingPython": 79,
+  "outcomes": {
+    "plain": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": "PASS actual USER16 same-worker messages, native peer, and normal task retirement",
+      "evidence": {
+        "build/t492-message-plain/result.txt": "C0D0EC2311AB628E18BA5193295EC7F206D6532B35E5F3B7B80A6C41945F9685",
+        "build/t492-message-plain/observer.txt": "4C3CCB76501F996A127905361422954C378D268EF975B15B682E3F818A4B7436",
+        "build/t492-message-plain/sender.json": "78CCD8F74C229691D76D660D2127A74DCC16242E55E980B2AA2E10DFB08183F4",
+        "build/t492-message-plain/receiver.json": "44EF496D267F578796FA77E472C090209D141719B5A244DDAC52531E83BCEFBD"
+      }
+    },
+    "structured": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": "PASS actual USER16 same-worker messages, native peer, and normal task retirement",
+      "evidence": {
+        "build/t492-message-structured/result.txt": "C0D0EC2311AB628E18BA5193295EC7F206D6532B35E5F3B7B80A6C41945F9685",
+        "build/t492-message-structured/observer.txt": "11BA9E02794D2A54335FDAEFEA11D7A69F4F2D2E8ED4624B9F26BB3EF637D1C6",
+        "build/t492-message-structured/sender.json": "12CA2704723A7C95CF434E29615A243C6B6E55B94237CEE167253D1D51EA90E7",
+        "build/t492-message-structured/receiver.json": "AA92E6FD526CFAFFCD20474DBF20E569B539BEF61D903ED07C09759A66DA6567"
+      }
+    },
+    "extension": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": "PASS actual USER16 same-worker messages, native peer, and normal task retirement",
+      "evidence": {
+        "build/t492-message-extension/result.txt": "C0D0EC2311AB628E18BA5193295EC7F206D6532B35E5F3B7B80A6C41945F9685",
+        "build/t492-message-extension/observer.txt": "5A0911FD6B2E8576459C1351182D26DC26E501C2B9D513BE748322D5D3F580F9",
+        "build/t492-message-extension/sender.json": "FCC25C65981C11385BD4BB914F2A59CDF4090D7700D866413C7FA4B3F72029F8",
+        "build/t492-message-extension/receiver.json": "44EF496D267F578796FA77E472C090209D141719B5A244DDAC52531E83BCEFBD"
+      }
+    },
+    "proc32": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": "PASS actual USER16 same-worker messages, native peer, and normal task retirement",
+      "evidence": {
+        "build/t492-message-proc32/result.txt": "C0D0EC2311AB628E18BA5193295EC7F206D6532B35E5F3B7B80A6C41945F9685",
+        "build/t492-message-proc32/observer.txt": "C487AA2EC3941673D4671EAF7099BFF72187AA8E5248F1B4B4AD161382DC818D",
+        "build/t492-message-proc32/sender.json": "1315AAE718E9D13537CC4F53B71B8F66B69E1C78694DE79845784195C154CA33",
+        "build/t492-message-proc32/receiver.json": "AA92E6FD526CFAFFCD20474DBF20E569B539BEF61D903ED07C09759A66DA6567"
+      }
+    },
+    "construction": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": "PASS actual USER16 same-worker messages, native peer, and normal task retirement",
+      "evidence": {
+        "build/t492-message-construction/result.txt": "C0D0EC2311AB628E18BA5193295EC7F206D6532B35E5F3B7B80A6C41945F9685",
+        "build/t492-message-construction/observer.txt": "8AB404F9D012F8618CF71AA2AB4B74A956CA045FEAF9010F7E081BAA0D195A66",
+        "build/t492-message-construction/sender.json": "668AEE458D72BB9DEB39A3E91BED6E22B5A162810494F7D99445794A0331E9E7",
+        "build/t492-message-construction/receiver.json": "F0E59618B341AC6201DB9352A6CB99646187722307F5588E19B6F57F81422ED9"
+      }
+    },
+    "dde": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": "PASS actual USER16 same-worker messages, native peer, and normal task retirement",
+      "evidence": {
+        "build/t492-message-dde/result.txt": "C0D0EC2311AB628E18BA5193295EC7F206D6532B35E5F3B7B80A6C41945F9685",
+        "build/t492-message-dde/observer.txt": "2763DFF9910EFF6D940777176DDA304EA4888C621B459634036839EF5EBFF71C",
+        "build/t492-message-dde/native-failures.txt": "879F4A91080E45C9A18914C78C40CAB0964873B4976F195179120B18C78731BB",
+        "build/t492-message-dde/sender.json": "FE77A3C4E4C68B00DD007EA9D2408E3D2206A6747E50DC25605177054459D890",
+        "build/t492-message-dde/receiver.json": "D284E054F2C13704A94A76377E1824FB05AA3BE1945700D8ECBED6167B711BB6"
+      }
+    },
+    "dde-loss": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": "PASS actual USER16 same-worker messages, native peer, and normal task retirement",
+      "evidence": {
+        "build/t492-message-dde-loss/result.txt": "C0D0EC2311AB628E18BA5193295EC7F206D6532B35E5F3B7B80A6C41945F9685",
+        "build/t492-message-dde-loss/observer.txt": "CF01621769C169F496BC734F62306AD7CBA29DD05F29D9C7AC5D6A3964A3DC4A",
+        "build/t492-message-dde-loss/native-failures.txt": "EEDC7268912A0417A38032BB15D28EB3C3CDFA9CA56DDC3E10E0DB5E9379F499",
+        "build/t492-message-dde-loss/sender.json": "AE4C08509C5318255E7E5C99BD2CDD2FF1F044889F58B96C8C3B6D0EA49C385E",
+        "build/t492-message-dde-loss/receiver.json": "72A60B42287D002A7F3DA1E0846A2C3B2A0D1B57C9288B9B83AFBA611BC2E00E"
+      }
+    },
+    "dde-sync": {
+      "passed": false,
+      "negativeControlConfirmed": false,
+      "summary": "AssertionError [ERR_ASSERTION]: Sender phase mismatch",
+      "evidence": {
+        "build/t492-message-dde-sync/observer.txt": "052F48C2564A2CA09B40BED63541A7F111C082EEACA54B6D348507D457FCD391",
+        "build/t492-message-dde-sync/native-failures.txt": "85921D4F903FFA4A1C8F4930AB27D6020E52AEEA91EA40FDD6CCEA3BD55E9687",
+        "build/t492-message-dde-sync/failure.txt": "FB45F03EB239480550420E042F821D861CD30DF1E9F202448E4E994460E03B17",
+        "build/t492-message-dde-sync/sender.json": "5C9D89DEDC5431C05A412756BE360EC618C75DC546A93A5434011582D50F586F",
+        "build/t492-message-dde-sync/receiver.json": "7995295717D589B7798195E60ADE83B2D2D0F64C289AA00D60777EEB83B0F5CD"
+      }
+    },
+    "dde-sync-reference": {
+      "passed": false,
+      "negativeControlConfirmed": false,
+      "summary": "AssertionError [ERR_ASSERTION]: Sender phase mismatch",
+      "evidence": {
+        "build/t492-message-dde-sync-reference/observer.txt": "90F27299AA975676F12126D10424A3E0ADCBF5BCB91433D3F03B291965646081",
+        "build/t492-message-dde-sync-reference/native-failures.txt": "D3CA1B20960CBC2D88297EF469F4ABEDF1590FFC2F486D88D934649582185D6F",
+        "build/t492-message-dde-sync-reference/failure.txt": "4E5285F7BE3F0A46EE7F6E0B77C3566D259C77C5053B484B2531BDEEDFF7D57B",
+        "build/t492-message-dde-sync-reference/sender.json": "5C4A67079C04C686252574BA3438D028A2398B07DB1E6C7EED85042A3212BB91",
+        "build/t492-message-dde-sync-reference/receiver.json": "7995295717D589B7798195E60ADE83B2D2D0F64C289AA00D60777EEB83B0F5CD"
+      }
+    },
+    "reply-timeout": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": "PASS actual USER16 same-worker messages, native peer, and normal task retirement",
+      "evidence": {
+        "build/t492-message-reply-timeout/result.txt": "C0D0EC2311AB628E18BA5193295EC7F206D6532B35E5F3B7B80A6C41945F9685",
+        "build/t492-message-reply-timeout/observer.txt": "DAF865534C7B506309C14D31998A64749A74467D9D930082E232F7F6C0ADF067",
+        "build/t492-message-reply-timeout/sender.json": "4CB86AA9F6A94F22C2A53B984E40F338CAC8C9D1847A3A71561F6E851B7A00DC",
+        "build/t492-message-reply-timeout/receiver.json": "AA92E6FD526CFAFFCD20474DBF20E569B539BEF61D903ED07C09759A66DA6567"
+      }
+    },
+    "cross": {
+      "passed": false,
+      "negativeControlConfirmed": false,
+      "summary": "Error: EPERM, Permission denied: 'O:\\tmp\\nFBD'",
+      "evidence": {
+        "build/t492-message-cross/observer.txt": "D8375A96442CD76CCFE53DE619586A8416D4693AE13A3400DE880D04BCEA1F07",
+        "build/t492-message-cross/cross-worker.txt": "1B356A542C1E64BBB8F45FCDD7B04637AB989390AD46C99F07B517C73AE47ED0",
+        "build/t492-message-cross/failure.txt": "025EC2D75D65F7288AA3600A1E98B9961E903FCABE860A38BE29045DFA162EC6"
+      }
+    },
+    "cross-reference": {
+      "passed": false,
+      "negativeControlConfirmed": false,
+      "summary": "AssertionError [ERR_ASSERTION]: Guest launcher failed normal completion",
+      "evidence": {
+        "build/t492-message-cross-reference/observer.txt": "719FBA9CC393FD2B18C1AF2DD60E3FC1E1CAB0FBB5671FD1A2282B8CE7DFC632",
+        "build/t492-message-cross-reference/cross-worker.txt": "A5801BEE59D200D746FDAC338D63B877EAED80742DFA38141CC30451CA1C8F14",
+        "build/t492-message-cross-reference/failure.txt": "F6DD71E9B7269308BC41F4FAE12D83A0C47A38AF70455D592FDD08D4C4919F19"
+      }
+    },
+    "pending": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": "PASS actual USER16 same-worker messages, native peer, and normal task retirement",
+      "evidence": {
+        "build/t492-message-pending/result.txt": "C0D0EC2311AB628E18BA5193295EC7F206D6532B35E5F3B7B80A6C41945F9685",
+        "build/t492-message-pending/observer.txt": "F37A1F186E15B1F4CCEC88CC8DBA859AB572FC4B35CA513AC8F797670C95E850",
+        "build/t492-message-pending/pending-send.json": "1D7FA74DFA44826352E67DD77404FB888FEAAD41669554789DCDB4B9829816ED",
+        "build/t492-message-pending/sender.json": "691403F9200482378592788D3BCE9048CEF415BCB23058683669CF101FE01F58",
+        "build/t492-message-pending/receiver.json": "B886FE4615C93FC19C85D2836DB7D50DC434394E2F5FB95CB9E696249F9011F6"
+      }
+    },
+    "nonblock": {
+      "passed": false,
+      "negativeControlConfirmed": true,
+      "summary": "AssertionError [ERR_ASSERTION]: Sender phase mismatch",
+      "evidence": {
+        "build/t492-message-nonblock/observer.txt": "9EEF87366473C99E73040D42F6F38E2517D698EC6A08AC8F80C5A29C6D64D52D",
+        "build/t492-message-nonblock/native-failures.txt": "D3A43856EE22D99AAB145E9E079200CA4DEC05BF3436C495D6C2B74CA157DC3D",
+        "build/t492-message-nonblock/failure.txt": "FB45F03EB239480550420E042F821D861CD30DF1E9F202448E4E994460E03B17",
+        "build/t492-message-nonblock/sender.json": "4900F1DBAA70F87B3B490C060D0B095A8D57BA3D4AEE04041A78F64C47356DAA",
+        "build/t492-message-nonblock/receiver.json": "1D990A4FEA42241F37F606FA5EFEE7BA2FF1CD10C0115FE5838A97D8449560BA"
+      }
+    },
+    "txn-BeforeCallback": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": "PASS actual USER16 same-worker messages, native peer, and normal task retirement",
+      "evidence": {
+        "build/t492-message-txn-BeforeCallback/result.txt": "C0D0EC2311AB628E18BA5193295EC7F206D6532B35E5F3B7B80A6C41945F9685",
+        "build/t492-message-txn-BeforeCallback/observer.txt": "25C05840BCDC8F120F71A89749EF7CB331C0BB27F7F7E015500285DD98A3C93F",
+        "build/t492-message-txn-BeforeCallback/transaction-result.json": "24301B70741B68713C18C1035B4F436398C77BE211ABDE5323AF04BF64929F1B",
+        "build/t492-message-txn-BeforeCallback/sender.json": "3B72CE572071F5CD9326AFBB7437CF44E132EE40EA549A44A146559723DDCC46",
+        "build/t492-message-txn-BeforeCallback/receiver.json": "F0E59618B341AC6201DB9352A6CB99646187722307F5588E19B6F57F81422ED9"
+      }
+    },
+    "txn-AfterCallback": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": "PASS actual USER16 same-worker messages, native peer, and normal task retirement",
+      "evidence": {
+        "build/t492-message-txn-AfterCallback/result.txt": "C0D0EC2311AB628E18BA5193295EC7F206D6532B35E5F3B7B80A6C41945F9685",
+        "build/t492-message-txn-AfterCallback/observer.txt": "2F069B98061FD6317E5C769CC31A8FB07883D4EEF9FA32E9B5A9D229D216DF52",
+        "build/t492-message-txn-AfterCallback/transaction-result.json": "2CD71578BF5D2E3D35CB757F4F6241EC4E0BC0E283BBD3986939095C5857A6DB",
+        "build/t492-message-txn-AfterCallback/sender.json": "2F0EBF288094D8586104F5E30F637A340853E8068BDEC194F78B7FB545026CB0",
+        "build/t492-message-txn-AfterCallback/receiver.json": "F0E59618B341AC6201DB9352A6CB99646187722307F5588E19B6F57F81422ED9"
+      }
+    },
+    "external": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": null,
+      "evidence": {
+        "build/t492-message-external/result.json": "825239FCAF9F8BC4B9164562938375FE15327D59657D0F70B8142D3F65BB542A"
+      }
+    },
+    "external-cross": {
+      "passed": false,
+      "negativeControlConfirmed": false,
+      "summary": "cross failed; see O:\\repos.hobby\\ntvdm64\\build\\t492-message-external-cross\\cross.stdout.log and O:\\repos.hobby\\ntvdm64\\build\\t492-message-external-cross\\cross.stderr.log\n\n1 !== 0\n",
+      "evidence": {
+        "build/t492-message-external-cross/result.json": "57B35C82178E39030DB8860F583BAE521DE4E77C3F81B6C096E64398B630BECE",
+        "build/t492-message-external-cross/cross/cross-worker.txt": "A30D9164A6356632A6128C749DABF8A4FBFA5299F79B05DC751B252A4168D334",
+        "build/t492-message-external-cross/cross/failure.txt": "1CC670D738FC398792DF2F408F064DD33CAEF8D3A9656702F4733EB78090176B"
+      }
+    },
+    "external-pending": {
+      "passed": true,
+      "negativeControlConfirmed": false,
+      "summary": null,
+      "evidence": {
+        "build/t492-message-external-pending/result.json": "59E9481919D8686EAA08862FCC72F18B14DD9835F21A940A7DF662E08FC473F6",
+        "build/t492-message-external-pending/nonblock-negative/native-failures.txt": "D3A43856EE22D99AAB145E9E079200CA4DEC05BF3436C495D6C2B74CA157DC3D"
+      }
+    }
+  },
+  "reference": "The reference reruns use the old staging behavior without a fresh package UUID and without the new observer-owned job. They use the same source package, existing native/NE probes and unchanged assertions.",
+  "scope": "Targeted live message groups, diagnostic configurations and original negative controls. Product and guest code were not changed. Full not run."
+}

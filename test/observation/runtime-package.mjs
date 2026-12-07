@@ -147,7 +147,7 @@ export function removePhysicalRuntimeStage(stage, observer) {
         assert(!entry.isSymbolicLink() && !['.git', '.hg', '.svn'].includes(entry.name.toLowerCase()),
             'Runtime stage contains a linked or version-control entry');
     }
-    fs.rmSync(root, { recursive: true });
+    fs.rmSync(root, { recursive: true, maxRetries: 8, retryDelay: 150 });
 }
 
 export function retirePhysicalRuntimeUsers(stage, observer) {
