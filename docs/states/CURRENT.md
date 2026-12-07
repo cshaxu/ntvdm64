@@ -79,6 +79,8 @@ The [guest archive audit receipt](../etc/evidence/t492-s1/s5-guest-archive-audit
 
 The [LFNCMP95 reader receipt](../etc/evidence/t492-s1/s5-lfn-report-reader.json) records the consolidated Node entry, parity on retained guest outputs, and FILETIME boundary controls.
 
+The [registry layout receipt](../etc/evidence/t492-s1/s5-reg-layout.json) covers `node test/addon/reg/verify-layout.mjs` with the `hash`, `large`, `space`, and `shared` subcommands. The four migrated checks produced the same 17 DAT files as the prior scripts.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.

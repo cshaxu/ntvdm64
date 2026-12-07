@@ -1,0 +1,14 @@
+{
+  "entry": "node test/addon/reg/verify-layout.mjs",
+  "subcommands": [
+    "hash",
+    "large",
+    "space",
+    "shared"
+  ],
+  "legacyAndNodeBothPassed": true,
+  "byteIdenticalDatFiles": 17,
+  "largeHiveBytes": 17110092,
+  "separateOutputDirectories": true,
+  "full": false
+}
