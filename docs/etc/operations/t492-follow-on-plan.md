@@ -1,10 +1,38 @@
 # T492 follow-on execution plan
 
 S1 through S5 are closed. [Current](../../states/CURRENT.md) owns the
-active S6 DOS re-entry packet. On S6 closure, execute the component rename
-as S7, the C1 host-API binding cleanup as S8, and the C tool audit as S9.
+active S6 DOS re-entry packet. After S6 closes, profile and optimize Full
+as S7, rename the addons as S8, clean up C1 host API bindings as S9,
+and audit C tools as S10.
 
-## S7 Rename the early Windows PE hook and multitasking VxD
+## S7 Profile and reduce Full verification time
+
+The retained [S6 Full receipt](../evidence/t492-s1/s6-full-verification.json)
+reports 36 passing gates and 30m 53s of summed gate time. The ten slowest
+account for 21m 13s (69%). FATADD takes 174.5s, compat95-version 139.4s,
+Win95 desktop startup 135.9s, guest-audio 132.4s, and Win95 WAV and MIDI
+130.98s and 129.53s. The outer cleanup timer totals only 4.5s and does
+not measure teardown inside child runners.
+
+Start with these gates using the existing logs and
+[Full runner](../../../tools/audit/Invoke-ProductVerification.mjs).
+Measure end-to-end wall clock and separate fixture builds, package and
+guest staging, guest boot, readiness or polling, assertions, and teardown.
+Measure repeated setup before combining cases. Determine where a read-only
+prepared input can be shared and where a test needs a fresh guest or
+package identity. Prioritize the largest measured savings.
+
+Implement proven test-tool changes first. Reuse preparation with verified
+input identity and use observable readiness when it replaces a fixed wait.
+Parallelize only when workers, mutable fixtures, build outputs, desktops
+and audio endpoints are independently owned. Preserve all existing
+assertions, gate counts, live execution and failure reporting. Verify
+changed gates individually. Compare the final Full run with the retained
+baseline on equivalent inputs and record wall time, each affected gate,
+setup cost, and coverage. On unchanged inputs, retry failed or unexecuted
+gates only. Report any remaining bottlenecks with measured costs.
+
+## S8 Rename the early Windows PE hook and multitasking VxD
 
 - Rename `src/addon/pehkw101-exe` to `src/addon/pehook16-exe` and release
   `pehook16.exe`. Rename `src/addon/ntvdm64-386` to `src/addon/multitsk-386`
@@ -26,7 +54,7 @@ as S7, the C1 host-API binding cleanup as S8, and the C tool audit as S9.
   `tools`. Follow the project addon-only delivery and S-closure gates.
   Target zero non-excluded mirror diff and preserve original guest inputs.
 
-## S8 Use host APIs for eligible C1 call sites
+## S9 Use host APIs for eligible C1 call sites
 
 For each candidate, record the production caller, effective provider,
 guest-to-host argument translation and observable behavior. Use the
@@ -57,7 +85,7 @@ tests against it, commit and push. Follow the existing Full gate at ten
 production files or S closure. Report the APIs switched, actual import
 providers, verified behaviors, retained paths and mirror delta.
 
-## S9 Audit and simplify existing C tools
+## S10 Audit and simplify existing C tools
 
 Inventory every existing standalone C tool in repository DIR order. Trace
 executable targets back to their source and real callers, including tools
