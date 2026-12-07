@@ -27,3 +27,10 @@ Build COMPAT95 with `tools/build-addon.cmd compat95`, then pass the resulting
 SYS and NASM listing from the same build. The test checks the driver in a
 synthetic DOS session, including device-chain preservation, deferred RMD,
 callback register and flag preservation, and an occupied SETVER table.
+
+The `krnl` case takes the SYS and NASM listing from `tools/build-addon.cmd krnlexec`.
+Add at least six distinct `--kernel PATH` and three `--non-kernel PATH` options
+to the same command shape as `compat`. It reads the pinned NTDOS from
+`assets/winnt.zip`, checks launch classification and the original EXEC return
+target, and exercises failure cleanup, Ctrl+C and vector ownership with mocked
+DOS services. It records every input identity and leaves the source files intact.

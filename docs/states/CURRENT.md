@@ -115,7 +115,9 @@ The [CCPU paging snapshot receipt](../etc/evidence/t492-s1/s5-ccpu-paged-snapsho
 
 The [native Win95 instruction runner](../../test/integration/win95-machine/README.md) now executes RMM and IOS through the pinned Unicorn 2.1.4 C SDK. Both outcomes matched the old Python tests using identical engine and payload bytes.
 
-The native [COMPAT95 instruction fixture](../../test/integration/win95-machine/README.md) preserves all twelve original scenarios and adds occupied SETVER table refusal. The old synthetic BIOS pattern made the SETVER pointer nonzero, which the current driver correctly refused. With the fixture initialized to the DOS convention, both engines report the same status for the original scenarios. Two tracked Python files remain.
+The native [COMPAT95 instruction fixture](../../test/integration/win95-machine/README.md) preserves all twelve original scenarios and adds occupied SETVER table refusal. The old synthetic BIOS pattern made the SETVER pointer nonzero, which the current driver correctly refused. With the fixture initialized to the DOS convention, both runners report the same status for the original scenarios.
+
+The same runner now covers KRNLEXEC, with 26 matching results across six Windows kernels, three ordinary NE programs, and synthetic DOS controls. One tracked Python fixture remains.
 
 ## S1 Closure Record
 

@@ -81,9 +81,11 @@ int wmain(int argc, wchar_t **argv)
     machine_bytes payload, original = {0};
     CHECK(argc >= 3);
     CHECK((argc == 4 && (!wcscmp(argv[1], L"rmm") || !wcscmp(argv[1], L"compat"))) ||
-        (argc == 3 && !wcscmp(argv[1], L"ios")));
+        (argc == 3 && !wcscmp(argv[1], L"ios")) ||
+        (argc >= 15 && !wcscmp(argv[1], L"krnl")));
     payload = machine_read(argv[2]);
-    if (argc == 4) {
+    if (!wcscmp(argv[1], L"krnl")) run_krnl(payload, argc - 3, argv + 3);
+    else if (argc == 4) {
         original = machine_read(argv[3]);
         if (!wcscmp(argv[1], L"rmm")) run_rmm(payload, original);
         else run_compat(payload, original);

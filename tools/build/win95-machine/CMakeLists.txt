@@ -28,7 +28,7 @@ set(test_dir "${repo}/test/integration/win95-machine")
 set(addons "${repo}/src/addon/win95-drv")
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
 add_executable(win95-machine-tests "${test_dir}/machine.c" "${test_dir}/rmm.c" "${test_dir}/ios.c"
-  "${test_dir}/compat.c")
+  "${test_dir}/compat.c" "${test_dir}/krnl.c")
 target_include_directories(win95-machine-tests PRIVATE "${sdk}/unicorn/include")
 target_compile_options(win95-machine-tests PRIVATE /W4 /WX /std:c11)
 target_link_libraries(win95-machine-tests PRIVATE "${sdk}/unicorn/lib/unicorn.lib")

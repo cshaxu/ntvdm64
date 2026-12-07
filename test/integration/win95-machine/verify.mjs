@@ -3,11 +3,31 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson }
     from '../../observation/fixture-process.mjs';
+import { copyVerifiedGuestArchiveMembers } from '../../observation/guest-archive.mjs';
 
+const sampleOptions = new Map([['--kernel', []], ['--non-kernel', []]]);
+const remaining = [];
+const args = process.argv.slice(2);
+for (let i = 0; i < args.length; i += 2) {
+    const group = sampleOptions.get(args[i]);
+    if (!group) remaining.push(...args.slice(i, i + 2));
+    else {
+        assert(args[i + 1] && !args[i + 1].startsWith('--'), 'Expected sample path after ' + args[i]);
+        group.push(fs.realpathSync(args[i + 1]));
+    }
+}
 const { Case, SdkArchive, OutputRoot, Rmm, Driver, Listing } = fixtureOptions(
-    ['Case', 'SdkArchive', 'OutputRoot'], ['Rmm', 'Driver', 'Listing']);
-assert(['rmm', 'ios', 'compat'].includes(Case), 'Expected rmm, ios or compat');
-assert(Case === 'compat' ? Driver && Listing : !Driver && !Listing, 'Supply the matching driver and listing only for compat');
+    ['Case', 'SdkArchive', 'OutputRoot'], ['Rmm', 'Driver', 'Listing'], remaining);
+assert(['rmm', 'ios', 'compat', 'krnl'].includes(Case), 'Expected rmm, ios, compat or krnl');
+assert(['compat', 'krnl'].includes(Case) ? Driver && Listing : !Driver && !Listing,
+    'Supply the matching driver and listing only for compat or krnl');
+const kernels = sampleOptions.get('--kernel');
+const nonKernels = sampleOptions.get('--non-kernel');
+const samples = [...kernels, ...nonKernels];
+if (Case === 'krnl') {
+    assert(kernels.length >= 6 && nonKernels.length >= 3, 'Expected at least six kernel and three ordinary NE samples');
+    assert.equal(new Set(samples.map(file => file.toLowerCase())).size, samples.length, 'Sample paths must be distinct');
+} else assert.equal(samples.length, 0, 'Launch samples apply only to krnl');
 assert.equal(Boolean(Rmm), Case === 'rmm', 'Specify original RMM.PDR only for the rmm test');
 const original = Rmm && fs.realpathSync(Rmm);
 const originalHash = original && hashFile(original);
@@ -27,7 +47,18 @@ const cache = path.join(repo, 'build/.ninja/win95-machine-tests');
 const tester = path.join(cache, 'win95-machine-tests.exe');
 const payload = Driver ? fs.realpathSync(Driver) : path.join(cache, Case + '.bin');
 const listing = Listing && fs.realpathSync(Listing);
-const inputs = original ? [original] : listing ? [writeCompatOffsets(listing, payload, out)] : [];
+const source = Case === 'krnl' && path.join(repo, 'src/addon/krnlexec-sys/krnlexec.asm');
+const provenance = Case === 'krnl' ? {
+    source: hashFile(source), samples: samples.map(file => ({ path: file, sha256: hashFile(file) }))
+} : undefined;
+let inputs = original ? [original] : [];
+if (Case === 'compat') inputs = [writeCompatOffsets(listing, payload, out)];
+if (Case === 'krnl') {
+    const [guest] = copyVerifiedGuestArchiveMembers(out, [['WINNT/SYSTEM32/NTDOS.SYS', 'ntdos.sys']]);
+    assert.equal(guest.sha256, '66CDD0AB42E21058926A946DED7F19E080404DD703F801B4003DEAFEAC93BE85');
+    provenance.ntdos = guest.sha256;
+    inputs = [writeKrnlOffsets(source, listing, payload, out), guest.path, String(kernels.length), ...samples];
+}
 const report = path.join(out, 'test.txt');
 const execution = await runOwned(tester, [Case, payload, ...inputs],
     { stdout: report, stderr: report + '.err', timeout: 30000 });
@@ -37,10 +68,18 @@ const result = fs.readFileSync(report, 'utf8').trim();
 const details = Case === 'rmm' ? undefined : JSON.parse(result);
 if (details) assert.equal(details.result, 'pass');
 else assert.match(result, /^PASS real adapter instructions:/);
+if (provenance) {
+    for (const item of provenance.samples) assert.equal(hashFile(item.path), item.sha256);
+    for (const row of details.cases) {
+        if (row.inputIndex === undefined) continue;
+        row.input = samples[row.inputIndex];
+        delete row.inputIndex;
+    }
+}
 writeJson(path.join(out, 'receipt.json'), { case: Case, sdkArchiveSha256: hashFile(archive),
     fixtureSha256: hashFile(tester), payloadSha256: hashFile(payload), originalSha256: originalHash || undefined,
     listingSha256: listing ? hashFile(listing) : undefined,
-    build, execution, result: details ?? result });
+    provenance, build, execution, result: details ?? result });
 console.log(result);
 
 function writeCompatOffsets(listing, driver, output) {
@@ -57,14 +96,31 @@ function writeCompatOffsets(listing, driver, output) {
         for (const name of pending) offsets.set(name, parseInt(address[1], 16));
         pending = [];
     }
+    return writeOffsets(names, offsets, driver, path.join(output, 'compat-offsets.bin'));
+}
+
+function writeKrnlOffsets(source, listing, driver, output) {
+    const names = ['old21', 'dosdata', 'flagoff', 'path', 'matched', 'armed', 'exec_hook', 'inspect', 'request', 'interrupt'];
+    const addressed = fs.readFileSync(listing, 'utf8').split(/\r?\n/)
+        .map(line => line.match(/^\s*(\d+)\s+([0-9A-F]{8})\s/)).filter(Boolean);
+    const offsets = new Map();
+    fs.readFileSync(source, 'utf8').split(/\r?\n/).forEach((line, index) => {
+        const label = line.match(/^([A-Za-z_]\w*)(?::|\s+(?:d[bwdq]|times)\s)/);
+        if (!label || !names.includes(label[1])) return;
+        const next = addressed.find(row => Number(row[1]) >= index + 1);
+        if (next) offsets.set(label[1], parseInt(next[2], 16));
+    });
+    return writeOffsets(names, offsets, driver, path.join(output, 'krnl-offsets.bin'));
+}
+
+function writeOffsets(names, offsets, driver, file) {
     const length = fs.statSync(driver).size;
     const data = Buffer.alloc(names.length * 4);
     for (const [index, name] of names.entries()) {
         const address = offsets.get(name);
-        assert(address !== undefined && address < length, 'Missing or invalid COMPAT95 symbol: ' + name);
+        assert(address !== undefined && address < length, 'Missing or invalid machine-test symbol: ' + name);
         data.writeUInt32LE(address, index * 4);
     }
-    const file = path.join(output, 'compat-offsets.bin');
     fs.writeFileSync(file, data, { flag: 'wx' });
     return file;
 }

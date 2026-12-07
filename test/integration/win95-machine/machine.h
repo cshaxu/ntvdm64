@@ -34,4 +34,5 @@ void machine_equal(uc_engine *cpu, uint64_t address, const void *expected, size_
 void run_rmm(machine_bytes payload, machine_bytes original);
 void run_ios(machine_bytes payload);
 void run_compat(machine_bytes payload, machine_bytes offsets);
+void run_krnl(machine_bytes payload, int argc, wchar_t **argv);
 #endif
