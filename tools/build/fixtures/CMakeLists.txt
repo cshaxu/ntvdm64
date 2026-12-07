@@ -437,23 +437,17 @@ include(wow-reverse-construction.cmake)
 # Managed observation declarations use the native compiler and tracked cache.
 if(NTVDM_ARCH STREQUAL "x64")
   set(observer_compiler "$ENV{SystemRoot}/Microsoft.NET/Framework64/v4.0.30319/csc.exe")
-  foreach(name IN ITEMS window-inspector tabstop-reader volume-oracle fatal-dialog)
+  foreach(name IN ITEMS window-inspector tabstop-reader)
     string(REPLACE "-" "_" source_name "${name}")
     set(source "${NTVDM_REPO}/test/observation/${source_name}.cs")
     file(TO_NATIVE_PATH "${source}" native_source)
-    set(extension dll)
-    set(target_kind library)
-    if(name STREQUAL "window-inspector" OR name STREQUAL "tabstop-reader")
-      set(extension exe)
-      set(target_kind exe)
-    endif()
-    file(TO_NATIVE_PATH "${CMAKE_BINARY_DIR}/${name}.${extension}" native_output)
-    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${name}.${extension}"
-      COMMAND "${observer_compiler}" /nologo "/target:${target_kind}" /platform:anycpu
+    file(TO_NATIVE_PATH "${CMAKE_BINARY_DIR}/${name}.exe" native_output)
+    add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/${name}.exe"
+      COMMAND "${observer_compiler}" /nologo /target:exe /platform:anycpu
         "/out:${native_output}" "${native_source}"
       DEPENDS "${source}" "${observer_compiler}"
       VERBATIM)
-    add_custom_target(${name} DEPENDS "${CMAKE_BINARY_DIR}/${name}.${extension}")
+    add_custom_target(${name} DEPENDS "${CMAKE_BINARY_DIR}/${name}.exe")
   endforeach()
 endif()
 fixture(win31-probe-paths CL test/observation/win31_probe_paths.c)

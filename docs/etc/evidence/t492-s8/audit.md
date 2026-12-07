@@ -410,4 +410,18 @@ Win2.03 SETVER copies passed read-only archive identity and table-only
 checks. Both verifiers now live under `test/build`. See the
 [P17 verification](p17-verification.json).
 
-Current progress is 1,101/1,398 baseline files reviewed.
+Progress through P17 was 1,101/1,398 baseline files reviewed.
+
+## Observation inputs and obsolete diagnostics
+
+P18 audits 112 files with the current build, reader and runner references
+recorded in the inventory. The old Console/text timing wrappers and the
+private-path DEM trace have no callers. The managed volume oracle had
+a build entry only; the guest-path component fixture already checks host
+volume information directly. The `fatal-dialog` selector had no source.
+Those two targets and four sources were removed. Dynamic build resolution
+still reaches `window_inspector.cs` and `tabstop_reader.cs`; both retained
+targets built in the existing x64 cache.
+See the [P18 verification](p18-verification.json).
+
+Current progress is 1,213/1,398 baseline files reviewed.

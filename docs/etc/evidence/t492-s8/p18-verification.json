@@ -1,0 +1,33 @@
+{
+  "windowsFixtureBuilds": [
+    "window-inspector",
+    "tabstop-reader"
+  ],
+  "retiredTargets": [
+    "volume-oracle",
+    "fatal-dialog"
+  ],
+  "removedFiles": [
+    "test/observation/console_client_measured.c",
+    "test/observation/console_text_measured.c",
+    "test/observation/dem_file_path_trace.c",
+    "test/observation/volume_oracle.cs"
+  ],
+  "buildLog": [
+    "-- Configuring done (1.3s)",
+    "-- Generating done (0.6s)",
+    "-- Build files have been written to: O:/repos.hobby/ntvdm64/build/.ninja/fixtures-x64",
+    "ninja: no work to do.",
+    "ninja: no work to do."
+  ],
+  "counts": {
+    "fixture-support": 43,
+    "bounded-provider": 14,
+    "host-integration-fixture": 4,
+    "guest-probe": 22,
+    "optional-diagnostic": 24,
+    "documentation": 1,
+    "obsolete-fixture": 4
+  },
+  "reviewed": 1213
+}
