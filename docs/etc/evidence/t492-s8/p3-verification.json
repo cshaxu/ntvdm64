@@ -1,0 +1,36 @@
+{
+  "scope": "Console fixture merge; test/build selectors only; no product changes",
+  "command": "node test/observation/verify-console-contracts.mjs --output-root build/t492-s8/console-merged --suite console",
+  "result": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "console-input-contract",
+        "architecture": "x86",
+        "exit": 0,
+        "observerPid": 16000,
+        "sha256": "8A0FA3D5D72A4FA5937E4A37B5FD1F0BD7A0544ACA19BC0C8BE8221053A8560A"
+      }
+    ],
+    "scope": "console"
+  },
+  "sourceSha256": "7f9854c9fe36664770ab3bde2cffebfe63b4e0c8a7d337238997f830cf4f6082",
+  "coverage": {
+    "blockingTwoRecordRead": "verify_blocking_input: Alt+Enter followed by A, flags=0, both event types and ordering checked",
+    "retained": [
+      "NOWAIT/NOREMOVE",
+      "key-down/key-up order",
+      "input wait handle",
+      "Console geometry and coordinate conversion",
+      "native text-cell readback and four-byte stride",
+      "invalid handle/options/rectangle",
+      "session bind/dispose"
+    ],
+    "limitation": "This tests native Console providers, not guest window/fullscreen transitions."
+  },
+  "launches": {
+    "before": 2,
+    "after": 1
+  },
+  "productPackageUnchanged": "EB51321D-A58B-4675-B206-18B687A93519"
+}

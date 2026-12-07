@@ -28,6 +28,27 @@ static const mvdm_text_video_provider text_route = {
  * The source-contract verifier checks this against the selected painter. */
 enum { SOFTPC_TEXT_CELL_BYTES = 4 };
 
+static int verify_blocking_input(HANDLE input)
+{
+    INPUT_RECORD supplied[2] = {0}, delivered[2];
+    DWORD written, read;
+    supplied[0].EventType = KEY_EVENT;
+    supplied[0].Event.KeyEvent.bKeyDown = TRUE;
+    supplied[0].Event.KeyEvent.wVirtualKeyCode = VK_RETURN;
+    supplied[0].Event.KeyEvent.dwControlKeyState = LEFT_ALT_PRESSED;
+    supplied[1].EventType = KEY_EVENT;
+    supplied[1].Event.KeyEvent.bKeyDown = TRUE;
+    supplied[1].Event.KeyEvent.wVirtualKeyCode = 'A';
+    if (!FlushConsoleInputBuffer(input) ||
+        !WriteConsoleInputW(input, supplied, 2u, &written) || written != 2u ||
+        !ReadConsoleInputExW(input, delivered, 2u, &read, 0u)) return 51;
+    if (read != 2u || delivered[0].EventType != KEY_EVENT ||
+        delivered[0].Event.KeyEvent.wVirtualKeyCode != VK_RETURN ||
+        delivered[1].EventType != KEY_EVENT ||
+        delivered[1].Event.KeyEvent.wVirtualKeyCode != 'A') return 52;
+    return 0;
+}
+
 static int verify_text_plane(session *owner, HANDLE output)
 {
     COORD size = { 80, 50 };
@@ -263,6 +284,8 @@ int main(void)
         GetLastError() != ERROR_INVALID_HANDLE) return 5;
     session_initialize(&instance, 31027u);
     if (!session_activate(&instance) || !session_thread_bind(&instance)) return 6;
+    text_check = verify_blocking_input(input);
+    if (text_check) return text_check;
     if (InvalidateConsoleDIBits(INVALID_HANDLE_VALUE, &rect) ||
         GetLastError() != ERROR_CALL_NOT_IMPLEMENTED) return 7;
     /* The original nt_text path fills the RegisterConsoleVDM text plane,

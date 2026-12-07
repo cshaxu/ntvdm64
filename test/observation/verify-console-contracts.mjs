@@ -42,9 +42,7 @@ if (Suite === 'frame-codepage') {
     }
 } else {
     await build('x86', 'console-contracts', 'console-build');
-    for (const name of ['console-display-toggle', 'console-input-contract']) {
-        await verify(name, 'x86', 'worker', name);
-    }
+    await verify('console-input-contract', 'x86', 'worker', 'console-input-contract');
 }
 writeJson(path.join(root, 'result.json'), { exit: 0, cases, scope: Suite });
 console.log('PASS ' + Suite);

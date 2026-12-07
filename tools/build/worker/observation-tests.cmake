@@ -85,18 +85,11 @@ add_custom_target(redirector-capacity DEPENDS "${CMAKE_BINARY_DIR}/redirector-oe
 set(console_fixture ${host_fixture})
 list(REMOVE_ITEM console_fixture "obj/tests/ccpu_bounded_execution_fixture_seams.obj")
 string(REPLACE " legacy_stdio_definitions.lib" "" console_system "${redirector_system}")
-foreach(pair IN ITEMS "console-display-toggle|console_display_toggle_fixture"
-    "console-input-contract|console_input_contract_fixture")
-  string(REPLACE "|" ";" parts "${pair}")
-  list(GET parts 0 name)
-  list(GET parts 1 source)
-  worker_unit("obj/tests/${source}.obj"
-    "${NTVDM_REPO}/test/adapter-mvdm-host-out/win32/${source}.c" "${profile_1}")
-  worker_link("${name}.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
-    "${console_system}" INPUTS "obj/tests/${source}.obj" ${console_fixture})
-endforeach()
-add_custom_target(console-contracts DEPENDS "${CMAKE_BINARY_DIR}/console-display-toggle.exe"
-  "${CMAKE_BINARY_DIR}/console-input-contract.exe")
+worker_unit("obj/tests/console_input_contract_fixture.obj"
+  "${NTVDM_REPO}/test/integration/console_input_contract_fixture.c" "${profile_1}")
+worker_link("console-input-contract.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
+  "${console_system}" INPUTS "obj/tests/console_input_contract_fixture.obj" ${console_fixture})
+add_custom_target(console-contracts DEPENDS "${CMAKE_BINARY_DIR}/console-input-contract.exe")
 foreach(pair IN ITEMS "softpc-delay-heartbeat|softpc_delay_heartbeat_fixture|nt_timer"
     "softpc-ica-lock|softpc_ica_lock_fixture|nt_eoi")
   string(REPLACE "|" ";" parts "${pair}")

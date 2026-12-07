@@ -53,7 +53,7 @@ the existing JavaScript runners.
 
 ## First family: adapter-basesrv
 
-Twelve of the fourteen baseline files have source-level dispositions in the
+All fourteen baseline files have source-level dispositions in the
 inventory. Bounded reservation, cleanup, observation, idle, capture, layout and
 wait tests retain their distinct assertions. Owned native process/event/pipe
 objects do not make their controlled provider assertions guest acceptance.
@@ -67,8 +67,13 @@ build selectors follow the new path. Native x64 and x86 monitor targets build;
 the actual RPC gate passes against the S7 isolated package. Relocated source
 bytes match the previous source exactly. Product source and images are unchanged.
 
-The service fixture and reservation implementation still need their mixed
-Console/window subcases separated from bounded state checks. The runner
+The remaining two implementations have now been inspected: the service
+image-identity case creates a suspended native process, not a running service;
+the reservation fixture owns a message-only window for its handle-ownership
+checks, not a guest WOW application. Keep these bounded native-resource checks
+with their existing provider fixture and declared desktop requirement rather
+than duplicating its setup in another runner. This corrects the preliminary
+suggestion to split solely because a process/window API appeared. The runner
 selection review is complete: their union has 50 unique service cases instead
 of 42 plus 30 selections across the service and close runners (22 repeats).
 One service catalogue now owns the union; the close runner retains its three
@@ -81,6 +86,28 @@ The [P2 targeted receipt](p2-verification.json) records 50/50 service cases in
 failure returns fixture code 91 and runner failure as expected. The runner now
 retains FAIL and NOT_RUN rows rather than dropping unexecuted selections.
 
-Current progress: 12/1,398 baseline files dispositioned, one relocation and
-22 duplicate selections removed, no unique cases removed or Full speedup claimed.
+## Console and first host-adapter entries
+
+The first eleven adapter-mvdm-host-out entries are dispositioned in file order.
+Command scalar state, task frames, thread alert/start, guest-location leases,
+DEM file lifetime and XMS allocation cover different contracts and remain.
+The declaration fixture is compile-only, and the thread-start DLL is support
+for its paired test, not another acceptance case.
+
+The two native Console fixtures are consolidated in
+`test/integration/console_input_contract_fixture.c`. The removed display-toggle
+fixture's blocking two-record Alt+Enter/A read is preserved in
+`verify_blocking_input`, after session binding. NOWAIT/NOREMOVE, key release,
+native geometry, cursor and cell readback, invalid inputs and session disposal
+remain. The fixture owns its Console and uses the existing private-desktop
+runner. This is host integration, not evidence of guest Alt+Enter behavior.
+CMake and the existing Console runner select one executable instead of two.
+
+The [P3 targeted receipt](p3-verification.json) records the merged executable
+identity and exit 0. Product source, published binaries and original guest
+inputs are unchanged. No final Full timing improvement is claimed yet.
+
+Current progress: 26/1,398 baseline files dispositioned, two relocations,
+22 duplicate service selections and one Console process launch removed,
+no unique assertions removed.
 Session-sharing implementation and final Full are outstanding.
