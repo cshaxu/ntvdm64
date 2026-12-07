@@ -1,0 +1,77 @@
+{
+  "package": "build/default-dac/dac-rgb-fixed-runtime",
+  "scope": "Terminal observer only. No product code or guest media was changed.",
+  "before": {
+    "stages": 1,
+    "preparationMs": 7293,
+    "totalMs": 65534,
+    "cleanupMs": 313,
+    "cases": [
+      {
+        "name": "async",
+        "bodyMs": 15108,
+        "resetMs": 209
+      },
+      {
+        "name": "async-write",
+        "bodyMs": 15083,
+        "resetMs": 222
+      },
+      {
+        "name": "netapi",
+        "bodyMs": 13402,
+        "resetMs": 244
+      },
+      {
+        "name": "message",
+        "bodyMs": 13411,
+        "resetMs": 238
+      }
+    ]
+  },
+  "after": {
+    "stages": 1,
+    "preparationMs": 6810,
+    "totalMs": 19134,
+    "cleanupMs": 331,
+    "cases": [
+      {
+        "name": "async",
+        "bodyMs": 3690,
+        "resetMs": 248
+      },
+      {
+        "name": "async-write",
+        "bodyMs": 2543,
+        "resetMs": 222
+      },
+      {
+        "name": "netapi",
+        "bodyMs": 2465,
+        "resetMs": 192
+      },
+      {
+        "name": "message",
+        "bodyMs": 2419,
+        "resetMs": 202
+      }
+    ]
+  },
+  "probeHashesMatch": true,
+  "terminalObserver": {
+    "before": "64028BFB532B1A74AB11E76D3C67F40C956E0C08ED83AACA6AE831492D7034A8",
+    "after": "51F078723348A2BCD5D630AAB2802128C13AB0C4FA4F11106E1736E26E2974C9"
+  },
+  "observedGuestReceipts": [
+    "redirector prompt readiness=1 elapsed-ms=3031",
+    "--vdmredir-async connected=1 sent=1 received=0 wait=0 exit=1",
+    "redirector prompt readiness=1 elapsed-ms=1985",
+    "--vdmredir-async-write connected=1 sent=0 received=1 wait=0 exit=1",
+    "redirector prompt readiness=1 elapsed-ms=1906",
+    "--vdmredir-netapi connected=0 sent=0 received=0 wait=0 exit=1",
+    "redirector prompt readiness=1 elapsed-ms=1859",
+    "--vdmredir-message connected=0 sent=0 received=0 wait=0 exit=1"
+  ],
+  "build": "Existing x64 terminal-observer CMake target. The unrelated CAF warning C4701/C4703 remains.",
+  "fullRun": false
+}
