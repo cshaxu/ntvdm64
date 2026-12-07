@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 732
+    "reviewed": 752
   },
   "directories": {
     "adapter-basesrv": {
@@ -8254,8 +8254,15 @@
       "order": 666,
       "path": "test/lib-win32/CMakeLists.txt",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "test-registration",
+      "delivery": "unchanged",
+      "reviewedSha256": "35f61a8881bf81b101646e4e6bacadf05a568d3d8a2ecd6233dd1120a55fe6f2",
+      "evidence": "Library CTest registration and binary prerequisites for the separate multi-architecture driver.",
+      "buildEvidence": [
+        "CMakeLists.txt"
+      ]
     },
     {
       "order": 667,
@@ -8276,8 +8283,15 @@
       "order": 668,
       "path": "test/lib-win32/crt-compat/verify-crt-compat.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-build-and-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "5b94b971fa36af3e55ee81551b7a48c31ce74f1c553f89358c9826850220bd10",
+      "evidence": "Checks the selected CRT object, formatting, header ownership and two expected link failures.",
+      "buildEvidence": [
+        "tools/build/wow32/crt-tests.cmake"
+      ]
     },
     {
       "order": 669,
@@ -8298,8 +8312,15 @@
       "order": 670,
       "path": "test/lib-win32/handle/handle.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component",
+      "delivery": "unchanged",
+      "reviewedSha256": "42e01105103f803c7f25ea28d0cb86f157be99ec5912e02bfe7c607973d95f4d",
+      "evidence": "Local and child-owned handle lifecycle against the real Win32 provider.",
+      "buildEvidence": [
+        "test/lib-win32/CMakeLists.txt"
+      ]
     },
     {
       "order": 671,
@@ -8350,15 +8371,29 @@
       "order": 674,
       "path": "test/lib-win32/process-hook/cross_helper.def",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "a7b4c776b484530694124f41963441e48b374823cb483fdaf2a9ca66f615ea8f",
+      "evidence": "Export specification linked into the library matrix helper.",
+      "buildEvidence": [
+        "test/lib-win32/CMakeLists.txt"
+      ]
     },
     {
       "order": 675,
       "path": "test/lib-win32/process-hook/cross_payload.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component",
+      "delivery": "unchanged",
+      "reviewedSha256": "a69d9d6d9e27ed44b39890591f4c63d926950324a702171ce1c204dcd5b072ee",
+      "evidence": "Library-only architecture pair acceptance and rejection against its own fixture process.",
+      "buildEvidence": [
+        "test/lib-win32/CMakeLists.txt"
+      ]
     },
     {
       "order": 676,
@@ -8394,22 +8429,43 @@
       "order": 678,
       "path": "test/lib-win32/process-hook/link.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "01fa54a324e84f5b55f476e9481dff0933f70fc85a54864ec280d1407a96bc80",
+      "evidence": "Standalone linkage and provider contract.",
+      "buildEvidence": [
+        "test/lib-win32/CMakeLists.txt"
+      ]
     },
     {
       "order": 679,
       "path": "test/lib-win32/process-hook/payload.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component",
+      "delivery": "unchanged",
+      "reviewedSha256": "a0c40f4b38eddda65cc8bc20b3c0a8dd86ccb36528e4c3fda2fc892f36d320df",
+      "evidence": "Bounded staging lifecycle and repeat cleanup with a self-owned fixture process.",
+      "buildEvidence": [
+        "test/lib-win32/CMakeLists.txt"
+      ]
     },
     {
       "order": 680,
       "path": "test/lib-win32/process-hook/payload_direct.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component",
+      "delivery": "unchanged",
+      "reviewedSha256": "aa4c2891813e11379a10c4551fa1394f3bb32236f06206fb312136f5ac313d1b",
+      "evidence": "Deterministic library cleanup, refusal and retry across the matrix fixture processes.",
+      "buildEvidence": [
+        "test/lib-win32/CMakeLists.txt"
+      ]
     },
     {
       "order": 681,
@@ -8430,22 +8486,43 @@
       "order": 682,
       "path": "test/lib-win32/process-hook/portable/CMakeLists.txt",
       "kind": "build-selector",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "test-registration",
+      "delivery": "unchanged",
+      "reviewedSha256": "f49901774b64379e9276754674f2e5562f2041644ec7c76d0f257330e6ad99ce",
+      "evidence": "Current standalone and parent-consumed CMake selection with architecture-specific build inputs.",
+      "buildEvidence": [
+        "test/lib-win32/CMakeLists.txt"
+      ]
     },
     {
       "order": 683,
       "path": "test/lib-win32/process-hook/portable/README.md",
       "kind": "documentation",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "documentation",
+      "delivery": "unchanged",
+      "reviewedSha256": "c96e0009e195b972a2d31e1288615d5bbf1c07f66ff50ea135a9af412e1d1abf",
+      "evidence": "Standalone toolchain commands and scope.",
+      "buildEvidence": [
+        "test/lib-win32/process-hook/portable/CMakeLists.txt"
+      ]
     },
     {
       "order": 684,
       "path": "test/lib-win32/process-hook/propagate.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component",
+      "delivery": "unchanged",
+      "reviewedSha256": "224011bfdcbe9e9f359cb81b957ea9745d1e6123189352ff8c1ab01449f807f6",
+      "evidence": "Explicit process-family contract and refusal tests in a self-owned process tree.",
+      "buildEvidence": [
+        "test/lib-win32/process-hook/portable/CMakeLists.txt"
+      ]
     },
     {
       "order": 685,
@@ -8466,36 +8543,71 @@
       "order": 686,
       "path": "test/lib-win32/process-hook/upstream-sha256.txt",
       "kind": "support-or-input",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "unchanged",
+      "reviewedSha256": "96496b3c83fa8caf7873ee69a953fa8d3e0d666bdece7ab8ed094b681d52cc81",
+      "evidence": "Pinned input hashes for the source-identity verifier.",
+      "buildEvidence": [
+        "test/lib-win32/process-hook/verify-upstream.mjs"
+      ]
     },
     {
       "order": 687,
       "path": "test/lib-win32/process-hook/verify-upstream.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "static-contract",
+      "delivery": "unchanged",
+      "reviewedSha256": "e8b34c6b4324f4165bc5b207486dcad21dd00d49c2feaebb8afb351f44703781",
+      "evidence": "Checks source identity independently from runtime behavior.",
+      "buildEvidence": [
+        "test/lib-win32/README.md"
+      ]
     },
     {
       "order": 688,
       "path": "test/lib-win32/process-image/access.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "185d3320d39a2c19203ddb4a717a15b1e14db7d9a217cc7fb3b7cf5e370c00ca",
+      "evidence": "Access status and input validation against owned/self handles.",
+      "buildEvidence": [
+        "test/lib-win32/CMakeLists.txt"
+      ]
     },
     {
       "order": 689,
       "path": "test/lib-win32/process-image/image.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "bounded-provider",
+      "delivery": "unchanged",
+      "reviewedSha256": "482f3467c82159bb25beb89aeb2846c0fd09291f52ea2b33e6c9fafa11bbea89",
+      "evidence": "Machine headers and real file/provider checks.",
+      "buildEvidence": [
+        "test/lib-win32/CMakeLists.txt"
+      ]
     },
     {
       "order": 690,
       "path": "test/lib-win32/process-image/image_machine_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component",
+      "delivery": "unchanged",
+      "reviewedSha256": "9b91be88440594ab92de138747a76a48e7296cacf1fafc0d9be15ab3bd5851b2",
+      "evidence": "Both machine inputs and access to the owned fixture process.",
+      "buildEvidence": [
+        "test/lib-win32/verify-matrix.mjs"
+      ]
     },
     {
       "order": 691,
@@ -8516,8 +8628,15 @@
       "order": 692,
       "path": "test/lib-win32/process-launch/command_line.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "delivery": "unchanged",
+      "reviewedSha256": "49cbe50f9e16f9004173ff73d36a23bc171cde99f5c1828c8e769d7f529a512f",
+      "evidence": "Raw path and argument-tail composition cases without launching a product process.",
+      "buildEvidence": [
+        "test/lib-win32/CMakeLists.txt"
+      ]
     },
     {
       "order": 693,
@@ -8568,15 +8687,29 @@
       "order": 696,
       "path": "test/lib-win32/process-observation/observation_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component",
+      "delivery": "unchanged",
+      "reviewedSha256": "15981d3c79548ea9bdb02134df966def4001fad22b7e93345941706e06e5e090",
+      "evidence": "Real child wait, drain and callback ordering under controlled lifecycle.",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake"
+      ]
     },
     {
       "order": 697,
       "path": "test/lib-win32/README.md",
       "kind": "documentation",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "documentation",
+      "delivery": "unchanged",
+      "reviewedSha256": "5c1e79bcb0681aa534a7f1ebd14133190fa04f7575abdc2729a88c397a375fe0",
+      "evidence": "Build and case selection, architecture matrix entrypoint and scope.",
+      "buildEvidence": [
+        "test/lib-win32/CMakeLists.txt"
+      ]
     },
     {
       "order": 698,
@@ -8627,8 +8760,15 @@
       "order": 701,
       "path": "test/lib-win32/verify-matrix.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "native-component-runner",
+      "delivery": "unchanged",
+      "reviewedSha256": "a1a21942684918690350f636dbb0d5f23b27bf4a24e07a441d677cc86d1cce63",
+      "evidence": "Selects both machine binaries and four architecture pairings, plus distinct failure and exhaustion cases.",
+      "buildEvidence": [
+        "test/lib-win32/README.md"
+      ]
     },
     {
       "order": 702,

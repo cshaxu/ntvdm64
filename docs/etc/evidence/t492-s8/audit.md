@@ -326,4 +326,14 @@ The cached x86 component run passed 25/25 in 6.74 seconds. This run
 did not execute the two unchanged desktop tests.
 See the [P11 verification](p11-verification.json).
 
-Current progress is 732/1,398 baseline files reviewed.
+Progress through P11 was 732/1,398 baseline files reviewed.
+
+P12 completes all 36 lib-win32 entries. Standalone build support, pinned
+source identity, provider contracts and the two-architecture library
+matrix have independent purposes. The matrix uses fixture-owned host
+processes and consumes both architecture outputs. It stays at component
+scope. The CRT runner checks selected source ownership and expected link
+failures in addition to the formatting behavior. No test executable or
+runner changed in this audit batch.
+
+Current progress is 752/1,398 baseline files reviewed.
