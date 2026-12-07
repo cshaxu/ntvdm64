@@ -1,0 +1,50 @@
+{
+  "before": {
+    "x64ComponentBuildMs": 43017,
+    "frontEndVerifierBuildMs": 3697,
+    "verifierPreparationMs": 46714,
+    "measurement": "Intervals between creation of the build-frontend, build-verifier and x64 producer logs."
+  },
+  "after": {
+    "verifierPreparationMs": 5824,
+    "builds": [
+      {
+        "architecture": "x64",
+        "target": "native-vt-verifier",
+        "elapsedMs": 5824,
+        "exit": 0
+      },
+      {
+        "architecture": "x64",
+        "target": "native-vt-producer",
+        "elapsedMs": 4966,
+        "exit": 0
+      },
+      {
+        "architecture": "x86",
+        "target": "native-vt-producer",
+        "elapsedMs": 19413,
+        "exit": 0
+      }
+    ]
+  },
+  "results": [
+    {
+      "architecture": "x64",
+      "checks": 230987,
+      "producerSha256": "D6390B0DCF7D0DA2A7C67DA8A3FD135BA038C83F578BDAAD5B99E95DC1D4CDB0"
+    },
+    {
+      "architecture": "x86",
+      "checks": 230987,
+      "producerSha256": "297E57AFFEA6A1455897243C88242C4FC0894257C42DE4EFC9A7BE5457949D5D"
+    }
+  ],
+  "verifierSha256": "479125CE6790BC14B1C351A323B89F9CA9683224B60E40F0B9A7F9507A7678BC",
+  "observerSha256": "30E0A04A70486400B0AECC89F9F87567131D46DAF33BCBBD317FC4F377E8DA93",
+  "sameBuildInputs": true,
+  "reusedCachedOutputs": true,
+  "dependencyGraph": "The native-family verifier graph lists ntvdm-font.exe as its external generated-tool dependency. The new CMD entry builds that target and then uses the existing frontend graph for native-vt-fidelity.exe.",
+  "wrongArchitectureExit": 2,
+  "fullRun": false
+}

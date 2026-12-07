@@ -193,6 +193,7 @@ for %%I in (wow-multi-dialog wow-observer-probes) do if "%TARGET%"=="%%I" if not
 if "%TARGET%"=="ccpu-alu-oracle" set "SELECTED=1"
 if "%TARGET%"=="ccpu-alu-oracle" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="native-vt-producer" set "SELECTED=1"
+if "%TARGET%"=="native-vt-verifier" if "%~1"=="x64" set "SELECTED=1"
 if "%TARGET%"=="serial-port-mask" set "SELECTED=1"
 if "%TARGET%"=="wow-entry-abi" set "SELECTED=1"
 if "%TARGET%"=="wow-entry-abi" if not "%~1"=="x86" exit /b 2
@@ -372,6 +373,7 @@ if "%TARGET%"=="dos-identity-observer" goto worker
 if "%TARGET%"=="vm-continuation-observer" goto worker
 if "%TARGET%"=="wow-page-cost" if not "%~3"=="" goto worker_existing
 if "%TARGET%"=="wow-page-cost" goto worker
+if "%TARGET%"=="native-vt-verifier" goto vtverifier
 if "%TARGET%"=="version-negatives" goto nativediagnostics
 if "%TARGET%"=="native-diagnostics" goto nativediagnostics
 if "%TARGET%"=="frame-codepage" if "%~1"=="x86" goto worker
@@ -443,6 +445,15 @@ if not "%result%"=="0" exit /b %result%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release" --target wow32
 if errorlevel 1 exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x86-release\wow32" --target %TARGET%
+exit /b %errorlevel%
+:vtverifier
+cmake -S "%NTVDM_ROOT%\tools\build\native" -B "%NTVDM_ROOT%\build\.ninja\build-tools" -G Ninja -DCMAKE_BUILD_TYPE=Release
+if errorlevel 1 exit /b %errorlevel%
+cmake --build "%NTVDM_ROOT%\build\.ninja\build-tools" --target ntvdm-font
+if errorlevel 1 exit /b %errorlevel%
+cmake -S "%NTVDM_ROOT%\tools\build\native-family" -B "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\frontend" -G Ninja -DCMAKE_BUILD_TYPE=Release -DNTVDM_COMPONENT=frontend -DNTVDM_USE_CCACHE=ON
+if errorlevel 1 exit /b %errorlevel%
+cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\frontend" --target native-vt-fidelity.exe
 exit /b %errorlevel%
 :nativediagnostics
 pushd "%NTVDM_ROOT%"

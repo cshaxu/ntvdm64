@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T492 S4** — optimize migrated test execution. Ordinary Mode.
+**Active: M0 T492 S5** — remove Python execution dependencies. Ordinary Mode.
 The owner authorized the cleanup route through S5. S1 is closed. The requested
 rapid static audit recorded 895 tracked script/build files in directory order:
 19 S2 deletion candidates, 471 S3 entries (437 PowerShell and 34 supporting
@@ -26,19 +26,19 @@ their order.
 | Packet field | Admitted scope |
 | --- | --- |
 | Candidate Proposal | [Script cleanup](../proposals/proposal-project-powershell-python-cleanup-001.md). |
-| Identifier Mode | M0 T492 S4; Ordinary Mode. |
+| Identifier Mode | M0 T492 S5; Ordinary Mode. |
 | Admission And Approval | Owner-directed execution of the T492 cleanup route through S5. |
-| Objective | Reduce staging, input waits, teardown overhead and VT fixture build overhead with equivalent checks. |
-| Non-goals | Python conversion belongs to S5. No product ABI, mirror or guest changes. |
-| Reference Baseline | S3 Node runners and their verification receipts below. |
-| Files And ABI Surface | Redirector, Console input, teardown and VT test runners, test build graphs and evidence. No ABI change. |
+| Objective | Replace required Python workflows with CMD, CMake or JavaScript and retire obsolete scripts. |
+| Non-goals | No product ABI, mirror or guest changes. |
+| Reference Baseline | The 79 Python paths in the S1 register and the completed S3 and S4 runners. |
+| Files And ABI Surface | Python scripts, test and build entrypoints, CI callers and evidence. No ABI change. |
 | Applicable Rules | Execution, coding, architecture and documentation rules. |
-| Verification | Compare identical release fixtures and focused cases before and after. Verify guest receipts, process retirement and both VT architectures. |
-| Expected Markers | Preparation, body and cleanup timings, stage count, per-case exit and output. |
+| Verification | Verify required rules, fixtures and evidence without Python, then run Full. |
+| Expected Markers | Per-script disposition, matching fixture and test receipts, no active dependent caller. |
 | Asset Needs | Existing test tools and stable build cache. |
-| Reporting Requirements | Before and after timings, preserved coverage and focused results. |
-| Stop Conditions | Lost test assertion, changed fixture identity or process retirement failure. |
-| Exit Criteria | Each S4 item is verified with the same workload and recorded. |
+| Reporting Requirements | Remaining paths, preserved coverage, focused results and Full closure. |
+| Stop Conditions | Unknown required caller, unsupported format or loss of test evidence. |
+| Exit Criteria | Required workflows run without Python or PowerShell and final verification passes. |
 | Original Owner Request | Execute all planned script cleanup stages. |
 | Similar-Issue Sweep | Check CI, generated launchers, documented invocations and indirect callers. |
 
@@ -78,6 +78,10 @@ The [PowerShell closure record](../etc/evidence/t492-s1/s3-closure.md) links the
 ## S2 Closure Record
 
 The [retirement plan](../etc/evidence/t492-s1/plan.md) and [delivery receipt](../etc/evidence/t492-s1/s2-result.json) record the 19 removals and retained checks.
+
+## S4 Closure Record
+
+The [runtime optimization closure](../etc/evidence/t492-s1/s4-closure.md) links the four verified changes. VT verifier preparation was about 46.7 seconds before and 5.8 seconds after, with identical executable hashes and assertion counts for both producers.
 
 ## Current Technical Baseline
 
