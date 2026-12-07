@@ -1,0 +1,155 @@
+{
+  "replacement": "test/integration/verify-wow-mine-gameplay.mjs",
+  "sourceEntry": "test/integration/verify-wow-mine-gameplay.ps1",
+  "remainingPowerShell": 14,
+  "remainingPython": 79,
+  "scope": "Targeted coverage using the isolated WinMine package and independently rebuilt diagnostic WOW32 providers. The same original guest and same native game probe were used. The diagnostic candidates were not published. Full was not run for this batch.",
+  "results": {
+    "plain": {
+      "passed": true,
+      "nativeExitEvidence": [
+        "PASS owned game window closed after WM_CLOSE"
+      ],
+      "evidence": {
+        "build/t492-mine-plain/result.txt": "4D4E5BB693E97AAB2CDDA79356D0F9E0D60D768A171AA1DDBC06CD6244D952F8",
+        "build/t492-mine-plain/probe.txt": "79B735F5CB1204814D51317C2BE4E56D3C9111C33763610AFCF81E10FCB4EABB",
+        "build/t492-mine-plain/observer.txt": "748A2C623283D8CF1007CD527CD74CDFD28A564D012762FBFD77062911A8C832",
+        "build/t492-mine-plain/manifest.json": "5AA14A9BF94CE540E87717E4DB4325F6D5C70276840F60961A73807AF7138063"
+      }
+    },
+    "startup": {
+      "passed": true,
+      "nativeExitEvidence": [
+        "PASS owned game window closed after WM_CLOSE"
+      ],
+      "evidence": {
+        "build/t492-mine-startup/result.txt": "4D4E5BB693E97AAB2CDDA79356D0F9E0D60D768A171AA1DDBC06CD6244D952F8",
+        "build/t492-mine-startup/probe.txt": "9A75A6843899B292F0D5B0A19C6FE4D1340AEC2F31CA6621D784E40EF2A2579E",
+        "build/t492-mine-startup/observer.txt": "794C008AC759BC43C3BEB68C630DD8262594BA049A13BDD8EB50A6A98FE97C76",
+        "build/t492-mine-startup/manifest.json": "97872E526ECCDFBAA0CD8225F91111CE1B15962EAF315EF3698C781168004584"
+      }
+    },
+    "retiring": {
+      "passed": true,
+      "nativeExitEvidence": [
+        "sibling-wait=0 exit=0 survivor=03740532 worker=19720 exception=0 response-posted=0 window-live=1",
+        "PASS owned game window closed after WM_CLOSE"
+      ],
+      "evidence": {
+        "build/t492-mine-retiring/result.txt": "4D4E5BB693E97AAB2CDDA79356D0F9E0D60D768A171AA1DDBC06CD6244D952F8",
+        "build/t492-mine-retiring/probe.txt": "66E3DDD09A3B758F2C7605E6744D948DE7469A3AD4DDC11CF1A983B9ABB2B4CC",
+        "build/t492-mine-retiring/observer.txt": "172A481F91A4640A670CB79137C2A2D43410D1DC8D1761C9162C181D7BD9428F",
+        "build/t492-mine-retiring/manifest.json": "39C3EFA6C6BCC798507813AC844DC6F6F061D781B908A76EA2629BB3D2631984"
+      }
+    },
+    "exception": {
+      "passed": true,
+      "nativeExitEvidence": [
+        "original-exception-dialog=048109D0 worker=3012 response=Close",
+        "sibling-wait=0 exit=0 survivor=03750532 worker=3012 exception=1 response-posted=1 window-live=1",
+        "PASS owned game window closed after WM_CLOSE"
+      ],
+      "evidence": {
+        "build/t492-mine-exception/result.txt": "4D4E5BB693E97AAB2CDDA79356D0F9E0D60D768A171AA1DDBC06CD6244D952F8",
+        "build/t492-mine-exception/probe.txt": "33F8C4CC59AEF5DB23EF7239BBF3C971E62990EE5EA1F5498A9B4F7CDD0AA5C0",
+        "build/t492-mine-exception/observer.txt": "0A6A5B9AB6CC7420172D0C5D0557EAD188044739ADA88BD958CCB8171BEFA8E8",
+        "build/t492-mine-exception/manifest.json": "BB8B4A609203B40F9909276B1590198BC5CA5600F4A624703CA3060EBA930FC5"
+      }
+    },
+    "cbt": {
+      "passed": true,
+      "nativeExitEvidence": [
+        "sibling-wait=0 exit=0 survivor=03760532 worker=14052 exception=0 response-posted=0 window-live=1",
+        "PASS owned game window closed after WM_CLOSE"
+      ],
+      "evidence": {
+        "build/t492-mine-cbt/result.txt": "4D4E5BB693E97AAB2CDDA79356D0F9E0D60D768A171AA1DDBC06CD6244D952F8",
+        "build/t492-mine-cbt/probe.txt": "F6F541637A50B6252577E199639B2E1454301D15A66FBA4F55913F921E94C7E5",
+        "build/t492-mine-cbt/observer.txt": "33A753301DEFD95775B33F87E47412DEE32F0F210CB9AB456D20B545AA3EF599",
+        "build/t492-mine-cbt/manifest.json": "14F8FD625C06762C6277FD3B780B3C50993066922ACD6BA64106709D2006E2F2"
+      }
+    },
+    "start-fail": {
+      "passed": false,
+      "nativeExitEvidence": [
+        "startup-thread-exit=15792 wait=258 code=259"
+      ],
+      "evidence": {
+        "build/t492-mine-start-fail/probe.txt": "FEA239BB2128777BF204EA8C1859A247B2318D3F507F00D2346974BC389446F4",
+        "build/t492-mine-start-fail/observer.txt": "8C6F1ED4E09BCD7E9AFDF63589E8F1E081D18E94D43D9F779D5D05F9A4ECA5BA",
+        "build/t492-mine-start-fail/manifest.json": "FE05928910EDF515A47BCF1C21CA60DE146CBA40BEE8201F400699A77E88C1FF"
+      }
+    },
+    "shell-close": {
+      "passed": true,
+      "nativeExitEvidence": [
+        "original-exception-dialog=03780532 worker=30484 response=Close",
+        "sibling-wait=0 exit=0 survivor=03730B6C worker=30484 exception=1 response-posted=1 window-live=1",
+        "PASS owned game window closed after WM_CLOSE"
+      ],
+      "evidence": {
+        "build/t492-mine-shell-close/result.txt": "4D4E5BB693E97AAB2CDDA79356D0F9E0D60D768A171AA1DDBC06CD6244D952F8",
+        "build/t492-mine-shell-close/probe.txt": "0D2D562A80CDB61E7F54F662B9B0226F9C6B9F8A1A6BA62C1B72D1BB1EC02CD2",
+        "build/t492-mine-shell-close/observer.txt": "6F0AC972160B2A6F28917C23A579A3635D2C7706EABEE7A1A184F2E68AAC75F7",
+        "build/t492-mine-shell-close/manifest.json": "E60B17AB04F016E379C11DAB4DA22FD19C13437EB050116ECFDBAEE4368EDFB8"
+      }
+    },
+    "shell-ignore": {
+      "passed": false,
+      "nativeExitEvidence": [
+        "sibling-wait=258 exit=259 survivor=03740B6C worker=3948 exception=1 response-posted=0 window-live=1"
+      ],
+      "evidence": {
+        "build/t492-mine-shell-ignore/probe.txt": "97E376492CE68006759D0A1C3C8B8FE147355D2F8CC75646C2369D976D77AEE5",
+        "build/t492-mine-shell-ignore/observer.txt": "DC2E2BE9B0EEC9E2F40FDEDF451202ED218A81B9CA2945E69342A821AADC7593",
+        "build/t492-mine-shell-ignore/manifest.json": "9CF76BBBAE0D5300EAF2EA0507F46FDCBEF91CAF7168939C112133EA01901569"
+      }
+    },
+    "abort-prep": {
+      "passed": false,
+      "nativeExitEvidence": [
+        "sibling-wait=0 exit=0 survivor=03760B6C worker=24008 exception=1 response-posted=0 window-live=1"
+      ],
+      "evidence": {
+        "build/t492-mine-abort-prep/probe.txt": "690596CFFA03E09F84FD8F7606B184809991498EA0B67A28BBC84C67206EB438",
+        "build/t492-mine-abort-prep/observer.txt": "E2DA3FDDED316DC250D9955E8C367EFD5C7D9380FAD54FCC31E164CD6D42A984",
+        "build/t492-mine-abort-prep/manifest.json": "EA8B4BBA82330E65AD51772ED2734478118D7DA3114CEEBC6A39766C41C2FBAF"
+      }
+    },
+    "abort-return": {
+      "passed": false,
+      "nativeExitEvidence": [
+        "sibling-wait=0 exit=0 survivor=037B0532 worker=14988 exception=1 response-posted=0 window-live=1"
+      ],
+      "evidence": {
+        "build/t492-mine-abort-return/probe.txt": "B65582A6B283E057902CA243E5B7D1342E474FB4AF8E4660EFE81712AB07CE85",
+        "build/t492-mine-abort-return/observer.txt": "165234816C52C90736ADE66FA4D28B4C7E3CD2DDB3CBAE04C03A47DC726310B0",
+        "build/t492-mine-abort-return/manifest.json": "8604BD561A6293FA5C70DA596F16C4D2CA568CDB298AD9F0894F21A3FAC6F0C3"
+      }
+    },
+    "final-plain": {
+      "passed": true,
+      "nativeExitEvidence": [
+        "PASS owned game window closed after WM_CLOSE"
+      ],
+      "evidence": {
+        "build/t492-mine-final-plain/result.txt": "4D4E5BB693E97AAB2CDDA79356D0F9E0D60D768A171AA1DDBC06CD6244D952F8",
+        "build/t492-mine-final-plain/probe.txt": "F9CCB93357137545F6B4FFE3945BAEC5009A4FDD64B6FADB5F0C4FCE7F660623",
+        "build/t492-mine-final-plain/observer.txt": "1CB22324387EA5C7152DF18F3E04BFC05170719C1E086D238645E5825B7EE4A6",
+        "build/t492-mine-final-plain/manifest.json": "725F0927279D52D1A83C2E03C89777D61CF6628DAC57F0CCF9B0162EA9D22863"
+      }
+    },
+    "final-start-fail": {
+      "passed": false,
+      "nativeExitEvidence": [
+        "startup-thread-exit=8560 wait=0 code=3221225477"
+      ],
+      "evidence": {
+        "build/t492-mine-final-start-fail/probe.txt": "8A6D647D73585CD2478EC48ABDEE3410E91BAB8838E51C3311EC35FA42483E88",
+        "build/t492-mine-final-start-fail/observer.txt": "E65B9D373020C5B046682240118B600B539651E5C88FCC19FD9869D0FA5C2DF8",
+        "build/t492-mine-final-start-fail/manifest.json": "5580328AB0A8F674009488EC7787067A91BE6600C746E0C23F7104BAE327A8B7"
+      }
+    }
+  },
+  "limitations": "A missing successful report is a non-pass. The startup-rejection, Shell Ignore and aborted-callback paths retain all prior checks. These diagnostic outcomes cannot be attributed to a product regression or to the migration from these runs alone."
+}
