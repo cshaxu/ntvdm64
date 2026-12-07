@@ -61,7 +61,7 @@ DWORD compat_guest_application_command(compat_guest_drives *drives,PCWSTR comman
     if(!result)return ERROR_INVALID_PARAMETER;
     *result=NULL;
     if(!command || !*command)return ERROR_INVALID_PARAMETER;
-    cursor=command;
+    cursor=command+wcsspn(command,L" \t");
     /* argv[0] follows executable-name quoting, not argument backslash rules.
      * Quote characters cannot be part of a Windows file name. */
     while(*cursor && (quoted || (*cursor!=L' ' && *cursor!=L'\t'))){

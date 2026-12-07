@@ -25,12 +25,16 @@ int wmain(int argc,WCHAR **argv)
     CHECK(!*output);
     CHECK(compat_guest_application_resolve(drives,L"APP",NULL,output,ARRAYSIZE(output))==ERROR_FILE_NOT_FOUND);
     CHECK(!*output);
-    CHECK(!compat_guest_application_command(drives,L"\"C:\\APP.EXE\"  \"arg with spaces\" C:\\data & x",NULL,&command));
+    CHECK(!compat_guest_application_command(drives,L" \t\"C:\\APP.EXE\"  \"arg with spaces\" C:\\data & x",NULL,&command));
     CHECK(command[0]==L'"' && wcsstr(command,L"\"  \"arg with spaces\" C:\\data & x"));
     compat_guest_drives_free(command);command=NULL;
     CHECK(!compat_guest_application_command(drives,L"APP /x",L"C:\\",&command));
     CHECK(wcsstr(command,L"\" /x"));
     compat_guest_drives_free(command);command=NULL;
+    CHECK(!compat_guest_application_command(drives,L" C:\\APP.EXE",NULL,&command));
+    CHECK(command[0]==L'"' && wcsstr(command,L"APP.EXE\""));
+    compat_guest_drives_free(command);command=NULL;
+    CHECK(compat_guest_application_command(drives,L" \t",NULL,&command)==ERROR_INVALID_NAME && !command);
     CHECK(compat_guest_application_command(drives,L"C:\\MISSING.EXE untouched",NULL,&command)==ERROR_FILE_NOT_FOUND && !command);
     CHECK(compat_guest_application_command(drives,L"\"C:\\APP.EXE",NULL,&command)==ERROR_INVALID_NAME && !command);
     CHECK(GetFileAttributesW(L"C:\\Windows\\System32\\cmd.exe")!=INVALID_FILE_ATTRIBUTES);

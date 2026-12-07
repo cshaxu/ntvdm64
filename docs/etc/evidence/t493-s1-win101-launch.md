@@ -412,3 +412,22 @@ for Win1.01 PID 18996 and Win2.03 PID 33688. Both Executive File menus
 responded after launch. The add-on rebuilt and matched the verified binary
 D2FD2F7E1EE892B14F9D7FD3C910EBA180D7F13CDECD8AE943066550F9CA403A.
 Host and guest mirrors are unchanged.
+
+### Win1.01 with guest drive mapping
+
+With C mapped to O:/drivec, WinOldAp passed the stock COMMAND tail
+` /z O:\WINNT\CALC.EXE`. COMMAND starts the executable tail at PSP offset
+0084h, which pointed to a space in this case. The host's mapped application
+parser counted an empty executable name and returned ERROR_INVALID_NAME.
+It now skips the leading spaces and tabs before parsing the executable,
+preserving the existing executable quoting and argument tail.
+
+The cached full build and mapped application contract passed. An isolated
+copy of O:/W101 with the same drive mapping and the released worker input
+launched O:/WINNT/calc.exe (PID 36248) and O:/WINNT/madshow.exe (PID 13460)
+from Executive double-clicks. The Executive File menu responded afterward.
+The host package FF479025-738A-4E6F-9765-02F1B6876226 was verified at both
+publication destinations (26 component hashes). The mapping configuration,
+guest archive, and installed COMMAND.COM retained their hashes. No mirror
+files changed. The local publication and Windows observations are under
+build/t493-mapped-command.
