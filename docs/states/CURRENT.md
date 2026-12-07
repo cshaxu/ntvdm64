@@ -71,6 +71,8 @@ The [NTVDM ordinal gate receipt](../etc/evidence/t492-s1/s5-ntvdm-export-ordinal
 
 The [NESticle frame gate receipt](../etc/evidence/t492-s1/s5-nesticle-frames.json) records the removal of Python from the DOS4GW integration runner and the real menu, hidden, and restored captures. The verifier shares the existing NTMON RGB PNG encoder.
 
+The [guest media receipt](../etc/evidence/t492-s1/s5-guest-media.json) records the Node gate against the 13-image runtime with both XP receipts, and the missing-package control. Product verification no longer resolves a Python interpreter at startup. Indirect test dependencies remain in scope.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.

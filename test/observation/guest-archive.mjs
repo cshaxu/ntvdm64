@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { hashFile, repo } from './fixture-process.mjs';
 
 const manifestPath = path.join(repo, 'assets/winnt-guest-manifest.json');
-const archive = path.join(repo, 'assets/winnt.zip');
+export const guestArchive = path.join(repo, 'assets/winnt.zip');
 const commandMember = 'WINNT/SYSTEM32/COMMAND.COM';
 const openNtCommandHash = '908A77AC617C2D741F0AA1B73F73973DCF29ADC91F092E5BCB02173C8C732C43';
 
@@ -24,9 +24,20 @@ export function verifiedGuestCommandBanner(command, requireXp = false) {
     throw new Error('Unexpected package COMMAND.COM identity: ' + command + ' (SHA256 ' + hash + ')');
 }
 
+export function readVerifiedGuestArchiveMember(member, row) {
+    const extracted = spawnSync('tar.exe', ['-xOf', guestArchive, '--', member],
+        { windowsHide: true, maxBuffer: 32 * 1024 * 1024, timeout: 15000 });
+    if (extracted.error) throw extracted.error;
+    assert.equal(extracted.status, 0, 'Could not extract declared guest: ' + member);
+    const bytes = extracted.stdout;
+    const sha256 = createHash('sha256').update(bytes).digest('hex').toUpperCase();
+    assert(sha256 === row.sha256.toUpperCase() && bytes.length === row.bytes, 'Guest identity mismatch: ' + member);
+    return { bytes, sha256 };
+}
+
 export function copyVerifiedGuestArchiveMembers(destination, members) {
     const declared = manifest();
-    assert.equal(hashFile(archive), declared.archive_sha256.toUpperCase(), 'Guest archive hash mismatch');
+    assert.equal(hashFile(guestArchive), declared.archive_sha256.toUpperCase(), 'Guest archive hash mismatch');
     const rows = [...declared.files, ...declared.archive_only];
     fs.mkdirSync(destination, { recursive: true });
     const root = fs.realpathSync(destination);
@@ -49,14 +60,7 @@ export function copyVerifiedGuestArchiveMembers(destination, members) {
             assert(!stat || (!stat.isSymbolicLink() && fs.realpathSync(current).toLowerCase() === current.toLowerCase()),
                 'Linked guest target: ' + target);
         }
-        const extracted = spawnSync('tar.exe', ['-xOf', archive, '--', member],
-            { windowsHide: true, maxBuffer: 32 * 1024 * 1024, timeout: 15000 });
-        if (extracted.error) throw extracted.error;
-        assert.equal(extracted.status, 0, 'Could not extract declared guest: ' + member);
-        const bytes = extracted.stdout;
-        const sha256 = createHash('sha256').update(bytes).digest('hex').toUpperCase();
-        assert(sha256 === matches[0].sha256.toUpperCase() && bytes.length === matches[0].bytes,
-            'Guest identity mismatch: ' + member);
+        const { bytes, sha256 } = readVerifiedGuestArchiveMember(member, matches[0]);
         return { source: 'assets/winnt.zip:' + member, target, path: file, sha256, bytes };
     });
     return files.map(({ bytes, ...row }) => {

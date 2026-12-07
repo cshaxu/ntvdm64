@@ -11,10 +11,10 @@ const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoo
     'Suite', 'Win30InstallRoot', 'Win31InstallRoot', 'Win95InstallRoot', 'Win95ProbeRoot', 'OnlyGates',
     'GuestFixture', 'XpGuestMedia', 'Dos4gwFixtureRoot', 'Dos4gwPif', 'WindowObserver', 'TerminalObserver',
     'NativeHook64', 'NativeWorker', 'NativeFrontend', 'NativeMonitor', 'NativeLauncher', 'NativeService',
-    'MonitorRpc', 'Node', 'Python', 'WowBaselineRoots', 'InputPolicy', 'FullDeadlines', 'WindowOwnedConsole'
+    'MonitorRpc', 'Node', 'WowBaselineRoots', 'InputPolicy', 'FullDeadlines', 'WindowOwnedConsole'
 ]);
 const { Suite = 'Full', Win30InstallRoot = 'O:/w30', Win31InstallRoot = 'O:/w31', Win95InstallRoot = 'O:/WINDOWS',
-    Win95ProbeRoot, InputPolicy = 'Observed', Node = process.execPath, Python = 'python', Dos4gwFixtureRoot = 'O:/WINNT',
+    Win95ProbeRoot, InputPolicy = 'Observed', Node = process.execPath, Dos4gwFixtureRoot = 'O:/WINNT',
     Dos4gwPif = 'O:/WINNT/DOS4GW.PIF', WindowObserver, TerminalObserver, NativeHook64 } = options;
 assert(['Full', 'Product', 'Control'].includes(Suite), 'Invalid verification suite');
 assert(['Observed', 'Paced'].includes(InputPolicy), 'Invalid input policy');
@@ -45,7 +45,6 @@ function whereApplication(file) {
     return fs.realpathSync(binary);
 }
 const nodeExe = whereApplication(Node);
-const python = whereApplication(Python);
 const build = fs.realpathSync(path.join(repo, 'build'));
 const release = path.join(repo, 'assets/release');
 const requirementsByGate = JSON.parse(fs.readFileSync(path.join(repo, 'test/environment-requirements.json'), 'utf8')).gates;
@@ -179,8 +178,8 @@ const observerArgs = ['--observer', observer];
 const sourceArgs = ['--package-root', sourceRuntime, ...observerArgs];
 
 async function runSetupGates(gate, failures, runtime) {
-    if (Suite !== 'Control') await gate('guest-media', () => run(python, [
-        path.join(repo, 'test/observation/verify-guest-media.py'), runtime, path.join(repo, 'assets/winnt-guest-manifest.json'),
+    if (Suite !== 'Control') await gate('guest-media', () => node('test/observation/verify-guest-media.mjs', [
+        runtime, path.join(repo, 'assets/winnt-guest-manifest.json'),
         ...(xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name => path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [])
     ], { stdout: report('guest-media.txt') }));
     if (Suite !== 'Full') return;

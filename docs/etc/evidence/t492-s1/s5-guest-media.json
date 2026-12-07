@@ -1,0 +1,13 @@
+{
+  "gate": "guest-media",
+  "suite": "Product (targeted)",
+  "result": "pass",
+  "checkedIdentities": 69,
+  "xpReceipts": [
+    "h001-h008-package22.csv",
+    "h032-guest.csv"
+  ],
+  "runtimePackage": "EFDFC1B9-0039-4786-BBAB-BD8C67470AF7",
+  "negativeControl": "Evidence directory used as package root: missing files rejected.",
+  "runtimePythonRequiredByDriver": false
+}
