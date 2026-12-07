@@ -10,6 +10,14 @@
 
 static unsigned checks, calls, stage, destroyed, texts, captured;
 static int vm_mode;
+static BOOL direct_dos;
+static USHORT command_ds(void) { return 0x1234; }
+static ULONG command_esi(void) { return 0xabcd5678; }
+BOOL mvdm_command_native_child_is_dos(uint16_t segment, uint16_t offset)
+{
+    if (segment != 0x1234 || offset != 0x5678) abort();
+    return direct_dos;
+}
 static unsigned long far_target[2];
 static uint16_t ip, return_ip;
 static BOOL open = TRUE;
@@ -63,6 +71,8 @@ const mvdm_cpu_access *mvdm_cpu_access_current(void)
     provider.ica_unlock = host_ica_unlock;
     provider.virtual_mode = c_getVM;
     provider.call_far = CALLF;
+    provider.ds = command_ds;
+    provider.esi = command_esi;
     return &provider;
 }
 
@@ -84,6 +94,9 @@ int main(void)
     vm_mode = 0;
     CHECK(!mvdm_vm_command_enter(8) && !calls && ip == 0xffff);
     vm_mode = 1;
+    direct_dos = TRUE;
+    CHECK(!mvdm_vm_command_enter(8) && !calls && ip == 0xffff);
+    direct_dos = FALSE;
     CHECK(mvdm_vm_command_enter(8) && calls == 1);
     CHECK(return_ip == 0xffff && far_target[0] == 0x5678 && far_target[1] == 0x1234 && ip == 0x5678);
     ip = 17;

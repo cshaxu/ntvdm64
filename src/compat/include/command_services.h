@@ -40,6 +40,7 @@ typedef struct compat_command_services {
     /* Original RTL conversion, including its thread-status side effect. */
     ULONG (NTAPI *status_to_dos_error)(LONG);
     int (*prepare_launch)(void); /* CPU admission before the startup thread. */
+    BOOL (WINAPI *get_binary_type)(LPCWSTR, LPDWORD); /* The classifier used by Run16. */
 } compat_command_services;
 
 BOOL compat_command_install(const compat_command_services *services);

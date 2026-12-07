@@ -1,7 +1,51 @@
 # Proposal — NTVDM64.386 DOS takeover opt-in
 
 Owner admission reopens T492 at S6 after the [script migration closure](../history/m0-t492-closure.md).
-This stage establishes feasibility and verifies the proposed boundary before a product change.
+The owner subsequently approved implementing DOS re-entry first and deferred
+the configuration option. The historical option design below remains a
+reference. The current candidate only declines the driver callback for a
+confirmed DOS image.
+
+The candidate uses the live V86 COMMAND tail, read without changing its CR.
+An ASCII, explicit drive-rooted path on a non-private drive can be identified
+without relying on either launch path's working directory. Other inputs
+retain the existing callback behavior. Bare names, relative paths, PATH
+hits and private drive aliases require evidence of equivalent resolution
+before the admission boundary can be extended. COMMAND admission calls the
+same `OpenNtBaseGetBinaryTypeW` implementation as Run16 through the existing
+COMMAND provider. NTSRV and Run16 keep their worker selection and launch
+contracts. The current isolated package
+`A656F499-E4BB-4E2E-BC75-667017767AEC` passed the Win3.1 enhanced,
+DOSONLY=0, driver-on qualified DOS witness. Run16 PID 2404 was created
+by worker PID 35648, which remained the only worker while the program
+ran. The rebuilt worker, COMMAND ingress and capture fixtures, and the
+original classifier format fixture passed. Both production link maps
+resolve the classifier to `opennt-base-client:classifier.obj`.
+The result is under `build/t492-s6-command-gate/win31-shared-classifier`.
+
+Earlier candidate evidence (before switching to the shared classifier):
+cached host build, COMMAND ingress, and read-only capture
+tests passed. The isolated package `731B0DF1-6A1F-49B2-8B34-07C73C07A081`
+ran a qualified DOS command in the original worker with the Win3.1 enhanced
+multitask driver loaded. The controller observed Run16, one unchanged worker
+PID while the child held, and normal DOS and Windows return. The Win3.1
+native CMD witness also completed with its nonblocking heartbeat. All 14
+existing Win3.1 controls passed. In the additional qualified-path control
+without the driver, both the candidate and released package reused their
+original worker. Heartbeat growth occurred during the released package's
+sample and only after release in the candidate's sample. The two runs do
+not establish a reproducible scheduling result for that extra control.
+The Win95 candidate exited with code 255 before the DOS test reached its
+witness, including the driver-on retry after the shared build collision
+was removed. The published control exited with 255 without the driver and
+timed out with the driver. The driver-on startup difference is unattributed.
+Independent Console capability and VM-ID instrumentation and the
+specialized Win95 re-entry witness remain pending.
+[Full verification](../etc/evidence/t492-s1/s6-full-verification.json) passed
+36/36 against package `258192CF-7BA4-49C3-B862-237DDA905369`, published
+to both host destinations with matching hashes. The Win95 Full desktop gate
+passed including the DOS window/fullscreen round trip. The candidate results are under
+`build/t492-s6-command-gate`.
 
 ## Required behavior
 

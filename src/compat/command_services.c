@@ -20,7 +20,8 @@ BOOL compat_command_install(const compat_command_services *services)
             !services->clear_doswow || !services->register_doswow ||
             !services->transform_environment || !services->acquire_vm ||
             !services->release_location || !services->directory_instance ||
-            !services->status_to_dos_error || !services->prepare_launch) {
+            !services->status_to_dos_error || !services->prepare_launch ||
+            !services->get_binary_type) {
         SetLastError(ERROR_INVALID_PARAMETER);
         return FALSE;
     }

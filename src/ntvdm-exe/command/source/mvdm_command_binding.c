@@ -4,6 +4,7 @@
 #include "compat/include/command_services.h"
 #include <winternl.h>
 
+extern BOOL WINAPI OpenNtBaseGetBinaryTypeW(LPCWSTR, LPDWORD);
 extern BOOL cmdXformEnvironment(char *, struct _STRING *);
 extern int dem_command_directory_instance(struct guest_memory_lease_context *,
     uint32_t, uint16_t, uint16_t, uint32_t *, uint32_t *);
@@ -25,7 +26,8 @@ BOOL ntvdm_command_initialize(void)
         mvdm_guest_location_acquire_vm, mvdm_guest_location_release,
         dem_command_directory_instance,
         RtlNtStatusToDosError,
-        mvdm_command_native_child_prepare_launch
+        mvdm_command_native_child_prepare_launch,
+        OpenNtBaseGetBinaryTypeW
     };
     return compat_command_install(&services);
 }

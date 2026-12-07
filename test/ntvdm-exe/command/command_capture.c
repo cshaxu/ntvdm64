@@ -115,6 +115,57 @@ int dem_command_directory_instance(struct guest_memory_lease_context *lease_cont
     abort(); /* Capture never resolves the DOS-owned directory instance. */
 }
 
+static unsigned binary_classification_calls;
+static BOOL classify_as_native;
+
+BOOL WINAPI OpenNtBaseGetBinaryTypeW(LPCWSTR image, LPDWORD type)
+{
+    ++binary_classification_calls;
+    if (!GetBinaryTypeW(image, type)) return FALSE;
+    if (classify_as_native) *type = SCS_32BIT_BINARY;
+    return TRUE;
+}
+
+static int check_read_only_dos_admission(void)
+{
+    static const BYTE dos_image[] = { 0xb8, 0, 0x4c, 0xcd, 0x21 };
+    char directory[MAX_PATH], image[MAX_PATH], tail[124];
+    DWORD length, written;
+    HANDLE file;
+    int formatted;
+    BOOL dos;
+
+    length = GetCurrentDirectoryA(ARRAYSIZE(directory), directory);
+    CHECK(length && length < ARRAYSIZE(directory));
+    formatted = sprintf_s(image, ARRAYSIZE(image), "%s\\R%lx.COM", directory,
+        (unsigned long)GetCurrentProcessId());
+    CHECK(formatted > 0);
+    formatted = sprintf_s(tail, ARRAYSIZE(tail), " \t\"%s\" /x\r", image);
+    CHECK(formatted > 0);
+
+    file = CreateFileA(image, GENERIC_WRITE, 0, NULL, CREATE_NEW, FILE_ATTRIBUTE_NORMAL, NULL);
+    CHECK(file != INVALID_HANDLE_VALUE);
+    CHECK(WriteFile(file, dos_image, sizeof(dos_image), &written, NULL) &&
+        written == sizeof(dos_image) && CloseHandle(file));
+    memcpy(memory + 100, tail, (size_t)formatted);
+    SetLastError(ERROR_ALREADY_EXISTS);
+    dos = mvdm_command_native_child_is_dos(0, 100);
+    length = GetLastError();
+    classify_as_native = TRUE;
+    CHECK(!mvdm_command_native_child_is_dos(0, 100));
+    CHECK(binary_classification_calls == 2);
+    classify_as_native = FALSE;
+    CHECK(DeleteFileA(image));
+    CHECK(dos && length == ERROR_ALREADY_EXISTS);
+    CHECK(!memcmp(memory + 100, tail, (size_t)formatted));
+    CHECK(!mvdm_command_native_child_is_dos(0, 100)); /* Missing after removal. */
+
+    memcpy(memory + 100, "relative.COM\r", sizeof("relative.COM\r"));
+    CHECK(!mvdm_command_native_child_is_dos(0, 100));
+    CHECK(memory[112] == '\r');
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     mvdm_command_capture_input input={0};
@@ -131,6 +182,7 @@ int main(int argc, char **argv)
     CHECK(compat_command_current_services()->acquire_vm == mvdm_guest_location_acquire_vm);
     CHECK(compat_command_current_services()->release_location == mvdm_guest_location_release);
     CHECK(compat_command_current_services()->directory_instance == dem_command_directory_instance);
+    CHECK(compat_command_current_services()->get_binary_type == OpenNtBaseGetBinaryTypeW);
     {
         compat_command_services incomplete = *compat_command_current_services();
         incomplete.acquire_vm = NULL;
@@ -150,6 +202,7 @@ int main(int argc, char **argv)
     owner.host_context.guest_memory = &owner.guest_memory_lease;
     CHECK(fixture_lease_memory_begin(&owner.guest_memory_lease, memory, read_memory, write_memory));
     CHECK(compat_host_context_bind(&owner.host_context));
+    CHECK(!check_read_only_dos_admission());
     memcpy(memory+100,"ordinary\r",9);memcpy(memory+400,"A=ordinary\0",12);
     memcpy(memory+800,handles,sizeof(handles));
     CHECK(mvdm_command_native_child_capture_guest(0,100,0,400,0,800));

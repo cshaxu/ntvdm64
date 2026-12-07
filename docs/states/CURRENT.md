@@ -2,7 +2,7 @@
 
 ## Current Work
 
-**Active: M0 T492 S6** — NTVDM64.386 DOS takeover opt-in feasibility. Ordinary Mode.
+**Active: M0 T492 S6** — NTVDM64.386 DOS re-entry. Ordinary Mode.
 The owner reopens T492 for this additional stage. The completed script
 migration and its Full delivery remain recorded in the [prior closure](../history/m0-t492-closure.md).
 No earlier delivery is deferred.
@@ -13,18 +13,18 @@ No earlier delivery is deferred.
 | --- | --- |
 | Candidate Proposal | [NTVDM64.386 DOS takeover opt-in](../proposals/proposal-ntvdm64-dos16-opt-in-001.md). |
 | Identifier Mode | M0 T492 S6; Ordinary Mode. |
-| Admission And Approval | Owner-directed reopening and feasibility review of the enable-dos16 driver option. |
-| Objective | Establish how to bridge only PE32 and PE32+ console targets by default, retain same-worker DOS execution, and restore current takeover when enabled. |
-| Non-goals | No original guest edits, changes to DOSONLY, or product implementation in this research delivery. |
+| Admission And Approval | Owner approves pre-callback host dispatch. The enable-dos16 option is deferred. |
+| Objective | Route confirmed DOS programs through ordinary COMMAND re-entry while preserving the native text bridge. |
+| Non-goals | No original guest edits, DOSONLY changes, or additional Run16 options. |
 | Reference Baseline | Published host and driver, and the delivered S5 Full evidence below. |
 | Files And ABI Surface | NTVDM64.386 initialization, callback registration, host V86 dispatch, guest path resolution and existing PE image metadata. |
 | Applicable Rules | Execution, coding, architecture and documentation rules. |
-| Verification | Trace the actual source path and identify configuration, capability pairing, and isolated guest verification requirements. |
+| Verification | Cached host build, COMMAND ingress and capture fixtures, and isolated guest witnesses for DOS re-entry and native text dispatch. |
 | Expected Markers | Exact admission boundary, original fallback, and separate console PE versus DOS behavior. |
 | Asset Needs | Authored addon, existing host and private Win3.1 enhanced and Win95 fixtures. |
 | Reporting Requirements | Confirmed source findings, feasibility, production assumptions to test and remaining behavior. |
 | Stop Conditions | A required protected-source change, unresolved ABI choice, or loss of the ordinary DOS path. |
-| Exit Criteria | A reviewed design with explicit compatibility and acceptance boundaries. |
+| Exit Criteria | Repeatable real guest evidence that confirmed DOS requests return to the original Console, worker and VM, with native text routing preserved, followed by the applicable delivery checks. |
 | Original Owner Request | Default to native 32/64-bit text PE takeover. Allow DOS re-entry into the existing worker. Enable the current broader text takeover only on explicit opt-in. |
 | Similar-Issue Sweep | Check mixed host-driver pairing, batch and builtin requests, DOSONLY, and enhanced-mode profiles. |
 
@@ -52,9 +52,11 @@ No earlier delivery is deferred.
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current publication package is
-7C322028-C5A3-4D51-9481-FA202742FCE5. All 13 host images match assets/release
-and O:/WINNT/SYSTEM32 (26 hashes). T492 Full passed all 36 gates using a
-single isolated identity restamped from this publication. Previous S21 package Full36/36 passed through
+258192CF-7BA4-49C3-B862-237DDA905369. All 13 host images match assets/release
+and O:/WINNT/SYSTEM32 (26 hashes). S6 [Full verification](../etc/evidence/t492-s1/s6-full-verification.json)
+passed 36/36 using an isolated copy of these exact published bytes. The previous S5 package
+7C322028-C5A3-4D51-9481-FA202742FCE5 passed all 36 gates under a single
+isolated identity. Previous S21 package Full36/36 passed through
 recorded continuations; earlier failures remain in the S21 receipt. Real
 Win95 CALC fast/held clicks pass with DOSONLY0 and1. This is normalized
 frontend input coverage, not raw RDP capture. In that S21 batch only ntvdm.exe's source-input
@@ -109,4 +111,5 @@ T490 S19 reuses the original DOS time provider and guest conversion service;
 the host export and coherent LFN pair are verified together. S18's direct
 tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
-S20 was owner-closed; the approved S21 reopening is complete. T491 is owner-closed; T492 is reopened for the driver-option study; three candidates remain queued.
+S20 was owner-closed and the approved S21 reopening is complete. T491 is
+owner-closed. T492 S6 covers DOS re-entry. Three candidates remain queued.
