@@ -1,0 +1,50 @@
+{
+  "status": "PowerShell runner retirement and diagnostic coverage audit. Historical product fault mismatches stay visible in Node and are not marked passing.",
+  "legacyPath": "tools/audit/Verify-BrokerFinalLifecycle.ps1",
+  "nodePath": "test/integration/verify-nested-broker-lifecycle.mjs",
+  "cases": {
+    "NestedWorkerLoss": "worker",
+    "NestedInteractive": "worker-interactive or launcher-interactive",
+    "LauncherLoss": "launcher or launcher-interactive",
+    "FrontendLoss": "root-launcher (legacy branch stopped root Run16 itself)",
+    "RootTargetLoss": "root-target",
+    "MiddleLayerLoss": "middle-target or middle-launcher",
+    "MiddleLayerInputProbe": "middle-target-input or middle-launcher-input",
+    "WorkerWindowObserver": "--worker-window-observer"
+  },
+  "preserved": [
+    "Real DOS prompt and exact observed process ownership",
+    "Explicit per-role exit assertions and survival before test cleanup",
+    "Outer interactive CMD recovery output and exit 23",
+    "Fresh actual MEM result",
+    "Optional window snapshot and per-role failure receipt"
+  ],
+  "legacyLimit": "The old test finds the inner launcher by matching the DOS worker's direct parent and finds native shells as direct children of launchers. Observed current process topology puts the DOS worker under NTSRV and both CMDs under NTVWM. No maintained CI or Full runner references the legacy script.",
+  "lastParityRun": [
+    {
+      "name": "normal",
+      "rootExit": 0,
+      "exits": {
+        "inner": 0,
+        "middle": 0,
+        "middleShell": 0,
+        "root": 0,
+        "outerShell": 0,
+        "worker": 255
+      },
+      "beforeScopeCleanup": true,
+      "passed": true
+    },
+    {
+      "name": "broker",
+      "passed": false,
+      "reason": "Wrong exit for inner\n\n3221225786 !== 6\n"
+    },
+    {
+      "name": "root-target",
+      "passed": false,
+      "reason": "Owned runtime retirement failed: O:\\tmp\\nF70\n\n1 !== 0\n"
+    }
+  ],
+  "scopeLimit": "The previous focused broker run passed. The final parity run shows a competing Console close result. The root-target probe produced a window snapshot and preserved the underlying failure receipt. These discrepancies remain open, and Full remains due after S5."
+}

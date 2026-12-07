@@ -70,6 +70,15 @@ process exit in the direct and nested Console layouts.
 --output-root <fresh-build-path>` checks DOS and native CMD exits in five
 layouts. Use the x64 `wow_message_observer` build target and optionally select a
 single layout with `--case`.
+`node test/integration/verify-nested-broker-lifecycle.mjs --package-root
+<package> --output-root <fresh-build-path> --case normal,broker` runs the
+nested lifecycle diagnostics. The `--case` list can also select
+`worker`, `worker-interactive`, `launcher`, `launcher-interactive`,
+`root-launcher`, `root-target`, and the `middle-target` and
+`middle-launcher` variants with or without the `-input` suffix.
+Omit `--case` to exercise the entire diagnostic matrix. Known historical
+expectation differences fail explicitly and retain per-role exits.
+An optional `--worker-window-observer` records a surviving worker on failure.
 The `integration/verify-dos-wow-isolation.mjs` runner uses the existing
 console observer and worker window snapshot to prove DOS recovery after a
 separate WOW worker stops. Supply `--observer`, `--window-reader`,

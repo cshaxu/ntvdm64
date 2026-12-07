@@ -54,7 +54,7 @@ Original mirrors, lib-nxvm and original guest remain protected. Separate inert
 historical provenance from executable workflows; do not delete protected files
 merely by extension. No original guest modification/rebuild.
 
-S1 and S2 are closed. S3 is active under the owner instruction to execute the revised cleanup route through S5. Apply each stage's actual delivery rules: audit-only changes
+S1, S2 and the S3 script migration are closed. S4 is active under the owner instruction to execute the revised cleanup route through S5. Apply each stage's actual delivery rules: audit-only changes
 need documentation/ledger checks; replacement batches need the affected final
 workflow checks, including failure and clean/cached paths. Final verification
 must exercise required entrypoints without PS/PY. At task closure clean temporary

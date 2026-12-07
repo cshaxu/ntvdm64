@@ -8,7 +8,9 @@ import { pinTestProcess, processCommandRowsForImage, stopTestPackageProcess,
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 import { withTestInputEvent } from '../observation/test-input-event.mjs';
 
-const { Observer, PackageRoot, OutputRoot, Case } = fixtureOptions(['PackageRoot', 'OutputRoot'], ['Observer', 'Case']);
+const { Observer, PackageRoot, OutputRoot, Case, WorkerWindowObserver } =
+    fixtureOptions(['PackageRoot', 'OutputRoot'], ['Observer', 'Case', 'WorkerWindowObserver']);
+const windowObserver = WorkerWindowObserver ? fs.realpathSync(WorkerWindowObserver) : undefined;
 const cases = {
     normal: { status: 0 },
     worker: { victim: 'worker', status: 1067 },
@@ -109,6 +111,7 @@ async function runCase(stage, bin, name, gate) {
             await wait('middle', unexpected);
             if (test.victim === 'middleShell') await wait('middleShell', unexpected);
             else alive('middleShell');
+            await delay(300);
             alive('root', 'outerShell', 'inner', 'worker', 'broker');
             if (!test.inputWithDos) {
                 await stop('worker');
@@ -125,8 +128,10 @@ async function runCase(stage, bin, name, gate) {
                 await wait('root', rootStatus);
                 await wait('outerShell', test.victim === 'outerShell' ? unexpected : test.shellStatus ?? test.status);
             }
-            if (test.retainWorker) alive('worker');
-            else await wait('worker', test.victim === 'worker' ? unexpected : test.victim === 'broker' ? test.status : undefined);
+            if (test.retainWorker) {
+                await delay(300);
+                alive('worker');
+            } else await wait('worker', test.victim === 'worker' ? unexpected : test.victim === 'broker' ? test.status : undefined);
             if (test.victim === 'broker') await wait('broker', unexpected);
             else if (!test.endRoot) alive('broker');
         }
@@ -160,7 +165,16 @@ async function runCase(stage, bin, name, gate) {
         assert.match(fs.readFileSync(mem + '.console.txt', 'utf8'), /bytes available XMS memory/i);
         return { name, rootExit, exits, beforeScopeCleanup: true };
     } catch (error) {
-        writeJson(log('failure.json'), { error: error.message, exits, seen: Object.fromEntries(
+        let windowProbe;
+        if (windowObserver && handles.worker?.alive() && observerPid) {
+            try {
+                windowProbe = await runOwned(windowObserver, [String(handles.worker.pid), 'NTVDMConsoleTest-' + observerPid],
+                    { cwd: stage, stdout: log('worker-windows.txt'), timeout: 5000 });
+            } catch (probeError) {
+                windowProbe = { error: probeError.message };
+            }
+        }
+        writeJson(log('failure.json'), { error: error.message, exits, windowProbe, seen: Object.fromEntries(
             Object.entries(handles).map(([role, handle]) => [role, handle.diagnostics()])) });
         throw error;
     } finally {

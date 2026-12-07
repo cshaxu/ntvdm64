@@ -3314,3 +3314,4 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T492 S1 script audit and execution plan](evidence/t492-s1/plan.md).
 
 - [PowerShell removal source audit and design](evidence/t492-s1/powershell-design.md).
+- [T492 S3 PowerShell migration closure](evidence/t492-s1/s3-closure.md).
