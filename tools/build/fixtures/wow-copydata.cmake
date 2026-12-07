@@ -64,7 +64,7 @@ file(READ "${CMAKE_BINARY_DIR}/copydata-get.inc" get)
 file(READ "${CMAKE_BINARY_DIR}/copydata-peek.inc" peek)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/queue_selector_intervals.h"
   CONTENT "static ULONG fixture_get_queue(void){DWORD vpMsg=0;MSG t1={0};ULONG ulReturn=0;\n${get}\nreturn ulReturn;}\nstatic ULONG fixture_peek_queue(UINT f5){DWORD vpf1=0;MSG t1={0};ULONG ulReturn=0;PPOSTAPPMESSAGE16 parg16=NULL;PVDMFRAME pFrame=NULL;\n${peek}\nreturn ulReturn;}\n" @ONLY)
-fixture(wow-copydata-lifetime CL test/observation/wow_copydata_lifetime_fixture.c)
+fixture(wow-copydata-lifetime CL test/mvdm-host/wow32/wow_copydata_lifetime_fixture.c)
 set_property(TARGET wow-copydata-lifetime_objects PROPERTY COMPILE_OPTIONS /nologo /TC /O2 /W4 /WX /wd4127 /wd4706 /wd4055 /wd4054)
 target_include_directories(wow-copydata-lifetime_objects PRIVATE "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src/wow32-dll/include")
 set_property(TARGET wow-copydata-lifetime_objects PROPERTY FIXTURE_LIBRARIES user32.lib)

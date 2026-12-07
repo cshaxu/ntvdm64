@@ -31,7 +31,7 @@ Do not claim these transitions are universally safe or newly repaired.
 
 ## Verification
 
-[Fixture](../../../test/mvdm-host/wow_dib_retirement_test.c),
+[Fixture](../../../test/mvdm-host/wow32/wow_dib_retirement_test.c),
 the original `verify-wow-dib-contracts.ps1` runner, and
 [receipt](../../../docs/etc/evidence/historical-audits/mvdm-audit/shard-3/dib-retirement-s21-results.json).
 The runner extracts the five complete current bodies and original DIBINFO and

@@ -37,7 +37,7 @@ admitted valid-contract repair or explicit owner scope.
 
 ## Bounded native verification
 
-[Fixture](../../../test/mvdm-host/wow_dib_failure_cleanup_test.c) and
+[Fixture](../../../test/mvdm-host/wow32/wow_dib_failure_cleanup_test.c) and
 the original `verify-wow-dib-contracts.ps1` runner extract
 only the actual W32HandleDibDrv finally block and compile it with MSVC. This is
 not whole-owner/guest execution. Real native DCs, temporary delete-on-close

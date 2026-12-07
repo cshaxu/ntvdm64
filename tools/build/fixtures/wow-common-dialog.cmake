@@ -2,7 +2,7 @@ if(NTVDM_ARCH STREQUAL "x86")
   ntvdm_source_projection(common_dialog_exact_body.h
     "${NTVDM_REPO}/src/compat/wow_common_dialog_calls.c"
     "#define COMMON_DIALOG_CALL(" "" "" TRUE)
-  fixture(wow-common-dialog-boundary CL test/observation/wow_common_dialog_calls_fixture.c)
+  fixture(wow-common-dialog-boundary CL test/compat/wow_common_dialog_calls_fixture.c)
   fixture(wow-common-dialog-reference CL test/observation/wow_native_common_dialog_reference.c)
   foreach(kind IN ITEMS boundary reference)
     set_property(TARGET wow-common-dialog-${kind}_objects PROPERTY COMPILE_OPTIONS /nologo /TC /O2 /W4 /WX)

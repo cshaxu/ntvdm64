@@ -56,7 +56,7 @@ foreach(pair IN ITEMS "clipboard|wow_clipboard_format_fixture.c" "keyboard|wow_k
   string(REPLACE "|" ";" parts "${pair}")
   list(GET parts 0 name)
   list(GET parts 1 source)
-  fixture(wow-boundary-${name} CL "test/adapter-mvdm-host-out/wow/${source}")
+  fixture(wow-boundary-${name} CL "test/mvdm-host/wow32/${source}")
   set_property(TARGET wow-boundary-${name}_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W3 /O2)
   target_include_directories(wow-boundary-${name}_objects PRIVATE
     "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src/mvdm-host/inc")

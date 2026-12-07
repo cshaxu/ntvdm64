@@ -21,9 +21,9 @@ add_custom_command(OUTPUT "${cache_object}"
     "${NTVDM_TEST_OBJCOPY}" COMMAND_EXPAND_LISTS VERBATIM)
 add_custom_command(OUTPUT "${cache_test}"
   COMMAND "${NTVDM_TEST_I686_GCC}" -O2 -ffunction-sections -fdata-sections
-    "${NTVDM_REPO}/test/mvdm-host/wow_file_cache_test.c" "${cache_object}"
+    "${NTVDM_REPO}/test/mvdm-host/wow32/wow_file_cache_test.c" "${cache_object}"
     -Wl,--gc-sections -o "${cache_test}"
-  DEPENDS "${cache_object}" "${NTVDM_REPO}/test/mvdm-host/wow_file_cache_test.c"
+  DEPENDS "${cache_object}" "${NTVDM_REPO}/test/mvdm-host/wow32/wow_file_cache_test.c"
     "${NTVDM_TEST_I686_GCC}" VERBATIM)
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/file-cache-production-object.txt"
   CONTENT "$<TARGET_OBJECTS:original_wkfileio>\n")

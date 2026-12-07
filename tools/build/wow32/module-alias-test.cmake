@@ -1,7 +1,7 @@
 # Reuse the actual product alias owner; the fixture only supplies allocation.
 get_target_property(module_alias_flags original_wole2 COMPILE_FLAGS)
 wow_unit(module_alias_fixture
-  "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_module_alias_fixture.c"
+  "${NTVDM_REPO}/test/mvdm-host/wow32/wow_module_alias_fixture.c"
   "${module_alias_flags}")
 set_property(TARGET module_alias_fixture PROPERTY EXCLUDE_FROM_ALL TRUE)
 set(output "${CMAKE_BINARY_DIR}/module-alias.exe")

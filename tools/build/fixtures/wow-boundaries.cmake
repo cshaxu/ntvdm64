@@ -10,8 +10,8 @@ set_property(TARGET wow-registry-provider_objects PROPERTY COMPILE_OPTIONS /nolo
 set_property(TARGET wow-registry-provider_objects PROPERTY FIXTURE_LIBRARIES advapi32.lib ntdll.lib user32.lib)
 if(NTVDM_ARCH STREQUAL "x86")
   fixture(wow-hard-error-decoder CL src/ntvdm-exe/win32/wow_hard_error_decoder.c
-    test/adapter-mvdm-host-out/wow/wow_hard_error_decoder_fixture.c
-    test/adapter-mvdm-host-out/wow/wow_hard_error_request_fixture.c)
+    test/ntvdm-exe/win32/wow_hard_error_decoder_fixture.c
+    test/ntvdm-exe/win32/wow_hard_error_request_fixture.c)
   target_include_directories(wow-hard-error-decoder_objects PRIVATE "${NTVDM_REPO}/src/ntvdm-exe/win32")
   target_include_directories(wow-hard-error-decoder_objects PRIVATE
     "${NTVDM_REPO}/src/compat/include"
@@ -48,7 +48,7 @@ if(NTVDM_ARCH STREQUAL "x86")
     endif()
     ntvdm_function_body(body "${NTVDM_REPO}/src/mvdm-host/wow32/${unit}" "${symbol}")
     file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/${kind}-call.inc" CONTENT "${body}" @ONLY)
-    fixture(wow-${kind}-call LINK test/adapter-mvdm-host-out/wow/wow_${kind}_call_fixture.c)
+    fixture(wow-${kind}-call LINK test/mvdm-host/wow32/wow_${kind}_call_fixture.c)
     set_property(TARGET wow-${kind}-call_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX)
     target_include_directories(wow-${kind}-call_objects PRIVATE "${CMAKE_BINARY_DIR}")
   endforeach()

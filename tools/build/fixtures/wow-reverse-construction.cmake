@@ -58,7 +58,7 @@ ntvdm_function_body(release "${owner}/wmsg16.c" UnThunkWMMsg16)
 reverse_slice(body "${release}" "    case WM_WINHELP:" "    case WM_NCCALCSIZE:")
 string(APPEND bodies "\n\nVOID UnThunkHelp(LPMSGPARAMEX lpmpex){switch(lpmpex->Parm16.WndProc.wMsg){\n${body}\n}}")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/reverse_exact.h" CONTENT "${bodies}" @ONLY)
-fixture(wow-reverse-construction CL test/observation/wow_reverse_construction_fixture.c)
+fixture(wow-reverse-construction CL test/mvdm-host/wow32/wow_reverse_construction_fixture.c)
 set_property(TARGET wow-reverse-construction_objects PROPERTY COMPILE_OPTIONS
   /nologo /TC /O2 /W4 /WX /wd4706 /wd4127 /wd4213)
 target_include_directories(wow-reverse-construction_objects PRIVATE "${CMAKE_BINARY_DIR}")

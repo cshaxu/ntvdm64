@@ -94,7 +94,7 @@ ntvdm_source_projection(event-producer.inc "${notification_source}"
 ntvdm_source_projection(event-quick-tick.inc "${notification_source}"
   "#define QUICK_EVENT_TICK()" "\n#endif /* SYNCH_TIMERS */\n#else\t/* SFELLOW */" "" FALSE)
 worker_unit("obj/tests/ccpu-event-consumers.obj"
-  "${NTVDM_REPO}/test/mvdm-host/ccpu_event_consumers.c"
+  "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_event_consumers.c"
   "/nologo /TC /MT /W3 /DPROD /I\"${CMAKE_BINARY_DIR}\""
   "notification_body.inc" "event-halt.inc" "event-reset.inc" "event-timer.inc" "event-irq.inc" "event-quick-arm.inc" "event-producer.inc" "event-quick-tick.inc")
 worker_link("ccpu-event-consumers.exe" "/nologo /out:$out" "kernel32.lib"

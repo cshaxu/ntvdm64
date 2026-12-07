@@ -9,7 +9,7 @@ foreach(name IN ITEMS page_domain_copy_owned_ram page_domain_read_owned_word
   string(APPEND owned_read_bodies "${body}\n\n")
 endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/owned_view_read_body.h" CONTENT "${owned_read_bodies}" @ONLY)
-fixture(wow-owned-read CL test/observation/wow_owned_view_read_fixture.c)
+fixture(wow-owned-read CL test/compat/wow_owned_view_read_fixture.c)
 set_property(TARGET wow-owned-read_objects PROPERTY COMPILE_OPTIONS /nologo /TC /O2 /W4 /WX)
 target_include_directories(wow-owned-read_objects PRIVATE "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src")
 set_property(TARGET wow-owned-read_objects PROPERTY FIXTURE_LIBRARIES user32.lib)

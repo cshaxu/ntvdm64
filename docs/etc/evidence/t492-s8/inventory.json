@@ -1116,14 +1116,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "efb3744c897b0be0ed688791751f740a04a4de06cec4e692e6b4c7275b8ab03c",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "buildEvidence": [],
       "assertionMarkers": [
         "printf(\"WOW_ACCEL_ALIAS_RETIRE errors=%u flags=%u destroys=%u\\n\",errors,flags,destroys);"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_accelerator_alias_fixture.c"
     },
     {
       "order": 42,
@@ -1131,14 +1132,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "968752f6462a29bce7cbf6b78b54b0a0824a9b7bc7a924439598710b8ad90a09",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "buildEvidence": [],
       "assertionMarkers": [
         "printf(\"WOW_ACCEL_CREATE32 errors=%d entries=2 partial_tail=1\\n\",errors);"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_accelerator_call_fixture.c"
     },
     {
       "order": 43,
@@ -1193,14 +1195,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "5e3ea61631d7474c1d608110c44ed758a506c9604c7ae934d7bba1a7196cc75f",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "buildEvidence": [],
       "assertionMarkers": [
         "printf(\"WOW_BITMAP_CALL_ORDER errors=%d output=%d\\n\", errors, output_calls);"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_bitmap_call_fixture.c"
     },
     {
       "order": 47,
@@ -1443,16 +1446,17 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "0bf0d09434ab57b1807596f79e63d25cf01a595757922a24f86a74cf83b477d4",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "buildEvidence": [
         "tools/build/fixtures/wow-host-contracts.cmake"
       ],
       "assertionMarkers": [
         "printf(\"cases=%u strict=%u failures=%u\\n\",cases,strict,failures);"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_clipboard_format_fixture.c"
     },
     {
       "order": 62,
@@ -1617,14 +1621,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "ef2777480a02a5b477a2d4645db4c015b9b73c4724db21227643c28288725aea",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "buildEvidence": [],
       "assertionMarkers": [
         "printf(\"WOW_CURSOR_CALL_ORDER errors=%u cases=3 output=%u aliases=%u output_errors=%u alias_errors=%u return_errors=%u\\n\","
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_cursor_call_fixture.c"
     },
     {
       "order": 73,
@@ -2312,17 +2317,18 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "c8f7ce287ead4d46e497252300b642ae270f858c49d2479d83073bc282235d80",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "buildEvidence": [
         "tools/build/fixtures/wow-boundaries.cmake"
       ],
       "assertionMarkers": [
         "printf(\"PASS %s count=%u default=%u cancel=%u\\n\", name, buttons.count,",
         "puts(\"PASS source-slot/default/cancel decoder contract\");"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/win32/wow_hard_error_decoder_fixture.c"
     },
     {
       "order": 114,
@@ -2330,16 +2336,17 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "9277ed0a5474f4f2e8759784021db29b415b5b607692fdc325aebcaee174ae9a",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "buildEvidence": [
         "tools/build/fixtures/wow-boundaries.cmake"
       ],
       "assertionMarkers": [
         "puts(\"PASS XP five-parameter request, response and rejection contract\");"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/win32/wow_hard_error_request_fixture.c"
     },
     {
       "order": 115,
@@ -2477,16 +2484,17 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "4dc644202d0e7cd24e494d2454a5fa7f37a281f87ed545d3a082d958087ef112",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "buildEvidence": [
         "tools/build/fixtures/wow-host-contracts.cmake"
       ],
       "assertionMarkers": [
         "printf(\"cases=7 failures=%d; controlled dead-key/DBCS result preservation only\\n\",failures);"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_keyboard_boundary_fixture.c"
     },
     {
       "order": 124,
@@ -2560,14 +2568,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "5ac704d0490083fa7662832948ff24bd7dbbf870dd3d83325bebbb50280ba0e6",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "buildEvidence": [
         "tools/build/wow32/module-alias-test.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/mvdm-host/wow32/wow_module_alias_fixture.c"
     },
     {
       "order": 129,
@@ -8459,10 +8468,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Selected component bodies run with explicit fixture inputs in wow-dib-contracts.",
-      "currentPath": "test/mvdm-host/wow_dib_failure_cleanup_test.c",
-      "delivery": "targeted-verification-passed",
+      "currentPath": "test/mvdm-host/wow32/wow_dib_failure_cleanup_test.c",
+      "delivery": "P31 native unit ownership and gate selection",
       "reviewedSha256": "bb504ec8f89fa5cb4b6489fe166a864324765e8cdbd2b735bbc1bf654f5a2854",
       "buildEvidence": [
         "tools/build/fixtures/wow-dib-contracts.cmake"
@@ -8474,10 +8483,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Selected component bodies run with explicit fixture inputs in wow-dib-contracts.",
-      "currentPath": "test/mvdm-host/wow_dib_retirement_test.c",
-      "delivery": "targeted-verification-passed",
+      "currentPath": "test/mvdm-host/wow32/wow_dib_retirement_test.c",
+      "delivery": "P31 native unit ownership and gate selection",
       "reviewedSha256": "b4b03da246ac2879b76a0cad54b55ce49ba120f95369717a1d77b328087811dc",
       "buildEvidence": [
         "tools/build/fixtures/wow-dib-contracts.cmake"
@@ -8531,10 +8540,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Selected component bodies run with explicit fixture inputs in wow-output-contracts.",
-      "currentPath": "test/mvdm-host/wow_fax_failure_test.c",
-      "delivery": "targeted-verification-passed",
+      "currentPath": "test/mvdm-host/wow32/wow_fax_failure_test.c",
+      "delivery": "P31 native unit ownership and gate selection",
       "reviewedSha256": "4d6e7784c94c029106fe28690430795716a03ad88c2077c6450d0ad539c9db5e",
       "buildEvidence": [
         "tools/build/fixtures/wow-output-contracts.cmake"
@@ -8546,15 +8555,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "892ffcc368eef9f080c4b47d8fcd2d2107b1a138c1179158bf434165baf36412",
-      "delivery": "targeted-verification-passed",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Same source and component assertions, now selected from mvdm-host fixtures. The real guest route remains in integration.",
       "evidenceBasis": "T485 S25 exact source object c38d3c96f185f62ce5b1ad20970fcb744a8f79ce; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/wow32/file-cache-test.cmake"
       ],
-      "currentPath": "test/mvdm-host/wow_file_cache_test.c"
+      "currentPath": "test/mvdm-host/wow32/wow_file_cache_test.c"
     },
     {
       "order": 626,
@@ -8607,10 +8616,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Selected component bodies run with explicit fixture inputs in wow-provider-contracts.",
-      "currentPath": "test/mvdm-host/wow_spool_failure_test.c",
-      "delivery": "targeted-verification-passed",
+      "currentPath": "test/mvdm-host/wow32/wow_spool_failure_test.c",
+      "delivery": "P31 native unit ownership and gate selection",
       "reviewedSha256": "fbd11000620081ea967a645183d3c73fd42bc44b4e2cbd40ab0c69aa557c70de",
       "buildEvidence": [
         "tools/build/fixtures/wow-provider-contracts.cmake"
@@ -8622,10 +8631,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Selected component bodies run with explicit fixture inputs in wow-provider-contracts.",
-      "currentPath": "test/mvdm-host/wow_spool_loader_failure_test.c",
-      "delivery": "targeted-verification-passed",
+      "currentPath": "test/mvdm-host/wow32/wow_spool_loader_failure_test.c",
+      "delivery": "P31 native unit ownership and gate selection",
       "reviewedSha256": "2a9ab9bff28a35cf5ca420c35eff1f04dd17ff347fefa7474fedccfb91147a16",
       "buildEvidence": [
         "tools/build/fixtures/wow-provider-contracts.cmake"
@@ -8637,10 +8646,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Selected component bodies run with explicit fixture inputs in wow-provider-contracts.",
-      "currentPath": "test/mvdm-host/wow_winsock_rundown_test.c",
-      "delivery": "targeted-verification-passed",
+      "currentPath": "test/mvdm-host/wow32/wow_winsock_rundown_test.c",
+      "delivery": "P31 native unit ownership and gate selection",
       "reviewedSha256": "300038a834db5dc8ed57125337147537f7b541e83959fe8183c7da23126effe8",
       "buildEvidence": [
         "tools/build/fixtures/wow-provider-contracts.cmake"
@@ -9741,13 +9750,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "delivery": "P31 native unit ownership and gate selection",
       "reviewedSha256": "903b7a494784f4391904c579311d5478c41c9ec61087303db0659e69f9cd4b7f",
       "evidence": "Extracted CPU event consumers exercise dispatch without an IRQ runtime.",
       "buildEvidence": [
         "tools/build/worker/cpu-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/ccpu386/ccpu_event_consumers.c"
     },
     {
       "order": 710,
@@ -11325,14 +11335,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "c16a0a4225334f84776befb8957200d24facc098791113b862677171f1a279e5",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Verify boolean initialization result",
       "evidenceBasis": "T485 S25 exact source object a1c4d9d7e5a9468503b3faf01b3f03b8bbab034d; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-entry-abi.cmake"
-      ]
+      ],
+      "currentPath": "test/wow32-dll/wow_dll_entry_boolean_fixture.c"
     },
     {
       "order": 821,
@@ -11340,14 +11351,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "08f6813c41c442c8d9d66eb543e43bdf68d3adc95471f145a1215cafadb78d48",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Verify attach/failed attach/cleanup",
       "evidenceBasis": "T485 S25 exact source object ba608655abcb4aa0a227cefd5a3526687459f326; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-entry-abi.cmake"
-      ]
+      ],
+      "currentPath": "test/wow32-dll/wow_dll_loader_fixture.c"
     },
     {
       "order": 822,
@@ -11356,13 +11368,14 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "fixture-support",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "reviewedSha256": "2a1a37b49045ee647fa1569b54bc25dab614de95889373f6270647d1e82a3a6f",
       "evidence": "Bind selected loader to test DLL",
       "buildEvidence": [
         "tools/build/fixtures/wow-entry-abi.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 02550bcecac40c62b6ea2de818926ef73f5e645b and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 02550bcecac40c62b6ea2de818926ef73f5e645b and direct current build or runner reference.",
+      "currentPath": "test/wow32-dll/wow_dll_loader_provider.c"
     },
     {
       "order": 823,
@@ -18169,14 +18182,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "59cb4c2166389954f5ae3bb83915b35f233063ea8ede543223c11b64a70abfeb",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Verify resource release and return state",
       "evidenceBasis": "T485 S25 exact source object 0eb0a7da7948bf76cb3b9f8d8da9e795686a20ce; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-return-unwind.cmake"
-      ]
+      ],
+      "currentPath": "test/compat/wow_class_copy_unwind_fixture.c"
     },
     {
       "order": 1305,
@@ -18200,14 +18214,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "2a83cad41d2c37066bb247a0ccf94ccd66f49292e3e6d5acd6ac4ea81a8dc967",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Verify provider order and correctly translated output",
       "evidenceBasis": "T485 S25 exact source object eac7b5c664d75194748970f0392fe52564e121b5; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-common-dialog.cmake"
-      ]
+      ],
+      "currentPath": "test/compat/wow_common_dialog_calls_fixture.c"
     },
     {
       "order": 1307,
@@ -18256,14 +18271,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "9b4a23d2596c554b67ffaaf796f4159db049411d166d30258990762c6b8dad0a",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Verify release after use and failure rollback",
       "evidenceBasis": "T485 S25 exact source object 17db535e393126f59afc64c2e9ef7abeff01ebea; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-copydata.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_copydata_lifetime_fixture.c"
     },
     {
       "order": 1311,
@@ -18740,14 +18756,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Wait publication ownership and failure handling controlled at component scope.",
       "reviewedSha256": "6ea62066f69f87c4c0dc5644e7e397a7dd836f84ebe114a39e1d4892f297fa4e",
       "currentReferenceCandidates": [
         "test/observation/verify-native-contracts.mjs",
         "tools/build/fixtures/wow-return-unwind.cmake"
-      ]
+      ],
+      "currentPath": "test/compat/wow_native_wait_publication_fixture.c"
     },
     {
       "order": 1343,
@@ -18802,14 +18819,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "edf93868de8f4ea5dfebb799d3eb73e0492f78d70c1e1763247801263c26d424",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Verify bounds, result and lifetime",
       "evidenceBasis": "T485 S25 exact source object fb83c6194f95484bfc3007828d499f283a219039; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-owned-read.cmake"
-      ]
+      ],
+      "currentPath": "test/compat/wow_owned_view_read_fixture.c"
     },
     {
       "order": 1347,
@@ -18885,14 +18903,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "617944b5a0a1da9c2e8b1a17957423209f9ec8d011516e8305f679b139f5d30e",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "reviewedSha256": "d2d59c36f8ae165b23bd1d8658030762c1e7f9873447700b319c579bad77b644",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Verify supported mapping, extent and failure return",
       "evidenceBasis": "T485 S25 exact source object f5099a0d4213d84401c35b7a272fd90534e51c68; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-parameter-map.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_parameter_map_fixture.c"
     },
     {
       "order": 1352,
@@ -18980,14 +18999,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Required root acquisition and rollback with fixture-owned graph.",
       "reviewedSha256": "ac1c7b254f634c980c86e2a76dcf35ff2f9955cd91ed05eebf249e9378bedabf",
       "currentReferenceCandidates": [
         "test/observation/verify-native-contracts.mjs",
         "tools/build/fixtures/wow-capture.cmake"
-      ]
+      ],
+      "currentPath": "test/compat/wow_required_root_capture_fixture.c"
     },
     {
       "order": 1358,
@@ -18995,14 +19015,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Reverse construction and cleanup over selected component calls.",
       "reviewedSha256": "d6cf13460e02ab0b1748ee107ce0e075853f331c4adae8ab29a2f071d0bbbeb4",
       "currentReferenceCandidates": [
         "test/observation/verify-native-contracts.mjs",
         "tools/build/fixtures/wow-reverse-construction.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_reverse_construction_fixture.c"
     },
     {
       "order": 1359,
@@ -19331,14 +19352,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "47e08f0e5da31b2a95c9160d046a13cea6db3b9037141ee7768e423ae9860d9d",
-      "delivery": "unchanged",
+      "delivery": "P31 native unit ownership and gate selection",
       "evidence": "Verify packed placement and data preservation",
       "evidenceBasis": "T485 S25 exact source object f35d2ab18691e6e7ac9964c153704a448b9c82af; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/object-contracts.cmake"
-      ]
+      ],
+      "currentPath": "test/non-mvdm/ds/netapi/netlib/packstr.c"
     },
     {
       "order": 1383,

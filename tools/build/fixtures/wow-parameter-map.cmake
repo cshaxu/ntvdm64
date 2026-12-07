@@ -59,6 +59,6 @@ foreach(name IN ITEMS wow_message_free16 release_mdi wow_message_release32
   string(APPEND bodies "${body}\n\n")
 endforeach()
 file(CONFIGURE OUTPUT "${directory}/parameter_exact.h" CONTENT "${bodies}" @ONLY)
-fixture(wow-parameter-map CL test/observation/wow_parameter_map_fixture.c)
+fixture(wow-parameter-map CL test/mvdm-host/wow32/wow_parameter_map_fixture.c)
 set_property(TARGET wow-parameter-map_objects PROPERTY COMPILE_OPTIONS /nologo /TC /O2 /W4 /WX /wd4706 /wd4127 /wd4213 /wd4306)
 target_include_directories(wow-parameter-map_objects PRIVATE "${directory}" "${NTVDM_REPO}/src")

@@ -758,3 +758,34 @@ of cached builds, 0.036 s of preparation and 1.700 s of execution and
 evidence collection. Its case-duration sums were 1.022 s for Compat,
 0.433 s for MVDM host and 0.090 s for Common. Evidence:
 `build/t492-s8/native-units-p30-warm/timings.json`.
+
+### P31 admit reviewed native contracts and trim mixed builds
+
+Moved 29 fixture or companion sources to their owning components:
+Compat transaction boundaries, C2 WOW32 and CCPU contracts, C1 NetLib
+packing, NTVDM dialog error decoding, and the WOW32 DLL entry bridge.
+The shared test process, exact-source projections and assertion content
+remain the same. The CCPU fixture still exercises extracted consumer
+and producer intervals against local state; it does not run a guest.
+
+Classified 41 previously pending native cases. Controlled clipboard,
+keyboard, dialog, alias, file/cache, DIB cleanup, accelerator, print
+failure and asynchronous socket bookkeeping cases run with owned
+resources or service doubles. Tests requiring real desktop or system
+providers remain outside the unit selection, including native window
+capture, bitmap display/resource composition, installed-font output and
+native shell. The user32 queue, common dialog and Winsock references
+report host behavior separately.
+
+Mixed input, resource, output, font, session and dialog selections now
+build just the chosen unit case targets through the grouped build. The
+runner saves the expected architecture/component case identities and
+requires the passing receipt to match them exactly.
+
+The rebuilt native selection passed 53 runs with 16 named cases still
+pending review, 18 host integration cases, three host references and
+two separate compile-only selections. Wall time was 101.024 s, including
+93.035 s in cached builds with regeneration and 0.078 s preparing inputs.
+The first warm repeat passed in 28.532 s, including 22.801 s in build
+commands and 5.685 s in execution and evidence collection. Evidence:
+`build/t492-s8/native-units-p31` and `native-units-p31-warm`.
