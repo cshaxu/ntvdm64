@@ -111,7 +111,9 @@ The [registry verification runner](../../test/addon/reg/verify-layout.mjs) now i
 
 The [mirror inventory receipt](../etc/evidence/t492-s1/s5-mirror-inventories.json) records ordered Python/Node parity for 3163 mirror files and full condition reports for 1147 host C/H files. The Git-pinned reference-census mode and ten proof and matcher controls passed.
 
-The [CCPU paging snapshot receipt](../etc/evidence/t492-s1/s5-ccpu-paged-snapshot.json) records exact stage and process identity, active Win3.1 page walks, optional paused capture with explicit unreadable pages, actual Win3.1 desktop and exit, and the Win95 boot-logo check after sharing the worker identity code. Five tracked Python files remain. All five are authored machine-instruction tests backed by Unicorn. The upstream 2.1.4 native x64 SDK has passed an independent 16/32-bit instruction smoke using MSVC and the matching runtime; no Python execution is needed for that backend.
+The [CCPU paging snapshot receipt](../etc/evidence/t492-s1/s5-ccpu-paged-snapshot.json) records exact stage and process identity, active Win3.1 page walks, optional paused capture with explicit unreadable pages, actual Win3.1 desktop and exit, and the Win95 boot-logo check after sharing the worker identity code. At that checkpoint all five remaining Python files were authored machine-instruction tests backed by Unicorn. The upstream 2.1.4 native x64 SDK has passed an independent 16/32-bit instruction smoke using MSVC and the matching runtime; no Python execution is needed for that backend.
+
+The [native Win95 instruction runner](../../test/integration/win95-machine/README.md) now executes RMM and IOS through the pinned Unicorn 2.1.4 C SDK. Both outcomes matched the old Python tests using identical engine and payload bytes. Three tracked Python files remain.
 
 ## S1 Closure Record
 

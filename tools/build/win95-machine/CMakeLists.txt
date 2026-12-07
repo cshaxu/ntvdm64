@@ -1,0 +1,43 @@
+cmake_minimum_required(VERSION 3.25)
+project(ntvdm_win95_machine_tests LANGUAGES C)
+
+if(NOT MSVC OR NOT CMAKE_SIZEOF_VOID_P EQUAL 8)
+  message(FATAL_ERROR "Win95 instruction fixtures require MSVC x64")
+endif()
+
+if(NOT EXISTS "${UNICORN_ARCHIVE}")
+  message(FATAL_ERROR "Supply the pinned Unicorn 2.1.4 Windows x64 SDK archive")
+endif()
+file(SHA256 "${UNICORN_ARCHIVE}" archive_hash)
+if(NOT archive_hash STREQUAL "d7107500c64ce5c168fbff6bef9485b5db1350050036f4cea568650cf8bdbdf5")
+  message(FATAL_ERROR "Unicorn SDK archive differs from the pinned input")
+endif()
+
+set(sdk "${CMAKE_CURRENT_BINARY_DIR}/sdk")
+if(NOT EXISTS "${sdk}/unicorn/lib/unicorn.lib" OR NOT EXISTS "${sdk}/unicorn/include/unicorn/unicorn.h")
+  file(ARCHIVE_EXTRACT INPUT "${UNICORN_ARCHIVE}" DESTINATION "${sdk}"
+    PATTERNS "unicorn/include/*" "unicorn/lib/unicorn.lib")
+endif()
+file(SHA256 "${sdk}/unicorn/lib/unicorn.lib" library_hash)
+if(NOT library_hash STREQUAL "60a95ffb6572942b7db1f57901d23e664ed22a54a7d92dfcad15fc3e3ef1f724")
+  message(FATAL_ERROR "Cached Unicorn library differs from the pinned archive")
+endif()
+
+get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
+set(test_dir "${repo}/test/integration/win95-machine")
+set(addons "${repo}/src/addon/win95-drv")
+set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
+add_executable(win95-machine-tests "${test_dir}/machine.c" "${test_dir}/rmm.c" "${test_dir}/ios.c")
+target_include_directories(win95-machine-tests PRIVATE "${sdk}/unicorn/include")
+target_compile_options(win95-machine-tests PRIVATE /W4 /WX /std:c11)
+target_link_libraries(win95-machine-tests PRIVATE "${sdk}/unicorn/lib/unicorn.lib")
+
+find_program(nasm NAMES nasm REQUIRED)
+function(machine_payload name source define)
+  add_custom_command(OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/${name}.bin"
+    COMMAND "${nasm}" -w-other -f bin "-D${define}=1" -o "${CMAKE_CURRENT_BINARY_DIR}/${name}.bin" "${source}"
+    DEPENDS "${source}" VERBATIM)
+  add_custom_target(${name}-payload DEPENDS "${CMAKE_CURRENT_BINARY_DIR}/${name}.bin")
+endfunction()
+machine_payload(rmm "${addons}/rmmcmp95-386/rmmcmp95.asm" RMM_TEST)
+machine_payload(ios "${addons}/ioscmp95-386/ioscmp95.asm" TSR_TEST)

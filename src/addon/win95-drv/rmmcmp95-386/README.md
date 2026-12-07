@@ -38,9 +38,8 @@ EBX=0803 count, ECX=AH52 count, EDX=recognized first return address.
 This private diagnostic ID is not a general registered device assignment.
 The driver is static and its view lasts for the VMM session.
 
-`test/integration/rmmcompat_machine_test.py` executes the actual assembled
-instructions with mocked VMM services (Unicorn required). Build its input
-with NASM `-w-other -f bin -DRMM_TEST=1`. The test checks valid queries,
+The [native RMM test](../../../../test/integration/win95-machine/README.md) builds and executes the
+actual assembled instructions with mocked VMM services. The test checks valid queries,
 wrong function/caller/VM, page boundaries, one-shot pairing, bounded data
 and unchanged original instruction bytes.
 

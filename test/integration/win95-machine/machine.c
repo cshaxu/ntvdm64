@@ -1,0 +1,80 @@
+#include "machine.h"
+#include <wchar.h>
+
+machine_bytes machine_read(const wchar_t *path)
+{
+    FILE *file;
+    long size;
+    machine_bytes blob;
+    CHECK(!_wfopen_s(&file, path, L"rb"));
+    CHECK(!fseek(file, 0, SEEK_END));
+    size = ftell(file);
+    CHECK(size > 0 && size <= 32 * 1024 * 1024 && !fseek(file, 0, SEEK_SET));
+    blob.size = (size_t)size;
+    blob.data = malloc(blob.size);
+    CHECK(blob.data && fread(blob.data, 1, blob.size, file) == blob.size);
+    fclose(file);
+    return blob;
+}
+
+const uint8_t *machine_slice(machine_bytes image, size_t offset, size_t size)
+{
+    CHECK(offset <= image.size && size <= image.size - offset);
+    return image.data + offset;
+}
+
+uc_engine *machine_open(uc_mode mode, size_t ram)
+{
+    uc_engine *cpu;
+    UC(uc_open(UC_ARCH_X86, mode, &cpu));
+    UC(uc_mem_map(cpu, 0, ram, UC_PROT_ALL));
+    return cpu;
+}
+
+uint32_t machine_reg(uc_engine *cpu, int reg)
+{
+    uint32_t value = 0;
+    UC(uc_reg_read(cpu, reg, &value));
+    return value;
+}
+
+void machine_set(uc_engine *cpu, int reg, uint32_t value)
+{
+    UC(uc_reg_write(cpu, reg, &value));
+}
+
+uint32_t machine_get(uc_engine *cpu, uint64_t address)
+{
+    uint32_t value;
+    UC(uc_mem_read(cpu, address, &value, sizeof(value)));
+    return value;
+}
+
+void machine_put(uc_engine *cpu, uint64_t address, uint32_t value)
+{
+    UC(uc_mem_write(cpu, address, &value, sizeof(value)));
+}
+
+void machine_equal(uc_engine *cpu, uint64_t address, const void *expected, size_t size)
+{
+    uint8_t *bytes = malloc(size);
+    CHECK(bytes);
+    UC(uc_mem_read(cpu, address, bytes, size));
+    CHECK(!memcmp(bytes, expected, size));
+    free(bytes);
+}
+
+int wmain(int argc, wchar_t **argv)
+{
+    machine_bytes payload, original = {0};
+    CHECK(argc >= 3);
+    CHECK((argc == 4 && !wcscmp(argv[1], L"rmm")) || (argc == 3 && !wcscmp(argv[1], L"ios")));
+    payload = machine_read(argv[2]);
+    if (argc == 4) {
+        original = machine_read(argv[3]);
+        run_rmm(payload, original);
+    } else run_ios(payload);
+    free(original.data);
+    free(payload.data);
+    return 0;
+}

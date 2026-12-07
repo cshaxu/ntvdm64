@@ -1,0 +1,34 @@
+/* Shared host-side plumbing for the authored Win95 instruction fixtures. */
+#ifndef NTVDM_WIN95_MACHINE_H
+#define NTVDM_WIN95_MACHINE_H
+#include <unicorn/unicorn.h>
+#include <unicorn/x86.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+typedef struct {
+    uint8_t *data;
+    size_t size;
+} machine_bytes;
+
+#define CHECK(test) do { \
+    if (!(test)) { fprintf(stderr, "%s:%d: %s\n", __func__, __LINE__, #test); exit(1); } \
+} while (0)
+#define UC(call) do { \
+    uc_err status_ = (call); \
+    if (status_ != UC_ERR_OK) { fprintf(stderr, "%s:%d: %s: %s\n", __func__, __LINE__, #call, uc_strerror(status_)); exit(1); } \
+} while (0)
+
+machine_bytes machine_read(const wchar_t *path);
+const uint8_t *machine_slice(machine_bytes image, size_t offset, size_t size);
+uc_engine *machine_open(uc_mode mode, size_t ram);
+uint32_t machine_reg(uc_engine *cpu, int reg);
+void machine_set(uc_engine *cpu, int reg, uint32_t value);
+uint32_t machine_get(uc_engine *cpu, uint64_t address);
+void machine_put(uc_engine *cpu, uint64_t address, uint32_t value);
+void machine_equal(uc_engine *cpu, uint64_t address, const void *expected, size_t size);
+void run_rmm(machine_bytes payload, machine_bytes original);
+void run_ios(machine_bytes payload);
+#endif
