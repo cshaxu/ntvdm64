@@ -1,0 +1,118 @@
+{
+  "replacement": "test/integration/verify-win16-shell-hook-probe.mjs",
+  "sourceEntry": "test/integration/verify-win16-shell-hook-probe.ps1",
+  "remainingPowerShell": 12,
+  "remainingPython": 79,
+  "results": {
+    "hook": {
+      "passed": true,
+      "outcome": "PASS real Win16 CBT query, nested creation, veto, recovery, unhook and launcher completion",
+      "evidence": {
+        "build/t492-shell-hook/result.txt": "3DE0468AAE779E40A45230EB1BAD44D73A3E053115AA3DD57BB7790D0598EA33",
+        "build/t492-shell-hook/observer.txt": "FDBDDC47DF6155E051CD069963340C311118A8E0A3F4665AEC450FFC7EFDE593",
+        "build/t492-shell-hook/guest-report.bin": "7F311A9E6821A9F77AA04A2C9957E1F309BA94D7ED830B6B2C943D901C4081E7"
+      }
+    },
+    "hook-stay": {
+      "passed": true,
+      "outcome": "PASS real Win16 CBT hook left installed until task exit; hook slot state requires separate witness",
+      "evidence": {
+        "build/t492-shell-hook-stay/result.txt": "6CC01188FDC9B93213B7F4F95C56CA544ABC95E5F5C57F4EEADAF9BB0673C6EF",
+        "build/t492-shell-hook-stay/observer.txt": "3B1A3F617A651BF4150A6B117D0EDC4BCD0D8D934DBCB6B960D3109D19A5D7A2",
+        "build/t492-shell-hook-stay/guest-report.bin": "A077E4B125B1EA98DAF0BCFF6F1663D1BDC16B1AAFA1A0F78CF4ECF723100CB7"
+      }
+    },
+    "shell": {
+      "passed": true,
+      "outcome": "PASS actual guest ShellExecute success, failure, child execution and parent continuation",
+      "evidence": {
+        "build/t492-shell-shell/result.txt": "98C3CFAD8E967CA8FEF90D07B4E70C8FB93A8A471DBE05959AA0ED5E38F1D19A",
+        "build/t492-shell-shell/observer.txt": "3922AA9DD813C7B0A5492FA55FD5F8AB48F49462C19561E375B8558CED089D60",
+        "build/t492-shell-shell/guest-report.bin": "EA3B4015D2A1045B104F1BE45B3E79887E7D2B86CEFE3DD0DD12952C0B41D5AD"
+      }
+    },
+    "word": {
+      "passed": true,
+      "outcome": "PASS original USER16 creation parameter and two-byte window-word persistence",
+      "evidence": {
+        "build/t492-shell-word/result.txt": "99C20691C74DB305E0310C22E5AE03FB7D91D60E1E8142F2824E56D13E116C63",
+        "build/t492-shell-word/observer.txt": "390FA4DEBD51310D73CBC44570D8D86B95D1251CAE551FE17D70DDAE647543F2",
+        "build/t492-shell-word/guest-report.bin": "AA7ADFCFBAE9AAAF02EC8B5B3AB7180B913C534313A26A841E6166F46671B8C1"
+      }
+    },
+    "caret": {
+      "passed": true,
+      "outcome": "PASS original Win16 solid and gray caret, visibility, position, replacement and destruction",
+      "evidence": {
+        "build/t492-shell-caret/result.txt": "A1779C01199E70DF8E016B0E6B036A371D670D664BD11FBF857FE2A1BD254AF3",
+        "build/t492-shell-caret/observer.txt": "78440C75E5092393080D2CCD1C6A1EEFB3D9ACB2FE77FADFDE3D633132A53769",
+        "build/t492-shell-caret/guest-report.bin": "FAF8DEFF791B3B88E9001328DB10880CE4AC9442FBFFA771EB680D01F0437614"
+      }
+    },
+    "keyboard": {
+      "passed": true,
+      "outcome": "PASS real Win16 keyboard conversions, scalar queries, Space and buffer guards",
+      "evidence": {
+        "build/t492-shell-keyboard/result.txt": "6A42264C50D80379E2374A7AF46317BED17CC1D46E0CB1D6561613A31F99082F",
+        "build/t492-shell-keyboard/observer.txt": "C1C4CF18DBE4ECDD61FF11A0CF05E1F11E91ED78937FAA2929BD6FBF251D6064",
+        "build/t492-shell-keyboard/guest-report.bin": "68A1353E75D9C0AF23A04DFD13CE7F3AD4AB2E8B590DEC79416899948A4A1E3E"
+      }
+    },
+    "clipreject": {
+      "passed": true,
+      "outcome": "PASS original Win16 clipboard rejection and caller cleanup",
+      "evidence": {
+        "build/t492-shell-clipreject/result.txt": "0671BDF86B6F6CA675DD6BA2A357B400B35E02CB4285BC481CBBFB6269367078",
+        "build/t492-shell-clipreject/observer.txt": "2B74432B1FF5DF41F2184A515FFE7FB787834C950593A96502D312FAAB7DE71C",
+        "build/t492-shell-clipreject/guest-report.bin": "D76B2B6588F05ED86EE4564EA756E3D8026B1A7DE34AB3112DABB66B5C693EBA"
+      }
+    },
+    "vdd": {
+      "passed": true,
+      "outcome": "PASS original BOP registration, dispatch, deregistration, hook management and I/O callbacks",
+      "evidence": {
+        "build/t492-shell-vdd/result.txt": "FE64332E42AC20DCC9629C3208A24206B48D80FB6E69247147D8295CFD9FAF1B",
+        "build/t492-shell-vdd/observer.txt": "68CE6878FE1706478E22EE997694FAA5AE355DEA5FAD6F8286A16FCAB62AE387"
+      }
+    },
+    "ole": {
+      "passed": true,
+      "outcome": "PASS actual OLE conversion, invalid input, direction and ownership",
+      "evidence": {
+        "build/t492-shell-ole/result.txt": "33FB5EEB721FDAF42B762800B3C1F501D3B321B26FE137912B98D8B017C77704",
+        "build/t492-shell-ole/observer.txt": "D84E0CC9D2A17EAFF24937A5D9D3F9DFE84873086581F91E36BADF9D33106871",
+        "build/t492-shell-ole/guest-report.bin": "946B13BE3B93A73E81B0C77100E2792CFC0D38D3EE15CDF830C989789A797164"
+      }
+    },
+    "media": {
+      "passed": true,
+      "outcome": "PASS media guest verdict and rendered tone sequence",
+      "evidence": {
+        "build/t492-shell-media/result.txt": "208839DC66952B03615559CC7C6738EF550A5545F5662679728CC91FEF4F011A",
+        "build/t492-shell-media/observer.txt": "3EA4C714686408F160E3364020D97AE590C555DA8AA582FF69CA091A24D979DD",
+        "build/t492-shell-media/guest-report.bin": "8D3CF9E1ECC7A84A345AFCC80BA663258212355376813A19D876A4B0132AE35C"
+      }
+    },
+    "dosaudio": {
+      "passed": true,
+      "outcome": "PASS dosaudio guest verdict and rendered tone sequence",
+      "evidence": {
+        "build/t492-shell-dosaudio/result.txt": "BF68DB0CD7F444FCDE804B0F7EA1B0D8C87289B4A71E8B84F0525222F0936653",
+        "build/t492-shell-dosaudio/observer.txt": "7DC29B3594B5B69DDF0E6A31023B71568828B3ACFA2F80CA0014084BE97FB519",
+        "build/t492-shell-dosaudio/guest-report.bin": "911A2ADAB2877C21360F0FB44F0E0FA365C0D96C73FB8981A88C69BD4A83F105"
+      }
+    },
+    "debug": {
+      "passed": false,
+      "outcome": "AssertionError [ERR_ASSERTION]: Diagnostic debugger run; inspect exceptions separately",
+      "evidence": {
+        "build/t492-shell-debug/observer.txt": "A705A0ABA9A66347985E17DC449F7893A4EF56D60A2ADB07D5961991FA55ABAB",
+        "build/t492-shell-debug/guest-report.bin": "7F311A9E6821A9F77AA04A2C9957E1F309BA94D7ED830B6B2C943D901C4081E7",
+        "build/t492-shell-debug/failure.txt": "E044DC89BB491EB60D9324B7C9E3129D2F820737BBD5E29C2F2C1D725262B294",
+        "build/t492-shell-debug/exceptions.txt": "E90C3831A46C0BBCD7DEEC0050B425D9498D79AA5818FC93EDAC532627D40FF0"
+      }
+    }
+  },
+  "optical": "Retains the original empty and mounted MSCDEX controls. No optical drive enumerated on the current test host.",
+  "scope": "Targeted tests through the fresh package-stage and actual guest/launcher witness. The debugger invocation deliberately does not issue an acceptance pass. No Full run or product publication in this batch."
+}
