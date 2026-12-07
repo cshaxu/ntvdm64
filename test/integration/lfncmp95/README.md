@@ -22,7 +22,7 @@ ExtraVxd is the provider-absence negative. Neither negative is a positive
 capability test. Native observer handling of known COM prompts is separately
 recorded and must target the exact owned worker.
 
-`python test/integration/lfncmp95/read-result.py DRIVE_ROOT [--ordinary]` reads LFNTEST.BIN
+`node test/integration/lfncmp95/read-result.mjs files DRIVE_ROOT [--ordinary]` reads LFNTEST.BIN
 and checks exact host filenames and file contents as well as Win32 results.
 Exit1 is a test failure, including success with a corrupted filename.
 The current seven-case witness has three ASCII positives, a CP936 Chinese
@@ -63,7 +63,7 @@ not be interpreted as no DOS calls.
 The relative-path follow-up writes LFNPATH.BIN (26 DWORDs): original cwd length,
 SetCurrentDirectory result, and three eight-field open/write/close/reopen/read
 results. It sets C:\WINDOWS and tests relative, C:drive-relative, and root-relative
-names. Run read-path-result.py DRIVE_ROOT to verify original Win32 results
+names. Run `node test/integration/lfncmp95/read-result.mjs paths DRIVE_ROOT` to verify original Win32 results
 against exact filenames and bytes under the isolated WINDOWS directory.
 This does not establish current-directory isolation between concurrent tasks.
 
@@ -73,6 +73,8 @@ This does not establish current-directory isolation between concurrent tasks.
 host handle-count growth, EOF and repeated close. `win32-lifetime.h` leaves a
 file and eight searches open in each child, covering ordinary ExitProcess and
 TerminateProcess; CreateProcess failures now retain GetLastError in the record.
+Run `node test/integration/lfncmp95/read-result.mjs lifetime DRIVE_ROOT` for the
+exit witness, and use the `directories` subcommand for LFNDIR.BIN.
 
 `LFNMAP.BIN` contains eight DWORD assertions: create/write on C and D, then
 read back their distinct one-byte contents and close both files. All eight
@@ -95,7 +97,7 @@ search cleanup. Missing worker-provider loads must fail.
 The existing Win16 probe build also produces `TIME95.EXE` from
 `test/observation/win95_filetime_probe.asm`. Run it as the witness in an
 isolated Win95 installation with the matching published LFN pair, then run
-`read-filetime-result.py DRIVE_ROOT`. This compares enumeration FILETIME and
+`node test/integration/lfncmp95/read-result.mjs timestamps DRIVE_ROOT`. This compares enumeration FILETIME and
 guest-local conversion against original DOS file-time and AX71A7 results for
 three files. API success alone does not pass; both representations must agree.
 It verifies the original DOS enumeration contract, not preservation of host

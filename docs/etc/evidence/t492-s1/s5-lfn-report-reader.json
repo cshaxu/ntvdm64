@@ -1,0 +1,42 @@
+{
+  "scope": "Replace five LFNCMP95 Python binary report readers with Node subcommands",
+  "retainedGuestEvidence": "build/t492-stage2-lfn/retained-drivec",
+  "comparisons": [
+    {
+      "case": "ordinary files",
+      "exit": 0
+    },
+    {
+      "case": "ordinary driver rejected as diagnostic",
+      "exit": 1
+    },
+    {
+      "case": "directories and short alias",
+      "exit": 0
+    },
+    {
+      "case": "lifetime",
+      "exit": 1,
+      "observation": "Retained terminated-child record returned Win32 error 1157 in both readers"
+    },
+    {
+      "case": "relative paths",
+      "exit": 0
+    },
+    {
+      "case": "synthetic FT18 matching",
+      "exit": 0
+    },
+    {
+      "case": "synthetic FT18 one-tick mismatch",
+      "exit": 1
+    },
+    {
+      "case": "synthetic FT17 without DOS conversion",
+      "exit": 1
+    }
+  ],
+  "matchedLegacyJson": true,
+  "exactUnsigned64BitJson": true,
+  "full": false
+}

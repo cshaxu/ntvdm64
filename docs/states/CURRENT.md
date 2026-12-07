@@ -77,6 +77,8 @@ The [Win95 stage2 metadata receipt](../etc/evidence/t492-s1/s5-guest-tree-copy.j
 
 The [guest archive audit receipt](../etc/evidence/t492-s1/s5-guest-archive-audit.json) records exact agreement with the previous Python audit across the archive and candidate rows. The current entry is `node tools/audit/audit-guest-archive.mjs --output build/<new-report>.json`.
 
+The [LFNCMP95 reader receipt](../etc/evidence/t492-s1/s5-lfn-report-reader.json) records the consolidated Node entry, parity on retained guest outputs, and FILETIME boundary controls.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.
