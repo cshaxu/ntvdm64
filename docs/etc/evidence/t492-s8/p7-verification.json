@@ -1,0 +1,136 @@
+{
+  "keyboard": {
+    "result": "pass",
+    "cases": [
+      {
+        "case": "build",
+        "pid": 21320,
+        "exit": 0,
+        "started": "2026-12-07T20:32:25.095Z",
+        "finished": "2026-12-07T20:32:46.818Z"
+      },
+      {
+        "case": "keyboard_origin_return",
+        "pid": 28244,
+        "exit": 0,
+        "started": "2026-12-07T20:32:46.823Z",
+        "finished": "2026-12-07T20:32:47.010Z"
+      },
+      {
+        "case": "keyboard_bios_join",
+        "pid": 4616,
+        "exit": 0,
+        "started": "2026-12-07T20:32:47.016Z",
+        "finished": "2026-12-07T20:32:47.178Z"
+      },
+      {
+        "case": "keyboard_origin_device",
+        "pid": 15864,
+        "exit": 0,
+        "started": "2026-12-07T20:32:47.184Z",
+        "finished": "2026-12-07T20:32:47.345Z"
+      }
+    ],
+    "product_changed": false,
+    "guest_changed": false,
+    "scope": "Current projected keyboard/host routines and actual history carrier; bounded event/device providers, not guest input acceptance."
+  },
+  "keyboardInputs": [
+    {
+      "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\keyboard_origin_return.exe",
+      "Hash": "9DBC50C9EBB454B64478CD8EEC83E8D22971B715FE4FD8DA369EC96EA2210138"
+    },
+    {
+      "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\keyboard_bios_join.exe",
+      "Hash": "12057DD886A9A446F04B19E07419639F20BD8DC672D6D634BE79282B43A63B1E"
+    },
+    {
+      "Path": "O:\\repos.hobby\\ntvdm64\\build\\.ninja\\fixtures-x86\\keyboard_origin_device.exe",
+      "Hash": "F61A91EC36A460B7FE6F578236C409C0A2215D6B9535CDF76DB28408AEA4C600"
+    }
+  ],
+  "coverage": [
+    "PASS requested=2 present=2 count/order/type/cleanup",
+    "PASS requested=1 present=3 count/order/type/cleanup",
+    "PASS requested=0 present=0 count/order/type/cleanup",
+    "PASS requested=3 present=2 count/order/type/cleanup",
+    "PASS requested=2 present=0 count/order/type/cleanup",
+    "PASS requested=100 present=100 count/order/type/cleanup"
+  ],
+  "initialKeyboardFailure": {
+    "result": "failed",
+    "cases": [
+      {
+        "case": "build",
+        "pid": 28800,
+        "exit": 0,
+        "started": "2026-12-07T20:31:26.132Z",
+        "finished": "2026-12-07T20:31:49.765Z"
+      },
+      {
+        "case": "keyboard_origin_return",
+        "pid": 9948,
+        "exit": 1,
+        "started": "2026-12-07T20:31:49.769Z",
+        "finished": "2026-12-07T20:31:49.960Z"
+      }
+    ],
+    "product_changed": false,
+    "guest_changed": false,
+    "error": "keyboard_origin_return failed\n\n1 !== 0\n"
+  },
+  "correction": "Populate the real replay selection with the available events to match the former history double.",
+  "providers": {
+    "exit": 0,
+    "cases": [
+      {
+        "name": "component-providers",
+        "pid": 21788,
+        "exit": 0,
+        "started": "2026-12-07T20:34:34.212Z",
+        "finished": "2026-12-07T20:35:50.894Z"
+      },
+      {
+        "name": "remote-provider",
+        "pid": 20496,
+        "exit": 0,
+        "started": "2026-12-07T20:36:28.718Z",
+        "finished": "2026-12-07T20:37:05.336Z"
+      }
+    ]
+  },
+  "moves": [
+    {
+      "from": "test/integration/redir_async_queue_test.c",
+      "to": "test/mvdm-host/redir_async_queue_test.c",
+      "sha256": "7e7b3fc026bcabb03fc5c3bccb9cb69685417a357d3ab491208719f0b8cb036d"
+    },
+    {
+      "from": "test/integration/redirector_loader_test.c",
+      "to": "test/mvdm-host/redirector_loader_test.c",
+      "sha256": "e44c30afa9f47c2156e871ed1e0a916a61d5da0cc2144f6e5395a5ff2a710e92"
+    },
+    {
+      "from": "test/integration/redirector_loader_dll.c",
+      "to": "test/mvdm-host/redirector_loader_dll.c",
+      "sha256": "f302306ebddb11ee630b09ce740664d675b6066f471a95ef599c7ff0111b62a3"
+    },
+    {
+      "from": "test/integration/redirector_remote_unavailable_test.c",
+      "to": "test/mvdm-host/redirector_remote_unavailable_test.c",
+      "sha256": "b9322785b4ea4847344c542fda89e7eeb10a50cd53e498d7d12103dc95c0e2e9"
+    },
+    {
+      "from": "test/integration/wow_file_cache_test.c",
+      "to": "test/mvdm-host/wow_file_cache_test.c",
+      "sha256": "892ffcc368eef9f080c4b47d8fcd2d2107b1a138c1179158bf434165baf36412"
+    }
+  ],
+  "retired": [
+    "test/app/native_menu_probe.c",
+    "test/app/win31_font_probe.c"
+  ],
+  "scope": "Test-only changes. Independent guest acceptance unchanged.",
+  "matchedEarlierSourceAudits": 226,
+  "reviewed": 640
+}

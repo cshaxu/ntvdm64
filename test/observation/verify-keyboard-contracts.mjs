@@ -16,7 +16,7 @@ function record(name, receipt) {
 try {
     record('build', await buildFixture(['x86', 'keyboard-contracts'], output('build')));
     const images = [];
-    for (const name of ['keyboard_origin_return', 'keyboard_bios_join', 'keyboard_origin_device', 'unused_key_return']) {
+    for (const name of ['keyboard_origin_return', 'keyboard_bios_join', 'keyboard_origin_device']) {
         const file = path.join(repo, 'build/.ninja/fixtures-x86', name + '.exe');
         images.push({ Path: file, Hash: hashFile(file) });
         record(name, await runOwned(file, [], output(name)));

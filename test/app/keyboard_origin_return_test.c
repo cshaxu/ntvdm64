@@ -24,13 +24,13 @@ static unsigned char key_marker_buffer[BUFF_6805_PMAX];
 static int buff_6805_out_ptr,buff_6805_in_ptr,held_event_count,scanning_discontinued;
 static int kbd_output_data_read;
 static int output_full,pending_8042,waiting_for_upcode,resets,queue_resets;
-static DWORD sent;static BOOL fail_write;
+static DWORD sent, write_calls;static BOOL fail_write;
 static void DisplayErrorTerm(int kind,DWORD error,const char *file,int line)
 { (void)kind;printf("unexpected error=%lu %s:%d\n",error,file,line);exit(1); }
 static void InitQueue(void) { KeyQueue.KeyCount=0;++queue_resets; }
 static BOOL WriteConsoleInputVDMW(HANDLE handle,PINPUT_RECORD records,DWORD count,LPDWORD written)
 {
-    (void)handle;*written=0;
+    (void)handle;*written=0;++write_calls;
     if(fail_write)return FALSE;
     CHECK(count<=MAX_KEY_EVENTS);memcpy(captured,records,count*sizeof(*records));
     sent=count;*written=count;return TRUE;
@@ -52,7 +52,7 @@ static void Reset6805and8042(void)
 #include "unused_key_return.inc"
 static void fresh(void)
 {
-    Reset6805and8042();InitKeyHistory();resets=queue_resets=0;sent=0;fail_write=FALSE;
+    Reset6805and8042();InitKeyHistory();resets=queue_resets=0;sent=write_calls=0;fail_write=FALSE;
     memset(captured,0,sizeof(captured));first_returned_key.EventType=0;
 }
 static mvdm_key_origin raw(WORD vk,BOOL down)
@@ -81,9 +81,44 @@ static void returned(unsigned count,WORD first,BOOL down)
     if(count && !fail_write)CHECK(captured[0].Event.KeyEvent.wVirtualKeyCode==first &&
         captured[0].Event.KeyEvent.bKeyDown==down);
 }
+
+static void direct_return_cases(void)
+{
+    static const struct { int requested, present; } cases[] = {
+        {2, 2}, {1, 3}, {0, 0}, {3, 2}, {2, 0}, {MAX_KEY_EVENTS, MAX_KEY_EVENTS}
+    };
+    unsigned index;
+    for (index = 0; index < ARRAYSIZE(cases); ++index) {
+        const int requested = cases[index].requested, present = cases[index].present;
+        const int expected = min(requested, present);
+        int key;
+        fresh();
+        for (key = 0; key < present; ++key) {
+            INPUT_RECORD event = {0};
+            event.EventType = KEY_EVENT;
+            event.Event.KeyEvent.wVirtualKeyCode = (WORD)(key + 1);
+            event.Event.KeyEvent.wRepeatCount = 1;
+            update_key_history(&event, 1);
+        }
+        /* The former test double exposed every recorded event. Select that
+         * same set through the actual replay carrier before testing return. */
+        for (key = 1; key <= present; ++key)
+            mvdm_keyboard_history_select(&nt_keyboard_history, (mvdm_key_origin)key);
+        ReturnUnusedKeyEvents(requested);
+        CHECK(sent == (DWORD)expected && write_calls == (DWORD)(expected != 0));
+        CHECK(queue_resets == 1 && !key_history_count && !nt_keyboard_history.issued);
+        for (key = 0; key < expected; ++key) {
+            CHECK(captured[key].EventType == KEY_EVENT);
+            CHECK(captured[key].Event.KeyEvent.wVirtualKeyCode == present - expected + key + 1);
+        }
+        printf("PASS requested=%d present=%d count/order/type/cleanup\n", requested, present);
+    }
+}
+
 int main(void)
 {
     mvdm_key_origin make,release;unsigned i;
+    direct_return_cases();
     fresh();make=raw('M',TRUE);raw('E',FALSE);slot(make);returned(1,'M',TRUE);
     puts("PASS ignored release after unread make does not displace it");
     fresh();raw('E',FALSE);make=raw('M',TRUE);slot(make);returned(1,'M',TRUE);

@@ -44,8 +44,8 @@ Original vrdll process detach still owns VrUninitialize and DLC cleanup.
 
 ## Verification
 
-[Loader test](../../../test/integration/redirector_loader_test.c),
-[native test DLL](../../../test/integration/redirector_loader_dll.c), and
+[Loader test](../../../test/mvdm-host/redirector_loader_test.c),
+[native test DLL](../../../test/mvdm-host/redirector_loader_dll.c), and
 historical runner `test/integration/verify-redirector-loader.ps1` (retired by
 [T484 consolidation](t484-s3-redir-contracts.md); the following records its historical run).
 The runner extracts the exact DefaultVrInitialized-through-LoadVdmRedir owner

@@ -237,7 +237,29 @@ Five historical sound experiment files, including the standalone build
 recipe, were retired from the active suite. The historical input receipt and current
 synthetic WAV remain in the tree. The retired sources remain at `617dda6a8`.
 
-Current progress: 412/1,398 baseline files reviewed for purpose/coverage,
+## Reused evidence and component-test consolidation
+
+P7 reconciled 226 earlier source reviews by exact Git blob and current
+compile/include references. These cover bounded fixtures, test resources and
+authored guest witnesses. Host-dependent cases and unresolved callers require
+separate review. This reuse establishes purpose and ownership, rather than a
+new runtime result for each unchanged fixture.
+
+The keyboard return fixture now exercises the six requested/present pairs
+from the retired standalone executable. It verifies write count, record
+type, order and cleanup with the actual history carrier. The first attempt
+exposed a missing replay selection in the test setup. Populating that
+selection restored the input contract of the previous test double. The
+corrected return, BIOS join and device fixtures all passed.
+
+Redirector queue, provider load, unavailable-provider and WOW file cache
+fixtures moved to component tests with identical source bytes. Their
+independent guest integration paths remain available. The original targeted
+build/runner checks passed after the move. The historical manual menu and
+font experiments have no current consumer and remain in Git at `7807e06a6`.
+See the [P7 verification receipt](p7-verification.json).
+
+Current progress: 640/1,398 baseline files reviewed for purpose/coverage,
 with the WOW instrumentation and app actions still pending. The delivered and local
 verification states are separate fields in the inventory. Cumulative changes
 remove 22 duplicate service selections, one Console process launch and six

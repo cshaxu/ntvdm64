@@ -59,7 +59,7 @@ keyboard_function(keyboard_device_eoi "${keyboard}" "void KbdEOIHook")
 keyboard_slice(keyboard_device_replay "${keyboard}" "if (scanning_discontinued && !waiting_for_next_code)"
   "scanning_discontinued=FALSE;\n\t}" TRUE)
 
-foreach(name IN ITEMS keyboard_origin_return keyboard_bios_join keyboard_origin_device unused_key_return)
+foreach(name IN ITEMS keyboard_origin_return keyboard_bios_join keyboard_origin_device)
   set(extra)
   if(name MATCHES "^keyboard_origin")
     list(APPEND extra src/compat/mvdm_keyboard_history.c)
@@ -70,4 +70,4 @@ foreach(name IN ITEMS keyboard_origin_return keyboard_bios_join keyboard_origin_
   set_property(TARGET ${name}_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 endforeach()
 set_source_files_properties("${NTVDM_REPO}/src/compat/mvdm_keyboard_history.c" PROPERTIES COMPILE_OPTIONS /WX)
-add_custom_target(keyboard-contracts DEPENDS keyboard_origin_return keyboard_bios_join keyboard_origin_device unused_key_return)
+add_custom_target(keyboard-contracts DEPENDS keyboard_origin_return keyboard_bios_join keyboard_origin_device)
