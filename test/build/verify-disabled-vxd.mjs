@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { freshEvidence, repo, writeJson } from '../../observation/fixture-process.mjs';
-import { invokeRuntimeCmd } from '../../observation/runtime-package.mjs';
-import { disableSetupVxds } from './disable-setup-vxds.mjs';
+import { freshEvidence, repo, writeJson } from '../observation/fixture-process.mjs';
+import { invokeRuntimeCmd } from '../observation/runtime-package.mjs';
+import { disableSetupVxds } from '../integration/private-drives/disable-setup-vxds.mjs';
 
 const out = freshEvidence('Output');
 const results = [];

@@ -6398,22 +6398,24 @@
       "path": "test/integration/private-drives/verify-cab-tool.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "relocate",
       "classification": "tool-contract",
       "evidence": "Owned synthetic cabinets, continuation inputs and CAB CLI results; no guest boot.",
-      "reviewedSha256": "1bbc650e88d0d919512c95dfdc6c86aaf0e487253c65b918bbcafb37a1ad300d",
-      "delivery": "pending"
+      "reviewedSha256": "9584a7539a05aaf5a7f49d67508b1327ecc2bf1ee9bd594a84a8c8b726beccb7",
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/build/verify-cab-tool.mjs"
     },
     {
       "order": 456,
       "path": "test/integration/private-drives/verify-disabled-vxd.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "relocate",
       "classification": "tool-contract",
       "evidence": "Owned direct/profile/refusal config edits and unrelated-entry preservation.",
-      "reviewedSha256": "5a15b7020574930ddd034016fe41cffb8345b2823946c7d6ad2c788281a60780",
-      "delivery": "pending"
+      "reviewedSha256": "742367568bd5a54d4c0fe1bf52ef52a71d2bcc2d9c5cf9e9e3ccc001dc0725de",
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/build/verify-disabled-vxd.mjs"
     },
     {
       "order": 457,
@@ -6431,44 +6433,48 @@
       "path": "test/integration/private-drives/verify-setup-profile.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "relocate",
       "classification": "tool-contract",
       "evidence": "Actual Setup PIF and configuration entrypoints with fixture-owned inputs; no guest boot.",
-      "reviewedSha256": "6724594dc3233244fb26a70b449b16bf415255a99090a953e173297c8ab3ab37",
-      "delivery": "pending"
+      "reviewedSha256": "e0b572752bb9c8079ff227dd58c8d7f65804c91d6107335df38d1376fa3ec546",
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/build/verify-setup-profile.mjs"
     },
     {
       "order": 459,
       "path": "test/integration/private-drives/verify-setup-workflow.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "relocate",
       "classification": "tool-contract",
       "evidence": "Actual Setup CMD transaction and retry/refusal with controlled launcher exits.",
-      "reviewedSha256": "2047b3015201a5a6acc6a922a0a84db075ef8f6ab4e81ea03dadc0ed4640554a",
-      "delivery": "pending"
+      "reviewedSha256": "b04e571554f176d6a65fc68cd472da4da5abe1bb434e3735fd549b81b841e201",
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/build/verify-setup-workflow.mjs"
     },
     {
       "order": 460,
       "path": "test/integration/private-drives/verify-win95-installed-profile.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "relocate",
       "classification": "tool-contract",
       "evidence": "LFN/initializer installation configuration and missing input rollback; verifies native file changes only.",
-      "reviewedSha256": "92b1a51bd54eb747c518f30e343c6bfaa6011ff5560455f8ef7325092d28005c",
-      "delivery": "pending"
+      "reviewedSha256": "ee485ef222c310c215209640a2441fe9d2f28aff54f0e84e9072e8801af8f2ac",
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/build/verify-win95-installed-profile.mjs"
     },
     {
       "order": 461,
       "path": "test/integration/private-drives/verify-win95-setup-media.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "review-placement-or-caller",
+      "disposition": "relocate",
       "classification": "tool-contract",
       "evidence": "Original cabinet media staging and exact committed stream checks, no installed guest boot.",
-      "reviewedSha256": "a0b83bb1b1003cb0e2cbb28960ae27f8c5813a4da69d00748bd006e02c3ecf73",
-      "delivery": "pending"
+      "reviewedSha256": "23759dd4eab7b5007792d7e5d264503687fcc7ae865015617fce0c0041a6bf5a",
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/build/verify-win95-setup-media.mjs"
     },
     {
       "order": 462,

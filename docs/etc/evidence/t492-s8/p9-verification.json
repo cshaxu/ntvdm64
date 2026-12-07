@@ -1,0 +1,461 @@
+{
+  "guestBoots": 0,
+  "relocations": [
+    {
+      "from": "test/integration/private-drives/verify-cab-tool.mjs",
+      "to": "test/build/verify-cab-tool.mjs"
+    },
+    {
+      "from": "test/integration/private-drives/verify-disabled-vxd.mjs",
+      "to": "test/build/verify-disabled-vxd.mjs"
+    },
+    {
+      "from": "test/integration/private-drives/verify-setup-profile.mjs",
+      "to": "test/build/verify-setup-profile.mjs"
+    },
+    {
+      "from": "test/integration/private-drives/verify-setup-workflow.mjs",
+      "to": "test/build/verify-setup-workflow.mjs"
+    },
+    {
+      "from": "test/integration/private-drives/verify-win95-installed-profile.mjs",
+      "to": "test/build/verify-win95-installed-profile.mjs"
+    },
+    {
+      "from": "test/integration/private-drives/verify-win95-setup-media.mjs",
+      "to": "test/build/verify-win95-setup-media.mjs"
+    }
+  ],
+  "hostToolChecks": [
+    {
+      "name": "cab",
+      "exit": 0,
+      "receipt": {
+        "passed": true,
+        "cabinets": 9,
+        "toolSha256": "45B9F7F547740386F7EB0052E76D8F2120B885CC21B42BACE7BC22454FEA59E4",
+        "steps": [
+          {
+            "name": "pack",
+            "exit": 0,
+            "expectedSuccess": true
+          },
+          {
+            "name": "list",
+            "exit": 0,
+            "expectedSuccess": true
+          },
+          {
+            "name": "extract",
+            "exit": 0,
+            "expectedSuccess": true
+          },
+          {
+            "name": "repack",
+            "exit": 0,
+            "expectedSuccess": true
+          },
+          {
+            "name": "extract-repacked",
+            "exit": 0,
+            "expectedSuccess": true
+          },
+          {
+            "name": "local-spanning-refusal",
+            "exit": 1,
+            "expectedSuccess": false
+          },
+          {
+            "name": "local-source",
+            "exit": 0,
+            "expectedSuccess": true
+          },
+          {
+            "name": "local-change",
+            "exit": 0,
+            "expectedSuccess": true
+          },
+          {
+            "name": "local-extract",
+            "exit": 0,
+            "expectedSuccess": true
+          },
+          {
+            "name": "local-identity",
+            "exit": 0,
+            "expectedSuccess": true
+          },
+          {
+            "name": "local-missing",
+            "exit": 2,
+            "expectedSuccess": false
+          },
+          {
+            "name": "local-duplicate",
+            "exit": 2,
+            "expectedSuccess": false
+          },
+          {
+            "name": "existing-output",
+            "exit": 2,
+            "expectedSuccess": false
+          },
+          {
+            "name": "missing-member",
+            "exit": 2,
+            "expectedSuccess": false
+          },
+          {
+            "name": "duplicate-replacement",
+            "exit": 2,
+            "expectedSuccess": false
+          },
+          {
+            "name": "bad-option",
+            "exit": 64,
+            "expectedSuccess": false
+          },
+          {
+            "name": "bad-capacity",
+            "exit": 64,
+            "expectedSuccess": false
+          },
+          {
+            "name": "duplicate-output",
+            "exit": 2,
+            "expectedSuccess": false
+          },
+          {
+            "name": "invalid-cabinet",
+            "exit": 1,
+            "expectedSuccess": false
+          },
+          {
+            "name": "nested-directory",
+            "exit": 1,
+            "expectedSuccess": false
+          },
+          {
+            "name": "oversize-input",
+            "exit": 1,
+            "expectedSuccess": false
+          }
+        ]
+      }
+    },
+    {
+      "name": "vxd",
+      "exit": 0,
+      "receipt": {
+        "passed": true,
+        "results": [
+          {
+            "name": "direct",
+            "passed": true
+          },
+          {
+            "name": "profile",
+            "passed": true
+          },
+          {
+            "name": "multiple",
+            "passed": true
+          },
+          {
+            "name": "missing-setting",
+            "passed": true,
+            "expectedRefusal": "Disabled VxD requires exactly one launcher setting"
+          },
+          {
+            "name": "duplicate-setting",
+            "passed": true,
+            "expectedRefusal": "Disabled VxD requires exactly one launcher setting"
+          },
+          {
+            "name": "invalid-name",
+            "passed": true,
+            "expectedRefusal": "Disabled VxD needs an 8.3 name"
+          },
+          {
+            "name": "duplicate-device",
+            "passed": true,
+            "expectedRefusal": "Disabled VxD control requires exactly one existing entry"
+          }
+        ]
+      }
+    },
+    {
+      "name": "profile",
+      "exit": 0,
+      "receipt": {
+        "passed": true,
+        "phases": [
+          {
+            "name": "ordinary",
+            "exit": 0
+          },
+          {
+            "name": "skip-scan",
+            "exit": 0
+          },
+          {
+            "name": "invalid-option",
+            "exit": 64
+          }
+        ],
+        "unchangedOnRefusal": true,
+        "guestExecution": false,
+        "stageRemoved": true
+      }
+    },
+    {
+      "name": "workflow",
+      "exit": 0,
+      "receipt": {
+        "passed": true,
+        "stageRemoved": true,
+        "cases": [
+          {
+            "name": "empty-target",
+            "exit": 3
+          },
+          {
+            "name": "missing-target",
+            "exit": 3
+          },
+          {
+            "name": "incomplete-target",
+            "exit": 3
+          },
+          {
+            "name": "complete-host-target",
+            "exit": 0
+          }
+        ],
+        "launcherFixtureExit": 233
+      }
+    },
+    {
+      "name": "lfn",
+      "exit": 0,
+      "receipt": {
+        "passed": true,
+        "mode": "lfn",
+        "stageRemoved": true,
+        "cases": [
+          {
+            "name": "missing-member",
+            "exit": 3
+          },
+          {
+            "name": "install",
+            "exit": 0
+          },
+          {
+            "name": "reinstall",
+            "exit": 0
+          },
+          {
+            "name": "launch-0",
+            "exit": 0
+          },
+          {
+            "name": "launch-1",
+            "exit": 0
+          },
+          {
+            "name": "missing-launch",
+            "exit": 2
+          }
+        ],
+        "guestExecution": false
+      }
+    },
+    {
+      "name": "initializer",
+      "exit": 0,
+      "receipt": {
+        "passed": true,
+        "mode": "initializer",
+        "stageRemoved": true,
+        "cases": [
+          {
+            "name": "install",
+            "exit": 0
+          },
+          {
+            "name": "pending-initializer",
+            "exit": 0
+          },
+          {
+            "name": "ordinary-launch",
+            "exit": 0
+          }
+        ],
+        "guestExecution": false
+      }
+    }
+  ],
+  "media": {
+    "passed": true,
+    "files": 45,
+    "cabinets": [
+      {
+        "name": "MINI.CAB",
+        "changed": false
+      },
+      {
+        "name": "MINI1.CAB",
+        "changed": true
+      },
+      {
+        "name": "WIN95_03.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_04.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_05.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_06.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_07.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_08.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_09.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_10.CAB",
+        "changed": true
+      },
+      {
+        "name": "WIN95_11.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_12.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_13.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_14.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_15.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_16.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_17.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_18.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_19.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_20.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_21.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_22.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_23.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_24.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_25.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_26.CAB",
+        "changed": false
+      },
+      {
+        "name": "WIN95_27.CAB",
+        "changed": false
+      },
+      {
+        "name": "PRECOPY1.CAB",
+        "changed": true
+      },
+      {
+        "name": "PRECOPY2.CAB",
+        "changed": true
+      }
+    ],
+    "members": 1968,
+    "changedNames": [
+      "MINI1.CAB",
+      "PRECOPY1.CAB",
+      "PRECOPY2.CAB",
+      "WIN95_10.CAB"
+    ],
+    "steps": [
+      {
+        "name": "prepare",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "apply",
+        "exit": 0,
+        "expectedSuccess": true
+      },
+      {
+        "name": "reject-backup",
+        "exit": 4,
+        "expectedSuccess": false
+      },
+      {
+        "name": "reject-current",
+        "exit": 4,
+        "expectedSuccess": false
+      },
+      {
+        "name": "unapply",
+        "exit": 0,
+        "expectedSuccess": true
+      }
+    ],
+    "sourceUnchanged": true,
+    "unrelatedPatchPreserved": true
+  },
+  "initialMediaRefusal": "Error: Fresh disposable build evidence required",
+  "mediaRetry": "Use an owned build evidence directory, as freshEvidence requires.",
+  "sharedWorkflowAndInitializerInput": "One constructed presence-only Windows tree under an owned O:/tmp stage, with an independent writable copy per tool contract.",
+  "baselineFilesReviewed": 712
+}

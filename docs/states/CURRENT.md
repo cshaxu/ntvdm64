@@ -21,8 +21,10 @@ reducing six boots to two and 794.183 to 294.805 seconds of passing gate time.
 Three test placements are corrected and five historical test sources or
 scripts retired. P7 preserves six keyboard return scenarios in the shared
 fixture and verifies component-test moves. P8 retires two stale direct-build
-recipes and passes all 11 command path cases in the cached target. The
-remaining inventory and final unfiltered Full are outstanding.
+recipes and passes all 11 command path cases in the cached target. P9 relocates
+six offline Win95 setup checks to tool coverage and verifies seven invocations
+without launching a guest. The remaining inventory and final unfiltered Full
+are outstanding.
 
 The [T492 follow-on plan](../etc/operations/t492-follow-on-plan.md) schedules
 Full runtime optimization as S8, addon renames as S9, C1 host API cleanup as

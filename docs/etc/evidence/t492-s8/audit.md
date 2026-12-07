@@ -281,7 +281,21 @@ they load different inputs. Manual diagnostic callers and misplaced bounded
 fixtures remain open where explicitly recorded.
 
 Current progress: 712/1,398 baseline files reviewed for purpose/coverage,
-with the WOW instrumentation and app actions still pending. The delivered and local
-verification states are separate fields in the inventory. Cumulative changes
+including the six Win95 setup tool checks reclassified and verified in P9.
+Delivered and local verification states are separate fields in the inventory.
+The WOW instrumentation and app actions remain pending. Cumulative changes
 remove 22 duplicate service selections, one Console process launch and six
-unexecuted default build artifacts. Final Full is outstanding.
+unused default build artifacts. Final Full is outstanding.
+
+## Win95 setup tool checks
+
+The CAB, disabled VxD, setup profile, setup handoff, installed profile, and
+original media verifiers are under `test/build`. None launches Windows.
+All seven invocations passed, including both installed-profile modes. The
+handoff and initializer checks shared a presence-only source tree, then
+copied it for independent mutations. The original media check examined
+1,968 cabinet members and verified unapply and preservation of the source.
+The first media call was refused before staging because the output was
+outside `build`. The retry used the required owned evidence path.
+The setup-stage receipt verifier remains with guest Setup diagnostics.
+See the [P9 verification](p9-verification.json).
