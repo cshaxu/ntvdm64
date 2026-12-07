@@ -24,7 +24,7 @@
 #endif
 #include "compat/include/base_classifier_path.h"
 #define RtlDosPathNameToNtPathName_U OpenNtBaseDosPathNameToNtPathName_U
-#include "section_image_information.h"
+#include "lib-win32/process-image/section_image_information.h"
 #define SectionImageInformation 1
 NTSTATUS NTAPI NtCreateSection(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBUTES, PLARGE_INTEGER, ULONG, ULONG, HANDLE);
 NTSTATUS NTAPI NtQuerySection(HANDLE, ULONG, PVOID, ULONG, PULONG);

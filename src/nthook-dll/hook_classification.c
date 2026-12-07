@@ -3,7 +3,7 @@
 #include <nt.h>
 #include <base_classifier.h>
 #include "nthook-dll/hook.h"
-#include "common/native_image.h"
+#include "lib-win32/process-image/native_image.h"
 DWORD nthook_legacy_type_flags(PCWSTR application,DWORD flags,DWORD *type)
 {
     DWORD candidate;
@@ -19,5 +19,5 @@ DWORD nthook_legacy_type(PCWSTR application,DWORD *type)
 DWORD nthook_native_subsystem(HANDLE child,DWORD *subsystem)
 {
     DWORD machine;
-    return common_native_process_image(child,&machine,subsystem);
+    return win32_native_process_image(child,&machine,subsystem);
 }

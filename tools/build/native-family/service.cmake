@@ -36,7 +36,7 @@ family_unit("obj/opennt-base-bindings/capture-heap.obj" "${NTVDM_REPO}/src/compa
 family_unit("obj/opennt-base-bindings/process.obj" "${NTVDM_REPO}/src/compat/base_console_handle.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
 family_unit("obj/opennt-base-bindings/classifier-path.obj" "${NTVDM_REPO}/src/compat/base_classifier_path.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /we4312 /we4013 /O2")
 family_unit("obj/opennt-base-bindings/config-command.obj" "${CMAKE_BINARY_DIR}/generated/base_vdm_config.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/common/native_image.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/native_image.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /O2")
 family_archive("common-base-srv-bindings.lib"
   "obj/opennt-base-bindings/command.obj" "obj/opennt-base-bindings/values.obj" "obj/opennt-base-bindings/payload.obj" "obj/opennt-base-bindings/startup.obj" "obj/opennt-base-bindings/config.obj" "obj/opennt-base-bindings/capture-heap.obj" "obj/opennt-base-bindings/process.obj" "obj/opennt-base-bindings/classifier-path.obj" "obj/opennt-base-bindings/config-command.obj" "obj/common/native_image.obj")
 family_unit("obj/broker-transport/rpc_security.obj" "${NTVDM_REPO}/src/ntsrv-exe/transport/rpc_security.c" "${native_flags} /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /we4013 /O2" "obj/basesrv/service.h")

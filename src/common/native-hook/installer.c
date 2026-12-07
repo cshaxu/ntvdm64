@@ -4,7 +4,7 @@
 #include "lib-win32/process-hook/staging.h"
 #include "lib-win32/process-hook/payload.h"
 #include "lib-win32/process-hook/helper.h"
-#include "common/native_image.h"
+#include "lib-win32/process-image/native_image.h"
 #include "lib-win32/process-image/image.h"
 #include <wchar.h>
 #include <stdio.h>
@@ -38,7 +38,7 @@ DWORD nthook_launcher_target(HANDLE child,const nthook_context *context,BOOL *la
     WCHAR actual[MAX_PATH+32];DWORD error=ERROR_SUCCESS;
     if(!child || !context || !launcher)return ERROR_INVALID_PARAMETER;
     *launcher=FALSE;
-    error=common_native_process_path(child,actual,MAX_PATH+32);
+    error=win32_native_process_path(child,actual,MAX_PATH+32);
     if(error)return error;
     return win32_file_same(actual,context->launcher,launcher);
 }

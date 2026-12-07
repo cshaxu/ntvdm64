@@ -1,10 +1,11 @@
 #include "include/mvdm_command_native_child.h"
+#include "include/guest_application.h"
+#include "lib-win32/process-image/application.h"
+#include "lib-win32/process-image/application_search.h"
 #include "include/command_services.h"
 #include "include/mvdm_command_text.h"
 #include "include/guest_fs.h"
 
-#include <shellapi.h>
-#include <wchar.h>
 #pragma comment(lib, "shell32.lib")
 
 #include <string.h>
@@ -144,46 +145,6 @@ static DWORD copy_guest_command(const mvdm_guest_location *location, uint32_t ba
     return ERROR_BAD_FORMAT;
 }
 
-/* Both launch paths see the same ASCII rooted host path without a search or
- * private-drive translation. Other targets retain the existing callback path. */
-BOOL mvdm_command_native_child_is_dos(uint16_t segment, uint16_t offset)
-{
-    DWORD saved_error = GetLastError(), type;
-    uint32_t bytes;
-    mvdm_guest_location location;
-    compat_guest_drives *drives;
-    char command[MAX_PATH];
-    WCHAR wide[MAX_PATH], **arguments = NULL;
-    const WCHAR *tail, *image, *extension;
-    unsigned int drive, i;
-    int argc;
-    BOOL dos = FALSE;
-
-    if (!mvdm_guest_location_set_real_mode(&location, segment, offset) ||
-        copy_guest_command(&location, 0, command, &bytes, FALSE)) goto done;
-    for (i = 0; i < bytes; ++i) {
-        if ((unsigned char)command[i] >= 0x80) goto done;
-        wide[i] = (unsigned char)command[i];
-    }
-    tail = wide + wcsspn(wide, L" \t");
-    if (!*tail) goto done;
-    arguments = CommandLineToArgvW(tail, &argc);
-    if (!arguments || !argc) goto done;
-    image = arguments[0];
-    if (wcslen(image) < 4 || image[1] != L':' || image[2] != L'\\') goto done;
-    drive = (unsigned int)((image[0] | 0x20) - L'a');
-    if (drive >= 26 || compat_guest_fs_select_context(&drives) ||
-        (compat_guest_drives_mask(drives) & (1u << drive))) goto done;
-    extension = wcsrchr(image, L'.');
-    if (!extension || (_wcsicmp(extension, L".com") && _wcsicmp(extension, L".exe"))) goto done;
-    dos = compat_command_current_services()->get_binary_type(image, &type) &&
-        type == SCS_DOS_BINARY;
-done:
-    if (arguments) LocalFree(arguments);
-    SetLastError(saved_error);
-    return dos;
-}
-
 static int copy_guest_environment(const mvdm_guest_location *location, uint32_t base,
     char destination[MVDM_COMMAND_NATIVE_CHILD_ENVIRONMENT_BYTES], uint32_t *bytes_out)
 {
@@ -212,6 +173,57 @@ static int copy_guest_environment(const mvdm_guest_location *location, uint32_t 
         ++probe.offset;
     }
     return 0;
+}
+
+typedef struct guest_application_scope {
+    compat_guest_drives *drives;
+    PCWSTR path;
+} guest_application_scope;
+
+static DWORD resolve_guest_application(void *context, PCWSTR image, PWSTR path, DWORD capacity)
+{
+    const guest_application_scope *scope = context;
+    if (scope->drives)
+        return compat_guest_application_resolve(scope->drives, image, scope->path, path, capacity);
+    return win32_resolve_application_with_path(image, scope->path, path, capacity);
+}
+
+/* Inspect the same tail and PATH that COMMAND supplied, without modifying
+ * guest bytes or setting up a native child request. */
+BOOL mvdm_command_native_child_is_dos(uint16_t segment, uint16_t offset,
+    uint16_t environment_segment)
+{
+    DWORD saved_error = GetLastError();
+    uint32_t bytes;
+    mvdm_guest_location location;
+    guest_application_scope scope = {0};
+    char command[MAX_PATH];
+    char *environment = NULL;
+    UNICODE_STRING wide = {0}, paths = {0};
+    WCHAR path[MAX_PATH], normalized[MAX_PATH + 8];
+    win32_application target = {0};
+    BOOL dos = FALSE;
+
+    if (compat_guest_fs_select_context(&scope.drives) ||
+        !mvdm_guest_location_set_real_mode(&location, segment, offset) ||
+        copy_guest_command(&location, 0, command, &bytes, FALSE) ||
+        ntvdm_command_decode_oem(command, &wide) ||
+        !mvdm_guest_location_set_real_mode(&location, environment_segment, 0))
+        goto done;
+    environment = HeapAlloc(GetProcessHeap(), 0, MVDM_COMMAND_NATIVE_CHILD_ENVIRONMENT_BYTES);
+    if (!environment || !copy_guest_environment(&location, 0, environment, &bytes)) goto done;
+    if (ntvdm_command_decode_path(environment, &paths)) goto done;
+    scope.path = paths.Buffer;
+    if (!win32_application_identify(wide.Buffer, resolve_guest_application, &scope,
+            path, ARRAYSIZE(path), normalized, ARRAYSIZE(normalized), &target))
+        dos = target.classified && (target.type == SCS_DOS_BINARY || target.type == SCS_PIF_BINARY);
+done:
+    win32_application_release(&target);
+    RtlFreeUnicodeString(&paths);
+    RtlFreeUnicodeString(&wide);
+    if (environment) HeapFree(GetProcessHeap(), 0, environment);
+    SetLastError(saved_error);
+    return dos;
 }
 
 static int copy_standard_handles(const mvdm_guest_location *location, uint32_t base,

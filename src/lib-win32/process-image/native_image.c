@@ -1,12 +1,23 @@
 /* Extracted from accepted run16 image_classification.c: original-shaped
  * SEC_IMAGE/SectionImageInformation query, not a replacement classifier.
  * Native process path uses the documented PROCESS_NAME_NATIVE namespace. */
-#include <nt.h>
-#include <base_classifier.h>
+#include <windows.h>
+#include <winternl.h>
+#ifdef _MSC_VER
+#pragma warning(push)
+#pragma warning(disable:4201) /* Preserve the original image-information field layout. */
+#endif
+#include "section_image_information.h"
+#ifdef _MSC_VER
+#pragma warning(pop)
+#endif
+
+NTSTATUS NTAPI NtCreateSection(PHANDLE, ACCESS_MASK, POBJECT_ATTRIBUTES, PLARGE_INTEGER, ULONG, ULONG, HANDLE);
+NTSTATUS NTAPI NtQuerySection(HANDLE, ULONG, PVOID, ULONG, PULONG);
 #include "native_image.h"
 #include <wchar.h>
 
-DWORD common_native_image(PCWSTR application,DWORD *machine,DWORD *subsystem)
+DWORD win32_native_image(PCWSTR application,DWORD *machine,DWORD *subsystem)
 {
     HANDLE file,section=NULL;
     SECTION_IMAGE_INFORMATION information={0};
@@ -21,7 +32,7 @@ DWORD common_native_image(PCWSTR application,DWORD *machine,DWORD *subsystem)
     status=NtCreateSection(&section,SECTION_QUERY,NULL,NULL,PAGE_READONLY,SEC_IMAGE,file);
     CloseHandle(file);
     if(NT_SUCCESS(status)) {
-        status=NtQuerySection(section,SectionImageInformation,&information,sizeof(information),NULL);
+        status=NtQuerySection(section,WIN32_SECTION_IMAGE_INFORMATION,&information,sizeof(information),NULL);
         CloseHandle(section);
     }
     if(!NT_SUCCESS(status))return RtlNtStatusToDosError(status);
@@ -32,7 +43,7 @@ DWORD common_native_image(PCWSTR application,DWORD *machine,DWORD *subsystem)
     *machine=information.Machine;*subsystem=information.SubSystemType;
     return ERROR_SUCCESS;
 }
-DWORD common_native_process_path(HANDLE process,PWSTR path,DWORD capacity)
+DWORD win32_native_process_path(HANDLE process,PWSTR path,DWORD capacity)
 {
     static const WCHAR prefix[]=L"\\\\?\\GLOBALROOT";
     DWORD prefix_count=(DWORD)(sizeof(prefix)/sizeof(prefix[0])-1),count,error;
@@ -47,12 +58,12 @@ DWORD common_native_process_path(HANDLE process,PWSTR path,DWORD capacity)
     if(!count || path[prefix_count]!=L'\\') {path[0]=0;return ERROR_INVALID_DATA;}
     return ERROR_SUCCESS;
 }
-DWORD common_native_process_image(HANDLE process,DWORD *machine,DWORD *subsystem)
+DWORD win32_native_process_image(HANDLE process,DWORD *machine,DWORD *subsystem)
 {
     WCHAR path[MAX_PATH+32];DWORD error;
     if(machine)*machine=0;
     if(subsystem)*subsystem=0;
     if(!machine || !subsystem)return ERROR_INVALID_PARAMETER;
-    error=common_native_process_path(process,path,(DWORD)(sizeof(path)/sizeof(path[0])));
-    return error ? error : common_native_image(path,machine,subsystem);
+    error=win32_native_process_path(process,path,(DWORD)(sizeof(path)/sizeof(path[0])));
+    return error ? error : win32_native_image(path,machine,subsystem);
 }

@@ -30,7 +30,7 @@
 #define TIME LARGE_INTEGER
 /* Original NT status pointer; winternl.h supplies NTSTATUS itself. */
 typedef NTSTATUS *PNTSTATUS;
-#include "section_image_information.h"
+#include "lib-win32/process-image/section_image_information.h"
 /* Native SSPI status declaration, shared/sspi.h. */
 typedef LONG SECURITY_STATUS;
 /* XP pebteb.h frame identity; RTL declarations need only its pointer. */

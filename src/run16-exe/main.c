@@ -15,10 +15,11 @@
 #include "frontend_scope.h"
 #include "launch_options.h"
 #include "image_classification.h"
+#include "lib-win32/process-image/application.h"
 #include "compat/include/console_io.h"
 #include "compat/include/system_root.h"
 #include "compat/include/guest_environment.h"
-#include "common/application_search.h"
+#include "lib-win32/process-image/application_search.h"
 #include "common/protocol/frontend_lifecycle.h"
 #include <shellapi.h>
 #include <stdio.h>
@@ -112,11 +113,10 @@ static BOOL sibling_path(PCWSTR name, PWSTR output, DWORD capacity)
     return error == ERROR_SUCCESS;
 }
 
-static BOOL resolve_image_path(PCWSTR image, PWSTR output, DWORD capacity)
+static DWORD resolve_image_path(void *context, PCWSTR image, PWSTR output, DWORD capacity)
 {
-    DWORD error=common_resolve_application(image,output,capacity);
-    if(error)SetLastError(error);
-    return error==ERROR_SUCCESS;
+    (void)context;
+    return win32_resolve_application(image, output, capacity);
 }
 
 static DWORD connect_broker(void)
@@ -422,22 +422,18 @@ done:
 
 int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int show)
 {
-    LPWSTR *arguments;
-    PCWSTR image_argument;
+    win32_application target = {0};
     PCWSTR launch_command;
-    PCWSTR option, tail;
     run16_frontend_scope *frontend_scope=NULL;
     run16_frontend_seed seed={0};
     run16_launch_options options;
     WCHAR application[MAX_PATH];
-    WCHAR split_image[MAX_PATH];
     WCHAR normalized_command[MAX_PATH + MAXIMUM_VDM_COMMAND_LENGTH + 8u];
     WCHAR shell_command[MAX_PATH + MAXIMUM_VDM_COMMAND_LENGTH + 8u];
     DWORD type, result = ERROR_INVALID_PARAMETER, binary = 0, comspec_bytes, native_type=0;
-    BOOL image_resolved,initial_console_only,binary_classified;
+    BOOL initial_console_only;
     BOOL capture_heap=FALSE;
     DWORD console_member;
-    int count;
     (void)instance;
     (void)previous;
     (void)show;
@@ -447,11 +443,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
         return ERROR_INVALID_PARAMETER;
     }
     command=(PWSTR)options.command;
-    /* Decode only to identify the target; original BaseCheckVDM receives the
-     * untouched tail and supplies its original OEM command representation. */
-    arguments = CommandLineToArgvW(command, &count);
-    if (!arguments)
-        return (int)GetLastError();
     result=run16_frontend_seed_read(&seed);
     if(result)goto done;
     if (!SetConsoleCtrlHandler(launcher_control, TRUE))
@@ -460,52 +451,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
         goto done;
     }
     initial_console_only=GetConsoleProcessList(&console_member,1)==1 && console_member==GetCurrentProcessId();
-    if (!count || !*arguments[0])
-        goto done;
-    /* The former one-process product accepted a compact first option such as
-     * `command/c`: its bare image part and /option were separate argv items.
-     * Restore that entry convention for any resolvable bare user image,
-     * but do not reinterpret a backslash/drive-qualified forward-slash path. */
-    image_argument=arguments[0];
-    launch_command=command;
-    image_resolved=FALSE;
-    option=wcschr(arguments[0],L'/');
-    if (option && option!=arguments[0] && !wcschr(arguments[0],L'\\') &&
-        !wcschr(arguments[0],L':') && (size_t)(option-arguments[0])<ARRAYSIZE(split_image))
-    {
-        memcpy(split_image,arguments[0],(size_t)(option-arguments[0])*sizeof(WCHAR));
-        split_image[option-arguments[0]]=L'\0';
-        image_resolved=resolve_image_path(split_image,application,MAX_PATH);
-        tail=command;
-        while (*tail==L' ' || *tail==L'\t') ++tail;
-        if (*tail==L'\"') {
-            ++tail;
-            while (*tail && *tail!=L'\"') ++tail;
-            if (*tail==L'\"') ++tail;
-        } else while (*tail && *tail!=L' ' && *tail!=L'\t') ++tail;
-        if (image_resolved && swprintf_s(normalized_command,ARRAYSIZE(normalized_command),L"%ls %ls%ls",
-            split_image,option,tail)<0)
-        {
-            result=ERROR_FILENAME_EXCED_RANGE;
-            goto done;
-        }
-        if (image_resolved) {
-            image_argument=split_image;
-            launch_command=normalized_command;
-        }
-    }
-    if (!image_resolved)
-        image_resolved=resolve_image_path(image_argument,application,MAX_PATH);
-    binary_classified=OpenNtBaseGetBinaryTypeW(image_resolved ? application : image_argument,&type);
-    if(!binary_classified) {
-        /* The retained historical classifier rejects opposite native machine
-         * images. Accept only positively verified native SEC_IMAGE metadata;
-         * DOS/WOW, shell syntax and failed discovery keep their original path. */
-        if(!run16_classify_native_launch_type(image_resolved ? application : image_argument,&native_type)) {
-            type=SCS_32BIT_BINARY;binary_classified=TRUE;
-        }
-    }
-    if (!binary_classified)
+    result = win32_application_identify(command, resolve_image_path, NULL, application,
+        ARRAYSIZE(application), normalized_command, ARRAYSIZE(normalized_command), &target);
+    if (result) goto done;
+    launch_command = target.command;
+    type = target.type;
+    if (!target.classified)
     {
         /* The original COMMAND worker has already chosen COMSPEC /c before
          * this public launcher sees a native-child tail.  A token which is
@@ -545,12 +496,6 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
         binary = BINARY_TYPE_WIN16;
     if (binary)
     {
-        if (!image_resolved &&
-            !GetFullPathNameW(image_argument, MAX_PATH, application, NULL))
-        {
-            result = GetLastError();
-            goto done;
-        }
         /* WOW windows need no character Console. Release only our initially
          * exclusive launcher Console, never an inherited CMD/frontend one.
          * Capture Console stream identities before detaching: FreeConsole
@@ -593,8 +538,10 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
     /* Original vdm.c obtains the subsystem from an image section. Reuse that
      * OS metadata contract for frontend selection; do not parse PE headers. */
     {
-        result=run16_classify_native_launch_type(image_resolved ? application : image_argument,&native_type);
-        if(result)goto done;
+        result = target.native_error;
+        if (result) goto done;
+        native_type = OpenNtBaseNativeLaunchTypeFromImage(target.machine, target.subsystem);
+        if (!native_type) { result = ERROR_BAD_EXE_FORMAT; goto done; }
         if (OpenNtBaseNativeLaunchTypeIsText(native_type)) {
             result=connect_broker();
             if (!result) result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,FALSE,initial_console_only);
@@ -602,12 +549,12 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE previous, PWSTR command, int s
         }
     }
     if(frontend_scope) {
-        result=launch_native(frontend_scope,image_resolved ? application : image_argument,launch_command,native_type,TRUE);
+        result=launch_native(frontend_scope,target.image,launch_command,native_type,TRUE);
         goto done;
     }
     result=connect_broker();
     if(!result)result=run16_frontend_scope_begin_seeded(&frontend_scope,&seed,TRUE,FALSE);
-    if(!result)result=launch_native(frontend_scope,image_resolved ? application : image_argument,launch_command,native_type,options.wait);
+    if(!result)result=launch_native(frontend_scope,target.image,launch_command,native_type,options.wait);
 done:
     {
         DWORD completion=run16_frontend_scope_finish(frontend_scope);
@@ -622,6 +569,6 @@ done:
     if(capture_heap && !opennt_base_capture_heap_end() && !result)
         result=ERROR_BUSY;
     run16_frontend_seed_release(&seed);
-    LocalFree(arguments);
+    win32_application_release(&target);
     return (int)result;
 }

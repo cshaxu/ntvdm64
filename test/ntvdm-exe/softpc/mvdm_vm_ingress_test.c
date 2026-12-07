@@ -12,10 +12,11 @@ static unsigned checks, calls, stage, destroyed, texts, captured;
 static int vm_mode;
 static BOOL direct_dos;
 static USHORT command_ds(void) { return 0x1234; }
+static USHORT command_es(void) { return 0x3456; }
 static ULONG command_esi(void) { return 0xabcd5678; }
-BOOL mvdm_command_native_child_is_dos(uint16_t segment, uint16_t offset)
+BOOL mvdm_command_native_child_is_dos(uint16_t segment, uint16_t offset, uint16_t environment_segment)
 {
-    if (segment != 0x1234 || offset != 0x5678) abort();
+    if (segment != 0x1234 || offset != 0x5678 || environment_segment != 0x3456) abort();
     return direct_dos;
 }
 static unsigned long far_target[2];
@@ -72,6 +73,7 @@ const mvdm_cpu_access *mvdm_cpu_access_current(void)
     provider.virtual_mode = c_getVM;
     provider.call_far = CALLF;
     provider.ds = command_ds;
+    provider.es = command_es;
     provider.esi = command_esi;
     return &provider;
 }

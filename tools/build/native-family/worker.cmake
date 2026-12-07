@@ -18,7 +18,7 @@ family_unit("obj/compat/native_console_diagnostics.obj" "${NTVDM_REPO}/src/compa
 family_unit("obj/ntvwm/execution.obj" "${NTVDM_REPO}/src/ntvwm-exe/execution.c" "${native_flags} /we4013 /I \"${CMAKE_BINARY_DIR}/frontend-font\" /I frontend-font /O2" "obj/basesrv/service.h")
 family_unit("obj/common/native_process.obj" "${NTVDM_REPO}/src/common/native_process.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_unit("obj/common/native-hook/installer.obj" "${NTVDM_REPO}/src/common/native-hook/installer.c" "${native_flags} /std:c11 /O2 /Gy /we4013 /DWIN32_LEAN_AND_MEAN /O2" "obj/basesrv/service.h")
-family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/common/native_image.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/inc\" /I \"${NTVDM_REPO}/src/non-mvdm/base/win32/server\" /O2" "obj/basesrv/service.h")
+family_unit("obj/common/native_image.obj" "${NTVDM_REPO}/src/lib-win32/process-image/native_image.c" "${family_flags} /I \"${NTVDM_REPO}/src\" /O2")
 family_archive("common-native-hook-installer.lib"
   "obj/common/native-hook/installer.obj" "obj/common/native_image.obj")
 family_unit("obj/common/native-hook/context.obj" "${NTVDM_REPO}/src/common/native-hook/context.c" "${native_flags} /std:c11 /O2 /Gy /we4013 /DWIN32_LEAN_AND_MEAN /O2" "obj/basesrv/service.h")

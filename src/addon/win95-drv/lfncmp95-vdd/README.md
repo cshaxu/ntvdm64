@@ -62,7 +62,7 @@ Publish through `tools/publish-addons.cmd`; addons remain in assets/release.
 No copy belongs in O:/WINNT or assets/winnt.zip.
 
 T490 S17 imports and verifies this snapshot in the main tree. Its
-[review](../../../docs/etc/evidence/t490-s17/review.md) owns current results.
+[review](../../../../docs/etc/evidence/t490-s17/review.md) owns current results.
 Historical side runs are reference evidence only. The native fixture checks
 actual DLL binding/dispatch, file and namespace contracts, DOS allocation
 failure rollback, enumeration EOF/close and failed allocation without host

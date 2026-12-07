@@ -5,12 +5,12 @@
   "runtimeExternalSourceImported": false,
   "sources": [
     {
-      "path": "src/addon/lfncmp95-vdd/lfncmp95.c",
-      "sha256": "6E3D3F7FF8FB68D025D53718292CB5578D5B28D0143EBFB8D16B3ED9F3BED75B"
+      "path": "src/addon/win95-drv/lfncmp95-vdd/lfncmp95.c",
+      "sha256": "806565FA3E2A69A4E3188D798218EF03F07B1387DFC65D3E9A4385F57F0072AC"
     },
     {
-      "path": "src/addon/lfncmp95-vdd/request.h",
-      "sha256": "07E09D80173AA710D112E4C58F9AFAEFDC34CE12542DE2D7F93B2478B2799702"
+      "path": "src/addon/win95-drv/lfncmp95-vdd/request.h",
+      "sha256": "2BFF2C70A1A2E0DFA8376387726BF816031338B806D314917584615721E5A970"
     }
   ],
   "readOnlyContractReferences": [

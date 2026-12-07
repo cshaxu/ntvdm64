@@ -54,9 +54,11 @@ No earlier delivery is deferred.
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
 VCDEX.DLL and VJOY.DLL. Current publication package is
-258192CF-7BA4-49C3-B862-237DDA905369. All 13 host images match assets/release
-and O:/WINNT/SYSTEM32 (26 hashes). S6 [Full verification](../etc/evidence/t492-s1/s6-full-verification.json)
-passed 36/36 using an isolated copy of these exact published bytes. The previous S5 package
+DA8E38A8-A4D8-4349-A226-785DA5875E32. All 13 host images match assets/release
+and O:/WINNT/SYSTEM32 (26 hashes). S6 [Full verification](../etc/evidence/t492-s1/s6-shared-classifier.md)
+passed 36/36 across three continuations on these exact published bytes. The
+[previous S6 receipt](../etc/evidence/t492-s1/s6-full-verification.json) records
+package 258192CF-7BA4-49C3-B862-237DDA905369. The previous S5 package
 7C322028-C5A3-4D51-9481-FA202742FCE5 passed all 36 gates under a single
 isolated identity. Previous S21 package Full36/36 passed through
 recorded continuations; earlier failures remain in the S21 receipt. Real

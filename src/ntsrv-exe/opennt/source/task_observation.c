@@ -1,7 +1,7 @@
 /* Project-added read-only process facts. No execution, scheduler, receipts,
  * Console membership, Job objects or process termination belongs here. */
 #include <service_internal.h>
-#include "common/native_image.h"
+#include "lib-win32/process-image/native_image.h"
 #include "lib-win32/process-observation/observation.h"
 #include <wchar.h>
 
@@ -121,7 +121,7 @@ static DWORD observation_add(OPENNT_BASE_SERVICE *service,DWORD generation,
     node->row.kind=UINT32_MAX; /* Missing native image must not look like DOS. */
     node->row.state=TASK_TRACE_LIVE;
     if(flags&CREATE_SUSPENDED)node->row.flags|=TASK_TRACE_REQUESTED_SUSPENDED;
-    error=common_native_process_image(node->process,&machine,&subsystem);
+    error=win32_native_process_image(node->process,&machine,&subsystem);
     if(!error)node->row.kind=machine==IMAGE_FILE_MACHINE_AMD64 ? MANAGEMENT_KIND_WIN64 : MANAGEMENT_KIND_WIN32;
     else node->row.state=TASK_TRACE_UNCERTAIN; /* Missing image is not launch failure. */
     if(!win32_process_observation_image(node->process,node->row.image,260))

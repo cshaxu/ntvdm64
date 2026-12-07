@@ -168,7 +168,7 @@ add_custom_target(fatadd-tests
   DEPENDS fatadd VERBATIM)
 
 # Independently admitted Unicode VDD; shares the existing driver receipt path.
-set(lfn_vdd_inputs src/addon/lfncmp95-vdd/lfncmp95.c src/addon/lfncmp95-vdd/request.h
+set(lfn_vdd_inputs src/addon/win95-drv/lfncmp95-vdd/lfncmp95.c src/addon/win95-drv/lfncmp95-vdd/request.h
   tools/build/addon/lfncmp95/CMakeLists.txt tools/build/addon/lfncmp95/build.cmd
   tools/build/BuildTree.cmake)
 set(lfn_vdd_dependencies)

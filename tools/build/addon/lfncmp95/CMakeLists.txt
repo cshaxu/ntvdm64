@@ -9,9 +9,10 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreaded)
 set(CMAKE_C_COMPILER_LAUNCHER "${NTVDM_COMPILER_LAUNCHER}")
 set(CMAKE_C_FLAGS "" CACHE STRING "Explicit addon profile" FORCE)
 set(CMAKE_C_FLAGS_RELEASE "/O2" CACHE STRING "Explicit addon profile" FORCE)
-add_library(lfncmp95-vdd SHARED "${NTVDM_REPO}/src/addon/lfncmp95-vdd/lfncmp95.c")
+set(lfn_source "${NTVDM_REPO}/src/addon/win95-drv/lfncmp95-vdd/lfncmp95.c")
+add_library(lfncmp95-vdd SHARED "${lfn_source}")
 set(lfn_identity "${NTVDM_REPO}/build/.ninja/addon/lfncmp95-vdd/source-inputs.json")
-set_source_files_properties("${NTVDM_REPO}/src/addon/lfncmp95-vdd/lfncmp95.c"
+set_source_files_properties("${lfn_source}"
   PROPERTIES OBJECT_DEPENDS "${lfn_identity}")
 target_compile_options(lfncmp95-vdd PRIVATE /TC /W4 /WX /wd4191)
 target_link_options(lfncmp95-vdd PRIVATE /EXPORT:LfnInit=_LfnInit@0 /EXPORT:LfnDispatch=_LfnDispatch@0)

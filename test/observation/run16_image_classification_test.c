@@ -1,5 +1,5 @@
 #include "run16-exe/image_classification.h"
-#include "common/native_image.h"
+#include "lib-win32/process-image/native_image.h"
 #include "lib-win32/file/native_path.h"
 #include <stdio.h>
 
@@ -11,7 +11,7 @@ static void application_path(PCWSTR application,DWORD expected_machine)
     HANDLE first,second;BY_HANDLE_FILE_INFORMATION a,b;
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     CHECK(!common_native_application_path(application,path,ARRAYSIZE(path)));
-    CHECK(!common_native_image(path,&machine,&subsystem) && machine==expected_machine);
+    CHECK(!win32_native_image(path,&machine,&subsystem) && machine==expected_machine);
     first=CreateFileW(application,FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);
     second=CreateFileW(path,FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);
     CHECK(first!=INVALID_HANDLE_VALUE && second!=INVALID_HANDLE_VALUE);
@@ -36,15 +36,15 @@ static void process_image(PCWSTR application,DWORD expected_machine)
         CREATE_SUSPENDED|CREATE_NO_WINDOW,NULL,NULL,&startup,&child);
     CHECK(created);if(!created)return;
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
-    error=common_native_process_image(child.hProcess,&machine,&subsystem);
+    error=win32_native_process_image(child.hProcess,&machine,&subsystem);
     CHECK(!error && machine==expected_machine && subsystem==IMAGE_SUBSYSTEM_WINDOWS_CUI);
-    CHECK(!common_native_process_path(child.hProcess,path,MAX_PATH+32));
+    CHECK(!win32_native_process_path(child.hProcess,path,MAX_PATH+32));
     machine=subsystem=0;
-    CHECK(!common_native_image(path,&machine,&subsystem) && machine==expected_machine);
-    CHECK(common_native_process_path(child.hProcess,path,2)==ERROR_INSUFFICIENT_BUFFER && !path[0]);
+    CHECK(!win32_native_image(path,&machine,&subsystem) && machine==expected_machine);
+    CHECK(win32_native_process_path(child.hProcess,path,2)==ERROR_INSUFFICIENT_BUFFER && !path[0]);
     for(i=0;i<32;++i) {
         machine=subsystem=0;
-        CHECK(!common_native_process_image(child.hProcess,&machine,&subsystem) &&
+        CHECK(!win32_native_process_image(child.hProcess,&machine,&subsystem) &&
             machine==expected_machine && subsystem==IMAGE_SUBSYSTEM_WINDOWS_CUI);
     }
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after));

@@ -19,4 +19,8 @@ DWORD ntvdm_command_prepare_directory(const char *,PANSI_STRING);
  * CPU selection, original argument tail preserved. Empty output means no map.
  * Caller frees nonempty output with RtlFreeAnsiString. */
 DWORD ntvdm_command_prepare_image(const char *,const char *,PANSI_STRING);
+
+/* Both outputs are initially empty and released with RtlFreeUnicodeString. */
+DWORD ntvdm_command_decode_oem(const char *, PUNICODE_STRING);
+DWORD ntvdm_command_decode_path(const char *, PUNICODE_STRING);
 #endif

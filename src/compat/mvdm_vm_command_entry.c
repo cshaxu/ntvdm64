@@ -43,7 +43,8 @@ int mvdm_vm_command_enter(uint32_t service)
     mvdm_cpu_access_current()->ica_unlock();
     if (!callback) return 0;
     if (service == 8 && mvdm_command_native_child_is_dos(
-            mvdm_cpu_access_current()->ds(), (uint16_t)mvdm_cpu_access_current()->esi()))
+            mvdm_cpu_access_current()->ds(), (uint16_t)mvdm_cpu_access_current()->esi(),
+            mvdm_cpu_access_current()->es()))
         return 0;
     /* CCPU owns the segment/stack/paging checks and real FAR return frame.
      * VMM establishes the calling VM before a product request exists. */

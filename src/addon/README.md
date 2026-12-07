@@ -15,7 +15,7 @@ Microsoft guest sources, installed systems and media are not build targets.
 | ioscmp95-386 | ioscmp95.asm -> ioscmp95.386 (protected-mode IOS adapter) | tools/build-addon.cmd ioscmp95 |
 | pdbcmp95-386 | pdbcmp95.asm -> pdbcmp95.386 (DOS VM process bookkeeping adapter) | tools/build-addon.cmd pdbcmp95 |
 | lfncmp95-386 | lfncmp95.asm -> lfncmp95.386 (Win95 Unicode request bridge) | tools/build-addon.cmd lfncmp95 |
-| lfncmp95-vdd | lfncmp95.c -> x86 LFNCMP95.DLL (existing mapped filesystem and DOS ownership APIs) | tools/build-addon.cmd lfncmp95-vdd |
+| [lfncmp95-vdd](win95-drv/lfncmp95-vdd/) | lfncmp95.c -> x86 LFNCMP95.DLL (existing mapped filesystem and DOS ownership APIs) | tools/build-addon.cmd lfncmp95-vdd |
 | insignia-386 | insignia.asm → insignia.386 | tools/build-addon.cmd insignia |
 | ntvdm64-386 | ntvdm64.asm → ntvdm64.386 | tools/build-addon.cmd ntvdm64 |
 | pehkw101-exe | pehkw101.asm → pehkw101.exe (Win1.01 and 2.03 PE launch adapter) | tools/build-addon.cmd pehkw101 |

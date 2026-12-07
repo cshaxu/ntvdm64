@@ -84,6 +84,7 @@ typedef struct mvdm_cpu_access {
     /* The composing worker must terminate; partial mapping cannot resume. */
     void (__cdecl *fatal_mapping_error)(DWORD);
     USHORT (__cdecl *ds)(void);
+    USHORT (__cdecl *es)(void);
 } mvdm_cpu_access;
 BOOL mvdm_cpu_access_install(const mvdm_cpu_access *provider);
 const mvdm_cpu_access *mvdm_cpu_access_current(void);

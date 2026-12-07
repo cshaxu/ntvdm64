@@ -30,3 +30,9 @@ and image information, queries inherited parent identity, and registers/drains a
 process ownership, task identity and decisions remain caller-owned.
 
 `process-image/` provides Win32 target-process machine queries and image file validation; hook installers own selection policy. The imported component is shared byte-for-byte with Win16-style.
+
+Run16 and NTVDM also share its application discovery and identification
+entry point. Search follows the supplied namespace and PATH, then uses
+Windows GetBinaryTypeW and image section metadata on the resolved file.
+Guest drive mapping, DOS re-entry, frontend selection, and process creation
+are caller-owned.

@@ -35,4 +35,4 @@ busy, lastAX, lastCF, SYS callback entry (original DOS entry in pre-Unicode buil
 not that long-name operations passed. LFNCMP95_TEST_GATE enables diagnostic
 activation/trace/bounds controls; these are absent from the ordinary driver.
 
-Current main-tree acceptance is recorded in the [S17 review](../../../../docs/etc/evidence/t490-s17/review.md). Historical side-run numbers are not acceptance of this build. See the [VDD contract](../../lfncmp95-vdd/README.md) and the [test entrypoints](../../../../test/integration/lfncmp95/README.md).
+Current main-tree acceptance is recorded in the [S17 review](../../../../docs/etc/evidence/t490-s17/review.md). Historical side-run numbers are not acceptance of this build. See the [VDD contract](../lfncmp95-vdd/README.md) and the [test entrypoints](../../../../test/integration/lfncmp95/README.md).

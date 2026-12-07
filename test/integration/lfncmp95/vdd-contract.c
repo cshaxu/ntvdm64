@@ -2,7 +2,7 @@
  * This is not evidence of guest PSP ownership or real worker routing. */
 #include <stdio.h>
 #include <stdlib.h>
-#include "../../../src/addon/lfncmp95-vdd/lfncmp95.c"
+#include "../../../src/addon/win95-drv/lfncmp95-vdd/lfncmp95.c"
 /* Exact original source is projected by CMake; initialize its DOS epoch as
  * DemInit does. These macros reproduce demlfn.h's status representation. */
 #define dtfDos 1

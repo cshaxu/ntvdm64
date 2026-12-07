@@ -33,7 +33,7 @@ set(sources
   src/lib-win32/process-hook/minhook/src/buffer.c
   src/lib-win32/process-hook/minhook/src/trampoline.c
   src/lib-win32/process-hook/minhook/src/hde/hde64.c
-  src/common/native_image.c src/lib-win32/process-image/image.c
+  src/lib-win32/process-image/native_image.c src/lib-win32/process-image/image.c
   src/lib-win32/handle/duplicate.c src/lib-win32/file/identity.c
   src/nthook-dll/hook_classification.c src/non-mvdm/base/win32/client/vdm.c
   src/compat/base_classifier_path.c src/compat/opennt_support_rtl.c

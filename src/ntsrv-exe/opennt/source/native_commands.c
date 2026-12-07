@@ -2,7 +2,7 @@
  * not an original OpenNT mirror. Instance associations use the existing service
  * lock; original task owners and direct frontend/backend I/O remain separate. */
 #include <service_internal.h>
-#include "common/native_image.h"
+#include "lib-win32/process-image/native_image.h"
 
 static void service_delete_win32record(OPENNT_BASE_WIN32RECORD *record);
 static BOOL service_launcher_connected(OPENNT_BASE_SERVICE *service,DWORD generation);
@@ -219,7 +219,7 @@ DWORD OpenNtBaseServiceBindNativeTarget(OPENNT_BASE_CONNECTION *connection,DWORD
     if(!connection || !request || !target || !receipt)return error;
     target_pid=GetProcessId(target);
     if(!target_pid)return GetLastError();
-    error=common_native_process_image(target,&machine,&subsystem);
+    error=win32_native_process_image(target,&machine,&subsystem);
     if(error)return error;
     actual_type=OpenNtBaseNativeLaunchTypeFromImage(machine,subsystem);
     if(!actual_type)return ERROR_BAD_EXE_FORMAT;

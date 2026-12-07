@@ -1,5 +1,5 @@
 #include "include/guest_application.h"
-#include "include/application_search.h"
+#include "lib-win32/process-image/application_search.h"
 #include <wchar.h>
 #include <string.h>
 
@@ -45,7 +45,7 @@ DWORD compat_guest_application_resolve(compat_guest_drives *drives,PCWSTR image,
 {
     application_scope scope={drives,paths};
     if(!drives){if(output && capacity)*output=0;return ERROR_INVALID_PARAMETER;}
-    return compat_resolve_application_in(image,output,capacity,
+    return win32_resolve_application_in(image,output,capacity,
         image_probe,captured_path,&scope);
 }
 

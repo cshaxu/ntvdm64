@@ -1,6 +1,8 @@
 /* XP SP1 public/sdk/inc/ntmmapi.h:185; shared native image declaration. */
-#ifndef COMPAT_SECTION_IMAGE_INFORMATION_H
-#define COMPAT_SECTION_IMAGE_INFORMATION_H
+#ifndef WIN32_SECTION_IMAGE_INFORMATION_H
+#define WIN32_SECTION_IMAGE_INFORMATION_H
+
+#define WIN32_SECTION_IMAGE_INFORMATION 1u
 typedef struct _SECTION_IMAGE_INFORMATION {
     PVOID TransferAddress;
     ULONG ZeroBits;

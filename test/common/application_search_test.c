@@ -1,5 +1,5 @@
 #include "common/application_search.h"
-#include "compat/include/application_search.h"
+#include "lib-win32/process-image/application_search.h"
 #include <stdio.h>
 #include <wchar.h>
 
@@ -88,16 +88,16 @@ int wmain(int argc,WCHAR **argv)
     CHECK(common_resolve_application(NULL,output,ARRAYSIZE(output))==ERROR_INVALID_PARAMETER && !*output);
     {
         search_scope scope={0};
-        CHECK(!compat_resolve_application_in(L"suffix",output,ARRAYSIZE(output),
+        CHECK(!win32_resolve_application_in(L"suffix",output,ARRAYSIZE(output),
             scoped_probe,scoped_path,&scope));
         CHECK(!wcscmp(output,L"mapped-file") && scope.probes==6 && scope.paths==2);
         /* A native suffix.com exists above: scoped failure must not find it. */
         scope.error=ERROR_ACCESS_DENIED; scope.probes=scope.paths=0;
-        CHECK(compat_resolve_application_in(L"suffix",output,ARRAYSIZE(output),
+        CHECK(win32_resolve_application_in(L"suffix",output,ARRAYSIZE(output),
             scoped_probe,scoped_path,&scope)==ERROR_ACCESS_DENIED);
         CHECK(!*output && scope.probes==1 && !scope.paths);
         scope.error=0; scope.probes=scope.paths=0;
-        CHECK(compat_resolve_application_in(L"C:\\suffix.exe",output,ARRAYSIZE(output),
+        CHECK(win32_resolve_application_in(L"C:\\suffix.exe",output,ARRAYSIZE(output),
             scoped_probe,scoped_path,&scope)==ERROR_FILE_NOT_FOUND);
         CHECK(!*output && scope.probes==1 && !scope.paths);
     }

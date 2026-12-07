@@ -124,38 +124,46 @@ done:
     return error;
 }
 
+DWORD ntvdm_command_decode_oem(const char *text, PUNICODE_STRING output)
+{
+    OEM_STRING input;
+    NTSTATUS status;
+    size_t length = strlen(text);
+    if (length >= UINT16_MAX) return ERROR_FILENAME_EXCED_RANGE;
+    input.Buffer = (PCHAR)text;
+    input.Length = (USHORT)length;
+    input.MaximumLength = (USHORT)(length + 1u);
+    status = RtlOemStringToUnicodeString(output, &input, TRUE);
+    return NT_SUCCESS(status) ? ERROR_SUCCESS :
+        compat_command_current_services()->status_to_dos_error(status);
+}
+
+DWORD ntvdm_command_decode_path(const char *environment, PUNICODE_STRING output)
+{
+    const char *entry;
+    for (entry = environment; entry && *entry; entry += strlen(entry) + 1u)
+        if (!_strnicmp(entry, "PATH=", 5))
+            return ntvdm_command_decode_oem(entry + 5, output);
+    return ERROR_SUCCESS;
+}
+
 DWORD ntvdm_command_prepare_image(const char *command,const char *environment,
     PANSI_STRING output)
 {
     compat_guest_drives *context=NULL;
     UNICODE_STRING wide={0},path={0},resolved;
-    OEM_STRING input;
-    const char *entry;
     PWSTR native=NULL;
     size_t length;
-    NTSTATUS status;
     DWORD error;
     if(!output)return ERROR_INVALID_PARAMETER;
     ZeroMemory(output,sizeof(*output));
     error=compat_guest_fs_select_context(&context);
     if(error || !compat_guest_drives_mask(context))return error;
     if(!command)return ERROR_INVALID_PARAMETER;
-    length=strlen(command);
-    if(length>=UINT16_MAX)return ERROR_FILENAME_EXCED_RANGE;
-    input.Buffer=(PCHAR)command;input.Length=(USHORT)length;
-    input.MaximumLength=(USHORT)(length+1);
-    status=RtlOemStringToUnicodeString(&wide,&input,TRUE);
-    if(!NT_SUCCESS(status))return compat_command_current_services()->status_to_dos_error(status);
-    for(entry=environment;entry && *entry;entry+=strlen(entry)+1){
-        if(_strnicmp(entry,"PATH=",5))continue;
-        length=strlen(entry+5);
-        if(length>=UINT16_MAX){error=ERROR_FILENAME_EXCED_RANGE;goto done;}
-        input.Buffer=(PCHAR)entry+5;input.Length=(USHORT)length;
-        input.MaximumLength=(USHORT)(length+1);
-        status=RtlOemStringToUnicodeString(&path,&input,TRUE);
-        if(!NT_SUCCESS(status)){error=compat_command_current_services()->status_to_dos_error(status);goto done;}
-        break;
-    }
+    error = ntvdm_command_decode_oem(command, &wide);
+    if (error) goto done;
+    error = ntvdm_command_decode_path(environment, &path);
+    if (error) goto done;
     error=compat_guest_application_command(context,wide.Buffer,path.Buffer,&native);
     if(error)goto done;
     length=wcslen(native)*sizeof(WCHAR);

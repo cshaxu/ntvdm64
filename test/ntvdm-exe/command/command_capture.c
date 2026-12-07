@@ -115,21 +115,11 @@ int dem_command_directory_instance(struct guest_memory_lease_context *lease_cont
     abort(); /* Capture never resolves the DOS-owned directory instance. */
 }
 
-static unsigned binary_classification_calls;
-static BOOL classify_as_native;
-
-BOOL WINAPI OpenNtBaseGetBinaryTypeW(LPCWSTR image, LPDWORD type)
-{
-    ++binary_classification_calls;
-    if (!GetBinaryTypeW(image, type)) return FALSE;
-    if (classify_as_native) *type = SCS_32BIT_BINARY;
-    return TRUE;
-}
 
 static int check_read_only_dos_admission(void)
 {
     static const BYTE dos_image[] = { 0xb8, 0, 0x4c, 0xcd, 0x21 };
-    char directory[MAX_PATH], image[MAX_PATH], tail[124];
+    char directory[MAX_PATH], image[MAX_PATH], tail[124], host_system[MAX_PATH];
     DWORD length, written;
     HANDLE file;
     int formatted;
@@ -149,19 +139,30 @@ static int check_read_only_dos_admission(void)
         written == sizeof(dos_image) && CloseHandle(file));
     memcpy(memory + 100, tail, (size_t)formatted);
     SetLastError(ERROR_ALREADY_EXISTS);
-    dos = mvdm_command_native_child_is_dos(0, 100);
+    dos = mvdm_command_native_child_is_dos(0, 100, 25);
     length = GetLastError();
-    classify_as_native = TRUE;
-    CHECK(!mvdm_command_native_child_is_dos(0, 100));
-    CHECK(binary_classification_calls == 2);
-    classify_as_native = FALSE;
-    CHECK(DeleteFileA(image));
     CHECK(dos && length == ERROR_ALREADY_EXISTS);
     CHECK(!memcmp(memory + 100, tail, (size_t)formatted));
-    CHECK(!mvdm_command_native_child_is_dos(0, 100)); /* Missing after removal. */
+    CHECK(sprintf_s(tail, ARRAYSIZE(tail), "R%lx.COM /x\r", (unsigned long)GetCurrentProcessId()) > 0);
+    memcpy(memory + 100, tail, strlen(tail) + 1);
+    CHECK(mvdm_command_native_child_is_dos(0, 100, 25));
+    CHECK(sprintf_s(tail, ARRAYSIZE(tail), ".\\R%lx.COM /x\r", (unsigned long)GetCurrentProcessId()) > 0);
+    memcpy(memory + 100, tail, strlen(tail) + 1);
+    CHECK(mvdm_command_native_child_is_dos(0, 100, 25));
+    CHECK(sprintf_s(tail, ARRAYSIZE(tail), "R%lx.COM /x\r", (unsigned long)GetCurrentProcessId()) > 0);
+    memcpy(memory + 100, tail, strlen(tail) + 1);
+    length = GetSystemDirectoryA(host_system, ARRAYSIZE(host_system));
+    CHECK(length && length < ARRAYSIZE(host_system) && SetCurrentDirectoryA(host_system));
+    CHECK(sprintf_s((char *)memory + 400, MAX_PATH + 6, "PATH=%s", directory) > 0);
+    memory[400 + 6 + strlen(directory)] = 0;
+    dos = mvdm_command_native_child_is_dos(0, 100, 25);
+    CHECK(SetCurrentDirectoryA(directory) && dos);
+    ZeroMemory(memory + 400, MAX_PATH + 6);
+    CHECK(DeleteFileA(image));
+    CHECK(!mvdm_command_native_child_is_dos(0, 100, 25)); /* Missing after removal. */
 
     memcpy(memory + 100, "relative.COM\r", sizeof("relative.COM\r"));
-    CHECK(!mvdm_command_native_child_is_dos(0, 100));
+    CHECK(!mvdm_command_native_child_is_dos(0, 100, 25));
     CHECK(memory[112] == '\r');
     return 0;
 }
@@ -182,7 +183,6 @@ int main(int argc, char **argv)
     CHECK(compat_command_current_services()->acquire_vm == mvdm_guest_location_acquire_vm);
     CHECK(compat_command_current_services()->release_location == mvdm_guest_location_release);
     CHECK(compat_command_current_services()->directory_instance == dem_command_directory_instance);
-    CHECK(compat_command_current_services()->get_binary_type == OpenNtBaseGetBinaryTypeW);
     {
         compat_command_services incomplete = *compat_command_current_services();
         incomplete.acquire_vm = NULL;
