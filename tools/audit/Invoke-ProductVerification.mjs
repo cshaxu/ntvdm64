@@ -100,8 +100,8 @@ if (Suite !== 'Control' && !guestFixture) {
     await buildTest('x86', 'guest-command');
     guestFixture = path.join(build, '.ninja/fixtures-x86/guest-probes/command/G7.COM');
 }
-if (Suite !== 'Control') assert(guestFixture && WindowObserver && baselineRoots?.length,
-    'Product gate requires guest fixture, Window observer and retained WOW baselines');
+if (Suite !== 'Control') assert(guestFixture && WindowObserver,
+    'Product gate requires guest fixture and Window observer');
 const monitorRpc = options.MonitorRpc && insideBuild(options.MonitorRpc);
 const stageOptions = { retireOwnedUsers: true };
 if (Suite !== 'Product') {
@@ -258,10 +258,18 @@ async function runProductGates(gate, runtime, binary, controlled) {
             sol: /visible=1 class=(?:005300740061007400690063 text=(?:00C400DA00B400E600B200BB00B900BB|004F007500740020006F00660020006D0065006D006F00720079)|0053006F006C006900740061006900720065 text=0053006F006C006900740061006900720065)/,
             write: /visible=1 class=(?:005300740061007400690063 text=004E006F0074[0-9A-F]+|004D005300570052004900540045005F004D0045004E0055 text=005700720069007400650020002D002000280055006E007400690074006C006500640029)/
         };
+        const retained = JSON.parse(text(path.join(repo,
+            'docs/etc/evidence/t492-s1/s3-wow-native-capture-and-frontiers.json'))).frontiers;
         for (const [guest, pattern] of Object.entries(signatures)) {
             const current = text(report('wow-restored-' + guest + '-windows.txt')).split('sample-ms=').at(-1);
             const outcome = text(report('wow-restored-' + guest + '.txt'));
-            for (const root of baselineRoots) {
+            const saved = retained.filter(row => row.name === guest);
+            assert(saved.length === 1 && pattern.test(saved[0].signature) && saved[0].alive === true,
+                'Invalid retained WOW baseline: ' + guest);
+            assert(current.includes(saved[0].signature) && current.includes('alive=1'), 'WOW frontier changed: ' + guest);
+            assert(outcome.includes('result=' + saved[0].observerResult) &&
+                outcome.includes('exit=' + saved[0].observerCode), 'WOW observation changed: ' + guest);
+            for (const root of baselineRoots ?? []) {
                 const baseline = ['wow-restored-', 'closure-wow-r001-', 'wow-'].map(prefix =>
                     path.join(root, prefix + guest + '-windows.txt')).find(file => fs.existsSync(file));
                 assert(baseline, 'Missing WOW baseline for ' + guest + ' in ' + root);

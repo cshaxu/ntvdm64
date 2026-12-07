@@ -117,7 +117,9 @@ The [native Win95 instruction runner](../../test/integration/win95-machine/READM
 
 The native [COMPAT95 instruction fixture](../../test/integration/win95-machine/README.md) preserves all twelve original scenarios and adds occupied SETVER table refusal. The old synthetic BIOS pattern made the SETVER pointer nonzero, which the current driver correctly refused. With the fixture initialized to the DOS convention, both runners report the same status for the original scenarios.
 
-The same runner now covers KRNLEXEC, with 26 matching results across six Windows kernels, three ordinary NE programs, and synthetic DOS controls. PDBCMP95 passes with the same registered VMM32 input and driver bytes as the original Python fixture. Its cancelled debug-input check invalidates the emulator translation of the rewritten test stub and requires an actual return. No tracked PowerShell or Python scripts remain. Final Full verification is pending.
+The same runner now covers KRNLEXEC, with 26 matching results across six Windows kernels, three ordinary NE programs, and synthetic DOS controls. PDBCMP95 passes with the same registered VMM32 input and driver bytes as the original Python fixture. Its cancelled debug-input check invalidates the emulator translation of the rewritten test stub and requires an actual return. The [native machine receipt](../etc/evidence/t492-s1/s5-win95-native-machine.json) records all five modes on the same final test executable. No tracked PowerShell or Python scripts remain.
+
+The Full WOW comparison passed against the retained checked-in record for WinMine, Solitaire, and Write. The test observes real windows and compares the worker's active state and terminal observation result. External historical raw logs remain optional comparisons. The remaining Full verification is in progress.
 
 ## S1 Closure Record
 
