@@ -8,7 +8,7 @@ set "TEMP=%PATCH%\TEMP"
 set "TMP=%TEMP%"
 if not exist "%TEMP%\" mkdir "%TEMP%" || goto work_failure
 
-for %%F in (WIN.CMD PIF.EXE HASH.EXE SETVER.EXE) do if not exist "%PATCH%\%%F" goto missing_tool
+for %%F in (WIN.CMD PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehkw101.exe PEHKW101.CMD) do if not exist "%PATCH%\%%F" goto missing_tool
 if not defined RUN16 (
   where /q run16
   if errorlevel 1 (
@@ -16,7 +16,7 @@ if not defined RUN16 (
     set "RESULT=2"
     goto cleanup
   )
-  set "RUN16=run16"
+  for /f "delims=" %%I in ('where run16.exe') do if not defined RUN16 set "RUN16=%%I"
 )
 for %%F in (SETUP.EXE SETUP.LBL KERNEL.EXE USER.EXE GDI.EXE DISK1 DISK2 DISK3 DISK4 DISK5 MOUSE.DRV MOUSE.DRV.BAK) do (
   if not exist "%MEDIA%\%%F" (
@@ -66,13 +66,14 @@ if errorlevel 1 exit /b 1
   echo dos=high, umb
   echo device=%%SystemRoot%%\system32\himem.sys
   echo files=128
+  echo SWITCHES=/K
   echo device=%ROOT%\PATCH\SETVER.EXE
 ) || exit /b 1
 >"%ROOT%\PATCH\AUTOEXEC.NT" (
   echo @echo off
   echo SET TEMP=%ROOT%\PATCH\TEMP
   echo SET TMP=%ROOT%\PATCH\TEMP
-  echo SET PATH=%ROOT%;%%SystemRoot%%\system32
+  echo SET PATH=%ROOT%;%ROOT%\PATCH;%%SystemRoot%%\system32
 ) || exit /b 1
 "%PATCH%\PIF.EXE" create "%ROOT%\PATCH\WIN101.PIF" --title "Windows 1.01" --program "%ROOT%\WIN.COM" --directory "%ROOT%" --arguments "" --config "%ROOT%\PATCH\CONFIG.NT" --autoexec "%ROOT%\PATCH\AUTOEXEC.NT" --close-on-exit || exit /b 1
 copy /y "%ROOT%\PATCH\CONFIG.NT" "%ROOT%\CONFIG.NT" >nul || exit /b 1
@@ -81,11 +82,12 @@ copy /y "%ROOT%\PATCH\WIN101.PIF" "%ROOT%\WIN.PIF" >nul || exit /b 1
 if exist "%ROOT%\SETUP.EXE" "%PATCH%\PIF.EXE" create "%ROOT%\SETUP.PIF" --title "Windows 1.01 Setup" --program "%ROOT%\SETUP.EXE" --directory "%ROOT%" --arguments "" --config "%ROOT%\PATCH\CONFIG.NT" --autoexec "%ROOT%\PATCH\AUTOEXEC.NT" --close-on-exit || exit /b 1
 copy /y "%PATCH%\WIN.CMD" "%ROOT%\PATCH\WIN.CMD" >nul || exit /b 1
 copy /y "%PATCH%\PIF.EXE" "%ROOT%\PATCH\PIF.EXE" >nul || exit /b 1
+call "%PATCH%\PEHKW101.CMD" "%ROOT%" "%RUN16%" || exit /b 1
 echo Installed PATCH profile is ready: %ROOT%\PATCH\WIN.CMD
 exit /b 0
 
 :missing_tool
-echo PATCH is incomplete: WIN.CMD, PIF.EXE, HASH.EXE and SETVER.EXE are required.
+echo PATCH is incomplete: WIN.CMD, PIF.EXE, HASH.EXE, SETVER.EXE, INI.EXE, pehkw101.exe and PEHKW101.CMD are required.
 set "RESULT=2"
 goto cleanup
 

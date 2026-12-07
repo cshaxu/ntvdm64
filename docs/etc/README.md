@@ -1,4 +1,6 @@
 # Supporting Material
+
+[T493 Win1.01 and Win2.03 GUI launch](evidence/t493-s1-win101-launch.md) records the shared add-on, main integration, and isolated desktop acceptance.
 [T491 current-round handoff](evidence/t491-s1/round-handoff.md) records integration scope, measured tradeoffs and remaining owner decisions.
 [T491 state minimality](evidence/t491-s1/state-minimality-audit.md) distinguishes existing display obligations and excludes additional generation/recovery state machines.
 [T491 COM retirement](evidence/t491-s1/com-retirement.md) records actual close control flow under successful and failed waits.

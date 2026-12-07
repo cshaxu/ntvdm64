@@ -6,8 +6,9 @@ the media-root `MOUSE.DRV` to `MOUSE.DRV.BAK` and installs
 `assets\release\MOUSE.DRV` at the original `MOUSE.DRV` path. It never puts a replacement driver in
 `PATCH`.
 
-The media `PATCH` contains `SETUP.CMD`, `WIN.CMD`, `PIF.EXE`, `HASH.EXE`, and
-`SETVER.EXE`. `APPLY.CMD` takes `PIF.EXE`, `HASH.EXE`, `SETVER.EXE`, and `MOUSE.DRV`
+The media `PATCH` contains `SETUP.CMD`, `WIN.CMD`, `PIF.EXE`, `HASH.EXE`,
+`SETVER.EXE`, `INI.EXE`, `pehkw101.exe`, and the shared `PEHKW101.CMD` profile helper.
+`APPLY.CMD` takes the binaries and `MOUSE.DRV`
 directly from the repository's `assets\release` originals; it does not carry
 duplicate utility binaries or a mouse-driver copy in this tool directory. `SETUP.CMD` creates only transient launch configuration files,
 starts original Setup through plain `run16`, and removes those files before
@@ -24,6 +25,17 @@ SETVER updates its own private version table; the released original stays unchan
 Setup leaves DOSONLY disabled. The installed WIN.CMD prompts for DOSONLY:
 `0` host commands (default), `1` guest DOS. Both retain the dedicated SETVER device. The original interactive Setup and
 installed Windows must be tested on the selected runtime before deployment.
+The installed launch profile adds DOS `SWITCHES=/K` for the conventional BIOS
+keyboard interface. This lets the original COMMAND read a line in a DOS
+task opened by Windows 1.01. DOSONLY still controls host command routing.
+
+After Setup, the real-mode Windows startup list loads one Win16 addon,
+`pehkw101.exe`. It forwards recognized PE launches to the host when DOSONLY
+is 0. Setup leaves EXE associations alone and preserves other startup entries.
+The install root also receives PEHKCMD.COM, a byte-exact copy of the selected
+runtime's COMMAND.COM, and its CloseOnExit PIF. The helper needs the original
+COMMAND.COM next to the selected run16.exe during Setup.
+
 Their temporary directory is under the corresponding `PATCH\TEMP`, rather than
 the host Windows installation. Setup removes its temporary directory only when
 it is empty; the installed launcher creates its own directory as needed.

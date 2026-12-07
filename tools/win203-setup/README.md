@@ -23,12 +23,20 @@ returns, enter the same installation directory. Start Windows with:
 O:\w203\PATCH\WIN.CMD
 ```
 
+After Setup, the real-mode Windows startup list loads one Win16 addon,
+`pehkw101.exe`. It forwards recognized PE launches to the host when DOSONLY
+is 0. Setup leaves EXE associations alone and preserves other startup entries.
+The install root also receives PEHKCMD.COM, a byte-exact copy of the selected
+runtime's COMMAND.COM, and its CloseOnExit PIF. The helper needs the original
+COMMAND.COM next to the selected run16.exe during Setup.
+
 The installed PATCH contains WIN.CMD, PIF.EXE, WIN203.PIF, CONFIG.NT, AUTOEXEC.NT and
 SETVER.EXE. Root WIN.PIF and NT profiles match the Win1.01 package convention.
 The TEMP directory is created when needed. No diagnostic TSR is installed.
 
-APPLY takes PIF.EXE, HASH.EXE, SETVER.EXE and MOUSE.DRV exclusively from this
-checkout's `assets/release`. It preserves media MOUSE.DRV as MOUSE.DRV.BAK and
+APPLY takes PIF.EXE, HASH.EXE, SETVER.EXE, INI.EXE, pehkw101.exe and MOUSE.DRV
+from this
+checkout's `assets/release` and copies the shared profile helper. It preserves media MOUSE.DRV as MOUSE.DRV.BAK and
 replaces the media driver before original Setup assembles WIN200.BIN/OVL.
 It never patches those assembled Windows core files. Reapplying the same
 release is safe. UNAPPLY.CMD restores the media driver; it does not uninstall
