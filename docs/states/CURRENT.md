@@ -97,7 +97,9 @@ The [Win95 offline tools receipt](../etc/evidence/t492-s1/s5-win95-offline-tools
 
 The [Win95 boot logo and build checks receipt](../etc/evidence/t492-s1/s5-win95-logo-and-build-checks.json) records the native sampler and Node audit replacements, the current compiler-graph checks, and the retirement of frozen OpenNT diagnostics. Full remains due at script migration closure.
 
-The [clipboard epoch runner](../../test/adapter-mvdm-host-out/wow/verify-clipboard-epoch.mjs) passed 56 native assertions with six clears. The [shared mouse audit](../../test/observation/audit-mouse-driver.mjs) replaces the separate Win31 NE parser and now records export bytes; the current released driver hashes to 4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0. Twenty tracked Python files remain.
+The [clipboard epoch runner](../../test/adapter-mvdm-host-out/wow/verify-clipboard-epoch.mjs) passed 56 native assertions with six clears. The [shared mouse audit](../../test/observation/audit-mouse-driver.mjs) replaces the separate Win31 NE parser and now records export bytes; the current released driver hashes to 4D073378DF0CA58E9B494081018DFD94F3B300CAC8B26BD149019DA031A1A6B0.
+
+The [DLL closure audit](../../tools/audit/verify-nonworker-compiler-closure.mjs) checked 105 compiler objects and rejected the private-header control. The [DOS identity analyzer](../../test/observation/analyze-dos-identity-probe.mjs) produced matching DOSONLY 0/1 reports against the same recorded inputs, including evidence hashes. The [pointer frame reader](../../test/integration/ntvdm64-386/assert-pointer-frames.mjs) passed an inversion and surrounding-update control and rejected unchanged or lost pointers. Seventeen tracked Python files remain.
 
 ## S1 Closure Record
 

@@ -31,7 +31,7 @@ claim that instrumentation has zero timing or translation-cache effect.
   Win16 controller opens two interactive COMMAND prompts and types A.COM then
   B.COM. The independent DOS fixtures report role, PSP and INT2F/1683 VM ID.
   A is released first; B remains live until its separate release file appears.
-- `analyze-dos-identity-probe.py --run <label>` asserts the actual collision
+- `node test/observation/analyze-dos-identity-probe.mjs --run <label>` checks the recorded collision
   against both guest witnesses and host event records. It writes a report
   for that label under build/side-dos-identity. The unlabelled command
   continues to analyze the original two historical runs below.
