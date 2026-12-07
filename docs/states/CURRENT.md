@@ -85,6 +85,8 @@ The [WINPATH migration receipt](../etc/evidence/t492-s1/s5-winpath-relocation.js
 
 The [addon format migration receipt](../etc/evidence/t492-s1/s5-addon-formats.json) records the GRP, LNK, PIF and INI replacements and the shared WINPATH format checks. The INI comparison matched all 51 legacy fixture and candidate files.
 
+The [build and selector migration receipt](../etc/evidence/t492-s1/s5-build-and-selector.json) records the Ninja profile and MAP checks, both architectures' endian fixtures, and the Win95 owned-copy selector cases.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.

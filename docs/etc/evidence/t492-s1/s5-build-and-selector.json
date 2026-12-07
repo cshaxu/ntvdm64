@@ -1,0 +1,30 @@
+{
+  "softpcProfile": {
+    "authoredAndGeneratedCommandsChecked": 557,
+    "originalGeneratedWowTables": 1,
+    "how": "Verified genwowit executable, original wow.it and original_wowit dependency in the current Ninja build graph",
+    "negativeControl": "isolated CCPU compile definition rejected"
+  },
+  "workerDiagnostics": {
+    "linkedVariants": 15,
+    "matchedLegacyJson": true,
+    "runtimeTested": false
+  },
+  "endian": {
+    "architectures": [
+      "x86",
+      "x64"
+    ],
+    "bothPositiveTargetsRan": true,
+    "excludedCPU30CompilerDiagnosticMatched": true
+  },
+  "guestLauncherPreparation": {
+    "cases": 8,
+    "success": 1,
+    "missingPayloadsRejected": 6,
+    "wrongOwnerRejected": 1,
+    "scratchCopiesRemoved": true,
+    "guestStarted": false
+  },
+  "full": false
+}

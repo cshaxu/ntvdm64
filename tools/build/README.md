@@ -79,6 +79,7 @@ the lifecycle-only DPMI variant is named `dpmi-lifecycle`. They reuse current
 product profiles, archive membership and link inputs. These diagnostic images
 are not release images or self-contained runtime packages. Use the established
 isolated-package staging and matching manifest before a guest diagnostic run.
+Use `node test/build/verify-product-build.mjs worker-diagnostics --root build/.ninja/msvc-x86-release/worker/diagnostics` to verify linked owners. The same runner checks the configured product compile commands with `softpc-profile` and runs the register-layout controls with `endian --scratch build/<fresh-evidence> --architecture x86` or `x64`.
 
 `tools/build-fixtures.cmd x86 cpu-contracts` builds the NEG64, leaf declaration,
 CPU-notification and native INT-prefix fixtures. The assertion entry is
