@@ -30,7 +30,7 @@ manifest, hash-verified, into a build-owned package before invoking the runner.
 
 The observer captures the frontend's stable graphics frame, delivers two
 Escape press/release pairs through the existing scoped input facility, and
-captures both resulting frames. `check-nesticle-frames.py` requires the exact
+captures both resulting frames. `check-nesticle-frames.mjs` requires the exact
 CPU/View/Settings/Misc glyph mask before and after, with that mask area cleared
 between the key presses. The reference comes from the independently verified
 P102/repair-candidate screenshot in

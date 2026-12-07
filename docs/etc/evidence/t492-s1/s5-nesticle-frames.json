@@ -1,0 +1,34 @@
+{
+  "suite": "Targeted Full DOS4GW/NESticle runner",
+  "runtimePackage": "EFDFC1B9-0039-4786-BBAB-BD8C67470AF7",
+  "ntvdmSha256": "8C8154C49D0AC801CE6FC3B38EC11F843D35C9D441CAE4B047F517C28F209290",
+  "phases": [
+    "before",
+    "hidden",
+    "restored"
+  ],
+  "frames": [
+    {
+      "width": 640,
+      "height": 400,
+      "menu_mask_sha256": "23cc9e02d7f682bd9963a2e85a4863c92c09967f8b7a6b6fcc1e0d4d75a3eeae",
+      "menu_present": true,
+      "menu_hidden": false
+    },
+    {
+      "width": 640,
+      "height": 400,
+      "menu_mask_sha256": "bfe492baf731a0dbf6e1e050f5bc3fe8c1b049383194dcdf82f023bfa409f462",
+      "menu_present": false,
+      "menu_hidden": true
+    },
+    {
+      "width": 640,
+      "height": 400,
+      "menu_mask_sha256": "23cc9e02d7f682bd9963a2e85a4863c92c09967f8b7a6b6fcc1e0d4d75a3eeae",
+      "menu_present": true,
+      "menu_hidden": false
+    }
+  ],
+  "pass": true
+}

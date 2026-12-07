@@ -4,9 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { verifyNesticleFrames } from './check-nesticle-frames.mjs';
 
-const { RuntimeRoot, Observer, FixtureRoot, ReportRoot, PifPath, Python = 'python', MinimalEnvironment = '1' } =
-    fixtureOptions(['RuntimeRoot', 'Observer', 'FixtureRoot', 'ReportRoot', 'PifPath'], ['Python', 'MinimalEnvironment']);
+const { RuntimeRoot, Observer, FixtureRoot, ReportRoot, PifPath, MinimalEnvironment = '1' } =
+    fixtureOptions(['RuntimeRoot', 'Observer', 'FixtureRoot', 'ReportRoot', 'PifPath'], ['MinimalEnvironment']);
 assert(/^[01]$/.test(MinimalEnvironment), 'Expected --minimal-environment 0 or 1');
 const out = freshEvidence('ReportRoot', ['--report-root', ReportRoot]);
 const observer = fs.realpathSync(Observer);
@@ -86,10 +87,7 @@ try {
         assert.match(content, /^result=timeout\r?$/m);
         assert.match(live, /^window pid=\d+ visible=1 class=LibKvmWindow\b/m, 'Expected a live graphics window');
         assert.match(optionalText(report + '.graphics-witness.txt'), /capture-and-input=pass/, 'Graphics capture or scoped Escape input failed');
-        const checker = await runOwned(Python, [path.join(repo, 'test/integration/check-nesticle-frames.py'), report], {
-            stdout: path.join(out, 'frame-check.txt'), timeout: 15000
-        });
-        assert.equal(checker.exit, 0, 'NESticle rendered menu/keyboard witness failed');
+        fs.writeFileSync(path.join(out, 'frame-check.txt'), verifyNesticleFrames(report) + '\n');
         console.log('PASS DOS4GW NESticle renders its menu and responds to Escape');
     });
 } finally {

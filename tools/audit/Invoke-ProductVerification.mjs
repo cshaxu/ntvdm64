@@ -340,7 +340,7 @@ async function runControlGates(gate, runtime, binary, controlled) {
     ], { env }));
     await gate('dos4gw-nesticle', () => node(integration + 'verify-dos4gw-nesticle.mjs', [
         ...observerArgs, '--runtime-root', sourceRuntime, '--fixture-root', Dos4gwFixtureRoot, '--pif-path', Dos4gwPif,
-        '--python', python, '--report-root', report('dos4gw-nesticle')
+        '--report-root', report('dos4gw-nesticle')
     ], { env }));
 }
 

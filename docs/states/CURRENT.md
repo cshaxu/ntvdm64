@@ -69,6 +69,8 @@ The [runtime cleanup receipt](../etc/evidence/t492-s1/s4-runtime-cleanup-cost.js
 
 The [NTVDM ordinal gate receipt](../etc/evidence/t492-s1/s5-ntvdm-export-ordinals.json) records the Node replacement and the targeted check against a verified 13-image runtime. The remaining Python-backed gates are still in S5 scope.
 
+The [NESticle frame gate receipt](../etc/evidence/t492-s1/s5-nesticle-frames.json) records the removal of Python from the DOS4GW integration runner and the real menu, hidden, and restored captures. The verifier shares the existing NTMON RGB PNG encoder.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.
