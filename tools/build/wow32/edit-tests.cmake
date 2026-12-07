@@ -1,13 +1,13 @@
 # These contracts link the selected production object, never a fixture copy.
 add_library(edit_test_seams OBJECT EXCLUDE_FROM_ALL
-  "${NTVDM_REPO}/test/integration/fixtures/tabstop-release-seams.c")
+  "${NTVDM_REPO}/test/mvdm-host/fixtures/tabstop-release-seams.c")
 target_compile_options(edit_test_seams PRIVATE /nologo /TC /O2 /MT)
 set(edit_tests)
 foreach(name IN ITEMS tabstop wordbreak)
   if(name STREQUAL "tabstop")
-    set(source "${NTVDM_REPO}/test/integration/wow_edit_tabstop_test.c")
+    set(source "${NTVDM_REPO}/test/mvdm-host/wow_edit_tabstop_test.c")
   else()
-    set(source "${NTVDM_REPO}/test/integration/fixtures/wordbreak-object-fixture.c")
+    set(source "${NTVDM_REPO}/test/mvdm-host/fixtures/wordbreak-object-fixture.c")
   endif()
   add_library(edit_${name}_test OBJECT EXCLUDE_FROM_ALL "${source}")
   target_compile_options(edit_${name}_test PRIVATE /nologo /TC /O2 /MT)

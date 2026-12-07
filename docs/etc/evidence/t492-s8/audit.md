@@ -393,4 +393,21 @@ IOS, RMM and COMPAT95 cases. KRNLEXEC and PDB compiled with the same
 executable; their special-input cases were not run in this batch.
 
 P16 also records 69 integration, probe, support and optional performance
-entries. Current progress is 1,097/1,398 baseline files reviewed.
+entries. Progress through P16 was 1,097/1,398 baseline files reviewed.
+
+## WOW edit and patch utility contracts
+
+P17 moves the source-linked WOW edit fixture group into `test/mvdm-host`.
+The first run reproduced the four original recorded word-break failures.
+The fixture expected OpenNT selector tags and callback ordinal 535,
+while the selected XP objects use two marker bits and ordinal 537.
+The final test uses XP-correct inputs and retains callback, cache and
+decode assertions. All 30 cases passed. The independent Win16 guest
+runner remains available.
+
+The patch utility check passed 63 cases. The installed Win1.01 and
+Win2.03 SETVER copies passed read-only archive identity and table-only
+checks. Both verifiers now live under `test/build`. See the
+[P17 verification](p17-verification.json).
+
+Current progress is 1,101/1,398 baseline files reviewed.

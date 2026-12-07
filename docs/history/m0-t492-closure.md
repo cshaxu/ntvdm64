@@ -97,7 +97,7 @@ The [clipboard epoch runner](../../test/adapter-mvdm-host-out/wow/verify-clipboa
 
 The [DLL closure audit](../../tools/audit/verify-nonworker-compiler-closure.mjs) checked 105 compiler objects and rejected the private-header control. The [DOS identity analyzer](../../test/observation/analyze-dos-identity-probe.mjs) produced matching DOSONLY 0/1 reports against the same recorded inputs, including evidence hashes. The [pointer frame reader](../../test/integration/ntvdm64-386/assert-pointer-frames.mjs) passed an inversion and surrounding-update control and rejected unchanged or lost pointers.
 
-The [unified Win31 mouse report reader](../../test/observation/verify-win31-mouse-reports.mjs) passed seven paired owner, allocation and callback decoder controls. The [SETVER identity check](../../test/integration/verify-setver-xp-identity.mjs) verified the archive identity and the installed Windows 1.01 and 2.03 copies. The optional Win95 comparison applies to historical SETVER profiles.
+The [unified Win31 mouse report reader](../../test/observation/verify-win31-mouse-reports.mjs) passed seven paired owner, allocation and callback decoder controls. The [SETVER identity check](../../test/build/verify-setver-xp-identity.mjs) verified the archive identity and the installed Windows 1.01 and 2.03 copies. The optional Win95 comparison applies to historical SETVER profiles.
 
 The [offline shortcut test](../../test/build/verify-lnk-tool.mjs) passed six generated controls and relocation of 26 original Win95 Start Menu shortcuts. A separate test of the entire Windows tree encountered a Recent media shortcut the tool refuses to rewrite.
 

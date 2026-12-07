@@ -5,7 +5,7 @@
     "files": 1398,
     "scripts": 340,
     "directories": 25,
-    "reviewed": 1097
+    "reviewed": 1101
   },
   "directories": {
     "adapter-basesrv": {
@@ -4754,33 +4754,36 @@
       "path": "test/integration/fixtures/tabstop-object-types.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
-      "evidence": "Original ABI shapes shared by tabstop and wordbreak object fixtures.",
+      "evidence": "Current WOW object linkage. Thirty tabstop/word-break cases use controlled fixture data and providers.",
       "reviewedSha256": "ff83c8e60bbf088442bc5b9616f12fcc903e74bbc2334bb33a557348603034fc",
-      "delivery": "unchanged"
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/mvdm-host/fixtures/tabstop-object-types.h"
     },
     {
       "order": 307,
       "path": "test/integration/fixtures/tabstop-release-seams.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
-      "evidence": "Test-only release witness and unreachable branch enforcement for controlled WORD break tests.",
+      "evidence": "Current WOW object linkage. Thirty tabstop/word-break cases use controlled fixture data and providers.",
       "reviewedSha256": "acf2eba42828887a131852eddcfe7e5aee130631217f85ee8e045feea7678c22",
-      "delivery": "unchanged"
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/mvdm-host/fixtures/tabstop-release-seams.c"
     },
     {
       "order": 308,
       "path": "test/integration/fixtures/wordbreak-object-fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "review-placement",
-      "classification": "unit",
-      "evidence": "Actual thunk object and controlled callback result, no guest execution; review placement with paired edit fixture.",
-      "reviewedSha256": "38e34f213848f0822e1d8f6d8b95be3f0c259f3a5bae523c2e393574a4268c4c",
-      "delivery": "pending"
+      "disposition": "relocate",
+      "classification": "fixture-support",
+      "evidence": "Current WOW object linkage. Thirty tabstop/word-break cases use controlled fixture data and providers.",
+      "reviewedSha256": "402151fc09ab38f30515e0c98cd9f41b32f74b52fcf37955bd11927a8df870ad",
+      "delivery": "targeted-verification-passed",
+      "currentPath": "test/mvdm-host/fixtures/wordbreak-object-fixture.c"
     },
     {
       "order": 309,
@@ -7382,8 +7385,13 @@
       "order": 535,
       "path": "test/integration/verify-patch-utilities.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "tool-contract",
+      "currentPath": "test/build/verify-patch-utilities.mjs",
+      "delivery": "targeted-verification-passed",
+      "evidence": "Offline native tool or selected archive/copy identity verified without a guest boot.",
+      "reviewedSha256": "88857672f7fa6fbe887f14decb545090cbd1addf4aaa866ad8a0d312480b6191"
     },
     {
       "order": 536,
@@ -7476,8 +7484,13 @@
       "order": 543,
       "path": "test/integration/verify-setver-xp-identity.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "static-contract",
+      "currentPath": "test/build/verify-setver-xp-identity.mjs",
+      "delivery": "targeted-verification-passed",
+      "evidence": "Offline native tool or selected archive/copy identity verified without a guest boot.",
+      "reviewedSha256": "c5e2da045cc25460540fdbffb5670d1227cf2b60529e6cbe74c82b9c9aac9d95"
     },
     {
       "order": 544,
@@ -7861,8 +7874,13 @@
       "order": 575,
       "path": "test/integration/verify-wow-edit-tabstop.mjs",
       "kind": "runner-or-helper",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider-runner",
+      "currentPath": "test/mvdm-host/verify-wow-edit-tabstop.mjs",
+      "delivery": "targeted-verification-passed",
+      "evidence": "Current WOW object linkage. Thirty tabstop/word-break cases use controlled fixture data and providers.",
+      "reviewedSha256": "e1691d210a413611098f7ef6b9ad49b834e171d7250edcf046a64bff2f1062c8"
     },
     {
       "order": 576,
@@ -8432,8 +8450,13 @@
       "order": 621,
       "path": "test/integration/wow_edit_tabstop_test.c",
       "kind": "source",
-      "review": "unreviewed",
-      "disposition": null
+      "review": "reviewed",
+      "disposition": "relocate",
+      "classification": "bounded-provider",
+      "currentPath": "test/mvdm-host/wow_edit_tabstop_test.c",
+      "delivery": "targeted-verification-passed",
+      "evidence": "Current WOW object linkage. Thirty tabstop/word-break cases use controlled fixture data and providers.",
+      "reviewedSha256": "b4c7512654aa07627e7410ba80b9fab8e3366cdf27d66624584674afa474f931"
     },
     {
       "order": 622,

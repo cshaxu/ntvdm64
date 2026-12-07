@@ -1,0 +1,471 @@
+{
+  "moves": [
+    [
+      "verify-patch-utilities.mjs",
+      "build"
+    ],
+    [
+      "verify-setver-xp-identity.mjs",
+      "build"
+    ],
+    [
+      "verify-wow-edit-tabstop.mjs",
+      "mvdm-host"
+    ],
+    [
+      "wow_edit_tabstop_test.c",
+      "mvdm-host"
+    ],
+    [
+      "fixtures/tabstop-release-seams.c",
+      "mvdm-host"
+    ],
+    [
+      "fixtures/tabstop-object-types.h",
+      "mvdm-host"
+    ],
+    [
+      "fixtures/wordbreak-object-fixture.c",
+      "mvdm-host"
+    ]
+  ],
+  "patchUtilityCases": [
+    {
+      "name": "pif-create",
+      "exit": 0
+    },
+    {
+      "name": "pif-show",
+      "exit": 0
+    },
+    {
+      "name": "pif-close-create",
+      "exit": 0
+    },
+    {
+      "name": "pif-close-show",
+      "exit": 0
+    },
+    {
+      "name": "pif-update",
+      "exit": 0
+    },
+    {
+      "name": "pif-updated-show",
+      "exit": 0
+    },
+    {
+      "name": "pif-invalid",
+      "exit": 1
+    },
+    {
+      "name": "pif-tampered",
+      "exit": 1
+    },
+    {
+      "name": "pif-legacy-show",
+      "exit": 0
+    },
+    {
+      "name": "pif-legacy-update",
+      "exit": 0
+    },
+    {
+      "name": "hash",
+      "exit": 0
+    },
+    {
+      "name": "hash-missing",
+      "exit": 1
+    },
+    {
+      "name": "pif-memory-plain-0",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-create-0",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-update-0",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-show-0",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-plain-1",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-create-1",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-update-1",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-show-1",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-plain-2",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-create-2",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-update-2",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-show-2",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-plain-3",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-create-3",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-update-3",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-show-3",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-plain-4",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-create-4",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-update-4",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-show-4",
+      "exit": 0
+    },
+    {
+      "name": "pif-memory-invalid-0",
+      "exit": 1
+    },
+    {
+      "name": "pif-memory-invalid-1",
+      "exit": 1
+    },
+    {
+      "name": "pif-memory-invalid-2",
+      "exit": 1
+    },
+    {
+      "name": "pif-memory-invalid-3",
+      "exit": 1
+    },
+    {
+      "name": "pif-legacy-memory",
+      "exit": 0
+    },
+    {
+      "name": "pif-create-root",
+      "exit": 0
+    },
+    {
+      "name": "pif-update-root",
+      "exit": 0
+    },
+    {
+      "name": "pif-show-root",
+      "exit": 0
+    },
+    {
+      "name": "pif-show-bad-option",
+      "exit": 64
+    },
+    {
+      "name": "pif-update-bad-option-0",
+      "exit": 1
+    },
+    {
+      "name": "pif-update-bad-option-1",
+      "exit": 1
+    },
+    {
+      "name": "pif-update-bad-option-2",
+      "exit": 1
+    },
+    {
+      "name": "szdd-0",
+      "exit": 0
+    },
+    {
+      "name": "expand-0",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-0",
+      "exit": 1
+    },
+    {
+      "name": "szdd-1",
+      "exit": 0
+    },
+    {
+      "name": "expand-1",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-1",
+      "exit": 1
+    },
+    {
+      "name": "szdd-7",
+      "exit": 0
+    },
+    {
+      "name": "expand-7",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-7",
+      "exit": 1
+    },
+    {
+      "name": "szdd-8",
+      "exit": 0
+    },
+    {
+      "name": "expand-8",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-8",
+      "exit": 1
+    },
+    {
+      "name": "szdd-9",
+      "exit": 0
+    },
+    {
+      "name": "expand-9",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-9",
+      "exit": 1
+    },
+    {
+      "name": "szdd-1025",
+      "exit": 0
+    },
+    {
+      "name": "expand-1025",
+      "exit": 0
+    },
+    {
+      "name": "szdd-existing-1025",
+      "exit": 1
+    },
+    {
+      "name": "szdd-missing",
+      "exit": 1
+    }
+  ],
+  "wowEditCases": [
+    {
+      "case": "tabstop-0-0-0-0",
+      "exit": 0,
+      "output": "count=0 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop-0-0-0-1",
+      "exit": 0,
+      "output": "count=0 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "tabstop-0-0-1-0",
+      "exit": 0,
+      "output": "count=0 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop-0-0-1-1",
+      "exit": 0,
+      "output": "count=0 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "tabstop-0-1-0-0",
+      "exit": 0,
+      "output": "count=0 heap=1 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop-0-1-0-1",
+      "exit": 0,
+      "output": "count=0 heap=1 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "tabstop-0-1-1-0",
+      "exit": 0,
+      "output": "count=0 heap=1 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop-0-1-1-1",
+      "exit": 0,
+      "output": "count=0 heap=1 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "tabstop-1-0-0-0",
+      "exit": 0,
+      "output": "count=1 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop-1-0-0-1",
+      "exit": 0,
+      "output": "count=1 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "tabstop-1-0-1-0",
+      "exit": 0,
+      "output": "count=1 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop-1-0-1-1",
+      "exit": 0,
+      "output": "count=1 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "tabstop-1-1-0-0",
+      "exit": 0,
+      "output": "count=1 heap=1 result=0 free=1 callbacks=0 ret=0 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop-1-1-0-1",
+      "exit": 0,
+      "output": "count=1 heap=1 result=0 free=1 callbacks=0 ret=0 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "tabstop-1-1-1-0",
+      "exit": 0,
+      "output": "count=1 heap=1 result=1 free=1 callbacks=0 ret=1 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop-1-1-1-1",
+      "exit": 0,
+      "output": "count=1 heap=1 result=1 free=1 callbacks=0 ret=1 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "tabstop--1-0-0-0",
+      "exit": 0,
+      "output": "count=-1 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop--1-0-0-1",
+      "exit": 0,
+      "output": "count=-1 heap=0 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "tabstop--1-0-1-0",
+      "exit": 0,
+      "output": "count=-1 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop--1-0-1-1",
+      "exit": 0,
+      "output": "count=-1 heap=0 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "tabstop--1-1-0-0",
+      "exit": 0,
+      "output": "count=-1 heap=1 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop--1-1-0-1",
+      "exit": 0,
+      "output": "count=-1 heap=1 result=0 free=0 callbacks=0 ret=0 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "tabstop--1-1-1-0",
+      "exit": 0,
+      "output": "count=-1 heap=1 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=00000000"
+    },
+    {
+      "case": "tabstop--1-1-1-1",
+      "exit": 0,
+      "output": "count=-1 heap=1 result=1 free=0 callbacks=0 ret=1 proc=11112222 word16=12345678"
+    },
+    {
+      "case": "wordbreak-zero",
+      "exit": 0,
+      "output": "zero ret=00000000 word16=56789abc word32=11112222 callbacks=0 reason=0 ordinal=0"
+    },
+    {
+      "case": "wordbreak-guest-ldt",
+      "exit": 0,
+      "output": "guest-ldt ret=00070077 word16=00000000 word32=11112222 callbacks=0 reason=0 ordinal=0"
+    },
+    {
+      "case": "wordbreak-guest-high",
+      "exit": 0,
+      "output": "guest-high ret=80070077 word16=00000000 word32=11112222 callbacks=0 reason=0 ordinal=0"
+    },
+    {
+      "case": "wordbreak-native-fail",
+      "exit": 0,
+      "output": "native-fail ret=00123456 word16=00123456 word32=00123456 callbacks=1 reason=27 ordinal=537"
+    },
+    {
+      "case": "wordbreak-native-success",
+      "exit": 0,
+      "output": "native-success ret=00123456 word16=12345678 word32=00123456 callbacks=1 reason=27 ordinal=537"
+    },
+    {
+      "case": "wordbreak-native-cached",
+      "exit": 0,
+      "output": "native-cached ret=56789abc word16=56789abc word32=11112222 callbacks=0 reason=0 ordinal=0"
+    }
+  ],
+  "priorWordbreakFailures": [
+    {
+      "case": "wordbreak-guest-ldt",
+      "exit": 4,
+      "output": "guest-ldt ret=80040077 word16=80040077 word32=80040077 callbacks=1 reason=27 ordinal=537"
+    },
+    {
+      "case": "wordbreak-guest-high",
+      "exit": 4,
+      "output": "guest-high ret=80000077 word16=80000077 word32=80000077 callbacks=1 reason=27 ordinal=537"
+    },
+    {
+      "case": "wordbreak-native-fail",
+      "exit": 4,
+      "output": "native-fail ret=00123456 word16=00123456 word32=00123456 callbacks=1 reason=27 ordinal=537"
+    },
+    {
+      "case": "wordbreak-native-success",
+      "exit": 4,
+      "output": "native-success ret=00123456 word16=12345678 word32=00123456 callbacks=1 reason=27 ordinal=537"
+    }
+  ],
+  "testCorrection": "Use the XP two-bit selector tags and Win16 callback ordinal 537. Keep callback, return, cache and guest decoding assertions.",
+  "installedSetver": {
+    "hashes": {
+      "101": "3f0fbb2446b2242013a2dc4472478d08db7be62d8516e95378762c0d7e6dcd94",
+      "203": "de6f4e34ecf3e57e20d9714887d4db482fb2fe142c08a3b895abfe014fd11c9d"
+    },
+    "sourceMatchesArchive": true,
+    "onlyTableChanged": true
+  },
+  "guestBoots": 0,
+  "reviewed": 1101
+}
