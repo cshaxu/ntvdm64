@@ -1,0 +1,105 @@
+{
+  "remainingPowerShell": 7,
+  "remainingPython": 79,
+  "replacements": {
+    "test/integration/ntvdm64-386/verify-win95-editors.ps1": "test/integration/ntvdm64-386/verify-win95-editors.mjs",
+    "test/integration/ntvdm64-386/Invoke-EditorFullscreenProbe.ps1": "test/integration/ntvdm64-386/editor-fullscreen-probe.mjs"
+  },
+  "mouseBindingControls": [
+    {
+      "setting": "relative",
+      "accepted": true,
+      "target": "SYSTEM/MOUSE.DRV"
+    },
+    {
+      "setting": "patch",
+      "accepted": true,
+      "target": "PATCH/MOUSE.DRV"
+    },
+    {
+      "setting": "foreign",
+      "accepted": false,
+      "target": null
+    }
+  ],
+  "firstFixtureBlocker": {
+    "description": "The old fixture required the unqualified SYSTEM driver setting. The installed test source points to the unified driver in PATCH."
+  },
+  "localizedWelcome": {
+    "captured": "build/t492-edit-retry-fullscreen/runtime/late-surface.png",
+    "sha256": "E72C560D264D36A6118F61DDC049E5B66FBB44BF91BF49F1EE427679FE94B2AA",
+    "guestTitleBytes": "BBB6D3AD",
+    "description": "The owned desktop showed the modal Welcome dialog covering both prompt windows. Reruns used the existing exact-title option."
+  },
+  "cases": {
+    "basic": {
+      "exit": 0,
+      "isolatedCopyRemoved": true,
+      "artifacts": {
+        "build/t492-edit-welcome-basic/editor-result.json": "3E53CF899B9F58CE95E68D80C9C735BFFC1812E623A7ED636EC4461EE12F2C1E",
+        "build/t492-edit-welcome-basic/original-unchanged.txt": "1DACFA115EAC4FB57F10F19E9F4A0865710526DE718CF727F692791E6E8FCFCD",
+        "build/t492-edit-welcome-basic/mouse-driver.json": "030A844746CB43013F55ACF94B59DEF0A18C55B40CBA2FFE5AD656A598B2B6F8",
+        "build/t492-edit-welcome-basic/runtime/observer.txt": "7D974652C84776A2C5A65AE477B0F080BE7903E5BE9A1D1E3C2A423C011D8A39",
+        "build/t492-edit-welcome-basic/A.TXT": "B3FCA9F967C1720E7DDA29D099434C10836321603E51CD8CBF48331D21F134E0",
+        "build/t492-edit-welcome-basic/B.TXT": "B9A02B6FACBA1697405BB02759DE6CC7F9837E860600DF56520456080DB74099",
+        "build/t492-edit-welcome-basic/observed-A.TXT": "B3FCA9F967C1720E7DDA29D099434C10836321603E51CD8CBF48331D21F134E0",
+        "build/t492-edit-welcome-basic/observed-B.TXT": "B9A02B6FACBA1697405BB02759DE6CC7F9837E860600DF56520456080DB74099"
+      },
+      "frontendRequests": 0
+    },
+    "fullscreen": {
+      "exit": 1,
+      "isolatedCopyRemoved": true,
+      "artifacts": {
+        "build/t492-edit-welcome-fullscreen/failure.txt": "3BAB1AA6E241951841A4CE8CB00C93AE957DF74DC664CC0BD3D7673ED71770CD",
+        "build/t492-edit-welcome-fullscreen/original-unchanged.txt": "1DACFA115EAC4FB57F10F19E9F4A0865710526DE718CF727F692791E6E8FCFCD",
+        "build/t492-edit-welcome-fullscreen/mouse-driver.json": "030A844746CB43013F55ACF94B59DEF0A18C55B40CBA2FFE5AD656A598B2B6F8",
+        "build/t492-edit-welcome-fullscreen/runtime/observer.txt": "98CBAEE50A57C0B7315C9B65C0A98E93A89846E8BCC08756D37155F87366901D",
+        "build/t492-edit-welcome-fullscreen/observed-A.TXT": "93F54B7B9570156ABB3B9860C7236CB7223F073F3EAE76F8C65A912EE8AED333",
+        "build/t492-edit-welcome-fullscreen/observed-B.TXT": "B9A02B6FACBA1697405BB02759DE6CC7F9837E860600DF56520456080DB74099",
+        "build/t492-edit-welcome-fullscreen/runtime/full-101-full1.txt": "613CCCC8DCFCBF3B47A9D719779FB515EAE5524F400060C6CB3B7AA9D7DFE495",
+        "build/t492-edit-welcome-fullscreen/runtime/full-101-full2.txt": "613CCCC8DCFCBF3B47A9D719779FB515EAE5524F400060C6CB3B7AA9D7DFE495",
+        "build/t492-edit-welcome-fullscreen/runtime/full-101-initial.txt": "FF3A6960D1BC4ACF7B5EA6286596ABD5F995B98693CD16AF58216DDE17E6B928",
+        "build/t492-edit-welcome-fullscreen/runtime/full-101-menu1.txt": "69A2B5D74461338CFED20CB4977C7E263273A9CB2AC450A4E3621F2062F7A389",
+        "build/t492-edit-welcome-fullscreen/runtime/full-101-menu2.txt": "69A2B5D74461338CFED20CB4977C7E263273A9CB2AC450A4E3621F2062F7A389",
+        "build/t492-edit-welcome-fullscreen/runtime/full-101-window1.txt": "FF3A6960D1BC4ACF7B5EA6286596ABD5F995B98693CD16AF58216DDE17E6B928",
+        "build/t492-edit-welcome-fullscreen/runtime/full-101-window2.txt": "FF3A6960D1BC4ACF7B5EA6286596ABD5F995B98693CD16AF58216DDE17E6B928",
+        "build/t492-edit-welcome-fullscreen/runtime/full-114-full1.txt": "117CAB709D57920D2BC02807F3A06BACE1BE48AE4F7903546E611FC62D3836A8",
+        "build/t492-edit-welcome-fullscreen/runtime/full-114-full2.txt": "B955115A18BA509645D7465D65B03BCF9C8FEF9FB69C4EAB3F67EA98009A9BC9",
+        "build/t492-edit-welcome-fullscreen/runtime/full-114-initial.txt": "FF3A6960D1BC4ACF7B5EA6286596ABD5F995B98693CD16AF58216DDE17E6B928",
+        "build/t492-edit-welcome-fullscreen/runtime/full-114-menu1.txt": "0D0FC8EFA32153650DA074B92DAB05CCF6C881104069D9713C901AD3BDB56C0D",
+        "build/t492-edit-welcome-fullscreen/runtime/full-114-menu2.txt": "AC5BAE840A4F52704A5E31D4BAF2D6E1492A7ABB7A7A98DEB76FBE487958329B",
+        "build/t492-edit-welcome-fullscreen/runtime/full-114-window1.txt": "FF3A6960D1BC4ACF7B5EA6286596ABD5F995B98693CD16AF58216DDE17E6B928",
+        "build/t492-edit-welcome-fullscreen/runtime/full-114-window2.txt": "FF3A6960D1BC4ACF7B5EA6286596ABD5F995B98693CD16AF58216DDE17E6B928"
+      },
+      "frontendRequests": 449
+    },
+    "guest": {
+      "exit": 1,
+      "isolatedCopyRemoved": true,
+      "artifacts": {
+        "build/t492-edit-welcome-guest/failure.txt": "5F85C5875AA1263AFF2CB8F53ED0FF3895401CDA3A1E0FB9ACCEC85589CB5733",
+        "build/t492-edit-welcome-guest/original-unchanged.txt": "1DACFA115EAC4FB57F10F19E9F4A0865710526DE718CF727F692791E6E8FCFCD",
+        "build/t492-edit-welcome-guest/mouse-driver.json": "030A844746CB43013F55ACF94B59DEF0A18C55B40CBA2FFE5AD656A598B2B6F8",
+        "build/t492-edit-welcome-guest/runtime/observer.txt": "E9FC373ED9A376BFC492301CB0D99D670130F9425E904D093A75E49E9E89FC67",
+        "build/t492-edit-welcome-guest/observed-A.TXT": "93F54B7B9570156ABB3B9860C7236CB7223F073F3EAE76F8C65A912EE8AED333",
+        "build/t492-edit-welcome-guest/observed-B.TXT": "EEF9A9BEDB754AADD02AE4FF6DB202B2DBDE895AFC66D9528E7EED9EC10F264D"
+      },
+      "frontendRequests": 0
+    },
+    "blocking": {
+      "exit": 1,
+      "isolatedCopyRemoved": true,
+      "artifacts": {
+        "build/t492-edit-welcome-blocking/failure.txt": "34C5A98DADA5645DB0C6C6E312FBF99B8B6D216FF18E3A1F6F693DA537C28CE2",
+        "build/t492-edit-welcome-blocking/original-unchanged.txt": "1DACFA115EAC4FB57F10F19E9F4A0865710526DE718CF727F692791E6E8FCFCD",
+        "build/t492-edit-welcome-blocking/mouse-driver.json": "030A844746CB43013F55ACF94B59DEF0A18C55B40CBA2FFE5AD656A598B2B6F8",
+        "build/t492-edit-welcome-blocking/runtime/observer.txt": "397959D1F730151F90B5072F833130158AADDE3E1946A3B7C43B76F2A5FA1D25",
+        "build/t492-edit-welcome-blocking/observed-A.TXT": "93F54B7B9570156ABB3B9860C7236CB7223F073F3EAE76F8C65A912EE8AED333",
+        "build/t492-edit-welcome-blocking/observed-B.TXT": "EEF9A9BEDB754AADD02AE4FF6DB202B2DBDE895AFC66D9528E7EED9EC10F264D"
+      },
+      "frontendRequests": 0
+    }
+  },
+  "scope": "Targeted real Win95 editor observations in owned copies. Only established receipts are counted. The diagnostic interrupt-observer profile and Full were not run."
+}

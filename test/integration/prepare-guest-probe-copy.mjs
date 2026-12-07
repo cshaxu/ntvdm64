@@ -149,16 +149,20 @@ export async function prepareGuestProbeCopy(options) {
                 'rebase-guest-paths', [destination, installed, task, Version]);
         }
         await prepareCommand(task, 'driver-preparation', 'prepare-guest-ini', [destination, 'Drivers', task, Version, ...args]);
+        const mouseSetting = win95 && MouseDriver ? fs.readFileSync(path.join(task, 'mouse-setting.txt'), 'latin1').trim() : '';
+        const mouseTarget = mouseSetting.toLowerCase() === path.join(destination, 'PATCH/MOUSE.DRV').toLowerCase() ?
+            'PATCH/MOUSE.DRV' : targets[4];
         const staged = args.map((file, index) => {
             if (file === '-') return null;
             const sha256 = hashFile(file);
-            assert.equal(hashFile(path.join(destination, targets[index])), sha256, 'Driver staging mismatch: ' + targets[index]);
+            const target = index === 4 ? mouseTarget : targets[index];
+            assert.equal(hashFile(path.join(destination, target)), sha256, 'Driver staging mismatch: ' + target);
             return sha256;
         });
         if (InstanceDriver) writeJson(path.join(task, 'instance-driver.json'), { source: args[1], sha256: staged[1], installed: staged[1] });
         if (MouseDriver) {
             if (win95) writeJson(path.join(task, 'mouse-driver.json'), {
-                source: hashFile(path.join(source, targets[4])), tested: staged[4], asset: staged[4],
+                source: hashFile(path.join(source, mouseTarget)), tested: staged[4], asset: staged[4], target: mouseTarget,
             });
             else fs.writeFileSync(path.join(task, 'mouse-driver.sha256'), staged[4] + '\n');
         }

@@ -44,6 +44,7 @@ if not "%~8"=="-" set "DRIVER_SETTINGS=on=RETIRE.386;%DRIVER_SETTINGS%"
 if "%~4"=="95" if not "%~8"=="-" exit /b 2
 call "%ROOT%\tools\build-addon.cmd" ini
 if errorlevel 1 exit /b 1
+set "MOUSE_TARGET=%STAGE%\SYSTEM\MOUSE.DRV"
 if "%~4"=="95" if not "%~9"=="-" call :check_mouse
 if errorlevel 1 exit /b 2
 call "%ROOT%\tools\common\drvcfg.cmd" "%STAGE%\SYSTEM.INI" "%TASK%\driver-profile.candidate" "%TOOL%" install "%STAGE%" "%DRIVER_SETTINGS%"
@@ -56,7 +57,7 @@ if not "%~7"=="-" copy /b /y "%~7" "%STAGE%\PATCH\INTS.386" >nul
 if errorlevel 1 exit /b 1
 if not "%~8"=="-" copy /b /y "%~8" "%STAGE%\PATCH\RETIRE.386" >nul
 if errorlevel 1 exit /b 1
-if not "%~9"=="-" copy /b /y "%~9" "%STAGE%\SYSTEM\MOUSE.DRV" >nul
+if not "%~9"=="-" copy /b /y "%~9" "%MOUSE_TARGET%" >nul
 if errorlevel 1 exit /b 1
 copy /b /y "%TASK%\driver-profile.candidate" "%STAGE%\SYSTEM.INI" >nul
 if errorlevel 1 exit /b 1
@@ -66,5 +67,7 @@ exit /b 0
 "%TOOL%" get "%STAGE%\SYSTEM.INI" boot mouse.drv >"%TASK%\mouse-setting.txt" || exit /b 2
 set "MOUSE_SETTING="
 set /p "MOUSE_SETTING="<"%TASK%\mouse-setting.txt"
-if /i not "%MOUSE_SETTING%"=="mouse.drv" exit /b 2
+if /i "%MOUSE_SETTING%"=="mouse.drv" exit /b 0
+if /i not "%MOUSE_SETTING%"=="%STAGE%\PATCH\MOUSE.DRV" exit /b 2
+set "MOUSE_TARGET=%STAGE%\PATCH\MOUSE.DRV"
 exit /b 0

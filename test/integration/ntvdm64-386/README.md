@@ -261,7 +261,7 @@ A prerequisite mismatch fails explicitly before child launch. This test does
 not alter machine locale, original guest binaries or production code, and is
 not DBCS or guest-runtime codepage-switch acceptance.
 
-`verify-win95-editors.ps1` runs the same two-prompt editor interactions in a
+`node test/integration/ntvdm64-386/verify-win95-editors.mjs` runs the same two-prompt editor interactions in a
 disposable Win95 installation copy. Supply the authored NTVDM64.386, INSIGNIA driver,
 test interrupt observer, diagnostic real-command package and console observer.
 The copy path must be an unused short `O:\tmp` path of the same length as the
@@ -269,19 +269,19 @@ source, so `tools/test/relocate-guest-hives.cmd` and released `WINPATH.EXE repla
 without changing their extents. The test leaves the source installation
 unchanged, assigns conventional memory explicitly in its PIFs, and checks
 that native and DOS editor menus belong to different VMs and both commands
-complete. `-MouseMenu -SaveWitness` also verifies guest mouse menu choices,
+complete. `--mouse-menu --save-witness` also verifies guest mouse menu choices,
 pointer receipts and saved contents. Win95's `ttyGrab` child, rather than
 its toolbar-containing parent, supplies mouse geometry. For a copied guest
-whose welcome window covers the test, `-DismissWelcomeTitleHex` optionally
+whose welcome window covers the test, `--dismiss-welcome-title-hex` optionally
 specifies its exact guest-ANSI title bytes; no other window is closed. The
 test records the observer exit code without claiming normal Win95 shutdown.
 
-`-GuestUserInput -SaveWitness` instead uses the ordinary production host and
+`--guest-user-input --save-witness` instead uses the ordinary production host and
 guest USER keyboard/mouse events, without the diagnostic interrupt observer.
 It verifies both saved files, six menu-click position receipts and window
 closure. This is synthetic guest input; it does not prove physical Raw Input,
-VM identities or normal Win95 shutdown. Do not combine it with `-MouseMenu`.
-Add `-ReadWriteWitness` to seed both files with distinct existing text and
+VM identities or normal Win95 shutdown. Do not combine it with `--mouse-menu`.
+Add `--read-write-witness` to seed both files with distinct existing text and
 verify that the saved results contain the original text and the new edits.
 
 For the Win31 dual editor witness, run `node test/integration/ntvdm64-386/verify-win31-editors.mjs` with

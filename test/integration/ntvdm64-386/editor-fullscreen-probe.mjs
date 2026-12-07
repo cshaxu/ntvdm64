@@ -1,0 +1,130 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { performance } from 'node:perf_hooks';
+import { setTimeout as delay } from 'node:timers/promises';
+import { runOwned, writeJson } from '../../observation/fixture-process.mjs';
+import { processCommandRowsForImage, stageProcessRows } from '../../observation/pinned-test-process.mjs';
+
+const enter=131073, escape=196609, ctrl=196612, alt=196613;
+const consoleKeys=new Map([[enter,13],[escape,27],[196611,16],[ctrl,17],[alt,18]]);
+
+export async function verifyEditorFullscreen({ probeRoot, frontend, desktop, prefix, blockingEditor,
+    threadSnapshot, windowedDos, binary }) {
+    const probe=path.join(probeRoot,'probe.exe'), hook=path.join(probeRoot,'mouse-hook.dll');
+    let step=0;
+    const invoke=async(file,args,log,overwrite=false)=>
+        (await runOwned(file,args.map(String),{stdout:log,timeout:10000,overwrite})).exit;
+    async function key(scan,value,down,mods,console=false) {
+        const output=prefix+'-key-'+(++step)+'.txt';
+        const args=[frontend,desktop,hook,console?'--console-key':'--key',scan,value,down,mods,output];
+        let exit=await invoke(probe,args,output+'.stdout');
+        if (exit===71 && !console) {
+            args[3]='--console-key';
+            args[5]=consoleKeys.get(value)??value;
+            exit=await invoke(probe,args,output+'.console.stdout');
+        }
+        assert.equal(exit,0,'Private editor key delivery failed: '+output);
+    }
+    async function chord() {
+        await key(56,alt,1,2);
+        await key(28,enter,1,2);
+        await key(28,enter,0,2);
+        await key(56,alt,0,0);
+    }
+    async function tap(scan,value) {
+        await key(scan,value,1,0);
+        await key(scan,value,0,0);
+        await delay(100);
+    }
+    async function control(scan,value) {
+        await key(29,ctrl,1,1);
+        await key(scan,value,1,1);
+        await key(scan,value,0,1);
+        await key(29,ctrl,0,0);
+    }
+    async function click(x,y) {
+        for (const move of [[-4096,-4096,0],[x,y,0],[0,0,1],[0,0,0]]) {
+            const output=prefix+'-mouse-'+(++step)+'.txt';
+            assert.equal(await invoke(probe,[frontend,desktop,hook,...move,output],output+'.stdout'),0,'Fullscreen mouse delivery failed');
+            await delay(100);
+        }
+    }
+    async function captureFailure(base) {
+        for(const [leaf,args] of [['surface.exe',[frontend,desktop,base+'.bmp']],
+            ['console-snapshot.exe',[frontend,base+'-console.txt']]]) {
+            const image=path.join(probeRoot,leaf);
+            if(fs.existsSync(image)) await invoke(image,args,base+'-'+leaf+'.stdout');
+        }
+        const names=stageProcessRows(binary).filter(row=>path.dirname(row.image).toLowerCase()===binary.toLowerCase())
+            .map(row=>row.image);
+        const rows=[...new Set(names)].flatMap(processCommandRowsForImage);
+        writeJson(base+'-processes.json',rows.map(row=>({Name:path.basename(row.image),ProcessId:row.pid,
+            ParentProcessId:row.parent,CommandLine:row.commandLine})));
+        if(threadSnapshot) for(const row of rows.filter(row=>path.basename(row.image).toLowerCase()==='ntvdm.exe'))
+            await invoke(threadSnapshot,[row.pid],base+'-worker-'+row.pid+'.txt');
+    }
+    async function frame(kind,suffix,pattern) {
+        const base=prefix+'-'+suffix, until=performance.now()+10000;
+        let caf=false;
+        do {
+            const result=await invoke(probe,[frontend,desktop,'--frame',base+'.txt'],base+'.stdout',true);
+            if(result===0) {
+                const text=fs.readFileSync(base+'.txt','utf8');
+                if(text.startsWith(kind)&&(!pattern||pattern.test(text))) return text;
+            }
+            if(result===71 && kind==='text' && !caf) {
+                await key(33,70,1,3,true);
+                await key(33,70,0,0,true);
+                caf=true;
+            }
+            await delay(50);
+        } while(performance.now()<until);
+        await captureFailure(base);
+        assert.fail('Expected '+kind+' frame at '+suffix);
+    }
+    await frame('graphics','initial');
+    const menu=/Save As|New File/i;
+    if(blockingEditor) {
+        const dos=blockingEditor==='Dos';
+        if(!dos) await tap(28,enter);
+        if(dos && windowedDos) await chord();
+        await frame('text','blocking-editor',dos?/seedB/i:/seedA/i);
+        await tap(1,escape);
+        for(let index=0;index<3;index++) await tap(...(dos?[48,66]:[30,65]));
+        await click(40,4);
+        assert.match(await frame('text','blocking-menu'),menu,'Blocking editor File menu did not open');
+        if(dos) {
+            await tap(31,83);
+            await click(40,4);
+            await tap(45,88);
+            if(windowedDos) {
+                await frame('text','dos-prompt-return',/PATCH>/i);
+                await chord();
+            }
+        } else {
+            await tap(1,escape);
+            await control(31,83);
+            await control(16,81);
+        }
+        await frame('graphics','blocking-return');
+        return;
+    }
+    for(const round of [1,2]) {
+        await chord();
+        await frame('text','full'+round);
+        await click(40,4);
+        const until=performance.now()+5000;
+        let text;
+        do {
+            text=await frame('text','menu'+round);
+            if(menu.test(text)) break;
+            await delay(50);
+        } while(performance.now()<until);
+        assert.match(text,menu,'Mouse click did not open fullscreen editor File menu');
+        await key(1,escape,1,0);
+        await key(1,escape,0,0);
+        await chord();
+        await frame('graphics','window'+round);
+    }
+}
