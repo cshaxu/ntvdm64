@@ -113,7 +113,9 @@ The [mirror inventory receipt](../etc/evidence/t492-s1/s5-mirror-inventories.jso
 
 The [CCPU paging snapshot receipt](../etc/evidence/t492-s1/s5-ccpu-paged-snapshot.json) records exact stage and process identity, active Win3.1 page walks, optional paused capture with explicit unreadable pages, actual Win3.1 desktop and exit, and the Win95 boot-logo check after sharing the worker identity code. At that checkpoint all five remaining Python files were authored machine-instruction tests backed by Unicorn. The upstream 2.1.4 native x64 SDK has passed an independent 16/32-bit instruction smoke using MSVC and the matching runtime; no Python execution is needed for that backend.
 
-The [native Win95 instruction runner](../../test/integration/win95-machine/README.md) now executes RMM and IOS through the pinned Unicorn 2.1.4 C SDK. Both outcomes matched the old Python tests using identical engine and payload bytes. Three tracked Python files remain.
+The [native Win95 instruction runner](../../test/integration/win95-machine/README.md) now executes RMM and IOS through the pinned Unicorn 2.1.4 C SDK. Both outcomes matched the old Python tests using identical engine and payload bytes.
+
+The native [COMPAT95 instruction fixture](../../test/integration/win95-machine/README.md) preserves all twelve original scenarios and adds occupied SETVER table refusal. The old synthetic BIOS pattern made the SETVER pointer nonzero, which the current driver correctly refused. With the fixture initialized to the DOS convention, both engines report the same status for the original scenarios. Two tracked Python files remain.
 
 ## S1 Closure Record
 

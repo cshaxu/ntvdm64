@@ -28,7 +28,10 @@ uint32_t machine_reg(uc_engine *cpu, int reg);
 void machine_set(uc_engine *cpu, int reg, uint32_t value);
 uint32_t machine_get(uc_engine *cpu, uint64_t address);
 void machine_put(uc_engine *cpu, uint64_t address, uint32_t value);
+uint16_t machine_word(uc_engine *cpu, uint64_t address);
+void machine_put_word(uc_engine *cpu, uint64_t address, uint16_t value);
 void machine_equal(uc_engine *cpu, uint64_t address, const void *expected, size_t size);
 void run_rmm(machine_bytes payload, machine_bytes original);
 void run_ios(machine_bytes payload);
+void run_compat(machine_bytes payload, machine_bytes offsets);
 #endif

@@ -55,6 +55,18 @@ void machine_put(uc_engine *cpu, uint64_t address, uint32_t value)
     UC(uc_mem_write(cpu, address, &value, sizeof(value)));
 }
 
+uint16_t machine_word(uc_engine *cpu, uint64_t address)
+{
+    uint16_t value;
+    UC(uc_mem_read(cpu, address, &value, sizeof(value)));
+    return value;
+}
+
+void machine_put_word(uc_engine *cpu, uint64_t address, uint16_t value)
+{
+    UC(uc_mem_write(cpu, address, &value, sizeof(value)));
+}
+
 void machine_equal(uc_engine *cpu, uint64_t address, const void *expected, size_t size)
 {
     uint8_t *bytes = malloc(size);
@@ -68,11 +80,13 @@ int wmain(int argc, wchar_t **argv)
 {
     machine_bytes payload, original = {0};
     CHECK(argc >= 3);
-    CHECK((argc == 4 && !wcscmp(argv[1], L"rmm")) || (argc == 3 && !wcscmp(argv[1], L"ios")));
+    CHECK((argc == 4 && (!wcscmp(argv[1], L"rmm") || !wcscmp(argv[1], L"compat"))) ||
+        (argc == 3 && !wcscmp(argv[1], L"ios")));
     payload = machine_read(argv[2]);
     if (argc == 4) {
         original = machine_read(argv[3]);
-        run_rmm(payload, original);
+        if (!wcscmp(argv[1], L"rmm")) run_rmm(payload, original);
+        else run_compat(payload, original);
     } else run_ios(payload);
     free(original.data);
     free(payload.data);

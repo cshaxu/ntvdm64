@@ -1,0 +1,226 @@
+#include "machine.h"
+
+enum {
+    REQUEST, IOS_PREPARE, K_COUNTER, K_RETURN, MULTIPLEX, READ_VECTOR, SWAP_VECTOR,
+    INT19, LPT_STRATEGY, LPT_INTERRUPT, COM_INTERRUPT, KEYBOARD_ENTRY, COLLECT_RMD,
+    INT13, A20_CALLBACK, RMD_READY, R_COUNT, R_HIMEM, STRATEGY_INTERRUPT, VERSIONS, SYMBOLS
+};
+enum {
+    GOOD, OPEN_LPT3, OPEN_COM2, WRONG_NAME, WRONG_ATTRIBUTE, WRONG_STRATEGY, CYCLE,
+    MISSING_PREDECESSOR, DUPLICATE_IOS, DUPLICATE_COMPAT, UNBOUNDED_SFT, INVALID_ROOT, DUPLICATE_SETVER
+};
+enum { DRIVER = 0x20000, BIOS = 0x700, RETURN_IP = 0x30ff0, REQUEST_HEADER = 0x30100 };
+
+typedef struct {
+    unsigned scenario;
+} compat_fixture;
+
+static void dos_lookup(uc_engine *cpu, uint32_t number, void *context)
+{
+    compat_fixture *fixture = context;
+    uint32_t ax = machine_reg(cpu, UC_X86_REG_AX);
+    uint32_t flags = machine_reg(cpu, UC_X86_REG_EFLAGS) & ~1u;
+    if (number == 0x2f) {
+        switch (ax) {
+        case 0xe7a3:
+            if (fixture->scenario == DUPLICATE_IOS) machine_set(cpu, UC_X86_REG_AX, 0x4956);
+            break;
+        case 0xe798:
+            if (fixture->scenario == DUPLICATE_COMPAT) machine_set(cpu, UC_X86_REG_AX, 0);
+            break;
+        case 0x4310:
+            machine_set(cpu, UC_X86_REG_ES, 0xf000);
+            machine_set(cpu, UC_X86_REG_BX, 0x2000);
+            break;
+        case 0x1216:
+            if (!machine_reg(cpu, UC_X86_REG_BX) || fixture->scenario == UNBOUNDED_SFT) {
+                machine_set(cpu, UC_X86_REG_ES, 0x4000);
+                machine_set(cpu, UC_X86_REG_DI, 0x200);
+            } else flags |= 1u;
+            break;
+        default:
+            CHECK(0);
+        }
+    } else {
+        CHECK(number == 0x21 && ax == 0x5200);
+        machine_set(cpu, UC_X86_REG_ES, 0x70);
+        machine_set(cpu, UC_X86_REG_BX, 2);
+    }
+    machine_set(cpu, UC_X86_REG_EFLAGS, flags);
+}
+
+static void invoke(uc_engine *cpu, uint32_t entry, uint32_t stop, int interrupt_frame)
+{
+    static const uint16_t frame[] = {0xff0, 0x3000, 0x202};
+    machine_set(cpu, UC_X86_REG_CS, 0x2000);
+    machine_set(cpu, UC_X86_REG_SP, 0x8000);
+    UC(uc_mem_write(cpu, 0x58000, frame, sizeof(frame)));
+    UC(uc_emu_start(cpu, DRIVER + entry, stop, 1000000, 2000));
+    CHECK(16 * machine_reg(cpu, UC_X86_REG_CS) + machine_reg(cpu, UC_X86_REG_IP) == stop);
+    if (stop == RETURN_IP) CHECK(machine_reg(cpu, UC_X86_REG_SP) == (uint32_t)(0x8000 + (interrupt_frame ? 6 : 4)));
+}
+
+static void verify_installed(uc_engine *cpu, machine_bytes payload, const uint32_t *offset,
+    const uint8_t before[512])
+{
+    static const unsigned resident[] = {MULTIPLEX, READ_VECTOR, SWAP_VECTOR, INT19, LPT_STRATEGY,
+        LPT_INTERRUPT, COM_INTERRUPT, KEYBOARD_ENTRY, COLLECT_RMD};
+    static const struct { int reg; uint32_t value; } saved[] = {
+        {UC_X86_REG_EAX, 0x12345678}, {UC_X86_REG_EBX, 0x23456789}, {UC_X86_REG_ECX, 0x34567890},
+        {UC_X86_REG_EDX, 0x456789ab}, {UC_X86_REG_ESI, 0x56789abc}, {UC_X86_REG_EDI, 0x6789abcd},
+        {UC_X86_REG_EBP, 0x789abcde}, {UC_X86_REG_ESP, 0x8000},
+        {UC_X86_REG_DS, 0x4444}, {UC_X86_REG_ES, 0x3333}, {UC_X86_REG_FS, 0x5555}, {UC_X86_REG_GS, 0x6666},
+        {UC_X86_REG_EFLAGS, 0xa47}
+    };
+    static const struct { unsigned symbol; uint32_t at; } transfers[] = {
+        {READ_VECTOR, 0x31100}, {LPT_STRATEGY, 0x8ec}, {LPT_INTERRUPT, 0x911}, {COM_INTERRUPT, 0x91e}
+    };
+    uint8_t return_hook[] = {0x9c,0x2e,0xff,0x0e,0,0,0x75,1,0x90,0x9d,0xca,2,0};
+    static const uint8_t a20_handler[] = {0xb4, 0x42, 0xcf};
+    static const uint8_t clear = 0, ready = 1, invalid_request = 0xff;
+    uint8_t after[512], stack[16], ivt[1024];
+    const uint16_t end = machine_word(cpu, REQUEST_HEADER + 0x0e);
+    const uint32_t ptr = machine_get(cpu, 0x790);
+    const uint32_t vector = 0x20000000 + offset[INT13];
+    size_t i, j;
+    CHECK(offset[IOS_PREPARE] >= end);
+    return_hook[4] = (uint8_t)offset[K_COUNTER];
+    return_hook[5] = (uint8_t)(offset[K_COUNTER] >> 8);
+    CHECK(!memcmp(machine_slice(payload, offset[K_RETURN], sizeof(return_hook)), return_hook, sizeof(return_hook)));
+    for (i = 0; i < sizeof(resident) / sizeof(resident[0]); ++i) CHECK(offset[resident[i]] < end);
+    CHECK((ptr >> 16) == 0x2000);
+    machine_equal(cpu, DRIVER + (ptr & 0xffffu) + 10, "LPT3    ", 8);
+    machine_equal(cpu, DRIVER + (ptr & 0xffffu) + 28, "COM2    ", 8);
+    CHECK(machine_get(cpu, DRIVER + (ptr & 0xffffu) + 18) == 0x007000c6);
+    UC(uc_mem_read(cpu, BIOS, after, sizeof(after)));
+    CHECK(machine_get(cpu, BIOS + 0x5d) == 0x20000000 + offset[VERSIONS]);
+    for (i = 0; i < sizeof(after); ++i) {
+        if ((i < 0x5d || i >= 0x61) && (i < 0x90 || i >= 0x94) && (i < 0xb0 || i >= 0xb8))
+            CHECK(after[i] == before[i]);
+    }
+    CHECK(machine_get(cpu, 0x7b0) == vector && machine_get(cpu, 0x7b4) == vector &&
+        machine_get(cpu, 0x13 * 4) == vector);
+
+    machine_set(cpu, UC_X86_REG_DS, 0x3100);
+    machine_set(cpu, UC_X86_REG_DX, 0x100);
+    machine_set(cpu, UC_X86_REG_ES, 0x3200);
+    machine_set(cpu, UC_X86_REG_BX, 0x200);
+    invoke(cpu, offset[SWAP_VECTOR], RETURN_IP, 1);
+    CHECK(machine_get(cpu, 0x7b4) == 0x31000100 && machine_get(cpu, 0x7b0) == 0x32000200);
+    CHECK(machine_reg(cpu, UC_X86_REG_DS) == 0x2000 && machine_reg(cpu, UC_X86_REG_ES) == 0x2000);
+    CHECK(machine_reg(cpu, UC_X86_REG_DX) == offset[INT13] && machine_reg(cpu, UC_X86_REG_BX) == offset[INT13]);
+    for (i = 0; i < sizeof(saved) / sizeof(saved[0]); ++i) machine_set(cpu, saved[i].reg, saved[i].value);
+    UC(uc_mem_read(cpu, 0x58000, stack, sizeof(stack)));
+    for (i = 0; i < sizeof(transfers) / sizeof(transfers[0]); ++i) {
+        invoke(cpu, offset[transfers[i].symbol], transfers[i].at, 1);
+        for (j = 0; j < sizeof(saved) / sizeof(saved[0]); ++j) CHECK(machine_reg(cpu, saved[j].reg) == saved[j].value);
+        if (!i) machine_equal(cpu, 0x58000, stack, sizeof(stack));
+    }
+    UC(uc_mem_write(cpu, 0x31100, a20_handler, sizeof(a20_handler)));
+    UC(uc_mem_write(cpu, 0x80, "1234567890abcdef", 16));
+    machine_set(cpu, UC_X86_REG_DS, 0x2000);
+    invoke(cpu, offset[A20_CALLBACK], RETURN_IP, 0);
+    CHECK(machine_reg(cpu, UC_X86_REG_AH) == 0x42 && machine_reg(cpu, UC_X86_REG_DS) == 0x2000);
+
+    machine_equal(cpu, DRIVER + offset[RMD_READY], &clear, 1);
+    machine_set(cpu, UC_X86_REG_AX, 0x1690);
+    machine_set(cpu, UC_X86_REG_BX, 0);
+    machine_set(cpu, UC_X86_REG_ES, 0);
+    invoke(cpu, offset[MULTIPLEX], RETURN_IP, 1);
+    machine_equal(cpu, DRIVER + offset[RMD_READY], &ready, 1);
+    CHECK(machine_word(cpu, DRIVER + offset[R_COUNT]) == 1);
+    CHECK(machine_get(cpu, DRIVER + offset[R_HIMEM]) == 0x10000000);
+    invoke(cpu, offset[INT19], 0xf1000, 1);
+    CHECK(machine_get(cpu, 0x13 * 4) == 0x32000200);
+    UC(uc_mem_read(cpu, 0, ivt, sizeof(ivt)));
+    UC(uc_mem_write(cpu, REQUEST_HEADER + 2, &invalid_request, 1));
+    invoke(cpu, offset[STRATEGY_INTERRUPT], RETURN_IP, 0);
+    CHECK(machine_word(cpu, REQUEST_HEADER + 3) == 0x8103);
+    machine_equal(cpu, 0, ivt, sizeof(ivt));
+}
+
+static void bios_device(uc_engine *cpu, uint32_t address, const uint16_t header[5], const char *name)
+{
+    UC(uc_mem_write(cpu, address, header, 5 * sizeof(uint16_t)));
+    UC(uc_mem_write(cpu, address + 10, name, 8));
+}
+
+void run_compat(machine_bytes payload, machine_bytes offsets)
+{
+    static const char *names[] = {"good", "open-lpt3", "open-com2", "wrong-name", "wrong-attribute",
+        "wrong-strategy", "cycle", "missing-predecessor", "duplicate-ios", "duplicate-compat", "unbounded-sft",
+        "invalid-root", "duplicate-setver"};
+    static const unsigned vectors[] = {0x13, 0x19, 0x25, 0x26, 0x2f, 0x16};
+    static const uint16_t lpt[] = {0xb4, 0x70, 0xa8c0, 0x1ec, 0x211};
+    static const uint16_t com[] = {0xc6, 0x70, 0x8000, 0x1ec, 0x21e};
+    static const uint16_t himem[] = {0xffff, 0xffff, 0x8000, 0, 0};
+    static const uint8_t devmark[] = {'D',0,0x10,0x40,0,0,0,0,'H','I','M','E','M',' ',' ',' '};
+    uint32_t offset[SYMBOLS];
+    unsigned i, which;
+    CHECK(offsets.size == sizeof(offset) && payload.size < 65536);
+    memcpy(offset, offsets.data, sizeof(offset));
+    for (i = 0; i < SYMBOLS; ++i) CHECK(offset[i] < payload.size);
+    fputs("{\"result\":\"pass\",\"scope\":\"real instructions, synthetic DOS data\",\"cases\":[", stdout);
+    for (which = 0; which < sizeof(names) / sizeof(names[0]); ++which) {
+        static const uint8_t empty[32] = {0};
+        const char *command = which == INVALID_ROOT ? "/ROOT=relative" : "";
+        uint8_t pattern[512], before[512], ivt[1024];
+        compat_fixture context = { which };
+        uc_engine *cpu = machine_open(UC_MODE_16, 0x110000);
+        uc_hook hook;
+        uint16_t status;
+        UC(uc_mem_write(cpu, DRIVER, payload.data, payload.size));
+        memset(pattern, 0x55, sizeof(pattern));
+        UC(uc_mem_write(cpu, BIOS, pattern, sizeof(pattern)));
+        /* DOS initializes the published SETVER pointer to zero. */
+        machine_put(cpu, BIOS + 0x5d, which == DUPLICATE_SETVER ? 0x10000020 : 0);
+        machine_put(cpu, 0x724, 0x00700090);
+        machine_put(cpu, 0x790, 0x007000a2);
+        bios_device(cpu, 0x7a2, lpt, "LPT3    ");
+        bios_device(cpu, 0x7b4, com, "COM2    ");
+        machine_put(cpu, 0x7c6, 0x10000000);
+        UC(uc_mem_write(cpu, 0xfff0, devmark, sizeof(devmark)));
+        bios_device(cpu, 0x10000, himem, "HIMEM   ");
+        for (i = 0; i < sizeof(vectors) / sizeof(vectors[0]); ++i) machine_put(cpu, vectors[i] * 4, 0xf0001000);
+        machine_set(cpu, UC_X86_REG_CS, 0x2000);
+        machine_set(cpu, UC_X86_REG_DS, 0x2000);
+        machine_set(cpu, UC_X86_REG_ES, 0x3000);
+        machine_set(cpu, UC_X86_REG_BX, 0x100);
+        machine_set(cpu, UC_X86_REG_SS, 0x5000);
+        machine_set(cpu, UC_X86_REG_SP, 0x8000);
+        machine_set(cpu, UC_X86_REG_EFLAGS, 0x202);
+        machine_put(cpu, DRIVER + offset[REQUEST], 0x30000100);
+        UC(uc_mem_write(cpu, REQUEST_HEADER, empty, sizeof(empty)));
+        machine_put(cpu, 0x30112, 0x30000400);
+        UC(uc_mem_write(cpu, 0x30400, command, strlen(command) + 1));
+        machine_put(cpu, 0x58000, 0x30000ff0);
+        if (which == WRONG_NAME) UC(uc_mem_write(cpu, 0x7ac, "BAD!", 4));
+        if (which == WRONG_ATTRIBUTE) machine_put_word(cpu, 0x7a6, 0x8000);
+        if (which == WRONG_STRATEGY) machine_put_word(cpu, 0x7ba, 0x999);
+        if (which == CYCLE) machine_put(cpu, 0x724, 0x00700024);
+        if (which == MISSING_PREDECESSOR) machine_put_word(cpu, 0x724, 0xffff);
+        if (which == OPEN_LPT3 || which == OPEN_COM2) {
+            machine_put_word(cpu, 0x40200, 1);
+            machine_put_word(cpu, 0x40205, 0x80);
+            machine_put(cpu, 0x40207, 0x00700000 + (which == OPEN_LPT3 ? 0xa2u : 0xb4u));
+        }
+        UC(uc_mem_read(cpu, BIOS, before, sizeof(before)));
+        UC(uc_mem_read(cpu, 0, ivt, sizeof(ivt)));
+        UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)dos_lookup, &context, 1, 0));
+        UC(uc_emu_start(cpu, DRIVER + machine_word(cpu, DRIVER + 8), RETURN_IP, 1000000, 30000));
+        CHECK(machine_reg(cpu, UC_X86_REG_CS) == 0x3000);
+        status = machine_word(cpu, REQUEST_HEADER + 3);
+        if (which == GOOD) {
+            CHECK(status == 0x100);
+            verify_installed(cpu, payload, offset, before);
+        } else {
+            CHECK(status == 0x810c);
+            machine_equal(cpu, BIOS, before, sizeof(before));
+            machine_equal(cpu, 0, ivt, sizeof(ivt));
+            CHECK(machine_word(cpu, REQUEST_HEADER + 0x0e) == 0);
+        }
+        printf("%s{\"case\":\"%s\",\"status\":\"0x%x\"}", which ? "," : "", names[which], status);
+        UC(uc_close(cpu));
+    }
+    puts("]}");
+}

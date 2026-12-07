@@ -16,8 +16,14 @@ Use a fresh evidence path below `build` for each invocation.
 ```cmd
 node test/integration/win95-machine/verify.mjs --case rmm --sdk-archive build/unicorn.whl --rmm O:/drivec/WINDOWS/SYSTEM/IOSUBSYS/RMM.PDR --output-root build/rmm-test
 node test/integration/win95-machine/verify.mjs --case ios --sdk-archive build/unicorn.whl --output-root build/ios-test
+node test/integration/win95-machine/verify.mjs --case compat --sdk-archive build/unicorn.whl --driver build/.ninja/addon/compat95/compat95.sys --listing build/.ninja/addon/compat95/compat95.lst --output-root build/compat-test
 ```
 
 The RMM case reads the identity-checked original RMM.PDR as signature input.
 IOS uses synthetic service and caller fixtures. Both preserve the tested startup
 and chaining assertions and record input and executable hashes.
+
+Build COMPAT95 with `tools/build-addon.cmd compat95`, then pass the resulting
+SYS and NASM listing from the same build. The test checks the driver in a
+synthetic DOS session, including device-chain preservation, deferred RMD,
+callback register and flag preservation, and an occupied SETVER table.
