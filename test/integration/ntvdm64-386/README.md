@@ -1,9 +1,13 @@
 # Win3.1 guest bridge integration witnesses
 
-`verify-win31-identity.ps1` builds independently authored DOS/Win16 probes,
+`verify-win31-identity.mjs` builds independently authored DOS/Win16 probes,
 copies the installation, installs the candidate add-on into that copy and
 uses the existing private-desktop runtime matrix. The original installation
 is inventoried with hidden/system files and checked unchanged afterward.
+Run it with `node`, `--driver-image`, `--package-root`, `--install-source`,
+`--install-root`, `--observer`, and `--output-root`. `--install-root` and
+`--output-root` must be fresh disposable paths. The PowerShell compatibility
+entry point still hosts the service-loss, managed worker-close and Console-close cases.
 The probe checks actual VMM identities, callback registers/stack/flags,
 counted waits, blocked-state wake, notification serials and normal retirement.
 The Win3.1 verifier shares the base identity and reuse record checks with Win95.
@@ -177,7 +181,7 @@ orders retain the guest register/flags/stack checks;54:0A still uses the
 translated input fixture. This proves native exit ordering, not a prescribed
 ordering of subsequent guest callback scheduling.
 
-`verify-win31-identity.ps1 -ProductionNative` uses the ordinary production
+`node verify-win31-identity.mjs --production-native` uses the ordinary production
 host, the `PRODUCTION_NATIVE_ONLY` DOS witness and two real 54:08 commands
 per VM. It verifies VM identity, callback and return state without the
 diagnostic BOP interposition; it does not cover 54:0A or physical input.
@@ -202,11 +206,10 @@ and input BOP16--18 delegate to production; old keyboard diagnostics cannot
 return fabricated success for these requests.
 
 Compile test/observation/win31_vm_unread_input_child.c as an ordinary native
-CUI test executable. Run verify-win31-identity.ps1 with Continuation,
-RealCommand, UnreadInputImage and UnreadInputMode (sequence, repeat, function or
-extended), plus the usual addon/package/install/observer/output paths. Each
-invocation needs fresh output and installation roots. Invoke each in a separate
-modern pwsh process: the existing runner narrows its environment for DOS.
+CUI test executable. Use the Node identity runner with `--continuation`,
+`--real-command`, `--unread-input-image` and `--unread-input-mode` (sequence,
+repeat, function, extended, or oem), plus the usual addon, package, installation,
+observer and output paths. Each invocation needs fresh output and installation roots.
 
 Both VM parents run the real child twice through BOP54:08. The child leaves
 synthetic unread INPUT_RECORDs in its own Console; the parent checks BIOS

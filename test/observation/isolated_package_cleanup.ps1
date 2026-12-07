@@ -95,47 +95,6 @@ function Read-TestSessionWindows([string]$Inspector,[string]$Desktop,[int]$Actio
     return [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($encoded[0]))
 }
 
-function New-GuestProbeCopy {
-    param(
-        [Parameter(Mandatory)][ValidateSet('31','95')][string]$Version,
-        [Parameter(Mandatory)][string]$DriverImage,
-        [Parameter(Mandatory)][string]$InstallSource,
-        [Parameter(Mandatory)][string]$InstallRoot,
-        [Parameter(Mandatory)][string]$OutputRoot,
-        [string]$InterruptObserver,
-        [string]$RetirementDriver,
-        [string]$InstanceDriver,
-        [string]$MouseDriver
-    )
-    $source=(Resolve-Path -LiteralPath $InstallSource).Path
-    $dest=[IO.Path]::GetFullPath($InstallRoot)
-    $task=[IO.Path]::GetFullPath($OutputRoot)
-    if((Test-Path -LiteralPath $dest) -or (Test-Path -LiteralPath $task)){
-        throw 'Fresh guest copy and evidence paths required'
-    }
-    $runtimeNode=(Get-Command node -CommandType Application -ErrorAction Stop).Source
-    $entry=Join-Path $script:IsolatedPackageCleanupRoot '../integration/prepare-guest-probe-copy.mjs'
-    $arguments=@('--version',$Version,'--driver-image',$DriverImage,'--install-source',$source,
-        '--install-root',$dest,'--output-root',$task)
-    foreach($option in @(
-        @{Key='--interrupt-observer';Value=$InterruptObserver},
-        @{Key='--retirement-driver';Value=$RetirementDriver},
-        @{Key='--instance-driver';Value=$InstanceDriver},
-        @{Key='--mouse-driver';Value=$MouseDriver}
-    )){
-        if($option.Value){$arguments+=@($option.Key,$option.Value)}
-    }
-    $receipt=& $runtimeNode $entry @arguments
-    if($LASTEXITCODE){throw "Guest copy preparation failed. Inspect $task"}
-    return ($receipt | ConvertFrom-Json)
-}
-
-function Remove-OwnedGuestProbeCopy([string]$Destination,[string]$Task,[string]$Source,[switch]$LocalDirectory) {
-    $entry=Join-Path $script:IsolatedPackageCleanupRoot '../integration/prepare-guest-probe-copy.mjs'
-    & node $entry cleanup --destination $Destination --task $Task --source $Source --local ([int][bool]$LocalDirectory)
-    if($LASTEXITCODE){throw "Guest probe cleanup failed: $Destination"}
-}
-
 function Get-PackageBinaryRoot([string]$PackageRoot) {
     # Test-only compatibility for sealed flat baselines and build-link caches.
     # Production has one layout: <root>\system32. Never mix the two layouts.

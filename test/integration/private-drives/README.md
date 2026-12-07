@@ -296,7 +296,7 @@ ordered-command confirms both native programs are live and orders their native
 exits; it does not wait for the first guest's restoration before the second
 native exit. The matrix now saves a supplied staged INI as effective-drives.ini.
 
-`verify-win31-identity.ps1 -ProductionNative -DirectImageOnly -GuestResumeOrder`
+`node verify-win31-identity.mjs --production-native --direct-image-only --guest-resume-order`
 adds a strict guest-restoration gate to the ordered native test. Both helpers
 must be alive before the first exits. The second waits for the first process
 exit and then for its guest's one-byte role acknowledgment, written only after

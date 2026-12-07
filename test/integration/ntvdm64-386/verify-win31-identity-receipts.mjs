@@ -1,8 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
-import { buildOwnedPath, fixtureOptions, hashFile, writeJson } from '../../observation/fixture-process.mjs';
+import { buildOwnedPath, hashFile, writeJson } from '../../observation/fixture-process.mjs';
 import { readIdentityReceipt, readReuseReceipt, vmIdentitySignature, writeIdentityJson } from './vm-identity-receipts.mjs';
 
 const roles = ['A', 'B'];
@@ -186,21 +185,4 @@ export function verifyWin31Identity({
     else if (RealCommand) console.log('PASS native 54:08 AH=0/AH=1 and 54:0A with provider stimulus in both DOS VMs');
     else if (Continuation) console.log('PASS diagnostic 54:08 AH=0/AH=1 and 54:0A in both DOS VMs');
     if (Reuse) verifyReuse(rows);
-}
-
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-    const options = fixtureOptions(['InstallRoot', 'OutputRoot'], ['Checks', 'DirectoryRoot', 'NativeHostDirectoryRoot',
-        'ReuseMapRoot', 'UnreadInputMode', 'NestedMapRoot']);
-    const flags = ['Retirement', 'RetireCommand', 'InitializationFailure', 'Reuse', 'Continuation', 'RealCommand', 'DirectImageOnly',
-        'ProductionComspec', 'ProductionNative', 'GuestCodepage', 'GuestGridControl', 'GuestGridSwitch', 'Keyboard',
-        'BlockedKeyboard', 'ConsumeKeyboard', 'VideoApplication', 'NestedCommand', 'NestedMapMissing', 'ReentrantCommand',
-        'NestedRedirect', 'GuestResumeOrder'];
-    for (const check of (options.Checks ?? '').split(',').filter(Boolean)) {
-        assert(flags.includes(check) && !options[check], 'Unexpected identity check: ' + check);
-        options[check] = true;
-    }
-    if (options.UnreadInputMode) options.UnreadInputMode = options.UnreadInputMode.toLowerCase();
-    assert(!options.UnreadInputMode || ['sequence', 'repeat', 'function', 'extended', 'oem'].includes(options.UnreadInputMode),
-        'Invalid unread input mode');
-    verifyWin31Identity(options);
 }

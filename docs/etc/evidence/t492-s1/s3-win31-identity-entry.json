@@ -1,0 +1,57 @@
+{
+  "stage": "T492 S3",
+  "entry": "test/integration/ntvdm64-386/verify-win31-identity.mjs",
+  "legacyOptionCount": 69,
+  "source": "O:/w31 used read-only; each guest test used a fresh isolated copy and package identity.",
+  "checks": [
+    {
+      "case": "Standard enhanced DOS identity",
+      "result": "PASS",
+      "guestExit": 0,
+      "callbackChecks": 320,
+      "report": "build/t492-win31-entry-pair/runtime/vm-pair.json"
+    },
+    {
+      "case": "Production native ordered commands, B first",
+      "result": "PASS",
+      "guestExit": 0,
+      "callbackChecks": 320,
+      "continuationsPerVm": 2,
+      "report": "build/t492-win31-entry-native/runtime/vm-pair.json"
+    },
+    {
+      "case": "Actual Win31 VMM handle reuse",
+      "result": "PASS",
+      "guestExit": 0,
+      "oldGeneration": 2,
+      "generation": 4,
+      "staleWakesRejected": 2,
+      "newCompletionConsumed": 1,
+      "detail": "REUSE.PIF now uses the same 128 to 640 KB memory bounds as the A/B fixtures. This run passed the previously unverified reuse case; it was not a one-variable diagnosis of the earlier timeout.",
+      "report": "build/t492-win31-entry-reuse/runtime/vm-reuse.json"
+    },
+    {
+      "case": "Legacy lifecycle input handoff",
+      "result": "PASS preparation",
+      "profile": "386-dosonly1",
+      "faultsExecuted": false,
+      "report": "build/t492-win31-identity-handoff-control/result.json"
+    },
+    {
+      "case": "Invalid input rejection before allocating a guest",
+      "result": "PASS",
+      "controls": [
+        "unsupported code page",
+        "production mode conflicts with explicit real-command option",
+        "direct lifecycle invocation without handoff"
+      ]
+    }
+  ],
+  "limits": [
+    "Service-loss, worker-close and Console-close execution still uses the legacy matrix wrapper.",
+    "Full and all optional identity controls were not run in this batch."
+  ],
+  "cleanup": "All four guest copies and three physical runtime stages confirmed absent. The existing package and fixture caches were retained.",
+  "remainingPowerShell": 4,
+  "remainingPython": 79
+}
