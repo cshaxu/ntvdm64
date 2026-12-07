@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile } from '../../observation/fixture-process.mjs';
@@ -7,11 +7,13 @@ import { fixtureOptions, freshEvidence, hashFile } from '../../observation/fixtu
 const [mode, ...args] = process.argv.slice(2);
 const checks = new Map([
     ['hash', [hashBuckets, 'Regdat']], ['large', [largeHive, 'System']],
-    ['space', [freeSpace, 'System']], ['shared', [sharedStrings]]
+    ['space', [freeSpace, 'System']], ['shared', [sharedStrings]],
+    ['batch', [verifyTransactions, 'Win31', 'Win95']],
+    ['malformed', [verifyMalformed, 'Win31', 'System']]
 ]);
-assert(checks.has(mode), 'Expected hash, large, space or shared');
+assert(checks.has(mode), 'Expected hash, large, space, shared, batch or malformed');
 const [check, ...required] = checks.get(mode);
-const options = fixtureOptions(['Reg', 'Out', ...required], [], args);
+const options = fixtureOptions(['Reg', 'Out', ...required], mode === 'malformed' ? ['Winpath'] : [], args);
 const reg = fs.realpathSync(options.Reg);
 const output = freshEvidence('Out', ['--out', options.Out]);
 const at = name => path.join(output, name);
@@ -204,6 +206,187 @@ function sharedStrings() {
     fs.writeFileSync(owner, bad);
     assert.throws(() => list(owner, 1), error => error.status === 1);
     console.log('PASS SHCC shared values, node-table growth, string reuse, free chain and owner validation');
+}
+
+function verifyTransactions() {
+    const parse = (file, start, size) => run('list', file, start, size).trimEnd().split(/\r?\n/)
+        .map(line => line.split('\t'));
+    function pages(file, limit) {
+        const hash = hashFile(file).toLowerCase();
+        const results = [];
+        const seen = new Set();
+        let cursor = 0;
+        let identity;
+        while (true) {
+            const [header, ...records] = parse(file, cursor, limit);
+            assert(header.length === 3 && header[0] === 'HIVE' && header[1] === hash, 'Invalid hive identity');
+            if (identity) assert.deepEqual(header, identity);
+            identity = header;
+            const footer = records.pop();
+            assert(footer?.length === 2 && footer[0] === 'NEXT' && records.length <= limit, 'Invalid page boundary');
+            for (const row of records) {
+                assert(row.length === 6 && row[0] === 'ROW' && !seen.has(row[1]), 'Invalid or duplicate hive row');
+                seen.add(row[1]);
+                results.push(row);
+            }
+            if (footer[1] === 'END') break;
+            const next = Number(footer[1]);
+            assert(next === cursor + records.length && next > cursor, 'Non-advancing page cursor');
+            cursor = next;
+        }
+        return results;
+    }
+
+    const key = row => JSON.stringify(row.slice(2));
+    const frequency = rows => {
+        const counts = new Map();
+        for (const row of rows) counts.set(key(row), (counts.get(key(row)) ?? 0) + 1);
+        return counts;
+    };
+    const expectsFailure = (callback, status = 1) => assert.throws(callback, error => error.status === status);
+    for (const [label, source] of [['shcc', options.Win31], ['system', path.join(options.Win95, 'SYSTEM.DAT')],
+        ['user', path.join(options.Win95, 'USER.DAT')]]) {
+        const rows = pages(source, 256);
+        assert.deepEqual(pages(source, 17), rows);
+        assert(rows.length && rows.every(row => row[3]), 'Missing registry key');
+        const before = hashFile(source);
+        const updates = [];
+        if (label === 'shcc') {
+            const groups = new Map();
+            for (const row of rows) {
+                if (!groups.has(row[5])) groups.set(row[5], []);
+                groups.get(row[5]).push(row);
+            }
+            const [first, alias] = [...groups.values()].find(group => group.length >= 2);
+            updates.push([first, Buffer.from('Q:\\long path\\program.exe %1')]);
+            updates.push([rows.find(row => row !== first && row !== alias), Buffer.from('Other independent value')]);
+        } else {
+            updates.push([rows.find(row => row[2] === '1'), Buffer.from('Q:\\longer root\\test.exe')]);
+            updates.push([rows.find(row => row[2] !== '1'), Buffer.from('\x00\x01\xfe\xffbinary', 'latin1')]);
+        }
+        const candidate = at(label + '.dat');
+        batch(source, candidate, updates);
+        const expected = frequency(rows);
+        for (const [row, data] of updates) {
+            const existing = key(row);
+            const updated = key([...row.slice(0, 5), data.toString('hex')]);
+            const count = expected.get(existing) - 1;
+            if (count) expected.set(existing, count);
+            else expected.delete(existing);
+            expected.set(updated, (expected.get(updated) ?? 0) + 1);
+        }
+        assert.deepEqual(frequency(pages(candidate, 29)), expected);
+        const candidateBefore = hashFile(candidate);
+        expectsFailure(() => run('batch', source, candidate, candidate.replace(/\.dat$/, '.tsv')));
+        assert.equal(hashFile(candidate), candidateBefore);
+
+        const changes = at(label + '-bad.tsv');
+        const [first, replacement] = updates[0];
+        const line = (row, newType = row[2]) =>
+            ['SET', row[1], row[2], newType, row[5], replacement.toString('hex')].join('\t');
+        for (const [name, hash, lines] of [
+            ['stale', '0'.repeat(64), [line(first)]],
+            ['duplicate', before, [line(first), line(first)]],
+            ['mismatch', before, [line([...first.slice(0, 5), first[5] + '21'])]]
+        ]) {
+            fs.writeFileSync(changes, ['HIVE\t' + hash.toLowerCase(), ...lines].join('\n') + '\n');
+            const refused = at(label + '-' + name + '.dat');
+            expectsFailure(() => run('batch', source, refused, changes));
+            assert(!fs.existsSync(refused), 'Failed batch produced a candidate');
+        }
+        expectsFailure(() => run('list', source, rows.length + 1, 10));
+        expectsFailure(() => run('list', source, 0, 0), 64);
+        const noop = at(label + '-noop.dat');
+        batch(source, noop, []);
+        assert.equal(hashFile(noop), before);
+
+        const selected = rows[0];
+        const type = selected[2] === '3' ? '4' : '3';
+        const data = Buffer.from('typed').toString('hex');
+        fs.writeFileSync(changes, 'HIVE\t' + before.toLowerCase() + '\n' +
+            ['SET', selected[1], selected[2], type, selected[5], data].join('\t') + '\n');
+        const typed = at(label + '-typed.dat');
+        if (label === 'shcc') {
+            expectsFailure(() => run('batch', source, typed, changes));
+            assert(!fs.existsSync(typed));
+        } else {
+            run('batch', source, typed, changes);
+            assert(pages(typed, 256).some(row => row[2] === type && row[3] === selected[3] &&
+                row[4] === selected[4] && row[5] === data), 'Typed change missing');
+        }
+        assert.equal(hashFile(source), before);
+        console.log('PASS ' + label + ' ' + rows.length + ' values; pagination, batch and rejection cases');
+    }
+}
+
+function verifyMalformed() {
+    const sparseTool = path.join(process.env.SystemRoot, 'System32/fsutil.exe');
+    const spawn = (tool, args) => {
+        const result = spawnSync(tool, args, { timeout: 10000, windowsHide: true });
+        if (result.error) throw result.error;
+        return result;
+    };
+    function checkLargePrefix(file, prefix, check) {
+        fs.writeFileSync(file, prefix);
+        try {
+            execFileSync(sparseTool, ['sparse', 'setflag', file], { timeout: 10000, windowsHide: true });
+            fs.truncateSync(file, 2 ** 32 + prefix.length);
+            assert.equal(fs.statSync(file).size, 2 ** 32 + prefix.length);
+            const ranges = execFileSync(sparseTool, ['sparse', 'queryrange', file],
+                { encoding: 'utf8', timeout: 10000, windowsHide: true });
+            const fields = [...ranges.matchAll(/0x([0-9a-f]+)/gi)].map(([, value]) => parseInt(value, 16));
+            assert(fields.length && fields.length % 2 === 0, 'Cannot verify sparse allocation');
+            const allocated = fields.reduce((sum, value, index) => sum + (index % 2 ? value : 0), 0);
+            assert(allocated < prefix.length + 2 * 1024 * 1024, 'Oversized fixture consumed physical space');
+            check();
+        } finally {
+            fs.unlinkSync(file);
+        }
+    }
+    let entropy = 20261203;
+    const next = limit => {
+        entropy = (entropy * 48271) % 2147483647;
+        return entropy % limit;
+    };
+    for (const [label, source] of [['shcc', options.Win31], ['creg', options.System]]) {
+        const original = fs.readFileSync(source);
+        const file = at(label + '.dat');
+        const listing = () => spawn(reg, ['list', file, '0', '1']);
+        fs.writeFileSync(file, original);
+        assert.equal(listing().status, 0, 'Valid small input failed: ' + label);
+        checkLargePrefix(file, original, () => {
+            const result = listing();
+            assert.equal(result.status, 1, 'Oversized hive must be rejected');
+            assert.equal(result.stdout.length, 0);
+        });
+        for (let index = 0; index < 80; ++index) {
+            const bytes = Buffer.from(original);
+            if (index >= 20) {
+                for (let flip = 0; flip < 1 + index % 4; ++flip) bytes[next(bytes.length)] ^= 1 << next(8);
+            }
+            fs.writeFileSync(file, index < 20 ? bytes.subarray(0, next(bytes.length)) : bytes);
+            const result = listing();
+            assert([0, 1].includes(result.status), label + ' input ' + index + ' returned ' + result.status);
+        }
+        console.log('PASS ' + label + ' small input, sparse oversized prefix and 80 malformed inputs');
+    }
+    const winpath = options.Winpath ?? path.join(path.dirname(reg), 'WINPATH.EXE');
+    const directory = at('discovery');
+    fs.mkdirSync(directory);
+    fs.writeFileSync(path.join(directory, 'MAIN.GRP'), '');
+    const ini = path.join(directory, 'PROGMAN.INI');
+    const prefix = Buffer.from('[Groups]\r\nGroup1=O:\\OLD\\MAIN.GRP\r\n');
+    const discover = () => spawn(winpath, ['discover', '31', directory]);
+    fs.writeFileSync(ini, prefix);
+    const small = discover();
+    assert.equal(small.status, 0);
+    assert.match(small.stdout.toString('ascii'), /OLD_ROOT=O:\\OLD/);
+    checkLargePrefix(ini, prefix, () => {
+        const result = discover();
+        assert.equal(result.status, 2);
+        assert.equal(result.stdout.length, 0);
+    });
+    console.log('PASS WINPATH discovery small input and sparse oversized prefix');
 }
 
 check();

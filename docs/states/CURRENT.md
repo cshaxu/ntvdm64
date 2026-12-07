@@ -105,7 +105,9 @@ The [unified Win31 mouse report reader](../../test/observation/verify-win31-mous
 
 The [offline shortcut test](../../test/integration/verify-lnk-tool.mjs) passed six generated controls and relocation of 26 original Win95 Start Menu shortcuts. A separate test of the entire Windows tree encountered a Recent media shortcut the tool refuses to rewrite.
 
-The [WIN386 module inspector](../../test/observation/inspect-win386-dosmgr.mjs) matched the prior reports, object bytes and NDISASM listings for DOSMGR, VKD, VMD and WIN386 in the same Windows 3.1 installation. Eleven tracked Python files remain.
+The [WIN386 module inspector](../../test/observation/inspect-win386-dosmgr.mjs) matched the prior reports, object bytes and NDISASM listings for DOSMGR, VKD, VMD and WIN386 in the same Windows 3.1 installation.
+
+The [registry verification runner](../../test/addon/reg/verify-layout.mjs) now includes pagination and atomic batches over 4599 original values, 160 malformed-input checks with a deterministic Node sequence, and sparse oversized-file refusal in REG and WINPATH. The four existing layout modes also passed. Nine tracked Python files remain.
 
 ## S1 Closure Record
 
