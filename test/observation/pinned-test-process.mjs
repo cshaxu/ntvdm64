@@ -5,12 +5,16 @@ import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { repo, runOwned } from './fixture-process.mjs';
 
-export async function pinTestProcess(observer, pid, image, log) {
+export async function pinTestProcess(observer, pid, image, log, { watchMs } = {}) {
     assert(/^[1-9]\d*$/.test(String(pid)), 'Invalid test process PID');
+    assert(watchMs === undefined || (Number.isInteger(watchMs) && watchMs > 0 && watchMs <= 1230000),
+        'Invalid test process watch deadline');
     const control = new AbortController();
     let ended = false;
-    const pending = runOwned(observer, ['--wait-exact-process-exit', String(pid), image], {
-        signal: control.signal, timeout: 32000, stdout: log, stderr: log + '.err'
+    const args = watchMs === undefined ? ['--wait-exact-process-exit', String(pid), image] :
+        ['--watch-exact-process', String(pid), image, String(watchMs)];
+    const pending = runOwned(observer, args, {
+        signal: control.signal, timeout: (watchMs ?? 30000) + 2000, stdout: log, stderr: log + '.err'
     }).then(receipt => ({ receipt }), error => ({ error })).finally(() => { ended = true; });
     const report = () => fs.existsSync(log) ? fs.readFileSync(log, 'utf8') : '';
     async function close() {
@@ -29,6 +33,14 @@ export async function pinTestProcess(observer, pid, image, log) {
         return {
             pid: Number(pid), image, created: row[2],
             alive: () => !ended && !/^exit=/m.test(report()),
+            diagnostics() {
+                const output = report();
+                const module = /^module base=(0x[0-9a-f]+) size=(0x[0-9a-f]+)\r?$/im.exec(output);
+                const samples = [...output.matchAll(/^cpu-100ns=(\d+)\r?$/gm)];
+                const exit = /^exit=(\d+)\r?$/m.exec(output);
+                return { base: module?.[1], size: module?.[2], cpuSeconds: samples.length ?
+                    Number(samples.at(-1)[1]) / 10000000 : undefined, exit: exit ? Number(exit[1]) : undefined };
+            },
             async exit() {
                 const result = await pending;
                 if (result.error) throw result.error;

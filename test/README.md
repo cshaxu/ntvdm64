@@ -221,6 +221,8 @@ For the guest redirector, run `node test/integration/verify-redirector-guest.mjs
 
 For native Console routing, run `node test/integration/verify-native-console-routing.mjs --package-root PACKAGE --observer OBSERVER --output-root build/native-console --case CASE`. Use `redirection` for outer CMD, `host-root --probe HOST_ROOT_PROBE` for host path retention, or `root-console --gui-probe GUI_PROBE --identity-probe IDENTITY_PROBE` for the eight root cases. `--selected-cases` accepts a comma-separated subset of root cases.
 
+For Win31 enhanced-mode observation, run `node test/observation/observe-win31-enhanced.mjs --observer OBSERVER --package-root PACKAGE --pif WIN.PIF --build-root build/win31-observation` with an isolated prepared PIF and the current native observation tools. Use `--surface-observer PROBE` for window pixels. To forward extra native observer arguments, put them after `--`. Optional diagnostic retention is bounded by `--retain-after-controller-exit-ms`. The runner records an unobserved guest exit as a failure.
+
 For Win31 PATINVERT, use `node test/integration/verify-win31-patinvert.mjs --package-root PACKAGE --install-source WINDOWS --vga-driver VGA.DRV --observer OBSERVER --output-root build/win31-patinvert`. The Mini-Windows VGA input must match the recorded original SHA256.
 
 For Win31 empty INI and Program Manager DDE checks, use `node test/integration/multitask/verify-win31-profile-witness.mjs --witness profile --package-root PACKAGE --install-source WINDOWS --observer OBSERVER --output-root build/win31-profile`. Use `--witness dde` for the DDE probe. Optional `--case` selects the DOSONLY and Windows mode.

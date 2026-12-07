@@ -189,26 +189,32 @@ typedef struct observation_image_identity {
     char module_path[MAX_PATH];
 } observation_image_identity;
 
+static BOOL read_process_module(DWORD pid, DWORD flags, MODULEENTRY32 *entry)
+{
+    HANDLE snapshot = CreateToolhelp32Snapshot(flags, pid);
+    BOOL ok;
+
+    if (snapshot == INVALID_HANDLE_VALUE) return FALSE;
+    entry->dwSize = sizeof(*entry);
+    ok = Module32First(snapshot, entry);
+    CloseHandle(snapshot);
+    return ok;
+}
+
 static void capture_process_image(DWORD process_id,
                                   observation_image_identity *identity)
 {
-    HANDLE snapshot;
     MODULEENTRY32 entry;
 
     memset(identity, 0, sizeof(*identity));
-    snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE, process_id);
-    if (snapshot == INVALID_HANDLE_VALUE) return;
-    entry.dwSize = sizeof(entry);
-    if (Module32First(snapshot, &entry)) {
-        identity->available = TRUE;
-        identity->base_address = (DWORD)(ULONG_PTR)entry.modBaseAddr;
-        identity->image_size = entry.modBaseSize;
-        strncpy_s(identity->module_name, sizeof(identity->module_name),
-                  entry.szModule, _TRUNCATE);
-        strncpy_s(identity->module_path, sizeof(identity->module_path),
-                  entry.szExePath, _TRUNCATE);
-    }
-    CloseHandle(snapshot);
+    if (!read_process_module(process_id, TH32CS_SNAPMODULE, &entry)) return;
+    identity->available = TRUE;
+    identity->base_address = (DWORD)(ULONG_PTR)entry.modBaseAddr;
+    identity->image_size = entry.modBaseSize;
+    strncpy_s(identity->module_name, sizeof(identity->module_name),
+              entry.szModule, _TRUNCATE);
+    strncpy_s(identity->module_path, sizeof(identity->module_path),
+              entry.szExePath, _TRUNCATE);
 }
 
 static DWORD capture_process_threads(HANDLE process, DWORD process_id,
@@ -2627,8 +2633,35 @@ static void report_command_exits(FILE *report, const command_exit_capture *captu
     }
 }
 
+static DWORD watch_exact_process(HANDLE process, DWORD pid, DWORD timeout)
+{
+    MODULEENTRY32 module;
+    ULONGLONG deadline = GetTickCount64() + timeout;
+    DWORD wait;
+
+    if (read_process_module(pid, TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, &module) &&
+        WaitForSingleObject(process, 0) == WAIT_TIMEOUT)
+        printf("module base=0x%p size=0x%lX\n", (void *)module.modBaseAddr, module.modBaseSize);
+    do {
+        FILETIME created, exited, kernel, user;
+        ULONGLONG now, remaining;
+
+        if (GetProcessTimes(process, &created, &exited, &kernel, &user)) {
+            ULONGLONG ticks = ((ULONGLONG)kernel.dwHighDateTime << 32) + kernel.dwLowDateTime +
+                              ((ULONGLONG)user.dwHighDateTime << 32) + user.dwLowDateTime;
+            printf("cpu-100ns=%llu\n", ticks);
+        }
+        fflush(stdout);
+        now = GetTickCount64();
+        if (now >= deadline) return WaitForSingleObject(process, 0);
+        remaining = deadline - now;
+        wait = WaitForSingleObject(process, remaining < 1000 ? (DWORD)remaining : 1000);
+    } while (wait == WAIT_TIMEOUT);
+    return wait;
+}
+
 static int wait_exact_process_exit(const char *pid_text, const char *expected,
-                                   const char *creation_text)
+                                   const char *creation_text, const char *watch_text)
 {
     char *end;
     DWORD pid = strtoul(pid_text, &end, 10), size = MAX_PATH, code;
@@ -2647,6 +2680,10 @@ static int wait_exact_process_exit(const char *pid_text, const char *expected,
         if (!expected_creation) return 2;
         timeout = 6600000;
     }
+    if (watch_text) {
+        timeout = strtoul(watch_text, &end, 10);
+        if (!timeout || *end || timeout > 1230000) return 2;
+    }
     process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, pid);
     if (!process) return 1;
     if (((creation_text && !strcmp(expected, "-")) ||
@@ -2662,7 +2699,8 @@ static int wait_exact_process_exit(const char *pid_text, const char *expected,
         }
         printf("pinned pid=%lu created=%08lx%08lx\n", pid, created.dwHighDateTime, created.dwLowDateTime);
         fflush(stdout);
-        if (WaitForSingleObject(process, timeout) == WAIT_OBJECT_0 && GetExitCodeProcess(process, &code)) {
+        if ((watch_text ? watch_exact_process(process, pid, timeout) : WaitForSingleObject(process, timeout)) == WAIT_OBJECT_0 &&
+            GetExitCodeProcess(process, &code)) {
             printf("exit=%lu\n", code);
             result = 0;
         }
@@ -2849,7 +2887,9 @@ int main(int argc, char **argv)
     if (argc == 6 && strcmp(argv[1], "--stop-exact-package-process") == 0)
         return stop_exact_package_process(argv[2], argv[3], argv[4], argv[5]);
     if ((argc == 4 || argc == 5) && strcmp(argv[1], "--wait-exact-process-exit") == 0)
-        return wait_exact_process_exit(argv[2], argv[3], argc == 5 ? argv[4] : NULL);
+        return wait_exact_process_exit(argv[2], argv[3], argc == 5 ? argv[4] : NULL, NULL);
+    if (argc == 5 && strcmp(argv[1], "--watch-exact-process") == 0)
+        return wait_exact_process_exit(argv[2], argv[3], NULL, argv[4]);
     if (argc == 5 && strcmp(argv[1], "--test-event-operation") == 0)
         return operate_test_event(argv[2], argv[3], argv[4]);
     if (argc >= 4 && strcmp(argv[1], "--hold-test-event-group") == 0)

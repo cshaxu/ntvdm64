@@ -11,10 +11,10 @@ export async function buildWindowInspector(out) {
     return path.join(repo, 'build/.ninja/fixtures-x64/window-inspector.exe');
 }
 
-export function readPrivateDesktopWindows(inspector, owner, actions = 0) {
+export function readPrivateDesktopWindows(inspector, owner, actions = 0, descendants) {
     assert(Number.isInteger(owner) && owner > 0, 'Expected a private desktop owner PID');
     const desktop = 'NTVDMConsoleTest-' + owner;
-    const processes = [owner, ...testProcessDescendants(owner).map(row => row.pid)];
+    const processes = [owner, ...(descendants ?? testProcessDescendants(owner).map(row => row.pid))];
     const result = spawnSync(inspector, [desktop, String(actions), ...processes.map(String)], {
         encoding: 'utf8', windowsHide: true, timeout: 10000
     });

@@ -1,0 +1,57 @@
+{
+  "stage": "T492 S3",
+  "removedEntry": "test/observation/observe-win31-enhanced.ps1",
+  "replacement": "test/observation/observe-win31-enhanced.mjs",
+  "remainingPowerShell": 4,
+  "remainingPython": 79,
+  "checks": [
+    {
+      "case": "Native x64 observation tools",
+      "result": "PASS",
+      "provider": "tools/build-fixtures.cmd x64 observation-tools"
+    },
+    {
+      "case": "Pinned native test process",
+      "result": "PASS",
+      "observedExit": 37,
+      "metadata": [
+        "module base",
+        "module size",
+        "CPU time"
+      ],
+      "report": "build/t492-win31-enhanced-controls/pin-result.json"
+    },
+    {
+      "case": "Surface hash controls",
+      "result": "PASS",
+      "checked": [
+        "known crop SHA-256",
+        "out-of-bounds crop rejected",
+        "bottom-up image rejected"
+      ],
+      "report": "build/t492-win31-enhanced-controls/crop-result.json"
+    },
+    {
+      "case": "Real Win31 enhanced-mode desktop",
+      "result": "PASS",
+      "observedGuestExit": 0,
+      "privateDesktopWindows": true,
+      "surfaceSnapshots": 2,
+      "retentionMs": 500,
+      "report": "build/t492-win31-enhanced-observer/result.json"
+    },
+    {
+      "case": "Real Win31 without shutdown witness",
+      "result": "PASS negative control",
+      "observerResult": "timeout",
+      "runnerExit": 1,
+      "report": "build/t492-win31-enhanced-timeout/result.json"
+    }
+  ],
+  "cleanup": "Both isolated guest copies and both owned runtime stages confirmed absent. Original O:/w31 used read-only.",
+  "limits": [
+    "Optional mouse, Notepad and guest memory snapshot sequences are preserved; this batch did not execute each sequence.",
+    "The optional paged guest snapshot still invokes read-ccpu-paged.py, scheduled for S5.",
+    "Full product verification did not run in this batch."
+  ]
+}
