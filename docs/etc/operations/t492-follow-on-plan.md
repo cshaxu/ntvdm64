@@ -2,7 +2,7 @@
 
 S1 through S5 are closed. [Current](../../states/CURRENT.md) owns the
 active S6 DOS re-entry packet. On S6 closure, execute the component rename
-as S7, then the C1 host-API binding cleanup as S8.
+as S7, the C1 host-API binding cleanup as S8, and the C tool audit as S9.
 
 ## S7 Rename the early Windows PE hook and multitasking VxD
 
@@ -56,3 +56,34 @@ run cached full compilation, publish the coherent package, run targeted
 tests against it, commit and push. Follow the existing Full gate at ten
 production files or S closure. Report the APIs switched, actual import
 providers, verified behaviors, retained paths and mirror delta.
+
+## S9 Audit and simplify existing C tools
+
+Inventory every existing standalone C tool in repository DIR order. Trace
+executable targets back to their source and real callers, including tools
+built from source outside `tools/`. Cover build and code generation, release,
+patch and Setup tools, test runners, and diagnostic probes. Record a C
+fixture that needs a real Win32 call or ABI as such. Product components and
+DLLs are outside this tool migration.
+
+For each tool, record source paths, executable and build target, live
+callers, input/output and exit contract, disposition, and evidence. Check
+manual and packaged entrypoints as well as scripted and generated callers.
+
+1. Retire unused or redundant tools after checking their consumers and any
+   unique coverage. Reuse an existing tool when it already provides the
+   required behavior.
+2. Prefer CMD/BAT for orchestration and CMake for generation and build rules
+   where the existing contract can be preserved simply.
+3. Use JavaScript only when CMD/CMake cannot express the required behavior
+   cleanly. Reuse shared runners and record the reason and runtime inputs.
+4. Keep a native implementation where a concrete requirement warrants it,
+   such as a real native ABI or OS facility. Record the requirement and
+   evidence. Respect original-mirror and guest-source rules.
+
+Keep install and recovery behavior, binary outputs where relied on, error
+reporting, and test assertions. For changed tools, verify their actual
+entrypoints and affected consumers with targeted tests. At closure report
+the inventory total and counts retired, converted to CMD/CMake, converted
+to JavaScript, or retained with evidence. Apply the current verification and
+publication rules to the files actually changed.
