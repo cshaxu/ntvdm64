@@ -1,0 +1,48 @@
+{
+  "stage": "T492 S3",
+  "entry": "test/integration/private-drives/run-win31.mjs",
+  "removed": "test/integration/private-drives/run-win31.ps1",
+  "provider": "test/integration/run-prepared-windows-desktop.mjs",
+  "runtime": "Existing isolated build/default-dac/dac-rgb-fixed-runtime package, per-run fresh runtime identity",
+  "source": "O:/w31 (read-only input)",
+  "cases": [
+    {
+      "profile": "mapped",
+      "result": "PASS",
+      "exit": 0,
+      "witness": "WIN31-MAP-OK",
+      "evidence": "build/private-drives/win31-KzOsrt"
+    },
+    {
+      "profile": "unmapped",
+      "result": "PASS",
+      "exit": 0,
+      "guestFile": false,
+      "evidence": "build/private-drives/win31-UdznMu"
+    },
+    {
+      "profile": "two DOS VMs, EXEC parent, INSIGNIA, B then A",
+      "result": "PASS",
+      "exit": 0,
+      "oneWorker": true,
+      "distinctHandles": true,
+      "returnWitnesses": [
+        "B.RET",
+        "A.RET"
+      ],
+      "evidence": "build/private-drives/win31-0jDJ71"
+    },
+    {
+      "profile": "native pair, both VxDs",
+      "result": "GUEST FIXTURE FAILURE",
+      "evidence": "build/private-drives/win31-YYeULF",
+      "debugHex": "01000000000000004672",
+      "detail": "A.DBG reports failure at stage 1, the VxD API lookup before BOP. This matches the existing documented native-pair failure boundary."
+    }
+  ],
+  "cleanup": "All five isolated guest copies and five temporary runtime stages from this batch are absent after exit.",
+  "limits": [
+    "Optional surface and snapshot diagnostics were not run.",
+    "No product or original guest files changed. No Full verification in this script-only batch."
+  ]
+}

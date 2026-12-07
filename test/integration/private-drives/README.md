@@ -19,7 +19,7 @@ PowerShell scripts only own test processes, observations and cleanup.
   required guest runtime files are absent from the mapped view.
   `-MirrorRuntimeFiles` is the retained diagnostic control which copies the
   runtime into the mapped view; it is not a product solution.
-- `run-win31.ps1 -PackageRoot <staged-package>` copies O:/w31, relocates
+- `node run-win31.mjs --package-root <staged-package>` copies O:/w31, relocates
   configuration text, verifies copied guest binary hashes and runs the
   enhanced-mode matrix with the authored W31MAP.EXE witness. Build it with
   `build-guest.cmd` first. The witness uses Win16 file APIs to read the mapped
@@ -239,7 +239,7 @@ Historical boot-media and device-map source fixtures were withdrawn; retained
 logs in build/private-drives and evidence documents describe their old behavior.
 AddedDriveCheck now requires Z in the initialized DOS DPB chain (INT21/52), then runs the existing file assertions. Missing Z returns guest33 before the success file. Runtime27 is the negative control; runtime28 passes. build-device-map-query.cmd separately builds native query-table controls; they do not replace guest acceptance.
 
-Build the optional read-only CPU/drive-table observer with build-snapshot.cmd. run-win31.ps1 -SnapshotMap requires the exact worker link map; the observer reads PhysicalDriveTypes (26 bytes) and nDrives (WORD), with no guest writes. Missing optional symbols omit this diagnostic only; neither a table nor a CPU sample proves successful guest completion.
+Build the optional read-only CPU/drive-table observer with build-snapshot.cmd. `node run-win31.mjs --snapshot-map <map>` requires the exact worker link map; the observer reads PhysicalDriveTypes (26 bytes) and nDrives (WORD), with no guest writes. Missing optional symbols omit this diagnostic only; neither a table nor a CPU sample proves successful guest completion.
 
 For VmPair diagnostics, -SnapshotAfterPairInput delays the optional snapshot until PAIR9.STP (A window found and keys sent). It does not assert the DOS program has entered; A.PAR and A.RUN remain separate witnesses. The flag requires -VmPair and -SnapshotMap.
 
@@ -274,7 +274,7 @@ native image execution. Keep these evidence scopes distinct.
 
 ### Concurrent native image experiment (not yet passing)
 
-Build build-native-pair.cmd, then use run-win31.ps1 with -VmPair -NativePair
+Build build-native-pair.cmd, then use `node run-win31.mjs` with -VmPair -NativePair
 -ExecParent -InstanceDriver. It installs the existing hash-checked NTVDM64 VxD
 in the owned copy using prepare-guest-ini.cmd. Each guest uses mapped C:/A or
 C:/B, retains a private Z alias, and requests C:/HOST.EXE through production
@@ -349,7 +349,7 @@ and cleanup of the private session.
 
 ### Main integration runner requirements
 
-Run `run-win31.ps1` with PowerShell 7 (`pwsh`). The VM-only
+Run `run-win31.mjs` with Node.js. It uses the shared prepared desktop runner. The VM-only
 `-VmPair -ExecParent -InstanceDriver` profile now uses the shared DRVCFG tool to
 select one INSIGNIA and disable NTVDM64 in its owned copy, independently of the
 source installation's last launch selection. `-NativePair` keeps its separate
