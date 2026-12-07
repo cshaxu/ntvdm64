@@ -1,0 +1,102 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { changedReferencePairs, lines, referenceErrorPairs, sha, witnessedReferencePairs }
+    from '../../../tools/audit/mirror-exclusion-proof.mjs';
+import { editBlocks, matchingBlocks } from '../../../tools/audit/mirror-edit-blocks.mjs';
+
+const bytes = value => Buffer.from(value);
+const original = bytes('#if DBG\nfirst();\n#endif\n#if DBG\nsecond();\n#endif\n');
+const reference = bytes('#line 4\n#if DBG\n#error excluded\n#endif\n');
+const current = bytes('#if DBG\n#error excluded\n#endif\n');
+const identity = { path: 'unit.c', original_sha256: sha(original), current_sha256: sha(reference) };
+const record = { original_start: 5, original_end: 5, current_error: 3 };
+const expected = new Map([[1, [3, 5]]]);
+
+test('repeat guard retains its original arm after numeric #line or blank changes', () => {
+    assert.deepEqual(referenceErrorPairs(original, reference, current, identity, [record]), expected);
+    assert.deepEqual(referenceErrorPairs(original, reference, bytes('\n' + current), identity, [record]), new Map([[2, [3, 5]]]));
+    assert.notDeepEqual(lines(reference), lines(current));
+});
+
+test('identical source with no diagnostic anchor uses ordinary discovery', () => {
+    const matched = { ...identity, current_sha256: sha(current) };
+    const removed = { ...record, current_error: 2 };
+    assert.deepEqual(changedReferencePairs(original, current, current, matched, [removed]), new Map());
+    assert.throws(() => changedReferencePairs(original, current, bytes('\n' + current), matched, [removed]), /source proof/);
+    assert.throws(() => changedReferencePairs(original, current, current, { ...matched, current_sha256: 'bad' }, [removed]), /hash/);
+});
+
+test('edits beyond blank lines and numeric #line cannot inherit proof', () => {
+    for (const modified of [current + 'call();\n', current + '/* changed */\n', current + '#define X 1\n',
+        String(current).replace('DBG', 'OTHER'), '#line 4 "different.c"\n' + current]) {
+        assert.deepEqual(referenceErrorPairs(original, reference, bytes(modified), identity, [record]), new Map());
+    }
+});
+
+test('wrong identities are refused', () => {
+    for (const key of ['original_sha256', 'current_sha256'])
+        assert.throws(() => referenceErrorPairs(original, reference, current, { ...identity, [key]: '0'.repeat(64) }, [record]), /hash/);
+});
+
+test('invalid spans, duplicate exclusions and substituted guards are refused', () => {
+    for (const changes of [{ current_error: 2 }, { original_end: 4 }, { original_start: 3 },
+        { original_start: 2, original_end: 2 }])
+        assert.throws(() => referenceErrorPairs(original, reference, current, identity, [{ ...record, ...changes }]));
+    assert.throws(() => referenceErrorPairs(original, reference, current, identity, [record, record]), /Duplicate/);
+});
+
+test('original diagnostics cannot be exclusions', () => {
+    const modified = bytes(String(original).replace('second();', '#error original diagnostic'));
+    assert.throws(() => referenceErrorPairs(modified, reference, current,
+        { ...identity, original_sha256: sha(modified) }, [record]), /excludable/);
+});
+
+test('changed original guards cannot inherit proof', () => {
+    const modified = bytes(String(original).replace('DBG\nsecond', 'OTHER\nsecond'));
+    assert.throws(() => referenceErrorPairs(modified, reference, current,
+        { ...identity, original_sha256: sha(modified) }, [record]), /guard mismatch/);
+});
+
+test('a reference arm with active code is not an error-only shell', () => {
+    const modified = bytes(String(reference).replace('#error excluded', '#error excluded\ncode();'));
+    assert.throws(() => referenceErrorPairs(original, modified, modified,
+        { ...identity, current_sha256: sha(modified) }, [record]), /unique arm/);
+});
+
+test('immutable witnesses survive multiple generations and reject altered ancestry', () => {
+    const commit = 'a'.repeat(40);
+    const saved = { ...record, current_error: 2, proof: 'verified prior census/source ' + commit + ';' };
+    const matched = { ...identity, current_sha256: sha(current) };
+    const load = (revision, file) => {
+        assert.deepEqual([revision, file], [commit, 'unit.c']);
+        return reference;
+    };
+    const verify = (candidate, records, previous = current, id = matched) =>
+        witnessedReferencePairs(original, previous, candidate, id, records, load);
+
+    const [pairs, witnesses] = verify(current, [saved]);
+    assert.deepEqual(pairs, expected);
+    assert.throws(() => verify(current, [{ ...saved, proof: 'verified prior census/source bad;' }]), /proof/);
+    saved.witness = witnesses.get(1);
+    const later = bytes('\n' + current);
+    const [moved, again] = verify(later, [saved]);
+    assert.deepEqual(moved, new Map([[2, [3, 5]]]));
+    assert.deepEqual(again.get(2), saved.witness);
+    for (const changes of [{ original_start: 2, original_end: 2 }, { current_error: 3 },
+        { witness: { ...saved.witness, sha256: '0'.repeat(64) } },
+        { witness: { ...saved.witness, error: 2 } }, { witness: { ...saved.witness, commit: 'b'.repeat(40) } }])
+        assert.throws(() => verify(later, [{ ...saved, ...changes }]));
+    const changed = bytes(current + 'call();\n');
+    assert.throws(() => verify(changed, [saved], changed, { ...matched, current_sha256: sha(changed) }), /semantic mismatch/);
+    assert.deepEqual(verify(changed, [saved]), [new Map(), new Map()]);
+});
+
+test('line matcher preserves repeats, ordered ties, replacement widths and EOF', () => {
+    assert.deepEqual(matchingBlocks([...('bac')], [...('abac')]), [[0, 1, 3], [3, 4, 0]]);
+    assert.deepEqual(matchingBlocks([...('x y')], [...('y x')]), [[0, 2, 1], [3, 3, 0]]);
+    assert.deepEqual(editBlocks(['aa\r\n', 'bb\n', 'cc'], ['aa\n', 'bb\n', 'cc\n']),
+        [['replace', 0, 1, 0, 1], ['replace', 2, 3, 2, 3]]);
+    assert.deepEqual(editBlocks([], ['x\n']), [['insert', 0, 0, 0, 1]]);
+    assert.deepEqual(matchingBlocks(Array(300).fill('repeat'), Array(299).fill('repeat')),
+        [[0, 0, 299], [300, 299, 0]]);
+});

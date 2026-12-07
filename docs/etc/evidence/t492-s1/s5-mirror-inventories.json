@@ -1,0 +1,59 @@
+{
+  "inputs": {
+    "head": "c6673460405a8ca91ac7beac29f762d38c4f3bea",
+    "xpOriginal": "a2f6d7c93aa4f11efc51147566d5961c59a8ef89",
+    "ledgerSha256": "8a09809b599b0a6b13bf43f1d2b5c02351aaa59887883e53ad0bc4fbe7e32f18"
+  },
+  "census": {
+    "files": 3163,
+    "metadata": 2,
+    "unresolved": 0,
+    "points": 1760,
+    "exclusionRows": 4077,
+    "counts": {
+      "src/mvdm-host": {
+        "files": 1073,
+        "byte_identical": 642,
+        "nonerror_identical": 899,
+        "nonerror_points": 1333,
+        "nonerror_lines": 6339
+      },
+      "src/non-mvdm": {
+        "files": 344,
+        "byte_identical": 236,
+        "nonerror_identical": 281,
+        "nonerror_points": 427,
+        "nonerror_lines": 26320
+      },
+      "src/mvdm-guest": {
+        "files": 1746,
+        "byte_identical": 1746,
+        "nonerror_identical": 1746,
+        "nonerror_points": 0,
+        "nonerror_lines": 0
+      }
+    },
+    "comparator": "All ordered report rows and summary fields matched Python, excluding the expected runtime-script hash difference."
+  },
+  "conditions": {
+    "files": 1147,
+    "original_arms": 12007,
+    "current_arms": 9929,
+    "current_error_arms": 4100,
+    "inside_existing_error": 1933,
+    "unmatched_original_leads": 225,
+    "files_with_leads": 31,
+    "ancestry_conflicts": 0,
+    "files_with_ancestry_conflicts": 0,
+    "comparator": "Complete nested reports matched Python with fixed Git original bytes verified by SHA256."
+  },
+  "controls": {
+    "matching": 10,
+    "inheritedReference": "Census rerun with a Git revision-pinned reference and unit cases with moved numeric #line, repeated guards, bad hashes and payload changes."
+  },
+  "remaining": {
+    "powershell": 0,
+    "python": 6
+  },
+  "scope": "Read-only audit tooling. The reference commits, original snapshot and production release are unchanged. Full remains due at T492 closure."
+}
