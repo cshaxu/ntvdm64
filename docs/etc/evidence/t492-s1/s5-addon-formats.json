@@ -1,0 +1,18 @@
+{
+  "scope": "Replace GRP/LNK/PIF Python probes and the INI/DRVCFG Python entry",
+  "formatTests": {
+    "grp": "Passed field/tag/slot and sparse length checks",
+    "lnk": "Passed target identity and sparse length checks; sparse LNK bytes use a neutral .bin name",
+    "pif": "Passed native OEM437 and explicit CP936 checks"
+  },
+  "ini": {
+    "checks": 68,
+    "byteIdenticalLegacyFixturesAndCandidates": 51,
+    "driverPolicy": "Passed install/select/remove, missing-entry, duplicate-entry and staging checks"
+  },
+  "sharedWinpathControls": [
+    "ini 31",
+    "link"
+  ],
+  "full": false
+}

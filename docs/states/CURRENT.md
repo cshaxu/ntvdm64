@@ -83,6 +83,8 @@ The [registry layout receipt](../etc/evidence/t492-s1/s5-reg-layout.json) covers
 
 The [WINPATH migration receipt](../etc/evidence/t492-s1/s5-winpath-relocation.json) records the six script replacements, the four CMD selectors and the isolated Win95 fixture correction.
 
+The [addon format migration receipt](../etc/evidence/t492-s1/s5-addon-formats.json) records the GRP, LNK, PIF and INI replacements and the shared WINPATH format checks. The INI comparison matched all 51 legacy fixture and candidate files.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.

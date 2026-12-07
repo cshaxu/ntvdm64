@@ -3,6 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo } from '../../observation/fixture-process.mjs';
+import { shellLinkPrefix, withSparseExtension } from '../format-evidence.mjs';
 
 const [mode, ...arguments_] = process.argv.slice(2);
 const cases = new Map([
@@ -44,13 +45,6 @@ function snapshot(root) {
     }));
 }
 
-function programLinkPrefix(file) {
-    const flags = file.readUInt32LE(20);
-    let offset = 76;
-    if (flags & 1) offset += 2 + file.readUInt16LE(offset);
-    if (flags & 2) offset += file.readUInt32LE(offset);
-    return file.subarray(76, offset);
-}
 
 function links() {
     const target = at('TEST.LNK');
@@ -61,7 +55,7 @@ function links() {
     const shown = tool('lnk', 'show', target).toString('utf8').split(/\r?\n/);
     for (const field of ['TARGET=C:\\OTHER\\APP.EXE', 'DIRECTORY=D:\\NEW\\DIR',
         'ICON=C:\\OLDish\\ICON.ICO', 'DESCRIPTION=preserve', 'ARGUMENTS=argument']) assert(shown.includes(field), field);
-    assert.deepEqual(programLinkPrefix(read(target)), programLinkPrefix(before));
+    assert.deepEqual(shellLinkPrefix(read(target)), shellLinkPrefix(before));
     const after = read(target);
     tool('winpath', 'relocate-file', target, 'Z:\\NOTFOUND', 'D:\\NEW');
     assert.deepEqual(read(target), after);
@@ -73,22 +67,6 @@ function links() {
     console.log('PASS LNK independent fields, Unicode case, prefix boundary, target structure and no-op identity');
 }
 
-function withSparseExtension(file, prefix, test) {
-    const size = 2 ** 32 + prefix.length;
-    try {
-        execute(path.join(process.env.SystemRoot, 'System32/fsutil.exe'), ['sparse', 'setflag', file]);
-        fs.truncateSync(file, size);
-        assert.equal(fs.statSync(file).size, size);
-        test();
-        assert.equal(fs.statSync(file).size, size);
-        const handle = fs.openSync(file, 'r');
-        try {
-            const actual = Buffer.alloc(prefix.length);
-            assert.equal(fs.readSync(handle, actual, 0, actual.length, 0), actual.length);
-            assert.deepEqual(actual, prefix);
-        } finally { fs.closeSync(handle); }
-    } finally { fs.writeFileSync(file, prefix); }
-}
 
 function iniFiles() {
     const version = options.Version ?? '31';

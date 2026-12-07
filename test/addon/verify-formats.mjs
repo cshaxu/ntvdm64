@@ -1,0 +1,185 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fixtureOptions, freshEvidence } from '../observation/fixture-process.mjs';
+import { shellLinkPrefix, withSparseExtension } from './format-evidence.mjs';
+
+const [mode, ...args] = process.argv.slice(2);
+const cases = new Map([['grp', [groups, 'Source']], ['lnk', [links]], ['pif', [pifs]]]);
+assert(cases.has(mode), 'Expected grp, lnk or pif');
+const [check, ...required] = cases.get(mode);
+const options = fixtureOptions(['Tool', 'Out', ...required], [], args);
+const exe = fs.realpathSync(options.Tool);
+const out = freshEvidence('Out', ['--out', options.Out]);
+const at = name => path.join(out, name);
+const read = file => fs.readFileSync(file);
+
+function run(argv, expected = true) {
+    const result = spawnSync(exe, argv.map(String), { windowsHide: true, timeout: 20000 });
+    if (result.error) throw result.error;
+    assert(Number.isInteger(result.status) && result.status >= 0 && result.status <= 255,
+        'Tool did not exit normally: ' + argv.join(' '));
+    const diagnostic = [result.status, ...argv, result.stderr].join(' ');
+    if (typeof expected === 'number') assert.equal(result.status, expected, diagnostic);
+    else assert.equal(result.status === 0, expected, diagnostic);
+    return result.stdout;
+}
+
+function field(...argv) {
+    return run(argv).toString('utf8').trim();
+}
+
+function checkSparse(name, prefix, commands) {
+    const file = at(name);
+    fs.writeFileSync(file, prefix, { flag: 'wx' });
+    try {
+        const names = fs.readdirSync(out).sort();
+        withSparseExtension(file, prefix, verify => {
+            for (const [action, ...args] of commands) {
+                assert.equal(run([action, file, ...args], 1).length, 0);
+                verify();
+                assert.deepEqual(fs.readdirSync(out).sort(), names);
+            }
+        }, { tail: 0x5a, disposable: true });
+    } finally { fs.rmSync(file, { force: true }); }
+    console.log('PASS sparse >4 GiB input rejected without truncation or output');
+}
+
+function checksum(data) {
+    let sum = 0;
+    for (let offset = 0; offset + 1 < data.length; offset += 2) sum += data.readUInt16LE(offset);
+    return sum & 65535;
+}
+
+function tag(...words) {
+    const bytes = Buffer.alloc(words.length * 2);
+    words.forEach((word, index) => bytes.writeUInt16LE(word, index * 2));
+    return bytes;
+}
+
+function groups() {
+    const source = read(options.Source);
+    const file = at('test.grp');
+    fs.writeFileSync(file, source);
+    const count = Number(field('count', file));
+    assert(count > 0);
+    assert(field('get', file, 1, 'name'));
+    run(['set', file, 1, 'name', 'Updated Name']);
+    assert.equal(field('get', file, 1, 'name'), 'Updated Name');
+    const program = field('get', file, 1, 'program');
+    const before = read(file);
+    run(['set', file, 1, 'program', program]);
+    assert.deepEqual(read(file), before);
+    run(['set', file, 1, 'program', 'C:\\NEW\\EXAMPLE.EXE']);
+    assert.equal(field('get', file, 1, 'program'), 'C:\\NEW\\EXAMPLE.EXE');
+    const after = read(file);
+    assert.equal(checksum(after), 0);
+    for (const [index, key] of [[count + 1, 'program'], [1, 'bogus']]) {
+        run(['set', file, index, key, 'x'], false);
+        assert.deepEqual(read(file), after);
+    }
+    const occupied = file + '.grp-tmp';
+    fs.writeFileSync(occupied, 'owner');
+    run(['set', file, 1, 'program', 'x'], false);
+    assert.deepEqual(read(file), after);
+    assert.equal(read(occupied).toString(), 'owner');
+
+    assert.equal(source.readUInt16LE(6), source.length, 'Expected a tagless fixture');
+    const directory = Buffer.from('C:\\OLD\\WORK\0');
+    const unknown = Buffer.concat([tag(0x8123, 0, 9), Buffer.from('XYZ')]);
+    const tagged = Buffer.concat([source, tag(0x8101, 0, 6 + directory.length), directory, unknown, tag(0xffff, 0xffff, 0)]);
+    tagged.writeUInt16LE(0, 4);
+    tagged.writeUInt16LE((-checksum(tagged)) & 65535, 4);
+    const tags = at('tags.grp');
+    fs.writeFileSync(tags, tagged);
+    assert.equal(field('get', tags, 1, 'directory'), 'C:\\OLD\\WORK');
+    run(['set', tags, 1, 'directory', 'D:\\NEW']);
+    assert.equal(field('get', tags, 1, 'directory'), 'D:\\NEW');
+    const changed = read(tags);
+    assert(changed.includes(unknown));
+    assert.equal(checksum(changed), 0);
+
+    const malformed = Buffer.from(source);
+    malformed.writeUInt16LE(0xffff, malformed.readUInt16LE(0x22) + 20);
+    const invalid = at('bad-command.grp');
+    fs.writeFileSync(invalid, malformed);
+    run(['get', invalid, 1, 'program'], false);
+    run(['set', invalid, 1, 'program', 'x'], false);
+    assert.deepEqual(read(invalid), malformed);
+
+    const empty = Buffer.from(source);
+    empty.fill(0, 0x22, 0x22 + 2 * count);
+    const emptyFile = at('empty.grp');
+    fs.writeFileSync(emptyFile, empty);
+    assert.equal(Number(field('count', emptyFile)), count);
+    assert.equal(run(['show', emptyFile]).length, 0);
+    for (const key of ['name', 'program', 'icon', 'directory']) {
+        assert.equal(field('get', emptyFile, 1, key), '');
+        run(['set', emptyFile, 1, key, 'x'], false);
+    }
+    assert.deepEqual(read(emptyFile), empty);
+    if (count > 1) {
+        const sparse = Buffer.from(source);
+        sparse.writeUInt16LE(0, 0x22);
+        const sparseFile = at('sparse.grp');
+        fs.writeFileSync(sparseFile, sparse);
+        assert.equal(Number(field('count', sparseFile)), count);
+        assert.equal(field('get', sparseFile, 1, 'program'), '');
+        assert.deepEqual(run(['get', sparseFile, 2, 'program']), run(['get', file, 2, 'program']));
+        assert.deepEqual(read(sparseFile), sparse);
+    }
+    console.log('PASS GRP fields, tags, malformed pointers, empty/sparse slots, checksum and no-op identity');
+    checkSparse('large.grp', source, [['count'], ['get', 1, 'program'], ['set', 1, 'program', 'x']]);
+}
+
+function links() {
+    const link = at('test.lnk');
+    run(['create', link, '--target', 'C:\\OLD\\APP.EXE', '--directory', 'C:\\OLD', '--description', 'before']);
+    const before = read(link);
+    run(['update', link, '--description', 'after']);
+    const after = read(link);
+    assert.deepEqual(shellLinkPrefix(after), shellLinkPrefix(before));
+    assert(after.includes('after') && !after.includes('before'));
+    run(['update', link, '--target', 'D:\\NEW\\APP.EXE']);
+    const payload = read(link);
+    assert(!shellLinkPrefix(payload).equals(shellLinkPrefix(after)));
+    console.log('PASS unchanged target structure on unrelated edit; target edit rebuilds identity');
+    checkSparse('large-link.bin', payload, [['show'], ['update', '--description', 'changed']]);
+}
+
+function pifs() {
+    const record = execFileSync(path.join(process.env.SystemRoot, 'System32/reg.exe'),
+        ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Nls\\CodePage', '/v', 'OEMCP'], { encoding: 'ascii', windowsHide: true });
+    const match = /^\s+OEMCP\s+REG_SZ\s+(\d+)\s*$/m.exec(record);
+    assert(match, 'Missing Windows OEM code page');
+    const oem = match[1];
+    const title = new Map([['932', '中'], ['936', '中'], ['949', '中'], ['950', '中'], ['866', 'Ж'], ['857', 'ü'],
+        ['869', 'Ω'], ['874', 'ก'], ['720', 'م'], ['737', 'Ω'], ['775', 'ä'], ['862', 'א'], ['864', 'م']]).get(oem) ?? 'é';
+    const defaults = name => ['--title', name, '--program', 'C:\\APP.EXE', '--directory', 'C:\\',
+        '--arguments', '', '--config', '', '--autoexec', ''];
+    const file = at('ENC.PIF'), explicit = at('OEM.PIF'), chinese = at('C936.PIF');
+    run(['create', file, ...defaults(title)]);
+    run(['create', explicit, ...defaults(title), '--codepage', oem]);
+    assert.deepEqual(read(file), read(explicit), 'Default encoding must match the configured OEM code page');
+    const get = (file, ...args) => field('show', file, ...args).split(/\r?\n/);
+    assert(get(file).includes('TITLE=' + title));
+    if (oem !== '65001') {
+        const before = read(file);
+        run(['update', file, '--title', '🙂'], false);
+        assert.deepEqual(read(file), before);
+    }
+    run(['update', file, '--arguments', '--codepage']);
+    assert(get(file).includes('ARGUMENTS=--codepage'));
+    const cp936 = ['--codepage', 936];
+    run(['create', chinese, ...defaults('中文'), ...cp936]);
+    assert(get(chinese, ...cp936).includes('TITLE=中文'));
+    run(['update', chinese, '--title', '修改', ...cp936]);
+    assert(get(chinese, ...cp936).includes('TITLE=修改'));
+    const before = read(chinese);
+    run(['update', chinese, '--title', '🙂', ...cp936], false);
+    assert.deepEqual(read(chinese), before);
+    console.log('PASS PIF OEM code page ' + oem + ' and CP936 roundtrip, literal option value and unrepresentable write rejection');
+}
+
+check();
