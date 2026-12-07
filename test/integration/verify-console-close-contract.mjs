@@ -37,6 +37,6 @@ await withPhysicalRuntimeStage(PackageRoot, observer, async stage => {
     await check(client, 'callback', '', '00000049');
     await check(client, 'hung-callback', '--close-hang', 'c000013a');
     await check(client, 'pipe-error', '--broken-pipe', '00000000');
-    // Service-state cases are owned by adapter-basesrv/verify-service-fixtures.mjs.
+    // Service-state cases are owned by ntsrv-exe/opennt/source/verify-service-fixtures.mjs.
 }, { freshPackageIdentity: true, retireOwnedUsers: true });
 writeJson(path.join(logs, 'results.json'), results);

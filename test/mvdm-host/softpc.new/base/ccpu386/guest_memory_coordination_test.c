@@ -1,4 +1,4 @@
-#include "../common/guest_memory_fixture.h"
+#include "../../../../support/guest_memory_provider.h"
 #include "compat/include/guest_memory_lease.h"
 #include "compat/include/guest_memory_access.h"
 #include "compat/include/host_context.h"
@@ -47,8 +47,7 @@ int main(void)
     compat_host_context ca = {0}, cb = {0};
     uint8_t reference[12288], copied[8192];
     memory ma = {0}, mb = {0};
-    guest_memory_lease *lease, *slots[GUEST_MEMORY_LEASE_MAXIMUM];
-    guest_memory_lease forged = {0};
+    guest_memory_lease *lease;
     uint8_t *bytes, *saved;
     unsigned checks = 0, i;
 
@@ -64,14 +63,6 @@ int main(void)
     CHECK(lease->active && lease->bounce == saved && bytes[0] == 0x42u);
     CHECK(ccpu_guest_memory_release(&b, lease, 1));
     CHECK(mb.bytes[8] == 0x42u && mb.writes == 1u);
-    forged.active = 1u;
-    forged.epoch = a.epoch;
-    CHECK(!ccpu_guest_memory_release(&a, &forged, 0));
-    CHECK(forged.active == 1u);
-    CHECK(!ccpu_guest_memory_release(&a, (guest_memory_lease *)(uintptr_t)1u, 0));
-    CHECK(!ccpu_guest_memory_acquire(&a, UINT32_MAX, 2u, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
-    CHECK(lease == NULL && bytes == NULL);
-    CHECK(!ccpu_guest_memory_acquire(&a, 0u, 1u, 0u, &lease, &bytes));
     ma.fail_read = 1;
     CHECK(!ccpu_guest_memory_acquire(&a, 0u, 1u, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
     CHECK(a.leases[0].active == 0u && a.leases[0].bounce == NULL);
@@ -86,21 +77,12 @@ int main(void)
     bytes[0] = 0x99u;
     CHECK(ccpu_guest_memory_release(&a, lease, 1));
     CHECK(ma.writes == 1u && ma.bytes[0] == 0u);
-    for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i) {
-        CHECK(ccpu_guest_memory_acquire(&a, i, 1u, GUEST_MEMORY_ACCESS_WRITE, &slots[i], &bytes));
-        bytes[0] = 0x77u;
-    }
-    CHECK(!ccpu_guest_memory_acquire(&a, 0u, 1u, GUEST_MEMORY_ACCESS_READ, &lease, &bytes));
-    CHECK(lease == NULL && bytes == NULL);
-    CHECK(ccpu_guest_memory_release(&a, slots[3], 0));
-    CHECK(ccpu_guest_memory_acquire(&a, 3u, 1u, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
+    CHECK(ccpu_guest_memory_acquire(&a, 0u, 1u, GUEST_MEMORY_ACCESS_WRITE, &lease, &bytes));
     guest_memory_lease_end(&a);
     for (i = 0; i < GUEST_MEMORY_LEASE_MAXIMUM; ++i)
         CHECK(a.leases[i].active == 0u && a.leases[i].bounce == NULL && ma.bytes[i] == 0u);
     CHECK(ma.writes == 1u && !ccpu_guest_memory_release(&a, lease, 1));
-    guest_memory_lease_end(&a);
-    a.epoch = UINT32_MAX;
-    CHECK(fixture_lease_memory_begin(&a, &ma, read_bytes, write_bytes) && a.epoch == 1u);
+    CHECK(fixture_lease_memory_begin(&a, &ma, read_bytes, write_bytes));
     ca.guest_memory = &a; cb.guest_memory = &b;
     ca.state = cb.state = COMPAT_HOST_CONTEXT_ACTIVE;
     CHECK(compat_host_context_bind(&ca));

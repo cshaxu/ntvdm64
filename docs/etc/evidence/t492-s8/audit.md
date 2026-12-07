@@ -543,3 +543,35 @@ window/fullscreen round trip, real WAV and MIDI output, two reopen rounds
 and guest exit. Win95 retains its approved exit-code-1 boundary. The
 Win1.01/2.03 tool cleanup observation remains outside this test-refactor
 scope and is recorded under P10.
+
+## Unit-test rework
+
+The owner rejected P22 as incomplete and ordered unit-test rework first.
+The initial inventory counted 1,398 files. It labeled 511 surviving rows
+as unit/provider/native component candidates or their runners. Neither count
+is the count of independent unit behavior cases. The two configured CTest
+graphs have the same 47 names, including two explicitly labeled desktop
+integration tests. Custom runners add cases outside CTest, such as the 50
+separately named BaseSrv service cases.
+
+The configured Ninja graphs examined have 732 executable or DLL target
+names with test source inputs, or 777 distinct source/target combinations
+after separating different link compositions. The set includes guest
+probes, host observers, helpers and unrelated variants. Each active CMake
+target and named runner case still needs ownership and assertion review.
+Use the link graph to detect outward production dependencies, and inspect
+the call under assertion to decide ownership and redundancy. A generated
+source projection must be assigned to its original provider.
+
+| Initial rework group | Ownership and assertion decision | Verification |
+| --- | --- | --- |
+| NTVDM session | Move lifecycle into `ntvdm-exe/session`. Fold the unselected backend-selection file into the existing lifecycle test, preserving reject/accept/active-state assertions. | The rebuilt x86 lifecycle executable passed. |
+| BaseSrv | Move service and cleanup fixtures to `ntsrv-exe`. The capture ABI fixture primarily exercises `non-mvdm/base/ntdll/csrutil.c`; the compatibility capture heap is its dependency. | 50 service modes passed; capture, observation, idle and native cleanup fixtures passed in the selected architectures. |
+| Console handle | Extract the direct Console/pipe/file predicate assertions from the NTSRV reservation test to the `compat` provider. The x86 mixed target previously could not link `ShowWindow`; the reservation fixture now links without that UI dependency. | Reservation and both x86/x64 provider variants passed. |
+| Firmware/package resource | The media fixture uses `compat_host_context` directly, eliminating its outer NTVDM session link and keeping SYSTEM.INI shadow and root selection assertions with the provider. | Ten x86/x64 package resource cases passed after removing the outward dependency. |
+| Guest memory | B retains lease validation, capacity and epoch assertions. C2's CCPU test uses the current C projection and an inner-owned fake address-space provider, with no NTVDM session header or linked session. F asserts session admission and finalization. Remove redundant range, flag, forged-lease and capacity assertions from outer cases where already covered below. | The three targets passed on x86 and x64. Reported CCPU checks went from 75 to 58; the B witness still reports 44. |
+
+Remaining ownership groups include the legacy adapter, app, broker, OEM,
+OpenNT and observation families. Their source paths, target ownership and
+assertions still need disposition. The Full priority and 600-second work
+starts after unit cleanup.

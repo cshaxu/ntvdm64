@@ -19,19 +19,19 @@ get_cleanup_slice("${NTVDM_REPO}/src/ntsrv-exe/opennt/source/base_service.c"
 get_target_property(inputs image_basesrv_service_reservation_test_exe FAMILY_LINK_INPUTS)
 get_target_property(flags image_basesrv_service_reservation_test_exe FAMILY_LINK_FLAGS)
 list(REMOVE_ITEM inputs "obj/tests/base_service_reservation_test.obj" "obj/tests/base_service_fixture.obj")
-family_unit("obj/tests/get_cleanup.obj" "${NTVDM_REPO}/test/adapter-basesrv/get_cleanup_test.c"
+family_unit("obj/tests/get_cleanup.obj" "${NTVDM_REPO}/test/ntsrv-exe/get_cleanup_test.c"
   "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /I \"${CMAKE_BINARY_DIR}/get-cleanup\" /Dterminate=mvdm_softpc_terminate /D_CSRSRV_ /O2"
   "obj/basesrv/service.h" "get-cleanup/export.inc" "get-cleanup/rpc.inc" "get-cleanup/service.inc")
 family_image("get-cleanup-test.exe" "${flags}" "obj/tests/get_cleanup.obj" ${inputs})
 get_cleanup_slice("${NTVDM_REPO}/src/ntsrv-exe/opennt/source/service_core.c"
   "DWORD OpenNtBaseServiceConnect(" "DWORD OpenNtBaseServiceDisconnect(" connect.inc)
-family_unit("obj/tests/connect_cleanup.obj" "${NTVDM_REPO}/test/adapter-basesrv/connect_cleanup_test.c"
+family_unit("obj/tests/connect_cleanup.obj" "${NTVDM_REPO}/test/ntsrv-exe/opennt/source/connect_cleanup_test.c"
   "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /I \"${CMAKE_BINARY_DIR}/get-cleanup\" /Dterminate=mvdm_softpc_terminate /D_CSRSRV_ /O2"
   "get-cleanup/connect.inc")
 family_image("connect-cleanup-test.exe" "${flags}" "obj/tests/connect_cleanup.obj" ${inputs})
 get_cleanup_slice("${NTVDM_REPO}/src/ntsrv-exe/opennt/source/worker_registry.c"
   "VOID CALLBACK service_worker_terminated(" "DWORD OpenNtBaseServiceRegisterNativeBackend(" worker-exit.inc)
-family_unit("obj/tests/worker_wait.obj" "${NTVDM_REPO}/test/adapter-basesrv/worker_wait_test.c"
+family_unit("obj/tests/worker_wait.obj" "${NTVDM_REPO}/test/ntsrv-exe/opennt/source/worker_wait_test.c"
   "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /I \"${CMAKE_BINARY_DIR}/get-cleanup\" /Dterminate=mvdm_softpc_terminate /D_CSRSRV_ /O2"
   "get-cleanup/worker-exit.inc")
 family_image("worker-wait-test.exe" "${flags}" "obj/tests/worker_wait.obj" ${inputs})

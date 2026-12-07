@@ -2,11 +2,32 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T492 S8 is closed. T492 remains open.
-The [S8 closure](../etc/evidence/t492-s8/audit.md#final-verification-and-closure)
-records the completed test audit and 31/31 Full gate results. The
-[follow-on plan](../etc/operations/t492-follow-on-plan.md) retains S9
-addon renames, S10 C1 host API cleanup, and S11 C tool audit for admission.
+**Active: M0 T492 S8** — unit-test ownership, assertion coverage and test simplification.
+The owner rejected the initial S8 delivery and directed unit cleanup first.
+The original [31-gate verification](../etc/evidence/t492-s8/final-verification.json)
+is performance and coverage evidence. Full changes and execution wait until
+the unit work is complete.
+
+## Active Packet
+
+| Packet field | Admitted scope |
+| --- | --- |
+| Candidate Proposal | [Test coverage and Full reuse](../proposals/proposal-test-coverage-and-full-reuse-001.md). |
+| Identifier Mode | M0 T492 S8; Ordinary Mode; owner-directed rework. |
+| Admission And Approval | Owner rejects P22 acceptance, requires unit test cleanup first and matching production/test component layout. |
+| Objective | Match unit-test ownership to src, preserve meaningful component assertions and simplify duplicate checks and setup. |
+| Non-goals | No production, protected mirrors or guest changes. Full redesign and execution wait until unit work is complete. |
+| Reference Baseline | P22 bd5301b94; S7 host publication; P22 Full has 31 passing gates and exceeds ten minutes. |
+| Files And ABI Surface | Unit fixture sources, their build and runner callers, coverage evidence and documentation. |
+| Applicable Rules | Test scope and dependencies, architecture, coding, execution and documentation. |
+| Verification | Reconcile test executables and named cases by source component, verify layer-specific behavior and run affected unit tests. |
+| Expected Markers | Exact component paths, distinct assertions, explicit removal and replacement mapping and passing focused receipts. |
+| Asset Needs | Existing test inputs and cached build graphs. |
+| Reporting Requirements | Separate counts for sources, actual executable cases, architecture variants, gaps, moves and reductions. |
+| Stop Conditions | Lost unique coverage, unresolved ownership or changes outside test scope. |
+| Exit Criteria | Unit tree matches src ownership and coverage is explained. Next verify default Full in at most 600 seconds including preparation and cleanup before closing S8. |
+| Original Owner Request | Clean, simplify and consolidate unit tests first; match the production component structure and verify assertions at the correct layer. |
+| Similar-Issue Sweep | Check legacy alias directories, observation and mixed integration runners for unit cases. |
 
 ## Completed S7 Packet
 
@@ -61,7 +82,7 @@ VxD option remained deferred after the owner selected host-side routing.
 records commit ccb4047b4, dual publication, Full 36/36 and the dedicated
 window/input/lifetime results. The owner accepts S7 closure and admits S8.
 
-## S8 Closure Record
+## S8 Initial Verification Record
 
 The [ordered audit](../etc/evidence/t492-s8/audit.md) covers 1,398 baseline
 test files and the roles of 119 external candidates. On the same S7 host
@@ -144,4 +165,4 @@ tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
-window continuity delivery. S8 test reorganization is closed; S9-S11 remain planned.
+window continuity delivery. S8 is in owner-directed rework; S9-S11 remain planned.

@@ -169,8 +169,8 @@ Object.assign(profiles, {
     'guest-memory': {
         arches: ['x86', 'x64'], cases: [
             one('guest_memory_lease_boundary_test', [], { copy: true, source: 'test/compat/guest_memory_lease_boundary_test.c' }),
-            one('guest_memory_lease_test', [], { copy: true, source: 'test/session/guest_memory_lease_test.c' }),
-            one('guest_memory_coordination_test', [], { copy: true, source: 'test/mvdm-host/guest_memory_coordination_test.c' })
+            one('guest_memory_lease_test', [], { copy: true, source: 'test/ntvdm-exe/softpc/guest_memory_lease_test.c' }),
+            one('guest_memory_coordination_test', [], { copy: true, source: 'test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c' })
         ], after: ['src/compat/guest_memory_lease.c', 'src/ntvdm-exe/session/session.c', 'src/compat/host_context.c']
     }
 });

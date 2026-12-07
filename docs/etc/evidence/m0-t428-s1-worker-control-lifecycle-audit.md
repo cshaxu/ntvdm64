@@ -95,7 +95,7 @@ worker-kind dispatch, I/O relay, helper, new queue or new scheduler.
 
 ## Tests to extend, not results from this audit
 
-[base_service_reservation_test](../../../test/adapter-basesrv/base_service_reservation_test.c)
+[base_service_reservation_test](../../../test/ntsrv-exe/opennt/source/base_service_reservation_test.c)
 already contains native-worker/backend, frontend root/rundown, cancellation,
 management stop, launcher survival, completion-rundown, WOW late-query and
 explicit-time deadline cases. [common_worker_control_test](../../../test/common/rpc/worker_control_test.c)

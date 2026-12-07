@@ -1,4 +1,4 @@
-#include "../common/guest_memory_fixture.h"
+#include "../../common/guest_memory_fixture.h"
 #include "ntvdm-exe/session/session.h"
 
 #include <string.h>
@@ -50,10 +50,11 @@ int main(void)
     if (session_guest_memory_release(&instance, lease, 1) == 0 ||
         memory.bytes[9] != 0x22u || memory.read_count != 1u || memory.write_count != 1u)
         return 2;
-    if (session_guest_memory_acquire(&instance, UINT32_MAX, 2u,
-            GUEST_MEMORY_ACCESS_READ, &lease, &bytes) != 0 ||
-        session_guest_memory_acquire(&instance, 8u, 1u, 0u, &lease, &bytes) != 0)
+    instance.host_context.state = SESSION_STATE_COMPLETED;
+    if (session_guest_memory_acquire(&instance, 8u, 1u,
+            GUEST_MEMORY_ACCESS_READ, &lease, &bytes) != 0)
         return 3;
+    instance.host_context.state = SESSION_STATE_ACTIVE;
     if (session_guest_memory_acquire(&instance, 8u, 1u,
             GUEST_MEMORY_ACCESS_READ, &lease, &bytes) == 0)
         return 4;

@@ -1,4 +1,4 @@
-#include "ntvdm-exe/session/session.h"
+#include "compat/include/host_context.h"
 #include "mvdm_softpc_firmware.h"
 
 #include <windows.h>
@@ -8,22 +8,23 @@
 
 int main(int argc, char **argv)
 {
-    session instance;
+    compat_host_context context = {0};
     char media_root[MAX_PATH];
-    char path[SESSION_FIRMWARE_ROOT_BYTES + 32u];
-    char system_path[SESSION_FIRMWARE_ROOT_BYTES + 32u];
+    char path[COMPAT_MVDM_SYSTEM_ROOT_BYTES + 32u];
+    char system_path[COMPAT_MVDM_SYSTEM_ROOT_BYTES + 32u];
     char small_path[4];
     char executable_root[MAX_PATH];
     char profile_path[MAX_PATH];
-    wchar_t expected_path[SESSION_FIRMWARE_ROOT_BYTES + 32u];
-    wchar_t wide_path[SESSION_FIRMWARE_ROOT_BYTES + 32u];
+    wchar_t expected_path[COMPAT_MVDM_SYSTEM_ROOT_BYTES + 32u];
+    wchar_t wide_path[COMPAT_MVDM_SYSTEM_ROOT_BYTES + 32u];
 
     if (argc != 2 && argc != 3) return 10;
     if (!GetFullPathNameA(argv[1], sizeof(media_root), media_root, NULL)) return 18;
     argv[1] = media_root;
-    session_initialize(&instance, 1u);
-    if (!session_set_mvdm_system_root(&instance, argv[1]) ||
-        !session_activate(&instance) || !session_thread_bind(&instance)) return 1;
+    context.state = COMPAT_HOST_CONTEXT_ACTIVE;
+    context.epoch = 1u;
+    if (strcpy_s(context.mvdm_system_root, sizeof(context.mvdm_system_root), media_root) != 0 ||
+        !compat_host_context_bind(&context)) return 1;
     if (argc == 3) {
         if (strcmp(argv[2], "--flat-copy-only") != 0 ||
             _snprintf_s(system_path, sizeof(system_path), _TRUNCATE,
@@ -32,8 +33,9 @@ int main(int argc, char **argv)
             return 14;
         if (mvdm_softpc_system_find_file("NTIO.SYS", path, sizeof(path)) ||
             path[0] != '\0') return 15;
-        return !session_thread_unbind(&instance) ||
-            !session_dispose(&instance) ? 16 : 0;
+        if (!compat_host_context_unbind(&context)) return 16;
+        compat_host_context_dispose(&context);
+        return 0;
     }
     if (!mvdm_softpc_system_copy_root(path, (uint32_t)sizeof(path)) ||
         strcmp(path, argv[1]) != 0) return 5;
@@ -75,11 +77,11 @@ int main(int argc, char **argv)
         strcmp(profile_path, path) != 0) return 19;
     if (mvdm_softpc_profile_shadow_system_ini(small_path, sizeof(small_path)) ||
         small_path[0] != '\0') return 20;
-    if (!session_thread_unbind(&instance)) return 4;
+    if (!compat_host_context_unbind(&context)) return 4;
     if (mvdm_softpc_profile_shadow_system_ini(path, sizeof(path)) || path[0] != '\0')
         return 21;
-    if (!session_dispose(&instance) ||
-        GetFileAttributesA(profile_path) != INVALID_FILE_ATTRIBUTES ||
+    compat_host_context_dispose(&context);
+    if (GetFileAttributesA(profile_path) != INVALID_FILE_ATTRIBUTES ||
         GetLastError() != ERROR_FILE_NOT_FOUND) return 22;
     puts("PASS media roots and SYSTEM.INI shadow reuse, refusal and cleanup");
     return 0;

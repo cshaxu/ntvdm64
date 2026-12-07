@@ -148,9 +148,18 @@ int main(void)
 
     session_initialize(&first, 101u);
     session_initialize(&second, 202u);
+    if (session_machine_backend(&first) != SESSION_MACHINE_BACKEND_NONE ||
+        session_select_machine_backend(&first, UINT32_C(2)) ||
+        !session_select_machine_backend(&first, SESSION_MACHINE_BACKEND_SOFTPC) ||
+        !session_select_machine_backend(&second, SESSION_MACHINE_BACKEND_SOFTPC))
+        return 34;
     if (!session_valid(&first) || !session_valid(&second) ||
         session_activate(&first) == 0 || session_activate(&second) == 0)
         return 1;
+    if (session_machine_backend(&first) != SESSION_MACHINE_BACKEND_SOFTPC ||
+        session_machine_backend(&second) != SESSION_MACHINE_BACKEND_SOFTPC ||
+        session_select_machine_backend(&first, SESSION_MACHINE_BACKEND_SOFTPC))
+        return 35;
     if (session_thread_bind(&first) == 0 || session_thread_current() != &first ||
         session_thread_bind(&second) != 0 || session_thread_unbind(&second) != 0 ||
         session_dispose(&first) != 0 || session_thread_unbind(&first) == 0)

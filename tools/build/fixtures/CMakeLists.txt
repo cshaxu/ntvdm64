@@ -190,14 +190,19 @@ if(NTVDM_ARCH STREQUAL "x86")
   add_custom_target(memory-profiles DEPENDS guest-ems guest-xms-common guest-xms-default
     guest-xms-reserved guest-xms-normal guest-xms-fault)
 endif()
-set(memory_sources src/compat/guest_memory_lease.c
-  src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.c src/ntvdm-exe/session/session.c
+set(memory_provider_sources src/compat/guest_memory_lease.c
   src/compat/host_context.c "${CMAKE_BINARY_DIR}/guest-memory-coordination.c"
   src/compat/guest_location.c)
+set(memory_sources ${memory_provider_sources}
+  src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.c src/ntvdm-exe/session/session.c)
+fixture(base-console-handle-contract CL test/compat/base_console_handle_test.c
+  src/compat/base_console_handle.c)
+set_property(TARGET base-console-handle-contract_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 fixture(guest_memory_lease_boundary_test CL test/compat/guest_memory_lease_boundary_test.c
   src/compat/guest_memory_lease.c)
-fixture(guest_memory_lease_test CL test/session/guest_memory_lease_test.c ${memory_sources})
-fixture(guest_memory_coordination_test CL test/mvdm-host/guest_memory_coordination_test.c ${memory_sources})
+fixture(guest_memory_lease_test CL test/ntvdm-exe/softpc/guest_memory_lease_test.c ${memory_sources})
+fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c
+  ${memory_provider_sources})
 add_custom_target(guest-memory DEPENDS guest_memory_lease_boundary_test
   guest_memory_lease_test guest_memory_coordination_test)
 fixture(redirector_async_publication_test LINK
@@ -357,10 +362,10 @@ set(resource_session src/compat/guest_memory_lease.c
 fixture(package-layout-fixture LINK ${resource_session}
   src/ntvdm-exe/package_layout.c src/compat/system_root.c test/app/package_layout_fixture.c)
 fixture(softpc-firmware-resource-fixture LINK src/compat/mvdm_firmware.c
-  test/session/softpc_firmware_resource_fixture.c)
-fixture(softpc-media-resource-fixture LINK ${resource_session}
+  test/compat/softpc_firmware_resource_fixture.c)
+fixture(softpc-media-resource-fixture LINK src/compat/host_context.c
   src/compat/mvdm_softpc_firmware.c src/compat/system_root.c src/compat/guest_environment.c
-  test/session/softpc_media_resource_fixture.c)
+  test/compat/softpc_media_resource_fixture.c)
 fixture(softpc-wow-boot-environment-fixture LINK src/compat/system_root.c
   src/compat/guest_environment.c test/compat/softpc_wow_boot_environment_fixture.c)
 foreach(name IN ITEMS package-layout-fixture softpc-firmware-resource-fixture

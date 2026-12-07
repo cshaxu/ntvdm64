@@ -107,7 +107,7 @@ family_image("run16-image-classification-test.exe" "/nologo /machine:x64 /subsys
 family_unit("obj/tests/application_search.obj" "${NTVDM_REPO}/test/common/application_search_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("application-search-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/application_search.obj" "obj/common/application_search.obj" "obj/lib-win32/process-image/application_search.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/native_capture.obj" "${NTVDM_REPO}/test/adapter-basesrv/native_capture_test.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/native_capture.obj" "${NTVDM_REPO}/test/non-mvdm/base/ntdll/native_capture_test.c" "${native_flags} /we4013 /I \"${NTVDM_REPO}/src/ntsrv-exe/opennt/include\" /O2" "obj/basesrv/service.h")
 family_image("native-capture-test.exe" "/nologo /machine:x64 /subsystem:console /entry:mainCRTStartup /opt:ref"
   "obj/tests/native_capture.obj" "obj/opennt-base-client/capture.obj" "obj/opennt-base-bindings/capture-heap.obj" "obj/run16/support.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/frontend_scope_lifetime.obj" "${NTVDM_REPO}/test/app/frontend_scope_lifetime_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")

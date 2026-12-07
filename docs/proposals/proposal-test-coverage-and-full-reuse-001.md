@@ -1,8 +1,27 @@
 # Test coverage and reusable Full environments
 
-Closed under T492 S8. The [audit and final disposition](../etc/evidence/t492-s8/audit.md)
-record source coverage, preserved assertions, reused guest sessions and
-31 passing Full gates against the S7 product identity.
+The owner rejected the initial S8 delivery. Its [audit and measured baseline](../etc/evidence/t492-s8/audit.md)
+remain evidence of the first pass.
+
+First complete the unit-test audit and cleanup. Map every unit test to the
+exact source component, actual implementation under test, build target or
+runner, and behavior assertions. Organize unit-test components to match
+`src/`. Move genuine cross-component runtime tests to integration; classify
+fixtures and tools separately. Consolidate duplicate behavior and fixture
+setup, remove obsolete checks and retain meaningful boundary and failure cases.
+Record counts of unique cases, architecture variants, moved files, removed
+cases, and coverage gaps separately. Verify the affected unit families.
+
+Apply the production dependency hierarchy to unit-test ownership. Each layer
+asserts its own contracts and has no dependency on a production implementation
+in an outer layer. When an outer caller is tested with a real inner component,
+retain assertions on the caller's decisions and observable handoff rather than
+duplicating the inner component's edge cases.
+
+Defer Full changes and execution until the unit work is complete. The second
+step reviews each Full gate's unique coverage, priority and cost, closes
+necessary gaps, and demonstrates the unfiltered default Full in at most
+600 seconds including preparation and cleanup.
 
 The owner admits T492 S8 after S7 closure. Audit all existing unit and
 integration tests in directory/file order, including test entrypoints outside

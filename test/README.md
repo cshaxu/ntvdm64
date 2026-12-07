@@ -36,16 +36,25 @@ It does not establish that a real DOS/WOW/Windows workload works end to end.
 | --- | --- |
 | common, lib-win32, lib-nxvm | Public library contracts; only their inner dependencies. Pinned shared-library fixtures retain upstream identity. |
 | ntcon-exe, ntvwm-exe, run16-exe, ntvdm-exe, worker-base | The named product component and its inner providers. |
-| adapter-basesrv | BaseSrv service/client contracts and explicit peer doubles. verify-service-fixtures starts in-process service fixtures; it is a unit runner. |
-| adapter-mvdm-host-out, opennt-host, mvdm, mvdm-host, session | Original host and compatibility-boundary fixtures. Mocked guest state is not guest acceptance. Retained historical family names identify fixture ownership, not additional product layers. |
+| ntsrv-exe | BaseSrv service contracts and explicit peer doubles. The service runner starts bounded service fixtures. |
+| mvdm-host, non-mvdm | Original host and compatibility-boundary fixtures. Mocked guest state does not establish guest acceptance. |
 | app, broker | Native frontend/service contract fixtures. Real-package callers are integration entrypoints, even when they consume these fixture executables. |
 | addon | Independently authored add-on logic/ABI fixtures; a host mock alone does not prove a working guest driver. |
 | build, audit | Build/profile/source-boundary checks; no runtime acceptance claim. |
 | observation | Shared observers, independent stimulus sources, fixture builders, diagnostic analyzers and remaining bounded provider-unit runners. Tools here are dependencies, not an additional acceptance tier. |
 
-The BaseSrv unit runner lives in adapter-basesrv; native-worker fixture tests
+The BaseSrv unit runner lives in ntsrv-exe/opennt/source; native-worker fixture tests
 live in ntvwm-exe. A unit may link multiple inner components. Production code
 and generic libraries must never depend on test helpers or outer fixtures.
+
+The unit-test component path mirrors the production component under `src/`.
+Within each component, group by the production subsystem that owns the
+assertions. A unit target may link inward for real dependencies or use a test
+double at its own boundary. It may not link or test a production implementation
+in an outer component. The inner unit owns its input/output, error and resource
+assertions. Outer unit tests cover only their own orchestration, propagation,
+ownership and cleanup at the handoff. End-to-end integration supplies evidence
+that the real implementations work together.
 
 ## Setup tool tests
 
@@ -66,7 +75,7 @@ and observers are stimulus/measurement dependencies, not substitute providers.
 
 A few examples of the distinction:
 
-- `adapter-basesrv/verify-service-fixtures.mjs`: the 50 unique service scenarios
+- `ntsrv-exe/opennt/source/verify-service-fixtures.mjs`: the 50 unique service scenarios
   formerly selected across this runner and the Console-close runner. Uses the
   private-desktop observer for native Console/window subcases; this is not
   real guest acceptance. Its receipt distinguishes failed and unexecuted cases.

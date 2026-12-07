@@ -411,3 +411,10 @@ components with explicit dependencies. Shared libraries must not depend on
 outer application fixtures. Share repeated setup at its narrow common owner,
 retain basic behavior and meaningful failure/lifecycle coverage, and retire
 obsolete implementation contracts rather than adding overlapping test layers.
+
+Unit-test component paths mirror the production component paths in `src/`.
+Each layer owns assertions about its behavior and must not test production
+implementations in outer layers. Outer-layer unit tests exercise their own
+call choices, handoff, state changes and failure propagation; inner-layer units
+own the behavior assertions for their providers. Linking an inner dependency
+does not transfer responsibility for its unit coverage.
