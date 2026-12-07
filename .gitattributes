@@ -87,7 +87,4 @@ docs/etc/evidence/historical-audits/migration.csv text eol=lf whitespace
 test/integration/fixtures/tabstop-object-types.h -text -whitespace
 test/integration/fixtures/tabstop-release-seams.c -text -whitespace
 test/integration/fixtures/wordbreak-object-fixture.c -text -whitespace
-test/observation/fixtures/bop9-source-fixture.py -text -whitespace
-test/observation/fixtures/illegal-op-source-fixture.py -text -whitespace
-test/observation/fixtures/int15-source-fixture.py -text -whitespace
 test/observation/tabstop-guest-snapshot.asm -text -whitespace

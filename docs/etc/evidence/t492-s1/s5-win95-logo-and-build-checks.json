@@ -1,0 +1,165 @@
+{
+  "win95BootLogo": {
+    "entry": "test/integration/verify-win95-bootlogo.mjs",
+    "sampler": "test/observation/win95_bootlogo_snapshot.c",
+    "boundRuntimeInput": "7E6CAF50F0FB42D92479712BA6CBD05911DA9CA6933ACCD672ECD8F062E17A02",
+    "tests": [
+      {
+        "inputs": {
+          "inputSha256": "7E6CAF50F0FB42D92479712BA6CBD05911DA9CA6933ACCD672ECD8F062E17A02",
+          "mapSha256": "3E2B07FFFFB8490F0D4C9D7BB3E22DE57755CABA83B34C0E464736EF94B99E12",
+          "layoutSha256": "AB9B5943054E4F27ED1D76ED2C5FD0547A7194BEC0CCEC0CA1EDA255BF29FF13",
+          "logoSha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F",
+          "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+          "listingSha256": "067DDC64C501FB2938D9F0557988E3A6C7B3A15A003E3AF615228E8992514208",
+          "guestObserverSha256": "41139D7FD4641E9CDF1B2C109F29CDA8AB1C5BFCFBA323FCFFAD95F4660D6538"
+        },
+        "result": {
+          "passed": true,
+          "logoCase": "Enabled",
+          "logoExact": true,
+          "animationPhases": [
+            9,
+            10,
+            12,
+            13,
+            14,
+            16
+          ],
+          "animationRetired": true,
+          "postHandoffSamples": 44,
+          "desktopAfterLogo": true,
+          "samples": 57,
+          "observerExit": 0,
+          "guestExitObserved": true,
+          "inputInjected": false,
+          "workerSha256": "CE194F129946E38AEF99581017DABB6107C29F58357A771A534D14C843D1DB41",
+          "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+          "originalFiles": 1077,
+          "originalChanged": []
+        }
+      },
+      {
+        "inputs": {
+          "inputSha256": "7E6CAF50F0FB42D92479712BA6CBD05911DA9CA6933ACCD672ECD8F062E17A02",
+          "mapSha256": "3E2B07FFFFB8490F0D4C9D7BB3E22DE57755CABA83B34C0E464736EF94B99E12",
+          "layoutSha256": "AB9B5943054E4F27ED1D76ED2C5FD0547A7194BEC0CCEC0CA1EDA255BF29FF13",
+          "logoSha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F",
+          "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+          "listingSha256": "067DDC64C501FB2938D9F0557988E3A6C7B3A15A003E3AF615228E8992514208",
+          "guestObserverSha256": "41139D7FD4641E9CDF1B2C109F29CDA8AB1C5BFCFBA323FCFFAD95F4660D6538"
+        },
+        "result": {
+          "passed": true,
+          "logoCase": "Missing",
+          "logoExact": false,
+          "animationPhases": [],
+          "animationRetired": false,
+          "postHandoffSamples": 0,
+          "desktopAfterLogo": true,
+          "samples": 55,
+          "observerExit": 0,
+          "guestExitObserved": true,
+          "inputInjected": false,
+          "workerSha256": "EF12508F49BE478E92CCF0DE14726DB09C87C5E0C2C4046760E61757DB9F3275",
+          "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+          "originalFiles": 1077,
+          "originalChanged": []
+        }
+      },
+      {
+        "inputs": {
+          "inputSha256": "7E6CAF50F0FB42D92479712BA6CBD05911DA9CA6933ACCD672ECD8F062E17A02",
+          "mapSha256": "3E2B07FFFFB8490F0D4C9D7BB3E22DE57755CABA83B34C0E464736EF94B99E12",
+          "layoutSha256": "AB9B5943054E4F27ED1D76ED2C5FD0547A7194BEC0CCEC0CA1EDA255BF29FF13",
+          "logoSha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F",
+          "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+          "listingSha256": "067DDC64C501FB2938D9F0557988E3A6C7B3A15A003E3AF615228E8992514208",
+          "guestObserverSha256": "41139D7FD4641E9CDF1B2C109F29CDA8AB1C5BFCFBA323FCFFAD95F4660D6538"
+        },
+        "result": {
+          "passed": true,
+          "logoCase": "Invalid",
+          "logoExact": false,
+          "animationPhases": [],
+          "animationRetired": false,
+          "postHandoffSamples": 0,
+          "desktopAfterLogo": true,
+          "samples": 67,
+          "observerExit": 0,
+          "guestExitObserved": true,
+          "inputInjected": false,
+          "workerSha256": "50E883C72DE0951A7B9110F0C5A0014389B0105AF8B2F1665A8D604A8845DF2F",
+          "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+          "originalFiles": 1077,
+          "originalChanged": []
+        }
+      },
+      {
+        "inputs": {
+          "inputSha256": "7E6CAF50F0FB42D92479712BA6CBD05911DA9CA6933ACCD672ECD8F062E17A02",
+          "mapSha256": "3E2B07FFFFB8490F0D4C9D7BB3E22DE57755CABA83B34C0E464736EF94B99E12",
+          "layoutSha256": "AB9B5943054E4F27ED1D76ED2C5FD0547A7194BEC0CCEC0CA1EDA255BF29FF13",
+          "logoSha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F",
+          "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+          "listingSha256": "067DDC64C501FB2938D9F0557988E3A6C7B3A15A003E3AF615228E8992514208",
+          "guestObserverSha256": "41139D7FD4641E9CDF1B2C109F29CDA8AB1C5BFCFBA323FCFFAD95F4660D6538"
+        },
+        "result": {
+          "passed": true,
+          "logoCase": "Disabled",
+          "logoExact": false,
+          "animationPhases": [],
+          "animationRetired": false,
+          "postHandoffSamples": 0,
+          "desktopAfterLogo": true,
+          "samples": 65,
+          "observerExit": 0,
+          "guestExitObserved": true,
+          "inputInjected": false,
+          "workerSha256": "E6CBD3B05531054B61EF5ABA36FA8F4B27A7DA1361C10BDA9596365E5B41D501",
+          "driverSha256": "78EDBFCBC0F970F20B87965765630539CE401320967358044A8F7DA52043A31F",
+          "originalFiles": 1077,
+          "originalChanged": []
+        }
+      }
+    ],
+    "guestExitBoundary": 1,
+    "ownedCopiesAndRuntimeStagesRemoved": true
+  },
+  "libraryBoundary": {
+    "entry": "tools/audit/verify-library-build-boundary.mjs",
+    "controls": 72,
+    "compilerGraphs": {
+      "x86/worker": 125,
+      "x86/wow32": 79,
+      "x64/frontend": 34,
+      "x64/service": 28,
+      "x64/launcher": 26,
+      "x64/monitor": 2,
+      "x64/worker": 33,
+      "x64/hook": 13
+    }
+  },
+  "processHook": {
+    "linkMaps": 5,
+    "negativeControls": 5,
+    "byteExactUpstreamFiles": 32
+  },
+  "retiredFrozenOpenNTChecks": {
+    "reason": "The standalone tools replay the earlier OpenNT mirror audit and rely on its pinned source layout or content hash. Current build, CI and Full entries have no callers. Historical receipts and the scripts in Git history retain the original audit record.",
+    "files": [
+      "test/observation/verify-diagnostic-stack-source.py",
+      "test/observation/fixtures/bop9-source-fixture.py",
+      "test/observation/fixtures/illegal-op-source-fixture.py",
+      "test/observation/fixtures/int15-source-fixture.py",
+      "tools/audit/verify-modesw-line-evidence.py"
+    ]
+  },
+  "scripts": {
+    "powershellRemaining": 0,
+    "pythonRemoved": 10,
+    "pythonRemaining": 22
+  },
+  "scope": "Test and audit tools only. Targeted validation complete. Full remains due before T492 closure."
+}

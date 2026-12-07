@@ -1,0 +1,101 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const repo = fileURLToPath(new URL('../../', import.meta.url));
+const graphs = {
+    'x86/worker': ['ntvdm.exe', 'VCDEX.DLL', 'VDMREDIR.dll', 'nthook32.dll'],
+    'x86/wow32': ['wow32.dll'],
+    'x64/frontend': ['ntcon.exe'],
+    'x64/service': ['ntsrv.exe'],
+    'x64/launcher': ['run16.exe'],
+    'x64/monitor': ['ntmon.exe'],
+    'x64/worker': ['ntvwm.exe'],
+    'x64/hook': ['nthook64.dll']
+};
+
+function canonical(file) {
+    const absolute = path.resolve(file);
+    const resolved = fs.existsSync(absolute) ? fs.realpathSync.native(absolute) : absolute;
+    return process.platform === 'win32' ? resolved.toLowerCase() : resolved;
+}
+
+function inside(file, root) {
+    return file === root || file.startsWith(root + path.sep);
+}
+
+function readNinja(directory, tool, targets) {
+    return execFileSync('ninja', ['-C', directory, '-t', tool, ...targets],
+        { encoding: 'utf8', windowsHide: true, maxBuffer: 64 * 1024 * 1024 });
+}
+
+export function verifyBoundary(graph, products, ninja = readNinja) {
+    const [arch, component] = graph.split('/');
+    const directory = path.join(repo, 'build/.ninja', 'msvc-' + arch + '-release', component);
+    const root = canonical(repo);
+    const src = canonical(path.join(repo, 'src'));
+    const unitRoots = new Map();
+    const rootsFor = owner => (owner === 'compat' ? [owner, 'lib-nxvm', 'lib-win32', 'lib-softpc'] : [owner])
+        .map(name => canonical(path.join(repo, 'src', name)));
+    const read = (tool, targets) => ninja(directory, tool, targets).replaceAll('\\', '/').split(/\r?\n/);
+    const resolve = value => canonical(path.resolve(directory, value.trim().replace(/^"|"$/g, '')));
+
+    for (const command of read('commands', products)) {
+        const source = command.match(/\s+"?[^" ]*\/src\/(lib-(?:nxvm|win32|softpc)|compat)\/[^" ]+\.c"?$/i);
+        if (!source) continue;
+        const output = command.match(/(?:^|\s)[/-]Fo(?:"([^"]+)"|(\S+))/i);
+        assert(output, graph + ': compiler output missing: ' + command);
+        const object = output[1] || output[2];
+        const roots = rootsFor(source[1].toLowerCase());
+        for (const include of command.matchAll(/(?:^| )[/-]I\s*(?:"([^"]+)"|(\S+))/gi)) {
+            const includePath = resolve(include[1] || include[2]);
+            assert(includePath === src || roots.includes(includePath) ||
+                (source[1].toLowerCase() === 'compat' && includePath === canonical(path.join(src, 'compat/include'))),
+            graph + '/' + object + ': unexpected include root ' + include[0]);
+        }
+        assert(!/(?:^| )[/-]FI/i.test(command), graph + '/' + object + ': forced header');
+        unitRoots.set(object, roots);
+    }
+
+    assert(unitRoots.size, graph + ': no A/B objects found');
+    const valid = new Set();
+    let current;
+    for (const row of read('deps', [...unitRoots.keys()])) {
+        if (!row.startsWith(' ')) {
+            current = row.split(': #deps', 1)[0];
+            if (unitRoots.has(current) && row.includes('(VALID)')) valid.add(current);
+        } else if (unitRoots.has(current)) {
+            const header = resolve(row);
+            assert(!inside(header, root) || unitRoots.get(current).some(owner => inside(header, owner)),
+                graph + '/' + current + ': reads ' + header);
+        }
+    }
+    assert.equal(valid.size, unitRoots.size, graph + ': missing current compiler evidence for ' +
+        [...unitRoots.keys()].filter(unit => !valid.has(unit)).join(', '));
+
+    const groups = new Map();
+    for (const [unit, roots] of unitRoots) {
+        const key = roots.join('|');
+        if (!groups.has(key)) groups.set(key, { roots, objects: [] });
+        groups.get(key).objects.push(unit);
+    }
+    for (const { roots, objects } of groups.values()) {
+        for (const row of read('inputs', objects)) {
+            // Ninja reports the CMake object-order phony node as its working directory.
+            if (!row.trim() || row.trim() === '.') continue;
+            const prerequisite = resolve(row);
+            assert(!inside(prerequisite, root) || roots.some(owner => inside(prerequisite, owner)),
+                graph + ': unexpected build prerequisite ' + prerequisite);
+        }
+    }
+    return unitRoots.size;
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    for (const [graph, products] of Object.entries(graphs)) {
+        const count = verifyBoundary(graph, products);
+        console.log(graph + ': ' + count + ' A/B objects checked');
+    }
+}

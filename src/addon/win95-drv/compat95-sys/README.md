@@ -204,7 +204,8 @@ installation is read-only throughout the test.
 
 Supply the sealed runtime, matching worker build directory (EXE and MAP),
 matching native-layout JSON, released add-on build (SYS and NASM listing),
-local BMP, native observer and Python for the read-only frame sampler. Build the authored guest shell witness
+local BMP and native observer. The Node runner builds the read-only frame sampler.
+Build the authored guest shell witness
 with `tools\build-fixtures.cmd x86 win95-probes` and use
 `build\.ninja\fixtures-x86\win95-bootlogo\DSP95.EXE` as `GuestObserver`.
 The witness logs actual taskbar and Program Manager windows inside the guest

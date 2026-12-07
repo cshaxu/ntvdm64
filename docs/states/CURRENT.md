@@ -95,6 +95,8 @@ The [native CPU fixture receipt](../etc/evidence/t492-s1/s5-ccpu-execution-fixtu
 
 The [Win95 offline tools receipt](../etc/evidence/t492-s1/s5-win95-offline-tools.json) records the boot artwork extraction, candidate-only sound hive editing and paging report checks. The current Paging Off guest run reported error 8 starting its self-child, so it fails the unchanged evidence gate.
 
+The [Win95 boot logo and build checks receipt](../etc/evidence/t492-s1/s5-win95-logo-and-build-checks.json) records the native sampler and Node audit replacements, the current compiler-graph checks, and the retirement of frozen OpenNT diagnostics. Full remains due at script migration closure.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.

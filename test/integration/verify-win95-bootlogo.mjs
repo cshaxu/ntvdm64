@@ -2,16 +2,17 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { bootLogoSampler } from '../observation/win95-bootlogo-sampling.mjs';
 import { runtimePackageUsers, saveRuntimeManifest, verifiedPackageManifest, withPhysicalRuntimeStage }
     from '../observation/runtime-package.mjs';
 import { prepareGuestProbeCopy, removeGuestProbeCopy } from './prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from './run-prepared-windows-desktop.mjs';
 
 const { RuntimeRoot, InstallSource, ProbeInstallRoot, AddonBuildRoot, Logo, Observer, GuestObserver,
-    Python, WorkerBuildRoot, NativeLayout, OutputRoot, LogoCase = 'Enabled' } = fixtureOptions(
+    WorkerBuildRoot, NativeLayout, OutputRoot, LogoCase = 'Enabled' } = fixtureOptions(
     ['RuntimeRoot', 'InstallSource', 'ProbeInstallRoot', 'AddonBuildRoot', 'Logo', 'Observer',
-        'GuestObserver', 'Python', 'WorkerBuildRoot', 'NativeLayout', 'OutputRoot'], ['LogoCase']);
+        'GuestObserver', 'WorkerBuildRoot', 'NativeLayout', 'OutputRoot'], ['LogoCase']);
 assert(['Enabled', 'Missing', 'Invalid', 'Disabled'].includes(LogoCase), 'Unknown Win95 boot logo case');
 const runtime = fs.realpathSync(RuntimeRoot);
 const source = fs.realpathSync(InstallSource);
@@ -45,6 +46,9 @@ for (const [file, name] of [
 writeJson(at('inputs.json'), { inputSha256: input.inputSha256, mapSha256: hashFile(at('current-worker.map')),
     layoutSha256: hashFile(at('layout.json')), logoSha256, driverSha256, listingSha256: hashFile(at('compat95.lst')),
     guestObserverSha256: hashFile(guestObserver) });
+const samplerBuild = await buildFixture(['x64', 'win95-bootlogo-snapshot'], { stdout: at('sampler-build.txt') });
+assert.equal(samplerBuild.exit, 0, 'Cannot build Win95 sampler: ' + at('sampler-build.txt'));
+const sampler = bootLogoSampler(path.join(repo, 'build/.ninja/fixtures-x64/win95-bootlogo-snapshot.exe'), at);
 
 let copy;
 try {
@@ -116,7 +120,6 @@ async function observe(stage, binary) {
     }).then(result => ({ result }), error => ({ error })).finally(() => { done = true; });
 
     const phases = new Set();
-    const sampler = path.join(repo, 'test/observation/capture-win95-bootlogo.py');
     let logoExact = false;
     let desktop = false;
     let stopped;
@@ -129,9 +132,8 @@ async function observe(stage, binary) {
             const candidates = processes.filter(([, image]) => image?.toLowerCase() === worker.toLowerCase());
             if (candidates.length === 1) {
                 const prefix = at('frame-' + String(samples++).padStart(3, '0'));
-                await runOwned(Python, [sampler, candidates[0][0], prefix, out, worker],
-                    { stdout: prefix + '.capture.txt', timeout: 10000 });
-                if (fs.existsSync(prefix + '.json')) assess(JSON.parse(fs.readFileSync(prefix + '.json', 'utf8')));
+                const frame = sampler(candidates[0][0], worker, prefix);
+                if (frame) assess(frame);
             }
             if (!done) await Promise.race([pending, delay(Math.max(0, 500 - (Date.now() - started)), null, { ref: false })]);
         }
