@@ -67,6 +67,8 @@ The [S4 redirector staging receipt](../etc/evidence/t492-s1/s4-redirector-shared
 The [Console prompt readiness receipt](../etc/evidence/t492-s1/s4-redirector-prompt-readiness.json) records the same four guest cases with bounded prompts and actual completion output. The terminal observer retains the pipe-transfer and exit-code checks.
 The [runtime cleanup receipt](../etc/evidence/t492-s1/s4-runtime-cleanup-cost.json) records fewer process queries and package identity checks. Package ownership, active-stage refusal, and final process and path checks passed.
 
+The [NTVDM ordinal gate receipt](../etc/evidence/t492-s1/s5-ntvdm-export-ordinals.json) records the Node replacement and the targeted check against a verified 13-image runtime. The remaining Python-backed gates are still in S5 scope.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.

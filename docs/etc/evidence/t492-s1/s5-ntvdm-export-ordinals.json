@@ -1,0 +1,17 @@
+{
+  "gate": "ntvdm-export-ordinals",
+  "suite": "Product (only requested gate)",
+  "runtime": "Independent 13-image video release runtime, verified against build cache",
+  "contractEntries": 305,
+  "namedExports": 316,
+  "ntvdmSha256": "92528D0C4C5998C529C1AB25994B29AAE2A7F00247FADB0E05537D7C76667324",
+  "controls": {
+    "wrongOrdinal": "rejected",
+    "missing": "rejected",
+    "duplicate": "rejected",
+    "empty": "rejected",
+    "truncatedImage": "rejected",
+    "quotedUtf8Bom": "accepted"
+  },
+  "result": "pass"
+}

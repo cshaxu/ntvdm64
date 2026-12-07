@@ -412,7 +412,7 @@ try {
         await gate('console-input-batch', () => node('test/observation/verify-console-input-batch.mjs', [
             '--build-root', report('console-input-batch'), '--log-path', report('console-input-batch/run.log')
         ], { stdout: report('console-input-batch.txt') }));
-        await gate('ntvdm-export-ordinals', () => run(python, [path.join(repo, 'test/observation/verify-ntvdm-export-ordinals.py'),
+        await gate('ntvdm-export-ordinals', () => node('test/observation/verify-ntvdm-export-ordinals.mjs', [
             path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/ntvdm-export-ordinals.csv')
         ], { stdout: report('ntvdm-export-ordinals.txt') }));
         await runProductGates(gate, runtime, binary, controlled);
