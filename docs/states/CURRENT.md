@@ -81,6 +81,8 @@ The [LFNCMP95 reader receipt](../etc/evidence/t492-s1/s5-lfn-report-reader.json)
 
 The [registry layout receipt](../etc/evidence/t492-s1/s5-reg-layout.json) covers `node test/addon/reg/verify-layout.mjs` with the `hash`, `large`, `space`, and `shared` subcommands. The four migrated checks produced the same 17 DAT files as the prior scripts.
 
+The [WINPATH migration receipt](../etc/evidence/t492-s1/s5-winpath-relocation.json) records the six script replacements, the four CMD selectors and the isolated Win95 fixture correction.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.

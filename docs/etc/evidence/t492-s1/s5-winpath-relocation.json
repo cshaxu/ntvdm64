@@ -1,0 +1,30 @@
+{
+  "entry": "node test/addon/winpath/verify-relocation.mjs",
+  "result": "pass",
+  "focused": {
+    "link": "Unicode case, target structure, unrelated fields and no-op bytes",
+    "ini": [
+      "30",
+      "31",
+      "32"
+    ],
+    "registry": [
+      "30",
+      "31",
+      "32",
+      "CP932",
+      "CP936"
+    ],
+    "multisz": "REG_MULTI_SZ/REG_EXPAND_SZ relocation, binary preservation and read-only discovery",
+    "win30": "Full copied installation apply and byte-identical undo",
+    "packages": [
+      "30",
+      "31",
+      "32",
+      "95"
+    ]
+  },
+  "packageFixtureCorrection": "SYSTEM.INI uses the input Win95 hive's actual SystemRoot. The test verifies the file changed before exercising undo refusal.",
+  "outputDirectory": "Short build-owned roots kept relocated paths within legacy PIF fields.",
+  "full": false
+}
