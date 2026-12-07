@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, TerminalObserver, GuestProbes, OutputRoot, Case, Modes, ExpectedEnumStatus } =
     fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot', 'Case'], ['TerminalObserver', 'GuestProbes', 'Modes', 'ExpectedEnumStatus']);
@@ -70,20 +70,51 @@ async function verifyGuestBoundary() {
     if (!GuestProbes) await build('guest-build', ['guest-redir']);
     const probes = modes.map(mode => path.join(GuestProbes || cached, names[mode]));
     const cases = [];
-    for (const [index, mode] of modes.entries()) {
-        const probe = probes[index];
-        await withPhysicalRuntimeStage(PackageRoot, observer, async (root, bin) => {
-            saveRuntimeManifest(root, path.join(out, mode + '-manifest.json'));
-            const env = environment(root, bin);
-            Object.assign(env, {
-                TEST_RUNTIME_ROOT: root, MVDM_TEST_INITIAL_COMMAND: path.join(bin, 'COMMAND.COM'),
-                PATH: path.join(process.env.SystemRoot, 'System32') + ';' + process.env.SystemRoot
-            });
+    const terminalSha256 = hashFile(terminal);
+    const started = performance.now();
+    let preparationMs, lastModeEnded;
+    await withPhysicalRuntimeStage(PackageRoot, observer, async (root, bin) => {
+        const manifest = path.join(out, 'runtime-manifest.json');
+        saveRuntimeManifest(root, manifest);
+        const baseline = stageInventory(root);
+        preparationMs = Math.round(performance.now() - started);
+        const env = environment(root, bin);
+        Object.assign(env, {
+            TEST_RUNTIME_ROOT: root, MVDM_TEST_INITIAL_COMMAND: path.join(bin, 'COMMAND.COM'),
+            PATH: path.join(process.env.SystemRoot, 'System32') + ';' + process.env.SystemRoot
+        });
+
+        for (const [index, mode] of modes.entries()) {
+            fs.copyFileSync(manifest, path.join(out, mode + '-manifest.json'), fs.constants.COPYFILE_EXCL);
+            const modeStarted = performance.now();
             const result = await observe(terminal, mode, ['80', '30', path.join(out, mode + '.raw'), '--vdmredir-' + mode], env, root);
             assert.equal(result.exit, 0, 'Guest redirector contract failed: ' + mode);
-            cases.push({ name: mode, result, probeSha256: hashFile(probe), terminalSha256: hashFile(terminal) });
+            const modeFinished = performance.now();
+            // The terminal owns one job and pipe instance per invocation.
+            // Prove the stage is ready to be used again before starting a new job.
+            assert.equal(runtimePackageUsers(observer, root), '', 'Runtime survived the observer job: ' + mode);
+            assert.deepEqual(stageInventory(root), baseline, 'Runtime files changed in mode: ' + mode);
+            lastModeEnded = performance.now();
+            cases.push({ name: mode, result, probeSha256: hashFile(probes[index]), terminalSha256,
+                bodyMs: Math.round(modeFinished - modeStarted), resetMs: Math.round(lastModeEnded - modeFinished) });
+            writeJson(path.join(out, 'result.json'), cases);
             console.log('PASS guest redirector ' + mode);
-        }, { testFiles: [probe], freshPackageIdentity: true, retireOwnedUsers: true });
-    }
+        }
+    }, { testFiles: probes, freshPackageIdentity: true, retireOwnedUsers: true });
+    const finished = performance.now();
+    writeJson(path.join(out, 'timing.json'), { stages: 1, preparationMs,
+        totalMs: Math.round(finished - started), cleanupMs: Math.round(finished - lastModeEnded),
+        cases: cases.map(({ name, bodyMs, resetMs }) => ({ name, bodyMs, resetMs })) });
     return cases;
+}
+
+function stageInventory(root) {
+    const entries = fs.readdirSync(root, { recursive: true, withFileTypes: true });
+    return entries.map(entry => {
+        const file = path.join(entry.parentPath, entry.name);
+        const relative = path.relative(root, file);
+        if (entry.isDirectory()) return relative + '/';
+        assert(entry.isFile(), 'Unexpected stage entry: ' + relative);
+        return relative + ':' + hashFile(file);
+    }).sort();
 }

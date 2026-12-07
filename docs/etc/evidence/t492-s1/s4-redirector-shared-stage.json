@@ -1,0 +1,63 @@
+{
+  "package": "build/default-dac/dac-rgb-fixed-runtime",
+  "baseline": {
+    "stages": 4,
+    "bodyMs": 57150,
+    "firstToLastMs": 78309
+  },
+  "sharedStage": {
+    "stages": 1,
+    "preparationMs": 7293,
+    "totalMs": 65534,
+    "cleanupMs": 313,
+    "cases": [
+      {
+        "name": "async",
+        "bodyMs": 15108,
+        "resetMs": 209
+      },
+      {
+        "name": "async-write",
+        "bodyMs": 15083,
+        "resetMs": 222
+      },
+      {
+        "name": "netapi",
+        "bodyMs": 13402,
+        "resetMs": 244
+      },
+      {
+        "name": "message",
+        "bodyMs": 13411,
+        "resetMs": 238
+      }
+    ],
+    "bodyMs": 57001,
+    "firstToLastMs": 57686
+  },
+  "sameProbeAndObserverHashes": true,
+  "caseResults": [
+    {
+      "name": "async",
+      "exit": 0,
+      "probeSha256": "335974893DBB83CB73BA1578C23F362D0FE802623E56403A497ABBA39E984794"
+    },
+    {
+      "name": "async-write",
+      "exit": 0,
+      "probeSha256": "5A18A24184068C66991ABAA36331B072A172797C36515044375D7BA33F3A54D5"
+    },
+    {
+      "name": "netapi",
+      "exit": 0,
+      "probeSha256": "400679AA66324FE44189615AAFE70B6092D55D298A50CC8493753BCDEAB06305"
+    },
+    {
+      "name": "message",
+      "exit": 0,
+      "probeSha256": "C6B9DC6E52230E083E8F711D65DF64257BF66546CEB5CB6FCED7A5535CE2DA49"
+    }
+  ],
+  "baselineLimits": "The existing baseline receipts measured observation start and finish per case. Its first-to-last span includes gaps between cases and excludes the first setup and final cleanup.",
+  "isolation": "Each mode had a fresh terminal job and exited before the next mode. The shared scope showed no package users and byte-identical file and directory inventory after every mode."
+}

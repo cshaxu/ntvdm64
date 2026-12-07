@@ -63,6 +63,8 @@ The [native machine and mixed management tree receipt](../etc/evidence/t492-s1/s
 
 The [native observation receipt](../etc/evidence/t492-s1/s3-native-observation-lifecycle.json) records 14 native lifecycle cases, natural and forced child completions, a companion WOW task and actual NTMON capture. Both report-fault selectors ran on fresh diagnostic packages for x86 and x64. Slow publication now checks the T448 P16 wait semantics while denial still requires a missing child fact.
 
+The [S4 redirector staging receipt](../etc/evidence/t492-s1/s4-redirector-shared-stage.json) records four passing modes with identical inputs. One stage replaces four, with terminal-job exit, empty process inventory, and unchanged files verified before reuse.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.
