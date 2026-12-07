@@ -1,0 +1,100 @@
+{
+  "productionChange": false,
+  "replacements": {
+    "native": "test/observation/ccpu_paged_snapshot.c",
+    "runner": "test/observation/read-ccpu-paged.mjs",
+    "caller": "test/observation/observe-win31-enhanced.mjs"
+  },
+  "identity": "PIDs must refer to a manifest-bound staged x86 worker with an exact creation-time pin. The link MAP is supplied with the matching compiled worker input.",
+  "windows31": {
+    "startup": {
+      "live": {
+        "pid": 7056,
+        "cr": [
+          "0x80000011",
+          "0x0",
+          "0x0",
+          "0x1de000"
+        ],
+        "codePageWalks": [
+          {
+            "pde": "0x1e0227",
+            "pte": "0x1d9267"
+          }
+        ]
+      },
+      "wrongIdentityRejected": true,
+      "frozen": {
+        "bytes": 25165824,
+        "unreadablePages": 2048,
+        "sha256": "a34956ac7e78e36045f987265c38f06721a3835128dff32d7376ddb3baa5449c",
+        "descriptorFields": [
+          "_CCPU_SAR",
+          "_CCPU_STAR"
+        ]
+      },
+      "attempts": 1,
+      "realDesktopAndExit": true
+    },
+    "desktop": {
+      "live": {
+        "pid": 12060,
+        "cr": [
+          "0x8000001b",
+          "0x0",
+          "0x8073bd60",
+          "0x1de000"
+        ],
+        "codePageWalks": [
+          {
+            "pde": "0x1df227",
+            "pte": "0x101227"
+          }
+        ]
+      },
+      "wrongIdentityRejected": true,
+      "frozen": {
+        "bytes": 25165824,
+        "unreadablePages": 2048,
+        "sha256": "ddd8a531401fe6c12708f65a655529d25935fbab38474a9f54113d87b2fefa9f",
+        "descriptorFields": [
+          "_CCPU_SAR",
+          "_CCPU_STAR"
+        ]
+      },
+      "attempts": 1,
+      "realDesktopAndExit": true
+    },
+    "disk": "Sources checked byte-for-byte. Optional owned RAM dumps were verified and removed.",
+    "timing": "The initial witness exited before a valid sample. The final controlled witness waited for a release marker before Windows exit.",
+    "evidenceBoundary": "Quiesced snapshots provide no timing evidence. Unreadable pages contain zero fill and are explicitly recorded."
+  },
+  "windows95": {
+    "case": "Enabled",
+    "passed": true,
+    "exactLogo": true,
+    "phases": [
+      2,
+      7,
+      9,
+      10,
+      12,
+      13,
+      15,
+      16
+    ],
+    "desktopAfterLogo": true,
+    "guestExitObserved": true,
+    "originalChanged": []
+  },
+  "builds": [
+    "ccpu-paged-snapshot x64",
+    "win95-bootlogo-snapshot x64",
+    "existing private-drive ccpu-snapshot"
+  ],
+  "remaining": {
+    "python": 5,
+    "powershell": 0
+  },
+  "scope": "Affected live checks and build validation. Full remains pending at T492 closure."
+}

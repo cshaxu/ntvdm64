@@ -63,6 +63,10 @@ else()
   fixture(private-mouse-probe CL test/observation/win101_mouse_window_probe.c)
   fixture(console-live-snapshot CL test/observation/console_live_snapshot.c)
   fixture(win95-bootlogo-snapshot CL test/observation/win95_bootlogo_snapshot.c)
+  fixture(ccpu-paged-snapshot CL test/observation/ccpu_paged_snapshot.c)
+  set_property(TARGET ccpu-paged-snapshot_objects PROPERTY COMPILE_OPTIONS /nologo /W4 /WX /std:c11)
+  set_property(TARGET ccpu-paged-snapshot_objects PROPERTY FIXTURE_LIBRARIES
+    "/subsystem:console;/entry:wmainCRTStartup")
   set_property(TARGET win95-bootlogo-snapshot_objects PROPERTY COMPILE_OPTIONS /nologo /W4 /WX /std:c11)
   set_property(TARGET win95-bootlogo-snapshot_objects PROPERTY FIXTURE_LIBRARIES
     "/subsystem:console;/entry:wmainCRTStartup")

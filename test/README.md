@@ -248,6 +248,19 @@ For native Console routing, run `node test/integration/verify-native-console-rou
 
 For Win31 enhanced-mode observation, run `node test/observation/observe-win31-enhanced.mjs --observer OBSERVER --package-root PACKAGE --pif WIN.PIF --build-root build/win31-observation` with an isolated prepared PIF and the current native observation tools. Use `--surface-observer PROBE` for window pixels. To forward extra native observer arguments, put them after `--`. Optional diagnostic retention is bounded by `--retain-after-controller-exit-ms`. The runner records an unobserved guest exit as a failure.
 
+Use `--paged-guest-snapshot --guest-map <worker MAP>` to collect paging, CPU,
+BIOS, and display evidence from the pinned test worker. The MAP's sibling
+`ntvdm.exe`, or the path supplied via `--guest-worker-input`, must match the
+worker input recorded in the staged runtime manifest. Use
+`--quiesced-guest-snapshot` for a briefly paused diagnostic sample. Paused
+samples give no timing evidence.
+
+For an explicit offline snapshot of an owned stage, run
+`node test/observation/read-ccpu-paged.mjs --pid PID --created FILETIME_HEX --stage STAGE --map MAP --output build/sample.json`.
+The creation time comes from the exact process pin. Optional `--freeze`
+takes the paused sample; optional `--save-ram` writes the isolated guest
+RAM next to the JSON and records any unreadable pages.
+
 For Win31 PATINVERT, use `node test/integration/verify-win31-patinvert.mjs --package-root PACKAGE --install-source WINDOWS --vga-driver VGA.DRV --observer OBSERVER --output-root build/win31-patinvert`. The Mini-Windows VGA input must match the recorded original SHA256.
 
 For Win31 empty INI and Program Manager DDE checks, use `node test/integration/multitask/verify-win31-profile-witness.mjs --witness profile --package-root PACKAGE --install-source WINDOWS --observer OBSERVER --output-root build/win31-profile`. Use `--witness dde` for the DDE probe. Optional `--case` selects the DOSONLY and Windows mode.

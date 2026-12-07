@@ -9,6 +9,7 @@ import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } fr
 import { pinTestProcess, stageProcessRows, testProcessDescendants } from './pinned-test-process.mjs';
 import { buildWindowInspector, readPrivateDesktopWindows } from './private-desktop-windows.mjs';
 import { saveRuntimeManifest, withPhysicalRuntimeStage } from './runtime-package.mjs';
+import { bindPagedMap, buildPagedSnapshot, capturePagedSnapshot } from './read-ccpu-paged.mjs';
 
 export function surfaceHash(file, region) {
     if (!region) return hashFile(file);
@@ -34,7 +35,7 @@ export function surfaceHash(file, region) {
 
 function readOptions(argv) {
     const switches = ['IgnoreDeniedDiskWarning', 'IgnoreIllegalOpcodeWarning', 'QuiescedGuestSnapshot',
-        'EarlyGuestSnapshot', 'MouseExitSequence'];
+        'EarlyGuestSnapshot', 'MouseExitSequence', 'PagedGuestSnapshot'];
     const split = argv.indexOf('--');
     const args = split < 0 ? argv : argv.slice(0, split);
     const flags = {}, named = [];
@@ -47,7 +48,7 @@ function readOptions(argv) {
         } else named.push(args[i], args[++i]);
     }
     return { ...fixtureOptions(['Observer', 'PackageRoot', 'Pif', 'BuildRoot'],
-        ['SurfaceObserver', 'GuestObserver', 'GuestMap', 'Python', 'RequiredTempDirectory', 'RunNotepadProbe',
+        ['SurfaceObserver', 'GuestObserver', 'GuestMap', 'GuestWorkerInput', 'RequiredTempDirectory', 'RunNotepadProbe',
             'DesktopReadyHash', 'DesktopReadyRegion', 'NotepadReadyHashes', 'MouseProbeRoot', 'ExitConfirmProbe',
             'ExitDialogRegion', 'ExitDialogHash', 'RetainAfterControllerExitMs', 'ObservationTimeoutMs'], named),
         ...flags, observerArguments: split < 0 ? [] : argv.slice(split + 1) };
@@ -55,7 +56,8 @@ function readOptions(argv) {
 
 export async function observeWin31Enhanced(options) {
     const { PackageRoot, Observer, Pif, BuildRoot, RequiredTempDirectory, IgnoreDeniedDiskWarning, IgnoreIllegalOpcodeWarning,
-        SurfaceObserver, GuestObserver, GuestMap, Python, QuiescedGuestSnapshot, EarlyGuestSnapshot, RunNotepadProbe,
+        SurfaceObserver, GuestObserver, GuestMap, GuestWorkerInput, PagedGuestSnapshot,
+        QuiescedGuestSnapshot, EarlyGuestSnapshot, RunNotepadProbe,
         DesktopReadyHash, DesktopReadyRegion, NotepadReadyHashes, MouseProbeRoot, MouseExitSequence,
         ExitConfirmProbe, ExitDialogRegion, ExitDialogHash, observerArguments = [] } = options;
     const timeout = Number(options.ObservationTimeoutMs ?? 30000);
@@ -80,6 +82,9 @@ export async function observeWin31Enhanced(options) {
     const surface = SurfaceObserver && fs.realpathSync(SurfaceObserver);
     const guestProbe = GuestObserver && fs.realpathSync(GuestObserver);
     const map = GuestMap && fs.realpathSync(GuestMap);
+    const paged = PagedGuestSnapshot || QuiescedGuestSnapshot;
+    assert(!paged || map, 'Paged snapshots require --guest-map for the exact worker');
+    const pagedHelper = paged && await buildPagedSnapshot(at('paged-snapshot-build.txt'));
     const mouseProbe = MouseProbeRoot && fs.realpathSync(MouseProbeRoot);
     const notepad = RunNotepadProbe && fs.realpathSync(RunNotepadProbe);
     const exitProbe = ExitConfirmProbe && fs.realpathSync(ExitConfirmProbe);
@@ -88,6 +93,7 @@ export async function observeWin31Enhanced(options) {
 
     return withPhysicalRuntimeStage(PackageRoot, observer, async (stage, binary) => {
         saveRuntimeManifest(stage, at('runtime-manifest.json'));
+        const pagedMap = paged && bindPagedMap(stage, map, GuestWorkerInput);
         const env = { ...process.env, MVDM_OBSERVER_PRIVATE_DESKTOP: '1' };
         const report = at('observation.txt');
         const control = new AbortController();
@@ -193,17 +199,16 @@ export async function observeWin31Enhanced(options) {
                     }
                 }
             }
-            if (guestProbe && map && workers.length === 1) {
+            if ((guestProbe || pagedHelper) && map && workers.length === 1) {
                 const [pin] = workers;
                 const { cpuSeconds } = pin.diagnostics();
                 log('cpu-times.txt', new Date().toISOString() + ' sample=' + sample + ' pid=' + pin.pid +
                     ' cpu=' + (cpuSeconds ?? 'unavailable'));
-                await probe(guestProbe, [pin.pid, map], at('guest-' + sample + '.txt'));
-                if (Python) {
-                    const args = [path.join(repo, 'test/observation/read-ccpu-paged.py'), '--pid', pin.pid, '--image', pin.image,
-                        '--map', map, '--output', at('paged-' + sample + '.json')];
-                    if (QuiescedGuestSnapshot) args.push('--freeze');
-                    await probe(Python, args, at('paged-' + sample + '.txt'));
+                if (guestProbe) await probe(guestProbe, [pin.pid, map], at('guest-' + sample + '.txt'));
+                if (pagedHelper) {
+                    const { exit } = await capturePagedSnapshot(pagedHelper, pin, pagedMap, at('paged-' + sample + '.json'),
+                        { freeze: Boolean(QuiescedGuestSnapshot) });
+                    log('paged-snapshot-results.txt', 'sample=' + sample + ' pid=' + pin.pid + ' exit=' + exit);
                 }
             }
             sample++;

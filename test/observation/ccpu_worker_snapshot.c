@@ -9,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "ccpu-page-walk.h"
 
 typedef struct segment_register {
     uint16_t selector, padding;
@@ -57,25 +58,30 @@ static void print_bytes(HANDLE process, DWORD backing, DWORD length,
     putchar('\n');
 }
 
+typedef struct {
+    HANDLE process;
+    DWORD backing, length;
+} snapshot_memory;
+
+static int read_physical(void *context, uint32_t address, void *data, uint32_t count)
+{
+    const snapshot_memory *memory = context;
+    return address <= memory->length && count <= memory->length - address &&
+        read_exact(memory->process, memory->backing + address, data, count);
+}
+
 /* Optional diagnostic output only: walk 32-bit guest paging without writing
  * accessed/dirty bits or changing CPU state. The sample is still non-atomic. */
 static int read_paged_bytes(HANDLE process,DWORD backing,DWORD length,
     DWORD linear,DWORD cr0,DWORD cr3,BYTE bytes[32])
 {
-    DWORD i,physical=0,pde=0,pte=0,first=0;
+    DWORD i,first=0;
+    uint32_t physical=0,pde=0,pte=0;
+    snapshot_memory memory = {process, backing, length};
     for(i=0;i<32;) {
-        DWORD address=linear+i,slot,count;
-        if(address<linear)goto unavailable;
-        physical=address;
-        if(cr0&0x80000000u) {
-            slot=(cr3&0xfffff000u)+((address>>22)*4u);
-            if(slot>length || 4u>length-slot || !read_exact(process,backing+slot,&pde,4) || !(pde&1))goto unavailable;
-            {
-                slot=(pde&0xfffff000u)+(((address>>12)&0x3ffu)*4u);
-                if(slot>length || 4u>length-slot || !read_exact(process,backing+slot,&pte,4) || !(pte&1))goto unavailable;
-                physical=(pte&0xfffff000u)+(address&0xfffu);
-            }
-        }
+        DWORD address=linear+i,count;
+        if(address<linear || !ccpu_page_address(read_physical, &memory, cr0, cr3,
+                address, &physical, &pde, &pte)) goto unavailable;
         count=0x1000u-(address&0xfffu);
         if(count>32u-i)count=32u-i;
         if(physical>=length || count>length-physical ||
@@ -87,7 +93,8 @@ static int read_paged_bytes(HANDLE process,DWORD backing,DWORD length,
     for(i=0;i<32;++i)printf(" %02X",bytes[i]);
     putchar('\n');return 1;
 unavailable:
-    printf("code-paged unavailable linear=%08lx cr3=%08lx pde=%08lx pte=%08lx\n",linear,cr3,pde,pte);
+    printf("code-paged unavailable linear=%08lx cr3=%08lx pde=%08lx pte=%08lx\n",
+        linear, cr3, (unsigned long)pde, (unsigned long)pte);
     return 0;
 }
 
