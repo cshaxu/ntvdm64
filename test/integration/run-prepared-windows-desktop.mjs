@@ -18,7 +18,7 @@ export async function runGuestCommand(name, args, out, log, timeout = 180000) {
 
 export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Observer, OutputRoot, Case, Windows95 = false,
     Win95ExitBoundary = Windows95, WindowsProbeImage, FullscreenRoundtrip = false, FullscreenKey = false, PromptPair = false, SurfaceObserver, FatLog,
-    RegistrySnapshotMonitor, RegistrySnapshotMarker, CaptureWindows = false, CloseSerialWarning = false,
+    RegistrySnapshotMonitor, RegistrySnapshotMarker, MatrixMonitor = RegistrySnapshotMonitor, CaptureWindows = false, CloseSerialWarning = false,
     RetiredNativeCommandMarker, ObserverEnvironment = process.env, RuntimeWatch, TimeoutMs = 150000 }) {
     assert.equal(Boolean(RegistrySnapshotMonitor), Boolean(RegistrySnapshotMarker), 'Registry snapshot requires a monitor and marker');
     assert(/^(std|386)-dosonly[01]$/.test(Case), 'Unknown prepared Windows profile');
@@ -66,9 +66,9 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
     assert.equal(/^\s*dosonly\s*$/im.test(originals[1].toString('latin1')), dosOnly, 'Prepared DOSONLY setting differs');
     const report = path.join(out, Case + '.observer.txt');
     const stageOptions = { freshPackageIdentity: true, retireOwnedUsers: true };
-    if (RegistrySnapshotMonitor) {
+    if (MatrixMonitor) {
         const monitor = path.join(out, 'matrix-monitor.exe');
-        fs.copyFileSync(fs.realpathSync(RegistrySnapshotMonitor), monitor, fs.constants.COPYFILE_EXCL);
+        fs.copyFileSync(fs.realpathSync(MatrixMonitor), monitor, fs.constants.COPYFILE_EXCL);
         stageOptions.testFiles = [monitor];
         stageOptions.bindTestIdentity = true;
     }
@@ -78,6 +78,8 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
         await runGuestCommand('prepare-win31-matrix', ['prepare', install, out, '0', '0'], out, 'matrix-prepare.log');
         await withPhysicalRuntimeStage(packageRoot, observer, async (stage, binary) => {
             const ntvdm = path.join(binary, 'ntvdm.exe');
+            const monitor = MatrixMonitor ? path.join(binary, 'matrix-monitor.exe') : undefined;
+            await RuntimeWatch?.beforeLaunch?.({ stage, binary, out, monitor, timeout: TimeoutMs, caseName: Case });
             const env = { ...ObserverEnvironment, PATH: binary + ';' + path.join(process.env.SystemRoot, 'System32') + ';' + process.env.SystemRoot,
                 TEMP: 'O:\\tmp', TMP: 'O:\\tmp', MVDM_OBSERVER_PRIVATE_DESKTOP: '1', MVDM_OBSERVER_SHORT_HISTORY: '1' };
             for (const key of ['MVDM_OBSERVER_OWN_JOB', 'MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT',
@@ -87,6 +89,8 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
             if (FatLog) env.NTVDM_FAT_LOG = FatLog;
             const args = [path.join(process.env.SystemRoot, 'System32/cmd.exe'), install, report, '/d', '/c', 'call',
                 path.join(binary, 'run16.exe'), pif, '--observation-timeout-ms', String(TimeoutMs)];
+            if (RuntimeWatch?.consoleClose)
+                args.push('--observe-console-input-marker', '(Y/N)?', '--observe-console-input-escaped', 'y\r');
             if (FullscreenRoundtrip || FullscreenKey || PromptPair) {
                 if (FullscreenRoundtrip) env.MVDM_OBSERVER_FULLSCREEN_ROUNDTRIP = '1';
                 if (PromptPair) env.MVDM_OBSERVER_PROMPT_PAIR = '1';
@@ -115,7 +119,6 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                 let surfaceCount = 0;
                 let registryCaptured = false;
                 while (!done && (inspector || RuntimeWatch || (RegistrySnapshotMonitor && !registryCaptured))) {
-                    if (RuntimeWatch && observerPid) await RuntimeWatch.sample(stage, binary, observerPid);
                     if (inspector && observerPid && !done) {
                         const windows = readPrivateDesktopWindows(inspector, observerPid, CloseSerialWarning && !serialClosed ? 8 : 0);
                         if (windows !== undefined && (CaptureWindows || SurfaceObserver)) {
@@ -128,11 +131,12 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                     }
                     if (RegistrySnapshotMonitor && !registryCaptured && fs.existsSync(RegistrySnapshotMarker)) {
                         const snapshot = path.join(out, Case + '.registry.json');
-                        const result = await runOwned(path.join(binary, 'matrix-monitor.exe'), ['--tree-json'],
+                        const result = await runOwned(monitor, ['--tree-json'],
                             { stdout: snapshot, stderr: snapshot + '.err', timeout: 10000 });
                         assert.equal(result.exit, 0, 'Read-only registry snapshot failed');
                         registryCaptured = true;
                     }
+                    if (RuntimeWatch && observerPid) await RuntimeWatch.sample(stage, binary, observerPid);
                     if (surface && surfaceCount < 40 && observerPid && !done) {
                         const rows = runtimePackageUsers(observer, stage).split(/\r?\n/).map(line => line.split('\t'));
                         const current = rows.filter(([, image]) => image?.toLowerCase() === frontend);
@@ -148,56 +152,75 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
                 const completed = await pending;
                 if (completed.error) throw completed.error;
                 assert.equal(completed.result.exit, 0, 'Desktop observer failed');
+                const status = fs.readFileSync(report, 'utf8').split(/\r?\n/);
+                assert(status.includes('result=exited'), 'Desktop observer did not report a real exit');
+                matrix.normalExit = status.includes('exit=0x00000000');
+                matrix.knownExitOne = Win95ExitBoundary && status.includes('exit=0x00000001');
+                matrix.exitAccepted = matrix.normalExit || matrix.knownExitOne;
+                if (CloseSerialWarning) {
+                    matrix.serialClosed = serialClosed;
+                    assert(serialClosed && !status.includes('exit=0x00000078'), 'No successful serial warning termination was observed');
+                    return;
+                }
+                const interruption = RuntimeWatch?.interruption;
+                if (interruption) {
+                    matrix[interruption] = true;
+                    matrix.normalExit = false;
+                    matrix.exitAccepted = true;
+                }
+                assert(matrix.exitAccepted, 'Unexpected Windows launcher exit');
+                if (Win95ExitBoundary) {
+                    const deadline = Date.now() + 10000;
+                    const retired = new Set();
+                    let users;
+                    do {
+                        users = runtimePackageUsers(observer, stage);
+                        for (const row of users.split(/\r?\n/).filter(Boolean)) retired.add(Number(row.split('\t')[0]));
+                        if (users) await delay(100);
+                    } while (users && Date.now() < deadline);
+                    writeJson(path.join(out, Case + '.natural-retirement.json'), {
+                        beforeScopeCleanup: true, observed: [...retired], survivors: users ? users.split(/\r?\n/) : []
+                    });
+                    assert(!users, 'Windows 95 runtime did not naturally retire');
+                }
+                if (RetiredNativeCommandMarker) {
+                    const remaining = processRowsForCommand(RetiredNativeCommandMarker);
+                    writeJson(path.join(out, Case + '.native-retirement.json'), {
+                        marker: RetiredNativeCommandMarker, beforeScopeCleanup: true, remaining
+                    });
+                    assert(!remaining.length, 'Native command remains alive before scope cleanup');
+                }
+                RuntimeWatch?.verify();
+                const [, , dosResult, boot, ready] = probes;
+                matrix.probeStarted = fs.existsSync(boot);
+                const dos = fs.readFileSync(dosResult);
+                const desktop = fs.readFileSync(ready);
+                assert(dos.length === 5 && dos.toString('ascii', 0, 4) === 'D31C', 'Missing DOSONLY receipt');
+                assert(desktop.length === 10 && desktop.toString('ascii', 0, 4) === 'W31C', 'Missing actual desktop and mode receipt');
+                matrix.observedDosOnly = dos[4];
+                matrix.flags = desktop.readUInt32LE(4);
+                matrix.hwnd = desktop.readUInt16LE(8);
+                matrix.progmanAndMode = Boolean(matrix.hwnd) && Boolean(matrix.flags & 0x20) === enhanced && dos[4] === Number(dosOnly);
+                fs.copyFileSync(dosResult, path.join(out, Case + '.dosonly.bin'));
+                fs.copyFileSync(ready, path.join(out, Case + '.ready.bin'));
+                assert(matrix.probeStarted && matrix.progmanAndMode, 'Windows did not enter the expected desktop and DOS mode');
+            } catch (failure) {
+                if (RegistrySnapshotMonitor) {
+                    const snapshot = path.join(out, Case + '.failure-registry.json');
+                    try {
+                        const result = await runOwned(monitor, ['--tree-json'],
+                            { stdout: snapshot, stderr: snapshot + '.err', timeout: 10000 });
+                        fs.writeFileSync(snapshot + '.exit', String(result.exit) + '\n');
+                    } catch (captureError) {
+                        fs.writeFileSync(snapshot + '.capture-error.txt', captureError.message + '\n');
+                    }
+                }
+                throw failure;
             } finally {
                 controller.abort();
                 await pending;
+                await RuntimeWatch?.close?.();
             }
-            const status = fs.readFileSync(report, 'utf8').split(/\r?\n/);
-            assert(status.includes('result=exited'), 'Desktop observer did not report a real exit');
-            matrix.normalExit = status.includes('exit=0x00000000');
-            matrix.knownExitOne = Win95ExitBoundary && status.includes('exit=0x00000001');
-            matrix.exitAccepted = matrix.normalExit || matrix.knownExitOne;
-            if (CloseSerialWarning) {
-                matrix.serialClosed = serialClosed;
-                assert(serialClosed && !status.includes('exit=0x00000078'), 'No successful serial warning termination was observed');
-                return;
-            }
-            assert(matrix.exitAccepted, 'Unexpected Windows launcher exit');
-            if (Win95ExitBoundary) {
-                const deadline = Date.now() + 10000;
-                const retired = new Set();
-                let users;
-                do {
-                    users = runtimePackageUsers(observer, stage);
-                    for (const row of users.split(/\r?\n/).filter(Boolean)) retired.add(Number(row.split('\t')[0]));
-                    if (users) await delay(100);
-                } while (users && Date.now() < deadline);
-                writeJson(path.join(out, Case + '.natural-retirement.json'), {
-                    beforeScopeCleanup: true, observed: [...retired], survivors: users ? users.split(/\r?\n/) : []
-                });
-                assert(!users, 'Windows 95 runtime did not naturally retire');
-            }
-            if (RetiredNativeCommandMarker) {
-                const remaining = processRowsForCommand(RetiredNativeCommandMarker);
-                writeJson(path.join(out, Case + '.native-retirement.json'), {
-                    marker: RetiredNativeCommandMarker, beforeScopeCleanup: true, remaining
-                });
-                assert(!remaining.length, 'Native command remains alive before scope cleanup');
-            }
-            RuntimeWatch?.verify();
-            const [, , dosResult, boot, ready] = probes;
-            matrix.probeStarted = fs.existsSync(boot);
-            const dos = fs.readFileSync(dosResult);
-            const desktop = fs.readFileSync(ready);
-            assert(dos.length === 5 && dos.toString('ascii', 0, 4) === 'D31C', 'Missing DOSONLY receipt');
-            assert(desktop.length === 10 && desktop.toString('ascii', 0, 4) === 'W31C', 'Missing actual desktop and mode receipt');
-            matrix.observedDosOnly = dos[4];
-            matrix.flags = desktop.readUInt32LE(4);
-            matrix.hwnd = desktop.readUInt16LE(8);
-            matrix.progmanAndMode = Boolean(matrix.hwnd) && Boolean(matrix.flags & 0x20) === enhanced && dos[4] === Number(dosOnly);
-            fs.copyFileSync(dosResult, path.join(out, Case + '.dosonly.bin'));
-            fs.copyFileSync(ready, path.join(out, Case + '.ready.bin'));
-            assert(matrix.probeStarted && matrix.progmanAndMode, 'Windows did not enter the expected desktop and DOS mode');
         }, stageOptions);
         matrix.passed = true;
     } catch (failure) {
@@ -218,8 +241,8 @@ export async function runPreparedWindowsDesktop({ PackageRoot, InstallRoot, Obse
         }
     }
     if (error) throw error;
-    console.log('PASS ' + Case + (matrix.serialClosed ? ' serial warning termination' :
-        ' desktop and exit=' + (matrix.knownExitOne ? 1 : 0)));
+    console.log('PASS ' + Case + (RuntimeWatch?.interruption ? ' ' + RuntimeWatch.interruption + ' and observed exits' :
+        matrix.serialClosed ? ' serial warning termination' : ' desktop and exit=' + (matrix.knownExitOne ? 1 : 0)));
     return matrix;
 }
 

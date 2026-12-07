@@ -6,8 +6,8 @@ uses the existing private-desktop runtime matrix. The original installation
 is inventoried with hidden/system files and checked unchanged afterward.
 Run it with `node`, `--driver-image`, `--package-root`, `--install-source`,
 `--install-root`, `--observer`, and `--output-root`. `--install-root` and
-`--output-root` must be fresh disposable paths. The PowerShell compatibility
-entry point still hosts the service-loss, managed worker-close and Console-close cases.
+`--output-root` must be fresh disposable paths. The same entry point runs
+service loss, managed worker close and Console close.
 The probe checks actual VMM identities, callback registers/stack/flags,
 counted waits, blocked-state wake, notification serials and normal retirement.
 The Win3.1 verifier shares the base identity and reuse record checks with Win95.
@@ -228,11 +228,13 @@ after commands and this wake; they must not be compared as lifetime intervals.
 Command execution overlap and opposite exit orders use the separate ordered
 native-command witness.
 
-`-ServiceLoss -OrderedCommandImage <ordered-command.exe> -RealCommand
--Continuation` selects a distinct failure-path witness. Both VM native tasks
+`--production-native --ordered-command-image <ordered-command.exe> --service-loss`
+selects the service interruption witness. Use `--worker-close-monitor <monitor>`
+in place of `--service-loss` to request managed worker close, and add
+`--console-close` to select Console close. Both VM native tasks
 atomically publish their PIDs and wait. The matrix pins their handles and the
-exact isolated host processes, terminates only that NTSRV and requires exit
-before containment. It records serviceLoss separately from normalExit; this
+exact isolated host processes, performs the selected action and requires exit
+before containment. It records the action separately from `normalExit`. This
 mode does not claim BIOS handback or normal Windows shutdown. A surviving
 process fails the matrix, even if the finally block later cleans it up.
 

@@ -1,0 +1,30 @@
+{
+  "change": "Use the shared Node Win3.1 runner for intentional lifecycle tests; retire the PowerShell identity bridge.",
+  "workerSha256": "D02366695F88FABAC6AB982477DD313BBF7EC349ED89E19348CB4709B4CB6AE4",
+  "profile": "386-dosonly0, production native commands",
+  "cases": [
+    {
+      "action": "serviceLoss",
+      "launcherExit": "0x00000006"
+    },
+    {
+      "action": "workerClose",
+      "registrySnapshot": true
+    },
+    {
+      "action": "consoleClose",
+      "launcherExit": "0xc000013a",
+      "promptSeen": false
+    }
+  ],
+  "checks": [
+    "Real guest boot and desktop mode",
+    "Two held native children with verified staged executable path",
+    "Process handles retained and exits recorded before cleanup",
+    "Source Windows inventory unchanged"
+  ],
+  "limits": [
+    "Console close did not produce an observable batch confirmation prompt; its optional scripted response did not execute.",
+    "These deliberate interruptions do not assert normal guest shutdown."
+  ]
+}
