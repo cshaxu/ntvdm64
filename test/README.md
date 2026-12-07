@@ -51,6 +51,12 @@ and generic libraries must never depend on test helpers or outer fixtures.
 
 Run the Win1.01 installation patch checks with `node test/build/verify-early-windows-setup.mjs --version 101 --build-root build/w101`. For Win2.03, select `--version 203` and a separate short build directory. The tests use constructed media and a launcher stand-in to exercise the actual CMD tools.
 
+The offline Win3.x and Win95 configuration suites are
+`test/build/verify-win3x-setup.mjs` and
+`test/build/verify-win95-setup-profile.mjs`. Give each a fresh short
+`--build-root` for its PIF fields. The launch input preparation check
+`test/build/verify-guest-launch-inputs.mjs` uses its own disposable stage.
+
 ## Integration tests
 
 `integration/` owns entrypoints that actually start the selected product,

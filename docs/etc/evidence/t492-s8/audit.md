@@ -364,5 +364,20 @@ the new gate selected and the same published package inputs as S7.
 
 P14 also classified 68 entries, including the selected CCPU and SoftPC
 component fixtures, the shadow registry inputs and the bounded command
-fixtures. Their paths and roles are in the inventory. Current progress is
-967/1,398 baseline files reviewed.
+fixtures. Their paths and roles are in the inventory. Progress through
+P14 was 967/1,398 baseline files reviewed.
+
+## Setup profiles, launch inputs and native link tool
+
+P15 moves four offline checks and their shared profile helper from
+integration to `test/build`. The Win3.x and Win95 launch profile tools
+run actual CMD files with a launcher double. The launch preparation
+test covers eight owned-input cases. The LNK utility passed six synthetic
+controls and 26 original Win95 shortcuts. The initial
+Win3.x output path exceeded the PIF limit. Both versions passed after
+the retry in a shorter directory. No guest boot was needed.
+See the [P15 verification](p15-verification.json).
+
+P15 also reviewed 47 integration/support entries. Their scope, current
+runner attachments where applicable and retained boundaries are in the
+inventory. Current progress is 1,019/1,398 baseline files reviewed.

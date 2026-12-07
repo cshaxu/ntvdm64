@@ -99,7 +99,7 @@ The [DLL closure audit](../../tools/audit/verify-nonworker-compiler-closure.mjs)
 
 The [unified Win31 mouse report reader](../../test/observation/verify-win31-mouse-reports.mjs) passed seven paired owner, allocation and callback decoder controls. The [SETVER identity check](../../test/integration/verify-setver-xp-identity.mjs) verified the archive identity and the installed Windows 1.01 and 2.03 copies. The optional Win95 comparison applies to historical SETVER profiles.
 
-The [offline shortcut test](../../test/integration/verify-lnk-tool.mjs) passed six generated controls and relocation of 26 original Win95 Start Menu shortcuts. A separate test of the entire Windows tree encountered a Recent media shortcut the tool refuses to rewrite.
+The [offline shortcut test](../../test/build/verify-lnk-tool.mjs) passed six generated controls and relocation of 26 original Win95 Start Menu shortcuts. A separate test of the entire Windows tree encountered a Recent media shortcut the tool refuses to rewrite.
 
 The [WIN386 module inspector](../../test/observation/inspect-win386-dosmgr.mjs) matched the prior reports, object bytes and NDISASM listings for DOSMGR, VKD, VMD and WIN386 in the same Windows 3.1 installation.
 
