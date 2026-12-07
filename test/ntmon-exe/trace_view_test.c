@@ -1,4 +1,5 @@
 #include "ntmon-exe/trace_view.h"
+#undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
 #include <wchar.h>
@@ -14,7 +15,13 @@ int main(void)
      * reorder its live child. There is no historical-record display. */
     assert(monitor_trace_order(nodes,5,rows,&visible) && visible==4);
     assert(rows[0].index==1 && rows[1].index==0 && rows[2].index==3 && rows[3].index==4);
+    nodes[0].entered_order=0;
+    nodes[3].entered_order=1;
+    assert(monitor_trace_order(nodes,5,rows,&visible) && visible==4);
+    assert(rows[0].index==1 && rows[1].index==3 && rows[2].index==0 && rows[3].index==4);
     assert(!monitor_trace_order(nodes,TASK_TRACE_MAX_NODES+1,rows,&visible));
+    assert(!visible && !monitor_trace_order(NULL,1,rows,&visible));
+    assert(!visible && !monitor_trace_order(nodes,1,NULL,&visible));
     assert(!visible && monitor_trace_order(NULL,0,NULL,&visible) && !visible);
     nodes[0].kind=3;nodes[0].relation=TASK_TRACE_OBSERVED;
     nodes[0].created_filetime=10000000;lstrcpyW(nodes[0].image,L"C:\\TEST\\APP.EXE");

@@ -48,9 +48,6 @@ family_image("monitor-session-test.exe" "/nologo /machine:x64 /subsystem:console
 family_unit("obj/tests/common_management.obj" "${NTVDM_REPO}/test/common/rpc/management_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("common-management-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/common_management.obj" "common-rpc.lib" "lib-rpc.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/monitor_trace_view.obj" "${NTVDM_REPO}/test/observation/monitor_trace_view_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_image("monitor-trace-view-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
-  "obj/tests/monitor_trace_view.obj" "obj/monitor/trace_view.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/monitor_live_view.obj" "${NTVDM_REPO}/test/observation/monitor_live_view_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("monitor-live-view-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/monitor_live_view.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")

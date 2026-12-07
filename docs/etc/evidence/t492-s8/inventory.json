@@ -14109,14 +14109,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "290c7fc2cbb1af581c32e7ea51de60911ec9b1419386a71fd309a17b5064f29d",
-      "delivery": "unchanged",
-      "evidence": "Current monitor trace-view formatting, ordering and durations; fake C:/TEST path is data.",
-      "evidenceBasis": "T485 S25 exact source object 6fa3c5d8e8305055c8cb6aad866c9964814292ea; current compile/include selection reconciled",
+      "classification": "unit",
+      "currentPath": "test/ntmon-exe/trace_view_test.c",
+      "reviewedSha256": "12db55947d1aa2526ab7e09a259f95b3f0d962caaccc5ae55082dc82ebb4acd5",
+      "delivery": "P28 registered in CTest x86 and x64",
+      "evidence": "Monitor trace-view formatting, durations, known and unknown order, stable ties and rejection of incomplete inputs. Both previous build-only fixture targets replaced by one CTest target. No console, broker or guest session.",
       "buildEvidence": [
-        "tools/build/native-family/monitor.cmake",
-        "tools/build/worker/units.cmake"
+        "test/ntmon-exe/CMakeLists.txt",
+        "CMakeLists.txt"
       ]
     },
     {

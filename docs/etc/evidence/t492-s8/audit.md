@@ -680,3 +680,31 @@ That build also regenerated the worker graph. The reports are in
 `build/t492-s8/host-objects-p27-final`.
 The grouped native-contract sample passed 10 runs across all supported
 selected graphs, with evidence in `build/t492-s8/native-p27b`.
+
+### P28 NTMON trace view and registered component timings
+
+The existing trace-view fixture had two build definitions and no
+registration in the CTest unit selection. It now runs under the NTMON
+component on both x86 and x64. Assertions cover stable ties, unknown
+order, confirmed exits, malformed inputs, and the original display
+format. The two uncalled build-only definitions were removed. The
+real-console monitor layout fixture is a different case and remains open
+for separating renderer assertions from its console dependency.
+
+The runner reads CTest's selected registrations before execution and
+requires the same case names in the JUnit report. Each case has a
+component derived from its registration file. The table records sums of
+individual case durations, which overlap under parallel execution.
+
+| Component | Unique registrations | x86 sum | x64 sum |
+| --- | ---: | ---: | ---: |
+| lib-win32 | 14 | 1.070 s | 0.851 s |
+| lib-nxvm | 25 | 3.374 s | 3.077 s |
+| ntvdm-exe | 3 | 0.383 s | 0.344 s |
+| compat | 3 | 0.177 s | 0.165 s |
+| ntmon-exe | 1 | 0.037 s | 0.032 s |
+
+All 92 registered instances passed in 14.698 s wall including 9.368 s
+cached build, 0.292 s discovery and 5.023 s execution. Evidence:
+`build/t492-s8/unit-ctest-p28-warm/result.json`. The count applies only
+to the CTest lane; the external fixture owners still need reconciliation.
