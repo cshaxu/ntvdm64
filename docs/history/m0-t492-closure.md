@@ -7,7 +7,7 @@ the 79-entry Python migration. No tracked PowerShell or Python scripts remain.
 The active build, test and CI entrypoints use CMD, CMake, native fixtures and
 JavaScript.
 
-## Verification and delivery
+## S5 Closure Record
 
 The [Full receipt](../etc/evidence/t492-s1/s5-full-closure.json) records 36 of 36
 distinct passing gates across sequential runs of one isolated 13-image

@@ -124,6 +124,15 @@ function continuesIntermission(status, task, subtask) {
         new RegExp('\\bT' + task + ' remains open\\.', 'i').test(status);
 }
 
+function closedStages(name, text) {
+    const record = /^m\d+-t\d+-s(\d+)(?:-|\.)/i.exec(name);
+    const sections = headings(text).flatMap(({ text: title }) => {
+        const match = /^S(\d+) Closure Record$/i.exec(title);
+        return match ? [Number(match[1])] : [];
+    });
+    return record ? [Number(record[1]), ...sections] : sections;
+}
+
 function verifyNumeric(root, status, history, packet) {
     const task = Number(packet[1]);
     const subtask = Number(packet[2]);
@@ -148,7 +157,7 @@ function verifyNumeric(root, status, history, packet) {
     if (reservation && subtask === 1 && Number(reservation[1]) === expected && task === expected + 1) admitted = true;
     const reopened = task === latest;
     const preceding = reopened ? history.filter(name => new RegExp('^m\\d+-t' + task + '-', 'i').test(name))
-        .flatMap(name => [...read(path.join(root, 'docs/history', name)).matchAll(/\bS(\d+)\b/gi)].map(match => Number(match[1]))) : [];
+        .flatMap(name => closedStages(name, read(path.join(root, 'docs/history', name)))) : [];
     requireRule(admitted || (reopened ? subtask > Math.max(0, ...preceding) : task === expected && subtask >= 1),
         'New numeric packet must allocate T' + expected + ' S1, or reopen T' + latest + ' at its next S.');
     const parallel = /^\| Parallel S Reservation \| M\d+ T(\d+) S(\d+); owner-authorized independent worktree; \[[^\]]+\]\(\.\.\/etc\/evidence\/[^)]+\.md\) \|$/mi.exec(status);
@@ -299,6 +308,9 @@ function selfTest(root) {
     assert(!continuesIntermission(intermission.replace('remains open', 'is closed'), 477, 2));
     assert(!continuesIntermission(intermission.replace('No active', 'Active'), 477, 2));
     assert.equal(headings('# Title\n\n## Kept').length, 2);
+    assert.deepEqual(closedStages('m0-t492-closure.md',
+        '# Title\n\n[S44 reference](s3-s44-test.json)\n\n## S5 Closure Record'), [5]);
+    assert.deepEqual(closedStages('m0-t492-s5-delivery.md', '# Title'), [5]);
     assert.equal(anchor('A / B'), 'a-b');
     assert.throws(() => exactNames(['unexpected.md'], ['README.md'], 'self-test'));
     const fixture = path.join(root, 'docs/README.md');

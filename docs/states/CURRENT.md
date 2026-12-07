@@ -2,10 +2,51 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T492 S1–S5 are closed; no next main-worktree task
-is admitted. The [closure](../history/m0-t492-closure.md) and [Full receipt](../etc/evidence/t492-s1/s5-full-closure.json)
-record the script retirement, 36 passing gates and preserved build caches.
-No tracked PowerShell or Python scripts remain.
+**Active: M0 T492 S6** — NTVDM64.386 DOS takeover opt-in feasibility. Ordinary Mode.
+The owner reopens T492 for this additional stage. The completed script
+migration and its Full delivery remain recorded in the [prior closure](../history/m0-t492-closure.md).
+No earlier delivery is deferred.
+
+## Active Packet
+
+| Packet field | Admitted scope |
+| --- | --- |
+| Candidate Proposal | [NTVDM64.386 DOS takeover opt-in](../proposals/proposal-ntvdm64-dos16-opt-in-001.md). |
+| Identifier Mode | M0 T492 S6; Ordinary Mode. |
+| Admission And Approval | Owner-directed reopening and feasibility review of the enable-dos16 driver option. |
+| Objective | Establish how to bridge only PE32 and PE32+ console targets by default, retain same-worker DOS execution, and restore current takeover when enabled. |
+| Non-goals | No original guest edits, changes to DOSONLY, or product implementation in this research delivery. |
+| Reference Baseline | Published host and driver, and the delivered S5 Full evidence below. |
+| Files And ABI Surface | NTVDM64.386 initialization, callback registration, host V86 dispatch, guest path resolution and existing PE image metadata. |
+| Applicable Rules | Execution, coding, architecture and documentation rules. |
+| Verification | Trace the actual source path and identify configuration, capability pairing, and isolated guest verification requirements. |
+| Expected Markers | Exact admission boundary, original fallback, and separate console PE versus DOS behavior. |
+| Asset Needs | Authored addon, existing host and private Win3.1 enhanced and Win95 fixtures. |
+| Reporting Requirements | Confirmed source findings, feasibility, production assumptions to test and remaining behavior. |
+| Stop Conditions | A required protected-source change, unresolved ABI choice, or loss of the ordinary DOS path. |
+| Exit Criteria | A reviewed design with explicit compatibility and acceptance boundaries. |
+| Original Owner Request | Default to native 32/64-bit text PE takeover. Allow DOS re-entry into the existing worker. Enable the current broader text takeover only on explicit opt-in. |
+| Similar-Issue Sweep | Check mixed host-driver pairing, batch and builtin requests, DOSONLY, and enhanced-mode profiles. |
+
+## S1 Closure Record
+
+[Script inventory and plan](../etc/evidence/t492-s1/plan.md).
+
+## S2 Closure Record
+
+[Script retirement dispositions and delivery plan](../etc/evidence/t492-s1/plan.md).
+
+## S3 Closure Record
+
+[PowerShell migration](../etc/evidence/t492-s1/s3-closure.md).
+
+## S4 Closure Record
+
+[Runtime optimization](../etc/evidence/t492-s1/s4-closure.md).
+
+## S5 Closure Record
+
+[Migration closure and Full evidence](../etc/evidence/t492-s1/s5-closure.md).
 
 ## Current Technical Baseline
 
@@ -68,4 +109,4 @@ T490 S19 reuses the original DOS time provider and guest conversion service;
 the host export and coherent LFN pair are verified together. S18's direct
 tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
-S20 was owner-closed; the approved S21 reopening is complete. T491 is owner-closed; T492 is closed; three candidates remain queued.
+S20 was owner-closed; the approved S21 reopening is complete. T491 is owner-closed; T492 is reopened for the driver-option study; three candidates remain queued.
