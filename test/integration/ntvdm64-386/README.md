@@ -290,38 +290,38 @@ For the Win31 dual editor witness, run `node test/integration/ntvdm64-386/verify
 both saved files and mouse-driven menu exit. Use `--dos-only 1 --registry-snapshot-monitor MONITOR`
 to check that the DOS edit path creates no host payload. Optional Boolean fixture flags take 0 or 1.
 
-`verify-win95-identity.ps1 -Reuse` uses the same disposable Win95 copy and
+`node test/integration/ntvdm64-386/verify-win95-identity.mjs --reuse` uses the same disposable Win95 copy and
 loads the same NTVDM64.386 as Win3.1 and checks two concurrent VM identities, 320 callbacks, actual handle reuse, and
-old-generation wake rejection. `-InitializationFailure` instead requires the
+old-generation wake rejection. `--initialization-failure` instead requires the
 test-only `host-init-failure.c` link and verifies that a failed driver arm
 rolls back the actual host IRQ and EOI hook; no DOS identity witnesses run.
 Both record process exit without claiming Win95 normal shutdown. The shared
 copy preparation uses `prepare-guest-probe-copy.mjs`; PIF setup uses
 `PIF.EXE create <file> ... --min-memory 128 --max-memory 640`.
 
-`verify-win95-identity.ps1 -InstanceDriver <insignia.386>` stages the
+`node test/integration/ntvdm64-386/verify-win95-identity.mjs --instance-driver <insignia.386>` stages the
 instance driver alongside NTVDM64.386 in its disposable copy. With
-`-InstallViaLaunch`, the launcher instead installs the released driver pair.
+`--install-via-launch`, the launcher instead installs the released driver pair.
 
-`verify-win95-identity.ps1 -NativeCommand` runs two native CMD exit-code
+`node test/integration/ntvdm64-386/verify-win95-identity.mjs --native-command` runs two native CMD exit-code
 commands per guest VM on the ordinary host package. The guest validates the
 returned code, registers, flags and stack; the BOP54:0A interactive shell and
 physical keyboard/mouse are not tested by this case. Test-only markers are
 excluded from the DOS witness, and the package receives an isolated identity.
 For a guest-input witness, compile `comspec-input.c` with the native compiler
-and pass its executable as `-ProductionComspecImage` together with
-`-GuestInput`. Two concurrently active VM children each read a distinct key;
+and pass its executable as `--production-comspec-image` together with
+`--guest-input`. Two concurrently active VM children each read a distinct key;
 the guest controller focuses their windows in turn and injects keys through
 Win16 USER. This exercises the production input path after that injection,
 but is not a physical keyboard or mouse test. Compiling the helper with
 `-DREVERSE_EXPECTATION=1` supplies a negative control that must fail.
-`-ReverseInputOrder` focuses VM B before VM A to check the opposite order.
-`-ShutdownWitness` additionally records that the controller reached the
+`--reverse-input-order` focuses VM B before VM A to check the opposite order.
+`--shutdown-witness` additionally records that the controller reached the
 `ExitWindows` call site after both VMs retired and, if the call returns,
 records its return value. An absent return marker does not prove successful
 shutdown; the outer process result is reported separately.
 
-Add `-InstallViaLaunch` to prepare the isolated Win95 copy with
+Add `--install-via-launch` to prepare the isolated Win95 copy with
 `tools/win95-setup/SETUP.CMD --install`, then select the dynamic WIN.CMD profile
 before starting the same witness. This is the sole installer-to-runtime
 route; the standalone multitask installer is retired.

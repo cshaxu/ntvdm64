@@ -1,0 +1,112 @@
+{
+  "sourceEntry": "test/integration/ntvdm64-386/verify-win95-identity.ps1",
+  "replacement": "test/integration/ntvdm64-386/verify-win95-identity.mjs",
+  "remainingPowerShell": 6,
+  "remainingPython": 79,
+  "cases": {
+    "pair": {
+      "exit": 0,
+      "copyRemoved": true,
+      "positivePassed": true,
+      "evidence": {
+        "build/t492-ident-pair/runtime/vm-pair.json": "4F39031877A05A5E058FC73B36DAF19BD01793FE471620F33C25C2F68B4C171E",
+        "build/t492-ident-pair/runtime/vxd-result.json": "CF8A7EAEE33C8AE3994437ED2285FFF30C31FA2D0B1099A27F0FDE6160946336",
+        "build/t492-ident-pair/runtime/observer.txt": "F675B3AC4B55FA19000BCB9969816539378158963B0EAC575C2F0B9BFD5D63FB",
+        "build/t492-ident-pair/runtime/manifest.json": "DD0D1854530521DC6B438721AC9FD2FBB5A3A2D78F97C82EEFA70A0549E9705D",
+        "build/t492-ident-pair/runtime/SHUT.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-pair/original-unchanged.txt": "1DACFA115EAC4FB57F10F19E9F4A0865710526DE718CF727F692791E6E8FCFCD"
+      }
+    },
+    "reuse": {
+      "exit": 0,
+      "copyRemoved": true,
+      "positivePassed": true,
+      "evidence": {
+        "build/t492-ident-reuse/runtime/vm-pair.json": "7ACF186E2F5A6D30790B6A731D34A5A0DA74AB9F6AA8FE348B47D7BD2EC7F07D",
+        "build/t492-ident-reuse/runtime/vm-reuse.json": "89FD22F2A4545C15A89961711DDC1B726676F7F870698AA39AD43D1F2E546EFA",
+        "build/t492-ident-reuse/runtime/vxd-result.json": "CF8A7EAEE33C8AE3994437ED2285FFF30C31FA2D0B1099A27F0FDE6160946336",
+        "build/t492-ident-reuse/runtime/observer.txt": "B7B12FE9CF17D3F388575A6AA2464ACD32031B2A2FC7B8D0158294C70872B8A6",
+        "build/t492-ident-reuse/runtime/manifest.json": "580DB0B6C63302EACB4E60C5673C9D48772FDC7F8925F75E0685C43265E549C7",
+        "build/t492-ident-reuse/runtime/SHUT.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-reuse/original-unchanged.txt": "1DACFA115EAC4FB57F10F19E9F4A0865710526DE718CF727F692791E6E8FCFCD"
+      }
+    },
+    "native": {
+      "exit": 0,
+      "copyRemoved": true,
+      "positivePassed": true,
+      "evidence": {
+        "build/t492-ident-native-retry/runtime/vm-pair.json": "CE48B279C0CCF000ACFFE9C70C0316163A6333392ED6152A76EE52A37484AD6C",
+        "build/t492-ident-native-retry/runtime/vxd-result.json": "CF8A7EAEE33C8AE3994437ED2285FFF30C31FA2D0B1099A27F0FDE6160946336",
+        "build/t492-ident-native-retry/runtime/observer.txt": "31EFA26B6F094E90C34AB93283E382014EA6DBF3FFDDD2896283A636164EDB99",
+        "build/t492-ident-native-retry/runtime/manifest.json": "0AD46B495FDDEBED5370894A9C29BB25F89F84D5A1838CB6492648AA1AB6AED8",
+        "build/t492-ident-native-retry/runtime/SHUT.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-native-retry/original-unchanged.txt": "1DACFA115EAC4FB57F10F19E9F4A0865710526DE718CF727F692791E6E8FCFCD"
+      }
+    },
+    "input": {
+      "exit": 0,
+      "copyRemoved": true,
+      "positivePassed": true,
+      "evidence": {
+        "build/t492-ident-input/runtime/vm-pair.json": "0F4A089647D9DAE13CA14FB769797C4EA8FFBEB97573BA4058A78A1A8CC641DF",
+        "build/t492-ident-input/runtime/vxd-result.json": "CF8A7EAEE33C8AE3994437ED2285FFF30C31FA2D0B1099A27F0FDE6160946336",
+        "build/t492-ident-input/runtime/observer.txt": "FFFF124E82747B311A26A69AE7E3E40C996757B8D27BCA996C824750B8C75772",
+        "build/t492-ident-input/runtime/manifest.json": "F4CDD0B97AD94079E8E4BB94473904996F66AC3F04CA47F22F86FEE520C39BBE",
+        "build/t492-ident-input/input-witness/KEY-A.BIN": "FFE9AAEAA2A2D5048174DF0B80599EF0197EC024C4B051BC9860CFF58EF7F9F3",
+        "build/t492-ident-input/input-witness/KEY-B.BIN": "1E57B933B0A78203E21D41CC4B16D731B255B04058D48A4AC2731F0089312129",
+        "build/t492-ident-input/input-witness/FOCUS-A.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-input/input-witness/FOCUS-B.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-input/input-witness/READY-A.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-input/input-witness/READY-B.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-input/input-witness/A.BIN": "0B1628F1ED3078FFD2704B6A0B33D337AA5A5C79EE31B8F9A549E6AAB2C1DF1A",
+        "build/t492-ident-input/input-witness/B.BIN": "324EBB52CF10EE17E8EEC7A36DFB6D81A7A5727825506501287A32DE21643945",
+        "build/t492-ident-input/original-unchanged.txt": "1DACFA115EAC4FB57F10F19E9F4A0865710526DE718CF727F692791E6E8FCFCD"
+      }
+    },
+    "reverse": {
+      "exit": 0,
+      "copyRemoved": true,
+      "positivePassed": true,
+      "evidence": {
+        "build/t492-ident-reverse/runtime/vm-pair.json": "C66E61313219B874561994585D25B13887757F9B15F2F5EABFC9C21F3CF76B7B",
+        "build/t492-ident-reverse/runtime/vxd-result.json": "CF8A7EAEE33C8AE3994437ED2285FFF30C31FA2D0B1099A27F0FDE6160946336",
+        "build/t492-ident-reverse/runtime/observer.txt": "1280E0BF9856FEDD431E96745F9AF8B892A3631058E7E25E2AAC9E02F53BB9BA",
+        "build/t492-ident-reverse/runtime/manifest.json": "CD1B20FB916DE4A7A7BA6E325352E58FCE56FA4A108C4368564BD9733C10AA06",
+        "build/t492-ident-reverse/input-witness/KEY-A.BIN": "FFE9AAEAA2A2D5048174DF0B80599EF0197EC024C4B051BC9860CFF58EF7F9F3",
+        "build/t492-ident-reverse/input-witness/KEY-B.BIN": "1E57B933B0A78203E21D41CC4B16D731B255B04058D48A4AC2731F0089312129",
+        "build/t492-ident-reverse/input-witness/FOCUS-A.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-reverse/input-witness/FOCUS-B.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-reverse/input-witness/READY-A.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-reverse/input-witness/READY-B.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-reverse/input-witness/A.BIN": "1AB60CC8288B137E74E72FD5173077962BC1C49CF1B489E747E5EA64D305B14E",
+        "build/t492-ident-reverse/input-witness/B.BIN": "A5A4838BA779C6649DB4866038423CBDB162E64BA4B65C4AA13A9C5E834EC6DA",
+        "build/t492-ident-reverse/original-unchanged.txt": "1DACFA115EAC4FB57F10F19E9F4A0865710526DE718CF727F692791E6E8FCFCD"
+      }
+    },
+    "negative": {
+      "exit": 1,
+      "copyRemoved": true,
+      "positivePassed": false,
+      "evidence": {
+        "build/t492-ident-negative/runtime/vxd-result.json": "CF8A7EAEE33C8AE3994437ED2285FFF30C31FA2D0B1099A27F0FDE6160946336",
+        "build/t492-ident-negative/runtime/observer.txt": "9AE839856DBFEEDD6B0F16F2A99313870FFE494F63C465B5DE1EAA99B3BB8B4A",
+        "build/t492-ident-negative/runtime/manifest.json": "C1EA69252F7FA885086EC6DC5FCAE8D3DCC921DE64DA1ECB6DE8897580EDE9F2",
+        "build/t492-ident-negative/input-witness/KEY-A.BIN": "FFE9AAEAA2A2D5048174DF0B80599EF0197EC024C4B051BC9860CFF58EF7F9F3",
+        "build/t492-ident-negative/input-witness/KEY-B.BIN": "1E57B933B0A78203E21D41CC4B16D731B255B04058D48A4AC2731F0089312129",
+        "build/t492-ident-negative/input-witness/FOCUS-A.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-negative/input-witness/FOCUS-B.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-negative/input-witness/READY-A.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-negative/input-witness/READY-B.BIN": "E3B0C44298FC1C149AFBF4C8996FB92427AE41E4649B934CA495991B7852B855",
+        "build/t492-ident-negative/input-witness/A.BIN": "FF6E773F59B8482314358AEAF40B194CD14D8A90FFB20E9802E58553801D3728",
+        "build/t492-ident-negative/input-witness/B.BIN": "AFBD94E384F55FC54A121354F4BC570A8F7EE8D402C1F187AFFE205C76DEA2AB",
+        "build/t492-ident-negative/failure.txt": "FA69A51B5220F3F19F84CCD15243F7C8A547D4FCDD82CD3EA17F4411E2329A59",
+        "build/t492-ident-negative/original-unchanged.txt": "1DACFA115EAC4FB57F10F19E9F4A0865710526DE718CF727F692791E6E8FCFCD"
+      },
+      "failure": "AssertionError [ERR_ASSERTION]: Real native continuation failed: A"
+    }
+  },
+  "testComspecSha256": "EEEA041EB8E24F553093AB8D80FBDC8729E00E1C588740AA1B363B948C61E845",
+  "reversedExpectationSha256": "A6F8B2FB28AC46D7512692B92A95F5E1304EA2C8C318B8A776AD29C1A73E3EA1",
+  "scope": "Targeted Win95 VM identity and native continuation in disposable copies. The historical launcher return-code boundary remains. Targeted rollback profile requires a worker linked with the original host-init-failure seam. Full was not run."
+}

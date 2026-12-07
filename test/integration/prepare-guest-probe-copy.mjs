@@ -107,7 +107,7 @@ export function removeGuestProbeCopy(destination, task, source, { local = false 
     }
     assert(same(fs.realpathSync(destination), root), 'Guest copy changed before cleanup');
     checkOwner();
-    fs.rmSync(root, { recursive: true });
+    fs.rmSync(root, { recursive: true, maxRetries: 8, retryDelay: 150 });
 }
 
 export async function prepareGuestProbeCopy(options) {
