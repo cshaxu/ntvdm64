@@ -93,6 +93,8 @@ The [CCPU linked-image receipt](../etc/evidence/t492-s1/s5-ccpu-linked-images.js
 
 The [native CPU fixture receipt](../etc/evidence/t492-s1/s5-ccpu-execution-fixtures.json) records nine script replacements, 322 matching CCPU case reports, the PIC/BIOS, NIDDB and DPMI checks, and refusal of an unrelated link MAP.
 
+The [Win95 offline tools receipt](../etc/evidence/t492-s1/s5-win95-offline-tools.json) records the boot artwork extraction, candidate-only sound hive editing and paging report checks. The current Paging Off guest run reported error 8 starting its self-child, so it fails the unchanged evidence gate.
+
 ## S1 Closure Record
 
 The [static audit](../etc/evidence/t492-s1/plan.md) records the inventory, dispositions and evidence limits.

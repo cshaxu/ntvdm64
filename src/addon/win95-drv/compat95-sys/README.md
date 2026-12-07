@@ -183,14 +183,14 @@ identity-bound to the supplied localized retail IO.SYS SHA-256
 `325695A4B4022A6FB373263D41E51F8CA0947F449DBA61741EAFAABC8AD34673`:
 
 ```text
-python extract-logo.py --io-sys <existing-read-only-copy>/IO.SYS --output <fresh-local-output>/LOGO.SYS
+node test/observation/extract-win95-logo.mjs --io-sys <existing-read-only-copy>/IO.SYS --output <fresh-local-output>/LOGO.SYS
 ```
 
 It reads the DS-compressed bitmap, checks every block and exact BMP geometry,
 and refuses existing outputs or unrecognized inputs. Expected output is
 129078 bytes, SHA-256
 `D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F`.
-The offline DS decoder's MIT attribution/license is in the Python header and
+The offline DS decoder retains its MIT attribution in the script header and
 [DS-LICENSE.txt](DS-LICENSE.txt); it never enters the runtime binary.
 
 ## Verification

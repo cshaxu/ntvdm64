@@ -1,0 +1,29 @@
+{
+  "offlineLogo": {
+    "inputSha256": "325695A4B4022A6FB373263D41E51F8CA0947F449DBA61741EAFAABC8AD34673",
+    "outputSha256": "D955E60ED9BFF8056DC3829832DE7AB35CCD33752DB4481287B4B1CA9524C62F",
+    "bytes": 129078,
+    "legacyBytesMatched": true,
+    "existingOutputPreserved": true,
+    "otherInputRejected": true
+  },
+  "soundFixture": {
+    "legacyHiveAndReceiptMatched": true,
+    "positiveInput": "Synthetic checksummed Win95 CREG with a single disabled Sound Blaster record",
+    "alreadyEnabledRejected": true,
+    "realUnmatchedHiveRejected": true
+  },
+  "pagingEvidence": {
+    "legacyJsonMatched": true,
+    "positiveInput": "Archived Win95 On/Off guest logs with explicitly synthetic envelopes supplying the missing child-entry and installation fields",
+    "livePagingOff": {
+      "output": "build/t492-s5-paging-off",
+      "diagnosticComplete": true,
+      "childEntry": false,
+      "selfChildError": 8,
+      "verifierRejected": true
+    },
+    "guestEndToEndPassed": false
+  },
+  "full": false
+}

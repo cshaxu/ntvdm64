@@ -63,8 +63,8 @@
       "source": "JHRobotics/patcher9x pe/ds_decompress.c",
       "revision": "b6e30d4b5a396dcd453b6c8e6733fd5b5cbce59e",
       "license": "MIT",
-      "derivedFile": "extract-logo.py",
-      "derivedSha256": "1F2C2FEC1F2FAE9D760F7E478F46731F8B469D212D394F01596247A722307B37"
+      "derivedFile": "../../../../test/observation/extract-win95-logo.mjs",
+      "derivedSha256": "22E7491E4820920306CB1D9D1B875AA0C0D543C0E7B3E92DE308CB5D13C68074"
     }
   ],
   "previousSourceSnapshot": {
