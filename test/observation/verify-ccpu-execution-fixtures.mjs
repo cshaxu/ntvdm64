@@ -201,7 +201,7 @@ async function slaveBios() {
     ]);
     const { stdout, stderr, status } = runStandalone(image);
     fs.writeFileSync(path.join(root, 'result.txt'), stdout + stderr);
-    const inputs = ['test/mvdm-host/slave_bios_eoi_test.c', 'src/mvdm-host/softpc.new/base/bios/slave_bs.c',
+    const inputs = ['test/integration/ccpu/slave_bios_eoi_test.c', 'src/mvdm-host/softpc.new/base/bios/slave_bs.c',
         'src/mvdm-host/softpc.new/base/system/ica.c'].map(file => path.join(repo, file));
     inputs.push(image, image + '.map', path.join(workerCache, 'original-softpc-bios.lib'),
         path.join(workerCache, 'original-softpc-system.lib'));

@@ -68,7 +68,7 @@ foreach(kind IN ITEMS expand_failure dbcs font)
 endforeach()
 oem_test(oemuni-font-retry-fixture test/mvdm-host/dos/dem/oemuni_font_retry_fixture.c "${oem_test_profile}")
 oem_test(oemuni-media-fixture test/mvdm-host/dos/dem/oemuni_media_fixture.c "${oem_test_profile}")
-oem_test(oem-support-fixture test/mvdm-host/t282_s11_oem_support_fixture.c
+oem_test(oem-support-fixture test/mvdm-host/oemuni/t282_s11_oem_support_fixture.c
   "${oem_test_profile}" "obj/oemuni/file.obj" "obj/oemuni/process.obj")
 oem_test(cmd-temp-fixture test/mvdm-host/dos/command/temp_file_fixture.c "${oem_test_profile}")
 oem_test(cmd-tail-fixture test/mvdm-host/dos/command/command_tail_fixture.c "${oem_test_profile}")

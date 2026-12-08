@@ -129,9 +129,9 @@ fixture(ntioapi_facade_fixture LINK src/compat/ntioapi_facade.c
 set_property(TARGET ntioapi_facade_fixture_objects PROPERTY COMPILE_OPTIONS
   /nologo /TC /W4 /std:c11 /we4013)
 set_property(TARGET ntioapi_facade_fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
-fixture(vdm_control_fixture LINK test/mvdm-host/vdm_control_test.c src/compat/vdm_control.c)
+fixture(vdm_control_fixture LINK test/compat/vdm_control_test.c src/compat/vdm_control.c)
 set_property(TARGET vdm_control_fixture_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4)
-set_source_files_properties("${NTVDM_REPO}/test/mvdm-host/vdm_control_test.c"
+set_source_files_properties("${NTVDM_REPO}/test/compat/vdm_control_test.c"
   PROPERTIES COMPILE_OPTIONS /std:c11)
 foreach(path IN ITEMS src/compat/include src/non-mvdm/public/sdk/inc
     src/non-mvdm/public/internal/base/inc)

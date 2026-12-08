@@ -25,7 +25,7 @@ static void host_error(int error, int action, const char *text)
 }
 /* The production debug.h discards both arguments. */
 #define always_trace1(format, value)
-static void apply(long arg)
+static void apply(int arg)
 {
     char BaudRateStr[32];
 #define current (&state)
@@ -36,7 +36,7 @@ static void apply(long arg)
 }
 int main(void)
 {
-    const long values[] = {0, 9600, 115200, LONG_MAX, -1, LONG_MIN};
+    const int values[] = {0, 9600, 115200, INT_MAX, -1, INT_MIN};
     unsigned i;
     for (succeed = 0; succeed <= 1; ++succeed) {
         for (i = 0; i < sizeof(values)/sizeof(values[0]); ++i) {
@@ -44,15 +44,16 @@ int main(void)
             state.handle = (HANDLE)1; state.ComStates.BaudRate = 123;
             calls = errors = 0;
             apply(values[i]);
-            assert(calls == 1 && forwarded == (int)values[i]);
-            assert(state.ComStates.BaudRate == (DWORD)values[i]);
+            assert(calls == 1 && forwarded == values[i]);
+            /* The serial provider applies the baud rate to the device. */
+            assert(state.ComStates.BaudRate == 123);
             assert(errors == !succeed);
             if (!succeed) {
-                sprintf(expected, "(%ld)", values[i]);
+                sprintf(expected, "(%d)", values[i]);
                 assert(strcmp(error_text, expected) == 0);
             }
         }
     }
-    puts("PASS baud forwarding, failure ordering and saved state: 12 cases");
+    puts("PASS baud forwarding, failure ordering and unchanged cached state: 12 cases");
     return 0;
 }

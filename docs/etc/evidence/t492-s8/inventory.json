@@ -7025,16 +7025,17 @@
       "path": "test/integration/redirector_remote_unavailable_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "relocate",
-      "classification": "bounded-provider",
-      "reviewedSha256": "b9322785b4ea4847344c542fda89e7eeb10a50cd53e498d7d12103dc95c0e2e9",
-      "delivery": "targeted-verification-passed",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "reviewedSha256": "d2cad331f2b6d5bf659377adaf5b8a19560f55893085f8ab20cb5ec48dbde8f1",
+      "delivery": "T492 S8 P101",
       "evidence": "Same source and component assertions, now selected from mvdm-host fixtures. The real guest route remains in integration.",
       "evidenceBasis": "T485 S25 exact source object 9512e47d7a5c4d3edd54235e96f9ee07695c9956; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/observation-tests.cmake"
+        "tools/build/worker/observation-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
       ],
-      "currentPath": "test/mvdm-host/redirector_remote_unavailable_test.c"
+      "currentPath": "test/compat/redirector_remote_unavailable_test.c"
     },
     {
       "order": 474,
@@ -10997,74 +10998,80 @@
       "path": "test/mvdm-host/nt_com_mock_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "095282782cc0426a9f7741ad48ffc4b0ddbf16bf13b48961506868084a034171",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "reviewedSha256": "1fb049d4274ee83f80a991ca22c96a069eceb92f0d071e4acfd9c3724f85cee4",
+      "delivery": "T492 S8 P101",
       "evidence": "Supply deterministic observations without physical port",
       "evidenceBasis": "T485 S25 exact source object ffb16fc58a2f3c24fab430dcf90a895fad56b5a0; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/fixtures/serial-baud.cmake"
-      ]
+        "tools/build/fixtures/serial-baud.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/nt_com_mock_fixture.c"
     },
     {
       "order": 765,
       "path": "test/mvdm-host/ntvdm_export_live_vdd.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "a2f61ac02ecfd82c7b9f640db105f004ad2a2d037ec1ec83a2f4bb977ac6ccf7",
       "evidence": "Check exported service shape on running worker",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 033264e0c54e1f3ce6ebd573471623f68640d416 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 033264e0c54e1f3ce6ebd573471623f68640d416 and direct current build or runner reference.",
+      "currentPath": "test/integration/vdd/ntvdm_export_live_vdd.c"
     },
     {
       "order": 766,
       "path": "test/mvdm-host/oem_command_uppercase_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate-research",
+      "classification": "host-reference",
       "reviewedSha256": "a127d1912fca5058ed1a0bbfc8fbc16bd272735227da890e7dcd56734e7d1784",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P101",
       "evidence": "Check case conversion and expected host routing",
       "evidenceBasis": "T485 S25 exact source object db290f706c99cbe6981a1734c0fc0f3c2115c09c; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/oem_command_uppercase_test.c"
     },
     {
       "order": 767,
       "path": "test/mvdm-host/original_external_memory_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "bb357841aececeaa91c2a4fa86d503eeef1a0148dc8d078addc4aa532b60993d",
       "evidence": "Mapped external memory and ownership through the selected worker provider.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/ccpu/original_external_memory_test.c"
     },
     {
       "order": 768,
       "path": "test/mvdm-host/pic_reset_eoi_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "15c21023942bad482834f63d9127d6cd202faec89873c565b9a8f757e5b14987",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P101",
       "evidence": "Verify reset, pending and EOI behavior",
       "evidenceBasis": "T485 S25 exact source object 72d8343023488080d55198630563bf4411cc70e9; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/ccpu/pic_reset_eoi_test.c"
     },
     {
       "order": 769,
@@ -11087,87 +11094,96 @@
       "path": "test/mvdm-host/qevnt_object_contract_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "0cd866a2ff3334fa7ed70359d52668c1a91a2bbdb508f3e91d3fa5368ed1350b",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P101",
+      "reviewedSha256": "ced23cd5946dc2d9068b7c2dc89f2477f1d69bd467074827271d0507214987c8",
       "evidence": "Queue events and lock ownership with selected original objects and distinct ABI compile rejection.",
       "buildEvidence": [
-        "tools/build/worker/object-contracts.cmake"
-      ]
+        "tools/build/worker/object-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/system/qevnt_object_contract_fixture.c"
     },
     {
       "order": 771,
       "path": "test/mvdm-host/s44_test_vdd.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "b27cdc5305cf988c3860398396cee9fb12ed1600b2737ea15ff25d7c39215f73",
       "evidence": "Verify load/event/teardown across independent test modes",
       "buildEvidence": [
-        "test/integration/verify-win16-shell-hook-probe.mjs",
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 849bc51f5538fbe5f2071411087087196c5f0125 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 849bc51f5538fbe5f2071411087087196c5f0125 and direct current build or runner reference.",
+      "currentPath": "test/integration/vdd/s44_test_vdd.c"
     },
     {
       "order": 772,
       "path": "test/mvdm-host/s45_cmdkeyb_shadow_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
       "reviewedSha256": "5d3c92ebeb16389d9e366d5f141e2812440f3f14b0e8a9eaa4563b66d94c3a37",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P101",
       "evidence": "Verify active option precedence without host registry mutation",
       "evidenceBasis": "T485 S25 exact source object 02007190467cb209d26652a7c802201f0ed92378; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/keyboard-tests.cmake"
-      ]
+        "tools/build/worker/keyboard-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/dos/command/s45_cmdkeyb_shadow_fixture.c"
     },
     {
       "order": 773,
       "path": "test/mvdm-host/s45_serial_discovery_absent_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Standalone absent-serial API control; guest serial discovery has its independent retained test.",
+      "disposition": "retire",
+      "classification": "unreferenced-diagnostic",
+      "delivery": "T492 S8 P101",
+      "evidence": "No maintained build or runner references this comparison source. The guest serial-discovery scenario remains independently covered.",
       "reviewedSha256": "24cbcc3a5f33f8d905821631d4a3f79712d8c2ca7bd04753ddba89f16c395557",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "historicalBlob": "42fedcebacb037b95befdc341be67227d16fa98a",
+      "buildEvidence": []
     },
     {
       "order": 774,
       "path": "test/mvdm-host/serial_baud_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "40a72a8d154ad65f6a43d3b6e46924c129345a249b46c6ae8d92b07eb9e2b67f",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "reviewedSha256": "575e9f719cc1a097720f519e445e4ec774b43c860a54f4aec045753944354ad0",
+      "delivery": "T492 S8 P101",
       "evidence": "Verify formats and no device access",
       "evidenceBasis": "T485 S25 exact source object 502918146a7577aebe5d1a5509af0df0108726c6; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/fixtures/serial-baud.cmake"
-      ]
+        "tools/build/fixtures/serial-baud.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/serial_baud_test.c"
     },
     {
       "order": 775,
       "path": "test/mvdm-host/slave_bios_eoi_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "9e930f00c6abbcb67a1612f6d1f727ebd9296d4baee1e07f62bcb07342604192",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P101",
       "evidence": "Verify slave and parent behavior for selected vectors",
       "evidenceBasis": "T485 S25 exact source object c8b3db13a80c6ec35d5e97dbd795aae941908e17; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/cpu-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/ccpu/slave_bios_eoi_test.c"
     },
     {
       "order": 776,
@@ -11337,158 +11353,174 @@
       "path": "test/mvdm-host/sound_dma_boundary.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "d725a90cce62d72d48b7b97beb5a7ba80043216d9512ee03af2bce2e9f47a553",
       "evidence": "Align fixture linkage with selected DSP test object",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 757e5cd8da81c0982bdd6b93fc8f101c0cbb6acc and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 757e5cd8da81c0982bdd6b93fc8f101c0cbb6acc and direct current build or runner reference.",
+      "currentPath": "test/integration/audio/sound_dma_boundary.h"
     },
     {
       "order": 789,
       "path": "test/mvdm-host/sound_dma_physical_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "c57c841c4872af3f632f066d6ebf68c1f843256aca7b84df76981472c0018fd4",
       "evidence": "Actual DSP/core objects with owned physical memory and completion controls.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/audio/sound_dma_physical_fixture.c"
     },
     {
       "order": 790,
       "path": "test/mvdm-host/sound_midi_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "79ebb4767f84cfaee93805e7414f0036d50ddf17bab845a288126b3818e048d7",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "reviewedSha256": "8e4cc697ac2b690c11dd996f7fec81ee3bb38968cc65ecba1acd3ce85571dfe1",
+      "delivery": "T492 S8 P101",
       "evidence": "Verify route, accepted output and close",
       "evidenceBasis": "T485 S25 exact source object 96b17d285417daedced16c46b83a84b9fe301ded; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/observation-tests.cmake"
-      ]
+        "tools/build/worker/observation-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/sound_midi_fixture.c"
     },
     {
       "order": 791,
       "path": "test/mvdm-host/t282_s11_oem_support_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
       "reviewedSha256": "7ced01b2d858100daf527869b7bd563c15579b75286346af545ac5049aa70a63",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P101",
       "evidence": "Verify selected codepage routing and conversion",
       "evidenceBasis": "T485 S25 exact source object 9bb8f5ad47e11da85530f8d2a0249609cdb70d89; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/oem-tests.cmake"
-      ]
+        "tools/build/worker/oem-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/oemuni/t282_s11_oem_support_fixture.c"
     },
     {
       "order": 792,
       "path": "test/mvdm-host/t335_s3_callback_test_boundary.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "ed021c823c2ca52f8e4f4bae6dd4a52d0aa69449b803e9a78e6cdd52cb8a2727",
       "evidence": "Supplies fixture register/interface boundaries.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/wow-callback/t335_s3_callback_test_boundary.c"
     },
     {
       "order": 793,
       "path": "test/mvdm-host/t335_s3_original_callback_ccpu_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "67381761196017c7adabe193fb638903fe6102bc17e066cdaaff187ca19cb0ac",
       "evidence": "Selected callback execution and ordering with actual CPU BOP path.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/wow-callback/t335_s3_original_callback_ccpu_fixture.c"
     },
     {
       "order": 794,
       "path": "test/mvdm-host/t335_s3_wcall16_unreachable_seams.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "4726a848177ba9cab2c6827347a1de3a10d2796aad62ac3544018773c3703100",
       "evidence": "Provides unavailable routes and fail-fast seams in the callback fixture build.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/wow-callback/t335_s3_wcall16_unreachable_seams.c"
     },
     {
       "order": 795,
       "path": "test/mvdm-host/t461_registry_overlay_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "a8c853ab91dfcd044c2f9c8d3d7a56cdad2b7e380154324498644a9319c88f9c",
       "evidence": "Check value selection and missing input",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 544032c74face586737a99a62cb309df856ce80c and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 544032c74face586737a99a62cb309df856ce80c and direct current build or runner reference.",
+      "currentPath": "test/integration/t461_registry_overlay_fixture.c"
     },
     {
       "order": 796,
       "path": "test/mvdm-host/umb_object_contract_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "364cea723a240d01356cb2e8163f73660d5401045246ab8e4f2d5a1859c1ee54",
       "evidence": "Memory descriptor ownership with selected original objects and distinct ABI compile rejection.",
       "buildEvidence": [
-        "tools/build/worker/object-contracts.cmake"
-      ]
+        "tools/build/worker/object-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/umb_object_contract_fixture.c"
     },
     {
       "order": 797,
       "path": "test/mvdm-host/vdd_object_contract_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "cd3cae198d25c30ee0991caab86817f43779a56078393df37915258710b473e4",
       "evidence": "VDD provider ABI and error behavior with selected original objects and distinct ABI compile rejection.",
       "buildEvidence": [
-        "tools/build/worker/object-contracts.cmake"
-      ]
+        "tools/build/worker/object-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/vdd_object_contract_fixture.c"
     },
     {
       "order": 798,
       "path": "test/mvdm-host/vdm_control_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P101",
       "reviewedSha256": "8647d68ef6ecf193e41159686b495e10659099b1bbe318dab7d8de27052b0d98",
       "evidence": "Original NtVdmControl ABI with rejected operations and immutable inputs.",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/fixtures/CMakeLists.txt",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/compat/vdm_control_test.c"
     },
     {
       "order": 799,

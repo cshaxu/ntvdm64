@@ -22,15 +22,15 @@ add_custom_target(command-initialization DEPENDS "${CMAKE_BINARY_DIR}/command-in
 get_target_property(host_fixture image_ccpu_bios_access_test_exe WORKER_LINK_INPUTS)
 list(REMOVE_ITEM host_fixture "obj/tests/ccpu_bios_access_test.obj")
 worker_unit("obj/tests/sound_dma_physical_fixture.obj"
-  "${NTVDM_REPO}/test/mvdm-host/sound_dma_physical_fixture.c" "${profile_1} /I\"${NTVDM_REPO}/src/lib-softpc\" /I\"${NTVDM_REPO}/src\" /std:c11")
+  "${NTVDM_REPO}/test/integration/audio/sound_dma_physical_fixture.c" "${profile_1} /I\"${NTVDM_REPO}/src/lib-softpc\" /I\"${NTVDM_REPO}/src\" /std:c11")
 worker_unit("obj/tests/sound_dma_production.obj"
-  "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_sbdsp.c" "${profile_1} /FI\"${NTVDM_REPO}/test/mvdm-host/sound_dma_boundary.h\"")
+  "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_sbdsp.c" "${profile_1} /FI\"${NTVDM_REPO}/test/integration/audio/sound_dma_boundary.h\"")
 worker_link("sound-dma-physical.exe" "/nologo /OPT:REF /force:multiple /out:$out /map:$out.map"
   "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib shell32.lib ole32.lib"
   INPUTS "obj/tests/sound_dma_physical_fixture.obj" "obj/tests/sound_dma_production.obj" ${host_fixture})
 add_custom_target(sound-dma-physical DEPENDS "${CMAKE_BINARY_DIR}/sound-dma-physical.exe")
 worker_unit("obj/tests/sound_midi_fixture.obj"
-  "${NTVDM_REPO}/test/mvdm-host/sound_midi_fixture.c" "${profile_1} /Gy")
+  "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/sound_midi_fixture.c" "${profile_1} /Gy /I\"${NTVDM_REPO}/src\"")
 worker_link("sound-midi.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "kernel32.lib user32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/sound_midi_fixture.obj")
@@ -105,7 +105,7 @@ foreach(source IN ITEMS t335_s3_original_callback_ccpu_fixture t335_s3_wcall16_u
   if(source STREQUAL "t335_s3_wcall16_unreachable_seams")
     set(extra /Gz)
   endif()
-  worker_unit("obj/tests/callback/${source}.obj" "${NTVDM_REPO}/test/mvdm-host/${source}.c" "${callback_profile} ${extra}")
+  worker_unit("obj/tests/callback/${source}.obj" "${NTVDM_REPO}/test/integration/wow-callback/${source}.c" "${callback_profile} ${extra}")
   list(APPEND callback_objects "obj/tests/callback/${source}.obj")
 endforeach()
 worker_unit("obj/tests/callback/wcall16.obj" "${NTVDM_REPO}/src/mvdm-host/wow32/wcall16.c" "${callback_profile} /Gz")
@@ -167,7 +167,7 @@ worker_link("server-enum-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
     "original-opennt-xactsrv.lib" "original-opennt-netlib.lib"
     "original-opennt-rtl-x86.lib" "common-opennt-compat.lib" "lib-crt-compat.lib")
 worker_unit("obj/tests/server-enum/remote-provider-test.obj"
-  "${NTVDM_REPO}/test/mvdm-host/redirector_remote_unavailable_test.c"
+  "${NTVDM_REPO}/test/compat/redirector_remote_unavailable_test.c"
   "/nologo /MT /O2 /Gy /I\"${NTVDM_REPO}/src\"")
 worker_link("remote-provider-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "netapi32.lib kernel32.lib legacy_stdio_definitions.lib"
@@ -175,6 +175,7 @@ worker_link("remote-provider-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map
     "obj/compat/remote_rap.obj" "obj/compat/remote_browser.obj")
 worker_group(redirector-server-enum "server-enum-test.exe" "remote-provider-test.exe")
 worker_group(server-enum-unit "server-enum-test.exe")
+worker_group(remote-provider-unit "remote-provider-test.exe")
 
 get_target_property(video7_flags unit_obj_host_nt_vga_obj COMPILE_FLAGS)
 string(REPLACE "/D_NO_CRT_STDIO_INLINE" "" video7_flags "${video7_flags}")

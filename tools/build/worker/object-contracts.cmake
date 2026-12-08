@@ -13,7 +13,8 @@ function(softpc_contract name directory negative size flags libraries)
   worker_group("softpc-${name}-negative" "obj/tests/object-contract/${name}-negative.obj")
   set_property(GLOBAL APPEND PROPERTY softpc_contracts "${CMAKE_BINARY_DIR}/${name}-object-contract.exe")
 endfunction()
-softpc_contract(qevnt . MVDM_QEV_EXPECT_HANDLE_BYTES 4 "" "" obj/system/qevnt.obj)
+softpc_contract(qevnt softpc.new/base/system MVDM_QEV_EXPECT_HANDLE_BYTES 4
+  "/I\"${NTVDM_REPO}/src\"" "" obj/system/qevnt.obj)
 softpc_contract(ios softpc.new/base/support MVDM_IO_EXPECT_WORD_BYTES 4
   "${contract_headers} /I\"${NTVDM_REPO}/src\"" ""
   obj/support/ios.obj obj/ccpu/in.obj obj/ccpu/out.obj)
@@ -24,14 +25,15 @@ softpc_contract(keycode softpc.new/host/src MVDM_KEYCODE_EXPECT_EVENT_BYTES 4 "$
 softpc_contract(nls softpc.new/host/src MVDM_NLS_EXPECT_CAPACITY 4
   "/I\"${NTVDM_REPO}/src/mvdm-host/softpc.new/host/inc\"" "user32.lib"
   obj/host/nt_nls.obj obj/host/softpc-resource.res)
-softpc_contract(umb . MVDM_UMB_EXPECT_NODE_BYTES 4
+softpc_contract(umb softpc.new/host/src MVDM_UMB_EXPECT_NODE_BYTES 4
   "${contract_headers} /DCPU_40_STYLE /DCCPU /DV7VGA /DPROD /I\"${NTVDM_REPO}/src/compat/include/generated/x86/prod\"" "" obj/host/nt_umb.obj)
-softpc_contract(vdd . MVDM_VDD_EXPECT_HANDLER_BYTES 4
+softpc_contract(vdd softpc.new/host/src MVDM_VDD_EXPECT_HANDLER_BYTES 4
   "${contract_headers} /DPROD /I\"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\"" ""
   obj/host/nt_vdd.obj obj/support/ios.obj obj/ccpu/in.obj obj/ccpu/out.obj)
 softpc_contract(niddb softpc.new/base/bios MVDM_NIDDB_EXPECT_POINTER_BYTES 8 "" "" obj/bios/virtual.obj)
 worker_group(softpc-provider-units "gfi-object-contract.exe" "ios-object-contract.exe"
-  "keycode-object-contract.exe" "niddb-object-contract.exe" "nls-object-contract.exe")
+  "keycode-object-contract.exe" "niddb-object-contract.exe" "nls-object-contract.exe"
+  "qevnt-object-contract.exe" "umb-object-contract.exe" "vdd-object-contract.exe")
 add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/niddb-intercept.obj"
   COMMAND objcopy --redefine-sym _malloc=_niddb_test_malloc
     --redefine-sym _calloc=_niddb_test_calloc --redefine-sym _free=_niddb_test_free

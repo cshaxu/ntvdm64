@@ -1,5 +1,5 @@
 /* Exercise the original MIDI byte assembler; only the WinMM output is observed. */
-#include "../../src/mvdm-host/softpc.new/host/src/nt_sbmid.c"
+#include "mvdm-host/softpc.new/host/src/nt_sbmid.c"
 #include <stdio.h>
 
 static DWORD captured[32];

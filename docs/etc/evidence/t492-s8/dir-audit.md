@@ -704,3 +704,27 @@ the original ID with a suffix.
 | D0688 | `native_int_prefix_control.c` | Native x86 Windows exception comparison | Move to observation and preserve the CPU comparison runner. |
 | D0689 | `niddb_object_contract_fixture.c` | VM instance reuse and cleanup, distinct from allocation-failure retry | Move to the BIOS owner and select the positive reuse case by default. |
 | D0690 | `nls_object_contract_fixture.c` | Resource lookup and output-capacity boundaries | Move to the SoftPC host owner and select the x86 positive case by default. |
+| D0691 | `nt_com_mock_fixture.c` | Original serial open, read, write and close through test providers | Move to the SoftPC host owner and register under serial provider units. |
+| D0692 | `ntvdm_export_live_vdd.c` | Export probe loaded by the actual worker | Move to VDD integration. |
+| D0693 | `oem_command_uppercase_test.c` | CRT OEM uppercase control without product code | Move to observation. |
+| D0694 | `original_external_memory_test.c` | Original memory provider with the worker link graph | Move to CCPU integration. |
+| D0695 | `pic_reset_eoi_test.c` | PIC reset, interrupt and end-of-interrupt with worker bindings | Move to CCPU integration. |
+| D0696 | `qevnt_object_contract_fixture.c` | Original event queue and lock behavior with a controlled clock | Move to the SoftPC system owner and select its x86 positive case. |
+| D0697 | `redirector_remote_unavailable_test.c` | Compat RAP/browser return status and output preservation | Move to Compat, keep both argument forms and all provider checks once, and make native network enumeration an explicit integration mode. Reconcile the row from its original integration path. |
+| D0698 | `s44_test_vdd.c` | Four test DLL profiles for real VDD loading and dispatch | Move to VDD integration and preserve the shared source. |
+| D0699 | `s45_cmdkeyb_shadow_fixture.c` | COMMAND keyboard selection and package fallback with a private registry overlay | Move to COMMAND and select the bounded case with a copy of its executable in the output directory. |
+| D0700 | `s45_serial_discovery_absent_fixture.c` | Unreferenced serial-discovery diagnostic with no product runner | Delete the diagnostic source. Keep the existing guest serial-discovery test. |
+| D0701 | `serial_baud_test.c` | Baud forwarding, failure ordering and unchanged cached state at a projected provider seam | Move to the SoftPC host owner and register beside serial open/read/write/close. Enable release assertions and align the stale OpenNT cached-value assertion with XP's device-owned baud rate. |
+| D0702 | `slave_bios_eoi_test.c` | BIOS slave and upstream PIC dispatch through actual worker bindings | Move to CCPU integration. |
+| D0703 | `sound_dma_boundary.h` | Controlled test interfaces for the DSP build | Move with the audio integration fixture. |
+| D0704 | `sound_dma_physical_fixture.c` | Real DSP and CCPU worker mappings | Move to audio integration. |
+| D0705 | `sound_midi_fixture.c` | MIDI completion and routing with a local host stand-in | Move to SoftPC host and register the bounded case. |
+| D0706 | `t282_s11_oem_support_fixture.c` | Original OEM directory and environment wrapper contracts | Move to OEM and register the bounded case. |
+| D0707 | `t335_s3_callback_test_boundary.c` | Test argument/register boundary for actual WOW callbacks | Move with WOW callback integration. |
+| D0708 | `t335_s3_original_callback_ccpu_fixture.c` | Actual CCPU and WOW callback entry, ordering and return | Move to WOW callback integration. |
+| D0709 | `t335_s3_wcall16_unreachable_seams.c` | Adapter seams for the callback link profile | Move with WOW callback integration. |
+| D0710 | `t461_registry_overlay_fixture.c` | Persistent overlay, actual child processes and concurrent writers | Move to integration. |
+| D0711 | `umb_object_contract_fixture.c` | Original UMB descriptor ownership with controlled memory | Move to the SoftPC host owner and select its x86 positive case. |
+| D0712 | `vdd_object_contract_fixture.c` | Original VDD provider callbacks and failure behavior with in-process stand-ins | Move to the SoftPC host owner and select its x86 positive case. |
+| D0713 | `vdm_control_test.c` | Compat NtVdmControl ABI and immutable rejected requests | Move to Compat, remove the unreferenced duplicate x86 build, and select the existing x86/x64 fixture target. |
+| D0714 | `verify-ccpu-bios-width.cjs` | Superseded standalone BIOS width verifier | Count the retirement already made in P99. The replacement runs in CTest on both architectures. |

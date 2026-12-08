@@ -35,7 +35,7 @@ async function verifyRemote() {
     await build('provider-build', ['redirector-server-enum']);
     const provider = path.join(repo, 'build/.ninja/msvc-x86-release/worker/remote-provider-test.exe');
     const output = path.join(out, 'provider.txt');
-    const native = await runOwned(provider, [], { cwd: out, timeout: 120000, stdout: output, stderr: path.join(out, 'provider.stderr') });
+    const native = await runOwned(provider, ['--native-enum'], { cwd: out, timeout: 120000, stdout: output, stderr: path.join(out, 'provider.stderr') });
     assert.equal(native.exit, 0, 'Native remote provider contract failed');
     const status = fs.readFileSync(output, 'utf8').match(/^LOCAL_ENUM_STATUS=(\d+)\r?$/m);
     assert(status, 'Native enumeration status missing');

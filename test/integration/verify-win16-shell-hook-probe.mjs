@@ -103,7 +103,7 @@ async function run() {
             assert(ProviderBuildRoot, 'Controlled VDD requires current provider build root');
             copy(path.join(ProviderBuildRoot, 's44-bop-vdd.dll'), out('s44-bop-vdd.dll'));
             testFiles.push(out('s44-bop-vdd.dll'));
-            recordInputs(out('vdd-inputs.csv'), [out('s44-bop-vdd.dll'), path.join(repo, 'test/mvdm-host/s44_test_vdd.c')]);
+            recordInputs(out('vdd-inputs.csv'), [out('s44-bop-vdd.dll'), path.join(repo, 'test/integration/vdd/s44_test_vdd.c')]);
         }
         if (kind === 'caret') {
             copy(path.join(cache, 'CARHOST.DLL'), out('CARHOST.DLL'));

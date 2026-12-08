@@ -43,7 +43,8 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'mvdm-host',
         cases: [
             ['gfi', 'base/disks'], ['ios', 'base/support'], ['keycode', 'host/src'],
-            ['niddb', 'base/bios'], ['nls', 'host/src']
+            ['niddb', 'base/bios'], ['nls', 'host/src'], ['qevnt', 'base/system'],
+            ['umb', 'host/src'], ['vdd', 'host/src']
         ].map(([name, directory]) => one(name + '-object-contract', [
             new RegExp(name.toUpperCase() + '_OBJECT_CONTRACT checks=[1-9]\\d* failures=0'),
             ...(name === 'niddb' ? ['NIDDB_THREE_VM_REUSE active=1 reused=1 callbacks=3 cleanup=1'] : [])
@@ -64,6 +65,48 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/oemuni/file.c', 'src/mvdm-host/oemuni/process.c',
             'src/mvdm-host/dos/dem/demfile.c', 'src/mvdm-host/dos/dem/demgset.c',
             host + 'nt_pif.c']
+    },
+    'serial-provider-units': {
+        unitComponent: 'mvdm-host',
+        cases: [
+            one('serial-medium', ['T420_S30_NT_COM_MOCK_OPEN_WRITE_READ_CLOSE_OK'],
+                { source: 'test/mvdm-host/softpc.new/host/src/nt_com_mock_fixture.c' }),
+            one('serial-baud', ['PASS baud forwarding, failure ordering and unchanged cached state: 12 cases'],
+                { source: 'test/mvdm-host/softpc.new/host/src/serial_baud_test.c' })
+        ],
+        after: [host + 'nt_com.c']
+    },
+    'remote-provider-unit': {
+        worker: true, unitComponent: 'compat',
+        cases: [one('remote-provider-test', ['PASS actual RAP provider objects: expected status and unchanged outputs'],
+            { source: 'test/compat/redirector_remote_unavailable_test.c' })],
+        after: ['src/compat/remote_rap.c', 'src/compat/remote_browser.c']
+    },
+    'sound-midi': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: [one('sound-midi', ['PASS complete MIDI messages are forwarded without a later command'],
+            { source: 'test/mvdm-host/softpc.new/host/src/sound_midi_fixture.c' })],
+        after: [host + 'nt_sbmid.c']
+    },
+    'command-keyboard-shadow': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: [one('s45-cmdkeyb-shadow-fixture', [
+            ...['UNAVAILABLE_NO_INSTALL', 'CONFIGURED', 'MALFORMED', 'ABSENT', 'DEFAULT_KDF_PACKAGE_AND_CAPACITY']
+                .map(name => 'S45_CMDKEYB_' + name + '_OK')
+        ], { copy: 'system32', source: 'test/mvdm-host/dos/command/s45_cmdkeyb_shadow_fixture.c' })],
+        after: ['src/mvdm-host/dos/command/cmdkeyb.c']
+    },
+    'oem-support-unit': {
+        worker: true, target: 'oem-support-fixture.exe', unitComponent: 'mvdm-host',
+        cases: [one('oem-support-fixture', ['PASS: original OEM environment/current-directory helpers'],
+            { source: 'test/mvdm-host/oemuni/t282_s11_oem_support_fixture.c' })],
+        after: ['src/mvdm-host/oemuni/file.c', 'src/mvdm-host/oemuni/process.c']
+    },
+    'vdm-control-unit': {
+        target: 'vdm_control_fixture', unitComponent: 'compat', arches: ['x86', 'x64'],
+        cases: [one('vdm_control_fixture', ['PASS original NtVdmControl ABI, unavailable services and untouched data'],
+            { source: 'test/compat/vdm_control_test.c' })],
+        after: ['src/compat/vdm_control.c']
     },
     'suballoc-lifecycle': {
         unitComponent: 'mvdm-host',
@@ -676,8 +719,12 @@ async function runSuite({name, profile, arch, separate, frozen}, root) {
     const runs = [];
     for (const item of profile.cases) {
         const origin = path.resolve(repo, cache, item.image + '.exe');
-        const image = item.copy ? path.join(out, path.basename(origin)) : origin;
-        if (item.copy) fs.copyFileSync(origin, image);
+        const imageDirectory = typeof item.copy === 'string' ? path.join(out, item.copy) : out;
+        const image = item.copy ? path.join(imageDirectory, path.basename(origin)) : origin;
+        if (item.copy) {
+            fs.mkdirSync(imageDirectory, { recursive: true });
+            fs.copyFileSync(origin, image);
+        }
         if (item.map || item.copyMap) {
             if (item.copy) fs.copyFileSync(origin + '.map', image + '.map');
             const map = fs.readFileSync(image + '.map', 'utf8');

@@ -1115,6 +1115,45 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P101 Serial, multimedia, VDD and Compat ownership
+
+D0691-D0714 bring the fixed DIR audit to 714 of 1,389 entries, leaving 675.
+Relocate 22 sources and fixture headers. Remove the orphaned host serial
+diagnostic while retaining the guest serial-discovery scenario. The earlier
+BIOS width verifier retirement reaches its original DIR position in this batch.
+
+Register serial transport and baud controls, three SoftPC object contracts,
+Compat remote provider and VDM control, MIDI completion, COMMAND keyboard and
+OEM wrappers. Keep worker-backed audio and interrupt checks in integration.
+Retire the duplicate unreferenced x86 VDM control build. Its existing fixture
+build is shared by the x86 and x64 checks.
+
+The first run with release assertions enabled found a stale baud expectation.
+XP's `HOST_COM_BAUD` arm calls `FastCommSetBaudRate`, which sends
+`IOCTL_SERIAL_SET_BAUD_RATE` to the device. The original arm leaves the cached
+port state untouched. Update the fixture to check forwarding, error ordering
+and unchanged cached state against that contract.
+
+The RAP provider fixture also mixed pure return-status assertions with
+`NetServerEnum`, which hit the unit runner's deadline. Keep the native
+comparison as an explicit mode of the existing redirector integration
+runner. The Compat unit covers both RAP flag values, all four provider
+entry points and untouched outputs without repeating the same checks
+1,000 times.
+
+The COMMAND keyboard unit places its executable in an owned `system32`
+directory. This satisfies the private overlay's package-relative lookup
+without requiring an installed product. It checks COMMAND's fallback path
+and capacity handling. Compat's `system_root_test.c` covers directory resolution.
+
+The final checkpoint passed 269 named cases in 401 architecture runs.
+Wall time was 91.243 s, with 0.481 s preparation, 62.039 s cached builds and
+28.299 s execution and reporting. The checkpoint records 95 cases outside
+its selection. Evidence: `build/t492-s8/p101-focused-package/timings.json`
+and `build/t492-s8/audited-unit-p101-package/checkpoint.json`.
+Relocated composition targets built successfully. The build log is
+`build/t492-s8/p101-composition-build.log`.
+
 ### P100 COMMAND and SoftPC provider ownership
 
 D0676-D0690 bring the fixed DIR audit to 690 of 1,389 entries, leaving 699.
