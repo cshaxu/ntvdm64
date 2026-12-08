@@ -28,3 +28,17 @@ The three final enhanced-mode guests passed desktop and Alt+Enter
 round-trip checks with DOSONLY=0. Win95 uses its existing accepted
 exit-code-1 boundary. The earlier Win3.0 plain startup probe timed out;
 the maintained fullscreen gate passed on the final artifact.
+
+## Read-only closure review
+
+The main-worktree review at `911726109` checked both current addon
+payloads and both source SHA-256 values against the release manifest.
+All 23 payload hashes in the current addon manifest match.
+The five installed payloads named in the delivery receipt match the release.
+The three old filenames are absent at those publication locations. Setup
+and launch callers use the new names, and upgrade handling still accepts
+the older names. The PE hook is byte-identical to the predecessor Git
+object. The VxD source rename alters only the DDB assembler symbol spelling.
+S9 changed neither protected host mirrors nor the original guest inputs.
+Runtime acceptance remains supported by the recorded isolated S9 runs.
+This review did not rerun those guests or change their installations.

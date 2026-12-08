@@ -2,38 +2,34 @@
 
 ## Current Work
 
-**Active: M0 T492 S8** — unit-test ownership, assertion coverage and test simplification.
-The owner rejected the initial S8 delivery and directed unit cleanup first.
-The original [31-gate verification](../etc/evidence/t492-s8/final-verification.json)
-is performance and coverage evidence. The compatibility and integration
-gate review waits until the unit work is complete. Product and Full now
-share the unit gate, verified in [P119](../etc/evidence/t492-s8/audit.md#p119-unit-catalogs-and-delivery-entry-points).
-The [P124 audit](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
-completes the unit phase. All 1,389 DIR entries are dispositioned, all 239
-audited C unit entry sources are reachable from the default build graph,
-and Product and Full executed the same 561 passing unit identities. The
-integration phase and complete Full runtime target remain open in S8.
+**Active: M0 T492 S10** — audit C1 host API bindings and switch equivalent calls.
+The owner directed S10 admission after a successful S9 closure review.
+The [S9 re-audit](../etc/evidence/t492-s1/s9-addon-rename-delivery.md#read-only-closure-review)
+confirmed both released addons and all five installation copies. S8's
+[unit phase](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
+is complete. Its integration rework and 600-second Full acceptance are
+deferred when S10 becomes active.
 
 ## Active Packet
 
 | Packet field | Admitted scope |
 | --- | --- |
-| Candidate Proposal | [Test coverage and Full reuse](../proposals/proposal-test-coverage-and-full-reuse-001.md). |
-| Identifier Mode | M0 T492 S8; Ordinary Mode; owner-directed rework. |
-| Admission And Approval | Owner rejects P22 acceptance, requires unit test cleanup first and matching production/test component layout. |
-| Objective | Match unit-test ownership to src, preserve meaningful component assertions and simplify duplicate checks and setup. |
-| Non-goals | No production, protected mirrors or guest changes. Full integration redesign and complete regression wait until unit work is complete. |
-| Reference Baseline | P22 bd5301b94; S7 host publication; P22 Full has 31 passing gates and exceeds ten minutes. |
-| Files And ABI Surface | Unit fixture sources, their build and runner callers, coverage evidence and documentation. |
-| Applicable Rules | Test scope and dependencies, architecture, coding, execution and documentation. |
-| Verification | Reconcile executables and named cases by source component, verify layer-specific behavior, and run the common complete unit suite with preparation, cached build and execution timings. |
-| Expected Markers | Exact component paths, distinct assertions, explicit removal and replacement mapping and passing focused receipts. |
-| Asset Needs | Existing test inputs and cached build graphs. |
-| Reporting Requirements | Separate counts for sources, actual executable cases, architecture variants, gaps, moves and reductions. Report wall time, component totals and slow cases. |
-| Stop Conditions | Lost unique coverage, unresolved ownership or changes outside test scope. |
-| Exit Criteria | Unit tree matches src ownership and coverage is explained. Next verify default Full in at most 600 seconds including preparation and cleanup before closing S8. |
-| Original Owner Request | Clean, simplify and consolidate unit tests first; match the production component structure and verify assertions at the correct layer. |
-| Similar-Issue Sweep | Check legacy alias directories, observation and mixed integration runners for unit cases. |
+| Candidate Proposal | [XP capability and footprint scope reference](../proposals/proposal-xp-mvdm-capability-and-footprint-001.md) and the bounded [S10 execution plan](../etc/operations/t492-follow-on-plan.md#s10-use-host-apis-for-eligible-c1-call-sites). The separate queued T remains pending. |
+| Identifier Mode | M0 T492 S10; Ordinary Mode. |
+| Admission And Approval | Owner directs admission of S10 after a clean audit of the already-delivered S9. |
+| Objective | Establish the reached C1 providers and reuse equivalent host APIs where they preserve the guest contract. |
+| Non-goals | Guest binary/source changes, S8 integration redesign, S11 tools audit, and wider queued XP capability work. |
+| Reference Baseline | Main 911726109; existing S6 classifier binding; 561 passing S8 unit executions on both delivery entries. |
+| Files And ABI Surface | LoadImageA and DrawTextExA WOW paths, selected RTL arithmetic and fill call sites and original build/link bindings, followed by remaining reached C1 same-name exports. |
+| Applicable Rules | Original-source preservation, layer and ABI governance, mirror diff accounting and normal build/publication/verification rules. |
+| Verification | Establish actual callers and providers with current objects, link maps and imports. Test equivalent inputs, failure cases and guest-visible state. Use cached full build, dual publication and targeted tests for production batches, with Full at the required checkpoint. |
+| Expected Markers | Caller/provider/equivalence evidence, appropriate native bindings, preserved ABI, and per-batch non-excluded mirror delta. |
+| Asset Needs | Current x86/x64 product and cache, selected original source and existing WOW/SoftPC fixtures. |
+| Reporting Requirements | Report each candidate's real provider, disposition, tests and measured mirror point/line delta. |
+| Stop Conditions | Unproven equivalence, guest-visible regression, missing authority for a required mirror increment, or scope expansion. |
+| Exit Criteria | All S10 candidates dispositioned, necessary equivalent changes verified, and final S10 delivery gates passed. |
+| Original Owner Request | Audit the S9 results and admit S10 if the review finds no issue. |
+| Similar-Issue Sweep | Inspect remaining same-name C1 exports and all callers before removing any selected original object. |
 
 ## Completed S7 Packet
 
@@ -88,7 +84,13 @@ VxD option remained deferred after the owner selected host-side routing.
 records commit ccb4047b4, dual publication, Full 36/36 and the dedicated
 window/input/lifetime results. The owner accepts S7 closure and admits S8.
 
-## S8 Initial Verification Record
+## S8 Closure Record
+
+The [unit phase delivery](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
+passed 561 executions through both delivery entries. At the owner-directed
+handoff to S10, the remaining integration restructuring and unfiltered
+600-second Full acceptance are recorded as deferred. Full S8 product
+acceptance remains outstanding.
 
 The [ordered audit](../etc/evidence/t492-s8/audit.md) covers 1,398 baseline
 test files and the roles of 119 external candidates. On the same S7 host
@@ -176,4 +178,6 @@ tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
-window continuity delivery. S8 is in owner-directed rework. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md). S10 and S11 remain planned.
+window continuity delivery. S8 unit work is complete and its integration
+work is deferred. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md).
+S10 is active and S11 remains planned.
