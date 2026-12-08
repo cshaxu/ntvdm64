@@ -483,6 +483,8 @@ worker_link("frontend-base-service-test.exe" "/nologo /out:$out" "libcmt.lib lib
   INPUTS "obj/tests/frontend_base_service.obj" "frontend-base.lib")
 worker_link("frontend-base-video-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/frontend_base_video.obj" "frontend-base.lib")
+worker_group("frontend-base-unit-fixtures" "frontend-base-channel-test.exe" "frontend-base-service-test.exe"
+  "frontend-base-video-test.exe")
 worker_link("console-video-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/console_video.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj")
 worker_unit("obj/tests/keyboard_history_carrier.obj" "${NTVDM_REPO}/src/compat/mvdm_keyboard_history.c" "${profile_22}")
@@ -660,6 +662,7 @@ worker_link("wow-shared-clock-test.exe" "/nologo /out:$out" "libcmt.lib libvcrun
 worker_unit("obj/tests/wow_window_graph.obj" "${NTVDM_REPO}/test/compat/wow_window_graph_test.c" "${profile_24}")
 worker_link("wow-window-graph-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/wow_window_graph.obj" "obj/compat/wow_window_graph.obj")
+worker_group("wow-compat-worker-contracts" "wow-shared-clock-test.exe" "wow-window-graph-test.exe" "base-dispatch-test.exe")
 worker_unit("obj/tests/monitor_rpc_test.obj" "${NTVDM_REPO}/test/integration/monitor_rpc_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("monitor-rpc-test.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/monitor_rpc_test.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")

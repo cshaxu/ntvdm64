@@ -263,6 +263,26 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
             'test/mvdm-host/wow32/clipboard_epoch_test.c']
     },
+    'frontend-base': {
+        unitComponent: 'frontend-base', arches: ['x86', 'x64'],
+        productGraph: {x86: 'worker', x64: 'frontend'}, target: 'frontend-base-unit-fixtures',
+        cases: ['channel', 'service', 'video'].map(name => one('frontend-base-' + name + '-test',
+            ['PASS frontend-base ' + name], {name, source: 'test/frontend-base/' + name + '_test.c'}))
+    },
+    'wow-compat-worker-contracts': {
+        worker: true, unitComponent: 'compat', cases: [
+            one('wow-shared-clock-test', [/WOW_SHARED_CLOCK_PASS checks=[1-9]\d*/], {
+                source: 'test/compat/wow_shared_clock_test.c'
+            }),
+            one('wow-window-graph-test', [/WOW_WINDOW_GRAPH checks=[1-9]\d* errors=0/], {
+                source: 'test/compat/wow_window_graph_test.c'
+            }),
+            one('base-dispatch-test', ['PASS eight same-thread BASE callbacks'], {
+                source: 'test/compat/base-dispatch/base_dispatch_test.c'
+            })
+        ],
+        after: ['src/compat/wow_shared_clock.c', 'src/compat/wow_window_graph.c', 'src/compat/base_dispatch.c']
+    },
     'softpc-firmware-resource-fixture': {
         unitComponent: 'compat', arches: ['x86', 'x64'],
         cases: [one('softpc-firmware-resource-fixture', ['PASS absent firmware'], {
@@ -487,6 +507,7 @@ const defaultRoot = Suite === 'pm-entry-contract' ? 'build/M0-T422/S2/pm-entry-c
     : Suite === 'guest-memory' ? 'build/M0-T430/S6/lease' : undefined;
 assert(!(OutputRoot && BuildRoot) && (OutputRoot || BuildRoot || defaultRoot), 'Expected a fresh output root');
 const component = (profile, item) => item.unitComponent ?? profile.unitComponent;
+const productGraph = (profile, arch) => profile.productGraph?.[arch] ?? (profile.worker ? 'worker' : undefined);
 const names = auditedUnits ? Object.keys(profiles).filter(name => profiles[name].cases.some(item => component(profiles[name], item)))
     : Suite === 'all' ? Object.keys(profiles) : Suite === 'redirector-family' ? family : requested;
 const destination = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot ?? BuildRoot ?? defaultRoot)]);
@@ -528,8 +549,9 @@ timings.preparationMs = duration(start);
 async function runSuite({name, profile, arch, separate, frozen}, root) {
     const out = separate ? path.join(root, arch) : root;
     if (out !== root) fs.mkdirSync(out);
+    const product = productGraph(profile, arch);
     const cache = (profile.prebuilt || profile.workerBuild) && WorkerBuild ? fs.realpathSync(WorkerBuild)
-        : profile.worker ? worker : 'build/.ninja/fixtures-' + arch;
+        : product ? 'build/.ninja/msvc-' + arch + '-release/' + product : 'build/.ninja/fixtures-' + arch;
     if (WorkerBuild && profile.workerBuild) {
         const begin = performance.now();
         const logs = { stdout: path.join(out, 'build.log'), stderr: path.join(out, 'build.err') };
@@ -591,7 +613,7 @@ async function runSuite({name, profile, arch, separate, frozen}, root) {
 }
 try {
     if (!WorkerBuild) await buildUnitGroups(selections.flatMap(({targets, profile, arch}) =>
-        targets.map(target => ({architecture: arch, graph: profile.worker ? 'worker' : 'fixtures', target}))),
+        targets.map(target => ({architecture: arch, graph: productGraph(profile, arch) ?? 'fixtures', target}))),
         destination, timings.builds);
     for (const run of selections) {
         const root = names.length > 1 ? path.join(destination, run.name) : destination;

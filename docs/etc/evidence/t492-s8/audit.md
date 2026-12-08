@@ -1115,6 +1115,29 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P75 Register command, WOW and Frontend Base units
+
+D0271-D0283 bring the fixed DIR audit to 283 of 1,389 entries, with 1,106
+remaining. Register the existing Compat clock, window graph and BASE
+dispatch x86 fixtures. The mapped application test now runs under CTest
+against synthetic mapped-drive and unsupported-BOM configurations on
+both architectures. The separate launch-directory fixture keeps its
+original entrypoint.
+
+Frontend Base channel, service and video assertions use the existing x86
+worker and x64 frontend builds. The default component-runner invocation
+uses the same unit registration. Caller-supplied fixture roots and explicit
+case selections remain available for isolated checks.
+The default compatibility entrypoint passed with the shared Frontend Base
+runner. See `build/t492-s8/p75-frontend-entry`.
+
+The audited unit checkpoint passed 203 distinct cases in 294 architecture
+runs. Wall time was 170.236 s, including preparation 11.233 s, cached builds
+118.488 s, and execution and evidence 40.044 s. The slowest single case was
+the x86 KVM frame-damage mouse unit at 1.471 s. The run used the main worktree
+with concurrent NTCON changes outside P75. See
+`build/t492-s8/audited-unit-p75/checkpoint.json`.
+
 ### P74 Register bounded WOW registry and trace tests
 
 D0258-D0270 bring the fixed DIR audit to 270 of 1,389 entries, with 1,119

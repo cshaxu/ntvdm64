@@ -4,7 +4,7 @@ import { cmdLine, repo, runOwned, writeJson } from '../observation/fixture-proce
 
 export function buildUnitTargets(architecture, graph, targets, prefix) {
     assert(['x86', 'x64'].includes(architecture));
-    assert(['ctest', 'fixtures', 'worker', 'wow32', 'controls'].includes(graph));
+    assert(['ctest', 'fixtures', 'worker', 'frontend', 'wow32', 'controls'].includes(graph));
     assert(targets.length && targets.every(target => /^[a-zA-Z0-9_.-]+$/.test(target)));
     const script = path.join(repo, 'tools/test/build-unit-targets.cmd');
     const executable = process.env.ComSpec ?? 'cmd.exe';

@@ -7,6 +7,7 @@ set "cache="
 if "%graph%"=="ctest" set "cache=build\.ninja\msvc-%arch%-release"
 if "%graph%"=="fixtures" set "cache=build\.ninja\fixtures-%arch%"
 if "%arch%"=="x86" if "%graph%"=="worker" set "cache=build\.ninja\msvc-x86-release\worker"
+if "%arch%"=="x64" if "%graph%"=="frontend" set "cache=build\.ninja\msvc-x64-release\frontend"
 if "%arch%"=="x86" if "%graph%"=="wow32" set "cache=build\.ninja\msvc-x86-release\wow32"
 if "%arch%"=="x86" if "%graph%"=="controls" set "cache=build\.ninja\msvc-x86-release\call-boundaries-native"
 if not defined cache exit /b 2
@@ -28,6 +29,7 @@ pushd "%~dp0..\.." || exit /b 2
 if exist "%cache%\build.ninja" goto build
 if "%graph%"=="ctest" goto configure_product
 if "%graph%"=="worker" goto configure_product
+if "%graph%"=="frontend" goto configure_product
 call tools\build-fixtures.cmd %arch% %first%
 if errorlevel 1 exit /b 1
 goto build

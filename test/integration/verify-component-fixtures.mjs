@@ -44,11 +44,17 @@ async function run(name, image, args = [], { expected = 0, timeout = 60000, patt
 }
 for (const selected of suite === 'all' ? suites : [suite]) {
     if (selected === 'frontend-base') {
-        const names = options.Cases?.split(',') ?? ['channel', 'service', 'video'];
-        assert(names.every(name => ['channel', 'service', 'video'].includes(name)), 'Invalid frontend-base fixture');
-        const directory = builtRoot(options.BuildRoot, worker);
-        for (const name of names) await run('frontend-base-' + name, path.join(directory, 'frontend-base-' + name + '-test.exe'),
-            [], { pattern: 'PASS frontend-base ' + name });
+        if (options.BuildRoot || options.Cases) {
+            const names = options.Cases?.split(',') ?? ['channel', 'service', 'video'];
+            assert(names.every(name => ['channel', 'service', 'video'].includes(name)), 'Invalid frontend-base fixture');
+            const directory = builtRoot(options.BuildRoot, worker);
+            for (const name of names) await run('frontend-base-' + name, path.join(directory, 'frontend-base-' + name + '-test.exe'),
+                [], { pattern: 'PASS frontend-base ' + name });
+        } else {
+            const runner = path.join(repo, 'test/observation/verify-host-object-fixtures.mjs');
+            await run('frontend-base', process.execPath, [runner, '--suite', 'frontend-base',
+                '--output-root', path.join(output, 'frontend-base-unit')], { timeout: 180000 });
+        }
     } else if (selected === 'vm-frontends') {
         const directory = builtRoot(options.BuildRoot, worker);
         await run('registry', path.join(directory, 'ntvdm-vm-frontend-test.exe'));

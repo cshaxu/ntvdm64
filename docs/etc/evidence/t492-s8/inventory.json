@@ -4443,11 +4443,16 @@
       "path": "test/compat/base-dispatch/base_dispatch_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Eight same-thread callbacks, size/disconnect rejection and unbind with controlled transport.",
+      "evidence": "Compat native BASE dispatcher bound to controlled callbacks.",
       "reviewedSha256": "ca346a0d4e6364c03319f37f5c0401fb62b8a2ad92396706093dc48497dd9ae4",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P75",
+      "currentPath": "test/compat/base-dispatch/base_dispatch_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 258,
@@ -4510,7 +4515,7 @@
       "disposition": "consolidate",
       "classification": "fixture-support",
       "evidence": "Single CMake archive and explicit target replaces legacy direct compilation.",
-      "reviewedSha256": "7b4173746c8e8662b1776323722032ab5156a61dcbb895a1c44e8081760e490a",
+      "reviewedSha256": "73bd76e6dba9c8aabc23cc7750c36f98f709cd7a76131c2e370a488aee27abd0",
       "delivery": "targeted-verification-passed",
       "currentPath": "test/compat/command/CMakeLists.txt"
     },
@@ -4898,11 +4903,16 @@
       "path": "test/compat/wow_shared_clock_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Owned shared-clock lifetime including repeat start and failure cleanup.",
+      "disposition": "register",
+      "classification": "unit",
+      "evidence": "Compat clock page allocation, thread lifecycle and failure recovery.",
       "reviewedSha256": "e9938bbd422e7c416818ed3f7520be34e3ac53e9c00428ae825abd95eb78cb9e",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P75",
+      "currentPath": "test/compat/wow_shared_clock_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 291,
@@ -4943,11 +4953,16 @@
       "path": "test/compat/wow_window_graph_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Window graph validation and bounds with synthetic rows.",
+      "evidence": "Compat window graph validity, generation, missing links and cycles.",
       "reviewedSha256": "cd17435ead7ed99e50b4caaa50300fb453dc27c09745c1ca810f5ab95553509b",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P75",
+      "currentPath": "test/compat/wow_window_graph_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 295,
@@ -4965,33 +4980,51 @@
       "path": "test/frontend-base/channel_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Production archive with local attachment provider and owned pipes/events/threads; framing rollback and cancellation ordering.",
+      "disposition": "register",
+      "classification": "unit",
+      "evidence": "Frontend Base channel contract on both product builds.",
       "reviewedSha256": "70621a4b1f9943f41a2a481fcb76cb80326f306ae8f6b50b1364357318607637",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P75",
+      "currentPath": "test/frontend-base/channel_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/frontend.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 297,
       "path": "test/frontend-base/service_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Controlled control callbacks and actual synchronization; release/ack ordering and failed join.",
+      "disposition": "register",
+      "classification": "unit",
+      "evidence": "Frontend Base service contract on both product builds.",
       "reviewedSha256": "7eb4d35f17c4176d1632972c1e4cc489ac43fc7fdf64738213e9847fb084f41a",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P75",
+      "currentPath": "test/frontend-base/service_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/frontend.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 298,
       "path": "test/frontend-base/video_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Explicit commit, cancellation and high-water, independent state and invalid style.",
+      "evidence": "Frontend Base video contract on both product builds.",
       "reviewedSha256": "f6ad1a5e6a70c2090a60427aafa296fae41d1d5e1f12838ac7c81db2e169afb1",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P75",
+      "currentPath": "test/frontend-base/video_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/frontend.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 299,
@@ -5907,12 +5940,16 @@
       "path": "test/integration/private-drives/application.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "relocate",
-      "classification": "bounded-provider",
-      "evidence": "Application path isolation and malformed INI input use the same cached command contract build.",
+      "disposition": "register",
+      "classification": "unit",
+      "evidence": "Local mapped application resolution and unsupported INI encoding refusal on x86/x64.",
       "reviewedSha256": "478b14c288a0aa6f7888804e5b7125eab10743e7a9f2f305a9b7b365c73ff4e7",
-      "delivery": "targeted-verification-passed",
-      "currentPath": "test/compat/command/application.c"
+      "delivery": "T492 S8 P75",
+      "currentPath": "test/compat/command/application.c",
+      "buildEvidence": [
+        "test/compat/command/CMakeLists.txt",
+        "CMakeLists.txt"
+      ]
     },
     {
       "order": 382,
@@ -7099,7 +7136,7 @@
       "classification": "mixed-scope-runner",
       "delivery": "unchanged",
       "evidence": "Explicit optional frontend, command, protocol and native worker profiles; only selected real provider profiles exercise a runtime.",
-      "reviewedSha256": "7f7fd99a566ab07ab8b81c2484ea0503d071844313cfa05ad4deb98901613ef9"
+      "reviewedSha256": "de0b5581ab4b2e406ccc8fdeceb0a1d9e19c3216295e5770967c1c2594b550f9"
     },
     {
       "order": 485,
@@ -16348,7 +16385,7 @@
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
       "delivery": "unchanged",
-      "reviewedSha256": "af51bba386fbce18aee8f9714e37621dea5ca0509181a78c44aa3be3ba219ff1",
+      "reviewedSha256": "6c6fa6e885a5c251a3698fe6d1ed8fb7b16631c32ee5de076a3f8a9ce69d174f",
       "buildEvidence": [
         "test/README.md"
       ]
