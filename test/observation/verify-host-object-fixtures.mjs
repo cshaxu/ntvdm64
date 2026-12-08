@@ -400,7 +400,11 @@ Object.assign(profiles, {
             ], { unitComponent: 'compat', source: 'test/compat/thread_start_test.c' }),
             one('softpc-event-thread-shutdown-fixture', [
                 'EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1'
-            ], { copy: true, unitComponent: 'compat' }),
+            ], { unitComponent: 'compat', source: 'test/compat/softpc_event_thread_shutdown_fixture.c' }),
+            one('softpc-event-thread-shutdown-fixture', [
+                'EVENT_BEFORE_RESUME unstarted=1 repeated_join=1 late_resume_rejected=1 suspend_count_preserved=1'
+            ], { name: 'softpc-event-thread-before-resume', args: () => ['--before-resume'],
+                unitComponent: 'compat', source: 'test/compat/softpc_event_thread_shutdown_fixture.c' }),
         ],
         after: ['src/compat/guest_memory_lease.c', 'src/ntvdm-exe/session/session.c', 'src/compat/host_context.c',
             'src/compat/physical_mapping.c', 'src/compat/mvdm_softpc_event_thread.c',

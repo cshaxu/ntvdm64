@@ -25,7 +25,7 @@ async function runCase(stage, bin, name, gate) {
     const report = log('observer.txt');
     const fixture = path.join(stage, 'tests', 'NLOSS.BAT');
     fs.mkdirSync(path.dirname(fixture), { recursive: true });
-    const batch = path.join(repo, 'test/observation', nested ? 'dos-native-dos-loss.bat' : 'dos-native-loss.bat');
+    const batch = path.join(repo, 'test/integration/dos', nested ? 'dos-native-dos-loss.bat' : 'dos-native-loss.bat');
     fs.writeFileSync(fixture, fs.readFileSync(batch, 'ascii').replace(/\r?\n/g, '\r\n'), { flag: 'wx' });
     const dos = [path.join(bin, 'COMMAND.COM'), '/c', fixture];
     const target = nativeRoot ? [cmd, '/d', '/k', launcher, ...dos] : dos;

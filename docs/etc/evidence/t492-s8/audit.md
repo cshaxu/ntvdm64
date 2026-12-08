@@ -1115,6 +1115,28 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P114 DOS/DPMI guest inputs and close-before-resume coverage
+
+D0939-D0979 bring the fixed DIR audit to 979 of 1,389 entries, leaving 410.
+Keep authored DEM, disk, audio, DPMI and EMS workloads with their existing
+runtime gates and diagnostic builds. Move eight DOS and DPMI scenario
+batches next to their integration owners, update each caller, and compare
+the moved contents with their committed inputs. The two generated COMMAND
+batches still match their templates after newline normalization.
+
+The detached event-startup reproducer had one running mode already covered
+by the compat lifecycle unit and one distinct suspended mode. Add the latter
+to that unit and remove the two-process wrapper and its OEM build target.
+The case checks repeated shutdown, rejected late resume, no guest worker
+start and the preserved native suspend count. It passed in both architectures.
+
+The checkpoint passed 353 distinct product units across 501 architecture
+runs and 11 test-support runs. Wall time was 113.440 s: 0.345 s preparation,
+84.750 s builds, including CMake regeneration, and 27.833 s execution and
+reporting. It records 97 cases outside selection. Evidence:
+`build/t492-s8/audited-unit-p114/checkpoint.json` and
+`build/t492-s8/p114-batch-identities.json`.
+
 ### P113 COMMAND, Console wire and snapshot ownership
 
 D0915-D0938 bring the fixed DIR audit to 938 of 1,389 entries, leaving 451.

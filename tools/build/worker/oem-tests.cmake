@@ -77,8 +77,6 @@ oem_test(cmd-svc-probe test/mvdm-host/dos/command/command_service_fixture.c
 worker_group(command-dos-units "cmd-svc-probe.exe" "cmd-tail-fixture.exe" "cmd-temp-fixture.exe")
 oem_test(oemuni-config-path-fixture test/compat/oemuni_config_path_fixture.c
   "${oem_test_profile}" "obj/compat/pif_path.obj")
-oem_test(event-startup-fixture test/observation/event_thread_startup_failure.c
-  "${profile_1}" "obj/adapter-softpc/mvdm_softpc_event_thread.obj")
 oem_test(oemuni-pif-fault-fixture test/mvdm-host/softpc.new/host/src/oemuni_pif_fault_fixture.c
   "${profile_1}" "obj/oemuni/process.obj")
 oem_test(oemuni-pif-root-fixture test/integration/fixtures/oemuni_pif_root_fixture.c

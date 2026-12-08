@@ -4758,10 +4758,11 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Actual owned threads and shutdown completion while a final operation is held.",
-      "reviewedSha256": "253d9c923622abcdd62e3484d7008c0609f7b4703cd496e5d223275426c31053",
-      "delivery": "unchanged"
+      "classification": "unit",
+      "evidence": "Compat admission, failed start, terminal join and late resume refusal. Retain the x86/x64 thread lifecycle unit. P114 adds close before resume with preserved suspend count, absorbing D0977.",
+      "reviewedSha256": "ba3e7b4165e29a502d3b3c4203b0903b61ab46f06b7bdf1384e10aff82f3fcfe",
+      "delivery": "T492 S8 P114",
+      "currentPath": "test/compat/softpc_event_thread_shutdown_fixture.c"
     },
     {
       "order": 276,
@@ -13714,14 +13715,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "99e27a474ecef990324193bc8d15593ffd353918106ebf1415270040e91f4f01",
-      "delivery": "unchanged",
-      "evidence": "Real DEM handles/path/search DOS capability yields scoped result",
+      "delivery": "T492 S8 P114",
+      "evidence": "Guest DEM capability workload. Retain guest-dem build and guest acceptance.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object d5774c51cf0a4119f4d0ca56dc4cfa7adfe008b6; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object d5774c51cf0a4119f4d0ca56dc4cfa7adfe008b6; current probe/DLL build reconciled",
+      "currentPath": "test/observation/dem_capability.asm"
     },
     {
       "order": 933,
@@ -13729,14 +13731,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "954e5e32c92d4e810ea0840fdfe7890898879c03cec5454e998416b763a9bfe4",
-      "delivery": "unchanged",
-      "evidence": "Real FCB DOS open/read/write/search and bounded records",
+      "delivery": "T492 S8 P114",
+      "evidence": "DOS FCB caller exercising the integrated DEM provider. Retain the FCBTEST guest input.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 9a8e5eec1d44357dcf8d4d18c84242f281e66297; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 9a8e5eec1d44357dcf8d4d18c84242f281e66297; current probe/DLL build reconciled",
+      "currentPath": "test/observation/dem_fcb_probe.asm"
     },
     {
       "order": 934,
@@ -13755,11 +13758,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored direct backing/volume return-control witness.",
+      "classification": "guest-integration-input",
+      "delivery": "T492 S8 P114",
+      "evidence": "Authored guest witness for the on-screen Ignore response and BIOS result. Retain as the explicit historical diagnostic, outside unit selection.",
       "reviewedSha256": "62ecec8dc1fd700d9c1869f7db1ca53d58040f63ebcdb2828c8ebfbd49aeeb33",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/direct_disk_return.asm"
     },
     {
       "order": 936,
@@ -13767,15 +13771,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "9b9b1b2dd1e8eb015a23fac4dc6cbbcae44ce9311725318bc45e0b882285efb6",
-      "delivery": "unchanged",
-      "evidence": "Real raw drive/BPB guest query; legacy fixed disk assumptions kept bounded",
+      "delivery": "T492 S8 P114",
+      "evidence": "Guest disk capability and reset paths. Retain both guest-disks and CPU DiskReset profile uses.",
       "buildEvidence": [
         "tools/build/fixtures/cpu-guest-probes.cmake",
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 77c59f8a935731d1709edf16ba45168ef0aa6cab; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 77c59f8a935731d1709edf16ba45168ef0aa6cab; current probe/DLL build reconciled",
+      "currentPath": "test/observation/disks_capability.asm"
     },
     {
       "order": 937,
@@ -13783,80 +13788,86 @@
       "kind": "documentation",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "documentation",
-      "evidence": "Documents probe order, proof scope and receipts.",
-      "delivery": "unchanged",
-      "reviewedSha256": "37c16d9e48b4a9669350e3be8856f2bf3b107384295b8eed2acd65865a09ba41"
+      "classification": "evidence",
+      "evidence": "Diagnostic provenance and measured identity collision. Retain as evidence with its recorded limitations.",
+      "delivery": "T492 S8 P114",
+      "reviewedSha256": "6e15ec088f5621392201187fdd203d45dc845cd93c46e34ed88f4a80ffbbf682",
+      "currentPath": "test/observation/dos-identity-probe.md"
     },
     {
       "order": 938,
       "path": "test/observation/dos-native-dos-loss.bat",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Guest batch witness for DOS/native loss recovery.",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "evidence": "Nested DOS/native/DOS transport loss workload. Move beside the DOS integration runner.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "18e6d1141581572315491feab95d813261197dd1678cd9b6dfba54221eda92f4",
       "buildEvidence": [
         "test/integration/verify-dos-native-loss.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/dos/dos-native-dos-loss.bat"
     },
     {
       "order": 939,
       "path": "test/observation/dos-native-loss.bat",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Native-loss variant guest batch witness.",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "evidence": "Native child loss and DOS prompt recovery. Move beside the nested variant.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "add0b2b9458136c0ea4e93437cce0e8e28a2acdda68b9e5eff3d9bd19fcf564d",
       "buildEvidence": [
         "test/integration/verify-dos-native-loss.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/dos/dos-native-loss.bat"
     },
     {
       "order": 940,
       "path": "test/observation/dos-nonzero-continue.bat",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Guest nonzero continuation command variant.",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "evidence": "DOS batch continuation and exit-code assertions. Move to DOS integration. Preserve the generated S2NZ.BAT.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "0d5787275cb3a918e4bff1100eb3505a8b1bbbf8b170e9f3225555d2ffd5947f",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/dos/dos-nonzero-continue.bat"
     },
     {
       "order": 941,
       "path": "test/observation/dos-nonzero-native.bat",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Guest unexpected nonzero native status case.",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "evidence": "Native invocation of DOS children and preserved exit codes. Move to DOS integration. Preserve the generated S2NN.BAT.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "60b8d04356b5b06560c7b07da2ece584423bb6957b41ec8f6e664a7d769a7d8c",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/dos/dos-nonzero-native.bat"
     },
     {
       "order": 942,
       "path": "test/observation/dos-observation-resume.bat",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Guest continuation witness after subject termination.",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "evidence": "Live observation runner's staged command input. Move to DOS integration and update staging.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "866b0dd8bb0e71296446134e558e1312ac46d22b766d7730f7de0d970aa1f65b",
       "buildEvidence": [
         "test/integration/verify-dos-observation.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/dos/dos-observation-resume.bat"
     },
     {
       "order": 943,
@@ -13864,14 +13875,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "2ec74d716e99b93ce453b7b1062c83468158a90f36e22e963e9ffcd827427ebe",
-      "delivery": "unchanged",
-      "evidence": "SBAUDIO authored DOS sound probe, shell-hook fixture targets actual SB program and reports audio; distinct from Windows MCI audio.",
+      "delivery": "T492 S8 P114",
+      "evidence": "Guest Sound Blaster audio with a real host observation. Retain the SBAUDIO input and its identity receipt.",
       "buildEvidence": [
         "tools/build/fixtures/win16-shell.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 02c73e622c5983949e0ab000510043fb4b60439a; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 02c73e622c5983949e0ab000510043fb4b60439a; current probe/DLL build reconciled",
+      "currentPath": "test/observation/dos_audio_probe.asm"
     },
     {
       "order": 944,
@@ -13879,14 +13891,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "0938777bfcc3587b0b8c05d46247da0dd4d9accfff829217aba06f04984038ea",
-      "delivery": "unchanged",
-      "evidence": "DOS identity A/B records role, PSP and VM ID, observes explicit release order; current dos-identity CMake assembler and Win31 paired verifier.",
+      "delivery": "T492 S8 P114",
+      "evidence": "Controlled A/B guest process identity reports. Retain the DOS identity diagnostic's explicit NASM pair.",
       "buildEvidence": [
         "tools/build/dos-identity/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source object 95ba2e2da833b332bb2f5c7c2689b53b09ac5049; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 95ba2e2da833b332bb2f5c7c2689b53b09ac5049; current probe/DLL build reconciled",
+      "currentPath": "test/observation/dos_identity_child.asm"
     },
     {
       "order": 945,
@@ -13894,13 +13907,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Identity observation variant of the checked DOS probe sequence.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-build",
+      "evidence": "Instrumented runtime observer in the identity diagnostic. Preserve the diagnostic worker build.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "67cc53984a1264d9feb19c8b4da83cd8ee6476bf355d284aac77450136a813c1",
       "buildEvidence": [
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/dos_identity_observed.c"
     },
     {
       "order": 946,
@@ -13908,13 +13922,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Guest process observation event markers.",
-      "delivery": "unchanged",
+      "classification": "guest-integration-input",
+      "evidence": "Live DOS process, TSR and observation integration variants. Preserve all guest-observation output variants.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "31e5715ae1d24da77d464fe97263520ea2778afab2396a692a639ac93b1bf5f5",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/dos_observation_probe.asm"
     },
     {
       "order": 947,
@@ -13922,14 +13937,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "f654a4c9da9cc225d09432a4d596fa5386bf1d9e41c0df395ee360367f91fc88",
-      "delivery": "unchanged",
-      "evidence": "Current D30.COM exercises guest DOSX/HIMEM support and real XMS task ownership; memory-transition runner stages original XP package.",
+      "delivery": "T492 S8 P114",
+      "evidence": "DOSX/HIMEM behavior of a running guest. Preserve the guest-ems D30 target.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object b9632b061ef8f9a1eaca348f06e5a5e2749054df; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object b9632b061ef8f9a1eaca348f06e5a5e2749054df; current probe/DLL build reconciled",
+      "currentPath": "test/observation/dosx_himem_capability.asm"
     },
     {
       "order": 948,
@@ -13937,27 +13953,29 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Authored guest DPMI lifetime witness.",
-      "delivery": "unchanged",
+      "classification": "guest-integration-input",
+      "evidence": "Guest DPMI install, release and lifetime variants. Preserve LIFE and LIFEFREE inputs.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "85152ca4bf0d910b629a95f33f9dbd72f5559a9aa51ae01c72bb04a4853b361e",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/dpmi_debug_lifetime.asm"
     },
     {
       "order": 949,
       "path": "test/observation/dpmi_debug_lifetime.bat",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Calls the selected guest DPMI lifecycle fixture.",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "evidence": "Runs consecutive guest debug lifetime stages. Move to DPMI integration.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "94e60b32380084b8b885bae4aa075320639e8192e394cf5efca6e3fcbb05b449",
       "buildEvidence": [
         "test/integration/verify-dos-guest-state.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/dpmi/dpmi_debug_lifetime.bat"
     },
     {
       "order": 950,
@@ -13965,14 +13983,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "9ca8c8f5c67e41c11600f912c113edb95e6d4136a2a4bc5a0956014f229ce5e6",
-      "delivery": "unchanged",
-      "evidence": "16-/32-bit descriptor rejected operation, bytes preserved, five same-worker repetitions",
+      "delivery": "T492 S8 P114",
+      "evidence": "Guest descriptor contract for both client widths. Preserve the two guest-memory-transition variants.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 15f4eda32b0a916cfb1de1b59a7ea9d268cda0e4; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 15f4eda32b0a916cfb1de1b59a7ea9d268cda0e4; current probe/DLL build reconciled",
+      "currentPath": "test/observation/dpmi_descriptor_contract.asm"
     },
     {
       "order": 951,
@@ -13980,13 +13999,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Selected DPMI dispatch instrumentation variant.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-build",
+      "evidence": "Full worker diagnostic projection of DPMI dispatch. Retain diagnostic build inputs and all callers.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "e66c46e9644891c1d85c33217e447a1a216529058a0daad8263c8ad14c5325bc",
       "buildEvidence": [
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/dpmi_dispatch_trace.c"
     },
     {
       "order": 952,
@@ -13994,13 +14014,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Selected DPMI exception observation builder.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-build",
+      "evidence": "Worker exception trace for an explicitly selected diagnostic build. Retain the trace variant.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "fb19cde16803e3a94bd46b4bc895eaa10e905ee5a5be70de20129613559660c7",
       "buildEvidence": [
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/dpmi_exception_trace.c"
     },
     {
       "order": 953,
@@ -14008,14 +14029,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "guest-integration-input",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "a4e98b445bde580cc5610989b5892af4ac2817c7c524db21f22032ada511ff03",
-      "evidence": "Publish and keep the actual child return controls and verify subsequent MEM.",
+      "evidence": "Authored guest exit receipt consumed by the COMMAND integration. Preserve S2EXIT7 output.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 463e88f982067bc904c90977afc1938fb3273da8 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 463e88f982067bc904c90977afc1938fb3273da8 and direct current build or runner reference.",
+      "currentPath": "test/observation/dpmi_exec_child.asm"
     },
     {
       "order": 954,
@@ -14023,14 +14045,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "031c6c880a728740aacdb08dd1dbc0a38f8d3127e54d99fc41e1a0b6976c7893",
-      "delivery": "unchanged",
-      "evidence": "FATAL16/FATAL32 create actual client faults, separate behavior and initial ready marker; option used by historical fatal-preparation receipt.",
+      "delivery": "T492 S8 P114",
+      "evidence": "Guest 16/32-bit exception termination. Preserve both guest profile inputs.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 73a353ef57f568a589d4da513b6050ea3d723855; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 73a353ef57f568a589d4da513b6050ea3d723855; current probe/DLL build reconciled",
+      "currentPath": "test/observation/dpmi_fatal_exception.asm"
     },
     {
       "order": 955,
@@ -14038,14 +14061,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "e54087f97ae746ac869a74915ab33c369272c29be534131ccfed5776bb902e5d",
-      "delivery": "unchanged",
-      "evidence": "Current INT21-low/high guest paths test pointer/state round-trip and network rejection behavior for low/high buffers.",
+      "delivery": "T492 S8 P114",
+      "evidence": "Guest INT21 state plus TSR and profile flags. Preserve each distinguishable guest profile.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 2f507fdac7bf217a4acfb77b9a3fd97a62102e2e; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 2f507fdac7bf217a4acfb77b9a3fd97a62102e2e; current probe/DLL build reconciled",
+      "currentPath": "test/observation/dpmi_int21_state.asm"
     },
     {
       "order": 956,
@@ -14053,13 +14077,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Guest mode and interrupt return probes.",
-      "delivery": "unchanged",
+      "classification": "guest-integration-input",
+      "evidence": "Guest interrupt return at different client and code widths. Preserve the three guest-memory-transition variants.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "2147b0dbcdf84c8fc7885b98d44cede9ef958948f7d2899f844b8d1991df9314",
       "buildEvidence": [
         "test/integration/verify-memory-transition-guest.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/dpmi_interrupt_return.asm"
     },
     {
       "order": 957,
@@ -14067,13 +14092,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Selected DPMI IOCTL observation build.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-build",
+      "evidence": "Guest-driven real-mode call seam and IOCTL buffer balance. Retain the diagnostic worker; its guest service boundary is explicit.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "b078d3c053bf9fee58d7b209f5963ce39a80ec8dc2a889c63356b31b02216bc0",
       "buildEvidence": [
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/dpmi_ioctl_boundary.c"
     },
     {
       "order": 958,
@@ -14081,29 +14107,31 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "guest-integration-input",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "1f2eedcda2852fbcd5e6f3c6f8837527e3f8d5a139c475ccf2cfceb1824ba60e",
-      "evidence": "Query field consistency, allocate/free accounting and high EDI guard",
+      "evidence": "Guest DPMI sizing at ordinary and high offsets. Preserve both guest-memory-transition inputs.",
       "buildEvidence": [
         "test/integration/verify-memory-transition-guest.mjs",
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 294b6ad48c1ff68590573003ce5cfa22242ab199 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 294b6ad48c1ff68590573003ce5cfa22242ab199 and direct current build or runner reference.",
+      "currentPath": "test/observation/dpmi_memory_info.asm"
     },
     {
       "order": 959,
       "path": "test/observation/dpmi_pm_lifetime.bat",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Guest protected-mode lifetime and normal retirement witness.",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "evidence": "Multi-command guest protected-mode lifetime. Move alongside the DPMI TSR scenario.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "acc4a4ea54657dad46639234e698473d0ffe9569608d207bffd721cfb39377d3",
       "buildEvidence": [
         "test/integration/verify-memory-transition-guest.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/dpmi/dpmi_pm_lifetime.bat"
     },
     {
       "order": 960,
@@ -14111,13 +14139,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Selected DPMI pointer observation build.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-build",
+      "evidence": "Pointer evidence in selected DPMI diagnostic image. Preserve the worker trace role.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "c840258f1a60908e244b4ed53488f71477e4b5b3f33ccd914c3a98b1edfd7be0",
       "buildEvidence": [
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/dpmi_pointer_trace.c"
     },
     {
       "order": 961,
@@ -14125,14 +14154,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "2faab90371e1f63b7cae97e65f8bb1de6b940ca38554dacc1ab391830c02df94",
-      "delivery": "unchanged",
-      "evidence": "Current D36N/D36L DOSX guests check DPMI suballocation, live allocation and exit; memory transition test encloses them in owned stage.",
+      "delivery": "T492 S8 P114",
+      "evidence": "Guest allocation and live-resource exit variants. Preserve the two guest-memory-transition inputs.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 2939ae021fe00e12a1e29c09458c23b94babbdb0; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 2939ae021fe00e12a1e29c09458c23b94babbdb0; current probe/DLL build reconciled",
+      "currentPath": "test/observation/dpmi_suballoc.asm"
     },
     {
       "order": 962,
@@ -14140,29 +14170,31 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "guest-integration-input",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "22e23ada26cd7f3bf8f70bad2d6b9bd4e86afc043801500bb22ff2f2e15aaa03",
-      "evidence": "Current task-cleanup fixture checks same client capacity after preceding live allocation client exits.",
+      "evidence": "Guest DPMI task cleanup workload. Keep the actual guest execution gate.",
       "buildEvidence": [
         "test/integration/verify-memory-transition-guest.mjs",
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 74bbc3add8f4167e551f53a83a432afb3c2e1cfb and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 74bbc3add8f4167e551f53a83a432afb3c2e1cfb and direct current build or runner reference.",
+      "currentPath": "test/observation/dpmi_task_cleanup.asm"
     },
     {
       "order": 963,
       "path": "test/observation/dpmi_tsr_lifetime.bat",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Distinct guest TSR lifetime and continuation boundary.",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "evidence": "Multi-program guest TSR retention and cleanup. Move to DPMI integration.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "14025c63b7bd609977f582c39ebaf8b52b69931235e93c182e70a8165ce7b21e",
       "buildEvidence": [
         "test/integration/verify-memory-transition-guest.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/dpmi/dpmi_tsr_lifetime.bat"
     },
     {
       "order": 964,
@@ -14170,14 +14202,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "d006482a2de6d0160fe42c5491c8c8980edd5045c8d818aa04d9558ee7e46479",
-      "delivery": "unchanged",
-      "evidence": "Preserve DOS memory and protected selector after deliberately resident termination and two ordinary clients",
+      "delivery": "T492 S8 P114",
+      "evidence": "Guest detection of resident state after handoff. Preserve TSR and protected-mode check variants.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 78b739bdc968440b4f98757f0c94031d0e1e8cce; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 78b739bdc968440b4f98757f0c94031d0e1e8cce; current probe/DLL build reconciled",
+      "currentPath": "test/observation/dpmi_tsr_resident.asm"
     },
     {
       "order": 965,
@@ -14185,13 +14218,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Reads reported guest serial ports and checks selected provider.",
-      "delivery": "unchanged",
+      "classification": "guest-integration-input",
+      "evidence": "Guest discovery for the configured COM port mask. Preserve the serial-discovery input.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "84b3a823f832a76f5a27b91e87c4203203cbf9d3b522c61f29f5f734851a7282",
       "buildEvidence": [
         "tools/build/fixtures/cpu-guest-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/dpmi_vcd_serial_ports.asm"
     },
     {
       "order": 966,
@@ -14199,13 +14233,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Authored debugger lifecycle probe used by the guest fixture build.",
-      "delivery": "unchanged",
+      "classification": "guest-integration-input",
+      "evidence": "Guest DPMI debug watch and delivery checks. Preserve the watchpoint guest profile.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "405560e95c5da49cc69e62562aba39442fc79131d7019280aff0c6c851232c6c",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/dpmi_watchpoint.asm"
     },
     {
       "order": 967,
@@ -14213,13 +14248,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Controlled error-path diagnostic in the isolated DPMI build.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-build",
+      "evidence": "Controlled failure in a guest-driven xmem diagnostic. Preserve the worker diagnostic variant.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "35e8d1d35b7def8f3d9fb090f086c12aa29da99e22455ef37d2d44d5e35a2811",
       "buildEvidence": [
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/dpmi_xmem_failure.c"
     },
     {
       "order": 968,
@@ -14227,14 +14263,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "guest-integration-input",
       "reviewedSha256": "298980227af02f0a6085faf4fc44d96e755538e1df251e1c6bea567f687128b9",
-      "delivery": "unchanged",
-      "evidence": "EMS actual call/return gate test with authored guest; exercised by memory-transition and original EMS harnesses.",
+      "delivery": "T492 S8 P114",
+      "evidence": "Guest EMS call/return mapping state. Preserve the CPU and memory-transition shared input.",
       "buildEvidence": [
         "tools/build/fixtures/cpu-guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 828a3784296327fa9f9dcc6ade37e1c32db62f56; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 828a3784296327fa9f9dcc6ade37e1c32db62f56; current probe/DLL build reconciled",
+      "currentPath": "test/observation/ems_call_return_probe.asm"
     },
     {
       "order": 969,
@@ -14242,14 +14279,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "guest-integration-input",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "d7a7b701fc3001892f8c6521b361284873271faec3e21e7cf1c96aa03c47988a",
-      "evidence": "Current E30 profile source checks EMS capability against original XP media through profile and monitor interface.",
+      "evidence": "Guest EMS capability behavior. Preserve the guest-ems workload.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 523e7837e7efe1ee5384025c5a22d351e0f33ed4 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 523e7837e7efe1ee5384025c5a22d351e0f33ed4 and direct current build or runner reference.",
+      "currentPath": "test/observation/ems_capability.asm"
     },
     {
       "order": 970,
@@ -14257,30 +14295,31 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "guest-integration-input",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "793bf764ab110e3b4f193a44c2b755cc0ae469b753bc10cbba7af046f3350198",
-      "evidence": "Actual EMS mapping probe exercising current Intel/PIF paths and mapper return evidence.",
+      "evidence": "Guest mapping, move and exchange workload. Preserve the CPU integration input.",
       "buildEvidence": [
         "test/integration/verify-cpu-guest-programs.mjs",
         "tools/build/fixtures/cpu-guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source d3195992ffd589db0d60e2b2724f0b571811535c and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source d3195992ffd589db0d60e2b2724f0b571811535c and direct current build or runner reference.",
+      "currentPath": "test/observation/ems_mapping_probe.asm"
     },
     {
       "order": 971,
       "path": "test/observation/event_thread_startup_failure.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "10209a42132e183e096032f92d11190a30a095ee2548f4519fa1686ed047d277",
-      "evidence": "Current worker fixture wraps event-thread startup failure and OEM initialization cleanup; explicit selector, not historical.",
+      "disposition": "remove",
+      "classification": "retired-redundant-fixture",
+      "delivery": "T492 S8 P114",
+      "evidence": "Earlier outer wrapper with one redundant running mode and one useful suspended mode. Merge the suspended mode into D0246 in isolated runs and remove the old binary and child-process wrapper.",
       "buildEvidence": [
         "tools/build/worker/oem-tests.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 9922caafa63f7982ffe5ed02b3dead30a716a080 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 9922caafa63f7982ffe5ed02b3dead30a716a080 and direct current build or runner reference.",
+      "currentPath": null
     },
     {
       "order": 972,
@@ -14288,10 +14327,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "offline-media-tool",
-      "evidence": "Explicit offline bitmap extraction and format checks.",
+      "classification": "diagnostic-support",
+      "evidence": "Offline extraction against a fixed IO.SYS identity. Keep explicit diagnostic preparation.",
       "currentPath": "test/observation/extract-win95-logo.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "22e7491e4820920306cb1d9d1b875aa0c0d543c0e7b3e92de308cb5d13c68074"
     },
     {
@@ -14300,13 +14339,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Checks for processes using an owned test copy before cleanup.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Integration process ownership and cleanup inventory. Preserve shared integration ownership support.",
+      "delivery": "T492 S8 P114",
       "reviewedSha256": "3bd63e0648f79a148f13aa9156bbdd0314d9bb285d8ce04fe7abb4a840bdf133",
       "buildEvidence": [
         "test/integration/prepare-guest-probe-copy.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/find-guest-copy-users.js"
     },
     {
       "order": 974,

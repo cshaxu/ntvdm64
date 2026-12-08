@@ -259,7 +259,7 @@ the original ID with a suffix.
 | D0243 | `compat/redirector_guest_copy_fixture.c` | Bounded OEM guest copies and overflow reporting | Retain the current x86/x64 Compat unit. The test uses the actual host conversion routine. |
 | D0244 | `compat/redirector_oem_fixture_binding.h` | Shared force-included test binding for Windows DBCS conversion | Retain the shared Compat fixture header. It serves both adapter and original-provider tests without counting a separate case. |
 | D0245 | `compat/rtl_counted_oem_test.c` | Counted string initialization, OEM capacity and thread environment lifetime | Register on x86/x64. Retain the current release check until the common delivery test entry takes over its invocation. |
-| D0246 | `compat/softpc_event_thread_shutdown_fixture.c` | Compat admission, failed start retry, terminal join and late resume refusal | Retain the existing x86/x64 unit in the thread lifecycle profile. |
+| D0246 | `compat/softpc_event_thread_shutdown_fixture.c` | Compat admission, failed start, terminal join and late resume refusal | Retain the x86/x64 thread lifecycle unit. P114 adds close before resume with preserved suspend count, absorbing D0977. |
 | D0247 | `compat/softpc_firmware_resource_fixture.c` | Firmware lookup failure with no product resources in the executable | Register x86/x64 as a standalone unit. Cover null and unknown names, absent known resources and unchanged output. Remove its duplicate execution from the package-resource runner. |
 | D0248 | `compat/softpc_media_resource_fixture.c` | Staged media layout, real SYSTEM.INI shadow lifetime and flat-copy refusal | Retain in the package-resource integration runner. Both positive and refusal paths use the same fixture. |
 | D0249 | `compat/softpc_observer_error_test.c` | Error preservation with trace sink enabled, disabled and unavailable | Retain its existing four-case x86/x64 Compat registration. |
@@ -952,3 +952,44 @@ the original ID with a suffix.
 | D0936 | `console_terminal_observer.c` | Real Console input and terminal integration observation | Retain the terminal observer and existing callers. |
 | D0937 | `console_tsr_exit.asm` | Authored DOS TSR termination probe | Retain its standalone diagnostic use. |
 | D0938 | `console_wire_observed.h` | Shared transport logging seam for NTVDM and NTCON diagnostic builds | Move with its two integration users. |
+| D0939 | `dem_capability.asm` | Guest DEM capability workload | Retain guest-dem build and guest acceptance. |
+| D0940 | `dem_fcb_probe.asm` | DOS FCB caller exercising the integrated DEM provider | Retain the FCBTEST guest input. |
+| D0941 | `direct_disk_return.asm` | Authored guest witness for the on-screen Ignore response and BIOS result | Retain as the explicit historical diagnostic, outside unit selection. |
+| D0942 | `disks_capability.asm` | Guest disk capability and reset paths | Retain both guest-disks and CPU DiskReset profile uses. |
+| D0943 | `dos_audio_probe.asm` | Guest Sound Blaster audio with a real host observation | Retain the SBAUDIO input and its identity receipt. |
+| D0944 | `dos_identity_child.asm` | Controlled A/B guest process identity reports | Retain the DOS identity diagnostic's explicit NASM pair. |
+| D0945 | `dos_identity_observed.c` | Instrumented runtime observer in the identity diagnostic | Preserve the diagnostic worker build. |
+| D0946 | `dos_observation_probe.asm` | Live DOS process, TSR and observation integration variants | Preserve all guest-observation output variants. |
+| D0947 | `dos-identity-probe.md` | Diagnostic provenance and measured identity collision | Retain as evidence with its recorded limitations. |
+| D0948 | `dos-native-dos-loss.bat` | Nested DOS/native/DOS transport loss workload | Move beside the DOS integration runner. |
+| D0949 | `dos-native-loss.bat` | Native child loss and DOS prompt recovery | Move beside the nested variant. |
+| D0950 | `dos-nonzero-continue.bat` | DOS batch continuation and exit-code assertions | Move to DOS integration. Preserve the generated S2NZ.BAT. |
+| D0951 | `dos-nonzero-native.bat` | Native invocation of DOS children and preserved exit codes | Move to DOS integration. Preserve the generated S2NN.BAT. |
+| D0952 | `dos-observation-resume.bat` | Live observation runner's staged command input | Move to DOS integration and update staging. |
+| D0953 | `dosx_himem_capability.asm` | DOSX/HIMEM behavior of a running guest | Preserve the guest-ems D30 target. |
+| D0954 | `dpmi_debug_lifetime.asm` | Guest DPMI install, release and lifetime variants | Preserve LIFE and LIFEFREE inputs. |
+| D0955 | `dpmi_debug_lifetime.bat` | Runs consecutive guest debug lifetime stages | Move to DPMI integration. |
+| D0956 | `dpmi_descriptor_contract.asm` | Guest descriptor contract for both client widths | Preserve the two guest-memory-transition variants. |
+| D0957 | `dpmi_dispatch_trace.c` | Full worker diagnostic projection of DPMI dispatch | Retain diagnostic build inputs and all callers. |
+| D0958 | `dpmi_exception_trace.c` | Worker exception trace for an explicitly selected diagnostic build | Retain the trace variant. |
+| D0959 | `dpmi_exec_child.asm` | Authored guest exit receipt consumed by the COMMAND integration | Preserve S2EXIT7 output. |
+| D0960 | `dpmi_fatal_exception.asm` | Guest 16/32-bit exception termination | Preserve both guest profile inputs. |
+| D0961 | `dpmi_int21_state.asm` | Guest INT21 state plus TSR and profile flags | Preserve each distinguishable guest profile. |
+| D0962 | `dpmi_interrupt_return.asm` | Guest interrupt return at different client and code widths | Preserve the three guest-memory-transition variants. |
+| D0963 | `dpmi_ioctl_boundary.c` | Guest-driven real-mode call seam and IOCTL buffer balance | Retain the diagnostic worker; its guest service boundary is explicit. |
+| D0964 | `dpmi_memory_info.asm` | Guest DPMI sizing at ordinary and high offsets | Preserve both guest-memory-transition inputs. |
+| D0965 | `dpmi_pm_lifetime.bat` | Multi-command guest protected-mode lifetime | Move alongside the DPMI TSR scenario. |
+| D0966 | `dpmi_pointer_trace.c` | Pointer evidence in selected DPMI diagnostic image | Preserve the worker trace role. |
+| D0967 | `dpmi_suballoc.asm` | Guest allocation and live-resource exit variants | Preserve the two guest-memory-transition inputs. |
+| D0968 | `dpmi_task_cleanup.asm` | Guest DPMI task cleanup workload | Keep the actual guest execution gate. |
+| D0969 | `dpmi_tsr_lifetime.bat` | Multi-program guest TSR retention and cleanup | Move to DPMI integration. |
+| D0970 | `dpmi_tsr_resident.asm` | Guest detection of resident state after handoff | Preserve TSR and protected-mode check variants. |
+| D0971 | `dpmi_vcd_serial_ports.asm` | Guest discovery for the configured COM port mask | Preserve the serial-discovery input. |
+| D0972 | `dpmi_watchpoint.asm` | Guest DPMI debug watch and delivery checks | Preserve the watchpoint guest profile. |
+| D0973 | `dpmi_xmem_failure.c` | Controlled failure in a guest-driven xmem diagnostic | Preserve the worker diagnostic variant. |
+| D0974 | `ems_call_return_probe.asm` | Guest EMS call/return mapping state | Preserve the CPU and memory-transition shared input. |
+| D0975 | `ems_capability.asm` | Guest EMS capability behavior | Preserve the guest-ems workload. |
+| D0976 | `ems_mapping_probe.asm` | Guest mapping, move and exchange workload | Preserve the CPU integration input. |
+| D0977 | `event_thread_startup_failure.c` | Earlier outer wrapper with one redundant running mode and one useful suspended mode | Merge the suspended mode into D0246 in isolated runs and remove the old binary and child-process wrapper. |
+| D0978 | `extract-win95-logo.mjs` | Offline extraction against a fixed IO.SYS identity | Keep explicit diagnostic preparation. |
+| D0979 | `find-guest-copy-users.js` | Integration process ownership and cleanup inventory | Preserve shared integration ownership support. |

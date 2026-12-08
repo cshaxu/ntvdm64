@@ -58,7 +58,7 @@ function prepareInputs(name, out, source, tsr) {
     }
     if (lifetime || tsr) {
         probe = 'S6PROBE.BAT';
-        const source = path.join(sources, tsr ? 'dpmi_tsr_lifetime.bat' : 'dpmi_pm_lifetime.bat');
+        const source = path.join(repo, 'test/integration/dpmi', tsr ? 'dpmi_tsr_lifetime.bat' : 'dpmi_pm_lifetime.bat');
         const batch = path.join(out, probe);
         fs.writeFileSync(batch, fs.readFileSync(source, 'ascii').replace(/\r?\n/g, '\r\n'), 'ascii');
         files.push(batch);

@@ -153,9 +153,9 @@ guest_probe(comms-medium L30.COM lpt_host_medium.asm)
 guest_probe(dem D33.COM dem_capability.asm)
 guest_probe(command G7.COM command_return_seven.asm)
 guest_probe(command S2EXIT7.COM dpmi_exec_child.asm)
-configure_file("${NTVDM_REPO}/test/observation/dos-nonzero-continue.bat"
+configure_file("${NTVDM_REPO}/test/integration/dos/dos-nonzero-continue.bat"
   "${CMAKE_BINARY_DIR}/guest-probes/command/S2NZ.BAT" @ONLY NEWLINE_STYLE CRLF)
-configure_file("${NTVDM_REPO}/test/observation/dos-nonzero-native.bat"
+configure_file("${NTVDM_REPO}/test/integration/dos/dos-nonzero-native.bat"
   "${CMAKE_BINARY_DIR}/guest-probes/command/S2NN.BAT" @ONLY NEWLINE_STYLE CRLF)
 set_property(GLOBAL APPEND PROPERTY guest_command
   "${CMAKE_BINARY_DIR}/guest-probes/command/S2NZ.BAT"

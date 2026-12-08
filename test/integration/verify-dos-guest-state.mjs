@@ -85,7 +85,7 @@ if (selected.some(([suite]) => suite === 'serial')) {
 function testInputs(suite, row, out) {
     if (suite === 'serial') return [path.join(cache, 'serial-discovery', row.source)];
     if (suite === 'debug') {
-        const source = path.join(repo, 'test/observation/dpmi_debug_lifetime.bat');
+        const source = path.join(repo, 'test/integration/dpmi/dpmi_debug_lifetime.bat');
         const batch = fs.readFileSync(source, 'ascii').replace(/\r?\n/g, '\r\n');
         const implicit = path.join(out, 'DBGLIFE.BAT');
         const explicit = path.join(out, 'DBGFREE.BAT');

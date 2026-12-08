@@ -47,7 +47,7 @@ async function observe(stage, binary) {
     let entry = parent;
     if (nativeFirst) {
         entry = path.join(fixture, 'B.BAT');
-        const template = fs.readFileSync(path.join(repo, 'test/observation/dos-observation-resume.bat'), 'ascii');
+        const template = fs.readFileSync(path.join(repo, 'test/integration/dos/dos-observation-resume.bat'), 'ascii');
         fs.writeFileSync(entry, template.replace('@NATIVE_CMD@', path.join(process.env.SystemRoot, 'System32/cmd.exe'))
             .replace(/\r?\n/g, '\r\n'), { encoding: 'ascii', flag: 'wx' });
     }
