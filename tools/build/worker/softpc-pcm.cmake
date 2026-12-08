@@ -27,6 +27,12 @@ worker_unit("obj/tests/softpc_pcm_stream.obj"
 worker_link("softpc-pcm-stream-test.exe" "/nologo /out:$out"
   "kernel32.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/softpc_pcm_stream.obj" "softpc-pcm.lib")
+worker_unit("obj/tests/softpc_sync_test.obj"
+  "${NTVDM_REPO}/test/lib-softpc/lib/base/sync-test.c"
+  "/nologo /TC /c /MT /W4 /WX /std:c11 /I \"${NTVDM_REPO}/src/lib-softpc\"")
+worker_link("softpc-sync-test.exe" "/nologo /out:$out"
+  "kernel32.lib libcmt.lib libvcruntime.lib libucrt.lib"
+  INPUTS "obj/tests/softpc_sync_test.obj" "softpc-pcm.lib")
 
 worker_unit("obj/compat/sb_pcm.obj" "${NTVDM_REPO}/src/compat/sb_pcm.c" "/nologo /TC /c /MT /W4 /O2 /I \"${NTVDM_REPO}/src\"")
 worker_archive("softpc-sb-pcm.lib" "obj/compat/sb_pcm.obj")

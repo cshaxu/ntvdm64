@@ -686,6 +686,13 @@ Object.assign(profiles, {
         })],
         after: ['src/lib-softpc/lib/audio/pcm/stream.c', 'src/lib-softpc/import.json']
     },
+    'softpc-sync': {
+        worker: true, unitComponent: 'lib-softpc', target: 'softpc-sync-test.exe',
+        after: ['src/lib-softpc/lib/base/sync.c', 'src/lib-softpc/lib/base/win32/sync.c',
+            'test/lib-softpc/lib/base/sync-test.c'],
+        cases: [one('softpc-sync-test',
+            ['PASS SoftPC event reset modes, wait order and task cancellation'])]
+    },
     'worker-input-watch': {
         worker: true, unitComponent: 'worker-base', target: 'worker-input-watch-test.exe',
         cases: [one('worker-input-watch-test', [/PASS shared input watcher: \d+ assertions/], {

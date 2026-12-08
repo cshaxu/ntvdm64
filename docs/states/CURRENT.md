@@ -27,13 +27,13 @@ including 561 unit executions, in 1,430.967 seconds.
 | Objective | Audit deterministic public contracts and error boundaries by source owner in DIR order, supplement the default unit registry, and measure the complete unit suite. |
 | Non-goals | Product source and original guest changes, weakening assertions, changing addon functionality, or omitting the complete unit gate in either delivery mode. |
 | Reference Baseline | Main 0d946ef27, S8 test inventory, S10 single-run Full 30/30 wall clock of 1430.967 seconds, and S11 continuation receipts on the same 13-image release. |
-| Files And ABI Surface | Integration entrypoints, native fixtures, host/addon release manifests, Full and targeted runners, environment contracts and committed receipts. |
+| Files And ABI Surface | Default unit registry, source-owner fixtures, addon release manifest, source ABI contracts and unit receipts. |
 | Applicable Rules | Unit assertion ownership, integration prerequisites, isolated test lifetimes, exact release identity, complete coverage mapping and normal S closure. |
 | Verification | Check real unit registry and assertions, verify added and changed fixtures, then run the complete default unit suite and applicable closure gates. |
 | Expected Markers | Source-owner rows with contracts, test locations and default execution receipts; measured preparation, build, execution and wall time. |
-| Asset Needs | Existing published and isolated runtimes, native observers, Windows guest fixtures and actual host desktop and audio capabilities. |
-| Reporting Requirements | Report uncovered contracts, required Full cases, focused-only cases, merged cases, timing costs and evidence limits separately. |
-| Stop Conditions | Missing fixture or duplicated work with another session, inability to prove equivalent coverage, or a required change outside the test/tool scope. |
+| Asset Needs | The normal MSVC and NASM build caches, the pinned offline instruction-test SDK, and existing host or guest ABI fixtures. |
+| Reporting Requirements | Report unit execution, source-owner and addon image coverage, uncovered contracts, and preparation/build/execution wall times separately. |
+| Stop Conditions | Missing required unit input, a required original-source change that needs owner approval, or inability to establish a component contract with an isolated fixture. |
 | Exit Criteria | Every source owner's deterministic unit obligations are mapped and covered by the default unit gate. Shared providers and preserved guest interfaces have explicit assertion ownership. Complete unit execution and closure evidence are recorded. |
 | Original Owner Request | Audit all integration tests, identify missing coverage of the thirteen products and addons, decide which behaviors belong in Full, and find a path below ten minutes. |
 | Similar-Issue Sweep | Include integration entrypoints under tools and observation, and follow wrappers and native fixtures beyond their filenames. |

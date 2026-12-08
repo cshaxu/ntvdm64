@@ -19,7 +19,7 @@ completeness still requires review within every row.
 | compat | 151 | VM ingress and wake, DOS path and command preparation, host memory and input adapters. |
 | frontend-base | 4 | Channel handling and front end service. |
 | lib-nxvm | 60 | Frame exchange, input delivery, timing, hotkeys and window backend. |
-| lib-softpc | 1 | The PCM import is the production surface. Its packet, reset, render and drain assertions are owned by the stream unit; actual Windows output remains a runtime witness. |
+| lib-softpc | 2 | PCM data and reset, event modes, wait ordering, task cancellation and resource ownership. Actual audio output remains a runtime witness. |
 | lib-win32 | 49 | File and process identity, pipe transfer, launch attributes and command line. |
 | mvdm-guest | external | Original guest files. The existing DEM source contract checks validate the host/guest interface. Continue mapping guest ABI input, return and failure contracts to external fixtures. |
 | mvdm-host | 149 | CCPU, WOW/DEM, BIOS, VDD provider and debugger segment-event contracts. |
@@ -190,3 +190,21 @@ evidence adjacent to the relevant behavioral provider tests.
 Complete default checkpoint: 588 passed in 129.393 s, with 0.471 s
 preparation, 83.476 s cached builds and 44.777 s execution. The receipt is
 `build/t492-s12/units-p8-final/checkpoint.json`.
+
+## P9 SoftPC synchronization and addon receipt verification
+
+The SoftPC sync unit links the pinned production library. It exercises
+invalid inputs, automatic and manual reset, competing wait indices, explicit
+reset, cancellation priority, join and teardown. It requires no audio
+device, private desktop or guest.
+
+The default checkpoint joins actual passed unit receipts against the addon
+release manifest. The FATADD provider receipt comes from the host-object
+lane. Every other addon receipt carries its image names. A future image
+without a matching passed unit causes the checkpoint to fail and records the
+missing name.
+
+Complete default checkpoint: 589 passed in 158.025 s, with 0.481 s
+preparation, 109.112 s cached builds and 47.774 s execution. All 23 declared
+addon images have passed witnesses. The detailed receipt, including image
+names and test cases, is `build/t492-s12/units-p9-final/checkpoint.json`.

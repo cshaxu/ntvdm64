@@ -19,6 +19,8 @@ const sum = (items, value) => items.reduce((total, item) => total + value(item),
 const stage = lanes.map(({name}) => ({name, status: 'not-run'}));
 const cases = [];
 const outsideSelection = [];
+const addonManifest = JSON.parse(fs.readFileSync(path.join(repo, 'assets/release/addon-manifest.json'), 'utf8'));
+const addonImages = [...addonManifest.drivers, ...addonManifest.utilities].map(image => image.file);
 const driverPreparationMs = Math.round(performance.now() - start);
 
 function save() {
@@ -30,9 +32,16 @@ function save() {
         component.aggregateCaseMs += item.elapsedMs;
         components.set(item.component, component);
     }
+    const addonCoverage = addonImages.map(image => ({
+        image,
+        units: cases.filter(item => item.images?.some(name => name.toLowerCase() === image.toLowerCase()))
+            .map(item => item.case ?? item.name)
+    }));
+    const uncoveredAddons = addonCoverage.filter(row => !row.units.length).map(row => row.image);
     writeJson(path.join(out, 'checkpoint.json'), {
         scope: 'audited-unit-checkpoint',
-        passed: stage.every(lane => lane.status === 'passed'),
+        passed: stage.every(lane => lane.status === 'passed') && !uncoveredAddons.length,
+        addonCoverage, uncoveredAddons,
         suites: stage, cases, outsideSelection, components: [...components.values()],
         slowestCases: [...cases].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 10),
         preparationMs: driverPreparationMs + sum(stage, lane => lane.preparationMs ?? 0),
@@ -40,6 +49,7 @@ function save() {
         executionMs: sum(stage, lane => lane.executionMs ?? 0),
         elapsedMs: Math.round(performance.now() - start)
     });
+    return uncoveredAddons;
 }
 
 for (const [index, lane] of lanes.entries()) {
@@ -61,7 +71,11 @@ for (const [index, lane] of lanes.entries()) {
         assert(report.cases.length && report.cases.every(item => item.passed && item.component &&
             architectures.includes(item.architecture) && Number.isFinite(item.elapsedMs)),
         'Unit checkpoint lane has missing or failed case receipts: ' + lane.name);
-        cases.push(...report.cases.map(item => ({lane: lane.name, ...item})));
+        cases.push(...report.cases.map(item => ({
+            lane: lane.name,
+            ...(lane.name === 'host-objects' && item.suite === 'fatadd-provider-unit' ? {images: ['FATADD.DLL']} : {}),
+            ...item
+        })));
         outsideSelection.push(...(report.outsideSelection ?? []).map(item => ({lane: lane.name, ...item})));
         outsideSelection.push(...(report.compileOnly ?? []).map(profile => ({
             lane: lane.name, profile, kind: 'compile-only'
@@ -81,5 +95,7 @@ for (const [index, lane] of lanes.entries()) {
         save();
     }
 }
+const uncoveredAddons = save();
+assert(!uncoveredAddons.length, 'Released addon images without a default unit witness: ' + uncoveredAddons.join(', '));
 console.log('PASS audited unit checkpoint: ' + cases.length + ' runs; ' +
     outsideSelection.length + ' cases outside this selection are recorded in checkpoint.json');

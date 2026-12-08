@@ -35,7 +35,8 @@ const lfnRun = await runOwned(lfn, ['--unit'], {
 });
 assert.equal(lfnRun.exit, 0, 'LFNCMP95 request unit failed: ' + output);
 cases.push({ name: 'lfncmp95-vdd-request', component: 'addon', architecture: 'x86', passed: true,
-    elapsedMs: Math.round(performance.now() - lfnStart), inputs: [{ id: 'lfncmp95-contract', sha256: hashFile(lfn) }] });
+    images: ['LFNCMP95.DLL'], elapsedMs: Math.round(performance.now() - lfnStart),
+    inputs: [{ id: 'lfncmp95-contract', sha256: hashFile(lfn) }] });
 
 async function verify(name, providers, script, args, outputOption) {
     const reportRoot = path.join(output, name);
@@ -45,7 +46,7 @@ async function verify(name, providers, script, args, outputOption) {
         { stdout: reportRoot + '.log', stderr: reportRoot + '.err', timeout: 90000 });
     assert.equal(execution.exit, 0, 'Addon unit failed: ' + reportRoot + '.err');
     cases.push({ name, component: 'addon', architecture: 'x64', passed: true,
-        elapsedMs: Math.round(performance.now() - started),
+        images: providers.map(id => id + '.exe'), elapsedMs: Math.round(performance.now() - started),
         inputs: providers.map(id => ({ id, sha256: hashFile(exe(id)) })) });
 }
 
@@ -67,9 +68,9 @@ await verify('winpath', ['winpath'], 'test/addon/winpath-exe/verify-win95-reloca
     ['--unit', '1', '--tool', exe('winpath')], '--output-root');
 
 const compatBuild = path.join(repo, 'build/.ninja/addon/compat95');
-for (const [name, extra] of [
-    ['compat', ['--driver', path.join(compatBuild, 'compat95.sys'), '--listing', path.join(compatBuild, 'compat95.lst')]],
-    ['ios', []]
+for (const [name, image, extra] of [
+    ['compat', 'compat95.sys', ['--driver', path.join(compatBuild, 'compat95.sys'), '--listing', path.join(compatBuild, 'compat95.lst')]],
+    ['ios', 'ioscmp95.386', []]
 ]) {
     const reportRoot = path.join(output, name + '-instructions');
     const started = performance.now();
@@ -83,7 +84,7 @@ for (const [name, extra] of [
     const fixtureBuildMs = Date.parse(receipt.build.finished) - Date.parse(receipt.build.started);
     buildMs += fixtureBuildMs;
     cases.push({ name: name + '-instructions', component: 'addon', architecture: 'x64', passed: true,
-        elapsedMs: Math.round(performance.now() - started) - fixtureBuildMs,
+        images: [image], elapsedMs: Math.round(performance.now() - started) - fixtureBuildMs,
         inputs: [{ id: 'machine-fixture', sha256: receipt.fixtureSha256 },
             { id: 'payload', sha256: receipt.payloadSha256 }] });
 }
@@ -96,27 +97,27 @@ for (const [name, marker] of [
     ['mouse-reentry', 'M31REENT:PASS 67 checks'],
     ['mouse-previous-owner', 'M31PM:PASS 65 checks']
 ]) {
-    await verifyMachinePayload(name, 'mouse', path.join(machineBuild, name + '.com'), 'fixture exit=0 ' + marker);
+    await verifyMachinePayload(name, 'mouse', 'MOUSE.DRV', path.join(machineBuild, name + '.com'), 'fixture exit=0 ' + marker);
 }
 for (const id of ['fatadd', 'sftcon']) {
     const name = id.toUpperCase();
     const payload = path.join(repo, 'build/.ninja/addon', id, name + '.SYS');
-    await verifyMachinePayload(id + '-device-request', id, payload,
+    await verifyMachinePayload(id + '-device-request', id, name + '.SYS', payload,
         'PASS ' + name + ' DOS request, duplicate refusal and initialization');
 }
-for (const [id, mode, marker] of [
-    ['pehook', 'pehook', 'PASS PEHOOK16 image classification, launch parameters and refusal'],
-    ['insignia', 'insignia', 'PASS INSIGNIA mouse query and VM registration lifetime'],
-    ['mltitask', 'mltitask', 'PASS MLTITASK admission, generation validation and semaphore signal'],
-    ['lfncmp', 'lfncmp', 'PASS LFNCMP95 request ABI and operation-specific field conversion'],
-    ['rmm', 'rmm-unit', 'PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation'],
-    ['pdb', 'pdb-unit', 'PASS PDBCMP95 PSP chain preserves flags and reports readiness'],
-    ['krnl', 'krnl-unit', 'PASS KRNLEXEC recognizes the bounded kernel NE contract and rejects six mutations']
+for (const [id, mode, image, marker] of [
+    ['pehook', 'pehook', 'pehook16.exe', 'PASS PEHOOK16 image classification, launch parameters and refusal'],
+    ['insignia', 'insignia', 'insignia.386', 'PASS INSIGNIA mouse query and VM registration lifetime'],
+    ['mltitask', 'mltitask', 'mltitask.386', 'PASS MLTITASK admission, generation validation and semaphore signal'],
+    ['lfncmp', 'lfncmp', 'lfncmp95.386', 'PASS LFNCMP95 request ABI and operation-specific field conversion'],
+    ['rmm', 'rmm-unit', 'rmmcmp95.386', 'PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation'],
+    ['pdb', 'pdb-unit', 'pdbcmp95.386', 'PASS PDBCMP95 PSP chain preserves flags and reports readiness'],
+    ['krnl', 'krnl-unit', 'KRNLEXEC.SYS', 'PASS KRNLEXEC recognizes the bounded kernel NE contract and rejects six mutations']
 ]) {
-    await verifyMachinePayload(id + '-instructions', mode, path.join(machineBuild, id + '.bin'), marker);
+    await verifyMachinePayload(id + '-instructions', mode, image, path.join(machineBuild, id + '.bin'), marker);
 }
 
-async function verifyMachinePayload(name, mode, payload, marker) {
+async function verifyMachinePayload(name, mode, image, payload, marker) {
     const report = path.join(output, name + '.log');
     const started = performance.now();
     const execution = await runOwned(machine, [mode, payload],
@@ -124,7 +125,7 @@ async function verifyMachinePayload(name, mode, payload, marker) {
     assert.equal(execution.exit, 0, 'Addon payload instruction unit failed: ' + report);
     assert.equal(fs.readFileSync(report, 'utf8').trim(), marker);
     cases.push({ name, component: 'addon', architecture: 'x64', passed: true,
-        elapsedMs: Math.round(performance.now() - started),
+        images: [image], elapsedMs: Math.round(performance.now() - started),
         inputs: [{ id: 'machine-fixture', sha256: hashFile(machine) },
             { id: 'payload', sha256: hashFile(payload) }] });
 }
