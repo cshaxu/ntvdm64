@@ -23,7 +23,7 @@ DWORD WINAPI epoch_current_pid(void);
 #define GetWindowThreadProcessId epoch_owner_pid
 #define GetCurrentProcessId epoch_current_pid
 ]=] @ONLY)
-fixture(clipboard-epoch CL test/adapter-mvdm-host-out/wow/wow_clipboard_epoch_fixture.c
+fixture(clipboard-epoch CL test/mvdm-host/wow32/clipboard_epoch_test.c
   src/compat/wow_clipboard_epoch.c)
 set_property(TARGET clipboard-epoch_objects PROPERTY COMPILE_OPTIONS /nologo /W4 /WX
   "/FI${CMAKE_BINARY_DIR}/clipboard-api-binding.h")

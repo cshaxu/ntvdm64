@@ -250,6 +250,18 @@ Object.assign(profiles, {
         ], after: ['test/mvdm-host/softpc.new/host/src/planar_painter_object_fixture.c', worker + '/build.ninja',
             ...['nt_cga', 'nt_ega', 'nt_munge'].flatMap(name => [host + name + '.c', worker + '/obj/host/' + name + '.obj'])]
     },
+    'clipboard-epoch': {
+        arches: ['x86', 'x64'], unitComponent: 'mvdm-host',
+        cases: [one('clipboard-epoch', ['assertions=56 failures=0 clears=6'])],
+        after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
+            'test/mvdm-host/wow32/clipboard_epoch_test.c']
+    },
+    'wow-callback-frame': {
+        arches: ['x86', 'x64'], unitComponent: 'compat',
+        cases: [one('wow_callback_frame_test', ['WOW_PROTECTED_RESOURCE_LEASE rejected=5 retry=1 writes=0'])],
+        after: ['src/compat/wow_callback_frame_lease.c', 'test/compat/wow_callback_frame_lease_test.c',
+            'test/support/guest_memory_provider.h']
+    },
     'guest-memory': {
         arches: ['x86', 'x64'], cases: [
             one('guest_memory_lease_boundary_test', [], { copy: true, unitComponent: 'compat',

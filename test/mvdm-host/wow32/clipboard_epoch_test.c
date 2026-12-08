@@ -17,7 +17,7 @@ DWORD WINAPI epoch_owner_pid(HWND window, LPDWORD pid)
     return 1;
 }
 DWORD WINAPI epoch_current_pid(void) { return 100; }
-#include "../../../src/compat/include/wow_clipboard_epoch.h"
+#include "compat/include/wow_clipboard_epoch.h"
 void WINAPI W32EmptyClipboard(void)
 {
     CHECK(locked);

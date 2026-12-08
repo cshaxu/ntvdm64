@@ -1,11 +1,10 @@
-#include "../../common/guest_memory_fixture.h"
+#include "../support/guest_memory_provider.h"
+#include "compat/include/host_context.h"
 #include "wow_callback_frame_lease.h"
 
+#include <windows.h>
 #include <stdio.h>
 #include <string.h>
-
-#include "compat/include/opennt_support_types.h"
-#include "ntvdm-exe/session/session.h"
 
 typedef struct fixture_memory {
     uint8_t bytes[128];
@@ -90,23 +89,16 @@ static int protected_rejection_cases(fixture_memory *memory)
 
 int main(void)
 {
-    session owner;
+    guest_memory_lease_context lease = {0};
+    compat_host_context owner = { .state = COMPAT_HOST_CONTEXT_ACTIVE,
+        .epoch = 1, .guest_memory = &lease };
     fixture_memory memory;
     wow_callback_frame_lease source_frame;
     wow_callback_frame_lease callback_frame;
-    POPENNT_SUPPORT_TEB teb;
-
     memset(&memory, 0, sizeof(memory));
-    teb = opennt_support_current_teb();
-    if (teb == NULL || teb->WOW32Reserved != NULL) return 7;
-    teb->WOW32Reserved = &owner;
-    if (opennt_support_current_teb()->WOW32Reserved != &owner) return 8;
-    teb->WOW32Reserved = NULL;
     memory.bytes[8] = 0x42u;
-    session_initialize(&owner, 335u);
-    if (!session_activate(&owner) ||
-        !fixture_session_memory_begin(&owner, &memory, read_memory, write_memory) ||
-        !session_thread_bind(&owner) ||
+    if (!fixture_lease_memory_begin(&lease, &memory, read_memory, write_memory) ||
+        !compat_host_context_bind(&owner) ||
         !wow_callback_frame_acquire_protected_vp(0x12340008u, 4u,
         GUEST_MEMORY_ACCESS_READ, &source_frame) ||
         source_frame.bytes[0] != 0x42u ||
@@ -127,9 +119,9 @@ int main(void)
     if (!wow_callback_frame_release(&callback_frame, 0) ||
         memory.bytes[20] != 0u || memory.writes != 1u) return 4;
     if (!protected_rejection_cases(&memory)) return 9;
-    if (!session_thread_unbind(&owner)) return 5;
-    session_guest_memory_end(&owner);
-    if (!session_dispose(&owner)) return 6;
+    if (!compat_host_context_unbind(&owner)) return 5;
+    guest_memory_lease_end(&lease);
+    compat_host_context_dispose(&owner);
     puts("WOW_PROTECTED_RESOURCE_LEASE rejected=5 retry=1 writes=0");
     return 0;
 }

@@ -48,6 +48,7 @@ int __cdecl main(void)
     CHECK(!wow_bitmap_bind_provider(NULL));
     CHECK(wow_bitmap_bind_provider(WOWLoadBitmapA));
     CHECK(wow_bitmap_bind_provider(WOWLoadBitmapA));
+    CHECK(!wow_bitmap_bindings_enter(NULL));
     fail_at = 1;
     CHECK(!wow_bitmap_bindings_enter(&failed) && !wow_bitmap_current);
     fail_at = 0;
@@ -64,8 +65,9 @@ int __cdecl main(void)
         CHECK(wow_bitmap_load(NULL, NULL, &resource, 1) == (HBITMAP)7);
         CHECK(conversions == calls + 1 && wow_bitmap_current == &outer);
         CHECK(wow_bitmap_bindings_enter(&failed));
+        CHECK(wow_bitmap_current == &failed && failed.previous == &outer);
         wow_bitmap_bindings_leave(&failed);
-        CHECK(wow_bitmap_current == &outer);
+        CHECK(wow_bitmap_current == &outer && failed.dc == NULL);
     }
     wow_bitmap_bindings_leave(&outer);
     CHECK(!wow_bitmap_current && screen_acquired == screen_released);
@@ -90,6 +92,7 @@ int __cdecl main(void)
         CHECK(!wow_bitmap_current && screen_acquired == screen_released);
         CHECK(!conversion_errors && conversions == 4);
     }
+    wow_bitmap_bindings_shutdown();
     wow_bitmap_bindings_shutdown();
     printf("WOW_BITMAP_BINDING_FAILURE_OK locks=%u screen=%u/%u\n",
         locks, screen_acquired, screen_released);

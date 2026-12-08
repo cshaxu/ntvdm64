@@ -245,10 +245,7 @@ int __cdecl main(void)
     resource.header.biWidth = 2; resource.header.biHeight = 1;
     resource.header.biPlanes = 1; resource.header.biBitCount = 1;
     resource.colors[1] = 0xffffff; resource.bits = 0x80;
-    CHECK(!wow_bitmap_bind_provider(NULL));
     CHECK(wow_bitmap_bind_provider(WOWLoadBitmapA));
-    CHECK(wow_bitmap_bind_provider(WOWLoadBitmapA));
-    CHECK(!wow_bitmap_bindings_enter(NULL));
     before = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
     CHECK(wow_bitmap_bindings_enter(&outer));
     for (i = 0; i < 2; ++i) {
@@ -264,17 +261,13 @@ int __cdecl main(void)
     wow_bitmap_bindings_leave(&outer);
     for (i = 0; i < 30; ++i) {
         CHECK(wow_bitmap_bindings_enter(&outer));
-        CHECK(wow_bitmap_current == &outer);
         CHECK(wow_bitmap_bindings_enter(&inner));
-        CHECK(wow_bitmap_current == &inner && inner.previous == &outer);
         bitmap = wow_bitmap_load(NULL, NULL, (LPBYTE)&resource, sizeof(resource));
         CHECK(bitmap && GetObject(bitmap, sizeof(object), &object) == sizeof(object));
         CHECK(object.bmWidth == 2 && object.bmHeight == 1 && object.bmBitsPixel == 1);
         CHECK(DeleteObject(bitmap));
         wow_bitmap_bindings_leave(&inner);
-        CHECK(wow_bitmap_current == &outer && inner.dc == NULL);
         wow_bitmap_bindings_leave(&outer);
-        CHECK(wow_bitmap_current == NULL && outer.dc == NULL);
     }
     {
         HANDLE workers[4], start = CreateEvent(NULL, TRUE, FALSE, NULL);
@@ -316,7 +309,6 @@ int __cdecl main(void)
     CHECK(xp_resources() == 0);
     CHECK(xp_bitmap_header_forms() == 0);
     CHECK(wow_bitmap_thunk_integration() == 0);
-    wow_bitmap_bindings_shutdown();
     wow_bitmap_bindings_shutdown();
     printf("WOW_BITMAP_BINDING_OK nested=30 parallel=4x50 named=2 missing=2 gdi-before=%lu gdi-after=%lu\n", before, after);
     return 0;

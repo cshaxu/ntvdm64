@@ -1071,15 +1071,16 @@
       "path": "test/adapter-mvdm-host-out/wow/t335_s3_wow_callback_frame_lease_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "4aa622fd087a079f6600397dfac9baf4544d82dbfae4c20bf91c2f7c9bfdb38b",
-      "delivery": "unchanged",
+      "reviewedSha256": "daf7a4617d8a9b6eb536f633bbe48ee54e85981b9928dfc95f597da897510702",
+      "delivery": "P46 Compat host context replaces the NTVDM session",
       "buildEvidence": [],
       "assertionMarkers": [
         "puts(\"WOW_PROTECTED_RESOURCE_LEASE rejected=5 retry=1 writes=0\");"
-      ]
+      ],
+      "currentPath": "test/compat/wow_callback_frame_lease_test.c"
     },
     {
       "order": 39,
@@ -1105,11 +1106,11 @@
       "path": "test/adapter-mvdm-host-out/wow/verify-clipboard-epoch.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "unit-runner",
+      "disposition": "remove",
+      "classification": "merged-runner",
       "evidence": "Builds clipboard epoch fixture and validates failure count/clear count with controlled native sequence/owner; does not open the real Clipboard.",
       "reviewedSha256": "dfb443807bdb9e3fe1caf680652af10b947b94b4e8ff1c9f82dc3058f21fab4a",
-      "delivery": "unchanged",
+      "delivery": "P46 Shared host-object runner clipboard-epoch profile",
       "buildEvidence": [],
       "assertionMarkers": []
     },
@@ -1153,8 +1154,8 @@
       "disposition": "relocate",
       "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "090f46a7990072ec645161e252b215f8385d208632d31885555e668f7f6cfe0f",
-      "delivery": "P45 independent Compat rollback unit",
+      "reviewedSha256": "1ab9525e6678cde225f0fbe7e168e992c4921114c28a23ee6ca6ef2c794bb2b4",
+      "delivery": "P46 Owns provider registration, nesting and shutdown guards",
       "buildEvidence": [],
       "assertionMarkers": [
         "printf(\"WOW_BITMAP_BINDING_FAILURE_OK locks=%u screen=%u/%u\\n\","
@@ -1169,8 +1170,8 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "4e08fe2b6fb6094207143f201a495357f504a77e5def0e4684d7f2550270b5af",
-      "delivery": "P45 bitmap integration input; see ordered dispositions",
+      "reviewedSha256": "0f8b86c1caea159f8e721649030ecf347cf252f07dcfa656a23c70625281cc97",
+      "delivery": "P46 Keeps real conversion, concurrency and resource cleanup",
       "buildEvidence": [
         "tools/build/wow32/bitmap-tests.cmake"
       ],
@@ -1436,17 +1437,18 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_clipboard_epoch_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "e389b2ba3ae4e7ba2b28fd336223ce7cbc8adcc5c2df8e973b071b323311cd02",
-      "delivery": "unchanged",
+      "reviewedSha256": "ff7cd5c2e50f7c401d9eacc45090cfafc4cf4214ae0808717e2a35b57b8a903e",
+      "delivery": "P46 Original caller test in shared host-object runner",
       "buildEvidence": [
         "tools/build/fixtures/clipboard-tests.cmake"
       ],
       "assertionMarkers": [
         "printf(\"clipboard-open assertions=%u failures=%u clears=%lu\\n\","
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/clipboard_epoch_test.c"
     },
     {
       "order": 61,

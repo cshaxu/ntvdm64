@@ -1115,6 +1115,21 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P46 Resolve earlier DIR dispositions
+
+D0014, D0015 and D0017 are complete. The associated clipboard source D0030
+moved with its runner; the sequential cursor remains D0019. D0006 and D0012
+still require changes. The callback resource lease checks use a Compat
+context and retain the checked address-space provider. The original clipboard
+caller still exercises 56 assertions and six clears and now uses the shared
+runner. Both pass on x86 and x64. The bitmap unit owns pure provider and
+nesting assertions; the actual conversion and cleanup checks pass separately.
+
+The audited checkpoint passes 144 named cases and 216 runs. Preparation took
+0.497 s, builds 58.358 s, execution and evidence 19.707 s, and wall time
+79.094 s. See `build/t492-s8/audited-unit-p46/checkpoint.json`,
+`build/t492-s8/p46-focused` and `build/t492-s8/p46-bitmap`.
+
 ### P45 WOW bitmap ownership in DIR order
 
 D0011-D0019 add nine reviewed inputs, with six dispositions complete and

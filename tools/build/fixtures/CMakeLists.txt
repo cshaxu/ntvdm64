@@ -222,8 +222,8 @@ fixture(guest_location_test LINKDEFAULT
 target_compile_options(guest_location_test_objects PRIVATE /std:c11)
 add_custom_target(guest-location DEPENDS guest_location_test)
 fixture(wow_callback_frame_test LINKDEFAULT
-  test/adapter-mvdm-host-out/wow/t335_s3_wow_callback_frame_lease_fixture.c ${memory_sources}
-  src/compat/wow_callback_frame_lease.c src/compat/opennt_support_rtl.c)
+  test/compat/wow_callback_frame_lease_test.c ${memory_provider_sources}
+  src/compat/wow_callback_frame_lease.c)
 target_compile_options(wow_callback_frame_test_objects PRIVATE /std:c11 /WX)
 target_include_directories(wow_callback_frame_test_objects PRIVATE
   "${NTVDM_REPO}/src/wow32-dll/include" "${NTVDM_REPO}/src/compat/include"
