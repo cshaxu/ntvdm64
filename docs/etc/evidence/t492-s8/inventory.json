@@ -5703,7 +5703,7 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "instrumentation",
-      "evidence": "Documented test-only independent-thread wake carrier seam.",
+      "evidence": "Documented independent-thread wake carrier seam with a real guest PIC/VPICD path. The bounded Compat wake test runs separately through CTest.",
       "reviewedSha256": "99fe756f9af09fbdd072b233087dfae5747e61453e838956867e8e7704766556",
       "delivery": "unchanged"
     },
@@ -12446,13 +12446,14 @@
       "path": "test/ntvdm-exe/softpc/mvdm_vm_notification_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "split-and-register",
       "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "2f58d9db88a38f2bf28006693ca86aea2d919ab10cd92bacd889b92687ac2701",
-      "evidence": "Notification and IRQ-related ordering assertions with controlled providers.",
+      "delivery": "T492 S8 P87",
+      "reviewedSha256": "ff8eb95c6b98630fccecaaa63b269f70f5ade3b4fbe6360c9933c8470892e31e",
+      "evidence": "test/compat/mvdm_vm_wake_test.c owns sequential registration, FIFO, retirement, failed posting and reset. The composition keeps bridge close, synchronized retirement and reuse, application and executor behavior.",
       "buildEvidence": [
-        "test/ntvdm-exe/softpc/CMakeLists.txt"
+        "test/ntvdm-exe/softpc/CMakeLists.txt",
+        "test/compat/CMakeLists.txt"
       ]
     },
     {

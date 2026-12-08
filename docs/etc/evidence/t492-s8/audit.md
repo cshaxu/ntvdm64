@@ -1115,6 +1115,29 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P87 Separate Compat VM wake assertions from NTVDM composition
+
+D0441-D0455 bring the fixed DIR audit to 455 of 1,389 entries, leaving
+934. The guest editor controller already shares the core routines and the
+three worker diagnostic inputs retain distinct live guest uses.
+
+The host-wake trace exposed lower-layer assertions in D0870. Move sequential
+registration, queue order, stale generation rejection and reset to
+`test/compat/mvdm_vm_wake_test.c` and register it in the CTest unit build.
+The new unit uses the actual Compat wake implementation and a controlled
+notification provider. A rejected post must leave the queue empty.
+D0870 still checks bridge close and synchronized publisher retirement and
+reuse. P46 and P45 now point to P47 for the delivered thread and drawing
+fixture corrections. No production source, published runtime or guest
+change is part of P87.
+
+The audited checkpoint passed 216 distinct cases in 319 architecture runs.
+Wall time was 132.155 s, with 1.061 s preparation, 105.984 s in cached
+builds and 24.698 s in execution and reporting. The Compat wake case took
+0.121 s on x86 and 0.087 s on x64. The slowest case was x86 KVM frame
+damage and mouse at 1.475 s. See
+`build/t492-s8/audited-unit-p87/checkpoint.json`.
+
 ### P86 Consolidate lib-nxvm frame test inputs and allocation coverage
 
 D0416-D0440 bring the fixed DIR audit to 440 of 1,389 entries, leaving
@@ -1843,8 +1866,8 @@ baseline entries reviewed through D0019 have completed dispositions.
 ### P46 Resolve earlier DIR dispositions
 
 D0014, D0015 and D0017 are complete. The associated clipboard source D0030
-moved with its runner; the sequential cursor remains D0019. D0006 and D0012
-still require changes. The callback resource lease checks use a Compat
+moved with its runner; the sequential cursor remains D0019. P47 delivered
+the D0006 and D0012 changes recorded above. The callback resource lease checks use a Compat
 context and retain the checked address-space provider. The original clipboard
 caller still exercises 56 assertions and six clears and now uses the shared
 runner. Both pass on x86 and x64. The bitmap unit owns pure provider and
@@ -1879,7 +1902,7 @@ selection, including 67 pending review. Receipts are under
 
 The [fixed directory register](dir-audit.md) preserves all 1,389 input paths
 and stable IDs. D0001-D0010 are classified: nine dispositions are complete;
-D0006 retains a generic thread-wrapper extraction follow-up. Another 1,379
+D0006's generic thread-wrapper extraction was delivered in P47. Another 1,379
 baseline inputs have not been walked in this new order. These are file counts,
 not unit-case counts or a claim that the earlier audit never happened.
 

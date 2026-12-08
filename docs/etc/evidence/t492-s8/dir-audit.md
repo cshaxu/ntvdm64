@@ -454,3 +454,18 @@ the original ID with a suffix.
 | D0438 | `integration/ntvdm64-386/dos-identity.asm` | Guest probe emits DOS instance identity receipts | Retain the fixture behind the two Windows identity runners. |
 | D0439 | `integration/ntvdm64-386/dos-retirement.asm` | Guest probe supplies instance retirement markers | Retain with the Win31/Win95 identity builds. |
 | D0440 | `integration/ntvdm64-386/dos-reuse.asm` | Guest probe exercises handle and instance reuse | Retain the authored fixture for the real guest identity lifecycle. |
+| D0441 | `integration/ntvdm64-386/editor-actions.inc` | Shared guest editor input, menus and launch sequence | Retain the controller include shared by the Windows editor fixtures. |
+| D0442 | `integration/ntvdm64-386/editor-blocking-actions.inc` | Guest controller checks blocking command order and DOS/PE routing | Retain the blocking profile in the shared controller. |
+| D0443 | `integration/ntvdm64-386/editor-data.inc` | Controller markers and frontend exchange data | Retain as fixture input with no separate execution. |
+| D0444 | `integration/ntvdm64-386/editor-events.inc` | Event and evidence definitions for the controller | Retain as fixture input with no separate execution. |
+| D0445 | `integration/ntvdm64-386/editor-fullscreen-probe.mjs` | Native window and input evidence for actual guest transitions | Retain the shared Alt+Enter and menu verification used by the editor runner. |
+| D0446 | `integration/ntvdm64-386/editor-production-key.inc` | Controller adapter for real frontend keyboard delivery | Retain the native input path used for guest editor evidence. |
+| D0447 | `integration/ntvdm64-386/editor-production-mouse.inc` | Controller adapter for real frontend mouse input | Retain the actual mouse delivery witness. |
+| D0448 | `integration/ntvdm64-386/editor-routines.inc` | Shared controller routines for input, geometry and child lifetime | Retain the common routines in the existing builds. |
+| D0449 | `integration/ntvdm64-386/editor-text-child.inc` | Guest DOS text child lookup and geometry | Retain where the on-screen editor's child needs to be identified. |
+| D0450 | `integration/ntvdm64-386/editor-welcome.inc` | Dismisses the identified guest welcome window | Retain as fixture setup with no separate execution. |
+| D0451 | `integration/ntvdm64-386/editor-win95-actions.inc` | Win95 controller chooses shared and blocking actions | Retain selection of the existing shared profiles. |
+| D0452 | `integration/ntvdm64-386/frontend-mouse-request.inc` | Format for the guest controller's frontend input request | Retain as fixture input with no separate execution. |
+| D0453 | `integration/ntvdm64-386/host-continuation.c` | Worker diagnostic target records continuation and dispatch through an instrumented host | Retain the diagnostic target separately from production unit evidence. |
+| D0454 | `integration/ntvdm64-386/host-init-failure.c` | Opt-in worker link seam used by identity runners for guest initialization rollback | Retain alongside the identity fixture and its documented provider substitutions. |
+| D0455 | `integration/ntvdm64-386/host-wake.c` | Independent host publisher and real guest interrupt delivery | Keep the documented guest diagnostic seam. Move the sequential wake registration, FIFO, rejection and reset assertions out of D0870 into the Compat unit. D0870 retains bridge-close composition and synchronized retirement/reuse. |
