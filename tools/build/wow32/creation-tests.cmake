@@ -36,7 +36,7 @@ foreach(kind IN ITEMS hook menu idle common-dialog)
     get_target_property(flags ${owner} COMPILE_FLAGS)
   endif()
   set(fixture_root test/adapter-mvdm-host-out/wow)
-  if(kind STREQUAL "common-dialog")
+  if(kind STREQUAL "common-dialog" OR kind STREQUAL "menu")
     set(fixture_root test/integration/wow-controls)
   endif()
   wow_unit(creation_${kind} "${NTVDM_REPO}/${fixture_root}/${stem}_fixture.c"

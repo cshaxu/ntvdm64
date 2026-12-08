@@ -1115,6 +1115,25 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P52 Creation lifecycle and default message units
+
+D0038-D0043 complete the first 43 fixed DIR entries. The creation menu
+case and the native destruction/unwind injection stay with their integration
+fixtures, using a shared test-only owner. The menu run passed six load and
+six sizing callbacks. The unwind run passed exact borrow release, restored
+state, zero outstanding hooks and retry. See `build/t492-s8/p52-menu`
+and `build/t492-s8/p52-unwind`.
+
+Two existing x86 checks enter the audited unit selection without a guest
+or window: original default message table construction and fault rollback
+(non-mvdm), and the consumer's bounded output bitmap (WOW32). The separate
+checks retain distinct obligations: table contents and publication, versus
+zeroing the output and preserving bytes outside the admitted span.
+The checkpoint passed 149 distinct cases in 223 runs. Wall time was 73.776 s,
+with 0.375 s preparation, 55.602 s builds and 17.350 s execution and evidence.
+The two x86 cases took 0.156 s and 0.188 s. See
+`build/t492-s8/audited-unit-p52/checkpoint.json`.
+
 ### P51 Bounded original strings and the native reference
 
 D0036 and D0037 complete the first 37 fixed DIR entries. D0036 keeps native

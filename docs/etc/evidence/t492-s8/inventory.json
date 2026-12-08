@@ -1413,7 +1413,7 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "64c90c28842df0749e8dc1487c3382f6719c504d6c2df665ea48f4899a86fc00",
+      "reviewedSha256": "105c0b3ae8e668fb645007818d3b7c77c7e3027d51ae49a16ea835350acad44e",
       "delivery": "P49 component boundary and fixture relocation",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
@@ -1604,44 +1604,47 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_creation_menu_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "28e25f5f581866a640c385f8bbcdd115baeffc0c6b865c2ef768eb57c2ed7ec8",
-      "delivery": "unchanged",
+      "delivery": "P52 verified current component and test role",
       "buildEvidence": [],
       "assertionMarkers": [
         "fprintf(stderr,\"WOW_CREATION_MENU_SIZING errors=%u callbacks=%u\\n\",errors,sizing_callbacks);",
         "fprintf(stderr,\"WOW_CREATION_MENU errors=%u loads=%u\\n\",errors,loads);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_creation_menu_fixture.c"
     },
     {
       "order": 70,
       "path": "test/adapter-mvdm-host-out/wow/wow_creation_owner_fixture.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "dc09bab4251e9cfc2642721516ddd76b291d2bd4c8b2dbce40724373faf2c9df",
-      "delivery": "unchanged",
+      "delivery": "P52 verified current component and test role",
       "buildEvidence": [],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/support/wow_creation_owner_fixture.h"
     },
     {
       "order": 71,
       "path": "test/adapter-mvdm-host-out/wow/wow_creation_unwind_injection.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "4d017ffa2c85f1556a6b0d4261fc3b64c98a1e7531fafaa64c0975eda0a639a6",
-      "delivery": "unchanged",
+      "delivery": "P52 verified current component and test role",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-class/wow_creation_unwind_injection.c"
     },
     {
       "order": 72,
@@ -1688,49 +1691,52 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_def_window_bits_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "7efc5d5808808e13c63d0592d15e72b867c0cad1de0c368fbe8755914c953d7f",
-      "delivery": "unchanged",
+      "delivery": "P52 verified current component and test role",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "puts(\"WOW_DEF_WINDOW_BITS_BOUNDARY_OK\");"
-      ]
+      ],
+      "currentPath": "test/wow32-dll/source/wow_def_window_bits_fixture.c"
     },
     {
       "order": 75,
       "path": "test/adapter-mvdm-host-out/wow/wow_default_messages_faults.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "4075adbc689cbff3490196cbbe5fd6d50f68a54985271630ffb400b8a9f151a2",
-      "delivery": "unchanged",
+      "delivery": "P52 original message table owner and deterministic allocation rollback",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/non-mvdm/windows/core/ntuser/kernel/wow_default_messages_faults.h"
     },
     {
       "order": 76,
       "path": "test/adapter-mvdm-host-out/wow/wow_default_messages_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "fd31aeda1ff6eed1b4b4508b51ce90ac0c55f8ce0d2634332135873ba7fa9dad",
-      "delivery": "unchanged",
+      "delivery": "P52 original message table owner and deterministic allocation rollback",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"default_messages_failures=%d\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/non-mvdm/windows/core/ntuser/kernel/wow_default_messages_fixture.c"
     },
     {
       "order": 77,

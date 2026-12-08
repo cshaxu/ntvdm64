@@ -150,7 +150,7 @@ foreach(kind IN ITEMS terminal-schedule callback-graph hook-graph)
   add_library(lifecycle_${kind}_provider STATIC EXCLUDE_FROM_ALL ${overlap_provider})
   set_target_properties(lifecycle_${kind}_provider PROPERTIES LINKER_LANGUAGE C)
 endforeach()
-foreach(spec IN ITEMS "unwind|obj_compat_wow_window_creation_binding_obj|wow_creation_unwind_injection.c"
+foreach(spec IN ITEMS "unwind|obj_compat_wow_window_creation_binding_obj|../../integration/wow-class/wow_creation_unwind_injection.c"
     "allocation|obj_opennt-user_queue_obj|wow_init_allocation_fixture.c"
     "release|obj_compat_wow_user_task_lifecycle_obj|wow_init_release_fixture.c")
   string(REPLACE "|" ";" spec "${spec}")

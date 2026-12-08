@@ -1,5 +1,5 @@
 #include "wow_window_creation_binding.h"
-#include "../../adapter-mvdm-host-out/wow/wow_creation_owner_fixture.h"
+#include "../../support/wow_creation_owner_fixture.h"
 #include "wow_user_private_access.h"
 #include "wow_user_runtime.h"
 #include "wow_user_task_lifecycle.h"

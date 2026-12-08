@@ -9,6 +9,18 @@ import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
 
 const observation = 'test/observation/';
 const profiles = {
+    'wow-def-window-bits-unit': {
+        component: 'wow32-dll', testKind: 'unit',
+        cache: 'msvc-x86-release/call-boundaries-native',
+        cases: [{ image: 'bin/wow_def_window_bits_fixture', name: 'bounded-message-bitmap',
+            copyAs: 'window-bits.exe', marker: /WOW_DEF_WINDOW_BITS_BOUNDARY_OK/ }]
+    },
+    'original-default-messages-unit': {
+        component: 'non-mvdm', testKind: 'unit',
+        cache: 'msvc-x86-release/call-boundaries-native',
+        cases: [{ image: 'bin/wow_default_messages_fixture', name: 'message-table-initialization',
+            copyAs: 'default-messages.exe', marker: /default_messages_failures=0/ }]
+    },
     'original-large-string-unit': {
         component: 'non-mvdm', testKind: 'unit',
         cache: 'msvc-x86-release/call-boundaries-native',
