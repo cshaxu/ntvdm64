@@ -221,12 +221,6 @@ fixture(guest_location_test LINKDEFAULT
   test/mvdm-host/softpc.new/base/ccpu386/guest_location_test.c ${memory_provider_sources})
 target_compile_options(guest_location_test_objects PRIVATE /std:c11)
 add_custom_target(guest-location DEPENDS guest_location_test)
-fixture(wow_task_frame_test LINKDEFAULT
-  test/adapter-mvdm-host-out/monitor/t291_s3_wow_task_frame_fixture.c ${memory_sources}
-  src/ntvdm-exe/monitor/mvdm_wow_task_frame.c)
-target_compile_options(wow_task_frame_test_objects PRIVATE /std:c11 /WX)
-target_include_directories(wow_task_frame_test_objects PRIVATE "${NTVDM_REPO}/src/ntvdm-exe/monitor/include")
-add_custom_target(wow-task-frame DEPENDS wow_task_frame_test)
 fixture(wow_callback_frame_test LINKDEFAULT
   test/adapter-mvdm-host-out/wow/t335_s3_wow_callback_frame_lease_fixture.c ${memory_sources}
   src/compat/wow_callback_frame_lease.c src/compat/opennt_support_rtl.c)
@@ -291,10 +285,6 @@ if(NTVDM_ARCH STREQUAL "x86")
   add_custom_target(xms-mapped DEPENDS xms_mapped_memory_test)
 endif()
 
-fixture(dem_file_lifecycle_test LINK
-  test/adapter-mvdm-host-out/softpc/t365_s2_dem_file_lifecycle_lease_fixture.c ${memory_sources})
-target_compile_options(dem_file_lifecycle_test_objects PRIVATE /std:c11)
-add_custom_target(dem-file-lifecycle DEPENDS dem_file_lifecycle_test)
 if(NTVDM_ARCH STREQUAL "x86")
   fixture(xms_startup_test LINKDEFAULT test/mvdm-host/xms.486/xms_init_fixture.c
     src/mvdm-host/xms.486/xms.c
@@ -385,8 +375,7 @@ set_property(TARGET host-cpu-endian-reject_objects PROPERTY COMPILE_OPTIONS /nol
 target_compile_definitions(host-cpu-endian-reject_objects PRIVATE CPU_30_STYLE)
 
 # These historical profiles enabled /Gy only for the coordination unit.
-foreach(target IN ITEMS guest_location_test wow_task_frame_test xms_mapped_memory_test
-    dem_file_lifecycle_test xms_startup_test)
+foreach(target IN ITEMS guest_location_test xms_mapped_memory_test xms_startup_test)
   if(TARGET ${target}_objects)
     get_target_property(profile ${target}_objects COMPILE_OPTIONS)
     list(REMOVE_ITEM profile /Gy)

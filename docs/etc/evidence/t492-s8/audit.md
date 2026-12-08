@@ -1115,6 +1115,37 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P44 Fixed DIR order and DEM ownership
+
+The [fixed directory register](dir-audit.md) preserves all 1,389 input paths
+and stable IDs. D0001-D0010 are classified: nine dispositions are complete;
+D0006 retains a generic thread-wrapper extraction follow-up. Another 1,379
+baseline inputs have not been walked in this new order. These are file counts,
+not unit-case counts or a claim that the earlier audit never happened.
+
+DEM command-directory tests now link only inward Compat support instead of
+the worker session. Live far-pointer resolution, two invalid reads, owner
+isolation and epoch retry pass. Two obsolete fixtures were removed: one
+compiled a production-unused WOW implementation, the other exercised
+fixture-owned file operations rather than DEM. Native thread integration
+and its DLL input moved under integration; the NTDLL control moved under
+observation. Their eight architecture runs pass in 40.010 seconds.
+
+The DEM compile-only fixture moved to its source component and initially
+failed on an obsolete 36-byte DOSWOWDATA expectation. Current doswow.h and
+lmstub.asm agree on eleven DWORD fields (44 bytes). Correcting the test and
+adding CDS/extended-error offsets passes compilation. No guest or production
+source changed. The build log is `build/t492-s8/p44-dem-declarations.log`.
+
+The audited checkpoint passes 141 distinct named cases in 211 architecture
+runs: 94 CTest, 67 native and 50 host-object. Preparation took 0.883 s, builds
+56.528 s, execution/evidence 19.663 s and total wall time 77.614 s. Evidence:
+`build/t492-s8/audited-unit-p44/checkpoint.json`. Of 95 catalog cases outside
+this selection, 67 remain pending review. Other standalone runner families
+still require reconciliation; 141 is not the complete repository unit count.
+This test-only batch does not rebuild or republish unchanged product images
+and does not run Full. S8 remains active.
+
 ### P43 Run WOW lifecycle registration at its Compat boundary
 
 The binding fixture now uses Compat's host context and thread hooks directly.

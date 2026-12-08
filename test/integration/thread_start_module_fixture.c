@@ -2,7 +2,7 @@
 struct session;
 struct session *__cdecl session_thread_current(void);
 
-/* The loader still enters original redirector initialization. The DLL uses
+/* The loader enters the production redirector DLL entry. The DLL uses
  * the outer fixture's exported compatibility entry and bound host context. */
 static int attached;
 BOOLEAN VrDllInitialize(PVOID module, ULONG reason, PCONTEXT context)

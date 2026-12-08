@@ -1,8 +1,9 @@
 # Reuse the configured CCPU fixture providers; tests select no historical graph.
 worker_unit("obj/tests/dem_declarations.obj"
-  "${NTVDM_REPO}/test/adapter-mvdm-host-out/win32/t280_s9_dem_declaration_fixture.c"
+  "${NTVDM_REPO}/test/mvdm-host/dos/dem/dem_declarations_test.c"
   "${profile_8} /std:c11")
 add_custom_target(dem-declarations DEPENDS "${CMAKE_BINARY_DIR}/obj/tests/dem_declarations.obj")
+worker_group(command-directory "ntvdm-command-directory-test.exe")
 worker_unit("obj/tests/command_redirection_fixture.obj"
   "${NTVDM_REPO}/test/mvdm-host/dos/command/t290_s3_cmdredir_fixture.c"
   "${profile_1} /I\"${NTVDM_REPO}/src/mvdm-host/dos/command\"")

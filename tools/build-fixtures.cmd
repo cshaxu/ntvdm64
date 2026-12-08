@@ -240,7 +240,7 @@ if "%TARGET%"=="win16-print" set "SELECTED=1"
 if "%TARGET%"=="win16-print" if not "%~1"=="x86" exit /b 2
 for %%I in (win16-message win16-message-guest) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (win16-message win16-message-guest) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
-for %%I in (guest-memory redirector-async guest-location wow-task-frame wow-callback-frame xms-mapped redirector-contract xms-startup dem-file-lifecycle redirector-guest-copy) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (guest-memory redirector-async guest-location wow-callback-frame xms-mapped redirector-contract xms-startup redirector-guest-copy) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (guest-probes guest-redir guest-video-int10 guest-video-direct guest-video-graphics guest-video-handshake guest-system guest-keymouse guest-bios guest-support guest-disks guest-comms guest-comms-medium guest-dem guest-command guest-vdd command-tools) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="memory-profiles" set "SELECTED=1"
 if "%TARGET%"=="system-fixtures" set "SELECTED=1"
@@ -323,6 +323,8 @@ if "%TARGET%"=="command-launch" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="command-initialization" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="dem-declarations" set "SELECTED=1"
 if "%TARGET%"=="dem-declarations" if not "%~1"=="x86" exit /b 2
+if "%TARGET%"=="command-directory" set "SELECTED=1"
+if "%TARGET%"=="command-directory" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="command-redirection" set "SELECTED=1"
 if "%TARGET%"=="command-redirection" if not "%~1"=="x86" exit /b 2
 for %%I in (redirector-providers redirector-capacity server-enum-unit) do if "%TARGET%"=="%%I" set "SELECTED=1"
@@ -389,6 +391,7 @@ if "%TARGET%"=="frame-codepage" goto nativediagnostics
 for %%I in (dpmi-contracts ccpu-port-privilege dpmi-swint-selected pm-entry-contract) do if "%TARGET%"=="%%I" goto worker
 for %%I in (cpu-contracts ccpu-neg64 ccpu-neg64-negative ccpu-leaf ccpu-leaf-negative ccpu-notification ccpu-event-consumers native-int-prefix) do if "%TARGET%"=="%%I" goto worker
 if "%TARGET%"=="dem-declarations" goto worker
+if "%TARGET%"=="command-directory" goto worker
 if "%TARGET%"=="package-identity" goto worker
 if "%TARGET%"=="package-rpc-client" goto worker
 if "%TARGET%"=="broker-protocol-fixtures" goto worker

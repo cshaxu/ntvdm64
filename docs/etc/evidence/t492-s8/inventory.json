@@ -692,11 +692,11 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "runner",
+      "classification": "host-integration",
       "evidence": "Classifier and lifecycle have separate binaries and assertions; verified immutable media inputs are shared through the existing archive helper. No evidence of duplicate cases.",
       "currentPath": "test/adapter-basesrv/verify-original-guest-contracts.mjs",
       "reviewedSha256": "6d01b7b37d7ca26be0f34e72ae74ac1f68df481ab18faa6f648543c05f99317c",
-      "delivery": "unchanged"
+      "delivery": "P44 original-media runner retained outside the unit set"
     },
     {
       "order": 13,
@@ -727,36 +727,35 @@
       "path": "test/adapter-mvdm-host-out/basesrv/t394_s4_command_scalar_state_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Live command-directory scalar, invalid guest addresses and session epoch/reset; actual directory owner with controlled memory provider. Worker units target.",
-      "currentPath": "test/adapter-mvdm-host-out/basesrv/t394_s4_command_scalar_state_fixture.c",
-      "reviewedSha256": "291575b82007bf2ba7325b4c073c779aa06fe63ff1831b6fcd80134d89de0ffa",
-      "delivery": "unchanged"
+      "disposition": "relocate",
+      "classification": "unit",
+      "evidence": "Original DEM resolver and inward registration state with two bounded memory owners. No NTVDM worker session or CPU provider is linked.",
+      "currentPath": "test/mvdm-host/dos/dem/command_directory_test.c",
+      "reviewedSha256": "aa287e77018947fdd0c6995ed4d9668e71fd4997506dddd8ebe701c00dd9b242",
+      "delivery": "P44 command-directory unit"
     },
     {
       "order": 16,
       "path": "test/adapter-mvdm-host-out/monitor/t291_s3_wow_task_frame_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Task frame copy and invalid-frame rejection with controlled memory; fixture/worker build selection.",
-      "currentPath": "test/adapter-mvdm-host-out/monitor/t291_s3_wow_task_frame_fixture.c",
+      "disposition": "remove",
+      "classification": "obsolete",
+      "evidence": "Only the fixture graph built mvdm_wow_task_frame.c and only this fixture called it. Production callback grants and recovery are covered by the original wcall16 tests.",
       "reviewedSha256": "05f1a879507d0b74b7f68e464bafca19d7cd46164286869ae139319e7c3e20c9",
-      "delivery": "unchanged"
+      "delivery": "P44 fixture and target removed"
     },
     {
       "order": 17,
       "path": "test/adapter-mvdm-host-out/nt_thread_alert_compat_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Owned thread delay/alert/wait contract; native synchronization, no guest boot. thread-tests.cmake.",
-      "currentPath": "test/adapter-mvdm-host-out/nt_thread_alert_compat_fixture.c",
-      "reviewedSha256": "40ebb8203b68505fefa6ea549dd0ade4d40323382b828fa25ea33bc859484e40",
-      "delivery": "unchanged"
+      "disposition": "relocate",
+      "classification": "host-reference",
+      "evidence": "Native Windows delay/alert/wait reference. No production component is linked.",
+      "currentPath": "test/observation/nt_thread_alert_compat_fixture.c",
+      "reviewedSha256": "470256651f6633d4f73de8bea45533374b5ccf1a256134784e44456f8cf0b9d0",
+      "delivery": "P44 host reference separated from unit sources"
     },
     {
       "order": 18,
@@ -775,12 +774,11 @@
       "path": "test/adapter-mvdm-host-out/softpc/t365_s2_dem_file_lifecycle_lease_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Owned temporary file, guest buffer lease, high/low handle fidelity and failure preservation; worker fixture.",
-      "currentPath": "test/adapter-mvdm-host-out/softpc/t365_s2_dem_file_lifecycle_lease_fixture.c",
+      "disposition": "remove",
+      "classification": "redundant",
+      "evidence": "Fixture-owned CreateFile/ReadFile/CloseHandle and self-built handle conversion never call DEM. The guest-memory tests already check the exercised location and lease behavior, including out-of-provider rejection and nonpublication.",
       "reviewedSha256": "06dffea88530b9be5be0268509d93b6a6bf9ed8b4203e74d9613caf92b23b4fb",
-      "delivery": "unchanged"
+      "delivery": "P44 fixture and target removed"
     },
     {
       "order": 20,
@@ -802,24 +800,24 @@
       "path": "test/adapter-mvdm-host-out/thread_start_module_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "DLL initialization and child thread session context support paired with thread_start_session_test; support module, not separate guest acceptance.",
-      "currentPath": "test/adapter-mvdm-host-out/thread_start_module_fixture.c",
-      "reviewedSha256": "1172f198d2c31b0d8229d0ee3831827928ab354279101fe3045f9eb69192f07b",
-      "delivery": "unchanged"
+      "disposition": "relocate",
+      "classification": "fixture-support",
+      "evidence": "Support DLL for the real loader and same-owner thread start across module boundaries.",
+      "currentPath": "test/integration/thread_start_module_fixture.c",
+      "reviewedSha256": "c30fecfb657cceaacc5c6ac160da8301ffbcf2e6480b30b36c48188e17e46ec3",
+      "delivery": "P44 thread-lifecycle integration fixture"
     },
     {
       "order": 22,
       "path": "test/adapter-mvdm-host-out/thread_start_session_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Inherited session, suspend/exit and DLL thread context through host-object runner; distinct from alert wait test.",
-      "currentPath": "test/adapter-mvdm-host-out/thread_start_session_fixture.c",
-      "reviewedSha256": "72899acbc89d3c588467baf79c6163f85d832f808c0ea46bce398700ac6b1c28",
-      "delivery": "unchanged"
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "evidence": "Real loader, native thread exits and F-owned session retention until a suspended child joins. Generic Compat wrapper matrix remains inside pending extraction.",
+      "currentPath": "test/integration/thread_start_session_fixture.c",
+      "reviewedSha256": "9b628565841bbbb7ba3b311d0f1a41262a2ec9779a857e84cd41153859e444d0",
+      "delivery": "P44 host ownership reconciled; narrow unit extraction pending"
     },
     {
       "order": 23,
@@ -850,12 +848,12 @@
       "path": "test/adapter-mvdm-host-out/win32/t280_s9_dem_declaration_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "compile-only",
-      "evidence": "Six compile-time declaration/size assertions; retain as compile-only coverage, not an additional runtime test.",
-      "currentPath": "test/adapter-mvdm-host-out/win32/t280_s9_dem_declaration_fixture.c",
-      "reviewedSha256": "77285692a387c241bdbbfd110fa7a64d88c5b8d7423450b34183947ca6847cd8",
-      "delivery": "unchanged"
+      "evidence": "Compile-only declaration, size and offset assertions. Correct obsolete DOSWOWDATA size from 36 to 44 using current doswow.h and the eleven-pointer lmstub.asm initializer; also check CDS and extended-error offsets. No guest changes or additional runtime case.",
+      "currentPath": "test/mvdm-host/dos/dem/dem_declarations_test.c",
+      "reviewedSha256": "5c911216af0e4634143bb7eb42886908eef2fcc93eb829008aae700d75c5d492",
+      "delivery": "P44 DEM compile-only ownership"
     },
     {
       "order": 26,

@@ -90,7 +90,7 @@ Object.assign(profiles, {
                 'THREAD_START_ROLLBACK rejected=4 owner_count=1 no_worker_entry=1',
                 'THREAD_CPU_EXIT original_exit_body=1 cpu_before_unbind=1 once=1',
                 'THREAD_SUSPENDED_OWNER pending_binding=0 retained_until_join=1 child_bound=1 retired=1'
-            ], { copy: true, timeout: 45000, artifacts: ['thread-module.dll'],
+            ], { copy: true, kind: 'host-integration', timeout: 45000, artifacts: ['thread-module.dll'],
                 args: out => ['--verify', path.join(out, 'thread-module.dll')] }),
             one('nt-thread-alert-fixture', [], { copy: true, kind: 'host-reference' }),
             one('softpc-event-thread-shutdown-fixture', [
@@ -101,13 +101,20 @@ Object.assign(profiles, {
         after: ['src/compat/guest_memory_lease.c', 'src/ntvdm-exe/session/session.c', 'src/compat/host_context.c',
             'src/compat/physical_mapping.c', 'src/compat/mvdm_softpc_event_thread.c',
             'test/compat/softpc_event_thread_shutdown_fixture.c', 'test/compat/physical_mapping_lifetime_test.c',
-            'src/compat/thread_start.c', 'src/lib-win32/thread/thread.c', 'test/adapter-mvdm-host-out/thread_start_session_fixture.c',
+            'src/compat/thread_start.c', 'src/lib-win32/thread/thread.c', 'test/integration/thread_start_session_fixture.c',
             host + 'nt_thred.c', 'src/vdmredir-dll/source/mvdm_redirector_dll_entry.c',
-            'test/adapter-mvdm-host-out/thread_start_module_fixture.c']
+            'test/integration/thread_start_module_fixture.c']
     },
     'host-thread-boundaries': {
         unitComponent: 'mvdm-host', worker: true, timeout: 15000,
         cases: [one('softpc-delay-heartbeat'), one('softpc-ica-lock')]
+    },
+    'command-directory': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: [one('ntvdm-command-directory-test',
+            ['DEM_COMMAND_DIRECTORY_PASS live_far_pointer=1 invalid_reads=2 owner_isolation=1 epoch_retry=1'])],
+        after: ['src/mvdm-host/dos/dem/demgset.c', 'src/compat/mvdm_command_guest_state.c',
+            'test/mvdm-host/dos/dem/command_directory_test.c']
     },
     'dem-directory-reset': {
         worker: true, cases: [one('dem-directory-reset-test', ['assertions=119 failures=0'], {

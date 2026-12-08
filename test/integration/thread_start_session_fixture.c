@@ -1,3 +1,4 @@
+/* Cross-component thread startup, ownership and final release. */
 #include <windows.h>
 #include "compat/include/thread_lifecycle.h"
 #include <stdio.h>

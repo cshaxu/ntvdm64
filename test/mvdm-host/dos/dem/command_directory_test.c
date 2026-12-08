@@ -1,6 +1,8 @@
-#include "../../common/guest_memory_fixture.h"
 #include "compat/include/mvdm_command_guest_directory.h"
+#include "compat/include/guest_memory_lease.h"
+#include "compat/include/host_context.h"
 
+#include <stdio.h>
 #include <string.h>
 #include "compat/include/command_services.h"
 #include "mvdm-host/inc/doswow.h"
@@ -12,52 +14,36 @@ const compat_command_services *compat_command_current_services(void)
     return &services;
 }
 
-#include "ntvdm-exe/session/session.h"
-
-typedef struct fixture_memory {
+typedef struct {
+    guest_memory_lease_context lease;
     uint8_t bytes[0x1000];
 } fixture_memory;
+static fixture_memory first_memory, second_memory;
 static uint32_t fail_address = 0xffffffffu;
 
-static int read_memory(void *context, uint32_t address, uint8_t *bytes,
-    uint32_t byte_count)
+int ccpu_guest_memory_copy(guest_memory_lease_context *context, uint32_t epoch,
+    uint32_t address, uint8_t *bytes, uint32_t byte_count, int write)
 {
-    fixture_memory *memory = (fixture_memory *)context;
-
-    if (address == fail_address || memory == NULL || bytes == NULL || address > sizeof(memory->bytes) ||
+    const fixture_memory *memory = context == &first_memory.lease ? &first_memory :
+        context == &second_memory.lease ? &second_memory : NULL;
+    if (!memory || write || !bytes || !context->active || context->epoch != epoch ||
+        address == fail_address || address > sizeof(memory->bytes) ||
         byte_count > sizeof(memory->bytes) - address) return 0;
     memcpy(bytes, memory->bytes + address, byte_count);
     return 1;
 }
 
-static int write_memory(void *context, uint32_t address, uint8_t const *bytes,
-    uint32_t byte_count)
-{
-    fixture_memory *memory = (fixture_memory *)context;
-
-    if (memory == NULL || bytes == NULL || address > sizeof(memory->bytes) ||
-        byte_count > sizeof(memory->bytes) - address) return 0;
-    memcpy(memory->bytes + address, bytes, byte_count);
-    return 1;
-}
-
 int main(void)
 {
-    fixture_memory first_memory;
-    fixture_memory second_memory;
-    session first;
-    session second;
+    compat_host_context first = { .state = COMPAT_HOST_CONTEXT_ACTIVE,
+        .epoch = 1, .guest_memory = &first_memory.lease };
+    compat_host_context second = { .state = COMPAT_HOST_CONTEXT_ACTIVE,
+        .epoch = 1, .guest_memory = &second_memory.lease };
     uint32_t directory, directory_bytes;
 
-    memset(&first_memory, 0, sizeof(first_memory));
-    memset(&second_memory, 0, sizeof(second_memory));
-    session_initialize(&first, 1u);
-    session_initialize(&second, 2u);
-    if (!session_activate(&first) || !session_activate(&second) ||
-        !fixture_session_memory_begin(&first, &first_memory, read_memory,
-            write_memory) || !fixture_session_memory_begin(&second,
-            &second_memory, read_memory, write_memory) ||
-        !session_thread_bind(&first)) return 1;
+    if (!guest_memory_lease_begin(first.guest_memory) ||
+        !guest_memory_lease_begin(second.guest_memory) ||
+        !compat_host_context_bind(&first)) return 1;
     /* DOS owns the directory pointer; resolve its current far value. */
     first_memory.bytes[0x308u] = 0x00;
     first_memory.bytes[0x309u] = 0x04;
@@ -65,8 +51,6 @@ int main(void)
         !mvdm_command_guest_state_directory_instance(&directory, &directory_bytes) ||
         directory != 0x400u || directory_bytes != 71u) return 1;
 
-    if (!mvdm_command_guest_state_directory_instance(&directory, &directory_bytes) ||
-        directory != 0x400u || directory_bytes != 71u) return 9;
     if (mvdm_command_guest_state_directory_instance(NULL, &directory_bytes) ||
         mvdm_command_guest_state_directory_instance(&directory, NULL)) return 12;
     fail_address = 0x300u;
@@ -87,15 +71,14 @@ int main(void)
     first_memory.bytes[0x30au] = 0x10;
     if (!mvdm_command_guest_state_directory_instance(&directory, &directory_bytes) ||
         directory != 0x420u) return 10;
-    if (!session_thread_unbind(&first) || !session_thread_bind(&second) ||
+    if (!compat_host_context_unbind(&first) || !compat_host_context_bind(&second) ||
         mvdm_command_guest_state_directory_instance(&directory, &directory_bytes))
         return 3;
-    if (!session_thread_unbind(&second) || !session_thread_bind(&first)) return 4;
-    session_guest_memory_end(&first);
+    if (!compat_host_context_unbind(&second) || !compat_host_context_bind(&first)) return 4;
+    guest_memory_lease_end(first.guest_memory);
     if (mvdm_command_guest_state_directory_instance(&directory, &directory_bytes))
         return 5;
-    if (!fixture_session_memory_begin(&first, &first_memory, read_memory,
-            write_memory) ||
+    if (!guest_memory_lease_begin(first.guest_memory) ||
         mvdm_command_guest_state_directory_instance(&directory, &directory_bytes) ||
         !mvdm_command_guest_state_register_doswow(0u, 0x300u) ||
         !mvdm_command_guest_state_directory_instance(&directory, &directory_bytes) ||
@@ -104,9 +87,11 @@ int main(void)
     if (mvdm_command_guest_state_directory_instance(&directory, &directory_bytes))
         return 11;
 
-    if (!session_thread_unbind(&first)) return 7;
-    session_guest_memory_end(&first);
-    session_guest_memory_end(&second);
-    if (!session_dispose(&first) || !session_dispose(&second)) return 8;
+    if (!compat_host_context_unbind(&first)) return 7;
+    guest_memory_lease_end(first.guest_memory);
+    guest_memory_lease_end(second.guest_memory);
+    compat_host_context_dispose(&first);
+    compat_host_context_dispose(&second);
+    puts("DEM_COMMAND_DIRECTORY_PASS live_far_pointer=1 invalid_reads=2 owner_isolation=1 epoch_retry=1");
     return 0;
 }

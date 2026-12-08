@@ -2,6 +2,7 @@
 #include <winternl.h>
 #include <ntpsapi.h>
 
+/* Host reference for the native alert contract. */
 typedef struct alert_fixture_state {
     HANDLE ready;
 } alert_fixture_state;

@@ -345,9 +345,9 @@ worker_unit("obj/tests/ntvdm_command_launch.obj" "${NTVDM_REPO}/test/ntvdm-exe/c
 worker_link("ntvdm-command-launch-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/ntvdm_command_launch.obj" "obj/adapter-win32/command_process_compat.obj" "obj/compat/command_services.obj" "obj/adapter-basesrv/mvdm_command_launch_request.obj" "lib-process-launch.lib")
 worker_unit("obj/tests/ntvdm_command_capture.obj" "${NTVDM_REPO}/test/ntvdm-exe/command/command_capture.c" "${profile_49}")
-worker_unit("obj/tests/ntvdm_command_directory.obj" "${NTVDM_REPO}/test/adapter-mvdm-host-out/basesrv/t394_s4_command_scalar_state_fixture.c" "${profile_51}" "${CMAKE_BINARY_DIR}/command-directory-owner.inc")
+worker_unit("obj/tests/ntvdm_command_directory.obj" "${NTVDM_REPO}/test/mvdm-host/dos/dem/command_directory_test.c" "${profile_51}" "${CMAKE_BINARY_DIR}/command-directory-owner.inc")
 worker_link("ntvdm-command-directory-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/ntvdm_command_directory.obj" "obj/adapter-basesrv/mvdm_command_guest_state.obj" "obj/compat/guest_location.obj" "session.lib" "obj/guest-memory-coordination.obj")
+  INPUTS "obj/tests/ntvdm_command_directory.obj" "obj/adapter-basesrv/mvdm_command_guest_state.obj" "obj/compat/guest_location.obj" "obj/compat/host_context.obj" "obj/compat/guest_memory_lease.obj")
 worker_unit("obj/tests/vdm_control.obj" "${NTVDM_REPO}/test/mvdm-host/vdm_control_test.c" "${profile_1}")
 worker_link("vdm-control-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/vdm_control.obj" "obj/compat/vdm_control.obj")
