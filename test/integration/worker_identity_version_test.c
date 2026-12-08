@@ -6,7 +6,7 @@
 #include <string.h>
 #include <rpc.h>
 #include "service.h"
-#include "../../test/broker/rpc_async_test.h"
+#include "../support/rpc_async_test.h"
 #include "common/protocol/version.h"
 #include "ntsrv-exe/transport/rpc_security.h"
 

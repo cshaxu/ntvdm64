@@ -29,7 +29,7 @@ static const common_frontend_key forged_frontend={0x7fffffff,0x7fffffff};
 #include "common/base_srv/base_rpc_client_internal.h"
 #include "common/base_srv/base_rpc_client_launch.h"
 #include "lib-win32/rpc/async_call.h"
-#include "../broker/rpc_async_test.h"
+#include "../support/rpc_async_test.h"
 #include <stddef.h>
 
 /* BaseCheckForVDM shares its original client translation unit with

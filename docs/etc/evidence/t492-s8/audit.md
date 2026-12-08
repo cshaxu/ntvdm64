@@ -1115,6 +1115,26 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P67 Classifier unit and broker integration ownership
+
+D0172-D0181 bring the fixed DIR audit to 181 of 1,389 entries, with 1,208
+remaining. The XP classifier moves to `test/non-mvdm/base/win32/client` and
+runs in the audited unit suite with pinned guest inputs and synthetic suffix
+samples. Its previous manual mode is merged into that entry. The original
+server lifecycle runner, package fixtures and resource transport fixtures
+move together under `test/integration/broker`. All consumers share the RPC
+completion header from `test/support`.
+
+The cached build passed for the relocated fixtures and updated header
+consumers. Original server lifecycle and registry modes, package identity,
+copied-package conflict handling, fresh-package broker and DOS isolation,
+and nine resource-attachment checks passed.
+The audited unit checkpoint passed 170 named cases in 244 architecture runs.
+Wall time was 88.094 s, including 0.828 s preparation, 62.546 s cached builds
+and 24.108 s execution/evidence. The classifier case took 0.232 s. The 94
+cases outside the checkpoint selection remain separately recorded. See
+`build/t492-s8/audited-unit-p67/checkpoint.json` and the `p67-*` receipts.
+
 ### P66 Keyboard, graphics and worker shutdown units
 
 D0162-D0171 complete the ownership audit of 171 of 1,389 fixed DIR entries,
@@ -1465,6 +1485,10 @@ The audited checkpoint passes 144 named cases and 216 runs. Preparation took
 `build/t492-s8/p46-focused` and `build/t492-s8/p46-bitmap`.
 
 ### P45 WOW bitmap ownership in DIR order
+
+The counts below are the P45 snapshot. P46 and P47 closed the four remaining
+dispositions at that checkpoint: D0006, D0012, D0014 and D0015. P46 also
+finalized the D0017 bitmap integration split.
 
 D0011-D0019 add nine reviewed inputs, with six dispositions complete and
 three follow-ups. The running totals are 19 reviewed, 15 complete and four

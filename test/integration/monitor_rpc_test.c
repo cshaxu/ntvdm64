@@ -8,7 +8,7 @@
 #include <string.h>
 #include <wchar.h>
 #include "service.h"
-#include "../broker/rpc_async_test.h"
+#include "../support/rpc_async_test.h"
 #include "ntsrv-exe/transport/rpc_security.h"
 #include "common/protocol/version.h"
 #include "common/codec/native_launch.h"

@@ -12,7 +12,7 @@ the original ID with a suffix.
 | --- | --- | --- | --- |
 | D0001 | `environment-requirements.json` | Product verification prerequisite data | Retain as configuration. |
 | D0002 | `README.md` | Test runner documentation | Retain as documentation. |
-| D0003 | `adapter-basesrv/verify-original-guest-contracts.mjs` | Explicit classifier and lifecycle controls with verified guest archive inputs | Retain as media-dependent integration. Both use the existing shared archive helper. |
+| D0003 | `adapter-basesrv/verify-original-guest-contracts.mjs` | Explicit classifier and lifecycle controls with verified guest archive inputs | P67 merged classifier coverage into D0173 and moved the lifecycle runner beside its fixture under `integration/broker`. Both use the shared archive helper. |
 | D0004 | `adapter-mvdm-host-out/nt_thread_alert_compat_fixture.c` | `thread-lifecycle / nt-thread-alert-fixture` uses Windows NTDLL | Host reference moved to `observation/nt_thread_alert_compat_fixture.c`. |
 | D0005 | `adapter-mvdm-host-out/thread_start_module_fixture.c` | DLL input of D0006, checks native DLL startup and ownership inheritance | Move to `integration/thread_start_module_fixture.c`. No separate case added. |
 | D0006 | `adapter-mvdm-host-out/thread_start_session_fixture.c` | `thread-lifecycle / thread-start-session-fixture` uses the NTVDM session, original host thread exit, and redirector DLL | Move to `integration/thread_start_session_fixture.c`. D0006a extracts generic initialization and argument rules. The session test keeps ownership handoff, rollback, native join, DLL and original-exit behavior. |
@@ -184,3 +184,13 @@ the original ID with a suffix.
 | D0169 | `app/v7_graphics_test.c` | Compat software graphic surface and Video7 publication with controlled callbacks | Moved to `compat`, dropped the outer NTVDM include and registered the unit. |
 | D0170 | `app/worker_shutdown_test.c` | Worker-base shutdown status and handle ownership | Moved to `worker-base`, reduced link inputs to the actual production close object and registered the unit. |
 | D0171 | `app/wow_console_native_test.c` | Native WOW hidden-console reference | Moved beside its other native Console reference fixtures. |
+| D0172 | `broker/ntsrv_idle_client.c` | Native client for live broker idle and registration checks | Moved to `integration/broker` and retained its worker build target. |
+| D0173 | `broker/original_classifier.c` | XP classifier assertions for DOS, Win16 and related headers | Moved to `non-mvdm/base/win32/client` and registered in the audited unit suite with verified archive inputs. |
+| D0174 | `broker/original_server_lifecycle.c` | Original server lifecycle with real process, handle and endpoint providers | Moved to `integration/broker`; kept the bounded registry-only invocation. |
+| D0175 | `broker/package_identity_dll_test.c` | DLL witness loaded under the package-identity fixture | Moved beside the consuming integration fixture. |
+| D0176 | `broker/package_identity_test.c` | Package identity across real processes, modules and named resources | Moved to `integration/broker` with its existing runner. |
+| D0177 | `broker/resource_attachment.c` | Resource lifetime across the broker RPC transport | Moved to `integration/broker` with its IDL and provider registration. |
+| D0178 | `broker/resource_attachment.idl` | Test-specific RPC contract for resource attachment | Moved beside both operands; updated the MIDL input and dependency in the worker graph. |
+| D0179 | `broker/resource_registration.c` | Provider registration for resource attachment integration | Moved beside its transport fixture and updated the worker graph. |
+| D0180 | `broker/rpc_async_test.h` | Shared async RPC wait and completion support | Moved to `support` and rewired all five active consumers. |
+| D0181 | `broker/verify-broker-packages.mjs` | Runs package scope, transport and lifecycle integration checks | Moved to `integration/broker` and reused existing fixture helpers. |

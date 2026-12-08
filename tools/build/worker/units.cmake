@@ -209,11 +209,11 @@ worker_archive("broker-transport.lib"
 worker_unit("obj/tests/vdm_protocol_test.obj" "${NTVDM_REPO}/test/common/base_srv/vdm_payload_test.c" "${profile_42}")
 worker_link("vdm-protocol-test.exe" "/nologo /out:$out /map:vdm-protocol-test.exe.map" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/vdm_protocol_test.obj" "common-base-srv-transport.lib")
-worker_unit("obj/tests/package_identity.obj" "${NTVDM_REPO}/test/broker/package_identity_test.c" "${profile_42}")
+worker_unit("obj/tests/package_identity.obj" "${NTVDM_REPO}/test/integration/broker/package_identity_test.c" "${profile_42}")
 worker_link("package-identity-test.exe" "/nologo /out:$out"
   "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib advapi32.lib"
   INPUTS "obj/tests/package_identity.obj" "common-base-srv-transport.lib")
-worker_unit("obj/tests/package_identity_dll.obj" "${NTVDM_REPO}/test/broker/package_identity_dll_test.c" "${profile_42}")
+worker_unit("obj/tests/package_identity_dll.obj" "${NTVDM_REPO}/test/integration/broker/package_identity_dll_test.c" "${profile_42}")
 worker_link("package-identity-test.dll" "/nologo /dll /out:$out"
   "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib advapi32.lib"
   INPUTS "obj/tests/package_identity_dll.obj" "common-base-srv-transport.lib")
@@ -224,10 +224,10 @@ worker_unit("obj/tests/base_reservation_test.obj" "${NTVDM_REPO}/test/ntsrv-exe/
 worker_link("basesrv-reservation-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/base_reservation_test.obj" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_unit("obj/tests/base_service_reservation_test.obj" "${NTVDM_REPO}/test/ntsrv-exe/opennt/source/base_service_reservation_test.c" "${profile_44}")
-worker_unit("obj/tests/original_classifier.obj" "${NTVDM_REPO}/test/broker/original_classifier.c" "${profile_44}")
+worker_unit("obj/tests/original_classifier.obj" "${NTVDM_REPO}/test/non-mvdm/base/win32/client/original_classifier.c" "${profile_44}")
 worker_link("original-classifier-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/original_classifier.obj" "obj/run16/support.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "original-opennt-rtl-x86.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
-worker_unit("obj/tests/original_server_lifecycle.obj" "${NTVDM_REPO}/test/broker/original_server_lifecycle.c" "${profile_44}")
+worker_unit("obj/tests/original_server_lifecycle.obj" "${NTVDM_REPO}/test/integration/broker/original_server_lifecycle.c" "${profile_44}")
 worker_link("original-server-lifecycle-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/original_server_lifecycle.obj" "obj/run16/support.obj" "opennt-base-server.lib" "opennt-base-client.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "original-opennt-rtl-x86.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_group("broker-original-fixtures" "original-classifier-test.exe" "original-server-lifecycle-test.exe")
@@ -917,7 +917,7 @@ worker_group("run16-source-closure" "obj/run16/entry.obj" "obj/lib-win32/process
 worker_group("ntsrv-source-closure" "obj/basesrv/entry.obj" "obj/basesrv/stub.obj" "obj/run16/support.obj" "opennt-base-server.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "original-opennt-rtl-x86.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_unit("obj/guest-memory-coordination.obj" "${CMAKE_BINARY_DIR}/guest-memory-coordination.c" "${profile_76}")
 
-worker_unit("obj/tests/package_rpc_client.obj" "${NTVDM_REPO}/test/broker/ntsrv_idle_client.c" "${profile_49}" "obj/basesrv/service.h")
+worker_unit("obj/tests/package_rpc_client.obj" "${NTVDM_REPO}/test/integration/broker/ntsrv_idle_client.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("package-rpc-client.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/package_rpc_client.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_group("package-rpc-client" "package-rpc-client.exe")

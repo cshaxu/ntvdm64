@@ -647,7 +647,7 @@
       "classification": "integration",
       "evidence": "Actual NTSRV, authenticated RPC, Run16 launch and process lifecycle; move to integration, keep all assertions and executable name.",
       "currentPath": "test/integration/monitor_rpc_test.c",
-      "reviewedSha256": "f3c1a236aeeed1b95bd7ce667a7d45532ff755180f7287ca0faefecfc9bd309c",
+      "reviewedSha256": "76942101e5e6edad896917403bedc389bd5d2c8086183f07eae8dccab3b510e1",
       "delivery": "local-targeted-verification-passed"
     },
     {
@@ -691,12 +691,12 @@
       "path": "test/adapter-basesrv/verify-original-guest-contracts.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "move-and-consolidate",
       "classification": "host-integration",
-      "evidence": "Classifier and lifecycle have separate binaries and assertions; verified immutable media inputs are shared through the existing archive helper. No evidence of duplicate cases.",
-      "currentPath": "test/adapter-basesrv/verify-original-guest-contracts.mjs",
-      "reviewedSha256": "6d01b7b37d7ca26be0f34e72ae74ac1f68df481ab18faa6f648543c05f99317c",
-      "delivery": "P44 original-media runner retained outside the unit set"
+      "evidence": "Classifier mode merged into the default non-mvdm unit. The lifecycle runner moves beside its fixture and continues to stage verified media.",
+      "currentPath": "test/integration/broker/verify-original-server-lifecycle.mjs",
+      "reviewedSha256": "196a910335378f9d17bde0123f33187ee4480602a38c2d3c4a8ded071d597a72",
+      "delivery": "T492 S8 P67"
     },
     {
       "order": 13,
@@ -3711,7 +3711,7 @@
       "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Actual twelve-target chain uses the GUI/CUI identity helper and separate original DOS execution.",
-      "reviewedSha256": "891c7e1936c95b06e2336211b45a7e776a931b364b6c9d670490e25335931b10",
+      "reviewedSha256": "292f734839f9c382e03e200a8fd711ad6b5b59735c597ddd9aede2510a4a78c3",
       "delivery": "T492 S8 P65",
       "currentPath": "test/integration/native-console/frontend_chain_target.c"
     },
@@ -4043,110 +4043,120 @@
       "path": "test/broker/ntsrv_idle_client.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Actual authenticated RPC observer client for the package lifecycle tests. Distinguishes real service absence from an error and does not create a VDM context. Worker units.",
-      "reviewedSha256": "846e7789ecd89edd525f3bbe1cc49a3addc8ae6520f8f00876b078f372ca62b4",
-      "delivery": "unchanged"
+      "reviewedSha256": "634b6798118bf0c203cc281173462d19dc2debb6657365b5029c205bd117aac4",
+      "delivery": "T492 S8 P67",
+      "currentPath": "test/integration/broker/ntsrv_idle_client.c"
     },
     {
       "order": 227,
       "path": "test/broker/original_classifier.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Actual original classifier and process/suffix providers with immutable guest headers and owned synthetic files. Standalone guest contract runner stages the EXE and exact archive members.",
       "reviewedSha256": "8a25de84ce552beb72ee43b67ea52f54873cb4fd19b1ff79fa29dec2757279f1",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P67",
+      "currentPath": "test/non-mvdm/base/win32/client/original_classifier.c"
     },
     {
       "order": 228,
       "path": "test/broker/original_server_lifecycle.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "bounded-integration",
       "evidence": "Exact srvvdm.c policy with controlled host mechanics. Record/queue capacity, events and rollback differ from real external RPC lifecycle. Worker original fixture group.",
       "reviewedSha256": "be45067ead81801d47e9f5fed927a89203823375eeffb20ee96f0fdb36693637",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P67",
+      "currentPath": "test/integration/broker/original_server_lifecycle.c"
     },
     {
       "order": 229,
       "path": "test/broker/package_identity_dll_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Dll-linked package scope resolution witness consumed by matching package identity harness. Worker package-identity target.",
       "reviewedSha256": "f23ffc9448cd26386b3871ab96538d6865e552453b46d13f848ed1262e333b8a",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P67",
+      "currentPath": "test/integration/broker/package_identity_dll_test.c"
     },
     {
       "order": 230,
       "path": "test/broker/package_identity_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "bounded-integration",
       "evidence": "Owned staged EXE and DLL validate mixed/missing identities and package endpoint identity. Package runner identity mode.",
       "reviewedSha256": "34fbc476347b39c84bb0a3f85fc08c2cc779d8aefdcdb38b897d30b41c98e2a6",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P67",
+      "currentPath": "test/integration/broker/package_identity_test.c"
     },
     {
       "order": 231,
       "path": "test/broker/resource_attachment.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-integration",
+      "disposition": "relocate",
+      "classification": "fixture-support",
       "evidence": "Native RPC file/event attachment with shared file position and returned handle ownership. Test-only RPC protocol and actual native attachment providers.",
       "reviewedSha256": "da947127778ab6613db99eea88aaec7e0ce9ea900e06d753cab0ae752e36a186",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P67",
+      "currentPath": "test/integration/broker/resource_attachment.c"
     },
     {
       "order": 232,
       "path": "test/broker/resource_attachment.idl",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "MIDL input selected by worker resource-tests.cmake, builds the test-only attachment interface.",
       "reviewedSha256": "18e6448714bf137c89b3bec5c243243cc0969d9b05e4be79da673879e38989ec",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P67",
+      "currentPath": "test/integration/broker/resource_attachment.idl"
     },
     {
       "order": 233,
       "path": "test/broker/resource_registration.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Attachment fixture bridge into actual private process binding. No second service implementation. Worker resource-tests.cmake.",
       "reviewedSha256": "2ba0a49b3c3a07a355a71bce7ac4015f1e5ef5e6c97c23472fcaa57fce691e2f",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P67",
+      "currentPath": "test/integration/broker/resource_registration.c"
     },
     {
       "order": 234,
       "path": "test/broker/rpc_async_test.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared real asynchronous RPC call helpers used by idle observer, frontend chain and first-request integration.",
       "reviewedSha256": "40926302c30ac1cd80f4e9f5ee352a4e6357f6fd6a1c7f07ef3e1f7b9282919e",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P67",
+      "currentPath": "test/support/rpc_async_test.h"
     },
     {
       "order": 235,
       "path": "test/broker/verify-broker-packages.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "mixed-runner",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Identity mode is a bounded package check. Copy identity, cold staged startup, lifecycle, package isolation and session isolation use the real runtime. Preserve separate process/copy requirements.",
-      "reviewedSha256": "787f18eed36cb717c91a290feb1831fa2c41329bd7a6ccf4bd8a1c5d677b15c9",
-      "delivery": "unchanged"
+      "reviewedSha256": "984bf8116faa01d756d6343be668524c215eb487aa00b420c01d385b38e16da2",
+      "delivery": "T492 S8 P67",
+      "currentPath": "test/integration/broker/verify-broker-packages.mjs"
     },
     {
       "order": 236,
@@ -4853,7 +4863,7 @@
       "disposition": "retain",
       "classification": "host-integration",
       "evidence": "Actual product BaseClient RPC admission, update, getting commands and event lifetime; used by RPC gate.",
-      "reviewedSha256": "c1a8da5a8d88d50c937c83c261c5de2b5de32d025466254370be6b3473947e06",
+      "reviewedSha256": "017a25cac5edbb4675842233d79b57d78c936200480d41fcc5d2be2efee86f09",
       "delivery": "unchanged"
     },
     {
@@ -8530,7 +8540,7 @@
       "disposition": "retain",
       "classification": "host-or-guest-integration-fixture",
       "delivery": "unchanged",
-      "reviewedSha256": "d3beabf7c396da779cb550607bb2068798c63fa1091aad1459b339c75e9c120e",
+      "reviewedSha256": "78809ad28e5c780df7bf130d2e92ea5cd3fa134c19ad4df3e1878ae086ee8c27",
       "evidence": "Real service/worker identity profile, matching app/protocol and explicit prior-app/bad-protocol negatives through current Worker fixture; old version used deliberately.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
@@ -14976,7 +14986,7 @@
       "delivery": "unchanged",
       "reviewedSha256": "d52c751d2d13aafa26248129d68f7e3a087cb71bef3255ee63f260c80e0d83cf",
       "buildEvidence": [
-        "test/broker/verify-broker-packages.mjs"
+        "test/integration/broker/verify-broker-packages.mjs"
       ]
     },
     {
@@ -15251,7 +15261,7 @@
       "delivery": "unchanged",
       "reviewedSha256": "6e9dfa153bd443e3f56fd266a480b6285d0d159a8ab7c906d8d38f4ef0a346ef",
       "buildEvidence": [
-        "test/broker/verify-broker-packages.mjs"
+        "test/integration/broker/verify-broker-packages.mjs"
       ]
     },
     {
@@ -16200,7 +16210,7 @@
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
       "delivery": "unchanged",
-      "reviewedSha256": "742d6a9b663dddab5fc83a4a5be87e92f27000d2b3ebfd2c5103cf0fbb2f2c41",
+      "reviewedSha256": "4d18cb549a5e8793409ff0801414d77156f3b32716da2b82a3292516f61aa5bb",
       "buildEvidence": [
         "test/README.md"
       ]
@@ -19597,7 +19607,7 @@
       "classification": "documentation",
       "delivery": "unchanged",
       "evidence": "Current unit, component, environment and integration entrypoint documentation.",
-      "reviewedSha256": "17f390eeb645bdf9a13edf6690a089e437345c0e7a335e9041174ee191deb558",
+      "reviewedSha256": "00cf8b5150d816c5ea3301a35a5c52a55360e4d3337ab5548835ac4ce7014fc5",
       "currentReferenceCandidates": [
         "tools/audit/inventory-host-mirror-diffs.mjs",
         "tools/governance/Verify-DocumentationGovernance.mjs",
@@ -19772,7 +19782,7 @@
   ],
   "scripts": [
     {
-      "path": "test/adapter-basesrv/verify-original-guest-contracts.mjs",
+      "path": "test/integration/broker/verify-original-server-lifecycle.mjs",
       "textualReferrers": [],
       "note": "Textual references are discovery evidence, not proof of execution or redundancy."
     },
@@ -19852,7 +19862,7 @@
       "note": "Textual references are discovery evidence, not proof of execution or redundancy."
     },
     {
-      "path": "test/broker/verify-broker-packages.mjs",
+      "path": "test/integration/broker/verify-broker-packages.mjs",
       "textualReferrers": [
         "test/README.md"
       ],
@@ -21365,7 +21375,7 @@
     {
       "path": "test/observation/fixture-process.mjs",
       "textualReferrers": [
-        "test/adapter-basesrv/verify-original-guest-contracts.mjs",
+        "test/integration/broker/verify-original-server-lifecycle.mjs",
         "test/adapter-basesrv/verify-service-fixtures.mjs",
         "test/adapter-mvdm-host-out/wow/verify-clipboard-epoch.mjs",
         "test/addon/ini/verify.mjs",
@@ -21374,7 +21384,7 @@
         "test/addon/verify-addon-publication.mjs",
         "test/addon/verify-formats.mjs",
         "test/addon/winpath/verify-relocation.mjs",
-        "test/broker/verify-broker-packages.mjs",
+        "test/integration/broker/verify-broker-packages.mjs",
         "test/build/Test-AddonBackdatedInputs.mjs",
         "test/build/Test-BuildHygiene.mjs",
         "test/build/Test-PackageIdentityTool.mjs",
@@ -21639,7 +21649,7 @@
     {
       "path": "test/observation/guest-archive.mjs",
       "textualReferrers": [
-        "test/adapter-basesrv/verify-original-guest-contracts.mjs",
+        "test/integration/broker/verify-original-server-lifecycle.mjs",
         "test/integration/verify-dos-device-media.mjs",
         "test/integration/verify-dos-frame-publication.mjs",
         "test/integration/verify-original-dos-programs.mjs",
@@ -21795,7 +21805,7 @@
     {
       "path": "test/observation/pinned-test-process.mjs",
       "textualReferrers": [
-        "test/broker/verify-broker-packages.mjs",
+        "test/integration/broker/verify-broker-packages.mjs",
         "test/integration/ntvdm64-386/editor-fullscreen-probe.mjs",
         "test/integration/ntvdm64-386/win31-lifecycle-watch.mjs",
         "test/integration/private-drives/run-dos.mjs",
@@ -21862,7 +21872,7 @@
     {
       "path": "test/observation/runtime-package.mjs",
       "textualReferrers": [
-        "test/broker/verify-broker-packages.mjs",
+        "test/integration/broker/verify-broker-packages.mjs",
         "test/build/Test-PackageIdentityTool.mjs",
         "test/build/verify-win31-preparation.mjs",
         "test/integration/multitask/verify-win31-setup-modes.mjs",
@@ -22027,7 +22037,7 @@
     {
       "path": "test/observation/test-input-event.mjs",
       "textualReferrers": [
-        "test/broker/verify-broker-packages.mjs",
+        "test/integration/broker/verify-broker-packages.mjs",
         "test/integration/verify-direct-task-trace.mjs",
         "test/integration/verify-dos-native-loss.mjs",
         "test/integration/verify-dos-wow-isolation.mjs",

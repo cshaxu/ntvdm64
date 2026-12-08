@@ -5,7 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "service.h"
-#include "rpc_async_test.h"
+#include "../../support/rpc_async_test.h"
 #include "ntsrv-exe/transport/rpc_security.h"
 #include "common/protocol/version.h"
 void *__RPC_USER midl_user_allocate(size_t n) { return malloc(n); }

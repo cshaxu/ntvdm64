@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
+import { copyVerifiedGuestArchiveMembers } from './guest-archive.mjs';
 import { buildUnitGroups } from '../build/unit-targets.mjs';
 
 const worker = 'build/.ninja/msvc-x86-release/worker';
@@ -262,6 +263,25 @@ Object.assign(profiles, {
         cases: [one('clipboard-epoch', ['assertions=56 failures=0 clears=6'])],
         after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
             'test/mvdm-host/wow32/clipboard_epoch_test.c']
+    },
+    'original-classifier': {
+        worker: true, unitComponent: 'non-mvdm', target: 'original-classifier-test.exe',
+        cases: [one('original-classifier-test', ['PASS: original classifier guest formats'], {
+            copy: true, source: 'test/non-mvdm/base/win32/client/original_classifier.c',
+            args: out => {
+                for (const suffix of ['COM', 'pif', 'exe', 'bin']) {
+                    fs.writeFileSync(path.join(out, 'suffix.' + suffix), Buffer.alloc(64, 65));
+                }
+                return copyVerifiedGuestArchiveMembers(out, [
+                    ['WINNT/SYSTEM32/MEM.EXE', 'MEM.EXE'],
+                    ['WINNT/SYSTEM32/COMMAND.COM', 'COMMAND.COM'],
+                    ['WINNT/EDIT.COM', 'EDIT.COM'],
+                    ['WINNT/WRITE.EXE', 'WRITE.EXE']
+                ]).map(item => item.path);
+            }
+        })],
+        after: ['src/non-mvdm/base/win32/client/vdm.c', 'src/compat/opennt_support_rtl.c',
+            'assets/winnt.zip', 'assets/winnt-guest-manifest.json']
     },
     'keyboard-contracts': {
         unitComponent: 'mvdm-host', cases: [
