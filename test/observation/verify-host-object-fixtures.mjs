@@ -263,6 +263,28 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
             'test/mvdm-host/wow32/clipboard_epoch_test.c']
     },
+    'softpc-firmware-resource-fixture': {
+        unitComponent: 'compat', arches: ['x86', 'x64'],
+        cases: [one('softpc-firmware-resource-fixture', ['PASS absent firmware'], {
+            source: 'test/compat/softpc_firmware_resource_fixture.c'
+        })],
+        after: ['src/compat/mvdm_firmware.c']
+    },
+    'softpc-wow-boot-environment-fixture': {
+        unitComponent: 'compat', arches: ['x86', 'x64'],
+        cases: [one('softpc-wow-boot-environment-fixture', ['WOW-BOOT-ENVIRONMENT-PASS'], {
+            source: 'test/compat/softpc_wow_boot_environment_fixture.c', copy: true,
+            args: out => [path.dirname(out)]
+        })],
+        after: ['src/compat/guest_environment.c', 'src/compat/system_root.c']
+    },
+    'software-video-publisher': {
+        unitComponent: 'compat', arches: ['x86', 'x64'], timeout: 30000,
+        cases: [one('software-video-publisher', ['PASS production publisher:'], {
+            source: 'test/compat/software_video_publisher_test.c'
+        })],
+        after: ['src/compat/publication.c']
+    },
     'physical-mapping-units': {
         unitComponent: 'compat', arches: ['x86', 'x64'], cases: [
             one('physical-mapping-contract', ['NATIVE_EMS aliases=2 owners=2', 'NATIVE_MAPPING_MODEL owners=2',
@@ -313,10 +335,17 @@ Object.assign(profiles, {
             }),
             one('ntioapi-completion-test', [/ntioapi completion: \d+ checks, 0 failures/], {
                 source: 'test/compat/ntioapi_completion_test.c'
+            }),
+            one('common-system-root-test', ['COMMON-SYSTEM-ROOT-PASS'], {
+                source: 'test/compat/system_root_test.c', copy: true, args: out => [path.dirname(out)]
+            }),
+            one('v7-pointer-test', ['PASS V7 AND/XOR'], {
+                source: 'test/compat/v7_pointer_test.c'
             })
         ],
         after: ['src/compat/console_bitmap.c', 'src/compat/guest_environment.c',
-            'src/compat/mvdm_keyboard_history.c', 'src/compat/ntioapi_facade.c']
+            'src/compat/mvdm_keyboard_history.c', 'src/compat/ntioapi_facade.c',
+            'src/compat/system_root.c', 'src/compat/v7_pointer.c']
     },
     'ntioapi_facade_fixture': {
         unitComponent: 'compat', arches: ['x86', 'x64'],

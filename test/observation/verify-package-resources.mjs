@@ -9,8 +9,7 @@ const inputs = ['system32/NTIO.SYS', 'system.ini'].map(file => ({
     path: file, sha256: hashFile(path.join(runtime, file))
 }));
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
-const fixtures = ['package-layout-fixture', 'softpc-firmware-resource-fixture',
-    'softpc-wow-boot-environment-fixture', 'softpc-media-resource-fixture'];
+const fixtures = ['package-layout-fixture', 'softpc-media-resource-fixture'];
 const cases = [];
 for (const architecture of ['x86', 'x64']) {
     const buildLog = path.join(out, architecture + '-build.log');
@@ -41,4 +40,4 @@ for (const architecture of ['x86', 'x64']) {
     cases.push({ architecture, name: 'flat-media-rejection', exit: result.exit });
 }
 writeJson(path.join(out, 'result.json'), { exit: 0, cases, inputs });
-console.log('PASS ten x86/x64 package resource cases');
+console.log('PASS ' + cases.length + ' x86/x64 package resource cases');

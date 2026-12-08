@@ -350,8 +350,7 @@ foreach(name IN ITEMS package-layout-fixture softpc-firmware-resource-fixture
     softpc-media-resource-fixture softpc-wow-boot-environment-fixture)
   target_include_directories(${name}_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
 endforeach()
-add_custom_target(package-resources DEPENDS package-layout-fixture
-  softpc-firmware-resource-fixture softpc-media-resource-fixture softpc-wow-boot-environment-fixture)
+add_custom_target(package-resources DEPENDS package-layout-fixture softpc-media-resource-fixture)
 
 include(thread-tests.cmake)
 include(keyboard-tests.cmake)

@@ -3989,11 +3989,16 @@
       "path": "test/app/v7_pointer_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Worker pointer-only pixel composition, clipping and damage assertions. Complements the graphics buffer lifecycle test.",
+      "evidence": "Compat pointer clipping, masks, movement, restoration and damaged bounds.",
       "reviewedSha256": "4c5a02043fea77003375ff2b995e2acc94160930dbf80227092fcaff8d59906f",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P73",
+      "currentPath": "test/compat/v7_pointer_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 222,
@@ -4699,33 +4704,48 @@
       "path": "test/compat/softpc_wow_boot_environment_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "WOW environment block composition and failure preservation.",
-      "reviewedSha256": "d072c73919e9e2a49946827474bf6d0c1a40bb4f491e9ef29c643cac76ce1927",
-      "delivery": "unchanged"
+      "evidence": "Guest boot environment projection with explicit expected product root and process-local environment.",
+      "reviewedSha256": "c70ea22c5d95b97c91194076a287fb0f87ae078195978675dee98e85e7c482c9",
+      "delivery": "T492 S8 P73",
+      "currentPath": "test/compat/softpc_wow_boot_environment_fixture.c",
+      "buildEvidence": [
+        "tools/build/fixtures/CMakeLists.txt",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 277,
       "path": "test/compat/software_video_publisher_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Actual owned publisher threads and controlled transport; batching, sequence, forced drain and stop.",
+      "disposition": "register",
+      "classification": "unit",
+      "evidence": "Compat publication cadence, ownership, native event loop and bounded sink on both architectures.",
       "reviewedSha256": "ee822d486e766768b13d28d6527de3665a0f96b8047c57c43bc97f026dc95c92",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P73",
+      "currentPath": "test/compat/software_video_publisher_test.c",
+      "buildEvidence": [
+        "tools/build/fixtures/console-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 278,
       "path": "test/compat/system_root_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "ANSI/W root and size validation.",
+      "evidence": "Product root and bounded path construction in the worker fixture graph with independently supplied expected path.",
       "reviewedSha256": "a49fd0a3dbb59725f864ce6162d920a1608a48d5938afe11a54c373446e6393f",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P73",
+      "currentPath": "test/compat/system_root_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 279,
@@ -16304,7 +16324,7 @@
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
       "delivery": "unchanged",
-      "reviewedSha256": "04aed6890ea0ba5665bad7b08f8373fea91bc257ac56c94215aa941a5e68378d",
+      "reviewedSha256": "af51bba386fbce18aee8f9714e37621dea5ca0509181a78c44aa3be3ba219ff1",
       "buildEvidence": [
         "test/README.md"
       ]
@@ -16506,10 +16526,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "static-contract",
-      "evidence": "Verifies actual binary resource and archive identities in both widths.",
+      "evidence": "Executes package layout and media/shadow checks. Firmware lookup refusal and WOW environment projection moved to the standalone unit selection.",
       "currentPath": "test/observation/verify-package-resources.mjs",
-      "delivery": "unchanged",
-      "reviewedSha256": "3111cbc7b3a34a70eb2b840425efcbc64ff37ae90d9ac5a0f09fb1c509259a01",
+      "delivery": "T492 S8 P73",
+      "reviewedSha256": "b0809abe51158564122afdcba27a046cf4a782f5130a2768b8f22d7685569258",
       "buildEvidence": [
         "tools/README.md"
       ]
@@ -19770,15 +19790,17 @@
       "path": "test/session/softpc_firmware_resource_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "56399602ee97d9d523e9d1410c5c89bf730207a2ff8648a3cc9f0ce5ec0aafdd",
-      "delivery": "unchanged",
-      "evidence": "Verify selected resources and references",
+      "disposition": "register",
+      "classification": "unit",
+      "reviewedSha256": "7a0bb5c79bfd4ae806906d06528514c66231cc90a68581eacda04bd4b3943f6e",
+      "delivery": "T492 S8 P73",
+      "evidence": "Firmware lookup rejection and output preservation on both architectures.",
       "evidenceBasis": "T485 S25 exact source object 2ca125462896b41b3645755733e2401a7ce984fd; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/fixtures/CMakeLists.txt"
-      ]
+        "tools/build/fixtures/CMakeLists.txt",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/compat/softpc_firmware_resource_fixture.c"
     },
     {
       "order": 1392,

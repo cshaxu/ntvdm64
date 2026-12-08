@@ -1115,6 +1115,28 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P73 Separate Compat media units from package checks
+
+D0247-D0257 bring the fixed DIR audit to 257 of 1,389 entries, with 1,132
+remaining. Windows package layout and media/shadow assertions stay with the
+staged package check. Firmware rejection and WOW environment projection now
+run independently on both architectures. The WOW fixture gets the expected
+root from its runner and sets its own host environment.
+
+The software video publisher is also selected on both architectures. The
+package root and V7 pointer fixtures run in the existing x86 worker group.
+All 12 focused executions passed, including eight newly registered
+architecture runs. See `build/t492-s8/p73-targeted/timings.json`.
+The reduced package check passed all six architecture runs, covering stage
+layout, media lookup and shadow cleanup, and refusal of a flat media copy.
+See `build/t492-s8/p73-package/result.json`.
+The audited unit checkpoint passed 192 distinct cases in 277 architecture
+runs. Wall time was 72.815 s, including preparation 0.570 s, cached builds
+47.718 s, and execution and evidence 24.087 s. The slowest case was the x86
+KVM frame-damage mouse unit at 1.646 s. This run used the main worktree with
+concurrent NTCON changes outside P73. See
+`build/t492-s8/audited-unit-p73/checkpoint.json`.
+
 ### P72 Consolidate Compat physical mapping coverage
 
 D0237-D0246 bring the fixed DIR audit to 246 of 1,389 entries, with 1,143

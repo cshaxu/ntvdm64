@@ -924,4 +924,4 @@ worker_unit("obj/tests/ntioapi_completion.obj" "${NTVDM_REPO}/test/compat/ntioap
 worker_link("ntioapi-completion-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/ntioapi_completion.obj")
 worker_group("compat-worker-units" "console-bitmap-test.exe" "guest-environment-test.exe"
-  "keyboard-origin-test.exe" "ntioapi-completion-test.exe")
+  "keyboard-origin-test.exe" "ntioapi-completion-test.exe" "common-system-root-test.exe" "v7-pointer-test.exe")
