@@ -560,35 +560,35 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "unit-with-console-contract",
-      "evidence": "Reservation identity, kind, generation, stream receipt ownership and abandonment. Console-handle subcase uses a real console; keep visible as a host capability requirement, not simulated console proof.",
-      "currentPath": "test/adapter-basesrv/base_reservation_test.c",
-      "reviewedSha256": "9c8ac5dc1fd2cbda1bdb61fa03729e3c5b37f50137f84b52ee006cab86cf6b7a",
-      "delivery": "unchanged"
+      "classification": "unit",
+      "evidence": "Reservation and stream ownership, x86 and x64; real child opt-in.",
+      "currentPath": "test/ntsrv-exe/opennt/source/base_reservation_test.c",
+      "reviewedSha256": "63738950a1310375c228141d4d5ebda700a3a103f38e4825919855b0dba3c10e",
+      "delivery": "T492 S8 P106"
     },
     {
       "order": 2,
       "path": "test/adapter-basesrv/base_service_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Controlled service state and failure cases. management_gui creates a suspended native process for real image/subsystem identity; it does not run a service. Retain resource checks with native environment requirements; no additional guest boot. Selected by service-fixture-cases.mjs and service build target.",
-      "currentPath": "test/adapter-basesrv/base_service_fixture.c",
+      "disposition": "move",
+      "classification": "host-integration",
+      "evidence": "Shared service scenario harness.",
+      "currentPath": "test/integration/ntsrv/base_service_fixture.c",
       "reviewedSha256": "5725f169cc76414fe1c095d23a401b4cfc2897daac09a48950dca243fce7c486",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P106"
     },
     {
       "order": 3,
       "path": "test/adapter-basesrv/base_service_reservation_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-with-window-resource",
-      "evidence": "Reservation and WOW startup cases use an owned message-only STATIC window and named readiness event to check ownership, not guest WOW execution. Retain native resource subcases in existing private-desktop runner; splitting their setup would duplicate the same service fixture. All 50 service selections passed P2.",
-      "currentPath": "test/adapter-basesrv/base_service_reservation_test.c",
+      "disposition": "move",
+      "classification": "host-integration",
+      "evidence": "Live service reservation across processes.",
+      "currentPath": "test/integration/ntsrv/base_service_reservation_test.c",
       "reviewedSha256": "696ae28ec7eb30a4800ece55e1de2c2b183ef9f785eaec3901ed72ff1f75e74e",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P106"
     },
     {
       "order": 4,
@@ -597,10 +597,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "evidence": "Five controlled Connect failures verify labels, event handles, wait registration and binding rollback; no guest or RPC server.",
-      "currentPath": "test/adapter-basesrv/connect_cleanup_test.c",
+      "evidence": "Connect injected failures and local ownership cleanup, x64.",
+      "currentPath": "test/ntsrv-exe/opennt/source/connect_cleanup_test.c",
       "reviewedSha256": "d7f278cb23594e2bbc931d7f18ca5726babcdc4ae6c74738c86708cfc926d630",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P106"
     },
     {
       "order": 5,
@@ -609,10 +609,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "evidence": "Trusted observation seeds cover replay, parent, quota, PSP reuse and retirement. Does not replace guest observation integration.",
-      "currentPath": "test/adapter-basesrv/dos_observation_fixture.c",
-      "reviewedSha256": "ceeed322ae0514cbf30c630c44e8b5963fa0d0e908e20f6754f8c73dea12fae8",
-      "delivery": "unchanged"
+      "evidence": "DOS records and retirement, x86 and x64; real worker exit opt-in.",
+      "currentPath": "test/ntsrv-exe/opennt/source/dos_observation_fixture.c",
+      "reviewedSha256": "93a12b54190b33bd351d19f1910d01a43b8c229f57897a1f568979146ab64fdd",
+      "delivery": "T492 S8 P106"
     },
     {
       "order": 6,
@@ -621,10 +621,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "evidence": "Eighteen controlled export allocation/duplication cases and service wait-resolution failure verify aliased handles and EOF.",
-      "currentPath": "test/adapter-basesrv/get_cleanup_test.c",
+      "evidence": "GET injected failures and local ownership cleanup, x64.",
+      "currentPath": "test/ntsrv-exe/get_cleanup_test.c",
       "reviewedSha256": "84966e44d48eaa84e6a797e58cef4500c1258f373d7ad6b7e5c63f75c1eeab7a",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P106"
     },
     {
       "order": 7,
@@ -633,10 +633,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "evidence": "Synthetic times test exact deadline, no renewal, cancellation, busy/stopping and overflow without sleeps or processes.",
-      "currentPath": "test/adapter-basesrv/idle_policy_test.c",
+      "evidence": "Synthetic times and service idle transitions, x86 and x64.",
+      "currentPath": "test/ntsrv-exe/idle_policy_test.c",
       "reviewedSha256": "33fefdbdba749c23b94f77b4ed3b58d54da04800ec0bd1ae9be11eed8fcb9aca",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P106"
     },
     {
       "order": 8,
@@ -672,12 +672,12 @@
       "path": "test/adapter-basesrv/native_observation_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "unit",
-      "evidence": "Trusted watch seeds and owned process handles test identity and rundown; real transport/admission remains separately covered.",
-      "currentPath": "test/adapter-basesrv/native_observation_fixture.c",
+      "disposition": "move",
+      "classification": "host-integration",
+      "evidence": "Native observation of real process lifetime.",
+      "currentPath": "test/integration/ntsrv/native_observation_fixture.c",
       "reviewedSha256": "05672ddbd29af24a9e4e46b54606156854bb859ca7b2022be5b79694d204ad35",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P106"
     },
     {
       "order": 11,
@@ -686,10 +686,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "evidence": "Fixed wire sizes and architecture-specific local CSR layouts, including high numeric identity/tag roundtrip.",
-      "currentPath": "test/adapter-basesrv/native_service_layout_test.c",
+      "evidence": "Native CSR pointer width and wire layouts, x86 and x64.",
+      "currentPath": "test/ntsrv-exe/opennt/source/native_service_layout_test.c",
       "reviewedSha256": "b99517dd6bc9c668ede3ca0377c2ab59eaf48ded0ff91bf8d2b20a95f3d9df4f",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P106"
     },
     {
       "order": 12,
@@ -708,24 +708,24 @@
       "path": "test/adapter-basesrv/verify-service-fixtures.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "consolidate",
-      "classification": "mixed-provider-runner",
-      "evidence": "Owns union of 50 service cases formerly selected 72 times across two entrypoints. Private desktop retained for Console/window cases; explicit FAIL/NOT_RUN receipts.",
-      "currentPath": "test/adapter-basesrv/verify-service-fixtures.mjs",
-      "reviewedSha256": "e1b1e87d0d073ae859a7dcdd9fb1cec086d4fc0d9b149916fba62e5ed52669ac",
-      "delivery": "local-targeted-verification-passed"
+      "disposition": "move",
+      "classification": "host-integration",
+      "evidence": "Private-desktop service runner.",
+      "currentPath": "test/integration/ntsrv/verify-service-fixtures.mjs",
+      "reviewedSha256": "d955a7306d7961c3dc18a67f09aefba95e280dd077af1ecef7304a534f037bb3",
+      "delivery": "T492 S8 P106"
     },
     {
       "order": 14,
       "path": "test/adapter-basesrv/worker_wait_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "unit",
-      "evidence": "Actual bounded process wait with controlled watch seed tests disconnect/exit ordering; sixteen race iterations are not duplicate guest boots.",
-      "currentPath": "test/adapter-basesrv/worker_wait_test.c",
+      "disposition": "move",
+      "classification": "host-integration",
+      "evidence": "Actual process wait and termination callback.",
+      "currentPath": "test/integration/ntsrv/worker_wait_test.c",
       "reviewedSha256": "3a1d5cb4c5de1c2802cda420aaf1729c22527ade276175be90222b6302b1463d",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P106"
     },
     {
       "order": 15,
@@ -20321,6 +20321,18 @@
       "delivery": "T492 S8 P105",
       "reviewedSha256": "9952785c09d171957ef8f7f1811d2ef469218bcea46088bbdf16f2bcf0d8132c",
       "evidence": "One selected CTest executable for trace-view, configured in the x86 and x64 root graphs."
+    },
+    {
+      "order": 1402,
+      "path": "test/ntsrv-exe/opennt/source/service-fixture-cases.mjs",
+      "kind": "runner-or-helper",
+      "review": "reviewed",
+      "disposition": "move",
+      "classification": "host-integration",
+      "currentPath": "test/integration/ntsrv/service-fixture-cases.mjs",
+      "reviewedSha256": "457de72cb4b765676d6d70f65533869fbd8dc2b4c055cbfeadccd756bf445fec",
+      "delivery": "T492 S8 P106",
+      "evidence": "Catalogue of 50 distinct live service cases."
     }
   ],
   "scripts": [

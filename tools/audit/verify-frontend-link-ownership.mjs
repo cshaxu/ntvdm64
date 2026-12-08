@@ -101,7 +101,7 @@ for (const [root, target, owner] of products) {
     console.log('PASS ' + target + ' sources=' + checkProduct(graph, target, owner));
     const foreign = owner === 'ntcon-exe' ? 'run16-exe' : 'ntcon-exe';
     for (const [source, failure] of [
-        ['test/ntsrv-exe/opennt/source/base_service_fixture.c', /Test provider/],
+        ['test/integration/ntsrv/base_service_fixture.c', /Test provider/],
         ['src/' + foreign + '/private.c', /Private provider/]
     ]) {
         const altered = new Map(graph);

@@ -220,7 +220,7 @@ worker_group("opennt-broker-owners" "opennt-base-client.lib" "opennt-base-server
 worker_unit("obj/tests/base_reservation_test.obj" "${NTVDM_REPO}/test/ntsrv-exe/opennt/source/base_reservation_test.c" "${profile_43}")
 worker_link("basesrv-reservation-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/base_reservation_test.obj" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-handle.lib")
-worker_unit("obj/tests/base_service_reservation_test.obj" "${NTVDM_REPO}/test/ntsrv-exe/opennt/source/base_service_reservation_test.c" "${profile_44}")
+worker_unit("obj/tests/base_service_reservation_test.obj" "${NTVDM_REPO}/test/integration/ntsrv/base_service_reservation_test.c" "${profile_44}")
 worker_unit("obj/tests/original_classifier.obj" "${NTVDM_REPO}/test/non-mvdm/base/win32/client/original_classifier.c" "${profile_44}")
 worker_link("original-classifier-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/original_classifier.obj" "obj/run16/support.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "original-opennt-rtl-x86.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
@@ -228,10 +228,10 @@ worker_unit("obj/tests/original_server_lifecycle.obj" "${NTVDM_REPO}/test/integr
 worker_link("original-server-lifecycle-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/original_server_lifecycle.obj" "obj/run16/support.obj" "opennt-base-server.lib" "opennt-base-client.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "original-opennt-rtl-x86.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_group("broker-original-fixtures" "original-classifier-test.exe" "original-server-lifecycle-test.exe")
-worker_unit("obj/tests/base_service_fixture.obj" "${NTVDM_REPO}/test/ntsrv-exe/opennt/source/base_service_fixture.c" "${profile_44}")
+worker_unit("obj/tests/base_service_fixture.obj" "${NTVDM_REPO}/test/integration/ntsrv/base_service_fixture.c" "${profile_44}")
 worker_link("basesrv-service-reservation-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/base_service_reservation_test.obj" "obj/tests/base_service_fixture.obj" "obj/run16/support.obj" "opennt-base-server.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "original-opennt-rtl-x86.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
-worker_unit("obj/tests/native_observation_fixture.obj" "${NTVDM_REPO}/test/ntsrv-exe/opennt/source/native_observation_fixture.c" "${profile_44}")
+worker_unit("obj/tests/native_observation_fixture.obj" "${NTVDM_REPO}/test/integration/ntsrv/native_observation_fixture.c" "${profile_44}")
 worker_link("native-observation-fixture.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/native_observation_fixture.obj" "obj/tests/base_service_fixture.obj" "obj/run16/support.obj" "opennt-base-server.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "original-opennt-rtl-x86.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_unit("obj/tests/dos_observation_fixture.obj" "${NTVDM_REPO}/test/ntsrv-exe/opennt/source/dos_observation_fixture.c" "${profile_44}")
@@ -243,6 +243,8 @@ worker_link("basesrv-idle-policy-test.exe" "/nologo /out:$out" "ntdll.lib kernel
 worker_unit("obj/tests/native_service_layout.obj" "${NTVDM_REPO}/test/ntsrv-exe/opennt/source/native_service_layout_test.c" "${profile_44}")
 worker_link("native-service-layout-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/native_service_layout.obj")
+worker_group(ntsrv-state-units "basesrv-idle-policy-test.exe" "basesrv-reservation-test.exe"
+  "native-service-layout-test.exe" "dos-observation-fixture.exe")
 worker_unit("obj/tests/base_client_rpc_first.obj" "${NTVDM_REPO}/test/integration/base_client_rpc_first_test.c" "${profile_46}")
 worker_link("base-client-rpc-first-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/base_client_rpc_first.obj" "obj/ntvwm/next_command.obj" "worker-base.lib" "frontend-client.lib" "obj/run16/support.obj" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "original-opennt-rtl-x86.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-handle.lib"

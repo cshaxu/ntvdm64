@@ -33,6 +33,37 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'ntsrv-state-units': {
+        arches: ['x86', 'x64'], productGraph: { x86: 'worker', x64: 'service' }, unitComponent: 'ntsrv-exe',
+        cases: [
+            one('basesrv-idle-policy-test', ['PASS idle: exact 5s, no renewal'], { source: 'test/ntsrv-exe/idle_policy_test.c' }),
+            one('basesrv-reservation-test', ['PASS: DOS/WOW/native worker reservation'],
+                { source: 'test/ntsrv-exe/opennt/source/base_reservation_test.c' }),
+            one('dos-observation-fixture', ['PASS DOS occurrence/parent/replay/reuse'],
+                { source: 'test/ntsrv-exe/opennt/source/dos_observation_fixture.c' }),
+            one('native-service-layout-test', [/PASS (32|64)-bit native CSR layouts; fixed wire=36\/16\/32/],
+                { source: 'test/ntsrv-exe/opennt/source/native_service_layout_test.c' })
+        ]
+    },
+    'ntsrv-cleanup-units': {
+        arches: ['x64'], productGraph: { x64: 'service' }, unitComponent: 'ntsrv-exe',
+        cases: [
+            one('get-cleanup-test', ['GET-CLEANUP-PASS export-cases=18 service-alias=1 pipe-eof=19'],
+                { source: 'test/ntsrv-exe/get_cleanup_test.c' }),
+            one('connect-cleanup-test', ['CONNECT-CLEANUP-PASS cases=5 labels=10 owned-events=9'],
+                { source: 'test/ntsrv-exe/opennt/source/connect_cleanup_test.c' })
+        ]
+    },
+    'ntsrv-abandon-child': {
+        arches: ['x64'], productGraph: { x64: 'service' }, target: 'basesrv-reservation-test.exe',
+        cases: [one('basesrv-reservation-test', ['PASS abandoned child process exited before reservation release'],
+            { args: () => ['--abandon-child'], kind: 'host-integration' })]
+    },
+    'ntsrv-observe-worker-exit': {
+        arches: ['x64'], productGraph: { x64: 'service' }, target: 'dos-observation-fixture.exe',
+        cases: [one('dos-observation-fixture', ['PASS dead-worker retirement preserves the native observation'],
+            { args: () => ['--worker-exit'], kind: 'host-integration' })]
+    },
     'wow-environment-clone': {
         unitComponent: 'mvdm-host',
         cases: [one('wow-environment-clone', [/WOW_ENVIRONMENT checks=[1-9]\d* failures=0/],

@@ -2,7 +2,7 @@ import { serviceFixtureCases } from './service-fixture-cases.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../../../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, runOwned, writeJson } from '../../observation/fixture-process.mjs';
 
 const { Observer, Fixture, LogRoot, Concurrency = '4', FailureProbe = '0' } =
     fixtureOptions(['Observer', 'Fixture', 'LogRoot'], ['Concurrency', 'FailureProbe']);

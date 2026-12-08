@@ -860,3 +860,15 @@ the original ID with a suffix.
 | D0844 | `frontend_window_payload_test.c` | Former duplicate of frame allocation and held-reader contracts | Record the earlier migration into the lib-nxvm frame copy unit. |
 | D0845 | `ntmon-exe/CMakeLists.txt` | One NTMon trace-view CTest producer | Keep the existing two-architecture registration. |
 | D0846 | `trace_view_test.c` | NTMon trace formatting and ordering independent of live transport | Keep the existing x86/x64 unit. |
+| D0847 | `get_cleanup_test.c` | GET cleanup under injected allocation and export failures, with owned local handles | Register the x64 service unit with assertions enabled. |
+| D0848 | `idle_policy_test.c` | Service timeout transitions driven by explicit times | Register the x86/x64 state unit. |
+| D0849 | `base_reservation_test.c` | Reservation ownership, authentication, claim and release | Register the x86/x64 state unit. Run the real child abandonment separately with `--abandon-child`. |
+| D0850 | `base_service_fixture.c` | Shared harness for live service and worker scenarios | Move to `test/integration/ntsrv`. Preserve callers and product build targets. |
+| D0851 | `base_service_reservation_test.c` | Multi-process service reservation and caller lifecycle | Move to `test/integration/ntsrv`. Keep its existing 50-case runner. |
+| D0852 | `connect_cleanup_test.c` | Connect cleanup with dependency injection and owned local handles | Register the x64 service unit with assertions enabled. |
+| D0853 | `dos_observation_fixture.c` | DOS occurrence, parent, replay, reuse and retirement | Register the x86/x64 state unit. Run real process exit separately with `--worker-exit`. |
+| D0854 | `native_observation_fixture.c` | Native observation of actual process creation and exit | Move to `test/integration/ntsrv`. Preserve its build target. |
+| D0855 | `native_service_layout_test.c` | Native pointer width and fixed wire layouts | Register the x86/x64 state unit. |
+| D0856 | `service-fixture-cases.mjs` | Service integration scenario catalogue | Move alongside the runner in `test/integration/ntsrv`. |
+| D0857 | `verify-service-fixtures.mjs` | Private-desktop service scenario runner | Move to `test/integration/ntsrv` and update caller documentation. |
+| D0858 | `worker_wait_test.c` | Process wait and callback coordination against real child termination | Move to `test/integration/ntsrv`. Preserve its build target. |

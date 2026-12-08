@@ -82,7 +82,7 @@ and observers are stimulus/measurement dependencies, not substitute providers.
 
 A few examples of the distinction:
 
-- `ntsrv-exe/opennt/source/verify-service-fixtures.mjs`: the 50 unique service scenarios
+- `integration/ntsrv/verify-service-fixtures.mjs`: the 50 unique service scenarios
   formerly selected across this runner and the Console-close runner. Uses the
   private-desktop observer for native Console/window subcases; this is not
   real guest acceptance. Its receipt distinguishes failed and unexecuted cases.

@@ -1,11 +1,14 @@
 #include <base_reservation.h>
 #include <stdio.h>
+#include <string.h>
 #define CHECK(value) do { if (!(value)) { fprintf(stderr,"FAIL %d\\n",__LINE__);return 1; } } while (0)
-int main(void)
+int main(int argc,char **argv)
 {
     OPENNT_BASE_RESERVATIONS *state=NULL;
     HANDLE self=OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION|SYNCHRONIZE,FALSE,GetCurrentProcessId());
     uint64_t first=0,second=0,third=0,claimed=0;ULONG task=0;HANDLE console=NULL,worker=NULL;BOOL shared_wow=FALSE;
+    const BOOL abandon_child=argc==2 && !strcmp(argv[1],"--abandon-child");
+    if(argc!=1 && !abandon_child)return 2;
     CHECK(self && OpenNtBaseReservationsInitialize(&state));
     CHECK(OpenNtBaseReservationCreate(state,101,7,41,(HANDLE)0x1234,FALSE,&first)==ERROR_SUCCESS);
     CHECK(OpenNtBaseReservationCreate(state,102,8,42,(HANDLE)0x1235,FALSE,&second)==ERROR_SUCCESS && second>first);
@@ -44,7 +47,7 @@ int main(void)
     CHECK(OpenNtBaseReservationClaimWorker(state,GetCurrentProcessId(),11,&claimed,&task,&console,&shared_wow,&worker)==ERROR_SUCCESS);
     CHECK(claimed==third && task==43 && console==NULL && shared_wow);
     CHECK(worker!=NULL); CloseHandle(worker); worker=NULL;
-    {
+    if(abandon_child) {
         WCHAR image[MAX_PATH];
         STARTUPINFOW startup={sizeof(startup)};
         PROCESS_INFORMATION child={0};
@@ -56,6 +59,7 @@ int main(void)
         CHECK(!OpenNtBaseReservationAbandon(state,second));
         CHECK(WaitForSingleObject(child.hProcess,5000)==WAIT_OBJECT_0);
         CloseHandle(child.hThread);CloseHandle(child.hProcess);
+        puts("PASS abandoned child process exited before reservation release");
     }
     CHECK(OpenNtBaseReservationRelease(state,second,102,8)==ERROR_SUCCESS);
     CHECK(OpenNtBaseReservationRelease(state,third,103,9)==ERROR_SUCCESS);

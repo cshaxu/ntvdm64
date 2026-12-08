@@ -1115,6 +1115,28 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P106 NTSRV state units and process lifecycle integration
+
+D0847-D0858 bring the fixed DIR audit to 858 of 1,389 entries, leaving 531.
+The audited unit entry runs idle deadlines, reservations, DOS observation
+and native CSR layouts on x86 and x64. It also runs the x64 GET and Connect
+cleanup fixtures with their assertions enabled. The reservation and DOS
+observation binaries expose separate real-process modes. Both modes passed
+alongside all ten architecture runs of the six added units.
+
+The shared service scenario fixture, its 50-case catalogue and runner, real
+native observation, and the process wait fixture now live in
+`test/integration/ntsrv`. The moved C targets compiled and linked on their
+existing architectures. The service desktop scenarios were outside this
+unit-test verification. Focused evidence: `build/t492-s8/p106-focused/timings.json`.
+
+The audited checkpoint passed 320 named unit cases across 459 architecture
+runs. Wall time was 102.667 s, with 0.414 s preparation, 68.310 s cached
+builds, and 33.514 s execution and reporting. NTSRV's ten runs took 0.393 s
+in aggregate. The checkpoint records 97 cases outside its selection,
+including the two explicit NTSRV real-process modes. Evidence:
+`build/t492-s8/audited-unit-p106/checkpoint.json`.
+
 ### P105 NTCON frame and keyboard ownership
 
 D0830-D0846 bring the fixed DIR audit to 846 of 1,389 entries, leaving 543.

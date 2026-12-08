@@ -2,14 +2,17 @@
  * separate gates; this does not pretend to execute a DOS program. */
 #include <service_internal.h>
 #include <stdio.h>
+#include <string.h>
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL %u: %s\n",__LINE__,#x);return 1;}}while(0)
-int main(void)
+int main(int argc,char **argv)
 {
     OPENNT_BASE_SERVICE *service=OpenNtBaseServiceStart();OPENNT_BASE_CONNECTION *worker=NULL;
     OPENNT_BASE_WORKER_WATCH watch={0};DWORD generation,pid=GetCurrentProcessId();
     HANDLE self=OpenProcess(SYNCHRONIZE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,pid);
     common_dos_observation fact={0};common_task_trace_node *rows=NULL;uint32_t count,coverage;
     OPENNT_BASE_MANAGEMENT_KEY key;uint64_t first_child;
+    const BOOL worker_exit=argc==2 && !strcmp(argv[1],"--worker-exit");
+    if(argc!=1 && !worker_exit)return 2;
     CHECK(service && self && !OpenNtBaseServiceConnect(service,self,&worker,&generation));
     watch.service=service;watch.kind=OPENNT_BASE_WORKER_DOS;watch.process=worker->process;
     InitializeListHead(&watch.management_labels);
@@ -64,7 +67,7 @@ int main(void)
         CHECK(!OpenNtBaseServiceObserveDosEvent(worker,pid,generation,&fact,FALSE));
         CHECK(service->observation_count==1); /* Resident reuse cannot fill a history quota. */
     }
-    {
+    if(worker_exit) {
         /* Deliver the actual termination callback after a real process exit.
          * The trusted watch seed isolates observation retirement, not worker
          * admission or registration of the production process wait. */
@@ -97,16 +100,18 @@ int main(void)
         CHECK(!OpenNtBaseServiceTaskTrace(service,&key,&coverage,&rows,&count) && count==1 && rows[0].node==500);
         HeapFree(GetProcessHeap(),0,rows);rows=NULL;
         CloseHandle(child.hThread);CloseHandle(child.hProcess);
+        puts("PASS dead-worker retirement preserves the native observation");
     }
     /* Missing internal EXIT is removed too; it cannot complete a Direct task. */
     fact.occurrence=304;fact.event=DOS_OBSERVATION_ENTER;
     CHECK(!OpenNtBaseServiceObserveDosEvent(worker,pid,generation,&fact,FALSE));
-    CHECK(service->observation_count==3);
+    CHECK(service->observation_count==(worker_exit?3u:2u));
     EnterCriticalSection(&service->lock);
     service_observation_dos_retire(service,generation);
-    CHECK(service->observation_count==1 && service_observation_native_direct(service,generation+100,3));
+    CHECK(service->observation_count==(worker_exit?1u:0u));
+    if(worker_exit)CHECK(service_observation_native_direct(service,generation+100,3));
     RemoveEntryList(&watch.link);worker->process.fVDM=FALSE;LeaveCriticalSection(&service->lock);
     CHECK(OpenNtBaseServiceDisconnect(worker)==ERROR_SUCCESS);CHECK(OpenNtBaseServiceIsEmpty(service));CHECK(OpenNtBaseServiceStop(service));
     CloseHandle(self);
-    puts("PASS unit DOS occurrence/parent/replay/reuse, true EXIT versus uncertainty, scope/quota, dead-worker retirement and surviving native observation");return 0;
+    puts("PASS DOS occurrence/parent/replay/reuse, true EXIT versus uncertainty and scope/quota");return 0;
 }
