@@ -462,6 +462,17 @@ Object.assign(profiles, {
             })
         ]
     },
+    'ntcon-window-units': {
+        unitComponent: 'ntcon-exe', arches: ['x86', 'x64'],
+        productGraph: { x86: 'worker', x64: 'frontend' }, target: 'ntcon-window-unit-fixtures',
+        cases: [
+            one('frontend-window-library-test', ['PASS frontend frames:', 'PASS native 160-column text'],
+                { source: 'test/ntcon-exe/frontend_window_library_test.c' }),
+            one('frontend-window-keyboard-test', ['PASS input reset:', 'PASS failed sink does not commit press/release',
+                'PASS unified text dispatch:'],
+                { source: 'test/ntcon-exe/frontend_window_keyboard_test.c' })
+        ]
+    },
     'ntcon-dispatch': {
         unitComponent: 'ntcon-exe', arches: ['x86', 'x64'],
         productGraph: {x86: 'worker', x64: 'frontend'}, target: 'ntcon-dispatch-unit-fixtures',

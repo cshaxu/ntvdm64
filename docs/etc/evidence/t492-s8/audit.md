@@ -1115,6 +1115,32 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P105 NTCON frame and keyboard ownership
+
+D0830-D0846 bring the fixed DIR audit to 846 of 1,389 entries, leaving 543.
+Move seven real Console or private-desktop sources and support headers into
+NTCON integration. Keep their existing binary names and integration entry
+points.
+
+Select the NTCON frame-decoding and keyboard-state cases on x86 and x64.
+Run the real host layout and cooked Console keyboard cases through explicit
+integration modes. Execute the reset sequence once because the former loop
+did not change any inputs. Keep NTCON's conversion and verifier assertions,
+while independent geometry, frame exchange, hotkeys and rollback belong to
+lib-nxvm. Preserve the tall text and large graphics allocations and the
+invalid-options output guarantee at that owner. Retire the duplicate NTCON
+lifetime executable after matching its normal and four fatal cases to the
+existing lib-nxvm tests.
+
+The two new cases passed on x86 and x64. The x64 host layout mode also
+passed separately. The unit checkpoint passed 314 named cases in 449
+architecture runs. Its wall time was 101.113 s, with 1.167 s preparation,
+68.956 s cached builds and 30.543 s execution and reporting. It records
+95 cases outside its selection. Evidence: `build/t492-s8/p105-focused/timings.json`
+and `build/t492-s8/audited-unit-p105/checkpoint.json`.
+The relocated integration targets compiled and linked in both architecture
+graphs. Build evidence: `build/t492-s8/p105-integration-build.log`.
+
 ### P104 WOW32 and non-MVDM provider contracts
 
 D0791-D0829 bring the fixed DIR audit to 829 of 1,389 entries, leaving 560.

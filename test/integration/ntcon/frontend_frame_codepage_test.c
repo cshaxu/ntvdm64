@@ -34,7 +34,7 @@ static int checked_conversion(UINT cp,DWORD flags,LPCCH text,int bytes,
 #define GetConsoleOutputCP counted_output_cp
 #define MultiByteToWideChar checked_conversion
 #define CreateConsoleScreenBuffer test_create_buffer
-#include "../../src/ntcon-exe/frontend_session.c"
+#include "../../../src/ntcon-exe/frontend_session.c"
 #undef CreateConsoleScreenBuffer
 #undef GetConsoleOutputCP
 #undef MultiByteToWideChar

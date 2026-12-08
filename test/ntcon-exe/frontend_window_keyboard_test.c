@@ -75,32 +75,29 @@ static void delivery_tests(void)
 static void input_reset_tests(void)
 {
     frontend_keyboard_delivery delivery={0};frontend_window_input input={0};
-    delivery_check check={0};unsigned native;
-    for(native=0;native<2;++native) {
-        ZeroMemory(&delivery,sizeof(delivery));ZeroMemory(&check,sizeof(check));
-        input.keyboard_layout=GetKeyboardLayout(0);
-        input.event.source_identity=37;input.event.type=KVM_EVENT_KEY;
-        input.event.data.key.scan_code=0x1e;input.event.data.key.key='A';input.event.data.key.pressed=TRUE;
-        assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
-        input.event.type=KVM_EVENT_INPUT_RESET;input.event.source_identity=38;
-        assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
-        assert(delivery.physical.held_count==1 && check.count==1);
-        input.event.source_identity=37;check.error=ERROR_BROKEN_PIPE;
-        assert(frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check)==ERROR_BROKEN_PIPE);
-        assert(delivery.physical.held_count==1 && check.count==1);
-        check.error=0;
-        assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
-        assert(delivery.physical.held_count==0 && delivery.physical.source_identity==37 && check.count==2 && !check.down);
-        assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
-        assert(check.count==2);
-        input.event.type=KVM_EVENT_KEY;
-        assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
-        assert(check.count==3 && check.down && delivery.physical.held_count==1);
-        input.event.type=KVM_EVENT_SOURCE_RETIRED;
-        assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
-        assert(check.count==4 && !delivery.physical.source_identity);
-    }
-    puts("PASS DOS/native input reset: source isolation, rejected sink, idempotence and live-source reuse");
+    delivery_check check={0};
+    input.keyboard_layout=GetKeyboardLayout(0);
+    input.event.source_identity=37;input.event.type=KVM_EVENT_KEY;
+    input.event.data.key.scan_code=0x1e;input.event.data.key.key='A';input.event.data.key.pressed=TRUE;
+    assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
+    input.event.type=KVM_EVENT_INPUT_RESET;input.event.source_identity=38;
+    assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
+    assert(delivery.physical.held_count==1 && check.count==1);
+    input.event.source_identity=37;check.error=ERROR_BROKEN_PIPE;
+    assert(frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check)==ERROR_BROKEN_PIPE);
+    assert(delivery.physical.held_count==1 && check.count==1);
+    check.error=0;
+    assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
+    assert(delivery.physical.held_count==0 && delivery.physical.source_identity==37 && check.count==2 && !check.down);
+    assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
+    assert(check.count==2);
+    input.event.type=KVM_EVENT_KEY;
+    assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
+    assert(check.count==3 && check.down && delivery.physical.held_count==1);
+    input.event.type=KVM_EVENT_SOURCE_RETIRED;
+    assert(!frontend_keyboard_dispatch(&delivery,&input,checked_sink,&check));
+    assert(check.count==4 && !delivery.physical.source_identity);
+    puts("PASS input reset: source isolation, rejected sink, idempotence and live-source reuse");
 }
 
 static void native_tests(BOOL cooked)
@@ -199,6 +196,14 @@ static void native_tests(BOOL cooked)
 
 int main(int argc,char **argv)
 {
+    if (argc == 2) {
+        const BOOL cooked = !strcmp(argv[1],"--cooked");
+        if (!cooked && strcmp(argv[1],"--host-layout")) return 2;
+        native_tests(cooked);
+        returned_dos_tests(cooked);
+        return 0;
+    }
+    if (argc != 1) return 2;
     input_reset_tests();
     frontend_window_keyboard_state state = {0};
     kvm_input_event event = {0};
@@ -347,9 +352,7 @@ int main(int argc,char **argv)
     assert(record.Event.KeyEvent.dwControlKeyState == 0); /* Do not retain unrelated native state. */
 
     puts("PASS recovered Window physical keys, modifier sides, text rejection, source retirement and ordered release");
-    native_tests(argc==2 && !strcmp(argv[1],"--cooked"));
     delivery_tests();
-    returned_dos_tests(argc==2 && !strcmp(argv[1],"--cooked"));
     {
         frontend_keyboard_delivery delivery={0};frontend_window_input input={0};
         returned_input output={0};

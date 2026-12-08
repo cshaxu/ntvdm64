@@ -12,9 +12,9 @@ static const common_frontend_key fixture_frontend={7,11};
 #include "ntcon-exe/frontend_session.h"
 #include "console_geometry_fixture.h"
 #define frontend_console_dispatch actual_dispatch
-#include "../../src/ntcon-exe/console_frontend.c"
+#include "../../../src/ntcon-exe/console_frontend.c"
 #undef frontend_console_dispatch
-#include "../../src/compat/console_video_buffer.c"
+#include "../../../src/compat/console_video_buffer.c"
 static HANDLE read_entered,peer;
 static FILE *private_report;
 static HANDLE held_dispatch,release_dispatch;
@@ -45,7 +45,7 @@ DWORD frontend_console_dispatch(frontend_console *owner,
     if(request->operation==CONSOLE_IO_READ_INPUT) SetEvent(read_entered);
     return actual_dispatch(owner,request,reply);
 }
-#include "../../src/ntcon-exe/console_channel.c"
+#include "../../../src/ntcon-exe/console_channel.c"
 typedef struct channel_stop_test {
     frontend_io_channel *channel;
     HANDLE entered;

@@ -19,10 +19,8 @@ async function run(name, args = [], report) {
     results.push({ case: name, exit: 0 });
 }
 
-for (const name of ['frontend-session-arguments', 'frontend-window-library', 'frontend-window-controller',
-    'frontend-window-keyboard', 'frontend-window-mouse']) {
-    await run(name);
-}
+await run('frontend-window-controller');
+await run('frontend-window-keyboard', ['--host-layout']);
 const report = path.join(log, 'console-frame-failure.txt');
 await run('console-frame-failure', ['--private-desktop-full', report], report);
 writeJson(path.join(log, 'results.json'), results);

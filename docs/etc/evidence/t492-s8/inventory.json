@@ -3517,44 +3517,64 @@
       "path": "test/app/console_channel_lifetime_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "consolidate-runner",
+      "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retained under observed-private transport, including the handle-count and handoff witness.",
-      "reviewedSha256": "e40ff217828897fd9a5955eb8973186982169981d49ca5f955cb73b236ccdd64",
-      "delivery": "targeted-verification-passed"
+      "reviewedSha256": "cad5bc778536dac934910b102ed26cd527c985a0270384dea1321b44d9f5bb04",
+      "delivery": "T492 S8 P105",
+      "currentPath": "test/integration/ntcon/console_channel_lifetime_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/frontend.cmake"
+      ]
     },
     {
       "order": 181,
       "path": "test/app/console_frame_failure_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-with-console",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Actual import and dispatch with fixture-local allocation failure, cancellation and handle-count check. Includes shared channel fixture but selects different assertions. Native frontend runner.",
-      "reviewedSha256": "ca345f5cfb566c722805cd619b7fa157406c2b14fe134ab59bd4bf841571eed0",
-      "delivery": "unchanged"
+      "reviewedSha256": "21990c6568322b386b4aaa3b3c6195a12d77e28bf0adef67a38405a1a2130d65",
+      "delivery": "T492 S8 P105",
+      "currentPath": "test/integration/ntcon/console_frame_failure_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/frontend.cmake"
+      ]
     },
     {
       "order": 182,
       "path": "test/app/console_frontend_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "consolidate-runner",
+      "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retained under observed-private transport, including exact native Console stream markers.",
       "reviewedSha256": "38b55f3c5fcd6bfad8a6ad5137c4de2e3d08b3dbab63207110680d1fae9b4b08",
-      "delivery": "targeted-verification-passed"
+      "delivery": "T492 S8 P105",
+      "currentPath": "test/integration/ntcon/console_frontend_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/frontend.cmake"
+      ]
     },
     {
       "order": 183,
       "path": "test/app/console_geometry_fixture.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared geometry declarations for Console dispatcher and channel fixtures.",
       "reviewedSha256": "7a842fa1d046d76202c7acae4a337ca92aaecdbea1b70ebf887fdb982a5ddc14",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P105",
+      "currentPath": "test/integration/ntcon/console_geometry_fixture.h",
+      "buildEvidence": [
+        "test/integration/ntcon/console_channel_lifetime_test.c",
+        "test/integration/ntcon/console_frontend_test.c"
+      ]
     },
     {
       "order": 184,
@@ -3739,11 +3759,17 @@
       "path": "test/app/frontend_frame_codepage_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-with-console",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Production import and cache/query count with forced failure, real Console codepage change/restoration. Separate frame-codepage runner profile.",
-      "reviewedSha256": "4cab5b922c8a7f0bdc6021be419516baa026c5955cf7d633ebfbd799b75ba887",
-      "delivery": "unchanged"
+      "reviewedSha256": "d1d061c213676caed83030305575c69815033d8337204553ad552344281749df",
+      "delivery": "T492 S8 P105",
+      "currentPath": "test/integration/ntcon/frontend_frame_codepage_test.c",
+      "buildEvidence": [
+        "tools/build/worker/diagnostic-tests.cmake",
+        "tools/build/native-family/diagnostics.cmake",
+        "test/observation/verify-console-contracts.mjs"
+      ]
     },
     {
       "order": 199,
@@ -3797,11 +3823,16 @@
       "path": "test/app/frontend_text_handoff_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "consolidate-runner",
+      "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retained under expanded observed-private transport with geometry/cursor/palette witness.",
       "reviewedSha256": "91ac9b9f70633126df4a5339b6fab4d15f4f022e86ae1bec6a27e762105ea722",
-      "delivery": "targeted-verification-passed"
+      "delivery": "T492 S8 P105",
+      "currentPath": "test/integration/ntcon/frontend_text_handoff_test.c",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/frontend.cmake"
+      ]
     },
     {
       "order": 204,
@@ -9406,13 +9437,14 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "reviewedSha256": "815aeec9ead3d56330874d7ff4c56eb3979f34c7a2989dfc38069be14e7e7cdc",
-      "delivery": "T492 S8 P86",
+      "reviewedSha256": "f2582e703499e43954231ae2f6699be79b1d480ea712982460a718fc3b1e79e6",
+      "delivery": "T492 S8 P105",
       "evidence": "Frame copy, geometry, held-reader replacement, allocation-failure rejection and successful writer retry.",
       "evidenceBasis": "T485 S25 exact source object f2bdf26bb23349f5f3c0e1325252ce466da3f64b; current compile/include selection reconciled",
       "buildEvidence": [
         "test/lib-nxvm/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/lib-nxvm/lib/kvm-window/kvm_frame_copy_smoke.c"
     },
     {
       "order": 657,
@@ -9514,13 +9546,14 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "bounded-provider",
-      "reviewedSha256": "b24bba0d9e3ee636caab9890517f00901c5ab961d41bf6ae2132eb71af019ce6",
-      "delivery": "unchanged",
+      "reviewedSha256": "9a932897a5532a44b96105e46e02840ab11ea3e27910a946438d0bdd17a92d9f",
+      "delivery": "T492 S8 P105",
       "evidence": "Check unchanged outputs on failure",
       "evidenceBasis": "T485 S25 exact source object f5b115674f2a8e59e03ddc6e21b225d49792ae6a; current compile/include selection reconciled",
       "buildEvidence": [
         "test/lib-nxvm/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/lib-nxvm/lib/kvm-window/window_failure_output_smoke.c"
     },
     {
       "order": 665,
@@ -12418,64 +12451,70 @@
       "path": "test/ntcon-exe/frontend_window_controller_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "47b8c96df6a36cb752fc91fe638979057c785f70b0b4aa7184fd3ba1f4ae1cbb",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P105",
+      "reviewedSha256": "1032bb606004ee791e908d7042ad5bf115e952ff757482b979b79938ab146079",
       "evidence": "Window/Console route policy across graphics, text and no-frame states",
       "buildEvidence": [
-        "tools/build/native-family/frontend.cmake",
-        "tools/build/worker/units.cmake"
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/frontend.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 7f1c0cbc94431eddc68992d743eddd25b7bce87f and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 7f1c0cbc94431eddc68992d743eddd25b7bce87f and direct current build or runner reference.",
+      "currentPath": "test/integration/ntcon/frontend_window_controller_test.c"
     },
     {
       "order": 852,
       "path": "test/ntcon-exe/frontend_window_keyboard_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "fdf0af2b306436a2b3b8a2f1cda596a1b6bf4b1d92e71736be3fcb73e0f3699f",
-      "delivery": "unchanged",
-      "evidence": "Keyboard layout, Unicode grouping, repeat and raw DOS records",
+      "disposition": "register-and-trim",
+      "classification": "unit",
+      "reviewedSha256": "a2a158a158b77d1cacef7d3177fa7d8c7c8d6b6d04521ba4c46ce71b1bd0c4e1",
+      "delivery": "T492 S8 P105",
+      "evidence": "NTCON state, release and Unicode packet handling on x86 and x64. Real host layout and cooked Console paths use explicit integration modes.",
       "evidenceBasis": "T485 S25 exact source object 61c98fb112e444074a3f5f3e12f7eda80e127b55; current compile/include selection reconciled",
       "buildEvidence": [
+        "tools/build/worker/units.cmake",
         "tools/build/native-family/frontend.cmake",
-        "tools/build/worker/units.cmake"
-      ]
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/ntcon-exe/frontend_window_keyboard_test.c"
     },
     {
       "order": 853,
       "path": "test/ntcon-exe/frontend_window_library_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "1193e040a01b5b9795304a9f3c6ff42e97b38ba121cfd889a8432c62e32115d9",
-      "delivery": "unchanged",
-      "evidence": "Exact original bitmap cells, line mapping, width, fallback and unchanged input",
+      "disposition": "register-and-trim",
+      "classification": "unit",
+      "reviewedSha256": "a7bdb2375b944579e7f8b7d0f430d194fc95ea3f8d8f0040e03a86cde4857549",
+      "delivery": "T492 S8 P105",
+      "evidence": "NTCON decoded text, bitmap and native viewport semantics on both architectures. Lower-level storage, hotkeys, sizing and lifetime use lib-nxvm units.",
       "evidenceBasis": "T485 S25 exact source object d6f7bd55685828f32e1b41e857d723ccf7226f13; current compile/include selection reconciled",
       "buildEvidence": [
+        "tools/build/worker/units.cmake",
         "tools/build/native-family/frontend.cmake",
-        "tools/build/worker/units.cmake"
-      ]
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/ntcon-exe/frontend_window_library_test.c"
     },
     {
       "order": 854,
       "path": "test/ntcon-exe/frontend_window_lifetime_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "retire",
+      "classification": "superseded-unit",
+      "delivery": "T492 S8 P105",
       "reviewedSha256": "726695e935cb809849519e08f98591537155bb389614fa8849094cb87d87684f",
-      "evidence": "Frontend queued repaint/lifetime and destroy ownership",
+      "evidence": "The lib-nxvm owner covers joined rollback, close error after consumption, and all four fatal stop/join phases.",
       "buildEvidence": [
-        "tools/build/native-family/frontend.cmake",
-        "tools/build/worker/units.cmake"
+        "test/lib-nxvm/lib/kvm-window/win32/kvm_window_capture_contract_smoke.c",
+        "test/lib-nxvm/lib/fixtures/lifetime.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 8b529a0ef916774af9cd7b84d87df3aff3885774 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 8b529a0ef916774af9cd7b84d87df3aff3885774 and direct current build or runner reference.",
+      "historicalBlob": "8b529a0ef916774af9cd7b84d87df3aff3885774"
     },
     {
       "order": 855,
@@ -20271,6 +20310,17 @@
         "tools/build/worker/dpmi-tests.cmake",
         "test/observation/verify-host-object-fixtures.mjs"
       ]
+    },
+    {
+      "order": 1401,
+      "kind": "build-glue",
+      "path": "test/ntmon-exe/CMakeLists.txt",
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit-producer",
+      "delivery": "T492 S8 P105",
+      "reviewedSha256": "9952785c09d171957ef8f7f1811d2ef469218bcea46088bbdf16f2bcf0d8132c",
+      "evidence": "One selected CTest executable for trace-view, configured in the x86 and x64 root graphs."
     }
   ],
   "scripts": [

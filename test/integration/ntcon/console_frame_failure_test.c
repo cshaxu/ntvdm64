@@ -59,7 +59,7 @@ static int test_present_cancellation(void);
 #define SetConsoleScreenBufferInfoEx restore_test_palette
 #define SetConsoleCursorInfo restore_test_cursor
 #define SetConsoleActiveScreenBuffer restore_test_buffer
-#include "../../src/ntcon-exe/frontend_session.c"
+#include "../../../src/ntcon-exe/frontend_session.c"
 #undef WaitForMultipleObjects
 #undef HeapAlloc
 #undef WriteConsoleOutputW

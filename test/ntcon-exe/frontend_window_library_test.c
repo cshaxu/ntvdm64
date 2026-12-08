@@ -51,64 +51,6 @@ static lib_u32 *text_pixels(const kvm_window_frame_storage *frame,lib_u32 *width
     return pixels;
 }
 
-typedef struct input_count { unsigned hotkeys, keys; } input_count;
-
-static int exchange_lifetime(void)
-{
-    kvm_frame_exchange *exchange=NULL;
-    kvm_window_frame_storage *writer;
-    const kvm_window_frame_storage *held,*previous;
-    const void *prior;
-    kvm_window_text_frame *allocation;
-    CHECK(kvm_frame_exchange_create(&exchange,sizeof(*writer),kvm_window_frame_retire)==LIB_STATUS_OK);
-    writer=kvm_frame_exchange_writer(exchange);
-    CHECK(writer && !writer->frame.text && !writer->frame.graphics);
-    CHECK(kvm_window_frame_prepare_text(writer,80,25,80)==LIB_STATUS_OK);
-    allocation=writer->data.text;
-    CHECK(allocation->base.capacity==2000);
-    CHECK(kvm_window_frame_prepare_text(writer,80,25,80)==LIB_STATUS_OK && writer->data.text==allocation);
-    writer->data.text->base.cells[1999].glyph_index=123;
-    writer->frame.sequence=1;
-    CHECK(kvm_window_frame_commit(exchange)==LIB_STATUS_OK);
-    held=kvm_frame_exchange_take(exchange,NULL);
-    CHECK(held && held->frame.text==allocation);
-    writer=kvm_frame_exchange_writer(exchange);
-    CHECK(!writer->frame.text && !writer->frame.graphics); /* No eager payloads. */
-    CHECK(kvm_window_frame_prepare_graphics(writer,3,2,3)==LIB_STATUS_OK);
-    CHECK(writer->data.graphics->capacity==6 && !writer->frame.text);
-    writer->data.graphics->pixels[5]=0x123456;writer->frame.sequence=2;
-    CHECK(kvm_window_frame_commit(exchange)==LIB_STATUS_OK);
-    CHECK(held->frame.text==allocation && held->frame.text->base.cells[1999].glyph_index==123);
-    kvm_frame_exchange_finish(exchange,LIB_TRUE);
-    held=kvm_frame_exchange_take(exchange,&prior);previous=prior;
-    CHECK(held && held->frame.graphics->pixels[5]==0x123456 && previous->frame.text==allocation);
-    writer=kvm_frame_exchange_writer(exchange);
-    CHECK(kvm_window_frame_prepare_text(writer,160,96,160)==LIB_STATUS_OK);
-    CHECK(writer->data.text->base.capacity==15360 && !writer->frame.graphics);
-    writer->frame.sequence=3;
-    CHECK(kvm_window_frame_commit(exchange)==LIB_STATUS_OK);
-    CHECK(previous->frame.text->base.cells[1999].glyph_index==123);
-    CHECK(held->frame.graphics->pixels[5]==0x123456);
-    kvm_frame_exchange_finish(exchange,LIB_TRUE);
-    held=kvm_frame_exchange_take(exchange,NULL);
-    CHECK(held && held->frame.sequence==3 && held->frame.text->base.text_rows==96);
-    kvm_frame_exchange_invalidate(exchange);
-    CHECK(held->frame.text->base.capacity==15360); /* Invalidation cannot free a reader. */
-    kvm_frame_exchange_finish(exchange,LIB_FALSE);
-    CHECK(!kvm_frame_exchange_take(exchange,NULL));
-    kvm_frame_exchange_destroy(exchange);
-    puts("PASS lazy typed slots, equal-size reuse, held readers across resize/type change and invalidation");
-    return 0;
-}
-
-static lib_bool count_input(void *context, const kvm_input_event *event)
-{
-    input_count *count = context;
-    if (event->type == KVM_EVENT_HOTKEY) ++count->hotkeys;
-    if (event->type == KVM_EVENT_KEY) ++count->keys;
-    return LIB_TRUE;
-}
-
 /* Exercise the real native converter, not only the VT parser. These checks
  * prove occupied-cell bounds and retained input, not font fallback quality.
  * CHAR_INFO cannot represent a base plus combining marks in one cell; S9's
@@ -195,101 +137,14 @@ int main(void)
     lib_u32 width, height;
     lib_bool valid = LIB_FALSE;
     kvm_window_rect changed = {0};
-    kvm_hotkey_registry registry;
-    kvm_hotkey_matcher matcher;
-    kvm_input_event key = {0};
-    input_count count = {0};
-    kvm_window *window = NULL;
-    kvm_window_options options = {0};
-    {
-        kvm_window_rect work={0,0,800,600};lib_i32 fitted_width,fitted_height;
-        CHECK(kvm_window_fit_client_size(&work,16,40,640,400,&fitted_width,&fitted_height));
-        CHECK(fitted_width==640 && fitted_height==400);
-        CHECK(kvm_window_fit_client_size(&work,16,40,1280,768,&fitted_width,&fitted_height));
-        CHECK(fitted_width==784 && fitted_height==471);
-        puts("PASS library Window sizing: frame-sized by default; monitor fit only when necessary");
-    }
     frontend_video video = {0};
     console_video_description description = {9, 2, 4, 1, 8, {0}};
     BYTE dib[8] = {0x80, 0x80, 0xee, 0xee, 0x40, 0, 0xee, 0xee};
     run16_native_frame_info native = {0};
     CHAR_INFO *native_cells;
     CHECK(frame && pixels);
-    CHECK(!exchange_lifetime());
     CHECK(native_unicode_bounds(frame) == 0);
     CHECK(native_style_colors(frame) == 0);
-    CHECK(kvm_window_frame_prepare_graphics(frame,1600,350,1600)==LIB_STATUS_OK);
-    CHECK(kvm_window_frame_validate(&frame->frame)==LIB_STATUS_OK);
-    {
-        kvm_window_rect work={0,0,1920,1080};lib_i32 fitted_width,fitted_height;
-        CHECK(kvm_window_fit_client_size(&work,16,40,1600,350,&fitted_width,&fitted_height));
-        CHECK(fitted_width==1600 && fitted_height==350);
-    }
-    puts("PASS library dynamically allocates 1600x350 graphics independently of worker wire limits");
-    CHECK(kvm_window_frame_prepare_text(frame,80,50,80)==LIB_STATUS_OK);
-    frame->data.text->base.font_height = 8;
-    frame->data.text->base.text_palette[1] = 0x123456;
-    frame->data.text->base.cells[49 * frame->data.text->base.stride + 79].glyph_index = 65;
-    frame->data.text->base.cells[49 * frame->data.text->base.stride + 79].glyph_bank = 1;
-    frame->data.text->base.cells[49 * frame->data.text->base.stride + 79].foreground = 1;
-    frame->data.text->secondary_font[65 * KVM_WINDOW_FONT_HEIGHT + 7] = 1;
-    CHECK(kvm_window_frame_validate(&frame->frame) == LIB_STATUS_OK);
-    CHECK(kvm_window_frame_size(&frame->frame, &width, &height) && width == 640 && height == 400);
-    CHECK(kvm_window_render_frame(&frame->frame, pixels, width, height, &valid, &changed));
-    CHECK(pixels[399 * 640 + 639] == 0x123456);
-    CHECK(!kvm_window_render_frame(&frame->frame, pixels, width, height, &valid, &changed));
-    frame->data.text->base.text_rows = 43;
-    CHECK(kvm_window_frame_size(&frame->frame, &width, &height) && height == 344);
-    frame->data.text->base.text_rows = 97;
-    CHECK(kvm_window_frame_validate(&frame->frame) == LIB_STATUS_INVALID_ARGUMENT);
-    frame->data.text->base.text_rows = 50; /* Restore the deliberately corrupted descriptor. */
-    CHECK(kvm_window_frame_prepare_text(frame,80,97,80)==LIB_STATUS_OK);
-    CHECK(kvm_window_frame_validate(&frame->frame)==LIB_STATUS_OK);
-    CHECK(kvm_window_frame_prepare_graphics(frame,2,1,2)==LIB_STATUS_OK);
-    frame->data.graphics->pixels[1] = 0xff00aa;
-    valid = LIB_FALSE;
-    CHECK(kvm_window_render_frame(&frame->frame, pixels, 2, 1, &valid, &changed));
-    CHECK(pixels[0] == 0 && pixels[1] == 0xff00aa);
-    frame->data.graphics->stride = 1;
-    CHECK(kvm_window_frame_validate(&frame->frame) == LIB_STATUS_INVALID_ARGUMENT);
-    kvm_hotkey_registry_initialize(&registry);
-    CHECK(kvm_hotkey_registry_register(&registry, 'F', BASE_KEY_MODIFIER_CONTROL |
-        BASE_KEY_MODIFIER_ALT, "display") == LIB_STATUS_OK);
-    kvm_hotkey_matcher_initialize(&matcher, &registry);
-    key.type = KVM_EVENT_KEY;
-    key.data.key.key = 'F'; key.data.key.scan_code = 0x21;
-    key.data.key.modifiers = BASE_KEY_MODIFIER_CONTROL | BASE_KEY_MODIFIER_ALT;
-    key.data.key.pressed = LIB_TRUE;
-    CHECK(kvm_hotkey_matcher_submit(&matcher, &key, count_input, &count, LIB_TRUE));
-    CHECK(count.hotkeys == 1 && count.keys == 0);
-    key.data.key.pressed = LIB_FALSE;
-    CHECK(kvm_hotkey_matcher_submit(&matcher, &key, count_input, &count, LIB_TRUE));
-    CHECK(count.hotkeys == 1 && count.keys == 0);
-    kvm_hotkey_matcher_discard(&matcher);
-    /* SoftPC's shared matcher buffers modifiers only while a chord remains
-     * possible. Once Ctrl has accompanied ordinary input, a later Ctrl+Alt+F
-     * is delivered as ordinary input; it is not retroactively a hotkey. */
-    memset(&count,0,sizeof(count));memset(&key,0,sizeof(key));
-    kvm_hotkey_matcher_initialize(&matcher,&registry);
-    key.type=KVM_EVENT_KEY;key.data.key.pressed=LIB_TRUE;
-    key.data.key.key=BASE_KEY_CONTROL;key.data.key.scan_code=0x1d;
-    key.data.key.modifiers=BASE_KEY_MODIFIER_CONTROL;
-    CHECK(kvm_hotkey_matcher_submit(&matcher,&key,count_input,&count,LIB_TRUE));
-    CHECK(count.keys==0 && count.hotkeys==0);
-    key.data.key.key='A';key.data.key.scan_code=0x1e;
-    CHECK(kvm_hotkey_matcher_submit(&matcher,&key,count_input,&count,LIB_TRUE));
-    CHECK(count.keys==2 && count.hotkeys==0);
-    key.data.key.key=BASE_KEY_ALT;key.data.key.scan_code=0x38;
-    key.data.key.modifiers=BASE_KEY_MODIFIER_CONTROL|BASE_KEY_MODIFIER_ALT;
-    CHECK(kvm_hotkey_matcher_submit(&matcher,&key,count_input,&count,LIB_TRUE));
-    key.data.key.key='F';key.data.key.scan_code=0x21;
-    CHECK(kvm_hotkey_matcher_submit(&matcher,&key,count_input,&count,LIB_TRUE));
-    CHECK(count.keys==4 && count.hotkeys==0);
-    kvm_hotkey_matcher_discard(&matcher);
-    puts("PASS shared matcher preserves previously delivered modifier chord as ordinary input");
-    /* Link the real Win32 leaf, but never create a Window on the owner's desktop. */
-    CHECK(kvm_window_create(&window, &options) == LIB_STATUS_INVALID_ARGUMENT);
-    CHECK(window == NULL);
     description.palette[1] = 0x2468ac;
     CHECK(frontend_video_begin(&video, 1, &description) == ERROR_SUCCESS);
     CHECK(frontend_video_data(&video, 1, 0, dib, 4) == ERROR_SUCCESS);
@@ -496,7 +351,6 @@ int main(void)
     puts("PASS native 160-column text; oversized protocol view rejected without font shrinking");
     free(native_cells);
     free(pixels); kvm_window_frame_release(frame); free(frame);
-    puts("PASS nxvm x86 closure: 80x50/43, font banks, indexed graphics, CAF make/break, invalid lifecycle");
     puts("PASS frontend frames: partial/complete/TEXT, monochrome/top-down/padding, native viewport/scrollback/underline/cursor");
     return 0;
 }

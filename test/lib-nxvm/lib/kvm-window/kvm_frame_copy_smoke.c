@@ -35,7 +35,7 @@ static void check_copy(void)
     kvm_window_frame_storage source = {0}, copy = {0};
     lib_test_assert(kvm_window_frame_validate(LIB_NULL) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_window_frame_validate(&source.frame) == LIB_STATUS_INVALID_ARGUMENT);
-    const lib_u32 sizes[][2] = {{80,25}, {80,50}, {132,43}, {100,60}, {193,77}};
+    const lib_u32 sizes[][2] = {{80,25}, {80,50}, {132,43}, {100,60}, {193,77}, {80,97}};
     for (lib_size i = 0u; i < sizeof(sizes)/sizeof(sizes[0]); ++i) {
         lib_u32 columns = sizes[i][0], rows = sizes[i][1], stride = columns + 3u;
         lib_test_assert(kvm_window_frame_prepare_text(&source, columns, rows, stride) == LIB_STATUS_OK);
@@ -84,6 +84,8 @@ static void check_copy(void)
         LIB_UINT32_MAX, LIB_UINT32_MAX) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(kvm_window_frame_prepare_text(&source, LIB_UINT32_MAX,
         LIB_UINT32_MAX, LIB_UINT32_MAX) == LIB_STATUS_INVALID_ARGUMENT);
+    lib_test_assert(kvm_window_frame_prepare_graphics(&source, 1600, 350, 1600) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_frame_validate(&source.frame) == LIB_STATUS_OK);
     kvm_window_frame_release(&source);
     kvm_window_frame_release(&copy);
 }

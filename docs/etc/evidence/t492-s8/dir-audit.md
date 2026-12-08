@@ -843,3 +843,20 @@ the original ID with a suffix.
 | D0827 | `rap/verify.cmd` | Standalone RAP compiler/link/run wrapper | Retire now that the shared unit runner owns the assertions and dependencies. |
 | D0828 | `server_enum_fixture_binding.h` | NetAPI provider stand-ins for original enumeration | Keep as support beside the non-MVDM assertions. |
 | D0829 | `server_enum_test.c` | Original server enumeration and packing with controlled providers | Keep the existing single selected-object unit. |
+| D0830 | `console_channel_lifetime_test.c` | Actual pipes, threads, Console and private desktop | Move to NTCON integration. Keep its source handoff launcher. |
+| D0831 | `console_frame_failure_test.c` | Actual frame publication and injected failure with private desktop setup | Move alongside the channel fixture it includes. |
+| D0832 | `console_frontend_test.c` | Real Windows Console transport operations | Move to NTCON integration and preserve the transport witness. |
+| D0833 | `console_geometry_fixture.h` | Geometry setup shared by two real Console fixtures | Move beside its integration consumers. |
+| D0834 | `console_pointer_dispatch_test.c` | Isolated NTCON dispatch with a bounded pointer provider | Keep its existing x86/x64 unit registration. |
+| D0835 | `console_video_test.c` | NTCON video frame admission, rejected chunks and retirement | Keep its existing x86/x64 unit registration. |
+| D0836 | `frontend_frame_codepage_test.c` | Real Console code-page and screen buffer operations | Move to NTCON integration and preserve the code-page runner. |
+| D0837 | `frontend_session_arguments_test.c` | Argument width, parsing and rejected outputs | Keep its existing x86/x64 unit registration. |
+| D0838 | `frontend_text_handoff_test.c` | Displayed text and palette handoff via real Console handles | Move to NTCON integration. |
+| D0839 | `frontend_window_controller_test.c` | Private desktop window and real Console input transitions | Move to NTCON integration. |
+| D0840 | `frontend_window_keyboard_test.c` | NTCON input state and record mapping plus host layout and cooked I/O | Register the bounded state case on both architectures. Keep host layout and cooked input in explicit integration modes. Remove the identical reset loop. |
+| D0841 | `frontend_window_library_test.c` | NTCON frame decoding and native character presentation plus redundant lower-level cases | Register the NTCON assertions on both architectures. Remove duplicate lower-layer checks, preserving large and tall allocations at the lib-nxvm owner. |
+| D0842 | `frontend_window_lifetime_test.c` | Lower-level startup rollback, cleanup failure and four fatal stop/join outcomes | Retire the duplicate source and links. The corresponding lib-nxvm CTest checks the real component and all four exits. |
+| D0843 | `frontend_window_mouse_test.c` | NTCON mouse dispatch with controlled sink and failure cases | Keep its existing x86/x64 unit registration. |
+| D0844 | `frontend_window_payload_test.c` | Former duplicate of frame allocation and held-reader contracts | Record the earlier migration into the lib-nxvm frame copy unit. |
+| D0845 | `ntmon-exe/CMakeLists.txt` | One NTMon trace-view CTest producer | Keep the existing two-architecture registration. |
+| D0846 | `trace_view_test.c` | NTMon trace formatting and ordering independent of live transport | Keep the existing x86/x64 unit. |
