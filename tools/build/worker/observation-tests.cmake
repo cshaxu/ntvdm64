@@ -13,7 +13,7 @@ worker_link("command-redirection-fixture.exe" "/nologo /out:$out /map:$out.map"
   "obj/ntvdm/session/session.obj" "obj/compat/host_context.obj")
 add_custom_target(command-redirection DEPENDS "${CMAKE_BINARY_DIR}/command-redirection-fixture.exe")
 worker_unit("obj/tests/command_initialization_fixture.obj"
-  "${NTVDM_REPO}/test/mvdm-host/command_initialization_fixture.c"
+  "${NTVDM_REPO}/test/mvdm-host/dos/command/command_initialization_fixture.c"
   "${profile_1} /I\"${NTVDM_REPO}/src/mvdm-host/dos/command\"")
 worker_link("command-initialization-fixture.exe" "/nologo /out:$out /map:$out.map"
   "kernel32.lib" INPUTS "obj/tests/command_initialization_fixture.obj"
@@ -36,7 +36,7 @@ worker_link("sound-midi.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   INPUTS "obj/tests/sound_midi_fixture.obj")
 add_custom_target(sound-midi DEPENDS "${CMAKE_BINARY_DIR}/sound-midi.exe")
 worker_unit("obj/tests/dem_directory_reset_test.obj"
-  "${NTVDM_REPO}/test/mvdm-host/dem_directory_reset_test.c" "${profile_8} /Gy")
+  "${NTVDM_REPO}/test/integration/dem_directory_reset_test.c" "${profile_8} /Gy")
 worker_link("dem-directory-reset-test.exe"
   "/nologo /OPT:REF /force:multiple /alternatename:_call_ica_hw_interrupt@12=_mvdm_public_ica_interrupt@12 /out:$out /map:$out.map"
   "kernel32.lib ntdll.lib user32.lib gdi32.lib advapi32.lib rpcrt4.lib shell32.lib ole32.lib legacy_stdio_definitions.lib"

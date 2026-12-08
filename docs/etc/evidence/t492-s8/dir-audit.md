@@ -689,3 +689,18 @@ the original ID with a suffix.
 | D0673 | `ccpu_throughput_fixture.c` | Worker-backed CPU throughput | Move beside the worker-linked fixtures and keep opt-in. |
 | D0674 | `ccpu_x87_page_fixture.c` | x87 page behavior using worker mappings | Move to CCPU integration. |
 | D0675 | `ccpu_x87_span_fixture.c` | x87 access spans using worker mappings | Move to CCPU integration. |
+| D0676 | `command_initialization_fixture.c` | Original COMMAND globals and initialization | Move to the COMMAND owner and select its bounded x86 check by default. |
+| D0677 | `cvidc_sas_fixture.c` | SAS adapter for video fixtures reaching the worker session | Move to test support. |
+| D0678 | `cvidc_vector_binding_fixture.c` | Full worker video-vector and SAS wiring | Move to CCPU integration. |
+| D0679 | `debugger_event_transport_test.c` | Windows debug events across a child process | Move to debugger integration. |
+| D0680 | `debugger_module_event_test.c` | Module event delivery to an external Windows debugger | Move to debugger integration. |
+| D0681 | `debugger_worker_module_observer.c` | Observes a launcher and worker through native debug events | Move to observation. |
+| D0682 | `dem_directory_reset_test.c` | Real filesystem and DEM handle retirement | Move to integration and preserve the current profile. |
+| D0683 | `gfi_object_contract_fixture.c` | Selected floppy provider and table contract | Move to the disks owner and select the x86 positive case by default. |
+| D0684 | `heartbeat_stop_interleaving.c` | Historical reproduction that succeeds when a broken wait is observed | Retire the source projection and its build-only dependency. Keep the prior investigation evidence. |
+| D0685 | `ios_object_contract_fixture.c` | Selected port dispatch and transfer-width contract | Move to the SoftPC support owner and select the x86 positive case by default. |
+| D0686 | `keyboard_controller_pic_test.c` | Keyboard and PIC timing through worker session state | Move to CCPU integration. |
+| D0687 | `keycode_object_contract_fixture.c` | Key event translation and guarded storage | Move to the SoftPC host owner and select the x86 positive case by default. |
+| D0688 | `native_int_prefix_control.c` | Native x86 Windows exception comparison | Move to observation and preserve the CPU comparison runner. |
+| D0689 | `niddb_object_contract_fixture.c` | VM instance reuse and cleanup, distinct from allocation-failure retry | Move to the BIOS owner and select the positive reuse case by default. |
+| D0690 | `nls_object_contract_fixture.c` | Resource lookup and output-capacity boundaries | Move to the SoftPC host owner and select the x86 positive case by default. |

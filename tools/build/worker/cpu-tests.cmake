@@ -107,7 +107,7 @@ worker_link("ccpu-tlb-test.exe" "/nologo /opt:ref /out:$out /map:$out.map" "kern
   INPUTS "obj/tests/ccpu-tlb-test.obj" "obj/ccpu/c_tlb.obj")
 worker_group(ccpu-tlb-test "ccpu-tlb-test.exe")
 worker_unit("obj/tests/native-int-prefix.obj"
-  "${NTVDM_REPO}/test/mvdm-host/native_int_prefix_control.c" "/nologo /W3 /MT /O2")
+  "${NTVDM_REPO}/test/observation/native_int_prefix_control.c" "/nologo /W3 /MT /O2")
 worker_link("native-int-prefix.exe" "/nologo /out:$out" "kernel32.lib"
   INPUTS "obj/tests/native-int-prefix.obj")
 worker_group(native-int-prefix "native-int-prefix.exe")

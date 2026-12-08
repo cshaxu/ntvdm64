@@ -10402,44 +10402,48 @@
       "path": "test/mvdm-host/command_initialization_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
       "reviewedSha256": "fb056a936a728f8463ab77b32ce6c0b46781bfe5d9ca89e01c35e8a158da46de",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P100",
       "evidence": "Assert startup and environmental handoff contracts",
       "evidenceBasis": "T485 S25 exact source object 213dc07697b51624ee49646d724261d7cf66f22e; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/observation-tests.cmake"
-      ]
+        "tools/build/worker/observation-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/dos/command/command_initialization_fixture.c"
     },
     {
       "order": 725,
       "path": "test/mvdm-host/cvidc_sas_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "support",
+      "delivery": "T492 S8 P100",
       "reviewedSha256": "e16aaa78f46af2942d0f54136376d812bd5340770ae65c6fe80b5227b2e1379f",
       "evidence": "Verify video access dispatch in current ownership",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 3fa71462b30c949f92f73680f9c27cd58435d7f0 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 3fa71462b30c949f92f73680f9c27cd58435d7f0 and direct current build or runner reference.",
+      "currentPath": "test/support/cvidc_sas_fixture.c"
     },
     {
       "order": 726,
       "path": "test/mvdm-host/cvidc_vector_binding_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P100",
       "reviewedSha256": "e27c5f3b0d6b986a7216609a3959d210fb3b8814e0d09a4f05f3ad33f06ead9b",
       "evidence": "Original video vector bindings, read/write pairing and provider state.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/ccpu/cvidc_vector_binding_fixture.c"
     },
     {
       "order": 727,
@@ -10462,59 +10466,63 @@
       "path": "test/mvdm-host/debugger_event_transport_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P100",
       "reviewedSha256": "eaffee2000550711e976dce8f2c336771d393174d0c6fb36ec3bf2c2c10acf22",
       "evidence": "Verify ordering, framing and completion",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 86756435e72327121b55a960690721e8d40d4ff2 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 86756435e72327121b55a960690721e8d40d4ff2 and direct current build or runner reference.",
+      "currentPath": "test/integration/debugger/debugger_event_transport_test.c"
     },
     {
       "order": 729,
       "path": "test/mvdm-host/debugger_module_event_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P100",
       "reviewedSha256": "4f3384ae9176d5a1c22766c26a7c292f8f6948dba773a9110c5d69027bbbff04",
       "evidence": "Verify publish/clear and expected delivery",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 9c322e6674ccaab90d99479fa29e627d263401ef and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 9c322e6674ccaab90d99479fa29e627d263401ef and direct current build or runner reference.",
+      "currentPath": "test/integration/debugger/debugger_module_event_test.c"
     },
     {
       "order": 730,
       "path": "test/mvdm-host/debugger_worker_module_observer.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "relocate-research",
+      "classification": "support",
+      "delivery": "T492 S8 P100",
       "reviewedSha256": "7713969a32b8bb48d63e5b431d2c74df27f09cdb9170edc807d6f7ba71cfefd7",
       "evidence": "Witness actual module entry/exit and runtime ownership",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 50ffa37143215956ce09599a457a98ff4bfeefe4 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 50ffa37143215956ce09599a457a98ff4bfeefe4 and direct current build or runner reference.",
+      "currentPath": "test/observation/debugger_worker_module_observer.c"
     },
     {
       "order": 731,
       "path": "test/mvdm-host/dem_directory_reset_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "host-integration",
-      "delivery": "T492 S8 P79",
+      "delivery": "T492 S8 P100",
       "reviewedSha256": "9184918a04bf9a6aecf99471985d3bfbac13e6ec7f41ff0617c293efa9edbda1",
       "evidence": "The DEM directory-reset fixture uses real filesystem queries, handle retirement and the host NtVdmControl fallback.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/dem_directory_reset_test.c"
     },
     {
       "order": 732,
@@ -10833,14 +10841,16 @@
       "path": "test/mvdm-host/gfi_object_contract_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P100",
       "reviewedSha256": "db2eb940f0451b9950a29e1f63b10e9a07e3e4e393ab9697fc5d42deef4a579a",
       "evidence": "Floppy table/provider ABI with selected original objects and distinct ABI compile rejection.",
       "buildEvidence": [
-        "tools/build/worker/object-contracts.cmake"
-      ]
+        "tools/build/worker/object-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/disks/gfi_object_contract_fixture.c"
     },
     {
       "order": 755,
@@ -10862,72 +10872,77 @@
       "path": "test/mvdm-host/heartbeat_stop_interleaving.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
+      "disposition": "retire",
+      "classification": "historical-reproduction",
+      "delivery": "T492 S8 P100",
       "reviewedSha256": "4e339b37a1c93565ab020ac740c3896052d4b2d06615702153bbecb7769c9a7a",
-      "evidence": "Historical positive reproducer, explicitly does not assert production correctness.",
-      "buildEvidence": [
-        "tools/build/fixtures/thread-tests.cmake"
-      ]
+      "evidence": "Historical stop defect reproduction was built by thread-lifecycle but was not a passing assertion or run by that profile. The investigation receipt remains in docs/etc/evidence/t491-s1/heartbeat-stop.json.",
+      "buildEvidence": [],
+      "historicalBlob": "189e3ccd2d3724708fa2885222b0171af0a235ef"
     },
     {
       "order": 757,
       "path": "test/mvdm-host/ios_object_contract_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "4146e3faaf9c95e601399eee8f0586f23a212f984700967c2ec4a71625c5c26a",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P100",
+      "reviewedSha256": "f2ac477839a4ef8598c7e9a47f58d335082e4e5ffd1296579907056bf6dec14c",
       "evidence": "Port provider and width with selected original objects and distinct ABI compile rejection.",
       "buildEvidence": [
-        "tools/build/worker/object-contracts.cmake"
-      ]
+        "tools/build/worker/object-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/support/ios_object_contract_fixture.c"
     },
     {
       "order": 758,
       "path": "test/mvdm-host/keyboard_controller_pic_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "fbd354c137b81d6f7fb1fe21047a25f075dee3703c436e52a7079f3ba5eff667",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P100",
       "evidence": "Verify interrupt admission, ordering and data availability",
       "evidenceBasis": "T485 S25 exact source object 3915ff88ee99f6740bdcb406c6e4ed9355a1f84c; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/ccpu/keyboard_controller_pic_test.c"
     },
     {
       "order": 759,
       "path": "test/mvdm-host/keycode_object_contract_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P100",
       "reviewedSha256": "da3fd677417eb38cd2087a0b516605e20f4f2db5724694431063e7eee3af793b",
       "evidence": "Key events and guard storage with selected original objects and distinct ABI compile rejection.",
       "buildEvidence": [
-        "tools/build/worker/object-contracts.cmake"
-      ]
+        "tools/build/worker/object-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/keycode_object_contract_fixture.c"
     },
     {
       "order": 760,
       "path": "test/mvdm-host/native_int_prefix_control.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate-research",
+      "classification": "host-reference",
       "reviewedSha256": "1ac7b66677d38de90809d9e1aadfb31308b57496125b6ec7d5cd65744efaa1e0",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P100",
       "evidence": "Check accepted prefixes and correct handler path",
       "evidenceBasis": "T485 S25 exact source object 7733306ee53cc24315d7dd5b7289f0fb6ef8f7ad; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/cpu-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/native_int_prefix_control.c"
     },
     {
       "order": 761,
@@ -10950,28 +10965,32 @@
       "path": "test/mvdm-host/niddb_object_contract_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P100",
       "reviewedSha256": "3f69bf0ee49a38f5cf6891355892502093ade3ff4f4edea035033b331c2fc707",
       "evidence": "Instance ownership and surviving state with selected original objects and distinct ABI compile rejection.",
       "buildEvidence": [
-        "tools/build/worker/object-contracts.cmake"
-      ]
+        "tools/build/worker/object-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/bios/niddb_object_contract_fixture.c"
     },
     {
       "order": 763,
       "path": "test/mvdm-host/nls_object_contract_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P100",
       "reviewedSha256": "c62e8f2bd0131db1b6d4f2361c9ac44721f1d334b633209b008f10d080623041",
       "evidence": "Resource strings and output capacity with selected original objects and distinct ABI compile rejection.",
       "buildEvidence": [
-        "tools/build/worker/object-contracts.cmake"
-      ]
+        "tools/build/worker/object-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/nls_object_contract_fixture.c"
     },
     {
       "order": 764,

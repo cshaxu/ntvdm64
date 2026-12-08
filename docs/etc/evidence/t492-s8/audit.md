@@ -1115,6 +1115,32 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P100 COMMAND and SoftPC provider ownership
+
+D0676-D0690 bring the fixed DIR audit to 690 of 1,389 entries, leaving 699.
+Move COMMAND initialization and five SoftPC object fixtures to their owners
+and select the six x86 checks in the audited unit checkpoint. The NIDDB
+case checks VM allocation reuse and cleanup, while the existing no-retry
+case checks injected allocation failures. The standalone object verifier
+retains its negative ABI and process-termination checks.
+
+Move debugger, DEM and video/keyboard worker fixtures to integration or
+observation according to their runtime dependencies. Keep the SAS video
+adapter in support. Delete the historical heartbeat reproduction and its
+build dependency from the thread lifecycle target. The earlier investigation
+receipt remains in `docs/etc/evidence/t491-s1/heartbeat-stop.json`.
+
+The six focused executions passed. The updated audited checkpoint passed
+259 named cases in 390 architecture runs. Wall time was 81.921 s, with
+0.429 s preparation, 54.938 s cached builds and 26.144 s execution and
+reporting. The checkpoint separately records 95 cases outside its selection.
+The relocated composition targets built successfully. All eight standalone
+SoftPC object comparisons passed, including their negative ABI checks.
+Evidence: `build/t492-s8/p100-focused/timings.json` and
+`build/t492-s8/audited-unit-p100-final/checkpoint.json`,
+`build/t492-s8/p100-composition-build.log` and
+`build/t492-s8/p100-softpc-comparison/result.json`.
+
 ### P99 Organize CCPU fixtures and register BIOS width coverage
 
 D0659-D0675 bring the fixed DIR audit to 675 of 1,389 entries, leaving

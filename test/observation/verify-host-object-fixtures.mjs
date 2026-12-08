@@ -33,6 +33,22 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'command-initialization': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: [one('command-initialization-fixture', ['PASS: original COMMAND initialization composition'],
+            { source: 'test/mvdm-host/dos/command/command_initialization_fixture.c' })],
+        after: ['src/mvdm-host/dos/command/cmd.c', 'src/mvdm-host/dos/command/cmddata.c']
+    },
+    'softpc-provider-units': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: [
+            ['gfi', 'base/disks'], ['ios', 'base/support'], ['keycode', 'host/src'],
+            ['niddb', 'base/bios'], ['nls', 'host/src']
+        ].map(([name, directory]) => one(name + '-object-contract', [
+            new RegExp(name.toUpperCase() + '_OBJECT_CONTRACT checks=[1-9]\\d* failures=0'),
+            ...(name === 'niddb' ? ['NIDDB_THREE_VM_REUSE active=1 reused=1 callbacks=3 cleanup=1'] : [])
+        ], { source: 'test/mvdm-host/softpc.new/' + directory + '/' + name + '_object_contract_fixture.c' }))
+    },
     'oem-bounded-units': {
         worker: true, unitComponent: 'mvdm-host',
         cases: [
