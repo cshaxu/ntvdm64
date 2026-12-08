@@ -1115,6 +1115,28 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P115 Input milestone unit and integration fixture ownership
+
+D0980-D1013 bring the fixed DIR audit to 1,013 of 1,389 entries, leaving 376.
+Move the input milestone self-test and its shared headers into test support.
+The self-test now controls the window PID and verifies that a mismatch causes
+zero process opens. Keep the prompt, cursor, echo and stale-output assertions,
+and register the self-test for x86 and x64.
+
+Restore fixture ownership by moving the FORCEDOS parent, no-I/O frontend
+lifetime, mixed batch and live NTMON sources to their integration suites.
+Update the CMake targets and mixed-batch template lookup. The affected
+integration targets and native observers built successfully. The live
+integration cases retain their existing runtime entry points.
+
+The checkpoint passed 353 distinct product cases across 501 architecture
+runs and 13 test-support runs. Wall time was 87.300 s, with 0.326 s of
+preparation, 58.973 s of builds and 27.518 s of execution and reporting.
+Outside this checkpoint are 61 entries pending review, 28 host integration
+cases, four host references, two diagnostic controls and two compile-only
+profiles. Evidence is in `build/t492-s8/audited-unit-p115/checkpoint.json`
+and `build/t492-s8/p115-milestone/timings.json`.
+
 ### P114 DOS/DPMI guest inputs and close-before-resume coverage
 
 D0939-D0979 bring the fixed DIR audit to 979 of 1,389 entries, leaving 410.

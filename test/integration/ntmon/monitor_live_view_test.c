@@ -1,7 +1,7 @@
 /* Live RPC + the actual product renderer/key dispatch. Captures its real
  * Console cells to a bitmap without touching the user's desktop. */
 #define wmain monitor_product_main
-#include "../../src/ntmon-exe/main.c"
+#include "ntmon-exe/main.c"
 #undef wmain
 #include <assert.h>
 

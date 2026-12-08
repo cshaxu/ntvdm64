@@ -993,3 +993,37 @@ the original ID with a suffix.
 | D0977 | `event_thread_startup_failure.c` | Earlier outer wrapper with one redundant running mode and one useful suspended mode | Merge the suspended mode into D0246 in isolated runs and remove the old binary and child-process wrapper. |
 | D0978 | `extract-win95-logo.mjs` | Offline extraction against a fixed IO.SYS identity | Keep explicit diagnostic preparation. |
 | D0979 | `find-guest-copy-users.js` | Integration process ownership and cleanup inventory | Preserve shared integration ownership support. |
+| D0980 | `fixture-process.mjs` | Shared process ownership, build invocation and receipt utilities | Retain the common harness and its existing import path. |
+| D0981 | `forcedos_parent_probe.c` | Real native parent witness for the FORCEDOS integration | Move to DOS integration, retaining the forcedos-parent executable. |
+| D0982 | `frontend_loss_noio.asm` | Guest workload which holds a session without Console I/O | Retain the authored guest-frontend-lifetime input. |
+| D0983 | `frontend_loss_noio_test.c` | Actual process and frontend retirement witness | Move to native Console integration, retaining the NOIOLIFE executable. |
+| D0984 | `guest_lfn_probe.asm` | Guest DOS and WOW long filename profiles | Retain the guest-lfn workload variants. |
+| D0985 | `guest-archive.mjs` | Validates and extracts declared guest artifacts for callers | Retain the shared guest fixture support and archive identity checks. |
+| D0986 | `input_milestone.h` | Shared observer text, prompt and echo interpretation | Move to test support with shared frame observation and update real observers. |
+| D0987 | `input_milestone_test.c` | Deterministic prompt, cursor, stale output and foreign PID checks | Move to test support and register x86/x64. Replace desktop dependency with a controlled PID and assert no process open. |
+| D0988 | `inspect-win31-ne.mjs` | Offline inspection of Win3.1 NE diagnostics | Retain as explicit diagnostic preparation. |
+| D0989 | `inspect-win386-dosmgr.mjs` | Offline inspection of the selected DOS manager image | Retain as explicit diagnostic preparation. |
+| D0990 | `keyba_observed.c` | Instrumented worker key input observation | Preserve the diagnostic worker build input. |
+| D0991 | `keymouse_capability.asm` | Actual guest keyboard and mouse behavior | Preserve the guest-keymouse workload. |
+| D0992 | `keymouse_capability_observer.c` | Native observer for the actual guest keyboard/mouse workload | Preserve guest-keymouse's observer target. |
+| D0993 | `live_process_ip_snapshot.c` | Explicit state capture of the owned diagnostic target | Retain as native diagnostic input. |
+| D0994 | `logon_environment.c` | Test logon environment capture for isolated runtime launches | Preserve the native helper and diagnostic/guest build users. |
+| D0995 | `logon-environment.mjs` | Parses the native logon environment receipt and supplies it to observers | Keep integration support and shared entrypoint. |
+| D0996 | `lpt_host_medium.asm` | Guest LPT behavior with host media | Preserve the guest-comms-medium input. |
+| D0997 | `measure-native.mjs` | Explicit native measurement orchestration | Preserve benchmark tooling outside functional unit execution. |
+| D0998 | `measure-window-render.c` | Measures window rendering workloads | Retain as an explicit render benchmark. |
+| D0999 | `measure-worker-primitives.c` | Measures publication and relative input workloads | Retain as an explicit worker benchmark. |
+| D1000 | `midi_tones.asm` | Independently generated guest audio witness data | Keep build rule and native audio fixture identity. |
+| D1001 | `mixed_batch.bat` | Guest/native batch sequence input | Move to mixed-batch integration. |
+| D1002 | `mixed_batch_child.bat` | Nested batch sequence input | Move beside its parent template. |
+| D1003 | `mixed_batch_native.bat` | Native console and GUI batch sequence input | Move beside the runner's other templates. |
+| D1004 | `mixed_batch_probe.c` | Real native x86/x64 console and GUI payload | Move alongside mixed-batch inputs, preserving both binary kinds. |
+| D1005 | `mixed_batch_search.bat` | Actual mixed batch file-search sequence | Move beside the runner's other templates. |
+| D1006 | `mixed_batch_wow.bat` | Actual WOW launch and continuation sequence | Move beside the runner's other templates. |
+| D1007 | `monitor_layout_test.c` | NTMON layout logic and separate real Console layout mode | Verify prior move to NTMON and the x86/x64 `--logic` unit selection. |
+| D1008 | `monitor_live_view_test.c` | Actual NTMON render with live NTSRV and distinct desktop evidence | Move to NTMON integration. |
+| D1009 | `monitor_session_test.c` | Real standalone monitor, service connect/loss/restart and Console cleanup | Move to NTMON integration. |
+| D1010 | `mouse-cursor-count.asm` | Actual guest cursor count transition witness | Retain the guest-api workload. |
+| D1011 | `mouse-cursor-route.asm` | Actual guest cursor route transition witness | Retain the guest-api workload. |
+| D1012 | `mouse-cursor-text.asm` | Actual guest text cursor drawing witness | Retain the guest-api workload. |
+| D1013 | `mouse-cursor-video.asm` | Actual guest video cursor drawing witness | Retain the guest-api workload. |

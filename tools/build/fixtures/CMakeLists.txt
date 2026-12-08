@@ -76,7 +76,7 @@ include(redir-contracts.cmake)
 include(wow-idle.cmake)
 include(wow-mine.cmake)
 if(NTVDM_ARCH STREQUAL "x86")
-  fixture(forcedos-parent CL test/observation/forcedos_parent_probe.c)
+  fixture(forcedos-parent CL test/integration/dos/forcedos_parent_probe.c)
   add_dependencies(guest-forcedos forcedos-parent wow-generic-normal)
 endif()
 include(wow-latency.cmake)
@@ -84,15 +84,15 @@ include(wow-ui-probes.cmake)
 include(media-owner.cmake)
 include(win95-probes.cmake)
 set(observer_targets)
-foreach(pair IN ITEMS "console-startup-observer|console_startup_observer"
-    "wow-exception-observer|wow_exception_observer"
-    "input-milestone-test|input_milestone_test" "worker-window-snapshot|worker_window_snapshot"
-    "run16-direct-command-observer|run16_direct_command_observer"
-    "terminal-observer|console_terminal_observer")
+foreach(pair IN ITEMS "console-startup-observer|test/observation/console_startup_observer"
+    "wow-exception-observer|test/observation/wow_exception_observer"
+    "input-milestone-test|test/support/input_milestone_test" "worker-window-snapshot|test/observation/worker_window_snapshot"
+    "run16-direct-command-observer|test/observation/run16_direct_command_observer"
+    "terminal-observer|test/observation/console_terminal_observer")
   string(REPLACE "|" ";" parts "${pair}")
   list(GET parts 0 name)
   list(GET parts 1 source)
-  fixture(${name} LINK "test/observation/${source}.c")
+  fixture(${name} LINK "${source}.c")
   set_property(TARGET ${name}_objects PROPERTY COMPILE_OPTIONS
     /nologo /TC /W4 /std:c11)
   if(NOT name STREQUAL "terminal-observer")

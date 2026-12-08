@@ -237,7 +237,7 @@ static int s36_close_window(void)
     s36_note("close-window",IsWindow(window)?"still-open":"closed");
     return !IsWindow(window);
 }
-#include "window_frame_observation.h"
+#include "../support/window_frame_observation.h"
 static int s37_unrequested_30,s37_requested_100x40,s37_returned_80x43;
 static int s37_window_geometry(char *last,size_t capacity)
 {

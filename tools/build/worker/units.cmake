@@ -610,7 +610,7 @@ worker_unit("obj/monitor/trace_view.obj" "${NTVDM_REPO}/src/ntmon-exe/trace_view
 worker_unit("obj/tests/native_capture.obj" "${NTVDM_REPO}/test/non-mvdm/base/ntdll/native_capture_test.c" "${profile_69}")
 worker_link("native-capture-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/native_capture.obj" "obj/opennt-base-client/capture.obj" "obj/opennt-base-bindings/capture-heap.obj" "obj/run16/support.obj")
-worker_unit("obj/tests/monitor_session.obj" "${NTVDM_REPO}/test/observation/monitor_session_test.c" "${profile_49}")
+worker_unit("obj/tests/monitor_session.obj" "${NTVDM_REPO}/test/integration/ntmon/monitor_session_test.c" "${profile_49}")
 worker_link("monitor-session-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/monitor_session.obj")
 worker_unit("obj/tests/session_lifecycle.obj" "${NTVDM_REPO}/test/ntvdm-exe/session/session_lifecycle_test.c" "${profile_49}")
@@ -633,7 +633,7 @@ worker_link("worker-identity-version-test.exe" "/nologo /subsystem:console /opt:
 worker_unit("obj/tests/monitor_layout.obj" "${NTVDM_REPO}/test/ntmon-exe/monitor_layout_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("monitor-layout-test.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/monitor_layout.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")
-worker_unit("obj/tests/monitor_live_view.obj" "${NTVDM_REPO}/test/observation/monitor_live_view_test.c" "${profile_49}" "obj/basesrv/service.h")
+worker_unit("obj/tests/monitor_live_view.obj" "${NTVDM_REPO}/test/integration/ntmon/monitor_live_view_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("monitor-live-view-test.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib gdi32.lib"
   INPUTS "obj/tests/monitor_live_view.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")
 worker_link("ntvdm.exe" "/nologo /LTCG /subsystem:console /opt:ref /out:$out /map:$out.map /def:generated/ntvdm-wow32-provider.def" "ole32.lib rpcrt4.lib kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"

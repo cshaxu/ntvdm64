@@ -325,6 +325,7 @@ if "%TARGET%"=="ccpu-callback" if not "%~1"=="x86" exit /b 2
 for %%T in (host-thread-boundaries ccpu-monitor-boundary ccpu-debug-context) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="console-contracts" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="observation-tools" set "SELECTED=1"
+if "%TARGET%"=="input-milestone-test" set "SELECTED=1"
 if "%TARGET%"=="oem-tests" set "SELECTED=1"
 for %%I in (xms-allocation xms-move) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (xms-allocation xms-move) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2

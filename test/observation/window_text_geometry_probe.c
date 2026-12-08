@@ -6,7 +6,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
-#include "window_frame_observation.h"
+#include "../support/window_frame_observation.h"
 typedef struct observation {
     FILE *log;
     ULONGLONG started;

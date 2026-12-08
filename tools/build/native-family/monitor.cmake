@@ -42,13 +42,13 @@ family_image("monitor-rpc-test.exe" "/nologo /machine:x64 /subsystem:console /op
 family_unit("obj/tests/monitor_layout.obj" "${NTVDM_REPO}/test/ntmon-exe/monitor_layout_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("monitor-layout-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/monitor_layout.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/monitor_session.obj" "${NTVDM_REPO}/test/observation/monitor_session_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/monitor_session.obj" "${NTVDM_REPO}/test/integration/ntmon/monitor_session_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("monitor-session-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/monitor_session.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/common_management.obj" "${NTVDM_REPO}/test/common/rpc/management_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("common-management-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/common_management.obj" "common-rpc.lib" "lib-rpc.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/monitor_live_view.obj" "${NTVDM_REPO}/test/observation/monitor_live_view_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/monitor_live_view.obj" "${NTVDM_REPO}/test/integration/ntmon/monitor_live_view_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("monitor-live-view-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/monitor_live_view.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 add_custom_target(product ALL DEPENDS "${CMAKE_BINARY_DIR}/ntmon.exe")

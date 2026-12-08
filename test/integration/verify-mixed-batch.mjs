@@ -60,7 +60,8 @@ if (cases.includes('Native')) {
     assert.equal(machine(input.Gui64), 0x8664);
 }
 const templates = Object.fromEntries(['mixed_batch.bat', 'mixed_batch_child.bat', 'mixed_batch_native.bat',
-    'mixed_batch_search.bat', 'mixed_batch_wow.bat'].map(name => [name, read(path.join(tools, name))]));
+    'mixed_batch_search.bat', 'mixed_batch_wow.bat'].map(name => [name,
+    read(path.join(repo, 'test/integration/mixed-batch', name))]));
 writeJson(out('inputs.json'), { ObserverHash: hashFile(observer), Probe32Hash: hashFile(input.Probe32),
     Probe64Hash: hashFile(input.Probe64), GuestHash: hashFile(input.GuestFixture), Typeahead: typeahead, Templates: templates });
 writeJson(out('harness.json'), { RunnerHash: hashFile(fileURLToPath(import.meta.url)),

@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include "window_frame_observation.h"
+#include "../support/window_frame_observation.h"
 static DWORD wanted;
 static HWND window;
 static BOOL CALLBACK find(HWND w,LPARAM unused){

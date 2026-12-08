@@ -3,8 +3,25 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../support/console_snapshot.h"
+#include "console_snapshot.h"
+static unsigned open_attempts;
+static DWORD WINAPI foreign_window(HWND window, LPDWORD pid)
+{
+    (void)window;
+    *pid=123;
+    return 1;
+}
+static HANDLE WINAPI unexpected_open(DWORD access, BOOL inherit, DWORD pid)
+{
+    (void)access; (void)inherit; (void)pid;
+    ++open_attempts;
+    return NULL;
+}
+#define GetWindowThreadProcessId foreign_window
+#define OpenProcess unexpected_open
 #include "input_milestone.h"
+#undef OpenProcess
+#undef GetWindowThreadProcessId
 
 int main(void)
 {
@@ -37,7 +54,7 @@ int main(void)
     memset(view.cells+10*80,' ',80);
     CHECK(!observer_view_contains(&view,"Welcome to"));
     /* Reject an HWND from a different PID before any remote-memory copy. */
-    CHECK(!observer_text_read(INVALID_HANDLE_VALUE,GetDesktopWindow(),GetCurrentProcessId(),&view));
+    CHECK(!observer_text_read(INVALID_HANDLE_VALUE,(HWND)1,124,&view) && !open_attempts);
     if(failed)return 1;
     puts("PASS fresh echo, partial input, stale prompt, cursor/tail and Window PID negatives");
     return 0;

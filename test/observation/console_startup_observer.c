@@ -15,7 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "../support/console_snapshot.h"
-#include "input_milestone.h"
+#include "../support/input_milestone.h"
 
 /* The rendered Window must be observed at the frontend's native pointer
  * width. Guest fault diagnostics still read the x86 NTVDM context. */
