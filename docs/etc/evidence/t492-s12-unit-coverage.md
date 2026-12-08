@@ -19,13 +19,13 @@ completeness still requires review within every row.
 | compat | 151 | VM ingress and wake, DOS path and command preparation, host memory and input adapters. |
 | frontend-base | 4 | Channel handling and front end service. |
 | lib-nxvm | 60 | Frame exchange, input delivery, timing, hotkeys and window backend. |
-| lib-softpc | 1 | PCM stream. Audit the remaining wrapper contracts for untested behavior. |
+| lib-softpc | 1 | The PCM import is the production surface. Its packet, reset, render and drain assertions are owned by the stream unit; actual Windows output remains a runtime witness. |
 | lib-win32 | 49 | File and process identity, pipe transfer, launch attributes and command line. |
 | mvdm-guest | external | Original guest files. The existing DEM source contract checks validate the host/guest interface. Continue mapping guest ABI input, return and failure contracts to external fixtures. |
 | mvdm-host | 149 | CCPU, WOW/DEM, BIOS, VDD provider and debugger segment-event contracts. |
 | non-mvdm | 18 | DDE, capture, user, network and RTL components. |
 | ntcon-exe | 12 | Window input, pointer contracts, session arguments and console video. |
-| nthook-dll | 1 | Classification. Audit deterministic hook entry decisions and result handling. |
+| nthook-dll | 2 | Classification and deterministic attach, detach, startup failure and passive helper admission. Runtime launch behavior remains in integration. |
 | ntmon-exe | 4 | Trace formatting, layout and selection. |
 | ntsrv-exe | 10 | Reservation, idle policy, command connection cleanup and observation. |
 | ntvdm-exe | 35 | Worker command, VM executor and Windows error/exit handoff. |
@@ -162,3 +162,15 @@ independent bounded file-name field.
 Complete default checkpoint: 587 passed in 123.633 s, with 0.433 s
 preparation, 78.482 s cached builds and 44.090 s execution. The receipt is
 `build/t492-s12/units-p6-final/checkpoint.json`.
+
+## P7 NTHook entry unit
+
+The x86 fixture compiles the production entry with controlled process and
+context providers. It covers detach, context-read failure, unsupported
+mode, attach failure and success, both supported system helper paths, and
+refusal of mismatched helper module or entry spelling. No actual helper
+process or real DLL load is needed to verify those local decisions.
+
+Complete default checkpoint: 588 passed in 122.592 s, with 0.440 s
+preparation, 76.181 s cached builds and 45.348 s execution. The receipt is
+`build/t492-s12/units-p7-final/checkpoint.json`.

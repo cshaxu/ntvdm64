@@ -489,6 +489,11 @@ worker_unit("obj/tests/nthook_classification.obj" "${NTVDM_REPO}/test/nthook-dll
 worker_link("nthook-classification-test.exe" "/nologo /out:$out"
   "kernel32.lib libcmt.lib libvcruntime.lib libucrt.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/nthook_classification.obj" "obj/nthook32/classification.obj")
+worker_unit("obj/tests/nthook_entry_test.obj" "${NTVDM_REPO}/test/nthook-dll/entry-test.c"
+  "/nologo /TC /c /MT /W4 /WX /showIncludes /I \"${NTVDM_REPO}/src\"")
+worker_link("nthook-entry-test.exe" "/nologo /out:$out"
+  "kernel32.lib libcmt.lib libvcruntime.lib libucrt.lib"
+  INPUTS "obj/tests/nthook_entry_test.obj")
 worker_archive("lib-process-hook.lib"
   "obj/lib-win32/process-hook/staging.obj" "obj/lib-win32/process-hook/helper.obj" "obj/lib-win32/process-hook/payload.obj" "obj/lib-win32/process-hook/startup_hooks.obj" "obj/lib-win32/process-hook/minhook/src/buffer.obj" "obj/lib-win32/process-hook/minhook/src/trampoline.obj" "obj/lib-win32/process-hook/minhook/src/hde/hde32.obj")
 worker_unit("obj/tests/win32_process_hook.obj" "${NTVDM_REPO}/test/lib-win32/process-hook/payload_test.c" "${profile_60}")
