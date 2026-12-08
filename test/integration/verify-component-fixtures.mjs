@@ -7,7 +7,7 @@ import { buildUnitTargets } from '../build/unit-targets.mjs';
 
 const options = fixtureOptions(['Suite', 'OutputRoot'], ['BuildRoot', 'NativeBuild', 'ReleaseRoot', 'Observer', 'Cases']);
 const { Suite: suite } = options;
-const suites = ['frontend-base', 'vm-frontends', 'commands', 'vm-execution', 'window-library', 'broker-protocol', 'native-worker'];
+const suites = ['frontend-base', 'commands', 'vm-execution', 'window-library', 'broker-protocol', 'native-worker'];
 assert(suite === 'all' || suites.includes(suite), 'Unknown component fixture suite');
 const output = freshEvidence('OutputRoot', ['--output-root', options.OutputRoot]);
 const worker = path.join(repo, 'build/.ninja/msvc-x86-release/worker');
@@ -55,17 +55,6 @@ for (const selected of suite === 'all' ? suites : [suite]) {
             const runner = path.join(repo, 'test/observation/verify-host-object-fixtures.mjs');
             await run('frontend-base', process.execPath, [runner, '--suite', 'frontend-base',
                 '--output-root', path.join(output, 'frontend-base-unit')], { timeout: 180000 });
-        }
-    } else if (selected === 'vm-frontends') {
-        const directory = builtRoot(options.BuildRoot, worker);
-        const cases = {
-            'input-terminal': 0, 'console-exit-request': 0, 'natural-exit': 0, 'natural-loss': 0,
-            'command-start-control': 0, 'wow-start-control': 0, 'natural-wow': 0, 'natural-wow-loss': 0,
-            'natural-console-ready': 73, 'natural-console': 0, 'lifecycle-console': 73,
-            'lifecycle-wow': 74, 'lifecycle-loss': 74, 'lifecycle-pending': 73
-        };
-        for (const [name, expected] of Object.entries(cases)) {
-            await run(name, path.join(directory, 'console-client-test.exe'), ['--' + name], { expected });
         }
     } else if (selected === 'commands') {
         const directory = builtRoot(options.BuildRoot, worker);

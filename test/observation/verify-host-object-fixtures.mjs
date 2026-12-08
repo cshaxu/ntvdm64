@@ -33,6 +33,37 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'worker-lifecycle': {
+        worker: true, target: 'worker-lifecycle-test.exe', unitComponent: 'ntvdm-exe',
+        after: ['src/ntvdm-exe/win32/worker_lifecycle.c', 'test/support/worker_lifecycle_fixture.h'],
+        cases: [
+            ['input-terminal', 0, 'PASS input failure remains ordinary until authenticated service death'],
+            ['console-exit-request', 0, 'PASS Console-group request is synchronous'],
+            ['command-start-control', 0, 'PASS synchronous COMMAND callbacks stay on each caller thread'],
+            ['wow-start-control', 0, 'PASS same-thread WOW callbacks'],
+            ['natural-wow', 0, 'PASS whole-WOW authorization'],
+            ['natural-wow-loss', 0, 'PASS whole-WOW authorization'],
+            ['natural-console-ready', 73, 'PASS authenticated root death dispatches original-shape close callback'],
+            ...['natural-exit', 'natural-loss', 'natural-console'].map(name =>
+                [name, 0, 'PASS natural pre-cleanup permission waits for instruction/loss']),
+            ['lifecycle-console', 73, 'PASS independent lifecycle reception without character resources'],
+            ['lifecycle-wow', 74, 'PASS independent lifecycle reception without character resources'],
+            ['lifecycle-loss', 74, 'PASS service loss reaches original worker cleanup entry'],
+            ['lifecycle-pending', 73, 'PASS independent lifecycle reception without character resources']
+        ].map(([name, exit, marker]) => one('worker-lifecycle-test', [marker], {
+            name, exit, args: () => ['--' + name], source: 'test/ntvdm-exe/win32/worker_lifecycle_test.c'
+        }))
+    },
+    'console-graphics-publication': {
+        arches: ['x86', 'x64'], unitComponent: 'compat',
+        cases: [one('console-graphics-publication', ['PASS graphics source: host flush publishes a valid unselected software-VGA DIB'],
+            { source: 'test/compat/console_graphics_publication_test.c' })]
+    },
+    'console-text-producer': {
+        worker: true, target: 'console-text-producer-test.exe', unitComponent: 'compat',
+        cases: [one('console-text-producer-test', ['PASS production text packer'],
+            { source: 'test/compat/console_text_producer_test.c' })]
+    },
     ...Object.fromEntries([
         ['font', 'mvdm-host', 'test/mvdm-host/softpc.new/host/src/presentation_font.c.in',
             host + 'nt_fulsc.c', 'PASS font restoration and same-height downloaded glyph preservation',

@@ -582,15 +582,19 @@ worker_unit("obj/tests/console_pointer_dispatch_test.obj" "${NTVDM_REPO}/test/nt
 worker_link("console-pointer-contract-test.exe" "/nologo /manifest:embed /manifestuac:\"level='asInvoker' uiAccess='false'\" /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib"
   INPUTS "obj/tests/console_pointer_dispatch_test.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj")
 worker_group("ntcon-dispatch-unit-fixtures" "console-video-test.exe" "console-pointer-contract-test.exe")
-worker_unit("obj/tests/console_client_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/win32/console_client_test.c" "${profile_49}")
+worker_unit("obj/tests/console_client_test.obj" "${NTVDM_REPO}/test/integration/native-console/console_client_test.c" "${profile_49}")
 worker_unit("obj/tests/console_client.obj" "${NTVDM_REPO}/src/ntvdm-exe/win32/console_client.c" "${profile_49}")
 worker_unit("obj/tests/worker_lifecycle.obj" "${NTVDM_REPO}/src/ntvdm-exe/win32/worker_lifecycle.c" "${profile_49}")
+worker_unit("obj/tests/worker_lifecycle_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/win32/worker_lifecycle_test.c" "${profile_49}")
+worker_link("worker-lifecycle-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib ntdll.lib"
+  INPUTS "obj/tests/worker_lifecycle_test.obj" "obj/tests/worker_lifecycle.obj" "obj/compat/command_services.obj"
+    "obj/adapter-softpc/mvdm_softpc_event_thread.obj" "obj/compat/mvdm_softpc_worker_exit.obj" "worker-base.lib")
 worker_link("console-client-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib ntdll.lib"
   INPUTS "obj/tests/console_client_test.obj" "obj/compat/command_services.obj" "obj/compat/mvdm_softpc_mouse_context.obj" "obj/tests/console_client.obj" "obj/compat/console_services.obj" "obj/compat/console_activation.obj" "obj/tests/worker_lifecycle.obj" "obj/adapter-softpc/mvdm_softpc_event_thread.obj" "obj/compat/mvdm_softpc_worker_exit.obj" "obj/tests/console_graphics_provider.obj" "obj/tests/console_bitmap_provider.obj" "obj/tests/v7_pointer.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "worker-base.lib" "lib-handle.lib" "obj/opennt-abi-host-compat/console_grid.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
 worker_unit("obj/tests/softpc_text_video.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/host/src/softpc_text_video_test.c" "${profile_65}" "${CMAKE_BINARY_DIR}/text-video-owner.inc")
 worker_link("softpc-text-video-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/softpc_text_video.obj")
-worker_unit("obj/tests/console_text_producer.obj" "${NTVDM_REPO}/test/ntvdm-exe/win32/console_text_producer_test.c" "${profile_49}")
+worker_unit("obj/tests/console_text_producer.obj" "${NTVDM_REPO}/test/compat/console_text_producer_test.c" "${profile_49}")
 worker_unit("obj/tests/console_text_provider.obj" "${NTVDM_REPO}/src/compat/console_text.c" "${profile_49}")
 worker_link("console-text-producer-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/console_text_producer.obj" "obj/tests/console_text_provider.obj")

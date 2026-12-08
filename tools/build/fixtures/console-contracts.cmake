@@ -7,7 +7,7 @@ target_compile_options(console-snapshot-test_objects PRIVATE /std:c11)
 
 fixture(console-graphics-publication LINK src/compat/publication.c
   src/compat/console_bitmap.c src/compat/v7_pointer.c src/compat/console_graphics.c
-  test/ntvdm-exe/win32/console_graphics_publication_test.c)
+  test/compat/console_graphics_publication_test.c)
 set_property(TARGET console-graphics-publication_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX /O2)
 target_include_directories(console-graphics-publication_objects PRIVATE "${NTVDM_REPO}/src/compat/include")
 set_property(TARGET console-graphics-publication_objects PROPERTY FIXTURE_LIBRARIES gdi32.lib)

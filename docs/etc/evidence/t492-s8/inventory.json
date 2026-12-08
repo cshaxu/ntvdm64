@@ -2403,9 +2403,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "evidence": "Existing native-contract runner, sharing one executable with the request fixture.",
       "reviewedSha256": "c8f7ce287ead4d46e497252300b642ae270f858c49d2479d83073bc282235d80",
-      "delivery": "P31 native unit ownership and gate selection",
+      "delivery": "T492 S8 P110",
       "buildEvidence": [
         "tools/build/fixtures/wow-boundaries.cmake"
       ],
@@ -2421,10 +2421,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "unit",
-      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
+      "classification": "unit-fixture",
+      "evidence": "Controlled presentation callback, template and invalid request coverage.",
       "reviewedSha256": "9277ed0a5474f4f2e8759784021db29b415b5b607692fdc325aebcaee174ae9a",
-      "delivery": "P31 native unit ownership and gate selection",
+      "delivery": "T492 S8 P110",
       "buildEvidence": [
         "tools/build/fixtures/wow-boundaries.cmake"
       ],
@@ -12869,44 +12869,47 @@
       "path": "test/ntvdm-exe/win32/console_client_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "e3a7c11de49722555452a7a51ee8b3fd5722a5f3cdfc26768a4bc4e1a0bffb3d",
-      "evidence": "Console client broker waits, passthrough failures, exit and video notifications",
+      "disposition": "move",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P110",
+      "reviewedSha256": "59e3d16b0afc4cfc3ad7c35d19d6af1767a22694ce8695ce80d0a64641a06fbb",
+      "evidence": "Live Console/pipe transport stays under the existing observer runner. Lifecycle cases are separated.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source f5c10136d6950dae17e68ce12369c19a3249d43e and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source f5c10136d6950dae17e68ce12369c19a3249d43e and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/console_client_test.c"
     },
     {
       "order": 878,
       "path": "test/ntvdm-exe/win32/console_graphics_publication_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "61dd05d1cf804124cd8ff6c3737dab1a274bbf4fcfed611ed1d316a1f607c592",
-      "evidence": "Coalescing and valid frame publication using a fixture-owned DIB.",
+      "disposition": "move",
+      "classification": "unit",
+      "delivery": "T492 S8 P110",
+      "reviewedSha256": "0915caebb15c61042b8e50e1c275793784bc954b5dfb54dbb1f3ebab544bb4e8",
+      "evidence": "x86/x64 software DIB and publication seam.",
       "buildEvidence": [
         "tools/build/fixtures/console-contracts.cmake"
-      ]
+      ],
+      "currentPath": "test/compat/console_graphics_publication_test.c"
     },
     {
       "order": 879,
       "path": "test/ntvdm-exe/win32/console_text_producer_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "move",
+      "classification": "unit",
       "reviewedSha256": "8f4db31e0d94c6b1183746eb1d1bded2dc1dbe43331b8cc29dc6abb9665972fa",
-      "delivery": "unchanged",
-      "evidence": "Original worker text frame production and adapter contracts",
+      "delivery": "T492 S8 P110",
+      "evidence": "x86 compat text packet generation and publication seam.",
       "evidenceBasis": "T485 S25 exact source object 7737985207cf6dd89f1359b9d82a6f297cdbc0e9; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/compat/console_text_producer_test.c"
     },
     {
       "order": 880,
@@ -16650,12 +16653,11 @@
       "path": "test/observation/verify-console-graphics-publication.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Runs the scoped graphics publication fixture from current cached provider.",
-      "currentPath": "test/observation/verify-console-graphics-publication.mjs",
-      "delivery": "unchanged",
-      "reviewedSha256": "3a604c49feba9c2a2f7711096b00c7ab5a8f62c852f8a1a7d793625570538095"
+      "disposition": "remove",
+      "classification": "retired-runner",
+      "evidence": "Both architecture runs use the shared unit selector. D1135 records the retirement at its original position.",
+      "currentPath": null,
+      "delivery": "T492 S8 P110"
     },
     {
       "order": 1143,
@@ -20385,6 +20387,30 @@
       "reviewedSha256": "6d785c60a023c4dea6e58df97384f34330269e1f062ff011e9439171854133ee",
       "delivery": "T492 S8 P108",
       "evidence": "Existing wake unit plus old producer after generation reuse."
+    },
+    {
+      "order": 1406,
+      "path": "test/ntvdm-exe/win32/worker_lifecycle_test.c",
+      "kind": "source",
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "currentPath": "test/ntvdm-exe/win32/worker_lifecycle_test.c",
+      "delivery": "T492 S8 P110",
+      "evidence": "14 named lifecycle modes split out of the Console transport fixture.",
+      "reviewedSha256": "004482afbb4100fa533423235c174018121ff3e734b583fb417cc1abbc31afaa"
+    },
+    {
+      "order": 1407,
+      "path": "test/support/worker_lifecycle_fixture.h",
+      "kind": "header",
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "test-support",
+      "currentPath": "test/support/worker_lifecycle_fixture.h",
+      "delivery": "T492 S8 P110",
+      "evidence": "One copy of test broker and local owner substitutes shared by the two targets.",
+      "reviewedSha256": "02d93d513048aa6e5157f820fe27a3646c9c6136669b38478918175bc5667b49"
     }
   ],
   "scripts": [

@@ -1115,6 +1115,33 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P110 NTVDM lifecycle and compat Console publication ownership
+
+D0879-D0883 bring the fixed DIR audit to 883 of 1,389 entries, leaving 506.
+Extract 14 NTVDM lifecycle cases that only need test service events and
+owner callbacks into a separate x86 unit executable. Share the test service
+seams with the relocated native Console client integration, which retains
+the actual Console, process and NTCON transport. Drop the duplicate
+lifecycle dispatch from the component integration runner.
+
+Move the graphics and text publication cases to compat. The graphics DIB
+fixture runs in both architectures, and the existing x86 worker target
+supplies the text packer fixture. Remove the standalone graphics runner.
+D1135 will record that removal in its fixed DIR position. Retain the
+existing combined WOW hard-error decoder and mocked request fixture.
+
+All 17 newly selected architecture runs passed. The rebuilt Console
+transport fixture passed its normal, broken-pipe and bounded hung-close
+paths on the native private desktop observer. Evidence:
+`build/t492-s8/p110-focused-final/timings.json` and
+`build/t492-s8/p110-transport/results.json`.
+
+The audited checkpoint passed 347 distinct unit cases across 490
+architecture runs in 105.620 s: 0.365 s preparation, 71.133 s cached
+builds and 33.671 s execution and reporting. It separately records 97
+cases outside selection. Evidence:
+`build/t492-s8/audited-unit-p110/checkpoint.json`.
+
 ### P109 Presentation, relative mouse and standalone cleanup ownership
 
 D0871-D0878 bring the fixed DIR audit to 878 of 1,389 entries, leaving 511.
