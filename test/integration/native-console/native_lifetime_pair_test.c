@@ -50,7 +50,7 @@ static int run_case(const char *launcher,const char *image,int mode)
     ready=CreateEventA(NULL,TRUE,FALSE,eventName);REQUIRE(ready);
     sprintf_s(eventName,sizeof(eventName),"%s-finish",name);
     finish=CreateEventA(NULL,TRUE,FALSE,eventName);REQUIRE(finish);
-    sprintf_s(command,sizeof(command),"\"%s\" \"%s\" --target %s",launcher,image,name);
+    sprintf_s(command,sizeof(command),"\"%s\" --wait \"%s\" --target %s",launcher,image,name);
     REQUIRE(CreateProcessA(launcher,command,NULL,NULL,FALSE,CREATE_NO_WINDOW,NULL,NULL,&startup,&run));
     REQUIRE(WaitForSingleObject(ready,10000)==WAIT_OBJECT_0);
     targetProcess=OpenProcess(SYNCHRONIZE|PROCESS_TERMINATE|PROCESS_QUERY_LIMITED_INFORMATION,FALSE,state->target);

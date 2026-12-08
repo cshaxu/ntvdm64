@@ -28,7 +28,7 @@ if(NTVDM_ARCH STREQUAL "x86")
   fixture(console-prepend-native CL test/integration/native-console/console_prepend_native_test.c)
   fixture(frontend-capability-inheritance CL test/integration/native-console/frontend_capability_inheritance_test.c)
   set_property(TARGET frontend-capability-inheritance_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
-  fixture(wow-console-native CL test/app/wow_console_native_test.c)
+  fixture(wow-console-native CL test/integration/native-console/wow_console_native_test.c)
   set_property(TARGET wow-console-native_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
   list(APPEND probes console-prepend-native frontend-capability-inheritance wow-console-native)
   configure_file("${NTVDM_REPO}/test/observation/native_guest_output.bat"

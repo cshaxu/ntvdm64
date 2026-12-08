@@ -3788,45 +3788,48 @@
       "path": "test/app/keyboard_bios_join_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "unit",
       "evidence": "Keyboard runner covers actual original BIOS join/return with controlled slots, including make/up and drain. Distinct from device generation.",
       "reviewedSha256": "51bd2fbc74290572fdb4b5ed64b8d6beabbcf6242f76f71840c1011ed124a451",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P66",
+      "currentPath": "test/mvdm-host/softpc.new/host/src/keyboard_bios_join_test.c"
     },
     {
       "order": 205,
       "path": "test/app/keyboard_origin_device_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "unit",
       "evidence": "Keyboard runner validates device slot attribution, EOI, held state and suspend reset with controlled IRQ delivery.",
       "reviewedSha256": "a5794714d39e11df084086e139429032f5504740e2906750f3c58686d8e30f83",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P66",
+      "currentPath": "test/mvdm-host/softpc.new/base/keymouse/keyboard_origin_device_test.c"
     },
     {
       "order": 206,
       "path": "test/app/keyboard_origin_return_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "merged",
+      "disposition": "relocate",
       "classification": "unit",
       "evidence": "Existing real history/return fixture now also runs all six direct requested/present count, type, chronological order and cleanup cases.",
       "reviewedSha256": "c7cd9abbb3c3bea985a791a3e1bf6ceb148ca36842548f16703419b0d45be3fd",
-      "delivery": "targeted-verification-passed",
-      "currentPath": "test/app/keyboard_origin_return_test.c"
+      "delivery": "T492 S8 P66",
+      "currentPath": "test/mvdm-host/softpc.new/host/src/keyboard_origin_return_test.c"
     },
     {
       "order": 207,
       "path": "test/app/native-console-nested.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Native Console routing fixture invokes real nested Run16 and verifies the immediate native exit before emitting its marker.",
       "reviewedSha256": "80974057101de6f75596a6a45212d7828a5ace5ec0726b8a30a3e0d67bb4ccbc",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P66",
+      "currentPath": "test/integration/native-console/native-console-nested.cmd"
     },
     {
       "order": 208,
@@ -3844,11 +3847,12 @@
       "path": "test/app/native_lifetime_pair_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "host-integration",
-      "evidence": "Real Run16 and a windowless GUI child with an independently surviving descendant. Three modes cover lifetime differences. Worker units.",
-      "reviewedSha256": "f632ac1f05c3fa3854d01663fb1ae1e2bb7b86a15f01d56ac5435040aa160402",
-      "delivery": "unchanged"
+      "evidence": "Uses explicit --wait. The isolated package leaves the direct target alive after forced launcher exit; the assertion remains.",
+      "reviewedSha256": "d2d7ac7772839f877f40f14cfdc8080eeb6543c9dc25991611d1a3a34377bf00",
+      "delivery": "T492 S8 P66 relocated; integration failure recorded",
+      "currentPath": "test/integration/native-console/native_lifetime_pair_test.c"
     },
     {
       "order": 210,
@@ -3922,11 +3926,12 @@
       "path": "test/app/run16_gui_wait_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "host-integration",
-      "evidence": "Real Run16 supervisor and windowless GUI target, sixteen routing/wait cases plus DOS GUI prompt path. Worker units.",
+      "evidence": "The first ten cases passed. Locked-image status 87 differs from the expected shell status 1; the remaining cases were not reached.",
       "reviewedSha256": "5cc3ae07b5af1c3687891f4c19b3e212503662de4b9f3e66dd7415f00c5a3d9d",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P66 relocated; integration failure recorded",
+      "currentPath": "test/integration/native-console/run16_gui_wait_test.c"
     },
     {
       "order": 217,
@@ -3944,11 +3949,12 @@
       "path": "test/app/run16_package_observed.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Worker link substitute for self-relative package discovery in test executable. Production packages and callers retain real path lookup.",
+      "disposition": "remove",
+      "classification": "removed",
+      "evidence": "Legacy in-process Run16 package observation object has no linked consumer.",
       "reviewedSha256": "09e1d1405b1286fb60ff3d93eb1cb4b2e75ef34c02717dbe7f60e6d9cd2ab83a",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P66",
+      "currentPath": null
     },
     {
       "order": 219,
@@ -3959,19 +3965,20 @@
       "classification": "unit",
       "evidence": "Standalone fixture retired after all six cases were transferred to current return fixture.",
       "reviewedSha256": "c7cd9abbb3c3bea985a791a3e1bf6ceb148ca36842548f16703419b0d45be3fd",
-      "delivery": "targeted-verification-passed",
-      "currentPath": "test/app/keyboard_origin_return_test.c"
+      "delivery": "T492 S8 P66",
+      "currentPath": "test/mvdm-host/softpc.new/host/src/keyboard_origin_return_test.c"
     },
     {
       "order": 220,
       "path": "test/app/v7_graphics_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Worker test checks Video7 graphics surface ownership, restoration and batched signal publication.",
-      "reviewedSha256": "98252dfb51300bd326c8f4aff38e7e1a8608dede3f31400e96a5bf99c3cc0c12",
-      "delivery": "unchanged"
+      "reviewedSha256": "4884b27e688992e828bdb95a4c6a249c0e335ec07522589fe6eba8c510c3c1ae",
+      "delivery": "T492 S8 P66",
+      "currentPath": "test/compat/v7_graphics_test.c"
     },
     {
       "order": 221,
@@ -4001,11 +4008,12 @@
       "path": "test/app/worker_shutdown_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Worker termination tests close ordering and stable handle count. Worker units.",
-      "reviewedSha256": "5a5d1a10be81d06b90f80df694d615774c4c106b80d20b7ea5984d035a30eefe",
-      "delivery": "unchanged"
+      "reviewedSha256": "8f782dc0bdf59f68017c013232d7ba3fb04d87d59c3aefe68e10c8e9700525f7",
+      "delivery": "T492 S8 P66",
+      "currentPath": "test/worker-base/worker_shutdown_test.c"
     },
     {
       "order": 224,
@@ -4023,11 +4031,12 @@
       "path": "test/app/wow_console_native_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "native-reference",
+      "disposition": "relocate",
+      "classification": "host-reference",
       "evidence": "Native probes target proves independent GUI visibility and no-window Console I/O, without guest WOW execution.",
       "reviewedSha256": "d667b3f2231be7ca399e12a622abfaab8224295b0a6c4f92309320468abeaa61",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P66",
+      "currentPath": "test/integration/native-console/wow_console_native_test.c"
     },
     {
       "order": 226,
@@ -7394,7 +7403,7 @@
       "delivery": "unchanged",
       "currentPath": "test/integration/verify-native-console-routing.mjs",
       "evidence": "Real root Console routing with package and command witnesses.",
-      "reviewedSha256": "2c0804e66a92278d22a610edfb18ebd7d4e4bd61686b6711d199654e45622f20"
+      "reviewedSha256": "91b8ef132d82f69215ae106590885be03ea2e7921e9e32576b3ed3aff6b6ddcf"
     },
     {
       "order": 522,
@@ -16191,7 +16200,7 @@
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
       "delivery": "unchanged",
-      "reviewedSha256": "e46b3badc05576f908885430545e17be69853b17e5d7b5fe8267eab15c6c7b73",
+      "reviewedSha256": "742d6a9b663dddab5fc83a4a5be87e92f27000d2b3ebfd2c5103cf0fbb2f2c41",
       "buildEvidence": [
         "test/README.md"
       ]
@@ -16213,12 +16222,12 @@
       "path": "test/observation/verify-keyboard-contracts.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "selected",
-      "currentPath": "test/observation/verify-keyboard-contracts.mjs",
-      "classification": "unit-runner",
-      "evidence": "Runs the consolidated return contract, independent BIOS join and device-state contracts.",
+      "disposition": "remove",
+      "currentPath": null,
+      "classification": "removed",
+      "evidence": "The existing audited host object runner now builds and executes all three keyboard cases from a single registration.",
       "reviewedSha256": "2fc172d7bbd9c9696b2597073141962eebd6d7cc28343fd7e81aed46860ef24b",
-      "delivery": "targeted-verification-passed"
+      "delivery": "T492 S8 P66"
     },
     {
       "order": 1150,
@@ -19588,7 +19597,7 @@
       "classification": "documentation",
       "delivery": "unchanged",
       "evidence": "Current unit, component, environment and integration entrypoint documentation.",
-      "reviewedSha256": "5029536e36d58355da9487311dc73ebdeaf4c8c083386f6056bb7ac8e21995d5",
+      "reviewedSha256": "17f390eeb645bdf9a13edf6690a089e437345c0e7a335e9041174ee191deb558",
       "currentReferenceCandidates": [
         "tools/audit/inventory-host-mirror-diffs.mjs",
         "tools/governance/Verify-DocumentationGovernance.mjs",

@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "conapi.h"
-#include "ntvdm-exe/win32/console_client.h"
 #include "compat/include/console_graphics.h"
 #undef CreateConsoleScreenBuffer
 #undef CloseHandle

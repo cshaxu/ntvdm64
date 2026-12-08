@@ -1115,6 +1115,29 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P66 Keyboard, graphics and worker shutdown units
+
+D0162-D0171 complete the ownership audit of 171 of 1,389 fixed DIR entries,
+leaving 1,218. The old `test/app` directory has no remaining tracked files.
+Three keyboard units now follow their original BIOS/controller source areas.
+The redundant keyboard-only runner was retired after its cases were added
+to the audited host fixture runner. The Video7 unit uses Compat declarations
+and the worker shutdown unit links only the actual close implementation.
+
+The audited unit checkpoint passed 169 distinct cases in 243 architecture
+runs. Wall time was 139.314 s, including 1.118 s preparation, 107.724 s cached
+builds and 29.862 s execution and evidence. Nested native Console and
+WOW-hidden Console references passed.
+
+The two older Run16 integration witnesses still expose behavior gaps on
+the isolated S8 package. The native lifetime fixture now requests explicit
+`--wait` so it can exercise forced launcher exit, but the direct target
+remained active. The GUI wait fixture passed its first ten checks and
+returned 87 for the locked image where the expected shell status is 1.
+The assertions remain in place. Evidence is under
+`build/t492-s8/p66-launch-native`, `build/t492-s8/p66-launch-run16` and
+`build/t492-s8/audited-unit-p66`.
+
 ### P65 Console and launcher fixture ownership
 
 D0148-D0161 complete 161 of the 1,389 fixed DIR entries, leaving 1,228.

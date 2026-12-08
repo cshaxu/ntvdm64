@@ -263,6 +263,29 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
             'test/mvdm-host/wow32/clipboard_epoch_test.c']
     },
+    'keyboard-contracts': {
+        unitComponent: 'mvdm-host', cases: [
+            one('keyboard_bios_join', [/PASS matching-release/, /PASS subsequent-empty-hardware/],
+                { source: 'test/mvdm-host/softpc.new/host/src/keyboard_bios_join_test.c' }),
+            one('keyboard_origin_device', [/PASS actual enqueue/, /PASS original suspend reset/],
+                { source: 'test/mvdm-host/softpc.new/base/keymouse/keyboard_origin_device_test.c' }),
+            one('keyboard_origin_return', [/PASS ignored release/, /PASS failed Console prepend/],
+                { source: 'test/mvdm-host/softpc.new/host/src/keyboard_origin_return_test.c' })
+        ], after: ['src/mvdm-host/softpc.new/host/src/nt_event.c',
+            'src/mvdm-host/softpc.new/base/keymouse/keyba.c', 'src/compat/mvdm_keyboard_history.c']
+    },
+    'v7-graphics': {
+        worker: true, unitComponent: 'compat', target: 'v7-graphics-test.exe',
+        cases: [one('v7-graphics-test', ['PASS Video7 surface readiness, restoration and batched publication'],
+            { source: 'test/compat/v7_graphics_test.c' })],
+        after: ['src/compat/console_graphics.c', 'src/compat/console_bitmap.c', 'src/compat/v7_pointer.c']
+    },
+    'worker-shutdown': {
+        worker: true, unitComponent: 'worker-base', target: 'worker-shutdown-test.exe',
+        cases: [one('worker-shutdown-test', [/PASS worker shutdown: \d+ assertions, 0 failures/],
+            { source: 'test/worker-base/worker_shutdown_test.c' })],
+        after: ['src/worker-base/shutdown_close.c']
+    },
     'wow-callback-frame-abi': {
         unitComponent: 'wow32-dll',
         cases: [one('wow_callback_frame_abi_test', [

@@ -269,11 +269,11 @@ worker_link("v7-pointer-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.l
 worker_unit("obj/tests/v7_pointer_binding_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/softpc/v7_pointer_binding_test.c" "${profile_49}")
 worker_link("v7-pointer-binding-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib gdi32.lib"
   INPUTS "obj/tests/v7_pointer_binding_test.obj" "obj/adapter-softpc/v7_pointer_binding.obj")
-worker_unit("obj/tests/v7_graphics_test.obj" "${NTVDM_REPO}/test/app/v7_graphics_test.c" "${profile_50}")
+worker_unit("obj/tests/v7_graphics_test.obj" "${NTVDM_REPO}/test/compat/v7_graphics_test.c" "${profile_50}")
 worker_unit("obj/tests/frontend_scope_lifetime.obj" "${NTVDM_REPO}/test/integration/native-console/frontend_scope_lifetime_test.c" "${profile_49}")
 worker_link("frontend-scope-lifetime-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib"
   INPUTS "obj/tests/frontend_scope_lifetime.obj" "obj/run16/frontend_scope.obj" "obj/frontend/session_service.obj" "frontend-base.lib" "common-native-hook-context.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib")
-worker_unit("obj/tests/native_lifetime_pair.obj" "${NTVDM_REPO}/test/app/native_lifetime_pair_test.c" "${profile_49}")
+worker_unit("obj/tests/native_lifetime_pair.obj" "${NTVDM_REPO}/test/integration/native-console/native_lifetime_pair_test.c" "${profile_49}")
 worker_link("native-lifetime-pair-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/native_lifetime_pair.obj")
 worker_link("native-lifetime-pair-target.exe" "/nologo /subsystem:windows /entry:mainCRTStartup /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
@@ -304,9 +304,9 @@ worker_link("worker-task-observation-test.exe" "/nologo /out:$out" "libcmt.lib l
 worker_unit("obj/tests/worker_input_watch.obj" "${NTVDM_REPO}/test/worker-base/worker_input_watch_test.c" "${profile_49}")
 worker_link("worker-input-watch-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/worker_input_watch.obj" "worker-base.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
-worker_unit("obj/tests/worker_shutdown.obj" "${NTVDM_REPO}/test/app/worker_shutdown_test.c" "${profile_49}")
-worker_link("worker-shutdown-test.exe" "/nologo /subsystem:console /out:$out" "rpcrt4.lib ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/worker_shutdown.obj" "worker-base.lib" "frontend-client.lib" "obj/run16/support.obj" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "original-opennt-rtl-x86.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-handle.lib")
+worker_unit("obj/tests/worker_shutdown.obj" "${NTVDM_REPO}/test/worker-base/worker_shutdown_test.c" "${profile_49}")
+worker_link("worker-shutdown-test.exe" "/nologo /subsystem:console /out:$out" "kernel32.lib libcmt.lib libvcruntime.lib libucrt.lib"
+  INPUTS "obj/tests/worker_shutdown.obj" "obj/worker-base/shutdown_close.obj")
 worker_unit("obj/lib-win32/pipe/pipe_transfer.obj" "${NTVDM_REPO}/src/lib-win32/pipe/pipe_transfer.c" "${profile_22}")
 worker_unit("obj/lib-win32/pipe/pipe_pair.obj" "${NTVDM_REPO}/src/lib-win32/pipe/pipe_pair.c" "${profile_22}")
 worker_archive("lib-pipe.lib"
@@ -414,7 +414,7 @@ worker_unit("obj/run16/launch_options.obj" "${NTVDM_REPO}/src/run16-exe/launch_o
 worker_unit("obj/tests/run16_launch_options.obj" "${NTVDM_REPO}/test/run16-exe/run16_launch_options_test.c" "${profile_49}")
 worker_link("run16-launch-options-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/run16_launch_options.obj" "obj/run16/launch_options.obj")
-worker_unit("obj/tests/run16_gui_wait.obj" "${NTVDM_REPO}/test/app/run16_gui_wait_test.c" "${profile_49}")
+worker_unit("obj/tests/run16_gui_wait.obj" "${NTVDM_REPO}/test/integration/native-console/run16_gui_wait_test.c" "${profile_49}")
 worker_link("run16-gui-wait-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/run16_gui_wait.obj")
 worker_link("run16-gui-wait-target.exe" "/nologo /subsystem:windows /entry:wmainCRTStartup /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
@@ -641,7 +641,6 @@ worker_link("console-text-producer-test.exe" "/nologo /out:$out" "libcmt.lib lib
 worker_unit("obj/tests/run16_broker_bootstrap.obj" "${NTVDM_REPO}/test/run16-exe/broker_bootstrap_test.c" "${profile_66}" "obj/basesrv/service.h")
 worker_link("run16-broker-bootstrap-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/run16_broker_bootstrap.obj" "obj/lib-win32/process-image/application.obj" "obj/lib-win32/process-image/application_search.obj" "obj/run16/image_classification.obj" "obj/common/native_image.obj" "obj/run16/launch_options.obj" "obj/run16/frontend_scope.obj" "frontend-client.lib" "obj/run16/support.obj" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "common-base-srv-transport.lib" "original-opennt-rtl-x86.lib" "common-native-hook-context.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib")
-worker_unit("obj/tests/run16_package_observed.obj" "${NTVDM_REPO}/test/app/run16_package_observed.c" "${profile_68}" "obj/basesrv/service.h")
 worker_unit("obj/basesrv/entry.obj" "${NTVDM_REPO}/src/ntsrv-exe/main.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/basesrv/stub.obj" "obj/basesrv/service_s.c" "${profile_49}" "obj/basesrv/service.h")
 worker_unit("obj/worker/stub.obj" "obj/basesrv/service_c.c" "${profile_49}" "obj/basesrv/service.h")

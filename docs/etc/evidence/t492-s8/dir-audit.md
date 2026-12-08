@@ -174,3 +174,13 @@ the original ID with a suffix.
 | D0159 | `app/frontend_scope_lifetime_test.c` | Bounded composition of Run16 scope and NTCON service logic | Moved to native Console integration with both x86 and x64 consumers intact. |
 | D0160 | `app/frontend-gui-boundary.cmd` | Batch driver for GUI exclusion and return status | Moved beside its native witness and updated the routing runner. |
 | D0161 | `app/frontend-segments.cmd` | Batch driver for frontend identity across GUI boundaries | Moved beside its native witness and updated the routing runner. |
+| D0162 | `app/keyboard_bios_join_test.c` | Original BIOS buffer and unread-key merge policy | Moved to `mvdm-host/softpc.new/host/src` and registered in the audited unit suite. |
+| D0163 | `app/keyboard_origin_device_test.c` | Original keyboard controller provenance, reset and EOI policy | Moved to `mvdm-host/softpc.new/base/keymouse` and registered in the audited unit suite. |
+| D0164 | `app/keyboard_origin_return_test.c` | Original unused-key return, history order and cleanup | Moved to `mvdm-host/softpc.new/host/src`. The earlier merged return cases stay with this fixture. |
+| D0165 | `app/native_lifetime_pair_test.c` | Live Run16 launcher, direct target and descendant lifetime | Moved to native Console integration and requested waiting explicitly. The isolated package still leaves the target running after forced launcher exit. Recorded the failure with the assertion intact. |
+| D0166 | `app/native-console-nested.cmd` | Real nested native command and immediate exit status witness | Moved beside the other Console batch drivers. The routing runner now uses one path resolver. |
+| D0167 | `app/run16_gui_wait_test.c` | Native launch and wait behavior across console, GUI and input cases | Moved to native Console integration. Cases 1-10 passed. Locked-image status returned 87 where the fixture expects 1; the remaining cases did not run. |
+| D0168 | `app/run16_package_observed.c` | Unlinked test override of in-process Run16 package discovery | Removed the obsolete object and its exclusive compiler profile. |
+| D0169 | `app/v7_graphics_test.c` | Compat software graphic surface and Video7 publication with controlled callbacks | Moved to `compat`, dropped the outer NTVDM include and registered the unit. |
+| D0170 | `app/worker_shutdown_test.c` | Worker-base shutdown status and handle ownership | Moved to `worker-base`, reduced link inputs to the actual production close object and registered the unit. |
+| D0171 | `app/wow_console_native_test.c` | Native WOW hidden-console reference | Moved beside its other native Console reference fixtures. |

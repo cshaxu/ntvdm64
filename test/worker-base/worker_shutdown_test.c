@@ -2,7 +2,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 
-PVOID CsrPortHeap;
 static unsigned checks,failures;
 #define CHECK(x) do {++checks;if(!(x)){++failures;printf("FAIL %u %s\n",__LINE__,#x);}} while(0)
 static DWORD WINAPI close_local(void *context)

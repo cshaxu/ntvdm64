@@ -112,7 +112,7 @@ async function verifyRootConsole({ root, bin, run16, env }) {
         { name: 'output', args: ['cmd.exe', '/d', '/c', 'echo ROOT-NATIVE-VISIBLE & exit /b 37'], exit: 37, marker: 'ROOT-NATIVE-VISIBLE' },
         { name: 'input', args: ['cmd.exe', '/d'], input: 'echo ROOT-INPUT-OK\rexit /b 23\r', exit: 23, marker: 'ROOT-INPUT-OK' },
         { name: 'shell', args: ['echo', 'ROOT-SHELL-VISIBLE'], exit: 0, marker: 'ROOT-SHELL-VISIBLE' },
-        { name: 'native-nested', args: ['cmd.exe', '/d', '/c', path.join(repo, 'test/app/native-console-nested.cmd'), run16], exit: 23, marker: 'INNER-NATIVE-RETURNED' },
+        { name: 'native-nested', args: ['cmd.exe', '/d', '/c', batch('native-console-nested'), run16], exit: 23, marker: 'INNER-NATIVE-RETURNED' },
         { name: 'native-interactive', args: ['cmd.exe', '/d'],
             input: '"' + run16 + '" cmd.exe /d\recho INNER-INTERACTIVE-OK\rexit /b 37\recho OUTER-INTERACTIVE-RETURN-%errorlevel%\rexit /b 23\r',
             exit: 23, marker: 'OUTER-INTERACTIVE-RETURN-37' },

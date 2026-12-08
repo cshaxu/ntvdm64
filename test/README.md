@@ -320,6 +320,9 @@ For the guest redirector, run `node test/integration/verify-redirector-guest.mjs
 
 For native Console routing, run `node test/integration/verify-native-console-routing.mjs --package-root PACKAGE --observer OBSERVER --output-root build/native-console --case CASE`. Use `redirection` for outer CMD, `host-root --probe HOST_ROOT_PROBE` for host path retention, or `root-console --gui-probe GUI_PROBE --identity-probe IDENTITY_PROBE` for the eight root cases. `--selected-cases` accepts a comma-separated subset of root cases.
 
+For the projected BIOS and keyboard controller unit group, run
+`node test/observation/verify-host-object-fixtures.mjs --suite keyboard-contracts --output-root build/keyboard-contracts`.
+
 For Win31 enhanced-mode observation, run `node test/observation/observe-win31-enhanced.mjs --observer OBSERVER --package-root PACKAGE --pif WIN.PIF --build-root build/win31-observation` with an isolated prepared PIF and the current native observation tools. Use `--surface-observer PROBE` for window pixels. To forward extra native observer arguments, put them after `--`. Optional diagnostic retention is bounded by `--retain-after-controller-exit-ms`. The runner records an unobserved guest exit as a failure.
 
 Full runs `win31-desktop-audio` and `win95-desktop-audio`. Each starts one
