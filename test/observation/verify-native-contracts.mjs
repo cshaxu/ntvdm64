@@ -269,6 +269,10 @@ const profiles = {
         generatedInputs: ['selected-set-clipboard.inc', 'selected-keyboard.inc'],
         evidence: true
     },
+    'monitor-printer': {
+        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
+        cases: [{ image: 'monitor-printer', marker: /COMPAT_MONITOR_PRINTER_PASS/ }]
+    },
     'redir-contracts': {
         component: 'mvdm-host', testKind: 'unit',
         cases: [

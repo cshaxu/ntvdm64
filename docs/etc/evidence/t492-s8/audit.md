@@ -861,6 +861,33 @@ confirms actual F symbols for session initialization, guest-memory lifetime
 and DPMI binding, while the monitor provider is selected from C2
 `dpmiint.obj`. Split eligibility on actual providers and test responsibility.
 The 62 fixture modes alone are not evidence of 62 independent C2 units.
+
+### P34 Separate monitor provider checks from Compat behavior
+
+The old monitor case 184 combined C2's original TIB field projection with
+Compat's provider admission, per-thread binding and printer handling. The
+C2 case now checks the exact original provider's pointers, stride, count
+and mode values. The Compat unit binds a controlled provider and checks
+its real thread-local binding and printer operations. It adds coverage
+for rejecting a different provider, delivering close only on the
+matching handle and writing to a nonzero adapter's buffer. Neither unit's
+assertions require Win16 or DOS to start. Case 184 still resides in the
+mixed fixture until its build dependency is separated.
+
+The independent C2 breakpoint matching executable joins the checkpoint and
+moves under the CCPU source directory. It links the production
+`c_debug.obj` with the test and native C runtime and exercises breakpoint
+matching and status separately from exception delivery.
+
+The final cached checkpoint passed 179 runs: 94 CTest, 58 native and
+27 host objects. It took 62.788 s including 0.428 s preparation,
+47.812 s builds and 14.110 s execution and evidence. The Compat monitor
+unit took 0.125 s on x86 and 0.120 s on x64. CCPU matching took 0.044 s
+on x86. Compat accounted for 43 runs and 3.277 s of aggregate case time.
+MVDM host accounted for 41 runs and 4.951 s. Detailed timing is in
+`build/t492-s8/audited-unit-p34-final/checkpoint.json`.
+All 62 existing CCPU monitor modes also passed separately, including the
+updated layout witness, at `build/t492-s8/p34-monitor-boundary/timings.json`.
 | non-mvdm | 1 | 0 | 0.038 s |
 
 The case durations overlap where CTest runs cases in parallel.

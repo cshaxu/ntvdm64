@@ -40,6 +40,10 @@ Object.assign(profiles, {
     },
     'ccpu-debug-context': {
         worker: true, prebuilt: true, cases: [
+            one('ccpu-debug-match-test', ['S38_CCPU_DEBUG_MATCH_STATUS_SEPARATION_OK'], {
+                source: 'test/mvdm-host/softpc.new/base/ccpu386/ccpu_debug_match_test.c',
+                unitComponent: 'mvdm-host'
+            }),
             one('debug-register-binding-test', ['NTVDM_DPMI_BINDING_PASS'], {
                 source: 'test/ntvdm-exe/softpc/dpmi_binding_test.c', unitComponent: 'ntvdm-exe'
             }),

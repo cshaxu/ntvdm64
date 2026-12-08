@@ -834,7 +834,7 @@ worker_link("ccpu-throughput-fixture.exe" "/nologo /force:multiple /map:$out.map
 worker_unit("obj/tests/physical_mapping_observation_test.obj" "${NTVDM_REPO}/test/compat/physical_mapping_test.c" "${profile_1}")
 worker_link("physical-mapping-observation-test.exe" "/nologo /force:multiple /map:$out.map /out:$out" "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/physical_mapping_observation_test.obj" "obj/compat/physical_mapping.obj" "session.lib")
-worker_unit("obj/tests/ccpu_debug_match_test.obj" "${NTVDM_REPO}/test/mvdm-host/ccpu_debug_match_test.c" "${profile_1}")
+worker_unit("obj/tests/ccpu_debug_match_test.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_debug_match_test.c" "${profile_1}")
 worker_link("ccpu-debug-match-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/ccpu_debug_match_test.obj" "obj/ccpu/c_debug.obj")
 worker_unit("obj/tests/dpmi_binding_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/softpc/dpmi_binding_test.c"

@@ -9734,15 +9734,16 @@
       "path": "test/mvdm-host/ccpu_debug_match_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
       "reviewedSha256": "e381985d8c485b749ffc060ceff53a7ca6120841a201abf8297038aea5d56d5f",
-      "delivery": "unchanged",
-      "evidence": "Verify observed register/width matches",
+      "delivery": "audited-unit-checkpoint-passed",
+      "evidence": "Exact c_debug.obj linked with only the fixture and native CRT. Tests match classification independently of exception dispatch.",
       "evidenceBasis": "T485 S25 exact source object f8674630a63d01c48324e30bcc857f667451e942; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/ccpu386/ccpu_debug_match_test.c"
     },
     {
       "order": 709,
@@ -9840,9 +9841,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "447d18fbb1b8c17e721d9c4a841b00ca7ab6f6a83d3648fc201ef467ba257016",
-      "evidence": "DPMI dispatch, frame rollback, instruction and BIOS descriptor contracts.",
+      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "29c31c28da1c9e99366e8ba37fbba4f9ed6d2683e2c235d7f87d495a0260a704",
+      "evidence": "Split case 184 into a C2-only layout assertion in this composition and a separate B monitor-printer unit. Other cases retain the mixed C2/F composition pending separation.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ]
