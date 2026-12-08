@@ -1,5 +1,6 @@
 #include <windows.h>
 #include <stdio.h>
+#include <string.h>
 #include <wchar.h>
 #include "compat/include/wow_user_client_view_layout.h"
 #include "compat/include/wow_multibyte.h"
@@ -13,7 +14,9 @@ static int failures;
 static void counted_conversion_contract(void)
 {
     WCHAR buffer[8];
+    char bytes[8];
     LPWSTR out = buffer;
+    LPSTR ansi;
     int count;
     buffer[3] = L'!';
     count = MBToWCSEx(CP_ACP, "abc", -2, &out, 8, FALSE);
@@ -29,6 +32,21 @@ static void counted_conversion_contract(void)
     CHECK(MBToWCSEx(CP_ACP, "abc", -2, &out, -1, TRUE) == 3);
     CHECK(out && !wmemcmp(out, L"abc", 3));
     if (out) CHECK(LocalFree(out) == NULL);
+
+    out = buffer;
+    CHECK(MBToWCSEx(65001, "abc", -1, &out, 8, FALSE) == 4 && buffer[3] == 0);
+    CHECK(MBToWCSEx(CP_ACP, "abc", -1, &out, 2, FALSE) == 2 &&
+        !wmemcmp(buffer, L"ab", 2));
+
+    ansi = NULL;
+    CHECK(WCSToMBEx(CP_ACP, L"abc", -1, &ansi, -1, TRUE) == 4);
+    CHECK(ansi && !memcmp(ansi, "abc", 4));
+    if (ansi) CHECK(LocalFree(ansi) == NULL);
+    ansi = bytes;
+    CHECK(WCSToMBEx(65001, L"abc", -1, &ansi, 8, FALSE) == 4 &&
+        !memcmp(bytes, "abc", 4));
+    CHECK(WCSToMBEx(CP_ACP, L"abc", -1, &ansi, 2, FALSE) == 2 &&
+        !memcmp(bytes, "ab", 2));
 }
 int main(void)
 {

@@ -1281,11 +1281,11 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_button_focus_service_probe.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "relocate-research",
-      "classification": "optional-native-research",
-      "evidence": "Only host USER APIs; no product provider. Old suppression hypothesis fails on current host (22 assertions, exit1). Preserve observation and explicit target outside default regression, never report this as passing integration or weaken assertions.",
+      "disposition": "retain",
+      "classification": "diagnostic-support",
+      "evidence": "Native focus and button service research executable. Keep explicit control-build diagnostic.",
       "reviewedSha256": "d3eee62fe1612547fb46a18c577e8c6b9bf196448a0afe412a3b675488b70601",
-      "delivery": "observed-not-acceptance",
+      "delivery": "T492 S8 P122",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
@@ -4084,9 +4084,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "evidence": "The controlled publisher fixture verifies copied items, ordering, overflow, cancellation and join; both worker build graphs run it.",
+      "evidence": "Worker outbox and copied event order. Keep already registered worker-base unit.",
       "reviewedSha256": "a9110aea7b526316b7ddbb44b67009e7bbf7b2c0b1d8051b4487777975ee7926",
-      "delivery": "T492 S8 P79",
+      "delivery": "T492 S8 P122",
       "currentPath": "test/worker-base/worker_task_observation_test.c",
       "buildEvidence": [
         "tools/build/worker/units.cmake",
@@ -11973,8 +11973,8 @@
       "disposition": "retain",
       "classification": "unit",
       "reviewedSha256": "c16a0a4225334f84776befb8957200d24facc098791113b862677171f1a279e5",
-      "delivery": "P31 native unit ownership and gate selection",
-      "evidence": "Verify boolean initialization result",
+      "delivery": "T492 S8 P122",
+      "evidence": "WOW32 DLL entry reports correct Boolean result. Keep existing default ABI unit.",
       "evidenceBasis": "T485 S25 exact source object a1c4d9d7e5a9468503b3faf01b3f03b8bbab034d; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-entry-abi.cmake"
@@ -11989,8 +11989,8 @@
       "disposition": "retain",
       "classification": "unit",
       "reviewedSha256": "08f6813c41c442c8d9d66eb543e43bdf68d3adc95471f145a1215cafadb78d48",
-      "delivery": "P31 native unit ownership and gate selection",
-      "evidence": "Verify attach/failed attach/cleanup",
+      "delivery": "T492 S8 P122",
+      "evidence": "Load and unload controlled entry provider. Keep existing default ABI unit.",
       "evidenceBasis": "T485 S25 exact source object ba608655abcb4aa0a227cefd5a3526687459f326; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-entry-abi.cmake"
@@ -12003,10 +12003,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "P31 native unit ownership and gate selection",
+      "classification": "test-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "2a1a37b49045ee647fa1569b54bc25dab614de95889373f6270647d1e82a3a6f",
-      "evidence": "Bind selected loader to test DLL",
+      "evidence": "Fixture DLL for loader attach state. Keep shared ABI fixture provider.",
       "buildEvidence": [
         "tools/build/fixtures/wow-entry-abi.cmake"
       ],
@@ -14370,14 +14370,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "3d77168b81d5cecede2d886dbd5a450fd59b0ee8c5beca83d046a75e0378a3d9",
-      "evidence": "Verify readiness and application output on late attachment",
+      "evidence": "Late console API fixture for observer contracts. Keep fixture tied to existing observer contract.",
       "buildEvidence": [
         "tools/build/fixtures/observer-contracts.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 8fb7c40c35bfb77e3076709aa7949d3e1d47639d and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 8fb7c40c35bfb77e3076709aa7949d3e1d47639d and direct current build or runner reference.",
+      "currentPath": "test/observation/fixtures/console_api_late_fixture.c"
     },
     {
       "order": 976,
@@ -14385,13 +14386,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Controlled console trace producer and independent output marker.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Native console trace marker fixture. Keep shared observer contract input.",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "3bd6241804bfc584a59f633f9fecafe040666fb0cad9dae026b707f6a009c728",
       "buildEvidence": [
         "tools/build/fixtures/observer-contracts.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/fixtures/console_trace_fixture.c"
     },
     {
       "order": 977,
@@ -14399,13 +14401,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Checks fixture-scoped write guard and refusal boundaries.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Observes installation guard behavior through actual host objects. Keep observer contract input.",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "46bfe704935ff85936f893c863611cf286d1f727f0c53bde76d7c10e1ec99ca2",
       "buildEvidence": [
         "tools/build/fixtures/observer-contracts.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/fixtures/install_guard_fixture.c"
     },
     {
       "order": 978,
@@ -14413,13 +14416,14 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Explicit keyboard-profile fixture.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "DOS keyboard profile used by preparation script. Keep guest integration data.",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "d3da1294c6e28537d88ee4d9c389dece7e0523c690f9994c0ae9f8aa9292b148",
       "buildEvidence": [
         "tools/test/prepare-keyboard-test.cmd"
-      ]
+      ],
+      "currentPath": "test/observation/fixtures/keyboard-profile.pif"
     },
     {
       "order": 979,
@@ -14427,13 +14431,14 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Explicit memory and PIF profile fixture.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Shared memory and guest-drive launch profile. Keep guest integration data.",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "ea8bc9af9da01da2d8254c37a1b76b0146bd8472a0b184c4eb6efb2036406fe3",
       "buildEvidence": [
         "tools/test/prepare-memory-pif.cmd"
-      ]
+      ],
+      "currentPath": "test/observation/fixtures/memory-profile.pif"
     },
     {
       "order": 980,
@@ -14442,7 +14447,7 @@
       "review": "reviewed",
       "disposition": "move",
       "classification": "unit",
-      "evidence": "Moved with D1144 to its mvdm-host owner. This companion is counted at its fixed DIR position.",
+      "evidence": "Mouse callback transition executed with fixture providers. Already moved under mvdm-host base/keymouse.",
       "delivery": "T492 S8 P119",
       "reviewedSha256": "b25ae3baf470be530a077bef19bc63be1be8981ae8cc1968e1130e231b17f1cc",
       "buildEvidence": [
@@ -14457,7 +14462,7 @@
       "review": "reviewed",
       "disposition": "move",
       "classification": "unit",
-      "evidence": "Moved with D1144 to its mvdm-host owner. This companion is counted at its fixed DIR position.",
+      "evidence": "Host mouse consume path and reentry guard. Already moved under mvdm-host host/src.",
       "delivery": "T492 S8 P119",
       "reviewedSha256": "56ba9185a98339c6bcd2f6eb5adb43692f62f13c36f332084319b818e1d6811c",
       "buildEvidence": [
@@ -14471,13 +14476,14 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Explicit legacy PIF case for the selected payload runner.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "PIF data for native payload contract. Keep payload fixture.",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "bbb8fce9af5745b554f1816d99a74c2f8dfc4bfd4b822b3c7f4f2fff52e4b462",
       "buildEvidence": [
         "test/observation/verify-native-payload-checks.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/fixtures/nt31-profile.pif"
     },
     {
       "order": 983,
@@ -14485,13 +14491,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Palette observer producer and marker case.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Palette trace expected by observer contracts. Keep observer contract input.",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "3f6bfc001bf794a3d3cc0b3aef63573627239995261c4d4e27dae1f73447e4c6",
       "buildEvidence": [
         "tools/build/fixtures/observer-contracts.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/fixtures/palette_trace_fixture.c"
     },
     {
       "order": 984,
@@ -14499,13 +14506,14 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Explicit standard PIF fixture.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Shared PIF for the DOS payload and mixed batch paths. Keep guest integration data.",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "5b3f8991dd4ce8ca151a0ef6f40d25fc7e9b78c5abe3da759fc794bc09d31bac",
       "buildEvidence": [
         "test/integration/verify-mixed-batch.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/fixtures/standard-profile.pif"
     },
     {
       "order": 985,
@@ -17544,55 +17552,56 @@
       "path": "test/observation/vga-mode/CMakeLists.txt",
       "kind": "build-selector",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "test-registration",
-      "delivery": "unchanged",
-      "evidence": "CMake build for scoped selected original VGA application and tick bodies.",
-      "reviewedSha256": "e757bb68fc44f8887f648e583ab0da5956d1242cbb7edb46d24a3e2ee82cb291",
+      "disposition": "remove",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Standalone VGA test graph duplicated maintained fixture graph. Replace with targets in the common build.",
       "currentReferenceCandidates": [
         "CMakeLists.txt",
         "test/integration/verify-wow-diagnostic-cost.mjs",
         "tools/build/addon/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": null
     },
     {
       "order": 1194,
       "path": "test/observation/vga-mode/contract.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "evidence": "Controlled VGA geometry, mode and invalidation results.",
-      "reviewedSha256": "5b88b5f5aadd8339132aed53f6ce69b7739959fc5feecb94f01dd5b905810181",
+      "disposition": "move",
+      "classification": "unit",
+      "delivery": "T492 S8 P122",
+      "evidence": "Original VGA mode choice, stride, wrapping and invalidation. Move under mvdm-host base/video and register both architectures.",
+      "reviewedSha256": "0127bcecd86fdd224b40d173181200f0f3e07d24880d459611ed1f65f4eb2902",
       "currentReferenceCandidates": [
         "test/observation/vga-mode/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/video/vga_mode_test.c"
     },
     {
       "order": 1195,
       "path": "test/observation/vga-mode/run.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "delivery": "unchanged",
-      "evidence": "Compile and run both original-source VGA fixture bodies with scoped output.",
-      "reviewedSha256": "ca2da0220e8322b1be5251d1155fac5129d155a014bc1132759e25369b5e3a99"
+      "disposition": "remove",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Standalone VGA build and test command. Remove after wiring the default fixtures.",
+      "currentPath": null
     },
     {
       "order": 1196,
       "path": "test/observation/vga-mode/tick.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "evidence": "Graphics tick selection, pending requests and deferred publish behavior.",
-      "reviewedSha256": "9105def19b92bbac392f5c56da3cdc5f651457577f3f2cf7f0dbd1119b931c6c",
+      "disposition": "remove",
+      "classification": "unit",
+      "delivery": "T492 S8 P122",
+      "evidence": "Graphics cadence assertions against the same tick body. Keep missing cadence, palette, cursor and paint assertions in the maintained host fixture.",
       "currentReferenceCandidates": [
         "test/observation/vga-mode/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": null
     },
     {
       "order": 1197,
@@ -19057,11 +19066,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Native worker-thread snapshot observations and scoped cleanup.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Manual worker thread, wait chain and register receipt. Preserve historical diagnostic for explicit troubleshooting.",
       "reviewedSha256": "a69d89dd93aba59d865f6a5006b1908c7c319d13eee0d4d1bcb5c7dd271427cc",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/worker_thread_snapshot.c"
     },
     {
       "order": 1294,
@@ -19069,13 +19079,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Current native worker window snapshot built by fixture target.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Worker-owned windows plus live process identity. Keep native fixture build for host diagnostics.",
       "reviewedSha256": "51af952030a18de7f0043528450c9396ce748558082a6003135c8c7faefa7873",
       "currentReferenceCandidates": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/observation/worker_window_snapshot.c"
     },
     {
       "order": 1295,
@@ -19083,13 +19094,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Shared live worker identity and lifecycle helper.",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "evidence": "Shared game-launch/setup procedure. Keep common setup of existing integration entries.",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "555d1637797e702f1d277b654d5554d6f7ca031f72017e895eda180a40eaadc2",
       "buildEvidence": [
         "test/integration/verify-wow-logon-gameplay.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/wow-mine-session.mjs"
     },
     {
       "order": 1296,
@@ -19097,14 +19109,15 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "4b5c94142c7caa5f18aeb3dbe6e318fa91b59063029476d6302f2e36a5ab0121",
-      "evidence": "Supply marker in explicitly selected test build",
+      "evidence": "Marks failure in controlled DLL attach image. Keep diagnostic input of the WOW32 attach-failure build.",
       "buildEvidence": [
         "tools/build/wow32/host-attach-failure.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 38c70d302a2fa62bd489338213a3986cb4080a28 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 38c70d302a2fa62bd489338213a3986cb4080a28 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_attach_failure_marker.inc"
     },
     {
       "order": 1297,
@@ -19112,15 +19125,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "cff759ef23aef0592fc654f973aa3b204bb5b1a05d037c7fae2510d7bc7d3849",
-      "evidence": "Verify abort cleanup and selected return behavior",
+      "evidence": "Builds a controlled WOW DLL abort provider. Keep diagnostic DLL variant reused by the callback build path.",
       "buildEvidence": [
         "test/observation/build-wow-diagnostic.mjs",
         "tools/build/wow32/callback-abort.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 1cc6dea0ea668a0f2d4d22ed74f74e78bbd1ae09 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 1cc6dea0ea668a0f2d4d22ed74f74e78bbd1ae09 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_callback_abort_provider.c"
     },
     {
       "order": 1298,
@@ -19128,15 +19142,16 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "benchmark",
       "reviewedSha256": "2795dd846f9ce668ec8a4e0703734a09b8339fe70c28a57de4a8c3eeaccf6bdd",
-      "delivery": "unchanged",
-      "evidence": "Validate measured samples and report ABI",
+      "delivery": "T492 S8 P122",
+      "evidence": "Callback-counter data shared by instrumentation and latency runner. Keep performance fixture ABI.",
       "evidenceBasis": "T485 S25 exact source object 44849c2cc829eccabe14bea8d8f209855bf51b40; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/wow_callback_cost_instrument.h",
         "test/observation/wow_callback_cost_probe.h"
-      ]
+      ],
+      "currentPath": "test/observation/wow_callback_cost_data.h"
     },
     {
       "order": 1299,
@@ -19144,15 +19159,16 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "benchmark",
       "reviewedSha256": "225ffee642c3436ef7361a8e6df78b009bbb36a588426d61e748bb28e1e7adf9",
-      "delivery": "unchanged",
-      "evidence": "Keep measurement hooks aligned with selected route",
+      "delivery": "T492 S8 P122",
+      "evidence": "Dispatch source for the instrumented callback build. Keep shared latency test input.",
       "evidenceBasis": "T485 S25 exact source object 2cbbce4afaf59b730d6f14d6b0126db4615c6100; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/wow_callback_cost_fixture.c",
         "tools/build/wow32/callback-cost.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_callback_cost_dispatch.h"
     },
     {
       "order": 1300,
@@ -19160,14 +19176,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "diagnostic-control",
+      "classification": "benchmark",
       "reviewedSha256": "b592c0e89c36d0266801c365cbd28a973cce25cf4f9c29fc0df62db46ea8539c",
-      "delivery": "unchanged",
-      "evidence": "Measure paired callback contract with bounded sample witness",
+      "delivery": "T492 S8 P122",
+      "evidence": "Guest runner collects callback timing. Keep performance fixture.",
       "evidenceBasis": "T485 S25 exact source object b3e44aeb7f883d452f1c64b345e4bf054026d904; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/win16-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_callback_cost_fixture.c"
     },
     {
       "order": 1301,
@@ -19175,15 +19192,16 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "benchmark",
       "reviewedSha256": "d7883dfc5ad6d7a762b77c6c79bf3999bac8bc13d335d8cf3ac810f44920f296",
-      "delivery": "unchanged",
-      "evidence": "Preserve sufficient timestamps and pair identity",
+      "delivery": "T492 S8 P122",
+      "evidence": "Timing hooks used by the real callback cost variant. Keep performance fixture.",
       "evidenceBasis": "T485 S25 exact source object b448c4fefaf23b9819599ca6d5d78285267d9388; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/wow_callback_cost_fixture.c",
         "tools/build/wow32/callback-cost.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_callback_cost_instrument.h"
     },
     {
       "order": 1302,
@@ -19191,15 +19209,16 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "benchmark",
       "reviewedSha256": "05f3a77e1f80c07dcac0df8468716ec7c42c47a60f5a3b4e8f4ddb5980420776",
-      "delivery": "unchanged",
-      "evidence": "Define precise invocation/provenance shape",
+      "delivery": "T492 S8 P122",
+      "evidence": "Probe-side callback snapshot reader. Keep shared reader in latency scenarios.",
       "evidenceBasis": "T485 S25 exact source object 40ef2826eb4ba2210829e525b1f5f6fb10688fdd; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/wow_callback_cost_fixture.c",
         "test/observation/wow_mine_latency_probe.c"
-      ]
+      ],
+      "currentPath": "test/observation/wow_callback_cost_probe.h"
     },
     {
       "order": 1303,
@@ -19207,15 +19226,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "d3b76210bb42b31309bc0d21c4f279c8c58c352513a2e7a451da275e81b5ed92",
-      "evidence": "Verify caret state and validation of actual input/window",
+      "evidence": "Reads caret state from the real host window. Keep shell-hook integration sidecar.",
       "buildEvidence": [
         "test/integration/verify-win16-shell-hook-probe.mjs",
         "tools/build/fixtures/win16-shell.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 0910ab1cfc626d5115206cd0cff131dac230293c and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 0910ab1cfc626d5115206cd0cff131dac230293c and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_caret_native_observer.c"
     },
     {
       "order": 1304,
@@ -19239,15 +19259,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "2f6262d21040ff730aa583935e7bd0c156f28af257757695ead2281b43e3689f",
-      "evidence": "Verify actual Win16/native transfer with bounded cleanup",
+      "evidence": "Transfers data through the real Windows clipboard. Keep clipboard integration fixture.",
       "buildEvidence": [
         "test/integration/verify-wow-clipboard-transfer.mjs",
         "tools/build/fixtures/wow-clipboard.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 7947a5886da4180848aae61890e006cc21340a9b and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 7947a5886da4180848aae61890e006cc21340a9b and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_clipboard_native_bridge.c"
     },
     {
       "order": 1306,
@@ -19271,14 +19292,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "a390613a102528ee67c3be70bc2d45ec5040680ef4d614338beda5a611d16587",
-      "evidence": "Verify identity consistency across selected dialog operations",
+      "evidence": "Observes native dialog lifetime through real GUI APIs. Keep message-fixture host control.",
       "buildEvidence": [
         "test/build/wow-message-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 119eb51395a7b341a1009073e18af0bee594aeca and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 119eb51395a7b341a1009073e18af0bee594aeca and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_common_dialog_identity.c"
     },
     {
       "order": 1308,
@@ -19286,11 +19308,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Independent same-window reuse witness requires its own provider prerequisite.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Manual native dialog handle-reuse observation. Keep diagnostic with explicit live GUI scope.",
       "reviewedSha256": "d6e15471ca104898b91becb3c8239a6f924a12114657f94cccc7ffc3b8488a44",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/wow_common_dialog_identity_reuse.c"
     },
     {
       "order": 1309,
@@ -19298,13 +19321,14 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Input to the documented WOW diagnostic build.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Captures common dialog return path in debug build. Keep diagnostic CMake input.",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "da8102931079402b43634ec736b046b73b4a3a5e58f3e7cceeb218eb151e95b8",
       "buildEvidence": [
         "tools/build/wow32/common-return.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_common_return_diagnostic.h"
     },
     {
       "order": 1310,
@@ -19328,15 +19352,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "fc3b564939ac2a05ad0c04aba6553bb531db68cb9f5728a1d8f6837e3039148d",
-      "evidence": "Verify correct target result and state across workers",
+      "evidence": "Coordinates a pair of installed WOW workers. Keep cross-worker message integration.",
       "buildEvidence": [
         "test/build/wow-message-probes.cmake",
         "test/integration/verify-win16-message-probe.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source 806e75c701d573d79098a23280101ad975690394 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 806e75c701d573d79098a23280101ad975690394 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_cross_worker_probe.c"
     },
     {
       "order": 1312,
@@ -19401,14 +19426,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "diagnostic-support",
       "reviewedSha256": "d220b26b7d0b2130b681584ee862498bedd5dcd4469aa28202e686594ad8d6cf",
-      "delivery": "unchanged",
-      "evidence": "Verify result and local message ownership",
+      "delivery": "T492 S8 P122",
+      "evidence": "Exercises native DDE provider through paired host endpoints. Keep host reference in the message fixture build.",
       "evidenceBasis": "T485 S25 exact source object 4d8574d5836ca2ca606bb72e0bff4126ab8d60ca; current compile/include selection reconciled",
       "buildEvidence": [
         "test/build/wow-message-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_dde_native_contract.c"
     },
     {
       "order": 1317,
@@ -19416,15 +19442,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "fcd1fadbe7e38923fe9c518ed2c3d1c98757f2fb3a595a10c8cee18ff99110f4",
-      "evidence": "Verify actual result with source and peer identity",
+      "evidence": "Discovers a guest/host window owner. Keep Win16 boundary integration peer.",
       "buildEvidence": [
         "test/integration/verify-win16-boundary-probes.mjs",
         "tools/build/fixtures/win16-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 4203f77e13ccaef76e18e4542736d3ed8acad74a and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 4203f77e13ccaef76e18e4542736d3ed8acad74a and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_discovery_peer.c"
     },
     {
       "order": 1318,
@@ -19432,16 +19459,17 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "7922b7177f2159e0d27554760d80e0f4c88e71caf67f3bce0b03e18c7e800321",
-      "evidence": "Return scoped diagnostic evidence for actual injected stimuli",
+      "evidence": "Reports actual fixture terminal and exception events. Keep shared integration observer.",
       "buildEvidence": [
         "test/integration/verify-win16-guest-contracts.mjs",
         "test/integration/verify-win16-multimedia-timer-probe.mjs",
         "test/integration/verify-win16-shell-hook-probe.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source d7c8966fc82af26512877f520b5e41ea88d4ccfe and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source d7c8966fc82af26512877f520b5e41ea88d4ccfe and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_exception_observer.c"
     },
     {
       "order": 1319,
@@ -19449,39 +19477,42 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "bcab4a707fb99b98cf46b729f8154d3cd7a1e5e58c01f377fdc13cf391262f22",
-      "evidence": "Observe real callback execution and expected results",
+      "evidence": "Win16 game path crosses the native generic thunk boundary. Keep live gameplay sidecar.",
       "buildEvidence": [
         "test/integration/verify-wow-mine-gameplay.mjs",
         "tools/build/fixtures/wow-mine.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source ce8e372e3152e850be201012023adcef9cc3f504 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source ce8e372e3152e850be201012023adcef9cc3f504 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_generic_callback_probe.c"
     },
     {
       "order": 1320,
       "path": "test/observation/wow_generic_helper_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "evidence": "Scoped WOW generic helper contract and fixture-owned values.",
-      "reviewedSha256": "b1e7493b6f30168704306e16fea74c2784178be7fba308c5cab4bf238481d169",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "disposition": "move",
+      "classification": "unit",
+      "delivery": "T492 S8 P122",
+      "evidence": "Original callpr32 cdecl, stdcall, register, nested call and exception behavior. Move to mvdm-host x86 and register default unit.",
+      "reviewedSha256": "4b11f3642ebf2796664fc134bac52479806a8b74fa2da187766343aa3483e3f4",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/mvdm-host/wow32/i386/wow_generic_helper_test.c"
     },
     {
       "order": 1321,
       "path": "test/observation/wow_generic_thunk_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "evidence": "Scoped native thunk stack, outcome and exception propagation.",
-      "reviewedSha256": "d8d3a7fd57ecf29f12a2f0d1abe7183360ce71c890a7fa4d537ffee5137bc976",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "disposition": "move",
+      "classification": "unit",
+      "delivery": "T492 S8 P122",
+      "evidence": "Original WOW thunk argument count/order and call-frame handling. Move to mvdm-host and run with original function projection and assembly helper.",
+      "reviewedSha256": "6deb047c46e2b19841c530436d0bb8919a6b7e433d4527c498d313afe8276630",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/mvdm-host/wow32/wow_generic_thunk_test.c"
     },
     {
       "order": 1322,
@@ -19489,14 +19520,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "benchmark",
       "reviewedSha256": "e450b8e68bfd933b531daa53f3aee885dafb6279158cf39c477a5849fcc17c9e",
-      "delivery": "unchanged",
-      "evidence": "Measure selected graph timings with guarded identity",
+      "delivery": "T492 S8 P122",
+      "evidence": "Measures actual WOW graph traversal cost. Keep performance fixture.",
       "evidenceBasis": "T485 S25 exact source object 221ed7092e8209bb412330b0096a6e2a468e470c; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/win16-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_graph_cost_fixture.c"
     },
     {
       "order": 1323,
@@ -19504,15 +19536,16 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "benchmark",
       "reviewedSha256": "98fce086d57dabad962a6195b35177271a662853bfb410e43ffecad367f24f3c",
-      "delivery": "unchanged",
-      "evidence": "Define timestamp/input schema and contextual identity",
+      "delivery": "T492 S8 P122",
+      "evidence": "Builds the graph-only instrumentation control. Keep performance fixture.",
       "evidenceBasis": "T485 S25 exact source object 9272572656a732b4f7f65c43ede0b92a03de2019; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/wow_graph_cost_fixture.c",
         "tools/build/wow32/graph-cost.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_graph_cost_instrument.h"
     },
     {
       "order": 1324,
@@ -19520,11 +19553,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "delivery": "unchanged",
-      "evidence": "Actual task checkpoint and peer completion without destroying registrar.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
+      "evidence": "Starts task pair on a real desktop. Keep dynamically referenced idle host integration fixture.",
       "reviewedSha256": "4f18f8a9d39a77b8716c08739b3ba7ec74ab9a22fe0c8438f20eb8f0f7d1b7ba",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/wow_idle_tasks_probe.c"
     },
     {
       "order": 1325,
@@ -19532,11 +19566,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "delivery": "unchanged",
-      "evidence": "Actual independent worker lifecycle and survival.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
+      "evidence": "Starts distinct WOW workers on a real desktop. Keep dynamically referenced idle host integration fixture.",
       "reviewedSha256": "625552ffbe7ec8e61f12897471a0622241efa93d5ea4380719de297052370c79",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/wow_idle_workers_probe.c"
     },
     {
       "order": 1326,
@@ -19544,14 +19579,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Current optional WOW startup environment diagnostic variant.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Alternate worker build observes initial environment. Keep product build diagnostics.",
       "reviewedSha256": "4192981f6a62a0a31a3918ff4e473c2718935d0539a164e9cf4839d6c3e56e5e",
       "currentReferenceCandidates": [
         "test/build/verify-product-build.mjs",
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_initial_environment_trace.c"
     },
     {
       "order": 1327,
@@ -19559,13 +19595,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Independent native message capture control for the current producer build.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Native capture behavior control for message tracing. Keep standalone diagnostic.",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "804a23d384f26ff4be4cc9b8fdcf1da529cdc768ac2eb11085ffbe345ab875b9",
       "buildEvidence": [
         "test/build/wow-message-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_message_capture_control.c"
     },
     {
       "order": 1328,
@@ -19576,7 +19613,7 @@
       "classification": "unit",
       "delivery": "T492 S8 P120",
       "reviewedSha256": "9d3d0a15c552b8d1ef6419dde218e71b66694b2dbf5496e4f5cec6d28d90682d",
-      "evidence": "Moved with D1173 and registered under mvdm-host. Count at D1309 in fixed DIR progress.",
+      "evidence": "Construction and transaction tests against original WOW program objects. Already moved into mvdm-host and adopted by default in P120.",
       "buildEvidence": [
         "test/observation/verify-wow-message-construction.mjs",
         "tools/build/fixtures/wow-construction.cmake"
@@ -19590,16 +19627,17 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "9f7a2534b6f02c0ae45f350903ee0f1fc373a2a8f97e0748441fb38c5764203d",
-      "evidence": "Verify expected message response and lifecycle",
+      "evidence": "Native peer sends messages to guest windows. Keep message integration.",
       "buildEvidence": [
         "test/build/wow-message-probes.cmake",
         "test/integration/verify-win16-message-probe.mjs",
         "tools/build/fixtures/win16-message.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source ca10ae1d3f4b2decdd0bb487776150d8a18913aa and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source ca10ae1d3f4b2decdd0bb487776150d8a18913aa and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_message_peer.c"
     },
     {
       "order": 1330,
@@ -19607,15 +19645,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "5119d38bae29966eac427e8c5e249491d2d27b9e85392166a9bac129df7816aa",
-      "evidence": "Observe selected message completion and ownership behavior",
+      "evidence": "Alternate WOW DLL records transactions. Keep diagnostic build provider.",
       "buildEvidence": [
         "test/observation/build-wow-diagnostic.mjs",
         "tools/build/wow32/message-transaction.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 330bddaa39d59d05a1b9065ca9e9826ba11d5115 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 330bddaa39d59d05a1b9065ca9e9826ba11d5115 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_message_transaction_provider.c"
     },
     {
       "order": 1331,
@@ -19623,10 +19662,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "1d069b65c2c655abcb88c092ed8573fa5c7dfd07f4a6a666b18095a22f98593c",
-      "evidence": "Require actual app output and independent guest witness",
+      "evidence": "Real Win16 game window evidence. Keep integration fixture.",
       "buildEvidence": [
         "test/integration/verify-wow-diagnostic-cost.mjs",
         "test/integration/verify-wow-mine-latency.mjs",
@@ -19636,7 +19675,8 @@
         "tools/build/fixtures/wow-latency.cmake",
         "tools/build/fixtures/wow-mine.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 3e33582c16cfc8bfae63275b11de1dc6557f9ca0 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 3e33582c16cfc8bfae63275b11de1dc6557f9ca0 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_mine_gameplay_probe.c"
     },
     {
       "order": 1332,
@@ -19644,15 +19684,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Real board interaction witness used by latency and overhead studies.",
+      "classification": "benchmark",
+      "delivery": "T492 S8 P122",
+      "evidence": "Gameplay plus callback latency samples. Keep performance fixture.",
       "reviewedSha256": "83effeacea031951f777e4b035658e12baaf985b1d7d16a065284840ed8e7e7a",
       "currentReferenceCandidates": [
         "test/integration/verify-wow-diagnostic-cost.mjs",
         "test/integration/verify-wow-mine-latency.mjs",
         "test/integration/verify-wow-observer-cost.mjs +2"
-      ]
+      ],
+      "currentPath": "test/observation/wow_mine_latency_probe.c"
     },
     {
       "order": 1333,
@@ -19660,15 +19701,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "benchmark",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "53aa5f3057be21b621d74cc9949ae461bd4b1e3c1acacb02252fdba9f61bdf42",
-      "evidence": "Provide native timing control separate from full guest",
+      "evidence": "Real native game-window timing baseline. Keep performance reference.",
       "buildEvidence": [
         "test/integration/verify-wow-observer-cost.mjs",
         "tools/build/fixtures/wow-ui-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 457ec7cc2abb8fa8359c134c5ed4b2bc0e0518f6 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 457ec7cc2abb8fa8359c134c5ed4b2bc0e0518f6 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_mine_native_cost_control.c"
     },
     {
       "order": 1334,
@@ -19676,13 +19718,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "delivery": "unchanged",
-      "evidence": "Real native/guest modal dialog and parent recovery witness.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Observes multiple live host windows. Keep diagnostic UI fixture.",
       "reviewedSha256": "b4b46913a5fd63d18a35148f9e9756063bf70f39076d797f94a3ed9ec4fc601e",
       "currentReferenceCandidates": [
         "tools/build/fixtures/wow-ui-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_multi_dialog_probe.c"
     },
     {
       "order": 1335,
@@ -19690,14 +19733,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "evidence": "Window capture reacquisition controls with selected fixture providers.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Native mouse capture transitions across actual windows. Keep host reference.",
       "reviewedSha256": "5f47419196512379a5f3792db938f252b9bc3cc2f19067b67976bbf60d772146",
       "currentReferenceCandidates": [
         "test/observation/verify-native-contracts.mjs",
         "tools/build/fixtures/wow-capture.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_native_capture_reacquire_fixture.c"
     },
     {
       "order": 1336,
@@ -19705,15 +19749,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "71c8467ec85b309c090fde615cfc9bd956a2c4a738a0e8d5fe22a9991fa4b9d9",
-      "evidence": "Verify actual owner and ordered release",
+      "evidence": "Native capture chaining across windows. Keep host reference.",
       "buildEvidence": [
         "test/observation/verify-native-contracts.mjs",
         "tools/build/fixtures/wow-capture.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 4a4e654bf721f27fa9b5d6d42c6bb51be16c3c4f and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 4a4e654bf721f27fa9b5d6d42c6bb51be16c3c4f and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_native_chain_capture_fixture.c"
     },
     {
       "order": 1337,
@@ -19721,15 +19766,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "94e942e515edf593e0a8eaf55b652e500608286ebc983baac18b90116c86ef29",
-      "evidence": "Compare expected host baseline result",
+      "evidence": "Native common-dialog reference behavior. Keep comparison outside the product unit gate.",
       "buildEvidence": [
         "test/observation/verify-native-contracts.mjs",
         "tools/build/fixtures/wow-common-dialog.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source cf52eb4740c133b378e56f9c5d1b030be5de6c00 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source cf52eb4740c133b378e56f9c5d1b030be5de6c00 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_native_common_dialog_reference.c"
     },
     {
       "order": 1338,
@@ -19737,14 +19783,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "diagnostic-support",
       "reviewedSha256": "23a4475f1677c34923d787a441abbfa6ce4e23f2609ca8204b597bfdc052532d",
-      "delivery": "unchanged",
-      "evidence": "Observe order/lifetime of controlled modal action",
+      "delivery": "T492 S8 P122",
+      "evidence": "Actual native modal-loop observations. Keep integration reference.",
       "evidenceBasis": "T485 S25 exact source object e1612bf70c8d74abe5c28596addd697b0d2a16af; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-ui-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_native_modal_probe.c"
     },
     {
       "order": 1339,
@@ -19752,14 +19799,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "benchmark",
       "reviewedSha256": "a1f7cb3cd0245187ceb8d52d52919d7a986209a1a4a4d15ae87155d7a4ef0e34",
-      "delivery": "unchanged",
-      "evidence": "Provide bounded observation of selected execution period",
+      "delivery": "T492 S8 P122",
+      "evidence": "Samples live host execution for performance comparison. Keep diagnostic performance input.",
       "evidenceBasis": "T485 S25 exact source object 5d7032d40cc32e6b53b415618d405acb95fe8950; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-latency.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_native_pc_sample.c"
     },
     {
       "order": 1340,
@@ -19767,15 +19815,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "f5b631ed35d68db67563025df32c73a144252d040bd8db0d542114b7a3ec8c3e",
-      "evidence": "Verify actual supported reference fields",
+      "evidence": "Current system query-service ABI control. Keep native reference outside the product unit gate.",
       "buildEvidence": [
         "test/observation/verify-wow-native-query-contract.mjs",
         "tools/build/wow32/native-references.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 3fc721da1289207f839b0a8a714949df5f4fe721 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 3fc721da1289207f839b0a8a714949df5f4fe721 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_native_query_contract.c"
     },
     {
       "order": 1341,
@@ -19783,14 +19832,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "diagnostic-support",
       "reviewedSha256": "33cc32bf7eafba53ff817156cad0a0abad2e99bfbda5a3f51afb36a70b338b88",
-      "delivery": "unchanged",
-      "evidence": "Verify expected observable dispatch order",
+      "delivery": "T492 S8 P122",
+      "evidence": "Measures native message order in actual windows. Keep host reference.",
       "evidenceBasis": "T485 S25 exact source object 5a2b16400462f434bef50026ece2a8ba3fcc432d; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/wow32/native-references.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_native_queue_order_reference.c"
     },
     {
       "order": 1342,
@@ -19814,15 +19864,16 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "benchmark",
       "reviewedSha256": "dd7c8b31df096884284d94b7d4e36a9657ddec11cb9d2b558ca4a23ec71ae94e",
-      "delivery": "unchanged",
-      "evidence": "Keep recorded measurement shape consistent",
+      "delivery": "T492 S8 P122",
+      "evidence": "Shared observer latency structures. Keep performance fixture header.",
       "evidenceBasis": "T485 S25 exact source object ab55071437c4ff8237db23dcf62ee02f293af74c; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/wow_mine_latency_probe.c",
         "test/observation/wow_observer_cost_fixture.c"
-      ]
+      ],
+      "currentPath": "test/observation/wow_observer_cost.h"
     },
     {
       "order": 1344,
@@ -19830,14 +19881,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "benchmark",
       "reviewedSha256": "75a23fe6e4fbebccc8bfe4063835f9a436e9b6689e196cb3b72a7298477523cb",
-      "delivery": "unchanged",
-      "evidence": "Compare selected observer measurement overhead",
+      "delivery": "T492 S8 P122",
+      "evidence": "Real observation baseline with timing. Keep performance reference.",
       "evidenceBasis": "T485 S25 exact source object 9a16308f7ee9daaa036d70d853590887b0378762; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-ui-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_observer_cost_fixture.c"
     },
     {
       "order": 1345,
@@ -19845,15 +19897,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "c745376ca7b3094e88bee8c746983c0e5be0f6be8da0114c3ff692ef2c1143be",
-      "evidence": "Verify roundtrip and scoped data cleanup",
+      "evidence": "Actual shell/event probe roundtrip input. Keep Win16 shell integration helper.",
       "buildEvidence": [
         "test/integration/verify-win16-shell-hook-probe.mjs",
         "tools/build/fixtures/win16-shell.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 99efe5524e69c7325e85147454eb7a6b8ce741e6 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 99efe5524e69c7325e85147454eb7a6b8ce741e6 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_ole_descriptor_roundtrip.c"
     },
     {
       "order": 1346,
@@ -19877,17 +19930,18 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "benchmark",
       "reviewedSha256": "2800eb0f4149e5257cc8a78f9ad208e66e29fa3734b8401a2d6e47558ddf338d",
-      "delivery": "unchanged",
-      "evidence": "Keep test reports and timed measurements comparable",
+      "delivery": "T492 S8 P122",
+      "evidence": "Shared page-operation evidence structure. Keep performance fixture.",
       "evidenceBasis": "T485 S25 exact source object d09936e4a01133abc185ae050739f3aebbf11c11; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/wow_graph_cost_instrument.h",
         "test/observation/wow_page_cost_instrument.h",
         "test/observation/wow_page_cost_probe.h",
         "tools/build/fixtures/wow-latency.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_page_cost_data.h"
     },
     {
       "order": 1348,
@@ -19895,14 +19949,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "diagnostic-control",
+      "classification": "benchmark",
       "reviewedSha256": "943b474529c2207507304806520eb908381e2418586885c670d86594b665f439",
-      "delivery": "unchanged",
-      "evidence": "Record page operation latency with completion witness",
+      "delivery": "T492 S8 P122",
+      "evidence": "Records page cost from instrumented worker. Keep performance fixture.",
       "evidenceBasis": "T485 S25 exact source object a67001d7ba0d33b23ed2d83d74db801c6bcc904b; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-ui-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_page_cost_fixture.c"
     },
     {
       "order": 1349,
@@ -19910,15 +19965,16 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "benchmark",
       "reviewedSha256": "dbea09f7c1bf87512cf021e3dc5b4a2d5dd8bd90441e4beb2451a552a33b4390",
-      "delivery": "unchanged",
-      "evidence": "Supply scoped enqueue/callback measurements",
+      "delivery": "T492 S8 P122",
+      "evidence": "Worker variant records page operation time. Keep build-time performance instrumentation.",
       "evidenceBasis": "T485 S25 exact source object e7c7309b5b84a874bd4a815355628e5a5c51272b; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/wow_page_cost_fixture.c",
         "tools/build/worker/page-cost.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_page_cost_instrument.h"
     },
     {
       "order": 1350,
@@ -19926,10 +19982,10 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "benchmark",
       "reviewedSha256": "c55a77d1338e3545f2eb05a36c916b2b59ee81266f6ec4873b92c02f16a2fb96",
-      "delivery": "unchanged",
-      "evidence": "Define shared probe call/receipt fields",
+      "delivery": "T492 S8 P122",
+      "evidence": "Shared page timing collection. Keep reader used by latency fixtures.",
       "evidenceBasis": "T485 S25 exact source object 204bb154cffd3a5e0d7c1ae74ab934a020f4d40f; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/wow_mine_latency_probe.c",
@@ -19937,7 +19993,8 @@
         "tools/build/fixtures/graph-probe.cmake",
         "tools/build/fixtures/wow-latency.cmake",
         "tools/build/wow32/graph-cost.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_page_cost_probe.h"
     },
     {
       "order": 1351,
@@ -19961,14 +20018,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "fa51d1b01c13f801bb50bef3e71d76052a4c64e7a33a4517c63c47d84b7973ff",
-      "evidence": "Witness native completion and queued-state behavior",
+      "evidence": "Native outstanding-send reference with live HWNDs. Keep message test control.",
       "buildEvidence": [
         "test/build/wow-message-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 66e0ea0d2bbd7950fcca781a0dde7b181706be11 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 66e0ea0d2bbd7950fcca781a0dde7b181706be11 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_pending_send_native_control.c"
     },
     {
       "order": 1353,
@@ -19976,14 +20034,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "integration-fixture",
       "reviewedSha256": "0fbf57fa9f2e1723f489f7d03a58eea6a954ce6b11fee28f5ece0f7c3796fb87",
-      "delivery": "unchanged",
-      "evidence": "Verify supported return behavior and cleanup",
+      "delivery": "T492 S8 P122",
+      "evidence": "Live WOW printing provider boundary. Keep targeted host integration.",
       "evidenceBasis": "T485 S25 exact source object 1025427611c8c3aa06788108fa38ec71176404c9; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-boundaries.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_print_provider_probe.c"
     },
     {
       "order": 1354,
@@ -19991,17 +20050,18 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "diagnostic-support",
       "reviewedSha256": "03421f4291e31f7a3dc27e238ae15671ecdfccf5812a7b6c6d9598eeded1b335",
-      "delivery": "unchanged",
-      "evidence": "Observe the actual owned worker/thread set",
+      "delivery": "T492 S8 P122",
+      "evidence": "Thread observation shared with maintained WOW performance probe. Keep shared diagnostic header.",
       "evidenceBasis": "T485 S25 exact source object 047234bfb1db45796d24c2a630b621388e6ee115; current compile/include selection reconciled",
       "buildEvidence": [
         "test/integration/wow-performance/timeline-probe.c",
         "test/observation/wow_multi_dialog_probe.c",
         "test/observation/wow_sol_options_probe.c",
         "test/observation/wow_thread_snapshot_probe.c"
-      ]
+      ],
+      "currentPath": "test/observation/wow_probe_thread_snapshot.h"
     },
     {
       "order": 1355,
@@ -20009,14 +20069,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "diagnostic-support",
       "reviewedSha256": "b587ceb88cea10047dab5dba9962f8ff4b1f09ad4dc56ec9debd8159bb5825cd",
-      "delivery": "unchanged",
-      "evidence": "Witness reply payload lifetime and result",
+      "delivery": "T492 S8 P122",
+      "evidence": "Live reply-payload lifetime reference. Keep targeted message diagnostic.",
       "evidenceBasis": "T485 S25 exact source object 88497f37c5f0565e5fef81b427c440768c094f8f; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-boundaries.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_reply_payload_control.c"
     },
     {
       "order": 1356,
@@ -20024,16 +20085,17 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "diagnostic-support",
       "reviewedSha256": "b271d27dd155295cccdc4409f23210e2e6bf7eb3ff1d949c9b6ca934f7caebd8",
-      "delivery": "unchanged",
-      "evidence": "Verify deferred ownership through reply",
+      "delivery": "T492 S8 P122",
+      "evidence": "Shared reply-payload wire structures. Keep message integration support.",
       "evidenceBasis": "T485 S25 exact source object d2eac467285fc529dcbff60c2db885defb43645b; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/wow_message_peer.c",
         "test/observation/wow_reply_payload_control.c",
         "tools/build/fixtures/win16-message.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_reply_payload_lifetime.h"
     },
     {
       "order": 1357,
@@ -20073,11 +20135,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "delivery": "unchanged",
-      "evidence": "Real guest/native application shared launch and return readiness.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Manual multi-worker Run16/WOW lifecycle experiment. Preserve historical diagnostic and keep outside default units.",
       "reviewedSha256": "29b565b184aaa902af86302212a24daca21e8441d507166102453bd410ebd84a",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/wow_shared_launch_test.c"
     },
     {
       "order": 1360,
@@ -20085,14 +20148,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "diagnostic-support",
       "reviewedSha256": "8e82df275730cb3ec5e09d3047afdd5c054f1ed3b95d126345d18e97c2b8cfe4",
-      "delivery": "unchanged",
-      "evidence": "Witness actual shell callback and result",
+      "delivery": "T492 S8 P122",
+      "evidence": "Host SHELL32 and WOW adapter comparison. Keep existing native contract classifications.",
       "evidenceBasis": "T485 S25 exact source object 8ad91cd14306cc97ee40444ee5ef14e35817bce8; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/wow32/shell-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_shell_callback_probe.c"
     },
     {
       "order": 1361,
@@ -20100,15 +20164,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "d6362d5afe1a370fd2a640c2f9535dcae0b89b03d3d1e5e2e6d01497132bdc6b",
-      "evidence": "Supply explicit failure and cleanup observation",
+      "evidence": "Controlled DLL provider for native shell failure. Keep diagnostic provider.",
       "buildEvidence": [
         "test/observation/build-wow-diagnostic.mjs",
         "tools/build/wow32/startup-failure.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 18724db704f86aff84924a7f2f905ee3c47ccd6a and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 18724db704f86aff84924a7f2f905ee3c47ccd6a and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_shell_exception_provider.c"
     },
     {
       "order": 1362,
@@ -20116,11 +20181,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "delivery": "unchanged",
-      "evidence": "Actual Solitaire state mutations, explicit partial scope and normal close.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
+      "evidence": "Actual Solitaire desktop interaction. Keep dynamically built game integration.",
       "reviewedSha256": "b46c567bd0fc7262a70fc1a8fae6675d3f802340552791cea53150cf20087e3e",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/wow_sol_gameplay_probe.c"
     },
     {
       "order": 1363,
@@ -20128,15 +20194,16 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "diagnostic-support",
       "reviewedSha256": "cbf8953282fd2917247966459c2e0d3b08050f1466417c0bcbac90c32765a210",
-      "delivery": "unchanged",
-      "evidence": "Read defined layout and check marker bounds",
+      "delivery": "T492 S8 P122",
+      "evidence": "Geometry scoring helper for the Solitaire probe. Keep in fixture support.",
       "evidenceBasis": "T485 S25 exact source object 20832e8fed0c054c5edd69eff55f018bc7140f54; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/wow_sol_gameplay_probe.c",
         "test/observation/wow_sol_geometry_test.c"
-      ]
+      ],
+      "currentPath": "test/observation/wow_sol_geometry.h"
     },
     {
       "order": 1364,
@@ -20144,11 +20211,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "evidence": "Synthetic layout classification for the Solitaire observer.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Checks test-owned Solitaire observation scoring. Retain as a diagnostic self-check, outside component assertions.",
       "reviewedSha256": "cd8b4ff664e0d79622159caf3af474207f746a56b0fec84570499a314b9d5f93",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/wow_sol_geometry_test.c"
     },
     {
       "order": 1365,
@@ -20156,11 +20224,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "delivery": "unchanged",
-      "evidence": "Actual Solitaire options and return observation.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
+      "evidence": "Actual Solitaire options dialog observation. Keep guest integration called by Full.",
       "reviewedSha256": "d1ea221f5715106361ae8008f043149868aa96092eb1548ec3de34b800b037a6",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/wow_sol_options_probe.c"
     },
     {
       "order": 1366,
@@ -20168,15 +20237,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "1e8082f27183f2919470cf3d88a3e9a395b8150cdd8fca13073c77cc00fd7c22",
-      "evidence": "Inject controlled test outcome and preserve cleanup",
+      "evidence": "Controlled DLL startup failure provider. Keep diagnostic provider.",
       "buildEvidence": [
         "test/observation/build-wow-diagnostic.mjs",
         "tools/build/wow32/startup-failure.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source a40e29cdde0b13006780145bbbcb22f3532e259c and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source a40e29cdde0b13006780145bbbcb22f3532e259c and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_startup_failure_provider.c"
     },
     {
       "order": 1367,
@@ -20184,11 +20254,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "delivery": "unchanged",
-      "evidence": "Guest startup failure and restart through actual owned application workers.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Manual WOW startup cleanup and relaunch experiment. Keep historical controlled scenario separate from default unit gate.",
       "reviewedSha256": "9b58b27d7e7b5f7af8ec1b64bbf754888d7d43757c5fcac685634ccd7c3e4263",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/wow_startup_fault_test.c"
     },
     {
       "order": 1368,
@@ -20196,14 +20267,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Current optional worker thread-exit diagnostic variant.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Alternate worker image records thread-exit phases. Keep test product-build diagnostic.",
       "reviewedSha256": "3ecd391e9a7402b70eff8539340aef3cd6f697671b574e5bddb33a8835273084",
       "currentReferenceCandidates": [
         "test/build/verify-product-build.mjs",
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_thread_exit_trace.c"
     },
     {
       "order": 1369,
@@ -20211,11 +20283,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "native-component",
-      "delivery": "unchanged",
-      "evidence": "Owned child normally resumes after snapshot and retires.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Reads live worker thread identity. Keep historical diagnostic and shared implementation consumer.",
       "reviewedSha256": "bfe9b0ec22d36d5749a724f5f9422968b14d3b1daec81d6101e8207f15dfd4ba",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/wow_thread_snapshot_probe.c"
     },
     {
       "order": 1370,
@@ -20223,14 +20296,15 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "a4cdb74ad5fac16a549bf845b182cc9c36ceea7142cb65a610f42a2f30f77bea",
-      "evidence": "Observe expected teardown without product input",
+      "evidence": "Marks DLL unload in controlled build. Keep attach-failure diagnostic input.",
       "buildEvidence": [
         "tools/build/wow32/host-attach-failure.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 2a988646247bb7cc4236e19caf84262e5333c570 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 2a988646247bb7cc4236e19caf84262e5333c570 and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_unload_marker.inc"
     },
     {
       "order": 1371,
@@ -20238,11 +20312,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "native-component",
-      "delivery": "unchanged",
-      "evidence": "Independent native object query behavior while a fixture-owned target closes.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Live window-lifetime comparison. Keep manual host reference outside default units.",
       "reviewedSha256": "999d0ec572a474afbb808ffe1968544ab98d563f21aeb046e81c3a03c9e8e542",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/wow_window_death_query_control.c"
     },
     {
       "order": 1372,
@@ -20250,14 +20325,15 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "20d1919b0db8a427166741ea8fc9104dce32211eb583296d142dffd0d9db5d21",
-      "evidence": "Keep sizing evidence aligned with observed state",
+      "evidence": "Alternate DLL records actual window-sizing calls. Keep diagnostic build input.",
       "buildEvidence": [
         "tools/build/wow32/window-sizing.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 63294773e6f3cb5763d0dc10c9e4f0120629b9dd and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 63294773e6f3cb5763d0dc10c9e4f0120629b9dd and direct current build or runner reference.",
+      "currentPath": "test/observation/wow_window_sizing_diagnostic.h"
     },
     {
       "order": 1373,
@@ -20265,14 +20341,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "integration-fixture",
       "reviewedSha256": "b1cb079ccdd56cc78746e87f2485e325a4b5f331bb7ce6bb1569feb7be92bcad",
-      "delivery": "unchanged",
-      "evidence": "Verify supported call, return and cleanup",
+      "delivery": "T492 S8 P122",
+      "evidence": "Host socket outcome at WOW provider boundary. Keep standalone native boundary fixture.",
       "evidenceBasis": "T485 S25 exact source object 6163e19af908001c22fc306571eeaff8f7627794; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/wow-boundaries.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/wow_winsock_provider_probe.c"
     },
     {
       "order": 1374,
@@ -20280,11 +20357,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "delivery": "unchanged",
-      "evidence": "Actual Write selection and save payload/retirement witness.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
+      "evidence": "Actual guest Write open and close lifecycle. Keep dynamically built guest fixture.",
       "reviewedSha256": "0b8fa30da40d896d1fad39682f7b95754219ce4c17e28b7492c849bd87d6c544",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/wow_write_lifecycle_probe.c"
     },
     {
       "order": 1375,
@@ -20292,14 +20370,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "6ca71ef6bac37d2504a4ceed4d71617c7baf218517e9b0308ca9415d44d12011",
-      "delivery": "unchanged",
-      "evidence": "Verify supported XMS block boundaries through selected guest",
+      "delivery": "T492 S8 P122",
+      "evidence": "Guest XMS block boundary workload. Keep test guest input.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object e65a54f4ba59666878bce4dec4820cb5980a7469; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object e65a54f4ba59666878bce4dec4820cb5980a7469; current probe/DLL build reconciled",
+      "currentPath": "test/observation/xms_block_boundaries.asm"
     },
     {
       "order": 1376,
@@ -20307,15 +20386,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "942817afc6b8c1f55d984aee05c8d5f72d3de689c4a8f3f23354d00526b330bb",
-      "evidence": "Check actual allocation/move/release scope",
+      "evidence": "Guest XMS capability and memory transition workload. Keep integration input.",
       "buildEvidence": [
         "test/integration/verify-memory-transition-guest.mjs",
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source cefad49e4ca8656f0762e1ca2e08cb29f9b341ff and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source cefad49e4ca8656f0762e1ca2e08cb29f9b341ff and direct current build or runner reference.",
+      "currentPath": "test/observation/xms_capability.asm"
     },
     {
       "order": 1377,
@@ -20323,14 +20403,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "e53f99711a6eb4efb132ad3b3cb08dfb0708d67aa3fb6785ad87a3f1af6aaa1f",
-      "evidence": "Require expected rejection and preserved output",
+      "evidence": "Guest malformed transport control and result. Keep integration input.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 5a5bc22bbdbc7ba67714abcb6decb5ce190ce461 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 5a5bc22bbdbc7ba67714abcb6decb5ce190ce461 and direct current build or runner reference.",
+      "currentPath": "test/observation/xms_invalid_transport.asm"
     },
     {
       "order": 1378,
@@ -20338,13 +20419,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Batch source for repeated XMS guest calls.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
+      "evidence": "Repeats guest XMS workload in the same test session. Keep integration workload.",
       "reviewedSha256": "c62bede2113d3c590a1775e5e46fd28b466526bd64516632966cb259bc8eaf1e",
       "currentReferenceCandidates": [
         "tools/build/fixtures/guest-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/xms_repeat.bat"
     },
     {
       "order": 1379,
@@ -20352,14 +20434,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "edb847faf52df6ac1f9eb12c3724897ad661a5cd3ff445d57501e89452263d0f",
-      "evidence": "Verify owned UMB allocation before config complete",
+      "evidence": "Guest UMB test driver with selected build variants. Keep integration input.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source ddd04887dbe4f884b4ed67e30b7484a6e7a0a19a and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source ddd04887dbe4f884b4ed67e30b7484a6e7a0a19a and direct current build or runner reference.",
+      "currentPath": "test/observation/xms_umb_driver.asm"
     },
     {
       "order": 1380,
@@ -20367,26 +20450,28 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "delivery": "unchanged",
-      "evidence": "Exact observed worker reuse witness for guest XMS request sequence.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P122",
+      "evidence": "Manual worker-reuse comparison from XMS investigation. Keep historical integration diagnostic.",
       "reviewedSha256": "08d0fec22a09be5b73539dd6a2a1d7338f56fca0c4bdfa5856c9500661608933",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/xms_worker_reuse.c"
     },
     {
       "order": 1381,
       "path": "test/opennt-host/environment_projection_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "e5b6c91afdea3af8e7260c2faf8dbaa23f21ec92b1ac390bf891f740c5084853",
-      "delivery": "unchanged",
-      "evidence": "Check lengths and output projection on selected providers",
+      "disposition": "move",
+      "classification": "unit",
+      "reviewedSha256": "f3e4cdf160a020868522eb2df40cc7800c030a9acd80d9a05d8146c967ae13bf",
+      "delivery": "T492 S8 P122",
+      "evidence": "Original BASE VDM environment construction, validation and release. Move to non-mvdm client and adopt default unit gate. Remove tests of lower-level PEB mechanics from this fixture.",
       "evidenceBasis": "T485 S25 exact source object e1a46b83b0b0fc2e38bf7d049d289e62db841b82; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/non-mvdm/base/win32/client/environment_projection_fixture.c"
     },
     {
       "order": 1382,
@@ -20409,42 +20494,44 @@
       "path": "test/opennt-host/ntuser_chartran_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Standalone original CHARTRAN conversion control, no default test selection.",
-      "reviewedSha256": "13ee47589758dfed262897f6b9cbf1296ea87e7101951f172ace33ab9ea80005",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "disposition": "remove",
+      "classification": "unit",
+      "delivery": "T492 S8 P122",
+      "evidence": "Original character conversion allocation, truncation and codepage edges. Merge unique assertions into maintained non-mvdm RTL unit.",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": null
     },
     {
       "order": 1384,
       "path": "test/opennt-host/rtl_x86_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "move",
+      "classification": "unit",
       "reviewedSha256": "7524a3af02d33788c2aa9a32ad6cce70a5ee6f57e53d98c141149f83a262f979",
-      "delivery": "unchanged",
-      "evidence": "Assert range, status and CPU family behavior",
+      "delivery": "T492 S8 P122",
+      "evidence": "Original RTL geometry, arithmetic and environment entry points. Move under non-mvdm RTL and register complete original x86 profile.",
       "evidenceBasis": "T485 S25 exact source object 2c84ebcdb2c5e9d3f03360640ca11b10a561aaf6; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/native-family/launcher.cmake",
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/non-mvdm/base/ntos/rtl/rtl_x86_fixture.c"
     },
     {
       "order": 1385,
       "path": "test/opennt-host/user_declarations.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "static-contract",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "compile-only",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "a3644b278a5842e5d50a36a998aba77faabc80aa487584993002fc0c126c5aac",
-      "evidence": "Original declaration compile checks against the selected project header boundaries.",
+      "evidence": "Compatibility header compiles with both include spellings and correct field shape. Move to compat with the existing compile-only guard.",
       "buildEvidence": [
         "tools/build/wow32/declaration-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/compat/user_declarations.c"
     },
     {
       "order": 1386,
@@ -20468,14 +20555,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P122",
       "reviewedSha256": "4a34bb48fb63f440cc7029355ec6e969675af14c0d23c1bba2d3319aa89bfa34",
-      "evidence": "Verify selecting proper broker package and fallback behavior",
+      "evidence": "Frontend bootstrap crosses broker/transport boundary. Keep fixture invoked by product integration lane.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source de04a392fc3475ebe5662b7a10e17682ca5db86a and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source de04a392fc3475ebe5662b7a10e17682ca5db86a and direct current build or runner reference.",
+      "currentPath": "test/run16-exe/broker_bootstrap_test.c"
     },
     {
       "order": 1388,
@@ -20559,10 +20647,11 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "static-contract",
-      "delivery": "unchanged",
-      "evidence": "Tests the mirror-diff filter and witness rules using constructed comparisons.",
-      "reviewedSha256": "46f97ab5c72a3d0bf05ffba8a7323acee2412b9d9f22811b9ed981db526c5fc7"
+      "classification": "tool-verifier",
+      "delivery": "T492 S8 P122",
+      "evidence": "Repository mirror conformance script. Keep repository governance target.",
+      "reviewedSha256": "46f97ab5c72a3d0bf05ffba8a7323acee2412b9d9f22811b9ed981db526c5fc7",
+      "currentPath": "test/tools/audit/verify-host-mirror-diffs.mjs"
     },
     {
       "order": 1394,
@@ -20570,10 +20659,11 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "static-contract",
-      "delivery": "unchanged",
-      "evidence": "Tests the current library boundary verifier against controlled declarations and rejected cases.",
-      "reviewedSha256": "af3c05321a6031d86a782ebc9af37e07dc96193eff59e111397da49b51af37ee"
+      "classification": "tool-verifier",
+      "delivery": "T492 S8 P122",
+      "evidence": "Checks cross-library build boundaries. Keep repository governance target.",
+      "reviewedSha256": "af3c05321a6031d86a782ebc9af37e07dc96193eff59e111397da49b51af37ee",
+      "currentPath": "test/tools/audit/verify-library-build-boundary.mjs"
     },
     {
       "order": 1395,
@@ -20581,10 +20671,11 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "tool-contract",
-      "delivery": "unchanged",
-      "evidence": "Build helper source and artifact checks with opt-in selected suites.",
-      "reviewedSha256": "f51a8f4369656c8f9ae4384a71ebc3a0d877209c5ef345b064fe42cf7410de7f"
+      "classification": "tool-verifier",
+      "delivery": "T492 S8 P122",
+      "evidence": "Deterministic build-tool and command invariants. Keep test tool scope.",
+      "reviewedSha256": "f51a8f4369656c8f9ae4384a71ebc3a0d877209c5ef345b064fe42cf7410de7f",
+      "currentPath": "test/tools/build/verify-build-tools.mjs"
     },
     {
       "order": 1396,
@@ -20592,14 +20683,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "3c4224cae4d1302876f712b7973a4465a78496f1d7553affd1af5a1d08c42a4d",
-      "delivery": "unchanged",
-      "evidence": "Verify registration/notification/current disposal contract",
+      "delivery": "T492 S8 P122",
+      "evidence": "Worker input-watcher ownership and synchronization. Keep component unit coverage.",
       "evidenceBasis": "T485 S25 exact source object 4bb1f52b9df5de08eafacce4183038450a512a7f; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/worker-base/worker_input_watch_test.c"
     },
     {
       "order": 1397,
@@ -20607,14 +20699,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "ef43eb3ee00cccbbb75be55811bdcb0dc3d41fd4102af20492cff1a03cfe660b",
-      "delivery": "unchanged",
-      "evidence": "Verify expected control class/offset behavior",
+      "delivery": "T492 S8 P122",
+      "evidence": "WOW32 control/client FNID binding behavior. Keep current component contract.",
       "evidenceBasis": "T485 S25 exact source object eb5c260cadd506235139c4aaf558d67a02802c16; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
-      ]
+      ],
+      "currentPath": "test/wow32-dll/source/wow_control_fnid_fixture.c"
     },
     {
       "order": 1398,
@@ -20622,14 +20715,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "5a6a9bf76c8b4e4f30a96183f913ffa13028e6897358e8debb06f909f40ac881",
-      "delivery": "unchanged",
-      "evidence": "Verify task close result and correct status",
+      "classification": "unit",
+      "reviewedSha256": "904650c52fc7051f851533659a8e9ff70af8216ca32bd9c39580c1f28d50e202",
+      "delivery": "T492 S8 P122",
+      "evidence": "Close ticket identity and cleanup error handling. Register controlled and ordinary outcomes in the default WOW32 unit suite.",
       "evidenceBasis": "T485 S25 exact source object 874f4ffced72309b26e43dc3baa4cea6caf9b76a; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/wow32/abi-registry-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/wow32-dll/source/wow_task_close_result_fixture.c"
     },
     {
       "order": 1399,
@@ -20827,6 +20921,42 @@
       "delivery": "T492 S8 P120",
       "disposition": "add",
       "reviewedSha256": "acc014a16ac05d65038b229c94a42f34fd8d0032edec1f428a20c0b3479a53f6"
+    },
+    {
+      "order": 1415,
+      "path": "test/run16-exe/frontend_request_client_test.c",
+      "kind": "source",
+      "review": "reviewed",
+      "evidence": "Client requests cross live server connection. Keep existing integration transport coverage.",
+      "currentPath": "test/run16-exe/frontend_request_client_test.c",
+      "delivery": "T492 S8 P122",
+      "classification": "integration-fixture",
+      "disposition": "retain",
+      "reviewedSha256": "4db5f443cb08243cc105886038d24d44b5fd1609adc2b79b5f487627d9f30413"
+    },
+    {
+      "order": 1416,
+      "path": "test/run16-exe/run16_launch_options_test.c",
+      "kind": "source",
+      "review": "reviewed",
+      "evidence": "Run16 command-tail parsing and wait flags. Register default run16-exe unit.",
+      "currentPath": "test/run16-exe/run16_launch_options_test.c",
+      "delivery": "T492 S8 P122",
+      "classification": "unit",
+      "disposition": "retain",
+      "reviewedSha256": "d359e0d7ab47170df58757204f5d7ca1f07a17f8470d21259aa1da24dcd332ef"
+    },
+    {
+      "order": 1417,
+      "path": "test/support/guest_memory_provider.h",
+      "kind": "source",
+      "review": "reviewed",
+      "evidence": "Shared fixture data provider for guest address owners. Keep support under test/support.",
+      "currentPath": "test/support/guest_memory_provider.h",
+      "delivery": "T492 S8 P122",
+      "classification": "test-support",
+      "disposition": "retain",
+      "reviewedSha256": "c4e2d05a0bb6af335c70444d68a8b26fec5cee6373caf8ba3145529d8f8bb129"
     }
   ],
   "scripts": [

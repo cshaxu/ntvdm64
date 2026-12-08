@@ -1,4 +1,4 @@
-add_library(user_declarations OBJECT EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/opennt-host/user_declarations.c")
+add_library(user_declarations OBJECT EXCLUDE_FROM_ALL "${NTVDM_REPO}/test/compat/user_declarations.c")
 target_compile_options(user_declarations PRIVATE /we4133)
 target_include_directories(user_declarations PRIVATE "${NTVDM_REPO}/src" "${NTVDM_REPO}/src/compat/include"
   "${NTVDM_REPO}/src/non-mvdm/public/internal/windows/inc"

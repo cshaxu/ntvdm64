@@ -35,6 +35,6 @@ int main(void) {
     __try { WK32ICallProc32MakeCall((DWORD)fail,0,NULL); }
     __except(GetExceptionCode()==0xE4780002?EXCEPTION_EXECUTE_HANDLER:EXCEPTION_CONTINUE_SEARCH) { caught=1; }
     errors+=!caught;
-    printf("helper checks: errors=%d exception=%d\n",errors,caught);
+    printf("generic helper checks: errors=%d exception=%d\n", errors, caught);
     return errors!=0;
 }

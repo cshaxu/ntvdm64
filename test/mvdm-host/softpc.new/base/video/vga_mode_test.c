@@ -53,7 +53,9 @@ static void effect(char value) { effects[effect_count++]=value; effects[effect_c
 static void set_up_screen_ptr(void) { effect('P'); }
 static void set_update_routine(int mode) { applied=mode; effect('U'); }
 static void host_set_paint_routine(int mode,int height) {
-    if(mode!=applied) applied=-1; paint_height=height; effect('H');
+    if(mode!=applied) applied=-1;
+    paint_height=height;
+    effect('H');
 }
 static void screen_refresh_required(void) { effect('R'); }
 #include "vga_apply_exact.h"

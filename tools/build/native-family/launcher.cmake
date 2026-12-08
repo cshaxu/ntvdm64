@@ -115,7 +115,7 @@ family_archive("frontend-base.lib"
   "obj/frontend-base/channel.obj" "obj/frontend-base/service.obj" "obj/compat/console_video_buffer.obj")
 family_image("frontend-scope-lifetime-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_scope_lifetime.obj" "obj/run16/frontend_scope.obj" "obj/frontend/session_service.obj" "frontend-base.lib" "common-native-hook-context.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/rtl_x86_fixture.obj" "${NTVDM_REPO}/test/opennt-host/rtl_x86_fixture.c" "${native_flags} /DOPENNT_ENVIRONMENT_ONLY /O2" "obj/basesrv/service.h")
+family_unit("obj/tests/rtl_x86_fixture.obj" "${NTVDM_REPO}/test/non-mvdm/base/ntos/rtl/rtl_x86_fixture.c" "${native_flags} /DOPENNT_ENVIRONMENT_ONLY /O2" "obj/basesrv/service.h")
 family_image("rtl-x86-fixture.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/rtl_x86_fixture.obj" "original-opennt-rtl-native.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 add_custom_target(product ALL DEPENDS "${CMAKE_BINARY_DIR}/run16.exe")

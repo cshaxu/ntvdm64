@@ -55,6 +55,7 @@ BOOL WINAPI task_test_free(HANDLE,DWORD,PVOID);
 PTP_WAIT WINAPI task_test_wait(PTP_WAIT_CALLBACK,PVOID,PTP_CALLBACK_ENVIRON);
 VOID WINAPI task_test_close_wait(PTP_WAIT);
 HANDLE WINAPI task_test_thread(LPSECURITY_ATTRIBUTES,SIZE_T,LPTHREAD_START_ROUTINE,PVOID,DWORD,LPDWORD);
+BOOL WINAPI task_test_close_thread(HANDLE);
 BOOL WINAPI task_test_exit(HANDLE,LPDWORD);
 VOID WINAPI task_test_arm(PTP_WAIT,HANDLE,PFILETIME);
 #define HeapAlloc task_test_alloc
@@ -62,6 +63,7 @@ VOID WINAPI task_test_arm(PTP_WAIT,HANDLE,PFILETIME);
 #define CreateThreadpoolWait task_test_wait
 #define CloseThreadpoolWait task_test_close_wait
 #define CreateThread task_test_thread
+#define CloseHandle task_test_close_thread
 #define GetExitCodeThread task_test_exit
 #define SetThreadpoolWait task_test_arm
 ]=])

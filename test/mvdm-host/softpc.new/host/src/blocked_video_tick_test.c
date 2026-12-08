@@ -14,9 +14,6 @@
 #define STREAM_IO 2
 #define VGA 1
 #define EGA 2
-#define EGA_TICK_DELAY 3
-#define MOUSE_DELAY 3
-#define TICKS_PER_FLUSH 2
 #define CNTRL_VDMBLOCKED 0x20000
 #define EHS_FUNC_FAILED 1001
 static ULONG CntrlHandlerState;
@@ -25,6 +22,8 @@ static BOOL presentation_updated,ConsoleInitialised=TRUE,ConsoleNoUpdates;
 static int flush_count,video_adapter=VGA,mode_change_now,update_vlt;
 static int ega_tick_delay,CursorResizeNeeded,changing;
 static unsigned routes,paints,frames,configs,streams,shapes,errors,modes;
+static unsigned mouse_delays, palette_changes;
+static int palette_pending, mouse_delay, pending_at_apply;
 static DWORD send_error;
 static int mvdm_softpc_text_video_sync_route(void){++routes;return 1;}
 static BOOL NtvdmConsoleUpdateText(HPALETTE p)
@@ -36,13 +35,13 @@ static void DisplayErrorTerm(int n,DWORD e,const char *f,int l)
 static void stream_io_update(void){++streams;}
 static int get_mode_change_required(void){return changing;}
 static void set_mode_change_required(int value){changing=value;}
-static int get_palette_change_required(void){return 0;}
-static void set_the_vlt(void){}
-static void DelayMouseEvents(int value){(void)value;}
+static int get_palette_change_required(void){return palette_pending;}
+static void set_the_vlt(void){++palette_changes;}
+static void DelayMouseEvents(int value){++mouse_delays;mouse_delay=value;}
 static void make_cursor_change(void){++shapes;CursorResizeNeeded=0;}
 static void paint(void){++paints;presentation_updated=TRUE;}
 static struct {void (*calc_update)(void);} update_alg={paint};
-static void choose_mode(void){++modes;}
+static void choose_mode(void){++modes;pending_at_apply=changing;}
 static void (*choose_display_mode)(void)=choose_mode;
 static void mvdm_softpc_text_video_flush(void (*publish)(void))
 {
@@ -86,6 +85,21 @@ int main(void)
     CHECK(paints==1 && frames==1 && !presentation_updated && !flush_count);
     nt_graphics_tick();
     CHECK(paints==1 && frames==1 && flush_count==1);
+    /* The original scheduler latches the delay, applies once while pending,
+     * and resumes ordinary paint on the next complete flush interval. */
+    video_adapter=VGA;changing=1;mode_change_now=0;flush_count=0;
+    modes=paints=frames=0;
+    nt_graphics_tick();
+    CHECK(changing && mode_change_now==EGA_TICK_DELAY-1);
+    CHECK(mouse_delays==1 && mouse_delay==MOUSE_DELAY && !modes && !paints);
+    for(case_index=1;case_index<EGA_TICK_DELAY;++case_index)nt_graphics_tick();
+    CHECK(modes==1 && pending_at_apply && !changing && !paints && !frames);
+    palette_pending=1;CursorResizeNeeded=1;
+    for(case_index=0;case_index<TICKS_PER_FLUSH;++case_index)nt_graphics_tick();
+    CHECK(palette_changes==1 && !CursorResizeNeeded && paints==1 && frames==1 && modes==1);
+    palette_pending=0;ConsoleNoUpdates=TRUE;paints=frames=0;presentation_updated=TRUE;
+    for(case_index=0;case_index<TICKS_PER_FLUSH;++case_index)nt_graphics_tick();
+    CHECK(!paints && frames==1);
     /* Fullscreen graphics must execute original repaint/gates, not merely
      * notify a publisher holding the previous DIB. Text retains its helper. */
     for(case_index=0;case_index<6;++case_index){

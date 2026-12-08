@@ -1,7 +1,6 @@
 #include <windows.h>
 #include <nt.h>
 #include <ntrtl.h>
-#include "compat/include/environapi.h"
 
 BOOL BaseCreateVDMEnvironment(PWCHAR environment, ANSI_STRING *ansi,
     UNICODE_STRING *unicode);
@@ -17,10 +16,6 @@ int main(void)
     BOOL ok;
     MEMORY_BASIC_INFORMATION memory;
     PVOID explicitAllocation, clonedAllocation;
-    DWORD session;
-
-    if (!ProcessIdToSessionId(GetCurrentProcessId(), &session) ||
-        NtCurrentPeb()->SessionId != session) return 12;
 
     ZeroMemory(&explicitAnsi, sizeof(explicitAnsi));
     ZeroMemory(&clonedAnsi, sizeof(clonedAnsi));
@@ -31,11 +26,6 @@ int main(void)
     ok = BaseCreateVDMEnvironment(current, &explicitAnsi, &explicitUnicode);
     FreeEnvironmentStringsW(current);
     if (!ok) return 3;
-    if (!OpenNtRtlRefreshEnvironmentSnapshot()) return 4;
-    RtlAcquirePebLock();
-    ok = NtCurrentPeb()->FastPebLock->OwningThread == NtCurrentTeb()->ClientId.UniqueThread;
-    RtlReleasePebLock();
-    if (!ok) return 7;
     ok = BaseCreateVDMEnvironment(NULL, &clonedAnsi, &clonedUnicode);
     if (!ok) return 5;
     ok = explicitUnicode.Length == clonedUnicode.Length &&

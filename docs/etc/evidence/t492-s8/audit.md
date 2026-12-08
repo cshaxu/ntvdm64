@@ -1115,6 +1115,82 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P122 Final DIR entries and default unit coverage
+
+D1281-D1389 complete the remaining 109 entries of the fixed 1,389-entry
+inventory. Every ordinal appears exactly once. The detailed ledger includes
+preserved historical diagnostics, maintained integration inputs and the
+component cases admitted to the default unit gate.
+
+- The WOW x86 assembly helper and original thunk now have two mvdm-host
+  units. The former links the actual assembly object. The latter projects
+  the current thunk body before compiling, so unrelated WOW32 dependencies
+  do not enter the fixture.
+- The original VGA mode unit moves into mvdm-host and runs on x86 and x64.
+  The maintained graphics tick test now verifies the cadence, repaint and
+  palette transitions with constants read from current production sources.
+  The duplicate executable and its standalone build entry are removed.
+- The non-mvdm character conversion unit inherits the useful assertions
+  from the obsolete standalone CHARTRAN fixture. The environment and RTL
+  cases move to their non-mvdm subsystem paths. The declaration compile
+  check moves under compat.
+- Run16 launch-option parsing and both WOW32 close-ticket cases now run
+  through the common host unit gate. The controlled close case passes
+  its required failure-selector argument and checks the handles actually
+  opened and closed by the tested code. The Product replay exposed exit 10,
+  which combined process-wide handle counts with the fast-arm count. The
+  revised fixture checks owned thread handles, wait objects and allocations
+  per cycle and separately checks the exact fast-arm count.
+
+The verified checkpoint ran 367 distinct production cases, 520 executions
+across x86 and x64 and 34 support executions. It passed all 554 executions
+in 138.091 s, including 0.463 s for preparation, 100.094 s for cached builds,
+and 36.968 s for execution and reporting. The sum of component case times
+below can exceed execution wall time because cases run concurrently.
+
+| Owner | x86 | x64 | Host | Aggregate case time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| lib-win32 | 24 | 24 | 0 | 3.322 |
+| lib-nxvm | 30 | 30 | 0 | 7.236 |
+| compat | 92 | 59 | 0 | 16.627 |
+| mvdm-host | 139 | 9 | 0 | 11.249 |
+| non-mvdm | 16 | 2 | 0 | 2.137 |
+| common | 6 | 1 | 0 | 0.347 |
+| frontend-base | 2 | 2 | 0 | 0.224 |
+| worker-base | 3 | 2 | 0 | 0.684 |
+| ntcon-exe | 6 | 6 | 0 | 0.507 |
+| ntmon-exe | 2 | 2 | 0 | 0.158 |
+| ntsrv-exe | 4 | 6 | 0 | 0.469 |
+| ntvdm-exe | 28 | 7 | 0 | 1.742 |
+| ntvwm-exe | 5 | 4 | 0 | 0.349 |
+| run16-exe | 2 | 1 | 0 | 0.522 |
+| wow32-dll | 6 | 0 | 0 | 1.658 |
+| Test support | 2 | 2 | 30 | 0.196 |
+
+The longest executions were the x86 NXVM KVM frame damage/mouse case
+(1.637 s) and the Compat guest-path concurrency case (1.598 s x64,
+1.542 s x86). The checkpoint records 89 host integration cases, four
+host references, two diagnostic controls and two compile-only controls
+outside its host unit selection. Evidence:
+`build/t492-s8/audited-unit-p122-final/checkpoint.json`.
+
+The Product replay after the handle-count fix passed the same 554 case
+identities in 104.972 s (0.336 s preparation, 69.790 s cached builds,
+34.353 s execution and reporting), followed by the export ordinal gate.
+The Full entry with only its unit gate selected matched all 554 identities
+in 89.150 s (0.474 s preparation, 57.602 s cached builds, 30.559 s execution
+and reporting). The gate selection was used only to verify the shared unit
+entrypoint. Both checkpoints are in
+`build/t492-s8/p122-{product,full}-final-entry/unit-tests/checkpoint.json`.
+The final component reconciliation covers standalone candidates independently
+of the fixed DIR count. The direct worker input-watcher and WOW32 FNID
+fixtures still require default-catalog reconciliation. The FATADD contract
+requires OEM code page 437 and a real directory. The LFNCMP95 VDD contract
+requires a real directory and loaded DLL. Their environmental input
+requirements must be separated from deterministic assertions before
+considering a unit registration. NTVDMD and VJOY target directories build
+original mvdm-host providers, and the VJOY gameport unit is counted there.
+
 ### P121 Windows fixture ownership and keyboard coverage
 
 D1185-D1280 complete 96 entries, bringing the fixed DIR audit to 1,280 of

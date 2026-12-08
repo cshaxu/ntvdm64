@@ -1,16 +1,9 @@
 #include "precomp.h"
 #include <stdio.h>
-DWORD FASTCALL wow_original_WK32ICallProc32(PVDMFRAME);
-DWORD __stdcall WK32ICallProc32MakeCall(DWORD,DWORD,void*);
+DWORD __stdcall WK32ICallProc32MakeCall(DWORD, DWORD, DWORD *);
 PVOID FASTCALL GetPModeVDMPointerAssert(DWORD a){return (PVOID)a;}
 BOOL UpdateDosCurrentDirectory(UDCDFUNC d){(void)d;return TRUE;}
-PFNWOWHANDLERSOUT pfnOut;
-LPVOID WINAPI WOWGetVDMPointer(DWORD a,DWORD b,BOOL c){(void)a;(void)b;(void)c;ExitProcess(91);}
-HMODULE WINAPI wow_extension_load_library_a(LPCSTR s,HANDLE h,DWORD d){(void)s;(void)h;(void)d;ExitProcess(92);}
-BOOL WINAPI wow_extension_free_library(HMODULE h){(void)h;ExitProcess(93);}
-FARPROC WINAPI wow_extension_get_proc_address(HMODULE h,LPCSTR s){(void)h;(void)s;ExitProcess(94);}
-ULONG FASTCALL WK32Yield(PVDMFRAME f){(void)f;ExitProcess(95);}
-VOID __cdecl BlockWOWIdle(BOOL b){(void)b;ExitProcess(96);}
+#include "generic-call-exact.inc"
 __declspec(noinline) DWORD __stdcall zero(void){return 0xAA;}
 __declspec(noinline) DWORD __cdecl one(DWORD a){return a+1;}
 __declspec(noinline) DWORD __stdcall three_std(DWORD a,DWORD b,DWORD c){return a+2*b+3*c;}
@@ -23,7 +16,7 @@ static DWORD invoke(DWORD target,DWORD n,DWORD flags,BOOL reverse) {
  PVDMFRAME frame=(PVDMFRAME)storage.bytes; PICALLPROC32W16 a=(PICALLPROC32W16)&frame->bArgs; DWORD *v=(DWORD*)&a->p1; unsigned i;
  ZeroMemory(&storage,sizeof(storage));a->cParams=n|flags;a->lpProcAddress=target;
  for(i=0;i<n;i++)v[i]=reverse?n-i:i+1;
- return wow_original_WK32ICallProc32(frame);
+ return WK32ICallProc32W(frame);
 }
 static void run(const char*name,DWORD target,DWORD n,DWORD flags,BOOL reverse,DWORD expected){DWORD before,after,result;
  __asm mov before,esp

@@ -428,6 +428,29 @@ Object.assign(profiles, {
         artifacts: ['blocked_video_tick.inc'],
         before: () => [host + 'nt_graph.c', 'test/mvdm-host/softpc.new/host/src/blocked_video_tick_test.c']
     },
+    'vga-mode-contract': {
+        unitComponent: 'mvdm-host', arches: ['x86', 'x64'], cases: [one('vga-mode-contract', [/VGA_APPLICATION_PASS/])],
+        artifacts: ['vga_apply_exact.h', 'vga_invalidate_exact.h'],
+        before: () => ['src/mvdm-host/softpc.new/base/video/vga_mode.c',
+            'src/mvdm-host/softpc.new/base/video/gfx_updt.c',
+            'test/mvdm-host/softpc.new/base/video/vga_mode_test.c']
+    },
+    'rtl-original-x86': {
+        unitComponent: 'non-mvdm', worker: true, target: 'rtl-x86-fixture.exe',
+        cases: [one('rtl-x86-fixture')],
+        before: () => ['test/non-mvdm/base/ntos/rtl/rtl_x86_fixture.c']
+    },
+    'vdm-environment-projection': {
+        unitComponent: 'non-mvdm', worker: true, target: 'environment-projection-fixture.exe',
+        cases: [one('environment-projection-fixture')],
+        before: () => ['test/non-mvdm/base/win32/client/environment_projection_fixture.c',
+            'src/non-mvdm/base/win32/client/vdm.c']
+    },
+    'run16-launch-options': {
+        unitComponent: 'run16-exe', worker: true, target: 'run16-launch-options-test.exe',
+        cases: [one('run16-launch-options-test', [/RUN16-LAUNCH-OPTIONS-PASS/])],
+        before: () => ['test/run16-exe/run16_launch_options_test.c', 'src/run16-exe/launch_options.c']
+    },
     'thread-lifecycle': {
         arches: ['x86', 'x64'],
         cases: [

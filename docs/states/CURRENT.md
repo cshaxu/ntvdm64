@@ -8,8 +8,10 @@ The original [31-gate verification](../etc/evidence/t492-s8/final-verification.j
 is performance and coverage evidence. The compatibility and integration
 gate review waits until the unit work is complete. Product and Full now
 share the unit gate, verified in [P119](../etc/evidence/t492-s8/audit.md#p119-unit-catalogs-and-delivery-entry-points).
-The [P121 audit](../etc/evidence/t492-s8/audit.md#p121-windows-fixture-ownership-and-keyboard-coverage)
-records 1,280 of 1,389 DIR entries and 545 passing unit executions.
+The [P122 audit](../etc/evidence/t492-s8/audit.md#p122-final-dir-entries-and-default-unit-coverage)
+records all 1,389 DIR entries and 554 passing executions in the common host
+unit checkpoint. The closing review reconciles component coverage and the
+required delivery entrypoints.
 
 ## Active Packet
 

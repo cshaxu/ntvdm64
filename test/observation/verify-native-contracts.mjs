@@ -56,6 +56,23 @@ const profiles = {
         cases: [{ image: 'bin/wow_default_messages_fixture', name: 'message-table-initialization',
             copyAs: 'default-messages.exe', marker: /default_messages_failures=0/ }]
     },
+    'wow-generic-helper-unit': {
+        component: 'mvdm-host', testKind: 'unit', cache: 'msvc-x86-release/wow32',
+        cases: [{ image: 'wow-generic-helper-unit', name: 'calling-convention',
+            marker: /generic helper checks: errors=0 exception=1/ }]
+    },
+    'wow-task-close-result': {
+        component: 'wow32-dll', testKind: 'unit', cache: 'msvc-x86-release/wow32',
+        cases: [
+            { image: 'task-close-result', marker: /WOW_TASK_CLOSE_RESULT/ },
+            { image: 'task-close-result-failures', args: ['--failures'], marker: /WOW_TASK_CLOSE_FAILURES .*balanced=1/ }
+        ]
+    },
+    'wow-generic-thunk-unit': {
+        component: 'mvdm-host', testKind: 'unit', cache: 'msvc-x86-release/wow32',
+        cases: [{ image: 'wow-generic-thunk-unit', name: 'argument-order-and-stack',
+            marker: /^errors=0\r?$/m }]
+    },
     'original-large-string-unit': {
         component: 'non-mvdm', testKind: 'unit',
         cache: 'msvc-x86-release/call-boundaries-native',
@@ -666,7 +683,7 @@ async function userDeclarations(out) {
     const negative = await buildFixture(['x86', 'wow-user-capacity-overflow'], { stdout: overflow });
     assert.notEqual(negative.exit, 0, 'Original capacity overflow was accepted');
     assert.match(fs.readFileSync(overflow, 'utf8'), /The size of the function array is greater than the allocated storage/i);
-    const sources = ['src/non-mvdm/windows/core/ntuser/inc/user.h', 'test/opennt-host/user_declarations.c',
+    const sources = ['src/non-mvdm/windows/core/ntuser/inc/user.h', 'test/compat/user_declarations.c',
         'build/.ninja/msvc-x86-release/wow32/user-capacity-overflow.c'];
     const rows = ['"Algorithm","Hash","Path"'];
     for (const source of sources) {

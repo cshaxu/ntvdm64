@@ -1294,3 +1294,112 @@ the original ID with a suffix.
 | D1278 | `worker_performance.c` | Archived worker measurement accumulator used by the recorded T491 study | Preserve the historical benchmark companion. The retired producer is not a delivery dependency. |
 | D1279 | `worker_performance.h` | Interface shared by the archived recorder and its measurements | Preserve with the recorder. |
 | D1280 | `worker_performance_test.c` | Manual measurement overhead, overflow and queue accounting controls | Preserve the archived benchmark workload. The maintained queue assertions run under compat independently. |
+| D1281 | `worker_thread_snapshot.c` | Manual worker thread, wait chain and register receipt | Preserve historical diagnostic for explicit troubleshooting. |
+| D1282 | `worker_window_snapshot.c` | Worker-owned windows plus live process identity | Keep native fixture build for host diagnostics. |
+| D1283 | `wow_attach_failure_marker.inc` | Marks failure in controlled DLL attach image | Keep diagnostic input of the WOW32 attach-failure build. |
+| D1284 | `wow_button_focus_service_probe.c` | Native focus and button service research executable | Keep explicit control-build diagnostic. |
+| D1285 | `wow_callback_abort_provider.c` | Builds a controlled WOW DLL abort provider | Keep diagnostic DLL variant reused by the callback build path. |
+| D1286 | `wow_callback_cost_data.h` | Callback-counter data shared by instrumentation and latency runner | Keep performance fixture ABI. |
+| D1287 | `wow_callback_cost_dispatch.h` | Dispatch source for the instrumented callback build | Keep shared latency test input. |
+| D1288 | `wow_callback_cost_fixture.c` | Guest runner collects callback timing | Keep performance fixture. |
+| D1289 | `wow_callback_cost_instrument.h` | Timing hooks used by the real callback cost variant | Keep performance fixture. |
+| D1290 | `wow_callback_cost_probe.h` | Probe-side callback snapshot reader | Keep shared reader in latency scenarios. |
+| D1291 | `wow_caret_native_observer.c` | Reads caret state from the real host window | Keep shell-hook integration sidecar. |
+| D1292 | `wow_clipboard_native_bridge.c` | Transfers data through the real Windows clipboard | Keep clipboard integration fixture. |
+| D1293 | `wow_common_dialog_identity.c` | Observes native dialog lifetime through real GUI APIs | Keep message-fixture host control. |
+| D1294 | `wow_common_dialog_identity_reuse.c` | Manual native dialog handle-reuse observation | Keep diagnostic with explicit live GUI scope. |
+| D1295 | `wow_common_return_diagnostic.h` | Captures common dialog return path in debug build | Keep diagnostic CMake input. |
+| D1296 | `wow_cross_worker_probe.c` | Coordinates a pair of installed WOW workers | Keep cross-worker message integration. |
+| D1297 | `wow_dde_native_contract.c` | Exercises native DDE provider through paired host endpoints | Keep host reference in the message fixture build. |
+| D1298 | `wow_discovery_peer.c` | Discovers a guest/host window owner | Keep Win16 boundary integration peer. |
+| D1299 | `wow_exception_observer.c` | Reports actual fixture terminal and exception events | Keep shared integration observer. |
+| D1300 | `wow_generic_callback_probe.c` | Win16 game path crosses the native generic thunk boundary | Keep live gameplay sidecar. |
+| D1301 | `wow_generic_helper_test.c` | Original callpr32 cdecl, stdcall, register, nested call and exception behavior | Move to mvdm-host x86 and register default unit. |
+| D1302 | `wow_generic_thunk_test.c` | Original WOW thunk argument count/order and call-frame handling | Move to mvdm-host and run with original function projection and assembly helper. |
+| D1303 | `wow_graph_cost_fixture.c` | Measures actual WOW graph traversal cost | Keep performance fixture. |
+| D1304 | `wow_graph_cost_instrument.h` | Builds the graph-only instrumentation control | Keep performance fixture. |
+| D1305 | `wow_idle_tasks_probe.c` | Starts task pair on a real desktop | Keep dynamically referenced idle host integration fixture. |
+| D1306 | `wow_idle_workers_probe.c` | Starts distinct WOW workers on a real desktop | Keep dynamically referenced idle host integration fixture. |
+| D1307 | `wow_initial_environment_trace.c` | Alternate worker build observes initial environment | Keep product build diagnostics. |
+| D1308 | `wow_message_capture_control.c` | Native capture behavior control for message tracing | Keep standalone diagnostic. |
+| D1309 | `wow_message_construction_fixture.c` | Construction and transaction tests against original WOW program objects | Already moved into mvdm-host and adopted by default in P120. |
+| D1310 | `wow_message_peer.c` | Native peer sends messages to guest windows | Keep message integration. |
+| D1311 | `wow_message_transaction_provider.c` | Alternate WOW DLL records transactions | Keep diagnostic build provider. |
+| D1312 | `wow_mine_gameplay_probe.c` | Real Win16 game window evidence | Keep integration fixture. |
+| D1313 | `wow_mine_latency_probe.c` | Gameplay plus callback latency samples | Keep performance fixture. |
+| D1314 | `wow_mine_native_cost_control.c` | Real native game-window timing baseline | Keep performance reference. |
+| D1315 | `wow_multi_dialog_probe.c` | Observes multiple live host windows | Keep diagnostic UI fixture. |
+| D1316 | `wow_native_capture_reacquire_fixture.c` | Native mouse capture transitions across actual windows | Keep host reference. |
+| D1317 | `wow_native_chain_capture_fixture.c` | Native capture chaining across windows | Keep host reference. |
+| D1318 | `wow_native_common_dialog_reference.c` | Native common-dialog reference behavior | Keep comparison outside the product unit gate. |
+| D1319 | `wow_native_modal_probe.c` | Actual native modal-loop observations | Keep integration reference. |
+| D1320 | `wow_native_pc_sample.c` | Samples live host execution for performance comparison | Keep diagnostic performance input. |
+| D1321 | `wow_native_query_contract.c` | Current system query-service ABI control | Keep native reference outside the product unit gate. |
+| D1322 | `wow_native_queue_order_reference.c` | Measures native message order in actual windows | Keep host reference. |
+| D1323 | `wow_observer_cost.h` | Shared observer latency structures | Keep performance fixture header. |
+| D1324 | `wow_observer_cost_fixture.c` | Real observation baseline with timing | Keep performance reference. |
+| D1325 | `wow_ole_descriptor_roundtrip.c` | Actual shell/event probe roundtrip input | Keep Win16 shell integration helper. |
+| D1326 | `wow_page_cost_data.h` | Shared page-operation evidence structure | Keep performance fixture. |
+| D1327 | `wow_page_cost_fixture.c` | Records page cost from instrumented worker | Keep performance fixture. |
+| D1328 | `wow_page_cost_instrument.h` | Worker variant records page operation time | Keep build-time performance instrumentation. |
+| D1329 | `wow_page_cost_probe.h` | Shared page timing collection | Keep reader used by latency fixtures. |
+| D1330 | `wow_pending_send_native_control.c` | Native outstanding-send reference with live HWNDs | Keep message test control. |
+| D1331 | `wow_print_provider_probe.c` | Live WOW printing provider boundary | Keep targeted host integration. |
+| D1332 | `wow_probe_thread_snapshot.h` | Thread observation shared with maintained WOW performance probe | Keep shared diagnostic header. |
+| D1333 | `wow_reply_payload_control.c` | Live reply-payload lifetime reference | Keep targeted message diagnostic. |
+| D1334 | `wow_reply_payload_lifetime.h` | Shared reply-payload wire structures | Keep message integration support. |
+| D1335 | `wow_shared_launch_test.c` | Manual multi-worker Run16/WOW lifecycle experiment | Preserve historical diagnostic and keep outside default units. |
+| D1336 | `wow_shell_callback_probe.c` | Host SHELL32 and WOW adapter comparison | Keep existing native contract classifications. |
+| D1337 | `wow_shell_exception_provider.c` | Controlled DLL provider for native shell failure | Keep diagnostic provider. |
+| D1338 | `wow_sol_gameplay_probe.c` | Actual Solitaire desktop interaction | Keep dynamically built game integration. |
+| D1339 | `wow_sol_geometry.h` | Geometry scoring helper for the Solitaire probe | Keep in fixture support. |
+| D1340 | `wow_sol_geometry_test.c` | Checks test-owned Solitaire observation scoring | Retain as a diagnostic self-check, outside component assertions. |
+| D1341 | `wow_sol_options_probe.c` | Actual Solitaire options dialog observation | Keep guest integration called by Full. |
+| D1342 | `wow_startup_failure_provider.c` | Controlled DLL startup failure provider | Keep diagnostic provider. |
+| D1343 | `wow_startup_fault_test.c` | Manual WOW startup cleanup and relaunch experiment | Keep historical controlled scenario separate from default unit gate. |
+| D1344 | `wow_thread_exit_trace.c` | Alternate worker image records thread-exit phases | Keep test product-build diagnostic. |
+| D1345 | `wow_thread_snapshot_probe.c` | Reads live worker thread identity | Keep historical diagnostic and shared implementation consumer. |
+| D1346 | `wow_unload_marker.inc` | Marks DLL unload in controlled build | Keep attach-failure diagnostic input. |
+| D1347 | `wow_window_death_query_control.c` | Live window-lifetime comparison | Keep manual host reference outside default units. |
+| D1348 | `wow_window_sizing_diagnostic.h` | Alternate DLL records actual window-sizing calls | Keep diagnostic build input. |
+| D1349 | `wow_winsock_provider_probe.c` | Host socket outcome at WOW provider boundary | Keep standalone native boundary fixture. |
+| D1350 | `wow_write_lifecycle_probe.c` | Actual guest Write open and close lifecycle | Keep dynamically built guest fixture. |
+| D1351 | `wow-mine-session.mjs` | Shared game-launch/setup procedure | Keep common setup of existing integration entries. |
+| D1352 | `xms_block_boundaries.asm` | Guest XMS block boundary workload | Keep test guest input. |
+| D1353 | `xms_capability.asm` | Guest XMS capability and memory transition workload | Keep integration input. |
+| D1354 | `xms_invalid_transport.asm` | Guest malformed transport control and result | Keep integration input. |
+| D1355 | `xms_repeat.bat` | Repeats guest XMS workload in the same test session | Keep integration workload. |
+| D1356 | `xms_umb_driver.asm` | Guest UMB test driver with selected build variants | Keep integration input. |
+| D1357 | `xms_worker_reuse.c` | Manual worker-reuse comparison from XMS investigation | Keep historical integration diagnostic. |
+| D1358 | `console_api_late_fixture.c` | Late console API fixture for observer contracts | Keep fixture tied to existing observer contract. |
+| D1359 | `console_trace_fixture.c` | Native console trace marker fixture | Keep shared observer contract input. |
+| D1360 | `install_guard_fixture.c` | Observes installation guard behavior through actual host objects | Keep observer contract input. |
+| D1361 | `keyboard-profile.pif` | DOS keyboard profile used by preparation script | Keep guest integration data. |
+| D1362 | `memory-profile.pif` | Shared memory and guest-drive launch profile | Keep guest integration data. |
+| D1363 | `mouse_callback_reentry.c` | Mouse callback transition executed with fixture providers | Already moved under mvdm-host base/keymouse. |
+| D1364 | `mouse_consume_reentry.c` | Host mouse consume path and reentry guard | Already moved under mvdm-host host/src. |
+| D1365 | `nt31-profile.pif` | PIF data for native payload contract | Keep payload fixture. |
+| D1366 | `palette_trace_fixture.c` | Palette trace expected by observer contracts | Keep observer contract input. |
+| D1367 | `standard-profile.pif` | Shared PIF for the DOS payload and mixed batch paths | Keep guest integration data. |
+| D1368 | `CMakeLists.txt` | Standalone VGA test graph duplicated maintained fixture graph | Replace with targets in the common build. |
+| D1369 | `contract.c` | Original VGA mode choice, stride, wrapping and invalidation | Move under mvdm-host base/video and register both architectures. |
+| D1370 | `run.cmd` | Standalone VGA build and test command | Remove after wiring the default fixtures. |
+| D1371 | `tick.c` | Graphics cadence assertions against the same tick body | Keep missing cadence, palette, cursor and paint assertions in the maintained host fixture. |
+| D1372 | `environment_projection_fixture.c` | Original BASE VDM environment construction, validation and release | Move to non-mvdm client and adopt default unit gate. Remove tests of lower-level PEB mechanics from this fixture. |
+| D1373 | `ntuser_chartran_fixture.c` | Original character conversion allocation, truncation and codepage edges | Merge unique assertions into maintained non-mvdm RTL unit. |
+| D1374 | `rtl_x86_fixture.c` | Original RTL geometry, arithmetic and environment entry points | Move under non-mvdm RTL and register complete original x86 profile. |
+| D1375 | `user_declarations.c` | Compatibility header compiles with both include spellings and correct field shape | Move to compat with the existing compile-only guard. |
+| D1376 | `broker_bootstrap_test.c` | Frontend bootstrap crosses broker/transport boundary | Keep fixture invoked by product integration lane. |
+| D1377 | `frontend_request_client_test.c` | Client requests cross live server connection | Keep existing integration transport coverage. |
+| D1378 | `run16_launch_options_test.c` | Run16 command-tail parsing and wait flags | Register default run16-exe unit. |
+| D1379 | `guest_memory_provider.h` | Shared fixture data provider for guest address owners | Keep support under test/support. |
+| D1380 | `verify-host-mirror-diffs.mjs` | Repository mirror conformance script | Keep repository governance target. |
+| D1381 | `verify-library-build-boundary.mjs` | Checks cross-library build boundaries | Keep repository governance target. |
+| D1382 | `verify-build-tools.mjs` | Deterministic build-tool and command invariants | Keep test tool scope. |
+| D1383 | `worker_input_watch_test.c` | Worker input-watcher ownership and synchronization | Keep component unit coverage. |
+| D1384 | `worker_task_observation_test.c` | Worker outbox and copied event order | Keep already registered worker-base unit. |
+| D1385 | `wow_dll_entry_boolean_fixture.c` | WOW32 DLL entry reports correct Boolean result | Keep existing default ABI unit. |
+| D1386 | `wow_dll_loader_fixture.c` | Load and unload controlled entry provider | Keep existing default ABI unit. |
+| D1387 | `wow_dll_loader_provider.c` | Fixture DLL for loader attach state | Keep shared ABI fixture provider. |
+| D1388 | `wow_control_fnid_fixture.c` | WOW32 control/client FNID binding behavior | Keep current component contract. |
+| D1389 | `wow_task_close_result_fixture.c` | Close ticket identity and cleanup error handling | Register controlled and ordinary outcomes in the default WOW32 unit suite. |
