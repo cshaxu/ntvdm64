@@ -84,7 +84,6 @@ Object.assign(profiles, {
         cases: [
             one('thread-start-session-fixture', [
                 'THREAD_MODULE actual_redirector_entry=1 shared_binding=1 same_owner=1',
-                'THREAD_LIFECYCLE uninitialized_rejected=1 repeated_install=1',
                 'THREAD_TERMINAL_UNBIND normal=5 once=1 rejected_exit=c0000420',
                 'THREAD_TERMINAL_INTENT terminal=5 ordinary=1 rejected_reset=1 exception_reset=1',
                 'THREAD_START_ROLLBACK rejected=4 owner_count=1 no_worker_entry=1',
@@ -93,6 +92,9 @@ Object.assign(profiles, {
             ], { copy: true, kind: 'host-integration', timeout: 45000, artifacts: ['thread-module.dll'],
                 args: out => ['--verify', path.join(out, 'thread-module.dll')] }),
             one('nt-thread-alert-fixture', [], { copy: true, kind: 'host-reference' }),
+            one('thread-start-arguments', [
+                'THREAD_START_ARGUMENTS invalid_before_after_init=4 uninitialized_rejected=1 repeated_install=1'
+            ], { unitComponent: 'compat', source: 'test/compat/thread_start_test.c' }),
             one('softpc-event-thread-shutdown-fixture', [
                 'EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1'
             ], { copy: true, unitComponent: 'compat' }),
@@ -249,6 +251,11 @@ Object.assign(profiles, {
             })
         ], after: ['test/mvdm-host/softpc.new/host/src/planar_painter_object_fixture.c', worker + '/build.ninja',
             ...['nt_cga', 'nt_ega', 'nt_munge'].flatMap(name => [host + name + '.c', worker + '/obj/host/' + name + '.obj'])]
+    },
+    'wow-control-draw-resources': {
+        arches: ['x86', 'x64'], unitComponent: 'compat',
+        cases: [one('wow-control-draw-resources', ['WOW_CONTROL_DRAW_SETUP dc_failures=2 bitmap_failure=1 handles_balanced=1'])],
+        after: ['src/compat/wow_control_draw_state.c', 'test/compat/wow_control_draw_state_test.c']
     },
     'clipboard-epoch': {
         arches: ['x86', 'x64'], unitComponent: 'mvdm-host',

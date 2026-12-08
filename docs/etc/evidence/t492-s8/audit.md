@@ -1115,6 +1115,27 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P47 Separate thread and drawing assertions
+
+D0006 now keeps session ownership and DLL, suspended-join and original
+exit behavior in the composition test. D0006a verifies generic initialization
+and argument precedence in Compat using the actual thread wrapper. The
+thread-lifecycle profile passed ten executions across x86 and x64.
+
+D0012a moves both DC allocation failures into a Compat test and adds initial
+bitmap allocation failure. The standalone test checks the error, TLS state
+and GDI lifetime without loading the original drawing body. The original
+composition still checks scratch bitmap selection and replacement through
+DrawState and reported zero failures. The first run of the new 32-bit test
+hit EACCES at process start with a name ending in setup. The target is now
+named wow-control-draw-resources.
+
+The final audited checkpoint passes 146 independent cases in 220 runs. The
+two new tests each passed x86 and x64. Wall time was 95.585 s, with 0.480 s
+preparation, 74.988 s cached builds and 19.602 s execution and evidence.
+See `build/t492-s8/audited-unit-p47-final/checkpoint.json`. All 19 ordered
+baseline entries reviewed through D0019 have completed dispositions.
+
 ### P46 Resolve earlier DIR dispositions
 
 D0014, D0015 and D0017 are complete. The associated clipboard source D0030

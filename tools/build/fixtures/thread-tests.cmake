@@ -15,6 +15,8 @@ set_property(TARGET nt-thread-alert-fixture_objects PROPERTY FIXTURE_LIBRARIES n
 fixture(softpc-event-thread-shutdown-fixture LINK src/compat/mvdm_softpc_event_thread.c
   test/compat/softpc_event_thread_shutdown_fixture.c)
 set_property(TARGET softpc-event-thread-shutdown-fixture_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib)
+fixture(thread-start-arguments CL src/compat/thread_start.c src/compat/host_context.c
+  src/lib-win32/thread/thread.c test/compat/thread_start_test.c)
 set(thread-start-session-fixture_link_byproducts
   "${CMAKE_BINARY_DIR}/thread-start-session-fixture.lib"
   "${CMAKE_BINARY_DIR}/thread-start-session-fixture.exp")
@@ -47,7 +49,7 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/thread-module.dll"
   BYPRODUCTS "${CMAKE_BINARY_DIR}/thread-module.lib" "${CMAKE_BINARY_DIR}/thread-module.exp"
   COMMAND_EXPAND_LISTS VERBATIM)
 add_custom_target(thread-lifecycle DEPENDS nt-thread-alert-fixture
-  softpc-event-thread-shutdown-fixture thread-start-session-fixture
+  softpc-event-thread-shutdown-fixture thread-start-session-fixture thread-start-arguments
   "${CMAKE_BINARY_DIR}/thread-module.dll")
 
 fixture(physical-mapping-lifetime CL src/compat/host_context.c

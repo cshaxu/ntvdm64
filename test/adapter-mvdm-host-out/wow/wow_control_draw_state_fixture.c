@@ -34,7 +34,7 @@ DWORD WINAPI wow_edit_native_SetLayoutWidth(HDC dc, LONG width, DWORD layout)
     return call ? call(dc, width, layout) : GDI_ERROR;
 }
 static unsigned failures, unions;
-static __declspec(thread) unsigned dc_failure, dc_calls, bitmap_calls;
+static __declspec(thread) unsigned dc_calls, bitmap_calls;
 HBITMAP WINAPI draw_state_create_bitmap(int w, int h, UINT planes, UINT bits, const void *data)
 { ++bitmap_calls; return CreateBitmap(w, h, planes, bits, data); }
 static __declspec(thread) unsigned select_failure, select_calls;
@@ -53,10 +53,6 @@ HGDIOBJ WINAPI draw_state_select_object(HDC dc, HGDIOBJ object)
 HDC WINAPI draw_state_create_dc(HDC dc)
 {
     ++dc_calls;
-    if (dc_failure && dc_calls == dc_failure) {
-        SetLastError(ERROR_NOT_ENOUGH_MEMORY);
-        return NULL;
-    }
     return CreateCompatibleDC(dc);
 }
 static BOOL nested, raise_callback, select_borrowed, check_origin;
@@ -297,14 +293,6 @@ int __cdecl main(int argc, char **argv)
     GdiFlush();
     after = GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS);
     CHECK(before == after && !wow_control_draw_current);
-    for (i = 1; i <= 2; ++i) {
-        dc_calls = 0; dc_failure = i;
-        CHECK(!wow_control_draw_state(dc, NULL, NULL, (LPARAM)borrowed, 0, 1, 2, 7, 3, DST_BITMAP));
-        CHECK(GetLastError() == ERROR_NOT_ENOUGH_MEMORY && !wow_control_draw_current);
-        dc_failure = 0;
-        GdiFlush();
-        CHECK(GetGuiResources(GetCurrentProcess(), GR_GDIOBJECTS) == after);
-    }
     for (i = 1; i <= 2; ++i) {
         select_calls = 0; select_failure = i; failed_bitmap = NULL;
         CHECK(!wow_control_draw_state(dc, NULL, paint, 0, 0, 1, 2, 31, 13,

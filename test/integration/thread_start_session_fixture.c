@@ -23,17 +23,6 @@ static VOID __cdecl bound_void_worker(VOID)
 {
     if (session_thread_current() != void_owner) InterlockedIncrement(&void_errors);
 }
-static int verify_invalid_entries(void)
-{
-    if (opennt_create_cdecl_thread_named(NULL, 0, NULL, NULL, 0, NULL,
-            "invalid-null") != NULL || GetLastError() != ERROR_INVALID_PARAMETER)
-        return 1;
-    if (opennt_create_void_cdecl_thread_named(NULL, 0, bound_void_worker,
-            (LPVOID)1, 0, NULL, "invalid-void-parameter") != NULL ||
-            GetLastError() != ERROR_INVALID_PARAMETER)
-        return 1;
-    return 0;
-}
 
 static VOID __cdecl bound_parameter_worker(LPVOID parameter)
 {
@@ -137,14 +126,7 @@ int main(int argc, char **argv)
 
     reject_unbind = argc == 2 && strcmp(argv[1], "--reject") == 0;
     if (reject_unbind) SetErrorMode(SEM_NOGPFAULTERRORBOX | SEM_FAILCRITICALERRORS);
-    if (verify_invalid_entries()) return 92;
-    if (opennt_create_cdecl_thread_named(NULL, 0, bound_worker, NULL, 0, NULL,
-            "uninitialized") != NULL || GetLastError() != ERROR_INVALID_STATE)
-        return 91;
-    if (!opennt_thread_initialize() || !opennt_thread_initialize()) return 90;
-    if (verify_invalid_entries()) return 93;
-    puts("THREAD_ARGUMENTS invalid_before_after_init=4 error_precedence_preserved=1");
-    puts("THREAD_LIFECYCLE uninitialized_rejected=1 repeated_install=1");
+    if (!opennt_thread_initialize()) return 90;
     session_initialize(&instance, 1u);
     if (!session_activate(&instance)) return 1;
     if (!session_register_thread_hook(&instance, bind_hook, unbind_hook, NULL)) return 5;

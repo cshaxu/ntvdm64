@@ -816,8 +816,8 @@
       "classification": "host-integration",
       "evidence": "Real loader, native thread exits and F-owned session retention until a suspended child joins. Generic Compat wrapper matrix remains inside pending extraction.",
       "currentPath": "test/integration/thread_start_session_fixture.c",
-      "reviewedSha256": "9b628565841bbbb7ba3b311d0f1a41262a2ec9779a857e84cd41153859e444d0",
-      "delivery": "P44 host ownership reconciled; narrow unit extraction pending"
+      "reviewedSha256": "4d9718b828daed72514e06673617236fce7afec5b4d6949d52563f2aa8ab0529",
+      "delivery": "P47 generic thread argument checks extracted into Compat; integration retains session ownership"
     },
     {
       "order": 23,
@@ -987,7 +987,7 @@
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "40b6754b036140a5ad17007e30e83a04f481a423f76b2e9313526148f3691a16",
-      "delivery": "unchanged",
+      "delivery": "P47 retained for original bitmap selection and measurement; Compat allocation failures run independently",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
@@ -1525,8 +1525,8 @@
       "disposition": "retain",
       "classification": "bounded-provider",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "7feb64304aa91e02ce23f13ce6a555c629e4834bfc3ef810ae90a0bbe2da814a",
-      "delivery": "unchanged",
+      "reviewedSha256": "8d77ada268b256b4d92f4b8cfff765884b365005a25d2395c16f1d9bf15b09f7",
+      "delivery": "P47 original drawing composition retains original scratch replacement and text behavior",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],

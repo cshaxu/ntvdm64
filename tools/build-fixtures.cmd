@@ -268,6 +268,7 @@ if "%TARGET%"=="native-guest-output" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="console-api-probes" set "SELECTED=1"
 for %%I in (observer-console observer-palette observer-guard-win101 observer-guard-win31 console-api-late-contract) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="clipboard-epoch" set "SELECTED=1"
+if "%TARGET%"=="wow-control-draw-resources" set "SELECTED=1"
 if "%TARGET%"=="cpu-guest-probes" set "SELECTED=1"
 if "%TARGET%"=="cpu-guest-probes" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="pic-bios-contracts" set "SELECTED=1"
