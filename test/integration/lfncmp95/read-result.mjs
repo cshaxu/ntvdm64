@@ -158,13 +158,23 @@ function timestamps() {
     return { rows, queriesSucceeded: rows.every(row => row.queriesSucceeded) };
 }
 
+function concurrent() {
+    const [expected, wait, enumerations, enumerationError, attributes, attributeError,
+        contentionsBefore, contentionsAfter] = words(read('LFNCONC.BIN', 32), 8);
+    return { expected, wait, enumerations, enumerationError, attributes, attributeError,
+        contentionsBefore, contentionsAfter, contentions: (contentionsAfter - contentionsBefore) >>> 0,
+        passed: expected === 256 && wait === 0 && contentionsAfter !== 0xffffffff && enumerations === expected &&
+            attributes === expected && enumerationError === 0 && attributeError === 0 };
+}
+
 const checks = new Map([
     ['files', [files, 'allPassed']], ['directories', [directories, 'passed']],
+    ['concurrent', [concurrent, 'passed']],
     ['lifetime', [lifetime, 'passed']], ['paths', [paths, 'passed']], ['timestamps', [timestamps, 'queriesSucceeded']]
 ]);
 try {
     assert(root && checks.has(mode) && (options.length === 0 || (mode === 'files' && ordinary && options.length === 1)),
-        'Usage: node read-result.mjs files|directories|lifetime|paths|timestamps DRIVE_ROOT [--ordinary]');
+        'Usage: node read-result.mjs files|directories|concurrent|lifetime|paths|timestamps DRIVE_ROOT [--ordinary]');
     const [check, verdict] = checks.get(mode);
     const result = check();
     console.log(JSON.stringify(result, (_, value) => typeof value === 'bigint' ? JSON.rawJSON(value.toString()) : value, 2));

@@ -221,10 +221,10 @@
   "id" : "lfncmp95",
   "kind" : "static-vxd",
   "source" : "src/addon/win95-drv/lfncmp95-386/lfncmp95.asm",
-  "sourceSha256" : "D27A2A4DED8E7638EFE861B35862E5C733173DAF79FD3723EED4F035984BFE2A",
-  "validation" : "T492 S1 candidate; exact published package guest verification pending; no complete LFN claim"
+  "sourceSha256" : "745B91C406AD5DB052A7E35EFBFD4AB504C5E75024BAE5F6B208B9922BAE0888",
+  "validation" : "Win95 startup-folder contention, file and directory operations, mapped C/D and lifetime verified with authored COMPAT95 and LFNCMP95 VDD"
 ,
-"sha256":"CE9D0509C4131EF0E56D5AF305A82843CAF33D54E7B4B11020CD13A4241E7D65"}
+"sha256":"1B126CFEB41935B3EDD55B1D52EABEBA4FA17E5EB7A87962E6D6237C84B3116F"}
 ,
 {
   "acceptance" : "candidate",

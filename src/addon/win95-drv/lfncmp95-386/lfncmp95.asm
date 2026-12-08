@@ -3,6 +3,12 @@ bits 32
 ; Win95 DDK TCB.extErr, corroborated by the installed VWIN32 read/write
 ; failure return. VMM owns this storage and its thread lifetime.
 TCB_EXTERR equ 34h
+VMM_CREATE_MUTEX equ 101h
+VMM_DESTROY_MUTEX equ 102h
+VMM_GET_MUTEX_OWNER equ 103h
+VMM_GET_CURRENT_THREAD equ 108h
+VMM_ENTER_MUTEX equ 12eh
+VMM_LEAVE_MUTEX equ 12fh
 %macro vmm_call 1
  int 20h
  dd 10000h + %1
@@ -51,15 +57,26 @@ initialize:
  cmp eax,0f0000h
  ja .fail
  mov [path_buffer],eax
+ push dword 0
+ push dword 0
+ vmm_call VMM_CREATE_MUTEX
+ add esp,8
+ test eax,eax
+ jz .fail
+ mov [request_mutex],eax
  mov eax,10154h
  mov esi,exec_pm
  vmm_call 90h
- jc .fail
+ jc .unhooked
  mov [previous_pm],esi
  mov dword [ready],1
  popad
  clc
  ret
+.unhooked:
+ push dword [request_mutex]
+ vmm_call VMM_DESTROY_MUTEX
+ add esp,4
 .fail:
  popad
  stc
@@ -119,9 +136,8 @@ exec_pm:
 .selected:
  pushfd
  pushad
- cmp dword [busy],0
- jne .busy
- mov dword [busy],1
+ call acquire_request
+ jc .recursive
  mov dword [search_created],0
  mov dword [client_binary],0
  mov dword [force_oem],0
@@ -387,12 +403,11 @@ exec_pm:
  mov eax,[last_cf]
  mov [edi+348],eax
 %endif
- mov dword [busy],0
+ call release_request
  popad
  popfd
  ret
-.busy:
- inc dword [reentries]
+.recursive:
  mov word [ebp+1ch],5
  or dword [ebp+2ch],1
  call publish_error
@@ -433,6 +448,39 @@ exec_pm:
 .plain_chain:
 %endif
  jmp [previous_pm]
+
+; Only the owner can touch the DOS transfer buffer and conversion scratch.
+; A Win95 thread may be rescheduled during nested DOS execution. Let VMM
+; block a competing thread without running VM events on the waiting stack.
+; VMM mutexes are recursive, but this transfer buffer is not.
+acquire_request:
+ push dword [request_mutex]
+ vmm_call VMM_GET_MUTEX_OWNER
+ add esp,4
+ test eax,eax
+ jz .enter
+ inc dword [reentries]
+ vmm_call VMM_GET_CURRENT_THREAD
+ cmp eax,edi
+ je .recursive
+.enter:
+ push dword 0
+ push dword [request_mutex]
+ vmm_call VMM_ENTER_MUTEX
+ add esp,8
+ mov dword [busy],1
+ clc
+ ret
+.recursive:
+ stc
+ ret
+release_request:
+ mov dword [busy],0
+ push dword [request_mutex]
+ vmm_call VMM_LEAVE_MUTEX
+ add esp,4
+ ret
+
 dispatch_request:
  sub esp,120
  mov edi,esp
@@ -954,7 +1002,7 @@ readable_page:
 publish_error:
  ; Match the original VWIN32 failure contract: AX/CF alone are not
  ; sufficient because the caller subsequently queries INT21/5900.
- vmm_call 108h             ; Get_Cur_Thread_Handle -> EDI.
+ vmm_call VMM_GET_CURRENT_THREAD ; Get_Cur_Thread_Handle -> EDI.
  mov ax,[ebp+1ch]
  mov [edi+TCB_EXTERR],ax
  ret
@@ -990,10 +1038,9 @@ ioctl:
  jne .bad
  cmp dword [esi+28],4
  jb .bad
- cmp dword [busy],0
- jne .bad
  pushad
- mov dword [busy],1
+ call acquire_request
+ jc .bounds_recursive
  push esi
  mov eax,[esi+16]
  mov esi,[eax]
@@ -1007,9 +1054,12 @@ ioctl:
  mov [edi],eax
  mov edi,[esi+32]
  mov dword [edi],4
- mov dword [busy],0
+ call release_request
  popad
  jmp .ok
+.bounds_recursive:
+ popad
+ jmp .bad
 .not_bounds:
 %endif
  cmp eax,1
@@ -1069,6 +1119,7 @@ output_charset dd 0
 conversion_flags dd 0
 search_created dd 0
 force_oem dd 0
+request_mutex dd 0
 
 %ifdef LFNCMP95_TEST_GATE
 test_armed dd 0

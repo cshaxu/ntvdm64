@@ -86,6 +86,15 @@ independent mapped directories, not arbitrary network/reparse/multi-VM support.
 Current results and the exact package/addon identities are in
 [the S17 review](../../../docs/etc/evidence/t490-s17/review.md).
 
+## Concurrent directory requests
+
+The same ordinary witness writes LFNCONC.BIN after starting a Win95
+thread to enumerate a known file while the caller queries directory attributes.
+Use the `concurrent` subcommand of `read-result.mjs` to check both 256-operation
+streams, each error, and the thread join. A nonzero contention delta proves
+the driver saw overlap in that run, while zero only establishes that both
+callers completed. Keep the fixture directory on the isolated drive as evidence.
+
 ## Shared original DOS time contract (S19)
 
 The native DLL contract projects the actual `dempLFNConvertFileTime` function

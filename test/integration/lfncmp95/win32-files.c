@@ -84,6 +84,89 @@ static void mapped_paths(void)
  WriteFile(log,result,sizeof(result),&n,0);CloseHandle(log);
 }
 
+enum { concurrent_iterations = 256 };
+static const char concurrent_dir[] = "C:\\LFN concurrent directory";
+static const char concurrent_file[] = "C:\\LFN concurrent directory\\finding this file.txt";
+static HANDLE concurrent_start;
+static DWORD concurrent_report[8];
+
+static DWORD WINAPI enumerate_concurrently(void *unused)
+{
+ DWORD index, error;
+ WIN32_FIND_DATAA data;
+ HANDLE search;
+ (void)unused;
+ if(WaitForSingleObject(concurrent_start,INFINITE)!=WAIT_OBJECT_0)return 1;
+ for(index=0;index<concurrent_iterations;index++) {
+  search=FindFirstFileA(concurrent_file,&data);
+  if(search==INVALID_HANDLE_VALUE) {
+   error=GetLastError();
+   concurrent_report[3]=error?error:ERROR_INVALID_DATA;
+   return 1;
+  }
+  if(lstrcmpA(data.cFileName,"finding this file.txt")!=0 || !FindClose(search)) {
+   concurrent_report[3]=ERROR_INVALID_DATA;
+   return 1;
+  }
+  ++concurrent_report[2];
+ }
+ return 0;
+}
+
+static BOOL read_contentions(HANDLE dev, DWORD *count)
+{
+ DWORD bytes,stats[10]={0};
+ DeviceIoControl(dev,1,0,0,stats,sizeof(stats),&bytes,0);
+ if(stats[0]!=0x314e464c || stats[1]!=1)return FALSE;
+ *count=stats[5];
+ return TRUE;
+}
+
+static void concurrent_directory(void)
+{
+ DWORD index,attributes,error,got,thread_id;
+ HANDLE file,thread,dev=INVALID_HANDLE_VALUE;
+ concurrent_report[0]=concurrent_iterations;
+ concurrent_report[1]=0xffffffff;
+ concurrent_report[7]=0xffffffff;
+ concurrent_report[5]=1;
+ dev=CreateFileA("\\\\.\\LFNCMP95",0,0,0,OPEN_EXISTING,0,0);
+ if(dev==INVALID_HANDLE_VALUE)goto record;
+ concurrent_report[5]=2;
+ if(!CreateDirectoryA(concurrent_dir,0))goto record;
+ file=CreateFileA(concurrent_file,GENERIC_WRITE,0,0,CREATE_NEW,0,0);
+ if(file==INVALID_HANDLE_VALUE || !CloseHandle(file))goto record;
+ concurrent_report[5]=3;
+ if(!read_contentions(dev,concurrent_report+6))goto record;
+ concurrent_report[5]=4;
+ concurrent_start=CreateEventA(0,TRUE,FALSE,0);
+ if(!concurrent_start)goto record;
+ thread=CreateThread(0,0,enumerate_concurrently,0,0,&thread_id);
+ if(!thread || !SetEvent(concurrent_start))goto record;
+ concurrent_report[5]=0;
+ for(index=0;index<concurrent_iterations;index++) {
+  attributes=GetFileAttributesA(concurrent_dir);
+  if(attributes==INVALID_FILE_ATTRIBUTES || !(attributes & FILE_ATTRIBUTE_DIRECTORY)) {
+   error=attributes==INVALID_FILE_ATTRIBUTES?GetLastError():0;
+   concurrent_report[5]=error?error:ERROR_INVALID_DATA;
+   break;
+  }
+  ++concurrent_report[4];
+ }
+ concurrent_report[1]=WaitForSingleObject(thread,30000);
+ CloseHandle(thread);CloseHandle(concurrent_start);
+ read_contentions(dev,concurrent_report+7);
+record:
+ if(dev!=INVALID_HANDLE_VALUE)CloseHandle(dev);
+ /* Keep inputs in the isolated copy for independent verification. */
+ file=CreateFileA("C:\\LFNCONC.BIN",GENERIC_WRITE,0,0,CREATE_ALWAYS,0,0);
+ if(file==INVALID_HANDLE_VALUE)ExitProcess(98);
+ if(!WriteFile(file,concurrent_report,sizeof(concurrent_report),&got,0) ||
+    got!=sizeof(concurrent_report))ExitProcess(98);
+ CloseHandle(file);
+ if(concurrent_report[1]!=WAIT_OBJECT_0)ExitProcess(98);
+}
+
 void mainCRTStartup(void)
 {
  HANDLE log,dev,h,again; HMODULE shell; BOOL (WINAPI *is_lfn)(LPCSTR);
@@ -181,6 +264,7 @@ void mainCRTStartup(void)
  SetFilePointer(log,0,0,FILE_BEGIN);WriteFile(log,report,sizeof(report),&got,0);WriteFile(log,trace,sizeof(trace),&got,0);WriteFile(log,bounds,sizeof(bounds),&got,0);WriteFile(log,protection,sizeof(protection),&got,0);WriteFile(log,codepages,sizeof(codepages),&got,0);CloseHandle(log);
  relative_paths();
  mapped_paths();
+ concurrent_directory();
  lifetime_cases();
  ExitProcess(0);
 }
