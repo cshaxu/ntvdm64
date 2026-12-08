@@ -21,7 +21,7 @@ completeness still requires review within every row.
 | lib-nxvm | 60 | Frame exchange, input delivery, timing, hotkeys and window backend. |
 | lib-softpc | 2 | PCM data and reset, event modes, wait ordering, task cancellation and resource ownership. Actual audio output remains a runtime witness. |
 | lib-win32 | 49 | File and process identity, pipe transfer, launch attributes and command line. |
-| mvdm-guest | external | Original guest files. The existing DEM source contract checks validate the host/guest interface. Continue mapping guest ABI input, return and failure contracts to external fixtures. |
+| mvdm-guest | external | Original guest files. Source ABI and externally exercised boundaries are mapped below. |
 | mvdm-host | 149 | CCPU, WOW/DEM, BIOS, VDD provider and debugger segment-event contracts. |
 | non-mvdm | 18 | DDE, capture, user, network and RTL components. |
 | ntcon-exe | 12 | Window input, pointer contracts, session arguments and console video. |
@@ -31,7 +31,7 @@ completeness still requires review within every row.
 | ntvdm-exe | 35 | Worker command, VM executor and Windows error/exit handoff. |
 | ntvdmd-dll | provider | Original debugger segment notifications now have a default provider unit under `mvdm-host/dbgdll`. The existing live VDD check exercises DLL loading and debugger notification. |
 | ntvwm-exe | 9 | Native join, carrier order, command ownership and close events. |
-| run16-exe | 3 | Binary admission and launch options. |
+| run16-exe | 4 | Binary admission, launch options, and broker startup, timeout and cleanup under controlled replies. |
 | vdmredir-dll | 1 | DLL entry; original redirector provider checks belong to `mvdm-host`. |
 | vjoy-dll | provider | Build-only target composes the VJOY provider already exercised by `vjoy-gameport`. Retain live loader/device evidence for S13. |
 | worker-base | 8 | Input monitor, task observation, shutdown and I/O channel acquisition and release on x86 and x64. |
@@ -42,6 +42,20 @@ There are 22 tracked owners. The default gate requires passing direct cases
 for 19 and the specific x86 implementation witnesses for the two DLL package
 owners. Original `mvdm-guest` is recorded as external. The separate test
 support registry does not count toward production component coverage.
+
+### Original guest boundary
+
+`mvdm-guest` has no recompiled production unit target. The original input
+and runtime contracts have different evidence. These mappings identify
+existing checks and do not claim a new guest run for this S12 checkpoint.
+
+| Boundary | Existing evidence and scope |
+| --- | --- |
+| Shipped guest media identity | `guest-media` checks the staged package against the pinned manifest and XP package receipts in product verification. |
+| DOS kernel to DEM | The focused `verify-dem-source-contracts.mjs` checks the original slow-I/O fallback and shared SFT layout. `verify-dem-fcb-guest.mjs` and `verify-dos-guest-state.mjs` exercise real DOS-side operations, results and cleanup. |
+| DOS memory services | Focused `verify-xms-block-guest.mjs` uses real guest API probes and distinguishes successful copy from failure without returning to guest. |
+| Guest namespace | `guest-lfn` uses actual DOS programs and independent directories across concurrent guest sessions in Full. |
+| DOS and Win16 launch, return and video | `verify-guest-desktop-startup.mjs` in Full checks a guest handshake, actual window and DOS fullscreen round trip in the supported modes. `verify-win16-guest-contracts.mjs` checks selected Win16 call/callback sequences in its focused runner. |
 
 ## Addon drivers and modules
 
@@ -307,3 +321,19 @@ exercise the gate and do not change the production case count. The report
 has 19 direct owners, two provider owners, one external guest, 23 covered
 addon images and no missing or unrecognized owners. See
 `build/t492-s12/units-p15-final/checkpoint.json`.
+
+## P16 Run16 broker startup
+
+The previously unregistered launcher fixture now runs in the default
+x86 host-object lane. The existing bootstrap function is exercised with
+controlled service replies, clock, child state and handle boundaries.
+Added checks cover create failure, wait failure, zero-status child exit,
+duplicate endpoint preserving the initial connection error, and exact
+handle ownership and retry bounds. Real RPC and product process startup
+remain separate integration contracts.
+
+The production fixture passed 273 assertions. The default checkpoint
+passed 597 runs in 176.210 s, with 119.771 s cached builds, 55.073 s
+execution and 0.623 s preparation. The launcher bootstrap entry took
+0.193 s on x86. The 22-component inventory and all 23 addon witnesses
+passed. See `build/t492-s12/units-p16-final/checkpoint.json`.

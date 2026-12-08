@@ -3,7 +3,9 @@
 #include <nt.h>
 #include <stdio.h>
 #include <stdlib.h>
-static DWORD replies[4], calls, creates, closes, waits, terminal;
+static DWORD replies[4], calls, creates, waits, terminal;
+static DWORD create_error, wait_error;
+static BOOL child_exited, process_closed, thread_closed;
 static ULONGLONG clock_ms;
 static unsigned checks;
 #define CHECK(x) do { ++checks; if (!(x)) { \
@@ -11,7 +13,8 @@ static unsigned checks;
 static DWORD test_connect(DWORD remaining)
 {
     CHECK(remaining && remaining <= 5000);
-    return replies[calls < 3 ? calls++ : 3];
+    DWORD index=calls++;
+    return replies[index < 3 ? index : 3];
 }
 static ULONGLONG WINAPI test_clock(void) { return clock_ms; }
 static BOOL WINAPI test_create(LPCWSTR app, LPWSTR command,
@@ -21,19 +24,31 @@ static BOOL WINAPI test_create(LPCWSTR app, LPWSTR command,
 {
     (void)app; (void)command; (void)process_security; (void)thread_security;
     (void)inherit; (void)flags; (void)environment; (void)directory; (void)startup;
-    ++creates; process->hProcess=(HANDLE)1; process->hThread=(HANDLE)2;
+    ++creates;
+    if(create_error) { SetLastError(create_error); return FALSE; }
+    process->hProcess=(HANDLE)1; process->hThread=(HANDLE)2;
     return TRUE;
 }
 static BOOL WINAPI test_close(HANDLE handle)
-{ CHECK(handle == (HANDLE)1 || handle == (HANDLE)2); ++closes; return TRUE; }
+{
+    if(handle==(HANDLE)2) {
+        CHECK(!thread_closed && !process_closed);
+        thread_closed=TRUE;
+    } else {
+        CHECK(handle==(HANDLE)1 && thread_closed && !process_closed);
+        process_closed=TRUE;
+    }
+    return TRUE;
+}
 static DWORD WINAPI test_wait(HANDLE handle, DWORD interval)
 {
-    CHECK(handle == (HANDLE)1 && interval <= 50);
+    CHECK(handle==(HANDLE)1 && thread_closed && !process_closed && interval && interval<=50);
     ++waits; clock_ms += interval;
-    return terminal ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
+    if(wait_error) { SetLastError(wait_error); return WAIT_FAILED; }
+    return child_exited ? WAIT_OBJECT_0 : WAIT_TIMEOUT;
 }
 static BOOL WINAPI test_exit(HANDLE handle, LPDWORD code)
-{ CHECK(handle == (HANDLE)1); *code=terminal; return TRUE; }
+{ CHECK(handle==(HANDLE)1 && child_exited && !process_closed); *code=terminal; return TRUE; }
 
 #define NtvdmBaseConnectExecution test_connect
 #define GetTickCount64 test_clock
@@ -51,32 +66,52 @@ DWORD compat_product_path_w(PCWSTR relative, PWSTR out, DWORD capacity)
 static void reset(DWORD first, DWORD second, DWORD third, DWORD rest)
 {
     replies[0]=first; replies[1]=second; replies[2]=third; replies[3]=rest;
-    calls=creates=closes=waits=terminal=0; clock_ms=0;
+    calls=creates=waits=terminal=create_error=wait_error=0;
+    child_exited=process_closed=thread_closed=FALSE;
+    clock_ms=0;
 }
 int wmain(void)
 {
     reset(RPC_S_SERVER_UNAVAILABLE,RPC_S_NO_INTERFACES,0,0);
     CHECK(connect_broker()==0);
-    CHECK(calls==3 && creates==1 && closes==2 && waits==2);
+    CHECK(calls==3 && creates==1 && process_closed && thread_closed && waits==2);
     reset(RPC_S_NO_INTERFACES,0,0,0);
     CHECK(connect_broker()==RPC_S_NO_INTERFACES);
-    CHECK(calls==1 && !creates && !closes && !waits);
+    CHECK(calls==1 && !creates && !process_closed && !thread_closed && !waits);
     reset(RPC_S_SERVER_UNAVAILABLE,ERROR_REVISION_MISMATCH,0,0);
     CHECK(connect_broker()==ERROR_REVISION_MISMATCH);
-    CHECK(calls==2 && creates==1 && closes==2);
+    CHECK(calls==2 && creates==1 && process_closed && thread_closed);
     reset(RPC_S_SERVER_UNAVAILABLE,RPC_S_CALL_FAILED,0,0);
     CHECK(connect_broker()==RPC_S_CALL_FAILED);
-    CHECK(calls==2 && creates==1 && closes==2);
+    CHECK(calls==2 && creates==1 && process_closed && thread_closed);
     reset(RPC_S_SERVER_UNAVAILABLE,RPC_S_NO_INTERFACES,0,0);
+    child_exited=TRUE;
     terminal=ERROR_PROCESS_ABORTED;
     CHECK(connect_broker()==ERROR_PROCESS_ABORTED);
-    CHECK(calls==1 && creates==1 && closes==2);
+    CHECK(calls==1 && creates==1 && process_closed && thread_closed);
+    reset(RPC_S_SERVER_UNAVAILABLE,0,0,0);
+    child_exited=TRUE;
+    CHECK(connect_broker()==ERROR_PROCESS_ABORTED);
+    CHECK(calls==1 && creates==1 && process_closed && thread_closed);
+    reset(ERROR_ACCESS_DENIED,0,0,0);
+    child_exited=TRUE;
+    terminal=RPC_S_DUPLICATE_ENDPOINT;
+    CHECK(connect_broker()==ERROR_ACCESS_DENIED);
+    CHECK(calls==1 && creates==1 && process_closed && thread_closed);
+    reset(RPC_S_SERVER_UNAVAILABLE,0,0,0);
+    create_error=ERROR_FILE_NOT_FOUND;
+    CHECK(connect_broker()==ERROR_FILE_NOT_FOUND);
+    CHECK(calls==1 && creates==1 && !process_closed && !thread_closed && !waits);
+    reset(RPC_S_SERVER_UNAVAILABLE,0,0,0);
+    wait_error=ERROR_INVALID_HANDLE;
+    CHECK(connect_broker()==ERROR_INVALID_HANDLE);
+    CHECK(calls==1 && creates==1 && process_closed && thread_closed && waits==1);
     reset(RPC_S_SERVER_UNAVAILABLE,RPC_S_NO_INTERFACES,
         RPC_S_NO_INTERFACES,RPC_S_NO_INTERFACES);
     CHECK(connect_broker()==ERROR_TIMEOUT);
-    CHECK(clock_ms==5000 && creates==1 && closes==2);
+    CHECK(clock_ms==5000 && creates==1 && process_closed && thread_closed && calls==100 && waits==100);
     reset(0,0,0,0);
-    CHECK(connect_broker()==0 && !creates && !waits && !closes);
+    CHECK(connect_broker()==0 && calls==1 && !creates && !waits && !process_closed && !thread_closed);
     printf("PASS %u launcher bootstrap assertions\n",checks);
     return 0;
 }

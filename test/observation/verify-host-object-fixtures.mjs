@@ -457,6 +457,11 @@ Object.assign(profiles, {
         cases: [one('run16-launch-options-test', [/RUN16-LAUNCH-OPTIONS-PASS/])],
         before: () => ['test/run16-exe/run16_launch_options_test.c', 'src/run16-exe/launch_options.c']
     },
+    'run16-broker-bootstrap': {
+        unitComponent: 'run16-exe', worker: true, target: 'run16-broker-bootstrap-test.exe',
+        cases: [one('run16-broker-bootstrap-test', [/PASS \d+ launcher bootstrap assertions/])],
+        before: () => ['test/run16-exe/broker_bootstrap_test.c', 'src/run16-exe/main.c']
+    },
     'thread-lifecycle': {
         arches: ['x86', 'x64'],
         cases: [
