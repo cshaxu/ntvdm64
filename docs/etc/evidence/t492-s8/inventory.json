@@ -3967,10 +3967,11 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Build fixture checks runtime path resolution and session lifetime with controlled package root. No live product boot.",
+      "classification": "unit",
+      "evidence": "Default x86/x64 package layout; explicit installed-media mode remains.",
       "reviewedSha256": "1f4604d5e8a61f74cd44b4991acac86e2e1e6718c164df9dcad05b077c4a1892",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P107",
+      "currentPath": "test/ntvdm-exe/package_layout_fixture.c"
     },
     {
       "order": 216,
@@ -12556,13 +12557,14 @@
       "kind": "build-selector",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "test-registration",
-      "delivery": "unchanged",
+      "classification": "unit-build",
+      "delivery": "T492 S8 P107",
       "reviewedSha256": "8799d33087b1dd5720d5029311a0d1981eae39ec873f1c581951ed8dc5bb92b7",
-      "evidence": "Selected command component fixtures in the project build.",
+      "evidence": "Keep the existing x86/x64 CTest entry; remove the duplicate worker graph.",
       "buildEvidence": [
         "CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/command/CMakeLists.txt"
     },
     {
       "order": 858,
@@ -12570,27 +12572,29 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit",
+      "delivery": "T492 S8 P107",
       "reviewedSha256": "4e8a3ffc41b6c408f8f885fbb5afd30c32821b31db5e61b2e9603726b0767c86",
-      "evidence": "Capture input, output, handle and error contracts using controlled providers.",
+      "evidence": "Synthetic command inputs and real NTVDM adapter; one x86/x64 registration.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/command/command_capture.c"
     },
     {
       "order": 859,
       "path": "test/ntvdm-exe/command/command_launch.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P107",
       "reviewedSha256": "5db2d54a3fb090f9535a2ed7556b9f1d43f8066c3bdc1a7f2cec5ceac255154b",
-      "evidence": "Prepare per-request inputs, startup and streams; verify error cleanup.",
+      "evidence": "Real launch, streams, exit and inherited handle checks.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/ntvdm/command_launch.c"
     },
     {
       "order": 860,
@@ -12612,14 +12616,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "accdf650ee95a1781cfeaa38332b7e8e255516780df1158b3d2864771ceb9a10",
-      "delivery": "unchanged",
-      "evidence": "Registry and active I/O state with explicit RPC boundary",
+      "delivery": "T492 S8 P107",
+      "evidence": "x86 NTVDM registry and I/O binding with controlled providers.",
       "evidenceBasis": "T485 S25 exact source object 5a54dab6f0cb7439ddd8d6119fc206c7046bde7a; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/frontend/vm_frontend_test.c"
     },
     {
       "order": 862,
@@ -20162,14 +20167,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "7b929428374b893afbad7bff7cb79c6ed15e558cddbd4de6dc321eaeea39ea89",
-      "delivery": "unchanged",
-      "evidence": "Verify initialized/complete/teardown semantics",
+      "classification": "unit",
+      "reviewedSha256": "1a554f0a51c18df02df2d1788b9831e176b649c6cd1b50d2b2648533a73f264c",
+      "delivery": "T492 S8 P107",
+      "evidence": "x86 same-process session and thread lifecycle.",
       "evidenceBasis": "T485 S25 exact source object 2682278c6a8b19b7063e3832463e42ae93c95d8a; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/session/session_lifecycle_test.c"
     },
     {
       "order": 1391,

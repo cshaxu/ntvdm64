@@ -1115,6 +1115,26 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P107 NTVDM package, command and frontend ownership
+
+D0859-D0864 bring the fixed DIR audit to 864 of 1,389 entries, leaving 525.
+Select NTVDM package root validation on x86 and x64, and NTVDM frontend
+binding and session lifecycle on x86. Remove the duplicate frontend
+registry invocation from the integration runner. Keep command capture
+on its existing x86/x64 CTest path and retire its duplicate worker build
+and integration execution. The actual child launch and stream fixture
+moved to `test/integration/ntvdm` with the same executable and runner.
+The targeted unit run passed all four architecture executions, and the
+actual child launch integration passed. Evidence:
+`build/t492-s8/p107-focused/timings.json` and
+`build/t492-s8/p107-command-integration/results.json`.
+
+The audited checkpoint passed 323 named unit cases across 463 architecture
+runs in 114.075 s: 0.458 s preparation, 78.955 s cached builds, and
+34.193 s execution and reporting. The 16 NTVDM runs took 1.547 s in
+aggregate. The checkpoint records 97 cases outside its selection.
+Evidence: `build/t492-s8/audited-unit-p107/checkpoint.json`.
+
 ### P106 NTSRV state units and process lifecycle integration
 
 D0847-D0858 bring the fixed DIR audit to 858 of 1,389 entries, leaving 531.

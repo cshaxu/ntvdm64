@@ -324,10 +324,9 @@ worker_unit("obj/lib-win32/process-launch/process.obj" "${NTVDM_REPO}/src/lib-wi
 worker_unit("obj/lib-win32/process-launch/command_line.obj" "${NTVDM_REPO}/src/lib-win32/process-launch/command_line.c" "${profile_22}")
 worker_archive("lib-process-launch.lib"
   "obj/lib-win32/process-launch/attributes.obj" "obj/lib-win32/process-launch/process.obj" "obj/lib-win32/process-launch/command_line.obj")
-worker_unit("obj/tests/ntvdm_command_launch.obj" "${NTVDM_REPO}/test/ntvdm-exe/command/command_launch.c" "${profile_49}" "${CMAKE_BINARY_DIR}/obj/basesrv/command-child-abort.inc")
+worker_unit("obj/tests/ntvdm_command_launch.obj" "${NTVDM_REPO}/test/integration/ntvdm/command_launch.c" "${profile_49}" "${CMAKE_BINARY_DIR}/obj/basesrv/command-child-abort.inc")
 worker_link("ntvdm-command-launch-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/ntvdm_command_launch.obj" "obj/adapter-win32/command_process_compat.obj" "obj/compat/command_services.obj" "obj/adapter-basesrv/mvdm_command_launch_request.obj" "lib-process-launch.lib")
-worker_unit("obj/tests/ntvdm_command_capture.obj" "${NTVDM_REPO}/test/ntvdm-exe/command/command_capture.c" "${profile_49}")
 worker_unit("obj/tests/ntvdm_command_directory.obj" "${NTVDM_REPO}/test/mvdm-host/dos/dem/command_directory_test.c" "${profile_51}" "${CMAKE_BINARY_DIR}/command-directory-owner.inc")
 worker_link("ntvdm-command-directory-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/ntvdm_command_directory.obj" "obj/adapter-basesrv/mvdm_command_guest_state.obj" "obj/compat/guest_location.obj" "obj/compat/host_context.obj" "obj/compat/guest_memory_lease.obj")
@@ -654,8 +653,6 @@ worker_link("frontend-console-wire-observer.exe" "/nologo /subsystem:console /en
 worker_unit("obj/worker/package_layout.obj" "${NTVDM_REPO}/src/ntvdm-exe/package_layout.c" "${profile_19}")
 worker_unit("obj/compat/guest_drives.obj" "${NTVDM_REPO}/src/compat/guest_drives.c" "/nologo /TC /c /MT /W4 /showIncludes /I \"${NTVDM_REPO}/src\" /O2")
 worker_unit("obj/compat/guest_application.obj" "${NTVDM_REPO}/src/compat/guest_application.c" "/nologo /TC /c /MT /W4 /showIncludes /I \"${NTVDM_REPO}/src\" /O2")
-worker_link("ntvdm-command-capture-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib ntdll.lib shell32.lib"
-  INPUTS "obj/lib-win32/process-image/application_search.obj" "obj/common/native_image.obj" "obj/compat/guest_application.obj" "obj/compat/guest_drives.obj" "obj/compat/guest_files.obj" "obj/compat/guest_fs.obj" "obj/compat/mvdm_command_launch.obj" "obj/compat/guest_memory_lease.obj" "obj/compat/host_context.obj" "obj/tests/ntvdm_command_capture.obj" "obj/compat/mvdm_vm_capture.obj" "obj/adapter-basesrv/mvdm_command_native_child.obj" "obj/lib-win32/process-image/application.obj" "obj/adapter-basesrv/mvdm_command_binding.obj" "obj/compat/command_services.obj" "obj/compat/guest_location.obj" "obj/compat/mvdm_vm_text.obj" "obj/compat/console_video_buffer.obj" "obj/guest-memory-coordination.obj")
 worker_unit("obj/compat/guest_files.obj" "${NTVDM_REPO}/src/compat/guest_files.c" "/nologo /TC /c /MT /W4 /showIncludes /I \"${NTVDM_REPO}/src\" /O2")
 worker_unit("obj/compat/guest_oem.obj" "${NTVDM_REPO}/src/compat/guest_oem.c" "/nologo /TC /c /MT /W4 /showIncludes /I \"${NTVDM_REPO}/src\" /O2")
 worker_unit("obj/compat/guest_fs.obj" "${NTVDM_REPO}/src/compat/guest_fs.c" "/nologo /TC /c /MT /W4 /showIncludes /I \"${NTVDM_REPO}/src\" /O2")

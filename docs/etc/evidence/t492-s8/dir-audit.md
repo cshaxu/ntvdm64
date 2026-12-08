@@ -872,3 +872,9 @@ the original ID with a suffix.
 | D0856 | `service-fixture-cases.mjs` | Service integration scenario catalogue | Move alongside the runner in `test/integration/ntsrv`. |
 | D0857 | `verify-service-fixtures.mjs` | Private-desktop service scenario runner | Move to `test/integration/ntsrv` and update caller documentation. |
 | D0858 | `worker_wait_test.c` | Process wait and callback coordination against real child termination | Move to `test/integration/ntsrv`. Preserve its build target. |
+| D0859 | `package_layout_fixture.c` | Package root derivation and command-configuration rejection without installed media, plus explicit media mode | Add the no-argument mode to default x86/x64 units. Preserve the installed-media path. |
+| D0860 | `command/CMakeLists.txt` | CTest registration and projected test inputs for command capture | Keep CTest as the single default execution and remove the duplicate worker product-graph target. |
+| D0861 | `command_capture.c` | NTVDM command preparation and guest-input adapter with synthetic guest storage | Keep in its existing x86/x64 CTest registration and remove duplicate integration execution. |
+| D0862 | `command_launch.c` | Real child launches, redirected streams, exit codes and handle ownership | Move to `test/integration/ntvdm`. Preserve its target and integration runner. |
+| D0863 | `vm_frontend_test.c` | NTVDM registry and I/O binding with injected frontends | Register its existing x86 executable as a unit. Remove the duplicate invocation from the frontend integration suite. |
+| D0864 | `session_lifecycle_test.c` | Session lifecycle, rollback and thread-local escape ownership in one process | Register its existing x86 executable as a unit. |

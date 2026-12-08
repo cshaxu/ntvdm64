@@ -33,6 +33,19 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'package-layout-fixture': {
+        arches: ['x86', 'x64'], unitComponent: 'ntvdm-exe',
+        cases: [one('package-layout-fixture', [], { source: 'test/ntvdm-exe/package_layout_fixture.c' })]
+    },
+    'ntvdm-vm-frontend': {
+        worker: true, target: 'ntvdm-vm-frontend-test.exe', unitComponent: 'ntvdm-exe',
+        cases: [one('ntvdm-vm-frontend-test', [/PASS [1-9]\d* registry\/active-I\/O assertions/],
+            { source: 'test/ntvdm-exe/frontend/vm_frontend_test.c' })]
+    },
+    'ntvdm-session-lifecycle': {
+        worker: true, target: 'session-lifecycle-test.exe', unitComponent: 'ntvdm-exe',
+        cases: [one('session-lifecycle-test', [], { source: 'test/ntvdm-exe/session/session_lifecycle_test.c' })]
+    },
     'ntsrv-state-units': {
         arches: ['x86', 'x64'], productGraph: { x86: 'worker', x64: 'service' }, unitComponent: 'ntsrv-exe',
         cases: [

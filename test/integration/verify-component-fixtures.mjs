@@ -57,7 +57,6 @@ for (const selected of suite === 'all' ? suites : [suite]) {
         }
     } else if (selected === 'vm-frontends') {
         const directory = builtRoot(options.BuildRoot, worker);
-        await run('registry', path.join(directory, 'ntvdm-vm-frontend-test.exe'));
         const cases = {
             'input-terminal': 0, 'console-exit-request': 0, 'natural-exit': 0, 'natural-loss': 0,
             'command-start-control': 0, 'wow-start-control': 0, 'natural-wow': 0, 'natural-wow-loss': 0,
@@ -69,7 +68,7 @@ for (const selected of suite === 'all' ? suites : [suite]) {
         }
     } else if (selected === 'commands') {
         const directory = builtRoot(options.BuildRoot, worker);
-        for (const name of ['ntvdm-command-capture', 'ntvdm-command-launch']) await run(name, path.join(directory, name + '-test.exe'));
+        await run('ntvdm-command-launch', path.join(directory, 'ntvdm-command-launch-test.exe'));
     } else if (selected === 'window-library') {
         const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'src/ntcon-exe/nxvm-import.json'), 'utf8'));
         assert.equal(hashFile(path.join(repo, 'src/lib-nxvm/LICENSE.nxvm')), manifest.licenseSha256.toUpperCase());
