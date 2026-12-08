@@ -574,3 +574,42 @@ the original ID with a suffix.
 | D0558 | `integration/win95-sound/inputs.json` | Historical source and package hash receipt | Keep the historical record alongside the documented current media. |
 | D0559 | `integration/win95-sound/README.md` | Separates the historical recording from the current WAV/MIDI integrations | Keep as the media provenance and scope description. |
 | D0560 | `integration/win95-sound/TADA.WAV` | Actual shared guest audio fixture | Keep the hash-verified synthetic media used by the live audio runner. |
+| D0561 | `integration/wow-host/wow_fill_window_fixture.c` | Real HWND color callback, mapped GDI pixels and callback destruction | Keep the native-controls integration fixture. |
+| D0562 | `integration/wow-host/wow_glyph_outline_rotation_fixture.c` | Real selected GDI font outlines and rotated output compared to native GDI | Keep the native glyph comparison with its font provider. |
+| D0563 | `integration/wow-host/wow_input_lifetime_fixture.c` | Production membership composed with real queue and input lifetime | Keep the native case. Its live queue behavior is distinct from bounded membership policy. |
+| D0564 | `integration/wow-host/wow_input_queue_witness.h` | Common native event and queue observation for D0563 and D0567 | Keep as shared fixture input. |
+| D0565 | `integration/wow-host/wow_metafile_host_fixture.c` | Real Windows GDI metafile round trip and record enumeration | Keep the native GDI case that owns its output file. |
+| D0566 | `integration/wow-host/wow_native_input_focus_fixture.c` | Real native focus, activation and input ordering | Keep the native focus profile. |
+| D0567 | `integration/wow-host/wow_native_input_group_fixture.c` | Real input queue attachment and membership across threads | Keep the separate group profile using D0564. |
+| D0568 | `integration/wow-performance/build.cmd` | Builds the accepted real-window timing replay probe | Keep the explicit opt-in performance build. |
+| D0569 | `integration/wow-performance/provenance.json` | Binds the timing replay inputs to the accepted source and headers | Keep the evidence record. |
+| D0570 | `integration/wow-performance/README.md` | Describes timing replay flows and UI verification | Keep alongside the optional runner. |
+| D0571 | `integration/wow-performance/timeline-probe.c` | Native timeline and application window probe for three real-app flows | Keep with its pinned profile and desktop dependency. |
+| D0572 | `integration/wow-performance/verify.mjs` | Stages an isolated product runtime and runs the optional timing replay | Keep as a real-app performance runner outside the unit count. |
+| D0573 | `integration/wow-performance/visual-observer.h` | Frame and paint evidence for the performance probe | Keep as D0571's source input. |
+| D0574 | `integration/wow-performance/profile/research-profile.h` | Runtime and test scenario profile for the preserved replay | Keep as the optional replay input. |
+| D0575 | `lib-nxvm/CMakeLists.txt` | Registers component unit binaries and separately labeled desktop fixtures | Give the four fatal stop/join modes independent CTest entries alongside the original normal case. Keep one binary and the same assertions. |
+| D0576 | `lib-nxvm/lib/base/base_text_smoke.c` | Bounded text conversion and buffer assertions | Keep the existing base text unit. |
+| D0577 | `lib-nxvm/lib/base/clock_smoke.c` | Public clock arguments and monotonic/frequency agreement | Keep independently of mocked clock error paths. |
+| D0578 | `lib-nxvm/lib/base/process_directory_smoke.c` | Actual process-directory entry plus controlled POSIX and Win32 pathname variants | Keep the existing cross-platform spelling, buffer and failure cases. |
+| D0579 | `lib-nxvm/lib/base/linux/clock_failure_smoke.c` | Linux clock provider failure semantics | Keep for the upstream Linux platform; outside the Windows test selection. |
+| D0580 | `lib-nxvm/lib/base/linux/keyboard_decode_smoke.c` | Linux key and input-record decoding | Keep the platform-specific source outside the Windows selection. |
+| D0581 | `lib-nxvm/lib/base/linux/sync_fakes.h` | Controlled Linux synchronization API responses | Keep as D0582 fixture input. |
+| D0582 | `lib-nxvm/lib/base/linux/sync_smoke.c` | Linux wait, synchronization and provider failures | Keep the platform-specific source outside the Windows selection. |
+| D0583 | `lib-nxvm/lib/base/win32/clock_failure_smoke.c` | Controlled Windows clock failures leave outputs intact | Keep the distinct error-path unit alongside D0577. |
+| D0584 | `lib-nxvm/lib/base/win32/keyboard_decode_smoke.c` | Map native Windows key records into base events | Keep the focused decoding unit. |
+| D0585 | `lib-nxvm/lib/base/win32/keyboard_layout_smoke.c` | Layout and character planning for Win32 input | Keep separate from decoding physical key records. |
+| D0586 | `lib-nxvm/lib/base/win32/sync_smoke.c` | Win32 gate, lock and wait contracts | Keep the platform-specific unit. |
+| D0587 | `lib-nxvm/lib/fixtures/lifetime.cmake` | Verifies the exact child exit code and absence of unexpected cleanup | Simplify to check one fatal boundary per CTest invocation. |
+| D0588 | `lib-nxvm/lib/fixtures/lifetime.h` | Records fatal termination and unexpected cleanup of the fixture | Keep the signature and exit hook used by all four modes. |
+| D0589 | `lib-nxvm/lib/fixtures/window_frame.h` | Canonical frame fixture helper shared across unit and actual window tests | Retain after the duplicate copy was removed in P86. |
+| D0590 | `lib-nxvm/lib/kvm-base/frame_exchange_smoke.c` | Frame publication, reader ownership, invalidation and concurrent redraw | Keep the core frame exchange assertions. |
+| D0591 | `lib-nxvm/lib/kvm-base/hotkey_policy_smoke.c` | Matcher ordering, completed and incomplete chords and repeat routing | Keep distinct from logical keyboard lifetime and synthesized input. |
+| D0592 | `lib-nxvm/lib/kvm-base/input_delivery_smoke.c` | Event routing through delivery and matching boundaries | Keep the focused delivery assertions. |
+| D0593 | `lib-nxvm/lib/kvm-base/kvm_component_contract_smoke.c` | Component epoch, exchange notification and FIFO/stop contract | Keep the owning KVM base unit. |
+| D0594 | `lib-nxvm/lib/kvm-base/kvm_frame_lock_smoke.c` | Independent thread acquires component control while a frame operation is blocked | Keep the lock-order unit with controlled synchronization. |
+| D0595 | `lib-nxvm/lib/kvm-base/kvm_keyboard_lifetime_smoke.c` | Physical key identity, release and synthetic key lifetimes under a controlled layout | Keep alongside the matcher policy unit. |
+| D0596 | `lib-nxvm/lib/kvm-base/kvm_mailbox_selection_smoke.c` | Selection-specific wake allocation, cleanup and error handling | Keep the bounded mailbox unit. |
+| D0597 | `lib-nxvm/lib/kvm-base/text_cursor_smoke.c` | Cursor state validation and animation behavior | Keep the core cursor unit. |
+| D0598 | `lib-nxvm/lib/kvm-window/geometry_smoke.c` | Core containment, fitting, and stable geometry | Keep the geometry unit separate from Win32 window management. |
+| D0599 | `lib-nxvm/lib/kvm-window/kvm_frame_copy_smoke.c` | Window payload copy, retained readers and allocation-failure retry | Keep the owner fixture consolidated in P86. |

@@ -59,14 +59,18 @@ foreach(fixture IN ITEMS
   add_executable(${name} "lib/${fixture}_smoke.c")
   target_link_libraries(${name} PRIVATE nxvm-test-providers)
   target_compile_options(${name} PRIVATE /UNDEBUG)
-  if(fixture STREQUAL "kvm-window/win32/kvm_window_capture_contract")
-    add_test(NAME ${name} COMMAND "${CMAKE_COMMAND}"
-      "-DPROGRAM=$<TARGET_FILE:${name}>" -DFAULT_COUNT=4
-      -P "${CMAKE_CURRENT_LIST_DIR}/lib/fixtures/lifetime.cmake")
-  else()
-    add_test(NAME ${name} COMMAND ${name})
-  endif()
+  add_test(NAME ${name} COMMAND ${name})
   set_tests_properties(${name} PROPERTIES TIMEOUT 30)
+  if(fixture STREQUAL "kvm-window/win32/kvm_window_capture_contract")
+    set(fault 1)
+    foreach(boundary IN ITEMS startup-stop startup-join shutdown-stop shutdown-join)
+      add_test(NAME "${name}-${boundary}" COMMAND "${CMAKE_COMMAND}"
+        "-DPROGRAM=$<TARGET_FILE:${name}>" "-DFAULT=${fault}"
+        -P "${CMAKE_CURRENT_LIST_DIR}/lib/fixtures/lifetime.cmake")
+      set_tests_properties("${name}-${boundary}" PROPERTIES TIMEOUT 30)
+      math(EXPR fault "${fault} + 1")
+    endforeach()
+  endif()
   list(APPEND nxvm_tests ${name})
 endforeach()
 add_custom_target(shared-nxvm-tests DEPENDS ${nxvm_tests})

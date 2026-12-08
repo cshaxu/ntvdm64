@@ -9054,9 +9054,9 @@
       "review": "reviewed",
       "disposition": "consolidate",
       "classification": "test-registration",
-      "delivery": "targeted-verification-passed",
-      "reviewedSha256": "707b9e303018d2947e49e6bb52eee1c92e68f0538fd29788ff8eeb4541af6b96",
-      "evidence": "25 bounded Win32 tests share one registration loop; 2 real desktop integrations retain their own targets and labels."
+      "delivery": "T492 S8 P95",
+      "reviewedSha256": "e0f8497d8cef26310b74a6b345295c04776b44ef1773aeda0a6eae0fea421667",
+      "evidence": "25 unit binaries supply 29 Windows CTest cases; four isolated capture lifetime failures have their own receipts. Two real desktop integrations keep separate targets and labels."
     },
     {
       "order": 633,
@@ -9214,9 +9214,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "fixture-support",
-      "delivery": "unchanged",
-      "reviewedSha256": "b580265ab69dc1904cb028634a095f24767cd553775cf9b10ca58722a03ed718",
-      "evidence": "CTest entry executes capture lifetime normal and four isolated failure cases."
+      "delivery": "T492 S8 P95",
+      "reviewedSha256": "7a1278dc99a18790eb02818d0ed70f03106876a49837e65acd0c96aa0dcaf4b9",
+      "evidence": "Runs one isolated stop/join failure and requires exact status and output. CTest runs the ordinary fixture directly."
     },
     {
       "order": 645,

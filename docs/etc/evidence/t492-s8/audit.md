@@ -1115,6 +1115,29 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P95 Make lib-nxvm capture lifetime outcomes individually visible
+
+D0561-D0599 bring the fixed DIR audit to 599 of 1,389 entries, leaving
+790. Keep real WOW windows, fonts, pixels, input queues and performance
+replay in integration. The Linux-specific source stays with its platform.
+The Windows lib-nxvm component currently builds 25 unit binaries and
+keeps its two real desktop integrations separately labeled.
+
+Give the capture fixture's four existing fatal startup/shutdown stop
+and join modes independent CTest cases. Each checks exact exit status
+and the fatal-boundary marker, including the absence of its unexpected
+cleanup marker. Run the ordinary case directly. This makes 29 lib-nxvm
+registrations per architecture, with the same binaries, process invocations
+and assertions. No lib-nxvm production source changed.
+
+The audited checkpoint passed 235 named cases in 356 architecture runs.
+Wall time was 132.665 s: preparation 0.704 s, cached builds 104.537 s,
+and execution and reporting 26.969 s. The eight separately reported
+fault runs took 0.180-0.334 s each. lib-nxvm cumulative case time was
+6.575 s over both architectures. The slowest overall case was x64
+concurrent guest paths at 1.641 s. Evidence:
+`build/t492-s8/audited-unit-p95/checkpoint.json`.
+
 ### P94 Separate Win95 setup helpers and retire stale fixture inputs
 
 D0542-D0560 bring the fixed DIR audit to 560 of 1,389 entries, leaving

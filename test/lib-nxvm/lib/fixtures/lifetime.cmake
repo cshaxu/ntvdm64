@@ -1,15 +1,9 @@
-# Exercise the real fixture normally, then its isolated stop/join faults.
-execute_process(COMMAND "${PROGRAM}" RESULT_VARIABLE result)
-if(NOT result STREQUAL "0")
-    message(FATAL_ERROR "Normal lifecycle fixture failed: ${result}")
+# Each fatal boundary must terminate without running hosted cleanup.
+if(NOT DEFINED PROGRAM OR NOT FAULT MATCHES "^[1-4]$")
+    message(FATAL_ERROR "Expected the capture fixture and one stop/join fault")
 endif()
-if(NOT DEFINED FAULT_COUNT)
-    set(FAULT_COUNT 4)
+execute_process(COMMAND "${PROGRAM}" "${FAULT}"
+    RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
+if(NOT result STREQUAL "6" OR NOT output STREQUAL "fatal lifetime boundary\n")
+    message(FATAL_ERROR "Fatal boundary ${FAULT}: ${result}; ${output}; ${error}")
 endif()
-foreach(fault RANGE 1 ${FAULT_COUNT})
-    execute_process(COMMAND "${PROGRAM}" "${fault}"
-        RESULT_VARIABLE result OUTPUT_VARIABLE output ERROR_VARIABLE error)
-    if(NOT result STREQUAL "6" OR NOT output STREQUAL "fatal lifetime boundary\n")
-        message(FATAL_ERROR "Fatal boundary ${fault}: ${result}; ${output}; ${error}")
-    endif()
-endforeach()
