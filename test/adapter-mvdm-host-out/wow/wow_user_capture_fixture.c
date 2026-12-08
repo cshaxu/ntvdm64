@@ -83,8 +83,6 @@ static void large_capture_cases(void)
     if (value.fAllocated) CHECK(HeapFree(GetProcessHeap(), 0, value.pstr->Buffer));
 }
 
-int __cdecl wow_verify_original_probe(void);
-
 int __cdecl main(void)
 {
     char boundary[131];
@@ -98,7 +96,6 @@ int __cdecl main(void)
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER);
     RIPERR1(ERROR_INVALID_WINDOW_HANDLE, RIP_WARNING, "capture %u", 1);
     CHECK(GetLastError() == ERROR_INVALID_WINDOW_HANDLE);
-    CHECK(wow_verify_original_probe() == 0);
     large_capture_cases();
     capture_case(NULL, FALSE, FALSE);
     capture_case(NULL, TRUE, FALSE);

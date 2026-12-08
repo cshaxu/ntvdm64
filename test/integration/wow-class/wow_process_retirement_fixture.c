@@ -1,5 +1,5 @@
 #include "compat/include/wow_user_client_view_layout.h"
-#include "wow_task_environment_fixture_provider.h"
+#include "../../adapter-mvdm-host-out/wow/wow_task_environment_fixture_provider.h"
 #include "ntvdm-exe/session/session.h"
 #include "wow_user_task_lifecycle.h"
 #include "compat/include/wow_user_session_binding.h"

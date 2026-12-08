@@ -9,7 +9,7 @@ static DWORD probe(const void *p,SIZE_T bytes,ULONG alignment)
     __except(EXCEPTION_EXECUTE_HANDLER) { code=GetExceptionCode(); }
     return code;
 }
-int __cdecl wow_verify_original_probe(void)
+int __cdecl main(void)
 {
     SYSTEM_INFO info;
     ULONG_PTR limit;

@@ -12,7 +12,7 @@ foreach(kind IN ITEMS extension mm-body rejection original-frame)
       src/compat/wow_user_native_extension.c test/mvdm-host/wow32/wow_callback_abort_fixture.c)
   else()
     set(sources src/compat/wow_user_native_extension.c
-      test/adapter-mvdm-host-out/wow/wow_native_extension_boundary_fixture.c)
+      test/integration/wow-class/wow_native_extension_boundary_fixture.c)
     if(kind STREQUAL "mm-body")
       list(APPEND sources src/mvdm-host/wow32/wmmedia.c)
     endif()

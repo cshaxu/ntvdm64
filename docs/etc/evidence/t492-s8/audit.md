@@ -1115,6 +1115,22 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P58 Native lifecycle, menus and original read/data units
+
+D0083-D0094 complete the first 94 fixed DIR entries. One unused modal
+support object and its excluded build definition were removed. The retained
+modal and ending fixtures passed. The read-probe logic now has a standalone
+non-mvdm unit and the original capture case still passes independently.
+Original DDE data ownership also enters the unit selection. The compile-only
+WOW ABI check stays separate and passed under the actual x86 profile.
+
+The creation/unwind, native dispatch, hook cleanup, menu-resource and
+retirement cases passed. The extension cohort passed, including the moved
+native extension case. Evidence is under `build/t492-s8/p58-*`.
+The audited checkpoint passed 161 distinct cases in 235 architecture runs.
+Wall time was 70.099 s, with 0.493 s preparation, 50.827 s builds and
+18.335 s execution and evidence. See `build/t492-s8/audited-unit-p58/checkpoint.json`.
+
 ### P57 Font and task callback fixture ownership
 
 D0075-D0082 complete the first 82 fixed DIR entries. Both shared font

@@ -2632,11 +2632,11 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_modal_native_unreached.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
+      "disposition": "remove",
+      "classification": "obsolete",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "1ac297ce1f3fd2a457fa485ec57e96cfc969f3b40362c0bdd7a5fd17efaf9a47",
-      "delivery": "unchanged",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
@@ -2691,11 +2691,11 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_native_creation_binding_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Normal and unwind fixtures pass; obsolete optional allocation hook and no-op measurement calls removed.",
-      "reviewedSha256": "fe7b195b7e3de0cfaa85ccee1f546c04f5843874d2b0d5e88d8f2e2f21cae7f8",
-      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "554c3e30488ae1be85d744ba9b016808861de0b076a35a9aba0f77620e4297bd",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
@@ -2703,18 +2703,19 @@
         "fprintf(stderr,\"WOW_CLASS_TOKEN_IDENTITY errors=%u callbacks=%lu\\n\",errors,collision_calls);",
         "fprintf(stderr, \"WOW_NATIVE_CREATION_ORDER early_minmax=%u errors=%u\\n\", early_minmax, errors);",
         "fprintf(stderr,\"WOW_NATIVE_CREATION_BINDING errors=%u callbacks=%u nested=%u rejected=%u vetoed=%u destroyed=%u table_empty=1\\n\","
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_native_creation_binding_fixture.c"
     },
     {
       "order": 132,
       "path": "test/adapter-mvdm-host-out/wow/wow_native_dispatch_gate_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "ce57a0d4fdf90028c63139016ef3fd8ed6eba72b0a22f9fc9eaba0e53339707d",
-      "delivery": "unchanged",
+      "reviewedSha256": "ab5473352ed166c03a9e8daae8c29dd50e9b29ade59805768bef259f3e0d4057",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
@@ -2722,25 +2723,27 @@
         "fprintf(stderr, \"WOW_RAW_DISPATCH errors=%u guest=%u native=%u\\n\",",
         "fprintf(stderr, \"WOW_NATIVE_CALLPROC token=%08lX calls=%u restored=1\\n\",",
         "fprintf(stderr, \"WOW_NATIVE_DISPATCH_GATE errors=%u native=%u guest-entry=%u\\n\","
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_native_dispatch_gate_fixture.c"
     },
     {
       "order": 133,
       "path": "test/adapter-mvdm-host-out/wow/wow_native_extension_boundary_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "7a37e11c02a7aa22f2b8b84b108627167da16d7e78c5e34c29cb37a7280d3eb3",
-      "delivery": "unchanged",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [
         "tools/build/wow32/native-extension-tests.cmake"
       ],
       "assertionMarkers": [
         "puts(\"WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1\");",
         "printf(\"WOW_NATIVE_EXTENSION_BOUNDARY errors=%u inline_pairs=%u callbacks=%u ready_entries=%u resource_entries=%u unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11\\n\","
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_native_extension_boundary_fixture.c"
     },
     {
       "order": 134,
@@ -2800,115 +2803,122 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_original_dde_free_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "7f884a385016bb0b2d890ca6ed9907185377be0df47bfb4364c57dbbe0a408a1",
-      "delivery": "unchanged",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "puts(\"WOW_ORIGINAL_DDE_FREE_OK release override bitmap palette dib metafile enhanced display-formats null\");"
-      ]
+      ],
+      "currentPath": "test/non-mvdm/windows/core/ntuser/client/wow_original_dde_free_fixture.c"
     },
     {
       "order": 138,
       "path": "test/adapter-mvdm-host-out/wow/wow_original_hook_cleanup_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "c6b9b244b07a6392987efbe40311fc4a81310e656369c622862e25e5d3ce9d3f",
-      "delivery": "unchanged",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
       "assertionMarkers": [
         "fprintf(stderr,\"WOW_ORIGINAL_HOOK_CLEANUP errors=%u removed=1 foreign_preserved=1 failed_unhook_cleared=1 reusable=1\\n\",errors);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_original_hook_cleanup_fixture.c"
     },
     {
       "order": 139,
       "path": "test/adapter-mvdm-host-out/wow/wow_original_menu_resource_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "7176cdcb8c1de24443f4d5e7b5e839de14c103964aead5c79f5684f93e2f6ab0",
-      "delivery": "unchanged",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [],
       "assertionMarkers": [
         "fprintf(stderr, \"WOW_OWNER_DRAW_RESOURCE errors=%u\\n\", errors);",
         "fprintf(stderr, \"WOW_ORIGINAL_MENU_RESOURCE errors=%u resource_cases=16 parser_cases=8 invalid_repeats=64\\n\", errors);",
         "fprintf(stderr, \"WOW_MENU_INDEX_BOUNDARY errors=%u\\n\", errors);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_original_menu_resource_fixture.c"
     },
     {
       "order": 140,
       "path": "test/adapter-mvdm-host-out/wow/wow_original_menu_thunk_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "2f4416dc314db623a1db45e0f250e552be7097b165f44dc27b298f36064bed15",
-      "delivery": "unchanged",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [],
       "assertionMarkers": [
         "fprintf(stderr, \"WOW_ORIGINAL_MENU_THUNKS errors=%u cases=6 allocations=%u\\n\",errors,allocations);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_original_menu_thunk_fixture.c"
     },
     {
       "order": 141,
       "path": "test/adapter-mvdm-host-out/wow/wow_original_probe_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "d7c9ffbdc7b0af113f7162b25479aff7caef8d6f9158451e5b2690b8bd1f9420",
-      "delivery": "unchanged",
+      "reviewedSha256": "c3e3d7a14a053e73ee00f698e1dbb938b632263bcf4f7ca40d3c1d5d5f4d6ed1",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"WOW_ORIGINAL_PROBE errors=%u alignment=5 range=3 no_page_touch=1 access_fault_caught=1\\n\",errors);"
-      ]
+      ],
+      "currentPath": "test/non-mvdm/base/ntos/ex/wow_original_probe_fixture.c"
     },
     {
       "order": 142,
       "path": "test/adapter-mvdm-host-out/wow/wow_page_domain_parent_stub.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "e8bd9daea35b3e1d14c70dd2bdee3a58935a05630a3cd0f035662b5ef09cba6a",
-      "delivery": "unchanged",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-class/wow_page_domain_parent_stub.c"
     },
     {
       "order": 143,
       "path": "test/adapter-mvdm-host-out/wow/wow_process_retirement_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "321d429ec4d8ee8d0360ad446b0851255f77f9f2686d127196235538802c5fa3",
-      "delivery": "unchanged",
+      "reviewedSha256": "a3716458b86f9ffba879e7e4299fa6f01937b4945e90d414197e91cc8540474c",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
       "assertionMarkers": [
         "fprintf(stderr, \"WOW_PROCESS_RETIREMENT errors=%u startup-rollback/cleanup-atomic/task/object/class/refusal/retry/event/native checked\\n\", errors);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_process_retirement_fixture.c"
     },
     {
       "order": 144,
@@ -2933,15 +2943,16 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_public_memory_abi_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "compile-only",
       "evidence": "Typed function-pointer assignments enforce calling convention and production ABI; not a standalone runtime scenario.",
       "reviewedSha256": "94861ec1768fb51117659858151ac6a3f1b8a952c8134d9504b0ac25a3175ecc",
-      "delivery": "unchanged",
+      "delivery": "P58 ordered component and fixture ownership",
       "buildEvidence": [
         "tools/build/wow32/abi-registry-tests.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/mvdm-host/wow32/wow_public_memory_abi_fixture.c"
     },
     {
       "order": 146,

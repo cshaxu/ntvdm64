@@ -271,6 +271,7 @@ if "%TARGET%"=="clipboard-epoch" set "SELECTED=1"
 if "%TARGET%"=="wow-control-draw-resources" set "SELECTED=1"
 set "CONTROL_UNIT_TARGETS=original-large-string-unit wow-def-window-bits-unit original-default-messages-unit wow-default-original-fixture-unit wow-default-window-binding-fixture-unit wow-dialog-call-fixture-unit wow-dialog-context-fixture-unit dialog-creation-entry-unit dialog-keyboard-boundary dialog-template-boundary"
 set "CONTROL_UNIT_TARGETS=%CONTROL_UNIT_TARGETS% edit-conversion-unit edit-drawing-resource-boundary original-edit-memory-unit"
+set "CONTROL_UNIT_TARGETS=%CONTROL_UNIT_TARGETS% original-dde-data-boundary original-read-probe-unit"
 for %%T in (%CONTROL_UNIT_TARGETS%) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
 for %%T in (%CONTROL_UNIT_TARGETS%) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="cpu-guest-probes" set "SELECTED=1"

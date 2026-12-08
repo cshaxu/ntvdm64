@@ -16,6 +16,10 @@ function controlUnit(component, binary, marker) {
 }
 
 const profiles = {
+    'original-dde-data-boundary':
+        controlUnit('non-mvdm', 'wow_original_dde_free_fixture', /WOW_ORIGINAL_DDE_FREE_OK/),
+    'original-read-probe-unit':
+        controlUnit('non-mvdm', 'wow_original_probe_test', /WOW_ORIGINAL_PROBE errors=0/),
     'edit-conversion-unit':
         controlUnit('compat', 'wow_edit_conversion_fixture', /conversion_transport_failures=0/),
     'edit-drawing-resource-boundary':
@@ -188,7 +192,7 @@ const profiles = {
             'src/mvdm-host/wow32/wmmedia.c', 'src/compat/wow_callback_frame_lease.c', 'src/compat/wow_user_native_extension.c',
             ...['wow_callback_frame_lease.h', 'wow_user_native_extension.h', 'wow_native_extension_provider.h']
                 .map(file => 'src/compat/include/' + file), 'test/mvdm-host/wow_native_extension_provider.h',
-            'test/adapter-mvdm-host-out/wow/wow_native_extension_boundary_fixture.c',
+            'test/integration/wow-class/wow_native_extension_boundary_fixture.c',
             ...['wow_callback_abort_fixture', 'wow_original_callback_frame_fixture',
                 'wow_public_callback_rejection_fixture'].map(stem => 'test/mvdm-host/wow32/' + stem + '.c')],
         cases: [
@@ -284,7 +288,7 @@ const profiles = {
     'wow-public-memory-abi': {
         cache: 'msvc-x86-release/wow32', evidence: true, cases: [],
         generatedPaths: ['public-memory-abi-object.txt'],
-        frozenInputs: ['test/adapter-mvdm-host-out/wow/wow_public_memory_abi_fixture.c'],
+        frozenInputs: ['test/mvdm-host/wow32/wow_public_memory_abi_fixture.c'],
         note: 'WOW_PUBLIC_MEMORY_ABI_OK (production /Gz compilation only)'
     },
     'wow-registry-shutdown': {
