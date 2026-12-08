@@ -160,3 +160,17 @@ the original ID with a suffix.
 | D0145 | `addon/win95-machine/rmm.c` | RMMCMP95 instruction test with the original RMM.PDR signature input | Moved to `addon/win95-drv/rmmcmp95-386`. |
 | D0146 | `addon/win95-machine/verify.mjs` | Existing addon-wide build, provenance and result runner | Moved to `addon/verify-machine.mjs`. Retained one selector and pinned input requirements for all five cases. |
 | D0147 | `addon/winpath/verify-relocation.mjs` | Cross-tool and CMD package relocation with preserved inputs and reversible output | Moved to `integration/win-path`. Retained all six selectors. |
+| D0148 | `app/console_graphics_native_test.c` | Standalone historical host graphics-buffer probe | Removed the source and its unconsumed build target. |
+| D0149 | `app/console_input_batch_stubs.c` | Controlled lifecycle and renderer boundaries for the console batching fixture | Moved beside its integration test. |
+| D0150 | `app/console_input_batch_test.c` | Compat batching with real worker, NTVDM, and original history providers | Moved to `integration/console-input-batch`, preserving all seven witnesses and the existing runtime gate. |
+| D0151 | `app/console_keyboard_layout_native_test.c` | Standalone historical keyboard layout availability reference | Removed the source and its unconsumed build target. |
+| D0152 | `app/console_prepend_native_test.c` | Historical Console prepend against the actual host API | Moved beside native Console integration fixtures. Existing reference runner owns the result. |
+| D0153 | `app/console_title_native_test.c` | Standalone historical title reference | Removed the source and its unconsumed build target. |
+| D0154 | `app/console_video_observed.c` | Standalone instrumented NTCON image without a current invocation | Removed the test hook sources, link target and unique compile profile. |
+| D0155 | `app/frontend_capability_inheritance_test.c` | Native child process, Console handles and independent lifetime reference | Moved beside native Console integration fixtures. |
+| D0156 | `app/frontend_chain_input.c` | Console chain input and missing-prompt witness | Moved beside native Console integration fixtures. |
+| D0157 | `app/frontend_chain_target.c` | GUI and console payload for live frontend chain tests | Moved beside native Console integration fixtures, retaining both link modes. |
+| D0158 | `app/frontend_gui_boundary_test.c` | Native GUI payload for Run16 Console boundary checks | Moved beside the two consuming batch fixtures. |
+| D0159 | `app/frontend_scope_lifetime_test.c` | Bounded composition of Run16 scope and NTCON service logic | Moved to native Console integration with both x86 and x64 consumers intact. |
+| D0160 | `app/frontend-gui-boundary.cmd` | Batch driver for GUI exclusion and return status | Moved beside its native witness and updated the routing runner. |
+| D0161 | `app/frontend-segments.cmd` | Batch driver for frontend identity across GUI boundaries | Moved beside its native witness and updated the routing runner. |

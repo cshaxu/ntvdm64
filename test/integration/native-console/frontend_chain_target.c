@@ -9,7 +9,7 @@
 #include <tlhelp32.h>
 #include <rpc.h>
 #include "service.h"
-#include "../broker/rpc_async_test.h"
+#include "../../broker/rpc_async_test.h"
 #include "ntsrv-exe/transport/rpc_security.h"
 #include "common/protocol/version.h"
 #include "common/protocol/management.h"

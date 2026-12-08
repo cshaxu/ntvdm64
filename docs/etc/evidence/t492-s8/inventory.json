@@ -3554,44 +3554,48 @@
       "path": "test/app/console_graphics_native_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "native-reference",
-      "evidence": "Tests host historical graphics-buffer API directly for three depths with a text control. Selected worker probe, separate from the production software bitmap provider.",
+      "disposition": "remove",
+      "classification": "removed",
+      "evidence": "The diagnostic image had a build definition but no current test runner or documented invocation. Removed the obsolete standalone target.",
       "reviewedSha256": "cfeaf283ab62190907bc218405a3f3acdd3a8a09e9f4edeb14470167b5fb54d2",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P65",
+      "currentPath": null
     },
     {
       "order": 185,
       "path": "test/app/console_input_batch_stubs.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Controlled queue substitutes for input-batch, paired by console-contracts.cmake.",
       "reviewedSha256": "ce8f6ecaf5d4ddd3af21753297061dc58f444304318dae1c1a7e2e1bf595e416",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P65",
+      "currentPath": "test/integration/console-input-batch/console_input_batch_stubs.c"
     },
     {
       "order": 186,
       "path": "test/app/console_input_batch_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "unit",
+      "disposition": "relocate",
+      "classification": "bounded-integration",
       "evidence": "Full invokes real adapter with controlled input queue and original history. Tests receipt, prepend, ABI and duplicate normalization without native display.",
-      "reviewedSha256": "44f412f224e588f24edf7de81f30d2eeb076d814652f702bc7a8b09732ed0024",
-      "delivery": "unchanged"
+      "reviewedSha256": "e873b9e62eac8904ba27140aa344b819fa4406878063079a9b40dab89cee23bb",
+      "delivery": "T492 S8 P65",
+      "currentPath": "test/integration/console-input-batch/console_input_batch_test.c"
     },
     {
       "order": 187,
       "path": "test/app/console_keyboard_layout_native_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "native-reference",
-      "evidence": "Historical Console keyboard-layout availability compared with local thread query and restoration. Worker probe, separate from guest KEYB.",
+      "disposition": "remove",
+      "classification": "removed",
+      "evidence": "The diagnostic image had a build definition but no current test runner or documented invocation. Removed the obsolete standalone target.",
       "reviewedSha256": "45910fe6ab25a2ec30558b7ab708bf760e8c33fbae1ba1323af828d9daa25c5d",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P65",
+      "currentPath": null
     },
     {
       "order": 188,
@@ -3609,33 +3613,36 @@
       "path": "test/app/console_prepend_native_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "native-reference",
+      "disposition": "relocate",
+      "classification": "host-reference",
       "evidence": "Native reference runner compares direct historical Console prepend success to unsupported availability; neither result proves product queue behavior.",
       "reviewedSha256": "2e961da75d93c0704c9f2a4651f235cba631f97415e01ac91a604fd1f4107db9",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P65",
+      "currentPath": "test/integration/native-console/console_prepend_native_test.c"
     },
     {
       "order": 190,
       "path": "test/app/console_title_native_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "native-reference",
-      "evidence": "Worker probe covers historical Console title, empty title and restoration in isolated desktop.",
+      "disposition": "remove",
+      "classification": "removed",
+      "evidence": "The diagnostic image had a build definition but no current test runner or documented invocation. Removed the obsolete standalone target.",
       "reviewedSha256": "cb9d26cac4e43c1e9a9452dca84ff50ae0d5de6d717831d51ca25e3e4c2779a7",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P65",
+      "currentPath": null
     },
     {
       "order": 191,
       "path": "test/app/console_video_observed.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Worker units select test-only publication/receiver reporting object; it is not a separately run case.",
+      "disposition": "remove",
+      "classification": "removed",
+      "evidence": "The diagnostic image had a build definition but no current test runner or documented invocation. Removed the obsolete standalone target.",
       "reviewedSha256": "5c3870fe5f96b9f9eb71495257207f9541462d60c128bff756ba3a5b84806ec4",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P65",
+      "currentPath": null
     },
     {
       "order": 192,
@@ -3653,55 +3660,60 @@
       "path": "test/app/frontend-gui-boundary.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Real native Console routing gui-boundary case calls Run16 and returns child result.",
       "reviewedSha256": "30456a2cd75cf681f75b2e4b18d9bf60eed81a733849d47703e9c3d98186486b",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P65",
+      "currentPath": "test/integration/native-console/frontend-gui-boundary.cmd"
     },
     {
       "order": 194,
       "path": "test/app/frontend-segments.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Real native Console routing gui-segments case checks route across before/GUI/after stages.",
       "reviewedSha256": "008629b03c4e286f98dac3cd789fd07ba09f51fc073894390bdc1990d254a90f",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P65",
+      "currentPath": "test/integration/native-console/frontend-segments.cmd"
     },
     {
       "order": 195,
       "path": "test/app/frontend_capability_inheritance_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-integration",
+      "disposition": "relocate",
+      "classification": "host-reference",
       "evidence": "Native build target uses actual CMD nesting, handles, visible/hidden Console and helper loss. Distinct from service authorization and protocol fixtures.",
       "reviewedSha256": "abe1af21203a1994680a10740704622c0601eb703d53dc5b59b881d46a597c14",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P65",
+      "currentPath": "test/integration/native-console/frontend_capability_inheritance_test.c"
     },
     {
       "order": 196,
       "path": "test/app/frontend_chain_input.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Actual chain test helper reads owned Console output and supplies input acknowledgements.",
       "reviewedSha256": "12636058a272c32227c87ded633fc1e5ab24fe17fae49a950fd3e4e71cd507f3",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P65",
+      "currentPath": "test/integration/native-console/frontend_chain_input.c"
     },
     {
       "order": 197,
       "path": "test/app/frontend_chain_target.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Actual twelve-target chain uses the GUI/CUI identity helper and separate original DOS execution.",
-      "reviewedSha256": "7f40e353b0312bd3f0653d5c028fa11f045f16e43c99d7687485b0520892029e",
-      "delivery": "unchanged"
+      "reviewedSha256": "891c7e1936c95b06e2336211b45a7e776a931b364b6c9d670490e25335931b10",
+      "delivery": "T492 S8 P65",
+      "currentPath": "test/integration/native-console/frontend_chain_target.c"
     },
     {
       "order": 198,
@@ -3719,11 +3731,12 @@
       "path": "test/app/frontend_gui_boundary_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Windowless GUI child checks actual route stripping and descendant launch in native-console-routing; no separate invocation.",
       "reviewedSha256": "4a061d6f7ebd86ade880cc2b50bd26151f9f756743c5a6a34a99dd44d06f6f09",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P65",
+      "currentPath": "test/integration/native-console/frontend_gui_boundary_test.c"
     },
     {
       "order": 200,
@@ -3741,11 +3754,12 @@
       "path": "test/app/frontend_scope_lifetime_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "consolidate-runner",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "bounded-integration",
       "evidence": "Retained under the direct launcher ABI runner in x86 and x64.",
       "reviewedSha256": "3e8067ffb501cf801eb2a9f61fdcfb69d23bfb33bd4db71a9bfcfbd40e990dd2",
-      "delivery": "targeted-verification-passed"
+      "delivery": "T492 S8 P65",
+      "currentPath": "test/integration/native-console/frontend_scope_lifetime_test.c"
     },
     {
       "order": 202,
@@ -7380,7 +7394,7 @@
       "delivery": "unchanged",
       "currentPath": "test/integration/verify-native-console-routing.mjs",
       "evidence": "Real root Console routing with package and command witnesses.",
-      "reviewedSha256": "0a063bc27f589ba816a5363e6d43a8af38e71ca754f17af937fcdd75cce7640c"
+      "reviewedSha256": "2c0804e66a92278d22a610edfb18ebd7d4e4bd61686b6711d199654e45622f20"
     },
     {
       "order": 522,

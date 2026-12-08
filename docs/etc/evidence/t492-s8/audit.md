@@ -1115,6 +1115,23 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P65 Console and launcher fixture ownership
+
+D0148-D0161 complete 161 of the 1,389 fixed DIR entries, leaving 1,228.
+Console batching and frontend scope are bounded integration checks because
+they exercise real implementations across components. Ten files moved into
+their integration groups. Four historical standalone probes without a live
+consumer were removed with their build rules.
+
+The console batching fixture passed all seven witness groups. Frontend scope
+passed under the x86 worker and x64 launcher build graphs. Native prepend,
+capability inheritance and hidden-console references passed on the private
+desktop. The input driver self-test passed both the visible-prompt and
+missing-prompt cases. GUI boundary and three-segment identity routing passed
+on a fresh stage from the existing S8 isolated build package. The audited
+host-unit checkpoint selection is unchanged. Evidence is in
+`build/t492-s8/p65-*`.
+
 ### P64 Addon machine fixture ownership and WINPATH integration
 
 D0138-D0147 complete 147 of the 1,389 fixed DIR entries, leaving 1,242.
