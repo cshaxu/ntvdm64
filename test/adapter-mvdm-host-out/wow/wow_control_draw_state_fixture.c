@@ -1,4 +1,4 @@
-#include "wow_button_resource_provider.h"
+#include "../../support/wow_button_resource_provider.h"
 #include "non-mvdm/windows/core/w32inc/w32gdip.h"
 #include "wow_control_draw_state.h"
 #include "wow_edit_entry_bindings.h"

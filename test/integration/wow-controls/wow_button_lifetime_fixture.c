@@ -1,4 +1,4 @@
-#include "wow_button_resource_provider.h"
+#include "../../support/wow_button_resource_provider.h"
 #include "wow_button_lifetime.h"
 #include "wow_edit_entry_bindings.h"
 #include "wow_user_client_view_layout.h"

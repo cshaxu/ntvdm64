@@ -38,7 +38,7 @@ control_slice(globals "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clg
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/control-globals.c" CONTENT "#include <windows.h>\n#line ${globals_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c\"\n${globals}" @ONLY)
 control_slice(provider "${button}" "/* Image-attach composition only:" "#line 15" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/button-resource-provider.c"
-  CONTENT "#include \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_button_resource_provider.h\"\n#line ${provider_line} \"${button}\"\n${provider}" @ONLY)
+  CONTENT "#include \"${NTVDM_REPO}/test/support/wow_button_resource_provider.h\"\n#line ${provider_line} \"${button}\"\n${provider}" @ONLY)
 set(dialog "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr.c")
 set(keyboard "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/dlgmgr2.c")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/keyboard-message-table.c"

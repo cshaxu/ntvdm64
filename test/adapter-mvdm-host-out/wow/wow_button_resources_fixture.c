@@ -1,4 +1,4 @@
-#include "wow_button_resource_provider.h"
+#include "../../support/wow_button_resource_provider.h"
 #include "wow_button_resources.h"
 #include "compat/include/wow_button_style_table.h"
 #include "button-resources/leaves.h"

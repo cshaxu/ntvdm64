@@ -1115,6 +1115,17 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P48 Button DC and lifetime composition
+
+D0020-D0023 are complete, giving 23 reviewed and completed inputs out of
+1,389. The original button DC and native lifetime cases and their fail-fast
+seams now live together under integration. The test-only resource provider
+declaration is shared from test/support. The combined runner fingerprints
+both destinations. All four affected x86 executions passed: button DC,
+button lifetime, button resources and original draw state. The DC test
+acquired and released three DCs. See `build/t492-s8/p48-button.log`.
+No unit case or unit selection changed. The last unit receipt remains P47.
+
 ### P47 Separate thread and drawing assertions
 
 D0006 now keeps session ownership and DLL, suspended-join and original

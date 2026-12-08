@@ -1235,32 +1235,34 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_button_dc_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "9783b60935d9d019f8b59ce1f12584f1d78208883cbb8d924d29909dd2ffdf1b",
-      "delivery": "unchanged",
+      "delivery": "P48 button ownership and shared provider declaration",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"button_dc_failures=%u colors=%u cleanup=%u acquired=%u released=%u\\n\",failures,colors,logical_frees,acquired,released);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_button_dc_fixture.c"
     },
     {
       "order": 49,
       "path": "test/adapter-mvdm-host-out/wow/wow_button_dc_unreached.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "82da09b00f129e5355fc9503657d394136662ca7c1c6955e4d9bb509678e1339",
-      "delivery": "unchanged",
+      "delivery": "P48 button ownership and shared provider declaration",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/wow_button_dc_unreached.c"
     },
     {
       "order": 50,
@@ -1285,32 +1287,34 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_button_lifetime_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "1b77d11505c5363343952206cf79d81a924bb0a97e7312de85fbea3da20014a6",
-      "delivery": "unchanged",
+      "reviewedSha256": "3fdb764a8433e9c11aa6a0ec642cbdab09047e0bffb52b48080e1012d29ddebc",
+      "delivery": "P48 button ownership and shared provider declaration",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"button_lifetime_failures=%u\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_button_lifetime_fixture.c"
     },
     {
       "order": 52,
       "path": "test/adapter-mvdm-host-out/wow/wow_button_resource_provider.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "5cd1872e10389b690ce14c63273a9ec543ff8a27b228da450149b787b3672f54",
-      "delivery": "unchanged",
+      "delivery": "P48 button ownership and shared provider declaration",
       "buildEvidence": [
         "tools/build/wow-controls/projections.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/support/wow_button_resource_provider.h"
     },
     {
       "order": 53,
@@ -1320,7 +1324,7 @@
       "disposition": "retain",
       "classification": "bounded-provider",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "db7dcb480381ce1d3f1123c22cc9149f91c7b505e1e5e17f035d83fbf6de4b38",
+      "reviewedSha256": "45fbdf62da79d2ad399fc5b3bef38392a4ace59806bba97d0753cd4724ae61ca",
       "delivery": "unchanged",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
@@ -1525,7 +1529,7 @@
       "disposition": "retain",
       "classification": "bounded-provider",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "8d77ada268b256b4d92f4b8cfff765884b365005a25d2395c16f1d9bf15b09f7",
+      "reviewedSha256": "c970ba3bd2ef3766c77cc9d6a26c76d26b38bc2d8213a70939e5d2be1e42eb6d",
       "delivery": "P47 original drawing composition retains original scratch replacement and text behavior",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
