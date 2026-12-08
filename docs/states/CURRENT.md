@@ -8,10 +8,10 @@ The original [31-gate verification](../etc/evidence/t492-s8/final-verification.j
 is performance and coverage evidence. The compatibility and integration
 gate review waits until the unit work is complete. Product and Full now
 share the unit gate, verified in [P119](../etc/evidence/t492-s8/audit.md#p119-unit-catalogs-and-delivery-entry-points).
-The [P122 audit](../etc/evidence/t492-s8/audit.md#p122-final-dir-entries-and-default-unit-coverage)
-records all 1,389 DIR entries and 554 passing executions in the common host
-unit checkpoint. The closing review reconciles component coverage and the
-required delivery entrypoints.
+The [P123 audit](../etc/evidence/t492-s8/audit.md#p123-deterministic-component-coverage)
+records all 1,389 DIR entries, all 239 audited C unit entry sources reachable
+from the default graph, and 561 passing executions. Three fixture targets
+still build broader archives than their selected link objects require.
 
 ## Active Packet
 

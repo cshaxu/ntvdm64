@@ -1396,10 +1396,10 @@ the original ID with a suffix.
 | D1380 | `verify-host-mirror-diffs.mjs` | Repository mirror conformance script | Keep repository governance target. |
 | D1381 | `verify-library-build-boundary.mjs` | Checks cross-library build boundaries | Keep repository governance target. |
 | D1382 | `verify-build-tools.mjs` | Deterministic build-tool and command invariants | Keep test tool scope. |
-| D1383 | `worker_input_watch_test.c` | Worker input-watcher ownership and synchronization | Keep component unit coverage. |
+| D1383 | `worker_input_watch_test.c` | Worker input-watcher ownership and synchronization | Run through the default worker-base unit gate, with eight ownership cycles and one bounded stale-readiness check. |
 | D1384 | `worker_task_observation_test.c` | Worker outbox and copied event order | Keep already registered worker-base unit. |
 | D1385 | `wow_dll_entry_boolean_fixture.c` | WOW32 DLL entry reports correct Boolean result | Keep existing default ABI unit. |
 | D1386 | `wow_dll_loader_fixture.c` | Load and unload controlled entry provider | Keep existing default ABI unit. |
 | D1387 | `wow_dll_loader_provider.c` | Fixture DLL for loader attach state | Keep shared ABI fixture provider. |
-| D1388 | `wow_control_fnid_fixture.c` | WOW32 control/client FNID binding behavior | Keep current component contract. |
+| D1388 | `wow_control_fnid_fixture.c` | WOW32 control/client FNID binding behavior | Run through the default WOW32 unit gate using a controlled HWND provider. |
 | D1389 | `wow_task_close_result_fixture.c` | Close ticket identity and cleanup error handling | Register controlled and ordinary outcomes in the default WOW32 unit suite. |

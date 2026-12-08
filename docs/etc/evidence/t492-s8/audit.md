@@ -1115,6 +1115,88 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P123 Deterministic component coverage
+
+The fixed DIR count stays at 1,389 of 1,389. The final inventory/target join
+found all 239 C unit entry sources in the selected Ninja build closures.
+The component-tree cross-check also inspected 21 sources outside that
+direct reach. These cover real file and package operations, a loaded VDD,
+cross-width process fixtures, controlled native comparisons, Linux-specific
+NXVM cases, compile-only declarations, benchmarks and included fixture code.
+The original mouse text-cursor source runs through its direct inclusion in
+the restoration unit. The CRT provider test now runs the object selected
+for WOW32, with link-negative checks available separately.
+
+- Worker-base input watching and WOW32 FNID are default owner units. Input
+  watch retains eight ownership iterations and one bounded stale-readiness
+  check. The targeted run passed 137 assertions.
+- Separate PCM stream, native hook classification and VDMREDIR loader
+  entry units exercise the real component functions at controlled boundaries.
+  PCM verifies failed attach rollback, ordered delivery, flush, discard and
+  shutdown using the real imported worker without requiring a sound endpoint.
+- FATADD's controlled drive mask, in-memory boot sectors and session
+  teardown are selected by the default unit gate. The file, OEM and
+  multi-volume scenarios retain their standalone entry. The independent
+  filesystem fixture passed from the current addon test binary.
+- Full's guest audio and LFN scenarios still run their guest integration
+  scripts. Their redundant native MIDI and counted OEM invocations are
+  removed because the common unit gate now executes those same cases.
+
+The final direct checkpoint passed 374 distinct product cases, 527 product
+executions and 34 test-support executions. Total elapsed time was
+106.126 s with 0.392 s preparation, 67.728 s cached builds and 37.484 s
+execution/reporting. The Product entry passed the same set in 93.318 s
+(0.423 s preparation, 60.193 s builds and 32.203 s execution/reporting)
+before the export ordinals check.
+The Full entry selected only its unit gate and passed the same 561
+identities in 96.454 s (0.516 s preparation, 63.034 s builds and 32.381 s
+execution/reporting). Both invocation receipts are in
+`build/t492-s8/p123-{product,full}-final-entry/unit-tests/checkpoint.json`.
+
+| Owner | x86 | x64 | Host | Aggregate case time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| addon | 1 | 0 | 0 | 0.148 |
+| lib-nxvm | 30 | 30 | 0 | 6.158 |
+| lib-softpc | 1 | 0 | 0 | 0.035 |
+| lib-win32 | 25 | 24 | 0 | 2.718 |
+| compat | 92 | 59 | 0 | 17.149 |
+| non-mvdm | 16 | 2 | 0 | 2.005 |
+| mvdm-host | 139 | 9 | 0 | 9.763 |
+| common | 6 | 1 | 0 | 0.732 |
+| frontend-base | 2 | 2 | 0 | 0.119 |
+| worker-base | 4 | 2 | 0 | 1.067 |
+| ntcon-exe | 6 | 6 | 0 | 1.391 |
+| nthook-dll | 1 | 0 | 0 | 0.021 |
+| ntmon-exe | 2 | 2 | 0 | 0.303 |
+| ntsrv-exe | 4 | 6 | 0 | 0.332 |
+| ntvdm-exe | 28 | 7 | 0 | 1.388 |
+| ntvwm-exe | 5 | 4 | 0 | 0.390 |
+| run16-exe | 2 | 1 | 0 | 0.111 |
+| vdmredir-dll | 1 | 0 | 0 | 0.022 |
+| wow32-dll | 7 | 0 | 0 | 1.651 |
+| Test support | 2 | 2 | 30 | 0.121 |
+
+The longest case was NXVM KVM frame damage and mouse (1.534 s x86,
+1.414 s x64), followed by the Compat guest-path concurrency x86 case
+(1.398 s). The direct checkpoint recorded 89 host integration cases,
+four host references, two diagnostic controls and two compile-only checks
+outside default execution.
+
+Evidence: `build/t492-s8/audited-unit-p123-final/checkpoint.json`,
+`build/t492-s8/p123-unit-source-reach.json`, and
+`build/t492-s8/p123-fatadd-filesystem/result.json`.
+
+The final dependency scan found three broad-library candidates. Link maps
+show that the environment fixture selects original VDM and RTL objects
+plus Compat RTL support. The original classifier selects its original
+classifier/error bodies and Compat path/RTL support. Monitor layout
+selects its own trace view and stub, Common RPC allocation and the A-layer
+RPC binding. The peer and outer objects are absent from these image maps.
+Separate minimal relinks passed for all four architecture/target
+combinations. Actual graph reduction remains the final delivery step.
+Evidence: `build/t492-s8/p123-selected-object-links`,
+`build/t492-s8/p123-narrow-links`.
+
 ### P122 Final DIR entries and default unit coverage
 
 D1281-D1389 complete the remaining 109 entries of the fixed 1,389-entry

@@ -382,6 +382,9 @@ include(base-contracts.cmake)
 
 include(blocked-video.cmake)
 include(console-contracts.cmake)
+if(NTVDM_ARCH STREQUAL "x86")
+  fixture(fatadd-provider-unit CL test/addon/fatadd/fat-addon-contract.c)
+endif()
 include(dpmi-buffer.cmake)
 
 include(serial-baud.cmake)

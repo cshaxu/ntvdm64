@@ -20,6 +20,7 @@ foreach(kind IN ITEMS standalone production)
     COMMAND_EXPAND_LISTS VERBATIM)
 endforeach()
 add_custom_target(crt-contracts DEPENDS "${crt_root}/standalone.exe" "${crt_root}/production.exe")
+add_custom_target(crt-runtime-unit DEPENDS "${crt_root}/production.exe")
 add_custom_target(crt-missing
   COMMAND "${CMAKE_LINKER}" /nologo "/OUT:${crt_root}/missing.exe" $<TARGET_OBJECTS:crt_test_object>
   DEPENDS crt_test_object COMMAND_EXPAND_LISTS VERBATIM)

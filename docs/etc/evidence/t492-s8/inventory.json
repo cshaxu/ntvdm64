@@ -6370,10 +6370,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "classification": "bounded-provider",
-      "evidence": "Existing FATADD component path is correct. Targeted cached x86 build and runtime verified provider session, refresh and native file read/write cases.",
-      "reviewedSha256": "41ba8ef874f78f8cb9b63e19bded43149a7dd74d3700450c1ddd52186bf12896",
-      "delivery": "T492 S8 P63 retained",
+      "classification": "unit-and-host-integration",
+      "evidence": "Default --unit selects only simulated drive enumeration, in-memory boot sectors and session reset. Filesystem and OEM checks remain in the integration entry.",
+      "reviewedSha256": "f8c1d7efca306a699ca3bc9981d6c3f18703d3cf64b7ba37f2b59109d2857f86",
+      "delivery": "T492 S8 P123",
       "currentPath": "test/addon/fatadd/fat-addon-contract.c"
     },
     {
@@ -9597,14 +9597,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "8d6e686bf3f6b56f0fa2ef57f9ca56f17dcedb34ab3769fac872b7085e9cddc6",
-      "delivery": "unchanged",
-      "evidence": "Check CRT-facing rendering and conversion behavior",
+      "delivery": "T492 S8 P123",
+      "evidence": "Formatting, scanning and error behavior use the current CRT provider object selected into WOW32. Link negatives stay separate.",
       "evidenceBasis": "T485 S25 exact source object d378098a35c5dc00d1cb7586e79cbd5d78af73a1; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/wow32/crt-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/lib-win32/crt-compat/crt_compat_test.c"
     },
     {
       "order": 668,
@@ -16965,10 +16966,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit-catalog",
-      "evidence": "Shared host unit catalog and opt-in integration profiles. Classify 59 CCPU monitor scenarios and the actual HALT/reset chain as host integration. Require an explicit classification for every exclusion. Register the isolated mouse case.",
+      "evidence": "Default worker, PCM, FATADD, NTHook and VDMREDIR component entries.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
-      "delivery": "T492 S8 P119",
-      "reviewedSha256": "49d87c567e17dcd1c39569a5fbb54cb2f2250432062a896a3baaa23319456c0f",
+      "delivery": "T492 S8 P123",
+      "reviewedSha256": "24c2a076fffa07f01e0d979bca855fe109ac65e4d6c74aa22678a4e9752f7d79",
       "buildEvidence": [
         "test/README.md"
       ]
@@ -17043,9 +17044,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit-catalog",
-      "evidence": "Native component unit catalog with cross-component diagnostics. Classify the actual WOW/CCPU callback-abort chain as host integration. Require an explicit classification for every non-unit case.",
-      "reviewedSha256": "9925e0177ad14c7de7b857df1b530ea9f3f2d8913eb39d8b67e663b41c8f606c",
-      "delivery": "T492 S8 P119",
+      "evidence": "Default WOW32 FNID and lib-win32 CRT provider contracts.",
+      "reviewedSha256": "8135a1397e039dd3dc35526278737fdd1a5bb25812c7554ce4fe9257cd726f08",
+      "delivery": "T492 S8 P123",
       "currentPath": "test/observation/verify-native-contracts.mjs",
       "buildEvidence": [
         "tools/build/fixtures/wow-output-contracts.cmake"
@@ -20684,9 +20685,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "reviewedSha256": "3c4224cae4d1302876f712b7973a4465a78496f1d7553affd1af5a1d08c42a4d",
-      "delivery": "T492 S8 P122",
-      "evidence": "Worker input-watcher ownership and synchronization. Keep component unit coverage.",
+      "reviewedSha256": "9b3eac4f62528bdea0cc92d6e71346317a37ec3f5d258bd68693d599e187d597",
+      "delivery": "T492 S8 P123",
+      "evidence": "Default worker-base case exercises rearm, source replacement, callback failure and close priority, with eight ownership cycles.",
       "evidenceBasis": "T485 S25 exact source object 4bb1f52b9df5de08eafacce4183038450a512a7f; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
@@ -20701,8 +20702,8 @@
       "disposition": "retain",
       "classification": "unit",
       "reviewedSha256": "ef43eb3ee00cccbbb75be55811bdcb0dc3d41fd4102af20492cff1a03cfe660b",
-      "delivery": "T492 S8 P122",
-      "evidence": "WOW32 control/client FNID binding behavior. Keep current component contract.",
+      "delivery": "T492 S8 P123",
+      "evidence": "Default WOW32 case exercises valid and invalid transitions, duplicate initialization and cleanup with a controlled HWND provider.",
       "evidenceBasis": "T485 S25 exact source object eb5c260cadd506235139c4aaf558d67a02802c16; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
@@ -20957,6 +20958,42 @@
       "classification": "test-support",
       "disposition": "retain",
       "reviewedSha256": "c4e2d05a0bb6af335c70444d68a8b26fec5cee6373caf8ba3145529d8f8bb129"
+    },
+    {
+      "order": 1418,
+      "path": "test/lib-softpc/lib/audio/pcm/stream_test.c",
+      "kind": "source",
+      "disposition": "add",
+      "currentPath": "test/lib-softpc/lib/audio/pcm/stream_test.c",
+      "classification": "unit",
+      "evidence": "Actual PCM stream and worker with a controlled device boundary. Verifies startup rollback, ordering, flush, clear and shutdown.",
+      "review": "reviewed",
+      "delivery": "T492 S8 P123",
+      "reviewedSha256": "ac669d14df4df2696bcdf8c79aec76caaac3e979970d14ee0986570f6612c2c9"
+    },
+    {
+      "order": 1419,
+      "path": "test/nthook-dll/hook_classification_test.c",
+      "kind": "source",
+      "disposition": "add",
+      "currentPath": "test/nthook-dll/hook_classification_test.c",
+      "classification": "unit",
+      "evidence": "Actual x86 hook classification object with controlled classifier and process-image inputs. Verifies admission and error propagation.",
+      "review": "reviewed",
+      "delivery": "T492 S8 P123",
+      "reviewedSha256": "d0b3b149c546f9b5a7c63dea01886890913cd0a70239a162a22d399ad3277858"
+    },
+    {
+      "order": 1420,
+      "path": "test/vdmredir-dll/source/dll_entry_test.c",
+      "kind": "source",
+      "disposition": "add",
+      "currentPath": "test/vdmredir-dll/source/dll_entry_test.c",
+      "classification": "unit",
+      "evidence": "Actual release entry adapter with a controlled original callback. Verifies callback arguments and Boolean loader result.",
+      "review": "reviewed",
+      "delivery": "T492 S8 P123",
+      "reviewedSha256": "3a419a650153f529832d61f6774b34f9181b4d33968d07285236b4201e4f05b4"
     }
   ],
   "scripts": [

@@ -647,6 +647,41 @@ Object.assign(profiles, {
         cases: ['channel', 'service'].map(name => one('frontend-base-' + name + '-test',
             ['PASS frontend-base ' + name], {name, source: 'test/frontend-base/' + name + '_test.c'}))
     },
+    'nthook-classification': {
+        worker: true, unitComponent: 'nthook-dll', target: 'nthook-classification-test.exe',
+        cases: [one('nthook-classification-test', [/NTHOOK_CLASSIFICATION_PASS/], {
+            source: 'test/nthook-dll/hook_classification_test.c'
+        })],
+        after: ['src/nthook-dll/hook_classification.c']
+    },
+    'vdmredir-dll-entry': {
+        unitComponent: 'vdmredir-dll',
+        cases: [one('vdmredir-dll-entry', [/VDMREDIR_DLL_ENTRY_PASS/], {
+            source: 'test/vdmredir-dll/source/dll_entry_test.c'
+        })],
+        after: ['src/vdmredir-dll/source/mvdm_redirector_dll_entry.c']
+    },
+    'fatadd-provider-unit': {
+        unitComponent: 'addon',
+        cases: [one('fatadd-provider-unit', [/PASS: provider drive enumeration, in-memory boot read\/write, session reset and release/], {
+            args: () => ['--unit'], source: 'test/addon/fatadd/fat-addon-contract.c'
+        })],
+        after: ['src/addon/fatadd/fatadd.c']
+    },
+    'softpc-pcm-stream': {
+        worker: true, unitComponent: 'lib-softpc', target: 'softpc-pcm-stream-test.exe',
+        cases: [one('softpc-pcm-stream-test', [/PCM_STREAM_OWNER_PASS/], {
+            source: 'test/lib-softpc/lib/audio/pcm/stream_test.c'
+        })],
+        after: ['src/lib-softpc/lib/audio/pcm/stream.c', 'src/lib-softpc/import.json']
+    },
+    'worker-input-watch': {
+        worker: true, unitComponent: 'worker-base', target: 'worker-input-watch-test.exe',
+        cases: [one('worker-input-watch-test', [/PASS shared input watcher: \d+ assertions/], {
+            source: 'test/worker-base/worker_input_watch_test.c'
+        })],
+        after: ['src/worker-base/input_watch.c']
+    },
     'worker-task-observation': {
         worker: true, unitComponent: 'worker-base', arches: ['x86', 'x64'],
         target: 'worker-task-observation-test.exe', timeout: 20000,

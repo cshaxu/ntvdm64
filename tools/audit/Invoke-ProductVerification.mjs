@@ -221,15 +221,9 @@ async function runSetupGates(gate, failures, runtime) {
         ], { stdout: report('fatadd-win95.txt'), timeout: 480000 });
     });
     await gate('guest-lfn', async () => {
-        for (const arch of ['x86', 'x64']) {
-            await buildTest(arch, 'rtl-counted-oem');
-            await run(path.join(build, '.ninja/fixtures-' + arch + '/rtl-counted-oem.exe'), []);
-        }
         await node(integration + 'verify-guest-lfn.mjs', [...sourceArgs, '--build-root', report('guest-lfn')]);
     });
     await gate('guest-audio', async () => {
-        await buildTest('x86', 'sound-midi');
-        await run(path.join(build, '.ninja/msvc-x86-release/worker/sound-midi.exe'), []);
         await node(integration + 'verify-guest-audio-output.mjs', [...sourceArgs, '--build-root', report('audio-output')]);
         await node(integration + 'verify-win16-multimedia-timer-probe.mjs', [...sourceArgs, '--build-root', report('audio-timer')]);
     });

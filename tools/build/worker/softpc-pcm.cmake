@@ -21,5 +21,12 @@ endforeach()
 worker_archive("softpc-pcm.lib" ${softpc_pcm_objects})
 add_custom_target(softpc-pcm-import DEPENDS "${CMAKE_BINARY_DIR}/softpc-pcm.lib")
 
+worker_unit("obj/tests/softpc_pcm_stream.obj"
+  "${NTVDM_REPO}/test/lib-softpc/lib/audio/pcm/stream_test.c"
+  "/nologo /TC /c /MT /W4 /std:c11 /we4013 /I \"${NTVDM_REPO}/src/lib-softpc\"")
+worker_link("softpc-pcm-stream-test.exe" "/nologo /out:$out"
+  "kernel32.lib libcmt.lib libvcruntime.lib libucrt.lib"
+  INPUTS "obj/tests/softpc_pcm_stream.obj" "softpc-pcm.lib")
+
 worker_unit("obj/compat/sb_pcm.obj" "${NTVDM_REPO}/src/compat/sb_pcm.c" "/nologo /TC /c /MT /W4 /O2 /I \"${NTVDM_REPO}/src\"")
 worker_archive("softpc-sb-pcm.lib" "obj/compat/sb_pcm.obj")

@@ -44,6 +44,13 @@ const profiles = {
         controlUnit('compat', 'wow_dialog_call_fixture', /dialog-call failures=0/),
     'wow-dialog-context-fixture-unit':
         controlUnit('compat', 'wow_dialog_context_fixture', /dialog_context_failures=0/),
+    'control-fnid-boundary':
+        controlUnit('wow32-dll', 'wow_control_fnid_fixture', /WOW_CONTROL_FNID errors=0/),
+    'crt-runtime-unit': {
+        component: 'lib-win32', testKind: 'unit', cache: 'msvc-x86-release/wow32',
+        cases: [{ image: 'tests/crt/production', name: 'format-scan',
+            marker: /PASS CRT compatibility formatting, scanning and failure/ }]
+    },
     'wow-def-window-bits-unit': {
         component: 'wow32-dll', testKind: 'unit',
         cache: 'msvc-x86-release/call-boundaries-native',

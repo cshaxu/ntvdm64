@@ -28,6 +28,8 @@ target_include_directories(thread-start-session-fixture_objects PRIVATE
   "${CMAKE_BINARY_DIR}" "${NTVDM_REPO}/src/compat/include")
 set_property(TARGET thread-start-session-fixture_objects PROPERTY FIXTURE_LIBRARIES
   "/export:session_thread_current;/export:opennt_create_cdecl_thread_named;/implib:thread-start-session-fixture.lib")
+fixture(vdmredir-dll-entry CL src/vdmredir-dll/source/mvdm_redirector_dll_entry.c
+  test/vdmredir-dll/source/dll_entry_test.c)
 add_library(thread_module_objects OBJECT
   "${NTVDM_REPO}/src/vdmredir-dll/source/mvdm_redirector_dll_entry.c"
   "${NTVDM_REPO}/test/integration/thread_start_module_fixture.c")

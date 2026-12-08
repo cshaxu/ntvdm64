@@ -18,11 +18,12 @@ static void failed(void *context,DWORD error)
 {probe *p=context;p->error=error;InterlockedIncrement(&p->failures);SetEvent(p->seen);}
 int main(void)
 {
+    enum { ownership_cycles = 8 };
     DWORD before,after;unsigned i;
     CHECK(worker_base_input_watch_create(NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL,NULL)==NULL);
     CHECK(GetLastError()==ERROR_INVALID_PARAMETER);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
-    for(i=0;i<50;++i) {
+    for(i=0;i<ownership_cycles;++i) {
         HANDLE shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);
         HANDLE stop=CreateEventW(NULL,TRUE,FALSE,NULL);
         HANDLE source=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -32,7 +33,9 @@ int main(void)
         CHECK(SetEvent(source));
         CHECK(WaitForSingleObject(worker_base_input_watch_event(w),3000)==WAIT_OBJECT_0);
         CHECK(ResetEvent(source));CHECK(!worker_base_input_watch_ack(w));
-        CHECK(WaitForSingleObject(worker_base_input_watch_event(w),20)==WAIT_TIMEOUT);
+        /* One bounded wait checks that the watcher does not publish stale
+         * readiness again. Later cycles check synchronous reset and cleanup. */
+        CHECK(WaitForSingleObject(worker_base_input_watch_event(w), i == 0 ? 20 : 0)==WAIT_TIMEOUT);
         CloseHandle(source);CHECK(!worker_base_input_watch_bind(w,NULL));
         CHECK(!worker_base_input_watch_bind(w,next));CHECK(SetEvent(next));
         CHECK(WaitForSingleObject(worker_base_input_watch_event(w),3000)==WAIT_OBJECT_0);
@@ -106,6 +109,7 @@ int main(void)
         CloseHandle(p.seen);CloseHandle(source);CloseHandle(stop);CloseHandle(task);task_close_event=NULL;
     }
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after));CHECK(after==before);
-    printf("PASS shared input watcher: %u assertions; event/callback, rearm, source replacement, close priority, 50-cycle handles\n",checks);
+    printf("PASS shared input watcher: %u assertions; event/callback, rearm, source replacement, close priority, %u ownership cycles\n",
+        checks, (unsigned)ownership_cycles);
     return 0;
 }

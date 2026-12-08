@@ -154,6 +154,8 @@ int wmain(int argc, WCHAR **argv)
     unsigned n;
     WIN32_FIND_DATAW name = {0};
     char encoded[11];
+    if (argc == 2 && !wcscmp(argv[1], L"--unit"))
+        return check_session();
     CHECK(argc == 2);
     g_find_first = FindFirstFileW;
     g_open = CreateFileW;
@@ -327,7 +329,6 @@ int wmain(int argc, WCHAR **argv)
     FatDispatch();
     CHECK(request.status != 0);
     CHECK(check_refresh(v) == 0);
-    CHECK(check_session() == 0);
     puts("PASS: multi-volume DOS/BIOS identity, unknown-drive rejection, separate boot "
          "session state; OEM names, Unicode paths, real file write/readback, private boot "
          "session state, rejected unsupported writes");
