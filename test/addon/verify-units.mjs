@@ -112,8 +112,8 @@ for (const id of ['fatadd', 'sftcon']) {
 for (const [id, mode, image, marker] of [
     ['pehook', 'pehook', 'pehook16.exe', 'PASS PEHOOK16 image classification, launch parameters and refusal'],
     ['insignia', 'insignia', 'insignia.386', 'PASS INSIGNIA mouse query and VM registration lifetime'],
-    ['mltitask', 'mltitask', 'mltitask.386', 'PASS MLTITASK admission, generation validation and semaphore signal'],
-    ['lfncmp', 'lfncmp', 'lfncmp95.386', 'PASS LFNCMP95 request ABI and operation-specific field conversion'],
+    ['mltitask', 'mltitask', 'mltitask.386', 'PASS MLTITASK admission, generation validation, waits and notification status'],
+    ['lfncmp', 'lfncmp', 'lfncmp95.386', 'PASS LFNCMP95 request ABI, operation fields and INT 21 routing'],
     ['rmm', 'rmm-unit', 'rmmcmp95.386', 'PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation'],
     ['pdb', 'pdb-unit', 'pdbcmp95.386', 'PASS PDBCMP95 PSP chain preserves flags and reports readiness'],
     ['krnl', 'krnl-unit', 'KRNLEXEC.SYS', 'PASS KRNLEXEC recognizes the bounded kernel NE contract and rejects six mutations']

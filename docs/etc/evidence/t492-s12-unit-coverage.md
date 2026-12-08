@@ -55,13 +55,13 @@ CREG navigation, pagination, value editing and transaction rejection.
 | FATADD.SYS | Registered | Unsupported request, duplicate refusal, register preservation and initialization when VDD registration fails. |
 | INSIGNIA.386 | Registered | Qualified mouse query, valid VM registration, out-of-range VM refusal and one retirement. |
 | KRNLEXEC.SYS | Registered | Kernel NE classification and six corrupt or incompatible input variants. Keep media-backed EXEC unwind and return-target comparisons as focused checks. |
-| MLTITASK.386 | Registered | Request admission, generation matching and semaphore signal with controlled services. Audit remaining cancel and notification state independently. |
+| MLTITASK.386 | Registered | Request admission, generation matching, semaphore signal, duplicate wait refusal, wake and retirement cleanup, and notification status with controlled services. |
 | MOUSE.DRV | Registered | Real/protected-mode callback conversion, reentry, previous callback owner and cleanup. |
 | PEHOOK16.EXE | Registered | DOS, NE and native executable classification, native launch parameter construction, invalid image and long-path refusal, and launch failure propagation. |
 | SFTCON.SYS | Registered | Unsupported request, duplicate refusal, register preservation and initialization of an existing CON SFT. |
 | COMPAT95.SYS | Registered | Device initialization, chains, flags and return behavior using bounded DOS services. |
 | IOSCMP95.386 | Registered | IOS call sequencing, fallback and register preservation using controlled services. |
-| LFNCMP95.386 | Registered | Request ABI, operation-specific field conversion, zero fill and boundary preservation. Audit INT 21 routing independently. |
+| LFNCMP95.386 | Registered | Request ABI and field conversion, INT 21 routing by operation/flags/handle, unchanged chaining and recursive-owner refusal with extended error. |
 | LFNCMP95.DLL | Registered | Open/create/truncate, Unicode path and data, sharing and handle inheritance, DOS handle transfer, error propagation and leak-free allocation failure. Namespace/search with actual DLL loading remains targeted. |
 | PDBCMP95.386 | Registered | PSP hook chains and preserves flags and updates readiness/fault evidence. Keep the original VMM32 layout and per-VM service comparisons focused. |
 | RMMCMP95.386 | Registered | Recognized caller, chaining, VM ownership, one-shot pairing and untouched caller code using synthetic relocation operands. |
@@ -220,3 +220,20 @@ real filesystem and controlled DOS handle providers.
 The complete default checkpoint passed 590 runs in 122.184 s, with
 0.454 s preparation, 77.786 s cached builds and 43.319 s execution. All
 23 addon witnesses passed. See `build/t492-s12/units-p10-final/checkpoint.json`.
+
+## P11 driver routing and lifecycle
+
+The LFNCMP95 VxD fixture enters the real protected-mode interrupt handler.
+Its 13 cases verify which calls reach the driver, which reach the previous
+handler unchanged, and whether recursive refusal publishes both the carry
+status and the owning thread's extended error.
+
+The MLTITASK fixture verifies that a duplicate wait never calls the service,
+that each accepted wait clears its waiting flag, and that retirement during
+the wait returns refusal. It also verifies notification failure and successful
+status-field transfer. Scheduler timing and actual interrupt delivery remain
+runtime checks.
+
+The complete default checkpoint passed 590 runs in 126.147 s, with
+0.458 s preparation, 78.206 s cached builds and 46.846 s execution. All
+23 addon witnesses passed. See `build/t492-s12/units-p11-final/checkpoint.json`.
