@@ -307,9 +307,6 @@ worker_unit("obj/lib-win32/pipe/pipe_transfer.obj" "${NTVDM_REPO}/src/lib-win32/
 worker_unit("obj/lib-win32/pipe/pipe_pair.obj" "${NTVDM_REPO}/src/lib-win32/pipe/pipe_pair.c" "${profile_22}")
 worker_archive("lib-pipe.lib"
   "obj/lib-win32/pipe/pipe_transfer.obj" "obj/lib-win32/pipe/pipe_pair.obj")
-worker_unit("obj/tests/win32_pipe_pair.obj" "${NTVDM_REPO}/test/lib-win32/pipe/pipe_pair_test.c" "${profile_49}")
-worker_link("win32-pipe-pair-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/win32_pipe_pair.obj" "lib-pipe.lib")
 worker_unit("obj/common/system_root.obj" "${NTVDM_REPO}/src/compat/system_root.c" "${profile_22}")
 worker_archive("common-root.lib"
   "obj/common/system_root.obj" "obj/common/guest_environment.obj")
@@ -362,15 +359,6 @@ worker_archive("lib-handle.lib"
 worker_unit("obj/lib-win32/file/identity.obj" "${NTVDM_REPO}/src/lib-win32/file/identity.c" "${profile_22}")
 worker_archive("lib-file.lib"
   "obj/lib-win32/file/identity.obj" "obj/lib-win32/file/native_path.obj")
-worker_unit("obj/tests/win32_file_identity.obj" "${NTVDM_REPO}/test/lib-win32/file/identity_test.c" "${profile_49}")
-worker_link("win32-file-identity-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/win32_file_identity.obj" "lib-file.lib")
-worker_unit("obj/tests/win32_handle.obj" "${NTVDM_REPO}/test/lib-win32/handle/handle.c" "${profile_49}")
-worker_link("win32-handle-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/win32_handle.obj" "lib-handle.lib")
-worker_unit("obj/tests/win32_process_attributes.obj" "${NTVDM_REPO}/test/lib-win32/process-launch/attributes.c" "${profile_49}")
-worker_link("win32-process-attributes-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
-  INPUTS "obj/tests/win32_process_attributes.obj")
 worker_unit("obj/tests/win32_rpc_peer.obj" "${NTVDM_REPO}/test/lib-win32/rpc/peer_test.c" "${profile_49}")
 worker_link("win32-rpc-peer-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib"
   INPUTS "obj/tests/win32_rpc_peer.obj")
@@ -496,9 +484,6 @@ worker_unit("obj/frontend/frontend_session.obj" "${NTVDM_REPO}/src/ntcon-exe/fro
 worker_unit("obj/frontend/native_request_client.obj" "${NTVDM_REPO}/src/run16-exe/native_request_client.c" "${profile_49}")
 worker_unit("obj/frontend/bootstrap_client.obj" "${NTVDM_REPO}/src/run16-exe/bootstrap_client.c" "${profile_49}")
 worker_unit("obj/frontend/main.obj" "${NTVDM_REPO}/src/ntcon-exe/main.c" "${profile_49}")
-worker_unit("obj/tests/control_transfer.obj" "${NTVDM_REPO}/test/lib-win32/pipe/pipe_transfer_test.c" "${profile_49}")
-worker_link("control-transfer-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/control_transfer.obj")
 worker_unit("obj/common/console_client.obj" "${NTVDM_REPO}/src/compat/console_transport.c" "${profile_22}")
 worker_unit("obj/lib-win32/file/native_path.obj" "${NTVDM_REPO}/src/lib-win32/file/native_path.c" "${profile_22}")
 worker_archive("frontend-client.lib"

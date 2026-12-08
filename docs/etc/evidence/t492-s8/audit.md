@@ -1115,6 +1115,30 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P96 Give file, pipe and handle tests one component build owner
+
+D0600-D0617 bring the fixed DIR audit to 617 of 1,389 entries, leaving
+772. Retain the focused lib-nxvm unit registrations, the platform-specific
+Linux source, and the independently runnable lib-win32 width matrix and
+CRT link checks.
+
+Register the existing lib-win32 file identity, pipe-pair and controlled
+transfer fixtures on x86 and x64 in their component CTest suite. The file
+fixture uses its build directory for temporary files. Remove the five
+unused worker test recipes for those three units, the already-registered
+handle test, and D0636's already-registered process attribute test. The
+manufactured inputs, pipe behavior, and existing assertions are unchanged.
+No production library target or runtime asset is changed.
+
+The audited checkpoint passed 238 named cases in 362 architecture runs.
+Wall time was 147.142 s: preparation 2.600 s, cached builds 112.473 s,
+and execution and reporting 31.612 s. The three added registrations
+took 0.102-0.384 s per architecture. lib-win32 ran 18 cases per
+architecture with 5.090 s aggregate case time. The slowest case was
+x64 concurrent guest paths at 1.899 s. The generated x86 worker graph
+had no entry for any of the five retired test executables.
+Evidence: `build/t492-s8/audited-unit-p96/checkpoint.json`.
+
 ### P95 Make lib-nxvm capture lifetime outcomes individually visible
 
 D0561-D0599 bring the fixed DIR audit to 599 of 1,389 entries, leaving

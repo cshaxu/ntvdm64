@@ -9520,9 +9520,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "test-registration",
-      "delivery": "unchanged",
-      "reviewedSha256": "35f61a8881bf81b101646e4e6bacadf05a568d3d8a2ecd6233dd1120a55fe6f2",
-      "evidence": "Library CTest registration and binary prerequisites for the separate multi-architecture driver.",
+      "delivery": "T492 S8 P96",
+      "reviewedSha256": "e5969d23427bb20f425d9109ca15dcd5c47c5c68fd09b6e385088347f4d8e56b",
+      "evidence": "Component CTest owns file identity, pipe pair and pipe transfer registration on x86 and x64. The multi-architecture matrix keeps its prerequisites.",
       "buildEvidence": [
         "CMakeLists.txt"
       ]
@@ -9561,14 +9561,14 @@
       "path": "test/lib-win32/file/identity_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "bounded-provider",
       "reviewedSha256": "dae1b6b11e10ccc8d1667e0606a58256da47c711730ce83153b301d12283d400",
-      "delivery": "unchanged",
-      "evidence": "Check aliases and distinct file identities",
+      "delivery": "T492 S8 P96",
+      "evidence": "Checks hard-link alias and distinct file identity in the architecture-local test build directory.",
       "evidenceBasis": "T485 S25 exact source object 70ddb44dd60356c173d6fa40110d446caf285ad8; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "test/lib-win32/CMakeLists.txt"
       ]
     },
     {
@@ -9578,9 +9578,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "native-component",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P96",
       "reviewedSha256": "42e01105103f803c7f25ea28d0cb86f157be99ec5912e02bfe7c607973d95f4d",
-      "evidence": "Local and child-owned handle lifecycle against the real Win32 provider.",
+      "evidence": "Local and child-owned handle lifecycle against the real Win32 provider. The duplicate worker build target was removed.",
       "buildEvidence": [
         "test/lib-win32/CMakeLists.txt"
       ]
@@ -9590,14 +9590,14 @@
       "path": "test/lib-win32/pipe/pipe_pair_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "bounded-provider",
       "reviewedSha256": "3005a26a3c36424e3aee087aa62c32b46dca555d521fac28967ebd4a5693e367",
-      "delivery": "unchanged",
-      "evidence": "Check paired connection and cleanup",
+      "delivery": "T492 S8 P96",
+      "evidence": "Named local pipe pairing, same-process client identity and byte readback on both architectures.",
       "evidenceBasis": "T485 S25 exact source object d418288bd48faaf7f6128e60df706bab6c326509; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "test/lib-win32/CMakeLists.txt"
       ]
     },
     {
@@ -9605,14 +9605,14 @@
       "path": "test/lib-win32/pipe/pipe_transfer_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "bounded-provider",
       "reviewedSha256": "b8419315e837612ff1b6333f6e3fbbf997b6b56ed657b66ca6173184de3af0e5",
-      "delivery": "unchanged",
-      "evidence": "Exercise ordered drain, failure and closure",
+      "delivery": "T492 S8 P96",
+      "evidence": "Controlled transfer priority, partial completion, peer closure and ordered cancellation drain on both architectures.",
       "evidenceBasis": "T485 S25 exact source object 5457babf9cb53f5062b941cfdd0f4bfa00d2278e; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "test/lib-win32/CMakeLists.txt"
       ]
     },
     {
@@ -9880,11 +9880,11 @@
       "disposition": "retain",
       "classification": "bounded-provider",
       "reviewedSha256": "f852c9ba3343ff7639b83bc0ef9f30a8d806eb41c523e64be76081444f04d936",
-      "delivery": "unchanged",
-      "evidence": "Verify attribute lifetime and failure cleanup",
+      "delivery": "T492 S8 P96",
+      "evidence": "Checks attribute lifetime and failure cleanup in the existing component CTest. The duplicate worker target was removed.",
       "evidenceBasis": "T485 S25 exact source object 53981df1c8d6efa8d5a82e919ca1fd9383a0834f; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "test/lib-win32/CMakeLists.txt"
       ]
     },
     {
@@ -9967,9 +9967,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "documentation",
-      "delivery": "unchanged",
-      "reviewedSha256": "5c1e79bcb0681aa534a7f1ebd14133190fa04f7575abdc2729a88c397a375fe0",
-      "evidence": "Build and case selection, architecture matrix entrypoint and scope.",
+      "delivery": "T492 S8 P96",
+      "reviewedSha256": "046cca445bc7637e2e93b90f5e6386e68aa9d1911b91c33bcce0c6b50edd6566",
+      "evidence": "Build and case selection, file and pipe contracts, and separate architecture matrix scope.",
       "buildEvidence": [
         "test/lib-win32/CMakeLists.txt"
       ]

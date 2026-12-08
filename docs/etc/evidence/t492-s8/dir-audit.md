@@ -613,3 +613,21 @@ the original ID with a suffix.
 | D0597 | `lib-nxvm/lib/kvm-base/text_cursor_smoke.c` | Cursor state validation and animation behavior | Keep the core cursor unit. |
 | D0598 | `lib-nxvm/lib/kvm-window/geometry_smoke.c` | Core containment, fitting, and stable geometry | Keep the geometry unit separate from Win32 window management. |
 | D0599 | `lib-nxvm/lib/kvm-window/kvm_frame_copy_smoke.c` | Window payload copy, retained readers and allocation-failure retry | Keep the owner fixture consolidated in P86. |
+| D0600 | `lib-nxvm/lib/kvm-window/kvm_frame_damage_mouse_smoke.c` | Frame damage, rendering coverage and relative mouse motion | Keep the window-owned checks. D0590 owns the frame exchange mechanics. |
+| D0601 | `lib-nxvm/lib/kvm-window/kvm_leaf_control_capacity_smoke.c` | Per-leaf control capacity and freeze delivery with synthetic leaf storage | Keep as a window unit without a desktop dependency. |
+| D0602 | `lib-nxvm/lib/kvm-window/window_failure_output_smoke.c` | Window failure handling and stable output state | Keep the bounded unit with the other window contracts. |
+| D0603 | `lib-nxvm/lib/kvm-window/linux/component_smoke.c` | Linux-specific KVM component check | Keep on its upstream platform, outside the Windows registration. |
+| D0604 | `lib-nxvm/lib/kvm-window/win32/kvm_input_admission_smoke.c` | Win32 leaf uses controlled messages and timers to exercise input admission | Keep the focused unit. D0605 covers the related lifetime path. |
+| D0605 | `lib-nxvm/lib/kvm-window/win32/kvm_window_capture_contract_smoke.c` | Capture and retirement under controlled native providers | Keep one binary. Normal and four fatal outcomes were given separate entries in P95. |
+| D0606 | `lib-nxvm/lib/kvm-window/win32/modifier_state_smoke.c` | Win32 modifier decoding with fake key state | Keep the bounded leaf test. |
+| D0607 | `lib-nxvm/lib/kvm-window/win32/window_keyboard_lifetime_smoke.c` | Window message adapter keyboard lifetime using a controlled layout | Keep distinct from base matcher policy and live focus tests. |
+| D0608 | `lib-nxvm/lib/types/types_contract_smoke.c` | Shared lib-nxvm type and ABI contracts | Keep the current unit registration. |
+| D0609 | `lib-win32/CMakeLists.txt` | Component CTest targets and separate cross-architecture matrix prerequisites | Register the file-identity and pipe fixtures on x86/x64. The worker no longer owns separate test link recipes. |
+| D0610 | `lib-win32/README.md` | Describes component contracts and the independent width matrix | Record file identity and pipe coverage and keep the matrix invocation. |
+| D0611 | `lib-win32/verify-matrix.mjs` | Explicit binary-width matrix across two separately built trees | Keep distinct from architecture-local CTest runs. The same-width controls are part of standalone comparison. |
+| D0612 | `lib-win32/crt-compat/crt_compat_test.c` | Runtime formatting/scanning witness shared by standalone and production-object link checks | Keep one shared source with its existing CRT ABI verifier. |
+| D0613 | `lib-win32/crt-compat/verify-crt-compat.mjs` | Audits actual link ownership and rejects missing or duplicate CRT symbols | Keep the specialized link-graph check. |
+| D0614 | `lib-win32/file/identity_test.c` | Distinguishes files and aliases with owned hard-link inputs | Register both architectures in component CTest and use its build directory for inputs. Retire the separate worker link recipe. |
+| D0615 | `lib-win32/handle/handle.c` | Handle duplication, inheritance and ownership | Keep its existing two-architecture CTest case. Remove the unused duplicate worker test target. |
+| D0616 | `lib-win32/pipe/pipe_pair_test.c` | Owned same-process pipe creation and byte transfer | Register under lib-win32 on x86 and x64; retire the separate worker link recipe. |
+| D0617 | `lib-win32/pipe/pipe_transfer_test.c` | Controlled partial I/O, completion priority, peer loss and cancellation drain | Register under lib-win32 on x86 and x64; retire the separate worker link recipe. |

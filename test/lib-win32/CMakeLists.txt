@@ -9,7 +9,10 @@ enable_testing()
 add_subdirectory(process-hook/portable)
 
 add_library(shared_win32_test_providers STATIC
+  "${ROOT}/src/lib-win32/file/identity.c"
   "${ROOT}/src/lib-win32/handle/duplicate.c"
+  "${ROOT}/src/lib-win32/pipe/pipe_pair.c"
+  "${ROOT}/src/lib-win32/pipe/pipe_transfer.c"
   "${ROOT}/src/lib-win32/process-image/image.c"
   "${ROOT}/src/lib-win32/process-image/file_handle.c"
   "${ROOT}/src/lib-win32/process-image/remote.c"
@@ -18,13 +21,20 @@ add_library(shared_win32_test_providers STATIC
 target_include_directories(shared_win32_test_providers PUBLIC "${ROOT}/src")
 target_compile_definitions(shared_win32_test_providers PUBLIC _WIN32_WINNT=0x0A00)
 set(shared_tests)
-foreach(fixture handle/handle process-image/image process-image/access process-launch/attributes
+foreach(fixture file/identity_test handle/handle pipe/pipe_pair_test pipe/pipe_transfer_test
+    process-image/image process-image/access process-launch/attributes
     process-launch/command_line process-launch/process)
   string(REPLACE "/" "-" name "shared-${fixture}")
   add_executable(${name} "${fixture}.c")
   target_link_libraries(${name} PRIVATE shared_win32_test_providers)
   add_test(NAME ${name} COMMAND ${name})
-  set_tests_properties(${name} PROPERTIES TIMEOUT 30 RUN_SERIAL TRUE)
+  set_tests_properties(${name} PROPERTIES TIMEOUT 30)
+  if(fixture STREQUAL "file/identity_test")
+    set_tests_properties(${name} PROPERTIES ENVIRONMENT
+      "TMP=${CMAKE_CURRENT_BINARY_DIR};TEMP=${CMAKE_CURRENT_BINARY_DIR}")
+  elseif(NOT fixture MATCHES "^pipe/")
+    set_tests_properties(${name} PROPERTIES RUN_SERIAL TRUE)
+  endif()
   list(APPEND shared_tests ${name})
 endforeach()
 foreach(fixture link payload payload_test payload_direct)

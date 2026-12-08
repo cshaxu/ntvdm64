@@ -12,7 +12,9 @@ it as a standalone project. Build `shared-win32-tests`, then run CTest with
 
 | Provider | Coverage |
 | --- | --- |
+| file | File identity, hard link and missing-file handling |
 | handle | Duplication, inheritance, invalid handles and ownership |
+| pipe | Same-process named pipe creation and readback, partial transfer, completion ordering and cancellation drain |
 | process-image | Machine selection, restricted process access, remote PE bounds/protection and file-handle DLL validation |
 | process-launch | Attribute construction/failure cleanup, raw argument tails, suspended creation, exit and launch failure |
 | process-hook | Staging, packet validation, unwind, batching, propagation, late-guard races and cross-width payload installation |
