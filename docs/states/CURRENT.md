@@ -3,6 +3,8 @@
 ## Current Work
 
 **Active: M0 T492 S13** — integration coverage and Full runtime.
+Current priority is the [release integration coverage audit](../etc/evidence/t492-s13-integration-coverage.md).
+Continue the timing work after coverage dispositions and missing witnesses are established.
 The [S12 receipt](../etc/evidence/t492-s12-final-verification.json) records
 597 passing unit executions and Full 30/30 on the unchanged release.
 The [S9 re-audit](../etc/evidence/t492-s1/s9-addon-rename-delivery.md#read-only-closure-review)

@@ -1,0 +1,72 @@
+# T492 S13 release integration coverage
+
+The current priority is to establish and close the coverage gaps. The
+[unfiltered P5 receipt](t492-s13-p5-full-verification.json) is the runtime
+baseline. The [DIR audit](t492-s13-integration-execution.md#dir-audit)
+records callers and candidate dispositions. A Full witness must verify
+behavior of the named component or its consumed output. Manifest identity,
+fixture presence, provider units and alternate-package experiments have
+their own evidentiary scope.
+
+## Host release images
+
+The 13 rows come from `assets/release/release-manifest.json`.
+
+| Image | Verified in P5 Full | Remaining work or focused candidate |
+| --- | --- | --- |
+| NTVDMD.DLL | Published image identity | The current release passed focused worker loading, real debug notification, register writeback and MEM exit with `verify-ntvdm-export-live.mjs`. Add the distinct debugger witness to Full. |
+| VJOY.DLL | Published image identity | Add a real VDD registration and gameport response witness with controlled input. The gameport unit covers the provider logic. |
+| VCDEX.DLL | Published image identity | Review the optical case in `verify-win16-shell-hook-probe.mjs` for actual module registration and guest MSCDEX results. |
+| run16.exe | DOS command, native launch, and DOS4GW real graphics | Map representative routing and completion assertions to final gates. |
+| ntsrv.exe | RPC admission/rejections, actual session management and retirement | Preserve request and lifecycle witnesses in the final suite. |
+| ntcon.exe | Console/Window command execution and nested window handoff | Preserve input, display and console return assertions. |
+| ntvdm.exe | Real DOS, WOW and Windows guest execution including DOS4GW | Keep execution and normal/failure cleanup assertions. |
+| ntvwm.exe | Native editor return, native request and managed frontend processes | Preserve launcher/target and handoff evidence. |
+| ntmon.exe | Published image identity; the session-management gate runs `monitor-rpc-test.exe` | The current release passed focused Console and Window UI, ESC and exit-0 checks via `verify-native-monitor.mjs`. The live RPC tree stays separately covered. Add a representative NTMON UI witness to Full. |
+| WOW32.DLL | Real WinMine/SOL/WRITE windows and WINOLDAP native launch | Map distinct live crossings, including the focused shared Clipboard scenario. |
+| VDMREDIR.DLL | Published image identity | Verify an actual guest redirector call and result with `verify-redirector-guest.mjs` or a compatible shared DOS ABI case. |
+| nthook32.dll | Published image identity | Establish actual x86 hook loading and retained launch behavior with `verify-native-hook-chain.mjs`. |
+| nthook64.dll | Published image identity | Establish actual x64 hook loading and retained launch behavior with `verify-native-hook-chain.mjs`. |
+
+This first pass confirms representative Full runtime behavior for six host
+images. Two more, NTMON and NTVDMD, have passing focused evidence on the
+same release and await Full admission. Five images still need a current
+direct behavioral witness or an equivalent existing result. Individual
+contract gaps can still remain on a row with a confirmed witness.
+
+## Addon release images
+
+The 23 rows come from `assets/release/addon-manifest.json`. All 23 already
+have default unit witnesses from S12.
+
+| Image | Verified in P5 Full | Remaining work or focused candidate |
+| --- | --- | --- |
+| MOUSE.DRV | Desktop preparation and boot | Prove actual pointer movement, press and release with the selected driver, including a distinct early Windows loader. |
+| COMPAT95.SYS | Twelve DOS version, register/FLAGS and provider-presence records | Preserve the separate original, active and SETVER-conflict configurations. |
+| MLTITASK.386 | Guest configuration and boot profiles | Verify actual loaded driver and command submission/completion using the existing scheduling/launch matrix. |
+| INSIGNIA.386 | Guest configuration and boot profiles | Verify actual loaded driver and VM/mouse handoff using a live guest. |
+| SFTCON.SYS | Default unit evidence | Compare the real install, driver-absent control and Windows witness from `verify-sftcon.mjs`. |
+| KRNLEXEC.SYS | Guest configuration and boot profiles | Establish behavior that needs the driver, with a loader control where it adds evidence. |
+| RMMCMP95.386 | Guest configuration and boot profiles | Use `verify-win95-rmm.mjs` to verify real activation. |
+| IOSCMP95.386 | Guest configuration and boot profiles | Identify a real IOS service witness tied to this driver. |
+| PDBCMP95.386 | Guest configuration and boot profiles | Identify the real guest PSP/PDB behavior provided by the adapter. |
+| FATADD.SYS | DOS boot/device variants and Win95 mapped-drive workload | Preserve positive and missing/duplicate configuration results. |
+| FATADD.DLL | Real DOS and Win95 multi-volume file witnesses | Preserve VDD-backed file access and missing-provider control. |
+| LFNCMP95.386 | Guest LFN behavior exists in Full | Attribute a representative actual request to this VxD. The generic `verify-guest-lfn.mjs` gate has no explicit driver identity assertion. |
+| LFNCMP95.DLL | Guest LFN behavior exists in Full | Establish actual paired VDD registration and request/result evidence. The focused DLL dispatch fixture covers a separate boundary. |
+| PEHOOK16.EXE | Default unit evidence | Verify an early Windows operation reaches host PE execution and returns through the published addon. |
+| HASH.EXE | Produces physical runtime stage hashes; teardown independently checks them | Keep one real package consumer; format and streaming permutations stay in units. |
+| CAB.EXE | Default unit evidence | Use Win95 setup media patching and member readback as the setup integration witness. |
+| GRP.EXE | Default unit evidence | Use Win31 setup Program Manager group creation and consumed group readback. |
+| INI.EXE | Guest launch profile and driver policy consumed by real desktop runs | Keep configuration outcome and live launch tied together. |
+| LNK.EXE | Default unit evidence | Verify an actual consumer uses a generated link, or record the supported release boundary when no maintained product consumer exists. |
+| SZDD.EXE | Default unit evidence | Find the supported media workflow and verify decompressed output consumed there. |
+| PIF.EXE | Prepared launch PIF readback and real desktop execution | Preserve actual mode selection and downstream launch. |
+| WINPATH.EXE | `prepareGuestProbeCopy` uses path discovery for installed guests | Keep successful relocated boot and verify the chosen path against the actual copy. |
+| REG.EXE | Default unit evidence | Use a real supported registry-hive workflow with independent consumer readback. |
+
+This first pass confirms seven addon Full witnesses, comprising three
+driver images and four utilities. Sixteen remaining images need stronger
+behavioral evidence or an explicit, evidence-based decision on their
+appropriate focused integration scope. A shared scenario can validate
+several images when its output proves each named boundary.
