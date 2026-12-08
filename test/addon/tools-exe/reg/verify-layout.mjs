@@ -7,11 +7,11 @@ import { fixtureOptions, freshEvidence, hashFile } from '../../../observation/fi
 const [mode, ...args] = process.argv.slice(2);
 const checks = new Map([
     ['hash', [hashBuckets, 'Regdat']], ['large', [largeHive, 'System']],
-    ['space', [freeSpace, 'System']], ['shared', [sharedStrings]],
+    ['space', [freeSpace, 'System']], ['shared', [sharedStrings]], ['creg', [smallCreg]],
     ['batch', [verifyTransactions, 'Win31', 'Win95']],
     ['malformed', [verifyMalformed, 'Win31', 'System']]
 ]);
-assert(checks.has(mode), 'Expected hash, large, space, shared, batch or malformed');
+assert(checks.has(mode), 'Expected hash, large, space, shared, creg, batch or malformed');
 const [check, ...required] = checks.get(mode);
 const options = fixtureOptions(['Reg', 'Out', ...required], mode === 'malformed' ? ['Winpath'] : [], args);
 const reg = fs.realpathSync(options.Reg);
@@ -206,6 +206,71 @@ function sharedStrings() {
     fs.writeFileSync(owner, bad);
     assert.throws(() => list(owner, 1), error => error.status === 1);
     console.log('PASS SHCC shared values, node-table growth, string reuse, free chain and owner validation');
+}
+
+function smallCreg() {
+    const block = 120, blockSize = 256, entry = block + 32;
+    const data = Buffer.alloc(block + blockSize);
+    data.write('CREG');
+    data.writeUInt16LE(1, 6);
+    data.writeUInt32LE(block, 8);
+    data.writeUInt16LE(1, 16);
+    data.write('RGKN', 32);
+    data.writeUInt32LE(block - 32, 36);
+    data.writeUInt32LE(32, 40);
+    // Root navigation node and its one child, the Demo key in block zero.
+    data.writeUInt32LE(0xffffffff, 76);
+    data.writeUInt32LE(60, 80);
+    data.writeUInt32LE(0xffffffff, 84);
+    data.writeUInt32LE(0xffffffff, 88);
+    data.writeUInt32LE(32, 104);
+    data.writeUInt32LE(0xffffffff, 108);
+    data.writeUInt32LE(0xffffffff, 112);
+    data.write('RGDB', block);
+    data.writeUInt32LE(blockSize, block + 4);
+    data.writeUInt32LE(4, block + 12);
+    data.writeUInt16LE(4, entry + 12);
+    data.writeUInt16LE(2, entry + 14);
+    data.write('Demo', entry + 20);
+    let pos = entry + 24;
+    for (const [name, type, bytes] of [['Text', 1, Buffer.from('old\0')], ['Raw', 3, Buffer.from([0, 255])]]) {
+        data.writeUInt32LE(type, pos);
+        data.writeUInt16LE(name.length, pos + 8);
+        data.writeUInt16LE(bytes.length, pos + 10);
+        data.write(name, pos + 12);
+        bytes.copy(data, pos + 12 + name.length);
+        pos += 12 + name.length + bytes.length;
+    }
+    data.writeUInt32LE(pos - entry, entry);
+    data.writeUInt32LE(pos - entry, entry + 8);
+    const free = data.length - pos;
+    data.writeUInt32LE(free, pos);
+    data.writeUInt16LE(0xffff, pos + 4);
+    data.writeUInt32LE(free, block + 8);
+    data.writeUInt32LE(blockSize - free, block + 16);
+    updateChecksum(data, block, blockSize, block + 28);
+
+    const source = at('demo.dat'), candidate = at('changed.dat'), refused = at('refused.dat');
+    fs.writeFileSync(source, data);
+    const rows = list(source, 10);
+    assert.deepEqual(rows.at(-1), ['NEXT', 'END']);
+    const fields = row => [row[2], Buffer.from(row[3], 'hex').toString(), Buffer.from(row[4], 'hex').toString(), row[5]];
+    assert.deepEqual(rows.slice(1, -1).map(fields),
+        [['1', 'Demo', 'Text', '6f6c6400'], ['3', 'Demo', 'Raw', '00ff']]);
+    assert.deepEqual(list(source, 1).at(-1), ['NEXT', '1']);
+    assert.deepEqual(run('list', source, 1, 1).trimEnd().split(/\r?\n/)[1].split('\t'), rows[2]);
+    const replacement = Buffer.from('longer value\0');
+    batch(source, candidate, [[rows[1], replacement]]);
+    assert.deepEqual(list(candidate, 10).slice(1, -1).map(fields),
+        [['1', 'Demo', 'Text', replacement.toString('hex')], ['3', 'Demo', 'Raw', '00ff']]);
+    assert.equal(read(candidate).length, data.length);
+    assert.deepEqual(read(source), data);
+    const changes = at('stale.tsv');
+    fs.writeFileSync(changes, 'HIVE\t' + '0'.repeat(64) + '\n');
+    assert.throws(() => run('batch', source, refused, changes), error => error.status === 1);
+    assert(!fs.existsSync(refused));
+    assert.deepEqual(read(source), data);
+    console.log('PASS synthetic CREG navigation, typed values, pagination, batch update and stale identity refusal');
 }
 
 function verifyTransactions() {

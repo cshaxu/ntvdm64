@@ -8,13 +8,13 @@ and Full wall-clock target are scheduled in [S13](../operations/t492-follow-on-p
 ## Source component inventory
 
 Directory order is fixed from the tracked source tree. Counts are individual
-executions in the P1 default checkpoint, including architecture variants.
+executions in the latest default checkpoint, including architecture variants.
 The representative assertions locate real existing coverage. Contract
 completeness still requires review within every row.
 
 | Source owner | Runs | Representative assertion or applicability |
 | --- | ---: | --- |
-| addon | 26 | All fourteen driver/module images and all nine native utilities have default witnesses. See driver ledger. |
+| addon | 27 | All fourteen driver/module images and all nine native utilities have default witnesses. See driver ledger. |
 | common | 7 | Native hook packet, VDM/RPC protocol, front end and worker controls. |
 | compat | 151 | VM ingress and wake, DOS path and command preparation, host memory and input adapters. |
 | frontend-base | 4 | Channel handling and front end service. |
@@ -46,8 +46,8 @@ registry runs 34 executions.
 
 The release lists 14 guest or VDD images and nine native utility images.
 The default suite exercises all nine tools at their CLI boundaries using
-fresh owned inputs. REG's initial default scope is shared-string structure
-and update behavior; the other layouts still require a default unit audit.
+fresh owned inputs. REG covers SHCC shared-string editing and synthetic
+CREG navigation, pagination, value editing and transaction rejection.
 
 | Image | Default status | Unit contract to verify |
 | --- | --- | --- |
@@ -62,7 +62,7 @@ and update behavior; the other layouts still require a default unit audit.
 | COMPAT95.SYS | Registered | Device initialization, chains, flags and return behavior using bounded DOS services. |
 | IOSCMP95.386 | Registered | IOS call sequencing, fallback and register preservation using controlled services. |
 | LFNCMP95.386 | Registered | Request ABI, operation-specific field conversion, zero fill and boundary preservation. Audit INT 21 routing independently. |
-| LFNCMP95.DLL | Registered | Malformed request boundaries and refusal before any file operation. Add normal translation and modeled Win32/JFT error mapping. |
+| LFNCMP95.DLL | Registered | Open/create/truncate, Unicode path and data, sharing and handle inheritance, DOS handle transfer, error propagation and leak-free allocation failure. Namespace/search with actual DLL loading remains targeted. |
 | PDBCMP95.386 | Registered | PSP hook chains and preserves flags and updates readiness/fault evidence. Keep the original VMM32 layout and per-VM service comparisons focused. |
 | RMMCMP95.386 | Registered | Recognized caller, chaining, VM ownership, one-shot pairing and untouched caller code using synthetic relocation operands. |
 
@@ -208,3 +208,15 @@ Complete default checkpoint: 589 passed in 158.025 s, with 0.481 s
 preparation, 109.112 s cached builds and 47.774 s execution. All 23 declared
 addon images have passed witnesses. The detailed receipt, including image
 names and test cases, is `build/t492-s12/units-p9-final/checkpoint.json`.
+
+## P10 REG CREG and LFNCMP95 open contracts
+
+The synthetic CREG hive covers both text and binary values with a checksummed
+block, pagination, expansion into free space, unrelated-data preservation
+and stale transaction refusal. The LFNCMP95 default and targeted fixtures
+share the open contract. The default runs in an owned directory with the
+real filesystem and controlled DOS handle providers.
+
+The complete default checkpoint passed 590 runs in 122.184 s, with
+0.454 s preparation, 77.786 s cached builds and 43.319 s execution. All
+23 addon witnesses passed. See `build/t492-s12/units-p10-final/checkpoint.json`.

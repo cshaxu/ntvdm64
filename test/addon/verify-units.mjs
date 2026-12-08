@@ -30,7 +30,9 @@ let buildMs = Math.round(performance.now() - buildStart);
 
 const lfn = path.join(repo, 'build/.ninja/addon-lfncmp95-x86/lfncmp95-contract.exe');
 const lfnStart = performance.now();
-const lfnRun = await runOwned(lfn, ['--unit'], {
+const lfnRoot = path.join(output, 'lfncmp95-vdd-files');
+fs.mkdirSync(lfnRoot);
+const lfnRun = await runOwned(lfn, ['--unit', lfnRoot], {
     stdout: path.join(output, 'lfncmp95-vdd.log'), stderr: path.join(output, 'lfncmp95-vdd.err'), timeout: 30000
 });
 assert.equal(lfnRun.exit, 0, 'LFNCMP95 request unit failed: ' + output);
@@ -59,6 +61,8 @@ for (const name of ['grp', 'lnk', 'pif']) {
 await verify('ini', ['ini'], root + 'ini/verify.mjs', ['--tool', exe('ini')], '--out');
 await verify('reg-shared-values', ['reg'], root + 'reg/verify-layout.mjs',
     ['shared', '--reg', exe('reg')], '--out');
+await verify('reg-creg', ['reg'], root + 'reg/verify-layout.mjs',
+    ['creg', '--reg', exe('reg')], '--out');
 for (const suite of ['pif-hash', 'szdd']) {
     const providers = suite === 'szdd' ? ['szdd'] : ['pif', 'hash'];
     await verify(suite, providers, root + 'verify-patch-utilities.mjs',

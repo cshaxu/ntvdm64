@@ -225,38 +225,29 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
     CHECK(GetFileAttributesW(child)==INVALID_FILE_ATTRIBUTES);
 }
 
-int wmain(int argc,WCHAR **argv)
+static void set_root(LPCWSTR folder)
+{
+    CHECK(wcslen(folder)<MAX_PATH);
+    wcscpy_s(root,MAX_PATH,folder);
+    CHECK(GetFileAttributesW(root)!=INVALID_FILE_ATTRIBUTES);
+}
+
+static LPCWSTR owned_file(void)
+{
+    LFN_REQUEST r = request();
+    static WCHAR path[MAX_PATH];
+    CHECK(swprintf_s(path,MAX_PATH,L"%s\\%s",root,(LPCWSTR)r.path+3)>0);
+    return path;
+}
+
+static void open_contract(void)
 {
     LFN_REQUEST r;
     DWORD count, before, after;
     char data[8];
-    WCHAR path[MAX_PATH];
-    if(argc==2 && !wcscmp(argv[1],L"--unit")) {
-        request_validation();
-        puts("PASS LFNCMP95 invalid request boundaries and no file access");
-        return 0;
-    }
-    CHECK(argc==3);
-    CHECK(wcslen(argv[1])<MAX_PATH);
-    wcscpy_s(root,MAX_PATH,argv[1]);
-    CHECK(GetFileAttributesW(root)!=INVALID_FILE_ATTRIBUTES);
-    {
-        SYSTEMTIME epoch={1980,1,0,1,0,0,0,0};
-        SYSTEMTIME input={1995,12,0,8,9,50,1,230};
-        FILETIME local, utc, packed, zero={0};
-        WORD date, clock;
-        CHECK(SystemTimeToFileTime(&epoch,&gFileTimeDos0));
-        CHECK(SystemTimeToFileTime(&input,&local));
-        CHECK(LocalFileTimeToFileTime(&local,&utc));
-        CHECK(dempLFNConvertFileTime(&packed,&utc,1)==0);
-        CHECK(FileTimeToDosDateTime(&local,&date,&clock));
-        CHECK(packed.dwLowDateTime==((DWORD)date<<16|clock) && !packed.dwHighDateTime);
-        CHECK(dempLFNConvertFileTime(&packed,&zero,1)==0);
-        CHECK(packed.dwLowDateTime==0x00210000 && !packed.dwHighDateTime);
-        CHECK(dempLFNConvertFileTime(&packed,&utc,0)==0 && !memcmp(&packed,&utc,sizeof(utc)));
-        CHECK(dempLFNConvertFileTime(&packed,&utc,2)!=0);
-    }
     open_guest=test_open;allocate_dos=test_allocate;associate_dos=test_associate;
+    r=request();r.action=1;CHECK(open_request(&r)==ERROR_FILE_NOT_FOUND);
+    CHECK(r.handle==0xffff && !r.taken && !associated);
     r=request();CHECK(open_request(&r)==0);CHECK(r.handle==7 && r.taken==2);
     CHECK(owner==r.pdb && mode_seen==r.mode);
     CHECK(access_seen==(GENERIC_READ|GENERIC_WRITE));
@@ -284,8 +275,37 @@ int wmain(int argc,WCHAR **argv)
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
     exhausted=FALSE;
     request_validation();
-    CHECK(swprintf_s(path,MAX_PATH,L"%s\\" L"\x4e2d\x6587 long.tmp",root)>0);
-    CHECK(GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES);
+}
+
+int wmain(int argc,WCHAR **argv)
+{
+    if(argc==3 && !wcscmp(argv[1],L"--unit")) {
+        set_root(argv[2]);
+        open_contract();
+        CHECK(DeleteFileW(owned_file()));
+        puts("PASS LFNCMP95 open disposition, sharing, DOS handle transfer and refusal");
+        return 0;
+    }
+    CHECK(argc==3);
+    set_root(argv[1]);
+    {
+        SYSTEMTIME epoch={1980,1,0,1,0,0,0,0};
+        SYSTEMTIME input={1995,12,0,8,9,50,1,230};
+        FILETIME local, utc, packed, zero={0};
+        WORD date, clock;
+        CHECK(SystemTimeToFileTime(&epoch,&gFileTimeDos0));
+        CHECK(SystemTimeToFileTime(&input,&local));
+        CHECK(LocalFileTimeToFileTime(&local,&utc));
+        CHECK(dempLFNConvertFileTime(&packed,&utc,1)==0);
+        CHECK(FileTimeToDosDateTime(&local,&date,&clock));
+        CHECK(packed.dwLowDateTime==((DWORD)date<<16|clock) && !packed.dwHighDateTime);
+        CHECK(dempLFNConvertFileTime(&packed,&zero,1)==0);
+        CHECK(packed.dwLowDateTime==0x00210000 && !packed.dwHighDateTime);
+        CHECK(dempLFNConvertFileTime(&packed,&utc,0)==0 && !memcmp(&packed,&utc,sizeof(utc)));
+        CHECK(dempLFNConvertFileTime(&packed,&utc,2)!=0);
+    }
+    open_contract();
+    CHECK(GetFileAttributesW(owned_file())!=INVALID_FILE_ATTRIBUTES);
     {
         HMODULE dll=LoadLibraryW(argv[2]);
         void (WINAPI *init)(void), (WINAPI *dispatch)(void);
@@ -302,7 +322,7 @@ int wmain(int argc,WCHAR **argv)
         namespace_contract(dispatch);
         CHECK(FreeLibrary(dll));
     }
-    CHECK(DeleteFileW(path));
+    CHECK(DeleteFileW(owned_file()));
     puts("PASS Unicode file bytes, dispositions, sharing, no-inherit, JFT failure cleanup, malformed request rejection, real DLL registration/dispatch ABI");
     return 0;
 }
