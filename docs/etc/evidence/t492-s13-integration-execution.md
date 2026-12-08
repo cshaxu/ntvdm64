@@ -11,7 +11,7 @@ both delivery modes.
 ## DIR audit
 
 The [candidate index](t492-s12-integration-index.tsv) is the scan order.
-Thirty-three of 182 candidates have an initial caller and behavior disposition.
+Forty-six of 182 candidates have an initial caller and behavior disposition.
 
 | Entry | Verified caller and disposition |
 | --- | --- |
@@ -48,6 +48,19 @@ Thirty-three of 182 candidates have an initial caller and behavior disposition.
 | `verify-frontend-relaunch.mjs` | Full includes rapid and interactive relaunch, with real outer CMD exit and input evidence. Preserve each initial-state boundary in any shared launcher. |
 | `verify-frontend-restoration.mjs` | Focused restoration API failure matrix. Keep independent fault controls until equivalent deterministic owner assertions are located. |
 | `verify-frontend-transport-contracts.mjs` | Mixed fixtures of launcher RPC, private Console handoff and bounded console state. Compare the RPC/handle cases to Full RPC and keep deterministic state assertions at their owner. |
+| `verify-guest-audio-output.mjs` | Full verifies actual DOS and Win16 audio and endpoint witnesses; shell-hook controls also call it. Keep the two device paths and serialize access to shared audio resources. |
+| `verify-guest-desktop-startup.mjs` | Full startup gate and exported round-trip checks reused by Windows audio and SFTCON. Keep standard and enhanced boot selection, ready markers, screen transition and exit evidence. |
+| `verify-guest-lfn.mjs` | Full concurrent guest LFN requests. Preserve the barrier and separate evidence from each caller, and verify the intended provider if this is used for LFNCMP95 coverage. |
+| `verify-guest-windows-audio.mjs` | Full runs combined WAV, MIDI and DOS fullscreen return in one guest per enhanced Windows version. Keep real endpoint output and the reopen/cleanup checks. |
+| `verify-memory-transition-guest.mjs` | Focused real EMS/DPMI mode and descriptor-lifetime transitions, alongside prepared-profile controls. Distinguish CPU units from the guest transition witness. |
+| `verify-missing-hook-dll.mjs` | Focused four width-pair missing-peer controls. Keep failure/rollback and compare against the positive hook-loading witnesses before Full admission. |
+| `verify-mixed-batch.mjs` | Focused host and guest batch routing through actual x86/x64 and Win16 images. Compare its visible output, process identity and return witnesses with Full command and launch checks. |
+| `verify-monitor-tree-integration.mjs` | Focused live process tree, unique nodes, exit status and refusal semantics. Use it to map NTMON behavior against Full session management, with refusal paths separate from display formatting units. |
+| `verify-native-console-close.mjs` | Focused process ownership and completion across console layout changes and close. Distinguish a console owner close from the normal relaunch and worker-retirement cases. |
+| `verify-native-console-routing.mjs` | Focused native console routing, redirection, pipelines and GUI handoff cases. Compare with Full command and native GUI outputs, preserving distinct pipe and redirect witnesses. |
+| `verify-native-guest-output.mjs` | Focused native output within real guest COMMAND, distinct DOS/native exit values and return. Candidate for a shared DOS/native command workload. |
+| `verify-native-gui-routing.mjs` | Full native GUI request success, unique target and survival/exit behavior. Keep service-owned rejection proof separate from real app lifetime. |
+| `verify-native-hook-chain.mjs` | Focused actual x86/x64 caller architecture and hook-chain child startup, including real WinMine window evidence. Candidate for the two NTHook image witnesses. |
 
 ## P1 COMPAT95 DOS version matrix
 
@@ -107,3 +120,22 @@ Win95 path retained the approved guest exit-code-1 boundary. FATADD took
 wall time was 315.602 s, including 148.472 s for the unit gate. The 600 s
 unfiltered Full requirement has yet to be measured against the reorganized
 suite.
+
+## P4 independent product and installation gates
+
+The WOW frontier and Console/Window COMMAND matrices use prebuilt fixture
+inputs. They make no installation or audio changes and share no mutable
+fixture build with the installation lane. They run serially within their
+own package concurrently with the installation lane. The product copy is
+stamped from the verified original package; every manifest input hash and
+architecture is checked, and teardown is scoped to its own package path.
+The runner joins both lanes before the control gates, even if one lane
+fails. Each gate records its start offset, run time and cleanup.
+
+In the selected run, COMPAT95 and Win16 native launch passed while the
+product checks used a different stamped package. The setup lane overlapped
+the WOW frontier check for about 61 s, based
+on gate start and elapsed times. WOW frontier, Console-17 and Window-17
+all passed (66.147 s, 44.248 s and 45.106 s respectively). All 597 units
+passed, and the selected invocation took 335.150 s end to end. No
+whole-Full time savings are claimed from this selected run.
