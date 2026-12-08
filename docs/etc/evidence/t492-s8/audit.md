@@ -1115,6 +1115,29 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P91 Separate Compat path contracts from native host comparisons
+
+D0507-D0518 bring the fixed DIR audit to 518 of 1,389 entries, leaving
+871. D0509's bounded launch preparation cases were delivered in P90.
+The guest copy helper and the DOS and Win16 payloads stay with their
+live guest consumers.
+
+D0507's nine bounded assertion groups now run under four Compat
+profiles on x86 and x64: path and isolated context behavior, temporary
+names and handles, bound file APIs, and controlled provider failure and
+retry. The CTest profiles share the existing owned-file runner. The
+native comparison keeps the actual host image, installed device names,
+free drive letters, volume behavior and host alias checks. Its existing
+x86 build and explicit invocation passed after the split, including an
+existing short alias identity comparison. Evidence:
+`build/t492-s8/p91-host-U9vQ0f/test.stdout`.
+
+The audited checkpoint passed 229 distinct cases in 345 architecture runs.
+Wall time was 146.423 s: preparation 0.708 s, cached builds 116.532 s,
+and execution and reporting 28.700 s. The new cases took 0.231-0.685 s;
+x64 concurrent guest paths was slowest overall at 2.101 s.
+Evidence: `build/t492-s8/audited-unit-p91/checkpoint.json`.
+
 ### P90 Register Compat command preparation and concurrent guest paths
 
 D0498-D0506 bring the fixed DIR audit to 506 of 1,389 entries, leaving

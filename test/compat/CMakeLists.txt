@@ -69,3 +69,16 @@ add_test(NAME compat-guest-path-concurrency COMMAND "${CMAKE_COMMAND}"
   "-DTEST_IMAGE=$<TARGET_FILE:compat-guest-path-concurrency>"
   -P "${CMAKE_CURRENT_SOURCE_DIR}/run-owned-file-test.cmake")
 set_tests_properties(compat-guest-path-concurrency PROPERTIES TIMEOUT 45)
+
+add_executable(compat-guest-path-contracts guest_path_contracts_test.c
+  "${CMAKE_SOURCE_DIR}/src/compat/guest_oem.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/guest_nt_path.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/base_classifier_path.c")
+target_compile_options(compat-guest-path-contracts PRIVATE /W4 /WX)
+target_link_libraries(compat-guest-path-contracts PRIVATE compat-guest-file-test-inputs ntdll)
+foreach(profile IN ITEMS paths temp files provider)
+  add_test(NAME "compat-guest-contract-${profile}" COMMAND "${CMAKE_COMMAND}"
+    "-DTEST_IMAGE=$<TARGET_FILE:compat-guest-path-contracts>" "-DTEST_PROFILE=${profile}"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/run-owned-file-test.cmake")
+  set_tests_properties("compat-guest-contract-${profile}" PROPERTIES TIMEOUT 45)
+endforeach()

@@ -495,7 +495,7 @@ the original ID with a suffix.
 | D0479 | `integration/private-drives/build-fat-addon.cmd` | Builds FAT test VDD plus four real guest payloads | Keep the Full integration builder. |
 | D0480 | `integration/private-drives/build-guest.cmd` | Builds DOS drive operations, Win31 map witness and a native exit control | Keep the DOS runner's build entry and its shared guest inputs. |
 | D0481 | `integration/private-drives/build-guest-concurrency.cmd` | Builds two-context concurrent path/file check and a negative control | Replaced by the shared Compat unit build. D0506 keeps the negative control as an explicit option on the same executable. |
-| D0482 | `integration/private-drives/build-guest-paths.cmd` | Builds cross-seam guest path, OEM, NT path and backing-file checks | Preserve for the source review at D0507. |
+| D0482 | `integration/private-drives/build-guest-paths.cmd` | Builds cross-seam guest path, OEM, NT path and backing-file checks | Retain for D0507's host comparison after extracting the bounded assertions into CTest. |
 | D0483 | `integration/private-drives/build-native-launch.cmd` | Host runner binary and three DOS native-launch profiles | Keep the native launch integration builder. |
 | D0484 | `integration/private-drives/build-native-pair.cmd` | x86 host executable for a two-session guest witness | Keep with the VM pair runner. |
 | D0485 | `integration/private-drives/build-nested-map.cmd` | Assembles the nested DOS mapped-file witness | Keep for the documented nested guest route. |
@@ -520,3 +520,15 @@ the original ID with a suffix.
 | D0504 | `integration/private-drives/enable-instance.cmd` | Configures the VM-only driver profile on an owned Win3.1 copy | Keep the guest setup call used by the private-drive Win3.1 runner. |
 | D0505 | `integration/private-drives/fat-addon.md` | Records prerequisites and run commands for FAT guest coverage | Keep beside its referenced D0479 build. |
 | D0506 | `integration/private-drives/guest-path-concurrency.c` | Tests atomic paired resolution and independent current directories under concurrent changes | Move to Compat. All file mutations occur inside the owned root. Synchronize the first directory switch and run the positive case on x86 and x64. Preserve the intentionally split resolution as a manual sensitivity control. |
+| D0507 | `integration/private-drives/guest-paths.c` | Mixes bounded Compat path/file assertions with real host device, image and volume comparisons | Extract nine assertion groups into four Compat profiles with fresh inputs. Keep the native host comparison and its manual build. |
+| D0508 | `integration/private-drives/guest-tree-copy.cpp` | Copies an installation for a real Win95 setup-stage test | Retain the native helper as an input to D0535. |
+| D0509 | `integration/private-drives/launch-directory.c` | Mapped launch preparation and optional native cwd controls | P90 moved the fixture to `test/compat/command/launch_directory_test.c` and registered six bounded profiles. The native child and COMSPEC controls remain opt-in. |
+| D0510 | `integration/private-drives/lfn_file_actions.inc` | Actual DOS long-name file operations and per-action receipts | Keep shared by D0502's LFN assembly profiles. |
+| D0511 | `integration/private-drives/multivol-dos.asm` | Real DOS multi-volume read and rejection witness | Keep the common input used by D0479 for its DOS, Windows launch and no-driver variants. |
+| D0512 | `integration/private-drives/multivol-win.asm` | Win16 multi-volume witness using the shared controller | Keep the guest integration fixture for the FAT build and Win95 runtime. |
+| D0513 | `integration/private-drives/multivol-win-actions.inc` | Win16 controller actions for file reads across mapped volumes | Keep as D0512 fixture input. |
+| D0514 | `integration/private-drives/multivol-win-data.inc` | Expected volume and result marker fields for D0512 | Keep as fixture data with no independent execution. |
+| D0515 | `integration/private-drives/native-launch.asm` | Real DOS EXEC path to a native process with mapped and host path controls | Keep the three D0483 guest control variants. |
+| D0516 | `integration/private-drives/native-launch.c` | Real spawned process records working directory and exit status | Keep the native payload. Its receipt pairs with D0515. |
+| D0517 | `integration/private-drives/native-pair.c` | Two real spawned processes record distinct readiness and finish ordering | Keep for the Win3.1 VM pair integration. |
+| D0518 | `integration/private-drives/nested-map.asm` | Real nested guest command opens and writes mapped files | Keep the NESTCHK payload built by D0485. |

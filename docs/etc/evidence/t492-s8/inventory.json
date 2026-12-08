@@ -6351,11 +6351,11 @@
       "path": "test/integration/private-drives/guest-paths.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "split-and-register",
       "classification": "host-integration-fixture",
-      "evidence": "Explicit-map API matrix, Unicode/OEM, short names and error boundaries with owned files. Explicit real mapped filesystem, short names, encoding and environment behavior.",
-      "reviewedSha256": "e10240fc899c725c27fd808befecdffb98d2f6f90d4c3ca02b0b45d264b7ccd0",
-      "delivery": "unchanged"
+      "evidence": "Host drive, image, device, volume and alias comparisons remain here. Nine bounded groups now run from test/compat/guest_path_contracts_test.c as four profiles. Extracted source SHA256: 104205d9c389cd81be4a319e5779eb4c55ecdaa45a5596478e18f1d689dfc704.",
+      "reviewedSha256": "5f7ea029868f1fbe5e70665c6032cb2ea89f009b31717e1850e63d8c1e172fc5",
+      "delivery": "T492 S8 P91"
     },
     {
       "order": 415,

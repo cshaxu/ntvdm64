@@ -63,6 +63,12 @@ Volume checks add an instance-only unused drive letter, compare mapped capacity
 and serial with the target volume, then remove the owned target and require
 query failure. The actual host drive list must remain unchanged.
 
+The Compat CTest profiles `compat-guest-contract-{paths,temp,files,provider}`
+cover bounded directory contexts and sizing, temporary names and handles,
+bound ANSI/OEM/RTL file calls, and provider failure and retry behavior.
+They use a fresh owned directory and also run when the host comparison is
+unavailable.
+
 `oem-boundary.c` links the real OEM translation units through the worker's
 `oem-mapped-boundary-fixture.exe` target. It checks mapped C readback, file IDs,
 directory state, attributes, enumeration, rename, short/temp names and volume
