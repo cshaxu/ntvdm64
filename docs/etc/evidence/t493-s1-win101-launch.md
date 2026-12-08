@@ -431,3 +431,22 @@ publication destinations (26 component hashes). The mapping configuration,
 guest archive, and installed COMMAND.COM retained their hashes. No mirror
 files changed. The local publication and Windows observations are under
 build/t493-mapped-command.
+
+### Archived Win1.01 and Win2.03 text frontend observations
+
+The removed worktree archive at source HEAD `d6f637de3` contained an
+uncommitted evidence-only appendix (patch SHA-256
+`e477b80de909b33aa7bb94a15f339ef349f67b5e5bd9b6bafd0274412e0d0d41`).
+The default frontend showed native PE32 stdout and stderr in the host Console
+in cases `101-4eca6` and `203-ddc8f`. After Ctrl+Alt+F selected Window,
+cases `101-ef732` and `203-c7860` showed native text on the KVM surface.
+Window input delivered `g`, the process exited 42, Executive accepted menu
+input, and a second launch reused the same HWND without another shortcut.
+The appendix did not qualify automatic Window selection on first launch.
+
+The separate WinOldAp DOS-window check used the original COMMAND.COM.
+The DOS banner appeared over the upper-left desktop in both guest versions;
+Win2.03 case `f3298` also recorded DOS echo and native output in the outer
+Console. In-guest window I/O acceptance remained open. These observations
+did not change product or guest code. The archived raw captures and staged
+runtime copies were removed during build cleanup.

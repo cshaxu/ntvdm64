@@ -17,8 +17,9 @@ export names follow the new artifact. Non-excluded XP mirror delta is
 The cached addon build and 23-entry release hash check passed. Published
 copies also match in O:/W101, O:/W203, O:/W30/PATCH, O:/W31/PATCH and
 O:/drivec/WINDOWS/PATCH. The original installed configurations were
-backed up under build/t492-s9-installation-f4c67d. The final delivery
-receipt is final-delivery.json in that directory.
+backed up under `build/t492-s9-installation-f4c67d` during delivery.
+The owner later approved deleting this backup directory, including its
+local delivery receipt. The installed-image verification below remains.
 
 Win1.01 and Win2.03 Setup and startup-upgrade fixtures passed. Each
 isolated Executive launched the actual O:/WINNT/calc.exe and accepted

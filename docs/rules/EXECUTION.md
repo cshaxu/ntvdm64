@@ -682,7 +682,9 @@ another task's active files to satisfy cleanup.
 
 [Clear-BuildOutput.mjs](../../tools/build/Clear-BuildOutput.mjs) is the single
 default-preview deletion and residual-inspection tool. Run it with Node.js.
-Use --inventory for the reviewed target list and --check-residual for closure.
+Use --inventory for the reviewed target list. At T closure, require
+--check-residual to pass so build contains only stable cache directories.
+Record any remaining active or unsafe paths as cleanup blockers.
 Supply exact reviewed
 repository-relative targets and an ownership manifest; Apply requires actual
 process quiescence and explicit --tasks-exited attestation, not an assumption

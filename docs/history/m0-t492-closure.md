@@ -30,12 +30,13 @@ After checking that the owned runners had exited, the repository cleanup
 tool removed 122 reviewed T492 scratch targets
 (191,265 files, 4,655,604,732 bytes) and its
 three temporary cleanup files. The build caches `.ninja`, `.ccache` and
-`.tools` remain. The S9 pre-upgrade backups at
-`build/t492-s9-installation-f4c67d` are retained because they contain
-copies of user installation configurations. The tracked acceptance
-receipts remain; paths to removed scratch runs are historical locations.
-The cleanup did not operate on the original installations or other
-tasks' output.
+`.tools` remain. The owner subsequently authorized removing the S9
+installation backups and all remaining non-cache build output. The
+follow-up removed 32,874 files (2,429,079,752 bytes), including its own
+cleanup files. The residual check found only the three stable cache
+directories. The tracked acceptance receipts remain. Paths to the deleted
+scratch output are historical locations. The original installations
+were outside both cleanup batches.
 
 ## Original script-migration closure
 
