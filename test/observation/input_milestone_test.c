@@ -3,7 +3,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "console_snapshot.h"
+#include "../support/console_snapshot.h"
 #include "input_milestone.h"
 
 int main(void)

@@ -1115,6 +1115,33 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P113 COMMAND, Console wire and snapshot ownership
+
+D0915-D0938 bring the fixed DIR audit to 938 of 1,389 entries, leaving 451.
+Move the clean Console launch, three native command-stream inputs, paired
+wire observers and real Console grid regression into their integration
+directories. Preserve their existing executable names and build entries.
+Keep the communications, TSR and build-only trace inputs
+in their existing diagnostic or guest integration roles.
+
+Move the snapshot helper and its native self-test to test support. Remove
+the unused rectangle variant, verify invalid and oversized geometry fails
+before reads, and register nine scenarios on each of x86 and x64
+without a real Console. Both run in the common checkpoint's host-object
+lane under test-support.
+
+The moved command/observer targets and both x86 wire observers rebuilt.
+The three callers of the snapshot helper compiled on all their existing
+architectures. The private real Console resize fixture passed with its own
+written crop/grow/cursor/error witness plus the observer exit receipt.
+Evidence: `build/t492-s8/p113-snapshot/timings.json` and
+`build/t492-s8/p113-resize-final/result.json`.
+
+The checkpoint passed 352 distinct product units across 499 architecture
+runs and 11 test-support runs. Wall time was 90.402 s: 0.334 s preparation,
+60.034 s cached builds and 29.527 s execution and reporting. It records 97
+cases outside the selection in `build/t492-s8/audited-unit-p113/checkpoint.json`.
+
 ### P112 Observation probes and test-support unit ownership
 
 D0891-D0914 bring the fixed DIR audit to 914 of 1,389 entries, leaving 475.

@@ -3,14 +3,16 @@
 #include <stdio.h>
 #include "compat/include/console_grid.h"
 #define CHECK(x) do { if (!(x)) { fprintf(stderr,"FAIL line=%d error=%lu\n",__LINE__,GetLastError()); return 1; } } while (0)
-int main(void)
+int main(int argc, char **argv)
 {
+    static const char witness[]="PASS row crop, grow, cursor clamp, invalid handle/size/window\n";
     HANDLE output, readonly;
     CONSOLE_SCREEN_BUFFER_INFO info;
     CHAR_INFO cells[80*25], readback[80*25];
     COORD size={80,25}, zero={0,0}, cursor={70,20};
     SMALL_RECT window={0,0,19,9}, rect={0,0,79,24};
     int x,y;
+    if (argc>2) return 2;
     FreeConsole(); CHECK(AllocConsole()); ShowWindow(GetConsoleWindow(),SW_HIDE);
     output=CreateConsoleScreenBuffer(GENERIC_READ|GENERIC_WRITE,
         FILE_SHARE_READ|FILE_SHARE_WRITE,NULL,CONSOLE_TEXTMODE_BUFFER,NULL);
@@ -54,6 +56,12 @@ int main(void)
     rect.Left=10;rect.Right=5;
     CHECK(!opennt_console_resize_grid(output,NULL,TRUE,&rect));
     CloseHandle(output);FreeConsole();
-    fprintf(stderr,"PASS row crop, grow, cursor clamp, invalid handle/size/window\n");
+    if (argc==2) {
+        FILE *report;
+        CHECK(!fopen_s(&report,argv[1],"wb") && report);
+        CHECK(fputs(witness,report)>=0);
+        CHECK(!fclose(report));
+    }
+    fputs(witness,stderr);
     return 0;
 }

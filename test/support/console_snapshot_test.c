@@ -1,5 +1,6 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
+#include <limits.h>
 #include <stdio.h>
 #include <string.h>
 static unsigned geometry_calls,reads,scenario;
@@ -13,7 +14,10 @@ static BOOL fake_info(HANDLE output,CONSOLE_SCREEN_BUFFER_INFO *info)
     memset(info,0,sizeof(*info));
     info->dwSize.X=(scenario==1 && geometry_calls==0) ||
         (scenario==2 && !(geometry_calls&1)) ? 80 : 120;
-    info->dwSize.Y=2;info->srWindow.Right=info->dwSize.X-1;
+    info->dwSize.Y=2;
+    if(scenario==7)info->dwSize.X=0;
+    if(scenario==8)info->dwSize.X=info->dwSize.Y=SHRT_MAX;
+    info->srWindow.Right=info->dwSize.X-1;
     info->srWindow.Bottom=1;++geometry_calls;return TRUE;
 }
 static BOOL fake_read(HANDLE output,LPSTR text,DWORD count,COORD start,LPDWORD read)
@@ -42,6 +46,17 @@ int main(void)
             CHECK(reads==(scenario==4 ? 1u : 8u));
         }
     }
-    puts("PASS snapshot stable/resize/repeated resize/short read/API failure/content transition/unstable content");
+    {
+        const DWORD rejected[]={ERROR_INVALID_DATA,ERROR_NOT_SUPPORTED};
+        for(scenario=7;scenario<9;++scenario) {
+            CONSOLE_SCREEN_BUFFER_INFO info;
+            char *text=NULL;
+            DWORD count=1;
+            reads=0;
+            CHECK(observer_console_snapshot(NULL,&info,&text,&count)==rejected[scenario-7]);
+            CHECK(!text && !count && !reads);
+        }
+    }
+    puts("PASS console snapshot: nine stable, retry, failed and invalid geometry cases");
     return 0;
 }

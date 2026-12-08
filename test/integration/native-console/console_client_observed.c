@@ -6,7 +6,7 @@ static DWORD observed_worker_exchange(ntcon_worker_client *,console_io_request *
 static DWORD observed_worker_video(ntcon_worker_client *,const console_video_description *,const void *);
 #define ntcon_worker_exchange observed_worker_exchange
 #define ntcon_worker_video observed_worker_video
-#include "../../src/compat/console_services.c"
+#include "compat/console_services.c"
 #undef ntcon_worker_exchange
 #undef ntcon_worker_video
 #undef WriteFile

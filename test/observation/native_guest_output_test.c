@@ -3,7 +3,7 @@
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>
-#include "console_snapshot.h"
+#include "../support/console_snapshot.h"
 
 static BOOL record_console(FILE *trace,const char *phase)
 {

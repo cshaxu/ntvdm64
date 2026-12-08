@@ -928,3 +928,27 @@ the original ID with a suffix.
 | D0912 | `ccpu_worker_snapshot.c` | Private-drive runtime diagnostic state snapshot | Preserve the isolated runner's explicit diagnostic build and result. |
 | D0913 | `ccpu-link-image.mjs` | COFF and PE inspection for execution/link verification | Preserve as static build-evidence support for its two verifiers. |
 | D0914 | `ccpu-page-walk.h` | Shared address decoding for the paged and worker state observers | Preserve one shared diagnostic header for both callers. |
+| D0915 | `clean_console_command_integration.c` | Published runtime launched with a real clean Console | Move to native Console integration while preserving the observation-tools build entry. |
+| D0916 | `command_dispatch_trace.c` | Trace variant of COMMAND dispatch in the worker build | Keep diagnostic-build ownership and the existing revision verifier. |
+| D0917 | `command_environment_trace.c` | Trace variant of COMMAND environment in the worker build | Keep diagnostic-build ownership and the existing revision verifier. |
+| D0918 | `command_native_child_fixture.c` | Native child side of the real COMMAND stream witness | Move to `test/integration/command-stream` without changing the S34N target. |
+| D0919 | `command_return_seven.asm` | Authored DOS child with a fixed exit status | Keep the guest-command integration input. |
+| D0920 | `command_stream_echo_fixture.c` | Native stdin/stdout witness for real COMMAND pipelines | Move beside the native child and observer. Preserve S34E. |
+| D0921 | `command_stream_observer.c` | ConPTY and real process observation of COMMAND streams | Move beside both native stream fixtures. Preserve command-tools. |
+| D0922 | `comms_capability.asm` | Guest communications capability workload | Keep guest-comms; no runtime unit selection. |
+| D0923 | `comms_host_medium.asm` | Guest communication with a supplied host medium | Keep guest-comms-medium. |
+| D0924 | `comms_loopback.asm` | Guest serial loopback workload | Keep guest-comms-medium. |
+| D0925 | `console_channel_observed.c` | NTCON diagnostic wire capture against real transport | Move to native Console integration with the shared wire header. |
+| D0926 | `console_client_observed.c` | Worker diagnostic wire, cursor and frame evidence | Move beside NTCON's matching transport observer. |
+| D0927 | `console_cooked_buffer_probe.c` | Native Console baseline for cooked input during buffer switching | Retain the explicit historical diagnostic, outside product unit accounting. |
+| D0928 | `console_grid_diagnostic.c` | Native-family diagnostic projection of Console grid changes | Preserve the diagnostic build and its source evidence. |
+| D0929 | `console_handoff_pty_probe.c` | Actual ConPTY handoff and launched target startup | Keep x64 diagnostic target. |
+| D0930 | `console_live_snapshot.c` | Checks the actual Console of an owned test process | Keep explicit x64 diagnostic target. |
+| D0931 | `console_logical_geometry_probe.c` | Native logical geometry and font results with a real Console | Keep as an explicit baseline diagnostic. |
+| D0932 | `console_resize_contract.c` | Real Console cell crop and regrow, including cursor and error paths | Move to native Console integration and expose its existing target to the fixture driver. |
+| D0933 | `console_snapshot.h` | Shared test observer snapshot contract | Move to test support and remove the unused alternative capture branch. |
+| D0934 | `console_snapshot_test.c` | Controlled geometry, output stability and failure behavior of the observer helper | Move to test support, add invalid/oversized geometry and register x86/x64 executions. |
+| D0935 | `console_startup_observer.c` | Production runtime integration observation | Reuse the shared snapshot helper from its new location. |
+| D0936 | `console_terminal_observer.c` | Real Console input and terminal integration observation | Retain the terminal observer and existing callers. |
+| D0937 | `console_tsr_exit.asm` | Authored DOS TSR termination probe | Retain its standalone diagnostic use. |
+| D0938 | `console_wire_observed.h` | Shared transport logging seam for NTVDM and NTCON diagnostic builds | Move with its two integration users. |

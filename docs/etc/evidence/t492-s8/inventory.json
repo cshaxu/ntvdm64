@@ -13318,15 +13318,16 @@
       "path": "test/observation/clean_console_command_integration.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P113",
       "reviewedSha256": "c02467baddbe010caf7036a0102fc3dd76345cc49de5f2e7c0fb00bc06bf4b94",
-      "evidence": "Fresh user-mode command and console cleanup integration contract",
+      "evidence": "Real Console COMMAND launch.",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source 953234c0a7b090d12f6e652ba983e8e56f3d6df6 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 953234c0a7b090d12f6e652ba983e8e56f3d6df6 and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/clean_console_command_integration.c"
     },
     {
       "order": 907,
@@ -13334,13 +13335,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Selected command dispatch and setup diagnostic variants.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-build",
+      "evidence": "Current COMMAND dispatch trace object.",
+      "delivery": "T492 S8 P113",
       "reviewedSha256": "49c8086a4d3e13c1d522441a903ea8f4d8c76fe4d52f8ccf72053c9c209c0f69",
       "buildEvidence": [
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/command_dispatch_trace.c"
     },
     {
       "order": 908,
@@ -13348,28 +13350,30 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Selected command environment diagnostic variant.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-build",
+      "evidence": "Current COMMAND environment trace object.",
+      "delivery": "T492 S8 P113",
       "reviewedSha256": "22531f708387988120f42a8454ec2f50136656f8921006fc506eba2811e7214c",
       "buildEvidence": [
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/command_environment_trace.c"
     },
     {
       "order": 909,
       "path": "test/observation/command_native_child_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "move",
+      "classification": "integration-input",
       "reviewedSha256": "5c67abd14f24e7f3c223d59d3529d556c0257d38af62e94f0d0ad2000535f878",
-      "delivery": "unchanged",
-      "evidence": "Native child echo/return for real command input profile S34N",
+      "delivery": "T492 S8 P113",
+      "evidence": "Native command child in the COMMAND stream family.",
       "evidenceBasis": "T485 S25 exact source object b10f981f5db33d446d1d6b661847dd4dae1ff61e; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/integration/command-stream/command_native_child_fixture.c"
     },
     {
       "order": 910,
@@ -13377,44 +13381,47 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "d44bfcd2cbb9895a91035286fdd145ec11464312d3e33aad36f4fad65ea2cbbc",
-      "delivery": "unchanged",
-      "evidence": "Guest G7.COM deterministic normal exit status 7",
+      "delivery": "T492 S8 P113",
+      "evidence": "Guest command exit-status witness.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object c46cccc2d869f68041a698f5ac5e5ec98f6c1b73; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object c46cccc2d869f68041a698f5ac5e5ec98f6c1b73; current probe/DLL build reconciled",
+      "currentPath": "test/observation/command_return_seven.asm"
     },
     {
       "order": 911,
       "path": "test/observation/command_stream_echo_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "move",
+      "classification": "integration-input",
       "reviewedSha256": "95b6d12525dddb83a248c609f6fa36c1a87fa5363086d291f7484adf81c7db7e",
-      "delivery": "unchanged",
-      "evidence": "Native child command stream byte echo and known status",
+      "delivery": "T492 S8 P113",
+      "evidence": "Native pipeline echo fixture.",
       "evidenceBasis": "T485 S25 exact source object d62bb7db68a4cc7e2e62e3aa24e6d66cd3525c87; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/integration/command-stream/command_stream_echo_fixture.c"
     },
     {
       "order": 912,
       "path": "test/observation/command_stream_observer.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P113",
       "reviewedSha256": "27c4b00f355c80ce7e33606534e72598d3e2060909e76245d708f5ac4cf243b6",
-      "evidence": "External stream observation for ordinary redirected command",
+      "evidence": "Native ConPTY command stream observer.",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source 930476bd0980ac9edecd248bc108b44eaddc93e0 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 930476bd0980ac9edecd248bc108b44eaddc93e0 and direct current build or runner reference.",
+      "currentPath": "test/integration/command-stream/command_stream_observer.c"
     },
     {
       "order": 913,
@@ -13422,14 +13429,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "167f46714bbc0c3f277c274713e81d2ee77b820c82a5bf9caacd64168ca37847",
-      "delivery": "unchanged",
-      "evidence": "Guest serial device capability fallback",
+      "delivery": "T492 S8 P113",
+      "evidence": "Guest communications capability.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object cfe01dc39d1ab07beb9271559a16ae4d5f893ec3; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object cfe01dc39d1ab07beb9271559a16ae4d5f893ec3; current probe/DLL build reconciled",
+      "currentPath": "test/observation/comms_capability.asm"
     },
     {
       "order": 914,
@@ -13437,14 +13445,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "0f49f16d909ca75c58cf9b59eb041830d1ab6745b1dee37a0658c53707387d89",
-      "delivery": "unchanged",
-      "evidence": "Guest COM host medium status and bounded observation",
+      "delivery": "T492 S8 P113",
+      "evidence": "Guest communications host-medium workload.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 6dcae97da6632504a1b0d2d6c20a7f285d452888; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 6dcae97da6632504a1b0d2d6c20a7f285d452888; current probe/DLL build reconciled",
+      "currentPath": "test/observation/comms_host_medium.asm"
     },
     {
       "order": 915,
@@ -13452,29 +13461,31 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "ded58643055f61fbb493a3be2e80cbfa5b3e1974d2632dce30642ab19f6ca0b4",
-      "delivery": "unchanged",
-      "evidence": "Guest COM loopback data and status",
+      "delivery": "T492 S8 P113",
+      "evidence": "Guest communications loopback workload.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object b259f103ab5b49ae4c6dc4a86a49c94d5a1bab8c; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object b259f103ab5b49ae4c6dc4a86a49c94d5a1bab8c; current probe/DLL build reconciled",
+      "currentPath": "test/observation/comms_loopback.asm"
     },
     {
       "order": 916,
       "path": "test/observation/console_channel_observed.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "reviewedSha256": "6dcaa2e7c5b89f0d6e721998d4cacefc7e36086a240731a2086d158b155e35d1",
-      "evidence": "Console-channel adapter for observed worker variants",
+      "disposition": "move",
+      "classification": "diagnostic-input",
+      "delivery": "T492 S8 P113",
+      "reviewedSha256": "500d4c655fddb55ee2d387cf76deddbab8110610164dd83600e82efe0f74fc74",
+      "evidence": "NTCON wire transport observer.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 96d7c938644edeb8306410279be84679a5951549 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 96d7c938644edeb8306410279be84679a5951549 and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/console_channel_observed.c"
     },
     {
       "order": 917,
@@ -13492,15 +13503,16 @@
       "path": "test/observation/console_client_observed.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "reviewedSha256": "d9034086ce1045807a0429abd878fda14b97a0c8d9c3d17d1bf1345b8ff440cf",
-      "evidence": "Observer substitutes for production console client call shape",
+      "disposition": "move",
+      "classification": "diagnostic-input",
+      "delivery": "T492 S8 P113",
+      "reviewedSha256": "8510a1f586301d6f2191fd32867243f17aa0f6e79cb077dc3297a93f8043a2d8",
+      "evidence": "NTVDM wire and frame transport observer.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 787ec1e3c086e1c3da6f0e4c38f444396e34707e and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 787ec1e3c086e1c3da6f0e4c38f444396e34707e and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/console_client_observed.c"
     },
     {
       "order": 919,
@@ -13508,11 +13520,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Manual Console cooked-buffer observation and actual event boundary.",
+      "classification": "diagnostic-input",
+      "delivery": "T492 S8 P113",
+      "evidence": "Native cooked-buffer control probe.",
       "reviewedSha256": "e03fc2cf3ab6814562d2b03791ca592d45ad51689f0d1e530f5869edf75a8f84",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/console_cooked_buffer_probe.c"
     },
     {
       "order": 920,
@@ -13520,14 +13533,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
+      "classification": "diagnostic-build",
+      "delivery": "T492 S8 P113",
       "reviewedSha256": "ea556ee3da63ac8dc071fdce2659917c3939704c8c6587c436142e3a5282278f",
-      "evidence": "Native Console exact grid diagnostic in current native-family graph",
+      "evidence": "Native Console grid diagnostic provider.",
       "buildEvidence": [
         "tools/build/native-family/diagnostics.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source f0f991609aeb9bc568b117ee95f3052b89955416 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source f0f991609aeb9bc568b117ee95f3052b89955416 and direct current build or runner reference.",
+      "currentPath": "test/observation/console_grid_diagnostic.c"
     },
     {
       "order": 921,
@@ -13535,14 +13549,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
+      "classification": "diagnostic-input",
+      "delivery": "T492 S8 P113",
       "reviewedSha256": "f136d91efbe0256fcb88f30cfc39d9214b4b432137c6350f19e610f138162b61",
-      "evidence": "Historical PTY and handoff Console observation",
+      "evidence": "Real ConPTY handoff probe.",
       "buildEvidence": [
         "tools/build/fixtures/native-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source a456f1c6a62e8915044eecc1c9dbf8fd04a420c1 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source a456f1c6a62e8915044eecc1c9dbf8fd04a420c1 and direct current build or runner reference.",
+      "currentPath": "test/observation/console_handoff_pty_probe.c"
     },
     {
       "order": 922,
@@ -13550,14 +13565,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "diagnostic-input",
+      "delivery": "T492 S8 P113",
       "reviewedSha256": "43bda0abd0cf5ca1e6b5e847a490041bf365e60b246255fd1881478cb955c470",
-      "evidence": "Actual Console window/buffer snapshot with modern geometry/API checks",
+      "evidence": "Owned Console snapshot probe.",
       "buildEvidence": [
         "tools/build/fixtures/native-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source e0b46b69df281344a32403fb1a645c5aab6d2500 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source e0b46b69df281344a32403fb1a645c5aab6d2500 and direct current build or runner reference.",
+      "currentPath": "test/observation/console_live_snapshot.c"
     },
     {
       "order": 923,
@@ -13565,57 +13581,61 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Scoped Console geometry observation for native controls.",
+      "classification": "diagnostic-input",
+      "delivery": "T492 S8 P113",
+      "evidence": "Actual Console geometry and font results.",
       "reviewedSha256": "df238137f74535935412b583c06df632b12556c5f306265c0641834cf3f81e4b",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/console_logical_geometry_probe.c"
     },
     {
       "order": 924,
       "path": "test/observation/console_resize_contract.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Explicit native Console buffer crop, grow and cursor bounds.",
-      "delivery": "unchanged",
-      "reviewedSha256": "6b740035d4ba410b5224432884b467e77cd2df458d0f765202db373482561fd6",
+      "disposition": "move",
+      "classification": "host-integration",
+      "evidence": "Real native Console resize fixture.",
+      "delivery": "T492 S8 P113",
+      "reviewedSha256": "c8e58ed51b760eb1bc5f48e58778dc8adf64a61472de07ebdb0e84df00cdd94e",
       "buildEvidence": [
         "tools/build/fixtures/console-contracts.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/native-console/console_resize_contract.c"
     },
     {
       "order": 925,
       "path": "test/observation/console_snapshot.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "reviewedSha256": "d1ee0bc553f435a95b6100e085abb7ff5569e7728cc3463659e28792e6883c34",
-      "delivery": "unchanged",
-      "evidence": "Snapshot stable/resize/poll read helper used by live observer family",
+      "disposition": "move",
+      "classification": "test-support",
+      "reviewedSha256": "ebfec831967a86c191a80998b7a4024dd46b6091bb24de280830441a77773e9d",
+      "delivery": "T492 S8 P113",
+      "evidence": "Shared Console snapshot implementation used by three observer families.",
       "evidenceBasis": "T485 S25 exact source object f47ebfb066ec4a7f1e7094cb0e59cacd62560769; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/console_snapshot_test.c",
         "test/observation/console_startup_observer.c",
         "test/observation/input_milestone_test.c",
         "test/observation/native_guest_output_test.c"
-      ]
+      ],
+      "currentPath": "test/support/console_snapshot.h"
     },
     {
       "order": 926,
       "path": "test/observation/console_snapshot_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Console snapshot API failures, short reads and stability with fixture data.",
-      "delivery": "unchanged",
-      "reviewedSha256": "fa563b1527b0a532cbebc4060331a13d91b7ef39cc655015f3317451fa474226",
+      "disposition": "move",
+      "classification": "test-support-unit",
+      "evidence": "Shared observer snapshot tests with nine cases; x86/x64 checkpoint.",
+      "delivery": "T492 S8 P113",
+      "reviewedSha256": "f9c24244b1292327daa6cc273ebb27976d2c04623fe5b54e0554600c9d4dc782",
       "buildEvidence": [
         "tools/build/fixtures/console-contracts.cmake"
-      ]
+      ],
+      "currentPath": "test/support/console_snapshot_test.c"
     },
     {
       "order": 927,
@@ -13623,13 +13643,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Shared observer for starting and window/Console milestones.",
-      "delivery": "unchanged",
-      "reviewedSha256": "79edc44c54b50b1b227e030fcec0f9685070a52c77fb5f6ee5fc09f37f699923",
+      "classification": "integration-support",
+      "evidence": "Console startup observer using the shared snapshot helper.",
+      "delivery": "T492 S8 P113",
+      "reviewedSha256": "85e9ccdf68c9a13100f575109260e788352f04b53a9f59e31cf058094d259805",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/observation/console_startup_observer.c"
     },
     {
       "order": 928,
@@ -13637,13 +13658,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Produces independent terminal/stream observations.",
-      "delivery": "unchanged",
+      "classification": "integration-support",
+      "evidence": "Console terminal observer.",
+      "delivery": "T492 S8 P113",
       "reviewedSha256": "507ec53a3537d9f2368c559757bd4855aa94cb7d444c85037750fd6568423301",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/observation/console_terminal_observer.c"
     },
     {
       "order": 929,
@@ -13662,27 +13684,29 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored minimal TSR exit input for lifetime observation.",
+      "classification": "diagnostic-input",
+      "delivery": "T492 S8 P113",
+      "evidence": "Authored guest TSR exit probe.",
       "reviewedSha256": "67cec93f4a9d806b98edf562c5d67558e06890edf8351bdb8a5fb5c1fe41e0d9",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/console_tsr_exit.asm"
     },
     {
       "order": 931,
       "path": "test/observation/console_wire_observed.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
+      "disposition": "move",
+      "classification": "diagnostic-support",
       "reviewedSha256": "353937b71e9fea373535b78029096bdc44aa5e257b5536262bf2666a3b4a620f",
-      "delivery": "unchanged",
-      "evidence": "Observed native Console Win32-operation boundary declarations",
+      "delivery": "T492 S8 P113",
+      "evidence": "Shared native wire-observer header.",
       "evidenceBasis": "T485 S25 exact source object 3ae2f905fde5ad07722efb7d63bcb1010af505f9; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/console_channel_observed.c",
         "test/observation/console_client_observed.c"
-      ]
+      ],
+      "currentPath": "test/integration/native-console/console_wire_observed.h"
     },
     {
       "order": 932,

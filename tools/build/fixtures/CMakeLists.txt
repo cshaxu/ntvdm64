@@ -105,7 +105,7 @@ foreach(pair IN ITEMS "console-startup-observer|console_startup_observer"
   list(APPEND observer_targets ${name})
 endforeach()
 if(NTVDM_ARCH STREQUAL "x86")
-  fixture(clean-console-command-integration LINK test/observation/clean_console_command_integration.c)
+  fixture(clean-console-command-integration LINK test/integration/native-console/clean_console_command_integration.c)
   set_property(TARGET clean-console-command-integration_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX)
   set_property(TARGET clean-console-command-integration_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
   list(APPEND observer_targets clean-console-command-integration)
@@ -162,14 +162,14 @@ if(NTVDM_ARCH STREQUAL "x86")
   add_dependencies(system-fixtures dos_find_layout_fixture)
 endif()
 if(NTVDM_ARCH STREQUAL "x86")
-  foreach(pair IN ITEMS "S34N|command_native_child_fixture.c"
-      "S34E|command_stream_echo_fixture.c"
-      "command-stream-observer|command_stream_observer.c"
-      "keymouse-capability-observer|keymouse_capability_observer.c")
+  foreach(pair IN ITEMS "S34N|test/integration/command-stream/command_native_child_fixture.c"
+      "S34E|test/integration/command-stream/command_stream_echo_fixture.c"
+      "command-stream-observer|test/integration/command-stream/command_stream_observer.c"
+      "keymouse-capability-observer|test/observation/keymouse_capability_observer.c")
     string(REPLACE "|" ";" parts "${pair}")
     list(GET parts 0 name)
     list(GET parts 1 source)
-    fixture(${name} CL "test/observation/${source}")
+    fixture(${name} CL "${source}")
     set_property(TARGET ${name}_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4)
     set_property(TARGET ${name}_objects PROPERTY FIXTURE_LIBRARIES kernel32.lib)
     if(NOT name STREQUAL "keymouse-capability-observer")

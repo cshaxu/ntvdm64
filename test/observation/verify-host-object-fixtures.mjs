@@ -33,6 +33,11 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'console-snapshot-test': {
+        unitComponent: 'test-support', arches: ['x86', 'x64'], after: ['test/support/console_snapshot.h'],
+        cases: [one('console-snapshot-test', ['PASS console snapshot: nine stable, retry, failed and invalid geometry cases'],
+            { source: 'test/support/console_snapshot_test.c' })]
+    },
     'thread-join-units': {
         arches: ['x86', 'x64'],
         after: ['test/support/thread_join_fixture.h', 'src/ntvwm-exe/main.c',
