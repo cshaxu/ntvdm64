@@ -34,7 +34,8 @@ add_subdirectory(test/ntmon-exe ntmon-tests EXCLUDE_FROM_ALL)
 add_custom_target(unit-test-binaries DEPENDS shared-win32-unit-test-binaries shared-nxvm-tests ccpu-bios-width-test
   mvdm-vm-notification-test ntvdm-vm-executor-test mvdm-vm-execute-test
   mvdm-vm-ingress-test mvdm-vm-wake-test guest-fs-instances-test
-  mvdm-command-capture-test command-path-contracts mvdm-vm-text-test
+  mvdm-command-capture-test command-path-contracts mvdm-vm-text-test compat-native-console-text-frame-test
+  compat-console-video-buffer-test
   monitor-trace-view-test compat-debug-registers-test softpc-text-video-binding-test relative-mouse-bridge-test
   compat-guest-search-tests compat-guest-path-concurrency compat-guest-path-contracts)
 if(NTVDM_ARCHITECTURE STREQUAL "x86")

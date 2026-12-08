@@ -5,7 +5,7 @@
 static unsigned injected;
 static BOOL WINAPI race_read(HANDLE,CHAR_INFO *,COORD,COORD,SMALL_RECT *);
 #define ReadConsoleOutputW race_read
-#include "../../src/ntvwm-exe/console_state.c"
+#include "../../../src/ntvwm-exe/console_state.c"
 #undef ReadConsoleOutputW
 static BOOL WINAPI race_read(HANDLE output,CHAR_INFO *cells,COORD size,COORD origin,SMALL_RECT *rect)
 {

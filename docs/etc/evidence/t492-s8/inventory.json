@@ -5083,12 +5083,12 @@
       "path": "test/frontend-base/video_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "register",
+      "disposition": "move",
       "classification": "unit",
-      "evidence": "Frontend Base video contract on both product builds.",
-      "reviewedSha256": "f6ad1a5e6a70c2090a60427aafa296fae41d1d5e1f12838ac7c81db2e169afb1",
-      "delivery": "T492 S8 P75",
-      "currentPath": "test/frontend-base/video_test.c",
+      "evidence": "Video staging, explicit commit, cancellation and serial order all call the compat provider. P116 moves this receiver unit to compat CTest on x86/x64 and adds an incomplete legacy data feed assertion.",
+      "reviewedSha256": "c0a34b7d42da29689a906a7583a6e1782ee0b93853be074b8d79c46e66eae295",
+      "delivery": "T492 S8 P116",
+      "currentPath": "test/compat/console_video_buffer_test.c",
       "buildEvidence": [
         "tools/build/worker/units.cmake",
         "tools/build/native-family/frontend.cmake",
@@ -15033,41 +15033,44 @@
       "path": "test/observation/native_console_wait_probe.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Independent host Console wait observation.",
-      "reviewedSha256": "d09bf47aba21c4bdff1675e66cf839caf229e874b886d3b2d0ac28990d8ea84e",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "disposition": "remove",
+      "classification": "obsolete",
+      "delivery": "T492 S8 P116",
+      "evidence": "Standalone host wait experiment with no build or runner. Remove the detached diagnostic.",
+      "reviewedSha256": null,
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": null
     },
     {
       "order": 1020,
       "path": "test/observation/native_guest_output.bat",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Actual guest parent and native output witness.",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "evidence": "Template for native guest-output integration. Move with the native Console scenario and update its template source.",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "52c21df737f26926e9a1b1b7346319a742061afb7cdbb86bfb74dca596e5744f",
       "buildEvidence": [
         "test/integration/verify-native-guest-output.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/native-console/native_guest_output.bat"
     },
     {
       "order": 1021,
       "path": "test/observation/native_guest_output_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
-      "reviewedSha256": "e15406e6a4bc3c0e81d6fc7c56a519986ac7a50ea331bc1b28b5464d11cefe99",
-      "evidence": "Active native probe wrapper checks guest stdout/exit handling, compiled by named native-probes target.",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P116",
+      "reviewedSha256": "0e9c9df034d08c4cd65348c323e74691cca2dfbc353502766416eccf7f53ea19",
+      "evidence": "Real guest command and Console output witness. Move with the scenario, preserving its executable and receipt.",
       "buildEvidence": [
         "tools/build/fixtures/native-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 3c537108acc5345f3af0ab43e9d41e8e81b5161d and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 3c537108acc5345f3af0ab43e9d41e8e81b5161d and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/native_guest_output_test.c"
     },
     {
       "order": 1022,
@@ -15075,13 +15078,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "evidence": "Actual native GUI and survival/exit witness.",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "evidence": "Real GUI child and inherited launch context. Preserve the existing worker build and OS-dependent witness.",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "43f135923b0b97de2d21434f566d13076b88dfaed4b9adb14b38d36c235b1292",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/native_gui_startup_probe.c"
     },
     {
       "order": 1023,
@@ -15089,14 +15093,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "integration-input",
       "reviewedSha256": "5626419715322f479225e9201229f9b00dc856fb2aa6034a3f9a96ac4c44ad27",
-      "delivery": "unchanged",
-      "evidence": "Record native environment and system directories in each stage.",
+      "delivery": "T492 S8 P116",
+      "evidence": "Host executable and package directory identity witness. Preserve the native fixture target.",
       "evidenceBasis": "T485 S25 exact source object ecce4013214ce06806d66690a4d26c0de0eda7e6; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/native-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/native_host_root_probe.c"
     },
     {
       "order": 1024,
@@ -15104,13 +15109,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Explicit fixture-only job tracker comparison.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Job and completion-port research implementation with a standalone test. Keep the manual diagnostic and its explicit build target outside product units.",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "212a8fc8239284de757853d94d97d175c1728a7bdb7f55c8ec5c19249e0f4830",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/native_job_tracker_research.c"
     },
     {
       "order": 1025,
@@ -15118,15 +15124,16 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "diagnostic-support",
       "reviewedSha256": "bc3d7ad3eebdd1eb31edbce437c8fade8d40253b32d44dc5172917caae6f7984",
-      "delivery": "unchanged",
-      "evidence": "Current header shared by worker job tracker unit and its implementation, no separate execution.",
+      "delivery": "T492 S8 P116",
+      "evidence": "Shared interface for the standalone Job diagnostic. Keep with the diagnostic.",
       "evidenceBasis": "T485 S25 exact source object e9912cdcd2d51324c37241925ac051c87ec3c596; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/native_job_tracker_research.c",
         "test/observation/ntsrv_native_job_tracker_test.c"
-      ]
+      ],
+      "currentPath": "test/observation/native_job_tracker_research.h"
     },
     {
       "order": 1026,
@@ -15134,31 +15141,33 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "8436688de314545b4d51b8ecd36a9db6a232ece10c914a9632f0c399c566689b",
-      "evidence": "Current native-modal control fixture provides real control/dialog behavior for WOW comparison with declared build input.",
+      "evidence": "Native modal counterpart for WOW comparison. Keep with the existing modal integration build.",
       "buildEvidence": [
         "test/integration/verify-native-modal-control.mjs",
         "tools/build/fixtures/wow-ui-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 677c53ce2264c9e65ed9c8e98fae314dba95b82e and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 677c53ce2264c9e65ed9c8e98fae314dba95b82e and direct current build or runner reference.",
+      "currentPath": "test/observation/native_modal_control.c"
     },
     {
       "order": 1027,
       "path": "test/observation/native_vt_fidelity_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "move",
+      "classification": "integration-input",
       "reviewedSha256": "fdd40003fcef7c96a1449be9f7ec73eace87ef126f993ad86edd61a647b3c5e1",
-      "delivery": "unchanged",
-      "evidence": "Current VT fidelity fixture covers classic text serialization/encoding on worker frontend and independent native build target.",
+      "delivery": "T492 S8 P116",
+      "evidence": "Real producer, Console capture and frontend composition across components. Move to native Console integration. Keep the full and producer-only builds.",
       "evidenceBasis": "T485 S25 exact source object 244d841d03ad8888e6dfebe9fa59fd786704d845; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt",
         "tools/build/native-family/frontend.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/native-console/native_vt_fidelity_test.c"
     },
     {
       "order": 1028,
@@ -15166,14 +15175,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "8b8e4ea2565f52b6ddcc8effc5429d745ddb410f777779a85797a9d5c3ae666d",
-      "evidence": "Current window-sizing diagnostic compiles via window-tests, validates expected native resize/dimensions, explicit fixture.",
+      "evidence": "Actual host window sizing and presentation reference. Preserve the native reference target.",
       "buildEvidence": [
         "tools/build/fixtures/window-tests.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source f5b835a674244bb2777f3cd3856824e1efc3eb93 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source f5b835a674244bb2777f3cd3856824e1efc3eb93 and direct current build or runner reference.",
+      "currentPath": "test/observation/native_window_sizing_probe.c"
     },
     {
       "order": 1029,
@@ -15181,13 +15191,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Parser shared by Win31 NE evidence tooling.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "NE reader used by Win3.1 diagnostic inspection. Preserve the shared reader with its diagnostic caller.",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "c89d01d61a0c620d5cc5bcb265f784e7b20ddcc5c036dc8096fbd483d659f8df",
       "buildEvidence": [
         "test/observation/inspect-win31-ne.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/ne-image.mjs"
     },
     {
       "order": 1030,
@@ -15195,14 +15206,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "48786018a381951ff2cf9167e8233a8f538c0e798e1a218c8cd3535dca82ef2a",
-      "evidence": "Current worker event observer paired with keyboard observer, instrumented native queue/runtime but not production.",
+      "evidence": "Diagnostic instrumentation linked for guest keyboard event evidence. Preserve the diagnostic worker build.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 55cf66a194ebd846cf3856b6fa1b32d4f296af9a and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 55cf66a194ebd846cf3856b6fa1b32d4f296af9a and direct current build or runner reference.",
+      "currentPath": "test/observation/nt_event_observed.c"
     },
     {
       "order": 1031,
@@ -15210,13 +15222,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Bounded native job lifecycle comparisons in an explicitly selected fixture.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Host Job diagnostic running real children and its research provider. Keep as an explicit diagnostic, not NTSRV logic coverage.",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "b228e89d83434d06b9c42710bc2c8e208bb131d6d13d7334d35dfb570e021c25",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/ntsrv_native_job_tracker_test.c"
     },
     {
       "order": 1032,
@@ -15224,87 +15237,93 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Selectively built command client observation.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Optional command-client build trace input. Preserve the trace build and its link evidence check.",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "44af5b6cd2f72d398855bad761aca5354d29cf59f47f8f550f93c4225af45ae5",
       "buildEvidence": [
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/ntvdm_command_client_diagnostic.c"
     },
     {
       "order": 1033,
       "path": "test/observation/ntvwm_capture_race_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "669d5e75accb6788a65ac400c319e5f054a8cbc3a82bdd00d6f88f914ca4af5b",
-      "delivery": "unchanged",
-      "evidence": "Current capture-race fixture tests native window frame synchronization/ownership under worker build.",
+      "disposition": "move",
+      "classification": "integration-input",
+      "reviewedSha256": "db45902d057d5e9f6bff19590eff29ad2223ac4dc59be491f84e1ec258218a80",
+      "delivery": "T492 S8 P116",
+      "evidence": "Controlled read failure with real Console resize and screen buffer. Move to native Console integration and link the existing Console membership provider.",
       "evidenceBasis": "T485 S25 exact source object b2ffc84e42be8ea3a737d027d86ba3c477feabf6; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/native-console/ntvwm_capture_race_test.c"
     },
     {
       "order": 1034,
       "path": "test/observation/ntvwm_carrier_game_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "c226aeab09807ee337592c08cf1b1146053c4110536ea85f222c306ccb1f7460",
-      "evidence": "Current carrier-game fixture covers actual native carrier visibility routing in fixture target.",
+      "evidence": "Real carrier/native process and window lifecycle witness. Move to native Console integration.",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source 79935614c47e25f1122ed41b274ea07538c04156 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 79935614c47e25f1122ed41b274ea07538c04156 and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/ntvwm_carrier_game_test.c"
     },
     {
       "order": 1035,
       "path": "test/observation/ntvwm_carrier_guard_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "39a5ebfd2ab24f4081798b1f95ab47d9fd516710442f64e3dd448951cb3ba494",
-      "evidence": "Current carrier guard fixture checks private carrier/background visibility state and its restoration.",
+      "evidence": "Native HWND ownership alongside real requests. Move to native Console integration.",
       "buildEvidence": [
         "tools/build/fixtures/window-tests.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 27e5decf328a2ab9f3749bbbda3553fd5ca993fa and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 27e5decf328a2ab9f3749bbbda3553fd5ca993fa and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/ntvwm_carrier_guard_test.c"
     },
     {
       "order": 1036,
       "path": "test/observation/ntvwm_close_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "a85e5ea8a5882f1ab37b0db10851d2d51f97b005f3cfe12f5b632ea232ccbb0a",
-      "evidence": "Current window close fixture makes WM_CLOSE and lifecycle assertions through existing worker.",
+      "evidence": "Host Console closure with a real target process. Move to native Console integration.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 1f5b3442db2423cfb9158d7c2d8ff1d778e9779a and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 1f5b3442db2423cfb9158d7c2d8ff1d778e9779a and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/ntvwm_close_test.c"
     },
     {
       "order": 1037,
       "path": "test/observation/ntvwm_console_state_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "evidence": "Actual native Console, active buffers and independent lifecycle.",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "evidence": "Live Console content, input and state. Move to native Console integration.",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "d677b7d1cf11b41de2c6c7d76fc37fc600c2ec04c6a908a65b7aac885f568703",
       "buildEvidence": [
         "tools/build/fixtures/window-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/native-console/ntvwm_console_state_test.c"
     },
     {
       "order": 1038,
@@ -15312,82 +15331,87 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Native host window event observation.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P116",
+      "evidence": "Manual Console WinEvent source observation. Retain as an explicit host API diagnostic.",
       "reviewedSha256": "4505d5531f1cf189ff582b3877897f1f02d3aaa941819a800c87b8a6f5e6983b",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/ntvwm_console_winevent_probe.c"
     },
     {
       "order": 1039,
       "path": "test/observation/ntvwm_execution_lifetime_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "ce444b95756cf07380b15c0e82a231ce0aa1867c854596cf08be7c88a8e3ded4",
-      "evidence": "Current worker-execution lifetime ownership fixture, current x86 and native family provider selection.",
+      "evidence": "Native child creation and handle lifetime against actual host APIs. Move to native Console integration.",
       "buildEvidence": [
         "tools/build/native-family/worker.cmake",
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 2bb11c4e952971220afbfc57b4f3fe49acad65ae and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 2bb11c4e952971220afbfc57b4f3fe49acad65ae and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/ntvwm_execution_lifetime_test.c"
     },
     {
       "order": 1040,
       "path": "test/observation/ntvwm_geometry_handoff_probe.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
-      "reviewedSha256": "41dac4c81331308e13aa4e2c4f8927fa9966ba3131aa274cac2e5b72121d4ecc",
-      "evidence": "Current authored geometry handoff probe detects transitions/resize and foreground dimensions against actual worker.",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P116",
+      "reviewedSha256": "17eb7c5d40d33945a2c519e1b168f3d1f6d29efe37eeb73bdbb3aac64c5223af",
+      "evidence": "Real DOS and native children, scrollback and viewport handoff. Move to native Console integration and rename the report handle to avoid a CRT log declaration collision.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 08b248c49a0eca102e19bc48df779ed6514054c2 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 08b248c49a0eca102e19bc48df779ed6514054c2 and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/ntvwm_geometry_handoff_probe.c"
     },
     {
       "order": 1041,
       "path": "test/observation/ntvwm_modern_edit_mouse_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "e10d6a0c49ba621c38567a773300f968589b6e46083658c97a9b66def3040be4",
-      "evidence": "Current modern EDIT mouse fixture checks actual text before/after native click/menu operations, controls native host executable explicitly.",
+      "evidence": "Real native editor and Console mouse records. Move to native Console integration.",
       "buildEvidence": [
         "tools/build/fixtures/console-contracts.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 58028ab3e7ef93421ecf1164d6c8fb8d189e3530 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 58028ab3e7ef93421ecf1164d6c8fb8d189e3530 and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/ntvwm_modern_edit_mouse_test.c"
     },
     {
       "order": 1042,
       "path": "test/observation/ntvwm_native_colour_probe.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "evidence": "Actual native character/buffer colour observer.",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "evidence": "Live Console palette geometry and image witness. Move to native Console integration.",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "fa6facd5c38d1ce90851293fba9b493b3e8e85d89f08a39a278bc389b8f15338",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/native-console/ntvwm_native_colour_probe.c"
     },
     {
       "order": 1043,
       "path": "test/observation/ntvwm_next_command_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "move-component",
+      "disposition": "move",
       "classification": "unit",
       "reviewedSha256": "d2e5f076b39541eccb4f01195da9a83bb771e8a9fe1b0bb48a71d499592c4a98",
-      "delivery": "T492 S8 P82",
-      "evidence": "The production NTVWM next-command object is tested against controlled RPC replies for handle ownership, rollback and completion on both architectures.",
+      "delivery": "T492 S8 P116",
+      "evidence": "Controlled command/handle handoff unit. Preserve the already registered NTVWM x86/x64 product unit.",
       "evidenceBasis": "T485 S25 exact source object b599c696cb1c437249a0a79032ec581e58e0b53b; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake",
@@ -15401,58 +15425,62 @@
       "path": "test/observation/ntvwm_presentation_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "1c78cb865adb4b8ef2fd8d07b6bfd9603369a7c1112a29de6422dcc145c79d83",
-      "evidence": "Current native presentation fixture links shared presenter and checks controlled output projections and lifetimes.",
+      "evidence": "Real pipe, Console capture and NTVWM presentation events. Move to native Console integration with both presentation and input-return modes.",
       "buildEvidence": [
         "tools/build/native-family/worker.cmake",
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source dea9d250d241b72af7311901272c5d5518564899 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source dea9d250d241b72af7311901272c5d5518564899 and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/ntvwm_presentation_test.c"
     },
     {
       "order": 1045,
       "path": "test/observation/ntvwm_surviving_client_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-or-guest-integration-fixture",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P116",
       "reviewedSha256": "ad62de03e0bd7a253f073cc216281b736d5f00390587736107ad50677ac50edf",
-      "evidence": "Current survive-native-client fixture validates parent return status and child-session evidence; C:/ prompt is authored synthetic control.",
+      "evidence": "Real client and Console lifetime witness. Move to native Console integration.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 974907a2a7be2af68cf50927bbd9e95afd747d64 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 974907a2a7be2af68cf50927bbd9e95afd747d64 and direct current build or runner reference.",
+      "currentPath": "test/integration/native-console/ntvwm_surviving_client_test.c"
     },
     {
       "order": 1046,
       "path": "test/observation/ntvwm_text_frame_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "cdbbf982471a92b5c652f761c9d61a65373efa9df6ff6797973d68c8cf194bfa",
-      "delivery": "unchanged",
-      "evidence": "Current text-frame dimensions/data/cursor fixture with actual worker frame provider and dedicated target.",
+      "disposition": "move",
+      "classification": "unit",
+      "reviewedSha256": "43de9b5f9a1b5dbd097aefae1bc992f141c9fd321fa4ab55eb35361f394d21bd",
+      "delivery": "T492 S8 P116",
+      "evidence": "Deterministic compat frame packing and mouse composition plus receiver behavior covered by D0283. Run the producer in compat CTest on x86/x64, remove duplicate receiver checks and private-desktop scheduling.",
       "evidenceBasis": "T485 S25 exact source object 32a3e5c0cf86c4dd4eb20d4976f01c2a4439c4e6; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/compat/native_console_text_frame_test.c"
     },
     {
       "order": 1047,
       "path": "test/observation/ntvwm_unregistered_worker.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Independent worker admission control input.",
-      "reviewedSha256": "efc43ed81367727578fbe9d07b73d49641ffd0b60eb8fc55de0595f408c6bbc1",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "disposition": "remove",
+      "classification": "obsolete",
+      "delivery": "T492 S8 P116",
+      "evidence": "Detached sleeping worker from an earlier timeout experiment. Remove the unused fixture.",
+      "reviewedSha256": null,
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": null
     },
     {
       "order": 1048,

@@ -27,9 +27,9 @@ if(NTVDM_ARCH STREQUAL "x86")
   fixture(wow-console-native CL test/integration/native-console/wow_console_native_test.c)
   set_property(TARGET wow-console-native_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
   list(APPEND probes console-prepend-native frontend-capability-inheritance wow-console-native)
-  configure_file("${NTVDM_REPO}/test/observation/native_guest_output.bat"
+  configure_file("${NTVDM_REPO}/test/integration/native-console/native_guest_output.bat"
     "${CMAKE_BINARY_DIR}/native-guest-output.bat" @ONLY NEWLINE_STYLE CRLF)
-  fixture(native-guest-output CL test/observation/native_guest_output_test.c)
+  fixture(native-guest-output CL test/integration/native-console/native_guest_output_test.c)
   set_property(TARGET native-guest-output_objects PROPERTY COMPILE_OPTIONS /nologo /W4)
   set_property(TARGET native-guest-output_objects PROPERTY FIXTURE_LIBRARIES
     "/incremental:no;user32.lib")

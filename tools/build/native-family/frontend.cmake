@@ -83,11 +83,8 @@ family_image("frontend-base-channel-test.exe" "/nologo /machine:x64 /subsystem:c
 family_unit("obj/tests/frontend_base_service.obj" "${NTVDM_REPO}/test/frontend-base/service_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("frontend-base-service-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_base_service.obj" "frontend-base.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/frontend_base_video.obj" "${NTVDM_REPO}/test/frontend-base/video_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
-family_image("frontend-base-video-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
-  "obj/tests/frontend_base_video.obj" "frontend-base.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 add_custom_target(frontend-base-unit-fixtures DEPENDS frontend-base-channel-test.exe
-  frontend-base-service-test.exe frontend-base-video-test.exe)
+  frontend-base-service-test.exe)
 add_custom_target(ntcon-local-input-unit-fixtures DEPENDS frontend-session-arguments-test.exe
   frontend-window-mouse-test.exe)
 family_unit("obj/tests/frontend_session_arguments.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_session_arguments_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
@@ -132,7 +129,7 @@ add_custom_target(product ALL DEPENDS "${CMAKE_BINARY_DIR}/ntcon.exe")
 
 # VT fidelity uses the same current frontend objects as the product.
 set(vt_objects)
-foreach(source IN ITEMS test/observation/native_vt_fidelity_test.c
+foreach(source IN ITEMS test/integration/native-console/native_vt_fidelity_test.c
     src/ntvwm-exe/console_state.c src/compat/native_console_diagnostics.c
     src/common/native_process.c src/lib-win32/process-launch/attributes.c
     src/lib-win32/process-launch/process.c)

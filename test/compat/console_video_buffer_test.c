@@ -23,7 +23,9 @@ int main(void)
     description.width=2;description.height=1;description.stride=6;
     description.bytes=sizeof(payload.style)+sizeof(payload.cells);
     REQUIRE(!frontend_video_begin(&video,1,&description));
-    REQUIRE(!frontend_video_data(&video,1,0,&payload,description.bytes));
+    REQUIRE(!frontend_video_data(&video,1,0,&payload,1));
+    REQUIRE(!video.published_serial && !video.pixels);
+    REQUIRE(!frontend_video_data(&video,1,1,(BYTE *)&payload+1,description.bytes-1));
     previous=video.pixels;
     REQUIRE(previous && video.published_serial==1 && !video.pending_validated);
 
@@ -79,6 +81,6 @@ int main(void)
     frontend_video_abort_pending(NULL);
     frontend_video_dispose(&video);
     REQUIRE(!video.pending && !video.pixels && !video.pending_validated);
-    puts("PASS frontend-base video: explicit commit, cancellation, style rejection, configuration isolation and serial high-water preservation");
+    puts("PASS compat video buffer: explicit commit, cancellation, style rejection, configuration isolation and serial high-water preservation");
     return 0;
 }

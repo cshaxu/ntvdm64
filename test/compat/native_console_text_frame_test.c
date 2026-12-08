@@ -1,18 +1,16 @@
 #include "compat/include/native_console_text_frame.h"
-#include "compat/include/console_video_buffer.h"
 #include <stdio.h>
 #include <string.h>
 
 static unsigned checks,failures;
-#define CHECK(test) do {++checks;if(!(test)){++failures;fprintf(log,"FAIL line=%d %s\n",__LINE__,#test);}} while(0)
-int wmain(int argc,WCHAR **argv)
+#define CHECK(test) do {++checks;if(!(test)){++failures;fprintf(stderr,"FAIL line=%d %s\n",__LINE__,#test);}} while(0)
+int main(void)
 {
     CONSOLE_SCREEN_BUFFER_INFOEX screen={sizeof(screen)};
     CONSOLE_CURSOR_INFO cursor={20,TRUE};CHAR_INFO cells[12]={0};
     console_text_style font={0},*style;console_video_description description;
-    frontend_video video={0};BYTE *payload=NULL;FILE *log=NULL;
+    BYTE *payload=NULL;
     unsigned i,height;DWORD error;
-    if(argc!=2 || _wfopen_s(&log,argv[1],L"wx"))return 2;
     screen.dwSize=(COORD){6,2};screen.srWindow=(SMALL_RECT){1,0,4,1};
     screen.dwCursorPosition=(COORD){3,1};screen.ColorTable[1]=RGB(12,34,56);
     for(i=0;i<12;++i){cells[i].Char.UnicodeChar=L'A';cells[i].Attributes=0x17;}
@@ -43,13 +41,6 @@ int wmain(int argc,WCHAR **argv)
         CHECK(payload[sizeof(font)+7]==0xe1);
         CHECK(payload[sizeof(font)+8]=='?' && payload[sizeof(font)+10]==' ');
         CHECK(payload[sizeof(font)+12]=='?' && payload[sizeof(font)+14]==' ');
-        /* Use the production NTVDM receiver unchanged. Incomplete frames must
-         * not replace the last complete one. No special native decoder. */
-        CHECK(frontend_video_begin(&video,height,&description)==0);
-        CHECK(frontend_video_data(&video,height,0,payload,100)==0);
-        CHECK(video.published_serial==(height==14 ? 0u : 14u));
-        CHECK(frontend_video_data(&video,height,100,payload+100,description.bytes-100)==0);
-        CHECK(video.published_serial==height && !memcmp(video.pixels,payload,description.bytes));
         HeapFree(GetProcessHeap(),0,payload);payload=NULL;
     }
     /* A horizontally scrolled viewport can begin at the second UTF-16 cell.
@@ -71,13 +62,6 @@ int wmain(int argc,WCHAR **argv)
     if(payload) {
         CHECK(description.stride==12 && description.bytes==sizeof(font)+24);
         CHECK(payload[sizeof(font)+2]==CONSOLE_TEXT_UNDERLINE);
-        CHECK(frontend_video_begin(&video,33,&description)==0);
-        CHECK(frontend_video_data(&video,33,0,payload,description.bytes)==0);
-        CHECK(video.published_serial==33);
-        payload[sizeof(font)+2]=0x80;
-        CHECK(frontend_video_begin(&video,34,&description)==0);
-        CHECK(frontend_video_data(&video,34,0,payload,description.bytes)==ERROR_INVALID_DATA);
-        CHECK(video.published_serial==33);
         HeapFree(GetProcessHeap(),0,payload);payload=NULL;
     }
     cells[1].Attributes=0x17;
@@ -86,8 +70,6 @@ int wmain(int argc,WCHAR **argv)
     CHECK(ntvwm_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==ERROR_INVALID_DATA);
     screen.srWindow.Left=1;font.font_height=33;
     CHECK(ntvwm_text_frame_pack(&screen,&cursor,cells,12,&font,&description,&payload)==ERROR_INVALID_DATA);
-    CHECK(video.published_serial==33);
-    frontend_video_dispose(&video);
     {
         CHAR_INFO *page=HeapAlloc(GetProcessHeap(),HEAP_ZERO_MEMORY,4000*sizeof(*page));
         CHECK(page!=NULL);
@@ -141,12 +123,9 @@ int wmain(int argc,WCHAR **argv)
                 CHECK(events[0].Event.MouseEvent.dwMousePosition.X==59 &&
                     events[0].Event.MouseEvent.dwMousePosition.Y==124);
                 CHECK(description.width==80 && description.height==50 && description.stride==160);
-                CHECK(!frontend_video_begin(&video,1,&description));
-                CHECK(!frontend_video_data(&video,1,0,payload,description.bytes));
-                CHECK(video.published_serial==1);
                 HeapFree(GetProcessHeap(),0,payload);payload=NULL;
             }
-            HeapFree(GetProcessHeap(),0,page);frontend_video_dispose(&video);
+            HeapFree(GetProcessHeap(),0,page);
         }
     }
     {
@@ -162,7 +141,7 @@ int wmain(int argc,WCHAR **argv)
             CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count));
             CHECK(mouse.x==639 && mouse.y==(LONG)(rows[i]*font_height-1) && !mouse.buttons);
             CHECK(count==1 && events[0].Event.MouseEvent.dwMousePosition.X==79 &&
-                events[0].Event.MouseEvent.dwMousePosition.Y==99+rows[i]);
+                events[0].Event.MouseEvent.dwMousePosition.Y==(SHORT)(99+rows[i]));
             CHECK(events[0].Event.MouseEvent.dwControlKeyState==LEFT_ALT_PRESSED);
             motion.dx=INT_MIN;motion.dy=INT_MIN;
             CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && count==1);
@@ -193,6 +172,6 @@ int wmain(int argc,WCHAR **argv)
         CHECK(!events[0].Event.MouseEvent.dwButtonState);
         CHECK(!ntvwm_mouse_input(&mouse,&motion,events,&count) && !count);
     }
-    fprintf(log,"NTVWM-TEXT-FRAME checks=%u failures=%u production-receiver=yes production-channel=no\n",checks,failures);
-    fclose(log);return failures ? 1 : 0;
+    printf("COMPAT-NATIVE-TEXT-FRAME checks=%u failures=%u\n",checks,failures);
+    return failures ? 1 : 0;
 }

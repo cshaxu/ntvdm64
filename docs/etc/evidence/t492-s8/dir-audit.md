@@ -296,7 +296,7 @@ the original ID with a suffix.
 | D0280 | `compat/command/command_guest_launch.c` | Bounded guest launch coordination and exit | Retain the existing CTest unit instead of repeating it through another runner. |
 | D0281 | `frontend-base/channel_test.c` | Channel framing, cancellation, rollback and reply ordering | Register the existing x86 worker and x64 frontend targets in the same Frontend Base unit suite. |
 | D0282 | `frontend-base/service_test.c` | Lifecycle authority, release ordering and failed-join preservation | Register both existing product target variants. Keep service assertions under Frontend Base. |
-| D0283 | `frontend-base/video_test.c` | Video staging, explicit commit, cancellation and serial order | Register both existing product target variants. The default component fixture command delegates to this suite. |
+| D0283 | `frontend-base/video_test.c` | Video staging, explicit commit, cancellation and serial order all call the compat provider | P116 moves this receiver unit to compat CTest on x86/x64 and adds an incomplete legacy data feed assertion. |
 | D0284 | `integration/base_client_rpc_first_test.c` | Original BASE, native worker and launcher behavior through actual RPC and service peers | Retain the shared executable invoked by `verify-s7-rpc-fixtures.mjs`. The fixture verifies the production handoff chain beyond individual client adapters. |
 | D0285 | `integration/broker_frontend_bootstrap_test.c` | Broker-owned request admission, frontend binding, worker loss and result consumption | Retain the live RPC fixture used by broker and product verification. |
 | D0286 | `integration/check-nesticle-frames.mjs` | Recognizes menu pixels in three captured NESticle frames and preserves viewable evidence | Retain as verifier support. It consumes captured frames and adds no separate production test. |
@@ -1027,3 +1027,32 @@ the original ID with a suffix.
 | D1011 | `mouse-cursor-route.asm` | Actual guest cursor route transition witness | Retain the guest-api workload. |
 | D1012 | `mouse-cursor-text.asm` | Actual guest text cursor drawing witness | Retain the guest-api workload. |
 | D1013 | `mouse-cursor-video.asm` | Actual guest video cursor drawing witness | Retain the guest-api workload. |
+| D1014 | `native_console_wait_probe.c` | Standalone host wait experiment with no build or runner | Remove the detached diagnostic. |
+| D1015 | `native_guest_output.bat` | Template for native guest-output integration | Move with the native Console scenario and update its template source. |
+| D1016 | `native_guest_output_test.c` | Real guest command and Console output witness | Move with the scenario, preserving its executable and receipt. |
+| D1017 | `native_gui_startup_probe.c` | Real GUI child and inherited launch context | Preserve the existing worker build and OS-dependent witness. |
+| D1018 | `native_host_root_probe.c` | Host executable and package directory identity witness | Preserve the native fixture target. |
+| D1019 | `native_job_tracker_research.c` | Job and completion-port research implementation with a standalone test | Keep the manual diagnostic and its explicit build target outside product units. |
+| D1020 | `native_job_tracker_research.h` | Shared interface for the standalone Job diagnostic | Keep with the diagnostic. |
+| D1021 | `native_modal_control.c` | Native modal counterpart for WOW comparison | Keep with the existing modal integration build. |
+| D1022 | `native_vt_fidelity_test.c` | Real producer, Console capture and frontend composition across components | Move to native Console integration. Keep the full and producer-only builds. |
+| D1023 | `native_window_sizing_probe.c` | Actual host window sizing and presentation reference | Preserve the native reference target. |
+| D1024 | `ne-image.mjs` | NE reader used by Win3.1 diagnostic inspection | Preserve the shared reader with its diagnostic caller. |
+| D1025 | `nt_event_observed.c` | Diagnostic instrumentation linked for guest keyboard event evidence | Preserve the diagnostic worker build. |
+| D1026 | `ntsrv_native_job_tracker_test.c` | Host Job diagnostic running real children and its research provider | Keep as an explicit diagnostic, not NTSRV logic coverage. |
+| D1027 | `ntvdm_command_client_diagnostic.c` | Optional command-client build trace input | Preserve the trace build and its link evidence check. |
+| D1028 | `ntvwm_capture_race_test.c` | Controlled read failure with real Console resize and screen buffer | Move to native Console integration and link the existing Console membership provider. |
+| D1029 | `ntvwm_carrier_game_test.c` | Real carrier/native process and window lifecycle witness | Move to native Console integration. |
+| D1030 | `ntvwm_carrier_guard_test.c` | Native HWND ownership alongside real requests | Move to native Console integration. |
+| D1031 | `ntvwm_close_test.c` | Host Console closure with a real target process | Move to native Console integration. |
+| D1032 | `ntvwm_console_state_test.c` | Live Console content, input and state | Move to native Console integration. |
+| D1033 | `ntvwm_console_winevent_probe.c` | Manual Console WinEvent source observation | Retain as an explicit host API diagnostic. |
+| D1034 | `ntvwm_execution_lifetime_test.c` | Native child creation and handle lifetime against actual host APIs | Move to native Console integration. |
+| D1035 | `ntvwm_geometry_handoff_probe.c` | Real DOS and native children, scrollback and viewport handoff | Move to native Console integration and rename the report handle to avoid a CRT log declaration collision. |
+| D1036 | `ntvwm_modern_edit_mouse_test.c` | Real native editor and Console mouse records | Move to native Console integration. |
+| D1037 | `ntvwm_native_colour_probe.c` | Live Console palette geometry and image witness | Move to native Console integration. |
+| D1038 | `ntvwm_next_command_test.c` | Controlled command/handle handoff unit | Preserve the already registered NTVWM x86/x64 product unit. |
+| D1039 | `ntvwm_presentation_test.c` | Real pipe, Console capture and NTVWM presentation events | Move to native Console integration with both presentation and input-return modes. |
+| D1040 | `ntvwm_surviving_client_test.c` | Real client and Console lifetime witness | Move to native Console integration. |
+| D1041 | `ntvwm_text_frame_test.c` | Deterministic compat frame packing and mouse composition plus receiver behavior covered by D0283 | Run the producer in compat CTest on x86/x64, remove duplicate receiver checks and private-desktop scheduling. |
+| D1042 | `ntvwm_unregistered_worker.c` | Detached sleeping worker from an earlier timeout experiment | Remove the unused fixture. |

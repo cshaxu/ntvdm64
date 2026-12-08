@@ -7,6 +7,19 @@ target_compile_options(mvdm-vm-text-test PRIVATE /W4 /WX)
 target_compile_features(mvdm-vm-text-test PRIVATE c_std_11)
 add_test(NAME mvdm-vm-text COMMAND mvdm-vm-text-test)
 
+add_executable(compat-native-console-text-frame-test native_console_text_frame_test.c
+  "${CMAKE_SOURCE_DIR}/src/compat/native_console_text_frame.c")
+target_include_directories(compat-native-console-text-frame-test PRIVATE "${CMAKE_SOURCE_DIR}/src")
+target_compile_options(compat-native-console-text-frame-test PRIVATE /W4 /WX)
+target_compile_features(compat-native-console-text-frame-test PRIVATE c_std_11)
+add_test(NAME compat-native-console-text-frame COMMAND compat-native-console-text-frame-test)
+
+add_executable(compat-console-video-buffer-test console_video_buffer_test.c
+  "${CMAKE_SOURCE_DIR}/src/compat/console_video_buffer.c")
+target_include_directories(compat-console-video-buffer-test PRIVATE "${CMAKE_SOURCE_DIR}/src")
+target_compile_options(compat-console-video-buffer-test PRIVATE /W4 /WX)
+add_test(NAME compat-console-video-buffer COMMAND compat-console-video-buffer-test)
+
 add_executable(mvdm-vm-ingress-test mvdm_vm_ingress_test.c
   "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_ingress.c"
   "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_command_entry.c")

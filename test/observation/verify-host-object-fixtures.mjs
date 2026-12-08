@@ -581,7 +581,7 @@ Object.assign(profiles, {
     'frontend-base': {
         unitComponent: 'frontend-base', arches: ['x86', 'x64'],
         productGraph: {x86: 'worker', x64: 'frontend'}, target: 'frontend-base-unit-fixtures',
-        cases: ['channel', 'service', 'video'].map(name => one('frontend-base-' + name + '-test',
+        cases: ['channel', 'service'].map(name => one('frontend-base-' + name + '-test',
             ['PASS frontend-base ' + name], {name, source: 'test/frontend-base/' + name + '_test.c'}))
     },
     'worker-task-observation': {

@@ -1115,6 +1115,34 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P116 Native Console fixture ownership and compat frame units
+
+D1014-D1042 bring the fixed DIR audit to 1,042 of 1,389 entries, leaving 347.
+D0283 is corrected in this batch and counted once, at its original position.
+Remove a detached native wait experiment and an unregistered-worker stub
+with no build or runner. Move 14 host-dependent fixture files to native
+Console integration, retaining their current executable and template names.
+Building the moved fixtures exposed two dormant x86 errors. Rename the
+geometry witness report variable to avoid the CRT declaration and link the
+capture-race target with the existing Console membership provider.
+
+The native frame packer and mouse composer exercise the compat implementation
+without a desktop, broker or guest. The receiver previously grouped with
+frontend-base also calls only the compat buffer implementation. Run both
+through compat CTest on x86 and x64. Keep 113 producer assertions per run and
+the independent receiver tests for commit, cancellation, invalid styles,
+configuration isolation and serial order. The receiver also verifies that
+the legacy data entry point publishes only when the final chunk arrives.
+Remove the duplicate receiver assertions from the producer and the old
+private-desktop invocation of the producer.
+
+The checkpoint passed 354 distinct product cases across 503 architecture
+runs and 13 test-support runs. Wall time was 162.617 s, with 1.198 s of
+preparation, 129.812 s of builds including regenerated targets and 31.062 s
+of execution and reporting. The two compat units each ran in both
+architectures. The checkpoint still lists 61 cases pending review.
+See `build/t492-s8/audited-unit-p116-delivery/checkpoint.json`.
+
 ### P115 Input milestone unit and integration fixture ownership
 
 D0980-D1013 bring the fixed DIR audit to 1,013 of 1,389 entries, leaving 376.

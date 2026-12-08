@@ -27,7 +27,7 @@ if(NTVDM_ARCH STREQUAL "x86")
   add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/console-input-batch.exe" APPEND DEPENDS "${worker_base}")
 endif()
 if(NTVDM_ARCH STREQUAL "x64")
-  fixture(ntvwm-modern-edit-mouse CL test/observation/ntvwm_modern_edit_mouse_test.c
+  fixture(ntvwm-modern-edit-mouse CL test/integration/native-console/ntvwm_modern_edit_mouse_test.c
     src/ntvwm-exe/console_state.c src/compat/native_console_diagnostics.c
     src/lib-win32/process-observation/console_members.c)
   set_property(TARGET ntvwm-modern-edit-mouse_objects PROPERTY COMPILE_OPTIONS /nologo /W4)

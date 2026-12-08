@@ -7,6 +7,8 @@ import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
 const frontend = 'msvc-x64-release/frontend';
 const native = 'msvc-x64-release/worker';
 const worker = 'msvc-x86-release/worker';
+const presentation = { name: 'ntvwm-presentation-test', family: native,
+    pattern: /^NTVWM-PRESENTATION checks=[1-9]\d* failures=0\b/m };
 
 // Native component contracts. Nonzero expected exits identify close branches.
 const cases = [
@@ -24,8 +26,7 @@ const cases = [
 ];
 const expanded = [
     { name: 'ntvwm-console-state', family: 'fixtures-x64', witness: 'NTVWM-STATE PASS' },
-    { name: 'ntvwm-text-frame-test', family: worker, pattern: /^NTVWM-TEXT-FRAME checks=[1-9]\d* failures=0\b/m },
-    { name: 'ntvwm-presentation-test', family: native, pattern: /^NTVWM-PRESENTATION checks=[1-9]\d* failures=0\b/m },
+    presentation,
     { name: 'frontend-text-handoff-test', family: frontend, pattern: /^FRONTEND-TEXT-HANDOFF checks=[1-9]\d* failures=0\b/m }
 ];
 
@@ -33,9 +34,8 @@ const neutralInput = [
     { name: 'frontend-window-keyboard-test', family: frontend, arg: '--cooked' },
     { name: 'frontend-window-controller-test', family: frontend },
     cases[0],
-    expanded[1],
-    expanded[2],
-    { ...expanded[2], suffix: 'input-return', tail: ['--input-return'] }
+    presentation,
+    { ...presentation, suffix: 'input-return', tail: ['--input-return'] }
 ];
 
 const args = process.argv.slice(2);

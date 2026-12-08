@@ -430,12 +430,12 @@ fixture(startup-modal-fixture CL test/observation/startup_modal_fixture.c)
 set_property(TARGET startup-modal-fixture_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 
 if(NTVDM_ARCH STREQUAL "x64")
-  fixture(ntvwm-carrier-game CL test/observation/ntvwm_carrier_game_test.c)
+  fixture(ntvwm-carrier-game CL test/integration/native-console/ntvwm_carrier_game_test.c)
   set_property(TARGET ntvwm-carrier-game_objects PROPERTY COMPILE_OPTIONS /nologo /O2 /MT /W4 /WX /D_CRT_SECURE_NO_WARNINGS)
   set_property(TARGET ntvwm-carrier-game_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 endif()
 
-fixture(native-vt-producer CL test/observation/native_vt_fidelity_test.c)
+fixture(native-vt-producer CL test/integration/native-console/native_vt_fidelity_test.c)
 set_property(TARGET native-vt-producer_objects PROPERTY COMPILE_OPTIONS /nologo /MT /O2 /W4 /we4013 /std:c11 /D_WIN32_WINNT=0x0A00 /DWIN32_LEAN_AND_MEAN /DVT_PRODUCER_ONLY)
 
 fixture(serial-port-mask CL test/observation/serial_port_mask.c)

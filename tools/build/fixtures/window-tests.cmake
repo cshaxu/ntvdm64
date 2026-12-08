@@ -41,12 +41,12 @@ set(window_diagnostics src/compat/native_console_diagnostics.c
   src/lib-win32/process-observation/console_members.c)
 fixture(native-input-geometry CL test/ntvwm-exe/native_input_geometry_test.c)
 fixture(native-window-sizing CL test/observation/native_window_sizing_probe.c)
-fixture(ntvwm-carrier-guard CL test/observation/ntvwm_carrier_guard_test.c
+fixture(ntvwm-carrier-guard CL test/integration/native-console/ntvwm_carrier_guard_test.c
   src/ntvwm-exe/console_state.c ${window_diagnostics})
 fixture(ntvwm-carrier-order CL test/ntvwm-exe/ntvwm_carrier_order_test.c)
 target_include_directories(ntvwm-carrier-order_objects PRIVATE "${CMAKE_BINARY_DIR}")
 fixture(ntvwm-close-priority CL test/integration/native-console/ntvwm_close_priority_test.c src/worker-base/shutdown_close.c)
-fixture(ntvwm-console-state CL test/observation/ntvwm_console_state_test.c
+fixture(ntvwm-console-state CL test/integration/native-console/ntvwm_console_state_test.c
   src/ntvwm-exe/console_state.c ${window_diagnostics})
 fixture(ntvwm-palette-geometry CL test/integration/native-console/ntvwm_palette_geometry_test.c ${window_diagnostics})
 set(window_tests native-input-geometry native-window-sizing ntvwm-carrier-guard
