@@ -11,7 +11,7 @@ both delivery modes.
 ## DIR audit
 
 The [candidate index](t492-s12-integration-index.tsv) is the scan order.
-One hundred of 182 candidates have an initial caller and behavior disposition.
+One hundred and twenty-one of 182 candidates have an initial caller and behavior disposition.
 
 | Entry | Verified caller and disposition |
 | --- | --- |
@@ -115,6 +115,27 @@ One hundred of 182 candidates have an initial caller and behavior disposition.
 | `verify-wow-mine-latency.mjs` | Performance runner requiring paired runtime and build inputs. Keep outside Full, with actual package retirement and observation checks retained. |
 | `verify-wow-observer-cost.mjs` | Performance controls comparing native observer costs on a matching published package. Keep outside Full and preserve identity provenance. |
 | `verify-wow-output-contracts.mjs` | Focused real Win16 GDI operation receipts and owned runtime cleanup. Compare deterministic cases with GDI owner units, retaining a live guest crossing. |
+| `verify-wow-paired-callback-cost.mjs` | Fixed-order performance diagnostic. Preserve the callback count and frozen inputs outside default Full. |
+| `verify-wow-paired-latency.mjs` | ABBA performance diagnostic with fixed posted-input observations and pinned inputs. Keep outside acceptance. |
+| `verify-wow-sol-options.mjs` | Full drives original SOL Options, proves modal close and parent recovery. Keep with real WOW interaction coverage rather than startup-only evidence. |
+| `verify-wow-write-lifecycle.mjs` | Focused WRITE edit/save content verification and normal close across restart. Candidate for shared WOW application coverage with persistence preserved. |
+| `verify-xms-block-guest.mjs` | Focused live XMS boundaries and isolated guest failure returns. Keep ordinary operation and injected failure cases distinguishable. |
+| `addon-publication/verify-addon-publication.mjs` | Focused publication transaction covering all manifest entries, boundary failures and lock behavior. Use as package-tool evidence, separately from driver runtime. |
+| `broker/verify-broker-packages.mjs` | Focused multiple actual package identities, broker/peer admission and reconnection. Compare the package-boundary assertions to Full RPC and session isolation. |
+| `broker/verify-original-server-lifecycle.mjs` | Focused original server lifecycle fixture. Keep the original-provider conditions explicit when comparing to authored worker lifecycle coverage. |
+| `dos/dos-native-dos-loss.bat` | Guest input for native loss with a nested DOS caller. Retain the native failure and outer DOS/MEM recovery markers with its runner. |
+| `dos/dos-native-loss.bat` | Guest input for native loss without the nested DOS launch, using the same recovery outputs. Retain as the corresponding simpler control. |
+| `dos/dos-nonzero-continue.bat` | Guest COMMAND fixture materialized by the build. Preserve the distinct DOS exit codes and actual continuation. |
+| `dos/dos-nonzero-native.bat` | Host COMMAND fixture for the same exit cases via Run16. Keep owned by the command continuation tests and out of the standalone gate count. |
+| `dos/dos-observation-resume.bat` | Guest input for DOS observation. Keep native return marker, subsequent guest execution and original exit sequence. |
+| `dpmi/dpmi_debug_lifetime.bat` | Guest input for repeated debug-provider setup/exit. Keep repetition as fixture stimulus, with verdict owned by the guest-state runner. |
+| `dpmi/dpmi_pm_lifetime.bat` | Guest input for repeated protected-mode allocation/exit. Retain with the focused memory-transition case. |
+| `dpmi/dpmi_tsr_lifetime.bat` | Guest input for TSR return status and following protected-mode calls. Keep both return and residency behavior in the owning case. |
+| `guest-ini/verify-driver-policy.mjs` | Deterministic application, selection, removal and staging policy with byte-level configuration readback. Candidate for owner coverage in the tooling suite; real driver load remains integration. |
+| `lfncmp95/read-result.mjs` | Receipt decoder with exact record lengths and signatures. Use as support for the LFNCMP95 guest workload, never as independent runtime evidence. |
+| `mixed-batch/mixed_batch.bat` | Main mixed guest batch template carrying DOS/native exit values and output. Retain under the mixed-batch runner. |
+| `mixed-batch/mixed_batch_child.bat` | Nested mixed-batch stimulus with distinct native and DOS return statuses. Retain under the same runner. |
+| `mixed-batch/mixed_batch_native.bat` | Native-side template for x86/x64 input and output redirection. Keep as shared fixture data, with stream assertions owned by the runner. |
 
 ## P1 COMPAT95 DOS version matrix
 
@@ -238,3 +259,21 @@ build. Keep the same authored probes and prove byte equality when moving
 their compile into a smaller producer. To overlap the full unit lane
 with integration, the addon graph and the unit fixture branch must join
 the same configure/build locking used by the integration fixture entry.
+
+## P6 installation-bound test fixtures
+
+The existing `win31-profile` CMD target now configures a NASM-only graph.
+The profile and ordinary native fixture graph share one assembler output
+rule. The profile target skips MSVC initialization and preserves its
+existing reported output path contract. For the same installation path,
+all 19 files were byte-identical to the previous native-graph outputs.
+Cold configuration and generation took 0.7 s instead of 15.8 s for the
+reference profile. In the targeted desktop run, profile configuration and
+generation each completed in under a second.
+
+The selected verification passed all 597 units and Win30 enhanced,
+Win31 desktop-audio and Win95 desktop-audio. Their gate times were
+97.714 s, 98.514 s and 144.298 s. The selected invocation took 627.325 s
+overall. These results close the already-running preparation change.
+The [coverage audit](t492-s13-integration-coverage.md) is the current
+priority for subsequent work.

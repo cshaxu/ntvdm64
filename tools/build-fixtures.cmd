@@ -4,19 +4,23 @@ if not "%~4"=="" exit /b 2
 if not "%~2"=="guest-remote" if not "%~2"=="win31-profile" if not "%~2"=="wow-startup-failure" if not "%~2"=="wow-shell-exception" if not "%~2"=="wow-common-return" if not "%~2"=="win101-control-fixtures" if not "%~2"=="ccpu-header-selection" if not "%~2"=="wow-message-transaction" if not "%~2"=="wow-attach-failure" if not "%~2"=="wow-missing-init" if not "%~2"=="wow-callback-abort" if not "%~2"=="media-owner" if not "%~2"=="command-redirection" if not "%~2"=="crt-contracts" if not "%~2"=="crt-missing" if not "%~2"=="crt-duplicate" if not "%~2"=="wow-page-cost" if not "%~2"=="serial-discovery" if not "%~2"=="win16-message" if not "%~2"=="win16-message-guest" if not "%~2"=="win16-print" if not "%~2"=="win16-ole-peer" if not "%~2"=="wow-callback-cost" if not "%~2"=="wow-graph-cost" if not "%~3"=="" exit /b 2
 set "SERIAL_OPTION="
 set "REMOTE_OPTION=-DNTVDM_REMOTE_ENUM_STATUS=0"
-set "WIN31_OPTION=-DNTVDM_WIN31_INSTALL="
-set "PROFILE_PATH="
 if "%~2"=="win31-profile" if "%~3"=="" exit /b 2
 if "%~2"=="win31-profile" goto profile_arguments
 goto other_arguments
 :profile_arguments
+if not "%~1"=="x86" exit /b 2
 set "PROFILE_PATH=%~3"
 if not "%PROFILE_PATH:~1,2%"==":\" if not "%PROFILE_PATH:~1,2%"==":/" exit /b 2
 for /f "delims=ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.:/\- " %%I in ("%PROFILE_PATH%") do exit /b 2
 set "PROFILE_PATH=%~f3"
 if "%PROFILE_PATH:~3%"=="" exit /b 2
 if not "%PROFILE_PATH:~100,1%"=="" exit /b 2
-set WIN31_OPTION="-DNTVDM_WIN31_INSTALL=%PROFILE_PATH%"
+for %%I in ("%~dp0..") do set "NTVDM_ROOT=%%~fI"
+set "FIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\fixture-profiles-nasm\%PROFILE_PATH:~0,1%\%PROFILE_PATH:~3%"
+cmake "-DFIXTURE_BUILD=%FIXTURE_BUILD%" -DFIXTURE_TARGET=win31-profile "-DNTVDM_WIN31_INSTALL=%PROFILE_PATH%" -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
+if errorlevel 1 exit /b %errorlevel%
+echo NTVDM_PROFILE_BIN=%FIXTURE_BUILD%\guest-probes\win31-profile
+exit /b 0
 :other_arguments
 set "MEDIA_OPTION=-DNTVDM_MEDIA_ORIGINAL_ROOT="
 if "%~2"=="guest-remote" goto remote_arguments
@@ -363,7 +367,6 @@ if "%TARGET%"=="ccpu-header-selection" if "%~1"=="x86" set "SELECTED=1"
 if "%TARGET%"=="win101-control-fixtures" if "%~1"=="x86" set "SELECTED=1"
 for %%I in (base-classifier-path base-resource base-vdm-config) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="blocked-video-tick" set "SELECTED=1"
-if "%TARGET%"=="win31-profile" if "%~1"=="x86" set "SELECTED=1"
 if not defined SELECTED exit /b 2
 if "%TARGET%"=="xms-mapped" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="xms-startup" if not "%~1"=="x86" exit /b 2
@@ -445,11 +448,8 @@ if "%TARGET%"=="command-redirection" if not "%~3"=="" goto worker_existing
 if "%TARGET%"=="command-redirection" goto worker
 for %%I in (redirector-providers server-enum-unit) do if "%TARGET%"=="%%I" goto worker
 set "FIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\fixtures-%~1"
-if defined PROFILE_PATH set "FIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\fixture-profiles-%~1\%PROFILE_PATH:~0,1%\%PROFILE_PATH:~3%"
-cmake "-DFIXTURE_BUILD=%FIXTURE_BUILD%" "-DFIXTURE_TARGET=%TARGET%" -DNTVDM_ARCH=%~1 %SERIAL_OPTION% %MEDIA_OPTION% %WIN31_OPTION% %REMOTE_OPTION% -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
-if errorlevel 1 exit /b %errorlevel%
-if defined PROFILE_PATH echo NTVDM_PROFILE_BIN=%FIXTURE_BUILD%\guest-probes\win31-profile
-exit /b 0
+cmake "-DFIXTURE_BUILD=%FIXTURE_BUILD%" "-DFIXTURE_TARGET=%TARGET%" -DNTVDM_ARCH=%~1 %SERIAL_OPTION% %MEDIA_OPTION% %REMOTE_OPTION% -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
+exit /b %errorlevel%
 :worker
 pushd "%NTVDM_ROOT%"
 if errorlevel 1 exit /b %errorlevel%
