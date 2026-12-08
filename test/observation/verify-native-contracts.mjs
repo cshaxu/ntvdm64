@@ -18,6 +18,8 @@ function controlUnit(component, binary, marker) {
 const profiles = {
     'original-dde-data-boundary':
         controlUnit('non-mvdm', 'wow_original_dde_free_fixture', /WOW_ORIGINAL_DDE_FREE_OK/),
+    'original-user-capture-boundary':
+        controlUnit('non-mvdm', 'wow_user_capture_fixture', /WOW_USER_CAPTURE errors=0 real_tls=1 real_conversion=1/),
     'original-read-probe-unit':
         controlUnit('non-mvdm', 'wow_original_probe_test', /WOW_ORIGINAL_PROBE errors=0/),
     'edit-conversion-unit':

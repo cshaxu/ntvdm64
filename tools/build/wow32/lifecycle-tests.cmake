@@ -224,7 +224,7 @@ if(EXISTS "${lifecycle_worker}/lifecycle-inputs.txt")
   wow_unit(lifecycle_entry_creation-unwind "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/../../integration/wow-class/wow_native_creation_binding_fixture.c"
     "${lifecycle_flags} /Dmain=wow_native_creation_fixture /DWOW_CREATION_UNWIND_FIXTURE")
   set_property(TARGET lifecycle_entry_creation-unwind PROPERTY EXCLUDE_FROM_ALL TRUE)
-  wow_unit(lifecycle_typed_callers "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_typed_procedure_callers.c" "${lifecycle_original_flags}")
+  wow_unit(lifecycle_typed_callers "${NTVDM_REPO}/test/integration/wow-class/wow_typed_procedure_callers.c" "${lifecycle_original_flags}")
   set_property(TARGET lifecycle_typed_callers PROPERTY EXCLUDE_FROM_ALL TRUE)
   ntvdm_source_projection("menu-macros.inc" "${NTVDM_REPO}/src/mvdm-host/wow32/wres16.c"
     "#define VALIDPUT" "MODNAME(" "" FALSE)

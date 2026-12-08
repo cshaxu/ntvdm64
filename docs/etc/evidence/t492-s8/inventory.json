@@ -3076,61 +3076,64 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_task_profile_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "244e7416029c53049a1e1c8e543f4c2be1eb25f627153f081491e30313c65506",
-      "delivery": "unchanged",
+      "reviewedSha256": "919c6a67c042e2cbc6411fe88234b8685faec8d6d2cb51908d1bd59431a64c15",
+      "delivery": "T492 S8 P60",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"WOW_PROFILE_EXISTING errors=%u repeats=32 success=1 truncation=2 missing=2 dword_success=1 dword_missing=1\\n\",errors);",
         "printf(\"WOW_TASK_PROFILE errors=%u native_absence=1 repeats=32 invalid=4\\n\",errors);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_task_profile_fixture.c"
     },
     {
       "order": 154,
       "path": "test/adapter-mvdm-host-out/wow/wow_text_drawing_context.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "cff7e7f91cfe624cb2e2b010b0f8b2898e07655a915d636364a99fd88d3fb01a",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P60",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/wow_text_drawing_context.c"
     },
     {
       "order": 155,
       "path": "test/adapter-mvdm-host-out/wow/wow_text_measure_failure_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "2b7ec2b263bc84c46f8a02211a549a8cac537fdda2ca3936e56ac68fb26ba96d",
-      "delivery": "unchanged",
+      "reviewedSha256": "54e8c6aa39abead0eb3c28fa14ad5188159cd0792713dd7819a385c15736a18a",
+      "delivery": "T492 S8 P60",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"text_measure_failure_failures=%u\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_text_measure_failure_fixture.c"
     },
     {
       "order": 156,
       "path": "test/adapter-mvdm-host-out/wow/wow_typed_procedure_callers.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "a11f01f7179e2d3bc9cb0ecb67c276a000b6717e0e0ea70f9f54d7f2976ab883",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P60",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
@@ -3138,24 +3141,26 @@
         "fprintf(stderr, \"WOW_TYPED_CLASS_EXTRA_NATIVE previous=%lu error=%lu size=%lu\\n\",",
         "fprintf(stderr,\"WOW_TYPED_CLASS_EXTRA_AND_PREDECESSOR errors=%u\\n\",errors);",
         "fprintf(stderr,\"WOW_TYPED_PROCEDURE_CALLERS errors=%u actual_wu32=4 guest_ffff=1 setters=4 getters=4\\n\",errors);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_typed_procedure_callers.c"
     },
     {
       "order": 157,
       "path": "test/adapter-mvdm-host-out/wow/wow_user_capture_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "350c3fedbe00e97c9cecc3618c77bc8ebfaa0dccd35c3623aca2931010192b7f",
-      "delivery": "unchanged",
+      "reviewedSha256": "132c2c58083f41c1de188690c2531077315b547dec841636b77cf864ff03e457",
+      "delivery": "T492 S8 P60",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"WOW_USER_CAPTURE errors=%u real_tls=1 real_conversion=1\\n\", errors);"
-      ]
+      ],
+      "currentPath": "test/non-mvdm/windows/core/ntuser/client/wow_user_capture_fixture.c"
     },
     {
       "order": 158,

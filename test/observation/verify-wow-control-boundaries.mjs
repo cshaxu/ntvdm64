@@ -74,7 +74,7 @@ try {
         'wow_edit_view_fixture', 'wow_button_lifetime_fixture', 'wow_button_dc_fixture', 'wow_dialog_native_owner_probe',
         'wow_control_fnid_fixture', 'wow_native_controls_fixture', 'wow_dialog_initialization_fixture', 'wow_dialog_template_fixture',
         'wow_task_profile_fixture', 'wow_task_profile_existing_fixture', 'wow_edit_lookaside_fixture', 'wow_edit_conversion_fixture',
-        'wow_def_window_bits_fixture', 'wow_original_dde_free_fixture', 'wow_user_capture_fixture'
+        'wow_def_window_bits_fixture', 'wow_original_dde_free_fixture'
     ];
     for (const name of cases) {
         const binary = path.join(defaultCache, 'bin', name + '.exe');

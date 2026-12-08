@@ -1115,6 +1115,23 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P60 Native profile and USER capture coverage
+
+D0102-D0106 complete 106 of the 1,389 fixed DIR entries, leaving 1,283.
+The native registry scenarios share the production profile implementation and
+exercise one policy rejection check. The native text and procedure fixtures
+remain with their integration callers. The original USER capture unit now
+runs once through its own audited boundary, outside the control diagnostic.
+
+The final native control diagnostic passed all 41 cases. The WOW class
+procedure case passed its native and guest-typed assertions. The audited
+checkpoint passed 162 distinct cases in 236 architecture runs. Wall time
+was 76.096 s, with 0.483 s preparation, 53.583 s cached builds and 21.568 s
+execution and evidence. The capture case took 0.152 s. The checkpoint
+JSON records component timings and 94 entries outside its selection.
+Evidence is under `build/t492-s8/p60-*` and
+`build/t492-s8/audited-unit-p60/checkpoint.json`.
+
 ### P59 Shell and task lifecycle fixture ownership
 
 D0095-D0101 complete 101 of the 1,389 fixed DIR entries, leaving 1,288.

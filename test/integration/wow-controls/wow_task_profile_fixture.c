@@ -14,18 +14,6 @@ static DWORD profile_dword(UINT section,LPCWSTR key,DWORD fallback)
     CHECK(FastGetProfileDwordW(NULL,section,key,fallback,&value,0));
     return value;
 }
-static void policy_only(void)
-{
-    DWORD value=0x12345678;
-    UINT number=321;
-    WCHAR output[2]={L'?',0};
-    CHECK(!FastGetProfileDwordW(NULL,10,L"Missing",7,&value,0x0010));
-    CHECK(value==0x12345678);
-    CHECK(!FastGetProfileIntW(NULL,10,L"Missing",7,&number,0x0010));
-    CHECK(number==321);
-    CHECK(!FastGetProfileStringW(NULL,10,L"Missing",L"x",output,2,0x0010));
-    CHECK(output[0]==L'?');
-}
 #ifdef WOW_PROFILE_EXISTING_KEY
 /* Test-only opening boundary. Product binding still opens PMAP_COMPAT.
  * Existing OS metadata permits real successful queries without registry writes. */
@@ -84,7 +72,6 @@ int __cdecl main(void)
     CHECK(RegQueryValueExW(key,L"S40_41865857_MISSING_VALUE",NULL,NULL,(BYTE *)output,&bytes)==ERROR_FILE_NOT_FOUND);
     RegCloseKey(key);
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
-    policy_only();
     for(i=0;i<32;++i) {
         CHECK(profile_dword(10,L"InstallDate",0)==expected_dword);
         CHECK(profile_dword(10,L"S40_41865857_MISSING_VALUE",0x12345678)==0x12345678);
@@ -106,6 +93,18 @@ int __cdecl main(void)
     return errors!=0;
 }
 #else
+static void policy_only(void)
+{
+    DWORD value=0x12345678;
+    UINT number=321;
+    WCHAR output[2]={L'?',0};
+    CHECK(!FastGetProfileDwordW(NULL,10,L"Missing",7,&value,0x0010));
+    CHECK(value==0x12345678);
+    CHECK(!FastGetProfileIntW(NULL,10,L"Missing",7,&number,0x0010));
+    CHECK(number==321);
+    CHECK(!FastGetProfileStringW(NULL,10,L"Missing",L"x",output,2,0x0010));
+    CHECK(output[0]==L'?');
+}
 UINT WINAPI wow_original_task_profile(UINT, LPCWSTR, LPCWSTR, LPWSTR, DWORD);
 int __cdecl main(void)
 {
