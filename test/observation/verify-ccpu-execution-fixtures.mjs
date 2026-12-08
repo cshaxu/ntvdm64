@@ -146,7 +146,7 @@ async function ports() {
     }
     for (let scenario = 7; scenario < 11; ++scenario)
         for (const width of [1, 2, 4]) record(scenario, width, 2, 2, 'result=1 ');
-    const inputs = [path.join(repo, 'test/mvdm-host/ccpu_port_privilege_fixture.c'),
+    const inputs = [path.join(repo, 'test/integration/ccpu/ccpu_port_privilege_fixture.c'),
         path.join(workerCache, 'obj/tests/ccpu-port-privilege.obj'), image, image + '.map',
         ...['original-ccpu386.lib', 'original-softpc-support.lib'].map(name => path.join(workerCache, name))]
         .map(file => ({ path: file, sha256: hashFile(file).toLowerCase() }));

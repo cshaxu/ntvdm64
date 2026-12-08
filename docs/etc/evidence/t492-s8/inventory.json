@@ -10038,28 +10038,35 @@
       "path": "test/mvdm-host/ccpu_bios_access_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "97dcd92fe4cef67d3fc943a3b0be7d91c4565b59ad72d79d66d00225b1607965",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P99",
       "evidence": "Exercise configured vector and access path",
       "evidenceBasis": "T485 S25 exact source object 9747e9652e85b3667471e7143f87bca9d2c7f475; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_bios_access_test.c"
     },
     {
       "order": 703,
       "path": "test/mvdm-host/ccpu_bios_width_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "delivery": "T492 S8 P99",
       "evidence": "Checks mapped and fallback BIOS reads with controlled 16-bit and 32-bit values.",
       "reviewedSha256": "9069029004f884b2ee1e744f7c63e19d973cbc1f3fe3e30d5c5ba79cc05ceea0",
       "currentReferenceCandidates": [
-        "test/mvdm-host/verify-ccpu-bios-width.cjs"
+        "test/mvdm-host/softpc.new/base/ccpu386/CMakeLists.txt"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/ccpu386/ccpu_bios_width_test.c",
+      "buildEvidence": [
+        "test/mvdm-host/softpc.new/base/ccpu386/CMakeLists.txt",
+        "CMakeLists.txt"
       ]
     },
     {
@@ -10067,59 +10074,67 @@
       "path": "test/mvdm-host/ccpu_bit_fault_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "8162b2a7daffc3f70bf22fa413db44cd2dc08ab6a9d6160f2e39af19c51aca69",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P99",
       "evidence": "Validate precise CPU outcome at fault boundaries",
       "evidenceBasis": "T485 S25 exact source object 9f0fcc5920e92987b4ba2752bc794a86536a332b; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_bit_fault_fixture.c"
     },
     {
       "order": 705,
       "path": "test/mvdm-host/ccpu_bit_memory_oracle.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate-research",
+      "classification": "host-reference",
       "reviewedSha256": "5be83b049eb383d25e4711722424dc233784abb05b742b30d01072a83a38dc8c",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P99",
       "evidence": "Witness expected bit-memory outcomes for CPU comparison",
       "evidenceBasis": "T485 S25 exact source object 07d4fc59f17dc20a7d7739470d56083df06f85fa; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/observation/ccpu_bit_memory_oracle.c"
     },
     {
       "order": 706,
       "path": "test/mvdm-host/ccpu_bounded_execution_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P99",
       "reviewedSha256": "793ef39f76ed03395bc7c634b089faf3fd89511f033fc2f50fb00470e0fdfb52",
       "evidence": "Real selected core executes bounded instruction, state and dispatch controls.",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_bounded_execution_fixture.c"
     },
     {
       "order": 707,
       "path": "test/mvdm-host/ccpu_bounded_execution_fixture_seams.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P99",
       "reviewedSha256": "613aa02e95c40507c596d40e80280db0fdba4feb3c3bc276cf54fd9a5c5d17c1",
       "evidence": "Supply fixture-scoped completion and state observation",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 073fb5ee5078f82ab4a586fe304385d6e8272633 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 073fb5ee5078f82ab4a586fe304385d6e8272633 and direct current build or runner reference.",
+      "currentPath": "test/integration/ccpu/ccpu_bounded_execution_fixture_seams.c"
     },
     {
       "order": 708,
@@ -10157,60 +10172,68 @@
       "path": "test/mvdm-host/ccpu_far_exception_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "b53e6b66ad18d11a6c83691a862f6ddfc211f479ffbf491620f3d71961c8bd48",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P99",
       "evidence": "Verify return/dispatch and exception state",
       "evidenceBasis": "T485 S25 exact source object 75b303a63063f75b946a263b1963170a44d8f019; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_far_exception_fixture.c"
     },
     {
       "order": 711,
       "path": "test/mvdm-host/ccpu_fist64_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "4f0c38175d9912d502ffc018cf6a90ffd6a49ab67d715997712eeba7b34b1ff1",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P99",
       "evidence": "Exercise destination and signed conversion behavior",
       "evidenceBasis": "T485 S25 exact source object 1fbd11a39feba9887ad797d788e7629607cb68af; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_fist64_test.c"
     },
     {
       "order": 712,
       "path": "test/mvdm-host/ccpu_halt_reset_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "9d25eb4f22910282ad7b2e2a8f8ab83a0c4a069382e76c4fba3aa525a8c04023",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P99",
       "evidence": "Halt/wake and reset state",
       "evidenceBasis": "T485 S25 exact source object c3784784b1f85636aef05d1ff734a203b9864089; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_halt_reset_test.c"
     },
     {
       "order": 713,
       "path": "test/mvdm-host/ccpu_host_fixture_seams.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "support",
+      "delivery": "T492 S8 P99",
       "reviewedSha256": "fcd9ef3c72fa932b353670ee14fb385d708d924ca4b1918a89e9ddb164fff6b5",
       "evidence": "Fixture links with selected CPU objects",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 11f3ef8f0ffc3d6f5ce27e63de1d5e9a03ef6349 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 11f3ef8f0ffc3d6f5ce27e63de1d5e9a03ef6349 and direct current build or runner reference.",
+      "currentPath": "test/support/ccpu_host_fixture_seams.c"
     },
     {
       "order": 714,
@@ -10232,14 +10255,16 @@
       "path": "test/mvdm-host/ccpu_monitor_boundary_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "targeted-verification-passed",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P99",
       "reviewedSha256": "4800ab1d90f6acc3e3c4f57d3dc3670305b685068801db6200ae499fd64b565b",
       "evidence": "Case 184 is now the selected-object monitor-tib-layout unit. The remaining 61 cases retain the mixed C2/F composition pending separation. Cases 49 and 76 consolidated into the isolated ccpu_tlb_test.c unit, leaving 59 mixed cases.",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_monitor_boundary_fixture.c"
     },
     {
       "order": 716,
@@ -10277,88 +10302,100 @@
       "path": "test/mvdm-host/ccpu_port_privilege_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "6aed6c8a5dd78d7e44d7ab0db316a5a50f6670fbfde0d9b98f79d0c7ffed93bf",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P99",
       "evidence": "Check port handler, privilege failure and preserved state",
       "evidenceBasis": "T485 S25 exact source object cd5d47def14cc25535f63af4353a6a3f0a0dec1c; current compile/include selection reconciled",
       "buildEvidence": [
+        "tools/build/worker/units.cmake",
         "tools/build/worker/dpmi-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_port_privilege_fixture.c"
     },
     {
       "order": 719,
       "path": "test/mvdm-host/ccpu_stack_transition_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P99",
       "reviewedSha256": "0e4859c786e122d2c992e7fef6bfbfeab6ebab223526f7dd8c2ba6d46b9dac7b",
       "evidence": "Bounded CPU stack transition and translated stack contract.",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_stack_transition_test.c"
     },
     {
       "order": 720,
       "path": "test/mvdm-host/ccpu_thread_lifecycle_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P99",
       "reviewedSha256": "0bee9141e90b51ae89ae4db341ae4aecb9e64ca2ab2cf0a9de338d835550e5ad",
       "evidence": "CPU thread lifecycle and completion ordering contract.",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_thread_lifecycle_test.c"
     },
     {
       "order": 721,
       "path": "test/mvdm-host/ccpu_throughput_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "performance",
       "reviewedSha256": "2d84ad4c6d0641fb0ef366b8df9378a0a925d78907054a6f03ccf48e7a737bb0",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P99",
       "evidence": "Measure bounded selected execution, fixture owns timing",
       "evidenceBasis": "T485 S25 exact source object 51ebfc9a4593b00cc68fc4aef75606b6c7d7a3eb; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_throughput_fixture.c"
     },
     {
       "order": 722,
       "path": "test/mvdm-host/ccpu_x87_page_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "5a71bb31825f1d3a52e73327bc6eec0e31fd23f6e8d18f1dd77a92df692f3228",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P99",
       "evidence": "Validate x87 behavior across supported page boundaries",
       "evidenceBasis": "T485 S25 exact source object e92d390c95af8c4b4ebee623ee41acdc123380cc; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_x87_page_fixture.c"
     },
     {
       "order": 723,
       "path": "test/mvdm-host/ccpu_x87_span_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "8169e42a093c7246629b7144c90df7cda08b7ada0768713d4e337961e860eb7b",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P99",
       "evidence": "Validate result across span and rejected range states",
       "evidenceBasis": "T485 S25 exact source object 89d2510c39795b9c7208dae318d837dda9eab7a8; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/worker/dpmi-tests.cmake"
+      ],
+      "currentPath": "test/integration/ccpu/ccpu_x87_span_fixture.c"
     },
     {
       "order": 724,
@@ -11639,11 +11676,15 @@
       "path": "test/mvdm-host/verify-ccpu-bios-width.cjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "delivery": "unchanged",
-      "evidence": "Runs original BIOS width control standalone.",
-      "reviewedSha256": "f5c9d3d10c05f1c4c90426c671f7d3998717e112142da4c564b18338c713ea2f"
+      "disposition": "retire",
+      "classification": "superseded-runner",
+      "delivery": "T492 S8 P99",
+      "evidence": "Default original BIOS width checks now run through the CCPU CTest target on x86 and x64.",
+      "reviewedSha256": "f5c9d3d10c05f1c4c90426c671f7d3998717e112142da4c564b18338c713ea2f",
+      "buildEvidence": [
+        "test/mvdm-host/softpc.new/base/ccpu386/CMakeLists.txt"
+      ],
+      "historicalBlob": "9034cfecb1b82606a15aa6a560db356f21c29389"
     },
     {
       "order": 813,

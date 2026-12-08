@@ -672,3 +672,20 @@ the original ID with a suffix.
 | D0656 | `mvdm/oemuni/oemuni_pif_root_fixture.c` | Cross-component PIF and real NTVDM session root integration | Move to integration fixtures. Preserve the actual session composition test. |
 | D0657 | `mvdm/oemuni/verify-media-owner.mjs` | Compares retained original snapshot with current DEM media projection | Move to observation and update its build and fixture hash reference. |
 | D0658 | `mvdm/suballoc/suballoc_lifecycle_fixture.c` | Original allocator reuse, movement, exhaustion and commit failure | Move to the MVDM host allocator owner and register the supported x86 lifecycle. Keep the known-limitations audit mode explicit. |
+| D0659 | `ccpu_bios_access_test.c` | Worker-backed BIOS access | Move to CCPU integration. |
+| D0660 | `ccpu_bios_width_test.c` | Bounded fallback and mapped BIOS reads at two widths | Move to the CCPU owner and register both architecture builds. |
+| D0661 | `ccpu_bit_fault_fixture.c` | Bit operations with worker-backed fault delivery | Move to CCPU integration. |
+| D0662 | `ccpu_bit_memory_oracle.c` | Native CPU comparison | Move to observation. |
+| D0663 | `ccpu_bounded_execution_fixture.c` | Bounded execution through the worker | Move to CCPU integration. |
+| D0664 | `ccpu_bounded_execution_fixture_seams.c` | Test adapters specific to bounded execution | Keep beside the fixture in CCPU integration. |
+| D0665 | `ccpu_far_exception_fixture.c` | Far exception execution in the worker | Move to CCPU integration. |
+| D0666 | `ccpu_fist64_test.c` | FIST64 execution in the worker | Move to CCPU integration. |
+| D0667 | `ccpu_halt_reset_test.c` | Worker halt and reset | Move to CCPU integration. |
+| D0668 | `ccpu_host_fixture_seams.c` | Shared worker stand-ins for host-linked fixtures | Move to test support. |
+| D0669 | `ccpu_monitor_boundary_fixture.c` | Worker-linked CPU and DPMI boundary cases | Move to CCPU integration and retain its existing case selection. |
+| D0670 | `ccpu_port_privilege_fixture.c` | Port privilege checks using host fixtures | Move to CCPU integration. |
+| D0671 | `ccpu_stack_transition_test.c` | Stack transitions in the worker | Move to CCPU integration. |
+| D0672 | `ccpu_thread_lifecycle_test.c` | CPU thread and worker lifecycle | Move to CCPU integration. |
+| D0673 | `ccpu_throughput_fixture.c` | Worker-backed CPU throughput | Move beside the worker-linked fixtures and keep opt-in. |
+| D0674 | `ccpu_x87_page_fixture.c` | x87 page behavior using worker mappings | Move to CCPU integration. |
+| D0675 | `ccpu_x87_span_fixture.c` | x87 access spans using worker mappings | Move to CCPU integration. |

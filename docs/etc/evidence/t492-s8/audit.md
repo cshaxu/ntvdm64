@@ -1115,6 +1115,24 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P99 Organize CCPU fixtures and register BIOS width coverage
+
+D0659-D0675 bring the fixed DIR audit to 675 of 1,389 entries, leaving
+714. Move fourteen worker-linked sources to CCPU integration, the shared
+worker seams to test support, and the native comparison to observation.
+Move the bounded BIOS width fixture to its CCPU owner and retire the
+standalone verifier. CMake takes the two BIOS read bodies from the current
+owner source and CTest runs the existing assertions on x86 and x64.
+
+The fifteen affected x86 composition targets built successfully. The
+audited unit checkpoint passed 253 named cases in 384 architecture runs,
+including both BIOS width runs. Wall time was 124.818 s, with 1.035 s
+preparation, 97.141 s cached builds and 26.233 s execution. The existing
+95 cases outside the checkpoint selection remain separately recorded.
+The relocated composition targets were build-checked in this batch.
+Evidence: `build/t492-s8/p99-composition-build.log` and
+`build/t492-s8/audited-unit-p99/checkpoint.json`.
+
 ### P98 Move OEM, PIF and allocator fixtures to their owners
 
 D0645-D0658 bring the fixed DIR audit to 658 of 1,389 entries, leaving

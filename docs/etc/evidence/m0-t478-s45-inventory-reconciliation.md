@@ -724,7 +724,7 @@ identically with pinned OpenNT bodies after newline normalization. Selected
 host_def sets LITTLEND; original c_main binds WORD and BYTE views to actual
 CCPU_GR storage with offsets0/0/1. No independent register model is introduced.
 
-The existing [bounded CCPU fixture](../../../test/mvdm-host/ccpu_bounded_execution_fixture.c)
+The existing [bounded CCPU fixture](../../../test/integration/ccpu/ccpu_bounded_execution_fixture.c)
 now checks upper EAX preservation through AX/AL/AH writes; IP narrowing, high
 EIP clearing on setIP and16-bit increment wrap; full32-bit EIP assignment; and
 original CF2 assignment with slots1..18 unchanged (the backing array has32

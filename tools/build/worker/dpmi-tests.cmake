@@ -1,6 +1,6 @@
 get_target_property(port_profile unit_obj_tests_ccpu_bit_fault_fixture_obj COMPILE_FLAGS)
 worker_unit("obj/tests/ccpu-port-privilege.obj"
-  "${NTVDM_REPO}/test/mvdm-host/ccpu_port_privilege_fixture.c" "${port_profile}")
+  "${NTVDM_REPO}/test/integration/ccpu/ccpu_port_privilege_fixture.c" "${port_profile}")
 get_target_property(port_inputs image_ccpu_bit_fault_test_exe WORKER_LINK_INPUTS)
 list(FIND port_inputs "obj/tests/ccpu_bit_fault_fixture.obj" position)
 if(position LESS 0)
