@@ -727,7 +727,7 @@ worker_archive("original-opennt-xactsrv.lib"
 worker_archive("original-opennt-base-vdm.lib"
   "obj/opennt-base-vdm/vdm.obj")
 worker_archive("original-opennt-rtl-x86.lib"
-  "obj/opennt-rtl/environ.obj" "obj/opennt-rtl/error.obj" "obj/opennt-rtl-x86/largeint.obj" "obj/opennt-rtl-x86/movemem.obj")
+  "obj/opennt-rtl/environ.obj" "obj/opennt-rtl/error.obj")
 worker_archive("worker-shell.lib"
   "obj/worker/package_layout.obj")
 worker_archive("session.lib"
@@ -735,7 +735,8 @@ worker_archive("session.lib"
 worker_archive("wow-worker-bindings.lib"
   "obj/adapter-wow-worker/wow_gdi_alias.obj" "obj/adapter-wow-worker/wow_user_session_binding.obj")
 worker_link("rtl-x86-fixture.exe" "/nologo /out:$out" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/rtl_x86_fixture.obj" "original-opennt-rtl-x86.lib")
+  INPUTS "obj/tests/rtl_x86_fixture.obj" "original-opennt-rtl-x86.lib"
+    "obj/opennt-rtl-x86/largeint.obj" "obj/opennt-rtl-x86/movemem.obj")
 worker_link("environment-projection-fixture.exe" "/nologo /out:$out" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/environment_projection_fixture.obj" "obj/opennt-base-vdm/vdm.obj"
     "obj/opennt-rtl/error.obj" "obj/opennt-rtl/environ.obj" "obj/opennt-abi-host-compat/opennt_support_rtl.obj")

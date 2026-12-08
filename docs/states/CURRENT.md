@@ -9,6 +9,11 @@ confirmed both released addons and all five installation copies. S8's
 [unit phase](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
 is complete. Its integration rework and 600-second Full acceptance are
 deferred when S10 becomes active.
+S10 P1 removes two original x86 RTL assembler objects from the production
+worker archive in favor of the reached NTDLL exports. The [provider audit
+and P1 result](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
+records the tested replacement, 1,536-byte worker reduction and zero
+mirror delta. Further USER32 and C1 candidates remain in scope.
 
 ## Active Packet
 
@@ -108,10 +113,11 @@ records the owner-directed early delivery in commit 52f809f29.
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
-VCDEX.DLL and VJOY.DLL. Current S7 publication package is
-EB51321D-A58B-4675-B206-18B687A93519. All 13 host images match assets/release
-and O:/WINNT/SYSTEM32 (26 hashes); its [Full verification](../etc/evidence/t492-s1/s7-final-verification.json)
-passed 36/36 in one run. The [S7 closure](../etc/evidence/t492-s1/s7-window-continuity.md)
+VCDEX.DLL and VJOY.DLL. Current S10 P1 publication package is
+072A06B4-91F0-4023-954E-D83A35BBD23D. All 13 host images match assets/release
+and O:/WINNT/SYSTEM32 (26 hashes). The previous S7 package
+EB51321D-A58B-4675-B206-18B687A93519 passed [Full 36/36](../etc/evidence/t492-s1/s7-final-verification.json)
+in one run. The [S7 closure](../etc/evidence/t492-s1/s7-window-continuity.md)
 also records 14 input cases, four retirement cases and eight editor intervals.
 S6 [Full verification](../etc/evidence/t492-s1/s6-shared-classifier.md)
 passed 36/36 across three continuations on preceding package

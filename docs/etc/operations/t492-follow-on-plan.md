@@ -96,6 +96,36 @@ tests against it, commit and push. Follow the existing Full gate at ten
 production files or S closure. Report the APIs switched, actual import
 providers, verified behaviors, retained paths and mirror delta.
 
+### Initial provider audit
+
+| Candidate | Actual provider and disposition |
+| --- | --- |
+| LoadImageA | The generated import-thunk entry 122 currently resolves to `clres.c.obj`. Its ANSI body converts via CP_ACP and calls USER32 LoadImageW. A build-only spelling experiment redirected the entry to USER32 LoadImageA, but the original procedure also supplies the published decorated WOW32 export. The experiment changed that export name and was reverted. Win16 bitmap and dialog resource consumers still require the original clres object. |
+| DrawTextExA | The Win16 WU32DrawTextEx entry in win95.c calls the ANSI body from the original drawtext.c object. It derives the code page from the HDC, then uses the original DrawTextExWorker and handles conversion and writeback. The DrawTextExW import serves a separate path. Pending differential behavior review of the ANSI entry. |
+| RTL arithmetic and fill | The NTVDM map previously selected the two original x86 RTL assembler objects. Relinking the same product objects with those members omitted succeeded and bound RtlExtendedLargeIntegerDivide, RtlExtendedIntegerMultiply and RtlFillMemoryUlong to NTDLL. The original and native x86 implementations agree on the tested quotient/remainder, signed multiply, divide-by-zero and byte-fill cases. The worker archive now selects only the original environment and error objects. The comparison fixture still links the two original assembler objects directly. |
+
+The RTL reduction removes two objects totaling 4,536 bytes from the worker
+archive inputs and does not edit the mirrors. Published NTVDM is 2,407,936
+bytes, down 1,536 bytes from the prior 2,409,472-byte image. Package
+`072A06B4-91F0-4023-954E-D83A35BBD23D` matches all 26 image hashes across
+both publication destinations. The worker's final link map identifies
+NTDLL as the provider of each of the three reached RTL symbols.
+Receipts are under `build/t492-s10`.
+
+Cached full compilation and the worker's TIB ownership check passed.
+The 561 mandatory unit executions and export-ordinal gate passed against
+the published package. DOS4GW is outside the Product gate selection, so
+the standalone DOS4GW integration entry ran on the same published
+manifest. It verified the 640×400 NESticle menu, Escape dismissal and
+restoration to the original menu image. No Full suite pass is claimed.
+
+The initial same-name census joins current product maps with eight installed
+x86 system DLL export tables. It records 44 map matches for 33 distinct
+spellings across 11 source identities. Object basenames shared across source
+files require disambiguation by the build graph. A name match establishes
+an audit candidate. Provider signatures, callers, compatibility behavior,
+and removal or retention still require individual evidence.
+
 ## S11 Audit and simplify existing C tools
 
 Inventory every existing standalone C tool in repository DIR order. Trace
