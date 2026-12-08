@@ -14,7 +14,7 @@ The 13 rows come from `assets/release/release-manifest.json`.
 
 | Image | Verified in P5 Full | Remaining work or focused candidate |
 | --- | --- | --- |
-| NTVDMD.DLL | Published image identity | The current release passed focused worker loading, real debug notification, register writeback and MEM exit with `verify-ntvdm-export-live.mjs`. Add the distinct debugger witness to Full. |
+| NTVDMD.DLL | Published image identity | Full gate `ntvdmd-live` now passes in a targeted run with the same release. The worker loaded the DLL, received the debug event and completed register writeback and MEM. |
 | VJOY.DLL | Published image identity | Add a real VDD registration and gameport response witness with controlled input. The gameport unit covers the provider logic. |
 | VCDEX.DLL | Published image identity | Review the optical case in `verify-win16-shell-hook-probe.mjs` for actual module registration and guest MSCDEX results. |
 | run16.exe | DOS command, native launch, and DOS4GW real graphics | Map representative routing and completion assertions to final gates. |
@@ -22,17 +22,17 @@ The 13 rows come from `assets/release/release-manifest.json`.
 | ntcon.exe | Console/Window command execution and nested window handoff | Preserve input, display and console return assertions. |
 | ntvdm.exe | Real DOS, WOW and Windows guest execution including DOS4GW | Keep execution and normal/failure cleanup assertions. |
 | ntvwm.exe | Native editor return, native request and managed frontend processes | Preserve launcher/target and handoff evidence. |
-| ntmon.exe | Published image identity; the session-management gate runs `monitor-rpc-test.exe` | The current release passed focused Console and Window UI, ESC and exit-0 checks via `verify-native-monitor.mjs`. The live RPC tree stays separately covered. Add a representative NTMON UI witness to Full. |
+| ntmon.exe | Published image identity; the session-management gate runs `monitor-rpc-test.exe` | Full gate `native-monitor` now passes in a targeted run with the same release. Actual WIN64 Console tree, ESC and exit 0 were verified. The Window input witness stays focused and the live RPC tree stays separately covered. |
 | WOW32.DLL | Real WinMine/SOL/WRITE windows and WINOLDAP native launch | Map distinct live crossings, including the focused shared Clipboard scenario. |
 | VDMREDIR.DLL | Published image identity | Verify an actual guest redirector call and result with `verify-redirector-guest.mjs` or a compatible shared DOS ABI case. |
 | nthook32.dll | Published image identity | Establish actual x86 hook loading and retained launch behavior with `verify-native-hook-chain.mjs`. |
 | nthook64.dll | Published image identity | Establish actual x64 hook loading and retained launch behavior with `verify-native-hook-chain.mjs`. |
 
-This first pass confirms representative Full runtime behavior for six host
-images. Two more, NTMON and NTVDMD, have passing focused evidence on the
-same release and await Full admission. Five images still need a current
-direct behavioral witness or an equivalent existing result. Individual
-contract gaps can still remain on a row with a confirmed witness.
+The P5 unfiltered run confirms representative behavior for six host images.
+Two further Full gates passed when selected with all units in P7, bringing
+direct release evidence to eight images. Five still need a current direct
+behavioral witness or an equivalent existing result. Individual contract
+gaps can remain on a row with a confirmed witness.
 
 ## Addon release images
 

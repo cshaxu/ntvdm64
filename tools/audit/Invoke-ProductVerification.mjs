@@ -359,6 +359,19 @@ async function runControlGates(gate, runtime, binary, controlled) {
         ...observerArgs, '--package-root', binary, '--report-prefix', report('rpc'),
         '--cases', 'client,bootstrap,startup-rejections,native-worker-failure,native-completed-worker-loss,monitor-rpc'
     ], { env: controlled }));
+    await gate('native-monitor', () => node(integration + 'verify-native-monitor.mjs', [
+        ...sourceArgs, '--log-prefix', 'ntmon', '--log-root', report('native-monitor'), '--mode', 'console',
+        '--expected-kind', native.has('ntmon.exe') ? 'WIN64' : 'WIN32'
+    ]));
+    await gate('ntvdmd-live', async () => {
+        const fixture = 'ntvdm-export-live-vdd.dll';
+        await batch('tools/test/build-unit-targets.cmd', ['x86', 'worker', fixture], {
+            stdout: report('ntvdmd-live-build.txt')
+        });
+        await node(integration + 'verify-ntvdm-export-live.mjs', [...sourceArgs,
+            '--vdd-binary', path.join(build, '.ninja/msvc-x86-release/worker', fixture),
+            '--build-root', report('ntvdmd-live')]);
+    });
     await gate('native-gui', () => node(integration + 'verify-native-gui-routing.mjs', [
         ...boundArgs, '--report-prefix', report('gui'), '--full-deadlines', fullDeadlines, ...(monitorRpc ? ['--monitor-rpc', monitorRpc] : [])
     ], { env: controlled }));

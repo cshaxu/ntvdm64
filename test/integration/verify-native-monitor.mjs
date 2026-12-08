@@ -4,14 +4,15 @@ import path from 'node:path';
 import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
-const { Observer, PackageRoot, LogPrefix, LogRoot, ExpectedKind = 'WIN32' } =
-    fixtureOptions(['Observer', 'PackageRoot', 'LogPrefix', 'LogRoot'], ['ExpectedKind']);
+const { Observer, PackageRoot, LogPrefix, LogRoot, ExpectedKind = 'WIN32', Mode = 'both' } =
+    fixtureOptions(['Observer', 'PackageRoot', 'LogPrefix', 'LogRoot'], ['ExpectedKind', 'Mode']);
 assert(/^[a-z0-9-]+$/.test(LogPrefix) && ['WIN32', 'WIN64'].includes(ExpectedKind), 'Invalid prefix or monitor kind');
+assert(['both', 'console', 'window'].includes(Mode), 'Invalid monitor mode');
 const out = freshEvidence('LogRoot', ['--log-root', path.resolve(repo, LogRoot)]);
 const observer = fs.realpathSync(Observer);
 requirePrivateDesktop(observer, path.join(out, 'environment.txt'));
 const results = [];
-for (const mode of ['console', 'window']) {
+for (const mode of Mode === 'both' ? ['console', 'window'] : [Mode]) {
     const report = path.join(out, LogPrefix + '-' + mode + '.txt');
     await withPhysicalRuntimeStage(PackageRoot, observer, async (root, binary) => {
         saveRuntimeManifest(root, report + '.manifest.json');

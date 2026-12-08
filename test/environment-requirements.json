@@ -27,6 +27,8 @@
     "Console-17": ["private-desktop"],
     "Window-17": ["private-desktop"],
     "rpc": [],
+    "native-monitor": ["private-desktop"],
+    "ntvdmd-live": ["private-desktop"],
     "native-gui": ["private-desktop"],
     "version-negatives": [],
     "strict-dir": ["private-desktop"],

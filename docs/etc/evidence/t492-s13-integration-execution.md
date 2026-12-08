@@ -11,7 +11,9 @@ both delivery modes.
 ## DIR audit
 
 The [candidate index](t492-s12-integration-index.tsv) is the scan order.
-One hundred and twenty-one of 182 candidates have an initial caller and behavior disposition.
+All 182 candidates have an initial caller and behavior disposition. The
+[release coverage matrix](t492-s13-integration-coverage.md) tracks the
+separate runtime evidence and remaining gaps.
 
 | Entry | Verified caller and disposition |
 | --- | --- |
@@ -136,6 +138,67 @@ One hundred and twenty-one of 182 candidates have an initial caller and behavior
 | `mixed-batch/mixed_batch.bat` | Main mixed guest batch template carrying DOS/native exit values and output. Retain under the mixed-batch runner. |
 | `mixed-batch/mixed_batch_child.bat` | Nested mixed-batch stimulus with distinct native and DOS return statuses. Retain under the same runner. |
 | `mixed-batch/mixed_batch_native.bat` | Native-side template for x86/x64 input and output redirection. Keep as shared fixture data, with stream assertions owned by the runner. |
+| `mixed-batch/mixed_batch_search.bat` | Fixture input for real current-directory and PATH ordering, bare batch execution, PIF routing and missing-target continuation. Keep its journal assertions in the owning mixed-batch test. |
+| `mixed-batch/mixed_batch_wow.bat` | Fixture input for Win16 startup followed by native continuation. The runner verifies the actual Mines window and final batch record. Retain as fixture input. |
+| `multitask/scheduling-witness.cmd` | Host child publishes RUN, waits for an explicit GO and publishes END. Keep as stimulus for the native scheduling boundary and count the parent scenario once. |
+| `multitask/verify-win31-profile-witness.mjs` | Focused live Win16 profile and DDE/Program Manager cases. The DDE branch verifies transaction counts and reads generated group files with GRP.EXE. Retain the cross-component witness, including the empty-profile control. |
+| `multitask/verify-win31-setup-modes.mjs` | Real patched guest launch with mode and driver selections, installed-driver digest checks, keyboard dispatch and two distinct DOS VM IDs. Use the scheduling scenario as a coverage candidate, with runtime driver attribution evaluated separately from staging. |
+| `multitask/verify-win95-guest-only.mjs` | Live DOSONLY rejection case observes the AMD64 image's DOS refusal path and checks that no native text worker appears. Keep focused as the negative counterpart to host launch. |
+| `multitask/verify-win95-launch-matrix.mjs` | Patched guest launch with distinct scheduling, DOS reentry and restart modes. Preserve the distinct options and actual outcomes; compare each witness against the current Win95 desktop gate before counting overlap. |
+| `multitask/windows-scheduling.mjs` | Shared live scheduling verifier for the profile and launch runners. Checks blocking or responsive frontend behavior during child execution, then checks actual child identity and return. Count the configured scenarios, not the helper. |
+| `native-console/frontend-gui-boundary.cmd` | Native console-routing input for GUI wait, redirected output and returned status. Keep with its owning runner. |
+| `native-console/frontend-segments.cmd` | Native console-routing input with structured BEFORE/INNER/AFTER identities and nested GUI waits. Retain the nested frontend-boundary case separately from the single GUI wait assertion. |
+| `native-console/native_guest_output.bat` | Built guest fixture carrying the DOS interval and resume markers. Retain with the focused native guest output test. |
+| `native-console/native-console-nested.cmd` | Native console-routing input for two nested Run16 launches with distinct exit codes, including redirected streams. Keep sequence and return-code checks as one scenario. |
+| `ntsrv/service-fixture-cases.mjs` | Case registry for the focused service fixture runner. Keep one registry; it provides no runtime evidence on its own. |
+| `ntsrv/verify-service-fixtures.mjs` | Focused service fixture runner with per-case output and actual exit checks. Preserve the unique contracts while comparing each with owner unit and Full RPC coverage. |
+| `ntvdm64-386/assert-pointer-frames.mjs` | Standalone reader for observed frame dumps. Verifies an inverted cell persists across a later frame update. No tracked caller found; count a witness only if a live capture supplies the three distinct frames. |
+| `ntvdm64-386/build-vm-identity.mjs` | Fixture-build wrapper used by Win31 and Win95 identity tests. Keep as shared preparation and attribute runtime results to those callers. |
+| `ntvdm64-386/editor-fullscreen-probe.mjs` | Win95 editor helper checks real input, text and graphics transitions and a visible File menu. Preserve the focused editor witness and compare the mode-transition assertions with the desktop gate before sharing them. |
+| `ntvdm64-386/verify-mouse-coordinates-guest.cjs` | Host-side fixture extracts mouse routines and links controlled CPU/IRQ providers. Treat as a unit diagnostic; compare its assertions with `relative_mouse_adapter_test.c` coverage before retiring the extractor. |
+| `ntvdm64-386/verify-win31-editors.mjs` | Live editor menus, distinct guest VM IDs, optional saved bytes, DOSONLY refusal and normal Windows exit. Retain focused host/guest interaction and compare the shared desktop launch and shutdown with Full. |
+| `ntvdm64-386/verify-win31-identity.mjs` | Live Win31 identity host, with separate reuse, retirement, failure, continuation, mapped-path and input controls. Use a representative paired identity scenario for driver coverage; retain distinct diagnostic controls without treating the whole option matrix as required at every run. |
+| `ntvdm64-386/verify-win31-identity-receipts.mjs` | Reads actual guest records for continuation, keyboard delivery, video and mapped paths. Keep assertions with the caller; this is neither a separate launch nor a separate integration gate. |
+| `ntvdm64-386/verify-win95-editors.mjs` | Live editor pair with optional frontend input, fullscreen changes and file read/write. Keep the real menu and saved-content evidence separate from the desktop-only result. |
+| `ntvdm64-386/verify-win95-identity.mjs` | Live VxD signature, distinct VM generations and controlled reuse, rollback or native continuation. Use the paired identity witness to attribute actual driver behavior, with error controls focused. |
+| `ntvdm64-386/vm-identity-receipts.mjs` | Shared VMID/VRUS decoder and verifiers for VM generations, callback counts, waits and stale-generation rejection. Keep under the two live identity runners. |
+| `ntvdm64-386/win31-lifecycle-watch.mjs` | Drives observable service, worker and console loss in isolated Win31 sessions. Keep the guest/native pair as focused evidence when reviewing overlap with single-process retirement. |
+| `private-drives/build-device-map-query.cmd` | Compiles the native device map control against compat. The guest-visible mapping tests own the integration verdict. Keep as focused provider support. |
+| `private-drives/build-fat-addon.cmd` | Builds the actual DOS/Win95 multivolume workloads and missing-driver control used by Full FATADD. Retain as shared build input. |
+| `private-drives/build-guest.cmd` | Generates DOS drive/path and worker-exit inputs for the DOS and Win31 runners. Retain as common fixture preparation. |
+| `private-drives/build-guest-paths.cmd` | Builds the standalone compat guest-path fixture. Treat as component-level path evidence; actual guest search and I/O stay integration. |
+| `private-drives/build-native-launch.cmd` | Creates native and DOS fixtures for launch, return and host path controls. Retain as inputs for the relevant private-drive scenarios. |
+| `private-drives/build-native-pair.cmd` | Builds the host companion for Win31 two-VM private-drive testing. The VM pair runner owns state isolation and completion assertions. |
+| `private-drives/build-nested-map.cmd` | Assembles the guest mapped-file stimulus. Preserve mapped read/write and missing-input assertions in the consuming identity case. |
+| `private-drives/build-niddb-drives.cmd` | Builds a native drive-context fixture with the product BIOS object. Keep the deterministic state assertions in component coverage; live guest VM switching has its own test. |
+| `private-drives/build-niddb-selector.cmd` | Builds the selector with controlled registration and clone functions. Treat as a component fixture, with actual VM/DOS transitions covered at runtime. |
+| `private-drives/build-ordered-command.cmd` | Builds the native command witness consumed by the Win31 identity runner's ordered-command case. Keep as fixture input. |
+| `private-drives/build-path-boundary.cmd` | Builds the optional native path probe for distinguishing host and guest path semantics. Keep as a focused comparison tool. |
+| `private-drives/build-retire.cmd` | Builds the held native command and guest retirement driver. Keep as inputs to the real VM retirement case. |
+| `private-drives/build-search-native.cmd` | Builds the native executable-search control. Keep as diagnostic support for the guest search tests, with no independent Full coverage credit. |
+| `private-drives/build-setup-stage2.cmd` | Generates DOS version and Win95 graphical setup witnesses. Keep with the stage-two tests and attribute each addon only when actual behavior names it. |
+| `private-drives/build-snapshot.cmd` | Optional read-only CPU and drive-table diagnostic for Win31 with the exact link map. Keep outside Full; it does not establish guest completion. |
+| `private-drives/copy-win31-package.cmd` | Shared Win31/Win95 private-drive package preparation. Keep under the two runners; copying a DLL is not evidence of its use. |
+| `private-drives/create-win31-profile.cmd` | Prepares PIF and startup files for the Win31 mapping cases. Keep as fixture setup; the live runner verifies the launch and mapping. |
+| `private-drives/disable-setup-vxds.mjs` | Deterministic profile rewrite verified by `test/build/verify-disabled-vxd.mjs`. Keep as shared helper for stage-two removal controls, with driver behavior asserted by the live runner. |
+| `private-drives/enable-instance.cmd` | Applies the INSIGNIA-on, MLTITASK-off profile for Win31 instance tests. Keep as fixture preparation and verify actual instance behavior in the consuming test. |
+| `private-drives/observe-private-dos.mjs` | Launch and evidence helper for DOS, version, multivolume, worker-pair and setup scenarios. Keep one shared observer path and assign each verdict to its caller. |
+| `private-drives/prepare-cancel.cmd` | Fixture setup for the private DOS cancellation control. Keep with the cancellation and cleanup outcome checks. |
+| `private-drives/prepare-search-pif.cmd` | Configures the guest-relative program with a nonmatching working directory. Keep as input for the real DOS PIF search test. |
+| `private-drives/prepare-vm-pair.cmd` | Installs role-specific VM witnesses and PIFs into the staged guest. Keep fixture ownership with the Win31 private-drive pair. |
+| `private-drives/run-dos.mjs` | Live DOS mapping and file behavior, with separate search, cancellation and install-media controls. Select a mapped-workload representative and keep controls whose outcomes Full does not exercise. |
+| `private-drives/run-dos-version.mjs` | Full COMPAT95 matrix with separately asserted positive, original and SETVER cases. Keep this actual DOS version provider witness. |
+| `private-drives/run-multivol.mjs` | Full FATADD DOS workload with actual file I/O and missing/duplicate-provider outcomes. Keep the controls that distinguish driver behavior. |
+| `private-drives/run-setup-stage2.mjs` | Live Windows setup and relaunch runner with selectable VxD controls. Candidate shared installation flow for addon verification; attribute each driver only when the result demonstrates its service or a positive/absent difference. |
+| `private-drives/run-win31.mjs` | Focused actual mapped drive and VM-pair behavior in Win31 enhanced mode, plus a serial warning close control. Boot alone does not replace the file and per-VM receipts. |
+| `private-drives/run-win95.mjs` | Full Win95 FATADD workload validating drive mapping and actual desktop behavior. Keep it distinct from the ordinary desktop launch until both outcomes are checked by one scenario. |
+| `private-drives/run-worker-pair.mjs` | Focused two physical DOS workers with overlapping lifetimes, independent release, mapped results and cleanup. Keep as counterpart to two VMs inside one worker. |
+| `private-drives/verify-mouse-click-order.mjs` | Actual Win95 Calculator click/held-release regression with host input and visible guest output. Reuse a desktop session as a coverage candidate; preserve input and result checks. |
+| `win-path/verify-relocation.mjs` | Most subcases are deterministic file transformations. Real copied-install apply/undo and package workflows can witness consumed tooling, provided the relevant archive, link or hive outcome is observed independently. |
+| `win101-mouse/win101_repeat.bat` | Guest stimulus for repeated early Windows startup and real-mode DOS return. Keep under the mouse runner; repetition is not a separate gate. |
+| `win101-mouse/win101_return.bat` | Guest stimulus recording return to DOS after early Windows. Keep exit handling tied to the mouse/desktop witness. |
+| `wow-performance/build.cmd` | Builds the retained WOW window performance diagnostic. Keep as focused diagnostic preparation; it is not a Full functional entry. |
+| `wow-performance/verify.mjs` | Measures a real WOW window timeline for investigation. Keep outside Full duration sampling and preserve the functional desktop gates independently. |
 
 ## P1 COMPAT95 DOS version matrix
 
@@ -277,3 +340,23 @@ Win31 desktop-audio and Win95 desktop-audio. Their gate times were
 overall. These results close the already-running preparation change.
 The [coverage audit](t492-s13-integration-coverage.md) is the current
 priority for subsequent work.
+
+## P7 live NTMON and NTVDMD
+
+All 182 DIR candidates now have a documented caller and disposition.
+The shipped NTMON Console and NTVDMD live debug cases enter Full through
+their existing focused verifiers. The monitor's Window input check remains
+available through the same verifier. The test runner keeps the host tool
+environment for preparation and confines the guest runtime to a private
+desktop and owned physical package stage.
+
+The first selected run passed the units and stopped during monitor staging
+because CMD could not find Node. The corrected selected run passed all 597
+units and both new gates on the unchanged 13-image official package. NTMON
+rendered the real WIN64 Console tree, consumed ESC and exited 0. NTVDMD
+loaded in the worker, reported the debug event, preserved the register and
+memory query round trips and matched the termination callback. Both stages
+retired normally. The selected run took 221.020 s including preparation and
+cleanup. Its monitor and debugger gates took 10.811 s and 22.156 s.
+Local receipts are in `build/t492-s13-p7-coverage-r2`. Unfiltered Full is
+still pending for the updated gate set.
