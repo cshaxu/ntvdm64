@@ -44,7 +44,7 @@ void mouse_pointer_route_changed(int active) { (void)active; }
 mvdm_mouse_bridge *mvdm_softpc_mouse_current(void) { return &bridge; }
 int DisplayErrorTerm(int error,DWORD os_error,char *file,int line)
 { (void)error;(void)os_error;(void)file;(void)line;abort(); }
-#include "original_mouse_algorithms.h"
+#include "original_mouse_guest_algorithms.h"
 
 static void receive(unsigned action,int dx,int dy,unsigned buttons)
 {

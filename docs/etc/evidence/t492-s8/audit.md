@@ -1115,6 +1115,32 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P109 Presentation, relative mouse and standalone cleanup ownership
+
+D0871-D0878 bring the fixed DIR audit to 878 of 1,389 entries, leaving 511.
+Move the font template and relative mouse adapter fixture to their original
+host owner. Select both presentation projections and their exact failing
+controls through the shared unit runner. The current Full gate uses the same
+runner, so the standalone presentation runner is removed. The explicit
+mouse-coordinate observer generator still resolves the moved fixture.
+
+Verify the earlier compat mouse bridge and original text-video moves.
+Register the original host relative mouse adapter alongside its coordinate
+units, and register the independent NTVDM V7 ABI adapter. Update the
+standalone cleanup fixture for the guest filesystem API now called by the
+projected worker cleanup. Its refusal branch retains the session and drives
+and retries before releasing them, verified on x86 and x64.
+
+The focused run passed 12 architecture executions, including four original
+mouse cases already in the gate. Evidence:
+`build/t492-s8/p109-focused-final/timings.json`.
+
+The audited checkpoint passed 331 distinct unit cases across 473
+architecture runs in 112.303 s: 0.438 s preparation, 77.301 s cached
+builds, and 34.101 s execution and reporting. The 97 cases outside the
+selection remain separately recorded in
+`build/t492-s8/audited-unit-p109/checkpoint.json`.
+
 ### P108 SoftPC executor and notification ownership
 
 D0865-D0870 bring the fixed DIR audit to 870 of 1,389 entries, leaving 519.

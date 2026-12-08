@@ -24,7 +24,7 @@ const bodies = names.map(name => {
 fs.mkdirSync(output, { recursive: true });
 const defaultMode = source.match(/^#define DEFAULT_VIDEO_MODE[ \t]+.*/m);
 if (!defaultMode) throw new Error('Missing default mouse video mode');
-fs.writeFileSync(path.join(output, 'original_mouse_algorithms.h'), [defaultMode[0], ...bodies].join('\r\n\r\n'));
+fs.writeFileSync(path.join(output, 'original_mouse_guest_algorithms.h'), [defaultMode[0], ...bodies].join('\r\n\r\n'));
 // Diagnostic replacement of nt_mouse.obj: intercept calls, preserve the body.
 fs.writeFileSync(path.join(output, 'mouse-coordinate-owner.c'),
     source.replace(bodies[2], bodies[2].replace('void EmulateCoordinates', 'void original_coordinates')));
@@ -35,7 +35,7 @@ for (const define of ['WIN32', 'WINNT', 'CCPU', 'PROD', 'ANSI', 'V7VGA']) args.p
 for (const dir of ['src', 'src/compat/include', 'src/compat/include/generated/x86/prod',
     'src/mvdm-host/softpc.new/base/inc', 'src/mvdm-host/softpc.new/host/inc',
     'src/mvdm-host/softpc.new/base/ccpu386', 'src/mvdm-host/inc']) args.push('/I' + path.join(root, dir));
-args.push(path.join(root, 'test/ntvdm-exe/softpc/softpc_relative_mouse_guest_test.c'));
+args.push(path.join(root, 'test/mvdm-host/softpc.new/host/src/relative_mouse_adapter_test.c'));
 for (const name of ['mvdm_softpc_mouse_guest', 'mvdm_softpc_mouse_bridge', 'mvdm_softpc_mouse_input'])
     args.push(path.join(root, 'src/compat', name + '.c'));
 const build = cp.spawnSync('cl.exe', args, { cwd: output, encoding: 'utf8' });

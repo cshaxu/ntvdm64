@@ -172,7 +172,6 @@ const installRoots = new Map([
     ['win30-enhanced', Win30InstallRoot], ['win31-standard', Win31InstallRoot], ['win31-enhanced', Win31InstallRoot],
     ['win95', Win95InstallRoot]
 ]);
-const presentation = 'test/ntvdm-exe/softpc/verify-presentation-contracts.mjs';
 const integration = 'test/integration/';
 const observerArgs = ['--observer', observer];
 const sourceArgs = ['--package-root', sourceRuntime, ...observerArgs];
@@ -417,8 +416,10 @@ try {
         }
 
         await runSetupGates(gate, group, runtime);
-        await gate('presentation-contracts', () => node(presentation,
-            ['--output-root', report('presentation-contracts')], { stdout: report('presentation-contracts.txt') }));
+        await gate('presentation-contracts', () => node('test/observation/verify-host-object-fixtures.mjs', [
+            '--suite', 'presentation-contract-font,presentation-contract-startup',
+            '--output-root', report('presentation-contracts')
+        ], { stdout: report('presentation-contracts.txt') }));
         await gate('console-input-batch', () => node('test/observation/verify-console-input-batch.mjs', [
             '--build-root', report('console-input-batch'), '--log-path', report('console-input-batch/run.log')
         ], { stdout: report('console-input-batch.txt') }));

@@ -12739,14 +12739,15 @@
       "path": "test/ntvdm-exe/softpc/presentation_font.c.in",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "unit-source",
+      "delivery": "T492 S8 P109",
       "reviewedSha256": "83a60c0ab7160637617305b577c079a6163fff2c7071ac5904c65a26fb92903a",
-      "evidence": "Font geometry and glyph preservation projection template.",
+      "evidence": "x86 original font restoration and exact negative control.",
       "buildEvidence": [
         "tools/build/fixtures/presentation-contracts.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/presentation_font.c.in"
     },
     {
       "order": 870,
@@ -12754,24 +12755,25 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "classification": "unit-source",
+      "delivery": "T492 S8 P109",
       "reviewedSha256": "69e8a373c12574a381152a63db9e9bd6d39b1a81cbdd7850fc8aee9a731cee3b",
-      "evidence": "Presentation startup routes and failure projection template.",
+      "evidence": "x86 worker presentation-only startup and exact negative control.",
       "buildEvidence": [
         "tools/build/fixtures/presentation-contracts.cmake"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/softpc/presentation_startup.c.in"
     },
     {
       "order": 871,
       "path": "test/ntvdm-exe/softpc/softpc_relative_mouse_bridge_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "move-component",
+      "disposition": "retain",
       "classification": "unit",
-      "delivery": "T492 S8 P84",
+      "delivery": "T492 S8 P109",
       "reviewedSha256": "d9679082feb44291c344b8f26a504553789d5f1e322a8d502d2db3806257c133",
-      "evidence": "Compat uses the production bridge, context and input queue with a controlled IRQ boundary. CTest runs the motion, ordering, pressure and isolation checks on x86 and x64.",
+      "evidence": "Existing x86/x64 compat CTest coverage.",
       "buildEvidence": [
         "test/compat/CMakeLists.txt",
         "CMakeLists.txt"
@@ -12783,25 +12785,26 @@
       "path": "test/ntvdm-exe/softpc/softpc_relative_mouse_guest_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "6ba31687b06de4c14f3a8905fd01bf5fdfa88e2ba058d1e74c5915442f2df4a7",
-      "evidence": "Original coordinate and guest mouse adapter behavior with controlled memory and IRQ.",
+      "disposition": "move",
+      "classification": "unit",
+      "delivery": "T492 S8 P109",
+      "reviewedSha256": "f632dd04898e2a527de57d42c7cffcbc2c1c807ac73d58c248108060493aeb82",
+      "evidence": "x86 original adapter using shared extraction and mocked memory and interrupt seams.",
       "buildEvidence": [
         "test/mvdm-host/softpc.new/base/keymouse/verify-original-mouse-coordinates.cjs"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/relative_mouse_adapter_test.c"
     },
     {
       "order": 873,
       "path": "test/ntvdm-exe/softpc/softpc_text_video_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "split-and-register",
+      "disposition": "retain",
       "classification": "unit",
       "reviewedSha256": "c74acfc4cfe655f4cef4f2b88492390e5d130afb888f657caece97e3e326bbff",
-      "delivery": "T492 S8 P83",
-      "evidence": "Original provider font, cursor, refresh and route cases run directly under MVDM Host; Compat registration and forwarding use a controlled provider in CTest.",
+      "delivery": "T492 S8 P109",
+      "evidence": "Existing x86 original text-video producer case.",
       "evidenceBasis": "T485 S25 exact source object c11101a14e1992fb5388e5e90076a480281d275c; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake",
@@ -12821,14 +12824,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "0d5eff820dfc556c83659ace02f6f7721c61cf0a48eca5ccd559d312da75b0b9",
-      "delivery": "unchanged",
-      "evidence": "Standalone processor/thread cleanup and returned ownership",
+      "classification": "unit",
+      "reviewedSha256": "b2c45c99e3edae2de03762923b4bc20ed4d63ae3735bfec4ff40e67c126b1858",
+      "delivery": "T492 S8 P109",
+      "evidence": "x86/x64 cleanup retries including guest filesystem refusal.",
       "evidenceBasis": "T485 S25 exact source object 5673b4ab0749d348c5195ee7b86eee2fb73b1612; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/thread-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/softpc/standalone_cleanup_test.c"
     },
     {
       "order": 875,
@@ -12836,28 +12840,29 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "ed8218a979f35394d8abb8343cd6e6eb6f19267136f9c8f4a09b7a5883f7014b",
-      "delivery": "unchanged",
-      "evidence": "VGA V7 pointer binding and ownership selection",
+      "delivery": "T492 S8 P109",
+      "evidence": "x86 NTVDM V7 ABI adapter.",
       "evidenceBasis": "T485 S25 exact source object 2d0e3666859bc8db908c0f7ca461f731ee999dc9; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/softpc/v7_pointer_binding_test.c"
     },
     {
       "order": 876,
       "path": "test/ntvdm-exe/softpc/verify-presentation-contracts.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "delivery": "targeted-verification-passed",
-      "reviewedSha256": "4a4f592ee537c561094f2d80cac2bdaf311a009c93f26f86fb7c236a47cbc385",
-      "evidence": "Single build target and four fixed/negative display contracts.",
+      "disposition": "remove",
+      "classification": "retired-runner",
+      "delivery": "T492 S8 P109",
+      "evidence": "Replace Full runner invocation with the shared font and startup unit profiles.",
       "buildEvidence": [
         "tools/audit/Invoke-ProductVerification.mjs"
-      ]
+      ],
+      "currentPath": null
     },
     {
       "order": 877,

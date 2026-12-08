@@ -33,6 +33,30 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    ...Object.fromEntries([
+        ['font', 'mvdm-host', 'test/mvdm-host/softpc.new/host/src/presentation_font.c.in',
+            host + 'nt_fulsc.c', 'PASS font restoration and same-height downloaded glyph preservation',
+            /failed line \d+: cell_height==heights\[i\] && font_height==heights\[i\]/],
+        ['startup', 'ntvdm-exe', 'test/ntvdm-exe/softpc/presentation_startup.c.in',
+            'src/ntvdm-exe/softpc/mvdm_standalone_worker.c', 'PASS native Window, frame-only VM, disabled option and startup errors',
+            /failed line \d+: StreamIoSwitchOn/]
+    ].map(([kind, unitComponent, source, owner, pass, control]) => ['presentation-contract-' + kind, {
+        unitComponent, after: [owner], cases: [
+            one('presentation-' + kind + '-fixed', [pass], { source }),
+            one('presentation-' + kind + '-regression-control', [control], { source, exit: 1 })
+        ]
+    }])),
+    'standalone-cleanup': {
+        unitComponent: 'ntvdm-exe', arches: ['x86', 'x64'],
+        cases: [one('standalone-cleanup', ['STANDALONE-CLEANUP-PASS unbind-rejection dispose-rejection heap-rejection partial-start retry'],
+            { source: 'test/ntvdm-exe/softpc/standalone_cleanup_test.c' })],
+        after: ['src/ntvdm-exe/softpc/mvdm_standalone_worker.c']
+    },
+    'v7-pointer-binding': {
+        unitComponent: 'ntvdm-exe', worker: true, target: 'v7-pointer-binding-test.exe',
+        cases: [one('v7-pointer-binding-test', ['PASS original V7 pointer ABI, plane boundary and callback binding'],
+            { source: 'test/ntvdm-exe/softpc/v7_pointer_binding_test.c' })]
+    },
     'package-layout-fixture': {
         arches: ['x86', 'x64'], unitComponent: 'ntvdm-exe',
         cases: [one('package-layout-fixture', [], { source: 'test/ntvdm-exe/package_layout_fixture.c' })]
@@ -105,7 +129,9 @@ Object.assign(profiles, {
             one('original-mouse-cursor-state', ['PASS original software text cursor:', 'PASS saved text owner:'],
                 { source: 'test/mvdm-host/softpc.new/base/keymouse/original_mouse_restore_dispatch_test.c' }),
             one('original-mouse-coordinates', ['PASS original-coordinate-contract'],
-                { source: 'test/mvdm-host/softpc.new/host/src/original_mouse_coordinates_test.c' })
+                { source: 'test/mvdm-host/softpc.new/host/src/original_mouse_coordinates_test.c' }),
+            one('relative-mouse-adapter', ['PASS production mouse adapter: copied ingress, original coordinates'],
+                { source: 'test/mvdm-host/softpc.new/host/src/relative_mouse_adapter_test.c' })
         ],
         after: ['src/mvdm-host/softpc.new/base/keymouse/mouse_io.c', host + 'nt_mouse.c',
             'test/mvdm-host/softpc.new/base/keymouse/original_mouse_text_cursor_test.c']
