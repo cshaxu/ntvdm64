@@ -11,7 +11,7 @@ both delivery modes.
 ## DIR audit
 
 The [candidate index](t492-s12-integration-index.tsv) is the scan order.
-Sixty of 182 candidates have an initial caller and behavior disposition.
+One hundred of 182 candidates have an initial caller and behavior disposition.
 
 | Entry | Verified caller and disposition |
 | --- | --- |
@@ -75,6 +75,46 @@ Sixty of 182 candidates have an initial caller and behavior disposition.
 | `verify-redirector-guest.mjs` | Focused native/guest RAP and enum equivalence, with additional real redirector cases. Candidate for representative VDMREDIR behavior in Full. |
 | `verify-root-carrier-exit.mjs` | Focused root carrier, visible output and exit-code propagation. Compare with standard COMMAND and native relaunch tests before combining. |
 | `verify-run16-dos-control.mjs` | Focused actual Ctrl+C/Break control, subsequent VER/MEM and original exit status. Preserve real delivery instead of substituting a console startup check. |
+| `verify-run16-service-loss.mjs` | Focused broker loss with a pinned test process, actual carrier ownership and documented loss status. Keep outside routine success-path integration. |
+| `verify-s44-vdd-shadow.mjs` | Focused VDD startup registration, memory, termination and multiline profiles with actual broker/worker ownership. Map provider checks separately from the published VDD witnesses. |
+| `verify-s7-rpc-fixtures.mjs` | Full drives startup rejection, bootstrap, worker loss/completion and monitor RPC. Bound each fixture to the staged package and keep the distinct failure outcomes. |
+| `verify-sftcon.mjs` | Focused real DOS configuration with and without SFTCON, plus a prepared Windows witness. Candidate for Full addon coverage; keep absence as a separate boot profile. |
+| `verify-shadow-readers.mjs` | Focused real guest keyboard shadow consumption and PIF setup readback. Compare guest markers with Full input coverage and move pure generated-format assertions to the owner when equivalent. |
+| `verify-text-geometry-handoff.mjs` | Focused repeat geometry transitions with real DOS MEM/native child and preserved history. Keep alternate row sizes focused and compare one representative outcome with Full frame transitions. |
+| `verify-twelve-target-chain.mjs` | Focused mixed-target sequence with ordered per-target receipts. Compare to the continuous chain before combining, especially exit and shared parent assertions. |
+| `verify-video7-mode-flags.mjs` | Focused real guest mode calls, preservation, invalid requests and clear behavior. Default Video7 owner units and Full display outcome cover different boundaries. |
+| `verify-video-frame-delivery.mjs` | Focused product graphics-to-text retirement and independent receiver capture. Preserve display removal and normal guest exit evidence when comparing to Full video tests. |
+| `verify-win101-mouse-driver-guest.mjs` | Focused Win1.01 mouse driver through real CCPU execution. Candidate for the early-loader representative witness, separate from newer guest input checks. |
+| `verify-win16-boundary-probes.mjs` | Focused original input identity and real generic Win16 call/service receipts. Keep compatibility cases that are independent of ordinary WOW startup. |
+| `verify-win16-ddeml-probe.mjs` | Focused original DDEML initialization and registration/response from real guest callers. Candidate for shared WOW coverage with the DDE owner units retained. |
+| `verify-win16-directory-probe.mjs` | Focused real Win16 directory resolution with an owned temporary drive mapping. Retain separately unless a shared workload can guarantee the same mapping lifecycle. |
+| `verify-win16-guest-contracts.mjs` | Focused raw spool, DC, dialog and print guest results. Separate deterministic provider checks from callback/OS integration, and keep known nonzero exit cases explicit. |
+| `verify-win16-message-probe.mjs` | Shared guest message runner also used by the external-native test. Preserve structured sequence, return values and actual guest/native boundaries. |
+| `verify-win16-multimedia-timer-probe.mjs` | Full uses real multimedia timing/service receipts within `guest-audio`; its USER timer variant remains focused. Preserve native and modal callback cleanup evidence. |
+| `verify-win16-native-launch.mjs` | Full checks original WINOLDAP input, native output, normal return and module retirement. Keep as actual WOW-to-host launch evidence. |
+| `verify-win16-printdlg.mjs` | Focused real PrintDlg calls and typed receipts. Compare to the common-dialog/print suites without substituting one dialog family for another. |
+| `verify-win16-service-probes.mjs` | Focused sync/async service probes and TOOLHELP with parsed guest results. Keep caller ABI and cleanup requirements distinct from unit provider checks. |
+| `verify-win16-shell-hook-probe.mjs` | Mixed focused shell, hook, clipboard, caret, keyboard, VDD and optical cases. Existing audio cases delegate to the Full audio probe. Review its optical case as a possible VCDEX witness. |
+| `verify-win31-groups.mjs` | The setup-mode runner calls this for Program Manager group readback and expected rejection. Keep actual consumed program groups in setup; leave exhaustive format validation to the GRP owner. |
+| `verify-win31-mouse-mocks.mjs` | Narrow guest-instruction cases with controlled providers and ownership transitions. Compare to default MOUSE.DRV units before adding runtime executions. |
+| `verify-win31-patinvert.mjs` | Focused original VGA driver and pixel readback. Keep the rendering case separate from desktop-window existence. |
+| `verify-win95-bootlogo.mjs` | Focused pinned boot logo and matching COMPAT95 image in a real boot. Compare to the consolidated boot scenario while preserving the actual pixel witness. |
+| `verify-win95-loader.mjs` | Focused loader variants with their own prepared install and desktop requirement. Compare case-specific driver and startup boundaries against Full desktop checks before reusing sessions. |
+| `verify-win95-rmm.mjs` | Focused original RMM identity and a real Win95 activation probe. Candidate for RMMCMP95 publication coverage with the original negative control kept separate. |
+| `verify-window-mouse.mjs` | Focused real DOS mouse input and window observers. Compare coordinates and button transition markers against guest and windowing coverage. |
+| `verify-wow-app-interaction.mjs` | Focused real application actions, including Calculator arithmetic and dispositions. Compare with existing Full application startup while keeping the distinct interaction assertion. |
+| `verify-wow-clipboard-transfer.mjs` | Focused real Win16 transfer. Shared mode requires the active input desktop and Clipboard, and must remain exclusive when selected. |
+| `verify-wow-diagnostic-cost.mjs` | Performance comparison with pinned and instrumented inputs. Keep outside pass/fail Full and retain input integrity checks for reproducibility. |
+| `verify-wow-edit-tabstop-guest.mjs` | Focused real Win16 edit-control tab-stop lifecycle and stable word-break result. Compare default control units for duplicated deterministic assertions. |
+| `verify-wow-external-native.mjs` | Focused native fixture/guest message orchestration with full component manifest checks. Keep the real boundary and record which message sequences are shared. |
+| `verify-wow-guest-api.mjs` | Focused guest API probes with typed control reports. Map each API family against provider units before selecting one real crossing for Full. |
+| `verify-wow-host-attach-failure.mjs` | Diagnostic alternate WOW32 provider with explicit failure marker. Keep isolated from the production package qualification. |
+| `verify-wow-idle-shared.mjs` | Focused real shared idle-worker behavior, with independent prepared inputs and typed receipt. Compare with runtime retirement and relaunch evidence. |
+| `verify-wow-logon-gameplay.mjs` | Focused actual logon environment and app interaction, with prerequisite process identity and result validation. Keep distinct where an ordinary inherited environment does not exercise it. |
+| `verify-wow-mine-gameplay.mjs` | Mixed real WinMine gameplay and optional diagnostic callback failures. Keep diagnostic modes separate; compare ordinary interaction with the Full app check. |
+| `verify-wow-mine-latency.mjs` | Performance runner requiring paired runtime and build inputs. Keep outside Full, with actual package retirement and observation checks retained. |
+| `verify-wow-observer-cost.mjs` | Performance controls comparing native observer costs on a matching published package. Keep outside Full and preserve identity provenance. |
+| `verify-wow-output-contracts.mjs` | Focused real Win16 GDI operation receipts and owned runtime cleanup. Compare deterministic cases with GDI owner units, retaining a live guest crossing. |
 
 ## P1 COMPAT95 DOS version matrix
 
@@ -174,3 +214,27 @@ Control passed its version rejection tests and real DOS4GW graphics while
 the setup lane passed guest audio. The observed product and control
 package IDs differed, and both derived from the same published inputs.
 An unfiltered run is needed to measure the new critical path.
+
+## Unfiltered P5 measurement
+
+The [first reorganized Full](t492-s13-p5-full-verification.json) passed the same 30 gates as S12 in 935.253 s
+end to end, with 597 passing unit executions and the same 13 published
+image hashes. It saved 456.812 s (32.8%), leaving 335.253 s to reach the
+600-second target. Preparation took 35.925 s, and the complete unit gate
+took 126.034 s before the integration lanes began.
+
+The setup lane ran from 170.802 s to 934.796 s. The product lane finished
+at 338.680 s and the control lane at 395.551 s. The three audio gates
+took 348.719 s serially in setup. Win31 standard and FATADD also require
+the wave endpoint with the tested inputs, taking 179.046 s combined.
+Win30 enhanced had no enabled Wave/MIDI driver in its test input. Its
+108.136 s boot and the COMPAT95, LFN and WOW launch checks are candidates
+for a separate lane once each package and fixture boundary is checked.
+
+The Win31 desktop-audio profile spent 14.8 s configuring its freshly
+allocated NASM fixture tree, before the guest launched. The registry
+currently configures the full native fixture graph for this path-specific
+build. Keep the same authored probes and prove byte equality when moving
+their compile into a smaller producer. To overlap the full unit lane
+with integration, the addon graph and the unit fixture branch must join
+the same configure/build locking used by the integration fixture entry.
