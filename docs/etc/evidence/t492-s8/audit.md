@@ -1115,6 +1115,24 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P71 Register Compat contracts and separate SoundSentry ownership
+
+D0222-D0236 bring the fixed DIR audit to 236 of 1,389 entries, with 1,153
+remaining. D0225a is a derived test and leaves the baseline count unchanged.
+The Compat SoundSentry test owns BOOL-to-NTSTATUS conversion. The original
+caller unit separately owns NTSTATUS-to-BOOL conversion with a controlled
+provider. Neither test signals the desktop. Console handle, packed bitmap,
+guest environment, keyboard history and I/O contracts now run with the
+audited units. The guest environment fixture seeds its own `SYSTEMROOT`.
+
+All 12 affected architecture runs passed, including 68 I/O completion
+assertions. See `build/t492-s8/p71-targeted/timings.json`.
+The final audited unit checkpoint passed 185 distinct cases and 265
+architecture runs. Wall time was 91.759 s, including 0.577 s preparation,
+63.978 s cached builds and 26.663 s execution and evidence. The slowest
+individual run was the x86 KVM frame-damage mouse unit at 1.677 s. See
+`build/t492-s8/audited-unit-p71-final/checkpoint.json`.
+
 ### P70 Assign resolver and Common RPC test ownership
 
 D0213-D0221 bring the fixed DIR audit to 221 of 1,389 entries, with 1,168

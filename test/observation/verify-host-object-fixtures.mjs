@@ -264,6 +264,50 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
             'test/mvdm-host/wow32/clipboard_epoch_test.c']
     },
+    'base-console-handle-contract': {
+        unitComponent: 'compat', arches: ['x86', 'x64'],
+        cases: [one('base-console-handle-contract', ['PASS: XP console mask'], {
+            source: 'test/compat/base_console_handle_test.c'
+        })],
+        after: ['src/compat/base_console_handle.c']
+    },
+    'base_sound_sentry_fixture': {
+        unitComponent: 'compat', arches: ['x86', 'x64'],
+        cases: [one('base_sound_sentry_fixture', ['PASS Compat translates'], {
+            source: 'test/compat/base_sound_sentry_test.c'
+        })],
+        after: ['src/compat/base_interactive.c']
+    },
+    'original_sound_sentry_fixture': {
+        unitComponent: 'non-mvdm', arches: ['x86', 'x64'],
+        cases: [one('original_sound_sentry_fixture', ['PASS original SoundSentry caller'], {
+            source: 'test/non-mvdm/windows/core/ntuser/server/sound_sentry_test.c'
+        })],
+        after: ['src/non-mvdm/windows/core/ntuser/server/exports.c']
+    },
+    'compat-worker-units': {
+        worker: true, unitComponent: 'compat', cases: [
+            one('console-bitmap-test', ['PASS local packed bitmap/palette'], {
+                source: 'test/compat/console_bitmap_test.c'
+            }),
+            one('guest-environment-test', ['GUEST-ENVIRONMENT-ROOT-PASS'], {
+                source: 'test/compat/guest_environment_test.c'
+            }),
+            one('keyboard-origin-test', ['PASS serial overflow refusal and empty reset'], {
+                source: 'test/compat/keyboard_origin_test.c'
+            }),
+            one('ntioapi-completion-test', [/ntioapi completion: \d+ checks, 0 failures/], {
+                source: 'test/compat/ntioapi_completion_test.c'
+            })
+        ],
+        after: ['src/compat/console_bitmap.c', 'src/compat/guest_environment.c',
+            'src/compat/mvdm_keyboard_history.c', 'src/compat/ntioapi_facade.c']
+    },
+    'ntioapi_facade_fixture': {
+        unitComponent: 'compat', arches: ['x86', 'x64'],
+        cases: [one('ntioapi_facade_fixture', [], { source: 'test/compat/ntioapi_facade_test.c' })],
+        after: ['src/compat/ntioapi_facade.c', 'src/compat/dem_restart_hint.c']
+    },
     'application-search-test': {
         unitComponent: 'lib-win32', arches: ['x86', 'x64'],
         cases: [one('application-search-test', ['APPLICATION-SEARCH-PASS'], {

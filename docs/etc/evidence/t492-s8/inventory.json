@@ -3499,11 +3499,15 @@
       "path": "test/app/console_bitmap_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Packed bitmap/palette bounds and owned mutex busy/abandonment, separate from frame IPC and rendering. Worker units.",
+      "disposition": "register",
+      "classification": "unit",
+      "evidence": "Compat bitmap packing, bounds, palette and local mutex lifetime.",
       "reviewedSha256": "d0776e501bbf88847edd487f5e492719c7a4b027ae7678bc6d441f4aa435e43d",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P71",
+      "currentPath": "test/compat/console_bitmap_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 180,
@@ -4467,11 +4471,20 @@
       "path": "test/compat/base_sound_sentry_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "split-and-register",
       "classification": "unit",
-      "evidence": "BOOL/NTSTATUS conversion under mocked accessibility provider.",
-      "reviewedSha256": "b1604f0225ae2e14be18f3098e3eafc14798af1f6f003da97a95c48bc74b9039",
-      "delivery": "unchanged"
+      "evidence": "Compat public BOOL to NTSTATUS mapping; original caller conversion is covered separately in D0225a.",
+      "reviewedSha256": "ad1cf3a1071508eb398b29dc1c142c0aeb6e8b8f333e6341f993ef0d21dfefa3",
+      "delivery": "T492 S8 P71",
+      "currentPath": "test/compat/base_sound_sentry_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "derivedUnit": {
+        "path": "test/non-mvdm/windows/core/ntuser/server/sound_sentry_test.c",
+        "component": "non-mvdm",
+        "sha256": "4d3566f12804b4918782dc120017ad846dca6995d4f8781cf9751c23a60d71eb"
+      }
     },
     {
       "order": 261,
@@ -4513,11 +4526,15 @@
       "path": "test/compat/guest_environment_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "DOS environment root construction, allocation and refusal.",
-      "reviewedSha256": "22bd3aa117b922f1eac80edd119e165b1bdc32662e3bbda2692db190027adc0b",
-      "delivery": "unchanged"
+      "evidence": "Guest environment projection with a process-local explicit SYSTEMROOT, input preservation and malformed inputs.",
+      "reviewedSha256": "a6ecbbbb365213b0fadf0cf77ad7f574bfc8881b9de9601070ff98c49f60a2d7",
+      "delivery": "T492 S8 P71",
+      "currentPath": "test/compat/guest_environment_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 265,
@@ -4535,33 +4552,45 @@
       "path": "test/compat/keyboard_origin_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Origin carrier overflow/age/reset distinct from actual keyboard return and device bridges.",
+      "evidence": "Keyboard history and receipt selection, wrap, ordering and reset.",
       "reviewedSha256": "48f6bdf13aec7f2152b28d7cc6ab1609fa9b3b69615b7e11b34f35f6c41c49b6",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P71",
+      "currentPath": "test/compat/keyboard_origin_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 267,
       "path": "test/compat/ntioapi_completion_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Controlled I/O status/completion state mapping.",
+      "evidence": "Native completion status and ownership with a controlled boundary.",
       "reviewedSha256": "7591b4d4040b77a99016586507e02f2c09841a4e2be91a3494040642acb15912",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P71",
+      "currentPath": "test/compat/ntioapi_completion_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 268,
       "path": "test/compat/ntioapi_facade_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Read-only native reference and facade comparison on owned file. ABI and handle results.",
+      "disposition": "register",
+      "classification": "unit",
+      "evidence": "Layout and consuming facade behavior, compared against local NTDLL for bounded invalid calls.",
       "reviewedSha256": "9478e00134287ac60f1fe1f9d9515cc1ad271f625bb7a6b968c9db0b5eb92633",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P71",
+      "currentPath": "test/compat/ntioapi_facade_test.c",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 269,
@@ -16250,7 +16279,7 @@
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
       "delivery": "unchanged",
-      "reviewedSha256": "9077609be5f1317980951bde1ee7afe6162b273528f2cb4551eb0aed9110ad68",
+      "reviewedSha256": "e031d7a3c4393c301f730deab3a8e1ab0fb51df55177c46ec9575d2a743e4f94",
       "buildEvidence": [
         "test/README.md"
       ]
@@ -19817,6 +19846,21 @@
       "evidenceBasis": "T485 S25 exact source object 874f4ffced72309b26e43dc3baa4cea6caf9b76a; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/wow32/abi-registry-tests.cmake"
+      ]
+    },
+    {
+      "order": 1399,
+      "path": "test/compat/base_console_handle_test.c",
+      "kind": "source",
+      "review": "reviewed",
+      "classification": "unit",
+      "disposition": "register",
+      "evidence": "Tagged and native Console handle classification, non-Console rejection and LastError preservation.",
+      "currentPath": "test/compat/base_console_handle_test.c",
+      "reviewedSha256": "76c86d5c4536872d0d648a404d6c7b031f1a4c850f09e1b1200b435c4f767c6b",
+      "delivery": "T492 S8 P71",
+      "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
       ]
     }
   ],

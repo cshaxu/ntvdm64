@@ -1,7 +1,7 @@
 #include "compat/include/base_console_handle.h"
 #include <stdio.h>
 
-#define CHECK(value) do { if (!(value)) { fprintf(stderr,"FAIL %d\\n",__LINE__);return 1; } } while (0)
+#define CHECK(value) do { if (!(value)) { fprintf(stderr,"FAIL %d\n",__LINE__);return 1; } } while (0)
 
 int main(void)
 {
