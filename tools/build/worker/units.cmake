@@ -223,7 +223,9 @@ worker_link("basesrv-reservation-test.exe" "/nologo /out:$out" "libcmt.lib libvc
 worker_unit("obj/tests/base_service_reservation_test.obj" "${NTVDM_REPO}/test/integration/ntsrv/base_service_reservation_test.c" "${profile_44}")
 worker_unit("obj/tests/original_classifier.obj" "${NTVDM_REPO}/test/non-mvdm/base/win32/client/original_classifier.c" "${profile_44}")
 worker_link("original-classifier-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/original_classifier.obj" "obj/run16/support.obj" "opennt-base-client.lib" "common-base-srv-bindings.lib" "original-opennt-rtl-x86.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
+  INPUTS "obj/tests/original_classifier.obj" "obj/run16/support.obj"
+    "obj/opennt-base-client/classifier.obj" "obj/opennt-base-bindings/classifier-path.obj"
+    "obj/opennt-rtl/error.obj")
 worker_unit("obj/tests/original_server_lifecycle.obj" "${NTVDM_REPO}/test/integration/broker/original_server_lifecycle.c" "${profile_44}")
 worker_link("original-server-lifecycle-test.exe" "/nologo /out:$out" "ntdll.lib kernel32.lib user32.lib advapi32.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/original_server_lifecycle.obj" "obj/run16/support.obj" "opennt-base-server.lib" "opennt-base-client.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "original-opennt-rtl-x86.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-observation.lib" "lib-process-launch.lib" "lib-handle.lib")
@@ -629,7 +631,8 @@ worker_link("worker-identity-version-test.exe" "/nologo /subsystem:console /opt:
   DEPENDS "ntsrv.exe")
 worker_unit("obj/tests/monitor_layout.obj" "${NTVDM_REPO}/test/ntmon-exe/monitor_layout_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("monitor-layout-test.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib"
-  INPUTS "obj/tests/monitor_layout.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")
+  INPUTS "obj/tests/monitor_layout.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj"
+    "obj/common/rpc_memory_crt.obj" "obj/lib-win32/rpc/local_binding.obj")
 worker_unit("obj/tests/monitor_live_view.obj" "${NTVDM_REPO}/test/integration/ntmon/monitor_live_view_test.c" "${profile_49}" "obj/basesrv/service.h")
 worker_link("monitor-live-view-test.exe" "/nologo /subsystem:console /opt:ref /out:$out /map:$out.map" "rpcrt4.lib kernel32.lib advapi32.lib legacy_stdio_definitions.lib gdi32.lib"
   INPUTS "obj/tests/monitor_live_view.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib")
@@ -734,7 +737,8 @@ worker_archive("wow-worker-bindings.lib"
 worker_link("rtl-x86-fixture.exe" "/nologo /out:$out" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/rtl_x86_fixture.obj" "original-opennt-rtl-x86.lib")
 worker_link("environment-projection-fixture.exe" "/nologo /out:$out" "kernel32.lib user32.lib ntdll.lib libcmt.lib libvcruntime.lib libucrt.lib"
-  INPUTS "obj/tests/environment_projection_fixture.obj" "original-opennt-base-vdm.lib" "original-opennt-rtl-x86.lib" "softpc-win32-bindings.lib" "lib-process-launch.lib" "lib-crt-compat.lib" "compat-worker-thread.lib" "lib-thread.lib")
+  INPUTS "obj/tests/environment_projection_fixture.obj" "obj/opennt-base-vdm/vdm.obj"
+    "obj/opennt-rtl/error.obj" "obj/opennt-rtl/environ.obj" "obj/opennt-abi-host-compat/opennt_support_rtl.obj")
 worker_archive("mvdm-softpc-effective-address.lib"
   "obj/compat/mvdm_softpc_effective_address.obj")
 worker_unit("obj/compat/console_activation.obj" "${NTVDM_REPO}/src/compat/console_activation.c" "${profile_22}")

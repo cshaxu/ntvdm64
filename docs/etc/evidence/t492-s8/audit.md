@@ -1115,6 +1115,76 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P124 Unit-phase final ownership and coverage checks
+
+The original-classifier, VDM environment and monitor-layout unit targets now
+link five repository objects each. They reuse the object providers already
+identified in the linker maps. This removes the build closure through
+unselected Common, NTVDM and NTSRV archive members. Monitor layout uses the
+same selection on x86 and x64. No production target or guest binary changes.
+The final source/target census found 239 of 239 audited C entry sources in
+the default unit build, with zero outward or peer candidates under its
+repository link-input check.
+
+The complete default unit checkpoint passed 561 executions. This is 374
+distinct production cases in 527 x86/x64 executions and 34 test-support
+executions. The baseline has 1,389 unique audited DIR entries, zero
+unreviewed inventory records, and zero missing live inventory paths. The
+additional 97 catalog entries are explicitly scoped as 89 host integration
+cases, four host references, two diagnostic controls and two compile-only
+checks. The Windows host suite leaves Linux-only NXVM fixtures to that
+library's Linux entrypoint. The manifest and unit phase do not count those
+entries as passes.
+
+The final direct checkpoint took 114.500 s (0.384 s preparation, 82.960 s
+cached builds including graph regeneration, and 30.651 s execution and
+reporting). Portable and x86-only owners have separate architecture
+counts. The longest case was NXVM KVM frame damage/mouse (1.544 s x86 and
+1.438 s x64), followed by Compat guest-path concurrency (1.380 s x64 and
+1.335 s x86). The component case times below can exceed wall time in
+aggregate because CTest runs cases concurrently.
+
+| Owner | x86 | x64 | Host | Aggregate case time (s) |
+| --- | ---: | ---: | ---: | ---: |
+| addon | 1 | 0 | 0 | 0.024 |
+| lib-nxvm | 30 | 30 | 0 | 6.674 |
+| lib-softpc | 1 | 0 | 0 | 0.023 |
+| lib-win32 | 25 | 24 | 0 | 2.652 |
+| compat | 92 | 59 | 0 | 14.452 |
+| non-mvdm | 16 | 2 | 0 | 1.929 |
+| mvdm-host | 139 | 9 | 0 | 8.637 |
+| common | 6 | 1 | 0 | 0.192 |
+| frontend-base | 2 | 2 | 0 | 0.128 |
+| worker-base | 4 | 2 | 0 | 0.530 |
+| ntcon-exe | 6 | 6 | 0 | 0.366 |
+| nthook-dll | 1 | 0 | 0 | 0.024 |
+| ntmon-exe | 2 | 2 | 0 | 0.297 |
+| ntsrv-exe | 4 | 6 | 0 | 0.298 |
+| ntvdm-exe | 28 | 7 | 0 | 1.386 |
+| ntvwm-exe | 5 | 4 | 0 | 0.251 |
+| run16-exe | 2 | 1 | 0 | 0.121 |
+| vdmredir-dll | 1 | 0 | 0 | 0.022 |
+| wow32-dll | 7 | 0 | 0 | 1.501 |
+| Test support | 2 | 2 | 30 | 0.117 |
+
+Evidence: `build/t492-s8/audited-unit-p124/checkpoint.json`,
+`build/t492-s8/p124-unit-source-reach.json`, and
+`build/t492-s8/p124-link-owner-review.json`.
+
+Both delivery entrypoints ran the same 561 case identities as the direct
+checkpoint. In Product the shared unit gate ran before the selected export
+ordinal check. The Full invocation selected its unit gate.
+
+| Entry | Preparation | Cached build | Execution and reporting | Wall time |
+| --- | ---: | ---: | ---: | ---: |
+| Product | 0.402 s | 60.285 s | 30.870 s | 92.066 s |
+| Full | 0.521 s | 59.677 s | 32.539 s | 93.240 s |
+
+The detailed entrypoint receipts are in
+`build/t492-s8/p124-{product,full}-entry/unit-tests/checkpoint.json`.
+The integration structure and full-suite time target remain in S8's
+integration phase.
+
 ### P123 Deterministic component coverage
 
 The fixed DIR count stays at 1,389 of 1,389. The final inventory/target join

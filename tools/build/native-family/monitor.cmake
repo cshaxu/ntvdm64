@@ -41,7 +41,9 @@ family_image("monitor-rpc-test.exe" "/nologo /machine:x64 /subsystem:console /op
   "obj/tests/monitor_rpc_test.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/monitor_layout.obj" "${NTVDM_REPO}/test/ntmon-exe/monitor_layout_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("monitor-layout-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
-  "obj/tests/monitor_layout.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj" "broker-transport.lib" "common-base-srv-transport.lib" "common-rpc.lib" "lib-rpc.lib" "lib-process-launch.lib" "lib-handle.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+  "obj/tests/monitor_layout.obj" "obj/monitor/trace_view.obj" "obj/monitor/stub.obj"
+  "obj/common/rpc_memory_crt.obj" "obj/lib-win32/rpc/local_binding.obj"
+  "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/monitor_session.obj" "${NTVDM_REPO}/test/integration/ntmon/monitor_session_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("monitor-session-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/monitor_session.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
