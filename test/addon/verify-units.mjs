@@ -104,6 +104,17 @@ for (const id of ['fatadd', 'sftcon']) {
     await verifyMachinePayload(id + '-device-request', id, payload,
         'PASS ' + name + ' DOS request, duplicate refusal and initialization');
 }
+for (const [id, mode, marker] of [
+    ['pehook', 'pehook', 'PASS PEHOOK16 DOS, NE, PE32, PE32+ and rejection classification'],
+    ['insignia', 'insignia', 'PASS INSIGNIA mouse query and VM registration lifetime'],
+    ['mltitask', 'mltitask', 'PASS MLTITASK admission, generation validation and semaphore signal'],
+    ['lfncmp', 'lfncmp', 'PASS LFNCMP95 request ABI and operation-specific field conversion'],
+    ['rmm', 'rmm-unit', 'PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation'],
+    ['pdb', 'pdb-unit', 'PASS PDBCMP95 PSP chain preserves flags and reports readiness'],
+    ['krnl', 'krnl-unit', 'PASS KRNLEXEC recognizes the bounded kernel NE contract and rejects six mutations']
+]) {
+    await verifyMachinePayload(id + '-instructions', mode, path.join(machineBuild, id + '.bin'), marker);
+}
 
 async function verifyMachinePayload(name, mode, payload, marker) {
     const report = path.join(output, name + '.log');

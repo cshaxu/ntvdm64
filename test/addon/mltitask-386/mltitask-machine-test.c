@@ -1,0 +1,58 @@
+#include "machine.h"
+
+enum { API, VM_OFFSET, EXECUTABLE, GENERATION_LOW, GENERATION_HIGH, SEMAPHORE, SYMBOLS };
+enum { VM = 0x40000, STATE = 0x80, CLIENT = 0x41000, SEMAPHORE_HANDLE = 0x1234 };
+enum { CLIENT_ESI = 4, CLIENT_EBX = 16, CLIENT_EDX = 20, CLIENT_ECX = 24, CLIENT_EAX = 28, CLIENT_FLAGS = 44 };
+
+static void signal_service(uc_engine *cpu, uint32_t vector, void *context)
+{
+    unsigned *calls = context;
+    uint32_t return_ip = machine_reg(cpu, UC_X86_REG_EIP);
+    CHECK(vector == 0x20 && machine_get(cpu, return_ip) == 0x00010028);
+    CHECK(machine_reg(cpu, UC_X86_REG_EAX) == SEMAPHORE_HANDLE);
+    ++*calls;
+    machine_set(cpu, UC_X86_REG_EIP, return_ip + 4);
+}
+
+static void api_call(uc_engine *cpu, uint32_t entry, unsigned op, unsigned flags)
+{
+    machine_put(cpu, CLIENT + CLIENT_EAX, op);
+    machine_put(cpu, CLIENT + CLIENT_FLAGS, flags);
+    machine_call32(cpu, entry);
+    CHECK(machine_reg(cpu, UC_X86_REG_EBX) == VM);
+    CHECK(machine_reg(cpu, UC_X86_REG_EBP) == CLIENT);
+}
+
+void run_mltitask(machine_bytes payload)
+{
+    uint32_t offsets[SYMBOLS];
+    uc_engine *cpu = machine_open(UC_MODE_32, 0x100000);
+    unsigned calls = 0;
+    uc_hook hook;
+    memcpy(offsets, machine_slice(payload, payload.size - sizeof(offsets), sizeof(offsets)), sizeof(offsets));
+    CHECK(payload.size < VM && offsets[API] < payload.size && offsets[VM_OFFSET] + 4 <= payload.size);
+    for (unsigned i = EXECUTABLE; i < SYMBOLS; ++i) CHECK(offsets[i] < 64);
+    UC(uc_mem_write(cpu, 0, payload.data, payload.size));
+    UC(uc_hook_add(cpu, &hook, UC_HOOK_INTR, (void *)(uintptr_t)signal_service, &calls, 1, 0));
+    machine_set(cpu, UC_X86_REG_EBX, VM);
+    machine_set(cpu, UC_X86_REG_EBP, CLIENT);
+    api_call(cpu, offsets[API], 0, 0x202);
+    CHECK(machine_get(cpu, CLIENT + CLIENT_EAX) == 1 && machine_get(cpu, CLIENT + CLIENT_FLAGS) == 0x203);
+    machine_put(cpu, offsets[VM_OFFSET], STATE);
+    machine_put(cpu, VM + STATE + offsets[EXECUTABLE], 1);
+    machine_put(cpu, VM + STATE + offsets[GENERATION_LOW], 0x12345678);
+    machine_put(cpu, VM + STATE + offsets[GENERATION_HIGH], 0x87654321);
+    machine_put(cpu, VM + STATE + offsets[SEMAPHORE], SEMAPHORE_HANDLE);
+    api_call(cpu, offsets[API], 0, 0x203);
+    CHECK(machine_get(cpu, CLIENT + CLIENT_EAX) == 0x4e544d56 && machine_get(cpu, CLIENT + CLIENT_EBX) == VM);
+    CHECK(machine_get(cpu, CLIENT + CLIENT_EDX) == 0x12345678 && machine_get(cpu, CLIENT + CLIENT_ESI) == 0x87654321);
+    CHECK(machine_get(cpu, CLIENT + CLIENT_ECX) == 1 && machine_get(cpu, CLIENT + CLIENT_FLAGS) == 0x202);
+    machine_put(cpu, CLIENT + CLIENT_ESI, 0x87654320);
+    api_call(cpu, offsets[API], 3, 0x202);
+    CHECK(machine_get(cpu, CLIENT + CLIENT_FLAGS) == 0x203 && !calls);
+    machine_put(cpu, CLIENT + CLIENT_ESI, 0x87654321);
+    api_call(cpu, offsets[API], 3, 0x203);
+    CHECK(machine_get(cpu, CLIENT + CLIENT_FLAGS) == 0x202 && calls == 1);
+    UC(uc_close(cpu));
+    puts("PASS MLTITASK admission, generation validation and semaphore signal");
+}

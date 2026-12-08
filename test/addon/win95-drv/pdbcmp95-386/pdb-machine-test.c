@@ -92,6 +92,34 @@ static void run(pdb_machine *fixture, unsigned entry, uint32_t target, uint32_t 
     }
 }
 
+void run_pdb_unit(machine_bytes payload)
+{
+    pdb_machine fixture = {0};
+    uc_engine *cpu = machine_open(UC_MODE_32, 0x400000);
+    fixture.cpu = cpu;
+    memcpy(fixture.symbols, machine_slice(payload, payload.size - sizeof(fixture.symbols),
+        sizeof(fixture.symbols)), sizeof(fixture.symbols));
+    for (unsigned i = 0; i < SYMBOL_COUNT; ++i)
+        CHECK(fixture.symbols[i] >= LOAD && fixture.symbols[i] - LOAD < payload.size - sizeof(fixture.symbols));
+    CHECK(payload.size <= 0x200000);
+    UC(uc_mem_write(cpu, LOAD, payload.data, payload.size));
+    machine_put(cpu, fixture.symbols[PRIOR], STOP);
+    machine_set(cpu, UC_X86_REG_EFLAGS, 0x247);
+    run(&fixture, SERVICE, STOP, VM, 1000);
+    CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == 0x247);
+    CHECK(machine_get(cpu, fixture.symbols[FAULT]) == 4);
+    CHECK(machine_get(cpu, fixture.symbols[CALLS]) == 1);
+    machine_put(cpu, fixture.symbols[FAULT], 0);
+    machine_put(cpu, fixture.symbols[READY], 1);
+    machine_set(cpu, UC_X86_REG_EFLAGS, 0x246);
+    run(&fixture, SERVICE, STOP, VM, 1000);
+    CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == 0x246);
+    CHECK(!machine_get(cpu, fixture.symbols[FAULT]));
+    CHECK(machine_get(cpu, fixture.symbols[CALLS]) == 2);
+    UC(uc_close(cpu));
+    puts("PASS PDBCMP95 PSP chain preserves flags and reports readiness");
+}
+
 void run_pdb(machine_bytes payload, machine_bytes original)
 {
     static const uint8_t ret = 0xc3, nop = 0x90;

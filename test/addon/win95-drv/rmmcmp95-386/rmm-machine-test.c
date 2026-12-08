@@ -63,12 +63,10 @@ static uint32_t invoke(uc_engine *cpu, rmm_fixture *fixture, uint32_t entry, uin
     return fixture->landing;
 }
 
-void run_rmm(machine_bytes payload, machine_bytes original)
+static void run_rmm_signature(machine_bytes payload, const uint8_t *signature, size_t signature_length)
 {
     static const uint8_t empty_view[26 * 88] = {0};
     static const uint8_t segment[] = {0, 0x50};
-    const size_t signature_length = 0x26c9 - 0x2693;
-    const uint8_t *signature = machine_slice(original, 0x2693, signature_length);
     rmm_fixture fixture = {0};
     uc_engine *cpu = machine_open(UC_MODE_32, 0x200000);
     uc_hook intr, code;
@@ -103,4 +101,25 @@ void run_rmm(machine_bytes payload, machine_bytes original)
     machine_equal(cpu, CALLER, signature, signature_length);
     UC(uc_close(cpu));
     puts("PASS real adapter instructions: view bounds, caller/VM filtering, chaining, one-shot pairing, original code preservation");
+}
+
+void run_rmm(machine_bytes payload, machine_bytes original)
+{
+    const size_t length = 0x26c9 - 0x2693;
+    run_rmm_signature(payload, machine_slice(original, 0x2693, length), length);
+}
+
+void run_rmm_unit(machine_bytes payload)
+{
+    /* The fixed instructions identify the caller; placeholder operands model
+       relocation and ensure that these bytes do not belong to the signature. */
+    static const uint8_t caller[] = {
+        0x0f,0xb7,0x4d,0x3c,0xc1,0xe1,0x04,0x0f,0xb7,0x45,0x00,0x03,
+        0xc8,0x03,0x4b,0x04,0x89,0x0d,0xcc,0xcc,0xcc,0xcc,
+        0xc6,0x45,0x1d,0x52,0xb8,0x21,0x00,0x00,0x00,
+        0xcc,0xcc,0xcc,0xcc,0xcc,0xcc,
+        0x0f,0xb7,0x5d,0x38,0xc1,0xe3,0x04,0x0f,0xb7,0x4d,0x10,0x89,
+        0xcc,0xcc,0xcc,0xcc,0xcc
+    };
+    run_rmm_signature(payload, caller, sizeof(caller));
 }

@@ -212,6 +212,49 @@ static void run(dos_machine *m, unsigned label, unsigned ax)
     CHECK(!m->opened && m->break_state == 1);
 }
 
+void run_krnl_unit(machine_bytes driver)
+{
+    static const uint8_t stub[] = {
+        0x0e,0x1f,0xbe,0x00,0x01,0x81,0xc6,0xff,0x01,0x81,0xe6,0x00,0xfe,0x2e,0x81,0x3c,'N','E'
+    };
+    static const uint8_t exports[] = "\x0a" "EXITKERNEL\x02\0"
+        "\x0a" "GETVERSION\x03\0" "\x08" "INITTASK\x5b\0";
+    static const size_t mutants[] = { 0, 0x40d, 0x41e, 0x461, 0x503, 0x204 };
+    uint8_t sample[0x540] = { 'M', 'Z' }, dummy_dos = 0;
+    machine_bytes input = { sample, sizeof(sample) }, ntdos = { &dummy_dos, 1 };
+    uint32_t offsets[OFFSET_COUNT];
+    dos_machine m;
+    memcpy(offsets, machine_slice(driver, driver.size - sizeof(offsets), sizeof(offsets)), sizeof(offsets));
+    for (unsigned i = 0; i < OFFSET_COUNT; ++i) CHECK(offsets[i] < driver.size - sizeof(offsets));
+    CHECK(driver.size <= 0xff00);
+    sample[8] = 0x20;
+    sample[61] = 4;
+    memcpy(sample + 0x200, stub, sizeof(stub));
+    memcpy(sample + 0x400, "NE", 2);
+    sample[0x40d] = 0x80;  /* Library, one segment, no imports and OS=Windows. */
+    sample[0x41c] = 1;
+    sample[0x420] = sizeof(exports);
+    sample[0x422] = 0x40;
+    sample[0x426] = 0x60;
+    sample[0x42d] = 5;
+    sample[0x436] = 2;
+    memcpy(sample + 0x460, "\x06" "KERNEL\0\0", 9);
+    memcpy(sample + 0x500, exports, sizeof(exports));
+    init(&m, input, driver, ntdos, offsets);
+    run(&m, INSPECT, 0);
+    CHECK(byte_at(m.cpu, DRIVER + offsets[MATCHED]) == 1);
+    UC(uc_close(m.cpu));
+    for (unsigned i = 0; i < _countof(mutants); ++i) {
+        sample[mutants[i]] ^= 0x80;
+        init(&m, input, driver, ntdos, offsets);
+        run(&m, INSPECT, 0);
+        CHECK(!byte_at(m.cpu, DRIVER + offsets[MATCHED]));
+        UC(uc_close(m.cpu));
+        sample[mutants[i]] ^= 0x80;
+    }
+    puts("PASS KRNLEXEC recognizes the bounded kernel NE contract and rejects six mutations");
+}
+
 void run_krnl(machine_bytes driver, int argc, wchar_t **argv)
 {
     static const struct { const char *name; size_t offset; uint8_t value; } mutations[] = {

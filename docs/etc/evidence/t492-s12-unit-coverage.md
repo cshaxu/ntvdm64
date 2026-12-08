@@ -14,7 +14,7 @@ completeness still requires review within every row.
 
 | Source owner | Runs | Representative assertion or applicability |
 | --- | ---: | --- |
-| addon | 19 | Seven driver images and the nine native utilities. See driver ledger. |
+| addon | 26 | All fourteen driver/module images and all nine native utilities have default witnesses. See driver ledger. |
 | common | 7 | Native hook packet, VDM/RPC protocol, front end and worker controls. |
 | compat | 151 | VM ingress and wake, DOS path and command preparation, host memory and input adapters. |
 | frontend-base | 4 | Channel handling and front end service. |
@@ -53,25 +53,23 @@ and update behavior; the other layouts still require a default unit audit.
 | --- | --- | --- |
 | FATADD.DLL | Registered | Provider enumeration, memory-backed I/O, reset and release. |
 | FATADD.SYS | Registered | Unsupported request, duplicate refusal, register preservation and initialization when VDD registration fails. |
-| INSIGNIA.386 | Gap | VM-bound mouse callback registration, replacement and release. |
-| KRNLEXEC.SYS | Focused only | EXEC classification, vector ownership and error unwind with bounded DOS service inputs. |
-| MLTITASK.386 | Gap | Request admission, token state and cancel semantics with controlled services. |
+| INSIGNIA.386 | Registered | Qualified mouse query, valid VM registration, out-of-range VM refusal and one retirement. |
+| KRNLEXEC.SYS | Registered | Kernel NE classification and six corrupt or incompatible input variants. Keep media-backed EXEC unwind and return-target comparisons as focused checks. |
+| MLTITASK.386 | Registered | Request admission, generation matching and semaphore signal with controlled services. Audit remaining cancel and notification state independently. |
 | MOUSE.DRV | Registered | Real/protected-mode callback conversion, reentry, previous callback owner and cleanup. |
-| PEHOOK16.EXE | Gap | Argument processing and host launch request construction. |
+| PEHOOK16.EXE | Registered | DOS, NE and native executable classification plus missing, incompatible and DLL refusal. Audit launch argument construction separately. |
 | SFTCON.SYS | Registered | Unsupported request, duplicate refusal, register preservation and initialization of an existing CON SFT. |
 | COMPAT95.SYS | Registered | Device initialization, chains, flags and return behavior using bounded DOS services. |
 | IOSCMP95.386 | Registered | IOS call sequencing, fallback and register preservation using controlled services. |
-| LFNCMP95.386 | Gap | INT 21 decisions and rejected/forwarded LFN requests. |
+| LFNCMP95.386 | Registered | Request ABI, operation-specific field conversion, zero fill and boundary preservation. Audit INT 21 routing independently. |
 | LFNCMP95.DLL | Registered | Malformed request boundaries and refusal before any file operation. Add normal translation and modeled Win32/JFT error mapping. |
-| PDBCMP95.386 | Focused only | PDB/PSP selection, per-VM ownership and error behavior. |
-| RMMCMP95.386 | Focused only | Recognized adapter selection, chained startup and refusal. |
+| PDBCMP95.386 | Registered | PSP hook chains and preserves flags and updates readiness/fault evidence. Keep the original VMM32 layout and per-VM service comparisons focused. |
+| RMMCMP95.386 | Registered | Recognized caller, chaining, VM ownership, one-shot pairing and untouched caller code using synthetic relocation operands. |
 
-Seven of 14 images have default unit assertions, three have existing focused
-instruction fixtures, and four lack a default or focused unit witness
-identified in this pass. The focused machine runner currently requires a
-pinned Unicorn archive. RMM, PDB and KRNLEXEC use additional pinned guest
-inputs. Reuse the existing instruction fixtures where they can consume
-controlled inputs. Keep media-dependent comparisons separately measurable.
+All 14 images now have default unit assertions. The machine runner requires
+a pinned Unicorn archive. The separately retained RMM, PDB and KRNLEXEC
+media comparisons use pinned guest inputs. These focused comparisons cover
+original layouts and services outside the synthetic fixture boundary.
 Count behavioral assertions against the actual implementation. File
 presence, manifest matching and desktop startup do not satisfy this ledger.
 
@@ -135,3 +133,15 @@ leave the adjacent entry intact.
 Complete default checkpoint: 579 passed in 135.557 s, with 0.489 s
 preparation, 85.126 s cached builds and 49.293 s execution. The addon lane
 took 34.515 s. The receipt is `build/t492-s12/units-p4-final/checkpoint.json`.
+
+## P5 remaining addon images
+
+PEHOOK16, INSIGNIA, MLTITASK, LFNCMP95 VxD, RMMCMP95, PDBCMP95 and
+KRNLEXEC enter the default registry. Test-side NASM wrappers reuse the
+production code directly and provide entry offsets. Native fixture doubles
+provide only the required DOS, VMM or host service responses. The default
+cases require no installed guest copies or private desktop.
+
+Complete default checkpoint: 586 passed in 123.750 s, with 0.473 s
+preparation, 76.662 s cached builds and 45.986 s execution. The receipt is
+`build/t492-s12/units-p5-final/checkpoint.json`.
