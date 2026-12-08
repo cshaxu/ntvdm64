@@ -895,7 +895,7 @@ CHAR    achBuffer[MAX_PATH + 1];
             if (!cmdSetEnvironmentVariable(pVDMEnvBlk,
                                            lpszzEnv,
                                            p2
-                                           )){
+                                           ) && p2 && *p2) {  // An absent variable is already unset.
                 if (p2 && p2 != achBuffer)
                     free(p2);
                 free(pVDMEnvBlk->lpszzEnv);

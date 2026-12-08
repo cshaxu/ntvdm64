@@ -171,3 +171,32 @@ The non-guest census is 1417 files, 878 byte-identical,
 1180 identical after exclusions, 237 different after exclusions,
 1761 points and 32662 lines. The file ledger also reconciles
 the two previously unlisted footprints in this file, with only one newly added line.
+
+## Win95 editor environment refresh
+
+The owner’s O:/drivec/windows installation was copied and started on a
+private desktop with an independent package identity. Both 749347e1f and
+its preceding host package exited with 0xFF from the windowed DOS prompt
+on O:/WINNT/EDIT.COM.
+
+The worker stack identified RcErrorDialogBox(EG_ENVIRONMENT_ERR) after
+cmdCreateVDMEnvironment returned FALSE. The absent-variable branch showed
+ALLUSERSPROFILE with a zero-length value. The Win95 launch script emits
+SET ALLUSERSPROFILE= when compacting the DOS environment. T490 S20 recorded
+the same original XP failure chain for bare WIN after returning to DOS.
+
+The original cmdSetEnvironmentVariable body and its return contract are
+unchanged. AUTOEXEC environment replay accepts the requested deletion
+when the name is already absent. Nonempty assignment failures still use
+the original cleanup. The focused contract passed missing, repeated and
+present deletions, empty existing entries, insertion and failed growth.
+
+Cached build passed and the audited unit checkpoint passed 319 runs.
+Win95 opened EDIT.COM and returned to the same DOS prompt. After exit, ECHO in the same window wrote the expected file. The fixture then requested Win95 shutdown and observed its known exit code 1.
+Both published locations matched all 26 host image hashes for
+package 3D0DF257-C1EB-446B-BB5E-93D4FBBD5741. Original installation hashes were verified.
+
+Pinned XP SP1 cmdenv.c diff: 3 points / 17 lines to 4 points / 19 lines.
+No #error or #line change. Non-guest census: 1417 files, 878 byte-identical,
+1180 identical after exclusions, 237 different, 1762 points / 32664 lines.
+Raw evidence is under build/t492-win95-editor-replay.
