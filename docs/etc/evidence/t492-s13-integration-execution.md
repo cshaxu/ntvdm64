@@ -403,3 +403,18 @@ The joint standard-entry run passed all 597 units, `mixed-batch-hooks`
 set. The final Win95 fixture recorded 10545 PSP calls and passed the
 positive-use assertion. The selected run preserved the release and retired
 its test copies. Receipts are in `build/t492-s13-p9-p10-coverage`.
+
+## P11 shared DOS device witnesses
+
+One authored DOS fixture probes gameport 201h and invokes the original
+MSCDEX drive enumeration. The first focused gameport run returned from I/O
+but Windows `tasklist` did not report the x86 module. The read-only module
+snapshot matches the isolated worker image and each module's full staged
+path. The focused dual-device run returned FF and zero optical drives,
+verified both loaded DLLs in that same live worker and returned zero after
+the observer released the fixture. The host had no CD-ROM-class drive.
+Physical joystick input and optical-media transactions are outside this
+case. Local evidence is in `build/t492-s13-p11-devices`. The standard
+`dos-vdd-devices` selected run passed all 597 unit tests and the two-device
+scenario in 34.556 s after unit verification, using the same 13-image
+released source package. Its receipts are in `build/t492-s13-p11-coverage`.

@@ -15,8 +15,8 @@ The 13 rows come from `assets/release/release-manifest.json`.
 | Image | Verified in P5 Full | Remaining work or focused candidate |
 | --- | --- | --- |
 | NTVDMD.DLL | Published image identity | Full gate `ntvdmd-live` now passes in a targeted run with the same release. The worker loaded the DLL, received the debug event and completed register writeback and MEM. |
-| VJOY.DLL | Published image identity | Add a real VDD registration and gameport response witness with controlled input. The gameport unit covers the provider logic. |
-| VCDEX.DLL | Published image identity | `verify-win16-shell-hook-probe.mjs` checks real MSCDEX enumeration and TOC through the original TSR. Even its empty-media case needs a Windows CD-ROM-class drive. The current test host had none and only fixed volumes were observed. Keep media cases focused pending a reproducible optical fixture and evaluate the no-drive path separately. |
+| VJOY.DLL | Published image identity | P11 `dos-vdd-devices` performed guest gameport I/O, observed byte FF and matched the actual VJOY load path in the staged DOS worker. Joystick button and analog timing remain owner unit coverage. |
+| VCDEX.DLL | Published image identity | In the same DOS worker, MSCDEX enumeration returned zero on a host with no CD-ROM-class drive and the exact released VCDEX load path was observed. Drive and TOC positives remain focused in `verify-win16-shell-hook-probe.mjs` and require an optical fixture. |
 | run16.exe | DOS command, native launch, and DOS4GW real graphics | Map representative routing and completion assertions to final gates. |
 | ntsrv.exe | RPC admission/rejections, actual session management and retirement | Preserve request and lifecycle witnesses in the final suite. |
 | ntcon.exe | Console/Window command execution and nested window handoff | Preserve input, display and console return assertions. |
@@ -30,9 +30,10 @@ The 13 rows come from `assets/release/release-manifest.json`.
 
 The P5 unfiltered run confirms representative behavior for six host images.
 Four further Full gates passed when selected with all units in P7, P8 and
-P10, bringing direct release evidence to eleven host images. The two
-remaining images are VCDEX and VJOY. Individual contract gaps can remain
-on a row with a confirmed witness.
+P10, bringing standard-entry evidence to eleven host images. The remaining
+two images, VCDEX and VJOY, passed together through the standard entry in P11.
+All thirteen host images now have selected or unfiltered standard-entry
+evidence. Individual contract gaps can remain on a row with a confirmed witness.
 
 ## Addon release images
 

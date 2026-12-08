@@ -382,6 +382,13 @@ async function runControlGates(gate, runtime, binary, controlled) {
             '--terminal-observer', TerminalObserver, '--output-root', report('dos-redirector-netapi')
         ]);
     });
+    await gate('dos-vdd-devices', async () => {
+        await buildTest('x64', 'observation-tools');
+        await node(integration + 'verify-dos-guest-state.mjs', [
+            '--package-root', sourceRuntime, '--observer', path.join(build, '.ninja/fixtures-x64/console-startup-observer.exe'),
+            '--suite', 'devices', '--output-root', report('dos-vdd-devices')
+        ]);
+    });
     if (Suite === 'Full') await gate('mixed-batch-hooks', async () => {
         await buildTest('x86', 'native-payload-probes');
         await buildTest('x64', 'native-payload-probes');

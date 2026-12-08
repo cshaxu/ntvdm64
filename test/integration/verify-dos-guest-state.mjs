@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
-import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
+import { requirePrivateDesktop, runtimePackageUsers, saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
 
 const { PackageRoot, Observer, OutputRoot, Suite = 'all', Case } =
     fixtureOptions(['PackageRoot', 'Observer', 'OutputRoot'], ['Suite', 'Case']);
@@ -49,6 +50,7 @@ const group = {
             if (item.name === 'State') assert.match(screen, /SUM=([0-9A-F]{2}) SAVED=\1/);
         }
     })),
+    devices: [{ name: 'Modules', source: 'VDDIO.COM', wait: true, limit: 25000 }],
     serial: ['direct', 'nested'].map(route => ({
         name: route, source: 'S45VCD.COM', cwd: 'stage', route, limit: 30000, wait: true
     })),
@@ -58,12 +60,13 @@ const group = {
     }))
 };
 
-assert(Suite === 'all' || Object.hasOwn(group, Suite), 'Expected int21, debug, mouse, serial, dem or all');
+assert(Suite === 'all' || Object.hasOwn(group, Suite), 'Expected a guest state suite: ' + Object.keys(group).join(', '));
 assert(!Case || (Suite !== 'all' && group[Suite].some(row => row.name.toLowerCase() === Case.toLowerCase())), 'Unknown suite case');
 const selected = Suite === 'all' ? Object.entries(group) : [[Suite, group[Suite].filter(
     row => !Case || row.name.toLowerCase() === Case.toLowerCase())]];
 const cache = path.join(repo, 'build/.ninja/fixtures-x86/guest-probes');
-for (const target of new Set(selected.filter(([suite]) => suite !== 'serial').map(([suite]) => suite === 'mouse' ? 'guest-api' : 'guest-profiles'))) {
+const usesGuestApi = suite => suite === 'mouse' || suite === 'devices';
+for (const target of new Set(selected.filter(([suite]) => suite !== 'serial').map(([suite]) => usesGuestApi(suite) ? 'guest-api' : 'guest-profiles'))) {
     const built = await buildFixture(['x86', target], { stdout: path.join(root, 'build-' + target + '.txt') });
     assert.equal(built.exit, 0, 'Guest fixture build failed: ' + target);
 }
@@ -93,11 +96,39 @@ function testInputs(suite, row, out) {
         fs.writeFileSync(explicit, batch.replaceAll('LIFE.COM', 'LIFEFREE.COM'), 'ascii');
         return [implicit, explicit, ...['WATCH.COM', 'LIFE.COM', 'LIFEFREE.COM'].map(name => path.join(cache, 'profiles', name))];
     }
-    const source = path.join(cache, suite === 'mouse' ? 'api' : 'profiles', row.source);
+    const source = path.join(cache, usesGuestApi(suite) ? 'api' : 'profiles', row.source);
     if (!row.file) return [source];
     const file = path.join(out, row.file);
     fs.copyFileSync(source, file, fs.constants.COPYFILE_EXCL);
     return [file];
+}
+
+async function observeDevices(stage, binary, tests, out, running) {
+    const receipt = path.join(tests, 'VDD.DAT');
+    const done = path.join(tests, 'VDD.GO');
+    const deadline = Date.now() + 15000;
+    while (fs.statSync(receipt, { throwIfNoEntry: false })?.size !== 3) {
+        assert(Date.now() < deadline, 'Guest device queries did not return');
+        await Promise.race([delay(50), running.then(() => { throw new Error('Guest exited before device receipt'); })]);
+    }
+    const worker = path.join(binary, 'ntvdm.exe');
+    const rows = runtimePackageUsers(observer, stage).split(/\r?\n/).map(line => line.split('\t'));
+    const matches = rows.filter(([, image]) => image?.toLowerCase() === worker.toLowerCase());
+    assert.equal(matches.length, 1, 'Expected one owned DOS worker for the device witness');
+    const [[pid]] = matches;
+    assert.match(pid, /^[1-9]\d*$/);
+    const images = [];
+    for (const name of ['VJOY.DLL', 'VCDEX.DLL']) {
+        const module = path.join(binary, name);
+        const result = await runOwned(observer, ['--observe-worker-module', pid, worker, module],
+            { stdout: path.join(out, name + '.txt'), timeout: 5000 });
+        assert.equal(result.exit, 0, 'Missing staged DOS device module: ' + name);
+        images.push({ name, sha256: hashFile(module) });
+    }
+    const data = fs.readFileSync(receipt);
+    writeJson(path.join(out, 'devices.json'), { workerPid: Number(pid), images,
+        gameportValue: data[0], opticalDrives: data.readUInt16LE(1) });
+    fs.writeFileSync(done, '', { flag: 'wx' });
 }
 
 async function testCase(suite, row, out) {
@@ -125,8 +156,14 @@ async function testCase(suite, row, out) {
         }
         saveRuntimeManifest(stage, path.join(out, 'manifest.json'));
         writeJson(path.join(out, 'inputs.json'), testFiles.map(file => ({ file, sha256: hashFile(file) })));
-        const result = await runOwned(observer, args, { cwd: stage, env, timeout: limit + 15000,
+        const owner = new AbortController();
+        const running = runOwned(observer, args, { cwd: stage, env, timeout: limit + 15000, signal: owner.signal,
             stdout: report + '.stdout', stderr: report + '.stderr' });
+        if (suite === 'devices') {
+            try { await observeDevices(stage, binary, tests, out, running); }
+            catch (error) { owner.abort(); await running.catch(() => {}); throw error; }
+        }
+        const result = await running;
         writeJson(path.join(out, 'observer-process.json'), { ...result, args });
         assert.equal(result.exit, 0, 'Observer failed');
         const status = fs.readFileSync(report, 'utf8').split(/\r?\n/);

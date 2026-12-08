@@ -31,6 +31,7 @@
     "ntvdmd-live": ["private-desktop"],
     "dos-install-drivers": ["private-desktop"],
     "dos-redirector-netapi": ["private-desktop"],
+    "dos-vdd-devices": ["private-desktop"],
     "mixed-batch-hooks": ["private-desktop"],
     "native-gui": ["private-desktop"],
     "version-negatives": [],

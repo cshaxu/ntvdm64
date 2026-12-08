@@ -2410,6 +2410,37 @@ static int observe_package_processes(const char *root, BOOL retire)
     return error == ERROR_NO_MORE_FILES && !failure && !ferror(stdout) ? 0 : 1;
 }
 
+static int observe_worker_module(const char *pid_text, const char *worker, const char *module_path)
+{
+    char *end, image[MAX_PATH];
+    DWORD pid = strtoul(pid_text, &end, 10), length = ARRAYSIZE(image);
+    HANDLE process, snapshot;
+    MODULEENTRY32 module = {0};
+    int result = 1;
+
+    if (!pid || pid == ULONG_MAX || *end) return 64;
+    process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION | SYNCHRONIZE, FALSE, pid);
+    if (!process) return 1;
+    if (!QueryFullProcessImageNameA(process, 0, image, &length) || _stricmp(image, worker)) {
+        CloseHandle(process);
+        return 1;
+    }
+    snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPMODULE | TH32CS_SNAPMODULE32, pid);
+    module.dwSize = sizeof(module);
+    if (snapshot != INVALID_HANDLE_VALUE) {
+        if (Module32First(snapshot, &module)) do {
+            if (!_stricmp(module.szExePath, module_path) && WaitForSingleObject(process, 0) == WAIT_TIMEOUT) {
+                printf("pid=%lu module=%s\n", pid, module.szExePath);
+                result = 0;
+                break;
+            }
+        } while (Module32Next(snapshot, &module));
+        CloseHandle(snapshot);
+    }
+    CloseHandle(process);
+    return result;
+}
+
 /* Retain the actual handles across a test-only loss or close. The host CMD
  * is admitted only as the direct child of the verified staged worker. */
 static HANDLE open_session_process(DWORD pid, const WCHAR *expected)
@@ -2930,6 +2961,8 @@ int main(int argc, char **argv)
         return control_test_input_event(argv[2]);
     if (argc == 3 && strcmp(argv[1], "--package-users") == 0)
         return observe_package_processes(argv[2], FALSE);
+    if (argc == 5 && strcmp(argv[1], "--observe-worker-module") == 0)
+        return observe_worker_module(argv[2], argv[3], argv[4]);
     if (argc == 3 && strcmp(argv[1], "--retire-package-users") == 0)
         return observe_package_processes(argv[2], TRUE);
     if (argc == 8 && strcmp(argv[1], "--hold-test-session") == 0) {
