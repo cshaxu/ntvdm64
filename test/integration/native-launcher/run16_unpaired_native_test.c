@@ -1,6 +1,6 @@
 /* Real run16/native completion and launcher-loss test. Run only through the
  * unswitched private-desktop observer. Build as CUI and GUI to cover both
- * classification paths; events acknowledge work after the injected death. */
+ * classification paths. Events acknowledge work after launcher exit. */
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <stdio.h>

@@ -671,7 +671,8 @@ Object.assign(profiles, {
     },
     'software-video-publisher': {
         unitComponent: 'compat', arches: ['x86', 'x64'], timeout: 30000,
-        cases: [one('software-video-publisher', ['PASS production publisher:'], {
+        cases: [one('software-video-publisher', ['PASS production publisher:',
+            'PASS dirty epoch: 32 signals, one wake, explicit frame and dirty capture delivered'], {
             source: 'test/compat/software_video_publisher_test.c'
         })],
         after: ['src/compat/publication.c']

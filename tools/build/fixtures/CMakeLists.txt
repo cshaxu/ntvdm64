@@ -87,7 +87,7 @@ set(observer_targets)
 foreach(pair IN ITEMS "console-startup-observer|test/observation/console_startup_observer"
     "wow-exception-observer|test/observation/wow_exception_observer"
     "input-milestone-test|test/support/input_milestone_test" "worker-window-snapshot|test/observation/worker_window_snapshot"
-    "run16-direct-command-observer|test/observation/run16_direct_command_observer"
+    "run16-direct-command-observer|test/integration/native-launcher/run16_direct_command_observer"
     "terminal-observer|test/observation/console_terminal_observer")
   string(REPLACE "|" ";" parts "${pair}")
   list(GET parts 0 name)

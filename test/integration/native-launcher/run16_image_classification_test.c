@@ -1,3 +1,4 @@
+/* Host comparison against installed executables, files and suspended children. */
 #include "run16-exe/image_classification.h"
 #include "lib-win32/process-image/native_image.h"
 #include "lib-win32/file/native_path.h"
@@ -8,7 +9,7 @@ static unsigned checks,failures;
 static void application_path(PCWSTR application,DWORD expected_machine)
 {
     WCHAR path[32767];DWORD machine=0,subsystem=0,before,after;
-    HANDLE first,second;BY_HANDLE_FILE_INFORMATION a,b;
+    HANDLE first,second;BY_HANDLE_FILE_INFORMATION a={0},b={0};
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     CHECK(!common_native_application_path(application,path,ARRAYSIZE(path)));
     CHECK(!win32_native_image(path,&machine,&subsystem) && machine==expected_machine);
@@ -16,8 +17,9 @@ static void application_path(PCWSTR application,DWORD expected_machine)
     second=CreateFileW(path,FILE_READ_ATTRIBUTES,FILE_SHARE_READ|FILE_SHARE_DELETE,NULL,OPEN_EXISTING,0,NULL);
     CHECK(first!=INVALID_HANDLE_VALUE && second!=INVALID_HANDLE_VALUE);
     if(first!=INVALID_HANDLE_VALUE && second!=INVALID_HANDLE_VALUE) {
-        CHECK(GetFileInformationByHandle(first,&a) && GetFileInformationByHandle(second,&b));
-        CHECK(a.dwVolumeSerialNumber==b.dwVolumeSerialNumber &&
+        BOOL read_both=GetFileInformationByHandle(first,&a) && GetFileInformationByHandle(second,&b);
+        CHECK(read_both);
+        if(read_both)CHECK(a.dwVolumeSerialNumber==b.dwVolumeSerialNumber &&
             a.nFileIndexHigh==b.nFileIndexHigh && a.nFileIndexLow==b.nFileIndexLow);
     }
     if(first!=INVALID_HANDLE_VALUE)CloseHandle(first);

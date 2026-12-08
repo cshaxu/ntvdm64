@@ -3,6 +3,18 @@
 #include <stdio.h>
 #include <string.h>
 
+static HANDLE counted_event;
+static unsigned dirty_wakes;
+static BOOL WINAPI count_dirty_wake(HANDLE event)
+{
+    if (event == counted_event) ++dirty_wakes;
+    return SetEvent(event);
+}
+
+#define SetEvent count_dirty_wake
+#include "../../src/compat/publication.c"
+#undef SetEvent
+
 static HANDLE entered,unblock,ack;
 static volatile LONG calls;
 static DWORD values[32],fail_value;
@@ -44,6 +56,24 @@ static DWORD capture_source(void *context,void **payload,SIZE_T *bytes)
     copy->value=source_value;InterlockedIncrement(&source_captures);
     *payload=copy;*bytes=sizeof(*copy);return ERROR_SUCCESS;
 }
+
+static DWORD offer_dirty_and_explicit(worker_base_publication *p)
+{
+    DWORD error=ERROR_SUCCESS;
+    unsigned i,wakes;
+
+    /* Keep the consumer behind its real lock so all signals share one epoch. */
+    EnterCriticalSection(&p->lock);
+    dirty_wakes=0;
+    counted_event=p->changed;
+    for(i=0;i<32 && !error;++i)error=worker_base_publication_signal(p);
+    counted_event=NULL;
+    wakes=dirty_wakes;
+    if(!error && wakes==1)error=offer(p,303);
+    LeaveCriticalSection(&p->lock);
+    return error ? error : wakes==1 ? ERROR_SUCCESS : ERROR_INVALID_DATA;
+}
+
 int main(void)
 {
     HANDLE shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -119,14 +149,20 @@ int main(void)
         source_value=301;CHECK(!worker_base_publication_signal(p));
         CHECK(WaitForSingleObject(ack,5000)==WAIT_OBJECT_0);
         CHECK(calls==before+1 && values[before]==301 && source_captures==uncaptured+1);
-        source_value=302;CHECK(!worker_base_publication_signal(p));
+        source_value=302;CHECK(!offer_dirty_and_explicit(p));
+        CHECK(WaitForSingleObject(ack,5000)==WAIT_OBJECT_0);
+        CHECK(WaitForSingleObject(ack,5000)==WAIT_OBJECT_0);
+        CHECK(calls==before+3 && values[before+1]==303 && values[before+2]==302 &&
+            source_captures==uncaptured+2);
+        source_value=304;CHECK(!worker_base_publication_signal(p));
         CHECK(!worker_base_publication_active(p,FALSE));
         CHECK(WaitForSingleObject(ack,5000)==WAIT_OBJECT_0);
-        CHECK(calls==before+2 && values[before+1]==302 && source_captures==uncaptured+2);
+        CHECK(calls==before+4 && values[before+3]==304 && source_captures==uncaptured+3);
         CHECK(worker_base_publication_signal(NULL)==ERROR_SUCCESS);
         worker_base_publication_destroy(p);
     }
     CloseHandle(shutdown);CloseHandle(entered);CloseHandle(unblock);CloseHandle(ack);
     puts("PASS production publisher: latest of200, >=20ms, no-submit idle, explicit repeat, palette-only change, deferred source capture, forced final drain, resume, sticky failed send, 50 stop/join cycles without handle leaks");
+    puts("PASS dirty epoch: 32 signals, one wake, explicit frame and dirty capture delivered");
     return 0;
 }

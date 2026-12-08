@@ -264,7 +264,7 @@ the original ID with a suffix.
 | D0248 | `compat/softpc_media_resource_fixture.c` | Staged media layout, real SYSTEM.INI shadow lifetime and flat-copy refusal | Retain in the package-resource integration runner. Both positive and refusal paths use the same fixture. |
 | D0249 | `compat/softpc_observer_error_test.c` | Error preservation with trace sink enabled, disabled and unavailable | Retain its existing four-case x86/x64 Compat registration. |
 | D0250 | `compat/softpc_wow_boot_environment_fixture.c` | WOW guest startup environment and allocation ownership | Register x86/x64 independently of the media stage. Use an explicit expected root and locally seeded host environment. Remove duplicate package-runner execution. |
-| D0251 | `compat/software_video_publisher_test.c` | Bounded publication worker with local events and a controlled sink | Register x86/x64. Its cadence, coalescing, capture, drain, errors and join assertions belong to Compat rather than frame presentation. |
+| D0251 | `compat/software_video_publisher_test.c` | Bounded publication worker with local events and a controlled sink | Register x86/x64. P117 adds the distinct dirty-epoch assertions from D1061 here. |
 | D0252 | `compat/system_root_test.c` | Product-root path construction and length and traversal rejection | Register the existing worker target. The fixture executable lives below the expected root supplied by the runner. |
 | D0253 | `compat/v7_pointer_test.c` | V7 software cursor state, clipping, AND/XOR, restore and damage | Register the existing worker target. The separate graphics publication fixture validates the consumer and does not replace pointer primitives. |
 | D0254 | `compat/verify-native-resolution.cmake` | Explicit CMake runner for native USER/GDI export resolution and cache measurements | Retain as a host probe. The per-process runs isolate cached resolver state and load actual system modules. |
@@ -750,7 +750,7 @@ the original ID with a suffix.
 | D0734 | `dos/command/command_tail_fixture.c` | Bounded COMMAND tail formatting | Keep in COMMAND and register the five-condition fixture. |
 | D0735 | `dos/command/t290_s3_cmdredir_fixture.c` | Original pipe and forwarding-thread shutdown | Move to integration and label the existing profile. |
 | D0736 | `dos/command/temp_file_fixture.c` | Original temporary-file logic using an isolated test directory | Keep in COMMAND and register as a bounded local-filesystem unit. |
-| D0737 | `dos/dem/dos_find_layout_test.c` | Original DEM layout under actual x86 headers | Keep at the owner and register the existing fixture. |
+| D0737 | `dos/dem/dos_find_layout_test.c` | Original layout under actual x86 headers | Keep the fixture at the owner. P117 merges the additional x86 field checks from D1048. |
 | D0738 | `dpmi/cpu40_descriptor_domain_fixture.c` | Descriptor domain operations under the complete worker graph | Move to CCPU integration. |
 | D0739 | `dpmi32/dpmi_buffer_state_fixture.c` | Selected DOSX buffer allocation and reset | Keep the existing DPMI32 unit and default registration. |
 | D0740 | `dpmi32/dpmi_swint_selected_fixture.c` | DPMI interrupt ownership and stack rollback | Keep the existing DPMI32 unit and default registration. |
@@ -1056,3 +1056,35 @@ the original ID with a suffix.
 | D1040 | `ntvwm_surviving_client_test.c` | Real client and Console lifetime witness | Move to native Console integration. |
 | D1041 | `ntvwm_text_frame_test.c` | Deterministic compat frame packing and mouse composition plus receiver behavior covered by D0283 | Run the producer in compat CTest on x86/x64, remove duplicate receiver checks and private-desktop scheduling. |
 | D1042 | `ntvwm_unregistered_worker.c` | Detached sleeping worker from an earlier timeout experiment | Remove the unused fixture. |
+| D1043 | `observe-ccpu-header-selection.mjs` | Explicit CCPU compile-input comparison | Retain the build diagnostic entry point. |
+| D1044 | `observe-win31-enhanced.mjs` | Live Win3.1 desktop, target and guest-exit observations | Retain the documented isolated runtime diagnostic. |
+| D1045 | `observe-wow-frontiers.mjs` | Real WOW startup frontiers used by product verification | Preserve the integration runner. |
+| D1046 | `oem_file_contract.asm` | Actual DOS OEM file operations | Preserve the guest API integration input. |
+| D1047 | `oem_pif_contract.asm` | Independent guest PIF and startup-directory comparison | Retain as an explicit guest diagnostic with its historical procedure. |
+| D1048 | `original_guest_layout_probe.c` | Compile-time x86 DOS declarations, partly covered by the DOS-find unit | Merge the unique extended-error, mailslot and pipe checks into the existing mvdm-host layout unit. Remove the detached fixture. |
+| D1049 | `owned-test-worker.h` | Shared worker identity checks used by snapshot probes | Preserve the shared diagnostic header. |
+| D1050 | `pdbcmp95_dos_probe.asm` | Independent Win95 DOS task comparison input | Retain with the original comparison procedure. |
+| D1051 | `pdbcmp95_tasks.inc` | Shared constants for the historical paired DOS task probe | Preserve the paired experiment input. |
+| D1052 | `pe-image.mjs` | Test image reader used by linked-image and export verification | Preserve the shared parser. |
+| D1053 | `performance-evidence.mjs` | Common evidence and receipt parsing for runtime and benchmark callers | Retain shared implementation. |
+| D1054 | `pic_reset_eoi_guest.asm` | Real guest PIC interrupt/reset sequence | Retain the CPU integration workload. |
+| D1055 | `pinned-test-process.mjs` | Shared process identities and cleanup for isolated integration | Preserve existing common process handling. |
+| D1056 | `placeholder_alias_probe.c` | Standalone comparison of the host placeholder mapping API | Retain the manually invoked API reference. |
+| D1057 | `prepare-mouse-fixtures.mjs` | Isolated runtime and guest setup for mouse verification | Preserve existing shared fixture preparation. |
+| D1058 | `print-witness.mjs` | Common output verifier for printer and guest contracts | Preserve the shared witness. |
+| D1059 | `private-desktop-windows.mjs` | Describes owned windows for live desktop integrations | Preserve the shared desktop helper. |
+| D1060 | `private-mouse-input.c` | Mouse delivery helper linked into isolated desktop probes | Preserve the existing native input provider. |
+| D1061 | `publication_dirty_epoch_fixture.c` | Counted publication wake and mixed source/explicit-frame delivery | Merge into the compat publisher unit with 32 equal-epoch signals and assertions for both delivered frames. Remove the detached target. |
+| D1062 | `publication_high_resolution_measured.c` | Alternate measured publisher used by benchmark composition | Retain the explicit performance experiment. |
+| D1063 | `pure_dos_capability.asm` | Guest EMS/DOS capability workload | Preserve the guest integration input. |
+| D1064 | `read-ccpu-paged.mjs` | Session-bound snapshot reader for Win3.1 trace analysis | Preserve the shared diagnostic input. |
+| D1065 | `read-keyboard-observation.mjs` | Binary keyboard evidence decoder | Retain for diagnostic receipt analysis. |
+| D1066 | `rgb-png.mjs` | Shared PNG witness output for frame integrations | Preserve the encoder and its current callers. |
+| D1067 | `rtc_alarm_probe.asm` | Guest RTC alarm delivery witness | Preserve the CPU/RTC integration input. |
+| D1068 | `rtc_entry_probe.asm` | Guest RTC interrupt entry, asynchronous wait and flag behavior | Preserve the CPU/RTC integration input. |
+| D1069 | `run16_control_event_test.c` | Standalone real Console control-event comparison | Keep as a manual private-desktop diagnostic. |
+| D1070 | `run16_direct_command_observer.c` | Real fresh Console, COMMAND and host launch witness | Move to native launcher integration with its existing target. |
+| D1071 | `run16_image_classification_test.c` | Host image metadata, path and suspended child checks | Move the host fixture to native launcher integration. Add a Run16-owned unit for the admission boundary. |
+| D1072 | `run16_native_lifecycle_child.c` | Manual GUI/CUI companion workload with console and exit witnesses | Preserve as historical manual input, outside unit tests. |
+| D1073 | `run16_new_console_lifecycle.c` | Manual fresh Console process and window lifecycle diagnostic | Retain the isolated diagnostic. |
+| D1074 | `run16_unpaired_native_test.c` | Real launcher and native child lifetime payload | Move to native launcher integration and retain both image kinds. |

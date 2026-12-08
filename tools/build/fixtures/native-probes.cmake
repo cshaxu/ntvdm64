@@ -35,7 +35,7 @@ if(NTVDM_ARCH STREQUAL "x86")
     "/incremental:no;user32.lib")
   list(APPEND probes native-guest-output)
   add_library(unpaired-native-object OBJECT EXCLUDE_FROM_ALL
-    "${NTVDM_REPO}/test/observation/run16_unpaired_native_test.c")
+    "${NTVDM_REPO}/test/integration/native-launcher/run16_unpaired_native_test.c")
   target_compile_options(unpaired-native-object PRIVATE /nologo /W4)
   foreach(kind IN ITEMS cui gui)
     set(options /subsystem:console)

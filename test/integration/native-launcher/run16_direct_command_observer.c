@@ -1,5 +1,5 @@
 /*
- * Explorer-equivalent COMMAND.COM probe.  The target starts in a fresh
+ * Explorer-equivalent COMMAND.COM probe. The target starts in a fresh
  * Console; this observer detaches from its caller only after that launch, so
  * Run16's initial single-member decision has already occurred.  It then
  * drives real CONIN$/CONOUT$ records and records whether a native-command

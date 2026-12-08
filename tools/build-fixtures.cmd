@@ -176,7 +176,7 @@ if "%TARGET%"=="dpmi-buffer-state" set "SELECTED=1"
 if "%TARGET%"=="dpmi-buffer-state" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="dem-directory-reset" set "SELECTED=1"
 if "%TARGET%"=="dem-directory-reset" if not "%~1"=="x86" exit /b 2
-for %%I in (console-graphics-publication publication-dirty-epoch timer-service-order console-input-batch) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (console-graphics-publication timer-service-order console-input-batch) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="console-snapshot-test" set "SELECTED=1"
 if "%TARGET%"=="console-resize-contract" set "SELECTED=1"
 if "%TARGET%"=="console-input-batch" if not "%~1"=="x86" exit /b 2

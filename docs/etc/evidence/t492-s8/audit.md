@@ -1115,6 +1115,33 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P117 DOS layout, publisher coalescing and Run16 boundary ownership
+
+D1043-D1074 bring the fixed DIR audit to 1,074 of 1,389 entries, leaving 315.
+D0251 and D0737 are updated at their original positions. The x86 layout
+unit now includes the old detached probe's extended-error, mailslot and
+named-pipe field checks. The publisher unit retains the dirty-epoch boundary
+with a counted real event and 32 same-epoch signals instead of a million timed
+operations. It also asserts delivery and order of the explicit frame and the
+pending capture. Both detached fixtures are removed.
+
+Add a Run16 CTest case for the admission entry point. It drives a controlled
+image provider and checks the call boundary, propagated error, type and
+unsupported metadata. The installed-image and child observations remain in
+the native launcher group along with the direct COMMAND observer and the
+paired CUI/GUI build inputs.
+The relocated launch fixtures built on their supported architectures. The
+x64 installed-image comparison passed 424 assertions with no handle delta.
+The initial batch command passed the Windows path expressions incorrectly.
+The successful rerun passed the four resolved paths as discrete arguments.
+See `build/t492-s8/p117-launcher-abi-final.txt`.
+
+The checkpoint passed 355 distinct product cases across 505 architecture
+runs and 13 support runs. Wall time was 186.553 s, including 1.215 s of
+preparation, 148.658 s of cached builds with regeneration and 36.070 s of
+execution and reporting. The remaining 61 candidate cases still require
+review. See `build/t492-s8/audited-unit-p117/checkpoint.json`.
+
 ### P116 Native Console fixture ownership and compat frame units
 
 D1014-D1042 bring the fixed DIR audit to 1,042 of 1,389 entries, leaving 347.

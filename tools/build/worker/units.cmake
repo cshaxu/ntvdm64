@@ -501,7 +501,7 @@ worker_link("nthook-install-test.exe" "/nologo /manifest:embed /manifestuac:\"le
   DEPENDS "nthook32.dll" "nthook-gui-test.exe" "run16.exe")
 worker_link("nthook-gui-test.exe" "/nologo /manifest:embed /manifestuac:\"level='asInvoker' uiAccess='false'\" /subsystem:windows /entry:wmainCRTStartup /out:$out" "kernel32.lib ntdll.lib"
   INPUTS "obj/tests/nthook_install.obj" "common-native-hook-installer.lib" "common-native-hook-context.lib" "obj/run16/support.obj" "original-opennt-rtl-x86.lib" "lib-process-hook.lib" "lib-file.lib" "lib-process-image.lib" "lib-handle.lib")
-worker_unit("obj/tests/run16_image_classification.obj" "${NTVDM_REPO}/test/observation/run16_image_classification_test.c" "${profile_49}")
+worker_unit("obj/tests/run16_image_classification.obj" "${NTVDM_REPO}/test/integration/native-launcher/run16_image_classification_test.c" "${profile_49}")
 worker_link("run16-image-classification-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/run16_image_classification.obj" "obj/run16/image_classification.obj" "obj/common/native_image.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "obj/run16/support.obj" "original-opennt-rtl-x86.lib")
 worker_unit("obj/tests/native_gui_startup_probe.obj" "${NTVDM_REPO}/test/observation/native_gui_startup_probe.c" "${profile_49}")
