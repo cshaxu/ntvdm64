@@ -12,7 +12,7 @@
 #define UserRegisterWowHandlers WINAPI UserRegisterWowHandlers
 #include "compat/include/wow_shared_user_abi.h"
 #include "compat/include/wow_standard_class_provider.h"
-#include "../support/wow_class_client_fixture_provider.h"
+#include "../../support/wow_class_client_fixture_provider.h"
 #include "compat/include/wow_button_lifetime.h"
 extern PVOID WINAPI wow_original_button_data(struct tagWND *);
 extern const wow_button_resource_provider *WINAPI wow_original_button_resources(void);
@@ -29,8 +29,8 @@ extern HBITMAP WINAPI WOWLoadBitmapA(HINSTANCE, LPCSTR, LPBYTE, DWORD);
 extern BOOL WINAPI wow_bitmap_bind_provider(HBITMAP (WINAPI *)(HINSTANCE, LPCSTR, LPBYTE, DWORD));
 #include "compat/include/wow_task_cleanup_entry.h"
 #include "compat/include/wow_idle_hook_binding.h"
-#include "wow_native_extension_provider.h"
-#include "wow_thunk_provider.h"
+#include "../../support/wow_native_extension_provider.h"
+#include "../../support/wow_thunk_provider.h"
 #ifndef WOW_INITIAL_PUBLICATION_FIXTURE
 extern BOOL WINAPI wow_original_idle_registered(DWORD);
 extern BOOL WINAPI wow_original_separate_launch(void);
@@ -52,7 +52,7 @@ extern INT WINAPI GetIClass(PWW, HWND);
 extern LPCSTR WINAPI wow_original_class_name(UINT);
 extern ATOM WINAPI wow_original_class_atom(UINT);
 extern BOOL WINAPI wow_original_class_capture(LPCSTR, PUNICODE_STRING);
-#include "../integration/wow-class/wow_task_lifecycle_fixture_provider.h"
+#include "wow_task_lifecycle_fixture_provider.h"
 #include "compat/include/wow_registration_provider.h"
 extern VOID WINAPI FreeDDEData(HANDLE, BOOL, BOOL);
 extern LONG WINAPI GetClassWOWWords(HINSTANCE, LPCTSTR);
@@ -187,7 +187,7 @@ static const wow_dialog_creation_provider fixture_dialog_creation_provider = {
 static const wow_default_message_provider fixture_default_message_provider = {
     InitMessageTables, wow_default_message_copy, wow_default_message_reset
 };
-#include "../support/wow_control_entry_fixture_provider.h"
+#include "../../support/wow_control_entry_fixture_provider.h"
 #include "compat/include/wow_edit_lookaside_provider.h"
 extern CRITICAL_SECTION fixture_gcsLookaside;
 #pragma comment(linker, "/alternatename:_fixture_gcsLookaside=_gcsLookaside")

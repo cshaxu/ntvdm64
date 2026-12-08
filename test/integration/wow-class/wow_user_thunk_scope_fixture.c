@@ -1,7 +1,7 @@
 #include "precomp.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_user_thunk_scope.h"
-#include "../../mvdm-host/wow_thunk_provider.h"
+#include "../../support/wow_thunk_provider.h"
 #include <stdlib.h>
 #include <string.h>
 

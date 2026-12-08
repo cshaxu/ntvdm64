@@ -249,6 +249,8 @@ for %%I in (guest-memory redirector-async guest-location wow-callback-frame xms-
 for %%I in (guest-probes guest-redir guest-video-int10 guest-video-direct guest-video-graphics guest-video-handshake guest-system guest-keymouse guest-bios guest-support guest-disks guest-comms guest-comms-medium guest-dem guest-command guest-vdd command-tools) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="memory-profiles" set "SELECTED=1"
 if "%TARGET%"=="system-fixtures" set "SELECTED=1"
+if "%TARGET%"=="dos_find_layout_fixture" set "SELECTED=1"
+if "%TARGET%"=="dos_find_layout_fixture" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="vdm_control_fixture" set "SELECTED=1"
 for %%I in (base_sound_sentry_fixture original_sound_sentry_fixture ntioapi_facade_fixture) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="redirector-lifecycle" set "SELECTED=1"

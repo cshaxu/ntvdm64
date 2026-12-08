@@ -728,3 +728,31 @@ the original ID with a suffix.
 | D0712 | `vdd_object_contract_fixture.c` | Original VDD provider callbacks and failure behavior with in-process stand-ins | Move to the SoftPC host owner and select its x86 positive case. |
 | D0713 | `vdm_control_test.c` | Compat NtVdmControl ABI and immutable rejected requests | Move to Compat, remove the unreferenced duplicate x86 build, and select the existing x86/x64 fixture target. |
 | D0714 | `verify-ccpu-bios-width.cjs` | Superseded standalone BIOS width verifier | Count the retirement already made in P99. The replacement runs in CTest on both architectures. |
+| D0715 | `verify-modesw-guards.mjs` | Two build branches and two compiler rejection diagnostics | Move beside the DPMI32 tests and retain as a compiler contract. |
+| D0716 | `verify-wow-edit-tabstop.mjs` | Standalone runner for 24 tab-stop and six word-break cases | Replace with the shared unit runner using the same current WOW object and case matrix. |
+| D0717 | `wow_callback_abort_ccpu_fixture.c` | Callback abort with actual CCPU and worker session | Move to WOW callback integration. |
+| D0718 | `wow_callback_abort_tls_fixture.c` | CCPU TLS used to inspect the integrated abort | Move alongside the abort fixture. |
+| D0719 | `wow_dialog_page_faults.c` | Fault injection seam for the real WOW dialog lifecycle | Move with WOW class integration. |
+| D0720 | `wow_dialog_real_lifecycle.h` | Shared real-dialog and ownership assertions | Move with the integration source that includes it. |
+| D0721 | `wow_edit_tabstop_test.c` | Original WOW edit thunk, buffer and release outcomes | Move to the WOW32 source owner and register the complete matrix. |
+| D0722 | `wow_embedding_root_test.c` | Real filesystem and overlay registry for embedding roots | Move to WOW class integration and label it as host integration. |
+| D0723 | `wow_font_output_test.c` | Native font and GDI outputs | Move to WOW class integration and keep the existing selection. |
+| D0724 | `wow_native_extension_provider.h` | Shared native extension test provider | Move to test support and update direct includes. |
+| D0725 | `wow_page_domain_fixture.c` | Large cross-component WOW fixture using worker state and real window objects | Move to WOW class integration and preserve each build mode. |
+| D0726 | `wow_page_domain_reclaim_fixture.c` | Page-domain reclaim combined with the worker provider graph | Move to WOW class integration. |
+| D0727 | `wow_palette_host_short_test.c` | Historical native return-count comparison with no maintained producer | Retire the orphaned comparison. Maintain the current PALTEST guest coverage. |
+| D0728 | `wow_palette_thunk_short_fixture.c` | Historical projected thunk with no maintained generated-body producer | Retire the orphaned projection. Maintain the current PALTEST guest coverage. |
+| D0729 | `wow_terminal_schedule_witness.h` | Live worker/window witness for terminal schedule | Move with the integration source that includes it. |
+| D0730 | `wow_thunk_provider.h` | Shared test provider for WOW thunk boundaries | Move to test support and update direct includes. |
+| D0731 | `x87_layout_fixture.c` | Local x87 bit and structure layout | Move to the CCPU owner, explicitly enable assertions, and register its x86 check. |
+| D0732 | `dos/verify-dem-source-contracts.mjs` | Static source and object-selection checks across DOS boundaries | Keep as a DOS build contract outside runtime unit counts. |
+| D0733 | `dos/command/command_service_fixture.c` | Selected COMMAND dispatch table and rejection behavior | Keep in COMMAND and register the existing selected-object case. |
+| D0734 | `dos/command/command_tail_fixture.c` | Bounded COMMAND tail formatting | Keep in COMMAND and register the five-condition fixture. |
+| D0735 | `dos/command/t290_s3_cmdredir_fixture.c` | Original pipe and forwarding-thread shutdown | Move to integration and label the existing profile. |
+| D0736 | `dos/command/temp_file_fixture.c` | Original temporary-file logic using an isolated test directory | Keep in COMMAND and register as a bounded local-filesystem unit. |
+| D0737 | `dos/dem/dos_find_layout_test.c` | Original DEM layout under actual x86 headers | Keep at the owner and register the existing fixture. |
+| D0738 | `dpmi/cpu40_descriptor_domain_fixture.c` | Descriptor domain operations under the complete worker graph | Move to CCPU integration. |
+| D0739 | `dpmi32/dpmi_buffer_state_fixture.c` | Selected DOSX buffer allocation and reset | Keep the existing DPMI32 unit and default registration. |
+| D0740 | `dpmi32/dpmi_swint_selected_fixture.c` | DPMI interrupt ownership and stack rollback | Keep the existing DPMI32 unit and default registration. |
+| D0741 | `dpmi32/monitor_tib_layout_test.c` | Original monitor TIB offsets checked by the selected DPMI fixture | Record the supporting source separately without counting a duplicate executable. |
+| D0742 | `dpmi32/pm_entry_contract_fixture.c` | Protected-mode entry and descriptor transition | Keep the existing DPMI32 unit and default registration. |

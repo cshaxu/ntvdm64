@@ -5,7 +5,7 @@ worker_unit("obj/tests/dem_declarations.obj"
 add_custom_target(dem-declarations DEPENDS "${CMAKE_BINARY_DIR}/obj/tests/dem_declarations.obj")
 worker_group(command-directory "ntvdm-command-directory-test.exe")
 worker_unit("obj/tests/command_redirection_fixture.obj"
-  "${NTVDM_REPO}/test/mvdm-host/dos/command/t290_s3_cmdredir_fixture.c"
+  "${NTVDM_REPO}/test/integration/t290_s3_cmdredir_fixture.c"
   "${profile_1} /I\"${NTVDM_REPO}/src/mvdm-host/dos/command\"")
 worker_link("command-redirection-fixture.exe" "/nologo /out:$out /map:$out.map"
   "kernel32.lib" INPUTS "obj/tests/command_redirection_fixture.obj"
@@ -190,7 +190,7 @@ worker_group(video7-packed-painter "video7-packed-painter.exe")
 get_target_property(abort_profile unit_obj_ccpu_c_main_obj COMPILE_FLAGS)
 foreach(part IN ITEMS ccpu tls)
   worker_unit("obj/tests/wow_abort_${part}.obj"
-    "${NTVDM_REPO}/test/mvdm-host/wow_callback_abort_${part}_fixture.c"
+    "${NTVDM_REPO}/test/integration/wow-callback/wow_callback_abort_${part}_fixture.c"
     "${abort_profile} /O2 /Gy /Gw")
 endforeach()
 get_target_property(abort_inputs image_cpu40_descriptor_domain_fixture_exe WORKER_LINK_INPUTS)

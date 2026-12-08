@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildFixture, freshEvidence, writeJson } from '../observation/fixture-process.mjs';
+import { buildFixture, freshEvidence, writeJson } from '../../observation/fixture-process.mjs';
 
 const root = freshEvidence('OutputRoot');
 const results = [];

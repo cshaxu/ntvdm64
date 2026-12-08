@@ -17,7 +17,7 @@ DWORD compat_product_path_a(LPCWSTR relative, LPSTR path, DWORD capacity)
 }
 
 #include "embedding_provider_path.h"
-#include "../../src/compat/wow_registry_binding.c"
+#include "../../../src/compat/wow_registry_binding.c"
 #include <setjmp.h>
 
 

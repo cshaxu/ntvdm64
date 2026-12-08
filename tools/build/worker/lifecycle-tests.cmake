@@ -85,7 +85,7 @@ file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/lifecycle-real-inputs.txt" CONTENT "$<
 worker_group(wow-lifecycle-real-inputs ${inputs})
 get_target_property(dialog_flags unit_obj_compat_mvdm_softpc_wow_page_domain_obj COMPILE_FLAGS)
 worker_unit("obj/tests/lifecycle/dialog-page.obj"
-  "${NTVDM_REPO}/test/mvdm-host/wow_dialog_page_faults.c" "${dialog_flags}")
+  "${NTVDM_REPO}/test/integration/wow-class/wow_dialog_page_faults.c" "${dialog_flags}")
 set(dialog_inputs ${inputs})
 list(REMOVE_ITEM dialog_inputs obj/compat/mvdm_softpc_wow_page_domain.obj)
 list(APPEND dialog_inputs obj/tests/lifecycle/dialog-page.obj)
@@ -94,7 +94,7 @@ file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/lifecycle-dialog-inputs.txt" CONTENT "
 worker_group(wow-lifecycle-dialog-inputs ${dialog_inputs})
 get_target_property(reclaim_flags unit_obj_compat_mvdm_softpc_wow_page_domain_obj COMPILE_FLAGS)
 worker_unit("obj/tests/lifecycle/page-reclaim.obj"
-  "${NTVDM_REPO}/test/mvdm-host/wow_page_domain_reclaim_fixture.c" "${reclaim_flags}")
+  "${NTVDM_REPO}/test/integration/wow-class/wow_page_domain_reclaim_fixture.c" "${reclaim_flags}")
 list(REMOVE_ITEM inputs obj/compat/mvdm_softpc_wow_page_domain.obj)
 list(APPEND inputs obj/tests/lifecycle/page-reclaim.obj)
 worker_paths(paths ${inputs})

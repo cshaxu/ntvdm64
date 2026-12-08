@@ -33,6 +33,45 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'wow-edit-contracts': {
+        productGraph: { x86: 'wow32' }, unitComponent: 'mvdm-host', timeout: 15000,
+        artifacts: ['edit-production-object.txt'],
+        cases: [
+            ...['0', '1', '-1'].flatMap(count => range(0, 7).map(mode => {
+                const args = [count, ...[2, 1, 0].map(bit => String((mode >> bit) & 1))];
+                return one('edit-tabstop', ['count=' + count + ' '], {
+                    name: 'tabstop-' + args.join('-'), args: () => args,
+                    source: 'test/mvdm-host/wow32/wow_edit_tabstop_test.c'
+                });
+            })),
+            ...['zero', 'guest-ldt', 'guest-high', 'native-fail', 'native-success', 'native-cached']
+                .map(mode => one('edit-wordbreak', [mode + ' ret='], {
+                    name: 'wordbreak-' + mode, args: () => [mode],
+                    source: 'test/mvdm-host/wow32/wordbreak-object-fixture.c'
+                }))
+        ],
+        after: ['src/mvdm-host/wow32/wmsgem.c', 'test/mvdm-host/wow32/tabstop-release-seams.c',
+            'test/mvdm-host/wow32/tabstop-object-types.h']
+    },
+    'x87-layout-unit': {
+        worker: true, target: 'x87-layout-fixture.exe', unitComponent: 'mvdm-host',
+        cases: [one('x87-layout-fixture', [], { source: 'test/mvdm-host/softpc.new/base/ccpu386/x87_layout_fixture.c' })]
+    },
+    'dos-find-layout-unit': {
+        target: 'dos_find_layout_fixture', unitComponent: 'mvdm-host',
+        cases: [one('dos_find_layout_fixture', [], { source: 'test/mvdm-host/dos/dem/dos_find_layout_test.c' })]
+    },
+    'command-dos-units': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: [
+            one('cmd-svc-probe', ['COMMAND_ORIGINAL_OBJECT_17_ROUTES_OK', 'COMMAND_XP_UNIMPLEMENTED_ROUTES_SET_CARRY_OK'],
+                { source: 'test/mvdm-host/dos/command/command_service_fixture.c' }),
+            one('cmd-tail-fixture', ['CMD_ORIGINAL_TAIL_5_CASES_EMPTY_SPACES_127_GUARDS_OK'],
+                { source: 'test/mvdm-host/dos/command/command_tail_fixture.c' }),
+            one('cmd-temp-fixture', ['CMD_ORIGINAL_TEMP_CREATOR_INJECTED_DIRECTORY_INHERIT_SHARED_RW_CLEANUP_OK'],
+                { localTemp: true, source: 'test/mvdm-host/dos/command/temp_file_fixture.c' })
+        ]
+    },
     'command-initialization': {
         worker: true, unitComponent: 'mvdm-host',
         cases: [one('command-initialization-fixture', ['PASS: original COMMAND initialization composition'],
@@ -299,7 +338,8 @@ Object.assign(profiles, {
     },
     'command-redirection': {
         worker: true, timeout: 15000, workerBuild: true,
-        cases: [one('command-redirection-fixture', [], { localTemp: true, copy: true })]
+        cases: [one('command-redirection-fixture', [], { localTemp: true, copy: true,
+            kind: 'host-integration', source: 'test/integration/t290_s3_cmdredir_fixture.c' })]
     },
     'wow-thunk-nls': {
         unitComponent: 'mvdm-host', artifacts: ['wow-thunk-nls.c'],

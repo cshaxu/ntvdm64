@@ -135,7 +135,7 @@ static DWORD WINAPI native_mm_target(DWORD first, DWORD second, DWORD third,
 #endif
 
 #include "native-extension-owner.inc"
-#include "../../mvdm-host/wow_native_extension_provider.h"
+#include "../../support/wow_native_extension_provider.h"
 int __cdecl main(void)
 {
     PARM16 parameters;

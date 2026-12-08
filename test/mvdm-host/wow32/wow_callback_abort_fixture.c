@@ -11,7 +11,7 @@
 
 #include "compat/include/wow_user_runtime.h"
 #include "wow_user_native_call.h"
-#include "../wow_native_extension_provider.h"
+#include "../../support/wow_native_extension_provider.h"
 
 /* The complete B translation unit also owns native extensions. They are
  * outside this frame/abort fixture; reaching one is a test failure. */

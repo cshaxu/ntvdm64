@@ -5138,36 +5138,48 @@
       "path": "test/integration/fixtures/tabstop-object-types.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "relocate",
+      "disposition": "relocate-and-register",
       "classification": "fixture-support",
       "evidence": "Current WOW object linkage. Thirty tabstop/word-break cases use controlled fixture data and providers.",
       "reviewedSha256": "ff83c8e60bbf088442bc5b9616f12fcc903e74bbc2334bb33a557348603034fc",
-      "delivery": "targeted-verification-passed",
-      "currentPath": "test/mvdm-host/fixtures/tabstop-object-types.h"
+      "delivery": "T492 S8 P102",
+      "currentPath": "test/mvdm-host/wow32/tabstop-object-types.h",
+      "buildEvidence": [
+        "tools/build/wow32/edit-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 307,
       "path": "test/integration/fixtures/tabstop-release-seams.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "relocate",
+      "disposition": "relocate-and-register",
       "classification": "fixture-support",
       "evidence": "Current WOW object linkage. Thirty tabstop/word-break cases use controlled fixture data and providers.",
       "reviewedSha256": "acf2eba42828887a131852eddcfe7e5aee130631217f85ee8e045feea7678c22",
-      "delivery": "targeted-verification-passed",
-      "currentPath": "test/mvdm-host/fixtures/tabstop-release-seams.c"
+      "delivery": "T492 S8 P102",
+      "currentPath": "test/mvdm-host/wow32/tabstop-release-seams.c",
+      "buildEvidence": [
+        "tools/build/wow32/edit-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 308,
       "path": "test/integration/fixtures/wordbreak-object-fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "relocate",
-      "classification": "fixture-support",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
       "evidence": "Current WOW object linkage. Thirty tabstop/word-break cases use controlled fixture data and providers.",
       "reviewedSha256": "402151fc09ab38f30515e0c98cd9f41b32f74b52fcf37955bd11927a8df870ad",
-      "delivery": "targeted-verification-passed",
-      "currentPath": "test/mvdm-host/fixtures/wordbreak-object-fixture.c"
+      "delivery": "T492 S8 P102",
+      "currentPath": "test/mvdm-host/wow32/wordbreak-object-fixture.c",
+      "buildEvidence": [
+        "tools/build/wow32/edit-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 309,
@@ -8298,12 +8310,16 @@
       "path": "test/integration/verify-wow-edit-tabstop.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "relocate",
-      "classification": "bounded-provider-runner",
-      "currentPath": "test/mvdm-host/verify-wow-edit-tabstop.mjs",
-      "delivery": "targeted-verification-passed",
-      "evidence": "Current WOW object linkage. Thirty tabstop/word-break cases use controlled fixture data and providers.",
-      "reviewedSha256": "e1691d210a413611098f7ef6b9ad49b834e171d7250edcf046a64bff2f1062c8"
+      "disposition": "retire",
+      "classification": "superseded-runner",
+      "delivery": "T492 S8 P102",
+      "evidence": "Shared unit runner executes the same 30 cases with the selected production wmsgem object.",
+      "reviewedSha256": "e1691d210a413611098f7ef6b9ad49b834e171d7250edcf046a64bff2f1062c8",
+      "historicalBlob": "fcb532bf62a221948d53abe9311d2a648bd3375b",
+      "buildEvidence": [
+        "tools/build/wow32/edit-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 576,
@@ -8890,12 +8906,16 @@
       "path": "test/integration/wow_edit_tabstop_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "relocate",
-      "classification": "bounded-provider",
-      "currentPath": "test/mvdm-host/wow_edit_tabstop_test.c",
-      "delivery": "targeted-verification-passed",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "currentPath": "test/mvdm-host/wow32/wow_edit_tabstop_test.c",
+      "delivery": "T492 S8 P102",
       "evidence": "Current WOW object linkage. Thirty tabstop/word-break cases use controlled fixture data and providers.",
-      "reviewedSha256": "b4c7512654aa07627e7410ba80b9fab8e3366cdf27d66624584674afa474f931"
+      "reviewedSha256": "d71aaac0774ed004df3c09d15c4dab1c93c8211b353ad04ef7ea14a05481000f",
+      "buildEvidence": [
+        "tools/build/wow32/edit-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 622,
@@ -8918,11 +8938,11 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "classification": "bounded-provider",
+      "classification": "host-integration",
       "evidence": "Selected component bodies run with explicit fixture inputs in wow-output-contracts.",
-      "currentPath": "test/mvdm-host/wow_embedding_root_test.c",
-      "delivery": "targeted-verification-passed",
-      "reviewedSha256": "b50368026eac0d184f4f1c0a2f8f3b85a39d922c12de61e706ec02c9f9c9602c",
+      "currentPath": "test/integration/wow-class/wow_embedding_root_test.c",
+      "delivery": "T492 S8 P102",
+      "reviewedSha256": "ae01a98e0b5b48d555ae11be0edda7a796e5c8c2aed2bee55dad80c0beb2d2d2",
       "buildEvidence": [
         "tools/build/fixtures/wow-output-contracts.cmake"
       ]
@@ -8964,10 +8984,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "classification": "bounded-provider",
+      "classification": "host-integration",
       "evidence": "Selected component bodies run with explicit fixture inputs in wow-output-contracts.",
-      "currentPath": "test/mvdm-host/wow_font_output_test.c",
-      "delivery": "targeted-verification-passed",
+      "currentPath": "test/integration/wow-class/wow_font_output_test.c",
+      "delivery": "T492 S8 P102",
       "reviewedSha256": "3a0d458f3e86ed5994fab3e7e24aa86fd27ff25751538c212453755c3f6dd485",
       "buildEvidence": [
         "tools/build/fixtures/wow-output-contracts.cmake"
@@ -10530,13 +10550,14 @@
       "path": "test/mvdm-host/dos/command/command_service_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "register",
+      "classification": "unit",
+      "delivery": "T492 S8 P102",
       "reviewedSha256": "876b0ed4872615cb4a252353646acdda852a34858a12dd9596fb4dae7bf09b06",
       "evidence": "Selected COMMAND dispatch routes including rejected service cases.",
       "buildEvidence": [
-        "tools/build/worker/oem-tests.cmake"
+        "tools/build/worker/oem-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
       ]
     },
     {
@@ -10544,14 +10565,15 @@
       "path": "test/mvdm-host/dos/command/command_tail_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "register",
+      "classification": "unit",
       "reviewedSha256": "6d58f346f3cccaff77a3af212c78a3c1539a4f1cb8366122a7021058b7fd10be",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P102",
       "evidence": "Check formatting and captured supplier state",
       "evidenceBasis": "T485 S25 exact source object f30b245469b32119939eef8d50ac4f4f6b27e214; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/oem-tests.cmake"
+        "tools/build/worker/oem-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
       ]
     },
     {
@@ -10559,27 +10581,29 @@
       "path": "test/mvdm-host/dos/command/t290_s3_cmdredir_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P102",
       "reviewedSha256": "cb393ca6cd1f4727aca6f925020faa070def23c3bffed9992045a38f1a527171",
       "evidence": "Selected COMMAND redirection state, errors and fixture-supplied providers.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/t290_s3_cmdredir_fixture.c"
     },
     {
       "order": 735,
       "path": "test/mvdm-host/dos/command/temp_file_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "register",
+      "classification": "unit",
+      "delivery": "T492 S8 P102",
       "reviewedSha256": "c25996c1a0d4d9d89fde8f43bff4526959a6d1b9b329a5655f897d0b6aaf1e1f",
       "evidence": "Original temp file creation with explicit owner, inheritance and cleanup checks.",
       "buildEvidence": [
-        "tools/build/worker/oem-tests.cmake"
+        "tools/build/worker/oem-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
       ]
     },
     {
@@ -10587,14 +10611,15 @@
       "path": "test/mvdm-host/dos/dem/dos_find_layout_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "register",
+      "classification": "unit",
       "reviewedSha256": "aa2a8892de22aee1325034b24e6bf8cb3a28bee25f28be016e79445ac61ea246",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P102",
       "evidence": "Verify field widths and offsets on current compiler",
       "evidenceBasis": "T485 S25 exact source object 9be50468b2636359199d08799a845f7cb5fce996; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/fixtures/CMakeLists.txt"
+        "tools/build/fixtures/CMakeLists.txt",
+        "test/observation/verify-host-object-fixtures.mjs"
       ]
     },
     {
@@ -10613,15 +10638,16 @@
       "path": "test/mvdm-host/dpmi/cpu40_descriptor_domain_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "reviewedSha256": "6152cb734c8e66c61a03f80e3e097232da35f56c9a1ba05a9c166af8f6a304e2",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P102",
       "evidence": "Check descriptor domains and mapped state boundary",
       "evidenceBasis": "T485 S25 exact source object 3aa2e36bf3b1bff50bc2b865532ebd2f363bd904; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/ccpu/cpu40_descriptor_domain_fixture.c"
     },
     {
       "order": 739,
@@ -11742,11 +11768,12 @@
       "path": "test/mvdm-host/verify-modesw-guards.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "static-contract",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P102",
       "evidence": "Checks two selected compiler branches and two intended original-line rejections.",
-      "reviewedSha256": "0fd6cf73e8fe96ca5039fb715d0e2d120eebbf7bf052fd653211605acec7ec06"
+      "reviewedSha256": "47e9090868aede56b2ab9cadee97943d60bd237ca573bc30cad502cc8db1e509",
+      "currentPath": "test/mvdm-host/dpmi32/verify-modesw-guards.mjs"
     },
     {
       "order": 814,
@@ -11784,54 +11811,58 @@
       "path": "test/mvdm-host/wow_callback_abort_ccpu_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P102",
       "evidence": "Selected core fixture verifies callback rejection/return resources and current descriptors.",
-      "reviewedSha256": "e6e73e71e4dc428562deaed4a826d5db0ee1cd2a0310365e867e76135fa79116",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "reviewedSha256": "779d6c6434741cb9602e4dfa1c1266b0540ce61ddfc0a5aa956a3aa28f32bae2",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/integration/wow-callback/wow_callback_abort_ccpu_fixture.c"
     },
     {
       "order": 817,
       "path": "test/mvdm-host/wow_callback_abort_tls_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P102",
       "evidence": "Controlled TLS boundary used by callback abort fixture.",
-      "reviewedSha256": "6d64df8185d48b433625de18829ed6408d77c66eb9cb89982c0569a9792a108b",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "reviewedSha256": "a2c44cde4e329c17a62e0b18be7ac3381bd9a7ca2ed2e5417a11e0ddb366614d",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/integration/wow-callback/wow_callback_abort_tls_fixture.c"
     },
     {
       "order": 818,
       "path": "test/mvdm-host/wow_dialog_page_faults.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P102",
       "reviewedSha256": "2b9b559e63e580a8293b722c0c11a0c3102762631204c6f95aebbd259eee3bac",
       "evidence": "Verify page dispatch and cleanup during callback",
       "buildEvidence": [
         "tools/build/worker/lifecycle-tests.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source b458152dd31fe1d3b4aaf29e504066f061d48fb0 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source b458152dd31fe1d3b4aaf29e504066f061d48fb0 and direct current build or runner reference.",
+      "currentPath": "test/integration/wow-class/wow_dialog_page_faults.c"
     },
     {
       "order": 819,
       "path": "test/mvdm-host/wow_dialog_real_lifecycle.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "reviewedSha256": "0792787dfa0816bc7a2ea01bfa8e46a5b111dbef5ceb241688e09c8f4616004d",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P102",
       "evidence": "Retain live included assertions",
       "evidenceBasis": "T485 S25 exact source object 3f32e808fbd00151cc7dbe417d4bc30fa3f41fd1; current compile/include selection reconciled",
       "buildEvidence": [
         "test/mvdm-host/wow_page_domain_fixture.c"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_dialog_real_lifecycle.h"
     },
     {
       "order": 820,
@@ -11886,83 +11917,91 @@
       "path": "test/mvdm-host/wow_native_extension_provider.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "reviewedSha256": "baa0437ffc0764495b5ae4fdf866e88153804dc4d9c97c0d940a4021aab15996",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P102",
       "evidence": "Check the extension contract without product build edits",
       "evidenceBasis": "T485 S25 exact source object 657045abee685310072fc48da235aeece0300216; current compile/include selection reconciled",
       "buildEvidence": [
         "test/mvdm-host/wow_page_domain_fixture.c",
         "tools/build/wow32/templates/wow32-dll-entry-bridge.c"
-      ]
+      ],
+      "currentPath": "test/support/wow_native_extension_provider.h"
     },
     {
       "order": 824,
       "path": "test/mvdm-host/wow_page_domain_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "65212d3878bb19b026ed2718a8c44f92c9d245a1e83101aced3c0b670796091f",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P102",
+      "reviewedSha256": "4de1abc54f2c686589c2a5b2f91e5a982e4a59f5f51c899a47f824d3be93dad6",
       "evidence": "Selected WOW page-domain, view and return ownership assertions against controlled providers.",
       "buildEvidence": [
         "tools/build/worker/lifecycle-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_page_domain_fixture.c"
     },
     {
       "order": 825,
       "path": "test/mvdm-host/wow_page_domain_reclaim_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "delivery": "T492 S8 P102",
       "reviewedSha256": "07c150cbbb369655913c353c9713d5c9df47457918770c20dfe4566e62be67ce",
       "evidence": "WOW page-domain borrow/reclaim lifetime checks.",
       "buildEvidence": [
         "tools/build/worker/lifecycle-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_page_domain_reclaim_fixture.c"
     },
     {
       "order": 826,
       "path": "test/mvdm-host/wow_palette_host_short_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "evidence": "Native palette short-read/control boundary using scoped inputs.",
+      "disposition": "retire",
+      "classification": "unreferenced-diagnostic",
+      "delivery": "T492 S8 P102",
+      "evidence": "No maintained producer or runner. The current PALTEST guest scenario remains in test/integration/verify-wow-guest-api.mjs.",
       "reviewedSha256": "71fec36882d28294cacf2d7f8e8425b2603719e2c31e1329912679fde8d61b16",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "historicalBlob": "8b0bbc196292812e27d7780772f4a0545bc2b249",
+      "buildEvidence": []
     },
     {
       "order": 827,
       "path": "test/mvdm-host/wow_palette_thunk_short_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "evidence": "Guest palette thunk validates short output and copied data results.",
+      "disposition": "retire",
+      "classification": "unreferenced-diagnostic",
+      "delivery": "T492 S8 P102",
+      "evidence": "No maintained producer or runner. The current PALTEST guest scenario remains in test/integration/verify-wow-guest-api.mjs.",
       "reviewedSha256": "1c4213233291a2247ddad53ce24a24ebca0229c6dd18372037d5561bea6f6125",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "historicalBlob": "c865351753a883701dca750918ac0ac9105f115b",
+      "buildEvidence": []
     },
     {
       "order": 828,
       "path": "test/mvdm-host/wow_terminal_schedule_witness.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "reviewedSha256": "65e93fd98bf552412ba653b4a85ac7c6064048cedde1e6649c19b102b1802b2b",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P102",
       "evidence": "Witness actual terminal state before release",
       "evidenceBasis": "T485 S25 exact source object cb81c19a1cd4149f11a0efb869a2eed9b0725eee; current compile/include selection reconciled",
       "buildEvidence": [
         "test/mvdm-host/wow_page_domain_fixture.c"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_terminal_schedule_witness.h"
     },
     {
       "order": 829,
@@ -11984,29 +12023,31 @@
       "path": "test/mvdm-host/wow_thunk_provider.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P102",
       "reviewedSha256": "4f4d0985baf141989d4c235676696b542a89d7ba5b0c4b4a6553d13d9b67cd0c",
       "evidence": "Fixture declarations shared between current WOW consumers and test bridge.",
       "buildEvidence": [
         "tools/build/wow32/templates/wow32-dll-entry-bridge.c"
-      ]
+      ],
+      "currentPath": "test/support/wow_thunk_provider.h"
     },
     {
       "order": 831,
       "path": "test/mvdm-host/x87_layout_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate-and-register",
+      "classification": "unit",
       "reviewedSha256": "f0d4c2d9fb588876e1c0d2102b6d3972bd56185e74b2997c6ae845c2a1e9d125",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P102",
       "evidence": "Verify supported structure size and register shape",
       "evidenceBasis": "T485 S25 exact source object 7be15bf561be37a59b10bf049aae2bae4c8c1373; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/ccpu386/x87_layout_fixture.c"
     },
     {
       "order": 832,
@@ -20149,6 +20190,21 @@
       "reviewedSha256": "76c86d5c4536872d0d648a404d6c7b031f1a4c850f09e1b1200b435c4f767c6b",
       "delivery": "T492 S8 P71",
       "buildEvidence": [
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
+    },
+    {
+      "order": 1400,
+      "path": "test/mvdm-host/dpmi32/monitor_tib_layout_test.c",
+      "kind": "source",
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "fixture-support",
+      "delivery": "T492 S8 P102",
+      "reviewedSha256": "ba114baa19c06ed4c4647a4983fe3d77822774c779aeb15ce273d17d950bd7a0",
+      "evidence": "Supporting source of the default DPMI monitor TIB layout case.",
+      "buildEvidence": [
+        "tools/build/worker/dpmi-tests.cmake",
         "test/observation/verify-host-object-fixtures.mjs"
       ]
     }

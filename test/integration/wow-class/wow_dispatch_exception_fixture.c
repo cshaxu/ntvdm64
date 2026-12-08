@@ -3,7 +3,7 @@
  * The Shell Close/Ignore guest tests provide the complementary runtime proof. */
 #include "precomp.h"
 #include "wow_user_thunk_scope.h"
-#include "../../mvdm-host/wow_thunk_provider.h"
+#include "../../support/wow_thunk_provider.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_user_native_call.h"
 #include "wow_message_lifetime.h"

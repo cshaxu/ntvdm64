@@ -195,7 +195,7 @@ const profiles = {
         frozenInputs: ['src/mvdm-host/wow32/wow32.h', 'src/mvdm-host/inc/softpc.h', 'src/mvdm-host/wow32/wcall16.c',
             'src/mvdm-host/wow32/wmmedia.c', 'src/compat/wow_callback_frame_lease.c', 'src/compat/wow_user_native_extension.c',
             ...['wow_callback_frame_lease.h', 'wow_user_native_extension.h', 'wow_native_extension_provider.h']
-                .map(file => 'src/compat/include/' + file), 'test/mvdm-host/wow_native_extension_provider.h',
+                .map(file => 'src/compat/include/' + file), 'test/support/wow_native_extension_provider.h',
             'test/integration/wow-class/wow_native_extension_boundary_fixture.c',
             ...['wow_callback_abort_fixture', 'wow_original_callback_frame_fixture',
                 'wow_public_callback_rejection_fixture'].map(stem => 'test/mvdm-host/wow32/' + stem + '.c')],
@@ -378,7 +378,7 @@ const profiles = {
         component: 'mvdm-host',
         cases: ['embedding_root', 'fax_failure', 'font_output'].map(name => ({
             image: 'wow-output-' + name, name, artifacts: { 'NTVDM.REG': null },
-            testKind: { fax_failure: 'unit', font_output: 'host-integration' }[name]
+            testKind: name === 'fax_failure' ? 'unit' : 'host-integration'
         })),
         inOutput: true, evidence: true, timeout: 10000,
         environment: out => ({ ...process.env, T478_EMBEDDING_ROOT: out })

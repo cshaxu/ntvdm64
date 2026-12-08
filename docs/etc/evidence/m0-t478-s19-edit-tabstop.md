@@ -20,7 +20,7 @@ The defect and fix reside in their shared selected unthunker.
 
 ## Focused current evidence
 
-[Runner](../../../test/mvdm-host/verify-wow-edit-tabstop.mjs) links the actual
+[The `wow-edit-contracts` suite](../../../test/observation/verify-host-object-fixtures.mjs) links the actual
 current MSVC wmsgem.obj without unresolved-symbol/FORCE options, with existing
 explicit fail-closed seams for unrelated routes. Twenty-four tab-stop cases
 combine counts -1/0/1, stack/heap storage, native return 0/1 and empty/populated

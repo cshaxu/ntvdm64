@@ -1115,6 +1115,35 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P102 WOW edit, COMMAND and DOS layout ownership
+
+D0715-D0742 bring the fixed DIR audit to 742 of 1,389 entries, leaving 647.
+Consolidate the original WOW tab-stop and word-break runner into the shared
+unit selector. It runs the same 24 tab-stop and six word-break invocations
+using the selected production `wmsgem` object. Move the three associated
+sources from D0755-D0757 together with the runner change.
+
+Register the existing COMMAND service, tail and temporary-file checks,
+the DEM search layout and the x87 structure layout. Keep compiler rejection
+checks separate from runtime unit counts. Move the worker/USER-backed
+fixtures into integration and their shared provider headers into test support.
+Retire two palette comparison files with no generated-body or runtime
+producer. The maintained PALTEST integration still checks returned palette
+counts, copied output and boundary cases. No original guest or production
+source changed.
+
+All 35 newly selected cases passed in the focused run. The updated
+checkpoint passed 304 named cases in 436 architecture runs, with 95 cases
+outside the selection. Wall time was 117.045 s, including 1.655 s preparation,
+74.504 s cached builds and 40.469 s execution and reporting. The separate
+DEM source contract passed. Evidence: `build/t492-s8/p102-focused/timings.json`
+and `build/t492-s8/audited-unit-p102/checkpoint.json`.
+The affected worker, WOW32 lifecycle and native output targets built.
+The relocated mode guard runner passed its two selected branches and
+reported both expected compiler rejections at the original source lines.
+Evidence: `build/t492-s8/p102-composition-build.log` and
+`build/t492-s8/p102-modesw-guards/results.json`.
+
 ### P101 Serial, multimedia, VDD and Compat ownership
 
 D0691-D0714 bring the fixed DIR audit to 714 of 1,389 entries, leaving 675.
