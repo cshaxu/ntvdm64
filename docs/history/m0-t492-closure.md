@@ -1,4 +1,43 @@
-# M0 T492 closure — project script migration
+# M0 T492 closure
+
+The owner approved final closure after S13. All thirteen admitted subtasks
+are closed. No subsequent task is admitted by this closure.
+
+| Subtask | Delivered scope | Evidence |
+| --- | --- | --- |
+| S1–S5 | Script inventory, obsolete entrypoint retirement, PowerShell and Python migration, runner performance | [S5 closure below](#s5-closure-record) |
+| S6 | Shared executable classification and DOS re-entry | [Shared classifier delivery](../etc/evidence/t492-s1/s6-shared-classifier.md) |
+| S7 | Win3.1 window continuity during temporary graphics-buffer release | [Window continuity](../etc/evidence/t492-s1/s7-window-continuity.md) |
+| S8 | Unit ownership, directory structure and initial integration consolidation | [Audit and dispositions](../etc/evidence/t492-s8/audit.md) |
+| S9 | Addon rename, release and installation checks | [Addon delivery](../etc/evidence/t492-s1/s9-addon-rename-delivery.md) |
+| S10 | C1 footprint reduction using eligible host APIs | [C1 delivery](../etc/evidence/t492-s1/s10-c1-host-api-delivery.md) |
+| S11 | Tool simplification outside protected source and test code | [Tool migration](../etc/evidence/t492-s1/s11-tool-migration.md) |
+| S12 | Default unit witnesses for all 22 source owners and 23 addon images | [Unit coverage](../etc/evidence/t492-s12-unit-coverage.md) |
+| S13 | Integration dispositions, shared guest runs and Full runtime reduction | [Coverage matrix](../etc/evidence/t492-s13-integration-coverage.md) and [archived test scope](m0-t492-test-coverage-and-full-reuse-001.md) |
+
+The final [unfiltered Full](../etc/evidence/t492-s13-final-verification.json)
+at delivery commit `42480e4e6` passed 37 gates, including all 597 registered
+unit executions, in 548.842 seconds including setup and cleanup. It retained
+all 30 S12 gate names, added seven witnesses, and reduced elapsed time by
+843.223 seconds. The cached full build and both publish destinations matched
+the accepted package `072A06B4-91F0-4023-954E-D83A35BBD23D`.
+The S13 coverage matrix retains focused hardware and alternate-profile
+boundaries explicitly.
+
+## Final cleanup
+
+After checking that the owned runners had exited, the repository cleanup
+tool removed 122 reviewed T492 scratch targets
+(191,265 files, 4,655,604,732 bytes) and its
+three temporary cleanup files. The build caches `.ninja`, `.ccache` and
+`.tools` remain. The S9 pre-upgrade backups at
+`build/t492-s9-installation-f4c67d` are retained because they contain
+copies of user installation configurations. The tracked acceptance
+receipts remain; paths to removed scratch runs are historical locations.
+The cleanup did not operate on the original installations or other
+tasks' output.
+
+## Original script-migration closure
 
 T492 S1–S5 are closed. S1 inventoried 895 tracked script and build files. S2
 removed 19 obsolete scripts. S3 dispositioned all 437 PowerShell entrypoints.

@@ -3336,3 +3336,5 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T492 S13 integration execution and measurements](evidence/t492-s13-integration-execution.md).
 - [T492 S13 release integration coverage and gaps](evidence/t492-s13-integration-coverage.md).
 - [T492 S13 unfiltered P5 verification and critical path](evidence/t492-s13-p5-full-verification.json).
+- [T492 S13 final unfiltered Full](evidence/t492-s13-final-verification.json).
+- [T492 final closure](../history/m0-t492-closure.md).

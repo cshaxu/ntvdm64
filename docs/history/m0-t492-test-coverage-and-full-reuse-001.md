@@ -1,5 +1,9 @@
 # Test coverage and reusable Full environments
 
+Historical scope for T492 S8, S12 and S13. The owner closed T492 after
+the final [unfiltered Full](../etc/evidence/t492-s13-final-verification.json)
+passed all 37 gates in 548.842 seconds. See the [task closure](m0-t492-closure.md).
+
 The owner rejected the initial S8 delivery. Its [audit and measured baseline](../etc/evidence/t492-s8/audit.md)
 remain evidence of the first pass.
 

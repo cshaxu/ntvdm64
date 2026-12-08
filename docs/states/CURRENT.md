@@ -2,7 +2,9 @@
 
 ## Current Work
 
-**No active numeric M/T/S packet.** T492 remains open. S13 is closed.
+**No active numeric M/T/S packet.** The owner closed T492 after S13.
+The [T492 closure](../history/m0-t492-closure.md) records S1–S13 and the
+final acceptance.
 The [S13 Full receipt](../etc/evidence/t492-s13-final-verification.json)
 and [release coverage matrix](../etc/evidence/t492-s13-integration-coverage.md)
 record the final integrated coverage and runtime.
@@ -204,7 +206,8 @@ is historical evidence, not a claim that those build paths still exist.
 
 ## Recent M0 Closures
 
-- [T492](../history/m0-t492-closure.md): script migration and Full 36/36.
+- [T492](../history/m0-t492-closure.md): script migration, host delivery and
+  test restructuring. Final unfiltered Full 37/37 in 548.842 seconds.
 
 - [T491](../history/m0-t491-closure.md): original-first performance review,16 dispositions and verified cumulative Full36 acceptance.
 
@@ -226,7 +229,5 @@ the host export and coherent LFN pair are verified together. S18's direct
 tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
-owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
-window continuity delivery. S8 is closed with remaining integration
-work transferred to S13. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md).
-S10, S11, S12 and S13 are closed.
+owner-closed. T492 is owner-closed after S1–S13. The remaining queue is
+unchanged by this closure.
