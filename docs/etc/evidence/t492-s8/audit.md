@@ -1115,6 +1115,17 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P77 Remove repeated application search launches
+
+D0302-D0307 bring the fixed DIR audit to 307 of 1,389 entries, leaving
+1,082. Remove six end-to-end application search launches that repeat the
+lib-win32 resolver assertions for explicit suffix, drive-relative lookup,
+directory precedence, empty PATH and quoted entries. Keep the real Run16
+image checks and both DOS COMMAND handoff checks. All 13 remaining scenarios
+passed in a private run package. The matching x86 and x64 unit cases also
+passed. See `build/t492-s8/p77-application-search/results.json` and
+`build/t492-s8/p77-lib-win32-search/timings.json`. Unit registration is unchanged.
+
 ### P76 Retire unused observation payloads
 
 D0284-D0301 bring the fixed DIR audit to 301 of 1,389 entries, with 1,088

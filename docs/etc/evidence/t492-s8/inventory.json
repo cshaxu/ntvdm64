@@ -7059,10 +7059,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "guest-integration",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P77",
       "currentPath": "test/integration/verify-application-search.mjs",
-      "evidence": "Real DOS-to-native command path, distinct stdout and stderr witness.",
-      "reviewedSha256": "645c536ffffc156f948012c776b55cf3eebd9d7541fd30d94d19e6950431c5b0"
+      "evidence": "The lib-win32 application-search unit covers duplicated resolver cases. The narrowed runner proves actual image selection, package boundaries and DOS-to-native stream handoff.",
+      "reviewedSha256": "45edc9c95e418e89c33c7c355b14ff9d4ac913508dee4c2b6681fe8f49ad4624"
     },
     {
       "order": 479,

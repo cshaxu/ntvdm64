@@ -41,7 +41,7 @@ async function search(stage, binary) {
     for (const dir of [cwd, first, second]) fs.mkdirSync(dir);
     const leaf = 'search-identity.exe';
     for (const dir of [stage, cwd, first, second]) copyProbe(path.join(dir, leaf));
-    for (const [dir, name] of [[first, 'directory-first.exe'], [second, 'directory-first.com'],
+    for (const [dir, name] of [[first, 'directory-first.exe'],
         [cwd, 'suffix.com'], [cwd, 'suffix.exe']]) copyProbe(path.join(dir, name));
 
     const regularPath = first + ';' + second;
@@ -59,24 +59,17 @@ async function search(stage, binary) {
         console.log('PASS ' + name);
     }
 
-    const relative = path.parse(cwd).root.slice(0, 2);
     const com = path.join(cwd, 'suffix.com');
     await run('cwd-before-package-and-path', leaf, path.join(cwd, leaf));
     await run('explicit-second', path.join(second, leaf), path.join(second, leaf));
     await run('suffix-com-before-exe', 'suffix', com);
-    await run('explicit-suffix-exe', 'suffix.exe', path.join(cwd, 'suffix.exe'));
     await run('relative-explicit', '.\\suffix', com);
-    await run('drive-relative', relative + 'suffix', com);
     await run('explicit-missing-never-path', '.\\directory-first.exe');
-    await run('drive-relative-missing-never-path', relative + 'directory-first.exe');
-    await run('directory-before-extension', 'directory-first', path.join(first, 'directory-first.exe'));
     fs.unlinkSync(path.join(cwd, leaf));
     await run('first-path-not-package', leaf, path.join(first, leaf));
     await run('reverse-path-unicode', leaf, path.join(second, leaf), { value: second + ';' + first });
     await run('empty-path-does-not-find-package', leaf, undefined, { value: '' });
     await run('unset-path-does-not-find-package', leaf, undefined, { unset: true });
-    await run('empty-path-cwd-still-valid', 'suffix', com, { value: '' });
-    await run('quoted-and-empty-path-entries', leaf, path.join(second, leaf), { value: ';"' + second + '";;' + first + ';' });
     await run('package-explicit-path', leaf, path.join(stage, leaf), { value: stage + ';' + first });
     await run('package-ordinary-cwd', leaf, path.join(stage, leaf), { value: '', workdir: stage });
 }

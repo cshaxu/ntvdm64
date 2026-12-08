@@ -315,3 +315,9 @@ the original ID with a suffix.
 | D0299 | `integration/rmmcompat-witness.inc` | Guest editor action definitions for the RMM compatibility check | Retain as an explicit dependency of the corresponding guest probe. |
 | D0300 | `integration/run-prepared-windows-desktop.mjs` | Shared launch, observation and retirement of an isolated Windows desktop | Retain one executor across Windows 3.1 and Windows 95 integration entrypoints. |
 | D0301 | `integration/sftcon_probe.asm` | Active SFT layout and native Console stimulus | Retain as `SFTTEST.COM`, used by the SFT/Console verifier. |
+| D0302 | `integration/verify-application-search.mjs` | Launches the selected native image through Run16 and exercises guest COMMAND handoff | Remove six real-process launches whose resolver assertions are covered by the lib-win32 unit. Retain package-boundary selection, actual image identity and both handoff cases. |
+| D0303 | `integration/verify-broker-io-handoff.mjs` | Real native, nested Console and nested Window stream return | Retain the child exit value, parent input return and CAF ownership receipts in integration. |
+| D0304 | `integration/verify-broker-retirement.mjs` | Actual broker and worker retirement paths | Retain worker lifetime, fault exit and no-survivor receipts in integration. |
+| D0305 | `integration/verify-chain-input-driver.mjs` | Exercises the input driver in a private desktop and real Console | Retain as a standalone harness check, including the missing-prompt negative control. |
+| D0306 | `integration/verify-command-native-edit-return.mjs` | Real modern EDIT and the resumed DOS COMMAND | Retain the EDIT screen and subsequent MEM output from the same guest run. |
+| D0307 | `integration/verify-command-observation.mjs` | Cold start, cooked Console input and Window typeahead | Retain as guest and host input integration. The modes have distinct readiness and input witnesses. |
