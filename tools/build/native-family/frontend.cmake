@@ -109,9 +109,6 @@ family_image("frontend-window-mouse-test.exe" "/nologo /machine:x64 /subsystem:c
 family_unit("obj/tests/frontend_window_lifetime.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_lifetime_test.c" "${native_flags} /std:c11 /we4013 /I \"${NTVDM_REPO}/src/ntcon-exe\" /I \"${CMAKE_BINARY_DIR}/frontend-font\" /O2" "obj/basesrv/service.h")
 family_image("frontend-window-lifetime-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_window_lifetime.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/native_console_text_frame.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
-family_unit("obj/tests/frontend_window_payload.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_payload_test.c" "${native_flags} /std:c11 /we4013 /I \"${NTVDM_REPO}/src/ntcon-exe\" /I \"${CMAKE_BINARY_DIR}/frontend-font\" /O2" "obj/basesrv/service.h")
-family_image("frontend-window-payload-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
-  "obj/tests/frontend_window_payload.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/native_console_text_frame.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 family_unit("obj/tests/console_frontend_test.obj" "${NTVDM_REPO}/test/ntcon-exe/console_frontend_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("console-frontend-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/console_frontend_test.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")

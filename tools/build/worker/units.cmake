@@ -468,9 +468,6 @@ worker_link("frontend-window-mouse-test.exe" "/nologo /out:$out" "libcmt.lib lib
 worker_unit("obj/tests/frontend_window_lifetime.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_lifetime_test.c" "${profile_56}")
 worker_link("frontend-window-lifetime-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/frontend_window_lifetime.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/native_console_text_frame.obj")
-worker_unit("obj/tests/frontend_window_payload.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_payload_test.c" "${profile_56}")
-worker_link("frontend-window-payload-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/frontend_window_payload.obj" "frontend-window.lib" "frontend-base.lib" "obj/compat/native_console_text_frame.obj")
 worker_link("console-frontend-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/console_frontend_test.obj" "obj/frontend/console_frontend.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj")
 worker_unit("obj/tests/console_video.obj" "${NTVDM_REPO}/test/ntcon-exe/console_video_test.c" "${profile_49}")

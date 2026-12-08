@@ -429,3 +429,28 @@ the original ID with a suffix.
 | D0413 | `integration/wow_palette_guest.asm` | PALTEST.EXE observes real guest palette operations | Retain the input for the WOW guest API runner. |
 | D0414 | `integration/fixtures/wow_native_controls.c` | Exercises actual GDI surfaces and UI operations with native host providers | Retain the host-dependent control fixture. |
 | D0415 | `integration/fixtures/wow_start_glass_fixture.c` | Mixed bounded StartGlass dispatch and real desktop calls | Move the dispatch fixture to Compat and register it on both architectures. Keep the actual desktop test in `integration/fixtures/wow_start_glass_desktop.c`. |
+| D0416 | `integration/lfncmp95/README.md` | Describes isolated Win95 witness setup, ordinary/diagnostic gates and receipt limits | Retain alongside the guest fixtures. |
+| D0417 | `integration/lfncmp95/read-result.mjs` | Compares guest reports with actual names and bytes in the captured drive | Retain as a companion evidence reader for the LFN witness family. |
+| D0418 | `integration/lfncmp95/vdd-load-failure.c` | Supplies alternate VDD load behavior to the guest witness | Retain as a negative integration input. |
+| D0419 | `integration/lfncmp95/vdd-unavailable.c` | Produces unavailable-provider variants for the guest witness | Retain the negative integration variants and their separate receipts. |
+| D0420 | `integration/lfncmp95/win32-directory.h` | Implements guest directory and mapped-drive probes included by the Win32 witness | Retain with the witness. |
+| D0421 | `integration/lfncmp95/win32-files.c` | Builds LFNTEST.EXE to run against installed Win95 and the actual driver pair | Retain as a guest execution input. |
+| D0422 | `integration/lfncmp95/win32-lifetime.h` | Exercises child process cleanup of open files and searches | Retain with the Win95 witness. |
+| D0423 | `integration/lib-nxvm/fixtures/window_frame.h` | Byte-identical duplicate of the lib-nxvm unit fixture | Delete the duplicate. Both real-window sources include the canonical header. Related NTCON payload duplication is consolidated into the lib-nxvm frame-copy unit. |
+| D0424 | `integration/lib-nxvm/integration/kvm_window_modal_smoke.c` | Runs actual Win32 modal-window behavior | Retain the labeled desktop integration case and use the shared frame helper. |
+| D0425 | `integration/lib-nxvm/integration/kvm_window_retirement_smoke.c` | Creates real windows and exercises termination and fault boundaries | Retain the labeled desktop integration case and use the shared frame helper. |
+| D0426 | `integration/multitask/scheduling-witness.cmd` | Produces native CMD version and completion evidence for the guest scheduling path | Retain as a staged integration payload. |
+| D0427 | `integration/multitask/verify-win31-profile-witness.mjs` | Runs real profile persistence or Program Manager DDE against a copied guest | Retain guest groups, files, DDE and startup receipts. |
+| D0428 | `integration/multitask/verify-win31-setup-modes.mjs` | Runs the Win31 installation/mode matrix with live DOS scheduling and mouse input | Retain real guest and host handoff witnesses. |
+| D0429 | `integration/multitask/verify-win95-guest-only.mjs` | Checks guest-only launch refusal and actual DOS/WIN95 behavior for the selected driver setting | Retain the real guest and launch policy evidence. |
+| D0430 | `integration/multitask/verify-win95-launch-matrix.mjs` | Runs real Win95 desktop/DOS behavior over launch configurations | Retain the matrix with its existing shared scheduling helper. |
+| D0431 | `integration/multitask/win31-scheduling-child.asm` | Guest SCHED.COM signals running, release and completion | Retain with the live scheduling witness. |
+| D0432 | `integration/multitask/win95-guest-only.asm` | Authored Win95 guest launch policy stimulus | Retain with `verify-win95-guest-only.mjs`. |
+| D0433 | `integration/multitask/windows-scheduling.mjs` | Shared Win31/Win95 isolated scheduling and mouse observation helper | Retain both live heartbeat and process/guest route receipts. |
+| D0434 | `integration/ntvdm64-386/assert-pointer-frames.mjs` | Reads three captured text frames to verify inversion across a real frame update | Retain the documented offline observation reader. |
+| D0435 | `integration/ntvdm64-386/build-vm-identity.mjs` | Delegates probe assembly and captures build evidence | Retain the shared Win31/Win95 identity build helper. |
+| D0436 | `integration/ntvdm64-386/comspec-exit.c` | Native COMSPEC stimulus for staged return-code tests | Retain the authored executable input. |
+| D0437 | `integration/ntvdm64-386/comspec-input.c` | Native COMSPEC stimulus for staged input handoff | Retain the authored interactive input. |
+| D0438 | `integration/ntvdm64-386/dos-identity.asm` | Guest probe emits DOS instance identity receipts | Retain the fixture behind the two Windows identity runners. |
+| D0439 | `integration/ntvdm64-386/dos-retirement.asm` | Guest probe supplies instance retirement markers | Retain with the Win31/Win95 identity builds. |
+| D0440 | `integration/ntvdm64-386/dos-reuse.asm` | Guest probe exercises handle and instance reuse | Retain the authored fixture for the real guest identity lifecycle. |

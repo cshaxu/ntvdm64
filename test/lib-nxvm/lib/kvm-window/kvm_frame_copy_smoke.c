@@ -153,12 +153,16 @@ static void check_exchange(void)
     latest = kvm_frame_exchange_take(frames, LIB_NULL);
     lib_test_assert(latest != LIB_NULL && latest->graphics->pixels[0] == 19);
     kvm_frame_exchange_finish(frames, LIB_TRUE);
-    fail_allocation = LIB_TRUE;
     writer = kvm_frame_exchange_writer(frames);
+    lib_test_assert(kvm_window_frame_prepare_graphics(writer, 3, 5, 7) == LIB_STATUS_OK);
+    fail_allocation = LIB_TRUE;
     lib_test_assert(kvm_window_frame_prepare_text(writer,132,43,132) == LIB_STATUS_NO_MEMORY);
+    lib_test_assert(writer->frame.text == LIB_NULL && writer->frame.graphics == LIB_NULL);
     lib_test_assert(kvm_window_frame_commit(frames) == LIB_STATUS_INVALID_ARGUMENT);
     lib_test_assert(latest->graphics->pixels[0] == 19);
     fail_allocation = LIB_FALSE;
+    lib_test_assert(kvm_window_frame_prepare_text(writer,132,43,132) == LIB_STATUS_OK);
+    lib_test_assert(kvm_window_frame_commit(frames) == LIB_STATUS_OK);
     for (lib_u32 i = 0; i < 100; ++i) {
         writer = kvm_frame_exchange_writer(frames);
         lib_test_assert(kvm_window_frame_prepare_text(writer,100+i%2,60,101) == LIB_STATUS_OK);

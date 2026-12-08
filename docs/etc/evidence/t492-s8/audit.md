@@ -1115,6 +1115,27 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P86 Consolidate lib-nxvm frame test inputs and allocation coverage
+
+D0416-D0440 bring the fixed DIR audit to 440 of 1,389 entries, leaving
+949. Keep the actual guest, desktop, driver and scheduling witnesses.
+The two real lib-nxvm window cases now share the byte-identical frame
+helper already used by the library tests.
+
+Retire the NTCON payload fixture and its standalone build targets. Its
+assertions concern lib-nxvm frame allocation and exchange, already checked
+with held readers in the owner suite. Add the one independent transition
+to that suite: after preparing graphics in the writer, fail the replacement
+text allocation, reject commit and then retry successfully. No production
+library source changed.
+
+The audited unit checkpoint passed 215 distinct cases in 317 architecture
+runs. Wall time was 129.240 s, including 1.025 s preparation, 99.886 s
+cached builds and 27.575 s execution and evidence. The consolidated frame
+case passed on x86 and x64. The two real x64 window cases also passed in an
+isolated desktop. See `build/t492-s8/audited-unit-p86/checkpoint.json` and
+`build/t492-s8/p86-window-integration/result.json`.
+
 ### P85 Separate StartGlass forwarding from the private desktop case
 
 D0395-D0415 bring the fixed DIR audit to 415 of 1,389 entries, leaving

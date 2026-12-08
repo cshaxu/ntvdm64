@@ -5310,11 +5310,13 @@
       "path": "test/integration/lib-nxvm/fixtures/window_frame.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "remove-duplicate",
       "classification": "fixture-support",
-      "evidence": "Shared frame witness across KVM component and integration suites.",
+      "evidence": "The duplicate was byte-identical. Both desktop cases use the canonical lib-nxvm frame helper.",
       "reviewedSha256": "ff5b58cda999240fcfb4a4b540d6244fd66457f68f6a6394b26fb18e1ea1a269",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P86",
+      "currentPath": "test/lib-nxvm/lib/fixtures/window_frame.h",
+      "historicalBlob": "605be5b8d17660da70fb06b99e027a85fffab256"
     },
     {
       "order": 322,
@@ -5323,9 +5325,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "host-integration",
-      "evidence": "Owned real modal window, input and shutdown lifecycle.",
-      "reviewedSha256": "380d944a4a1a175590e1010669d3072418eda2f63b47f535bee2ed52fbfdc667",
-      "delivery": "unchanged"
+      "evidence": "Real private desktop fixture using the canonical lib-nxvm frame test helper.",
+      "reviewedSha256": "c3917e21190d8fea2cc751ac7992cb8090113bb76f63b22cbd455918515d5d82",
+      "delivery": "T492 S8 P86"
     },
     {
       "order": 323,
@@ -5334,9 +5336,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "host-integration",
-      "evidence": "Real windows and threads for frame retirement and one-shot callback semantics.",
-      "reviewedSha256": "ed296326b43c8245aa9ee11f0c034eb4d77d9b9b91bbf758d92588bedeb6d18e",
-      "delivery": "unchanged"
+      "evidence": "Real private desktop fixture using the canonical lib-nxvm frame test helper.",
+      "reviewedSha256": "19a772b31039194f7a39aba04b1f43865beb5513d6f65c5033bef25f4c8a8748",
+      "delivery": "T492 S8 P86"
     },
     {
       "order": 324,
@@ -9368,10 +9370,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "79fa9f9899e77eca79b94bc580460ea58b18b16ef8eddb4d2ee2878d84c0df7f",
-      "delivery": "unchanged",
-      "evidence": "Check bounded copies and frame content",
+      "classification": "unit",
+      "reviewedSha256": "815aeec9ead3d56330874d7ff4c56eb3979f34c7a2989dfc38069be14e7e7cdc",
+      "delivery": "T492 S8 P86",
+      "evidence": "Frame copy, geometry, held-reader replacement, allocation-failure rejection and successful writer retry.",
       "evidenceBasis": "T485 S25 exact source object f2bdf26bb23349f5f3c0e1325252ce466da3f64b; current compile/include selection reconciled",
       "buildEvidence": [
         "test/lib-nxvm/CMakeLists.txt"
@@ -12267,16 +12269,17 @@
       "path": "test/ntcon-exe/frontend_window_payload_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "merge-into-unit",
       "classification": "bounded-provider",
-      "reviewedSha256": "49e1b5a96454d15a8dda4135d64be5e7b518ca715b2fba0013a6e4b43db6f982",
-      "delivery": "unchanged",
-      "evidence": "Frame payload allocation/release, held reader and allocation failure",
+      "reviewedSha256": "815aeec9ead3d56330874d7ff4c56eb3979f34c7a2989dfc38069be14e7e7cdc",
+      "delivery": "T492 S8 P86",
+      "evidence": "The lib-nxvm frame copy unit owns allocation, held-reader replacement and bounded payload lifetime. It now also checks a failed graphics-to-text allocation and recovery in the same writer.",
       "evidenceBasis": "T485 S25 exact source object cda0fd3d3f2bd2ffe0ef101db5ae919ecaa27da9; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/native-family/frontend.cmake",
-        "tools/build/worker/units.cmake"
-      ]
+        "test/lib-nxvm/CMakeLists.txt"
+      ],
+      "currentPath": "test/lib-nxvm/lib/kvm-window/kvm_frame_copy_smoke.c",
+      "historicalBlob": "cda0fd3d3f2bd2ffe0ef101db5ae919ecaa27da9"
     },
     {
       "order": 857,
