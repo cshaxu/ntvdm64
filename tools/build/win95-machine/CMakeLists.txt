@@ -24,12 +24,16 @@ if(NOT library_hash STREQUAL "60a95ffb6572942b7db1f57901d23e664ed22a54a7d92dfcad
 endif()
 
 get_filename_component(repo "${CMAKE_CURRENT_LIST_DIR}/../../.." ABSOLUTE)
-set(test_dir "${repo}/test/addon/win95-machine")
 set(addons "${repo}/src/addon/win95-drv")
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
-add_executable(win95-machine-tests "${test_dir}/machine.c" "${test_dir}/rmm.c" "${test_dir}/ios.c"
-  "${test_dir}/compat.c" "${test_dir}/krnl.c" "${test_dir}/pdb.c")
-target_include_directories(win95-machine-tests PRIVATE "${sdk}/unicorn/include")
+add_executable(win95-machine-tests
+  "${repo}/test/support/win95-machine/machine.c"
+  "${repo}/test/addon/win95-drv/rmmcmp95-386/rmm-machine-test.c"
+  "${repo}/test/addon/win95-drv/ioscmp95-386/ios-machine-test.c"
+  "${repo}/test/addon/win95-drv/compat95-sys/compat-machine-test.c"
+  "${repo}/test/addon/krnlexec-sys/krnl-machine-test.c"
+  "${repo}/test/addon/win95-drv/pdbcmp95-386/pdb-machine-test.c")
+target_include_directories(win95-machine-tests PRIVATE "${repo}/test/support/win95-machine" "${sdk}/unicorn/include")
 target_compile_options(win95-machine-tests PRIVATE /W4 /WX /std:c11)
 target_link_libraries(win95-machine-tests PRIVATE "${sdk}/unicorn/lib/unicorn.lib")
 

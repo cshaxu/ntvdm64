@@ -1115,6 +1115,23 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P64 Addon machine fixture ownership and WINPATH integration
+
+D0138-D0147 complete 147 of the 1,389 fixed DIR entries, leaving 1,242.
+Each driver instruction fixture now sits under its production driver.
+The shared machine executable, declarations and SDK instructions sit in
+test support. The addon-wide runner still verifies the same pinned SDK
+and admitted input identity. WINPATH's cross-tool and package runner is
+under integration.
+
+IOS, RMM, COMPAT, PDB and KRNLEXEC passed. KRNLEXEC used six kernel images
+and three ordinary NE applications from installed copies. The five runners
+spent 43.480 s in cached builds and 1.898 s executing cases in aggregate.
+These cases use explicit fixture inputs, so the audited host-unit checkpoint
+selection is unchanged. WINPATH passed its six selectors including package
+application and exact undo for 30, 31, 32 and 95. Machine receipts are under
+`build/t492-s8/p64-*/receipt.json`.
+
 ### P63 Addon tool ownership and driver staging
 
 D0129-D0137 complete 137 of the 1,389 fixed DIR entries, leaving 1,252.

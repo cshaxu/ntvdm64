@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson }
-    from '../../observation/fixture-process.mjs';
-import { copyVerifiedGuestArchiveMembers } from '../../observation/guest-archive.mjs';
+    from '../observation/fixture-process.mjs';
+import { copyVerifiedGuestArchiveMembers } from '../observation/guest-archive.mjs';
 
 const sampleOptions = new Map([['--kernel', []], ['--non-kernel', []]]);
 const remaining = [];

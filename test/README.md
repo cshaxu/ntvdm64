@@ -273,7 +273,7 @@ Use `test/integration/verify-wow-paired-callback-cost.mjs` for the fixed ABBA ca
 
 Use `node test/build/verify-patch-utilities.mjs --suite all --build-root build/patch-utilities` to check PIF, HASH and SZDD. The individual suites are `pif-hash`, `pif-root` and `szdd`.
 
-Use `test/integration/verify-win31-groups.mjs` with Node to check configured program groups or GRP byte edits. Run `node test/addon/winpath/verify-relocation.mjs packages --bin assets/release --out build/<short-name> --win31-fixture <installed-copy> --win95-source <hive-directory>` for Win30, Win31, Win32 and Win95 CMD apply and rollback. Add `--win30-fixture` for a separate Win30 source. Use a short output directory because legacy PIF fields limit the length of relocated paths. The same runner has `ini`, `link`, `multisz`, `registry`, and `win30` subcommands for focused checks.
+Use `test/integration/verify-win31-groups.mjs` with Node to check configured program groups or GRP byte edits. Run `node test/integration/win-path/verify-relocation.mjs packages --bin assets/release --out build/<short-name> --win31-fixture <installed-copy> --win95-source <hive-directory>` for Win30, Win31, Win32 and Win95 CMD apply and rollback. Add `--win30-fixture` for a separate Win30 source. Use a short output directory because legacy PIF fields limit the length of relocated paths. The same runner has `ini`, `link`, `multisz`, `registry`, and `win30` subcommands for focused checks.
 
 After the cached product build, run `node test/tools/build/verify-build-tools.mjs --suite all --output-root build/check-build-tools` for the font and C-VID generator tests and the x86 product TIB map/COFF checks.
 

@@ -150,3 +150,13 @@ the original ID with a suffix.
 | D0135 | `addon/lfncmp95/vdd-contract.c` | LFNCMP95 dispatch and real addon DLL contract | Moved to `addon/win95-drv/lfncmp95-vdd`. Retained its DLL and original DEM timestamp boundary assertions. |
 | D0136 | `addon/path95/verify-relocation.mjs` | WINPATH hive and literal-text relocation against read-only source files | Moved under `addon/winpath-exe` with a Win95-specific entry name. |
 | D0137 | `addon/reg/verify-layout.mjs` | REG layouts, allocator, malformed inputs and batch operations | Moved under `addon/tools-exe/reg`, preserving all six selectors. |
+| D0138 | `addon/win95-machine/compat.c` | COMPAT95 instruction checks with synthetic DOS inputs | Moved to `addon/win95-drv/compat95-sys`; retained the common machine executable. |
+| D0139 | `addon/win95-machine/ios.c` | IOSCMP95 instruction-level nested entry and one-shot behavior | Moved to `addon/win95-drv/ioscmp95-386`. |
+| D0140 | `addon/win95-machine/krnl.c` | KRNLEXEC classification, EXEC result and lifetime checks | Moved to `addon/krnlexec-sys`. Kept the distinct kernel/ordinary samples and mocked DOS services. |
+| D0141 | `addon/win95-machine/machine.c` | Shared loader, emulator setup and case selection | Moved to `support/win95-machine`. Five driver cases reuse the same executable. |
+| D0142 | `addon/win95-machine/machine.h` | Shared machine fixture types and test declarations | Moved alongside the shared runtime and added one include root to CMake. |
+| D0143 | `addon/win95-machine/pdb.c` | PDBCMP95 PSP/DTA and ownership against controlled VMM callbacks | Moved to `addon/win95-drv/pdbcmp95-386`; retained original instruction provenance. |
+| D0144 | `addon/win95-machine/README.md` | Pinned SDK and case-specific test inputs | Moved next to shared test support and updated commands and historical links. |
+| D0145 | `addon/win95-machine/rmm.c` | RMMCMP95 instruction test with the original RMM.PDR signature input | Moved to `addon/win95-drv/rmmcmp95-386`. |
+| D0146 | `addon/win95-machine/verify.mjs` | Existing addon-wide build, provenance and result runner | Moved to `addon/verify-machine.mjs`. Retained one selector and pinned input requirements for all five cases. |
+| D0147 | `addon/winpath/verify-relocation.mjs` | Cross-tool and CMD package relocation with preserved inputs and reversible output | Moved to `integration/win-path`. Retained all six selectors. |
