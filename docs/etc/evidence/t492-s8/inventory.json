@@ -12955,44 +12955,47 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Real DOS identity captured-results reader.",
-      "delivery": "unchanged",
+      "classification": "diagnostic",
+      "evidence": "Recorded identity collision and wrong-retirement analysis.",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "c44699745aebaa31d4b6258ec0e1383dd59034f7ae90ed7b42426bec694380f7",
       "buildEvidence": [
         "test/observation/dos-identity-probe.md"
-      ]
+      ],
+      "currentPath": "test/observation/analyze-dos-identity-probe.mjs"
     },
     {
       "order": 883,
       "path": "test/observation/application_search_identity_probe.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "d6721cbd0535e613a3ce53328a4334a213a7d9b6b2d587cedea9b25ce42825da",
-      "evidence": "Independent Win32 application identity/launch report, provenance must be explicit",
+      "evidence": "Real launched image identity.",
       "buildEvidence": [
         "tools/build/fixtures/native-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source a4bcfa13b113c097559bd25d3cb1e32569bc4509 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source a4bcfa13b113c097559bd25d3cb1e32569bc4509 and direct current build or runner reference.",
+      "currentPath": "test/integration/application-search/application_search_identity_probe.c"
     },
     {
       "order": 884,
       "path": "test/observation/audio_output_observer.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
+      "disposition": "move",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "cc29e0650b543730937937c22fb5348fc31a86ff0cb7eff8a554898b304e89eb",
-      "evidence": "Read native WAV/MIDI endpoint sample, accepted frequencies and phases",
+      "evidence": "Native audio observer used by the guest-audio integration.",
       "buildEvidence": [
         "test/integration/verify-guest-audio-output.mjs",
         "tools/build/fixtures/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source ace949a629ba79f6b2b55de726193862e52e1316 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source ace949a629ba79f6b2b55de726193862e52e1316 and direct current build or runner reference.",
+      "currentPath": "test/integration/audio-output/audio_output_observer.c"
     },
     {
       "order": 885,
@@ -13000,10 +13003,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "static-contract",
-      "evidence": "Checks compiled frontend boundary and mirror selection using current object and package receipts.",
+      "classification": "static-build-audit",
+      "evidence": "Ninja source inventory and actual object Console references.",
       "currentPath": "test/observation/audit-dos-console-build-surface.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "c671614b75c9f63a1e75edfa300f3f210c461ca22ae1e77929254b79ef228ebb"
     },
     {
@@ -13012,38 +13015,41 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "NE driver validation used on fixture build outputs.",
-      "delivery": "unchanged",
+      "classification": "integration-support",
+      "evidence": "NE structure checks for independently built mouse fixtures.",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "92337c8318b33bebeeeffa87119ae52d74367c0fab068a95a06d3a77fe7590d0",
       "buildEvidence": [
         "test/observation/build-mouse-driver-fixtures.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/audit-mouse-driver.mjs"
     },
     {
       "order": 887,
       "path": "test/observation/batch-journal.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Shared mixed batch journal parser and comparator.",
-      "delivery": "unchanged",
-      "reviewedSha256": "233d2e1e71389798b32bab8532f8dd1ced707a657f837a0488c14dae99b5887b",
+      "disposition": "move",
+      "classification": "test-support",
+      "evidence": "Mixed-batch sequence and identity contract.",
+      "delivery": "T492 S8 P112",
+      "reviewedSha256": "cbc5381ee1264dcd0fa6174ea9b7000fc66c77ec49b65f772fecfb4319d97c46",
       "buildEvidence": [
         "test/integration/verify-mixed-batch.mjs"
-      ]
+      ],
+      "currentPath": "test/support/batch-journal.mjs"
     },
     {
       "order": 888,
       "path": "test/observation/batch-journal.test.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Parser and outcome assertions on constructed records.",
-      "delivery": "unchanged",
-      "reviewedSha256": "4f03230de80806b0c70f7ff1fb4a40b56c541a65f6eb10b89ce801f0fd12e59e"
+      "disposition": "move",
+      "classification": "test-support-unit",
+      "evidence": "Nine maintained host test-support cases in the shared checkpoint.",
+      "delivery": "T492 S8 P112",
+      "reviewedSha256": "92880853997e1a994406afe8e5a0eb0f797a0164847a02770e58739da0bcdb2a",
+      "currentPath": "test/support/batch-journal.test.mjs"
     },
     {
       "order": 889,
@@ -13051,14 +13057,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "7b1f8554ce910d86abcdb07f2665c2d4f8d19740d29f52d81f12298d09a9f0b3",
-      "delivery": "unchanged",
-      "evidence": "Guest BIOS capabilities, ticks and keyboard/device outcomes",
+      "delivery": "T492 S8 P112",
+      "evidence": "BIOS guest capability fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 9fa30ab9946669241bb99c7b95f818e27a4203a5; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 9fa30ab9946669241bb99c7b95f818e27a4203a5; current probe/DLL build reconciled",
+      "currentPath": "test/observation/bios_capability.asm"
     },
     {
       "order": 890,
@@ -13066,14 +13073,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "a7073b351af730d968bdb448bb9f40966ee2a6fc023af8630e4b9c6fcbec22f3",
-      "delivery": "unchanged",
-      "evidence": "True BIOS selected CCPU dispatch instruction and register results",
+      "delivery": "T492 S8 P112",
+      "evidence": "BiosDispatch, DummyInt and VideoInvalid guest profiles.",
       "buildEvidence": [
         "tools/build/fixtures/cpu-guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object bc860369d881a3a13dc0cfd0b8d623a7279a3f94; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object bc860369d881a3a13dc0cfd0b8d623a7279a3f94; current probe/DLL build reconciled",
+      "currentPath": "test/observation/bios_dispatch_probe.asm"
     },
     {
       "order": 891,
@@ -13081,13 +13089,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Manual assembler/NE header check for current authored mouse probes.",
-      "delivery": "unchanged",
+      "classification": "integration-support",
+      "evidence": "Builds and records mouse guest probe identity.",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "6bab9ddf8ffa1a0f1f865d714847ca797bbaf11f9979376b8262e4a695e37782",
       "buildEvidence": [
         "test/README.md"
-      ]
+      ],
+      "currentPath": "test/observation/build-mouse-driver-fixtures.mjs"
     },
     {
       "order": 892,
@@ -13095,13 +13104,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Manual builds for authored Win95 probe variants.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-build",
+      "evidence": "Win95 probe PE build and metadata audit.",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "85e069fb52e4abcceb9628b67205dd22cd01e0f817faad24ad1fad7f8b533af6",
       "buildEvidence": [
         "test/README.md"
-      ]
+      ],
+      "currentPath": "test/observation/build-win95-probe.mjs"
     },
     {
       "order": 893,
@@ -13109,13 +13119,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Selects documented isolated WOW observation variants.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-build",
+      "evidence": "WOW diagnostic provider build and recorded identity.",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "4d06b50093be3a94ed4807c2c450758c63317bf90242f511718fc659be2fba72",
       "buildEvidence": [
         "test/README.md"
-      ]
+      ],
+      "currentPath": "test/observation/build-wow-diagnostic.mjs"
     },
     {
       "order": 894,
@@ -13123,11 +13134,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Test-only CAF keyboard event observation.",
+      "classification": "diagnostic-input",
+      "delivery": "T492 S8 P112",
+      "evidence": "Optional private-desktop observer input helper.",
       "reviewedSha256": "165225acdbcbeface57b689a7f9a773603d3b05758640ece60480da598af5704",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/caf_keyboard_probe_hook.c"
     },
     {
       "order": 895,
@@ -13135,13 +13147,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Captures live owner UI evidence for task observation.",
-      "delivery": "unchanged",
+      "classification": "integration-support",
+      "evidence": "Live NTMON capture used by both observation integration drivers.",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "37dec2f15b6ad84262b6945879115c4b36d69425fe9befe0d2b4697577a1574a",
       "buildEvidence": [
         "test/integration/verify-dos-observation.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/capture-ntmon-live-view.mjs"
     },
     {
       "order": 896,
@@ -13149,13 +13162,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Combines and verifies selected instructional fixture objects.",
-      "delivery": "unchanged",
+      "classification": "static-audit-support",
+      "evidence": "COFF/PE reader used by two build verifiers.",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "dc3d588ae0825f7772746076ec9d84de24c65776cb40bead3e13e4d8161d6290",
       "buildEvidence": [
         "test/observation/verify-ccpu-execution-fixtures.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/ccpu-link-image.mjs"
     },
     {
       "order": 897,
@@ -13163,13 +13177,14 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Common selected CPU snapshot translation declarations.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Shared address decode header for the two state observers.",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "16a19cd4528c844606295c07643751d328e66d8782d6e87a539914ad6af5fa9e",
       "buildEvidence": [
         "test/observation/ccpu_paged_snapshot.c"
-      ]
+      ],
+      "currentPath": "test/observation/ccpu-page-walk.h"
     },
     {
       "order": 898,
@@ -13177,15 +13192,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "integration-input",
       "reviewedSha256": "262c4bc7fa878c276d6b92cddd28bf270cbad5d8bd9fd852858eb071fab86b04",
-      "delivery": "unchanged",
-      "evidence": "x86 native ALU expectation oracle, MSVC/native x86 enforced",
+      "delivery": "T492 S8 P112",
+      "evidence": "Native reference data producer used by the guest Alu workload.",
       "evidenceBasis": "T485 S25 exact source object bf04d7b61909bafaa6396b3857e0f5a8bc98afd2; current compile/include selection reconciled",
       "buildEvidence": [
         "CMakeLists.txt",
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/observation/ccpu_alu_oracle.c"
     },
     {
       "order": 899,
@@ -13193,14 +13209,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "039e951d7e692ffefbc8c8f3f2116c9adf1dab551e84f680d4c962628e04707f",
-      "delivery": "unchanged",
-      "evidence": "Guest executes real ALU instructions and reports register/flags",
+      "delivery": "T492 S8 P112",
+      "evidence": "Guest Alu workload.",
       "buildEvidence": [
         "tools/build/fixtures/cpu-guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 0ae79425e08ae3a8db87769a2cb8c21c909b9142; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 0ae79425e08ae3a8db87769a2cb8c21c909b9142; current probe/DLL build reconciled",
+      "currentPath": "test/observation/ccpu_alu_probe.asm"
     },
     {
       "order": 900,
@@ -13208,14 +13225,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "36b64329c053b241fd9008dbeba3a5480964e86c54602b8d795604f851503ba7",
-      "delivery": "unchanged",
-      "evidence": "Guest bit operations use actual memory profile and verify bytes",
+      "delivery": "T492 S8 P112",
+      "evidence": "Guest BitMemory workload.",
       "buildEvidence": [
         "tools/build/fixtures/cpu-guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object db0882af5f600730d5fd854abfd6b24e721a0d4e; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object db0882af5f600730d5fd854abfd6b24e721a0d4e; current probe/DLL build reconciled",
+      "currentPath": "test/observation/ccpu_bit_memory_probe.asm"
     },
     {
       "order": 901,
@@ -13223,14 +13241,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "7dc478731e3693eec3e71db26c050283ed2661cc47d9ef686f3dc79b4348ebf6",
-      "delivery": "unchanged",
-      "evidence": "Guest control-flow and flags, scoped to observed wrapper",
+      "delivery": "T492 S8 P112",
+      "evidence": "Guest Control workload.",
       "buildEvidence": [
         "tools/build/fixtures/cpu-guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 7d952ec484128e5fa576b3cb753f12ed543a2540; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 7d952ec484128e5fa576b3cb753f12ed543a2540; current probe/DLL build reconciled",
+      "currentPath": "test/observation/ccpu_control_probe.asm"
     },
     {
       "order": 902,
@@ -13238,13 +13257,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Reads bounded CPU/guest state from the owned test instance.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-input",
+      "evidence": "Paged-state snapshot in an owned test runtime.",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "b52110fc5998fd41dd5f95d74a1f8714d7bb949e18408f65992f2197d0f4943b",
       "buildEvidence": [
         "tools/build/fixtures/native-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/ccpu_paged_snapshot.c"
     },
     {
       "order": 903,
@@ -13252,14 +13272,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "152f4a50516d3af64580efcf41d14030ada352d8a59ab5a1edda630251820ac7",
-      "delivery": "unchanged",
-      "evidence": "Guest sign/zero behavior for selected operand widths",
+      "delivery": "T492 S8 P112",
+      "evidence": "Guest SignFlags workload.",
       "buildEvidence": [
         "tools/build/fixtures/cpu-guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object be4894b3b36af8369cf0cacfd7129ca89bd86f13; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object be4894b3b36af8369cf0cacfd7129ca89bd86f13; current probe/DLL build reconciled",
+      "currentPath": "test/observation/ccpu_sign_flag_probe.asm"
     },
     {
       "order": 904,
@@ -13267,14 +13288,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "3ec039aca286e43afa54594ba768711b96f07bf58214147031ebdf811215d114",
-      "delivery": "unchanged",
-      "evidence": "Guest transfer and stack opcode argument/return ownership",
+      "delivery": "T492 S8 P112",
+      "evidence": "Guest Transfer workload.",
       "buildEvidence": [
         "tools/build/fixtures/cpu-guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 9f3490c1c48bfd751606a7969d48843157f33baa; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 9f3490c1c48bfd751606a7969d48843157f33baa; current probe/DLL build reconciled",
+      "currentPath": "test/observation/ccpu_transfer_probe.asm"
     },
     {
       "order": 905,
@@ -13282,13 +13304,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Produces worker text and memory witness for the private-drive runner.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-input",
+      "evidence": "Private-drive owned-runtime worker snapshot.",
+      "delivery": "T492 S8 P112",
       "reviewedSha256": "cf7ad54a762673451247558aff83558892113a8b1d39f88f47c32b313cb024c7",
       "buildEvidence": [
         "test/integration/private-drives/build-snapshot.cmd"
-      ]
+      ],
+      "currentPath": "test/observation/ccpu_worker_snapshot.c"
     },
     {
       "order": 906,

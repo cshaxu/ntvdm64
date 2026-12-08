@@ -1,5 +1,5 @@
 # Independently authored payloads; never part of a product release.
-fixture(application-search-identity CL test/observation/application_search_identity_probe.c)
+fixture(application-search-identity CL test/integration/application-search/application_search_identity_probe.c)
 set_property(TARGET application-search-identity_objects PROPERTY FIXTURE_LIBRARIES
   "/subsystem:windows;/entry:wWinMainCRTStartup")
 fixture(native-host-root-probe CL test/observation/native_host_root_probe.c)

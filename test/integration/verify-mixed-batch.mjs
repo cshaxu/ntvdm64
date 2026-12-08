@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as delay } from 'node:timers/promises';
-import { assertBatchJournal } from '../observation/batch-journal.mjs';
+import { assertBatchJournal } from '../support/batch-journal.mjs';
 import { buildOwnedPath, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { inspectPhysicalRuntimeStage, requirePrivateDesktop, retirePhysicalRuntimeUsers, runtimePackageUsers,
     saveRuntimeManifest, withPhysicalRuntimeStage } from '../observation/runtime-package.mjs';
@@ -64,7 +64,7 @@ const templates = Object.fromEntries(['mixed_batch.bat', 'mixed_batch_child.bat'
 writeJson(out('inputs.json'), { ObserverHash: hashFile(observer), Probe32Hash: hashFile(input.Probe32),
     Probe64Hash: hashFile(input.Probe64), GuestHash: hashFile(input.GuestFixture), Typeahead: typeahead, Templates: templates });
 writeJson(out('harness.json'), { RunnerHash: hashFile(fileURLToPath(import.meta.url)),
-    CheckerHash: hashFile(path.join(tools, 'batch-journal.mjs')),
+    CheckerHash: hashFile(fileURLToPath(new URL('../support/batch-journal.mjs', import.meta.url))),
     Gui32Hash: input.Gui32 ? hashFile(input.Gui32) : null, Gui64Hash: input.Gui64 ? hashFile(input.Gui64) : null,
     PifBuilderHash: cases.includes('Search') ? hashFile(pif) : null });
 

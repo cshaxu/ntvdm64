@@ -1115,6 +1115,29 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P112 Observation probes and test-support unit ownership
+
+D0891-D0914 bring the fixed DIR audit to 914 of 1,389 entries, leaving 475.
+Move the real launched-image identity and audio observer inputs into their
+integration directories and update source identity reporting. Both x64
+fixture targets compiled and linked. The BIOS and CPU guest workloads,
+native ALU reference producer, live NTMON capture, static build checks and
+controlled runtime probes retain their existing integration or diagnostic
+roles.
+
+Move the mixed-batch journal helper and self-tests into test support. Remove
+its unused CLI parsing path while keeping the exact receipt contract and
+integration source hash. Add coverage of invalid expected definitions. The
+checkpoint discovers test-support files and records their outcomes once on
+the host, separately from x86/x64 product units. All nine targeted host
+self-tests passed. Evidence: `build/t492-s8/p112-support/result.json`.
+
+The audited checkpoint passed 352 distinct product unit cases across 499
+x86/x64 executions and nine host self-tests. Wall time was 101.343 s:
+0.342 s preparation, 71.993 s cached builds, and 28.498 s execution and
+reporting. The checkpoint records 97 cases outside selection.
+Evidence: `build/t492-s8/audited-unit-p112/checkpoint.json`.
+
 ### P111 NTVWM native Console and join ownership
 
 D0884-D0890 bring the fixed DIR audit to 890 of 1,389 entries, leaving 499.

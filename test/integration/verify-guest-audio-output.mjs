@@ -100,7 +100,7 @@ async function observeAudio(name, item) {
     const out = casePath(name);
     const file = path.join(cache, item.file);
     const sources = [file, path.join(repo, 'test/observation', item.source), envImage, audioImage,
-        path.join(repo, 'test/observation/audio_output_observer.c'), observer];
+        path.join(repo, 'test/integration/audio-output/audio_output_observer.c'), observer];
     writeJson(path.join(out, 'inputs.json'), sources.map(file => ({ file, sha256: hashFile(file) })));
     await withPhysicalRuntimeStage(runtime, observer, async (stage, binary) => {
         saveRuntimeManifest(stage, path.join(out, 'manifest.json'));

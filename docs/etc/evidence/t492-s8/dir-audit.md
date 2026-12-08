@@ -904,3 +904,27 @@ the original ID with a suffix.
 | D0888 | `ntvwm_close_events_test.c` | Controlled WinEvent close, cleanup, wait and unrelated messages | Register the existing x86 unit. Execute all 11 distinct modes once rather than 16 times. |
 | D0889 | `ntvwm_close_priority_test.c` | NTVWM authorization and eight real child exit/acknowledgement scenarios | Move to native Console integration with the existing standalone window-contracts runner. |
 | D0890 | `ntvwm_palette_geometry_test.c` | Real Console viewport and palette setter checks using the shared capture scenario | Move beside the native capture integration fixture. Run the instrumented version once in window-contracts. |
+| D0891 | `analyze-dos-identity-probe.mjs` | Recorded two-VM identity collision and Run16 retirement evidence | Retain as an explicit saved-run diagnostic. Success detects the recorded defect and does not prove a product regression pass. |
+| D0892 | `application_search_identity_probe.c` | Reports the real executable used by the launch search integration | Move to `test/integration/application-search` and preserve the build target and executable. |
+| D0893 | `audio_output_observer.c` | Native audio data and event observation for a running guest | Move to `test/integration/audio-output`. Update both the CMake target and recorded source identity. |
+| D0894 | `audit-dos-console-build-surface.mjs` | Worker Ninja source inventory and optional compiled Console boundary audit | Retain as a static build audit without runtime unit credit. |
+| D0895 | `audit-mouse-driver.mjs` | NE structure reader for built mouse fixture metadata | Retain as the mouse fixture builder's structural validation helper. |
+| D0896 | `batch-journal.mjs` | Exact mixed-batch ordered receipt validation | Move to test support. Keep the integration import and source hash. Remove the unused CLI duplicate receipt parsing. |
+| D0897 | `batch-journal.test.mjs` | Host-side tests of the receipt contract and its negative cases | Move to test support, cover invalid expected definitions and run once under the shared unit checkpoint with host accounting. |
+| D0898 | `bios_capability.asm` | BIOS behavior while running a guest program | Preserve the guest-bios fixture and its binary path. |
+| D0899 | `bios_dispatch_probe.asm` | Guest BIOS vectors, dummy interrupts and invalid-video paths | Preserve the profile-specific guest CPU fixture variants and integration witnesses. |
+| D0900 | `build-mouse-driver-fixtures.mjs` | Builds and checks mouse driver and authored guest fixture inputs | Preserve the shared builder and its structural evidence. |
+| D0901 | `build-win95-probe.mjs` | Produces Win95-compatible diagnostic PE images and validates metadata | Preserve as diagnostic preparation. It does not run Win95. |
+| D0902 | `build-wow-diagnostic.mjs` | Forms diagnostic WOW output from selected inputs and records identity | Preserve as diagnostic build support. |
+| D0903 | `caf_keyboard_probe_hook.c` | Optional keyboard input helper for the private-desktop Console observer | Preserve the existing optional observer hook as diagnostic input. |
+| D0904 | `capture-ntmon-live-view.mjs` | Captures a live NTMON session and converts recorded cell images | Preserve the DOS and native observation callers. |
+| D0905 | `ccpu_alu_oracle.c` | Native x86 reference generation for guest ALU comparison | Preserve as an independent integration data producer. |
+| D0906 | `ccpu_alu_probe.asm` | Guest arithmetic result and flag comparison against reference data | Preserve as the Alu guest integration workload. |
+| D0907 | `ccpu_bit_memory_probe.asm` | Guest memory bit instruction address and result checks | Preserve as the BitMemory integration workload. |
+| D0908 | `ccpu_control_probe.asm` | Guest processor control and exception semantics | Preserve the Control workloads and expected failure controls. |
+| D0909 | `ccpu_paged_snapshot.c` | Reads state of an owned runtime for a paged-memory diagnostic | Preserve the x64 observer target and its read-only diagnostic runner. |
+| D0910 | `ccpu_sign_flag_probe.asm` | Guest sign, flags and string behavior | Preserve the SignFlags workload variants. |
+| D0911 | `ccpu_transfer_probe.asm` | Guest register transfer and operand semantics | Preserve the Transfer workload variants. |
+| D0912 | `ccpu_worker_snapshot.c` | Private-drive runtime diagnostic state snapshot | Preserve the isolated runner's explicit diagnostic build and result. |
+| D0913 | `ccpu-link-image.mjs` | COFF and PE inspection for execution/link verification | Preserve as static build-evidence support for its two verifiers. |
+| D0914 | `ccpu-page-walk.h` | Shared address decoding for the paged and worker state observers | Preserve one shared diagnostic header for both callers. |

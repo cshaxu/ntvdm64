@@ -5,6 +5,11 @@ import { assertBatchJournal } from './batch-journal.mjs';
 const expected = ['BEGIN:current', 'N32:current|bits=32|hook=1', 'N64:current|bits=64|hook=1', 'DONE:current'];
 const [start, native32, native64, end] = expected;
 test('exact batch journal', () => assertBatchJournal([...expected], expected));
+test('reject invalid expected journal definitions', () => {
+    for (const definition of [null, [], [start, 32]]) {
+        assert.throws(() => assertBatchJournal([...expected], definition), /Expected a nonempty journal case/);
+    }
+});
 for (const [reason, lines] of Object.entries({
     missing: [start, native32, end],
     duplicate: [start, native32, native32, native64, end],

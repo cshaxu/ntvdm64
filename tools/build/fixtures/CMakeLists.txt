@@ -66,7 +66,7 @@ set_property(TARGET rtl-counted-oem_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib
 fixture(monitor-printer CL test/compat/monitor_printer_test.c src/compat/mvdm_vdm_tib.c
   src/compat/mvdm_monitor_printer.c src/compat/opennt_support_rtl.c)
 set_property(TARGET monitor-printer_objects PROPERTY FIXTURE_LIBRARIES ntdll.lib advapi32.lib)
-fixture(audio-output-observer CL test/observation/audio_output_observer.c)
+fixture(audio-output-observer CL test/integration/audio-output/audio_output_observer.c)
 set_property(TARGET audio-output-observer_objects PROPERTY FIXTURE_LIBRARIES ole32.lib uuid.lib winmm.lib)
 fixture(logon-environment CL test/observation/logon_environment.c)
 set_property(TARGET logon-environment_objects PROPERTY COMPILE_OPTIONS /nologo /O2 /W4 /WX)

@@ -7,6 +7,7 @@ const start = performance.now();
 const { OutputRoot } = fixtureOptions(['OutputRoot']);
 const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, OutputRoot)]);
 const lanes = [
+    { name: 'test-support', script: 'test/build/verify-test-support-units.mjs', report: 'result.json', args: [] },
     { name: 'ctest', script: 'test/build/verify-unit-ctest.mjs', report: 'result.json', args: [] },
     { name: 'native-contracts', script: 'test/observation/verify-native-contracts.mjs', report: 'timings.json',
         args: ['--suite', 'audited-units'] },
@@ -23,7 +24,7 @@ function save() {
     const components = new Map();
     for (const item of cases) {
         const component = components.get(item.component) ??
-            {name: item.component, x86: 0, x64: 0, aggregateCaseMs: 0};
+            {name: item.component, x86: 0, x64: 0, host: 0, aggregateCaseMs: 0};
         ++component[item.architecture];
         component.aggregateCaseMs += item.elapsedMs;
         components.set(item.component, component);
@@ -55,8 +56,9 @@ for (const [index, lane] of lanes.entries()) {
         });
         assert.equal(processResult.exit, 0, 'Unit checkpoint lane failed: ' + lane.name);
         const report = JSON.parse(fs.readFileSync(path.join(root, lane.report), 'utf8'));
+        const architectures = lane.name === 'test-support' ? ['host'] : ['x86', 'x64'];
         assert(report.cases.length && report.cases.every(item => item.passed && item.component &&
-            ['x86', 'x64'].includes(item.architecture) && Number.isFinite(item.elapsedMs)),
+            architectures.includes(item.architecture) && Number.isFinite(item.elapsedMs)),
         'Unit checkpoint lane has missing or failed case receipts: ' + lane.name);
         cases.push(...report.cases.map(item => ({lane: lane.name, ...item})));
         outsideSelection.push(...(report.outsideSelection ?? []).map(item => ({lane: lane.name, ...item})));
