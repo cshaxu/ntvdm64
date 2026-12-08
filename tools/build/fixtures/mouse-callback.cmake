@@ -15,7 +15,7 @@ if(NTVDM_ARCH STREQUAL "x86")
     string(APPEND consume "${body}\n")
   endforeach()
   file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/mouse-consume.inc" CONTENT "${consume}" @ONLY)
-  fixture(mouse-callback-reentry CL test/observation/fixtures/mouse_callback_reentry.c
-    test/observation/fixtures/mouse_consume_reentry.c)
+  fixture(mouse-callback-reentry CL test/mvdm-host/softpc.new/base/keymouse/mouse_callback_reentry.c
+    test/mvdm-host/softpc.new/host/src/mouse_consume_reentry.c)
   target_include_directories(mouse-callback-reentry_objects PRIVATE "${CMAKE_BINARY_DIR}")
 endif()

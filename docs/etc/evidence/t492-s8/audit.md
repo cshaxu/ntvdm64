@@ -1115,6 +1115,47 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P119 Unit catalogs and delivery entry points
+
+D1120-D1146 bring the fixed DIR audit to 1,146 of 1,389 entries, leaving 243.
+The DOS redirector workloads stay in the guest integration build. The two
+retired wrapper entries D1135 and D1142 are now recorded at their original
+positions.
+
+Classify all 61 previously unassigned catalog cases. The 59 CCPU monitor
+cases initialize the real NTVDM session, CCPU, SAS and DPMI providers. The
+HALT/reset case also runs a real producer thread and verifies the VM callback
+with the live instruction loop. The WOW callback-abort fixture checks actual
+CCPU and WOW thread/selector cooperation. These 61 cases retain their
+integration entry points. Both unit catalogs reject an unclassified case
+outside the unit selection.
+
+The mouse callback fixture uses bounded register, stack, input and PIC
+controls. Its two sources move under mvdm-host and its existing assertions
+run as one x86 unit, including both receipt markers. Delete the duplicate
+standalone runner and the former Full-only invocation. The common unit
+entry also runs the presentation cases that previously had a dedicated gate.
+Product and Full invoke the same unit entry once before the selected
+integration gates, and an integration selection cannot filter those units.
+
+The Product entry was invoked with only `ntvdm-export-ordinals` selected.
+The Full entry was invoked with only `unit-tests` selected. Both ran the
+same 542 component, architecture and case identities. This includes 357
+distinct product units in 508 runs, plus 34 test-support runs. The Product
+ordinal check also passed after the unit gate. No full integration run
+was attempted.
+
+| Entry | Preparation | Cached build | Execution and reporting | Unit wall time |
+| --- | ---: | ---: | ---: | ---: |
+| Product | 0.440 s | 65.912 s | 35.218 s | 102.089 s |
+| Full | 0.578 s | 65.336 s | 35.450 s | 101.988 s |
+
+See `build/t492-s8/p119-product-entry/unit-tests/checkpoint.json` and
+`build/t492-s8/p119-full-entry/unit-tests/checkpoint.json` for component
+and slow-case timings. The catalog's 97 outside entries comprise 89 host
+integration cases, four host references, two diagnostic controls and two
+compile-only profiles. There are no unclassified entries in these catalogs.
+
 ### P118 Timer order and deterministic evidence readers
 
 D1075-D1119 bring the fixed DIR audit to 1,119 of 1,389 entries, leaving 270.

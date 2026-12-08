@@ -1,4 +1,4 @@
-/* Current original callback bodies; bounded register/stack fixture. */
+/* Callback bodies exercised with controlled registers and stack. */
 #include <stdlib.h>
 
 #include <stdint.h>

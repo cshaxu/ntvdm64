@@ -1133,3 +1133,30 @@ the original ID with a suffix.
 | D1117 | `vdmredir_pipe_call.asm` | Guest named-pipe call workload | Keep the guest integration fixture. |
 | D1118 | `vdmredir_pipe_open_read.asm` | Guest pipe open/read workload | Keep the guest integration fixture. |
 | D1119 | `vdmredir_pipe_timeout.asm` | Guest pipe timeout workload | Keep the guest integration fixture. |
+| D1120 | `vdmredir_pipe_transact.asm` | Guest named-pipe transaction workload | Keep the guest integration fixture. |
+| D1121 | `vdmredir_remote_unavailable.asm` | Guest test for unavailable remote services | Preserve the guest integration fixture and its source identity use. |
+| D1122 | `vdmredir_service.asm` | DOS redirector service workload | Keep the guest integration fixture. |
+| D1123 | `vdmredir_terminate_check.asm` | Guest verifier for resources after another owner terminates | Preserve the paired integration workload. |
+| D1124 | `vdmredir_terminate_owner.asm` | Owner workload paired with the resource verifier | Preserve the paired integration workload. |
+| D1125 | `vdmredir_use_enum.asm` | DOS redirector use enumeration workload | Keep the guest integration fixture. |
+| D1126 | `vdmredir_use_info.asm` | DOS redirector use information workload | Keep the guest integration fixture. |
+| D1127 | `vdmredir_use_lifecycle.asm` | Guest redirector use and release workload | Keep the guest integration fixture. |
+| D1128 | `vdmredir_wksta.asm` | Native/guest workstation information workload | Keep the guest integration fixture. |
+| D1129 | `vdmredir_wksta_set.asm` | Guest workstation operation workload | Keep the guest integration fixture. |
+| D1130 | `verify-ccpu-execution-fixtures.mjs` | Specialized CPU scenarios, targeted bounded cases and original object ownership evidence | Retain the diagnostic entry and the shared unit registrations for NIDDB and DPMI buffer logic. |
+| D1131 | `verify-ccpu-linked-image.mjs` | Linked production image, map and baseline comparison | Keep the binary provenance check outside behavioral unit counts. |
+| D1132 | `verify-cleanup-identity.mjs` | Real tooling/executable identity and read-only verification | Keep the documented package/tool integration witness. |
+| D1133 | `verify-command-performance.mjs` | Timed baseline and candidate sessions on real Console/window routes | Preserve the benchmark entry outside unit delivery. |
+| D1134 | `verify-console-contracts.mjs` | Real Console and frontend codepage runs on a private desktop | Preserve the host integration runner. |
+| D1135 | `verify-console-graphics-publication.mjs` | Retired duplicated x86/x64 publication runner | Its two checks now use the common host unit selector. |
+| D1136 | `verify-console-input-batch.mjs` | Host Console input batching across the product client and guest-facing services | Preserve the integration gate. |
+| D1137 | `verify-cpu-contracts.mjs` | ABI negative compiler controls, a native CPU reference and focused behavioral cases | Retain the independent diagnostics and existing dedicated unit registrations. |
+| D1138 | `verify-dos-source-contracts.mjs` | Original/source contract checks for DOS paths | Preserve the source audit tool apart from behavioral unit counts. |
+| D1139 | `verify-guest-media.mjs` | Extracted guest and runtime package identities | Keep as package verification, separate from host units. |
+| D1140 | `verify-host-object-fixtures.mjs` | Shared host unit catalog and opt-in integration profiles | Classify 59 CCPU monitor scenarios and the actual HALT/reset chain as host integration. Require an explicit classification for every exclusion. Register the isolated mouse case. |
+| D1141 | `verify-input-source-handoff.mjs` | Actual frontend/Console input-owner handoff scenarios | Keep the live integration runner. |
+| D1142 | `verify-keyboard-contracts.mjs` | Retired entry replaced by three shared registrations | Preserve the existing component-owned assertions and common selection. |
+| D1143 | `verify-keyboard-controller-pic.cmake` | Original controller/PIC link-map, build profile, and independent runtime assertions | Retain the targeted multi-provider diagnostic. |
+| D1144 | `verify-mouse-callback-reentry.mjs` | Bounded callback and input-consumer assertions with controlled registers and input | Move both sources to mvdm-host and run the fixture through the unit catalog. Remove the duplicate Full gate and standalone runner. |
+| D1145 | `verify-native-acquisition-interval.mjs` | Static inspection of the native presentation loop and source ordering | Retain the architecture diagnostic apart from behavioral unit counts. |
+| D1146 | `verify-native-contracts.mjs` | Native component unit catalog with cross-component diagnostics | Classify the actual WOW/CCPU callback-abort chain as host integration. Require an explicit classification for every non-unit case. |

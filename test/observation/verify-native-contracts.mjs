@@ -114,6 +114,7 @@ const profiles = {
         note: 'Native capture controls on an isolated desktop.'
     },
     'wow-callback-abort-ccpu': {
+        testKind: 'host-integration',
         worker: true, evidence: true, inOutput: true, timeout: 180000,
         frozenInputs: ['c_main.c', 'c_xtrn.c', 'ntthread.c'].map(file => 'src/mvdm-host/softpc.new/base/ccpu386/' + file),
         generatedInputs: ['wow-callback-abort-ccpu.exe.map'],
@@ -680,7 +681,7 @@ const names = [...Object.keys(profiles), 'wow-user-declarations'];
 const { Suite, OutputRoot, Architecture, Only, Object: ObjectPath } =
     fixtureOptions(['Suite', 'OutputRoot'], ['Architecture', 'Only', 'Object']);
 assert(!ObjectPath || Suite === 'wow-file-cache', '--object applies only to wow-file-cache');
-const caseKind = (profile, item) => item.testKind ?? profile.testKind ?? 'pending-review';
+const caseKind = (profile, item) => item.testKind ?? profile.testKind;
 const unitCases = profile => profile.cases.filter(item => caseKind(profile, item) === 'unit');
 const auditedUnits = Suite === 'audited-units';
 assert(!auditedUnits || !Architecture && !Only, 'Audited units require the complete selected architecture matrix');
@@ -702,6 +703,9 @@ if (auditedUnits) {
     timings.outsideSelection = Object.entries(profiles).flatMap(([profile, definition]) => definition.cases
         .filter(item => caseKind(definition, item) !== 'unit')
         .map(item => ({profile, case: item.name ?? item.image, kind: caseKind(definition, item)})));
+    assert(timings.outsideSelection.every(item => item.kind),
+        'Classify every non-unit case: ' + timings.outsideSelection
+            .filter(item => !item.kind).map(item => item.profile + '/' + item.case).join(', '));
     timings.compileOnly = names.filter(name => !profiles[name] || !profiles[name].cases.length);
 }
 const runs = new Map();

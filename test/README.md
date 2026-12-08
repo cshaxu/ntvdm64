@@ -56,14 +56,15 @@ excludes the labeled desktop integration tests, and records per-case,
 build and execution times. The separate fixture runners described below
 have additional cases outside CTest.
 
-Run the S8 component-audit checkpoint with
+Run the maintained unit suite directly with
 `node test/build/verify-audited-unit-checkpoint.mjs --output-root build/<fresh-unit-result>`.
-It runs the current CTest registrations, both audited external selections,
+It runs the CTest registrations, both component fixture catalogs,
 and the test-tool self-tests under `test/support`. Each self-test runs once
 in the host Node process and is reported separately from x86/x64 product
 coverage. The checkpoint records phase times, component totals, slow cases
-and cases outside its selection. The complete delivery gate remains pending
-the ongoing ownership audit.
+and the explicit classification of excluded cases. Product verification runs
+the same unit suite once before its integration gates. `--only-gates`
+selects the integration scope and leaves the unit selection intact.
 
 ## Setup tool tests
 

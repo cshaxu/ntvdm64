@@ -2,7 +2,6 @@
   "schema": 1,
   "gates": {
     "guest-media": [],
-    "mouse-callback-reentry": [],
     "win30-enhanced": ["private-desktop"],
     "win31-standard": ["private-desktop"],
     "win31-enhanced": ["private-desktop"],
@@ -21,7 +20,7 @@
     "win95-midi": ["private-desktop", "wave-output", "midi-output"],
     "wow-native-launch": ["private-desktop"],
     "wow-sol-options": ["private-desktop"],
-    "presentation-contracts": [],
+    "unit-tests": [],
     "console-input-batch": ["private-desktop"],
     "ntvdm-export-ordinals": [],
     "wow-frontiers": ["private-desktop"],

@@ -14440,28 +14440,30 @@
       "path": "test/observation/fixtures/mouse_callback_reentry.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Original callback bodies preserve independent nested frames.",
-      "delivery": "unchanged",
-      "reviewedSha256": "d6960b33af5245f53b637c4ceb95b86953cd8ed9057db52c63efad2afb3cb9cd",
+      "disposition": "move",
+      "classification": "unit",
+      "evidence": "Moved with D1144 to its mvdm-host owner. This companion is counted at its fixed DIR position.",
+      "delivery": "T492 S8 P119",
+      "reviewedSha256": "b25ae3baf470be530a077bef19bc63be1be8981ae8cc1968e1130e231b17f1cc",
       "buildEvidence": [
         "test/observation/verify-mouse-callback-reentry.mjs"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/keymouse/mouse_callback_reentry.c"
     },
     {
       "order": 981,
       "path": "test/observation/fixtures/mouse_consume_reentry.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Nested callback input consumption and one resume.",
-      "delivery": "unchanged",
-      "reviewedSha256": "b51e888d5f50820b0b3b1394d25658c3f03417b1e61e10b12eea05b8b67e1c08",
+      "disposition": "move",
+      "classification": "unit",
+      "evidence": "Moved with D1144 to its mvdm-host owner. This companion is counted at its fixed DIR position.",
+      "delivery": "T492 S8 P119",
+      "reviewedSha256": "56ba9185a98339c6bcd2f6eb5adb43692f62f13c36f332084319b818e1d6811c",
       "buildEvidence": [
         "test/observation/verify-mouse-callback-reentry.mjs"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/mouse_consume_reentry.c"
     },
     {
       "order": 982,
@@ -16656,14 +16658,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "58d46b03c1bbd6b1c8f8582982d271ed701ef9125848f2b75db73c3f2eda59cd",
-      "evidence": "Verify combined exchange result",
+      "evidence": "Guest named-pipe transaction workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 77903b49c7e56740e33ce7662c54d478d28e60cd and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 77903b49c7e56740e33ce7662c54d478d28e60cd and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_pipe_transact.asm"
     },
     {
       "order": 1128,
@@ -16671,14 +16674,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "0c311a2e8de39853b402c601f6d0db470dcb13309e95ce267dc08350d95c4987",
-      "evidence": "Verify selected unsupported result",
+      "evidence": "Guest test for unavailable remote services. Preserve the guest integration fixture and its source identity use.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 25a563bc2dfdb5dba77f3660034d774c1f21abd2 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 25a563bc2dfdb5dba77f3660034d774c1f21abd2 and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_remote_unavailable.asm"
     },
     {
       "order": 1129,
@@ -16686,14 +16690,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "fa53c6fd51f0adc308581c11b7e70c1076e0011d39523e14e7c80cb8d1b5cb61",
-      "evidence": "Verify configured service query outcome",
+      "evidence": "DOS redirector service workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 28c3649b4f210b3495250a619455d844d733ecab and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 28c3649b4f210b3495250a619455d844d733ecab and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_service.asm"
     },
     {
       "order": 1130,
@@ -16701,14 +16706,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "f613ea31a7ffb9b1e8af16f5df8a47a75115f1dc55f4d4438da0d0b37f443b39",
-      "evidence": "Check resource state after owner exit",
+      "evidence": "Guest verifier for resources after another owner terminates. Preserve the paired integration workload.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source d9508cd2873cada79cf5ef8215ae73fc6f10b0be and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source d9508cd2873cada79cf5ef8215ae73fc6f10b0be and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_terminate_check.asm"
     },
     {
       "order": 1131,
@@ -16716,14 +16722,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "57155ee3e9f4b1bb73595ff32af75250f4e799eef51589bea0549e508981a34c",
-      "delivery": "unchanged",
-      "evidence": "Exercise release on guest program exit",
+      "delivery": "T492 S8 P119",
+      "evidence": "Owner workload paired with the resource verifier. Preserve the paired integration workload.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object c11dadae43b572bae43732ca02c14adaa9ade7c6; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object c11dadae43b572bae43732ca02c14adaa9ade7c6; current probe/DLL build reconciled",
+      "currentPath": "test/observation/vdmredir_terminate_owner.asm"
     },
     {
       "order": 1132,
@@ -16731,14 +16738,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "cd1cf23b10f3bbb59f1f3110d499f904030190a52a2f9fd3ecc2f8a00201288a",
-      "evidence": "Verify enumeration response and return shape",
+      "evidence": "DOS redirector use enumeration workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 4956d32d4e12fc7fec3956fa4a63ea9a1124ebb1 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 4956d32d4e12fc7fec3956fa4a63ea9a1124ebb1 and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_use_enum.asm"
     },
     {
       "order": 1133,
@@ -16746,14 +16754,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "19ee34a7a8b1cc310b09579121894af97fdf3a84077c0ce990cb7a9acf293ae0",
-      "evidence": "Verify info result fields",
+      "evidence": "DOS redirector use information workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 0af0cf773452ffecc6692e9bed329744a3a37091 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 0af0cf773452ffecc6692e9bed329744a3a37091 and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_use_info.asm"
     },
     {
       "order": 1134,
@@ -16761,14 +16770,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "3b832351712826d440240a46fb80de87c793a5901a464bf6a41566d8b160f848",
-      "evidence": "Verify change and removal lifecycle",
+      "evidence": "Guest redirector use and release workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 1957b5212cf01da0bfc683c316c4eb7bd6d9639c and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 1957b5212cf01da0bfc683c316c4eb7bd6d9639c and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_use_lifecycle.asm"
     },
     {
       "order": 1135,
@@ -16776,14 +16786,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "87f8b92913c60793c78214b862a7c6ee5c257bfb589c5e70b1da4c25ce709aa4",
-      "evidence": "Verify configured workstation response",
+      "evidence": "Native/guest workstation information workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source fe1529937c8b2bbfc97bed278e8eac267c0c2622 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source fe1529937c8b2bbfc97bed278e8eac267c0c2622 and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_wksta.asm"
     },
     {
       "order": 1136,
@@ -16791,14 +16802,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "088d0949d7f8f7a2aee72c4502189fa08a24a9384a59c1ed06f513f294be4b93",
-      "evidence": "Verify expected acceptance or rejection from current configuration",
+      "evidence": "Guest workstation operation workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source ec818192eec063b274dd83df67e93c4f5be4ec27 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source ec818192eec063b274dd83df67e93c4f5be4ec27 and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_wksta_set.asm"
     },
     {
       "order": 1137,
@@ -16806,11 +16818,11 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Runs chosen CPU objects over bounded original state and buffers.",
+      "classification": "diagnostic-support",
+      "evidence": "Specialized CPU scenarios, targeted bounded cases and original object ownership evidence. Retain the diagnostic entry and the shared unit registrations for NIDDB and DPMI buffer logic.",
       "currentPath": "test/observation/verify-ccpu-execution-fixtures.mjs",
-      "delivery": "unchanged",
-      "reviewedSha256": "3e87e32cab7d53dbebc7779e0be0626a9f106651a8230cdbc97e49152487018a",
+      "delivery": "T492 S8 P119",
+      "reviewedSha256": "837dc58a594da5382d3ed0b1556beba92e7f46946e93ded76764a3b32d8d2667",
       "buildEvidence": [
         "tools/build/README.md"
       ]
@@ -16821,10 +16833,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "static-contract",
-      "evidence": "Checks the linked CPU object graph and relocation owners.",
+      "classification": "diagnostic-support",
+      "evidence": "Linked production image, map and baseline comparison. Keep the binary provenance check outside behavioral unit counts.",
       "currentPath": "test/observation/verify-ccpu-linked-image.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "b3bfe9c9bb5f28dc87ecc2393435fd85c6ed1c0ed5bcc526f9680db4b1c72bc1",
       "buildEvidence": [
         "tools/build/README.md"
@@ -16836,10 +16848,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Native identity checks including missing/mismatched identity refusal.",
+      "classification": "integration-input",
+      "evidence": "Real tooling/executable identity and read-only verification. Keep the documented package/tool integration witness.",
       "currentPath": "test/observation/verify-cleanup-identity.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "9b93f9b9e03d1d2a7d6efa8d0178e72f45dc059130355e83e954730154930ce2",
       "buildEvidence": [
         "test/README.md"
@@ -16851,10 +16863,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Selects known and absent command performance witnesses and actual exit.",
+      "classification": "benchmark",
+      "evidence": "Timed baseline and candidate sessions on real Console/window routes. Preserve the benchmark entry outside unit delivery.",
       "currentPath": "test/observation/verify-command-performance.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "9a4ace3891939431395cc8e9df21be30254c0215c2424aadb683838d691a88b8"
     },
     {
@@ -16862,12 +16874,12 @@
       "path": "test/observation/verify-console-contracts.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "consolidate",
-      "classification": "host-integration-runner",
-      "evidence": "Console suite now runs one merged fixture with same worker closure and timeout. Frame-codepage suite unchanged. Native private-desktop runner returned exit0; executable identity in P3 receipt.",
+      "disposition": "retain",
+      "classification": "integration-input",
+      "evidence": "Real Console and frontend codepage runs on a private desktop. Preserve the host integration runner.",
       "currentPath": "test/observation/verify-console-contracts.mjs",
       "reviewedSha256": "fc35a363cf709e775cd5263f512011259de8a3685de04d1d6fd33b6d93b1a72a",
-      "delivery": "targeted-verification-passed"
+      "delivery": "T492 S8 P119"
     },
     {
       "order": 1142,
@@ -16876,9 +16888,10 @@
       "review": "reviewed",
       "disposition": "remove",
       "classification": "retired-runner",
-      "evidence": "Both architecture runs use the shared unit selector. D1135 records the retirement at its original position.",
+      "evidence": "Retired duplicated x86/x64 publication runner. Its two checks now use the common host unit selector.",
       "currentPath": null,
-      "delivery": "T492 S8 P110"
+      "delivery": "T492 S8 P119",
+      "reviewedSha256": null
     },
     {
       "order": 1143,
@@ -16886,10 +16899,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Bounded Console input event fixture selected by Full.",
+      "classification": "integration-input",
+      "evidence": "Host Console input batching across the product client and guest-facing services. Preserve the integration gate.",
       "currentPath": "test/observation/verify-console-input-batch.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "adf5775765647bcd7289396164d0e0d3687cda27314433bfea2704d9868e05d8",
       "buildEvidence": [
         "tools/audit/Invoke-ProductVerification.mjs"
@@ -16901,10 +16914,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Runs defined stable CPU cast/flag and build-side contracts.",
+      "classification": "diagnostic-support",
+      "evidence": "ABI negative compiler controls, a native CPU reference and focused behavioral cases. Retain the independent diagnostics and existing dedicated unit registrations.",
       "currentPath": "test/observation/verify-cpu-contracts.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "8220215af0645aa531e2ec89211c1404734753077c6c46cc2fe84d016b0e1c14",
       "buildEvidence": [
         "tools/build/README.md"
@@ -16916,10 +16929,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "static-contract",
-      "evidence": "Checks selected DOS source frontiers, handoff and video state.",
+      "classification": "diagnostic-support",
+      "evidence": "Original/source contract checks for DOS paths. Preserve the source audit tool apart from behavioral unit counts.",
       "currentPath": "test/observation/verify-dos-source-contracts.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "75f78c722c1282c71e410979b0e5fe7b1799c8b79a5d9ccb2262055cf6a157e8"
     },
     {
@@ -16928,10 +16941,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "static-contract",
-      "evidence": "Read-only archive bytes and declared host identities, used by Full.",
+      "classification": "integration-input",
+      "evidence": "Extracted guest and runtime package identities. Keep as package verification, separate from host units.",
       "currentPath": "test/observation/verify-guest-media.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "a445280b6eef867ed762d0e0c962ae64129e77a17898e41144f3b7b305eaba71",
       "buildEvidence": [
         "tools/audit/Invoke-ProductVerification.mjs"
@@ -16943,11 +16956,11 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Runs selected host objects and marker rules for declared architectures.",
+      "classification": "unit-catalog",
+      "evidence": "Shared host unit catalog and opt-in integration profiles. Classify 59 CCPU monitor scenarios and the actual HALT/reset chain as host integration. Require an explicit classification for every exclusion. Register the isolated mouse case.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
-      "delivery": "T492 S8 P83",
-      "reviewedSha256": "5b26d093b5106ba1c9c48430164cdd23e0dcaa7a73339ea6f43fa2d937eb1b85",
+      "delivery": "T492 S8 P119",
+      "reviewedSha256": "49d87c567e17dcd1c39569a5fbb54cb2f2250432062a896a3baaa23319456c0f",
       "buildEvidence": [
         "test/README.md"
       ]
@@ -16958,10 +16971,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "native-component-runner",
-      "evidence": "Independent native fixture verifies handoff, return and retirement.",
+      "classification": "integration-input",
+      "evidence": "Actual frontend/Console input-owner handoff scenarios. Keep the live integration runner.",
       "currentPath": "test/observation/verify-input-source-handoff.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "3b02b91471717521e5ff0b91f3f46ca2eb73efd61d8ba2a2fc9da1cfb790779b"
     },
     {
@@ -16971,10 +16984,10 @@
       "review": "reviewed",
       "disposition": "remove",
       "currentPath": null,
-      "classification": "removed",
-      "evidence": "The existing audited host object runner now builds and executes all three keyboard cases from a single registration.",
-      "reviewedSha256": "2fc172d7bbd9c9696b2597073141962eebd6d7cc28343fd7e81aed46860ef24b",
-      "delivery": "T492 S8 P66"
+      "classification": "retired-runner",
+      "evidence": "Retired entry replaced by three shared registrations. Preserve the existing component-owned assertions and common selection.",
+      "reviewedSha256": null,
+      "delivery": "T492 S8 P119"
     },
     {
       "order": 1150,
@@ -16982,10 +16995,10 @@
       "kind": "build-selector",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-build-and-provider",
-      "evidence": "Build and run original controller/PIC linkage plus independent host assertions.",
+      "classification": "diagnostic-support",
+      "evidence": "Original controller/PIC link-map, build profile, and independent runtime assertions. Retain the targeted multi-provider diagnostic.",
       "currentPath": "test/observation/verify-keyboard-controller-pic.cmake",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "1a6b141dcab4f154df7949f2c2f3e365267ead6cd3ebd005a6aa198087deee4b"
     },
     {
@@ -16993,12 +17006,12 @@
       "path": "test/observation/verify-mouse-callback-reentry.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Two original callback provider controls with no guest boot, selected by Full.",
-      "currentPath": "test/observation/verify-mouse-callback-reentry.mjs",
-      "delivery": "unchanged",
-      "reviewedSha256": "8698596a6fcb6913f741a2d297c788d2b6a53c49d1d64e30f908671fae5233c5",
+      "disposition": "remove",
+      "classification": "retired-runner",
+      "evidence": "Bounded callback and input-consumer assertions with controlled registers and input. Move both sources to mvdm-host and run the fixture through the unit catalog. Remove the duplicate Full gate and standalone runner.",
+      "currentPath": null,
+      "delivery": "T492 S8 P119",
+      "reviewedSha256": null,
       "buildEvidence": [
         "tools/audit/Invoke-ProductVerification.mjs"
       ]
@@ -17009,10 +17022,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "static-contract",
-      "evidence": "Read-only worker source assertions for cancellable waits and event timing.",
+      "classification": "diagnostic-support",
+      "evidence": "Static inspection of the native presentation loop and source ordering. Retain the architecture diagnostic apart from behavioral unit counts.",
       "currentPath": "test/observation/verify-native-acquisition-interval.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P119",
       "reviewedSha256": "327aaa65afc10bc67c182837d1e7fa96b975c36ff7469a6364c2cccd8e4173ea"
     },
     {
@@ -17021,10 +17034,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "evidence": "Existing profile runner owns the three WOW output component cases and reuses its fixture build, environment and evidence handling.",
-      "reviewedSha256": "fb3792e77f2edf08cec121061003c256aa60ca1b1bad2e1f8b8156301b505a97",
-      "delivery": "T492 S8 P85",
+      "classification": "unit-catalog",
+      "evidence": "Native component unit catalog with cross-component diagnostics. Classify the actual WOW/CCPU callback-abort chain as host integration. Require an explicit classification for every non-unit case.",
+      "reviewedSha256": "9925e0177ad14c7de7b857df1b530ea9f3f2d8913eb39d8b67e663b41c8f606c",
+      "delivery": "T492 S8 P119",
       "currentPath": "test/observation/verify-native-contracts.mjs",
       "buildEvidence": [
         "tools/build/fixtures/wow-output-contracts.cmake"

@@ -1,4 +1,4 @@
-/* Actual consumer/pause/resume bodies; queue and PIC are bounded mocks.
+/* Input consumer, pause and resume tested with controlled queue and PIC inputs.
  * The real Win95 test separately proves early EOI and callback ordering. */
 #include <stdio.h>
 #include <stdlib.h>

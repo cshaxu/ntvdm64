@@ -33,6 +33,19 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'mouse-callback-reentry': {
+        unitComponent: 'mvdm-host',
+        after: [
+            'src/mvdm-host/softpc.new/base/keymouse/mouse_io.c',
+            'src/mvdm-host/softpc.new/host/src/nt_mouse.c',
+            'test/mvdm-host/softpc.new/host/src/mouse_consume_reentry.c'
+        ],
+        artifacts: ['mouse-callback-enter.inc', 'mouse-callback-return.inc', 'mouse-consume.inc'],
+        cases: [one('mouse-callback-reentry', [
+            'PASS: original callback bodies preserve independent nested guest frames',
+            'PASS: suspended callbacks retain input; original resume schedules once; both input routes preserved'
+        ], { source: 'test/mvdm-host/softpc.new/base/keymouse/mouse_callback_reentry.c' })]
+    },
     'timer-service-order': {
         unitComponent: 'mvdm-host', arches: ['x86', 'x64'],
         after: ['src/mvdm-host/softpc.new/host/src/nt_timer.c'],
@@ -350,6 +363,8 @@ Object.assign(profiles, {
     },
     'ccpu-monitor-boundary': {
         worker: true, prebuilt: true,
+        kind: 'host-integration',
+        after: ['test/integration/ccpu/ccpu_monitor_boundary_fixture.c'],
         cases: [...range(93, 106), ...range(109, 115), 117, ...range(148, 156),
             ...range(160, 183), ...range(185, 188)]
             .map(number => one('ccpu-monitor-boundary-test', mappedCodeMarkers[number] ?? [],
@@ -387,7 +402,10 @@ Object.assign(profiles, {
             one('debug-register-binding-test', ['NTVDM_DPMI_BINDING_PASS'], {
                 source: 'test/ntvdm-exe/softpc/dpmi_binding_test.c', unitComponent: 'ntvdm-exe'
             }),
-            one('ccpu-halt-reset-test')
+            one('ccpu-halt-reset-test', ['original-CCPU HALT RESET: AX=beef producer=0',
+                'CCPU_VM_BOP_CALLBACK_REGISTERS_OK'], {
+                kind: 'host-integration', source: 'test/integration/ccpu/ccpu_halt_reset_test.c'
+            })
         ]
     },
     'blocked-video-tick': {
@@ -927,7 +945,10 @@ if (auditedUnits) {
     assert(timings.selectedCases.length, 'No audited host units were selected');
     timings.outsideSelection = Object.entries(profiles).flatMap(([suite, profile]) => profile.cases
         .filter(item => !component(profile, item))
-        .map(item => ({suite, case: item.name ?? item.image, kind: item.kind ?? 'pending-review'})));
+        .map(item => ({suite, case: item.name ?? item.image, kind: item.kind ?? profile.kind})));
+    assert(timings.outsideSelection.every(item => item.kind),
+        'Classify every case without a unit owner: ' + timings.outsideSelection
+            .filter(item => !item.kind).map(item => item.suite + '/' + item.case).join(', '));
 }
 timings.preparationMs = duration(start);
 

@@ -182,8 +182,6 @@ async function runSetupGates(gate, failures, runtime) {
         ...(xp === '1' ? ['h001-h008-package22.csv', 'h032-guest.csv'].map(name => path.join(repo, 'docs/etc/evidence/t485-s1', name)) : [])
     ], { stdout: report('guest-media.txt') }));
     if (Suite !== 'Full') return;
-    await gate('mouse-callback-reentry', () => node('test/observation/verify-mouse-callback-reentry.mjs',
-        ['--build-root', report('mouse-callback-reentry')]));
     const desktopCases = [...installRoots].filter(([name]) => selected || !['win31-enhanced', 'win95'].includes(name));
     await failures(desktopCases, ([name, root]) => gate(name, () => node(integration + 'verify-guest-desktop-startup.mjs', [
         ...sourceArgs, '--case', name, '--install-source', root, '--output-root', report(name),
@@ -367,7 +365,7 @@ try {
         for (const key of ['MVDM_OBSERVER_MILESTONE_INPUT', 'MVDM_OBSERVER_WINDOW_INPUT', 'MVDM_OBSERVER_SHORT_HISTORY']) delete controlled[key];
 
         async function gate(name, perform) {
-            if (selected && !selected.includes(name.toLowerCase())) return;
+            if (name !== 'unit-tests' && selected && !selected.includes(name.toLowerCase())) return;
             console.log('RUN ' + name);
             const requirements = [...requirementsByGate[name]];
             const root = installRoots.get(name);
@@ -415,11 +413,10 @@ try {
             if (errors.length) throw Error(errors.join('\n'));
         }
 
+        await gate('unit-tests', () => node('test/build/verify-audited-unit-checkpoint.mjs', [
+            '--output-root', report('unit-tests')
+        ], { stdout: report('unit-tests.txt'), timeout: 600000 }));
         await runSetupGates(gate, group, runtime);
-        await gate('presentation-contracts', () => node('test/observation/verify-host-object-fixtures.mjs', [
-            '--suite', 'presentation-contract-font,presentation-contract-startup',
-            '--output-root', report('presentation-contracts')
-        ], { stdout: report('presentation-contracts.txt') }));
         await gate('console-input-batch', () => node('test/observation/verify-console-input-batch.mjs', [
             '--build-root', report('console-input-batch'), '--log-path', report('console-input-batch/run.log')
         ], { stdout: report('console-input-batch.txt') }));

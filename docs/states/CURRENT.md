@@ -5,8 +5,11 @@
 **Active: M0 T492 S8** — unit-test ownership, assertion coverage and test simplification.
 The owner rejected the initial S8 delivery and directed unit cleanup first.
 The original [31-gate verification](../etc/evidence/t492-s8/final-verification.json)
-is performance and coverage evidence. Full changes and execution wait until
-the unit work is complete.
+is performance and coverage evidence. The compatibility and integration
+gate review waits until the unit work is complete. Product and Full now
+share the unit gate. The [P119 audit](../etc/evidence/t492-s8/audit.md#p119-unit-catalogs-and-delivery-entry-points)
+records 1,146 of 1,389 DIR entries and the matching unit runs under both
+entry points.
 
 ## Active Packet
 
@@ -16,7 +19,7 @@ the unit work is complete.
 | Identifier Mode | M0 T492 S8; Ordinary Mode; owner-directed rework. |
 | Admission And Approval | Owner rejects P22 acceptance, requires unit test cleanup first and matching production/test component layout. |
 | Objective | Match unit-test ownership to src, preserve meaningful component assertions and simplify duplicate checks and setup. |
-| Non-goals | No production, protected mirrors or guest changes. Full redesign and execution wait until unit work is complete. |
+| Non-goals | No production, protected mirrors or guest changes. Full integration redesign and complete regression wait until unit work is complete. |
 | Reference Baseline | P22 bd5301b94; S7 host publication; P22 Full has 31 passing gates and exceeds ten minutes. |
 | Files And ABI Surface | Unit fixture sources, their build and runner callers, coverage evidence and documentation. |
 | Applicable Rules | Test scope and dependencies, architecture, coding, execution and documentation. |
