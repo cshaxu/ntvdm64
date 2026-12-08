@@ -1,7 +1,7 @@
 /* Exercise the actual host register union used by original word-port I/O. */
 typedef unsigned short word;
 typedef unsigned char half_word;
-#include "../../src/mvdm-host/softpc.new/host/inc/host_cpu.h"
+#include "../../../../../src/mvdm-host/softpc.new/host/inc/host_cpu.h"
 
 int main(void)
 {

@@ -4163,11 +4163,17 @@
       "path": "test/build/host_cpu_endian_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate-and-register",
       "classification": "unit",
-      "evidence": "Selected host register union byte ordering; endian mode in product build checks.",
-      "reviewedSha256": "9eb0da2518dde0753c9842018a3f3e41c214cdb62977fd28295982f13fcaed0c",
-      "delivery": "unchanged"
+      "evidence": "SoftPC register union byte order on default x86 and x64; legacy macro and CPU30 compile refusal stay in the build check.",
+      "reviewedSha256": "8974d698a770c9feb94084a4f8bd6e427ea8bbf8686c5a09be957f16ec5940db",
+      "delivery": "T492 S8 P68",
+      "currentPath": "test/mvdm-host/softpc.new/host/inc/host_cpu_endian_test.c",
+      "buildEvidence": [
+        "tools/build/fixtures/CMakeLists.txt",
+        "test/observation/verify-host-object-fixtures.mjs",
+        "test/build/verify-product-build.mjs"
+      ]
     },
     {
       "order": 237,
@@ -4232,7 +4238,7 @@
       "disposition": "retain",
       "classification": "build-integration",
       "evidence": "Builds selected SoftPC profile and worker descriptors, checks link ownership and register endianness.",
-      "reviewedSha256": "56bbed91b201a68379ac47ea1d1729d5f0e83dbc1c1ab064492e2de763dcb848",
+      "reviewedSha256": "b00a664e4badef026b2a3627290fe589000065a7ee5de11764e229e6bb1038f3",
       "delivery": "unchanged"
     },
     {
@@ -4893,11 +4899,11 @@
       "path": "test/integration/console_text_snapshots_test.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "relocate",
-      "classification": "unit",
-      "evidence": "Synthetic transcript sequences exercise pure merge helper; move to build tests.",
+      "disposition": "retain",
+      "classification": "verification-tool-contract",
+      "evidence": "Synthetic overlap, prompt growth and capture rejection for the audit tool; not a production-component unit.",
       "reviewedSha256": "21eeeb00befa5a8d07c0a4f9c562c28d83653155d70437137b2e84d7c1abd01b",
-      "delivery": "targeted-verification-passed",
+      "delivery": "T492 S8 P68",
       "currentPath": "test/build/console_text_snapshots_test.mjs"
     },
     {
@@ -16210,7 +16216,7 @@
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
       "delivery": "unchanged",
-      "reviewedSha256": "4d18cb549a5e8793409ff0801414d77156f3b32716da2b82a3292516f61aa5bb",
+      "reviewedSha256": "41188596cc175fd158e6e69dde06ee2c26c4086fb6d9491e793869a3f9d0a8a3",
       "buildEvidence": [
         "test/README.md"
       ]
@@ -19607,7 +19613,7 @@
       "classification": "documentation",
       "delivery": "unchanged",
       "evidence": "Current unit, component, environment and integration entrypoint documentation.",
-      "reviewedSha256": "00cf8b5150d816c5ea3301a35a5c52a55360e4d3337ab5548835ac4ce7014fc5",
+      "reviewedSha256": "52e940c5b2bae6a6a3e37ee060427350c16b7619ac106b1c86eeb64be63e4504",
       "currentReferenceCandidates": [
         "tools/audit/inventory-host-mirror-diffs.mjs",
         "tools/governance/Verify-DocumentationGovernance.mjs",

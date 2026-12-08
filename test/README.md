@@ -38,9 +38,8 @@ It does not establish that a real DOS/WOW/Windows workload works end to end.
 | ntcon-exe, ntvwm-exe, run16-exe, ntvdm-exe, worker-base | The named product component and its inner providers. |
 | ntsrv-exe | BaseSrv service contracts and explicit peer doubles. The service runner starts bounded service fixtures. |
 | mvdm-host, non-mvdm | Original host and compatibility-boundary fixtures. Mocked guest state does not establish guest acceptance. |
-| app, broker | Native frontend/service contract fixtures. Real-package callers are integration entrypoints, even when they consume these fixture executables. |
 | addon | Independently authored add-on logic/ABI fixtures; a host mock alone does not prove a working guest driver. |
-| build, audit | Build/profile/source-boundary checks; no runtime acceptance claim. |
+| build, audit | Build and verification tooling contracts, release checks and unit drivers. These do not count as production-component unit cases. |
 | observation | Shared observers, independent stimulus sources, fixture builders, diagnostic analyzers and remaining bounded provider-unit runners. Tools here are dependencies, not an additional acceptance tier. |
 
 The BaseSrv unit runner lives in ntsrv-exe/opennt/source; native-worker fixture tests

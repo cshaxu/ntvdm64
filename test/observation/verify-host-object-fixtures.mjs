@@ -264,6 +264,13 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
             'test/mvdm-host/wow32/clipboard_epoch_test.c']
     },
+    'host-cpu-endian-default': {
+        unitComponent: 'mvdm-host', arches: ['x86', 'x64'],
+        cases: [one('host-cpu-endian-default', [], {
+            source: 'test/mvdm-host/softpc.new/host/inc/host_cpu_endian_test.c'
+        })],
+        after: ['src/mvdm-host/softpc.new/host/inc/host_cpu.h']
+    },
     'original-classifier': {
         worker: true, unitComponent: 'non-mvdm', target: 'original-classifier-test.exe',
         cases: [one('original-classifier-test', ['PASS: original classifier guest formats'], {

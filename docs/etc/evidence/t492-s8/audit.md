@@ -1115,6 +1115,23 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P68 Host register byte order and tooling boundaries
+
+D0182-D0192 bring the fixed DIR audit to 192 of 1,389 entries with 1,197
+remaining. The SoftPC register byte-order fixture now follows its owning
+header. Both architectures run the default branch in the audited unit
+checkpoint. The product-build control still checks the legacy macro and
+the explicitly excluded CPU30 branch, without repeating the default case.
+The other entries in this range own tooling contracts, run integration
+checks or provide fixture infrastructure. They add no product unit cases.
+
+The snapshot merge controls, 21 CAB CLI commands and seven VxD settings
+cases passed on synthetic inputs. The audited unit checkpoint passed 171
+named cases in 246 architecture runs. Wall time was 102.728 s, including
+0.747 s preparation, 77.174 s cached builds and 24.328 s execution and
+evidence. See `build/t492-s8/audited-unit-p68/checkpoint.json` and the
+`p68-*` receipts.
+
 ### P67 Classifier unit and broker integration ownership
 
 D0172-D0181 bring the fixed DIR audit to 181 of 1,389 entries, with 1,208

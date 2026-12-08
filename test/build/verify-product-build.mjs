@@ -113,7 +113,7 @@ async function endian() {
     assert(['x86', 'x64'].includes(Architecture), 'Expected x86 or x64');
     const scratch = freshEvidence('Scratch', ['--scratch', Scratch]);
     const cache = path.join(repo, 'build/.ninja/fixtures-' + Architecture);
-    for (const [target, rejects] of [['host-cpu-endian', false], ['host-cpu-endian-default', false], ['host-cpu-endian-reject', true]]) {
+    for (const [target, rejects] of [['host-cpu-endian', false], ['host-cpu-endian-reject', true]]) {
         const stdout = path.join(scratch, target + '.log'), stderr = path.join(scratch, target + '.err');
         const build = await buildFixture([Architecture, target], { stdout, stderr });
         if (rejects) {
@@ -128,7 +128,7 @@ async function endian() {
             assert.equal(run.exit, 0, 'Actual register low/high byte layout is incorrect: ' + target);
         }
     }
-    console.log('PASS fixed register byte layout with/without legacy macro and CPU30 rejection');
+    console.log('PASS fixed register byte layout with legacy macro and CPU30 rejection');
 }
 
 await checks.get(mode)();
