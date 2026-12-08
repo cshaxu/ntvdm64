@@ -1,7 +1,7 @@
 # T492 follow-on execution plan
 
 S1 through S11 are closed. [Current](../../states/CURRENT.md) records the
-intermission before S12. S8 delivered the unit phase and initial
+owner-directed admission of S12. S8 delivered the unit phase and initial
 integration consolidation. The owner assigned the remaining integration
 restructuring and unfiltered Full timing obligation to S12.
 
@@ -194,7 +194,7 @@ for the unchanged formal binaries.
 ## S12 Finish integration test restructuring and Full timing
 
 The owner assigned the remaining S8 integration work to the tail of T492.
-Admit it after S11 closure. Use the [S8 receipt](../evidence/t492-s8/final-verification.json)
+S12 is active after S11 closure. Use the [S8 receipt](../evidence/t492-s8/final-verification.json)
 for the initial coverage and reuse work, and the [S10 receipt](../evidence/t492-s1/s10-full-verification.json)
 for a single-run timing baseline with the unit gate included.
 
@@ -206,6 +206,21 @@ coverage where a fresh process is required. Apply the earlier S8 coverage
 and environment rules to every change. Keep the complete unit gate in both
 delivery modes. Accept the unfiltered Full suite at at most 600 seconds
 end to end on equivalent inputs, including units, setup and cleanup.
+
+Map all thirteen shipped host images and each addon to the cross-component
+behavior it owns. Use one witness for shared behavior and keep distinct
+loading, device, protocol or failure boundaries where they can regress
+independently. Separate exhaustive deterministic permutations from the
+required integration set and record which focused or diagnostic runners
+remain outside Full and why.
+
+Account for every tracked production owner under `src`, including addon
+drivers and tools. Check the actual default unit registry, distinguish focused
+fixtures from default coverage, and add deterministic assertions under their
+implementation owner. Preserve the original guest and assign its public
+behavior to external fixtures. A packaging or desktop check cannot satisfy a
+source owner's unit obligation. See the [baseline audit](../evidence/t492-s12-integration-audit.md)
+and [DIR-ordered candidate index](../evidence/t492-s12-integration-index.tsv).
 
 ## Owner-directed rename delivery
 

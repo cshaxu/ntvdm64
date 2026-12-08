@@ -2,8 +2,8 @@
 
 ## Current Work
 
-**No active M/T/S packet.** T492 S11 is closed. T492 remains open.
-S12 remains planned.
+**Active: M0 T492 S12** — audit integration coverage and optimize Full.
+The owner admitted S12 after S11 closure.
 The [S9 re-audit](../etc/evidence/t492-s1/s9-addon-rename-delivery.md#read-only-closure-review)
 confirmed both released addons and all five installation copies. S8's
 [unit phase](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
@@ -16,6 +16,27 @@ records the tested replacement, 1,536-byte worker reduction and zero
 mirror delta. The 33 remaining same-name spellings have a recorded
 disposition. The final package passed [Full 30/30](../etc/evidence/t492-s1/s10-full-verification.json),
 including 561 unit executions, in 1,430.967 seconds.
+
+## Active Packet
+
+| Packet field | Admitted scope |
+| --- | --- |
+| Candidate Proposal | [Test coverage and reusable Full environments](../proposals/proposal-test-coverage-and-full-reuse-001.md) and [S12 plan](../etc/operations/t492-follow-on-plan.md#s12-finish-integration-test-restructuring-and-full-timing). |
+| Identifier Mode | M0 T492 S12; Ordinary Mode. |
+| Admission And Approval | Owner admitted S12 to audit every maintained integration entry, the thirteen shipped host images, addon coverage and the path to a ten-minute Full. The owner also requires unit coverage for every production source component, including addon drivers. |
+| Objective | Produce a DIR-ordered inventory, a release coverage map, a source-component unit coverage map, dispositions for gaps and duplicate tests, and a measured Full optimization plan. Validate reorganizations on equivalent released inputs. |
+| Non-goals | Product source and original guest changes, weakening assertions, changing addon functionality, or omitting the complete unit gate in either delivery mode. |
+| Reference Baseline | Main 0d946ef27, S8 test inventory, S10 single-run Full 30/30 wall clock of 1430.967 seconds, and S11 continuation receipts on the same 13-image release. |
+| Files And ABI Surface | Integration entrypoints, native fixtures, host/addon release manifests, Full and targeted runners, environment contracts and committed receipts. |
+| Applicable Rules | Unit assertion ownership, integration prerequisites, isolated test lifetimes, exact release identity, complete coverage mapping and normal S closure. |
+| Verification | Trace direct and transitive callers, compare existing acceptance and timing receipts, verify affected cases, then run unfiltered Full for closure. |
+| Expected Markers | Inventory rows with caller, behavior, environment and disposition; 13-image and addon coverage rows; measured costs before and after runner changes. |
+| Asset Needs | Existing published and isolated runtimes, native observers, Windows guest fixtures and actual host desktop and audio capabilities. |
+| Reporting Requirements | Report uncovered contracts, required Full cases, focused-only cases, merged cases, timing costs and evidence limits separately. |
+| Stop Conditions | Missing fixture or duplicated work with another session, inability to prove equivalent coverage, or a required change outside the test/tool scope. |
+| Exit Criteria | All maintained integration entries have dispositions, unit obligations for every source owner are covered in the default unit gate, every required release contract is covered, and unfiltered Full finishes within 600 seconds with the complete unit gate. |
+| Original Owner Request | Audit all integration tests, identify missing coverage of the thirteen products and addons, decide which behaviors belong in Full, and find a path below ten minutes. |
+| Similar-Issue Sweep | Include integration entrypoints under tools and observation, and follow wrappers and native fixtures beyond their filenames. |
 
 ## Completed S10 Packet
 
@@ -206,4 +227,4 @@ S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
 window continuity delivery. S8 is closed with remaining integration
 work transferred to S12. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md).
-S10 and S11 are closed. S12 is planned.
+S10 and S11 are closed. S12 is active.
