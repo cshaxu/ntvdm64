@@ -74,7 +74,7 @@ remain open until those callers and assertions have been checked.
 | VDMREDIR | Retain actual guest redirector request, response and error evidence. Assess the existing redirector guest runner for a stable representative fixture. |
 | VCDEX | Packaged media is checked. Review the existing MSCDEX register, enumerate and TOC workload for a shared DOS media session. |
 | VJOY | Host provider unit exists. Confirm actual VDD registration and device behavior using controlled input that needs no physical joystick. |
-| NTVDMD | Package presence is established separately from debugger activation and teardown. Review existing debug evidence before selecting a runtime gate. |
+| NTVDMD | The existing `test/integration/vdd/ntvdm_export_live_vdd.c` checks worker DLL loading and a real debug event. Verify its maintained caller and teardown assertions for Full admission. |
 
 One maintained Full gate may cover multiple images. Preserve separately
 observable behaviors, including negative cases when only an end-to-end

@@ -786,6 +786,10 @@ worker_unit("obj/tests/dpmi_binding_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/soft
   "/nologo /TC /c /MT /W4 /WX /showIncludes /I \"${NTVDM_REPO}/src\"")
 worker_link("debug-register-binding-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/dpmi_binding_test.obj" "obj/adapter-softpc/mvdm_dpmi_binding.obj" "obj/compat/dpmi_services.obj" "obj/compat/mvdm_cpu_access.obj")
+worker_unit("obj/tests/debugger_segment_notice_test.obj" "${NTVDM_REPO}/test/mvdm-host/dbgdll/segment-notice-test.c"
+  "/I \"${NTVDM_REPO}/src/mvdm-host/dbgdll\" ${profile_1} /Di386 /DWIN_32 /DDEBUG")
+worker_link("debugger-segment-notice-test.exe" "/nologo /machine:x86 /opt:ref /out:$out" "legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
+  INPUTS "obj/tests/debugger_segment_notice_test.obj" "obj/ntvdmd/segment.obj")
 worker_unit("obj/tests/debugger_event_transport_test.obj" "${NTVDM_REPO}/test/integration/debugger/debugger_event_transport_test.c" "${profile_1}")
 worker_link("debugger-event-transport-test.exe" "/nologo /force:multiple /map:$out.map /out:$out" "kernel32.lib user32.lib gdi32.lib advapi32.lib ntdll.lib rpcrt4.lib legacy_stdio_definitions.lib libcmt.lib libvcruntime.lib libucrt.lib"
   INPUTS "obj/tests/debugger_event_transport_test.obj")

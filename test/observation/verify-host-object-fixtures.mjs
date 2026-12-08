@@ -408,6 +408,12 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/softpc.new/base/ccpu386/c_main.c',
             'test/mvdm-host/softpc.new/base/ccpu386/ccpu_notification_fixture.c']
     },
+    'debugger-segment-notice': {
+        worker: true, unitComponent: 'mvdm-host', target: 'debugger-segment-notice-test.exe',
+        after: ['src/mvdm-host/dbgdll/segment.c', 'test/mvdm-host/dbgdll/segment-notice-test.c'],
+        cases: [one('debugger-segment-notice-test',
+            ['PASS NTVDMD original debugger segment-notice routing and bounded payload'])]
+    },
     'ccpu-debug-context': {
         worker: true, prebuilt: true, cases: [
             one('ccpu-debug-match-test', ['S38_CCPU_DEBUG_MATCH_STATUS_SEPARATION_OK'], {

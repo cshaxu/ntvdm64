@@ -21,15 +21,15 @@ completeness still requires review within every row.
 | lib-nxvm | 60 | Frame exchange, input delivery, timing, hotkeys and window backend. |
 | lib-softpc | 1 | PCM stream. Audit the remaining wrapper contracts for untested behavior. |
 | lib-win32 | 49 | File and process identity, pipe transfer, launch attributes and command line. |
-| mvdm-guest | external | Original guest files. Map owned deterministic ABI assertions to host fixtures; preserve integration execution of original images. |
-| mvdm-host | 148 | CCPU, WOW/DEM, BIOS and VDD provider behavior, including the VJOY gameport. Audit debugger providers separately. |
+| mvdm-guest | external | Original guest files. The existing DEM source contract checks validate the host/guest interface. Continue mapping guest ABI input, return and failure contracts to external fixtures. |
+| mvdm-host | 149 | CCPU, WOW/DEM, BIOS, VDD provider and debugger segment-event contracts. |
 | non-mvdm | 18 | DDE, capture, user, network and RTL components. |
 | ntcon-exe | 12 | Window input, pointer contracts, session arguments and console video. |
 | nthook-dll | 1 | Classification. Audit deterministic hook entry decisions and result handling. |
 | ntmon-exe | 4 | Trace formatting, layout and selection. |
 | ntsrv-exe | 10 | Reservation, idle policy, command connection cleanup and observation. |
 | ntvdm-exe | 35 | Worker command, VM executor and Windows error/exit handoff. |
-| ntvdmd-dll | provider | This directory composes six original debugger units under `mvdm-host/dbgdll`. Check bounded debugger provider coverage there and export/wiring checks at the DLL boundary. |
+| ntvdmd-dll | provider | Original debugger segment notifications now have a default provider unit under `mvdm-host/dbgdll`. The existing live VDD check exercises DLL loading and debugger notification. |
 | ntvwm-exe | 9 | Native join, carrier order, command ownership and close events. |
 | run16-exe | 3 | Binary admission and launch options. |
 | vdmredir-dll | 1 | DLL entry; original redirector provider checks belong to `mvdm-host`. |
@@ -145,3 +145,20 @@ cases require no installed guest copies or private desktop.
 Complete default checkpoint: 586 passed in 123.750 s, with 0.473 s
 preparation, 76.662 s cached builds and 45.986 s execution. The receipt is
 `build/t492-s12/units-p5-final/checkpoint.json`.
+
+## P6 debugger provider
+
+The x86 segment-notice unit links the original object assembled into
+NTVDMD.DLL. Its synchronous sink checks that debugging-disabled and unknown
+events are ignored and that load, move and free notifications carry their
+proper context, selectors, segment index, length and path.
+
+Source review found that the original module-name copy limit in
+`src/mvdm-host/dbgdll/segment.c` uses a constant larger than the destination
+member in the SDK `SEGMENT_NOTE`. Record that bound mismatch separately
+for a mirror-approved fix. P6 uses valid module-name inputs and tests the
+independent bounded file-name field.
+
+Complete default checkpoint: 587 passed in 123.633 s, with 0.433 s
+preparation, 78.482 s cached builds and 44.090 s execution. The receipt is
+`build/t492-s12/units-p6-final/checkpoint.json`.
