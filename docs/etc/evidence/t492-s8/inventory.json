@@ -9842,8 +9842,8 @@
       "disposition": "retain",
       "classification": "bounded-provider",
       "delivery": "targeted-verification-passed",
-      "reviewedSha256": "29c31c28da1c9e99366e8ba37fbba4f9ed6d2683e2c235d7f87d495a0260a704",
-      "evidence": "Split case 184 into a C2-only layout assertion in this composition and a separate B monitor-printer unit. Other cases retain the mixed C2/F composition pending separation.",
+      "reviewedSha256": "241bf45dea0908dfe1514a4ae726e6b5d207bdbd6dffe43776e09975704e7dd4",
+      "evidence": "Case 184 is now the selected-object monitor-tib-layout unit. The remaining 61 cases retain the mixed C2/F composition pending separation.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ]
@@ -10217,14 +10217,15 @@
       "path": "test/mvdm-host/dpmi_swint_selected_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "426e7fd47af795aa7a8664173c34f526987708771f7ba83c5dc4ef9149f9bcba",
-      "evidence": "Selected interrupt and IRET stack/nesting semantics.",
+      "delivery": "audited-unit-checkpoint-passed",
+      "reviewedSha256": "e46dbc270ce89420b30b3618d949efee494a49366f4419f572c42076c9ec1d58",
+      "evidence": "Selected production dpmiint and stack bodies with controlled CPU and memory boundaries. Includes interrupt ownership, stack framing, fault rollback, and original TIB field projection via the separate monitor_tib_layout_test.c source.",
       "buildEvidence": [
         "tools/build/worker/dpmi-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/dpmi32/dpmi_swint_selected_fixture.c"
     },
     {
       "order": 742,

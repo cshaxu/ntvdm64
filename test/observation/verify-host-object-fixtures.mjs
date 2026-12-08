@@ -34,7 +34,8 @@ const mappedCodeMarkers = Object.fromEntries([
 Object.assign(profiles, {
     'ccpu-monitor-boundary': {
         worker: true, prebuilt: true,
-        cases: [49, 76, ...range(93, 106), ...range(109, 115), 117, ...range(148, 156), ...range(160, 188)]
+        cases: [49, 76, ...range(93, 106), ...range(109, 115), 117, ...range(148, 156),
+            ...range(160, 183), ...range(185, 188)]
             .map(number => one('ccpu-monitor-boundary-test', mappedCodeMarkers[number] ?? [],
                 { name: 'case-' + number, args: () => [String(number)] }))
     },
@@ -95,7 +96,7 @@ Object.assign(profiles, {
         })], after: ['src/mvdm-host/dos/dem/demsrch.c', 'src/mvdm-host/dos/dem/demdisp.c']
     },
     'dpmi-swint-selected': {
-        worker: true, cases: [
+        worker: true, unitComponent: 'mvdm-host', cases: [
             one('dpmi-swint-selected', [
                 'DPMI_SWINT_SELECTED_OBJECT_OK absent=1 protected=1 stack_failure=1',
                 'DPMI_SWINT_HANDLER_WIDTH_OK app=2 handler=2 stack=2',
@@ -103,14 +104,22 @@ Object.assign(profiles, {
                 'DPMI_SWINT_NULL_FLAT_NO_DISPATCH_OK',
                 'DPMI_FAULT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 registers=full',
                 'DPMI_INT_IRET32_SELECTED_OBJECT_OK stacks=2 nesting=2 frame=full'
-            ]),
+            ], { map: [
+                ...['DpmiSwIntHandler', 'DpmiHwIntHandler', 'DpmiFaultHandler']
+                    .map(symbol => mapOwner(symbol, 'dpmi-swint-owner.obj')),
+                mapOwner('BuildStackFrameWithWidth', 'dpmi-stack-owner.obj'),
+                mapOwner('mvdm_original_monitor_provider', 'dpmi-swint-owner.obj')
+            ] }),
             ...[
                 ['wow-signature-mode', 'DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined'],
                 ['pm-fault-failure', 'DPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1'],
                 ['pm-fault-vector14', 'DPMI_PM_VECTOR14_FRAME_OK'],
-                ['hardware-owner', 'DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1']
+                ['hardware-owner', 'DPMI_HARDWARE_OWNER_OK absent_tables=2 changed_tables=2 unchanged_cpu=1'],
+                ['monitor-tib-layout', 'DPMI_MONITOR_TIB_LAYOUT_OK']
             ].map(([name, marker]) => one('dpmi-swint-selected', [marker], { name, args: () => ['--' + name] }))
-        ], after: ['src/mvdm-host/dpmi32/dpmiint.c', 'test/mvdm-host/dpmi_swint_selected_fixture.c',
+        ], after: ['src/mvdm-host/dpmi32/dpmiint.c', 'src/mvdm-host/dpmi32/stack.c',
+            'test/mvdm-host/dpmi32/dpmi_swint_selected_fixture.c',
+            'test/mvdm-host/dpmi32/monitor_tib_layout_test.c',
             worker + '/obj/tests/dpmi-swint-owner.obj', worker + '/dpmi-swint-selected.exe.map']
     },
     'pm-entry-contract': {

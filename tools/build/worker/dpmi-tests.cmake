@@ -19,9 +19,13 @@ worker_unit("obj/tests/dpmi-swint-owner.obj"
 worker_unit("obj/tests/dpmi-stack-owner.obj"
   "${NTVDM_REPO}/src/mvdm-host/dpmi32/stack.c" "${dpmi_profile} /Gy")
 worker_unit("obj/tests/dpmi-swint-fixture.obj"
-  "${NTVDM_REPO}/test/mvdm-host/dpmi_swint_selected_fixture.c" "/nologo /W3 /MT /Gy")
+  "${NTVDM_REPO}/test/mvdm-host/dpmi32/dpmi_swint_selected_fixture.c" "/nologo /W3 /MT /Gy")
+worker_unit("obj/tests/monitor-tib-layout.obj"
+  "${NTVDM_REPO}/test/mvdm-host/dpmi32/monitor_tib_layout_test.c"
+  "/nologo /TC /MT /W4 /D_X86_ /I\"${NTVDM_REPO}/src\"")
 worker_link("dpmi-swint-selected.exe" "/nologo /opt:ref /out:$out /map:$out.map"
-  "kernel32.lib user32.lib" INPUTS "obj/tests/dpmi-swint-fixture.obj" "obj/tests/dpmi-swint-owner.obj" "obj/tests/dpmi-stack-owner.obj")
+  "kernel32.lib user32.lib" INPUTS "obj/tests/dpmi-swint-fixture.obj"
+  "obj/tests/monitor-tib-layout.obj" "obj/tests/dpmi-swint-owner.obj" "obj/tests/dpmi-stack-owner.obj")
 worker_group(dpmi-swint-selected "dpmi-swint-selected.exe")
 
 set(source "${NTVDM_REPO}/src/mvdm-host/dpmi32/modesw.c")

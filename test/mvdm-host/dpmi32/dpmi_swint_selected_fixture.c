@@ -21,6 +21,7 @@ int mvdm_softpc_wow_page_domain_owns_gdt(unsigned long base) { (void)base; retur
 extern BOOL __cdecl DpmiFaultHandler(ULONG, ULONG);
 extern void __cdecl DpmiFaultHandlerIret32(void);
 extern void __cdecl DpmiIntHandlerIret32(void);
+extern int verify_monitor_tib_layout(void);
 static LDT_ENTRY descriptors[4]; LDT_ENTRY *Ldt=descriptors;
 static BYTE memory[131072]; ULONG IntelBase=(ULONG)(ULONG_PTR)memory;
 /* This selected-object fixture has no CCPU page tables; retain its existing
@@ -139,6 +140,8 @@ void mvdm_softpc_report_dpmi_iret16(USHORT bits,USHORT a,USHORT b,USHORT c,USHOR
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"line %d: %s\n",__LINE__,#x);return 1;} }while(0)
 int main(int argc, char **argv){
   unsigned mode, depth, order;
+  if(argc==2 && !strcmp(argv[1],"--monitor-tib-layout"))
+    return verify_monitor_tib_layout();
   Cpu40GdtShadowAddress=active_gdt=0x1000;
   Cpu40LdtShadowAddress=active_ldt=0x2000;
   Idt=descriptors;
@@ -175,22 +178,15 @@ int main(int argc, char **argv){
     puts("DPMI_INT2A_MODE_OWNER_OK v86=declined real=ivt protected=declined");
     return 0;
   }
-  if(argc==2 && (!strcmp(argv[1],"--pm-fault-failure") ||
-                 !strcmp(argv[1],"--pm-fault-absent") ||
-                 !strcmp(argv[1],"--pm-fault-first") ||
-                 !strcmp(argv[1],"--pm-fault-nested"))) {
-    BOOL all=!strcmp(argv[1],"--pm-fault-failure");
+  if(argc==2 && !strcmp(argv[1],"--pm-fault-failure")) {
     for (mode=0;mode<2;++mode) {
       ULONG entry_flags=0x3302u | (mode ? 0x20000u : 0u);
       msw=1; flags=entry_flags; sp=0x200; ss=0x27; cs=0x37; ip=0x1234;
       DpmiFaultHandlers[14].CsSelector=0;
-      if(all || !strcmp(argv[1],"--pm-fault-absent")) {
-        CHECK(!DpmiFaultHandler(14,2));
-        CHECK(flags==entry_flags && sp==0x200 && ss==0x27 && cs==0x37 && ip==0x1234);
-      }
+      CHECK(!DpmiFaultHandler(14,2));
+      CHECK(flags==entry_flags && sp==0x200 && ss==0x27 && cs==0x37 && ip==0x1234);
       descriptors[1].HighWord.Bits.Pres=1; DpmiFaultHandlers[14].CsSelector=0x0f;
       for(depth=0;depth<2;++depth) {
-        if(!all && strcmp(argv[1],depth ? "--pm-fault-nested" : "--pm-fault-first")) continue;
         flags=entry_flags; sp=depth ? 0x21 : 0x200; ss=depth ? 0x17 : 0x27;
         cs=0x37; ip=0x1234; LockedPMStackSel=0x17; LockedPMStackCount=depth;
         descriptors[2].LimitLow=depth ? 0xffff : 1;
@@ -201,8 +197,7 @@ int main(int argc, char **argv){
               ss==(depth ? 0x17 : 0x27) && cs==0x37 && ip==0x1234 && LockedPMStackCount==depth);
       }
     }
-    if(all) puts("DPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1");
-    else printf("DPMI_PM_FAULT_CASE_OK %s\n",argv[1]);
+    puts("DPMI_PM_FAULT_FAILURE_ROLLBACK_OK absent=1 first=1 nested=1");
     return 0;
   }
   if(argc==2 && strcmp(argv[1],"--pm-fault-vector14")==0) {
@@ -219,6 +214,7 @@ int main(int argc, char **argv){
     puts("DPMI_PM_VECTOR14_FRAME_OK");
     return 0;
   }
+  if (argc != 1) return 2;
   msw=1; descriptors[2].LimitLow=0xffff; CHECK(!DpmiSwIntHandler(0x31)); CHECK(mappings==0 && flags==0x4321);
   descriptors[1].HighWord.Bits.Pres=1; DpmiInterruptHandlers[0x31].CsSelector=15;
   CHECK(DpmiSwIntHandler(0x31)); CHECK(mappings==1 && dispatches==1);

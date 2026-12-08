@@ -888,6 +888,33 @@ MVDM host accounted for 41 runs and 4.951 s. Detailed timing is in
 `build/t492-s8/audited-unit-p34-final/checkpoint.json`.
 All 62 existing CCPU monitor modes also passed separately, including the
 updated layout witness, at `build/t492-s8/p34-monitor-boundary/timings.json`.
+
+### P35 Admit DPMI object units and remove duplicate fault selectors
+
+The existing DPMI fixture links the selected `dpmiint.c` and `stack.c`
+objects with local register/memory fixtures and Windows system libraries.
+Move it under `test/mvdm-host/dpmi32` and include its six named executions
+in audited units. The executable checks the original linkage map for the
+software, hardware and fault handlers, stack-frame builder and TIB provider.
+It has no worker session, executor or product startup dependencies.
+
+Move the TIB layout witness from CCPU case 184 into this same executable
+under `monitor-tib-layout`. The old dispatch path is removed. Retire
+the three unreferenced case selectors that each repeated one portion of
+`pm-fault-failure`. The latter still checks missing handler, first and
+nested frame failure under both flags modes. A mistyped selector now
+fails instead of running the default suite.
+
+The remaining CCPU fixture still runs the actual page tables, CPU
+instruction loop and registered exception boundaries. Its 61 cases are
+kept as a separate check while their setup dependencies are reviewed.
+
+The cached checkpoint passed 185 architecture-specific runs (94 CTest,
+58 native, 33 host objects). It took 58.356 s: 0.492 s for preparation,
+43.250 s for builds, and 14.166 s for execution and evidence. MVDM host
+accounted for 47 runs and 5.136 s of aggregate case time. The new
+TIB layout witness took 0.039 s. See the full component and case timing in
+`build/t492-s8/audited-unit-p35-verified/checkpoint.json`.
 | non-mvdm | 1 | 0 | 0.038 s |
 
 The case durations overlap where CTest runs cases in parallel.
