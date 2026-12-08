@@ -33,6 +33,24 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'wow-environment-clone': {
+        unitComponent: 'mvdm-host',
+        cases: [one('wow-environment-clone', [/WOW_ENVIRONMENT checks=[1-9]\d* failures=0/],
+            { source: 'test/mvdm-host/wow32/environment_clone_fixture.c' })],
+        after: ['src/mvdm-host/wow32/wkman.c', 'src/mvdm-host/wow32/wshimdb.c']
+    },
+    'native-capture-unit': {
+        productGraph: { x86: 'worker', x64: 'launcher' },
+        target: 'native-capture-test.exe', unitComponent: 'non-mvdm', arches: ['x86', 'x64'],
+        cases: [one('native-capture-test', [/native capture bits=(32|64) checks=[1-9]\d* failures=0/],
+            { source: 'test/non-mvdm/base/ntdll/native_capture_test.c' })],
+        after: ['src/non-mvdm/base/ntdll/csrutil.c', 'src/compat/base_capture_heap.c']
+    },
+    'rap-conversion-unit': {
+        worker: true, target: 'rap-conversion-test.exe', unitComponent: 'non-mvdm',
+        cases: [one('rap-conversion-test', [/RAP product objects: [1-9]\d* checks, 0 failures/],
+            { source: 'test/non-mvdm/ds/netapi/rap/conversion.c' })]
+    },
     'original-mouse-units': {
         unitComponent: 'mvdm-host',
         cases: [

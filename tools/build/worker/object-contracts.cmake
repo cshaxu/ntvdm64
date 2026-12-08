@@ -54,6 +54,12 @@ worker_link("netlib-packstr.exe" "/nologo /out:$out" "kernel32.lib"
   INPUTS "obj/tests/netlib-packstr.obj" "obj/opennt-netlib/packstr.obj" "obj/opennt-netlib/midluser.obj")
 worker_group(netlib-packstr "netlib-packstr.exe")
 
+worker_unit("obj/tests/rap-conversion.obj" "${NTVDM_REPO}/test/non-mvdm/ds/netapi/rap/conversion.c"
+  "/nologo /MT /TC /W4 /DUNICODE /D_UNICODE /I\"${NTVDM_REPO}/src/non-mvdm/public/internal/net/inc\"")
+worker_link("rap-conversion-test.exe" "/nologo /out:$out"
+  "kernel32.lib ntdll.lib netapi32.lib" INPUTS "obj/tests/rap-conversion.obj"
+    "original-opennt-xactsrv.lib" "original-opennt-netlib.lib")
+
 # Preserve both rejected kernel-i386 boundaries and their original diagnostics.
 set(modesw_source "${NTVDM_REPO}/src/mvdm-host/dpmi32/modesw.c")
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${modesw_source}")

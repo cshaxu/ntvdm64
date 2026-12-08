@@ -1115,6 +1115,29 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P104 WOW32 and non-MVDM provider contracts
+
+D0791-D0829 bring the fixed DIR audit to 829 of 1,389 entries, leaving 560.
+Check the selected WOW32, XMS and non-MVDM owner profiles. Register original
+WOW environment cloning, original local CSR capture on both architectures,
+and original x86 RAP conversion. Remove the unreferenced standalone RAP
+wrapper and the unrelated build dependency from the WOW provider bundle.
+Trim CSR capture from sixteen passes through the same nine widths to two,
+retaining initial allocation, reuse, cleanup and exception assertions.
+
+Classify the two WOW extension runs that load and invoke private host
+WinMM entries as host integration. The original callback frame and rejection
+units remain selected with their existing providers.
+
+All four new architecture executions passed. The checkpoint passed 312
+named cases in 445 architecture runs, with 95 cases outside its scope.
+Wall time was 113.366 s. Preparation took 0.532 s, cached builds 78.457 s
+and execution and reporting 33.865 s. The slowest three executions were
+Compat guest path concurrency on x86 and x64, then the lib-nxvm x86
+frame-damage mouse case, at 1.831 s, 1.789 s and 1.770 s.
+Evidence: `build/t492-s8/p104-focused/timings.json` and
+`build/t492-s8/audited-unit-p104/checkpoint.json`.
+
 ### P103 Original mouse and FM unit ownership
 
 D0743-D0790 bring the fixed DIR audit to 790 of 1,389 entries, leaving 599.

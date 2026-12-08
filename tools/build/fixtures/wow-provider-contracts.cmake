@@ -74,4 +74,3 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/environment_clone_exact.h"
 fixture(wow-environment-clone CL "test/mvdm-host/wow32/environment_clone_fixture.c")
 set_property(TARGET wow-environment-clone_objects PROPERTY COMPILE_OPTIONS /nologo /TC /O2)
 target_include_directories(wow-environment-clone_objects PRIVATE "${CMAKE_BINARY_DIR}")
-add_dependencies(wow-provider-contracts wow-environment-clone)

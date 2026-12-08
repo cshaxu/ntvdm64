@@ -655,12 +655,17 @@
       "path": "test/adapter-basesrv/native_capture_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Original allocator, ABI width, alignment, multi-string capture and probe exception contract; no CSR wire or guest.",
-      "currentPath": "test/adapter-basesrv/native_capture_test.c",
-      "reviewedSha256": "4d56d9aab26d58dc1c6c8e4e6f14c5e34c9f5f735372623358a0c23624c0be6d",
-      "delivery": "unchanged"
+      "evidence": "Original capture allocator, pointer widths, allocation and reuse, multisz handling, exception and heap shutdown. The support object named run16/support is built from Compat.",
+      "currentPath": "test/non-mvdm/base/ntdll/native_capture_test.c",
+      "reviewedSha256": "7ab700b9d1cb58d1c3604152faf47bee6aa11f27747cac14306d15ffc993f853",
+      "delivery": "T492 S8 P104",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/launcher.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 10,
@@ -11849,15 +11854,17 @@
       "path": "test/mvdm-host/wow32/environment_clone_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "register",
+      "classification": "unit",
       "reviewedSha256": "76a96bfcc26cade004bb186923890d8479acd3d696f2293c2724ca2e7c109e8b",
-      "delivery": "unchanged",
-      "evidence": "Projected WOWCloneEnvironment with clone size/terminator/error assertions",
+      "delivery": "T492 S8 P104",
+      "evidence": "Current original WOW environment sizing, clone, conversion and rollback controlled by the test.",
       "evidenceBasis": "T485 S25 exact source object 1dce3cf0e6a83274ede7c54965c197f65e33c41d; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/fixtures/wow-provider-contracts.cmake"
-      ]
+        "tools/build/fixtures/wow-provider-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/mvdm-host/wow32/environment_clone_fixture.c"
     },
     {
       "order": 816,
@@ -12379,28 +12386,32 @@
       "path": "test/non-mvdm/ds/netapi/rap/conversion.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "disposition": "register",
+      "classification": "unit",
+      "delivery": "T492 S8 P104",
       "reviewedSha256": "1cfdc9f830f5f0a57a1bec4a29aec569b720ac4e47506c93d782bb7c28468770",
-      "evidence": "Real selected RAP provider checks for fields, width and rejected arguments.",
+      "evidence": "Original RAP sizing, copy, widening and invalid arguments. The x86 unit links both selected original product archives.",
       "buildEvidence": [
-        "test/non-mvdm/ds/netapi/rap/verify.cmd"
-      ]
+        "tools/build/worker/object-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/non-mvdm/ds/netapi/rap/conversion.c"
     },
     {
       "order": 850,
       "path": "test/non-mvdm/ds/netapi/rap/verify.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider-runner",
-      "delivery": "unchanged",
+      "disposition": "retire",
+      "classification": "superseded-runner",
+      "delivery": "T492 S8 P104",
       "reviewedSha256": "df0d6598c326e314b596079f31809b8498eda5c64b15f927d89ff1073fa3ad17",
-      "evidence": "Standalone fixture runner links existing product archives and returns the test exit.",
+      "evidence": "Shared x86 unit now builds the exact product archive dependencies and runs the same checks.",
       "buildEvidence": [
-        "test/non-mvdm/ds/netapi/rap/conversion.c"
-      ]
+        "tools/build/worker/object-contracts.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "historicalBlob": "863bc4d7a4bd42f361b9e38b3c0e0acb0656ef83"
     },
     {
       "order": 851,

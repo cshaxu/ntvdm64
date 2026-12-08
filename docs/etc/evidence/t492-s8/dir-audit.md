@@ -804,3 +804,42 @@ the original ID with a suffix.
 | D0788 | `redirector_netapi_fixture_binding.h` | Win32 seam for whole-worker redirector test | Move beside redirector integration. |
 | D0789 | `redirector_netapi_provider_test.c` | Selected providers linked through worker session and guest memory | Move to redirector integration and label the existing profile. |
 | D0790 | `remote_computer_name_test.c` | Original name conversion and host API boundary | Keep the isolated redirector unit. |
+| D0791 | `environment_clone_fixture.c` | WOW clone sizing, OEM conversion, termination and rollback | Register the existing bounded fixture and remove its unrelated build-only dependency from provider contracts. |
+| D0792 | `wow_accelerator_alias_fixture.c` | Original accelerator alias selection and destruction by task | Keep the existing WOW32 accelerator unit. |
+| D0793 | `wow_accelerator_call_fixture.c` | Original resource count, partial tail and output | Keep the existing WOW32 accelerator unit. |
+| D0794 | `wow_bitmap_call_fixture.c` | Original bitmap mapping and output order using a controlled provider | Keep the existing WOW32 resource call unit. |
+| D0795 | `wow_callback_abort_fixture.c` | Original callback frame with controlled CPU/session seam and real inward lease | Keep one selected executable covering four frame phases and eleven abort outcomes. |
+| D0796 | `wow_clipboard_format_fixture.c` | WOW format translation through controlled clipboard calls | Keep the existing WOW32 control unit. |
+| D0797 | `wow_copydata_lifetime_fixture.c` | Two directions and four stages, including rollback and nested cleanup | Keep the existing WOW32 lifetime unit. |
+| D0798 | `wow_cursor_call_fixture.c` | Original cursor query and alias order through synthetic handles | Keep the existing WOW32 resource call unit. |
+| D0799 | `wow_dde_alias_fixture.c` | Original DDE alias and cleanup ordering with controlled leaves | Keep the existing WOW DDE unit. |
+| D0800 | `wow_dde_conversion16_fixture.c` | Original conversion into Win16 data | Keep the existing WOW DDE unit. |
+| D0801 | `wow_dde_conversion32_fixture.c` | Original conversion from Win16 data | Keep the existing WOW DDE unit. |
+| D0802 | `wow_dde_execute_fixture.c` | Provider results, ownership and DDE execute branches | Keep the existing WOW DDE unit. |
+| D0803 | `wow_dib_failure_cleanup_test.c` | Original failed DIB allocation rolls back resources | Keep the existing WOW32 DIB unit. |
+| D0804 | `wow_dib_retirement_test.c` | Original DIB resource retirement | Keep the existing WOW32 DIB unit. |
+| D0805 | `wow_fax_failure_test.c` | Original fax failure through controlled interfaces | Keep the unit selection inside WOW output contracts. |
+| D0806 | `wow_file_attributes_cleanup_fixture.c` | Original attribute conversion and failure cleanup | Keep the existing WOW file unit. |
+| D0807 | `wow_file_cache_test.c` | Current selected WOW file-cache object | Keep the native unit. Guest execution remains a separate case. |
+| D0808 | `wow_keyboard_boundary_fixture.c` | WOW keyboard edits and rejected outputs through synthetic frames | Keep the existing WOW32 control unit. |
+| D0809 | `wow_known_dll_fixture.c` | WOW DLL classification and loader result at controlled boundaries | Keep the existing WOW file unit. |
+| D0810 | `wow_module_alias_fixture.c` | Original module alias and selected object lifetime | Keep the existing WOW32 module unit. |
+| D0811 | `wow_module_filename_boundary_fixture.c` | Original module-name conversion and output capacity | Keep the existing WOW file unit. |
+| D0812 | `wow_original_callback_frame_fixture.c` | Shared frame and CPU boundary for two callback tests | Keep as support. No duplicate executable is counted. |
+| D0813 | `wow_parameter_map_fixture.c` | Original parameter-map extent and failure cases | Keep the existing WOW32 parameter-map unit. |
+| D0814 | `wow_public_callback_rejection_fixture.c` | Real original public callback entry with a rejecting test provider | Keep the separate unit for rejected result publication. |
+| D0815 | `wow_reverse_construction_fixture.c` | Original reverse thunk construction and rollback under service doubles | Keep the existing WOW32 reverse-construction unit. |
+| D0816 | `wow_spool_failure_test.c` | Original spool provider error propagation | Keep the existing WOW provider unit. |
+| D0817 | `wow_spool_loader_failure_test.c` | Original spool loader rollback | Keep the existing WOW provider unit. |
+| D0818 | `wow_thunk_nls_fixture.c.in` | Projected original WOW NLS and code-page entry | Keep the current template and selected x86 unit. |
+| D0819 | `wow_winsock_rundown_test.c` | Original socket teardown with controlled loading and cleanup callbacks | Keep the existing WOW provider unit. |
+| D0820 | `xms_block_boundary_fixture.c` | XMS zero/bounded/overflow allocation at controlled seams | Keep the targeted case and the earlier removal of duplicate zero-length calls. |
+| D0821 | `xms_init_fixture.c` | Original XMS initialization and suballocation fallback | Keep the existing owner-scoped runtime unit. |
+| D0822 | `xms_mapped_memory_fixture.c` | Original mapped XMS allocation, overlap and reuse | Keep the existing selected-owner unit. |
+| D0823 | `xms_move_failure_fixture.c` | Original XMS move failure and rollback | Keep the existing selected-owner unit. |
+| D0824 | `native_capture_test.c` | Original CSR capture, pointer layout, local heap and probing | Select the existing x86/x64 builds. Keep all widths and one reuse repeat. |
+| D0825 | `packstr.c` | Original netlib packing and data preservation | Keep the existing x86 selected-object unit. |
+| D0826 | `conversion.c` | Selected RAP size, copying, widening and invalid-input checks | Build in the x86 graph owning the two real product archives and register its unit. |
+| D0827 | `rap/verify.cmd` | Standalone RAP compiler/link/run wrapper | Retire now that the shared unit runner owns the assertions and dependencies. |
+| D0828 | `server_enum_fixture_binding.h` | NetAPI provider stand-ins for original enumeration | Keep as support beside the non-MVDM assertions. |
+| D0829 | `server_enum_test.c` | Original server enumeration and packing with controlled providers | Keep the existing single selected-object unit. |

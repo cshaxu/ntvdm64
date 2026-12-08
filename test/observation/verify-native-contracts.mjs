@@ -200,9 +200,9 @@ const profiles = {
             ...['wow_callback_abort_fixture', 'wow_original_callback_frame_fixture',
                 'wow_public_callback_rejection_fixture'].map(stem => 'test/mvdm-host/wow32/' + stem + '.c')],
         cases: [
-            { image: 'extension-extension', name: 'extension', args: ['--verify'],
+            { image: 'extension-extension', name: 'extension', args: ['--verify'], testKind: 'host-integration',
                 marker: /WOW_NATIVE_EXTENSION_BOUNDARY errors=0 .*unwind=1 reject=1 result_error=1 native_loader=1 tid32_native_sync=1 mm_private_exports=11/ },
-            { image: 'extension-mm-body', name: 'mm-body', args: ['--verify'],
+            { image: 'extension-mm-body', name: 'mm-body', args: ['--verify'], testKind: 'host-integration',
                 marker: /WOW_ORIGINAL_MM_EXTENSION errors=0 actual_body=1 five_args=1 directory_order=1 zero_target=1 exception=1 tid32_through_original=1/ },
             { image: 'extension-rejection', name: 'rejection', args: ['--verify'],
                 component: 'mvdm-host', testKind: 'unit', unitTarget: 'wow-extension-rejection',

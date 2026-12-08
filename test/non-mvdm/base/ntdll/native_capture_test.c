@@ -19,7 +19,8 @@ int main(void)
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&before));
     if(!opennt_base_capture_heap_begin())return 1;
     CHECK(CsrPortHeap!=NULL);
-    for(round=0;round<16;++round)for(count=1;count<=9;++count) {
+    /* Run each width once and verify the same contract after buffer reuse. */
+    for(round=0;round<2;++round)for(count=1;count<=9;++count) {
         PCSR_CAPTURE_HEADER capture=CsrAllocateCaptureBuffer(count, 256);
         PVOID values[9]={0};
         CHECK(capture!=NULL);if(!capture)continue;
