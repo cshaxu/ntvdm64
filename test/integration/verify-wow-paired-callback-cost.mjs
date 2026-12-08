@@ -17,6 +17,8 @@ const sequence = ['baseline', 'composed', 'composed-repeat', 'baseline-repeat'];
 const environments = ['normal', 'normal-sampled', 'private'];
 const majorInputs = [fileURLToPath(import.meta.url), entry, fs.realpathSync(Observer), fs.realpathSync(CompilerDriver),
     path.join(repo, 'test/observation/summarize-wow-callback-cost.mjs'),
+    path.join(repo, 'test/support/wow-callback-correlation.mjs'),
+    path.join(repo, 'test/support/wow-callback-correlation.test.mjs'),
     path.join(repo, 'test/observation/performance-evidence.mjs')];
 const published = readManifest(path.join(repo, 'assets/release'));
 try {

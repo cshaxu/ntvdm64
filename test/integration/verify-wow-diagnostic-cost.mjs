@@ -75,8 +75,9 @@ try {
     inputs.push(...fs.readdirSync(libraryRoot).filter(file => /\.lib$/i.test(file)).map(file => path.join(libraryRoot, file)));
     if (!page) inputs.push(path.join(provider, 'wow32-x86.def'), path.join(repo, 'tools/build/wow32/CMakeLists.txt'));
     if (callback) baseline.push(path.join(provider, 'CMakeCache.txt'));
-    if (callback) inputs.push(
-        obs('verify-native-contracts.mjs'), obs('summarize-wow-callback-cost.mjs'), obs('performance-evidence.mjs'));
+    if (callback) inputs.push(obs('verify-native-contracts.mjs'), obs('summarize-wow-callback-cost.mjs'),
+        obs('performance-evidence.mjs'), path.join(repo, 'test/support/wow-callback-correlation.mjs'),
+        path.join(repo, 'test/support/wow-callback-correlation.test.mjs'));
     recordInputs(at('inputs.csv'), [...new Set(inputs)]);
 
     await build('build', ['x86', 'wow-' + kind + '-cost', libraryRoot], 300000);
@@ -100,7 +101,7 @@ try {
     }
     if (callback) {
         await node('unit', obs('verify-native-contracts.mjs'), ['--suite', 'wow-callback-cost-unit', '--output-root', at('unit')], 180000);
-        await node('parser', obs('summarize-wow-callback-cost.mjs'), ['--build-root', at('parser-controls'), '--self-test', '1'], 30000);
+        await node('parser', path.join(repo, 'test/support/wow-callback-correlation.test.mjs'), [], 30000);
     }
 
     if (!buildOnly) {

@@ -44,6 +44,6 @@ set_property(TARGET software-video-publisher_objects PROPERTY COMPILE_OPTIONS
 
 ntvdm_function_body(timer_service "${NTVDM_REPO}/src/mvdm-host/softpc.new/host/src/nt_timer.c" "host_timer_event")
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/timer_service_exact.h" CONTENT "${timer_service}\n" @ONLY)
-fixture(timer-service-order CL test/observation/timer_service_order_fixture.c)
+fixture(timer-service-order CL test/mvdm-host/softpc.new/host/src/timer_service_order_test.c)
 set_property(TARGET timer-service-order_objects PROPERTY COMPILE_OPTIONS /nologo /TC /W4 /WX /O2)
 target_include_directories(timer-service-order_objects PRIVATE "${CMAKE_BINARY_DIR}")

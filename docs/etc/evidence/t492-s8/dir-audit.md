@@ -1088,3 +1088,48 @@ the original ID with a suffix.
 | D1072 | `run16_native_lifecycle_child.c` | Manual GUI/CUI companion workload with console and exit witnesses | Preserve as historical manual input, outside unit tests. |
 | D1073 | `run16_new_console_lifecycle.c` | Manual fresh Console process and window lifecycle diagnostic | Retain the isolated diagnostic. |
 | D1074 | `run16_unpaired_native_test.c` | Real launcher and native child lifetime payload | Move to native launcher integration and retain both image kinds. |
+| D1075 | `runtime-package.mjs` | Shared package staging, identity and teardown used by verification and integration | Keep the common runtime implementation. |
+| D1076 | `s44_vdd_bop.asm` | Authored VDD boundary workload built in two guest fixture configurations | Preserve the guest integration input. |
+| D1077 | `s8_embedded_rom_resource_probe.c` | Manual resource identity comparison against a native worker image | Preserve the explicit image diagnostic. |
+| D1078 | `serial_port_mask.c` | Host device-list reference for guest serial discovery | Move to DOS integration, preserving the existing target. |
+| D1079 | `setup_bios_trace.c` | Setup diagnostic wrapping the guest BIOS disk boundary | Keep in the Setup diagnostic build. |
+| D1080 | `setup_dasd_trace.c` | Setup diagnostic wrapping DOS direct disk requests | Keep in the Setup diagnostic build. |
+| D1081 | `setup_disk_trace.h` | Shared trace format and helper used by six Setup providers | Preserve the shared diagnostic header. |
+| D1082 | `setup_floppy_trace.c` | Setup diagnostic wrapping the floppy provider | Keep with the existing diagnostic build. |
+| D1083 | `setup_ioctl_trace.c` | Setup diagnostic wrapping DOS device requests | Keep with the existing diagnostic build. |
+| D1084 | `setup_raw_guard.c` | Setup diagnostic recording raw volume decisions | Keep with the existing diagnostic build. |
+| D1085 | `setup_volume_trace.c` | Setup diagnostic recording the guest volume mapping | Keep with the existing diagnostic build. |
+| D1086 | `setup_window_control.c` | Native window controller built by the private-drive Setup runner | Keep the documented integration build and shared observer input. |
+| D1087 | `slave_bios_vector_probe.asm` | Guest slave-PIC/BIOS vector workload | Preserve the CPU integration input. |
+| D1088 | `startup_modal_fixture.c` | Independent real host modal window for startup timing comparisons | Preserve the optional desktop fixture. |
+| D1089 | `summarize-frame-codepage-comparison.mjs` | Offline frame/codepage evidence summarizer | Retain the reproducible report entry point. |
+| D1090 | `summarize-wow-callback-cost.mjs` | Live receipt summarizer with a separate deterministic callback-correlation check | Move the pure correlation and its controls to test support. Existing diagnostics invoke the same tests and record the new inputs. |
+| D1091 | `summarize-wow-callback-samples.mjs` | Offline callback sample distributions | Preserve the manual benchmark reader. |
+| D1092 | `summarize-wow-cost.mjs` | Offline joined evidence for WOW costs | Preserve the manual report reader. |
+| D1093 | `summarize-wow-mine-latency.mjs` | Offline latency summary of complete measurements | Preserve the report reader and its evidence boundary. |
+| D1094 | `support_capability.asm` | Real guest support-service workload | Preserve the authored integration input. |
+| D1095 | `system_capability.asm` | Actual guest timer, RTC and PIC control workload | Preserve both system and CPU integration build uses. |
+| D1096 | `t448_dem_delete_probe.asm` | Guest fixture with independently built delete and directory-pressure profiles | Preserve all declared integration variants. |
+| D1097 | `t448_mem_exec_probe.asm` | Historical independent MEM/EXEC diagnostic | Preserve the manual comparison input. |
+| D1098 | `t448_mouse_checksum_probe.asm` | Guest mouse state and checksum workload | Preserve the guest API integration input. |
+| D1099 | `tabstop_reader.cs` | Native reader of an owned guest Edit text snapshot | Preserve the WOW tabstop integration target. |
+| D1100 | `tabstop-guest-snapshot.asm` | Guest Edit tabstop set/reset milestones | Preserve the paired guest integration input. |
+| D1101 | `terminal_size_request_probe.c` | Native reference against a live terminal and its Console size | Preserve as a manual host diagnostic. |
+| D1102 | `test-input-event.mjs` | Common native named-event orchestration for live test processes | Keep the shared fixture implementation. |
+| D1103 | `text_geometry_guest_probe.asm` | Guest BIOS text geometry diagnostic | Preserve the manual guest workload. |
+| D1104 | `timer_service_order_fixture.c` | Deterministic call order, thread and PIF-priority checks of the original timer service body | Assign to mvdm-host and run six controls in each architecture. |
+| D1105 | `typeahead_witness_test.mjs` | Deterministic MEM output attribution and failure controls | Register two positive and eight negative cases in the common test-support lane. |
+| D1106 | `typeahead-witness.mjs` | Shared command-stream receipt reader | Move the reader next to its support tests and update the command verification caller. |
+| D1107 | `vdmredir_assign_macro.asm` | Real DOS redirector assignment macro workload | Keep the guest integration fixture. |
+| D1108 | `vdmredir_dlc_probe.asm` | Guest DLC boundary workload and source identity witness | Keep the guest integration fixture. |
+| D1109 | `vdmredir_mailslot.asm` | Guest mailslot workload | Keep the guest integration fixture. |
+| D1110 | `vdmredir_message.asm` | Guest redirector message workload | Keep the guest integration fixture. |
+| D1111 | `vdmredir_net_enum_info.asm` | Guest redirector enumeration and information workload | Keep the guest integration fixture. |
+| D1112 | `vdmredir_netapi.asm` | Guest redirector API workload | Keep the guest integration fixture. |
+| D1113 | `vdmredir_netbios.asm` | Guest synchronous NetBIOS workload | Keep the guest integration fixture. |
+| D1114 | `vdmredir_netbios_async.asm` | Guest asynchronous NetBIOS workload | Keep the guest integration fixture. |
+| D1115 | `vdmredir_pipe_async.asm` | Guest asynchronous named-pipe workload | Keep the guest integration fixture. |
+| D1116 | `vdmredir_pipe_async_write.asm` | Guest asynchronous pipe-write workload | Keep the guest integration fixture. |
+| D1117 | `vdmredir_pipe_call.asm` | Guest named-pipe call workload | Keep the guest integration fixture. |
+| D1118 | `vdmredir_pipe_open_read.asm` | Guest pipe open/read workload | Keep the guest integration fixture. |
+| D1119 | `vdmredir_pipe_timeout.asm` | Guest pipe timeout workload | Keep the guest integration fixture. |

@@ -1,4 +1,4 @@
-/* Selected original service body; consumers record order, not device behavior. */
+/* Service consumers record call order and the calling thread. */
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>

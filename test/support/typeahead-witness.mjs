@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-// Treat each page independently. Reappearing output does not prove a second execution.
+// Reappearing output does not prove a second execution.
 function memReports(text) {
     const plain = text.replace(/^\[\d+\]\s?/gm, '');
     const pattern = /^[A-Za-z]:[^\r\n]*>(?<command>run16 mem|mem)\s*\r?\n(?<body>(?:(?!^[A-Za-z]:[^\r\n]*>).)*?)^\s*MS-DOS resident in High Memory Area\s*$/gms;

@@ -7,7 +7,7 @@ import { buildOwnedPath, fixtureOptions, hashFile, repo, runOwned, writeJson } f
 import { verifiedGuestCommandBanner } from '../../test/observation/guest-archive.mjs';
 import { assertNoConflictingPackageBroker, packageBinaryRoot, retirePhysicalRuntimeUsers,
     runtimePackageUsers, verifiedPackageManifest, withPhysicalRuntimeStage } from '../../test/observation/runtime-package.mjs';
-import { assertTypeaheadWitness } from '../../test/observation/typeahead-witness.mjs';
+import { assertTypeaheadWitness } from '../../test/support/typeahead-witness.mjs';
 import { mergeConsoleTextSnapshots } from './Merge-ConsoleTextSnapshots.mjs';
 
 const readText = file => fs.readFileSync(file, 'utf8').replace(/^\uFEFF/, '');

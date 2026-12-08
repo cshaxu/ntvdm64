@@ -1115,6 +1115,27 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P118 Timer order and deterministic evidence readers
+
+D1075-D1119 bring the fixed DIR audit to 1,119 of 1,389 entries, leaving 270.
+Preserve the runtime preparation, Setup diagnostic graph and retained guest
+workloads. Move the serial device-list reference to DOS integration, where
+its existing x64 target still builds and enumerates the current host.
+
+Assign the timer order fixture to mvdm-host. Its test uses the exact selected
+service body and six controlled call-order, priority and thread checks on
+both architectures. Bring the typeahead output attribution reader and its
+ten cases into test support. Extract the existing WOW callback timing
+correlation unchanged and register eleven named controls in the same
+test-support lane. The diagnostic uses those tests directly, records their
+inputs and retains the normal measurement summarizer.
+
+The final checkpoint passed 356 distinct product cases across 507
+architecture runs plus 34 test-support runs. Wall time was 114.744 s, with
+0.408 s preparation, 77.906 s cached builds and 35.805 s execution and
+reporting. The product verification lanes still have 61 candidates pending
+review. See `build/t492-s8/audited-unit-p118-final/checkpoint.json`.
+
 ### P117 DOS layout, publisher coalescing and Run16 boundary ownership
 
 D1043-D1074 bring the fixed DIR audit to 1,074 of 1,389 entries, leaving 315.

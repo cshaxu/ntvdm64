@@ -15953,13 +15953,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Shared package staging, private desktop preflight and cleanup.",
-      "delivery": "unchanged",
+      "classification": "test-support",
+      "evidence": "Shared package staging, identity and teardown used by verification and integration. Keep the common runtime implementation.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "6e9dfa153bd443e3f56fd266a480b6285d0d159a8ab7c906d8d38f4ef0a346ef",
       "buildEvidence": [
         "test/integration/broker/verify-broker-packages.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/runtime-package.mjs"
     },
     {
       "order": 1081,
@@ -15978,15 +15979,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "84e4d2e02eb5117b1562d59e0c58818d3b47f179d0f8a36d96ceaced054764c3",
-      "delivery": "unchanged",
-      "evidence": "Exercise real guest call and output marker",
+      "delivery": "T492 S8 P118",
+      "evidence": "Authored VDD boundary workload built in two guest fixture configurations. Preserve the guest integration input.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake",
         "tools/build/fixtures/win16-shell.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 4096043aed4d5b88360f55b2b21b447d0eab85cb; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 4096043aed4d5b88360f55b2b21b447d0eab85cb; current probe/DLL build reconciled",
+      "currentPath": "test/observation/s44_vdd_bop.asm"
     },
     {
       "order": 1083,
@@ -15994,26 +15996,28 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Standalone embedded ROM provenance display/control helper.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P118",
+      "evidence": "Manual resource identity comparison against a native worker image. Preserve the explicit image diagnostic.",
       "reviewedSha256": "44b2e3ef71cdfa1bffe98efa0da15dc8a4961dab8edd20ab32af1db55bab8d14",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/s8_embedded_rom_resource_probe.c"
     },
     {
       "order": 1084,
       "path": "test/observation/serial_port_mask.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "3aec59e0bba5b57115e8bc945992c6d3e99bad2273ce139c943004f4a32b8bf8",
-      "delivery": "unchanged",
-      "evidence": "Check port masks, range and invalid input",
+      "disposition": "move",
+      "classification": "integration-input",
+      "reviewedSha256": "48f11a4b62f4c1e4f4d89f957a4ee2f84456f2b1ad5e466982c1fd9cdf5951a4",
+      "delivery": "T492 S8 P118",
+      "evidence": "Host device-list reference for guest serial discovery. Move to DOS integration, preserving the existing target.",
       "evidenceBasis": "T485 S25 exact source object 5deadf09f4e3f345651aa03e852b31460e0d3538; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/integration/dos/serial_port_mask.c"
     },
     {
       "order": 1085,
@@ -16021,13 +16025,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Setup BIOS observation variant.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Setup diagnostic wrapping the guest BIOS disk boundary. Keep in the Setup diagnostic build.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "71f75adc33c3c588f7a792b863029041e525ac8d305cbc96a00177270e68e12d",
       "buildEvidence": [
         "tools/build/worker/setup-disk-trace.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/setup_bios_trace.c"
     },
     {
       "order": 1086,
@@ -16035,13 +16040,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Setup disk provider observation variant.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Setup diagnostic wrapping DOS direct disk requests. Keep in the Setup diagnostic build.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "1ad52840b4b0d1df9b7b34ba813631d524c092ad8fa7c54ea7d99016a124f29c",
       "buildEvidence": [
         "tools/build/worker/setup-disk-trace.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/setup_dasd_trace.c"
     },
     {
       "order": 1087,
@@ -16049,13 +16055,14 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Shared setup-local trace declarations.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Shared trace format and helper used by six Setup providers. Preserve the shared diagnostic header.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "84ba3d1571d15106dda47f4d9d9a420280ed4631edfb9ea187125fd89bff6b50",
       "buildEvidence": [
         "test/observation/setup_bios_trace.c"
-      ]
+      ],
+      "currentPath": "test/observation/setup_disk_trace.h"
     },
     {
       "order": 1088,
@@ -16063,13 +16070,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Setup floppy observation variant.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Setup diagnostic wrapping the floppy provider. Keep with the existing diagnostic build.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "628906bcbc145dfa65668428e03462823c5d88b6bd4188cfc0412b244ae0a64a",
       "buildEvidence": [
         "tools/build/worker/setup-disk-trace.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/setup_floppy_trace.c"
     },
     {
       "order": 1089,
@@ -16077,13 +16085,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Setup disk control observation variant.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Setup diagnostic wrapping DOS device requests. Keep with the existing diagnostic build.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "144b073b6f1b351290555e82b6cc3b34ec2ab31069390fe962f1889259de3d92",
       "buildEvidence": [
         "tools/build/worker/setup-disk-trace.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/setup_ioctl_trace.c"
     },
     {
       "order": 1090,
@@ -16091,13 +16100,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Setup trace variant limits native volume access to fixture configuration.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Setup diagnostic recording raw volume decisions. Keep with the existing diagnostic build.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "151311c4493eb347908249b81df4089bfa46f2f5d0b99f6364b85fe00aa83456",
       "buildEvidence": [
         "tools/build/worker/setup-disk-trace.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/setup_raw_guard.c"
     },
     {
       "order": 1091,
@@ -16105,13 +16115,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Setup volume observation variant.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Setup diagnostic recording the guest volume mapping. Keep with the existing diagnostic build.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "0829ab6a88ea1e9cb81c9e9175c4f15836fcb138162237fd7582c40a91a04a5d",
       "buildEvidence": [
         "tools/build/worker/setup-disk-trace.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/setup_volume_trace.c"
     },
     {
       "order": 1092,
@@ -16119,13 +16130,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Specific setup-stage window milestones for the private-drive runner.",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "evidence": "Native window controller built by the private-drive Setup runner. Keep the documented integration build and shared observer input.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "897db8bf6cb9c01981bfc4a375a7f409a189b22f8a76a00ab2f91c26e394656e",
       "buildEvidence": [
         "test/integration/private-drives/build-setup-stage2.cmd"
-      ]
+      ],
+      "currentPath": "test/observation/setup_window_control.c"
     },
     {
       "order": 1093,
@@ -16133,14 +16145,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "c27d7a68f2ba27c89b2d0649852127471b036ad39de0d79b08c0702119138cb5",
-      "delivery": "unchanged",
-      "evidence": "Exercise IRQ and assigned BIOS vector behavior",
+      "delivery": "T492 S8 P118",
+      "evidence": "Guest slave-PIC/BIOS vector workload. Preserve the CPU integration input.",
       "buildEvidence": [
         "tools/build/fixtures/cpu-guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 04dd90ad32f06ad304403a1ca2d58cdf90ed9a97; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 04dd90ad32f06ad304403a1ca2d58cdf90ed9a97; current probe/DLL build reconciled",
+      "currentPath": "test/observation/slave_bios_vector_probe.asm"
     },
     {
       "order": 1094,
@@ -16164,13 +16177,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Tiny independent modal caption fixture built by the current selector.",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "evidence": "Independent real host modal window for startup timing comparisons. Preserve the optional desktop fixture.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "1fa0972f89fab7279d4bb89927bc78fbbabd613c3b1b633fac65583dec1c2bcb",
       "buildEvidence": [
         "test/observation/verify-startup-modal-observer.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/startup_modal_fixture.c"
     },
     {
       "order": 1096,
@@ -16178,10 +16192,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "receipt-verifier",
-      "evidence": "Reads captured frame snapshots and validates comparable successful phases.",
+      "classification": "benchmark",
+      "evidence": "Offline frame/codepage evidence summarizer. Retain the reproducible report entry point.",
       "currentPath": "test/observation/summarize-frame-codepage-comparison.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "be756c576a867baf0254f85625b2fef866760b43a529cc4cb96cce740d0c86d3"
     },
     {
@@ -16190,13 +16204,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "evidence": "Optional paired callback measurements reader.",
-      "delivery": "unchanged",
-      "reviewedSha256": "4279ad5b912ecd15e365d87d984c88a329bff289319b503be319d272879ed88f",
+      "classification": "benchmark",
+      "evidence": "Live receipt summarizer with a separate deterministic callback-correlation check. Move the pure correlation and its controls to test support. Existing diagnostics invoke the same tests and record the new inputs.",
+      "delivery": "T492 S8 P118",
+      "reviewedSha256": "64103d28f347983e2ab9e0b6b1b14345efc02e58d126fc8a62609c35dc9fc83a",
       "buildEvidence": [
         "test/integration/verify-wow-diagnostic-cost.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/summarize-wow-callback-cost.mjs"
     },
     {
       "order": 1098,
@@ -16204,10 +16219,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "receipt-verifier",
-      "evidence": "Validates and summarizes recorded callback timing samples.",
+      "classification": "benchmark",
+      "evidence": "Offline callback sample distributions. Preserve the manual benchmark reader.",
       "currentPath": "test/observation/summarize-wow-callback-samples.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "aef1b13d3e31ee9d00001185bda03d934ec00de7caf0022eb5e99bd0de80a87e"
     },
     {
@@ -16216,10 +16231,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "receipt-verifier",
-      "evidence": "Validates operation counts and reads retained timing results.",
+      "classification": "benchmark",
+      "evidence": "Offline joined evidence for WOW costs. Preserve the manual report reader.",
       "currentPath": "test/observation/summarize-wow-cost.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "71983fc4e6d7d56154e493fd76e6c02acfe0df157952d79dade34c6017f3194b"
     },
     {
@@ -16228,10 +16243,10 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "receipt-verifier",
-      "evidence": "Reads actual active-input results and compares recorded timings.",
+      "classification": "benchmark",
+      "evidence": "Offline latency summary of complete measurements. Preserve the report reader and its evidence boundary.",
       "currentPath": "test/observation/summarize-wow-mine-latency.mjs",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "22fcdb71e6bcad45cd0c52bdec57afcc54bf3e2e562263501db4dec8a4d1a292"
     },
     {
@@ -16240,14 +16255,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "059874a0e94da68b1c99a836bd5248b47478f6d99a9bb4593c31d78890003bba",
-      "evidence": "Exercise documented support subset and mark",
+      "evidence": "Real guest support-service workload. Preserve the authored integration input.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source fd1bc17886a9c679351ed6b73c85bc3429f42956 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source fd1bc17886a9c679351ed6b73c85bc3429f42956 and direct current build or runner reference.",
+      "currentPath": "test/observation/support_capability.asm"
     },
     {
       "order": 1102,
@@ -16255,16 +16271,17 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "e73d47e20626ad1ea1531cd570f98bbfd29b86e7d966d14b45c3d0567e71b872",
-      "evidence": "Verify real selected system behavior and outcome",
+      "evidence": "Actual guest timer, RTC and PIC control workload. Preserve both system and CPU integration build uses.",
       "buildEvidence": [
         "test/integration/verify-cpu-guest-programs.mjs",
         "tools/build/fixtures/cpu-guest-probes.cmake",
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 9767efb5a20ad7fcc57f2039bfd9755ad7c621a5 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 9767efb5a20ad7fcc57f2039bfd9755ad7c621a5 and direct current build or runner reference.",
+      "currentPath": "test/observation/system_capability.asm"
     },
     {
       "order": 1103,
@@ -16272,14 +16289,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "8467a6bb25c7939db35e49fe2b611d747794aed6309b67b28c5a6766a558b14e",
-      "evidence": "Verify deletion results plus failure/unchanged variants",
+      "evidence": "Guest fixture with independently built delete and directory-pressure profiles. Preserve all declared integration variants.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 3b4f0ac91e2b3c0d6acef7dda4aa71fbbd08ec9c and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 3b4f0ac91e2b3c0d6acef7dda4aa71fbbd08ec9c and direct current build or runner reference.",
+      "currentPath": "test/observation/t448_dem_delete_probe.asm"
     },
     {
       "order": 1104,
@@ -16287,11 +16305,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored MEM/EXEC guest completion and state witness.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P118",
+      "evidence": "Historical independent MEM/EXEC diagnostic. Preserve the manual comparison input.",
       "reviewedSha256": "47844a8ae60bf5400b7e64b41aae9b77eefb18ea5465aa8b7e64380ffbf408d5",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/t448_mem_exec_probe.asm"
     },
     {
       "order": 1105,
@@ -16299,14 +16318,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "7a5147e92faffd485fd385d5f0c8f1298e020ec138bbd102f235fe398009ca38",
-      "evidence": "Verify data preservation across probe",
+      "evidence": "Guest mouse state and checksum workload. Preserve the guest API integration input.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 598de258de0198a413390e27222888252bab3dc1 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 598de258de0198a413390e27222888252bab3dc1 and direct current build or runner reference.",
+      "currentPath": "test/observation/t448_mouse_checksum_probe.asm"
     },
     {
       "order": 1106,
@@ -16314,13 +16334,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Continues the real Win16 tab-stop state proof.",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "evidence": "Guest Edit tabstop set/reset milestones. Preserve the paired guest integration input.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "7fcf2a7174810d613947a2abad38369314053d5c37e97ad4ea9670506e04f359",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/tabstop-guest-snapshot.asm"
     },
     {
       "order": 1107,
@@ -16328,13 +16349,14 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Retained managed reader built as tabstop-reader for the actual tabstop guest witness.",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "evidence": "Native reader of an owned guest Edit text snapshot. Preserve the WOW tabstop integration target.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "4e75be083fd8acb9091c973ec6eadf0fa95d0c98ee688fe9b8f6cc1cd17a8fae",
       "buildEvidence": [
         "test/integration/verify-wow-edit-tabstop-guest.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/tabstop_reader.cs"
     },
     {
       "order": 1108,
@@ -16342,11 +16364,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Independent native terminal size request witness.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P118",
+      "evidence": "Native reference against a live terminal and its Console size. Preserve as a manual host diagnostic.",
       "reviewedSha256": "ce9cbcbbf74ade2d42f87c58453fb2aff50883a34f1fe8725bd4c547e1eefdc8",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/terminal_size_request_probe.c"
     },
     {
       "order": 1109,
@@ -16354,13 +16377,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Shared bounded test event synchronization.",
-      "delivery": "unchanged",
+      "classification": "test-support",
+      "evidence": "Common native named-event orchestration for live test processes. Keep the shared fixture implementation.",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "610a5d73dbd4b7195311d006767171018ea882d0293554e8ebd23a2c683df15c",
       "buildEvidence": [
         "test/integration/verify-twelve-target-chain.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/test-input-event.mjs"
     },
     {
       "order": 1110,
@@ -16368,50 +16392,54 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored DOS grid marker generator.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P118",
+      "evidence": "Guest BIOS text geometry diagnostic. Preserve the manual guest workload.",
       "reviewedSha256": "d226f51c6f6401dfaace312f36e57177fd0a99a22c948b7c5411db8fc12dc131",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/text_geometry_guest_probe.asm"
     },
     {
       "order": 1111,
       "path": "test/observation/timer_service_order_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Six original-body timer service ordering cases.",
-      "delivery": "unchanged",
-      "reviewedSha256": "ef9d95a8070f51102352d06bd72e1b07a3e6364fa6f4ae8388cebe777eb3a480",
+      "disposition": "move",
+      "classification": "unit",
+      "evidence": "Deterministic call order, thread and PIF-priority checks of the original timer service body. Assign to mvdm-host and run six controls in each architecture.",
+      "delivery": "T492 S8 P118",
+      "reviewedSha256": "630e4cacba941087c3ac598de3ec007ae44b811ba8f5cf77cd2bd6f5a43e3e37",
       "buildEvidence": [
         "tools/build/fixtures/console-contracts.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/host/src/timer_service_order_test.c"
     },
     {
       "order": 1112,
       "path": "test/observation/typeahead-witness.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Shared exact repeated input and prompt witness parser.",
-      "delivery": "unchanged",
-      "reviewedSha256": "448fbf544ed6844d0ca588f1986f601c7ef53c27ab69999d3a72acaac4541b65",
+      "disposition": "move",
+      "classification": "test-support",
+      "evidence": "Shared command-stream receipt reader. Move the reader next to its support tests and update the command verification caller.",
+      "delivery": "T492 S8 P118",
+      "reviewedSha256": "3c121765cd7435b1d317cc1865d473a10192356aab6c093b769f01c7a50cc0f3",
       "buildEvidence": [
         "tools/audit/Verify-CommandExitStatus.mjs"
-      ]
+      ],
+      "currentPath": "test/support/typeahead-witness.mjs"
     },
     {
       "order": 1113,
       "path": "test/observation/typeahead_witness_test.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Constructed positive and negative prompt/echo parser cases.",
-      "delivery": "unchanged",
-      "reviewedSha256": "65353ce16cf08b9ef2b1e1d515b9bac9cf22dd17e70e3545213f729e2cdb5626"
+      "disposition": "move",
+      "classification": "test-support-unit",
+      "evidence": "Deterministic MEM output attribution and failure controls. Register two positive and eight negative cases in the common test-support lane.",
+      "delivery": "T492 S8 P118",
+      "reviewedSha256": "4da14ee658da8590d2fd4af7590ae9301f5d1fff041cf9d7ec4c535e0603005c",
+      "currentPath": "test/support/typeahead-witness.test.mjs"
     },
     {
       "order": 1114,
@@ -16419,14 +16447,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "fc7d8d3bd0902024f75b7975f435695bda9117e726e0e1fb5b531caaf5c38828",
-      "delivery": "unchanged",
-      "evidence": "Verify guest provider's controlled assignment request",
+      "delivery": "T492 S8 P118",
+      "evidence": "Real DOS redirector assignment macro workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 0568323904f323f834a6c071be9b1010a1e6409d; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 0568323904f323f834a6c071be9b1010a1e6409d; current probe/DLL build reconciled",
+      "currentPath": "test/observation/vdmredir_assign_macro.asm"
     },
     {
       "order": 1115,
@@ -16434,15 +16463,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "bb99905a11f8ae313e5a38369fedd1c00cd15c7fa1b8222173c4ba885c41416f",
-      "evidence": "Verify explicit unsupported provider result",
+      "evidence": "Guest DLC boundary workload and source identity witness. Keep the guest integration fixture.",
       "buildEvidence": [
         "test/integration/verify-dlc-provider-boundary.mjs",
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 0c21e425f6307b1162efa6689b5497b8c62bebfd and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 0c21e425f6307b1162efa6689b5497b8c62bebfd and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_dlc_probe.asm"
     },
     {
       "order": 1116,
@@ -16450,14 +16480,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "076cc59667eb2bc95f2250bbcdd25df4b1e6dbba91c8e457db9badec1723544a",
-      "evidence": "Verify designated local mailslot operations",
+      "evidence": "Guest mailslot workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 1e787a93de4e08f31b9ba1d4918146216cd202f8 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 1e787a93de4e08f31b9ba1d4918146216cd202f8 and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_mailslot.asm"
     },
     {
       "order": 1117,
@@ -16465,14 +16496,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "f113ea22b017b45912edba1729ebed3a08edef45437d553530647b1d0ea8ec53",
-      "evidence": "Verify selected provider replies",
+      "evidence": "Guest redirector message workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 1bc2085404fcf213051116bde9d661e7c6933c0e and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 1bc2085404fcf213051116bde9d661e7c6933c0e and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_message.asm"
     },
     {
       "order": 1118,
@@ -16480,14 +16512,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "105b68ec05ec6ebc356f4a8616400437e4917ee14d46c7a493495ee2bf9415c5",
-      "evidence": "Verify enumeration and info response shape",
+      "evidence": "Guest redirector enumeration and information workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 7c48384508fbd25aac171db316fad330870668b2 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 7c48384508fbd25aac171db316fad330870668b2 and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_net_enum_info.asm"
     },
     {
       "order": 1119,
@@ -16495,14 +16528,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "042be476e18adb935307dec86b6fff72556ab7bac82d1150c25adbfec9bf9bfc",
-      "evidence": "Verify request/result contract on controlled fixture",
+      "evidence": "Guest redirector API workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source ed3cc7b4b30fb6b27b05ba41c0aef1a91d807b15 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source ed3cc7b4b30fb6b27b05ba41c0aef1a91d807b15 and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_netapi.asm"
     },
     {
       "order": 1120,
@@ -16510,14 +16544,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-input",
       "reviewedSha256": "0ff472384c2f9455f99f69e72d32497bef024f69b52fbe92ca957ebdd0076d39",
-      "delivery": "unchanged",
-      "evidence": "Verify selected NetBIOS request and return",
+      "delivery": "T492 S8 P118",
+      "evidence": "Guest synchronous NetBIOS workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object f2605e65b48ef508435d720b084e5f8c235022b8; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object f2605e65b48ef508435d720b084e5f8c235022b8; current probe/DLL build reconciled",
+      "currentPath": "test/observation/vdmredir_netbios.asm"
     },
     {
       "order": 1121,
@@ -16525,14 +16560,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "f2ddef371a03ad0e90d5b901b9da7180512a6ed2a0d981dbc5499607bb4ebcdd",
-      "evidence": "Verify asynchronous result and completion",
+      "evidence": "Guest asynchronous NetBIOS workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source c3765a466b9f7658f90ffc56a7b1a0cf4eb3dde2 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source c3765a466b9f7658f90ffc56a7b1a0cf4eb3dde2 and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_netbios_async.asm"
     },
     {
       "order": 1122,
@@ -16540,14 +16576,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "8590ae236985b37da7997deeec8f0e6b9dfd27030c48bd8c51761b7c5bc3df2a",
-      "evidence": "Verify pending and completed results",
+      "evidence": "Guest asynchronous named-pipe workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source af730c99d894f0142282bed32696c1d37d54094c and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source af730c99d894f0142282bed32696c1d37d54094c and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_pipe_async.asm"
     },
     {
       "order": 1123,
@@ -16555,14 +16592,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "33512b82a368de41ef2abef73d7e010509377d77979a3a6878f68e05c1b533d6",
-      "evidence": "Verify write status, transfer and completion",
+      "evidence": "Guest asynchronous pipe-write workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 83ff867f5090298c1aeffd5524e2829c39053223 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 83ff867f5090298c1aeffd5524e2829c39053223 and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_pipe_async_write.asm"
     },
     {
       "order": 1124,
@@ -16570,14 +16608,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "5a1c3e3d2637ba6b5bca48004af63e8a4edbaa25143e614863672c6a70fe5ea4",
-      "evidence": "Verify request/result transfer",
+      "evidence": "Guest named-pipe call workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 0d5d2fb4f65be55e4c4589992f4fd5691cf9bf9a and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 0d5d2fb4f65be55e4c4589992f4fd5691cf9bf9a and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_pipe_call.asm"
     },
     {
       "order": 1125,
@@ -16585,14 +16624,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "c117e106336abf915e02d8b7a9738793a5a0b2b8898a360ff50f28e5b3becb0f",
-      "evidence": "Verify open and read and expected status",
+      "evidence": "Guest pipe open/read workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 67d28b05fd02d48e0b2705ec15aea62a36af3c4b and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 67d28b05fd02d48e0b2705ec15aea62a36af3c4b and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_pipe_open_read.asm"
     },
     {
       "order": 1126,
@@ -16600,14 +16640,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-input",
+      "delivery": "T492 S8 P118",
       "reviewedSha256": "a6b9beb279d86c522ee68d41d6cbae32255255a2aa4a82c0f5830a8832cce7b0",
-      "evidence": "Verify timeout/cancellation results",
+      "evidence": "Guest pipe timeout workload. Keep the guest integration fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 726625d474967c652f1619d70d1e0a30a4fd7ac6 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 726625d474967c652f1619d70d1e0a30a4fd7ac6 and direct current build or runner reference.",
+      "currentPath": "test/observation/vdmredir_pipe_timeout.asm"
     },
     {
       "order": 1127,
@@ -20640,6 +20681,30 @@
       "delivery": "T492 S8 P117",
       "disposition": "add",
       "reviewedSha256": "2f1baf456267d8eb42f5eaa88cebed91d3609ca08123e64585d61c9724e444c7"
+    },
+    {
+      "order": 1412,
+      "path": "test/support/wow-callback-correlation.mjs",
+      "kind": "source",
+      "review": "reviewed",
+      "classification": "test-support",
+      "evidence": "Live receipt summarizer with a separate deterministic callback-correlation check. Move the pure correlation and its controls to test support. Existing diagnostics invoke the same tests and record the new inputs.",
+      "currentPath": "test/support/wow-callback-correlation.mjs",
+      "delivery": "T492 S8 P118",
+      "disposition": "add",
+      "reviewedSha256": "856e1443937386dc254bb6e4f39e9d9a87bbaaf402dd49ab1e524f74d5033a32"
+    },
+    {
+      "order": 1413,
+      "path": "test/support/wow-callback-correlation.test.mjs",
+      "kind": "source",
+      "review": "reviewed",
+      "classification": "test-support-unit",
+      "evidence": "Live receipt summarizer with a separate deterministic callback-correlation check. Move the pure correlation and its controls to test support. Existing diagnostics invoke the same tests and record the new inputs.",
+      "currentPath": "test/support/wow-callback-correlation.test.mjs",
+      "delivery": "T492 S8 P118",
+      "disposition": "add",
+      "reviewedSha256": "a4c8bf3119adbe4da8b923f8eae63f43f8cb44f3b6096099a4c54c5035015186"
     }
   ],
   "scripts": [

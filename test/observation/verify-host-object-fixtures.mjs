@@ -33,6 +33,13 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'timer-service-order': {
+        unitComponent: 'mvdm-host', arches: ['x86', 'x64'],
+        after: ['src/mvdm-host/softpc.new/host/src/nt_timer.c'],
+        cases: [one('timer-service-order', ['TIMER_SERVICE_ORDER cases=6 original_body=1 same_thread=1'], {
+            source: 'test/mvdm-host/softpc.new/host/src/timer_service_order_test.c'
+        })]
+    },
     'input-milestone-test': {
         unitComponent: 'test-support', arches: ['x86', 'x64'],
         after: ['test/support/input_milestone.h', 'test/support/window_frame_observation.h'],

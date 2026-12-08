@@ -1,4 +1,4 @@
-/* Host oracle for the guest VCD serial-discovery integration test. */
+/* Host device-list reference for guest VCD serial discovery. */
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
