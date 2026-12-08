@@ -29,6 +29,7 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
 add_executable(win95-machine-tests
   "${repo}/test/support/win95-machine/machine.c"
   "${repo}/test/addon/mouse-drv/mouse-machine-test.c"
+  "${repo}/test/addon/dos-device-machine-test.c"
   "${repo}/test/addon/win95-drv/rmmcmp95-386/rmm-machine-test.c"
   "${repo}/test/addon/win95-drv/ioscmp95-386/ios-machine-test.c"
   "${repo}/test/addon/win95-drv/compat95-sys/compat-machine-test.c"

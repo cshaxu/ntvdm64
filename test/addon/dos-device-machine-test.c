@@ -1,0 +1,148 @@
+#include "machine.h"
+#include <wchar.h>
+
+enum {
+    DRIVER = 0x20000, DRIVER_SEGMENT = DRIVER >> 4,
+    REQUEST = 0x30000, REQUEST_SEGMENT = REQUEST >> 4,
+    STACK_SEGMENT = 0x5000, STOP = 0x10006, SFT = 0x40000, CON = 0x40100
+};
+typedef struct {
+    int fatadd, duplicate, vector_sets, sft_calls;
+    uint16_t vector_mask;
+    int vdd_calls;
+} device_services;
+
+static void service_interrupt(uc_engine *cpu, uint32_t vector, void *context)
+{
+    device_services *services = context;
+    uint16_t ax = (uint16_t)machine_reg(cpu, UC_X86_REG_AX);
+    uint32_t flags = machine_reg(cpu, UC_X86_REG_EFLAGS);
+    if (vector == 0x2f && (ax == 0xd7a1 || ax == 0xe7a1)) {
+        CHECK(ax == (services->fatadd ? 0xd7a1 : 0xe7a1));
+        machine_set(cpu, UC_X86_REG_AX, services->duplicate ?
+            (services->fatadd ? 0x4d13 : 0x5346) : 0);
+        return;
+    }
+    if (vector == 0x2f && ax == 0x1216 && !services->fatadd) {
+        unsigned slot = machine_reg(cpu, UC_X86_REG_BX);
+        ++services->sft_calls;
+        machine_set(cpu, UC_X86_REG_EFLAGS, slot >= 2 ? flags | 1 : flags & ~1u);
+        machine_set(cpu, UC_X86_REG_ES, SFT >> 4);
+        machine_set(cpu, UC_X86_REG_DI, slot * 0x21);
+        return;
+    }
+    CHECK(vector == 0x21);
+    if ((ax >> 8) == 0x35) {
+        machine_set(cpu, UC_X86_REG_BX, 0x1111);
+        machine_set(cpu, UC_X86_REG_ES, 0x2222);
+    } else {
+        CHECK((ax >> 8) == 0x25);
+        CHECK(machine_reg(cpu, UC_X86_REG_DS) == DRIVER_SEGMENT);
+        CHECK(machine_reg(cpu, UC_X86_REG_DX) != 0);
+        ++services->vector_sets;
+        switch (ax & 0xff) {
+        case 0x13: services->vector_mask |= 1; break;
+        case 0x21: services->vector_mask |= 2; break;
+        case 0x25: services->vector_mask |= 4; break;
+        case 0x26: services->vector_mask |= 8; break;
+        case 0x2f: services->vector_mask |= 16; break;
+        default: CHECK(0);
+        }
+    }
+}
+
+static void register_vdd(uc_engine *cpu, uint64_t address, uint32_t size, void *context)
+{
+    device_services *services = context;
+    uint8_t bop[4];
+    static const uint8_t register_opcode[] = {0xc4, 0xc4, 0x58, 0};
+    (void)size;
+    CHECK(address >= DRIVER && address < DRIVER + 65532);
+    UC(uc_mem_read(cpu, address, bop, sizeof(bop)));
+    if (memcmp(bop, register_opcode, sizeof(bop))) return;
+    CHECK(services->fatadd && !services->duplicate);
+    ++services->vdd_calls;
+    machine_set(cpu, UC_X86_REG_EFLAGS, machine_reg(cpu, UC_X86_REG_EFLAGS) | 1u);
+    machine_set(cpu, UC_X86_REG_IP, (uint16_t)(address + sizeof(bop)));
+}
+
+static void driver_call(uc_engine *cpu, uint16_t entry)
+{
+    const uint8_t far_call[] = {0x9a, (uint8_t)entry, (uint8_t)(entry >> 8), 0, 0x20, 0x90};
+    UC(uc_mem_write(cpu, 0x10000, far_call, sizeof(far_call)));
+    UC(uc_ctl_remove_cache(cpu, 0x10000, STOP));
+    machine_set(cpu, UC_X86_REG_CS, 0x1000);
+    machine_set(cpu, UC_X86_REG_SS, STACK_SEGMENT);
+    machine_set(cpu, UC_X86_REG_SP, 0xfffe);
+    UC(uc_emu_start(cpu, 0x10000, STOP, 2000000, 100000));
+    CHECK(machine_reg(cpu, UC_X86_REG_CS) == 0x1000);
+    CHECK(machine_reg(cpu, UC_X86_REG_SP) == 0xfffe);
+}
+
+static void check_device(machine_bytes image, int fatadd, uint8_t command, int duplicate,
+                         uint16_t status)
+{
+    static const uint8_t name[] = "CON     ";
+    uc_engine *cpu = machine_open(UC_MODE_16, 0x100000);
+    device_services services = {0};
+    uint8_t request[32];
+    uint16_t strategy, interrupt;
+    uc_hook int_hook, bop_hook;
+    CHECK(image.size > 18 && image.size < 65532);
+    UC(uc_mem_write(cpu, DRIVER, image.data, image.size));
+    strategy = machine_word(cpu, DRIVER + 6);
+    interrupt = machine_word(cpu, DRIVER + 8);
+    CHECK(strategy < image.size && interrupt < image.size && strategy != interrupt);
+    memset(request, 0xa5, sizeof(request));
+    request[0] = sizeof(request);
+    request[2] = command;
+    UC(uc_mem_write(cpu, REQUEST, request, sizeof(request)));
+    machine_put_word(cpu, SFT, 1);
+    machine_put_word(cpu, SFT + 5, 0x80);
+    machine_put(cpu, SFT + 7, (CON >> 4) << 16);
+    UC(uc_mem_write(cpu, CON + 10, name, sizeof(name) - 1));
+    services.fatadd = fatadd;
+    services.duplicate = duplicate;
+    UC(uc_hook_add(cpu, &int_hook, UC_HOOK_INTR, (void *)(uintptr_t)service_interrupt, &services, 1, 0));
+    if (fatadd)
+        UC(uc_hook_add(cpu, &bop_hook, UC_HOOK_CODE, (void *)(uintptr_t)register_vdd,
+            &services, DRIVER, DRIVER + image.size - 1));
+    machine_set(cpu, UC_X86_REG_ES, REQUEST_SEGMENT);
+    machine_set(cpu, UC_X86_REG_BX, 0);
+    driver_call(cpu, strategy);
+    machine_set(cpu, UC_X86_REG_EAX, 0x12345678);
+    machine_set(cpu, UC_X86_REG_DS, 0x4321);
+    machine_set(cpu, UC_X86_REG_ES, 0x1234);
+    machine_set(cpu, UC_X86_REG_EFLAGS, 0x647);
+    driver_call(cpu, interrupt);
+    CHECK(machine_word(cpu, REQUEST + 3) == status);
+    CHECK(machine_reg(cpu, UC_X86_REG_EAX) == 0x12345678);
+    CHECK(machine_reg(cpu, UC_X86_REG_DS) == 0x4321 && machine_reg(cpu, UC_X86_REG_ES) == 0x1234);
+    CHECK(machine_reg(cpu, UC_X86_REG_EFLAGS) == 0x647);
+    if (command) {
+        CHECK(machine_word(cpu, REQUEST + 14) == 0xa5a5);
+        CHECK(!services.vector_sets && !services.vdd_calls && !services.sft_calls);
+    } else {
+        CHECK(machine_word(cpu, REQUEST + 16) == DRIVER_SEGMENT);
+        if (duplicate) {
+            CHECK(!machine_word(cpu, REQUEST + 14));
+            CHECK(!services.vector_sets && !services.vdd_calls && !services.sft_calls);
+        } else {
+            CHECK(machine_word(cpu, REQUEST + 14) && machine_word(cpu, REQUEST + 14) < image.size);
+            CHECK(services.vector_sets == (fatadd ? 4 : 2));
+            CHECK(services.vector_mask == (fatadd ? 29 : 18));
+            CHECK(services.vdd_calls == fatadd);
+            CHECK(machine_get(cpu, SFT + 0x17) == (fatadd ? 0u : 0x204e4f43));
+            CHECK(!machine_get(cpu, SFT + 0x21 + 0x17));
+        }
+    }
+    UC(uc_close(cpu));
+}
+
+void run_dos_device(machine_bytes payload, int fatadd)
+{
+    check_device(payload, fatadd, 1, 0, 0x8103);
+    check_device(payload, fatadd, 0, 1, 0x810c);
+    check_device(payload, fatadd, 0, 0, 0x0100);
+    printf("PASS %s DOS request, duplicate refusal and initialization\n", fatadd ? "FATADD" : "SFTCON");
+}

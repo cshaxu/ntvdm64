@@ -96,13 +96,22 @@ for (const [name, marker] of [
     ['mouse-reentry', 'M31REENT:PASS 67 checks'],
     ['mouse-previous-owner', 'M31PM:PASS 65 checks']
 ]) {
-    const payload = path.join(machineBuild, name + '.com');
+    await verifyMachinePayload(name, 'mouse', path.join(machineBuild, name + '.com'), 'fixture exit=0 ' + marker);
+}
+for (const id of ['fatadd', 'sftcon']) {
+    const name = id.toUpperCase();
+    const payload = path.join(repo, 'build/.ninja/addon', id, name + '.SYS');
+    await verifyMachinePayload(id + '-device-request', id, payload,
+        'PASS ' + name + ' DOS request, duplicate refusal and initialization');
+}
+
+async function verifyMachinePayload(name, mode, payload, marker) {
     const report = path.join(output, name + '.log');
     const started = performance.now();
-    const execution = await runOwned(machine, ['mouse', payload],
+    const execution = await runOwned(machine, [mode, payload],
         { stdout: report, stderr: report + '.err', timeout: 20000 });
-    assert.equal(execution.exit, 0, 'Mouse instruction unit failed: ' + report);
-    assert.equal(fs.readFileSync(report, 'utf8').trim(), 'fixture exit=0 ' + marker);
+    assert.equal(execution.exit, 0, 'Addon payload instruction unit failed: ' + report);
+    assert.equal(fs.readFileSync(report, 'utf8').trim(), marker);
     cases.push({ name, component: 'addon', architecture: 'x64', passed: true,
         elapsedMs: Math.round(performance.now() - started),
         inputs: [{ id: 'machine-fixture', sha256: hashFile(machine) },

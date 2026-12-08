@@ -14,7 +14,7 @@ completeness still requires review within every row.
 
 | Source owner | Runs | Representative assertion or applicability |
 | --- | ---: | --- |
-| addon | 17 | FATADD VDD, LFNCMP95 VDD, COMPAT95, IOSCMP95, MOUSE.DRV and all nine native utility images. See driver ledger. |
+| addon | 19 | Seven driver images and the nine native utilities. See driver ledger. |
 | common | 7 | Native hook packet, VDM/RPC protocol, front end and worker controls. |
 | compat | 151 | VM ingress and wake, DOS path and command preparation, host memory and input adapters. |
 | frontend-base | 4 | Channel handling and front end service. |
@@ -52,13 +52,13 @@ and update behavior; the other layouts still require a default unit audit.
 | Image | Default status | Unit contract to verify |
 | --- | --- | --- |
 | FATADD.DLL | Registered | Provider enumeration, memory-backed I/O, reset and release. |
-| FATADD.SYS | Gap | DOS request dispatch, result buffer and status propagation. |
+| FATADD.SYS | Registered | Unsupported request, duplicate refusal, register preservation and initialization when VDD registration fails. |
 | INSIGNIA.386 | Gap | VM-bound mouse callback registration, replacement and release. |
 | KRNLEXEC.SYS | Focused only | EXEC classification, vector ownership and error unwind with bounded DOS service inputs. |
 | MLTITASK.386 | Gap | Request admission, token state and cancel semantics with controlled services. |
 | MOUSE.DRV | Registered | Real/protected-mode callback conversion, reentry, previous callback owner and cleanup. |
 | PEHOOK16.EXE | Gap | Argument processing and host launch request construction. |
-| SFTCON.SYS | Gap | Device request and multiplex handler, tracked handle update and invalid request status. |
+| SFTCON.SYS | Registered | Unsupported request, duplicate refusal, register preservation and initialization of an existing CON SFT. |
 | COMPAT95.SYS | Registered | Device initialization, chains, flags and return behavior using bounded DOS services. |
 | IOSCMP95.386 | Registered | IOS call sequencing, fallback and register preservation using controlled services. |
 | LFNCMP95.386 | Gap | INT 21 decisions and rejected/forwarded LFN requests. |
@@ -66,8 +66,8 @@ and update behavior; the other layouts still require a default unit audit.
 | PDBCMP95.386 | Focused only | PDB/PSP selection, per-VM ownership and error behavior. |
 | RMMCMP95.386 | Focused only | Recognized adapter selection, chained startup and refusal. |
 
-Five of 14 images have default unit assertions, three have existing focused
-instruction fixtures, and six lack a default or focused unit witness
+Seven of 14 images have default unit assertions, three have existing focused
+instruction fixtures, and four lack a default or focused unit witness
 identified in this pass. The focused machine runner currently requires a
 pinned Unicorn archive. RMM, PDB and KRNLEXEC use additional pinned guest
 inputs. Reuse the existing instruction fixtures where they can consume
@@ -121,3 +121,17 @@ for actual Windows loader and desktop behavior.
 Complete default checkpoint: 577 passed in 128.449 s, with 0.450 s
 preparation, 80.087 s cached builds and 47.271 s execution. The addon lane
 took 32.236 s. The receipt is `build/t492-s12/units-p3-final/checkpoint.json`.
+
+## P4 DOS device request units
+
+The shared fixture executes the strategy and interrupt entries from the
+built FATADD.SYS and SFTCON.SYS headers with controlled services. It proves
+request status, returned resident extent, register and flag preservation,
+no side effects on unsupported or duplicate requests, and each driver's
+distinct successful startup. FATADD must still install its guest routing if
+the host provider fails to load. SFTCON must mark the existing CON entry and
+leave the adjacent entry intact.
+
+Complete default checkpoint: 579 passed in 135.557 s, with 0.489 s
+preparation, 85.126 s cached builds and 49.293 s execution. The addon lane
+took 34.515 s. The receipt is `build/t492-s12/units-p4-final/checkpoint.json`.
