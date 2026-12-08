@@ -209,10 +209,11 @@ fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386
 add_custom_target(guest-memory DEPENDS guest_memory_lease_boundary_test
   guest_memory_lease_test guest_memory_coordination_test guest_location_test)
 fixture(redirector_async_publication_test LINK
-  test/mvdm-host/vdmredir/redirector_async_publication_test.c ${memory_sources}
-  src/compat/mvdm_redirector_async.c src/compat/thread_start.c src/lib-win32/thread/thread.c)
-target_compile_definitions(redirector_async_publication_test_objects PRIVATE
-  WIN_32 VDMREDIR_DLL NTVDM CPU_40_STYLE CCPU)
+  test/compat/redirector_async_publication_test.c
+  src/compat/mvdm_redirector_async.c src/compat/host_context.c
+  src/compat/guest_location.c src/compat/guest_memory_lease.c
+  src/compat/thread_start.c src/lib-win32/thread/thread.c)
+target_compile_options(redirector_async_publication_test_objects PRIVATE /std:c11)
 add_custom_target(redirector-async DEPENDS redirector_async_publication_test)
 
 # The former T280 and T282 generators compiled the exact same source fixture.
@@ -253,21 +254,7 @@ if(NTVDM_ARCH STREQUAL "x86")
   add_dependencies(wow-callback-frame wow_callback_frame_abi_test)
 endif()
 
-fixture(redirector_async_contract_test LINKDEFAULT
-  test/mvdm-host/vdmredir/redirector_async_contract_fixture.c ${memory_sources}
-  src/compat/mvdm_redirector_async.c)
-target_compile_options(redirector_async_contract_test_objects PRIVATE /std:c11
-  "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h"
-  "/FI${NTVDM_REPO}/src/compat/include/thread_start_compat.h")
-target_compile_definitions(redirector_async_contract_test_objects PRIVATE
-  WIN32 WINNT NTVDM VDMREDIR_DLL CPU_40_STYLE CCPU)
-foreach(path IN ITEMS src/mvdm-host/inc src/mvdm-host/vdmredir src/mvdm-host/dos/command
-    src/non-mvdm/ds/netapi/netlib src/mvdm-host/softpc.new/base/inc src/mvdm-host/softpc.new/host/inc
-    src/compat/include src/non-mvdm/public/internal/base/inc src/non-mvdm/public/internal/ds/inc
-    src/non-mvdm/public/sdk/inc src/non-mvdm/public/ddk/inc src/non-mvdm/public/internal/net/inc)
-  target_include_directories(redirector_async_contract_test_objects PRIVATE "${NTVDM_REPO}/${path}")
-endforeach()
-add_custom_target(redirector-contract DEPENDS redirector_async_contract_test)
+add_custom_target(redirector-contract DEPENDS redirector_async_publication_test)
 if(NTVDM_ARCH STREQUAL "x86")
   add_library(redirector_original_objects OBJECT
     "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrnmpipe.c"
@@ -278,9 +265,16 @@ if(NTVDM_ARCH STREQUAL "x86")
     "${NTVDM_REPO}/src/mvdm-host/dos/command/cmdredir.c"
     "${NTVDM_REPO}/src/non-mvdm/ds/netapi/netlib/ntstatus.c")
   set_target_properties(redirector_original_objects PROPERTIES EXCLUDE_FROM_ALL TRUE)
-  foreach(property IN ITEMS COMPILE_OPTIONS COMPILE_DEFINITIONS INCLUDE_DIRECTORIES)
-    get_target_property(profile redirector_async_contract_test_objects ${property})
-    set_property(TARGET redirector_original_objects PROPERTY ${property} "${profile}")
+  target_compile_options(redirector_original_objects PRIVATE /nologo /TC /W4 /Gy /std:c11
+    "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h"
+    "/FI${NTVDM_REPO}/src/compat/include/thread_start_compat.h")
+  target_compile_definitions(redirector_original_objects PRIVATE WIN32 WINNT NTVDM VDMREDIR_DLL CPU_40_STYLE CCPU)
+  foreach(path IN ITEMS src src/ntvdm-exe/softpc/include src/mvdm-host/inc src/mvdm-host/vdmredir src/mvdm-host/dos/command
+      src/non-mvdm/ds/netapi/inc src/non-mvdm/ds/netapi/netlib
+      src/mvdm-host/softpc.new/base/inc src/mvdm-host/softpc.new/host/inc
+      src/compat/include src/non-mvdm/public/internal/base/inc src/non-mvdm/public/internal/ds/inc
+      src/non-mvdm/public/sdk/inc src/non-mvdm/public/ddk/inc src/non-mvdm/public/internal/net/inc)
+    target_include_directories(redirector_original_objects PRIVATE "${NTVDM_REPO}/${path}")
   endforeach()
   add_dependencies(redirector-contract redirector_original_objects)
   fixture(xms_mapped_memory_test LINKDEFAULT

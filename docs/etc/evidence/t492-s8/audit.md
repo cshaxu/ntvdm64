@@ -1006,6 +1006,41 @@ builds 44.636 s and execution and evidence 15.686 s. XMS startup and
 mapped-memory cases took 0.048 s and 0.045 s. Compat copy took 0.057 s
 on x86 and 0.046 s on x64. See
 `build/t492-s8/audited-unit-p38/checkpoint.json` for full timings.
+
+### P39 Consolidate redirector asynchronous staging and publication
+
+The asynchronous adapter is owned by Compat. Combine the former contract
+and publication executables into one Compat fixture and remove the old
+C2-only test header. The executable uses the production Compat context and
+lease lifetimes with a controlled address space. It has no original CCPU
+object, worker session, DOS request struct or desktop dependency.
+
+Keep normal and Type2 packing, detached write staging, read completion,
+payload/error/count ordering, each of three destination failures, rejected
+oversize reads and zero-length completion. Owner mismatch, stale epoch,
+cancelled owner and ended memory are covered separately. The ended-memory
+case now restores the owner to active before removing the memory lease,
+so the cancellation check cannot satisfy it. Parent binding behavior
+remains tested by the Compat thread fixture. This test checks the
+redirector-specific result that a bound child can publish.
+
+The existing `redirector-contract` build target still checks original
+redirector objects and builds the merged executable. Those original-object
+compile checks remain distinct from the portable unit.
+
+Both architectures passed 26 assertions. The x86 original compile target
+also built all seven witnesses after including the NetAPI header directory
+needed by `ntstatus.c`. The generated fixture link rules list only Compat
+and lib-win32 production inputs, and the CPU access callback resolves to
+the test object. The first dual-architecture run found a shared artifact
+name, so the runner now executes the build-owned image directly and writes
+architecture-specific receipts.
+
+The checkpoint passed 200 architecture-specific runs (94 CTest, 60 native,
+46 host objects). It took 81.610 s including 0.593 s preparation, 60.341 s
+cached builds and 20.114 s for execution and evidence. The async fixture
+took 0.067 s on x86 and 0.060 s on x64. The two catalogs now record
+80 cases pending review. See `build/t492-s8/audited-unit-p39/checkpoint.json`.
 | non-mvdm | 1 | 0 | 0.038 s |
 
 The case durations overlap where CTest runs cases in parallel.

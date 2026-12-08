@@ -28,10 +28,12 @@ const profiles = {
         })
     },
     'redirector-async': {
+        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
         evidence: true, inOutput: true, timeout: 10000,
-        cases: [{ image: 'redirector_async_publication_test', name: 'result', copyAs: 'fixture.exe',
-            marker: /assertions=27 failures=0/ }],
-        note: 'Async adapter, location, session and lease with controlled memory.'
+        cases: [{ image: 'redirector_async_publication_test', name: 'result',
+            markers: [/assertions=26 failures=0/, /PASS ended guest memory cannot publish/,
+                /PASS failure does not publish later completion words/] }],
+        frozenInputs: ['src/compat/mvdm_redirector_async.c', 'test/compat/redirector_async_publication_test.c']
     },
     'wow-module-alias': {
         component: 'mvdm-host', testKind: 'unit',

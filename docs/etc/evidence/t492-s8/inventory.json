@@ -11050,46 +11050,48 @@
       "path": "test/mvdm-host/vdmredir/redirector_async_contract_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate",
       "classification": "bounded-provider",
-      "reviewedSha256": "3f1f0f067a9c0e6288ffbc8ea111607f265c28f6ade28dea7e6b34eca06152b3",
-      "delivery": "unchanged",
-      "evidence": "Redirector guest packet layout, bounded reads and asynchronous token",
+      "reviewedSha256": "451e1f30f791cb8135a901de761b57ecc2a1478531149fa895c8e048cc837063",
+      "delivery": "audited-unit-checkpoint-passed",
+      "evidence": "Staging snapshot, normal read/write completion and memory retirement checks now run in the one Compat publication fixture.",
       "evidenceBasis": "T485 S25 exact source object 40de53c132241d01cd7c61e639b94a9e3190f4b9; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/compat/redirector_async_publication_test.c"
     },
     {
       "order": 800,
       "path": "test/mvdm-host/vdmredir/redirector_async_fixture.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate",
       "classification": "fixture-support",
-      "reviewedSha256": "a09be355ab1512cba51aa4bc0344ec920d9a2feae5bb2ca094d65b0429f7a848",
-      "delivery": "unchanged",
-      "evidence": "Test-only async provider and request callback binding",
+      "reviewedSha256": "451e1f30f791cb8135a901de761b57ecc2a1478531149fa895c8e048cc837063",
+      "delivery": "audited-unit-checkpoint-passed",
+      "evidence": "Retired C2 request and location support. The Compat fixture supplies the narrow request fields and memory callbacks directly.",
       "evidenceBasis": "T485 S25 exact source object ea3c81c8481a797cb6e5b30ccc7065f58a4e8b90; current compile/include selection reconciled",
       "buildEvidence": [
-        "test/mvdm-host/vdmredir/redirector_async_contract_fixture.c",
-        "test/mvdm-host/vdmredir/redirector_async_publication_test.c"
-      ]
+        "tools/build/fixtures/CMakeLists.txt"
+      ],
+      "currentPath": "test/compat/redirector_async_publication_test.c"
     },
     {
       "order": 801,
       "path": "test/mvdm-host/vdmredir/redirector_async_publication_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "reviewedSha256": "88624b01302adc7ddda284327203e5dab7679ad407f99b0c358bd17190872aee",
-      "delivery": "unchanged",
-      "evidence": "Async publication ordering, guest memory claims and failure cleanup",
+      "reviewedSha256": "451e1f30f791cb8135a901de761b57ecc2a1478531149fa895c8e048cc837063",
+      "delivery": "audited-unit-checkpoint-passed",
+      "evidence": "Compat owns staging, ordered publication, owner checks and cleanup. Tests use the real Compat context and controlled address space.",
       "evidenceBasis": "T485 S25 exact source object 6556c76f1a420c04f2d7c31feb31000735f6cc32; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/compat/redirector_async_publication_test.c"
     },
     {
       "order": 802,
