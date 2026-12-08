@@ -1115,6 +1115,25 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P88 Share the VM identity build entry
+
+D0456-D0477 bring the fixed DIR audit to 477 of 1,389 entries, leaving
+912. The guest controller and launchers are integration cases. The trace
+wrappers are opt-in instrumentation and contribute no runnable unit case.
+
+Win95 now calls the same owned VM identity assembly helper as Win3.1,
+removing one extra Node process per probe build. Existing assembly options,
+output bytes, per-image logs, timeout and native exit receipt are retained.
+Failure messages point to the per-image stderr file.
+
+Compare actual builder output for DOS identity, reuse, a reuse/shutdown
+controller and an initialization-failure controller. All four byte
+comparisons passed and a pre-existing output was refused with status 2
+without replacing its bytes. The runner passed Node syntax checking.
+Evidence: `build/t492-s8/p88-identity-gLfIDG`. This verifies the build
+setup change. Neither guest boot nor the unit checkpoint ran again in
+this batch. The last unit checkpoint remains 216 cases and 319 runs.
+
 ### P87 Separate Compat VM wake assertions from NTVDM composition
 
 D0441-D0455 bring the fixed DIR audit to 455 of 1,389 entries, leaving

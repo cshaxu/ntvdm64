@@ -1,11 +1,11 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { buildFixture, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
 import { requirePrivateDesktop, saveRuntimeManifest, withPhysicalRuntimeStage } from '../../observation/runtime-package.mjs';
 import { prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand } from '../run-prepared-windows-desktop.mjs';
+import { buildVmIdentity } from './build-vm-identity.mjs';
 import { readIdentityReceipt, readReuseReceipt, vmIdentitySignature, writeIdentityJson } from './vm-identity-receipts.mjs';
 
 const switches=['Reuse','InitializationFailure','NativeCommand','GuestInput','ReverseInputOrder','InstallViaLaunch','ShutdownWitness'];
@@ -30,7 +30,7 @@ assert(!(reuse&&initializationFailure)&&!(native&&(reuse||initializationFailure)
 const pkg=fs.realpathSync(PackageRoot), observer=fs.realpathSync(Observer);
 const original=await prepareGuestProbeCopy({Version:'95',DriverImage,InstanceDriver,InstallSource,InstallRoot,OutputRoot});
 const {Destination:dest,Task:task,Source:source,Original:inventory}=original;
-const here=path.dirname(fileURLToPath(import.meta.url)), out=file=>path.join(task,file);
+const out=file=>path.join(task,file);
 const patch=file=>path.join(dest,'PATCH',file), runtime=file=>out('runtime/'+file);
 const bind=path.join(repo,'build/.ninja/fixtures-x64/win31-probe-paths.exe');
 const pif=path.join(repo,'assets/release/PIF.EXE');
@@ -58,13 +58,11 @@ async function prepare(){
             assert.equal(hashFile(patch(driver)),hashFile(path.join(repo,'assets/release',driver)),'Installed driver mismatch: '+driver);
     }
     await producer('x64','win31-probe-paths','controller-paths-build');
-    const build=(file,kind,defines=[])=>own(process.execPath,[path.join(here,'build-vm-identity.mjs'),out(file),kind,...defines],
-        'identity-build-'+kind);
     if(!initializationFailure){
         const defines=['-DWIN95_ORDERED_PROOF=1'];
         if(native)defines.push('-DCONTINUATION=1','-DREAL_COMMAND=1','-DPRODUCTION_NATIVE_ONLY=1');
         if(comspec)defines.push('-DPRODUCTION_COMSPEC_ONLY=1');
-        await build('identity.com','dos',defines);
+        await buildVmIdentity(out('identity.com'),'dos',defines);
         for(const role of roles){
             const args=['--identity',out('identity.com'),patch(role+'.COM'),
                 '@VM_IDENTITY_RESULT@',patch(role+'.BIN'),'@VM_PAIR_READY@',patch('PAIR.KEY'),
@@ -84,7 +82,7 @@ async function prepare(){
     const fields=['@VM_API_PATH@',patch('VMLOAD.BIN'),'@VM_A_PATH@',patch('A.BIN'),'@VM_B_PATH@',patch('B.BIN'),
         '@W31_BOOT_PATH@',patch('BOOT.BIN'),'@W31_READY_PATH@',patch('READY.BIN')];
     if(reuse){
-        await build('reuse.com','reuse');
+        await buildVmIdentity(out('reuse.com'),'reuse');
         await runGuestCommand('prepare-test-inputs',['-GuestPatch',dest,task,out('reuse.com'),'REUSE.COM'],task,'prepare-reuse.log');
         await createPif('REUSE.PIF','VM reuse','REUSE.COM');
         defines.push('-DREUSE=1');
@@ -101,7 +99,7 @@ async function prepare(){
         }
     }
     if(reverseInput)defines.push('-DREVERSE_INPUT_ORDER=1');
-    await build('controller.exe','controller',defines);
+    await buildVmIdentity(out('controller.exe'),'controller',defines);
     await own(bind,['--fields',out('controller.exe'),...fields],'controller-bind',10000);
     await runGuestCommand('prepare-guest-witness',[dest,task,out('controller.exe'),'controller'],task,'prepare-controller.log');
 }

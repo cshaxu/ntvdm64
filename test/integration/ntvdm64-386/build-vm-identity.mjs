@@ -14,7 +14,7 @@ export async function buildVmIdentity(output, kind, defines = []) {
         onSpawn: pid => writeJson(image + '.build.process.json', { pid, start: new Date().toISOString(), command: cmd })
     });
     fs.writeFileSync(image + '.build.exit.txt', String(receipt.exit) + '\n');
-    assert.equal(receipt.exit, 0, 'Identity probe build failed');
+    assert.equal(receipt.exit, 0, 'Identity probe build failed: ' + image + '.build.stderr.txt');
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

@@ -5483,9 +5483,9 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "fixture-support",
-      "evidence": "Shared DOS/controller assembly and independent identity modes for both installed Windows runners.",
-      "reviewedSha256": "487b4ebe6a10145c59d04b129f449d7de7bcca504b817b1551797b0f445db3f2",
-      "delivery": "unchanged"
+      "evidence": "Both installed Windows runners call the shared DOS/controller assembler directly. Failed assembly identifies the per-image stderr receipt.",
+      "reviewedSha256": "7e4bfd3f68da01932e9c4101579e3dd8fd23bf794fc56eb80b34c5f03549ee41",
+      "delivery": "T492 S8 P88"
     },
     {
       "order": 337,
@@ -5899,11 +5899,11 @@
       "path": "test/integration/ntvdm64-386/verify-win95-identity.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate-runner",
       "classification": "guest-integration",
-      "evidence": "Real Win95 runtime with explicit VM identity, native command and independent COMSPEC/guest input routes.",
-      "reviewedSha256": "71483c39d4b28c0b69c9a827acf1de6a589137f3a124970c42b09077d4b568ee",
-      "delivery": "unchanged"
+      "evidence": "Calls the same owned probe builder as Win3.1 for DOS, reuse and controller forms. Keeps real Win95 identity, native command and guest input validation.",
+      "reviewedSha256": "8e5c19aaa31e74583aaf6b5c645bcdd18b12ec8b82c2dd0b19e1386426cdc25e",
+      "delivery": "T492 S8 P88"
     },
     {
       "order": 375,
