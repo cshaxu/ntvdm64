@@ -284,7 +284,7 @@ if(NTVDM_ARCH STREQUAL "x86")
   endforeach()
   add_dependencies(redirector-contract redirector_original_objects)
   fixture(xms_mapped_memory_test LINKDEFAULT
-    test/adapter-mvdm-host-out/softpc/xms_mapped_memory_fixture.c ${memory_sources}
+    test/mvdm-host/xms.486/xms_mapped_memory_fixture.c
     src/mvdm-host/suballoc/suballoc.c src/mvdm-host/xms.486/xmsmemr.c)
   target_compile_options(xms_mapped_memory_test_objects PRIVATE /std:c11
     "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
@@ -302,8 +302,8 @@ fixture(dem_file_lifecycle_test LINK
 target_compile_options(dem_file_lifecycle_test_objects PRIVATE /std:c11)
 add_custom_target(dem-file-lifecycle DEPENDS dem_file_lifecycle_test)
 if(NTVDM_ARCH STREQUAL "x86")
-  fixture(xms_startup_test LINKDEFAULT test/mvdm-host/xms/xms_init_fixture.c
-    ${memory_sources} src/mvdm-host/xms.486/xms.c
+  fixture(xms_startup_test LINKDEFAULT test/mvdm-host/xms.486/xms_init_fixture.c
+    src/mvdm-host/xms.486/xms.c
     src/mvdm-host/xms.486/xmsmemr.c src/mvdm-host/suballoc/suballoc.c)
   target_compile_options(xms_startup_test_objects PRIVATE /std:c11
     "/FI${NTVDM_REPO}/src/non-mvdm/public/sdk/inc/nt.h")
@@ -315,12 +315,8 @@ if(NTVDM_ARCH STREQUAL "x86")
   endforeach()
   add_custom_target(xms-startup DEPENDS xms_startup_test)
 endif()
-ntvdm_guest_memory_projection(guest-memory-core.c "#define MVDM_SOFTPC_GUEST_MEMORY_COPY_CHUNK")
 fixture(redirector_guest_copy_test LINKDEFAULT
-  test/mvdm-host/vdmredir/redirector_guest_copy_fixture.c
-  src/compat/mvdm_redirector_guest_copy.c src/ntvdm-exe/session/session.c
-  src/compat/host_context.c src/compat/guest_memory_lease.c
-  src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.c "${CMAKE_BINARY_DIR}/guest-memory-core.c")
+  test/compat/redirector_guest_copy_fixture.c src/compat/mvdm_redirector_guest_copy.c)
 target_compile_options(redirector_guest_copy_test_objects PRIVATE /std:c11)
 target_compile_definitions(redirector_guest_copy_test_objects PRIVATE WIN_32 VDMREDIR_DLL CPU_40_STYLE)
 foreach(path IN ITEMS src/compat/include src/mvdm-host/inc src/mvdm-host/vdmredir

@@ -976,6 +976,36 @@ evidence. The six cases were 0.139–0.189 s each. MVDM host contributed
 56 runs and 6.661 s aggregate case time. See
 `build/t492-s8/audited-unit-p37/checkpoint.json` for component timings.
 The two external catalogs still contain 81 named cases pending review.
+
+### P38 Remove worker sessions from XMS and Compat copy units
+
+* Move XMS startup into the XMS source owner and link the original initializer,
+  memory callbacks and suballocator only. Replace the unused memory/session
+  arrangement with assertions on reservation size, callback routing and SAS
+  address and size. Both the reservation path and preallocated fallback run.
+* Move the XMS mapped-memory fixture to the same owner. Commit, decommit,
+  reuse and overlap operate on the original routines against controlled
+  backing. Verify the one overwrite notification's address and length.
+  The removed worker lease pressure was unrelated setup for these direct
+  SAS calls. The actual lease capacity boundary remains in the Compat lease
+  test.
+* Move redirector guest copy to Compat, which owns the implementation.
+  Use a bounded fixture lease provider without CCPU or worker objects.
+  Preserve no-provider and end-of-address-space checks. Add insufficient
+  OEM output capacity, CD field read and second-chunk release rejection
+  checks. The latter verifies the first committed chunk and retirement.
+
+The generated x86 link rules confirm the XMS executables use only their
+fixture, original XMS sources and suballocator. The Compat executable
+uses exactly its fixture and `mvdm_redirector_guest_copy.c`.
+
+The focused runs passed for both x86 XMS cases and the x86/x64 Compat case.
+The cached checkpoint passed 198 architecture-specific runs (94 CTest,
+58 native, 46 host objects) in 61.274 s. Preparation took 0.515 s,
+builds 44.636 s and execution and evidence 15.686 s. XMS startup and
+mapped-memory cases took 0.048 s and 0.045 s. Compat copy took 0.057 s
+on x86 and 0.046 s on x64. See
+`build/t492-s8/audited-unit-p38/checkpoint.json` for full timings.
 | non-mvdm | 1 | 0 | 0.038 s |
 
 The case durations overlap where CTest runs cases in parallel.

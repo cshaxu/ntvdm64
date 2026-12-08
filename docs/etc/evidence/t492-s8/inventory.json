@@ -787,12 +787,15 @@
       "path": "test/adapter-mvdm-host-out/softpc/xms_mapped_memory_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "evidence": "Suballocation/free/reuse, occupied lease slots and prevention of unintended copy; selected XMS adapter.",
-      "currentPath": "test/adapter-mvdm-host-out/softpc/xms_mapped_memory_fixture.c",
-      "reviewedSha256": "567dc77166537804948b2a9f54a4b3c96da7e4672837ef8c778b04b146d3a1b1",
-      "delivery": "unchanged"
+      "evidence": "Real XMS memory routines and suballocator with controlled SAS/flat memory. Covers content retention on reuse, overlapping copy and overwrite notification.",
+      "currentPath": "test/mvdm-host/xms.486/xms_mapped_memory_fixture.c",
+      "reviewedSha256": "79418ef9eb59fb257dae46616d98e7967842a0e11178a9c19337634c84b6492a",
+      "delivery": "audited-unit-checkpoint-passed",
+      "buildEvidence": [
+        "tools/build/fixtures/CMakeLists.txt"
+      ]
     },
     {
       "order": 21,
@@ -11093,15 +11096,16 @@
       "path": "test/mvdm-host/vdmredir/redirector_guest_copy_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "reviewedSha256": "e945f95f4f00aa2ac6d03820360060a2c39e45759d65b7449f4e5c8cd3f82a6f",
-      "delivery": "unchanged",
-      "evidence": "Redirector bounded guest read/write via the production session lease",
+      "reviewedSha256": "6c98156149d704f496029d8089e697132bb7e24b471fc3afed3f792c2b345a11",
+      "delivery": "audited-unit-checkpoint-passed",
+      "evidence": "Exact Compat guest-copy provider with bounded test-owned leases. Covers OEM capacity, readback and failure on a later commit without leaked leases.",
       "evidenceBasis": "T485 S25 exact source object 436445c5d5e1716d4ee8679720074da8d8985dba; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/compat/redirector_guest_copy_fixture.c"
     },
     {
       "order": 803,
@@ -11536,15 +11540,16 @@
       "path": "test/mvdm-host/xms/xms_init_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "reviewedSha256": "ef2a468d4fc8bcb0a7d360884114291934334879098773d9776e6f7e747e2bd4",
-      "delivery": "unchanged",
-      "evidence": "XMS startup state, configured EMS interactions and missing initialization",
+      "reviewedSha256": "d02c48145f3a9a69962dd84f8abfcdaaffc7d09ce47e5eb5d7654393e6769c12",
+      "delivery": "audited-unit-checkpoint-passed",
+      "evidence": "Real XMSInit, suballocator and SAS callbacks. Covers native reservation and old preallocation fallback without any worker session.",
       "evidenceBasis": "T485 S25 exact source object d6a2beb497e3f15046dcb9171b47e29fdcaf6aa9; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/xms.486/xms_init_fixture.c"
     },
     {
       "order": 834,

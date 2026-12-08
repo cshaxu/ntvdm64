@@ -183,6 +183,10 @@ Object.assign(profiles, {
         worker: true, unitComponent: 'mvdm-host', cases: [one('remote-computer-name-test', ['cases=4 failures=0'],
             { copy: true, map: [mapOwner('VrRemoteApi', 'vrremote.obj')] })]
     },
+    'redirector-guest-copy': {
+        unitComponent: 'compat', arches: ['x86', 'x64'],
+        cases: [one('redirector_guest_copy_test', ['COMPAT_REDIRECTOR_GUEST_COPY_PASS'])]
+    },
     'redirector-server-enum': {
         worker: true, cases: [one('server-enum-test', [], { copy: true, map: [
             mapOwner('XsNetServerEnum2', 'apisrv-test.obj'), mapOwner('XsNetServerEnum3', 'apisrv-test.obj'),
@@ -200,6 +204,18 @@ Object.assign(profiles, {
         unitComponent: 'mvdm-host', artifacts: ['wow-thunk-nls.c'],
         after: ['src/mvdm-host/wow32/wow32.c', 'test/mvdm-host/wow32/wow_thunk_nls_fixture.c.in'],
         cases: [one('wow-thunk-nls', ['PASS WOW ThunkNLS: six original-source controls'])]
+    },
+    'xms-startup': {
+        unitComponent: 'mvdm-host',
+        cases: [one('xms_startup_test', ['XMS_STARTUP_CALLBACKS_PASS reserved=1 fallback=1'])],
+        after: ['src/mvdm-host/xms.486/xms.c', 'src/mvdm-host/xms.486/xmsmemr.c',
+            'test/mvdm-host/xms.486/xms_init_fixture.c']
+    },
+    'xms-mapped': {
+        unitComponent: 'mvdm-host',
+        cases: [one('xms_mapped_memory_test', ['XMS_MAPPED_CONTENTS_RETAINED', 'XMS_MAPPED_OVERLAP_AND_NOTIFY_PASS'])],
+        after: ['src/mvdm-host/xms.486/xmsmemr.c', 'src/mvdm-host/suballoc/suballoc.c',
+            'test/mvdm-host/xms.486/xms_mapped_memory_fixture.c']
     },
     ...Object.fromEntries([
         ['allocation', ['xmsAllocBlock', 'xmsReallocBlock', 'xmsFreeBlock']], ['move', ['xmsMoveBlock']]
