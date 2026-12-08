@@ -16,7 +16,6 @@ struct frontend_window_controller {
     volatile LONG failure,requested_console,requested_mouse_release;
     LONG epoch;
     DWORD modal_holds;
-    BOOL input_suspended;
     frontend_display_mode display;
     BOOL graphics,frame_valid,frame_dirty,route_known,route_window,route_graphics;
     char title[KVM_WINDOW_TITLE_CAPACITY];
@@ -62,6 +61,7 @@ static void window_failure(void *context,lib_u64 source,lib_status status)
 static lib_bool window_input(void *context,const kvm_input_event *event)
 {
     frontend_window_controller *owner=context;
+    BOOL queued;
     if(event->type==KVM_EVENT_HOTKEY &&
         !strcmp((const char *)event->data.hotkey.identifier,"release-mouse")) {
         InterlockedExchange(&owner->requested_mouse_release,owner->epoch);
@@ -77,10 +77,10 @@ static lib_bool window_input(void *context,const kvm_input_event *event)
         if(!SetEvent(owner->wake)) { fail(owner,GetLastError());return LIB_FALSE; }
         return LIB_TRUE;
     }
-    if(!frontend_window_input_queue_push(&owner->input,event)) {
+    if(!frontend_window_input_queue_push(&owner->input,event,&queued)) {
         fail(owner,GetLastError());return LIB_FALSE;
     }
-    if(!SetEvent(owner->wake)) { fail(owner,GetLastError());return LIB_FALSE; }
+    if(queued && !SetEvent(owner->wake)) { fail(owner,GetLastError());return LIB_FALSE; }
     return LIB_TRUE;
 }
 static DWORD drain_input(frontend_window_controller *owner)
@@ -131,7 +131,7 @@ static DWORD apply(frontend_window_controller *owner)
         options.component.failure_context=owner;
         options.component.failure_sink=window_failure;
         options.initial_title=owner->title;
-        options.initial_frozen=owner->modal_holds!=0 || owner->input_suspended;
+        options.initial_frozen=owner->modal_holds!=0;
         kvm_hotkey_registry_initialize(&options.component.hotkeys);
         error=status_error(kvm_hotkey_registry_register(&options.component.hotkeys,
             'F',BASE_KEY_MODIFIER_CONTROL|BASE_KEY_MODIFIER_ALT,"console"));
@@ -196,29 +196,30 @@ DWORD frontend_window_poll(frontend_window_controller *owner)
     if(requested && requested==owner->epoch)owner->display=FRONTEND_DISPLAY_CONSOLE;
     return apply(owner);
 }
-static DWORD set_input_hold(frontend_window_controller *owner,DWORD modal_holds,BOOL suspended)
-{
-    BOOL was_held=owner->modal_holds!=0 || owner->input_suspended;
-    BOOL held=modal_holds!=0 || suspended;
-    if(owner->window && held!=was_held) {
-        DWORD error=status_error(kvm_window_set_frozen(owner->window,held));
-        if(error) {
-            fail(owner,error);
-            return error;
-        }
-    }
-    owner->modal_holds=modal_holds;
-    owner->input_suspended=suspended;
-    return ERROR_SUCCESS;
-}
-
 DWORD frontend_window_suspend_input(frontend_window_controller *owner,BOOL suspend)
 {
     DWORD error;
     if(!owner)return ERROR_INVALID_PARAMETER;
-    if(owner->input_suspended==suspend)return ERROR_SUCCESS;
-    error=set_input_hold(owner,owner->modal_holds,suspend);
-    return error ? error : drain_input(owner);
+    if(owner->input.suspended==suspend)return ERROR_SUCCESS;
+    if(suspend) {
+        frontend_window_input reset={0};
+        reset.event.type=KVM_EVENT_INPUT_RESET;
+        reset.event.source_identity=frontend_window_input_queue_suspend(&owner->input,TRUE);
+        error=drain_input(owner);
+        if(error)return error;
+        /* Retire the old guest input while its channel still owns the queue. */
+        if(reset.event.source_identity && !owner->callbacks.input(owner->callbacks.context,&reset))
+            return ERROR_IO_DEVICE;
+    } else {
+        if(owner->window) {
+            /* Acknowledge the unchanged native freeze state. The Window
+             * consumes its published replacement frame in this dispatch. */
+            error=status_error(kvm_window_set_frozen(owner->window,owner->modal_holds!=0));
+            if(error) { fail(owner,error);return error; }
+        }
+        frontend_window_input_queue_suspend(&owner->input,FALSE);
+    }
+    return ERROR_SUCCESS;
 }
 
 DWORD frontend_window_modal(frontend_window_controller *window,BOOL acquire,DWORD count)
@@ -228,7 +229,12 @@ DWORD frontend_window_modal(frontend_window_controller *window,BOOL acquire,DWOR
     if(acquire && count>MAXDWORD-window->modal_holds)return ERROR_ARITHMETIC_OVERFLOW;
     if(!acquire && count>window->modal_holds)return ERROR_INVALID_PARAMETER;
     holds=acquire ? window->modal_holds+count : window->modal_holds-count;
-    return set_input_hold(window,holds,window->input_suspended);
+    if(window->window && (holds!=0)!=(window->modal_holds!=0)) {
+        DWORD error=status_error(kvm_window_set_frozen(window->window,holds!=0));
+        if(error) { fail(window,error);return error; }
+    }
+    window->modal_holds=holds;
+    return ERROR_SUCCESS;
 }
 
 DWORD frontend_window_select(frontend_window_controller *owner,frontend_display_mode display)

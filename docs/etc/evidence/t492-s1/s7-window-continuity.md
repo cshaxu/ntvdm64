@@ -137,3 +137,37 @@ but did not capture its corresponding source frame.
 Raw receipts are under build/t492-edit-return/main-delivery. This focused
 delivery has one changed production file. It does not close S8 or claim a new
 Full integration checkpoint.
+
+## Capture-preserving handoff and full redraw
+
+NTCON mutes content input at its existing Window input queue during a graphics
+handoff. It retires the previous channel’s input, drops held keys and buttons
+until released, and resumes after the successor frame and geometry are applied.
+Native capture survives the handoff. Actual focus loss, Ctrl+Alt+M and modal
+freezes retain their existing behavior. The NXVM sources and manifest are unchanged.
+
+The graphics branch of DoFullScreenResume already returned after graphicsResize
+to avoid copying text into the VGA planes (f49aab925). That also skipped the
+original refresh request from copyConsoleToRegen. A new DIB has unpainted areas
+until the software VGA repaints them. The existing graphics adapter can capture
+after one valid local paint. The repaired branch requests a full VGA refresh
+immediately before returning, reusing the existing palette and paint path.
+
+Cached build and the graphics publication, native Window controller and
+private Console handoff checks passed. Real Win3.1 enhanced mode, DOSONLY=0
+and MLTITASK enabled, used the final staged package before publication.
+One capture acquisition covered the entire EDIT.COM launch and return,
+with 75 launch samples, 45 return samples and 279 samples across the full
+interval. No sampled black frame, mouse release or window replacement.
+The menu and save witnesses passed, and the installed Win3.1 input was unmodified.
+
+Package 2027DE6D-B08A-4EF5-BB08-389A2362FF82 was then dual-published with 26 image hashes
+checked. No Full integration run was required for this targeted delivery.
+Raw evidence is under build/t492-edit-return/capture-final.
+
+Against pinned XP SP1, nt_fulsc.c remains at 13 non-excluded points and
+changes from 55 to 56 diff lines. Its 60 exclusions are unchanged.
+The non-guest census is 1417 files, 878 byte-identical,
+1180 identical after exclusions, 237 different after exclusions,
+1761 points and 32662 lines. The file ledger also reconciles
+the two previously unlisted footprints in this file, with only one newly added line.

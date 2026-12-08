@@ -238,14 +238,16 @@ static void test_window_source_owner_handoff(void)
     CHECK(down==1 && up==0 && button);
     CHECK(!frontend_session_bind(test_frontend,&owner_a,FALSE));
     CHECK(IsWindow(window));
-    CHECK(GetGUIThreadInfo(window_thread,&gui) && !gui.hwndCapture);
+    CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
     CHECK(frontend_session_video(test_frontend,&owner_a,&video,FALSE)==ERROR_NOT_READY);
     frontend_video_dispose(&video);
     CHECK(!frontend_session_bind(test_frontend,&owner_b,TRUE));
     CHECK(IsWindow(window));
-    CHECK(SendMessageTimeoutW(window,WM_LBUTTONDOWN,MK_LBUTTON,0x00100010,
+    CHECK(SendMessageTimeoutW(window,WM_RBUTTONDOWN,MK_RBUTTON,0x00100010,
         SMTO_ABORTIFHUNG,3000,&ignored));
-    CHECK(GetGUIThreadInfo(window_thread,&gui) && !gui.hwndCapture);
+    CHECK(SendMessageTimeoutW(window,WM_KEYDOWN,'Z',0x002c0001,
+        SMTO_ABORTIFHUNG,3000,&ignored));
+    CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
     description.width=2;
     CHECK(!frontend_video_begin(&replacement,1,&description));
     CHECK(!frontend_video_data(&replacement,1,0,pixels,sizeof(pixels)));
@@ -255,10 +257,46 @@ static void test_window_source_owner_handoff(void)
     CHECK(!frontend_session_present_barrier(test_frontend,&owner_b,&replacement,1,&cancel));
     CloseHandle(cancel.stop);
     CHECK(IsWindow(window));
-    /* Same owner rebinding must also preserve the window. After an actual
-     * text publication, the original automatic route still closes it. */
+    CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
+    CHECK(SendMessageTimeoutW(window,WM_KEYDOWN,'A',0x401e0001,
+        SMTO_ABORTIFHUNG,3000,&ignored));
+    CHECK(SendMessageTimeoutW(window,WM_KEYUP,'A',0xc01e0001,
+        SMTO_ABORTIFHUNG,3000,&ignored));
+    CHECK(SendMessageTimeoutW(window,WM_LBUTTONUP,0,0x00100010,
+        SMTO_ABORTIFHUNG,3000,&ignored));
+    CHECK(SendMessageTimeoutW(window,WM_LBUTTONDOWN,MK_LBUTTON,0x00100010,
+        SMTO_ABORTIFHUNG,3000,&ignored));
+    deadline=GetTickCount64()+5000;button=FALSE;
+    do {
+        CHECK(!frontend_session_enter(test_frontend,&owner_b));
+        CHECK(!frontend_session_read(test_frontend,FALSE,records,16,&count));
+        frontend_session_leave(test_frontend);
+        for(i=0;i<count;++i) {
+            if(records[i].EventType==KEY_EVENT)
+                CHECK(records[i].Event.KeyEvent.wVirtualScanCode!=0x2c &&
+                    records[i].Event.KeyEvent.wVirtualScanCode!=0x1e);
+            if(records[i].EventType==CONSOLE_INPUT_FRAME_MOUSE) {
+                console_frame_mouse_input mouse;
+                memcpy(&mouse,&records[i].Event,sizeof(mouse));
+                CHECK(mouse.width==2 && mouse.height==2);
+                if(mouse.action==CONSOLE_MOUSE_MOVE && mouse.buttons) {
+                    CHECK(!button && mouse.buttons==1);
+                    button=TRUE;
+                }
+            }
+        }
+        if(!button)Sleep(10);
+    }while(!button && GetTickCount64()<deadline);
+    CHECK(button);
+    /* Same-owner rebinding retains capture as well. A modal hold during the
+     * handoff still releases it and must never recapture automatically. */
     CHECK(!frontend_session_bind(test_frontend,&owner_b,FALSE));
     CHECK(!frontend_session_bind(test_frontend,&owner_b,TRUE));
+    CHECK(GetGUIThreadInfo(window_thread,&gui) && gui.hwndCapture==window);
+    CHECK(!frontend_session_window_modal(test_frontend,TRUE,1));
+    CHECK(GetGUIThreadInfo(window_thread,&gui) && !gui.hwndCapture);
+    CHECK(!frontend_session_window_modal(test_frontend,FALSE,1));
+    CHECK(GetGUIThreadInfo(window_thread,&gui) && !gui.hwndCapture);
     CHECK(IsWindow(window));
     text.published_serial=2;
     CHECK(!frontend_session_video(test_frontend,&owner_b,&text,FALSE));

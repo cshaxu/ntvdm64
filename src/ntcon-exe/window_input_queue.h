@@ -13,18 +13,23 @@ typedef struct frontend_window_input {
     DWORD ui_thread_id;
 } frontend_window_input;
 
-/* This FIFO is the sole copied Window-input channel to the frontend I/O owner
- * thread. It is not the original COMMAND prepend queue. No guest execution,
- * coordinate conversion or keyboard policy belongs in this transport. */
+/* The copied Window-input channel to the frontend I/O owner. Admission at
+ * this boundary can mute content during a worker handoff without changing
+ * the native Window's focus or capture. */
 typedef struct frontend_window_input_queue {
     SRWLOCK lock;
     frontend_window_input events[FRONTEND_WINDOW_INPUT_CAPACITY];
     unsigned head, count;
+    BOOL suspended;
+    lib_u64 source_identity;
+    lib_u32 mouse_buttons, suppressed_buttons;
+    BYTE keys[512];  /* PC scan plus extended side, including held old keys. */
 } frontend_window_input_queue;
 
 void frontend_window_input_queue_create(frontend_window_input_queue *queue);
 BOOL frontend_window_input_queue_push(frontend_window_input_queue *queue,
-    const kvm_input_event *event);
+    const kvm_input_event *event,BOOL *queued);
+lib_u64 frontend_window_input_queue_suspend(frontend_window_input_queue *queue,BOOL suspend);
 BOOL frontend_window_input_queue_pop(frontend_window_input_queue *queue,
     frontend_window_input *event);
 

@@ -173,14 +173,15 @@ int main(int argc,char **argv)
     CHECK(!strncmp(desktop,"NTVDMConsoleTest-",17));
     {
         frontend_window_input_queue queue;
+        BOOL queued;
         frontend_window_input copy;kvm_input_event event={0};unsigned i;
         frontend_window_input_queue_create(&queue);
         event.type=KVM_EVENT_KEY;event.source=&queue;event.source_identity=77;
         for(i=0;i<FRONTEND_WINDOW_INPUT_CAPACITY;++i) {
             event.data.key.scan_code=(lib_u16)i;
-            CHECK(frontend_window_input_queue_push(&queue,&event));
+            CHECK(frontend_window_input_queue_push(&queue,&event,&queued) && queued);
         }
-        CHECK(!frontend_window_input_queue_push(&queue,&event) && GetLastError()==ERROR_BUFFER_OVERFLOW);
+        CHECK(!frontend_window_input_queue_push(&queue,&event,&queued) && GetLastError()==ERROR_BUFFER_OVERFLOW);
         for(i=0;i<FRONTEND_WINDOW_INPUT_CAPACITY;++i) {
             CHECK(frontend_window_input_queue_pop(&queue,&copy));
             CHECK(copy.event.source==NULL && copy.event.source_identity==77 && copy.event.data.key.scan_code==i);

@@ -2424,6 +2424,7 @@ GLOBAL VOID DoFullScreenResume(VOID)
         */
         if (sc.ModeType == GRAPHICS) {
             graphicsResize();
+            nt_mark_screen_refresh();
             return;
         }
 #endif

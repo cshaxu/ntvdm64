@@ -23,9 +23,70 @@ void frontend_window_input_queue_create(frontend_window_input_queue *queue)
     InitializeSRWLock(&queue->lock);
 }
 
-static BOOL enqueue(frontend_window_input_queue *queue, const frontend_window_input *copied)
+enum { KEY_UP, KEY_DOWN, KEY_SUPPRESSED };
+
+static BOOL admit(frontend_window_input_queue *queue,frontend_window_input *copied)
+{
+    kvm_input_event *event=&copied->event;
+    if(queue->source_identity!=event->source_identity ||
+        event->type==KVM_EVENT_INPUT_RESET || event->type==KVM_EVENT_SOURCE_RETIRED) {
+        ZeroMemory(queue->keys,sizeof(queue->keys));
+        queue->mouse_buttons=queue->suppressed_buttons=0;
+        queue->source_identity=event->type==KVM_EVENT_SOURCE_RETIRED ? 0 : event->source_identity;
+    }
+    if(event->type==KVM_EVENT_MOUSE) {
+        queue->mouse_buttons=event->data.mouse.buttons;
+        if(queue->suspended) {
+            queue->suppressed_buttons=queue->mouse_buttons;
+            return FALSE;
+        }
+        queue->suppressed_buttons&=queue->mouse_buttons;
+        event->data.mouse.buttons&=~queue->suppressed_buttons;
+        if(queue->keys[0x1d]==KEY_SUPPRESSED)copied->control_state&=~LEFT_CTRL_PRESSED;
+        if(queue->keys[0x11d]==KEY_SUPPRESSED)copied->control_state&=~RIGHT_CTRL_PRESSED;
+        if(queue->keys[0x38]==KEY_SUPPRESSED)copied->control_state&=~LEFT_ALT_PRESSED;
+        if(queue->keys[0x138]==KEY_SUPPRESSED)copied->control_state&=~RIGHT_ALT_PRESSED;
+        if((queue->keys[0x2a]==KEY_SUPPRESSED || queue->keys[0x36]==KEY_SUPPRESSED) &&
+            queue->keys[0x2a]!=KEY_DOWN && queue->keys[0x36]!=KEY_DOWN)
+            copied->control_state&=~SHIFT_PRESSED;
+    } else if(event->type==KVM_EVENT_KEY) {
+        unsigned scan=event->data.key.scan_code;
+        if(scan && scan<=0xffu) {
+            unsigned index=scan | ((event->data.key.flags&BASE_KEY_FLAG_EXTENDED) ? 0x100u : 0);
+            BOOL suppressed=queue->suspended || queue->keys[index]==KEY_SUPPRESSED;
+            queue->keys[index]=event->data.key.pressed ?
+                (suppressed ? KEY_SUPPRESSED : KEY_DOWN) : KEY_UP;
+            return !suppressed;
+        }
+        return !queue->suspended;
+    } else if(event->type==KVM_EVENT_TEXT) return !queue->suspended;
+    return TRUE;
+}
+
+lib_u64 frontend_window_input_queue_suspend(frontend_window_input_queue *queue,BOOL suspend)
+{
+    lib_u64 source;
+    AcquireSRWLockExclusive(&queue->lock);
+    if(suspend) {
+        unsigned key;
+        for(key=0;key<ARRAYSIZE(queue->keys);++key)
+            if(queue->keys[key]==KEY_DOWN)queue->keys[key]=KEY_SUPPRESSED;
+        queue->suppressed_buttons=queue->mouse_buttons;
+    }
+    queue->suspended=suspend;
+    source=queue->source_identity;
+    ReleaseSRWLockExclusive(&queue->lock);
+    return source;
+}
+
+static BOOL enqueue(frontend_window_input_queue *queue,frontend_window_input *copied,BOOL *queued)
 {
     AcquireSRWLockExclusive(&queue->lock);
+    *queued=admit(queue,copied);
+    if(!*queued) {
+        ReleaseSRWLockExclusive(&queue->lock);
+        return TRUE;
+    }
     if (queue->count == FRONTEND_WINDOW_INPUT_CAPACITY) {
         ReleaseSRWLockExclusive(&queue->lock);
         SetLastError(ERROR_BUFFER_OVERFLOW);
@@ -38,10 +99,10 @@ static BOOL enqueue(frontend_window_input_queue *queue, const frontend_window_in
 }
 
 BOOL frontend_window_input_queue_push(frontend_window_input_queue *queue,
-    const kvm_input_event *event)
+    const kvm_input_event *event,BOOL *queued)
 {
     frontend_window_input copied = {0};
-    if (!event) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
+    if (!event || !queued) { SetLastError(ERROR_INVALID_PARAMETER); return FALSE; }
     copied.event = *event;
     /* The library handle is borrowed; only its stable identity crosses
      * this asynchronous boundary, including the final retirement event. */
@@ -51,7 +112,7 @@ BOOL frontend_window_input_queue_push(frontend_window_input_queue *queue,
         copied.keyboard_layout = GetKeyboardLayout(0);
         copied.ui_thread_id = GetCurrentThreadId();
     }
-    return enqueue(queue, &copied);
+    return enqueue(queue,&copied,queued);
 }
 
 
