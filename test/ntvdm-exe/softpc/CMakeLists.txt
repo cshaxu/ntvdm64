@@ -26,3 +26,10 @@ target_include_directories(mvdm-vm-execute-test PRIVATE
 target_compile_options(mvdm-vm-execute-test PRIVATE /W4 /WX)
 add_test(NAME mvdm-vm-execute COMMAND mvdm-vm-execute-test)
 set_tests_properties(mvdm-vm-execute PROPERTIES TIMEOUT 30)
+
+add_executable(guest-fs-instances-test guest_fs_instances_test.c
+  "${CMAKE_SOURCE_DIR}/src/ntvdm-exe/softpc/guest_fs_instances.c")
+target_include_directories(guest-fs-instances-test PRIVATE "${CMAKE_SOURCE_DIR}/src")
+target_compile_options(guest-fs-instances-test PRIVATE /W4 /WX)
+add_test(NAME ntvdm-guest-fs-instances COMMAND guest-fs-instances-test)
+set_tests_properties(ntvdm-guest-fs-instances PROPERTIES TIMEOUT 15)

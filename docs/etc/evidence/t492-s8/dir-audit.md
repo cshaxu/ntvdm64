@@ -500,7 +500,7 @@ the original ID with a suffix.
 | D0484 | `integration/private-drives/build-native-pair.cmd` | x86 host executable for a two-session guest witness | Keep with the VM pair runner. |
 | D0485 | `integration/private-drives/build-nested-map.cmd` | Assembles the nested DOS mapped-file witness | Keep for the documented nested guest route. |
 | D0486 | `integration/private-drives/build-niddb-drives.cmd` | Combines product BIOS NIDDB object and Compat context/files | Keep the manual composition entry, which uses the real product object. |
-| D0487 | `integration/private-drives/build-niddb-selector.cmd` | Composes NTVDM selector, Compat state and product BIOS object | Keep its current build entry pending the ordered selector source review. |
+| D0487 | `integration/private-drives/build-niddb-selector.cmd` | Composes NTVDM selector, Compat state and product BIOS object | Keep for D0520's combined native fixture. The focused selector unit builds through CTest. |
 | D0488 | `integration/private-drives/build-ordered-command.cmd` | Builds native order and termination payload D0464 | Keep the documented guest lifecycle fixture entry. |
 | D0489 | `integration/private-drives/build-path-boundary.cmd` | Builds the alternate native process/WinMM path witness | Keep as an explicit integration fixture choice. |
 | D0490 | `integration/private-drives/build-retire.cmd` | Builds the native hold process and the linked retirement VxD | Keep for live guest retirement, using the test-only VxD. |
@@ -532,3 +532,12 @@ the original ID with a suffix.
 | D0516 | `integration/private-drives/native-launch.c` | Real spawned process records working directory and exit status | Keep the native payload. Its receipt pairs with D0515. |
 | D0517 | `integration/private-drives/native-pair.c` | Two real spawned processes record distinct readiness and finish ordering | Keep for the Win3.1 VM pair integration. |
 | D0518 | `integration/private-drives/nested-map.asm` | Real nested guest command opens and writes mapped files | Keep the NESTCHK payload built by D0485. |
+| D0519 | `integration/private-drives/niddb-drive-context.c` | Original BIOS instance slot callbacks plus real Compat mapping and readback | Keep the explicit composition and omitted-swap control. The standalone original-object contract covers the inner allocation/retirement behavior. |
+| D0520 | `integration/private-drives/niddb-selector.c` | Production selector plus actual BIOS NIDDB object and real mapped search/readback | Keep the optional combined fixture. Register the selector's own admission, provider publication, thread ownership, clone error and shutdown assertions under NTVDM with controlled inner dependencies. |
+| D0521 | `integration/private-drives/observe-private-dos.mjs` | Shared private-runtime staging and native observer wrapper | Keep the shared DOS version and multi-volume setup and observer receipt path. |
+| D0522 | `integration/private-drives/oem-boundary.c` | Cross-seam native composition with production OEM object, mapping and real backing files | Keep the explicit OEM boundary target. Its actual translated file operation and readback evidence are separate from bounded Compat path API tests. |
+| D0523 | `integration/private-drives/open-error-probe.asm` | Unreferenced manual DOS probe for open errors; writes an AX/FLAGS report without judging it | Remove the undelivered probe. No maintained source builds it or consumes its receipt. Original Git blob: `d44e5423c9d5f4beb68722e884ae3fd4725734ce`. |
+| D0524 | `integration/private-drives/path-boundary-probe.c` | Alternative native path and MIDI reference experiment | Retain its documented native reference entry outside the product unit count. |
+| D0525 | `integration/private-drives/prepare-cancel.cmd` | Copies an authored DOS scenario only into an owned test stage and checks its bytes | Keep the cancellation setup call used by the DOS runner. |
+| D0526 | `integration/private-drives/prepare-search-pif.cmd` | Places a guest program only on its mapped search path and creates its PIF | Keep the explicit preparation for real guest search verification. |
+| D0527 | `integration/private-drives/prepare-vm-pair.cmd` | Assembles and copies each guest role and prepares the selected DOS/VM profile | Keep the shared setup for real Win3.1 pair scenarios. |

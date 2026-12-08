@@ -6496,8 +6496,8 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Actual provider context and scoped resource cases, uses reference main override. Explicit provider selector and resource scoping control documented in the same area.",
+      "classification": "composition",
+      "evidence": "Keeps the original NIDDB object and mapped search/readback composition. The focused worker-owned lifecycle test runs through test/ntvdm-exe/softpc/guest_fs_instances_test.c (SHA256 0ac8f7400ea7ee528514f95ebb0fbbc456a7ffb1e876f8b2f0e996f96cc673df).",
       "reviewedSha256": "2fec5562e215eacbf22b98b0a67f95b8b206b035e8d370f2874447838c51b869",
       "delivery": "unchanged"
     },
@@ -6528,11 +6528,12 @@
       "path": "test/integration/private-drives/open-error-probe.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Independent missing parent/leaf DOS errors, manual or dynamic consumer needs verification. Manual DOS missing-parent vs missing-leaf comparison, no Full selector.",
+      "disposition": "remove-retired",
+      "classification": "historical-guest-probe",
+      "evidence": "No maintained builder, runner or receipt consumer found for this manual DOS comparison.",
       "reviewedSha256": "8e310390491950c62907a207a222a42db71552b974bde5bcbcadb387977381f4",
-      "delivery": "unchanged"
+      "historicalBlob": "d44e5423c9d5f4beb68722e884ae3fd4725734ce",
+      "delivery": "T492 S8 P92"
     },
     {
       "order": 431,

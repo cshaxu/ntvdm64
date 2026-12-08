@@ -1115,6 +1115,30 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P92 Add the worker-owned NIDDB selector unit and retire an unused probe
+
+D0519-D0527 bring the fixed DIR audit to 527 of 1,389 entries, leaving
+862. The original NIDDB slot and real mapped-file compositions keep their
+opt-in runners. D0521 and D0524-D0527 retain staging, reference or guest
+setup roles. D0522 retains the native OEM boundary. D0523 has no maintained
+builder or receipt consumer, so its source is removed with a Git blob
+reference in the inventory.
+
+The NTVDM worker unit exercises the actual filesystem selector against
+controlled NIDDB and Compat providers. It checks admission and provider
+publication, foreign thread rejection before dispatch, propagation of
+clone failure without fallback, and shutdown ownership of clones versus
+the base map. Both architectures compile the same fixture. The manual
+original-object and guest witnesses keep their own scope. The first unit
+build exposed an incorrect test header path; the final revision includes
+the owner-qualified path.
+
+The audited checkpoint passed 230 distinct cases in 347 architecture runs.
+Wall time was 143.999 s: preparation 0.912 s, cached builds 113.876 s,
+and execution and reporting 28.723 s. The selector ran in 0.146 s on x86
+and 0.093 s on x64. The slowest case was x64 concurrent guest paths at
+1.863 s. Evidence: `build/t492-s8/audited-unit-p92-final/checkpoint.json`.
+
 ### P91 Separate Compat path contracts from native host comparisons
 
 D0507-D0518 bring the fixed DIR audit to 518 of 1,389 entries, leaving

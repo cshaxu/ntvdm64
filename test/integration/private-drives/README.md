@@ -136,6 +136,11 @@ with the desktop token, then separate fresh directories for `--clone-fail` and
 instances without a guest System_Exit. All four should return 0. These are object fixtures with
 controlled VMM inputs, not actual guest Windows scheduling acceptance.
 
+The default NTVDM unit suite also runs `ntvdm-guest-fs-instances` on x86
+and x64. It checks the worker selector's publication, ownership, error
+and cleanup decisions using controlled NIDDB and mapping providers. The
+original-object and mapped-file comparisons above remain separately runnable.
+
 
 Win31 `-VmPair -InstanceDriver` runs two authored DOS alias witnesses with
 explicit, hash-checked INSIGNIA.386. `-FirstVm B` reverses release order.
