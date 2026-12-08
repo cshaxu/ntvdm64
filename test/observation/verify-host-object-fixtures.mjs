@@ -99,11 +99,10 @@ Object.assign(profiles, {
             one('softpc-event-thread-shutdown-fixture', [
                 'EVENT_ADMISSION failed_capture_retry=1 duplicate_rejected=1 tail_join=1 repeated_join=1 late_resume_rejected=1'
             ], { copy: true, unitComponent: 'compat' }),
-            one('physical-mapping-lifetime', [], { copy: true, unitComponent: 'compat' })
         ],
         after: ['src/compat/guest_memory_lease.c', 'src/ntvdm-exe/session/session.c', 'src/compat/host_context.c',
             'src/compat/physical_mapping.c', 'src/compat/mvdm_softpc_event_thread.c',
-            'test/compat/softpc_event_thread_shutdown_fixture.c', 'test/compat/physical_mapping_lifetime_test.c',
+            'test/compat/softpc_event_thread_shutdown_fixture.c',
             'src/compat/thread_start.c', 'src/lib-win32/thread/thread.c', 'test/integration/thread_start_session_fixture.c',
             host + 'nt_thred.c', 'src/vdmredir-dll/source/mvdm_redirector_dll_entry.c',
             'test/integration/thread_start_module_fixture.c']
@@ -263,6 +262,22 @@ Object.assign(profiles, {
         cases: [one('clipboard-epoch', ['assertions=56 failures=0 clears=6'])],
         after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
             'test/mvdm-host/wow32/clipboard_epoch_test.c']
+    },
+    'physical-mapping-units': {
+        unitComponent: 'compat', arches: ['x86', 'x64'], cases: [
+            one('physical-mapping-contract', ['NATIVE_EMS aliases=2 owners=2', 'NATIVE_MAPPING_MODEL owners=2',
+                'EMS lifecycle: cycles=32 zero_bytes=524288'], { source: 'test/compat/physical_mapping_test.c' }),
+            one('physical-mapping-lifetime', ['NATIVE_MAPPING_LIFETIME allocation_failures=2'], {
+                source: 'test/compat/physical_mapping_lifetime_test.c'
+            })
+        ],
+        after: ['src/compat/physical_mapping.c', 'src/compat/host_context.c', 'test/compat/physical_mapping_fixture.h']
+    },
+    'rtl-counted-oem': {
+        unitComponent: 'compat', arches: ['x86', 'x64'],
+        cases: [one('rtl-counted-oem', ['PASS XP NULL/empty/nonempty', 'PASS counted OEM bytes',
+            'environment lifetime: 32 thread exits'], { source: 'test/compat/rtl_counted_oem_test.c' })],
+        after: ['src/compat/opennt_support_rtl.c']
     },
     'base-console-handle-contract': {
         unitComponent: 'compat', arches: ['x86', 'x64'],

@@ -4597,11 +4597,16 @@
       "path": "test/compat/physical_mapping_ems_lifecycle_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Owned native views and EMS reserve/free, alias/redirect and balance.",
-      "reviewedSha256": "74d62a1332e3faf0fff1f89748e58adcba5cb7a221527e61ee414705c57b54ed",
-      "delivery": "unchanged"
+      "disposition": "merge",
+      "classification": "unit",
+      "evidence": "EMS commit, decommit and alias coverage retained in the shared normal mapping unit.",
+      "reviewedSha256": "1a9d6c128569ff28da30411d6a45211356f1ae36c193c25b63837d667c5b1085",
+      "delivery": "T492 S8 P72",
+      "currentPath": "test/compat/physical_mapping_test.c",
+      "buildEvidence": [
+        "tools/build/fixtures/thread-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 270,
@@ -4619,44 +4624,64 @@
       "path": "test/compat/physical_mapping_lifetime_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Allocation failure, capacity, reuse, idempotent release and handle balance.",
+      "evidence": "Independent registered unit for allocator substitution and injected failure.",
       "reviewedSha256": "a998ed5f961d616bbc4e1b6592ffe70be5fd05eddb2cb5a9d201cc49233d6c75",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P72",
+      "currentPath": "test/compat/physical_mapping_lifetime_test.c",
+      "buildEvidence": [
+        "tools/build/fixtures/thread-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 272,
       "path": "test/compat/physical_mapping_query_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "merge",
       "classification": "unit",
-      "evidence": "Two-owner reference model, address lookup and rejection.",
-      "reviewedSha256": "7957f10bac0e5be4501033a20198004353fce8f6e76552705983c063300fb577",
-      "delivery": "unchanged"
+      "evidence": "Deterministic external-page model and error preservation retained in the shared normal mapping unit.",
+      "reviewedSha256": "1a9d6c128569ff28da30411d6a45211356f1ae36c193c25b63837d667c5b1085",
+      "delivery": "T492 S8 P72",
+      "currentPath": "test/compat/physical_mapping_test.c",
+      "buildEvidence": [
+        "tools/build/fixtures/thread-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 273,
       "path": "test/compat/physical_mapping_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Native alias retention and owner isolation through actual views; stronger native primitive boundary than query model.",
-      "reviewedSha256": "88c5733037e90bae1ebb9f1aea6d48f33170ec5294c18df19cc02fbc6b394864",
-      "delivery": "unchanged"
+      "disposition": "consolidate-and-register",
+      "classification": "unit",
+      "evidence": "Real Compat mapping, owner isolation, external-page query and EMS lifecycle run on x86 and x64.",
+      "reviewedSha256": "1a9d6c128569ff28da30411d6a45211356f1ae36c193c25b63837d667c5b1085",
+      "delivery": "T492 S8 P72",
+      "currentPath": "test/compat/physical_mapping_test.c",
+      "buildEvidence": [
+        "tools/build/fixtures/thread-tests.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 274,
       "path": "test/compat/rtl_counted_oem_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "OEM capacity, counted/string terminator differences, empty and conversion failures.",
+      "evidence": "Counted string and thread-environment adapter behavior run on x86 and x64.",
       "reviewedSha256": "0e753768892c820c95f2f64b44ff2666216d340b9b44ce6aa327522c4e44cee3",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P72",
+      "currentPath": "test/compat/rtl_counted_oem_test.c",
+      "buildEvidence": [
+        "tools/build/fixtures/CMakeLists.txt",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ]
     },
     {
       "order": 275,
@@ -16279,7 +16304,7 @@
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
       "delivery": "unchanged",
-      "reviewedSha256": "e031d7a3c4393c301f730deab3a8e1ab0fb51df55177c46ec9575d2a743e4f94",
+      "reviewedSha256": "04aed6890ea0ba5665bad7b08f8373fea91bc257ac56c94215aa941a5e68378d",
       "buildEvidence": [
         "test/README.md"
       ]

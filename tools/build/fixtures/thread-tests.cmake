@@ -54,7 +54,6 @@ add_custom_target(thread-lifecycle DEPENDS nt-thread-alert-fixture
 
 fixture(physical-mapping-lifetime CL src/compat/host_context.c
   src/compat/physical_mapping.c test/compat/physical_mapping_lifetime_test.c)
-add_dependencies(thread-lifecycle physical-mapping-lifetime)
 target_compile_definitions(physical-mapping-lifetime_objects PRIVATE
   calloc=mapping_test_calloc free=mapping_test_free)
 
@@ -65,10 +64,6 @@ fixture(heartbeat-stop-interleaving CL test/mvdm-host/heartbeat_stop_interleavin
 target_include_directories(heartbeat-stop-interleaving_objects PRIVATE "${CMAKE_BINARY_DIR}")
 add_dependencies(thread-lifecycle heartbeat-stop-interleaving)
 
-fixture(physical-mapping-query CL src/compat/host_context.c
-  src/compat/physical_mapping.c test/compat/physical_mapping_query_test.c)
-add_dependencies(thread-lifecycle physical-mapping-query)
-
-fixture(physical-mapping-ems-lifecycle CL src/compat/host_context.c
-  src/compat/physical_mapping.c test/compat/physical_mapping_ems_lifecycle_test.c)
-add_dependencies(thread-lifecycle physical-mapping-ems-lifecycle)
+fixture(physical-mapping-contract CL src/compat/host_context.c
+  src/compat/physical_mapping.c test/compat/physical_mapping_test.c)
+add_custom_target(physical-mapping-units DEPENDS physical-mapping-contract physical-mapping-lifetime)

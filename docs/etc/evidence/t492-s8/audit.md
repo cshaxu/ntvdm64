@@ -1115,6 +1115,30 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P72 Consolidate Compat physical mapping coverage
+
+D0237-D0246 bring the fixed DIR audit to 246 of 1,389 entries, with 1,143
+remaining. One Compat executable now checks owner isolation, the 1,000-step
+mapping model and 32 EMS cycles. This retires two standalone sources and
+removes the old unused worker-shell link path. The allocation-failure test
+stays separate because it substitutes the allocator. Its existing unit
+invocation moves from thread lifecycle to the mapping profile.
+
+All six targeted architecture runs passed. Each architecture checked
+131,000 model queries and 524,288 recommitted bytes. The counted-string and
+OEM fixture also passed on both architectures and is now in the audited
+unit selection. The existing release gate retains this coverage until the
+aggregate unit entry is wired in. The focused receipt took 36.120 s. See
+`build/t492-s8/p72-targeted/timings.json`.
+
+The aggregate's CTest and native lanes passed 179 runs. Its final worker
+build stopped with a termination status, before the host cases executed.
+The independent host retry passed all 90 runs in 62.248 s: preparation
+0.057 s, cached builds 51.520 s, and execution and evidence 10.671 s by
+subtraction. Across the two receipts this covers 187 distinct cases and
+269 architecture runs. Evidence: `build/t492-s8/audited-unit-p72-final`
+and `build/t492-s8/p72-host-retry`.
+
 ### P71 Register Compat contracts and separate SoundSentry ownership
 
 D0222-D0236 bring the fixed DIR audit to 236 of 1,389 entries, with 1,153
