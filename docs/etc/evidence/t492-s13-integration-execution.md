@@ -11,7 +11,7 @@ both delivery modes.
 ## DIR audit
 
 The [candidate index](t492-s12-integration-index.tsv) is the scan order.
-Nine of 182 candidates have an initial caller and behavior disposition.
+Twenty of 182 candidates have an initial caller and behavior disposition.
 
 | Entry | Verified caller and disposition |
 | --- | --- |
@@ -24,6 +24,17 @@ Nine of 182 candidates have an initial caller and behavior disposition.
 | `verify-broker-io-handoff.mjs` | Full retains nested window handoff. Native and nested console are focused variants. Preserve distinct frontend and worker ownership and actual I/O; the marker set, not the suite name, determines overlap. |
 | `verify-broker-retirement.mjs` | Full checks the package-scoped retirement path and absence of previous users. Keep the fresh runtime condition for true final-close assertions. |
 | `verify-chain-input-driver.mjs` | Focused native fixture for the test input driver, including rejection of a missing readiness marker. Keep with fixture validation; its assertions do not certify guest input. |
+| `verify-command-native-edit-return.mjs` | Full keeps the real Ctrl+Q/Console handoff to native EDIT and return to DOS COMMAND. Its logon-environment variant stays focused. |
+| `verify-command-observation.mjs` | Focused cold-start repetition, input delivery and typeahead. Keep stress iterations outside the default gate and compare the first-run assertions with the standard console input runner. |
+| `verify-component-fixtures.mjs` | Mixed driver for per-component fixtures and launcher/hook checks. Classify by sub-suite, including the native architecture and load assertions, before moving cases. |
+| `verify-console-caf-return.mjs` | Focused Console/Window return matrix with unload and externally closed variants. Use a representative end-to-end source transition where covered; keep distinct final-close and no-PATH controls for targeted use. |
+| `verify-console-source-handoff.mjs` | Focused DOS and native input after repeated source entry. Requires observable input markers from both program classes. Include in the comparison with the Full batch rather than substituting a startup-only check. |
+| `verify-continuous-worker-chain.mjs` | Focused mixed DOS/WOW chain with one persistent parent. Retain the actual chain and final-close assertions while comparing to the larger twelve-target fixture. |
+| `verify-cpu-guest-programs.mjs` | Exhaustive CPU/BIOS instruction workloads and diagnostic comparators. Keep focused, with the default CPU provider units and real DOS4GW startup covering different boundaries. |
+| `verify-dem-fcb-guest.mjs` | Focused real DOS FCB enumeration, end/missing status and filename results. Candidate for a combined DOS ABI workload; source contracts alone cannot replace it. |
+| `verify-direct-task-trace.mjs` | Focused live task creation, trace identity and nonmutating query. Review for combined NTMON coverage; preserve live monitor assertions independently of process launch. |
+| `verify-dlc-provider-boundary.mjs` | Focused original unavailable-provider result from a real DOS caller. Candidate for a combined redirector workload, keeping the VDMREDIR invocation and expected status. |
+| `verify-dos4gw-nesticle.mjs` | Full owns the real protected-mode app and graphics outcome. Retain exact PIF and payload identity, menu pixels, error checks and exit cleanup. |
 
 ## P1 COMPAT95 DOS version matrix
 
@@ -47,3 +58,22 @@ run also matched all twelve original observations. The targeted run passed
 all 597 units (153.462 s), COMPAT95 (35.885 s) and FATADD (174.116 s) in
 424.338 s end to end. Runtime image hashes match the S12 release. This is
 a scoped receipt, with the unfiltered Full timing still pending.
+
+## P2 FATADD independent DOS configurations
+
+The normal, missing-DLL, duplicate-driver and missing-DLL-with-duplicate
+cases each configure the device before DOS starts. Each case has its own
+stamped package, private desktop, drive map, output directory and process
+cleanup. Their input probes and published driver files are shared read-only.
+The verification runner starts the four DOS cases together, waits for all
+results and checks package ID uniqueness and completed cleanup before
+starting the existing Win95 case. A case failure keeps its own evidence
+and does not interrupt another case's teardown.
+
+On the same published package, all four guest witness files matched the
+serial P1 run byte for byte. The four observers started within 20 ms and
+ran concurrently for 4.129 s. The four physical stage paths were gone
+after the gate. The full FATADD gate, including real Win95, passed in
+133.381 s versus 174.116 s in the paired P1 run, saving 40.735 s (23.4%).
+All 597 units passed (139.410 s); the selected run took 317.857 s. These
+are scoped results, and the 600-second Full requirement remains open.

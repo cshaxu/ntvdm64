@@ -215,12 +215,27 @@ async function runSetupGates(gate, failures, runtime) {
         await batch(integration + 'private-drives/build-fat-addon.cmd', [], { stdout: report('fatadd-build.txt') });
         await run(path.join(build, '.ninja/addon-x86/fatadd-contract.exe'),
             ['build\\private-drives\\fat-check-full-' + randomUUID()], { stdout: report('fatadd-native.txt') });
-        for (const [suffix, flags] of [['dos', []], ['missing', ['--missing-dll']], ['missing-duplicate', ['--missing-dll', '--duplicate-driver']],
-            ['duplicate', ['--duplicate-driver']]]) {
-            await node(integration + 'private-drives/run-multivol.mjs', [
+        // Each configuration stamps a private package and owns its desktop,
+        // mapped drives, guest outputs and teardown. Join them before Win95.
+        const dosCases = [['dos', []], ['missing', ['--missing-dll']],
+            ['missing-duplicate', ['--missing-dll', '--duplicate-driver']], ['duplicate', ['--duplicate-driver']]];
+        const dosResults = await Promise.allSettled(dosCases.map(([suffix, flags]) =>
+            node(integration + 'private-drives/run-multivol.mjs', [
                 '--package-root', sourceRuntime, '--output-root', report('fatadd-' + suffix), ...flags
-            ], { stdout: report('fatadd-' + suffix + '.txt') });
-        }
+            ], { stdout: report('fatadd-' + suffix + '.txt') })));
+        const dosFailures = dosResults.flatMap((result, index) => result.status === 'rejected' ?
+            [new Error(dosCases[index][0] + ': ' + result.reason.message, { cause: result.reason })] : []);
+        if (dosFailures.length) throw new AggregateError(dosFailures, dosFailures.map(error => error.message).join('\n'));
+        const dosJobs = dosCases.map(([suffix]) => {
+            const folder = name => report(path.join('fatadd-' + suffix, name));
+            const [{PackageId: packageId}] = JSON.parse(text(folder('components.json')));
+            const {stageRemoved, scopeStopped} = JSON.parse(text(folder('cleanup.json')));
+            assert(stageRemoved && scopeStopped, 'Incomplete FATADD DOS cleanup: ' + suffix);
+            const {started, finished} = JSON.parse(text(folder('run.json')));
+            return {case: suffix, packageId, started, finished};
+        });
+        assert.equal(new Set(dosJobs.map(job => job.packageId)).size, dosCases.length, 'FATADD DOS sessions shared a package');
+        writeJson(report('fatadd-dos-jobs.json'), dosJobs);
         await node(integration + 'private-drives/run-win95.mjs', [
             ...sourceArgs, '--install-source', Win95InstallRoot, '--output-root', report('fatadd-win95'), '--fatadd', '1'
         ], { stdout: report('fatadd-win95.txt'), timeout: 480000 });
