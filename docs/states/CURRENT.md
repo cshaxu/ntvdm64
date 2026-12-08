@@ -2,15 +2,16 @@
 
 ## Current Work
 
-**Active: M0 T494 S1** — XP MVDM capability and production footprint inventory.
+**Active: M0 T494 S1** — restore the viable original XP MVDM host closure.
 The owner admits the first remaining queue candidate in Ordinary Mode.
 T493 retains the number assigned to its separate launch effort.
 The [T492 closure](../history/m0-t492-closure.md) records S1–S13 and
 links the accepted Full run. The [S10 provider audit](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
 is an input to the new capability and footprint inventory.
 S1 P1 records the [XP capability matrix and production footprint](../etc/evidence/t494-s1-inventory.md)
-for 13 release images and 799 tracked paths. Continue with provider and
-caller evidence for the candidate gaps before making implementation decisions.
+for 13 release images and 799 outer-layer paths. The owner clarified that the
+next audit starts from original `mvdm-host` entrypoints and follows the
+complete production path through any external provider.
 
 ## Active Packet
 
@@ -20,17 +21,17 @@ caller evidence for the candidate gaps before making implementation decisions.
 | Identifier Mode | M0 T494 S1; Ordinary Mode. |
 | Parallel Task Reservation | M0 T493; [prior separate branch admission and actual state](../etc/operations/t494-xp-mvdm-capability-and-footprint.md#admission-and-baseline). |
 | Admission And Approval | Owner directs admission of the first remaining Queue candidate as a new T. S1 is research and inventory. |
-| Objective | Establish supported, partial and missing XP MVDM capabilities, and the reached production owners and footprint of compat and non-mvdm. |
+| Objective | Identify the largest viable original mvdm-host production closure with minimal mirror diff. Keep non-mvdm and compat to the external providers and adaptations the host core needs. |
 | Non-goals | Product implementation, new imports or adapters, original guest modification and publication. |
 | Reference Baseline | Main 1e2728a3b, XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, and [T492 S10 delivery](../etc/evidence/t492-s1/s10-c1-host-api-delivery.md). |
-| Files And ABI Surface | Inventory and evidence under docs; inspect src/compat, src/non-mvdm, reached callers, build selection, exports and guest-visible contracts. |
+| Files And ABI Surface | Inventory and evidence under docs; trace src/mvdm-host first, then its reached src/non-mvdm and src/compat providers, build paths, exports and guest-visible contracts. |
 | Applicable Rules | Original-first evidence, architecture and ABI ownership, mirror point and changed-line accounting, build cleanup at T closure. |
 | Verification | Compare fixed source and current build selection, establish actual consumers and providers, and record current runtime evidence and gaps. Check tracked documentation with the governance verifier. |
-| Expected Markers | Per-subsystem capability status and evidence; production, retained mirror and test-only ownership; baseline footprint and known gaps. |
+| Expected Markers | Per-subsystem original entrypoint, selected implementation, missing capability, external boundary and evidence; separate production ownership from retained mirror and test-only files. |
 | Asset Needs | Registered local XP SP1 sources, current build graphs, existing release and test evidence. |
-| Reporting Requirements | Report inspected scope, unsupported boundaries, footprint by owner, and confirmed versus unproven candidates. |
+| Reporting Requirements | Report recovered or recoverable original host paths, the reason each external provider remains, footprint by component and non-excluded mirror points and lines. |
 | Stop Conditions | Missing reference or runtime evidence, or an implementation decision requiring owner review. Record evidence gaps without assuming behavior. |
-| Exit Criteria | Inventory and footprint baseline reconcile against the registered inputs, with evidence attached for each confirmed capability and its consumers. |
+| Exit Criteria | Original core and external provider inventories reconcile with the fixed XP baseline and production build. Each confirmed capability or gap names the relevant callers, provider and verification evidence. |
 | Original Owner Request | 准入新的队列任务新 T。 |
 | Similar-Issue Sweep | Check alternate compile paths, duplicate compatibility providers, original implementations and equivalent modern host API candidates. |
 

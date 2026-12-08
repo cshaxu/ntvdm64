@@ -2,11 +2,37 @@
 
 ## Status and objective
 
-The owner requests research into which additional XP MVDM capabilities can
-run under NTVDM64 and where the project can reduce the footprint of
-`src/compat` and `src/non-mvdm`. The owner admitted the first candidate in
-[Queue](../../states/QUEUE.md) as T494 S1. Implementation requires review
-and a separate admission of its scope.
+The primary goal is a functionally complete NTVDM host core, with the
+largest viable production closure owned by the original XP SP1
+`src/mvdm-host` and the smallest necessary mirror delta. Recover each
+supported core behavior through its original implementation and callers
+where the standalone host can preserve the contract. Keep `src/non-mvdm`
+to the original external providers the core needs. Keep `src/compat`
+to the host adaptation required at that boundary.
+
+The owner admitted the first candidate in [Queue](../../states/QUEUE.md)
+as T494 S1. Implementation requires review and a separate admission of
+its scope.
+
+## Decision order
+
+1. Trace from the XP MVDM entrypoint through its original implementation
+   to the observable guest or host result. Establish which provider
+   currently owns each step, including work that an external adapter
+   performs today.
+2. Restore the original path and selected branches where the complete
+   contract fits the supported host. Keep original mirror code intact
+   wherever it can remain. Count a capability as integrated when the
+   production path reaches it and its behavior is verified.
+3. For a dependency outside MVDM, retain the smallest existing
+   `non-mvdm` provider or use an equivalent public host API when that
+   preserves the original contract. Keep a narrow `compat` binding only
+   where the host boundary requires one. Preserve the existing C1/C2
+   architecture and registered exceptions.
+4. Measure all three components together. A smaller outer layer does
+   not justify replacing an original MVDM path, weakening behavior, or
+   relocating the same logic into a new owner. Record unavoidable
+   boundaries and the evidence for the smallest supported adaptation.
 
 ## Admission and baseline
 
@@ -22,13 +48,14 @@ closure or new T493 work. See [T493 evidence](../evidence/t493-s1-win101-launch.
 ## S sequence
 
 1. **S1, active.** Inventory the shipped capabilities by subsystem against
-   the pinned XP SP1 baseline. Map production consumers, build selection,
-   providers and runtime evidence in `compat` and `non-mvdm`, with the
-   necessary adjacent callers. Record source retained for tests separately.
-2. **S2, planned.** Use the inventory to rank feasible capability additions
-   and footprint reductions. Specify the smallest dependency changes,
-   measurable deltas and focused verification. Present the implementation
-   candidates for owner review.
+   the pinned XP SP1 baseline, starting at `mvdm-host` entrypoints. Map
+   reached original implementations, gaps and paths partly owned by
+   `compat` or `non-mvdm`. Trace their production, build-time and test
+   consumers separately.
+2. **S2, planned.** Rank candidates by recovered original host behavior,
+   reduced mirror difference and smaller external closure. Specify the
+   dependency changes, measured or estimated deltas and focused
+   verification. Present the implementation candidates for owner review.
 
 ## Research scope
 
@@ -49,18 +76,20 @@ closure or new T493 work. See [T493 evidence](../evidence/t493-s1-win101-launch.
    required tests. Preserve original guest sources and binaries. Keep the
    original interfaces, algorithms and observable behavior where they fit
    the supported host boundary.
-4. Measure both components before and after any isolated candidate. Report
-   source footprint, production-linked objects and per-image contribution
-   where measurable, and non-excluded mirror diff points and lines using the
-   registered baseline. Attribute moved code to its new owner so a transfer
-   cannot be counted as a net reduction. Distinguish source retained in a
-   mirror from code required by production and from code reached only by tests.
+4. Measure all three components before and after any isolated candidate.
+   Record the original `mvdm-host` capabilities newly reached, the source
+   footprint and production-linked objects in each layer, per-image
+   contribution where measurable, and the change in non-excluded mirror
+   points and changed lines against the fixed baseline. Attribute moved code
+   to its new owner. Count mirror retention, build-time inputs and test-only
+   paths separately from shipped behavior.
 
 ## Research exit criteria
 
-Produce a prioritized list of capability gaps and simplification candidates.
-For each, state the user-visible benefit, evidence, feasibility, compatibility
-risk, footprint and mirror-diff estimates, and the focused acceptance cases.
+Produce a prioritized list of original host restoration and outer-boundary
+reduction candidates. For each, state the original caller and provider,
+what remains outside the core and why, the user-visible effect, compatibility
+risk, deltas for the three components, and the focused acceptance cases.
 Separate candidates ready for implementation review from items that require
 more evidence or depend on unavailable host services. Recommend an ordered
 implementation plan for owner review.

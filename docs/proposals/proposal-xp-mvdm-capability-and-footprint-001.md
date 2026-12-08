@@ -2,9 +2,11 @@
 
 ## Status and objective
 
-The owner requests research into which additional XP MVDM capabilities can
-run under NTVDM64 and where the project can reduce the footprint of
-`src/compat` and `src/non-mvdm`. [Queue](../states/QUEUE.md) owns the ordering.
+The owner requests a functionally complete NTVDM host core and the
+largest viable original XP SP1 `src/mvdm-host` production closure, with
+the smallest necessary mirror delta. Keep `src/non-mvdm` and
+`src/compat` to the external providers and adaptations the core needs.
+[Queue](../states/QUEUE.md) owns the ordering.
 The owner admitted this candidate as T494. The [admitted research plan](../etc/operations/t494-xp-mvdm-capability-and-footprint.md) and [Current](../states/CURRENT.md) record the active scope.
 
 ## Research scope
@@ -26,7 +28,7 @@ The owner admitted this candidate as T494. The [admitted research plan](../etc/o
    required tests. Preserve original guest sources and binaries. Keep the
    original interfaces, algorithms and observable behavior where they fit
    the supported host boundary.
-4. Measure both components before and after any isolated candidate. Report
+4. Measure all three components before and after any isolated candidate. Report
    source footprint, production-linked objects and per-image contribution
    where measurable, and non-excluded mirror diff points and lines using the
    registered baseline. Attribute moved code to its new owner so a transfer

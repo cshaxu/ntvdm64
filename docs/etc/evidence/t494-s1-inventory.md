@@ -1,5 +1,11 @@
 # T494 S1 capability and production footprint inventory
 
+P1 establishes the external-provider baseline for the
+[original host closure objective](../operations/t494-xp-mvdm-capability-and-footprint.md#decision-order).
+The next evidence pass starts from original `mvdm-host` entrypoints.
+The 799-file ledger measures the two external components. It does not
+measure completeness of the original host core.
+
 ## Inputs and measurement
 
 - Product source at main `f647c27fa`. The XP comparison reads
@@ -123,11 +129,11 @@ thunks have their own runtime callers.
 
 ## Next evidence to collect
 
-Start with the four selected source inputs lacking map evidence and avoid
-counting the RTL fixture or listmung as shipped image bytes. For each
-promising simplification, trace the actual call and provider first. For
-each capability gap, obtain a concrete workload and match the exact
-upstream producer, required host facility and currently observable
-behavior. Prioritize frontend and USER bindings by independent contracts;
-these are the largest shared source groups. This inventory grants no
-authority to import source or change a production path.
+Trace original host entrypoints for DOS/DEM, CPU/DPMI and WOW32 through
+the build-selected bodies and actual providers. For each original path
+that stops at an external component, identify the missing contract or
+host facility and determine whether the original body can be reused.
+Record the four external link inputs lacking map evidence as a separate
+follow-up. Keep the RTL fixture and listmung outside shipped image-byte
+accounting. This inventory grants no authority to import source or change
+a production path.
