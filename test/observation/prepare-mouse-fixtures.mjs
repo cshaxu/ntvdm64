@@ -54,7 +54,7 @@ function stageImage() {
     fs.appendFileSync(path.join(runtime, 'system32/config.nt'),
         '\r\nREM Private Win1.01 compatibility device.\r\ndevice=Z:\\system32\\SETVER.EXE\r\n', 'ascii');
     for (const [source, target] of [['win101_return.bat', 'RETWIN.BAT'], ['win101_repeat.bat', 'REPEAT.BAT']]) {
-        copy(path.join(repo, 'test/observation', source), path.join(windows, target));
+        copy(path.join(repo, 'test/integration/win101-mouse', source), path.join(windows, target));
     }
     writeJson(path.join(root, 'inputs.json'), { role: 'mouse-module-image-test', runtime, windows, originalInputs,
         imageProof: proof, setverSha256: hashFile(setver), workerSha256: hashFile(path.join(runtime, 'system32/ntvdm.exe')) });

@@ -36,6 +36,7 @@ foreach(fixture IN ITEMS
     base/win32/clock_failure
     base/win32/keyboard_decode
     base/win32/keyboard_layout
+    base/win32/keyboard_right_control
     base/win32/sync
     kvm-base/frame_exchange
     kvm-base/hotkey_policy

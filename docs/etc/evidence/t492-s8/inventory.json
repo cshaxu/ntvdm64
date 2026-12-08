@@ -17529,14 +17529,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "726217a8cbfd470cab8e2743f1f75fc550c62d2aeca17826e3db3d4f58300ff4",
-      "evidence": "Preserve the specific cursor probe's ordered state witness.",
+      "evidence": "Cursor register state and ordered result through the guest CPU. Keep the generated VGA API integration input.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 37edeb0c7c98f696eba3c77f765ddc7078f946d8 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 37edeb0c7c98f696eba3c77f765ddc7078f946d8 and direct current build or runner reference.",
+      "currentPath": "test/observation/vga-cursor-registers.asm"
     },
     {
       "order": 1193,
@@ -17599,14 +17600,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "09cc95b6a6edfe0a844aaa2070a1a950a345fdaec75f834b9c3415b65d6f5392",
-      "delivery": "unchanged",
-      "evidence": "Current Video7 restricted and driver-aware BIOS probes exercise card/mode flags through native painter selection.",
+      "delivery": "T492 S8 P121",
+      "evidence": "Guest Video7 BIOS and driver flags with default and all-mode builds. Keep both integration profiles.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 7103da4628e875d13fa1ab5cc994c06b1b6dad6c; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 7103da4628e875d13fa1ab5cc994c06b1b6dad6c; current probe/DLL build reconciled",
+      "currentPath": "test/observation/video7_mode_flags.asm"
     },
     {
       "order": 1198,
@@ -17614,14 +17616,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "39309266d0dcd5edc2d5bd8ec94c8175a699fa7ab06030a0f30affd4aadd4573",
-      "delivery": "unchanged",
-      "evidence": "Current direct VRAM text authored test proves guest hardware memory content and source visibility separately from BIOS writer.",
+      "delivery": "T492 S8 P121",
+      "evidence": "Direct text VRAM writer independent of BIOS output. Keep the direct VRAM guest fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 9aef625582a99a6eb4af5baa5dd0ce358aef14e6; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 9aef625582a99a6eb4af5baa5dd0ce358aef14e6; current probe/DLL build reconciled",
+      "currentPath": "test/observation/video_direct_vram.asm"
     },
     {
       "order": 1199,
@@ -17629,11 +17632,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored graphics and text transition data witness.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Standalone graphics-to-text guest payload supplied to the frame delivery runner. Preserve the explicitly supplied integration input.",
       "reviewedSha256": "479fd42ae5dc20b6a8ea69870cffbbb5ef0dcbf133ca9cfbdeb65fe1fa66d967",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/video_frame_delivery.asm"
     },
     {
       "order": 1200,
@@ -17641,15 +17645,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "3a62f0a4c977e0857da8e1eaaba227c030b39e87182d85f4cac66f763463acbc",
-      "evidence": "Current graphics A000 painter authored mode probe emits known pattern and observed markers, current source check plus generated fixture.",
+      "evidence": "Actual graphics VRAM pixels and a separate window handshake mode. Keep both generated graphics integration profiles.",
       "buildEvidence": [
         "test/observation/verify-dos-source-contracts.mjs",
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 6d62f9bb15da95395ea413d8d6cbd8fe8c50a24f and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 6d62f9bb15da95395ea413d8d6cbd8fe8c50a24f and direct current build or runner reference.",
+      "currentPath": "test/observation/video_graphics_vram.asm"
     },
     {
       "order": 1201,
@@ -17657,14 +17662,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "c8b386f0fdc7504b69af3f24e11e50ea5ed603f92e80a4b1af2968f13e72bb81",
-      "delivery": "unchanged",
-      "evidence": "Current BIOS INT10 text writer authored probe checks native/DOS visibility and text frame transport.",
+      "delivery": "T492 S8 P121",
+      "evidence": "BIOS text writer used as a separate comparison with direct VRAM. Keep the actual guest BIOS workload.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object b4b2e5297dbe93fbd94a0d95581e90fcef7d34f2; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object b4b2e5297dbe93fbd94a0d95581e90fcef7d34f2; current probe/DLL build reconciled",
+      "currentPath": "test/observation/video_int10_writer.asm"
     },
     {
       "order": 1202,
@@ -17683,14 +17689,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "79c903e3ecff7e5f8be8aa288de0a413f2813aba1f7cab178922d4e0720b2072",
-      "evidence": "Current diagnostic Win101 install-write guard and shared Win31 test shim; protected installation roots are denial targets, owned logs only.",
+      "evidence": "Win1.01 install guard and base input for the Win3.1 diagnostic variant. Preserve the existing diagnostic build and isolated setup scope.",
       "buildEvidence": [
         "test/observation/win31_setup_write_guard.c"
       ],
-      "evidenceBasis": "T485 S25 exact source 97dd8387833f98cfbe87d17686cf8686c199dc88 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 97dd8387833f98cfbe87d17686cf8686c199dc88 and direct current build or runner reference.",
+      "currentPath": "test/observation/win101_install_write_guard.c"
     },
     {
       "order": 1204,
@@ -17698,13 +17705,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Authored Win101 driver fixture executed through the guest CPU.",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "evidence": "Assembled add-on test harness with controlled mouse services in DOS. Keep the actual guest integration input.",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "068a7f1930b6f3ad508414b5e8a308caf58333fc9bd20eb5d024b46b7a2c6479",
       "buildEvidence": [
         "tools/build/addon/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/observation/win101_mouse_driver_guest.asm"
     },
     {
       "order": 1205,
@@ -17712,28 +17720,30 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "7c48ba50a0eb73732b504f82ef0a8d6f595446359f0e010a45df8ce37765353f",
-      "evidence": "Current addon build integrates Win101 real-mode authored sample/fixture per explicit target, no original binary rebuild declaration.",
+      "evidence": "Real-mode mouse driver guest harness. Keep the distinct add-on integration input.",
       "buildEvidence": [
         "tools/build/addon/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source de9be4ee43aaf9c173c1bbd23d450f0f34b25f00 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source de9be4ee43aaf9c173c1bbd23d450f0f34b25f00 and direct current build or runner reference.",
+      "currentPath": "test/observation/win101_mouse_driver_real.asm"
     },
     {
       "order": 1206,
       "path": "test/observation/win101_mouse_window_probe.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "delivery": "unchanged",
-      "evidence": "Current native observer for real Win101 window and mouse results.",
-      "reviewedSha256": "bae77c16858279c1b4c39bb193372ed408baceab5b6270f1d5bcff88abe77178",
+      "disposition": "move",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Frontend-thread input and frame observations in a private runtime. Move to Win1.01 mouse integration and keep the native observer target.",
+      "reviewedSha256": "e4a7a4c6822ad225f739c9b2bbe503ab00855666fa291cbbfbb85c01db09a721",
       "currentReferenceCandidates": [
         "tools/build/fixtures/native-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/integration/win101-mouse/win101_mouse_window_probe.c"
     },
     {
       "order": 1207,
@@ -17741,43 +17751,46 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Build-selected Win101 palette observation, used by native observer fixture and diagnostic worker.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Palette instrumentation built into the diagnostic worker and observer controls. Preserve both production-independent diagnostic consumers.",
       "reviewedSha256": "09816b5f8a8b02037ebddba6abea28ddcef07a42a410bdf6fc90e835ff8b8fa3",
       "currentReferenceCandidates": [
         "test/observation/verify-native-observers.mjs",
         "tools/build/fixtures/observer-contracts.cmake",
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/win101_palette_trace.c"
     },
     {
       "order": 1208,
       "path": "test/observation/win101_repeat.bat",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Repeated-run selector used by prepared Win101 fixture experiments.",
+      "disposition": "move",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Two Win1.01 starts and an actual DOS return in a prepared runtime. Move to Win1.01 mouse integration with the same bytes.",
       "reviewedSha256": "ac9a828993c25f69363c2379990a255afa6425a4b81ee87f5bbd1c7ffaff052d",
       "currentReferenceCandidates": [
         "test/observation/prepare-mouse-fixtures.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/win101-mouse/win101_repeat.bat"
     },
     {
       "order": 1209,
       "path": "test/observation/win101_return.bat",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Guest return/recovery variant used in prepared Win101 fixture experiments.",
+      "disposition": "move",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Win1.01 return to an independent DOS command. Move beside the repeated-run workload with the same bytes.",
       "reviewedSha256": "918893d4a4a9f299faf2709ab39db5c87b79d4c4b383ed34d81eb15284c4e851",
       "currentReferenceCandidates": [
         "test/observation/prepare-mouse-fixtures.mjs"
-      ]
+      ],
+      "currentPath": "test/integration/win101-mouse/win101_return.bat"
     },
     {
       "order": 1210,
@@ -17785,14 +17798,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "299409079add1b2fb6d582cefc37f78236b59b8422f7cc2405651115b63703d3",
-      "evidence": "Validate owner, solid and gray caret state, visibility, exact GetCaretPos and explicit cleanup",
+      "evidence": "Actual Win16 caret state, position and cleanup. Keep the guest shell/hook integration input.",
       "buildEvidence": [
         "test/integration/verify-win16-shell-hook-probe.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source 71a84c38636370ab2fff81b2a9d02e0e126037dd and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 71a84c38636370ab2fff81b2a9d02e0e126037dd and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_caret_probe.asm"
     },
     {
       "order": 1211,
@@ -17800,14 +17814,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "b91eda4a6a6246eb6d23fa38dd8b753c344890199bf4f07f9d982abae2c9236e",
-      "delivery": "unchanged",
-      "evidence": "Current authored Win16 clipboard guest drives actual format/lifetime transfer paired with native verifier; active desktop constraint.",
+      "delivery": "T492 S8 P121",
+      "evidence": "Guest clipboard transfer and native peer observation. Keep the guest integration workload and stage requirements.",
       "buildEvidence": [
         "tools/build/fixtures/wow-clipboard.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 7422ef626db77c391a750114afebff74f704ce38; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 7422ef626db77c391a750114afebff74f704ce38; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win16_clipboard_probe.asm"
     },
     {
       "order": 1212,
@@ -17815,14 +17830,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "49cd565f0f7964083c53d434f7fdef89b57ce6a1eb6f2f8ac81901c8f8c4f98e",
-      "delivery": "unchanged",
-      "evidence": "Current generated Win16 clipboard rejection/owner verification across supported format branches.",
+      "delivery": "T492 S8 P121",
+      "evidence": "Win16 clipboard format, rejection and ownership variants. Preserve the format-specific guest builds.",
       "buildEvidence": [
         "tools/build/fixtures/win16-shell.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 091f06f5b0bc250c81d4a934f30e52bae7f42348; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 091f06f5b0bc250c81d4a934f30e52bae7f42348; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win16_clipreject_probe.asm"
     },
     {
       "order": 1213,
@@ -17830,14 +17846,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "5a35a28552eef038633b5e1d84b58a94ceb32ec1f476cffee16f496175afb283",
-      "delivery": "unchanged",
-      "evidence": "Current authored Win16 common-dialog fixture used by real diagnostics/Mines gameplay/WOW dialog paths, current CMake builder.",
+      "delivery": "T492 S8 P121",
+      "evidence": "Actual common-dialog operations across normal and benchmark consumers. Preserve the shared guest integration input.",
       "buildEvidence": [
         "tools/build/fixtures/wow-mine.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object d42f63242420f8be04dc85d747965b61920247bf; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object d42f63242420f8be04dc85d747965b61920247bf; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win16_common_dialog_probe.asm"
     },
     {
       "order": 1214,
@@ -17845,14 +17862,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "e39dbd613246397e1fd50a61b7d74de4ed2e85bbf4f5a966be4f9735a9a68a7d",
-      "delivery": "unchanged",
-      "evidence": "Current authored Win16 control smoke probe selected by current guest fixtures CMake.",
+      "delivery": "T492 S8 P121",
+      "evidence": "Win16 control API smoke workload. Keep the generated guest API fixture.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 4f17756188ac4669e0badd02c4918099122b7f46; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 4f17756188ac4669e0badd02c4918099122b7f46; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win16_controls_probe.asm"
     },
     {
       "order": 1215,
@@ -17860,14 +17878,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "f1b5151b07c6f3e542a8a927310a1b5bce92bcc3edee1b72d6ef079de4112cb9",
-      "evidence": "Current authored Win16 GDI DC probe assembled by real guest verifier; exact host/guest observed transition receipts.",
+      "evidence": "Actual Win16 GDI device-context transitions. Keep the integration workload and its host observations.",
       "buildEvidence": [
         "test/integration/verify-win16-guest-contracts.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source 498e91114cbd6ec18f362f05b225d19faaa8d21c and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 498e91114cbd6ec18f362f05b225d19faaa8d21c and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_dc_probe.asm"
     },
     {
       "order": 1216,
@@ -17875,14 +17894,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "3a0dec4dbdfba8218038eb77577bbc440cf570800f584859320492a1042e5ab5",
-      "delivery": "unchanged",
-      "evidence": "Current authored Win16 DDEML initialization probe consumed by generated fixture family.",
+      "delivery": "T492 S8 P121",
+      "evidence": "Real Win16 DDEML initialization. Keep the Win16 fixture target.",
       "buildEvidence": [
         "tools/build/fixtures/win16-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 8258b68144ecb3d62f5dd5be87ae8719a4b28141; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 8258b68144ecb3d62f5dd5be87ae8719a4b28141; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win16_ddeml_init_probe.asm"
     },
     {
       "order": 1217,
@@ -17890,14 +17910,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "2f60f3aaa2d8c31fe6b9e2a43ab0d5d98756affda47d42a8fbf168117fa197ca",
-      "delivery": "unchanged",
-      "evidence": "Current authored Win16 DDEML registration against real guest host pair, multiple variant outputs.",
+      "delivery": "T492 S8 P121",
+      "evidence": "Win16 DDEML registration and self-callback comparison. Keep both declared guest targets.",
       "buildEvidence": [
         "tools/build/fixtures/win16-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 93894c96b65eba10c62f76507c80486bd2aaf938; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 93894c96b65eba10c62f76507c80486bd2aaf938; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win16_ddeml_register_probe.asm"
     },
     {
       "order": 1218,
@@ -17905,14 +17926,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "f5dd3649008e6c2a6c4f4e1a2916eda9fd04a7e0df138c54f1529078232f3b45",
-      "delivery": "unchanged",
-      "evidence": "Current authored Win16 DDEML window-word probe pairs export/callback observations, explicit current integration consumer.",
+      "delivery": "T492 S8 P121",
+      "evidence": "DDEML window word and callback comparison. Keep both declared guest targets.",
       "buildEvidence": [
         "tools/build/fixtures/win16-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 1ca2965829b32b32fd57e2c87938472abc848786; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 1ca2965829b32b32fd57e2c87938472abc848786; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win16_ddeml_window_word_probe.asm"
     },
     {
       "order": 1219,
@@ -17920,14 +17942,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "08d1ded3de618029dfccf9a39b0f57991ffc30bbea6e5bc228804befb2c9b12a",
-      "evidence": "Current normal Win16 dialog guest compile selected by actual verifier and retained historical XP result.",
+      "evidence": "Real Win16 dialog and owner witnesses. Preserve the live guest input.",
       "buildEvidence": [
         "test/integration/verify-win16-guest-contracts.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source ea58374649f4e82a913a024d435a8b2a237f324d and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source ea58374649f4e82a913a024d435a8b2a237f324d and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_dialog_probe.asm"
     },
     {
       "order": 1220,
@@ -17935,11 +17958,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored Win16 directory API evidence.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Manually assembled Win16 directory API probe received as an explicit fixture. Preserve the reproducible guest input.",
       "reviewedSha256": "42cd404f69e7f85cd1c77372920f36fe1586f2de001a17970db038951ccd5fc0",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win16_directory_probe.asm"
     },
     {
       "order": 1221,
@@ -17947,14 +17971,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "910b1054e300749434f01aa0e677c47b5f76abdecf657790383d9e42268819ba",
-      "evidence": "Verify guest/peer discovery against selected runtime",
+      "evidence": "Discovery of the real peer process from a Win16 fixture. Preserve the paired boundary workload.",
       "buildEvidence": [
         "test/integration/verify-win16-boundary-probes.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source 2e08c99f74982fb071bd6d80c0ce9f4289eb3fcc and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 2e08c99f74982fb071bd6d80c0ce9f4289eb3fcc and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_discovery_probe.asm"
     },
     {
       "order": 1222,
@@ -17962,14 +17987,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "99dcece6e604a853ba32789b0e394fdc07f9ee24bc093a08375ab8c4826c557e",
-      "evidence": "Exercise actual output fields and return contract",
+      "evidence": "Guest GDI output fields and real host delivery. Preserve the guest output contract workload.",
       "buildEvidence": [
         "test/integration/verify-wow-output-contracts.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source fbb649b458506e9c0c2464842b5cfb2f7a32a992 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source fbb649b458506e9c0c2464842b5cfb2f7a32a992 and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_gdi_output.asm"
     },
     {
       "order": 1223,
@@ -17977,14 +18003,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "206f50ee77f15dfeececcd0db1cb7b678b26b9a120b227fa44acc8347a30b47c",
-      "delivery": "unchanged",
-      "evidence": "Verify generic Win16-to-native calling and result",
+      "delivery": "T492 S8 P121",
+      "evidence": "Actual Win16 thunk calls and the FORCEDOS dual-image variants. Preserve the shared guest assembly.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object f7e1e028a5a4bb19c1c789a605b2d017f6f0640d; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object f7e1e028a5a4bb19c1c789a605b2d017f6f0640d; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win16_generic_probe.asm"
     },
     {
       "order": 1224,
@@ -17992,15 +18019,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "cbf4ed368ef5759515c0309c21a06d4a3ed05a70de24465929b48033752d3dcd",
-      "evidence": "Verify actual hook entry and control flow",
+      "evidence": "Hook entry and cleanup with a separate retained hook mode. Keep the live guest variants.",
       "buildEvidence": [
         "test/integration/verify-win16-shell-hook-probe.mjs",
         "tools/build/fixtures/win16-shell.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 527bc3b4a0ada1fd148f658cb155df44e32d65c9 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 527bc3b4a0ada1fd148f658cb155df44e32d65c9 and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_hook_probe.asm"
     },
     {
       "order": 1225,
@@ -18008,14 +18036,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "114e40cc8fbb7e33c36f5941ffcf7a681e76eb13db2b3857338ef3ea4afe634e",
-      "delivery": "unchanged",
-      "evidence": "Verify real guest tasks idle without false completion",
+      "delivery": "T492 S8 P121",
+      "evidence": "Real guest idle and completion behavior. Keep the guest integration target.",
       "buildEvidence": [
         "tools/build/fixtures/wow-idle.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object c8f4b7b0d60a5ae48315a5ceb62efc46b2afc381; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object c8f4b7b0d60a5ae48315a5ceb62efc46b2afc381; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win16_idle_probe.asm"
     },
     {
       "order": 1226,
@@ -18023,14 +18052,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "b4828bfc83186891ac5453cfaf1056f3bece9cfa172f66df9e469b6a0582eb97",
-      "evidence": "Historical running/window key diagnostic, no current default selection",
+      "evidence": "Historical keyboard workload selected by the current shell/hook runner. Keep the explicit guest integration case.",
       "buildEvidence": [
         "test/integration/verify-win16-shell-hook-probe.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source 3e3d38d08d7d0b28d16abcf685cf7d6567e66c54 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 3e3d38d08d7d0b28d16abcf685cf7d6567e66c54 and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_keyboard_probe.asm"
     },
     {
       "order": 1227,
@@ -18038,14 +18068,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "e0b523c9de6dc55f4ee0abeec8a9ef13ca9d2de26f95130cd68910f9a81d2fb5",
-      "evidence": "Historical capability witness independent of Full Win31/95 audio",
+      "evidence": "Actual Win16 media capability and guest audio output. Keep the selected guest audio input.",
       "buildEvidence": [
         "test/integration/verify-guest-audio-output.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source ff500c7a83d44268e2dde074f5b0864828d4f3f1 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source ff500c7a83d44268e2dde074f5b0864828d4f3f1 and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_media_probe.asm"
     },
     {
       "order": 1228,
@@ -18053,14 +18084,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "631509f51278736df38788a23a65fbb1530736eda2bfa23cd5bbb189ac30fb5c",
-      "delivery": "unchanged",
-      "evidence": "Verify Win16 message results and lifetime",
+      "delivery": "T492 S8 P121",
+      "evidence": "Guest/native message exchange and its paired host witness. Keep the actual interaction workload.",
       "buildEvidence": [
         "tools/build/fixtures/win16-message.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 37f7e1bbe2aad654ae735b43317f510cd7fb8c0f; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 37f7e1bbe2aad654ae735b43317f510cd7fb8c0f; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win16_message_probe.asm"
     },
     {
       "order": 1229,
@@ -18068,15 +18100,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "7c0f79bd280e8846c41d54c731570cfffb6e50516a858f74ec8fd1664f398d41",
-      "evidence": "Supply callback witness for real app/timer test",
+      "evidence": "Win16 callback library loaded by the native timer fixture. Preserve the paired guest input.",
       "buildEvidence": [
         "test/integration/verify-win16-multimedia-timer-probe.mjs",
         "tools/build/fixtures/win16-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 5df8f1f5347a837049c8d59492b4b292e325bd4c and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 5df8f1f5347a837049c8d59492b4b292e325bd4c and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_multimedia_timer_library.asm"
     },
     {
       "order": 1230,
@@ -18084,15 +18117,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "87ba7af98d9a4f359b3cdf67ce95dae855204c45af24ed91936bc2b883d58ac4",
-      "evidence": "Verify timer start, callback, cancellation and order",
+      "evidence": "Real multimedia timer operations and separate load-only variants. Keep the declared guest timer profiles.",
       "buildEvidence": [
         "test/integration/verify-win16-multimedia-timer-probe.mjs",
         "tools/build/fixtures/win16-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 5983aadf3141952542d64af23a25ffb3722865f8 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 5983aadf3141952542d64af23a25ffb3722865f8 and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_multimedia_timer_probe.asm"
     },
     {
       "order": 1231,
@@ -18100,13 +18134,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored WINOLDAP launch witness.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Independently assembled Win16-to-native launch witness. Keep the explicit runtime input.",
       "reviewedSha256": "749fe76e412c030f33a50b4ed77a99f6d678c5fdcb35063dfbc69001757b7443",
       "currentReferenceCandidates": [
         "tools/build/fixtures/win16-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/win16_native_launch_probe.asm"
     },
     {
       "order": 1232,
@@ -18114,11 +18149,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Independent Win16 modal boundary witness.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Win16 half of the actual modal comparison. Keep the paired runtime input.",
       "reviewedSha256": "ef410fe6419b53132e3ffcc6120188db60f32f399df219274e8ea640de402ffd",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win16_native_modal_probe.asm"
     },
     {
       "order": 1233,
@@ -18126,15 +18162,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "b61c7142433217f619244c6a773d5119ad40fb803b37effbe87a49bf321616f4",
-      "evidence": "Verify routed optical request and VDD lifetime",
+      "evidence": "Guest optical path with independently built drive choices. Preserve the actual device workloads.",
       "buildEvidence": [
         "test/integration/verify-win16-shell-hook-probe.mjs",
         "tools/build/fixtures/win16-shell.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source e3eccd841251f1adccbbd5747230d157b14e186b and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source e3eccd841251f1adccbbd5747230d157b14e186b and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_optical_probe.asm"
     },
     {
       "order": 1234,
@@ -18142,14 +18179,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "b67ed3a0f62a3760004943f520b651a109ad37d57cb2480eae59712931d47931",
-      "delivery": "unchanged",
-      "evidence": "Verify guest print surface and observed completion",
+      "delivery": "T492 S8 P121",
+      "evidence": "Win16 printing API and host completion evidence. Keep the guest integration workload.",
       "buildEvidence": [
         "tools/build/fixtures/win16-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object e9071ffd31b2e7ac1f6385383b522fb55ba67f70; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object e9071ffd31b2e7ac1f6385383b522fb55ba67f70; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win16_print_probe.asm"
     },
     {
       "order": 1235,
@@ -18157,13 +18195,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored cancellation-specific PrintDlg witness.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Real cancellation branch selected by the print-dialog runner. Keep the distinct guest input.",
       "reviewedSha256": "4197398204c04584d136c7f6e3dc08099971cdf9f4cf6ce43e91699273b84941",
       "currentReferenceCandidates": [
         "tools/build/fixtures/win16-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/win16_printdlg_cancel_probe.asm"
     },
     {
       "order": 1236,
@@ -18171,13 +18210,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored default path PrintDlg witness, distinct from cancellation.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Print-dialog default path selected by the print-dialog runner. Keep the distinct guest input.",
       "reviewedSha256": "4020b532c10fa44bbc8ce67089c2860c64b2134864b3a43841c3a3fc5bfa0713",
       "currentReferenceCandidates": [
         "tools/build/fixtures/win16-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/win16_printdlg_default_probe.asm"
     },
     {
       "order": 1237,
@@ -18185,14 +18225,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "931e38723bd1ca6ca526703cf07494f9dac8483ba2a9eeca926fabd95622bca6",
-      "evidence": "Verify expected OPENJOB/profile failure without host printer change",
+      "evidence": "Guest spooler profile and expected OPENJOB failure. Keep the actual guest contract.",
       "buildEvidence": [
         "test/integration/verify-win16-guest-contracts.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source 9d96455c02a2b3aff903379b3e244d2a2d87bb03 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 9d96455c02a2b3aff903379b3e244d2a2d87bb03 and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_raw_spool_probe.asm"
     },
     {
       "order": 1238,
@@ -18200,15 +18241,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "7704054ab65e6272c131f5bf2c9c7caa40e8dd414bd9abb89dd2b8f46d14cf2c",
-      "evidence": "Verify actual shell open and publication",
+      "evidence": "Win16 shell open and companion child variants. Keep both real guest workloads.",
       "buildEvidence": [
         "test/integration/verify-win16-shell-hook-probe.mjs",
         "tools/build/fixtures/win16-shell.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 7b6ba5948b3ad763f81faeefdfb83b01b53482d1 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 7b6ba5948b3ad763f81faeefdfb83b01b53482d1 and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_shell_probe.asm"
     },
     {
       "order": 1239,
@@ -18216,15 +18258,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "ee7544a25db41afac8e27ef0b4ee37e57a524dd23423fb972a280771e132e96f",
-      "evidence": "Verify current timer milestones and return",
+      "evidence": "Win16 USER timer milestones with an actual guest exit. Keep separate from the multimedia timer workload.",
       "buildEvidence": [
         "test/integration/verify-win16-multimedia-timer-probe.mjs",
         "tools/build/fixtures/win16-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 850f2d884377cf0d8ef6decd86125c5a82f6ea28 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 850f2d884377cf0d8ef6decd86125c5a82f6ea28 and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_timer_probe.asm"
     },
     {
       "order": 1240,
@@ -18232,14 +18275,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "928f22c384ca46c34cc2e24657e8d164c4daaa34c240773330be27e2d28f3bab",
-      "evidence": "Verify original helper enumeration/callback surface",
+      "evidence": "ToolHelp enumeration and real callback witness. Keep the guest service workload.",
       "buildEvidence": [
         "test/integration/verify-win16-service-probes.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source 74ca6393c778035e2be86e8223af8110b13a1996 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 74ca6393c778035e2be86e8223af8110b13a1996 and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_toolhelp_probe.asm"
     },
     {
       "order": 1241,
@@ -18247,14 +18291,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "01d05a86dc17d4351fb2410e30f55684144348178c978edb40c13c871a63ce1d",
-      "evidence": "Verify window word reads/writes and witnesses",
+      "evidence": "Win16 window word read/write observations. Keep the actual guest integration input.",
       "buildEvidence": [
         "test/integration/verify-win16-shell-hook-probe.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source 7fc044bad72ee01ec10666639d2f45c2543ec48e and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 7fc044bad72ee01ec10666639d2f45c2543ec48e and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_window_word_probe.asm"
     },
     {
       "order": 1242,
@@ -18262,14 +18307,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "fd8a494baae7df1263273ba0a345e04957595820398c80880846f22c51473428",
-      "evidence": "Verify configured completion and result delivery",
+      "evidence": "Guest asynchronous socket service and completion. Keep the guest service workload.",
       "buildEvidence": [
         "test/integration/verify-win16-service-probes.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source 4c9fd794d496a2dd52fb9ef0f7f7d7283b9d9142 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 4c9fd794d496a2dd52fb9ef0f7f7d7283b9d9142 and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_winsock_async_probe.asm"
     },
     {
       "order": 1243,
@@ -18277,25 +18323,27 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "6b831b5eaa8e8ba511b4c169d80c83a4bafd39f093d4f8171b5c1c28b2dd4fc8",
-      "evidence": "Verify original Winsock invocation and closure",
+      "evidence": "Synchronous guest socket service and cleanup. Keep separate from the asynchronous workload.",
       "buildEvidence": [
         "test/integration/verify-win16-service-probes.mjs"
       ],
-      "evidenceBasis": "T485 S25 exact source f34a9f5fd87900c481bdac058a235f1c406440a7 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source f34a9f5fd87900c481bdac058a235f1c406440a7 and direct current build or runner reference.",
+      "currentPath": "test/observation/win16_winsock_probe.asm"
     },
     {
       "order": 1244,
       "path": "test/observation/win31_audio.inc",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "consolidate",
-      "classification": "fixture-support",
-      "evidence": "Shared MCI probe for WAV and MIDI. File handshake and operation log isolated by case. No individual runtime entrypoint.",
+      "disposition": "retain",
+      "classification": "integration-fixture",
+      "evidence": "Shared WAV/MIDI handshake and guest result writer. Keep the startup probe's shared audio implementation.",
       "reviewedSha256": "ec6a4d8656430a043c4cb721c989c34c3a810f84bf2ab0df06f4fe7b98b47ccc",
-      "delivery": "targeted-verification-passed"
+      "delivery": "T492 S8 P121",
+      "currentPath": "test/observation/win31_audio.inc"
     },
     {
       "order": 1245,
@@ -18303,14 +18351,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "diagnostic-support",
       "reviewedSha256": "8bcf14d9a8ffbf8b557cd1f1e52690de487b9a4c80feef818ef5074dce870e36",
-      "delivery": "unchanged",
-      "evidence": "Record real frontend console calls and completion",
+      "delivery": "T492 S8 P121",
+      "evidence": "Observed native Console API calls and completion. Keep the actual Console diagnostic target.",
       "buildEvidence": [
         "tools/build/fixtures/console-api-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 80f80c9417267b16f08fc2f06379281258745aa3; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 80f80c9417267b16f08fc2f06379281258745aa3; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win31_console_api_trace.c"
     },
     {
       "order": 1246,
@@ -18318,15 +18367,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Current Win31 Console observer variant consumed by diagnostic build and native observer controls.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Win3.1 instrumented worker and native observer controls. Keep both diagnostic consumers.",
       "reviewedSha256": "bc6b3253d99bf3db31137a92f8124bc43008d71d9c62747097e7dee2cd92c0c1",
       "currentReferenceCandidates": [
         "test/observation/verify-native-observers.mjs",
         "tools/build/fixtures/observer-contracts.cmake",
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/win31_console_trace.c"
     },
     {
       "order": 1247,
@@ -18334,14 +18384,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "62da54063702fe7e00f051ebe7c2631521317a21058047cba6152ebe040a5fb4",
-      "evidence": "Both tasks must observe the peer before either exits",
+      "evidence": "Two real DOS guests independently witness each other before exit. Preserve role-specific generated inputs.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 3a988c683146e40fca6d5768a4dc926d8ffb0218 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 3a988c683146e40fca6d5768a4dc926d8ffb0218 and direct current build or runner reference.",
+      "currentPath": "test/observation/win31_dos_pair.asm"
     },
     {
       "order": 1248,
@@ -18349,14 +18400,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "2e3de728dec3b8e109d0dd4d89bee0aad4bece27b8d74bd21de87c2f49278d2c",
-      "delivery": "unchanged",
-      "evidence": "Observe DOSONLY state from guest",
+      "delivery": "T492 S8 P121",
+      "evidence": "Guest-visible DOSONLY setting. Preserve the profile integration workload.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source object 45159cbd5f8f02737555a61b91b5cd371ea5e761; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 45159cbd5f8f02737555a61b91b5cd371ea5e761; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win31_dosonly_contract.asm"
     },
     {
       "order": 1249,
@@ -18364,14 +18416,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "74ca1c91211b78a939672ab52a9c0f51239790878d20c2eca053578691d6db50",
-      "evidence": "Verify real text screen before transition",
+      "evidence": "Actual text screen and keyboard state for fullscreen transition. Preserve the live guest input.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 4e5442ca342fbf63343a937812e8835548711ec7 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 4e5442ca342fbf63343a937812e8835548711ec7 and direct current build or runner reference.",
+      "currentPath": "test/observation/win31_fullscreen_key.asm"
     },
     {
       "order": 1250,
@@ -18379,15 +18432,16 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "integration-fixture",
       "reviewedSha256": "d399459b466ee54107f613c4bb9cc567e8daff4237866d4b9d1893196da2ccb1",
-      "delivery": "unchanged",
-      "evidence": "Only acknowledge the matching warning",
+      "delivery": "T492 S8 P121",
+      "evidence": "Controls acknowledgement of the matching guest MIDI warning. Keep the shared startup/audio input.",
       "evidenceBasis": "T485 S25 exact source object ea5b94f6bde45653f4bb5469381d8f7cd12f01db; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/win31_startup_contract.asm",
         "tools/build/fixtures/guest-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/win31_midi_warning.inc"
     },
     {
       "order": 1251,
@@ -18395,14 +18449,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "1efb17f166e04d820ec646908a602f66f9d774114a85b15fcccd90e3700f1625",
-      "evidence": "Verify actual register and mouse callback contract",
+      "evidence": "Real-mode/guest mouse register and callback context. Preserve the add-on integration workload.",
       "buildEvidence": [
         "tools/build/addon/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source 191fcb5cf6f6efdbcd004e46ebda2ec9dddd3dc1 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 191fcb5cf6f6efdbcd004e46ebda2ec9dddd3dc1 and direct current build or runner reference.",
+      "currentPath": "test/observation/win31_mouse_callback_context.asm"
     },
     {
       "order": 1252,
@@ -18410,14 +18465,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "c71cb6a4132ce516a72fa2ae9fedc6407a18015f595ab973319c074eddede8ec",
-      "evidence": "Observe allocation/free on selected runtime",
+      "evidence": "Actual guest mouse allocation and free. Preserve the add-on integration workload.",
       "buildEvidence": [
         "tools/build/addon/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source 0faa7d9017c1f995960a88c60c4ee8a66f66009c and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 0faa7d9017c1f995960a88c60c4ee8a66f66009c and direct current build or runner reference.",
+      "currentPath": "test/observation/win31_mouse_dosalloc_probe.asm"
     },
     {
       "order": 1253,
@@ -18425,13 +18481,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Mocked callback provider in an authored DOS probe executed by Run16.",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "evidence": "Guest driver with controlled services, including reentry and prior protected-mode owner profiles. Preserve the three guest fixture builds.",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "92eba159d6ff98af5d2f11f95e8df098a842eecb0c3ac0d8eae9237b743e2136",
       "buildEvidence": [
         "test/integration/verify-win31-mouse-mocks.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/win31_mouse_driver_guest.asm"
     },
     {
       "order": 1254,
@@ -18439,14 +18496,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "5099467da32aa5e2a0af1bd6e5521da744eba8b1a4bc2cc7c2bd1aef2a527ef2",
-      "delivery": "unchanged",
-      "evidence": "Verify true guest mouse request in DOS context",
+      "delivery": "T492 S8 P121",
+      "evidence": "Actual mouse requests from a DOS guest. Preserve the separate real-mode workload.",
       "buildEvidence": [
         "tools/build/addon/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source object 703ebfb02e7ca75cd94252de97434afb4136c7d7; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object 703ebfb02e7ca75cd94252de97434afb4136c7d7; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win31_mouse_driver_real.asm"
     },
     {
       "order": 1255,
@@ -18454,14 +18512,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "1aac5bb7d219b47db767e1e96d67392cc46613969604354c45d4726eb7ee4395",
-      "evidence": "Verify prior callback remains usable after setup/cleanup",
+      "evidence": "Guest prior callback continues working after install and cleanup. Preserve the add-on integration workload.",
       "buildEvidence": [
         "tools/build/addon/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source cb6d3c78a3878844978fd2fe5cf50cd3f4d4e800 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source cb6d3c78a3878844978fd2fe5cf50cd3f4d4e800 and direct current build or runner reference.",
+      "currentPath": "test/observation/win31_mouse_prior_owner_probe.asm"
     },
     {
       "order": 1256,
@@ -18469,14 +18528,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "67ce7d13b02be11e1c67c589d49a5ea5215925b8da121db1ffcae8685b08f81d",
-      "evidence": "Verify pointer/callback replacement and restore",
+      "evidence": "Guest mouse pointer and callback swap/restore. Preserve the add-on integration workload.",
       "buildEvidence": [
         "tools/build/addon/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source b0bd4eef35eaccb4d0a16b6843d1f876a6ce9ff0 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source b0bd4eef35eaccb4d0a16b6843d1f876a6ce9ff0 and direct current build or runner reference.",
+      "currentPath": "test/observation/win31_mouse_swap_probe.asm"
     },
     {
       "order": 1257,
@@ -18484,14 +18544,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "7afd1d7895f989f300f29d3fb1ff8efb8a3dae90b15f101a3cb519c73849ae88",
-      "evidence": "Read owned record for expected callback state",
+      "evidence": "Guest child callback state and owner record. Preserve the paired add-on workload.",
       "buildEvidence": [
         "tools/build/addon/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source 130839ac2aa271e2196eeab2ff06c04eab980ba4 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 130839ac2aa271e2196eeab2ff06c04eab980ba4 and direct current build or runner reference.",
+      "currentPath": "test/observation/win31_mouse_vm_child.asm"
     },
     {
       "order": 1258,
@@ -18499,14 +18560,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "142f0c6906cb7cfd5656464631b7beeebd317f06ef393842e6618fd3c822b190",
-      "evidence": "Verify direct visible state and provider return",
+      "evidence": "Real Win3.1 mouse visibility and provider interaction. Preserve the add-on integration workload.",
       "buildEvidence": [
         "tools/build/addon/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source 2536b5dd1fab211fc4e4bb91b034466eebc998bc and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 2536b5dd1fab211fc4e4bb91b034466eebc998bc and direct current build or runner reference.",
+      "currentPath": "test/observation/win31_mouse_windows_probe.asm"
     },
     {
       "order": 1259,
@@ -18514,13 +18576,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Binds authored probe paths for current Win31 and Win95 runners.",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "evidence": "Native selected path fixture for Win3.1/Win95 preparation. Keep the diagnostic build target.",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "c0b7c245445179b3dab0de3515e6dbb22fff98087c8375db3df90d22b8bc4d16",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/observation/win31_probe_paths.c"
     },
     {
       "order": 1260,
@@ -18528,25 +18591,27 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Build-selected write guard variant used during owned setup.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Win3.1 setup variant sharing the Win1.01 guard. Keep the explicit isolated diagnostic.",
       "reviewedSha256": "3516955544e5dd9fc9050217019cd5ff087c5be5f8c2937189a1d397d7498717",
       "currentReferenceCandidates": [
         "tools/build/fixtures/observer-contracts.cmake",
         "tools/build/worker/diagnostic-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/win31_setup_write_guard.c"
     },
     {
       "order": 1261,
       "path": "test/observation/win31_startup_contract.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "consolidate",
-      "classification": "guest-probe",
-      "evidence": "Fixture used by startup, fullscreen, input and audio profiles. Paired audio shares the existing probe entry and guest exit.",
+      "disposition": "retain",
+      "classification": "integration-fixture",
+      "evidence": "Shared actual startup, fullscreen, input and audio guest probe. Preserve existing profiles and shared exit evidence.",
       "reviewedSha256": "479db8e5508ada7d7e1499b9be849d691e6a18e7f23963b846be83db4d6b1352",
-      "delivery": "targeted-verification-passed"
+      "delivery": "T492 S8 P121",
+      "currentPath": "test/observation/win31_startup_contract.asm"
     },
     {
       "order": 1262,
@@ -18554,13 +18619,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Owned child startup and readiness evidence for VM input tests.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Manual Win3.1 native child and real-input receipt. Keep the independent input diagnostic.",
       "reviewedSha256": "67f30214457fe10594e0b8e4b726a9bd52e21fd7b92b54133654697c8f252bd0",
       "currentReferenceCandidates": [
         "test/observation/win31_vm_unread_input_child.c"
-      ]
+      ],
+      "currentPath": "test/observation/win31_vm_input_child.c"
     },
     {
       "order": 1263,
@@ -18568,23 +18634,25 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored Win31 guest input-route witness.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Manual guest input provider boundary witness. Preserve the diagnostic replay input.",
       "reviewedSha256": "f2e0abb4cea383a16ec9144b49d8425f255313947d5f7fc4172f2a544ce5e5ba",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win31_vm_input_route.asm"
     },
     {
       "order": 1264,
       "path": "test/observation/win31_vm_keyboard_decode.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Decoder for ordered VM key test records.",
-      "reviewedSha256": "1ab9d1348b4444922310fc1f66f5e12ca15850f482163ed47eca3d00e9cdb968",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "disposition": "move",
+      "classification": "unit",
+      "delivery": "T492 S8 P121",
+      "evidence": "Ordinary key, Pause and Break are already covered by lib-nxvm; native right Ctrl still needs a direct assertion. Move only the right-Ctrl transition check into project-owned x86/x64 lib-nxvm test registration.",
+      "reviewedSha256": "25470cd62ad29903367c7357cbdd2bb6326d2a2b8e6e76a7bb71a62f575a76b3",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/lib-nxvm/lib/base/win32/keyboard_right_control_smoke.c"
     },
     {
       "order": 1265,
@@ -18592,11 +18660,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored child input and paste confirmation marker.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Manual guest paste-copy and completion witness. Preserve the diagnostic replay input.",
       "reviewedSha256": "08770aef98b92b3320b3fa40ad85e1c9ebdaa6dba9718d022577ad630da3228a",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win31_vm_paste_child.asm"
     },
     {
       "order": 1266,
@@ -18604,11 +18673,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored VM paste route marker distinct from child response.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Independent manual guest VKD paste-ownership witness. Preserve the paired diagnostic input.",
       "reviewedSha256": "a978b00851dd2ad5cd8e738473ee82b4c89aead0b4cb90f13fb82334a7476d3b",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win31_vm_paste_route.asm"
     },
     {
       "order": 1267,
@@ -18616,11 +18686,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Wait/readiness study helper for unread VM input lifecycle.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Documented manual child used to observe unread-input handback. Preserve the distinct private-runtime diagnostic.",
       "reviewedSha256": "5eb12005f9fe05627f9489ec2c2fbf33dd6215dc088fddec349ad5642223416a",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win31_vm_unread_input_child.c"
     },
     {
       "order": 1268,
@@ -18628,14 +18699,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
+      "classification": "integration-fixture",
       "reviewedSha256": "d4ef7e84896b83686e772812c82b1c871b89ef8d7d57f567b7bce808969fb597",
-      "delivery": "unchanged",
-      "evidence": "Verify observed owned route in guest",
+      "delivery": "T492 S8 P121",
+      "evidence": "Guest route witness for the add-on trace build. Preserve the test target.",
       "buildEvidence": [
         "tools/build/addon/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source object f81b3ce292b2c4ed3cdc8a076df044f3af59c1fe; current probe/DLL build reconciled"
+      "evidenceBasis": "T485 S25 exact source object f81b3ce292b2c4ed3cdc8a076df044f3af59c1fe; current probe/DLL build reconciled",
+      "currentPath": "test/observation/win31_vxd_trace_probe.asm"
     },
     {
       "order": 1269,
@@ -18643,13 +18715,14 @@
       "kind": "runner-or-helper",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Samples actual Win95 frame evidence.",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "evidence": "Interprets actual worker frame samples and palette phases. Keep the actual Win95 boot-logo integration provider.",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "c22aa70ebb3b3488cdb42c01acdfd0648149e4baf524fcad7eae0965da7dedf6",
       "buildEvidence": [
         "test/integration/verify-win95-bootlogo.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/win95-bootlogo-sampling.mjs"
     },
     {
       "order": 1270,
@@ -18657,11 +18730,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Selected manual native observer for authored Win95 boot-logo controls.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Guest PE boot-logo display control built by the Win95 fixture family. Preserve the integration workload.",
       "reviewedSha256": "04a69d77b1dc42ec31847d006d6896091b20197e01cfd62f8b20d71e50562389",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win95_bootlogo_probe.c"
     },
     {
       "order": 1271,
@@ -18669,13 +18743,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Native Win95 boot-animation snapshot input.",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "evidence": "Actual Win95 frame snapshot used by the native observer. Preserve the boot-animation witness.",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "a20963ad063f4c765a2c1acac1506962e17f6bbe89deb5bd4717acfc24078632",
       "buildEvidence": [
         "tools/build/fixtures/native-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/win95_bootlogo_snapshot.c"
     },
     {
       "order": 1272,
@@ -18683,11 +18758,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Case-specific restart and real native volume reporting.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Guest PE restart outcome and actual volume reporting. Preserve the Win95 restart fixture.",
       "reviewedSha256": "4f2b4831d48e369c70298f139dbd0fbedff4b84bf0eba60d22448e7df8550ef1",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win95_dos_restart_probe.c"
     },
     {
       "order": 1273,
@@ -18695,13 +18771,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored timestamp witness for the Win95 long-filename test.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Explicitly assembled timestamp comparison for Win95 LFN. Preserve the guest workload documented by the LFN suite.",
       "reviewedSha256": "8dc11626117d99d119eccdf7bf56ad4610488bd2323dc885563746879217e0ec",
       "currentReferenceCandidates": [
         "tools/build/fixtures/win16-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/win95_filetime_probe.asm"
     },
     {
       "order": 1274,
@@ -18709,11 +18786,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored Win95 device-control witness.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Manual guest device-control comparison. Preserve the investigation input outside the maintained unit count.",
       "reviewedSha256": "41e41efaaae4f64d79c2bf41997e8928b9e52a1b4a3aec5d0c3f5b7acc473c1c",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win95_ios_device_probe.asm"
     },
     {
       "order": 1275,
@@ -18721,11 +18799,12 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Shared DOS file-I/O helpers for Win95 authored probes.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Independent manual file-I/O fragment for the Win95 setup diagnostic. Preserve the original reproduction input.",
       "reviewedSha256": "e416bc797368ec70b86bd948d2177b5d388a1b8f115934b0c7a1b81f2fd565e9",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win95_ios_file_io.inc"
     },
     {
       "order": 1276,
@@ -18733,11 +18812,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Retained Win95 loader phase witness source.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Guest loader phase workload built by the Win95 fixture family. Preserve the integration case.",
       "reviewedSha256": "cb31df9bbe8b96d02e8dfaca95cad086a7340cd40d92681ca5dddadb6c66d1b3",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win95_loader_probe.c"
     },
     {
       "order": 1277,
@@ -18745,11 +18825,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Retained Win95 menu interaction/response witness source.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Guest Start menu and response observations in the Win95 fixture family. Preserve the integration workload.",
       "reviewedSha256": "7a7e4a1f2880c51db0cb84410607da67f8da38b8e5f2878e1cbd214e9cb06fc7",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win95_menu_probe.c"
     },
     {
       "order": 1278,
@@ -18757,35 +18838,36 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Mouse click observer for controlled Win95 interaction.",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
+      "evidence": "Guest mouse click witness built by the Win95 fixture family. Preserve the integration workload.",
       "reviewedSha256": "8baf8431917dafa17b28befb9eec0ac9de1fd632a85013640c4642dbf1f59c90",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/win95_mouse_click_probe.c"
     },
     {
       "order": 1279,
       "path": "test/observation/win95_prompt_environment.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "delivery": "unchanged",
-      "evidence": "Authored DOS prompt environment witness inside Win95.",
-      "reviewedSha256": "893db10fb4c2cfa760d2abde94e0ff011e2a70a36a210acffb2436ce2ee15b7c",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "disposition": "remove",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Detached prompt probe hardcoded to a historic installation path. Remove the retired manual pair with no current runner.",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": null
     },
     {
       "order": 1280,
       "path": "test/observation/win95_prompt_environment.inc",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "delivery": "unchanged",
-      "evidence": "Helper definitions for the authored Win95 prompt environment probe.",
-      "reviewedSha256": "d4aab204978c63c966e9008e6f0dd887daca095ff9d05662798598ef7e6d1c3f",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "disposition": "remove",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Guest launch fragment used only with the retired prompt diagnostic. Remove with D1266.",
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": null
     },
     {
       "order": 1281,
@@ -18793,14 +18875,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "763f2fa96a96b4dbdf9629ceaecd8bb52979a465034cd8967cf0a300d673662d",
-      "evidence": "Retain historical pointer, geometry and input evidence",
+      "evidence": "Actual guest pointer motion and release evidence selected by the window mouse suite. Preserve the generated guest integration input.",
       "buildEvidence": [
         "tools/build/fixtures/guest-probes.cmake"
       ],
-      "evidenceBasis": "T485 S25 exact source 7f416496e5159123b0171aea85d9e66ad701251e and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 7f416496e5159123b0171aea85d9e66ad701251e and direct current build or runner reference.",
+      "currentPath": "test/observation/window-mouse.asm"
     },
     {
       "order": 1282,
@@ -18811,7 +18894,7 @@
       "classification": "test-support",
       "reviewedSha256": "5c8160176b4666ef7a0ea51e1e71d3f993016b94bda7d083af7646a1b6fd4966",
       "delivery": "T492 S8 P115",
-      "evidence": "Test-only frame reading helper shared by native Console, milestone and window observation.",
+      "evidence": "Shared frame observation helper moved with P115. Record its existing test-support location at this DIR position.",
       "evidenceBasis": "T485 S25 exact source object 68f88f221668963206c10a9feb6127f5a3da937f; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/console_terminal_observer.c",
@@ -18827,13 +18910,14 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Retained managed observer built as window-inspector for the existing shared helper.",
-      "delivery": "unchanged",
+      "classification": "integration-fixture",
+      "evidence": "Native window observer consumed by the shared private-desktop helpers. Preserve its existing integration build.",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "0103cc993ea2a808d494fdf0ba757d3d820a49a8220e1cd73c6452f759b4ff9d",
       "buildEvidence": [
         "test/observation/private-desktop-windows.mjs"
-      ]
+      ],
+      "currentPath": "test/observation/window_inspector.cs"
     },
     {
       "order": 1284,
@@ -18841,11 +18925,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Owned Window input diagnostic with explicit requirement for a separate output witness.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Real host window-input diagnostic with independent output evidence. Preserve the optional manual observation.",
       "reviewedSha256": "cdad387406e18af06f85cfed1ab23c31192bc4d9bc68746ca82353581e934782",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/window_run_notepad.c"
     },
     {
       "order": 1285,
@@ -18853,14 +18938,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "integration-fixture",
       "reviewedSha256": "d238a39329f40be03ac52594540953fdf66e63fb8d3290e96ea97ab525ae08cb",
-      "delivery": "unchanged",
-      "evidence": "Generate state observations for owned sessions",
+      "delivery": "T492 S8 P121",
+      "evidence": "Native surface sampling from a privately owned session. Preserve the integration observer target.",
       "evidenceBasis": "T485 S25 exact source object 2cf2181f6801d27aa5cfa5008d5fc99bc45e00fe; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/native-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/window_surface_snapshot.c"
     },
     {
       "order": 1286,
@@ -18868,13 +18954,14 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Related historical geometry observation, retained separately from independent guest grid proof.",
-      "reviewedSha256": "bab24883e8c6b6f9cd12e88a9e09b7d9a4c65fb378c460fe79b85011daf64ad3",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Manual text geometry reference used in independent observer comparisons. Preserve the explicit diagnostic, separate from guest screen assertions.",
+      "reviewedSha256": "2c0bde5324c4830e601d93380cbe8e2a7b17adebccdb61050a3b470233aa5f6f",
       "currentReferenceCandidates": [
         "test/observation/input_milestone.h"
-      ]
+      ],
+      "currentPath": "test/observation/window_text_geometry_probe.c"
     },
     {
       "order": 1287,
@@ -18882,13 +18969,14 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Provider seam for the explicit worker exit diagnostic variant.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Shared provider for the explicit worker exit diagnostic build. Preserve the diagnostic input.",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "c3b22d23d3ab9586d161240371743ff14427bf2542188856e1c829d5f8aababf",
       "buildEvidence": [
         "tools/build/worker/exit-trace.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/worker_exit_trace.h"
     },
     {
       "order": 1288,
@@ -18896,11 +18984,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Exact worker instance memory observation for retained studies.",
+      "classification": "diagnostic-support",
+      "delivery": "T492 S8 P121",
+      "evidence": "Exact worker-instance memory observation for archived studies. Preserve the manual diagnostic input outside default units.",
       "reviewedSha256": "0ed229cfde221289ae44ed2e96b14c342575baab5164bdb8f6b6ec65d9cff411",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/worker_memory_watch.c"
     },
     {
       "order": 1289,
@@ -18908,13 +18997,14 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Provider seam for the explicit worker identity diagnostic variant.",
-      "delivery": "unchanged",
+      "classification": "diagnostic-support",
+      "evidence": "Shared provider for the explicit worker identity trace build. Preserve the diagnostic input.",
+      "delivery": "T492 S8 P121",
       "reviewedSha256": "0badeb7638cc3a020c4347c9e8e12d65d3856c776a6b21e5ec9ad35219676e37",
       "buildEvidence": [
         "tools/build/worker/exit-trace.cmake"
-      ]
+      ],
+      "currentPath": "test/observation/worker_pdb_trace.h"
     },
     {
       "order": 1290,
@@ -18922,11 +19012,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "optional-diagnostic",
-      "delivery": "unchanged",
-      "evidence": "Test-only performance recorder and bounded measurement source retained for the documented T491 study.",
+      "classification": "benchmark",
+      "delivery": "T492 S8 P121",
+      "evidence": "Archived worker measurement accumulator used by the recorded T491 study. Preserve the historical benchmark companion. The retired producer is not a delivery dependency.",
       "reviewedSha256": "7612ac96f7b2a1279b000d53fcc0332d0463d110adc0b32c38f7980799f68e56",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/worker_performance.c"
     },
     {
       "order": 1291,
@@ -18934,17 +19025,18 @@
       "kind": "support-or-input",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "fixture-support",
+      "classification": "benchmark",
       "reviewedSha256": "5c26af7fa801043a8c17c0caa26cd35e2edd52d30578ce4b61d63b4edbc77fdf",
-      "delivery": "unchanged",
-      "evidence": "Keep shared declarations for explicit external diagnostic scope",
+      "delivery": "T492 S8 P121",
+      "evidence": "Interface shared by the archived recorder and its measurements. Preserve with the recorder.",
       "evidenceBasis": "T485 S25 exact source object 86fdce51b52292ec46e9f5ea8287557aae758339; current compile/include selection reconciled",
       "buildEvidence": [
         "test/observation/console_client_measured.c",
         "test/observation/console_text_measured.c",
         "test/observation/worker_performance.c",
         "test/observation/worker_performance_test.c"
-      ]
+      ],
+      "currentPath": "test/observation/worker_performance.h"
     },
     {
       "order": 1292,
@@ -18952,11 +19044,12 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "evidence": "Scoped measurement self-check and overflow accounting using companion source.",
+      "classification": "benchmark",
+      "delivery": "T492 S8 P121",
+      "evidence": "Manual measurement overhead, overflow and queue accounting controls. Preserve the archived benchmark workload. The maintained queue assertions run under compat independently.",
       "reviewedSha256": "698f9dfbf4bc5d48a3edac79532ff82d61f31368766aa7c721f765c7b601aff3",
-      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit."
+      "selectionEvidence": "Source/fixture role reviewed. No immediate textual build evidence in the census. Historical or explicitly selected only; no default-suite credit.",
+      "currentPath": "test/observation/worker_performance_test.c"
     },
     {
       "order": 1293,

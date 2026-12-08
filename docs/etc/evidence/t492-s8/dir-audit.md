@@ -1198,3 +1198,99 @@ the original ID with a suffix.
 | D1182 | `verify-wow-spool-profile.mjs` | Fixed guest manifest identity, NE module imports and spool dependency evidence | Keep the package/source check. |
 | D1183 | `verify-wow-task-lifecycle.mjs` | Actual WOW, CCPU and host lifecycle effects across providers | Keep integration selectors and specialized diagnostics. |
 | D1184 | `verify-wow-user-callback-abi.mjs` | Calls source, original header and linked symbol checks for WOW callback ABI | Preserve ABI composition verification. |
+| D1185 | `vga-cursor-registers.asm` | Cursor register state and ordered result through the guest CPU | Keep the generated VGA API integration input. |
+| D1186 | `video_direct_vram.asm` | Direct text VRAM writer independent of BIOS output | Keep the direct VRAM guest fixture. |
+| D1187 | `video_frame_delivery.asm` | Standalone graphics-to-text guest payload supplied to the frame delivery runner | Preserve the explicitly supplied integration input. |
+| D1188 | `video_graphics_vram.asm` | Actual graphics VRAM pixels and a separate window handshake mode | Keep both generated graphics integration profiles. |
+| D1189 | `video_int10_writer.asm` | BIOS text writer used as a separate comparison with direct VRAM | Keep the actual guest BIOS workload. |
+| D1190 | `video7_mode_flags.asm` | Guest Video7 BIOS and driver flags with default and all-mode builds | Keep both integration profiles. |
+| D1191 | `win101_install_write_guard.c` | Win1.01 install guard and base input for the Win3.1 diagnostic variant | Preserve the existing diagnostic build and isolated setup scope. |
+| D1192 | `win101_mouse_driver_guest.asm` | Assembled add-on test harness with controlled mouse services in DOS | Keep the actual guest integration input. |
+| D1193 | `win101_mouse_driver_real.asm` | Real-mode mouse driver guest harness | Keep the distinct add-on integration input. |
+| D1194 | `win101_mouse_window_probe.c` | Frontend-thread input and frame observations in a private runtime | Move to Win1.01 mouse integration and keep the native observer target. |
+| D1195 | `win101_palette_trace.c` | Palette instrumentation built into the diagnostic worker and observer controls | Preserve both production-independent diagnostic consumers. |
+| D1196 | `win101_repeat.bat` | Two Win1.01 starts and an actual DOS return in a prepared runtime | Move to Win1.01 mouse integration with the same bytes. |
+| D1197 | `win101_return.bat` | Win1.01 return to an independent DOS command | Move beside the repeated-run workload with the same bytes. |
+| D1198 | `win16_caret_probe.asm` | Actual Win16 caret state, position and cleanup | Keep the guest shell/hook integration input. |
+| D1199 | `win16_clipboard_probe.asm` | Guest clipboard transfer and native peer observation | Keep the guest integration workload and stage requirements. |
+| D1200 | `win16_clipreject_probe.asm` | Win16 clipboard format, rejection and ownership variants | Preserve the format-specific guest builds. |
+| D1201 | `win16_common_dialog_probe.asm` | Actual common-dialog operations across normal and benchmark consumers | Preserve the shared guest integration input. |
+| D1202 | `win16_controls_probe.asm` | Win16 control API smoke workload | Keep the generated guest API fixture. |
+| D1203 | `win16_dc_probe.asm` | Actual Win16 GDI device-context transitions | Keep the integration workload and its host observations. |
+| D1204 | `win16_ddeml_init_probe.asm` | Real Win16 DDEML initialization | Keep the Win16 fixture target. |
+| D1205 | `win16_ddeml_register_probe.asm` | Win16 DDEML registration and self-callback comparison | Keep both declared guest targets. |
+| D1206 | `win16_ddeml_window_word_probe.asm` | DDEML window word and callback comparison | Keep both declared guest targets. |
+| D1207 | `win16_dialog_probe.asm` | Real Win16 dialog and owner witnesses | Preserve the live guest input. |
+| D1208 | `win16_directory_probe.asm` | Manually assembled Win16 directory API probe received as an explicit fixture | Preserve the reproducible guest input. |
+| D1209 | `win16_discovery_probe.asm` | Discovery of the real peer process from a Win16 fixture | Preserve the paired boundary workload. |
+| D1210 | `win16_gdi_output.asm` | Guest GDI output fields and real host delivery | Preserve the guest output contract workload. |
+| D1211 | `win16_generic_probe.asm` | Actual Win16 thunk calls and the FORCEDOS dual-image variants | Preserve the shared guest assembly. |
+| D1212 | `win16_hook_probe.asm` | Hook entry and cleanup with a separate retained hook mode | Keep the live guest variants. |
+| D1213 | `win16_idle_probe.asm` | Real guest idle and completion behavior | Keep the guest integration target. |
+| D1214 | `win16_keyboard_probe.asm` | Historical keyboard workload selected by the current shell/hook runner | Keep the explicit guest integration case. |
+| D1215 | `win16_media_probe.asm` | Actual Win16 media capability and guest audio output | Keep the selected guest audio input. |
+| D1216 | `win16_message_probe.asm` | Guest/native message exchange and its paired host witness | Keep the actual interaction workload. |
+| D1217 | `win16_multimedia_timer_library.asm` | Win16 callback library loaded by the native timer fixture | Preserve the paired guest input. |
+| D1218 | `win16_multimedia_timer_probe.asm` | Real multimedia timer operations and separate load-only variants | Keep the declared guest timer profiles. |
+| D1219 | `win16_native_launch_probe.asm` | Independently assembled Win16-to-native launch witness | Keep the explicit runtime input. |
+| D1220 | `win16_native_modal_probe.asm` | Win16 half of the actual modal comparison | Keep the paired runtime input. |
+| D1221 | `win16_optical_probe.asm` | Guest optical path with independently built drive choices | Preserve the actual device workloads. |
+| D1222 | `win16_print_probe.asm` | Win16 printing API and host completion evidence | Keep the guest integration workload. |
+| D1223 | `win16_printdlg_cancel_probe.asm` | Real cancellation branch selected by the print-dialog runner | Keep the distinct guest input. |
+| D1224 | `win16_printdlg_default_probe.asm` | Print-dialog default path selected by the print-dialog runner | Keep the distinct guest input. |
+| D1225 | `win16_raw_spool_probe.asm` | Guest spooler profile and expected OPENJOB failure | Keep the actual guest contract. |
+| D1226 | `win16_shell_probe.asm` | Win16 shell open and companion child variants | Keep both real guest workloads. |
+| D1227 | `win16_timer_probe.asm` | Win16 USER timer milestones with an actual guest exit | Keep separate from the multimedia timer workload. |
+| D1228 | `win16_toolhelp_probe.asm` | ToolHelp enumeration and real callback witness | Keep the guest service workload. |
+| D1229 | `win16_window_word_probe.asm` | Win16 window word read/write observations | Keep the actual guest integration input. |
+| D1230 | `win16_winsock_async_probe.asm` | Guest asynchronous socket service and completion | Keep the guest service workload. |
+| D1231 | `win16_winsock_probe.asm` | Synchronous guest socket service and cleanup | Keep separate from the asynchronous workload. |
+| D1232 | `win31_audio.inc` | Shared WAV/MIDI handshake and guest result writer | Keep the startup probe's shared audio implementation. |
+| D1233 | `win31_console_api_trace.c` | Observed native Console API calls and completion | Keep the actual Console diagnostic target. |
+| D1234 | `win31_console_trace.c` | Win3.1 instrumented worker and native observer controls | Keep both diagnostic consumers. |
+| D1235 | `win31_dos_pair.asm` | Two real DOS guests independently witness each other before exit | Preserve role-specific generated inputs. |
+| D1236 | `win31_dosonly_contract.asm` | Guest-visible DOSONLY setting | Preserve the profile integration workload. |
+| D1237 | `win31_fullscreen_key.asm` | Actual text screen and keyboard state for fullscreen transition | Preserve the live guest input. |
+| D1238 | `win31_midi_warning.inc` | Controls acknowledgement of the matching guest MIDI warning | Keep the shared startup/audio input. |
+| D1239 | `win31_mouse_callback_context.asm` | Real-mode/guest mouse register and callback context | Preserve the add-on integration workload. |
+| D1240 | `win31_mouse_dosalloc_probe.asm` | Actual guest mouse allocation and free | Preserve the add-on integration workload. |
+| D1241 | `win31_mouse_driver_guest.asm` | Guest driver with controlled services, including reentry and prior protected-mode owner profiles | Preserve the three guest fixture builds. |
+| D1242 | `win31_mouse_driver_real.asm` | Actual mouse requests from a DOS guest | Preserve the separate real-mode workload. |
+| D1243 | `win31_mouse_prior_owner_probe.asm` | Guest prior callback continues working after install and cleanup | Preserve the add-on integration workload. |
+| D1244 | `win31_mouse_swap_probe.asm` | Guest mouse pointer and callback swap/restore | Preserve the add-on integration workload. |
+| D1245 | `win31_mouse_vm_child.asm` | Guest child callback state and owner record | Preserve the paired add-on workload. |
+| D1246 | `win31_mouse_windows_probe.asm` | Real Win3.1 mouse visibility and provider interaction | Preserve the add-on integration workload. |
+| D1247 | `win31_probe_paths.c` | Native selected path fixture for Win3.1/Win95 preparation | Keep the diagnostic build target. |
+| D1248 | `win31_setup_write_guard.c` | Win3.1 setup variant sharing the Win1.01 guard | Keep the explicit isolated diagnostic. |
+| D1249 | `win31_startup_contract.asm` | Shared actual startup, fullscreen, input and audio guest probe | Preserve existing profiles and shared exit evidence. |
+| D1250 | `win31_vm_input_child.c` | Manual Win3.1 native child and real-input receipt | Keep the independent input diagnostic. |
+| D1251 | `win31_vm_input_route.asm` | Manual guest input provider boundary witness | Preserve the diagnostic replay input. |
+| D1252 | `win31_vm_keyboard_decode.c` | Ordinary key, Pause and Break are already covered by lib-nxvm; native right Ctrl still needs a direct assertion | Move only the right-Ctrl transition check into project-owned x86/x64 lib-nxvm test registration. |
+| D1253 | `win31_vm_paste_child.asm` | Manual guest paste-copy and completion witness | Preserve the diagnostic replay input. |
+| D1254 | `win31_vm_paste_route.asm` | Independent manual guest VKD paste-ownership witness | Preserve the paired diagnostic input. |
+| D1255 | `win31_vm_unread_input_child.c` | Documented manual child used to observe unread-input handback | Preserve the distinct private-runtime diagnostic. |
+| D1256 | `win31_vxd_trace_probe.asm` | Guest route witness for the add-on trace build | Preserve the test target. |
+| D1257 | `win95_bootlogo_probe.c` | Guest PE boot-logo display control built by the Win95 fixture family | Preserve the integration workload. |
+| D1258 | `win95_bootlogo_snapshot.c` | Actual Win95 frame snapshot used by the native observer | Preserve the boot-animation witness. |
+| D1259 | `win95_dos_restart_probe.c` | Guest PE restart outcome and actual volume reporting | Preserve the Win95 restart fixture. |
+| D1260 | `win95_filetime_probe.asm` | Explicitly assembled timestamp comparison for Win95 LFN | Preserve the guest workload documented by the LFN suite. |
+| D1261 | `win95_ios_device_probe.asm` | Manual guest device-control comparison | Preserve the investigation input outside the maintained unit count. |
+| D1262 | `win95_ios_file_io.inc` | Independent manual file-I/O fragment for the Win95 setup diagnostic | Preserve the original reproduction input. |
+| D1263 | `win95_loader_probe.c` | Guest loader phase workload built by the Win95 fixture family | Preserve the integration case. |
+| D1264 | `win95_menu_probe.c` | Guest Start menu and response observations in the Win95 fixture family | Preserve the integration workload. |
+| D1265 | `win95_mouse_click_probe.c` | Guest mouse click witness built by the Win95 fixture family | Preserve the integration workload. |
+| D1266 | `win95_prompt_environment.asm` | Detached prompt probe hardcoded to a historic installation path | Remove the retired manual pair with no current runner. |
+| D1267 | `win95_prompt_environment.inc` | Guest launch fragment used only with the retired prompt diagnostic | Remove with D1266. |
+| D1268 | `win95-bootlogo-sampling.mjs` | Interprets actual worker frame samples and palette phases | Keep the actual Win95 boot-logo integration provider. |
+| D1269 | `window_frame_observation.h` | Shared frame observation helper moved with P115 | Record its existing test-support location at this DIR position. |
+| D1270 | `window_inspector.cs` | Native window observer consumed by the shared private-desktop helpers | Preserve its existing integration build. |
+| D1271 | `window_run_notepad.c` | Real host window-input diagnostic with independent output evidence | Preserve the optional manual observation. |
+| D1272 | `window_surface_snapshot.c` | Native surface sampling from a privately owned session | Preserve the integration observer target. |
+| D1273 | `window_text_geometry_probe.c` | Manual text geometry reference used in independent observer comparisons | Preserve the explicit diagnostic, separate from guest screen assertions. |
+| D1274 | `window-mouse.asm` | Actual guest pointer motion and release evidence selected by the window mouse suite | Preserve the generated guest integration input. |
+| D1275 | `worker_exit_trace.h` | Shared provider for the explicit worker exit diagnostic build | Preserve the diagnostic input. |
+| D1276 | `worker_memory_watch.c` | Exact worker-instance memory observation for archived studies | Preserve the manual diagnostic input outside default units. |
+| D1277 | `worker_pdb_trace.h` | Shared provider for the explicit worker identity trace build | Preserve the diagnostic input. |
+| D1278 | `worker_performance.c` | Archived worker measurement accumulator used by the recorded T491 study | Preserve the historical benchmark companion. The retired producer is not a delivery dependency. |
+| D1279 | `worker_performance.h` | Interface shared by the archived recorder and its measurements | Preserve with the recorder. |
+| D1280 | `worker_performance_test.c` | Manual measurement overhead, overflow and queue accounting controls | Preserve the archived benchmark workload. The maintained queue assertions run under compat independently. |

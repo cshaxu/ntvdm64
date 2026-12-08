@@ -1115,6 +1115,23 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P121 Windows fixture ownership and keyboard coverage
+
+D1185-D1280 complete 96 entries, bringing the fixed DIR audit to 1,280 of
+1,389 with 109 remaining. The Win1.01 mouse observer and two guest workloads
+move under their integration suite. The x64 observer rebuilt at its new path,
+and the two workload blob hashes match their previous versions.
+The Win3.1 keyboard diagnostic reduces to the previously uncovered native
+right-Control assertion under lib-nxvm. Existing component tests exercise
+ordinary keys, Pause and Ctrl+Break. The obsolete Win95 prompt probe and
+include had no active caller and are removed.
+
+The checkpoint passed 359 distinct product cases in 511 architecture runs
+and 34 support runs. Wall time was 195.572 s, with 0.934 s preparation,
+156.947 s cached builds and 37.086 s execution and reporting. See
+`build/t492-s8/audited-unit-p121/checkpoint.json` for component timings.
+The Win1.01 integration scenario was outside this unit checkpoint.
+
 ### P120 WOW message unit coverage and narrow SoftPC builds
 
 D1147-D1184 bring the fixed DIR audit to 1,184 of 1,389 entries, leaving 205.
