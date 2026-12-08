@@ -6,7 +6,7 @@
 #define CHECK(x) do {if(!(x)){fprintf(stderr,"FAIL %u: %s error=%lu\n",__LINE__,#x,GetLastError());ExitProcess(1);}}while(0)
 typedef struct fixture {
     frontend_base_service *service;
-    HANDLE notify,state,broker,retire,attached,detached,faulted,retired,channel;
+    HANDLE notify,state,broker,retire,attached,detached,faulted,retired,prepared,channel;
     volatile LONG request,action,starts,stops,acks,faults;
     DWORD stop_error,fault_error,retire_error;
 } fixture;
@@ -18,7 +18,12 @@ static DWORD retirement(void *context,DWORD *action)
     if(*action)SetEvent(f->retired);
     return f->retire_error;
 }
-static DWORD prepare(void *context){(void)context;return 0;}
+static DWORD prepare(void *context)
+{
+    fixture *f=context;
+    CHECK(SetEvent(f->prepared));
+    return ERROR_SUCCESS;
+}
 static DWORD request(void *context,DWORD *id,HANDLE *worker)
 {
     fixture *f=context;
@@ -68,7 +73,8 @@ static void initialize(fixture *f)
     f->attached=CreateEventW(NULL,TRUE,FALSE,NULL);f->detached=CreateEventW(NULL,TRUE,FALSE,NULL);
     f->faulted=CreateEventW(NULL,TRUE,FALSE,NULL);
     f->retired=CreateEventW(NULL,TRUE,FALSE,NULL);
-    CHECK(f->notify && f->state && f->broker && f->retire && f->attached && f->detached && f->faulted && f->retired);
+    f->prepared=CreateEventW(NULL,TRUE,FALSE,NULL);
+    CHECK(f->notify && f->state && f->broker && f->retire && f->attached && f->detached && f->faulted && f->retired && f->prepared);
     CHECK(!frontend_base_service_start(f->notify,f->retire,f->broker,f->state,&ops,f,&f->service));
 }
 static void attach(fixture *f)
@@ -81,7 +87,7 @@ static void dispose(fixture *f)
     CHECK(!frontend_base_service_stop(f->service));
     CHECK(!f->channel);
     CloseHandle(f->notify);CloseHandle(f->state);CloseHandle(f->broker);CloseHandle(f->retire);
-    CloseHandle(f->attached);CloseHandle(f->detached);CloseHandle(f->faulted);CloseHandle(f->retired);
+    CloseHandle(f->attached);CloseHandle(f->detached);CloseHandle(f->faulted);CloseHandle(f->retired);CloseHandle(f->prepared);
 }
 static DWORD wait_exit(fixture *f)
 {
@@ -93,7 +99,19 @@ static DWORD wait_exit(fixture *f)
 int main(void)
 {
     fixture a,b;
+    frontend_base_service *rejected;
+    frontend_base_service_ops incomplete=ops;
     initialize(&a);initialize(&b);attach(&a);attach(&b);
+    rejected=a.service;
+    CHECK(frontend_base_service_start(NULL,a.retire,a.broker,a.state,&ops,&a,&rejected)==ERROR_INVALID_PARAMETER);
+    CHECK(!rejected);
+    rejected=a.service;
+    CHECK(frontend_base_service_start(a.notify,a.retire,a.broker,NULL,&ops,&a,&rejected)==ERROR_INVALID_PARAMETER);
+    CHECK(!rejected);
+    incomplete.fault=NULL;
+    rejected=a.service;
+    CHECK(frontend_base_service_start(a.notify,a.retire,a.broker,a.state,&incomplete,&a,&rejected)==ERROR_INVALID_PARAMETER);
+    CHECK(!rejected);
     InterlockedExchange(&a.request,2);SetEvent(a.notify);
     CHECK(WaitForSingleObject(a.detached,5000)==WAIT_OBJECT_0);
     CHECK(a.acks==1 && !a.channel && b.channel && b.stops==0);
@@ -136,6 +154,26 @@ int main(void)
     CHECK(WaitForSingleObject(a.faulted,5000)==WAIT_OBJECT_0);
     CHECK(a.faults==1 && !a.acks && !a.stops);
     SetEvent(a.broker);CHECK(wait_exit(&a)==ERROR_INVALID_HANDLE);dispose(&a);
+
+    initialize(&a);
+    CHECK(SetEvent(a.retire));
+    CHECK(WaitForSingleObject(a.prepared,5000)==WAIT_OBJECT_0);
+    CHECK(ResetEvent(a.retire) && ResetEvent(a.prepared));
+    InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_PARK);SetEvent(a.state);
+    CHECK(WaitForSingleObject(a.retired,5000)==WAIT_OBJECT_0);
+    /* PARK must re-arm retirement even if no channel was attached. */
+    CHECK(SetEvent(a.retire));
+    CHECK(WaitForSingleObject(a.prepared,5000)==WAIT_OBJECT_0);
+    CHECK(ResetEvent(a.retire));
+    dispose(&a);CHECK(!a.starts && !a.acks && !a.faults);
+
+    initialize(&a);
+    InterlockedExchange(&a.action,-1);SetEvent(a.state);
+    CHECK(WaitForSingleObject(a.faulted,5000)==WAIT_OBJECT_0);
+    InterlockedExchange(&a.action,OPENNT_FRONTEND_RETIRE_FINAL_CLOSE);SetEvent(a.state);
+    CHECK(wait_exit(&a)==ERROR_INVALID_DATA);
+    dispose(&a);CHECK(a.faults==1 && !a.starts && !a.acks);
+
     puts("PASS frontend-base service isolation release ordering fault authority and retained failed join");
     return 0;
 }

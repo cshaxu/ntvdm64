@@ -17,7 +17,7 @@ completeness still requires review within every row.
 | addon | 27 | All fourteen driver/module images and all nine native utilities have default witnesses. See driver ledger. |
 | common | 9 | Native hook packet, native launch codec on both architectures, VDM/RPC protocol, front end and worker controls. |
 | compat | 151 | VM ingress and wake, DOS path and command preparation, host memory and input adapters. |
-| frontend-base | 4 | Channel handling and front end service. |
+| frontend-base | 4 | Channel handling; service admission, release, park and final-close contracts on x86 and x64. |
 | lib-nxvm | 60 | Frame exchange, input delivery, timing, hotkeys and window backend. |
 | lib-softpc | 2 | PCM data and reset, event modes, wait ordering, task cancellation and resource ownership. Actual audio output remains a runtime witness. |
 | lib-win32 | 49 | File and process identity, pipe transfer, launch attributes and command line. |
@@ -272,3 +272,17 @@ The complete default checkpoint passed 594 runs in 175.213 s, with
 0.567 s preparation, 112.848 s cached builds and 60.974 s execution. All
 23 addon images had passing default witnesses. See
 `build/t492-s12/units-p13-final-b/checkpoint.json`.
+
+## P14 frontend service admission and retirement
+
+The existing frontend service fixture now checks rejected configuration and
+cleared output, re-arming a retirement request after PARK, and faulting once
+on an invalid retirement action while waiting for authoritative final close.
+It exercises the production service pump with sequenced local events and
+adds no executable or desktop session to the default gate.
+
+The complete default checkpoint passed 594 runs in 182.075 s, with
+0.389 s preparation, 129.270 s cached builds and 51.771 s execution. The
+service cases passed on x86 (0.287 s) and x64 (0.225 s). All 23 released
+addon images retained passing default witnesses. See
+`build/t492-s12/units-p14-final/checkpoint.json`.
