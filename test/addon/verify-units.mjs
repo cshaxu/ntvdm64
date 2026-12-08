@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson }
     from '../observation/fixture-process.mjs';
@@ -8,6 +9,11 @@ const { OutputRoot } = fixtureOptions(['OutputRoot']);
 const output = freshEvidence('OutputRoot', ['--output-root', OutputRoot]);
 const exe = name => path.join(repo, 'build/.ninja/addon', name, name + '.exe');
 const cases = [];
+const sdkName = 'unicorn-2.1.4-cp37-abi3-win_amd64.whl';
+const machineArchive = process.env.NTVDM_UNIT_UNICORN_ARCHIVE ??
+    path.join(repo, 'build/.tools/unicorn', sdkName);
+assert(fs.existsSync(machineArchive),
+    'Provide the pinned Unicorn test SDK at ' + machineArchive + ' or set NTVDM_UNIT_UNICORN_ARCHIVE');
 const preparationMs = Math.round(performance.now() - start);
 const buildStart = performance.now();
 for (const [script, target] of [
@@ -20,7 +26,7 @@ for (const [script, target] of [
             windowsVerbatimArguments: true, timeout: 180000 });
     assert.equal(build.exit, 0, 'Addon fixture build failed: ' + target + ' in ' + output);
 }
-const buildMs = Math.round(performance.now() - buildStart);
+let buildMs = Math.round(performance.now() - buildStart);
 
 const lfn = path.join(repo, 'build/.ninja/addon-lfncmp95-x86/lfncmp95-contract.exe');
 const lfnStart = performance.now();
@@ -59,6 +65,28 @@ for (const suite of ['pif-hash', 'szdd']) {
 }
 await verify('winpath', ['winpath'], 'test/addon/winpath-exe/verify-win95-relocation.mjs',
     ['--unit', '1', '--tool', exe('winpath')], '--output-root');
+
+const compatBuild = path.join(repo, 'build/.ninja/addon/compat95');
+for (const [name, extra] of [
+    ['compat', ['--driver', path.join(compatBuild, 'compat95.sys'), '--listing', path.join(compatBuild, 'compat95.lst')]],
+    ['ios', []]
+]) {
+    const reportRoot = path.join(output, name + '-instructions');
+    const started = performance.now();
+    const execution = await runOwned(process.execPath,
+        [path.join(repo, 'test/addon/verify-machine.mjs'), '--case', name,
+            '--sdk-archive', machineArchive, '--output-root', reportRoot, ...extra], {
+            stdout: reportRoot + '.log', stderr: reportRoot + '.err', timeout: 220000
+        });
+    assert.equal(execution.exit, 0, 'Addon instruction unit failed: ' + reportRoot + '.err');
+    const receipt = JSON.parse(fs.readFileSync(path.join(reportRoot, 'receipt.json'), 'utf8'));
+    const fixtureBuildMs = Date.parse(receipt.build.finished) - Date.parse(receipt.build.started);
+    buildMs += fixtureBuildMs;
+    cases.push({ name: name + '-instructions', component: 'addon', architecture: 'x64', passed: true,
+        elapsedMs: Math.round(performance.now() - started) - fixtureBuildMs,
+        inputs: [{ id: 'machine-fixture', sha256: receipt.fixtureSha256 },
+            { id: 'payload', sha256: receipt.payloadSha256 }] });
+}
 
 const elapsedMs = Math.round(performance.now() - start);
 writeJson(path.join(output, 'result.json'), {

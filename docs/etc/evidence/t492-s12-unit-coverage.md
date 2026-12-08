@@ -14,7 +14,7 @@ completeness still requires review within every row.
 
 | Source owner | Runs | Representative assertion or applicability |
 | --- | ---: | --- |
-| addon | 11 | FATADD VDD, LFNCMP95 VDD and all nine native utility images. See driver ledger. |
+| addon | 13 | FATADD VDD, LFNCMP95 VDD, COMPAT95, IOSCMP95, and all nine native utility images. See driver ledger. |
 | common | 7 | Native hook packet, VDM/RPC protocol, front end and worker controls. |
 | compat | 151 | VM ingress and wake, DOS path and command preparation, host memory and input adapters. |
 | frontend-base | 4 | Channel handling and front end service. |
@@ -59,14 +59,14 @@ and update behavior; the other layouts still require a default unit audit.
 | MOUSE.DRV | Gap | Real/protected-mode callback conversion, state transition and cleanup. |
 | PEHOOK16.EXE | Gap | Argument processing and host launch request construction. |
 | SFTCON.SYS | Gap | Device request and multiplex handler, tracked handle update and invalid request status. |
-| COMPAT95.SYS | Focused only | Device initialization, chains, flags and return behavior using bounded DOS services. |
-| IOSCMP95.386 | Focused only | IOS call sequencing, fallback and register preservation. Uses controlled input in the existing machine fixture. |
+| COMPAT95.SYS | Registered | Device initialization, chains, flags and return behavior using bounded DOS services. |
+| IOSCMP95.386 | Registered | IOS call sequencing, fallback and register preservation using controlled services. |
 | LFNCMP95.386 | Gap | INT 21 decisions and rejected/forwarded LFN requests. |
 | LFNCMP95.DLL | Registered | Malformed request boundaries and refusal before any file operation. Add normal translation and modeled Win32/JFT error mapping. |
 | PDBCMP95.386 | Focused only | PDB/PSP selection, per-VM ownership and error behavior. |
 | RMMCMP95.386 | Focused only | Recognized adapter selection, chained startup and refusal. |
 
-Two of 14 images have default unit assertions, five have existing focused
+Four of 14 images have default unit assertions, three have existing focused
 instruction fixtures, and seven lack a default or focused unit witness
 identified in this pass. The focused machine runner currently requires a
 pinned Unicorn archive. RMM, PDB and KRNLEXEC use additional pinned guest
@@ -95,3 +95,17 @@ with 0.601 s preparation, 91.508 s cached builds and 55.086 s execution.
 The addon lane used 25.449 s. The 97 cases outside this default selection
 are recorded in `build/t492-s12/units-p1-final/checkpoint.json`. S12 stays
 active until the ledger's remaining obligations are covered.
+
+## P2 bounded instruction units
+
+COMPAT95 and IOSCMP95 now run from the default checkpoint using their
+existing instruction fixtures. The test consumes current-build inputs and
+the project's already pinned Unicorn 2.1.4 SDK. Its test-only offline cache
+and digest requirements are documented in the
+[machine fixture guide](../../../test/support/win95-machine/README.md).
+The three media-dependent machine cases stay outside this admission.
+
+Standalone addon lane: 12 groups passed in 29.050 s. Complete default
+checkpoint: 573 passed in 131.012 s, with 0.454 s preparation, 80.006 s
+cached builds and 49.944 s execution. The addon lane took 28.709 s.
+The detailed receipt is `build/t492-s12/units-p2-final/checkpoint.json`.

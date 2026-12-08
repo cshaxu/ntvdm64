@@ -10,6 +10,14 @@ Its SHA-256 is `D7107500C64CE5C168FBFF6BEF9485B5DB1350050036F4CEA568650CF8BDBDF5
 CMake extracts and links the native SDK under the build cache. No Python
 installation or import is required. The library is used only by the test process.
 
+For the default unit checkpoint, place this verified archive in
+`build/.tools/unicorn/unicorn-2.1.4-cp37-abi3-win_amd64.whl` or set
+`NTVDM_UNIT_UNICORN_ARCHIVE` to a verified offline copy. The checkpoint runs
+the bounded COMPAT95 and IOSCMP95 instruction contracts with controlled
+inputs from the current build. A missing archive stops the checkpoint; the
+build checks the archive and extracted library hashes. Package builds and
+publication have no SDK dependency.
+
 Run from the repository root with NASM, Node and the regular MSVC/CMake/Ninja tools.
 Use a fresh evidence path below `build` for each invocation.
 
