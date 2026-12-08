@@ -1,4 +1,4 @@
-#include "dialog-lifetime/precomp.h"
+#include "../../adapter-mvdm-host-out/wow/dialog-lifetime/precomp.h"
 #include <stdio.h>
 #include <string.h>
 

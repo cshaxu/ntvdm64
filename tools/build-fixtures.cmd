@@ -269,7 +269,7 @@ if "%TARGET%"=="console-api-probes" set "SELECTED=1"
 for %%I in (observer-console observer-palette observer-guard-win101 observer-guard-win31 console-api-late-contract) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="clipboard-epoch" set "SELECTED=1"
 if "%TARGET%"=="wow-control-draw-resources" set "SELECTED=1"
-set "CONTROL_UNIT_TARGETS=original-large-string-unit wow-def-window-bits-unit original-default-messages-unit wow-default-original-fixture-unit wow-default-window-binding-fixture-unit wow-dialog-call-fixture-unit wow-dialog-context-fixture-unit dialog-creation-entry-unit dialog-keyboard-boundary"
+set "CONTROL_UNIT_TARGETS=original-large-string-unit wow-def-window-bits-unit original-default-messages-unit wow-default-original-fixture-unit wow-default-window-binding-fixture-unit wow-dialog-call-fixture-unit wow-dialog-context-fixture-unit dialog-creation-entry-unit dialog-keyboard-boundary dialog-template-boundary"
 for %%T in (%CONTROL_UNIT_TARGETS%) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
 for %%T in (%CONTROL_UNIT_TARGETS%) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="cpu-guest-probes" set "SELECTED=1"

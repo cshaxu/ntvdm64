@@ -1115,6 +1115,24 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P55 Dialog navigation, lifecycle and template parsing
+
+D0058-D0066 complete the first 66 fixed DIR entries. The native keyboard,
+modal lifetime, mnemonic, creation, owner and navigation checks stay with
+their composition inputs. The original dialog resource template parser is
+now an audited non-mvdm x86 unit, using a controlled manager to observe
+the standard and extended template sizes and forwarded flags.
+
+Seven affected x86 compositions passed. The controls receipt records
+keyboard, modal lifetime, mnemonic, native owner and navigation. The
+worker receipts confirm native creation and restored context and ownership
+after the forced cleanup failures. See `build/t492-s8/p55-dialog.log`,
+`build/t492-s8/p55-creation` and `build/t492-s8/p55-lifecycle`.
+The audited checkpoint passed 156 distinct cases in 230 architecture
+runs. Wall time was 70.174 s, with 0.476 s preparation, 51.490 s builds
+and 17.743 s execution and evidence. See
+`build/t492-s8/audited-unit-p55/checkpoint.json`.
+
 ### P54 Dialog creation, state and retirement
 
 D0050-D0057 complete the first 57 fixed DIR entries. Controlled Compat
