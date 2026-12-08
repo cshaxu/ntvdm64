@@ -6159,22 +6159,24 @@
       "path": "test/integration/private-drives/build-search-core.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate-runner",
       "classification": "fixture-support",
-      "evidence": "Standalone exact application search core recipe. No automatic consumer found; check current CMake selection. Documented native search list characterization fixture.",
+      "evidence": "Retired the standalone compile recipe in favor of compat-guest-search-core in the CTest unit build.",
       "reviewedSha256": "7b181384cbc33bfa2a9044d69f845944570643f97939e59f3069f3974d09aa90",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P89",
+      "currentPath": "test/compat/CMakeLists.txt"
     },
     {
       "order": 398,
       "path": "test/integration/private-drives/build-search-gap.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate-runner",
       "classification": "build-support",
-      "evidence": "Documented provider-gap characterization compile entry.",
+      "evidence": "Retired the standalone compile recipe in favor of compat-guest-search-binding in the CTest unit build.",
       "reviewedSha256": "bef4525cd42633972ad706c612e5935bb815b54b59151d9a9b89f79f8dd3ed0e",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P89",
+      "currentPath": "test/compat/CMakeLists.txt"
     },
     {
       "order": 399,
@@ -6700,22 +6702,24 @@
       "path": "test/integration/private-drives/search-binding-gap.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "native-component",
-      "evidence": "Selected host-path masking, explicit mapped cwd and PATH with controlled file fixture. Local host files and mapped path behavior paired with its documented standalone recipe.",
-      "reviewedSha256": "24913b3f13e722cbc264300faa497b74b4501a07b79563d4d461f84719d52591",
-      "delivery": "unchanged"
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "evidence": "Checks mapped and unbound search, cwd and PATH using an owned host witness. Registered on x86 and x64.",
+      "reviewedSha256": "151e4b5b5bffc1e74654b259af1ac987251458965812e84cd951f77a1e34ac1a",
+      "delivery": "T492 S8 P89",
+      "currentPath": "test/compat/guest_search_binding_test.c"
     },
     {
       "order": 447,
       "path": "test/integration/private-drives/search-core.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "native-component",
-      "evidence": "Search list algorithm, path order, capacity, root/Unicode/overlap and target disappearance. Host filesystem/search capacity and candidate disappearance cases paired with its recipe.",
-      "reviewedSha256": "8b632f0faf2f07da009f7031417372273e736363bfcd7fd06dbfc8a54258b69d",
-      "delivery": "unchanged"
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "evidence": "Checks explicit search order, capacity, Unicode, overlap and backing-root disappearance using controlled files. Registered on x86 and x64.",
+      "reviewedSha256": "3de08cea48d037de3122ff15d30f512bec173def8163aa4684d2cf4cbb5c8ce9",
+      "delivery": "T492 S8 P89",
+      "currentPath": "test/compat/guest_search_core_test.c"
     },
     {
       "order": 448,

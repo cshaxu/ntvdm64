@@ -43,3 +43,21 @@ add_executable(relative-mouse-bridge-test softpc_relative_mouse_bridge_test.c
 target_include_directories(relative-mouse-bridge-test PRIVATE "${CMAKE_SOURCE_DIR}/src")
 target_compile_options(relative-mouse-bridge-test PRIVATE /W4 /WX /UNDEBUG)
 add_test(NAME compat-relative-mouse-bridge COMMAND relative-mouse-bridge-test)
+
+add_library(compat-guest-file-test-inputs STATIC
+  "${CMAKE_SOURCE_DIR}/src/compat/guest_drives.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/guest_files.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/guest_fs.c")
+target_include_directories(compat-guest-file-test-inputs PUBLIC "${CMAKE_SOURCE_DIR}/src")
+target_compile_options(compat-guest-file-test-inputs PRIVATE /W4 /WX)
+add_custom_target(compat-guest-search-tests)
+foreach(profile IN ITEMS core binding)
+  set(target "compat-guest-search-${profile}")
+  add_executable(${target} "guest_search_${profile}_test.c")
+  target_compile_options(${target} PRIVATE /W4 /WX)
+  target_link_libraries(${target} PRIVATE compat-guest-file-test-inputs)
+  add_dependencies(compat-guest-search-tests ${target})
+  add_test(NAME ${target} COMMAND "${CMAKE_COMMAND}" "-DTEST_IMAGE=$<TARGET_FILE:${target}>"
+    -P "${CMAKE_CURRENT_SOURCE_DIR}/guest-search-inputs.cmake")
+  set_tests_properties(${target} PROPERTIES TIMEOUT 30)
+endforeach()

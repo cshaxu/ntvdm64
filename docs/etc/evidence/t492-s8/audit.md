@@ -1115,6 +1115,27 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P89 Register Compat search tests and retire their manual builders
+
+D0478-D0497 bring the fixed DIR audit to 497 of 1,389 entries, leaving
+892. D0491 and D0492 are standalone build recipes for Compat search
+assertions. Move the corresponding sources D0540 and D0539 to Compat,
+remove both recipes and register the units on x86 and x64. Their source
+moves are recorded without advancing the sequential cursor past D0497.
+
+Both cases use a fresh build-owned directory and a synthetic native file
+outside the mapped root. The core case checks explicit resolution and the
+binding case checks the bound and unbound Win32 API surface. One static
+fixture library compiles the three common sources for the search and
+command-path units. Guest/host integration and native reference entry
+points retain their own responsibilities.
+
+The final checkpoint passed 218 distinct cases in 323 architecture runs.
+Wall time was 82.065 s: preparation 0.342 s, cached builds 56.379 s, and
+execution and reporting 24.932 s. The four new executions ranged from
+0.191 s to 0.295 s. The slowest case was x86 KVM frame damage and mouse
+at 1.538 s. Evidence: `build/t492-s8/audited-unit-p89-delivery/checkpoint.json`.
+
 ### P88 Share the VM identity build entry
 
 D0456-D0477 bring the fixed DIR audit to 477 of 1,389 entries, leaving

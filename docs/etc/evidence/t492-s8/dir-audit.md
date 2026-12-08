@@ -491,3 +491,23 @@ the original ID with a suffix.
 | D0475 | `integration/ntvdm64-386/vm-identity-receipts.mjs` | Shared VM identity and reuse receipt decoder | Keep one shared decoder with separate guest-specific assertions at the callers. |
 | D0476 | `integration/ntvdm64-386/win31-identity.asm` | Authored guest identity controller for the probe builder | Keep the assembly shared by both identity runners. |
 | D0477 | `integration/ntvdm64-386/win31-lifecycle-watch.mjs` | Real host lifecycle events for Win3.1 identity checks | Keep with the identity runner, which controls interruption and retires only its pinned processes. |
+| D0478 | `integration/private-drives/build-device-map-query.cmd` | Builds native device-map comparison and missing-map controls | Keep its current entry for D0498, which queries the actual host device table. |
+| D0479 | `integration/private-drives/build-fat-addon.cmd` | Builds FAT test VDD plus four real guest payloads | Keep the Full integration builder. |
+| D0480 | `integration/private-drives/build-guest.cmd` | Builds DOS drive operations, Win31 map witness and a native exit control | Keep the DOS runner's build entry and its shared guest inputs. |
+| D0481 | `integration/private-drives/build-guest-concurrency.cmd` | Builds two-context concurrent path/file check and a negative control | Preserve the documented manual entry for D0506. Its source uses real create/rename/read/delete and independent worker threads. |
+| D0482 | `integration/private-drives/build-guest-paths.cmd` | Builds cross-seam guest path, OEM, NT path and backing-file checks | Preserve for the source review at D0507. |
+| D0483 | `integration/private-drives/build-native-launch.cmd` | Host runner binary and three DOS native-launch profiles | Keep the native launch integration builder. |
+| D0484 | `integration/private-drives/build-native-pair.cmd` | x86 host executable for a two-session guest witness | Keep with the VM pair runner. |
+| D0485 | `integration/private-drives/build-nested-map.cmd` | Assembles the nested DOS mapped-file witness | Keep for the documented nested guest route. |
+| D0486 | `integration/private-drives/build-niddb-drives.cmd` | Combines product BIOS NIDDB object and Compat context/files | Keep the manual composition entry, which uses the real product object. |
+| D0487 | `integration/private-drives/build-niddb-selector.cmd` | Composes NTVDM selector, Compat state and product BIOS object | Keep its current build entry pending the ordered selector source review. |
+| D0488 | `integration/private-drives/build-ordered-command.cmd` | Builds native order and termination payload D0464 | Keep the documented guest lifecycle fixture entry. |
+| D0489 | `integration/private-drives/build-path-boundary.cmd` | Builds the alternate native process/WinMM path witness | Keep as an explicit integration fixture choice. |
+| D0490 | `integration/private-drives/build-retire.cmd` | Builds the native hold process and the linked retirement VxD | Keep for live guest retirement, using the test-only VxD. |
+| D0491 | `integration/private-drives/build-search-core.cmd` | Builds bounded Compat explicit search checks from legacy integration location | Retire the CMD. D0540's source now builds and runs as a Compat unit with a generated host witness. |
+| D0492 | `integration/private-drives/build-search-gap.cmd` | Builds the bounded Compat search binding regression | Retire the CMD. Use the Compat CTest entry with shared compiled sources and a fresh owned directory. |
+| D0493 | `integration/private-drives/build-search-native.cmd` | Builds installed-host SearchPathW reference executable | Keep the manual host reference, separate from the Compat unit assertions. |
+| D0494 | `integration/private-drives/build-setup-stage2.cmd` | Builds real Win95 setup/boot probes and frontend control | Keep as the setup-stage guest fixture builder. |
+| D0495 | `integration/private-drives/build-snapshot.cmd` | Builds the read-only worker snapshot observer | Keep its documented diagnostic path, keyed to a matching worker link map. |
+| D0496 | `integration/private-drives/copy-win31-package.cmd` | Copies a test runtime into an absent destination | Keep the shared copy primitive used by the Win95 runner. |
+| D0497 | `integration/private-drives/create-win31-profile.cmd` | Changes paging and writes a PIF in the test installation | Keep as guest setup, whose outputs are used by private-drive Win31 profiles. |

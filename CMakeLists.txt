@@ -27,13 +27,14 @@ add_subdirectory(test/lib-win32 shared-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/lib-nxvm nxvm-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntvdm-exe/softpc softpc-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntvdm-exe/command command-tests EXCLUDE_FROM_ALL)
-add_subdirectory(test/compat/command compat-command-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/compat compat-tests EXCLUDE_FROM_ALL)
+add_subdirectory(test/compat/command compat-command-tests EXCLUDE_FROM_ALL)
 add_subdirectory(test/ntmon-exe ntmon-tests EXCLUDE_FROM_ALL)
 add_custom_target(unit-test-binaries DEPENDS shared-win32-unit-test-binaries shared-nxvm-tests
   mvdm-vm-notification-test mvdm-vm-execute-test mvdm-vm-ingress-test mvdm-vm-wake-test
   mvdm-command-capture-test mvdm-command-guest-launch-test guest-application-test mvdm-vm-text-test
-  monitor-trace-view-test compat-debug-registers-test softpc-text-video-binding-test relative-mouse-bridge-test)
+  monitor-trace-view-test compat-debug-registers-test softpc-text-video-binding-test relative-mouse-bridge-test
+  compat-guest-search-tests)
 if(NTVDM_ARCHITECTURE STREQUAL "x86")
   add_executable(ccpu-alu-oracle EXCLUDE_FROM_ALL test/observation/ccpu_alu_oracle.c)
   target_compile_options(ccpu-alu-oracle PRIVATE /W4 /WX)

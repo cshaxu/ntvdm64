@@ -163,25 +163,22 @@ persists. `-LowDos` uses DOS=low, but its first run did not reach the Windows
 probe, so it provides no BAT-return conclusion and is not a workaround.
 
 
-`build-search-gap.cmd` builds a characterization of the current SearchPath
-binding omission. Run search-binding-gap.exe with a fresh existing test directory.
-It only reads attributes/searches the existing host C:/Windows/win.ini and writes
-under its test directory. CONFIRMED_GAP/exit 0 means it reproduced hidden-host
-visibility and a mapped-file false negative; it is not a passing product gate.
+The Compat unit suite runs `compat-guest-search-core` and
+`compat-guest-search-binding` on x86 and x64. Both use owned fixture files.
+The core test checks explicit list order, drive-relative cwd, guest alias
+spelling, capacity, Unicode, overlap and backing-directory disappearance
+and restoration. The binding regression checks explicit mapping, hidden
+host files, NULL-list guest cwd and PATH, and the unbound native call.
 
-
-`build-search-core.cmd` builds the explicit-context/list search core tests.
-Run search-core.exe with a fresh existing directory. It checks actual mapped
-file contents, list order, drive-relative cwd, guest alias spelling, capacity,
-Unicode, overlap and backing-directory disappearance/restoration. It does not
-exercise the native SearchPath binding or default-list policy, which remain
-unintegrated; keep the separate gap characterization.
-
-`search-native.c` / `build-search-native.cmd` characterize installed SearchPathW explicit-list behavior in a fresh owned directory. This observation is not product acceptance. `search-core.c` also checks empty list items, relative filenames and directory results against the observed semantics. Default-list policy and OEM binding remain open.
+`search-native.c` / `build-search-native.cmd` characterize installed
+SearchPathW explicit-list behavior in a fresh owned directory. The Compat
+core unit checks empty list items, relative filenames and directory results
+against the observed semantics.
 
 The native search observation also sets only its own process PATH/search mode: both modes assert cwd precedes PATH; an empty, never-loaded kernel32.dll sentinel in the owned cwd records the different cwd/system order. A prior contrary PATH-order assertion exits 72 and remains in evidence. System files are queried by name only.
 
-The current `search-binding-gap.c` is now the repair regression (old CONFIRMED_GAP evidence retained): explicit mapping, hidden host, NULL-list guest cwd/PATH and no-map. Mapped default order is application, guest cwd, system, Windows, process PATH; host safe-search-mode changes are not inherited. Actual OEM/PIF runtime remains separate.
+Mapped default order is application, guest cwd, system, Windows, process PATH.
+Actual OEM and PIF runtime checks still use their guest integration entry.
 
 
 `run-dos.mjs -PackageRoot <package> -SkipBuild -FreshPackageIdentity -PifSearchCheck`

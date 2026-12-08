@@ -16,13 +16,16 @@ static BOOL get(compat_guest_drives *d,PCWSTR path,char expected){
 }
 int wmain(int argc,wchar_t **argv){
     WCHAR root[2048],moved[2048],ini[2048],out[2048],before[2048],after[2048],*part;
+    WCHAR drive[2]={0};
     compat_guest_drives *d=NULL;DWORD n;int result=1;BOOL renamed=FALSE;
-    if(argc!=2)return 64;
+    if(argc!=3 || !argv[2][0] || argv[2][1]!=L':')return 64;
+    drive[0]=argv[2][0];
     swprintf_s(root,2048,L"%ls\\root",argv[1]);swprintf_s(ini,2048,L"%ls\\ntvdm64.ini",argv[1]);
-    CHECK(GetFileAttributesW(L"C:\\Windows\\win.ini")!=INVALID_FILE_ATTRIBUTES);
+    CHECK(GetFileAttributesW(argv[2])!=INVALID_FILE_ATTRIBUTES);
     CHECK(GetCurrentDirectoryW(2048,before));CHECK(CreateDirectoryW(root,NULL));
     CHECK(WritePrivateProfileStringW(L"Drives",L"C",root,ini));
     CHECK(WritePrivateProfileStringW(L"Drives",L"D",root,ini));
+    CHECK(WritePrivateProfileStringW(L"Drives",drive,root,ini));
     CHECK(!compat_guest_drives_open(ini,&d));
     CHECK(compat_guest_directory_create(d,L"C:\\one",NULL));
     CHECK(compat_guest_directory_create(d,L"C:\\two",NULL));
@@ -46,7 +49,7 @@ int wmain(int argc,wchar_t **argv){
     CHECK(compat_guest_search_path_list(d,L"C:\\absent;;C:\\one",L"tool.exe",NULL,2048,out,NULL)&&get(d,out,'B'));
     CHECK(!compat_guest_search_path_list(d,L"C:\\absent",L"one\\tool.exe",NULL,2048,out,NULL));
     CHECK(compat_guest_search_path_list(d,L"C:\\",L"one\\tool",L".exe",2048,out,NULL)&&get(d,out,'A'));
-    CHECK(!compat_guest_search_path_list(d,L"C:\\Windows",L"win.ini",NULL,2048,out,NULL));
+    CHECK(!compat_guest_search_path_list(d,L"C:\\",argv[2],NULL,2048,out,NULL));
     CHECK(!compat_guest_search_path_list(d,NULL,L"tool.exe",NULL,2048,out,NULL)&&GetLastError()==ERROR_INVALID_PARAMETER);
     CHECK(compat_guest_search_path_list(d,L"C:\\missing",L"C:\\one\\tool",L".exe",2048,out,NULL)&&get(d,out,'A'));
     CHECK(put(d,L"C:\\one\\" L"\x03a9.exe",'U'));
@@ -55,7 +58,7 @@ int wmain(int argc,wchar_t **argv){
     CHECK(compat_guest_search_path_list(d,L"C:\\one",out,NULL,2048,out,&part)&&get(d,out,'B'));
     swprintf_s(moved,2048,L"%ls.off",root);
     CHECK(MoveFileW(root,moved));renamed=TRUE;
-    CHECK(!compat_guest_search_path_list(d,L"C:\\Windows",L"win.ini",NULL,2048,out,NULL));
+    CHECK(!compat_guest_search_path_list(d,L"C:\\",argv[2],NULL,2048,out,NULL));
     CHECK(!compat_guest_search_path_list(d,L"C:\\one",L"tool.exe",NULL,2048,out,NULL));
     CHECK(MoveFileW(moved,root));renamed=FALSE;
     CHECK(compat_guest_search_path_list(d,L"C:\\one",L"tool.exe",NULL,2048,out,NULL)&&get(d,out,'A'));
