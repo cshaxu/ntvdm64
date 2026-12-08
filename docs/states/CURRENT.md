@@ -2,20 +2,22 @@
 
 ## Current Work
 
-**Active: M0 T492 S10** — audit C1 host API bindings and switch equivalent calls.
-The owner directed S10 admission after a successful S9 closure review.
+**No active M/T/S packet.** T492 S10 is closed. T492 remains open.
+S11 remains planned.
 The [S9 re-audit](../etc/evidence/t492-s1/s9-addon-rename-delivery.md#read-only-closure-review)
 confirmed both released addons and all five installation copies. S8's
 [unit phase](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
-is complete. Its integration rework and 600-second Full acceptance are
-deferred when S10 becomes active.
+is complete. Its integration rework and 600-second Full acceptance remain
+deferred.
 S10 P1 removes two original x86 RTL assembler objects from the production
 worker archive in favor of the reached NTDLL exports. The [provider audit
 and P1 result](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
 records the tested replacement, 1,536-byte worker reduction and zero
-mirror delta. Further USER32 and C1 candidates remain in scope.
+mirror delta. The 33 remaining same-name spellings have a recorded
+disposition. The final package passed [Full 30/30](../etc/evidence/t492-s1/s10-full-verification.json),
+including 561 unit executions, in 1,430.967 seconds.
 
-## Active Packet
+## Completed S10 Packet
 
 | Packet field | Admitted scope |
 | --- | --- |
@@ -110,6 +112,10 @@ original guest and host publication hashes are unchanged.
 [Addon rename delivery](../etc/evidence/t492-s1/s9-addon-rename-delivery.md)
 records the owner-directed early delivery in commit 52f809f29.
 
+## S10 Closure Record
+
+[C1 binding audit and RTL footprint delivery](../etc/evidence/t492-s1/s10-c1-host-api-delivery.md).
+
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
@@ -186,4 +192,4 @@ S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
 window continuity delivery. S8 unit work is complete and its integration
 work is deferred. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md).
-S10 is active and S11 remains planned.
+S10 is closed. S11 remains planned.

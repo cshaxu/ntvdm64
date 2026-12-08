@@ -3322,6 +3322,7 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 
 - [T492 follow-on execution plan](operations/t492-follow-on-plan.md).
 - [T492 S9 addon rename delivery](evidence/t492-s1/s9-addon-rename-delivery.md).
+- [T492 S10 C1 host API and RTL delivery](evidence/t492-s1/s10-c1-host-api-delivery.md) with [Full verification](evidence/t492-s1/s10-full-verification.json).
 [T492 S6 shared classifier delivery](evidence/t492-s1/s6-shared-classifier.md) records the published DOS re-entry bundle and completed verification.
 
 - [T492 S7 Win3.1 window continuity](evidence/t492-s1/s7-window-continuity.md).

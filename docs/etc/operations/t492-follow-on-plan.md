@@ -100,8 +100,8 @@ providers, verified behaviors, retained paths and mirror delta.
 
 | Candidate | Actual provider and disposition |
 | --- | --- |
-| LoadImageA | The generated import-thunk entry 122 currently resolves to `clres.c.obj`. Its ANSI body converts via CP_ACP and calls USER32 LoadImageW. A build-only spelling experiment redirected the entry to USER32 LoadImageA, but the original procedure also supplies the published decorated WOW32 export. The experiment changed that export name and was reverted. Win16 bitmap and dialog resource consumers still require the original clres object. |
-| DrawTextExA | The Win16 WU32DrawTextEx entry in win95.c calls the ANSI body from the original drawtext.c object. It derives the code page from the HDC, then uses the original DrawTextExWorker and handles conversion and writeback. The DrawTextExW import serves a separate path. Pending differential behavior review of the ANSI entry. |
+| LoadImageA | The generated import-thunk entry 122 currently resolves to `clres.c.obj`. Its ANSI body converts via CP_ACP and calls USER32 LoadImageW. A host-only x86 comparison of native A/W matched integer and named synthetic bitmap resources, resizing, shared mode, missing-resource error 1814 and file loading. A build-only spelling experiment redirected the entry to USER32 LoadImageA, changed the published decorated WOW32 export, and was reverted. Win16 bitmap and dialog resource consumers still require the original clres object. |
+| DrawTextExA | Retain the Win16 WU32DrawTextEx binding. It maps the guest string, passes the guest character count, and returns `uiLengthDrawn`. The original ANSI body takes the HDC code page, calls the original formatter and bounds the conversion back to guest storage. The installed x86 USER32 matched the expected write bound in the ASCII cases tested. That comparison does not establish DBCS, layout or writeback equivalence across the thunk. The published WOW32 also exports `_DrawTextExA@24` at ordinal 15 and the original text object supplies other reached operations. |
 | RTL arithmetic and fill | The NTVDM map previously selected the two original x86 RTL assembler objects. Relinking the same product objects with those members omitted succeeded and bound RtlExtendedLargeIntegerDivide, RtlExtendedIntegerMultiply and RtlFillMemoryUlong to NTDLL. The original and native x86 implementations agree on the tested quotient/remainder, signed multiply, divide-by-zero and byte-fill cases. The worker archive now selects only the original environment and error objects. The comparison fixture still links the two original assembler objects directly. |
 
 The RTL reduction removes two objects totaling 4,536 bytes from the worker
@@ -119,12 +119,42 @@ the standalone DOS4GW integration entry ran on the same published
 manifest. It verified the 640×400 NESticle menu, Escape dismissal and
 restoration to the original menu image. No Full suite pass is claimed.
 
-The initial same-name census joins current product maps with eight installed
+The same-name census joins current product maps with eight installed
 x86 system DLL export tables. It records 44 map matches for 33 distinct
 spellings across 11 source identities. Object basenames shared across source
-files require disambiguation by the build graph. A name match establishes
-an audit candidate. Provider signatures, callers, compatibility behavior,
-and removal or retention still require individual evidence.
+files require disambiguation by the build graph. The file dispositions below
+account for all 33 spellings. The original RTL assembler inputs removed in
+P1 were evaluated separately.
+
+| Source and reached spellings | Evidence and disposition |
+| --- | --- |
+| `base/ntos/rtl/environ.c`: RtlCreateEnvironment, RtlDestroyEnvironment, RtlSetEnvironmentVariable | Retain the environment family. The x86 worker and both launcher builds select the original block allocator and mutators. Clone and implicit-block operations use the private process-parameter environment under its lock. The local objects also supply the companion query/set paths. Exchanging a subset would change the PEB or block ownership contract. |
+| `base/ntos/rtl/error.c`: RtlNtStatusToDosError | Retain. Eight linked image maps select the original entry. It updates the project's thread-local NT status, which the native call would store in the host TEB. The x86 host lookup also differed on four of 835 original mapping entries. For example, `STATUS_NO_SUCH_DEVICE` maps to 2 in the original table and 433 in the installed NTDLL. WOW32 consumes the worker's existing export. |
+| `base/win32/client/vdm.c`: BaseIsDosApplication | Run16 and the x86 worker already import KERNEL32 GetBinaryTypeW through the shared lib-win32 classifier. The x64 hook map separately shows `OpenNtBaseGetBinaryTypeW` and its local helper. That helper accepts a UNICODE_STRING plus the section result and classifies suffixes at the original decision point. Retain that hook binding under its existing admission and force-DOS semantics. |
+| `windows/core/ntuser/client/clres.c`: CreateDialogIndirectParamA/AorW/W, CreateDialogParamA/W, CreateIconFromResource, DialogBoxIndirectParamA/W, DialogBoxParamA/W, LoadBitmapA, LoadImageA | Retain. The dialog variants funnel into the selected InternalCreateDialog or InternalDialogBox flow and carry the guest resource/template and callback contract. The icon and bitmap resource paths work with legacy resource bytes and conversion helpers. LoadImageA is already backed by the native W API, with a WOW32 export at ordinal 23. See the binding experiment above. |
+| `windows/core/ntuser/client/drawtext.c`: DrawTextExA, DrawTextW, GetTabbedTextExtentW, TabbedTextOutW, UserLpkPSMTextOut, UserLpkTabbedTextOut | Retain the client object. The original wrapper and tabbed operations share the formatter, the LPK function-pointer interfaces and the original text conversion. The WOW32 map distinguishes the native DrawTextA/DrawTextExW imports from the local drawtext family. A direct replacement solely for the ANSI thunk would leave this object in the graph and require separate proof of the exported ABI and writing behavior. |
+| `windows/core/ntuser/client/editec.c`: EditWndProc | Retain. The local procedure accepts the original PWND and dispatches through the selected single- and multi-line edit state. A native window-procedure export cannot consume that object graph. |
+| `windows/core/ntuser/client/mngrayc.c`: DrawStateA, DrawStateW | Retain. The W body and the original DrawStateW alias share one address in WOW32; both A and W decorated exports remain published. The client draw-state projection also supplies the selected drawing and callback helpers. |
+| `windows/core/ntuser/client/winmgrc.c`: GetAppCompatFlags, GetAppCompatFlags2, IsWindowUnicode | Retain. These bodies read the guest-sensitive application/thread flags and the ANSI-procedure bit of the project's window view. USER32 queries the host context. IsWindowUnicode is also a published WOW32 export. |
+| `windows/core/ntuser/rtl/chartran.c`: MBToWCSEx, WCSToMBEx | Retain. Reached WOW resource, edit and text code uses the original sentinel counts, code-page selection and allocation/writeback contract. The private same-name system exports are insufficient to replace the selected C1 conversion family. |
+| `windows/core/ntuser/rtl/draw.c`: DrawFrame | Retain the RTL body. Buttons, edit controls and their peers call the rectangle/thickness/brush helper. The WOW DrawFrameControl thunk already calls the different public USER32 DrawFrameControl ABI. |
+| `windows/core/ntuser/rtl/winmgr.c`: GetTopLevelWindow | Retain. The dialog manager passes a PWND and the body follows rebased parent pointers within the original window graph. The host window API cannot return that object. |
+
+The x86 API comparison is recorded under `build/t492-s10` in
+`native-provider-probe.c` and `native-resource-probe-x86.txt`. This is a
+host API check, separate from the product gates. The provider audit adds
+zero mirror points and lines. P1 is the production footprint change.
+
+### S10 closure
+
+The cached full build and dual publication for P1 are the final product
+inputs. Both destinations matched all 13 recorded image hashes before
+the closure run. [Full verification](../evidence/t492-s1/s10-full-verification.json)
+passed 30 of 30 gates in one unfiltered run, including all 561 unit
+executions, Win3.0 enhanced and Win3.1 standard startup, the Win3.1
+enhanced and Win95 desktop/audio and full-screen round trips, WOW
+and the DOS4GW/NESticle menu. The measured wall time was 1,430.967
+seconds. S8's deferred 600-second performance target remains open.
 
 ## S11 Audit and simplify existing C tools
 
