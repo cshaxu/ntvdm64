@@ -11,7 +11,7 @@ both delivery modes.
 ## DIR audit
 
 The [candidate index](t492-s12-integration-index.tsv) is the scan order.
-Twenty of 182 candidates have an initial caller and behavior disposition.
+Thirty-three of 182 candidates have an initial caller and behavior disposition.
 
 | Entry | Verified caller and disposition |
 | --- | --- |
@@ -35,6 +35,19 @@ Twenty of 182 candidates have an initial caller and behavior disposition.
 | `verify-direct-task-trace.mjs` | Focused live task creation, trace identity and nonmutating query. Review for combined NTMON coverage; preserve live monitor assertions independently of process launch. |
 | `verify-dlc-provider-boundary.mjs` | Focused original unavailable-provider result from a real DOS caller. Candidate for a combined redirector workload, keeping the VDMREDIR invocation and expected status. |
 | `verify-dos4gw-nesticle.mjs` | Full owns the real protected-mode app and graphics outcome. Retain exact PIF and payload identity, menu pixels, error checks and exit cleanup. |
+| `verify-dos-command-continuation.mjs` | Focused DOS batch, native batch and GUI continuation. Preserve an actual return through COMMAND for each distinct launcher path; compare native text continuation with the Full editor-return gate. |
+| `verify-dos-device-media.mjs` | Focused DOS device and media inputs. Keep separately observable registration and media behavior, and compare the cases with the VCDEX and FATADD witnesses before batching. |
+| `verify-dos-frame-publication.mjs` | Focused real DOS cursor and frame publication with CAF visibility and owner checks. Compare full-frame handoff markers with the Full Console/Window tests. |
+| `verify-dos-guest-state.mjs` | Focused original guest INT 21h, debug, mouse, serial and DEM case groups. Preserve representative return and lifecycle assertions in shared ABI scenarios, while keeping the larger matrix targeted. |
+| `verify-dos-native-loss.mjs` | Focused worker or child-loss cases with outer COMMAND recovery. Keep separate failure runs where terminating one owner changes the test preconditions for the next case. |
+| `verify-dos-observation.mjs` | Focused PSP, parent, exit, reuse and TSR receipts. Retain the actual guest facts for NTMON coverage review and distinguish process exit from a resident program. |
+| `verify-dos-wow-isolation.mjs` | Focused isolated WOW loss followed by successful DOS MEM/COMMAND. Keep distinct from normal completion and shared-broker retirement. |
+| `verify-dpmi-prebuilt-cleanup.mjs` | Focused DPMI allocation, exit and capacity restoration. Retain as independent cleanup evidence beyond the successful DOS4GW graphics path. |
+| `verify-forcedos.mjs` | Focused real FORCE DOS behavior under the original guest. Review with the shared DOS ABI test group and preserve a witness distinguishing forced execution from ordinary classification. |
+| `verify-frontend-lifetime.mjs` | Focused runtime frontend lifetimes. Compare each mode's process and ownership witnesses against Full retirement and session isolation. |
+| `verify-frontend-relaunch.mjs` | Full includes rapid and interactive relaunch, with real outer CMD exit and input evidence. Preserve each initial-state boundary in any shared launcher. |
+| `verify-frontend-restoration.mjs` | Focused restoration API failure matrix. Keep independent fault controls until equivalent deterministic owner assertions are located. |
+| `verify-frontend-transport-contracts.mjs` | Mixed fixtures of launcher RPC, private Console handoff and bounded console state. Compare the RPC/handle cases to Full RPC and keep deterministic state assertions at their owner. |
 
 ## P1 COMPAT95 DOS version matrix
 
@@ -77,3 +90,20 @@ after the gate. The full FATADD gate, including real Win95, passed in
 133.381 s versus 174.116 s in the paired P1 run, saving 40.735 s (23.4%).
 All 597 units passed (139.410 s); the selected run took 317.857 s. These
 are scoped results, and the 600-second Full requirement remains open.
+
+## P3 FATADD Win95 overlap
+
+The Win95 FATADD workload consumes the prepared release inputs independently
+of the four DOS cases. Its private installation, audio, drive map and VDD
+files belong to its own package. The DOS cases do not use audio or that
+installation. Start all five after the common fixture build and native
+contract. Join all before publishing gate evidence, with distinct package
+IDs required for DOS and Win95.
+
+The targeted run passed all 597 units and FATADD on the same 13-image
+release. All five result records and guest witness files match P2, and the
+Win95 path retained the approved guest exit-code-1 boundary. FATADD took
+123.941 s versus 133.381 s in P2, saving 9.440 s in this run. Total targeted
+wall time was 315.602 s, including 148.472 s for the unit gate. The 600 s
+unfiltered Full requirement has yet to be measured against the reorganized
+suite.

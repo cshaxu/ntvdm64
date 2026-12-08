@@ -215,17 +215,23 @@ async function runSetupGates(gate, failures, runtime) {
         await batch(integration + 'private-drives/build-fat-addon.cmd', [], { stdout: report('fatadd-build.txt') });
         await run(path.join(build, '.ninja/addon-x86/fatadd-contract.exe'),
             ['build\\private-drives\\fat-check-full-' + randomUUID()], { stdout: report('fatadd-native.txt') });
-        // Each configuration stamps a private package and owns its desktop,
-        // mapped drives, guest outputs and teardown. Join them before Win95.
+        // All profiles own their runtime, desktop and drives. Only Win95 uses
+        // the installed guest copy and host audio, so it can overlap DOS.
         const dosCases = [['dos', []], ['missing', ['--missing-dll']],
             ['missing-duplicate', ['--missing-dll', '--duplicate-driver']], ['duplicate', ['--duplicate-driver']]];
-        const dosResults = await Promise.allSettled(dosCases.map(([suffix, flags]) =>
-            node(integration + 'private-drives/run-multivol.mjs', [
+        const cases = dosCases.map(([suffix, flags]) => ({
+            name: suffix, script: 'run-multivol.mjs', args: [
                 '--package-root', sourceRuntime, '--output-root', report('fatadd-' + suffix), ...flags
-            ], { stdout: report('fatadd-' + suffix + '.txt') })));
-        const dosFailures = dosResults.flatMap((result, index) => result.status === 'rejected' ?
-            [new Error(dosCases[index][0] + ': ' + result.reason.message, { cause: result.reason })] : []);
-        if (dosFailures.length) throw new AggregateError(dosFailures, dosFailures.map(error => error.message).join('\n'));
+            ]
+        }));
+        cases.push({name: 'win95', script: 'run-win95.mjs', timeout: 480000, args: [
+            ...sourceArgs, '--install-source', Win95InstallRoot, '--output-root', report('fatadd-win95'), '--fatadd', '1'
+        ]});
+        const results = await Promise.allSettled(cases.map(({name, script, args, timeout}) =>
+            node(integration + 'private-drives/' + script, args, {stdout: report('fatadd-' + name + '.txt'), timeout})));
+        const errors = results.flatMap((result, index) => result.status === 'rejected' ?
+            [new Error(cases[index].name + ': ' + result.reason.message, {cause: result.reason})] : []);
+        if (errors.length) throw new AggregateError(errors, errors.map(error => error.message).join('\n'));
         const dosJobs = dosCases.map(([suffix]) => {
             const folder = name => report(path.join('fatadd-' + suffix, name));
             const [{PackageId: packageId}] = JSON.parse(text(folder('components.json')));
@@ -234,11 +240,10 @@ async function runSetupGates(gate, failures, runtime) {
             const {started, finished} = JSON.parse(text(folder('run.json')));
             return {case: suffix, packageId, started, finished};
         });
-        assert.equal(new Set(dosJobs.map(job => job.packageId)).size, dosCases.length, 'FATADD DOS sessions shared a package');
+        const {packageId: win95PackageId} = JSON.parse(text(report('fatadd-win95/matrix/386-dosonly0.inputs.json')));
+        assert.equal(new Set([...dosJobs.map(job => job.packageId), win95PackageId]).size, cases.length,
+            'FATADD DOS and Win95 sessions must use distinct packages');
         writeJson(report('fatadd-dos-jobs.json'), dosJobs);
-        await node(integration + 'private-drives/run-win95.mjs', [
-            ...sourceArgs, '--install-source', Win95InstallRoot, '--output-root', report('fatadd-win95'), '--fatadd', '1'
-        ], { stdout: report('fatadd-win95.txt'), timeout: 480000 });
     });
     await gate('guest-lfn', async () => {
         await node(integration + 'verify-guest-lfn.mjs', [...sourceArgs, '--build-root', report('guest-lfn')]);
