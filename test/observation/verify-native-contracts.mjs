@@ -255,7 +255,7 @@ const profiles = {
     'wow-shell-callback': {
         component: 'compat', testKind: 'host-integration',
         cache: 'msvc-x86-release/wow32', evidence: true, inOutput: true, timeout: 30000,
-        frozenInputs: ['src/compat/wow_shell_callback.c', 'test/adapter-mvdm-host-out/wow/wow_shell_scope_fixture.c',
+        frozenInputs: ['src/compat/wow_shell_callback.c', 'test/compat/wow_shell_scope_fixture.c',
             observation + 'wow_shell_callback_probe.c'],
         generatedInputs: ['shell-callback-profile.txt'],
         identityInputs: [path.join(process.env.SystemRoot || 'C:/Windows', 'SysWOW64/shell32.dll')],

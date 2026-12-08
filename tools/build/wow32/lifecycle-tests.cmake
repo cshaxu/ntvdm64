@@ -207,7 +207,7 @@ if(EXISTS "${lifecycle_worker}/lifecycle-inputs.txt")
   set(lifecycle_cases task init-rollback retirement-lock ${native_cases}
     original-hook-cleanup task-order thunk-scope start-notification menu-cleanup class-client class-query class-lifetime
     process-retirement init-notification native-dispatch-gate window-procedure ${page_cases})
-  foreach(spec IN ITEMS "standard-class|wow_standard_class_fixture.c|wow_standard_class_fixture"
+  foreach(spec IN ITEMS "standard-class|../../integration/wow-class/wow_standard_class_fixture.c|wow_standard_class_fixture"
       "class-procedure|../../integration/wow-class/wow_class_procedure_fixture.c|wow_class_procedure_fixture"
       "native-creation|../../integration/wow-class/wow_native_creation_binding_fixture.c|wow_native_creation_fixture")
     string(REPLACE "|" ";" spec "${spec}")
@@ -256,7 +256,7 @@ if(EXISTS "${lifecycle_worker}/lifecycle-inputs.txt")
   endforeach()
   ntvdm_source_projection("startup-owner.inc" "${NTVDM_REPO}/src/mvdm-host/wow32/wkman.c"
     "BOOL WINAPI wow_original_task_cleanup_uninitialized(" "VOID WINAPI wow_original_task_retire_async(" "" FALSE)
-  wow_unit(lifecycle_startup_td "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_startup_td_fixture.c"
+  wow_unit(lifecycle_startup_td "${NTVDM_REPO}/test/integration/wow-class/wow_startup_td_fixture.c"
     "${lifecycle_original_flags} /I \"${CMAKE_BINARY_DIR}\"")
   set_property(TARGET lifecycle_startup_td PROPERTY EXCLUDE_FROM_ALL TRUE)
   ntvdm_source_projection("lifecycle-after.h" "${NTVDM_REPO}/src/compat/wow_user_task_lifecycle.c"
@@ -344,7 +344,7 @@ if(EXISTS "${lifecycle_worker}/lifecycle-inputs.txt")
         set(source ../../integration/wow-class/wow_original_hook_cleanup_fixture.c)
         set(flags "${lifecycle_original_flags}")
       elseif(kind STREQUAL "task-order")
-        set(source wow_task_order_fixture.c)
+        set(source ../../integration/wow-class/wow_task_order_fixture.c)
         string(APPEND flags " /we4113 /we4047")
       elseif(kind STREQUAL "thunk-scope")
         set(source wow_user_thunk_scope_fixture.c)

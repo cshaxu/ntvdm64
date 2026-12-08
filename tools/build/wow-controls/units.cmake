@@ -29,7 +29,7 @@ control_unit(dialog_native_owner_probe "${NTVDM_REPO}/test/integration/wow-contr
 control_unit(dialog_procedure_adapter "${NTVDM_REPO}/src/compat/wow_dialog_procedure_bindings.c" "")
 control_unit(dialog_initialization_fixture "${NTVDM_REPO}/test/integration/wow-controls/wow_dialog_initialization_fixture.c" "")
 control_unit(dialog_initialization_adapter "${NTVDM_REPO}/src/compat/wow_dialog_procedure_bindings.c" "/FI\"${NTVDM_REPO}/test/integration/wow-controls/wow_dialog_initialization_faults.h\"")
-control_unit(style_notification_probe "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_style_notification_probe.c" "")
+control_unit(style_notification_probe "${NTVDM_REPO}/test/observation/wow_style_notification_probe.c" "")
 control_unit(button_focus_probe "${NTVDM_REPO}/test/observation/wow_button_focus_service_probe.c" "")
 control_unit(string_fixture "${NTVDM_REPO}/test/integration/wow-controls/wow_control_string_fixture.c" "")
 control_unit(large_string_fixture "${NTVDM_REPO}/test/non-mvdm/windows/core/ntuser/rtl/large_string_test.c" "")

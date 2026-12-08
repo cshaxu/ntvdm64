@@ -1115,6 +1115,18 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P59 Shell and task lifecycle fixture ownership
+
+D0095-D0101 complete 101 of the 1,389 fixed DIR entries, leaving 1,288.
+The Compat Shell adapter fixture, five WOW class/lifecycle sources and shared
+headers, and native style probe moved to their owning test directories. Build
+inputs, evidence inputs and including tests were updated. The batch changes
+fixture paths only and adds no independent unit case.
+
+All four Shell callback variants, the opt-in style probe, standard-class,
+start-notification, task-order, process-retirement, init-notification and
+task-lifecycle passed. Evidence is under `build/t492-s8/p59-*`.
+
 ### P58 Native lifecycle, menus and original read/data units
 
 D0083-D0094 complete the first 94 fixed DIR entries. One unused modal

@@ -52,7 +52,7 @@ extern INT WINAPI GetIClass(PWW, HWND);
 extern LPCSTR WINAPI wow_original_class_name(UINT);
 extern ATOM WINAPI wow_original_class_atom(UINT);
 extern BOOL WINAPI wow_original_class_capture(LPCSTR, PUNICODE_STRING);
-#include "../adapter-mvdm-host-out/wow/wow_task_lifecycle_fixture_provider.h"
+#include "../integration/wow-class/wow_task_lifecycle_fixture_provider.h"
 #include "compat/include/wow_registration_provider.h"
 extern VOID WINAPI FreeDDEData(HANDLE, BOOL, BOOL);
 extern LONG WINAPI GetClassWOWWords(HINSTANCE, LPCTSTR);

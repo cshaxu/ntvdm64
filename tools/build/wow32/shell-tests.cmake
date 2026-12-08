@@ -1,6 +1,6 @@
 # Real current SHELL32 reference plus the current product callback adapter.
 get_target_property(shell_scope_flags obj_compat_wow_shell_callback_obj COMPILE_FLAGS)
-wow_unit(wow_shell_scope_fixture "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_shell_scope_fixture.c" "${shell_scope_flags}")
+wow_unit(wow_shell_scope_fixture "${NTVDM_REPO}/test/compat/wow_shell_scope_fixture.c" "${shell_scope_flags}")
 set_property(TARGET wow_shell_scope_fixture PROPERTY EXCLUDE_FROM_ALL TRUE)
 file(GENERATE OUTPUT "${CMAKE_BINARY_DIR}/shell-callback-profile.txt" CONTENT "${shell_scope_flags}\n")
 set(shell_targets)
