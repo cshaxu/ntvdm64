@@ -92,6 +92,11 @@ time fell from 2,107.406 to 1,546.137 seconds. The combined Win3.1 enhanced
 and Win95 gates used two guest starts in place of six. Production sources,
 original guest and host publication hashes are unchanged.
 
+## S9 Closure Record
+
+[Addon rename delivery](../etc/evidence/t492-s1/s9-addon-rename-delivery.md)
+records the owner-directed early delivery in commit 52f809f29.
+
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
@@ -165,4 +170,4 @@ tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
-window continuity delivery. S8 is in owner-directed rework; S9-S11 remain planned.
+window continuity delivery. S8 is in owner-directed rework. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md). S10 and S11 remain planned.

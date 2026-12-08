@@ -1,9 +1,7 @@
 # T492 follow-on execution plan
 
 S1 through S7 are closed. [Current](../../states/CURRENT.md) records
-owner-directed S8 rework. The remaining plan is to
-rename the addons as S9, clean up C1 host API bindings as S10,
-and audit C tools as S11.
+owner-directed S8 rework. After S8, clean up C1 host API bindings as S10, then audit C tools as S11.
 
 ## S7 Preserve the window across temporary DOS graphics-buffer release
 
@@ -64,53 +62,6 @@ changed gates individually. Compare the final Full run with the retained
 baseline on equivalent inputs and record wall time, each affected gate,
 setup cost, and coverage. On unchanged inputs, retry failed or unexecuted
 gates only. Report any remaining bottlenecks with measured costs.
-
-## S9 Rename the early Windows PE hook and multitasking VxD
-
-- Rename `src/addon/pehkw101-exe` to `src/addon/pehook16-exe` and release
-  `pehook16.exe`. Rename `src/addon/ntvdm64-386` to `src/addon/mltitask-386`
-  and release `mltitask.386`.
-- Update addon targets and selectors, release names and manifest hashes,
-  live build and test inputs, and current component documentation.
-  Preserve historical receipts as evidence for their original releases.
-- Update APPLY, SETUP, WIN and applicable UNAPPLY paths for Win1.01/2.03
-  and Win3.0/3.1/95. Check startup registration and installer driver lists.
-  On reapply, replace old managed startup and driver entries so that only
-  one component loads. Preserve unrelated profile entries and existing
-  backup and rollback behavior. Keep the guest-host protocol, VxD device
-  identity and launch behavior intact.
-- Build the two addons and verify package contents and manifest identity.
-  Verify both Win1.01/2.03 load the renamed PE hook and launch a host GUI
-  application. Verify Win3.0/3.1 enhanced and Win95 driver-on and driver-off
-  controls, including existing-install reapply and supported cleanup.
-  Publish the addons to `assets/release` and keep the setup entry points in
-  `tools`. Follow the project addon-only delivery and S-closure gates.
-  Target zero non-excluded mirror diff and preserve original guest inputs.
-
-### Owner-directed rename delivery
-
-The owner requested early delivery from the main worktree during S8.
-The final external names are pehook16.exe and mltitask.386. The former
-MULTITSK.386 name is recognized only for upgrade and cleanup. The PE
-hook is byte-identical to its prior release. The VxD retains the DDB
-device name and guest/host protocol. Its external LE module and linker
-export names follow the new artifact. Non-excluded XP mirror delta is
-0 points and 0 lines.
-
-The cached addon build and 23-entry release hash check passed. Published
-copies also match in O:/W101, O:/W203, O:/W30/PATCH, O:/W31/PATCH and
-O:/drivec/WINDOWS/PATCH. The original installed configurations were
-backed up under build/t492-s9-installation-f4c67d. The final delivery
-receipt is final-delivery.json in that directory.
-
-Win1.01 and Win2.03 Setup and startup-upgrade fixtures passed. Each
-isolated Executive launched the actual O:/WINNT/calc.exe and accepted
-menu input afterward. Final Win3.0, Win3.1 and Win95 setup profiles,
-legacy driver-name replacement, and seven disabled-VxD controls passed.
-The three final enhanced-mode guests passed desktop and Alt+Enter
-round-trip checks with DOSONLY=0. Win95 uses its existing accepted
-exit-code-1 boundary. The earlier Win3.0 plain startup probe timed out;
-the maintained fullscreen gate passed on the final artifact.
 
 ## S10 Use host APIs for eligible C1 call sites
 
@@ -173,3 +124,7 @@ entrypoints and affected consumers with targeted tests. At closure report
 the inventory total and counts retired, converted to CMD/CMake, converted
 to JavaScript, or retained with evidence. Apply the current verification and
 publication rules to the files actually changed.
+
+## Owner-directed rename delivery
+
+[Closed S9 evidence](../evidence/t492-s1/s9-addon-rename-delivery.md).
