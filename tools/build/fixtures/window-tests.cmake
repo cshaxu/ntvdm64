@@ -66,11 +66,8 @@ foreach(name IN ITEMS ntvwm-carrier-guard ntvwm-palette-geometry)
 endforeach()
 set_property(TARGET ntvwm-console-state_objects PROPERTY COMPILE_OPTIONS /nologo /W4)
 set_property(TARGET ntvwm-console-state_objects PROPERTY FIXTURE_LIBRARIES "user32.lib;/incremental:no")
-set(font_tool "${NTVDM_REPO}/build/.ninja/build-tools/ntvdm-font.exe")
-set(font_rom "${NTVDM_REPO}/src/mvdm-guest/softpc.new/roms/v7vga.rom")
-add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/native_pc_font.h"
-  COMMAND "${font_tool}" "${font_rom}" "${CMAKE_BINARY_DIR}/native_pc_font.h"
-  DEPENDS "${font_tool}" "${font_rom}" VERBATIM)
+include("${CMAKE_CURRENT_LIST_DIR}/../NativePcFont.cmake")
+ntvdm_native_pc_font("${CMAKE_BINARY_DIR}/native_pc_font.h")
 foreach(name IN ITEMS ntvwm-close-priority)
   target_sources(${name}_objects PRIVATE "${CMAKE_BINARY_DIR}/native_pc_font.h")
   target_include_directories(${name}_objects PRIVATE "${CMAKE_BINARY_DIR}")

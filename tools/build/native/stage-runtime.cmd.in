@@ -184,7 +184,7 @@ del /q "%stage%\stage-hash.tmp"
 echo %stage%
 exit /b 0
 :bind_test_identity
-"%identity%" --manifest "%stage%\product-system32-manifest.json" >"%stage%\stage-identities.tmp"
+node "%repo%\tools\build\native\package-manifest.mjs" "%stage%\product-system32-manifest.json" >"%stage%\stage-identities.tmp"
 if errorlevel 1 exit /b 1
 set "stage_uuid="
 for /f "usebackq tokens=1,3,4" %%A in ("%stage%\stage-identities.tmp") do if /i "%%A"=="ntsrv.exe" (

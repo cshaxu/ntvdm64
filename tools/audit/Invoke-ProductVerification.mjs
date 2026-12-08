@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/observation/fixture-process.mjs';
+import { headlessRun } from '../build/headless-run.mjs';
 import { retirePhysicalRuntimeUsers, runtimePackageUsers, withPhysicalRuntimeStage } from '../../test/observation/runtime-package.mjs';
 
 const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoot'], [
@@ -63,9 +64,13 @@ function text(file) {
 }
 
 let commandIndex = 0;
-async function run(file, args, { env, stdout, timeout = 300000, windowsVerbatimArguments = false } = {}) {
+async function run(file, args, { env, stdout, timeout = 300000, windowsVerbatimArguments = false, supervise = false } = {}) {
     const output = stdout ?? path.join(commands, String(++commandIndex).padStart(3, '0') + '-' + path.basename(file) + '.txt');
-    const result = await runOwned(file, args, { env, stdout: output, timeout, windowsVerbatimArguments });
+    const command = supervise ? headlessRun(file, args, timeout) : { executable: file, args };
+    const result = await runOwned(command.executable, command.args, {
+        env, stdout: output, timeout: supervise ? timeout + 10000 : timeout, windowsVerbatimArguments
+    });
+    if (supervise && result.exit === 124) throw Error('Command deadline: ' + path.basename(file) + ' (see ' + output + ')');
     assert.equal(result.exit, 0, 'Command failed: ' + path.basename(file) + ' (see ' + output + ')');
 }
 
@@ -74,7 +79,7 @@ function batch(relative, args, options = {}) {
 }
 
 function node(relative, args, options) {
-    return run(nodeExe, [path.join(repo, relative), ...args], options);
+    return run(nodeExe, [path.join(repo, relative), ...args], { ...options, supervise: true });
 }
 
 async function buildTest(arch, target) {

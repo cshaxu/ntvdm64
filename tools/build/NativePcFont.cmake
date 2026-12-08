@@ -1,0 +1,40 @@
+cmake_minimum_required(VERSION 3.25)
+
+if(NOT CMAKE_SCRIPT_MODE_FILE STREQUAL CMAKE_CURRENT_LIST_FILE)
+  function(ntvdm_native_pc_font output)
+    set(rom "${NTVDM_REPO}/src/mvdm-guest/softpc.new/roms/v7vga.rom")
+    add_custom_command(OUTPUT "${output}"
+      COMMAND "${CMAKE_COMMAND}" "-DROM=${rom}" "-DOUTPUT=${output}"
+        -P "${CMAKE_CURRENT_FUNCTION_LIST_FILE}"
+      DEPENDS "${CMAKE_CURRENT_FUNCTION_LIST_FILE}" "${rom}" VERBATIM)
+  endfunction()
+  return()
+endif()
+
+if(NOT DEFINED OUTPUT OR NOT EXISTS "${ROM}" OR IS_DIRECTORY "${ROM}")
+  message(FATAL_ERROR "Native PC font generation requires ROM and OUTPUT")
+endif()
+file(SHA256 "${ROM}" digest)
+if(NOT digest STREQUAL "970f105cd9e42ee56f07aae695bac89786d3455ab9d4c1ea9a1d1643b1e8f6f0")
+  message(FATAL_ERROR "Selected V7VGA font source changed")
+endif()
+
+function(font_table name offset height)
+  math(EXPR count "256 * ${height}")
+  math(EXPR stride "2 * ${height}")
+  file(READ "${ROM}" bytes OFFSET ${offset} LIMIT ${count} HEX)
+  string(APPEND header "static const unsigned char ${name}[256][${height}] = {\n")
+  foreach(glyph RANGE 0 255)
+    math(EXPR at "${glyph} * ${stride}")
+    string(SUBSTRING "${bytes}" ${at} ${stride} row)
+    string(REGEX REPLACE "(..)" "0x\\1," row "${row}")
+    string(REGEX REPLACE ",$" "" row "${row}")
+    string(APPEND header "    {${row}},\n")
+  endforeach()
+  set(header "${header}};\n" PARENT_SCOPE)
+endfunction()
+
+set(header "/* Generated from pinned V7VGA EGA_CGMN bitmap data, not executable firmware. */\n")
+font_table(frontend_native_font 8752 14)
+font_table(frontend_native_vga_font 14736 16)
+file(CONFIGURE OUTPUT "${OUTPUT}" CONTENT "${header}" @ONLY NEWLINE_STYLE LF)

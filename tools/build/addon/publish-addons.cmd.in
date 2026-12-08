@@ -1,7 +1,6 @@
 @echo off
 setlocal EnableExtensions DisableDelayedExpansion
 if not "%~2"=="" exit /b 2
-set "publishing="
 set "repo=@publish_repo@"
 set "build=@publish_build@"
 set "output=%~1"
@@ -26,22 +25,8 @@ set "comma="
 @publish_calls@
 >>"%pending%" echo ]}
 if errorlevel 1 goto fail
-rem Invalidate the completion record before replacing any published addon.
-set "publishing=1"
-del /q "%output%\addon-manifest.json"
-if errorlevel 1 goto fail
-for %%I in (@publish_files@) do (
-  copy /b /y "%stage%\%%I" "%output%\%%I" >nul
-  if errorlevel 1 goto fail
-  fc /b "%stage%\%%I" "%output%\%%I" >nul
-  if errorlevel 1 goto fail
-)
-rem Retire superseded addon names after the current images are copied.
-for %%I in (MOUSE101.DRV MOUSE30.DRV MOUSE31.DRV MOUSE203.DRV RMMCOMP.386 PATH31.EXE PATH95.EXE IOSCMP95.SYS NTVDM64.386 MULTITSK.386 PEHKW101.EXE) do if exist "%output%\%%I" (
-  del /q "%output%\%%I"
-  if exist "%output%\%%I" goto fail
-)
-copy /b /y "%pending%" "%output%\addon-manifest.json" >nul
+for /f "tokens=*" %%I in ("@publish_files@") do set "files=%%I"
+cmake "-DSTAGE:PATH=%stage%" "-DDESTINATION:PATH=%output%" "-DFILES=%files: =;%;addon-manifest.json" "-DRETIRE=MOUSE101.DRV;MOUSE30.DRV;MOUSE31.DRV;MOUSE203.DRV;RMMCOMP.386;PATH31.EXE;PATH95.EXE;IOSCMP95.SYS;NTVDM64.386;MULTITSK.386;PEHKW101.EXE" -P "%repo%\tools\build\PublishTransaction.cmake"
 if errorlevel 1 goto fail
 echo PASS published @driver_count@ driver images and nine AMD64 addon utilities
 exit /b 0
@@ -88,6 +73,5 @@ set /p "digest=" <"%stage%\hash.txt"
 if not defined digest exit /b 1
 exit /b 0
 :fail
-if defined publishing if exist "%output%\addon-manifest.json" del /q "%output%\addon-manifest.json"
 echo Addon publication failed; no successful delivery recorded. 1>&2
 exit /b 1

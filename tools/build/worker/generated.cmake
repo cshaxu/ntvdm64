@@ -9,8 +9,9 @@ add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/netapi32-extra.lib"
     "/out:${CMAKE_BINARY_DIR}/netapi32-extra.lib"
   DEPENDS "${CMAKE_BINARY_DIR}/generated/netapi32-extra.def" VERBATIM)
 set(base "${NTVDM_REPO}/src/mvdm-host/softpc.new/base")
-set(cvidc_tool "${NTVDM_REPO}/build/.ninja/build-tools/ntvdm-cvidc.exe")
-execute_process(COMMAND "${cvidc_tool}" "${CMAKE_BINARY_DIR}/generated/cvidc_cpu_binding.inc"
+find_program(NTVDM_NODE NAMES node.exe node REQUIRED)
+set(cvidc_tool "${NTVDM_REPO}/tools/build/native/cvidc.mjs")
+execute_process(COMMAND "${NTVDM_NODE}" "${cvidc_tool}" "${CMAKE_BINARY_DIR}/generated/cvidc_cpu_binding.inc"
   "${base}" COMMAND_ERROR_IS_FATAL ANY)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${cvidc_tool}")
 foreach(file IN ITEMS cvidc/c2cpusad.h cvidc/cpu4gen.h inc/sas.h cvidc/evidgen.h
@@ -35,12 +36,8 @@ foreach(name IN LISTS providers)
 endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/cvidc_vector_provider_stubs.c" CONTENT "${stubs}" @ONLY)
 
-file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/frontend-font")
-set(font_tool "${NTVDM_REPO}/build/.ninja/build-tools/ntvdm-font.exe")
-set(rom "${NTVDM_REPO}/src/mvdm-guest/softpc.new/roms/v7vga.rom")
-add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/frontend-font/native_pc_font.h"
-  COMMAND "${font_tool}" "${rom}" "${CMAKE_BINARY_DIR}/frontend-font/native_pc_font.h"
-  DEPENDS "${font_tool}" "${rom}" VERBATIM)
+include("${CMAKE_CURRENT_LIST_DIR}/../NativePcFont.cmake")
+ntvdm_native_pc_font("${CMAKE_BINARY_DIR}/frontend-font/native_pc_font.h")
 set(resource "${NTVDM_REPO}/src/mvdm-host/softpc.new/obj.vdm/resource.rc")
 file(READ "${resource}" content)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${resource}")

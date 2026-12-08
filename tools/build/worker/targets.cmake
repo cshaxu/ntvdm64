@@ -91,9 +91,10 @@ function(worker_link output before after)
   endif()
   set(check)
   if(link_TIB_CHECK)
-    set(check COMMAND "${NTVDM_REPO}/build/.ninja/build-tools/ntvdm-tib.exe"
+    set(tib_check "${NTVDM_REPO}/tools/build/native/verify-vdm-tib.mjs")
+    set(check COMMAND "${NTVDM_NODE}" "${tib_check}"
       "${output}.map" obj/dpmi/dpmiint.obj)
-    list(APPEND dependencies "${NTVDM_REPO}/build/.ninja/build-tools/ntvdm-tib.exe")
+    list(APPEND dependencies "${tib_check}")
   endif()
   set(inputs "${link_INPUTS}")
   if(link_NO_LINK_INPUTS)

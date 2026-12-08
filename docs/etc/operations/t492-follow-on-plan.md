@@ -1,7 +1,7 @@
 # T492 follow-on execution plan
 
-S1 through S10 are closed. [Current](../../states/CURRENT.md) records the
-owner-directed admission of S11. S8 delivered the unit phase and initial
+S1 through S11 are closed. [Current](../../states/CURRENT.md) records the
+intermission before S12. S8 delivered the unit phase and initial
 integration consolidation. The owner assigned the remaining integration
 restructuring and unfiltered Full timing obligation to S12.
 
@@ -158,12 +158,12 @@ seconds. The outstanding 600-second target is tracked in S12.
 
 ## S11 Audit and simplify existing C tools
 
-Inventory every existing standalone C tool in repository DIR order. Trace
-executable targets back to their source and real callers, including tools
-built from source outside `tools/`. Cover build and code generation, release,
-patch and Setup tools, test runners, and diagnostic probes. Record a C
-fixture that needs a real Win32 call or ABI as such. Product components and
-DLLs are outside this tool migration.
+Inventory standalone C and C++ tools in repository DIR order and trace
+their actual callers. Migrate implementations outside `src/` and `test/`.
+The owner excluded both source trees from migration and kept the installed
+patch prerequisites. Keep original generators, released patch utilities
+and native test fixtures in their source trees. Tool callers and verification
+may be updated to exercise the migrated boundary.
 
 For each tool, record source paths, executable and build target, live
 callers, input/output and exit contract, disposition, and evidence. Check
@@ -186,6 +186,10 @@ entrypoints and affected consumers with targeted tests. At closure report
 the inventory total and counts retired, converted to CMD/CMake, converted
 to JavaScript, or retained with evidence. Apply the current verification and
 publication rules to the files actually changed.
+
+[S11 closure](../evidence/t492-s1/s11-tool-migration.md) records the scope
+review, tool dispositions, targeted tests and passing Full verification
+for the unchanged formal binaries.
 
 ## S12 Finish integration test restructuring and Full timing
 

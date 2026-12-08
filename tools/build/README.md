@@ -10,22 +10,34 @@ owns exact-target disposal and final residual inspection.
 Root-level compiler/linker products are prohibited and deliberately are not
 hidden by `.gitignore`. Do not keep a reusable task-specific configure tree.
 
-T484 is migrating the remaining interpreted build owners. `bootstrap.cmd`
-builds the fixed native data transformers in `build/.ninja/build-tools` using
-MSVC and native CMake/Ninja. The root CMake configuration calls it before
-graph generation; direct legacy generator callers must run it first.
+`bootstrap.cmd` builds the selected original generators and native package
+identity tool in `build/.ninja/build-tools` with MSVC and CMake/Ninja.
 `NTVDM_VSDEVCMD` may select the Visual Studio environment script explicitly.
-The font transformer verifies the pinned ROM and emits the existing two
-bitmap arrays. The C-VID transformer reads the original slot/declaration and
-offset metadata and preserves its count checks. Neither launches processes
-nor interprets build recipes. Their unchanged outputs retain their timestamps.
-They are build tools, not additional released product components. Remaining
-PowerShell/Node/Python build edges have not yet been removed by this first step.
+`NativePcFont.cmake` verifies the pinned ROM and emits the two bitmap arrays.
+`native/cvidc.mjs` uses JavaScript for the original slot and declaration
+patterns, validated setter offsets and the byte-exact four-file projection.
+Both producers preserve the timestamp of an unchanged output.
 
-`ntvdm-tib product.map dpmiint.obj` replaces the interpreted post-link check.
-It checks actual x86 COFF storage, linked ownership, overlap and startup
-binding. Malformed input is a failure. It does not generate product code or
-launch processes; both production and instrumented links use the same check.
+`node tools/build/native/verify-vdm-tib.mjs product.map dpmiint.obj` uses
+binary COFF parsing and linked MAP inspection for storage, ownership,
+overlap and startup binding. Production and instrumented links share it.
+The x86 build therefore requires Node.js on PATH.
+
+Product verification supervises ordinary Node guest-runner commands with
+the [MIT-licensed headless-run v2.0.0 x64](https://github.com/mnaoumov/headless-run/releases/tag/v2.0.0).
+Provision it explicitly using `cmake -P tools/build/InstallHeadlessRun.cmake`
+or pass `-DOFFLINE_FILE=<verified-exe>`. The runtime also accepts an
+already installed copy via `NTVDM_HEADLESS_RUN` and checks its SHA-256
+before use. Builds and tests never download it implicitly. The cache
+under `build/.tools/headless-run/` remains outside the release payload.
+Raw CMD forwarding and native desktop probes retain their existing entrypoints.
+
+Addon publishing verifies the generated metadata and calls
+`PublishTransaction.cmake` once to stage, move without overwrite, and
+verify images and the final manifest. If an interruption leaves a journal,
+invoke that script with the same `STAGE` and `DESTINATION` and
+`-DRECOVER=ON`. A conflicting writer is preserved and the original backup
+stays in the transaction directory until the conflict is resolved.
 
 The AMD64 Hook graph is now owned by `hook/CMakeLists.txt`, not a PowerShell
 graph generator or a parsed x86 reference graph. Its original25 source entries

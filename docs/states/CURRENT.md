@@ -2,8 +2,8 @@
 
 ## Current Work
 
-**Active: M0 T492 S11** — audit and simplify standalone C tools.
-The owner admitted S11 after S10 closure.
+**No active M/T/S packet.** T492 S11 is closed. T492 remains open.
+S12 remains planned.
 The [S9 re-audit](../etc/evidence/t492-s1/s9-addon-rename-delivery.md#read-only-closure-review)
 confirmed both released addons and all five installation copies. S8's
 [unit phase](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
@@ -16,27 +16,6 @@ records the tested replacement, 1,536-byte worker reduction and zero
 mirror delta. The 33 remaining same-name spellings have a recorded
 disposition. The final package passed [Full 30/30](../etc/evidence/t492-s1/s10-full-verification.json),
 including 561 unit executions, in 1,430.967 seconds.
-
-## Active Packet
-
-| Packet field | Admitted scope |
-| --- | --- |
-| Candidate Proposal | [Standalone C tool audit and simplification](../proposals/proposal-t492-s11-c-tool-simplification-001.md) and its [execution plan](../etc/operations/t492-follow-on-plan.md#s11-audit-and-simplify-existing-c-tools). |
-| Identifier Mode | M0 T492 S11; Ordinary Mode. |
-| Admission And Approval | Owner asked to admit the next S after S10 closure. |
-| Objective | Inventory the standalone C tools in repository DIR order and retire, consolidate or simplify those whose contracts allow it. |
-| Non-goals | Production components and DLLs, original guest and mirror edits, and S8 integration restructuring. |
-| Reference Baseline | Main 3d85d9e4a and the S10 final publication, Full 30/30 and 561 unit executions. |
-| Files And ABI Surface | Tool executable targets and C sources across the repository, plus their build, release, patch, setup, test and diagnostic callers. Preserve CLI and exit contracts and binary outputs where relied on. |
-| Applicable Rules | Project architecture, coding, execution and publication rules. Prefer CMD/BAT and CMake, then JavaScript where warranted. Retain native Win32 or ABI work with evidence. |
-| Verification | Trace scripted, generated, packaged and manual entrypoints. Verify affected callers and tool contracts with focused tests, and apply the required publication and Full closure gates. |
-| Expected Markers | Ordered inventory with source, target, callers, input/output contract, disposition and evidence per tool, plus final disposition counts. |
-| Asset Needs | Existing build caches, C toolchain, release inputs and fixtures for affected contracts. |
-| Reporting Requirements | Report files reviewed, cumulative inventory and remaining scope, then final retirement, conversion and retention counts and test evidence. |
-| Stop Conditions | A required behavior or native ABI cannot be preserved, or the change needs product, guest or mirror work outside S11. |
-| Exit Criteria | Every in-scope target dispositioned, justified changes delivered, and final verification and documentation complete. |
-| Original Owner Request | 好 准入下个s任务 |
-| Similar-Issue Sweep | Check duplicate implementations, obsolete caller references and native fixtures with unique coverage across directories. |
 
 ## Completed S10 Packet
 
@@ -145,6 +124,12 @@ records the owner-directed early delivery in commit 52f809f29.
 
 [C1 binding audit and RTL footprint delivery](../etc/evidence/t492-s1/s10-c1-host-api-delivery.md).
 
+## S11 Closure Record
+
+[Tool migration and acceptance](../etc/evidence/t492-s1/s11-tool-migration.md)
+records the C/C++ tool replacements, protected source scope, publication
+transaction and Full 30/30 gate acceptance.
+
 ## Current Technical Baseline
 
 APP_VERSION0.0.483, protocol67; CCPU and 13 host images including NTVDMD.DLL,
@@ -221,4 +206,4 @@ S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
 window continuity delivery. S8 is closed with remaining integration
 work transferred to S12. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md).
-S10 is closed. S11 is active and S12 is planned.
+S10 and S11 are closed. S12 is planned.

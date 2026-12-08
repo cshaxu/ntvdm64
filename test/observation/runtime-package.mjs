@@ -4,9 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { cmdLine, hashFile, repo, runOwned } from './fixture-process.mjs';
-
-const components = ['run16.exe', 'ntsrv.exe', 'ntcon.exe', 'ntvdm.exe', 'ntvwm.exe', 'ntmon.exe',
-    'WOW32.DLL', 'VDMREDIR.DLL', 'nthook32.dll', 'nthook64.dll', 'VCDEX.DLL', 'NTVDMD.DLL', 'VJOY.DLL'];
+import { packageComponents as components, readPackageManifest } from '../../tools/build/native/package-manifest.mjs';
 
 export function packageBinaryRoot(root) {
     const system = path.join(root, 'system32');
@@ -32,13 +30,11 @@ export function readPackageIdentity(image) {
 }
 
 export function verifiedPackageManifest(root) {
-    const result = identityTool(['--manifest', path.join(root, 'product-system32-manifest.json')]);
-    assert.equal(result.status, 0, 'Invalid package manifest: ' + root);
     const system = packageBinaryRoot(root);
-    const rows = result.stdout.trim().split(/\r?\n/).map(line => {
-        const [name, machine, packageId, sha256, inputSha256] = line.split(' ');
+    const rows = readPackageManifest(path.join(root, 'product-system32-manifest.json')).map(row => {
+        const { Name: name, Machine: machine, PackageId: packageId, Sha256: sha256, InputSha256: inputSha256 } = row;
         assert.equal(hashFile(path.join(system, name)), sha256.toUpperCase(), 'Package component hash mismatch: ' + name);
-        return { name, machine: Number(machine), packageId, sha256, inputSha256 };
+        return { name, machine, packageId, sha256, inputSha256 };
     });
     const parts = rows[0].packageId.split('-');
     const littleEndian = part => part.match(/../g).reverse().join('');

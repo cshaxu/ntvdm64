@@ -32,13 +32,9 @@ add_custom_command(OUTPUT "${rpc}/rpc_management_c.c" "${rpc}/rpc_management.h"
   DEPENDS "${NTVDM_REPO}/src/common/protocol/rpc_management.idl"
     "${NTVDM_REPO}/src/common/protocol/rpc_management.acf" VERBATIM)
 if(NTVDM_COMPONENT MATCHES "^(worker|frontend)$")
-  file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/frontend-font")
+  include("${CMAKE_CURRENT_LIST_DIR}/../NativePcFont.cmake")
   set(font "${CMAKE_BINARY_DIR}/frontend-font/native_pc_font.h")
-  add_custom_command(OUTPUT "${font}"
-    COMMAND "${NTVDM_REPO}/build/.ninja/build-tools/ntvdm-font.exe"
-      "${NTVDM_REPO}/src/mvdm-guest/softpc.new/roms/v7vga.rom" "${font}"
-    DEPENDS "${NTVDM_REPO}/build/.ninja/build-tools/ntvdm-font.exe"
-      "${NTVDM_REPO}/src/mvdm-guest/softpc.new/roms/v7vga.rom" VERBATIM)
+  ntvdm_native_pc_font("${font}")
 endif()
 
 # The original configuration body remains live source, not a reference-tree

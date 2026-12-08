@@ -13,8 +13,12 @@ const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const observer = fs.realpathSync(Observer ?? path.join(repo, 'build/.ninja/fixtures-x64/console-startup-observer.exe'));
 const assets = path.join(repo, 'assets/release');
 const tool = path.join(repo, 'build/.ninja/build-tools/ntvdm-package-id.exe');
+const manifestTool = path.join(repo, 'tools/build/native/package-manifest.mjs');
 const native = (...args) => {
-    const result = spawnSync(tool, args, { encoding: 'utf8', windowsHide: true, timeout: 10000 });
+    const validation = args[0] === '--manifest';
+    const result = spawnSync(validation ? process.execPath : tool,
+        validation ? [manifestTool, ...args.slice(1)] : args,
+        { encoding: 'utf8', windowsHide: true, timeout: 10000 });
     if (result.error) throw result.error;
     return result;
 };

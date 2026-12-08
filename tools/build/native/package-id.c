@@ -98,8 +98,6 @@ static DWORD stage_header(const wchar_t *source)
         now.wMilliseconds);
     return ferror(stdout) ? ERROR_WRITE_FAULT : ERROR_SUCCESS;
 }
-DWORD package_manifest_rows(const wchar_t *path);
-
 int wmain(int argc, wchar_t **argv)
 {
     GUID identity;
@@ -107,7 +105,6 @@ int wmain(int argc, wchar_t **argv)
     wchar_t text[39];
     int index;
     if (argc == 3 && !wcscmp(argv[1], L"--stage-header")) return (int)stage_header(argv[2]);
-    if (argc == 3 && !wcscmp(argv[1], L"--manifest")) return (int)package_manifest_rows(argv[2]);
     if (argc == 2 && !wcscmp(argv[1], L"--new")) {
         if (FAILED(CoCreateGuid(&identity)) || !memcmp(&identity, &empty, sizeof(identity)) ||
             !StringFromGUID2(&identity, text, ARRAYSIZE(text))) return ERROR_GEN_FAILURE;

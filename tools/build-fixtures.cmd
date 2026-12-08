@@ -491,10 +491,6 @@ if errorlevel 1 exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\build-tools" --target guest-tree-copy
 exit /b %errorlevel%
 :vtverifier
-cmake -S "%NTVDM_ROOT%\tools\build\native" -B "%NTVDM_ROOT%\build\.ninja\build-tools" -G Ninja -DCMAKE_BUILD_TYPE=Release
-if errorlevel 1 exit /b %errorlevel%
-cmake --build "%NTVDM_ROOT%\build\.ninja\build-tools" --target ntvdm-font
-if errorlevel 1 exit /b %errorlevel%
 cmake -S "%NTVDM_ROOT%\tools\build\native-family" -B "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\frontend" -G Ninja -DCMAKE_BUILD_TYPE=Release -DNTVDM_COMPONENT=frontend -DNTVDM_USE_CCACHE=ON
 if errorlevel 1 exit /b %errorlevel%
 cmake --build "%NTVDM_ROOT%\build\.ninja\msvc-x64-release\frontend" --target native-vt-fidelity.exe
