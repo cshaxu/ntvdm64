@@ -299,9 +299,26 @@ const profiles = {
         component: 'compat', testKind: 'unit',
         cache: 'msvc-x86-release/wow32', evidence: true, timeout: 30000,
         generatedPaths: ['registry-shutdown-provider.txt'],
-        frozenInputs: ['test/compat/wow_registry_shutdown_fixture.c'],
+        frozenInputs: ['test/compat/wow_registry_shutdown_fixture.c', 'test/compat/wow_registry_fixture_support.h'],
         cases: [{ image: 'registry-shutdown', name: 'fixture', copyAs: 'fixture.exe',
             marker: /WOW_REGISTRY_POPULATED_SHUTDOWN_OK/ }]
+    },
+    'wow-registry-lease': {
+        component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32', timeout: 30000,
+        cases: [{ image: 'wow-registry-lease', args: ['--unit'], marker: /WOW_REGISTRY_LEASE_UNIT_PASS tokens=4096/ }],
+        frozenInputs: ['src/compat/wow_registry_binding.c', 'test/compat/wow_registry_lease_fixture.c',
+            'test/compat/wow_registry_fixture_support.h']
+    },
+    'wow-registry-provider': {
+        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'], inOutput: true, timeout: 40000,
+        cases: [{ image: 'wow-registry-provider', args: ['fixture.reg'], marker: /PROVIDER concurrent_reads=2000 writes=32 native_and_wow=1 exception_unlock=1/ }],
+        frozenInputs: ['src/compat/mvdm_shadow_registry.c', 'src/compat/wow_registry_binding.c', 'test/compat/wow_registry_provider_fixture.c']
+    },
+    'wow-registration-trace': {
+        component: 'compat', testKind: 'unit', cache: 'msvc-x86-release/wow32', inOutput: true,
+        cases: [{ image: 'wow-registration-trace', args: ['registration.trace'], marker: /WOW_REGISTRATION_TRACE_LAST_ERROR cases=12 failures=0/ }],
+        generatedInputs: ['wow-registration-trace.inc'],
+        frozenInputs: ['src/compat/wow_user_registration_state.c', 'test/compat/wow_registration_trace_error_fixture.c']
     },
     'wow-callback-cost-unit': {
         testKind: 'diagnostic-control',

@@ -37,6 +37,8 @@ int __cdecl main(int argc, char **argv)
     failures += check("invalid-path", "?:\\trace.txt");
     failures += check("oversized-path", too_long);
     failures += check("enabled", argv[1]);
+    if (GetFileAttributesA(argv[1]) == INVALID_FILE_ATTRIBUTES) ++failures;
     SetEnvironmentVariableA("MVDM_WOW_REGISTRATION_TRACE_PATH", NULL);
+    printf("WOW_REGISTRATION_TRACE_LAST_ERROR cases=12 failures=%d\n", failures);
     return failures ? 1 : 0;
 }

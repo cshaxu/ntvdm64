@@ -4830,44 +4830,68 @@
       "path": "test/compat/wow_registration_trace_error_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "register",
       "classification": "unit",
-      "evidence": "Trace-only error reporting preserves selected error/status result.",
-      "reviewedSha256": "9f7b5d0c1e5000596368aad3a79515b4459dfe1bbb01104915e7f7916e462b19",
-      "delivery": "unchanged"
+      "evidence": "Twelve trace observations preserve LastError, and the enabled path creates the owned trace file.",
+      "reviewedSha256": "31731ca0c773634bd32adce2825fb8fc11dc7713efe56662503dd448c6356b51",
+      "delivery": "T492 S8 P74",
+      "currentPath": "test/compat/wow_registration_trace_error_fixture.c",
+      "buildEvidence": [
+        "test/observation/verify-native-contracts.mjs"
+      ]
     },
     {
       "order": 287,
       "path": "test/compat/wow_registry_lease_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Controlled concurrent enum/close and token reuse with recovery.",
-      "reviewedSha256": "b4ba79edecd343449d9a2e688db918c43ef23e3e147d4a1dd8298c5197c36db0",
-      "delivery": "unchanged"
+      "disposition": "register-bounded-mode",
+      "classification": "unit",
+      "evidence": "Token interleaving, exception release and large capacity without repeated benchmark samples. Shares shadow-provider stubs with shutdown.",
+      "reviewedSha256": "ed71af087039073039b1b0e6f6f180d820d99f39b3879d25667df8f22f60d787",
+      "delivery": "T492 S8 P74",
+      "currentPath": "test/compat/wow_registry_lease_fixture.c",
+      "buildEvidence": [
+        "test/observation/verify-native-contracts.mjs"
+      ],
+      "sharedFixtureInput": {
+        "path": "test/compat/wow_registry_fixture_support.h",
+        "sha256": "5f895b7d3676982d57e009d8e6299b91a69fe53d95488272b08c3f65993b8f9c"
+      }
     },
     {
       "order": 288,
       "path": "test/compat/wow_registry_provider_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Owned registry file and native/WOW concurrent read/write providers, exceptional unlock.",
+      "disposition": "register",
+      "classification": "unit",
+      "evidence": "Isolated registry file, concurrent provider access and exception unlock on x86 and x64.",
       "reviewedSha256": "8d325dc2fcfb5f15a6e8ad7889279e103620720fb78cf22af9887a55a95146eb",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P74",
+      "currentPath": "test/compat/wow_registry_provider_fixture.c",
+      "buildEvidence": [
+        "test/observation/verify-native-contracts.mjs"
+      ]
     },
     {
       "order": 289,
       "path": "test/compat/wow_registry_shutdown_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "reuse-shared-test-stubs",
       "classification": "unit",
-      "evidence": "Stub provider validates handle retirement and shutdown ordering.",
-      "reviewedSha256": "5dc1647b108fa040b5867d657a66b338f220a15a7f5e2a5792a1f130805aab39",
-      "delivery": "unchanged"
+      "evidence": "Original binding object shutdown unit reuses shared provider stubs without exposing its test main to lease tests.",
+      "reviewedSha256": "e45d460ff27cd31bf3a6d314a0b2088d6ef52a624ea9231f22ab535d1d196188",
+      "delivery": "T492 S8 P74",
+      "currentPath": "test/compat/wow_registry_shutdown_fixture.c",
+      "buildEvidence": [
+        "test/observation/verify-native-contracts.mjs"
+      ],
+      "sharedFixtureInput": {
+        "path": "test/compat/wow_registry_fixture_support.h",
+        "sha256": "5f895b7d3676982d57e009d8e6299b91a69fe53d95488272b08c3f65993b8f9c"
+      }
     },
     {
       "order": 290,
@@ -16400,7 +16424,7 @@
       "disposition": "retain",
       "classification": "bounded-provider-runner",
       "evidence": "Existing profile runner owns the three WOW output component cases and reuses its fixture build, environment and evidence handling.",
-      "reviewedSha256": "953b7272273aa8c2667b32475525dc6ecbe0cabb314e7a658a9765ddcde219c5",
+      "reviewedSha256": "6dee494d04b7ced02765af204b19901d94b2fecb2f211faf4356ac05c2202f77",
       "delivery": "targeted-verification-passed",
       "currentPath": "test/observation/verify-native-contracts.mjs",
       "buildEvidence": [

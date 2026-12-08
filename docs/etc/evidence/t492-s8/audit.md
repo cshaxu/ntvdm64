@@ -1115,6 +1115,27 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P74 Register bounded WOW registry and trace tests
+
+D0258-D0270 bring the fixed DIR audit to 270 of 1,389 entries, with 1,119
+remaining. Keep GDI alias scaling, input plan scaling and native export
+resolution as explicit probes. Existing cursor, alias, hook, membership,
+wait-publication and owned-read unit coverage stays with its owning provider.
+
+Registry lease and shutdown share only shadow-provider stubs. The bounded
+lease mode checks close and shutdown while a token is pinned, unrelated
+token progress, exception release and 4,096 identities. It omits repeated
+performance sampling, which remains available through the existing benchmark
+mode. Register the private registry provider test on both architectures and
+the registration trace LastError test on x86. All five focused architecture
+runs passed. See `build/t492-s8/p74-targeted/timings.json`.
+The audited unit checkpoint passed 195 distinct cases and 281 architecture
+runs. The wall time was 86.250 s, including preparation 0.465 s, cached
+builds 58.159 s, and execution and evidence 27.104 s. The slowest case was the
+x86 KVM frame-damage mouse unit at 1.579 s. This checkpoint used the main
+worktree with concurrent NTCON changes outside P74. See
+`build/t492-s8/audited-unit-p74/checkpoint.json`.
+
 ### P73 Separate Compat media units from package checks
 
 D0247-D0257 bring the fixed DIR audit to 257 of 1,389 entries, with 1,132

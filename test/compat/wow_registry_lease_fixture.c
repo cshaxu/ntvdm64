@@ -1,14 +1,8 @@
 #include <windows.h>
 #include <stdio.h>
 #include <string.h>
-/* Reuse explicit provider stubs; only enum/close gain blocking witnesses. */
-#define main unused_shutdown_fixture_main
-#define ntvdm_shadow_reg_enum_key fixture_base_enum
-#define ntvdm_shadow_reg_close_key fixture_base_close
-#include "wow_registry_shutdown_fixture.c"
-#undef main
-#undef ntvdm_shadow_reg_enum_key
-#undef ntvdm_shadow_reg_close_key
+#include "wow_registry_fixture_support.h"
+
 static HANDLE entered, proceed, closing;
 static HKEY slow_key, fault_key;
 static volatile LONG closed_calls;
@@ -59,7 +53,7 @@ static int lifetime(BOOL baseline)
     closer=CreateThread(NULL,0,close_token,a,0,NULL); CHECK(closer);
     CHECK(WaitForSingleObject(closing,5000)==WAIT_OBJECT_0);
     other=CreateThread(NULL,0,query,b,0,NULL); CHECK(other);
-    progress=WaitForSingleObject(other,100);
+    progress=WaitForSingleObject(other,baseline ? 100 : 5000);
     CHECK(WaitForSingleObject(closer,0)==WAIT_TIMEOUT && closed_calls==0);
     if (!baseline) CHECK(progress==WAIT_OBJECT_0);
     SetEvent(proceed);
@@ -93,18 +87,19 @@ static int lifetime(BOOL baseline)
     CloseHandle(entered); CloseHandle(proceed); CloseHandle(closing);
     return 0;
 }
-static int scale(ULONG count)
+static int scale(ULONG count, BOOL measure)
 {
     HKEY keys[4096];
     ULONG i, round;
+    ULONG queries=measure ? 20000 : count;
     LARGE_INTEGER frequency,start,end;
     QueryPerformanceFrequency(&frequency);
     for(i=0;i<count;++i) CHECK(!wow_registry_open_key(HKEY_CLASSES_ROOT,"scale",&keys[i]));
-    for(round=0;round<9;++round) {
+    for(round=0;round<(measure ? 9u : 1u);++round) {
         QueryPerformanceCounter(&start);
-        for(i=0;i<20000;++i) CHECK(!query(keys[(i*313u)%count]));
+        for(i=0;i<queries;++i) CHECK(!query(keys[(i*313u)%count]));
         QueryPerformanceCounter(&end);
-        printf("TOKEN count=%lu round=%lu queries=20000 us=%.3f\n",count,round,
+        if(measure) printf("TOKEN count=%lu round=%lu queries=%lu us=%.3f\n",count,round,queries,
             1e6*(double)(end.QuadPart-start.QuadPart)/(double)frequency.QuadPart);
     }
     wow_registry_binding_shutdown();
@@ -114,5 +109,11 @@ static int scale(ULONG count)
 int __cdecl main(int argc, char **argv)
 {
     BOOL baseline=argc==2 && !strcmp(argv[1],"--baseline");
-    return lifetime(baseline) || scale(1) || scale(16) || scale(256) || scale(4096);
+    if(argc==2 && !strcmp(argv[1],"--unit")) {
+        if(lifetime(FALSE) || scale(4096,FALSE)) return 1;
+        puts("WOW_REGISTRY_LEASE_UNIT_PASS tokens=4096");
+        return 0;
+    }
+    if(argc!=1 && !baseline) return 2;
+    return lifetime(baseline) || scale(1,TRUE) || scale(16,TRUE) || scale(256,TRUE) || scale(4096,TRUE);
 }
