@@ -94,7 +94,7 @@ control_unit(string_prefix "${CMAKE_BINARY_DIR}/text-prefix.c" "/I \"${NTVDM_REP
 control_unit(string_extent "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/text.c" "/I \"${NTVDM_REPO}/src/compat/include/text-measure\" /FIprecomp.h")
 control_unit(mnemonic_body "${CMAKE_BINARY_DIR}/mnemonic-client.c" "/I \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/mnemonic-drawing\"")
 control_unit(text_context "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_text_drawing_context.c" "")
-control_unit(mnemonic_fixture "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_mnemonic_drawing_fixture.c" "")
+control_unit(mnemonic_fixture "${NTVDM_REPO}/test/integration/wow-controls/wow_mnemonic_drawing_fixture.c" "")
 control_unit(measure_failure_body "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/text.c" "/I \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/text-measure\" /FIprecomp.h")
 control_unit(measure_failure_fixture "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_text_measure_failure_fixture.c" "")
 control_unit(push_fixture "${NTVDM_REPO}/test/integration/wow-controls/wow_edit_drawing_fixture.c" "/I \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/edit-drawing\"")

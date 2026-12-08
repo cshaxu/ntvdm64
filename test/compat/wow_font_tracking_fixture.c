@@ -90,7 +90,7 @@ static HLOCAL WINAPI fixture_free(HLOCAL value)
 #define LocalFree fixture_free
 #define RegOpenKeyExW fixture_registry_open
 #define RegCloseKey fixture_registry_close
-#include "../../../src/compat/wow_fonts.c"
+#include "../../src/compat/wow_fonts.c"
 #undef RegCloseKey
 #undef RegOpenKeyExW
 #undef LocalFree

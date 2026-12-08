@@ -41,7 +41,7 @@ static DWORD WINAPI fixture_kerning(HDC dc, DWORD count, LPKERNINGPAIR pairs)
 #define ExtEscape fixture_ext_escape
 #define GetKerningPairsA fixture_kerning
 #endif
-#include "../../../src/compat/wow_fonts.c"
+#include "../../src/compat/wow_fonts.c"
 #ifndef WOW_ETM_NATIVE
 #undef GetKerningPairsA
 #undef ExtEscape

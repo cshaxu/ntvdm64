@@ -1115,6 +1115,20 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P57 Font and task callback fixture ownership
+
+D0075-D0082 complete the first 82 fixed DIR entries. Both shared font
+sources move to Compat; their controlled and native build variants remain
+distinguishable in the existing runner. Creation, idle, initialization
+and rollback fixtures remain compositions. The mnemonic drawing fixture
+is grouped with the native controls tests.
+
+The five font cases and five affected composition cases (mnemonic drawing,
+hook callback, idle forwarding, initialization rollback and notification)
+passed on x86. The private queue exercises idle forwarding without
+requiring foreground desktop notifications. Logs are under
+`build/t492-s8/p57-*`. The audited unit selection is unchanged from P56.
+
 ### P56 Edit control dispatch and component units
 
 D0067-D0074 complete the first 74 fixed DIR entries. Dispatch, edit scope,

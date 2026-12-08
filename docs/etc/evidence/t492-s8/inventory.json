@@ -2333,11 +2333,11 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_font_tracking_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "mixed-build-variants",
+      "disposition": "relocate",
+      "classification": "unit-and-host-integration",
       "evidence": "Distinct compile variants: controlled error/provider results versus actual native font/search behavior. Keep one source to avoid duplicating the adapter invocation; classify individual runner cases, not both as unit or both as integration. Runner now writes per-case classification for the controlled and native variants; all five font cases passed.",
-      "reviewedSha256": "f05df0ee1c8c896d3e0f0555eadbb88ccd9f81c86c82205f20f850949be24ef6",
-      "delivery": "classification-verified",
+      "reviewedSha256": "6daa28255e546e208d09b52daed8c84294087273e05c43d2f92080b296ffcb8c",
+      "delivery": "P57 font and WOW task ownership",
       "buildEvidence": [
         "tools/build/fixtures/wow-host-contracts.cmake"
       ],
@@ -2345,25 +2345,27 @@
         "puts(\"WOW_FONT_XP_REMOTE_BOOT_CLASSIFICATION_OK\");",
         "puts(\"WOW_FONT_TASK_REFERENCE_AND_FAILURE_CONTRACT_OK\");",
         "puts(\"WOW_FONT_SEARCH_ORDER_AND_UNICODE_UNLOAD_OK\");"
-      ]
+      ],
+      "currentPath": "test/compat/wow_font_tracking_fixture.c"
     },
     {
       "order": 111,
       "path": "test/adapter-mvdm-host-out/wow/wow_gdi_etm_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "mixed-build-variants",
+      "disposition": "relocate",
+      "classification": "unit-and-host-integration",
       "evidence": "Distinct compile variants: controlled error/provider results versus actual native font/search behavior. Keep one source to avoid duplicating the adapter invocation; classify individual runner cases, not both as unit or both as integration. Runner now writes per-case classification for the controlled and native variants; all five font cases passed.",
-      "reviewedSha256": "05b58eabd3519e8a616aa9c002a2d53457038784e5a3b4e51cb902a864325119",
-      "delivery": "classification-verified",
+      "reviewedSha256": "c66b83dec9bd3c90e80881d7edae1e1c54fe50836b97ec689d3911e361cbc5d9",
+      "delivery": "P57 font and WOW task ownership",
       "buildEvidence": [
         "tools/build/fixtures/wow-host-contracts.cmake"
       ],
       "assertionMarkers": [
         "puts(\"WOW_GDI_ETM_RESULT_CONTRACT_OK\");",
         "puts(\"WOW_GDI_ETM_NATIVE_BOUNDARY_OK\");"
-      ]
+      ],
+      "currentPath": "test/compat/wow_gdi_etm_fixture.c"
     },
     {
       "order": 112,
@@ -2425,80 +2427,85 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_hook_callback_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "eb7718587f7f1033839b18d3d0053eb486e7f6db826d12a6dcdce9b955c1a0e5",
-      "delivery": "unchanged",
+      "delivery": "P57 font and WOW task ownership",
       "buildEvidence": [],
       "assertionMarkers": [
         "fprintf(stderr, \"WOW_HOOK_CREATION_GUARD errors=%u enrollment=%u accepted=%u rollback=%u\\n\",",
         "fprintf(stderr, \"WOW_HOOK_CALLBACK_SCOPE errors=%u calls=%u denied/normal/nested/exception checked\\n\", errors, original_calls);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_hook_callback_fixture.c"
     },
     {
       "order": 116,
       "path": "test/adapter-mvdm-host-out/wow/wow_idle_hook_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "a348a384b2cd5ae58c5d30c15579ae97271f301adc68f07056b087c6ae3d61c9",
-      "delivery": "unchanged",
+      "delivery": "P57 font and WOW task ownership",
       "buildEvidence": [],
       "assertionMarkers": [
         "fprintf(stderr, \"WOW_IDLE_NATIVE_CHAIN errors=%u next=%u registered_and_unregistered=1 direct_not_forwarded=1 trigger=private-queue foreground_notification=not-exercised\\n\", errors, next_calls);",
         "fprintf(stderr, \"WOW_IDLE_HOOK_GUARD errors=%u calls=%u nested=1 exception=1 denied=2 foreign=2 retired=1 worker_shared=1\\n\",",
         "fprintf(stderr, \"WOW_IDLE_NATIVE_CHAIN unavailable=logic-only\\n\");"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_idle_hook_fixture.c"
     },
     {
       "order": 117,
       "path": "test/adapter-mvdm-host-out/wow/wow_init_allocation_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "09da60ba7a4e599760b8fab23c40493e689efb4c54e2e5bb442fd45c53deed04",
-      "delivery": "unchanged",
+      "delivery": "P57 font and WOW task ownership",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-class/wow_init_allocation_fixture.c"
     },
     {
       "order": 118,
       "path": "test/adapter-mvdm-host-out/wow/wow_init_notification_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "993d672eb8113309767b4d77f5f243c174b75c793011a4bfee0d8f6a64e5b85e",
-      "delivery": "unchanged",
+      "reviewedSha256": "b07c6884cd259dbd4afb8d7727edaadc7046fa1039a108dcc0ee37ca30b40a52",
+      "delivery": "P57 font and WOW task ownership",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
       "assertionMarkers": [
         "fprintf(stderr, \"WOW_INIT_NOTIFICATION errors=%u registration/retry/exhaustion/exception/retirement checked\\n\", errors);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_init_notification_fixture.c"
     },
     {
       "order": 119,
       "path": "test/adapter-mvdm-host-out/wow/wow_init_release_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "89ba850a3438b75e91a14e051829363e143a541b9271fc6036b72ae9d4d2eb1b",
-      "delivery": "unchanged",
+      "delivery": "P57 font and WOW task ownership",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-class/wow_init_release_fixture.c"
     },
     {
       "order": 120,
@@ -2607,17 +2614,18 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_mnemonic_drawing_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "01df9e6e79ee74697604f76a64d36f880560050c13949a29cd7d9a6d0854486d",
-      "delivery": "unchanged",
+      "reviewedSha256": "611bcac000edeb15308eac07a830e620c2a56ec623342ffca6cd39a47fd181e5",
+      "delivery": "P57 font and WOW task ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"mnemonic_drawing_failures=%u\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_mnemonic_drawing_fixture.c"
     },
     {
       "order": 127,
