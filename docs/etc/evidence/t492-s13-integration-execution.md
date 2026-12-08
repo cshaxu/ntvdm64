@@ -11,7 +11,7 @@ both delivery modes.
 ## DIR audit
 
 The [candidate index](t492-s12-integration-index.tsv) is the scan order.
-Forty-six of 182 candidates have an initial caller and behavior disposition.
+Sixty of 182 candidates have an initial caller and behavior disposition.
 
 | Entry | Verified caller and disposition |
 | --- | --- |
@@ -61,6 +61,20 @@ Forty-six of 182 candidates have an initial caller and behavior disposition.
 | `verify-native-guest-output.mjs` | Focused native output within real guest COMMAND, distinct DOS/native exit values and return. Candidate for a shared DOS/native command workload. |
 | `verify-native-gui-routing.mjs` | Full native GUI request success, unique target and survival/exit behavior. Keep service-owned rejection proof separate from real app lifetime. |
 | `verify-native-hook-chain.mjs` | Focused actual x86/x64 caller architecture and hook-chain child startup, including real WinMine window evidence. Candidate for the two NTHook image witnesses. |
+| `verify-native-machine-projection.mjs` | Focused cross-architecture launch and observed machine selection. Reuse actual caller/worker machine evidence with the NTHook gate where the matrix overlaps. |
+| `verify-native-modal-control.mjs` | Focused native modal/peer behavior with normal return. Keep the modal completion witness separate from ordinary launch and visibility. |
+| `verify-native-monitor.mjs` | Focused actual NTMON startup, image width, window and ESC return. Candidate for a representative Full NTMON UI witness. |
+| `verify-native-observation.mjs` | Focused live native records and RPC in odd ordering, concurrent and reporting scenarios. Keep independent ID and completion facts while comparing to the Full session tree. |
+| `verify-native-vt-fidelity.mjs` | Focused console frame/pixel comparison plus independent redirect and pipe byte checks on both widths. Compare frame assertions with the standard console-input batch. |
+| `verify-nested-broker-lifecycle.mjs` | Focused nested broker/launcher/shell multiplicity and exit observations. Compare its initial states and real ownership evidence with Full nested handoff and retirement. |
+| `verify-ntvdm-export-live.mjs` | Focused guest VDD loading and behavior. Candidate for the NTVDMD live debugger boundary; static ordinal checks cover a different contract. |
+| `verify-ntvwm-carrier.mjs` | Focused real carrier/probe outcomes and negative/direct request behavior. Keep disposition and exit evidence beyond pure ownership units. |
+| `verify-ntvwm-session-management.mjs` | Full observes two live sessions, traces the selected native target and confirms the session tree around the query. Keep isolation and target identity. |
+| `verify-original-dos-programs.mjs` | Full uses real KB16 TSR/exit. Archive tools and QBASIC read/write are focused witnesses for the preserved payload and may share an appropriate OS session. |
+| `verify-pic-reset-eoi.mjs` | Focused controller-local reset, cascade and guest acknowledgement checks. Keep native owner assertions and distinguish the real interrupt boundary. |
+| `verify-redirector-guest.mjs` | Focused native/guest RAP and enum equivalence, with additional real redirector cases. Candidate for representative VDMREDIR behavior in Full. |
+| `verify-root-carrier-exit.mjs` | Focused root carrier, visible output and exit-code propagation. Compare with standard COMMAND and native relaunch tests before combining. |
+| `verify-run16-dos-control.mjs` | Focused actual Ctrl+C/Break control, subsequent VER/MEM and original exit status. Preserve real delivery instead of substituting a console startup check. |
 
 ## P1 COMPAT95 DOS version matrix
 
@@ -139,3 +153,24 @@ on gate start and elapsed times. WOW frontier, Console-17 and Window-17
 all passed (66.147 s, 44.248 s and 45.106 s respectively). All 597 units
 passed, and the selected invocation took 335.150 s end to end. No
 whole-Full time savings are claimed from this selected run.
+
+## P5 independent control gates
+
+The control lane now runs alongside setup and product. Control binds its
+fixture executables to a separate stamped package. The original release
+is independently checked against the cached images before and after the
+run. Setup owns its staged guest copies and teardown; product and control
+clean only their own runtime. All three lanes are joined even on failure.
+Audio scenarios remain serial in the setup lane.
+
+The existing CMD fixture entry now uses a CMake lock for each fixture
+graph's configure-and-build operation. It serializes concurrent changes to
+one cache without serializing different caches or guest execution. The
+default unit gate still runs in full before any of these lanes.
+
+All 597 units and ten selected integration gates passed in 302.962 s.
+`Console-17` ran for 45.996 s while both setup and control were active.
+Control passed its version rejection tests and real DOS4GW graphics while
+the setup lane passed guest audio. The observed product and control
+package IDs differed, and both derived from the same published inputs.
+An unfiltered run is needed to measure the new critical path.

@@ -446,9 +446,7 @@ if "%TARGET%"=="command-redirection" goto worker
 for %%I in (redirector-providers server-enum-unit) do if "%TARGET%"=="%%I" goto worker
 set "FIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\fixtures-%~1"
 if defined PROFILE_PATH set "FIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\fixture-profiles-%~1\%PROFILE_PATH:~0,1%\%PROFILE_PATH:~3%"
-cmake -S "%NTVDM_ROOT%\tools\build\fixtures" -B "%FIXTURE_BUILD%" -G Ninja -DCMAKE_BUILD_TYPE=Release -DNTVDM_ARCH=%~1 -DNTVDM_USE_CCACHE=ON %SERIAL_OPTION% %MEDIA_OPTION% %WIN31_OPTION% %REMOTE_OPTION%
-if errorlevel 1 exit /b %errorlevel%
-cmake --build "%FIXTURE_BUILD%" --target %TARGET%
+cmake "-DFIXTURE_BUILD=%FIXTURE_BUILD%" "-DFIXTURE_TARGET=%TARGET%" -DNTVDM_ARCH=%~1 %SERIAL_OPTION% %MEDIA_OPTION% %WIN31_OPTION% %REMOTE_OPTION% -P "%NTVDM_ROOT%\tools\build\BuildFixtureGraph.cmake"
 if errorlevel 1 exit /b %errorlevel%
 if defined PROFILE_PATH echo NTVDM_PROFILE_BIN=%FIXTURE_BUILD%\guest-probes\win31-profile
 exit /b 0

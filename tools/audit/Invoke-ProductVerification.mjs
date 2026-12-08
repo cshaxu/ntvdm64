@@ -6,7 +6,7 @@ import path from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../test/observation/fixture-process.mjs';
 import { headlessRun } from '../build/headless-run.mjs';
-import { retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
+import { packageBinaryRoot, retirePhysicalRuntimeUsers, runtimePackageUsers, verifiedPackageManifest,
     withPhysicalRuntimeStage } from '../../test/observation/runtime-package.mjs';
 
 const options = fixtureOptions(['RuntimeRoot', 'BuildCache', 'Observer', 'LogRoot'], [
@@ -109,7 +109,7 @@ if (Suite !== 'Control' && !guestFixture) {
 if (Suite !== 'Control') assert(guestFixture && WindowObserver,
     'Product gate requires guest fixture and Window observer');
 const monitorRpc = options.MonitorRpc && insideBuild(options.MonitorRpc);
-const stageOptions = { retireOwnedUsers: true };
+const stageOptions = { freshPackageIdentity: true, retireOwnedUsers: true };
 if (Suite !== 'Product') {
     await buildTest('x64', 'version-negatives');
     const fixtures = ['frontend-request-client-test.exe', 'broker-frontend-bootstrap-test.exe',
@@ -333,18 +333,22 @@ function controlledEnvironment(binary) {
 async function runIsolatedProductGates(gate) {
     if (Suite === 'Control' || (selected && !selected.some(name =>
         ['wow-frontiers', 'console-17', 'window-17'].includes(name)))) return;
-    const published = verifiedPackageManifest(sourceRuntime);
     await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
-        const rows = verifiedPackageManifest(runtime);
-        assert.deepEqual(rows.map(({name, machine, inputSha256}) => ({name, machine, inputSha256})),
-            published.map(({name, machine, inputSha256}) => ({name, machine, inputSha256})),
-            'Parallel product stage differs from release inputs');
-        assert.notEqual(rows[0].packageId, published[0].packageId, 'Parallel product stage reused the release identity');
-        writeJson(report('product-lane-manifest.json'), rows);
+        const rows = recordIsolatedInputs(runtime, 'product-lane-manifest.json');
         const stage = {root: runtime, source: sourceRuntime};
         await runProductGates((name, perform) => gate(name, perform, stage), runtime, binary, controlledEnvironment(binary));
         assert.deepEqual(verifiedPackageManifest(runtime), rows, 'Parallel product stage changed');
     }, {freshPackageIdentity: true, retireOwnedUsers: true});
+}
+
+function recordIsolatedInputs(runtime, evidence) {
+    const published = verifiedPackageManifest(sourceRuntime);
+    const rows = verifiedPackageManifest(runtime);
+    const inputs = list => list.map(({name, machine, inputSha256}) => ({name, machine, inputSha256}));
+    assert.deepEqual(inputs(rows), inputs(published), 'Parallel stage differs from release inputs');
+    assert.notEqual(rows[0].packageId, published[0].packageId, 'Parallel stage reused the release identity');
+    writeJson(report(evidence), rows);
+    return rows;
 }
 
 async function runControlGates(gate, runtime, binary, controlled) {
@@ -400,9 +404,10 @@ const expectedGates = new Map(Object.keys(requirementsByGate).map(name => [name.
 assert(!selected || selected.length && new Set(selected).size === selected.length &&
     selected.every(name => expectedGates.has(name)), 'Unknown or repeated test gate');
 try {
+    const manifest = verifyPackage(packageBinaryRoot(sourceRuntime));
+    writeJson(report('runtime-manifest.json'), manifest);
     await withPhysicalRuntimeStage(sourceRuntime, observer, async (runtime, binary) => {
-        const manifest = verifyPackage(binary);
-        writeJson(report('runtime-manifest.json'), manifest);
+        const controlInputs = recordIsolatedInputs(runtime, 'control-lane-manifest.json');
         const stage = { root: runtime, source: sourceRuntime };
         const controlled = controlledEnvironment(binary);
 
@@ -435,7 +440,7 @@ try {
                 const cleanup = performance.now();
                 let cleaned = false;
                 try {
-                    if (runtimePackageUsers(observer, gateStage.root)) retirePhysicalRuntimeUsers(gateStage, observer);
+                    if (gateStage && runtimePackageUsers(observer, gateStage.root)) retirePhysicalRuntimeUsers(gateStage, observer);
                     cleaned = true;
                 } finally {
                     timings.push({ Gate: name, StartMs: Math.round(begin - start), ElapsedMs: Math.round(cleanup - begin), CleanupMs: ms(cleanup),
@@ -458,19 +463,24 @@ try {
         await gate('unit-tests', () => node('test/build/verify-audited-unit-checkpoint.mjs', [
             '--output-root', report('unit-tests')
         ], { stdout: report('unit-tests.txt'), timeout: 600000 }));
-        // Setup owns guest installations and audio. The product lane uses
-        // prebuilt probes and a different package, including its teardown.
-        const lanes = await Promise.allSettled([runSetupGates(gate, group, runtime), runIsolatedProductGates(gate)]);
+        async function controls() {
+            await gate('console-input-batch', () => node('test/observation/verify-console-input-batch.mjs', [
+                '--build-root', report('console-input-batch'), '--log-path', report('console-input-batch/run.log')
+            ], { stdout: report('console-input-batch.txt') }));
+            await gate('ntvdm-export-ordinals', () => node('test/observation/verify-ntvdm-export-ordinals.mjs', [
+                path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/ntvdm-export-ordinals.csv')
+            ], { stdout: report('ntvdm-export-ordinals.txt') }));
+            await runControlGates(gate, runtime, binary, controlled);
+        }
+
+        // Setup stages from the immutable publication, while the product
+        // and control lanes each own a different stamped package.
+        const setupGate = (name, perform) => gate(name, perform, null);
+        const lanes = await Promise.allSettled([runSetupGates(setupGate, group, runtime), runIsolatedProductGates(gate), controls()]);
         const failures = lanes.filter(lane => lane.status === 'rejected').map(lane => lane.reason);
         if (failures.length) throw new AggregateError(failures, failures.map(error => error.message).join('\n'));
-        await gate('console-input-batch', () => node('test/observation/verify-console-input-batch.mjs', [
-            '--build-root', report('console-input-batch'), '--log-path', report('console-input-batch/run.log')
-        ], { stdout: report('console-input-batch.txt') }));
-        await gate('ntvdm-export-ordinals', () => node('test/observation/verify-ntvdm-export-ordinals.mjs', [
-            path.join(binary, 'ntvdm.exe'), path.join(repo, 'src/ntvdm-exe/ntvdm-export-ordinals.csv')
-        ], { stdout: report('ntvdm-export-ordinals.txt') }));
-        await runControlGates(gate, runtime, binary, controlled);
-        for (const row of manifest) assert.equal(hashFile(path.join(binary, row.Name)), row.Sha256, 'Runtime identity changed: ' + row.Name);
+        assert.deepEqual(verifiedPackageManifest(runtime), controlInputs, 'Parallel control stage changed');
+        assert.deepEqual(verifyPackage(packageBinaryRoot(sourceRuntime)), manifest, 'Published runtime changed');
         assert(!selected || selected.every(name => timings.some(row => row.Gate === expectedGates.get(name))), 'Requested gates are outside the selected suite');
         console.log('PASS ' + (selected ? 'targeted gates only (not complete ' + Suite + ')' : Suite + ' selected gates') +
             '; identical ' + manifest.length + '-file package');
