@@ -97,7 +97,7 @@ oem_projection(raw-floppy-handles.inc src/mvdm-host/softpc.new/host/src/nt_rflop
   "HANDLE get_drive_handle(UTINY drive, USHORT pdb, BOOL auto_lock)\n{" "VOID HostFloppyReset(VOID)" FALSE)
 oem_projection(raw-floppy-io.inc src/mvdm-host/softpc.new/host/src/nt_rflop.c
   "ULONG nt_floppy_read(BYTE drive" "int DiskOpenRetry(char chDrive)" FALSE)
-oem_test(raw-disk-boundary-fixture test/integration/private-drives/raw-disk-boundary.c
+oem_test(raw-disk-boundary-fixture test/mvdm-host/softpc.new/host/src/raw_disk_boundary_test.c
   "${oem_test_profile}")
 get_property(oem_tests GLOBAL PROPERTY oem_tests)
 add_custom_target(oem-tests DEPENDS ${oem_tests})

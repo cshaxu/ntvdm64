@@ -68,6 +68,10 @@ cover bounded directory contexts and sizing, temporary names and handles,
 bound ANSI/OEM/RTL file calls, and provider failure and retry behavior.
 They use a fresh owned directory and also run when the host comparison is
 unavailable.
+The Compat provider profile covers the mapped drive and private alias
+access policy. The separate `raw-disk-boundary` MVDM host unit uses
+in-process I/O substitutes to check that the original fixed and floppy
+callers enforce it.
 
 `oem-boundary.c` links the real OEM translation units through the worker's
 `oem-mapped-boundary-fixture.exe` target. It checks mapped C readback, file IDs,

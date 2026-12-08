@@ -414,6 +414,7 @@ static BOOL selection_contract(compat_guest_drives *owner)
             CHECK(!converted.Buffer && !converted.Length && !part);
         }
         REJECT(compat_fs_DefineDosDeviceW(0,NULL,NULL),FALSE);
+        REJECT(compat_guest_fs_raw_disk_allowed(2),FALSE);
 #undef REJECT
     }
     CHECK(selection_native_opens==0);
@@ -422,6 +423,8 @@ static BOOL selection_contract(compat_guest_drives *owner)
     CHECK(selection_native_opens==0);
     test.context=owner;
     CHECK(compat_fs_GetFullPathNameW(L"C:\\",256,wide,NULL)==3 && !wcscmp(wide,L"C:\\"));
+    CHECK(!compat_guest_fs_raw_disk_allowed(2) && GetLastError()==ERROR_NOT_SUPPORTED);
+    CHECK(!compat_guest_fs_raw_disk_allowed(26) && GetLastError()==ERROR_INVALID_DRIVE);
     test.error=ERROR_ACCESS_DENIED;
     CHECK(compat_guest_fs_open(L"trusted-resource",GENERIC_READ,FILE_SHARE_READ,NULL,OPEN_EXISTING,0,NULL,FALSE)==INVALID_HANDLE_VALUE);
     CHECK(selection_native_opens==0);
@@ -429,6 +432,28 @@ static BOOL selection_contract(compat_guest_drives *owner)
     result=TRUE;
 done:
     compat_guest_fs_select_provider(NULL,NULL);compat_guest_fs_open_provider(NULL);compat_guest_fs_bind(NULL);
+    return result;
+}
+
+static BOOL alias_disk_policy(compat_guest_drives *owner)
+{
+    compat_guest_drives *context=NULL;
+    DWORD error=ERROR_ALREADY_EXISTS;
+    unsigned drive=4;
+    BOOL result=FALSE;
+    CHECK(!compat_guest_drives_clone_context(owner,&context));
+    for(;drive<26 && error==ERROR_ALREADY_EXISTS;++drive)
+        error=compat_guest_drives_subst(context,drive,L"C:\\",0);
+    CHECK(error==ERROR_SUCCESS);
+    --drive;
+    compat_guest_fs_bind(context);
+    CHECK(!compat_guest_fs_raw_disk_allowed(drive) && GetLastError()==ERROR_NOT_SUPPORTED);
+    CHECK(!compat_guest_drives_subst(context,drive,NULL,DDD_REMOVE_DEFINITION));
+    CHECK(compat_guest_fs_raw_disk_allowed(drive));
+    result=TRUE;
+done:
+    compat_guest_fs_bind(NULL);
+    compat_guest_drives_close(context);
     return result;
 }
 
@@ -457,6 +482,7 @@ int wmain(int argc, WCHAR **argv)
     } else if (!wcscmp(argv[2], L"provider")) {
         CHECK(selection_contract(drives));
         CHECK(open_provider_contract(drives));
+        CHECK(alias_disk_policy(drives));
     } else {
         fprintf(stderr, "Unknown guest path profile\n");
         goto done;

@@ -1,5 +1,5 @@
-/* Original host disk function bodies, native I/O replaced by counted traps.
- * The only real writes are this fixture's INI in its caller-owned directory. */
+/* Original host disk function bodies with counted in-process I/O substitutes.
+ * The fixture writes its configuration in the runner-owned directory. */
 #include <windows.h>
 #include <winioctl.h>
 #include <stdio.h>
@@ -98,9 +98,6 @@ int main(void)
     fixed.owner_pdb=floppy_data[0].owner_pdb=pdb;
     fixed.auto_locked=floppy_data[0].auto_locked=TRUE;
     CHECK(blocked_io() && !opens && !reads && !writes && !ioctls);
-    CHECK(!compat_guest_drives_subst(context,25,L"C:\\",FALSE));
-    CHECK(!compat_guest_fs_raw_disk_allowed(25));
-    CHECK(!compat_guest_fs_raw_disk_allowed(26) && GetLastError()==ERROR_INVALID_DRIVE);
     compat_guest_fs_select_provider(failed_context,NULL);
     CHECK(blocked_io() && !opens && !reads && !writes && !ioctls);
     CHECK(GetLastError()==ERROR_INVALID_STATE);
@@ -112,7 +109,7 @@ int main(void)
     compat_guest_fs_bind(NULL);floppy_data[0].diskette_fd=INVALID_HANDLE_VALUE;
     CHECK(nt_floppy_format(0,0,0,F3_1Pt44_512));
     CHECK(opens==2 && ioctls==1);
-    puts("PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; SUBST denied; native traps sensitive; no real volume opened");
+    puts("PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; native traps sensitive; no real volume opened");
     result=0;
 done:
     compat_guest_fs_select_provider(NULL,NULL);compat_guest_fs_bind(NULL);

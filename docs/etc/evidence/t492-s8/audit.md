@@ -1115,6 +1115,30 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P93 Separate fixed/floppy caller assertions from Compat disk policy
+
+D0528-D0541 bring the fixed DIR audit to 541 of 1,389 entries, leaving
+848. D0539-D0540 were already moved in P89. The DOS and Windows runners
+retain their guest receipts and shared process/package setup. The native
+SearchPath comparison remains opt-in.
+
+D0528 moves to the original disk caller's component and enters the x86
+host-object unit selection. The fixture calls the existing checked source
+projections with counted in-process I/O substitutes. Direct policy
+assertions for mapped drives, alias creation and removal, invalid index,
+and selection errors move to the existing Compat provider profile. That
+profile selects an unused alias instead of assuming a particular host
+drive letter. Production source and published assets are outside this
+batch.
+
+The audited selection passed 231 distinct cases in 348 architecture
+runs. The three-lane run took 148.314 s. The final CTest refresh of the
+Compat change took 19.288 s, including 13.241 s cached build and 5.742 s
+execution. Its 132 results replace the original CTest lane for the final
+count. The x86 MVDM host case took 0.232 s. Evidence:
+`build/t492-s8/audited-unit-p93/checkpoint.json` and
+`build/t492-s8/p93-ctest-final/result.json`.
+
 ### P92 Add the worker-owned NIDDB selector unit and retire an unused probe
 
 D0519-D0527 bring the fixed DIR audit to 527 of 1,389 entries, leaving

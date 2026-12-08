@@ -541,3 +541,17 @@ the original ID with a suffix.
 | D0525 | `integration/private-drives/prepare-cancel.cmd` | Copies an authored DOS scenario only into an owned test stage and checks its bytes | Keep the cancellation setup call used by the DOS runner. |
 | D0526 | `integration/private-drives/prepare-search-pif.cmd` | Places a guest program only on its mapped search path and creates its PIF | Keep the explicit preparation for real guest search verification. |
 | D0527 | `integration/private-drives/prepare-vm-pair.cmd` | Assembles and copies each guest role and prepares the selected DOS/VM profile | Keep the shared setup for real Win3.1 pair scenarios. |
+| D0528 | `integration/private-drives/raw-disk-boundary.c` | Calls original fixed/floppy paths with counted in-process I/O substitutes | Move to the MVDM host component and register its x86 unit. Move direct alias and invalid-index policy assertions to the Compat provider suite. |
+| D0529 | `integration/private-drives/README.md` | Procedures for the private-drive guests and optional host comparisons | Retain with current unit and integration entry notes. |
+| D0530 | `integration/private-drives/retire-hold.c` | Native child publishes readiness while the guest retirement test controls its lifetime | Keep with D0490 and the actual retirement scenario. |
+| D0531 | `integration/private-drives/retire-vm.lnk` | Link description for test-only retirement VxD | Keep as D0490's linker input; it has no standalone result. |
+| D0532 | `integration/private-drives/run-dos.mjs` | Shared live DOS runner for path resolution, cancellation, native launch and mapped file variants | Keep the actual runtime assertions and owned-process cleanup together. |
+| D0533 | `integration/private-drives/run-dos-version.mjs` | Runs the actual DOS version and EXEC probes with the selected driver | Keep with shared staging and observer helper D0521. |
+| D0534 | `integration/private-drives/run-multivol.mjs` | Runs actual guest media and FAT mapped/unmapped controls | Keep with shared staging and observer helper D0521. |
+| D0535 | `integration/private-drives/run-setup-stage2.mjs` | Runs the actual Win95 setup media through a disposable copy and records guest results | Keep the setup-specific runner and existing shared process/package helpers. |
+| D0536 | `integration/private-drives/run-win31.mjs` | Win3.1 private-drive desktop and distinct multi-VM profiles | Keep with the common prepared Windows desktop runner. |
+| D0537 | `integration/private-drives/run-win95.mjs` | Win95 mapped-file desktop probe and no-mapping control | Keep with the same prepared Windows desktop runner. |
+| D0538 | `integration/private-drives/run-worker-pair.mjs` | Concurrent independently owned host workers and lifecycle receipts | Keep the native composition because the outcome depends on real process identity and retirement. |
+| D0539 | `integration/private-drives/search-binding-gap.c` | Compat mapped and unbound search regression | Completed in P89 as `test/compat/guest_search_binding_test.c`, registered on x86 and x64. |
+| D0540 | `integration/private-drives/search-core.c` | Compat explicit search list and path resolution | Completed in P89 as `test/compat/guest_search_core_test.c`, registered on x86 and x64. |
+| D0541 | `integration/private-drives/search-native.c` | Native Windows SearchPath comparison without product code | Keep the documented manual host reference, outside the unit suite. |

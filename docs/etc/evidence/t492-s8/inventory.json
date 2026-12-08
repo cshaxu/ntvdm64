@@ -6353,7 +6353,7 @@
       "review": "reviewed",
       "disposition": "split-and-register",
       "classification": "host-integration-fixture",
-      "evidence": "Host drive, image, device, volume and alias comparisons remain here. Nine bounded groups now run from test/compat/guest_path_contracts_test.c as four profiles. Extracted source SHA256: 104205d9c389cd81be4a319e5779eb4c55ecdaa45a5596478e18f1d689dfc704.",
+      "evidence": "Host drive, image, device, volume and alias comparisons remain here. Bounded groups now run from test/compat/guest_path_contracts_test.c as four profiles. P93 adds direct disk policy assertions to the provider profile. Current unit source SHA256: 69640ecd5b7b026e57a4d735d49733d70a10b21065c49bb5b1613bd1f35b8e75.",
       "reviewedSha256": "5f7ea029868f1fbe5e70665c6032cb2ea89f009b31717e1850e63d8c1e172fc5",
       "delivery": "T492 S8 P91"
     },
@@ -6584,11 +6584,12 @@
       "path": "test/integration/private-drives/raw-disk-boundary.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Original fixed/floppy request policy with counted native traps, preserves refusal and exact selected request. Selected raw request projection, with counted native traps and no physical disk.",
-      "reviewedSha256": "e9d83ca772be36418e0dd6790f7059b6ecffa0118239518c80b72a698cd42816",
-      "delivery": "unchanged"
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "evidence": "Original fixed/floppy callers enforce mapped and failed context policy before in-process I/O substitutes. Direct policy assertions are in the Compat provider profile.",
+      "reviewedSha256": "539b461bab8444a8e89fd2d2507c5e60fc168fa5c1d85c2d26fccf8c27d05482",
+      "delivery": "T492 S8 P93",
+      "currentPath": "test/mvdm-host/softpc.new/host/src/raw_disk_boundary_test.c"
     },
     {
       "order": 436,

@@ -33,6 +33,15 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'raw-disk-boundary': {
+        worker: true, unitComponent: 'mvdm-host', target: 'raw-disk-boundary-fixture.exe',
+        cases: [one('raw-disk-boundary-fixture', [
+            'PASS original fixed/floppy read-write-verify-format: mapped and cached denied; invalid context denied; native traps sensitive; no real volume opened'
+        ], { source: 'test/mvdm-host/softpc.new/host/src/raw_disk_boundary_test.c' })],
+        after: [host + 'nt_fdisk.c', host + 'nt_rflop.c', 'src/compat/guest_fs.c',
+            ...['raw-fixed-handles', 'raw-fixed-io', 'raw-floppy-handles', 'raw-floppy-io']
+                .map(name => worker + '/oem-tests/' + name + '.inc')]
+    },
     'ccpu-monitor-boundary': {
         worker: true, prebuilt: true,
         cases: [...range(93, 106), ...range(109, 115), 117, ...range(148, 156),
