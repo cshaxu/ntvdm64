@@ -11100,9 +11100,9 @@
       "review": "reviewed",
       "disposition": "relocate",
       "classification": "bounded-provider",
-      "reviewedSha256": "6c98156149d704f496029d8089e697132bb7e24b471fc3afed3f792c2b345a11",
+      "reviewedSha256": "53b84bbe8f366bafbfb965b17a62cb2b0406170b04097ad818e3193b10526b4f",
       "delivery": "audited-unit-checkpoint-passed",
-      "evidence": "Exact Compat guest-copy provider with bounded test-owned leases. Covers OEM capacity, readback and failure on a later commit without leaked leases.",
+      "evidence": "Owns bounded copy, counted OEM conversion, CD target, missing provider and later-commit failure checks with a test lease.",
       "evidenceBasis": "T485 S25 exact source object 436445c5d5e1716d4ee8679720074da8d8985dba; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
@@ -11143,30 +11143,32 @@
       "path": "test/mvdm-host/vdmredir/redirector_oem_capacity_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate",
       "classification": "bounded-provider",
-      "reviewedSha256": "4a328414edbc483ed22f344dc95e0ed5122b9aa3faecf5ba51c212bf620d5a8d",
-      "delivery": "unchanged",
-      "evidence": "OEM/CP932 byte capacity, truncation, substitution, and failed writes",
+      "reviewedSha256": "53b84bbe8f366bafbfb965b17a62cb2b0406170b04097ad818e3193b10526b4f",
+      "delivery": "audited-unit-checkpoint-passed",
+      "evidence": "DBCS byte counts and exact capacity, empty input, null source, bounded copy and partial commit share the Compat copy executable.",
       "evidenceBasis": "T485 S25 exact source object e7309c930341197a3449e87c98e1ea7441ba73d3; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/observation-tests.cmake"
-      ]
+        "tools/build/fixtures/CMakeLists.txt"
+      ],
+      "currentPath": "test/compat/redirector_guest_copy_fixture.c"
     },
     {
       "order": 806,
       "path": "test/mvdm-host/vdmredir/redirector_oem_fixture_binding.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
-      "delivery": "unchanged",
+      "delivery": "audited-unit-checkpoint-passed",
       "reviewedSha256": "3e802e97f67f91bbd2ae17c68206fc768ccfcce3d4b8e06474d31c219c5caf84",
-      "evidence": "Force-include only the character conversion call used by the capacity fixture",
+      "evidence": "Test-only selection of the Windows DBCS converter for the Compat copy unit and the provider fixture.",
       "buildEvidence": [
-        "tools/build/worker/observation-tests.cmake"
+        "tools/build/fixtures/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source 246c0eba55c33520ac42e63192ff9d6b3a4504bc and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 246c0eba55c33520ac42e63192ff9d6b3a4504bc and direct current build or runner reference.",
+      "currentPath": "test/compat/redirector_oem_fixture_binding.h"
     },
     {
       "order": 807,
@@ -11188,56 +11190,60 @@
       "path": "test/mvdm-host/vdmredir/server_enum_fixture_binding.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
-      "delivery": "unchanged",
+      "delivery": "audited-unit-checkpoint-passed",
       "reviewedSha256": "c26b308fa9c25eff1cbe98f1c32fb25a010a32a0d92d79a03511a2afe2aaa7f9",
-      "evidence": "Injects only declared provider seams for the enumeration fixture.",
+      "evidence": "Controlled NetAPI providers for the C1 server enumeration unit.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/non-mvdm/ds/netapi/xactsrv/server_enum_fixture_binding.h"
     },
     {
       "order": 809,
       "path": "test/mvdm-host/vdmredir/server_enum_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "delivery": "audited-unit-checkpoint-passed",
       "reviewedSha256": "2e8577fd997b969e1d20154a9ded68910980cbf0d225ee6aef8b1655839089d5",
-      "evidence": "Server enumeration count, return and layout controls with fixture responses.",
+      "evidence": "Original C1 enumeration and conversion entries with controlled native providers. The unit target builds just the selected executable.",
       "buildEvidence": [
         "tools/build/worker/observation-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/non-mvdm/ds/netapi/xactsrv/server_enum_test.c"
     },
     {
       "order": 810,
       "path": "test/mvdm-host/vdmredir/t290_s3_vrinit_failure_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate",
       "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "c0698e7a84716a27ec15406ca9d134bc0cb39b0f835115a9a75149f83bcb50f6",
-      "evidence": "Redirector init failure and cleanup with synthetic providers.",
+      "delivery": "audited-unit-checkpoint-passed",
+      "reviewedSha256": "40d01b68d74e2ef78ee3b6f73e81cf8093c34693a9ec4fd4b4887f34f3d09b62",
+      "evidence": "Failed initialization and cleanup use original vrinit together with original vrmisc and controlled boundaries.",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/vdmredir/redirector_lifecycle_test.c"
     },
     {
       "order": 811,
       "path": "test/mvdm-host/vdmredir/t290_s3_vrmisc_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate",
       "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "e1ac0cf088e10e4a7c55bd8ba04c8e01be5808a1113957d7226358b537c536b5",
-      "evidence": "Redirector miscellaneous operations and status contracts.",
+      "delivery": "audited-unit-checkpoint-passed",
+      "reviewedSha256": "40d01b68d74e2ef78ee3b6f73e81cf8093c34693a9ec4fd4b4887f34f3d09b62",
+      "evidence": "DOS cleanup and unsupported-function result preserved in the merged redirection lifecycle executable.",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/vdmredir/redirector_lifecycle_test.c"
     },
     {
       "order": 812,

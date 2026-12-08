@@ -167,12 +167,8 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/softpc.new/base/bios/virtual.c', 'test/mvdm-host/softpc.new/base/bios/niddb_no_retry_fixture.c',
             worker + '/obj/bios/virtual.obj', worker + '/niddb-intercept.obj']
     },
-    'redirector-capacity': {
-        worker: true, redirector: 'capacity',
-        cases: [one('redirector-oem-capacity-test', ['assertions=14 failures=0'], { copy: true, copyMap: true })]
-    },
     'redirector-providers': {
-        worker: true, redirector: 'providers',
+        worker: true, redirector: true,
         cases: [one('redirector-netapi-provider-test', [/assertions=[1-9]\d* failures=0/], { copy: true, map: [
             ...['VrGetUserName', 'VrGetCDNames', 'VrGetComputerName', 'VrGetDomainName', 'VrGetLogonServer',
                 'VrNetGetDCName', 'VrNetWkstaSetInfo', 'VrReturnAssignMode', 'VrSetAssignMode']
@@ -184,17 +180,19 @@ Object.assign(profiles, {
             { copy: true, map: [mapOwner('VrRemoteApi', 'vrremote.obj')] })]
     },
     'redirector-guest-copy': {
-        unitComponent: 'compat', arches: ['x86', 'x64'],
+        unitComponent: 'compat', arches: ['x86', 'x64'], target: 'redirector-capacity',
         cases: [one('redirector_guest_copy_test', ['COMPAT_REDIRECTOR_GUEST_COPY_PASS'])]
     },
     'redirector-server-enum': {
-        worker: true, cases: [one('server-enum-test', [], { copy: true, map: [
+        worker: true, unitComponent: 'non-mvdm', target: 'server-enum-unit',
+        cases: [one('server-enum-test', [/SERVER_ENUM checks=[1-9]\d* failures=0/], { copy: true, map: [
             mapOwner('XsNetServerEnum2', 'apisrv-test.obj'), mapOwner('XsNetServerEnum3', 'apisrv-test.obj'),
             mapOwner('XsFillEnumBuffer', 'xssubs.obj')
         ] })]
     },
     'redirector-lifecycle': {
-        arches: ['x86', 'x64'], cases: [one('t290_s3_vrmisc_fixture'), one('t290_s3_vrinit_failure_fixture')]
+        unitComponent: 'mvdm-host', arches: ['x86', 'x64'],
+        cases: [one('redirector-lifecycle-test', ['REDIRECTOR_INIT_FAILURE_PASS', 'REDIRECTOR_DOS_CLEANUP_PASS'])]
     },
     'command-redirection': {
         worker: true, timeout: 15000, workerBuild: true,
@@ -259,10 +257,11 @@ Object.assign(profiles, {
             'src/ntvdm-exe/session/session.c', 'src/compat/host_context.c', 'test/support/guest_memory_provider.h']
     }
 });
-const family = ['redirector-lifecycle', 'command-redirection', 'redirector-capacity', 'redirector-providers'];
+const family = ['redirector-lifecycle', 'command-redirection', 'redirector-guest-copy', 'redirector-providers'];
 const { Suite, OutputRoot, Architecture, BuildRoot, WorkerBuild } = fixtureOptions(['Suite'],
     ['OutputRoot', 'BuildRoot', 'Architecture', 'WorkerBuild']);
-const requested = Suite.split(',');
+const requested = [...new Set(Suite.split(',').map(name =>
+    name === 'redirector-capacity' ? 'redirector-guest-copy' : name))];
 const auditedUnits = Suite === 'audited-units';
 assert(auditedUnits || Suite === 'all' || Suite === 'redirector-family' || requested.every(name => Object.hasOwn(profiles, name)),
     'Unknown fixture suite: ' + Suite);
@@ -295,7 +294,7 @@ const selections = names.flatMap(name => {
     const entireProfile = profiles[name];
     const cases = auditedUnits ? entireProfile.cases.filter(item => component(entireProfile, item)) : entireProfile.cases;
     const profile = {...entireProfile, cases};
-    const targets = cases.length === entireProfile.cases.length ? [name]
+    const targets = cases.length === entireProfile.cases.length ? [profile.target ?? name]
         : cases.map(item => item.image + (profile.worker ? '.exe' : ''));
     const arches = Architecture ? [Architecture] : profile.arches ?? ['x86'];
     return arches.map(arch => ({name, profile, targets, arch, separate: arches.length > 1,
@@ -331,9 +330,8 @@ async function runSuite({name, profile, arch, separate, frozen}, root) {
     if (name === 'guest-memory') inputs.push(cache + '/guest-memory-coordination.c');
     if (profile.redirector) {
         const source = JSON.parse(fs.readFileSync(path.join(repo, cache, 'source-manifest.json'), 'utf8').replace(/^\uFEFF/, ''));
-        inputs.push(...source.sources.filter(({ object }) => object.startsWith('obj/tests/redirector/') &&
-            (profile.redirector === 'providers' ? !object.endsWith('/capacity.obj') :
-                !/\/(providers|async|vrnetapi|vrnmpipe)\.obj$/.test(object))).map(({ path }) => path));
+        inputs.push(...source.sources.filter(({ object }) =>
+            object.startsWith('obj/tests/redirector/')).map(({ path }) => path));
     }
     const after = hashes(inputs);
     writeJson(path.join(out, 'inputs.json'), [...frozen, ...after]);

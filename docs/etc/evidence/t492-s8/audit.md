@@ -1041,6 +1041,31 @@ The checkpoint passed 200 architecture-specific runs (94 CTest, 60 native,
 cached builds and 20.114 s for execution and evidence. The async fixture
 took 0.067 s on x86 and 0.060 s on x64. The two catalogs now record
 80 cases pending review. See `build/t492-s8/audited-unit-p39/checkpoint.json`.
+
+### P40 Consolidate redirector capacity and lifecycle coverage
+
+| Owner | Change |
+| --- | --- |
+| Compat | Merge the standalone OEM capacity matrix into the guest-copy unit. Retain two-byte OEM encoding plus terminator, short and exact capacities, empty and null sources, unbounded caller capacity, range rejection and successful and rejected second-chunk commits. This uses the same real Windows DBCS converter with a controlled code page. The obsolete worker/session fixture is removed. |
+| MVDM host | Run failed VDD registration, no premature device initialization, clean uninitialization, DOS-process pipe/mailslot cleanup and unsupported dispatch in one executable. Both original source files are linked. |
+| non-mvdm | Move the controlled server enumeration tests into the XACTSRV owner. The unit build selects only the original handlers and converter with test-provided NetAPI results. The guest integration build target still includes its separate host provider comparison. |
+
+The former `redirector-capacity` build name and suite selector still reach
+the merged copier. The host provider round trip has real named-pipe I/O and
+outer-layer dependencies. Its full fixture remains pending the separate
+classification of those behaviors.
+
+The focused run passed both lifecycle and copy cases on x86 and x64.
+The x86 server enumeration unit passed 84 assertions. It selects the
+`server-enum-unit` build target so the host comparison executable is
+outside its build and execution.
+
+The cached checkpoint passed 203 architecture-specific runs (94 CTest,
+60 native and 49 host-object runs) in 75.011 s. Preparation took 0.536 s,
+builds 54.461 s and execution and evidence 19.505 s. The C1 enum unit took
+0.177 s. See `build/t492-s8/audited-unit-p40/checkpoint.json` for individual
+and component timings. The two catalogs have 76 cases pending review.
+The separate existing provider target also linked after the OEM header move.
 | non-mvdm | 1 | 0 | 0.038 s |
 
 The case durations overlap where CTest runs cases in parallel.

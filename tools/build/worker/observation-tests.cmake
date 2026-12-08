@@ -41,7 +41,7 @@ worker_link("dem-directory-reset-test.exe"
   "kernel32.lib ntdll.lib user32.lib gdi32.lib advapi32.lib rpcrt4.lib shell32.lib ole32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/dem_directory_reset_test.obj" ${host_fixture})
 
-set(redirector_profile "/nologo /TC /c /MT /W4 /DNTVDM /DCPU_40_STYLE /DCCPU /DWIN_32 /DVDMREDIR_DLL /I\"${NTVDM_REPO}/src\" /I\"${NTVDM_REPO}/src/compat/include\" /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc/include\" /FI\"${NTVDM_REPO}/test/mvdm-host/vdmredir/redirector_oem_fixture_binding.h\"")
+set(redirector_profile "/nologo /TC /c /MT /W4 /DNTVDM /DCPU_40_STYLE /DCCPU /DWIN_32 /DVDMREDIR_DLL /I\"${NTVDM_REPO}/src\" /I\"${NTVDM_REPO}/src/compat/include\" /I\"${NTVDM_REPO}/src/ntvdm-exe/softpc/include\" /FI\"${NTVDM_REPO}/test/compat/redirector_oem_fixture_binding.h\"")
 set(redirector_fixture)
 foreach(source IN ITEMS
     src/ntvdm-exe/softpc/mvdm_softpc_guest_memory.c
@@ -56,11 +56,7 @@ endforeach()
 worker_unit("obj/tests/redirector/coordination.obj"
   "${CMAKE_BINARY_DIR}/guest-memory-coordination-core.c" "${redirector_profile}")
 list(APPEND redirector_fixture "obj/tests/redirector/coordination.obj")
-worker_unit("obj/tests/redirector/capacity.obj"
-  "${NTVDM_REPO}/test/mvdm-host/vdmredir/redirector_oem_capacity_test.c" "${redirector_profile}")
 set(redirector_system "kernel32.lib ntdll.lib netapi32.lib user32.lib gdi32.lib advapi32.lib rpcrt4.lib shell32.lib legacy_stdio_definitions.lib")
-worker_link("redirector-oem-capacity-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
-  "${redirector_system}" INPUTS ${redirector_fixture} "obj/tests/redirector/capacity.obj")
 worker_unit("obj/tests/redirector/providers.obj"
   "${NTVDM_REPO}/test/mvdm-host/vdmredir/redirector_netapi_provider_test.c" "${redirector_profile}")
 worker_unit("obj/tests/redirector/async.obj"
@@ -81,7 +77,6 @@ worker_link("redirector-netapi-provider-test.exe"
   "original-redir-observation.lib" ${host_fixture}
   "original-opennt-netlib.lib" "original-opennt-xactsrv.lib" "netapi32-extra.lib")
 add_custom_target(redirector-providers DEPENDS "${CMAKE_BINARY_DIR}/redirector-netapi-provider-test.exe")
-add_custom_target(redirector-capacity DEPENDS "${CMAKE_BINARY_DIR}/redirector-oem-capacity-test.exe")
 set(console_fixture ${host_fixture})
 list(REMOVE_ITEM console_fixture "obj/tests/ccpu_bounded_execution_fixture_seams.obj")
 string(REPLACE " legacy_stdio_definitions.lib" "" console_system "${redirector_system}")
@@ -161,9 +156,9 @@ worker_group(redirector-remote-name "remote-computer-name-test.exe")
 get_target_property(enum_flags unit_obj_opennt_xactsrv_apisrv_obj COMPILE_FLAGS)
 worker_unit("obj/tests/server-enum/apisrv-test.obj"
   "${NTVDM_REPO}/src/non-mvdm/ds/netapi/xactsrv/apisrv.c"
-  "${enum_flags} /Gy /FI\"${NTVDM_REPO}/test/mvdm-host/vdmredir/server_enum_fixture_binding.h\"")
+  "${enum_flags} /Gy /FI\"${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/server_enum_fixture_binding.h\"")
 worker_unit("obj/tests/server-enum/enum-test.obj"
-  "${NTVDM_REPO}/test/mvdm-host/vdmredir/server_enum_test.c" "${enum_flags} /Gy")
+  "${NTVDM_REPO}/test/non-mvdm/ds/netapi/xactsrv/server_enum_test.c" "${enum_flags} /Gy")
 worker_link("server-enum-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map"
   "netapi32.lib kernel32.lib ntdll.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/server-enum/enum-test.obj" "obj/tests/server-enum/apisrv-test.obj"
@@ -178,6 +173,7 @@ worker_link("remote-provider-test.exe" "/nologo /OPT:REF /out:$out /map:$out.map
   INPUTS "obj/tests/server-enum/remote-provider-test.obj"
     "obj/compat/remote_rap.obj" "obj/compat/remote_browser.obj")
 worker_group(redirector-server-enum "server-enum-test.exe" "remote-provider-test.exe")
+worker_group(server-enum-unit "server-enum-test.exe")
 
 get_target_property(video7_flags unit_obj_host_nt_vga_obj COMPILE_FLAGS)
 string(REPLACE "/D_NO_CRT_STDIO_INLINE" "" video7_flags "${video7_flags}")

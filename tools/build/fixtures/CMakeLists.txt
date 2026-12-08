@@ -311,7 +311,8 @@ if(NTVDM_ARCH STREQUAL "x86")
 endif()
 fixture(redirector_guest_copy_test LINKDEFAULT
   test/compat/redirector_guest_copy_fixture.c src/compat/mvdm_redirector_guest_copy.c)
-target_compile_options(redirector_guest_copy_test_objects PRIVATE /std:c11)
+target_compile_options(redirector_guest_copy_test_objects PRIVATE /std:c11
+  "/FI${NTVDM_REPO}/test/compat/redirector_oem_fixture_binding.h")
 target_compile_definitions(redirector_guest_copy_test_objects PRIVATE WIN_32 VDMREDIR_DLL CPU_40_STYLE)
 foreach(path IN ITEMS src/compat/include src/mvdm-host/inc src/mvdm-host/vdmredir
     src/mvdm-host/dos/command src/mvdm-host/softpc.new/base/inc src/mvdm-host/softpc.new/host/inc
@@ -325,30 +326,22 @@ add_library(redirector_query_objects OBJECT
   "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrnetapi.c"
   "${NTVDM_REPO}/src/mvdm-host/vdmredir/vrremote.c")
 set_target_properties(redirector_query_objects PROPERTIES EXCLUDE_FROM_ALL TRUE)
-foreach(property IN ITEMS COMPILE_OPTIONS COMPILE_DEFINITIONS INCLUDE_DIRECTORIES)
+foreach(property IN ITEMS COMPILE_DEFINITIONS INCLUDE_DIRECTORIES)
   get_target_property(profile redirector_guest_copy_test_objects ${property})
   set_property(TARGET redirector_query_objects PROPERTY ${property} "${profile}")
 endforeach()
+target_compile_options(redirector_query_objects PRIVATE /nologo /TC /W4 /Gy /std:c11)
 add_custom_target(redirector-guest-copy DEPENDS redirector_guest_copy_test redirector_query_objects)
+add_custom_target(redirector-capacity DEPENDS redirector_guest_copy_test)
 
-set(redirector_lifecycle_targets)
-foreach(pair IN ITEMS "vrmisc|t290_s3_vrmisc_fixture" "vrinit|t290_s3_vrinit_failure_fixture")
-  string(REPLACE "|" ";" parts "${pair}")
-  list(GET parts 0 source)
-  list(GET parts 1 test)
-  set(name "${test}")
-  fixture(${name} LINKDEFAULT "src/mvdm-host/vdmredir/${source}.c"
-    "test/mvdm-host/vdmredir/${test}.c")
-  get_target_property(includes redirector_guest_copy_test_objects INCLUDE_DIRECTORIES)
-  set_property(TARGET ${name}_objects PROPERTY INCLUDE_DIRECTORIES "${includes}")
-  target_compile_options(${name}_objects PRIVATE /std:c11)
-  target_compile_definitions(${name}_objects PRIVATE WIN_32 VDMREDIR_DLL NTVDM)
-  if(source STREQUAL "vrinit")
-    set_property(TARGET ${name}_objects PROPERTY FIXTURE_LIBRARIES kernel32.lib)
-  endif()
-  list(APPEND redirector_lifecycle_targets ${name})
-endforeach()
-add_custom_target(redirector-lifecycle DEPENDS ${redirector_lifecycle_targets})
+fixture(redirector-lifecycle-test LINKDEFAULT test/mvdm-host/vdmredir/redirector_lifecycle_test.c
+  src/mvdm-host/vdmredir/vrmisc.c src/mvdm-host/vdmredir/vrinit.c)
+get_target_property(includes redirector_query_objects INCLUDE_DIRECTORIES)
+set_property(TARGET redirector-lifecycle-test_objects PROPERTY INCLUDE_DIRECTORIES "${includes}")
+target_compile_options(redirector-lifecycle-test_objects PRIVATE /std:c11)
+target_compile_definitions(redirector-lifecycle-test_objects PRIVATE WIN_32 VDMREDIR_DLL NTVDM)
+set_property(TARGET redirector-lifecycle-test_objects PROPERTY FIXTURE_LIBRARIES kernel32.lib)
+add_custom_target(redirector-lifecycle DEPENDS redirector-lifecycle-test)
 
 set(resource_session src/compat/guest_memory_lease.c
   src/ntvdm-exe/session/session.c src/compat/host_context.c)

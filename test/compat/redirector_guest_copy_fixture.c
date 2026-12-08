@@ -6,6 +6,14 @@
 #include "compat/include/guest_memory_address.h"
 #include "compat/include/guest_memory_lease.h"
 #include "compat/include/mvdm_redirector_guest_copy.h"
+#undef WideCharToMultiByte
+
+int WINAPI fixture_oem_conversion(UINT cp, DWORD flags, LPCWCH text, int chars,
+    LPSTR bytes, int capacity, LPCCH replacement, LPBOOL replaced)
+{
+    return WideCharToMultiByte(cp == CP_OEMCP ? 932 : cp, flags, text, chars,
+        bytes, capacity, replacement, replaced);
+}
 
 static uint8_t memory[8192], buffer[4096];
 static guest_memory_lease active;
@@ -55,6 +63,7 @@ int main(void)
 {
     static const uint8_t fields[] = {0, 0, 0, 0, 0x34, 0x12, 0x78, 0x56};
     char payload[4097];
+    char encoded[8];
     uint32_t target;
     unsigned before;
 
@@ -67,18 +76,35 @@ int main(void)
     CHECK(acquisitions == before);
     CHECK(mvdm_redirector_copy_wide_to_guest(0, 32, L"user", 5) == NERR_Success);
     CHECK(!memcmp(memory + 32, "user", 5));
+    CHECK(WideCharToMultiByte(932, 0, L"\x65e5", -1, encoded, sizeof(encoded), NULL, NULL) == 3);
+    before = acquisitions;
+    CHECK(mvdm_redirector_copy_wide_to_guest(0, 48, L"\x65e5", 2) == NERR_BufTooSmall);
+    CHECK(acquisitions == before && memory[48] == 0);
+    CHECK(mvdm_redirector_copy_wide_to_guest(0, 48, L"\x65e5", 3) == NERR_Success);
+    CHECK(!memcmp(memory + 48, encoded, 3) && memory[51] == 0);
+    CHECK(mvdm_redirector_copy_wide_to_guest(0, 56, L"", 0) == NERR_BufTooSmall);
+    CHECK(mvdm_redirector_copy_wide_to_guest(0, 56, L"", 1) == NERR_Success);
+    CHECK(memory[56] == 0);
+    CHECK(mvdm_redirector_copy_wide_to_guest(0, 56, NULL, 1) == ERROR_INVALID_ADDRESS);
+    CHECK(mvdm_redirector_copy_wide_to_guest(0, 56, L"user", UINT32_MAX) == NERR_Success);
+    CHECK(mvdm_redirector_copy_wide_to_guest(0, sizeof(memory) - 1, L"user", 5) == ERROR_INVALID_ADDRESS);
     memcpy(memory + 64, fields, sizeof(fields));
     CHECK(mvdm_redirector_cd_name_target(0, 64, 1, &target) && target == 0x56781234);
     CHECK(!memcmp(memory + 64, fields, sizeof(fields)));
 
     memset(payload, 'a', sizeof(payload));
+    before = releases;
+    CHECK(mvdm_redirector_copy_ansi_to_guest(0, 128, payload, sizeof(payload)));
+    CHECK(releases == before + 2 && !memcmp(memory + 128, payload, sizeof(payload)));
+    memset(memory + 128, 0, sizeof(payload));
     reject_release = releases + 2;
     before = acquisitions;
     CHECK(!mvdm_redirector_copy_ansi_to_guest(0, 128, payload, sizeof(payload)));
     CHECK(acquisitions == before + 2 && releases == acquisitions && !active.active);
     CHECK(!memcmp(memory + 128, payload, 4096) && memory[128 + 4096] == 0);
     available = 0;
-    CHECK(!mvdm_redirector_copy_ansi_to_guest(0, 16, "x", 2) && !active.active);
+    CHECK(mvdm_redirector_copy_wide_to_guest(0, 16, L"user", 5) == ERROR_INVALID_ADDRESS);
+    CHECK(!active.active);
     puts("COMPAT_REDIRECTOR_GUEST_COPY_PASS");
     return 0;
 }

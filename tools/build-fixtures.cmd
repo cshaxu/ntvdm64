@@ -323,8 +323,8 @@ if "%TARGET%"=="dem-declarations" set "SELECTED=1"
 if "%TARGET%"=="dem-declarations" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="command-redirection" set "SELECTED=1"
 if "%TARGET%"=="command-redirection" if not "%~1"=="x86" exit /b 2
-for %%I in (redirector-providers redirector-capacity) do if "%TARGET%"=="%%I" set "SELECTED=1"
-for %%I in (redirector-providers redirector-capacity) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+for %%I in (redirector-providers redirector-capacity server-enum-unit) do if "%TARGET%"=="%%I" set "SELECTED=1"
+for %%I in (redirector-providers server-enum-unit) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="suballoc-lifecycle" set "SELECTED=1"
 if "%TARGET%"=="suballoc-lifecycle" if not "%~1"=="x86" exit /b 2
 for %%I in (window-render worker-primitives worker-primitives-high-resolution) do if "%TARGET%"=="%%I" set "SELECTED=1"
@@ -410,7 +410,7 @@ if "%TARGET%"=="ccpu-callback" goto worker
 for %%T in (wow-controls style-notification-research dialog-native-owner-research class-address-research cpd-normalization-research destroy-event-research button-focus-research) do if "%TARGET%"=="%%T" goto controls
 if "%TARGET%"=="command-redirection" if not "%~3"=="" goto worker_existing
 if "%TARGET%"=="command-redirection" goto worker
-for %%I in (redirector-providers redirector-capacity) do if "%TARGET%"=="%%I" goto worker
+for %%I in (redirector-providers server-enum-unit) do if "%TARGET%"=="%%I" goto worker
 set "FIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\fixtures-%~1"
 if defined PROFILE_PATH set "FIXTURE_BUILD=%NTVDM_ROOT%\build\.ninja\fixture-profiles-%~1\%PROFILE_PATH:~0,1%\%PROFILE_PATH:~3%"
 cmake -S "%NTVDM_ROOT%\tools\build\fixtures" -B "%FIXTURE_BUILD%" -G Ninja -DCMAKE_BUILD_TYPE=Release -DNTVDM_ARCH=%~1 -DNTVDM_USE_CCACHE=ON %SERIAL_OPTION% %MEDIA_OPTION% %WIN31_OPTION% %REMOTE_OPTION%
