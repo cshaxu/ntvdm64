@@ -27,7 +27,7 @@ set_property(TARGET lifecycle_native_imports PROPERTY EXCLUDE_FROM_ALL TRUE)
 wow_unit(lifecycle_register_exports "${NTVDM_REPO}/src/ntvdm-exe/debugger/register_exports.c" "${lifecycle_flags}")
 set_property(TARGET lifecycle_register_exports PROPERTY EXCLUDE_FROM_ALL TRUE)
 string(REPLACE "/Gz" "/Gd" lifecycle_flags "${lifecycle_flags}")
-foreach(pair IN ITEMS "seams|wow_combined_fixture_seams.c"
+foreach(pair IN ITEMS "seams|../../integration/wow-class/wow_combined_fixture_seams.c"
     "imports|wow_worker_static_imports.c" "parent|wow_page_domain_parent_stub.c"
     "task|wow_user_task_lifecycle_fixture.c")
   string(REPLACE "|" ";" pair "${pair}")

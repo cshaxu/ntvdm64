@@ -983,15 +983,16 @@
       "path": "test/adapter-mvdm-host-out/wow/draw-state-failure.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "40b6754b036140a5ad17007e30e83a04f481a423f76b2e9313526148f3691a16",
-      "delivery": "P47 retained for original bitmap selection and measurement; Compat allocation failures run independently",
+      "delivery": "P50 fixture relocation and shared header ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/draw-state-failure.h"
     },
     {
       "order": 34,
@@ -1378,7 +1379,7 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "801c5557fe5378520ba3831f684ddbb3fe80d0259fec18aff719db9840035005",
+      "reviewedSha256": "3a7dbb55d4f6dfbd35f1b08ac40bdaa016dcfaa85aec651817af795367030f9c",
       "delivery": "P49 component boundary and fixture relocation",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
@@ -1430,7 +1431,7 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "f74739a1a456edb5da50bb1e27edff4a4e99e50f15eda68e6774c489781dd5a5",
+      "reviewedSha256": "8584b0fd76b6d0d7a266691383f9a0433c465c008a0808e70b0565a211006d1c",
       "delivery": "P49 component boundary and fixture relocation",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
@@ -1483,79 +1484,84 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_combined_fixture_seams.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "b8f008beac6391c28c584e675bad44a1e4f350d087c8be2032b7cf88c3aa74cd",
-      "delivery": "unchanged",
+      "delivery": "P50 fixture relocation and shared header ownership",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-class/wow_combined_fixture_seams.c"
     },
     {
       "order": 63,
       "path": "test/adapter-mvdm-host-out/wow/wow_common_dialog_callback_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "07038596dad079973bc87ab9d8d8bfae94bbf2a7ca92e0ef5c24337bc0fef85b",
-      "delivery": "unchanged",
+      "delivery": "P50 fixture relocation and shared header ownership",
       "buildEvidence": [],
       "assertionMarkers": [
         "fprintf(stderr,\"WOW_COMMDLG_RESOURCE_ASSOCIATION errors=%u bound_before_callback=1 consumed_before_release=1 failures_fatal=2\\n\",errors);",
         "fprintf(stderr, \"WOW_COMMDLG_RESOURCE_FAILURE errors=%u fatal_edges=3 skipped_free=0\\n\", errors);",
         "fprintf(stderr, \"WOW_COMMDLG_EXIT_GUARD errors=%u entries=3 resource_branch=1 nested=1 exception=1 denied=3 early_order=1 rejected_free=1\\n\", errors);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_common_dialog_callback_fixture.c"
     },
     {
       "order": 64,
       "path": "test/adapter-mvdm-host-out/wow/wow_control_brush_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "a4d0ab2e192eef1db48843b6741c2e8a2b344409e83a0b0bb15cb739a5c3c77b",
-      "delivery": "unchanged",
+      "delivery": "P50 fixture relocation and shared header ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"control_brush_failures=%u calls=%u\\n\", failures, calls);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_control_brush_fixture.c"
     },
     {
       "order": 65,
       "path": "test/adapter-mvdm-host-out/wow/wow_control_draw_state_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "c970ba3bd2ef3766c77cc9d6a26c76d26b38bc2d8213a70939e5d2be1e42eb6d",
-      "delivery": "P47 original drawing composition retains original scratch replacement and text behavior",
+      "delivery": "P50 fixture relocation and shared header ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"control_draw_state_failures=%u\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_control_draw_state_fixture.c"
     },
     {
       "order": 66,
       "path": "test/adapter-mvdm-host-out/wow/wow_control_entry_fixture_provider.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "c9e106010351f7f7262ad44d2bdd0c16c9276920907597e559ee5e1f7cc37f1d",
-      "delivery": "unchanged",
+      "delivery": "P50 fixture relocation and shared header ownership",
       "buildEvidence": [],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/support/wow_control_entry_fixture_provider.h"
     },
     {
       "order": 67,

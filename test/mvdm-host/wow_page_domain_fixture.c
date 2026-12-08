@@ -187,7 +187,7 @@ static const wow_dialog_creation_provider fixture_dialog_creation_provider = {
 static const wow_default_message_provider fixture_default_message_provider = {
     InitMessageTables, wow_default_message_copy, wow_default_message_reset
 };
-#include "../adapter-mvdm-host-out/wow/wow_control_entry_fixture_provider.h"
+#include "../support/wow_control_entry_fixture_provider.h"
 #include "compat/include/wow_edit_lookaside_provider.h"
 extern CRITICAL_SECTION fixture_gcsLookaside;
 #pragma comment(linker, "/alternatename:_fixture_gcsLookaside=_gcsLookaside")

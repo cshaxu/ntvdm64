@@ -35,7 +35,11 @@ foreach(kind IN ITEMS hook menu idle common-dialog)
   else()
     get_target_property(flags ${owner} COMPILE_FLAGS)
   endif()
-  wow_unit(creation_${kind} "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/${stem}_fixture.c"
+  set(fixture_root test/adapter-mvdm-host-out/wow)
+  if(kind STREQUAL "common-dialog")
+    set(fixture_root test/integration/wow-controls)
+  endif()
+  wow_unit(creation_${kind} "${NTVDM_REPO}/${fixture_root}/${stem}_fixture.c"
     "${flags} /Gy /I \"${CMAKE_BINARY_DIR}/creation\"")
   set_property(TARGET creation_${kind} PROPERTY EXCLUDE_FROM_ALL TRUE)
   set(providers creation_${kind})

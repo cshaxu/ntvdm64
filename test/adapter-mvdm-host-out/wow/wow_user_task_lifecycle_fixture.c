@@ -1,5 +1,5 @@
 #include "wow_user_client_view_layout.h"
-#include "wow_control_entry_fixture_provider.h"
+#include "../../support/wow_control_entry_fixture_provider.h"
 #include "wow_task_lifecycle_fixture_provider.h"
 #include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_standard_class_provider.h"

@@ -1,4 +1,4 @@
-#include "wow_control_entry_fixture_provider.h"
+#include "../../support/wow_control_entry_fixture_provider.h"
 #include "wow_window_words_binding.h"
 #include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_user_borrow_scope.h"

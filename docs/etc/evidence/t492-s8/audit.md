@@ -1115,6 +1115,19 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P50 Lifecycle and drawing composition
+
+D0031-D0035 are complete, bringing the ordered total to 35 of 1,389.
+The lifecycle link seams, common-dialog callback, brush and DrawState
+fixtures have explicit integration homes. Their shared original control
+provider declaration moved to test/support. The draw-state failure header
+now sits with the original composition; D0012a still owns pure setup failure
+assertions. No unit selection changed.
+
+Four x86 checks passed: common-dialog callback, class-procedure lifecycle,
+control brush and draw state. Evidence is in `build/t492-s8/p50-dialog`,
+`build/t492-s8/p50-lifecycle` and `build/t492-s8/p50-control.log`.
+
 ### P49 Button resources and WOW class providers
 
 D0024-D0030 are complete. This reaches 30 of 1,389 fixed DIR entries.
