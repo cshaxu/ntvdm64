@@ -88,6 +88,27 @@ for (const [name, extra] of [
             { id: 'payload', sha256: receipt.payloadSha256 }] });
 }
 
+const machineBuild = path.join(repo, 'build/.ninja/win95-machine-tests');
+const machine = path.join(machineBuild, 'win95-machine-tests.exe');
+for (const [name, marker] of [
+    ['mouse-real', 'MOUSE101-MOCK-36-PASS'],
+    ['mouse-reflector', 'M31MOCK:PASS 62 checks'],
+    ['mouse-reentry', 'M31REENT:PASS 67 checks'],
+    ['mouse-previous-owner', 'M31PM:PASS 65 checks']
+]) {
+    const payload = path.join(machineBuild, name + '.com');
+    const report = path.join(output, name + '.log');
+    const started = performance.now();
+    const execution = await runOwned(machine, ['mouse', payload],
+        { stdout: report, stderr: report + '.err', timeout: 20000 });
+    assert.equal(execution.exit, 0, 'Mouse instruction unit failed: ' + report);
+    assert.equal(fs.readFileSync(report, 'utf8').trim(), 'fixture exit=0 ' + marker);
+    cases.push({ name, component: 'addon', architecture: 'x64', passed: true,
+        elapsedMs: Math.round(performance.now() - started),
+        inputs: [{ id: 'machine-fixture', sha256: hashFile(machine) },
+            { id: 'payload', sha256: hashFile(payload) }] });
+}
+
 const elapsedMs = Math.round(performance.now() - start);
 writeJson(path.join(output, 'result.json'), {
     cases, preparationMs, buildMs, executionMs: elapsedMs - preparationMs - buildMs, elapsedMs

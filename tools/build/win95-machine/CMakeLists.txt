@@ -28,6 +28,7 @@ set(addons "${repo}/src/addon/win95-drv")
 set(CMAKE_MSVC_RUNTIME_LIBRARY MultiThreadedDLL)
 add_executable(win95-machine-tests
   "${repo}/test/support/win95-machine/machine.c"
+  "${repo}/test/addon/mouse-drv/mouse-machine-test.c"
   "${repo}/test/addon/win95-drv/rmmcmp95-386/rmm-machine-test.c"
   "${repo}/test/addon/win95-drv/ioscmp95-386/ios-machine-test.c"
   "${repo}/test/addon/win95-drv/compat95-sys/compat-machine-test.c"
@@ -47,3 +48,19 @@ endfunction()
 machine_payload(rmm "${addons}/rmmcmp95-386/rmmcmp95.asm" RMM_TEST)
 machine_payload(ios "${addons}/ioscmp95-386/ioscmp95.asm" TSR_TEST)
 machine_payload(pdb "${addons}/pdbcmp95-386/pdbcmp95.asm" PDB_TEST)
+
+function(mouse_payload name scenario)
+  set(source "${repo}/test/observation/${scenario}_mouse_driver_guest.asm")
+  set(driver "${repo}/src/addon/mouse-drv/mouse.asm")
+  set(payload "${CMAKE_CURRENT_BINARY_DIR}/${name}.com")
+  add_custom_command(OUTPUT "${payload}"
+    COMMAND "${nasm}" -f bin -I "${repo}/src/addon/mouse-drv/" ${ARGN}
+      "${source}" -o "${payload}"
+    DEPENDS "${source}" "${driver}" "${nasm}" VERBATIM)
+  add_custom_target(${name} DEPENDS "${payload}")
+  add_dependencies(win95-machine-tests ${name})
+endfunction()
+mouse_payload(mouse-real win101)
+mouse_payload(mouse-reflector win31)
+mouse_payload(mouse-reentry win31 -DMOUSE31_TEST_REENTRY)
+mouse_payload(mouse-previous-owner win31 -DMOUSE31_TEST_PRIOR_PM)

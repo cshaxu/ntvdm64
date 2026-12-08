@@ -14,7 +14,7 @@ completeness still requires review within every row.
 
 | Source owner | Runs | Representative assertion or applicability |
 | --- | ---: | --- |
-| addon | 13 | FATADD VDD, LFNCMP95 VDD, COMPAT95, IOSCMP95, and all nine native utility images. See driver ledger. |
+| addon | 17 | FATADD VDD, LFNCMP95 VDD, COMPAT95, IOSCMP95, MOUSE.DRV and all nine native utility images. See driver ledger. |
 | common | 7 | Native hook packet, VDM/RPC protocol, front end and worker controls. |
 | compat | 151 | VM ingress and wake, DOS path and command preparation, host memory and input adapters. |
 | frontend-base | 4 | Channel handling and front end service. |
@@ -56,7 +56,7 @@ and update behavior; the other layouts still require a default unit audit.
 | INSIGNIA.386 | Gap | VM-bound mouse callback registration, replacement and release. |
 | KRNLEXEC.SYS | Focused only | EXEC classification, vector ownership and error unwind with bounded DOS service inputs. |
 | MLTITASK.386 | Gap | Request admission, token state and cancel semantics with controlled services. |
-| MOUSE.DRV | Gap | Real/protected-mode callback conversion, state transition and cleanup. |
+| MOUSE.DRV | Registered | Real/protected-mode callback conversion, reentry, previous callback owner and cleanup. |
 | PEHOOK16.EXE | Gap | Argument processing and host launch request construction. |
 | SFTCON.SYS | Gap | Device request and multiplex handler, tracked handle update and invalid request status. |
 | COMPAT95.SYS | Registered | Device initialization, chains, flags and return behavior using bounded DOS services. |
@@ -66,8 +66,8 @@ and update behavior; the other layouts still require a default unit audit.
 | PDBCMP95.386 | Focused only | PDB/PSP selection, per-VM ownership and error behavior. |
 | RMMCMP95.386 | Focused only | Recognized adapter selection, chained startup and refusal. |
 
-Four of 14 images have default unit assertions, three have existing focused
-instruction fixtures, and seven lack a default or focused unit witness
+Five of 14 images have default unit assertions, three have existing focused
+instruction fixtures, and six lack a default or focused unit witness
 identified in this pass. The focused machine runner currently requires a
 pinned Unicorn archive. RMM, PDB and KRNLEXEC use additional pinned guest
 inputs. Reuse the existing instruction fixtures where they can consume
@@ -109,3 +109,15 @@ Standalone addon lane: 12 groups passed in 29.050 s. Complete default
 checkpoint: 573 passed in 131.012 s, with 0.454 s preparation, 80.006 s
 cached builds and 49.944 s execution. The addon lane took 28.709 s.
 The detailed receipt is `build/t492-s12/units-p2-final/checkpoint.json`.
+
+## P3 mouse driver instruction units
+
+The same default instruction fixture now runs the four existing mock mouse
+payloads using current `mouse.asm` and controlled DOS vector services.
+Their exact output witnesses distinguish the real-mode, reflector, reentry,
+and previous-owner scenarios. The existing guest runs retain responsibility
+for actual Windows loader and desktop behavior.
+
+Complete default checkpoint: 577 passed in 128.449 s, with 0.450 s
+preparation, 80.087 s cached builds and 47.271 s execution. The addon lane
+took 32.236 s. The receipt is `build/t492-s12/units-p3-final/checkpoint.json`.
