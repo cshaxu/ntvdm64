@@ -1,6 +1,7 @@
 #include "mvdm_vm_execute.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <wchar.h>
 
 static HANDLE invalidated, gate, observed;
 static unsigned checks, starts, retires, mode;
@@ -28,7 +29,7 @@ DWORD ntvdm_command_launch_start(ntvdm_command_launch *launch, HANDLE frontend,
     CHECK(!flags && frontend && execution);
     if (mode == 3) return ERROR_FILE_NOT_FOUND;
     CHECK(GetModuleFileNameW(NULL, path, MAX_PATH));
-    CHECK(swprintf_s(command, _countof(command), L"\"%s\" %llu", path,
+    CHECK(swprintf_s(command, _countof(command), L"\"%s\" --child %llu", path,
         (unsigned long long)(ULONG_PTR)gate) > 0);
     startup.cb = sizeof(startup);
     CHECK(CreateProcessW(path, command, NULL, NULL, TRUE, CREATE_NO_WINDOW,
@@ -51,14 +52,18 @@ int wmain(int argc, WCHAR **argv)
     SECURITY_ATTRIBUTES inherit = {sizeof(inherit), NULL, TRUE};
     common_frontend_location location = {0};
     DWORD code, error;
-    if (argc == 2) {
-        HANDLE wait = (HANDLE)(ULONG_PTR)_wcstoui64(argv[1], NULL, 10);
+    const BOOL real_child = argc == 2 && !wcscmp(argv[1], L"--real-child");
+    if (argc == 3 && !wcscmp(argv[1], L"--child")) {
+        HANDLE wait = (HANDLE)(ULONG_PTR)_wcstoui64(argv[2], NULL, 10);
         return WaitForSingleObject(wait, 10000) == WAIT_OBJECT_0 ? 259 : 1;
     }
+    if (argc != 1 && !real_child) return 2;
     invalidated = CreateEventW(NULL, TRUE, FALSE, NULL);
     gate = CreateEventW(&inherit, TRUE, FALSE, NULL);
     CHECK(invalidated && gate);
     for (mode = 0; mode < 8; ++mode) {
+        const BOOL starts_child = mode == 0 || (mode >= 4 && mode <= 6);
+        if (starts_child != real_child) continue;
         starts = retires = 0; observed = NULL;
         CHECK(ResetEvent(invalidated) && ResetEvent(gate));
         if (mode == 7) CHECK(SetEvent(invalidated));
@@ -76,6 +81,7 @@ int wmain(int argc, WCHAR **argv)
         }
     }
     CloseHandle(gate); CloseHandle(invalidated);
-    printf("PASS %u executor assertions; mocked broker/launcher, real child waits\n", checks);
+    printf("PASS %u command execution assertions (%s)\n", checks,
+        real_child ? "real child waits" : "pre-launch and launch failures");
     return 0;
 }

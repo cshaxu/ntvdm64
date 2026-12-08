@@ -3,10 +3,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 import { requirePrivateDesktop } from '../observation/runtime-package.mjs';
+import { buildUnitTargets } from '../build/unit-targets.mjs';
 
 const options = fixtureOptions(['Suite', 'OutputRoot'], ['BuildRoot', 'NativeBuild', 'ReleaseRoot', 'Observer', 'Cases']);
 const { Suite: suite } = options;
-const suites = ['frontend-base', 'vm-frontends', 'commands', 'window-library', 'broker-protocol', 'native-worker'];
+const suites = ['frontend-base', 'vm-frontends', 'commands', 'vm-execution', 'window-library', 'broker-protocol', 'native-worker'];
 assert(suite === 'all' || suites.includes(suite), 'Unknown component fixture suite');
 const output = freshEvidence('OutputRoot', ['--output-root', options.OutputRoot]);
 const worker = path.join(repo, 'build/.ninja/msvc-x86-release/worker');
@@ -69,6 +70,14 @@ for (const selected of suite === 'all' ? suites : [suite]) {
     } else if (selected === 'commands') {
         const directory = builtRoot(options.BuildRoot, worker);
         await run('ntvdm-command-launch', path.join(directory, 'ntvdm-command-launch-test.exe'));
+    } else if (selected === 'vm-execution') {
+        for (const arch of ['x86', 'x64']) {
+            const result = await buildUnitTargets(arch, 'ctest', ['mvdm-vm-execute-test'],
+                path.join(output, 'vm-execution-' + arch + '-build'));
+            assert.equal(result.exit, 0, 'VM execution fixture build failed: ' + arch);
+            const image = path.join(repo, 'build/.ninja/msvc-' + arch + '-release/softpc-tests/mvdm-vm-execute-test.exe');
+            await run('vm-execution-' + arch, image, ['--real-child'], { pattern: '(real child waits)' });
+        }
     } else if (selected === 'window-library') {
         const manifest = JSON.parse(fs.readFileSync(path.join(repo, 'src/ntcon-exe/nxvm-import.json'), 'utf8'));
         assert.equal(hashFile(path.join(repo, 'src/lib-nxvm/LICENSE.nxvm')), manifest.licenseSha256.toUpperCase());

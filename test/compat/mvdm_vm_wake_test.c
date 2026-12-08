@@ -36,6 +36,52 @@ DWORD mvdm_vm_notification_post(uint64_t *serial)
     return ERROR_SUCCESS;
 }
 
+typedef struct producer_context {
+    HANDLE published, resume;
+    DWORD first_error, retired_error, reused_error;
+} producer_context;
+static DWORD WINAPI publish_from_host(void *argument)
+{
+    producer_context *p = argument;
+    uint64_t serial;
+    p->first_error = mvdm_vm_wake_publish(3, 30, &serial);
+    SetEvent(p->published);
+    if (WaitForSingleObject(p->resume, INFINITE) != WAIT_OBJECT_0)
+        return ERROR_INVALID_HANDLE;
+    p->retired_error = mvdm_vm_wake_publish(3, 30, &serial);
+    p->reused_error = mvdm_vm_wake_publish(3, 31, &serial);
+    return ERROR_SUCCESS;
+}
+
+static void check_publish_after_reuse(void)
+{
+    producer_context producer = {0};
+    mvdm_vm_wake_identity wake;
+    HANDLE thread;
+    DWORD thread_result;
+    CHECK(!mvdm_vm_wake_register(3, 30));
+    producer.published = CreateEventW(NULL, FALSE, FALSE, NULL);
+    producer.resume = CreateEventW(NULL, FALSE, FALSE, NULL);
+    CHECK(producer.published && producer.resume);
+    thread = CreateThread(NULL, 0, publish_from_host, &producer, 0, NULL);
+    CHECK(thread != NULL);
+    CHECK(WaitForSingleObject(producer.published, 5000) == WAIT_OBJECT_0);
+    CHECK(!producer.first_error);
+    /* Retire with an unread completion, then reuse the same VM handle.
+     * The old producer must not publish into the new generation. */
+    CHECK(!mvdm_vm_wake_retire(3, 30));
+    CHECK(!mvdm_vm_wake_register(3, 31));
+    CHECK(SetEvent(producer.resume));
+    CHECK(WaitForSingleObject(thread, 5000) == WAIT_OBJECT_0);
+    CHECK(GetExitCodeThread(thread, &thread_result) && !thread_result);
+    CHECK(producer.retired_error == ERROR_NOT_FOUND && !producer.reused_error);
+    CHECK(!mvdm_vm_wake_take(&wake) && wake.vm == 3 && wake.generation == 31);
+    CHECK(mvdm_vm_wake_take(&wake) == ERROR_NO_MORE_ITEMS);
+    CloseHandle(thread);
+    CloseHandle(producer.resume);
+    CloseHandle(producer.published);
+}
+
 int main(void)
 {
     uint64_t first, second, latest;
@@ -67,6 +113,7 @@ int main(void)
     mvdm_vm_wake_reset();
     CHECK(mvdm_vm_wake_take(&wake) == ERROR_NO_MORE_ITEMS);
     CHECK(mvdm_vm_wake_retire(1, 22) == ERROR_NOT_FOUND);
+    check_publish_after_reuse();
     CHECK(!lock_depth);
     return 0;
 }

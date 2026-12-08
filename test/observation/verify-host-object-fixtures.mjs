@@ -762,7 +762,7 @@ Object.assign(profiles, {
             one('guest_memory_lease_boundary_test', [], { copy: true, unitComponent: 'compat',
                 source: 'test/compat/guest_memory_lease_boundary_test.c' }),
             one('guest_memory_lease_test', [], { copy: true, unitComponent: 'ntvdm-exe',
-                source: 'test/ntvdm-exe/softpc/guest_memory_lease_test.c' }),
+                source: 'test/ntvdm-exe/session/guest_memory_lease_test.c' }),
             one('guest_memory_coordination_test', [], { copy: true, unitComponent: 'mvdm-host',
                 source: 'test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c' }),
             one('guest_location_test', [], { copy: true, unitComponent: 'mvdm-host',

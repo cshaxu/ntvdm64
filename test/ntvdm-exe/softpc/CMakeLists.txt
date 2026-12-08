@@ -1,5 +1,5 @@
-add_executable(mvdm-vm-notification-test
-  mvdm_vm_notification_test.c
+add_executable(ntvdm-vm-executor-test
+  mvdm_vm_executor_test.c
   "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_binding.c"
   "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_notification.c"
   "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_bridge.c"
@@ -12,12 +12,13 @@ add_executable(mvdm-vm-notification-test
   "${CMAKE_SOURCE_DIR}/src/ntvdm-exe/softpc/mvdm_vm_executor.c"
   "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_text.c"
   "${CMAKE_SOURCE_DIR}/src/compat/console_video_buffer.c")
-target_include_directories(mvdm-vm-notification-test PRIVATE
+target_include_directories(ntvdm-vm-executor-test PRIVATE
   "${CMAKE_SOURCE_DIR}/src"
   "${CMAKE_SOURCE_DIR}/src/ntvdm-exe/softpc/include")
-target_compile_options(mvdm-vm-notification-test PRIVATE /W4 /WX)
-target_compile_features(mvdm-vm-notification-test PRIVATE c_std_11)
-add_test(NAME mvdm-vm-notification COMMAND mvdm-vm-notification-test)
+target_compile_options(ntvdm-vm-executor-test PRIVATE /W4 /WX)
+target_compile_features(ntvdm-vm-executor-test PRIVATE c_std_11)
+add_test(NAME ntvdm-vm-executor COMMAND ntvdm-vm-executor-test)
+set_tests_properties(ntvdm-vm-executor PROPERTIES TIMEOUT 45)
 
 add_executable(mvdm-vm-execute-test mvdm_vm_execute_test.c
   "${CMAKE_SOURCE_DIR}/src/ntvdm-exe/softpc/mvdm_vm_execute.c")

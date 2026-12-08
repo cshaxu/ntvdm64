@@ -878,3 +878,9 @@ the original ID with a suffix.
 | D0862 | `command_launch.c` | Real child launches, redirected streams, exit codes and handle ownership | Move to `test/integration/ntvdm`. Preserve its target and integration runner. |
 | D0863 | `vm_frontend_test.c` | NTVDM registry and I/O binding with injected frontends | Register its existing x86 executable as a unit. Remove the duplicate invocation from the frontend integration suite. |
 | D0864 | `session_lifecycle_test.c` | Session lifecycle, rollback and thread-local escape ownership in one process | Register its existing x86 executable as a unit. |
+| D0865 | `softpc/CMakeLists.txt` | CTest wiring for NTVDM execution, executor and guest FS instances | Register IRQ notification under compat and name the NTVDM suite for executor and BOP contracts. |
+| D0866 | `dpmi_binding_test.c` | NTVDM's installed CPU and DPMI provider pointers, repeat initialization and mode transitions | Keep the existing x86 DPMI binding unit. |
+| D0867 | `guest_memory_lease_test.c` | Session-level operation, completion guard and invalidation on teardown | Move to `ntvdm-exe/session`, preserving x86/x64 coverage and the shared memory fixture. |
+| D0868 | `mvdm_vm_execute_test.c` | Four rejected or cancelled launches before any child exists, and four real child cases | Keep pre-launch and launch failures in x86/x64 CTest. Expose real process waits through the explicit integration runner. |
+| D0869 | `mvdm_vm_io_test.c` | Executor fixture provider seam for failing a ready-event reset | Keep as shared compilation input of the NTVDM executor unit. |
+| D0870 | `mvdm_vm_notification_test.c` | IRQ notifications, wake generations and NTVDM executor and BOP contracts | Extract IRQ cases to compat notification, move the retired producer check to compat wake and retain the composition under `mvdm_vm_executor_test.c`. |

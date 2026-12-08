@@ -20,6 +20,13 @@ target_include_directories(mvdm-vm-wake-test PRIVATE "${CMAKE_SOURCE_DIR}/src")
 target_compile_options(mvdm-vm-wake-test PRIVATE /W4 /WX)
 add_test(NAME mvdm-vm-wake COMMAND mvdm-vm-wake-test)
 
+add_executable(mvdm-vm-notification-test mvdm_vm_notification_test.c
+  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_vm_notification.c")
+target_include_directories(mvdm-vm-notification-test PRIVATE "${CMAKE_SOURCE_DIR}/src")
+target_compile_options(mvdm-vm-notification-test PRIVATE /W4 /WX)
+target_compile_features(mvdm-vm-notification-test PRIVATE c_std_11)
+add_test(NAME mvdm-vm-notification COMMAND mvdm-vm-notification-test)
+
 add_executable(compat-debug-registers-test debug_registers_test.c
   "${CMAKE_SOURCE_DIR}/src/compat/mvdm_keyboard_reset.c"
   "${CMAKE_SOURCE_DIR}/src/compat/mvdm_softpc_descriptor_fields.c"

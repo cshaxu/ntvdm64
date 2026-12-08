@@ -194,7 +194,7 @@ fixture(base-console-handle-contract CL test/compat/base_console_handle_test.c
 set_property(TARGET base-console-handle-contract_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
 fixture(guest_memory_lease_boundary_test CL test/compat/guest_memory_lease_boundary_test.c
   src/compat/guest_memory_lease.c src/compat/guest_location.c)
-fixture(guest_memory_lease_test CL test/ntvdm-exe/softpc/guest_memory_lease_test.c ${memory_sources})
+fixture(guest_memory_lease_test CL test/ntvdm-exe/session/guest_memory_lease_test.c ${memory_sources})
 fixture(guest_memory_coordination_test CL test/mvdm-host/softpc.new/base/ccpu386/guest_memory_coordination_test.c
   ${memory_provider_sources})
 add_custom_target(guest-memory DEPENDS guest_memory_lease_boundary_test

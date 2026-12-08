@@ -1115,6 +1115,28 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P108 SoftPC executor and notification ownership
+
+D0865-D0870 bring the fixed DIR audit to 870 of 1,389 entries, leaving 519.
+Move the NTVDM session guest-memory fixture to its session directory. Keep
+the existing DPMI provider binding case. Move the IRQ reservation, EOI,
+acknowledgement and close cases into a compat-only unit. Retain the old
+producer and generation-reuse check in the existing compat wake unit. The
+renamed NTVDM executor fixture retains the executor, provider and BOP
+composition checks and the I/O failure seam.
+
+The execution fixture now uses CTest for the four cases that never launch a
+child. The existing component integration runner exposes the four real
+child wait and cleanup cases as `--suite vm-execution`. Both architectures
+passed the integration case with 56 assertions each. Evidence:
+`build/t492-s8/p108-vm-execution/results.json`.
+
+The audited checkpoint passed 324 distinct unit cases across 465
+architecture runs. Wall time was 147.134 s: 1.363 s preparation, 110.269 s
+builds including CTest regeneration, and 35.031 s execution and reporting.
+It recorded 97 cases outside selection. Evidence:
+`build/t492-s8/audited-unit-p108/checkpoint.json`.
+
 ### P107 NTVDM package, command and frontend ownership
 
 D0859-D0864 bring the fixed DIR audit to 864 of 1,389 entries, leaving 525.

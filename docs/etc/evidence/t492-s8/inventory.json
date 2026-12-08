@@ -12663,13 +12663,14 @@
       "kind": "build-selector",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "test-registration",
-      "delivery": "unchanged",
-      "reviewedSha256": "aeea6cddf6aa72ae26773ac8fb85533218b8aa443c06ef13d311e5b68a873bc0",
-      "evidence": "Compile and register three bounded VM contract executables.",
+      "classification": "unit-build",
+      "delivery": "T492 S8 P108",
+      "reviewedSha256": "2c8a732fcb66dc26c5d963e8caf747f6551e60d044c833a740c694d81ef49e34",
+      "evidence": "Executor and launch tests, explicit ownership and CTest timeout.",
       "buildEvidence": [
         "CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/softpc/CMakeLists.txt"
     },
     {
       "order": 865,
@@ -12677,14 +12678,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "0904098716ad15598c977011e27f3928806460b117b72d681c36c0cedcecf55e",
-      "evidence": "Real child wait and cleanup with controlled launch inputs.",
+      "classification": "unit",
+      "delivery": "T492 S8 P108",
+      "reviewedSha256": "2c39e504aeed06420ce59e05cb9ba9518fd73f7912cef9a766bcff83c52f88ac",
+      "evidence": "Pre-child execution failures in CTest and explicit real-child mode.",
       "buildEvidence": [
         "test/ntvdm-exe/softpc/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source 382c083e3ea3f0afe93978e5a57cf9c394dfc559 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 382c083e3ea3f0afe93978e5a57cf9c394dfc559 and direct current build or runner reference.",
+      "currentPath": "test/ntvdm-exe/softpc/mvdm_vm_execute_test.c"
     },
     {
       "order": 866,
@@ -12706,29 +12708,31 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "classification": "unit-fixture",
+      "delivery": "T492 S8 P108",
       "reviewedSha256": "0455ce73c231534c9a2ca610d61a381e38827b39c922a644a892616b3ad26f5a",
-      "evidence": "VM notification fixture exercises controlled guest I/O.",
+      "evidence": "Provider failure seam used by the NTVDM executor test.",
       "buildEvidence": [
         "test/ntvdm-exe/softpc/CMakeLists.txt"
       ],
-      "evidenceBasis": "T485 S25 exact source 9881dc1b5f3f6ea7831ddc32463a729e91f31f36 and direct current build or runner reference."
+      "evidenceBasis": "T485 S25 exact source 9881dc1b5f3f6ea7831ddc32463a729e91f31f36 and direct current build or runner reference.",
+      "currentPath": "test/ntvdm-exe/softpc/mvdm_vm_io_test.c"
     },
     {
       "order": 868,
       "path": "test/ntvdm-exe/softpc/mvdm_vm_notification_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "split-and-register",
-      "classification": "bounded-provider",
-      "delivery": "T492 S8 P87",
-      "reviewedSha256": "ff8eb95c6b98630fccecaaa63b269f70f5ade3b4fbe6360c9933c8470892e31e",
-      "evidence": "test/compat/mvdm_vm_wake_test.c owns sequential registration, FIFO, retirement, failed posting and reset. The composition keeps bridge close, synchronized retirement and reuse, application and executor behavior.",
+      "disposition": "move",
+      "classification": "unit",
+      "delivery": "T492 S8 P108",
+      "reviewedSha256": "e66ac664d6b839b1453a8eddc25e353c45da6e9bc678a1c6b6e62df4ebf3ede7",
+      "evidence": "Original shared fixture after extracting standalone IRQ and stale-producer assertions.",
       "buildEvidence": [
         "test/ntvdm-exe/softpc/CMakeLists.txt",
         "test/compat/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/softpc/mvdm_vm_executor_test.c"
     },
     {
       "order": 869,
@@ -20151,15 +20155,16 @@
       "path": "test/session/guest_memory_lease_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "a81a4ed85bc413e351dc74aa9cc54e6f08996de680926376f9e7379d20196765",
-      "delivery": "unchanged",
-      "evidence": "Verify stale and active retrieval/release",
+      "disposition": "move",
+      "classification": "unit",
+      "reviewedSha256": "de0f8c7a9fcb7d1cc1b55356d127ce16e99aabf2976140e7f0efb6078a6ef491",
+      "delivery": "T492 S8 P108",
+      "evidence": "x86/x64 NTVDM session and guest-memory adapter.",
       "evidenceBasis": "T485 S25 exact source object eb12aaac7e1e7b2ff342d7542dbaa3d1ca66f7a3; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/CMakeLists.txt"
-      ]
+      ],
+      "currentPath": "test/ntvdm-exe/session/guest_memory_lease_test.c"
     },
     {
       "order": 1390,
@@ -20339,6 +20344,42 @@
       "reviewedSha256": "457de72cb4b765676d6d70f65533869fbd8dc2b4c055cbfeadccd756bf445fec",
       "delivery": "T492 S8 P106",
       "evidence": "Catalogue of 50 distinct live service cases."
+    },
+    {
+      "order": 1403,
+      "path": "test/ntvdm-exe/softpc/dpmi_binding_test.c",
+      "kind": "source",
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "currentPath": "test/ntvdm-exe/softpc/dpmi_binding_test.c",
+      "reviewedSha256": "a1685cb6461dee5ebf5f3a242d1b52edd54bcc075fd3dc30ff8b25e0c291b555",
+      "delivery": "T492 S8 P108",
+      "evidence": "x86 NTVDM provider initialization and installed function identity."
+    },
+    {
+      "order": 1404,
+      "path": "test/compat/mvdm_vm_notification_test.c",
+      "kind": "source",
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "currentPath": "test/compat/mvdm_vm_notification_test.c",
+      "reviewedSha256": "60a7c2c08cedff20a51cb072292883f7f413799dccb4046888e96e005b093d0b",
+      "delivery": "T492 S8 P108",
+      "evidence": "IRQ reservation, EOI, acknowledgement, serial and release under controlled callbacks."
+    },
+    {
+      "order": 1405,
+      "path": "test/compat/mvdm_vm_wake_test.c",
+      "kind": "source",
+      "review": "reviewed",
+      "disposition": "retain",
+      "classification": "unit",
+      "currentPath": "test/compat/mvdm_vm_wake_test.c",
+      "reviewedSha256": "6d785c60a023c4dea6e58df97384f34330269e1f062ff011e9439171854133ee",
+      "delivery": "T492 S8 P108",
+      "evidence": "Existing wake unit plus old producer after generation reuse."
     }
   ],
   "scripts": [
