@@ -1,5 +1,6 @@
 #include "ntvwm-exe/next_command.h"
 #include <stdio.h>
+#include <string.h>
 
 static HANDLE source[3];
 static DWORD source_error,completed,source_bytes=4;

@@ -360,6 +360,11 @@ const profiles = {
         component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
         cases: [{ image: 'monitor-printer', marker: /COMPAT_MONITOR_PRINTER_PASS/ }]
     },
+    'native-input-geometry': {
+        component: 'ntvwm-exe', testKind: 'unit', architectures: ['x86', 'x64'],
+        cases: [{ image: 'native-input-geometry', marker: /native input geometry failures=0 captures=0 viewport-reads=3/ }],
+        frozenInputs: ['src/ntvwm-exe/presentation.c', 'test/ntvwm-exe/native_input_geometry_test.c']
+    },
     'redir-contracts': {
         component: 'mvdm-host', testKind: 'unit',
         cases: [

@@ -12607,15 +12607,17 @@
       "path": "test/ntvwm-exe/native_input_geometry_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "consolidate-runner",
+      "classification": "unit",
       "reviewedSha256": "b7a281c30abb002172f56fc062c08b8039f53ec33cebe1a23a700e1a6d06adfa",
-      "delivery": "unchanged",
-      "evidence": "Native input geometry copy/selection and bounds",
+      "delivery": "T492 S8 P82",
+      "evidence": "NTVWM input routing uses controlled exchange, geometry and write boundaries. Runs on x86 and x64 without a real Console.",
       "evidenceBasis": "T485 S25 exact source object d80f86dcbc68ebc096834c57842eff2543ba7721; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/fixtures/window-tests.cmake"
-      ]
+        "tools/build/fixtures/window-tests.cmake",
+        "test/observation/verify-native-contracts.mjs"
+      ],
+      "currentPath": "test/ntvwm-exe/native_input_geometry_test.c"
     },
     {
       "order": 881,
@@ -14949,15 +14951,18 @@
       "path": "test/observation/ntvwm_next_command_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "936e862e407ddeda7ea470ba6f0c4b01bf4cc78bbc1f684f915ba6151eb9ab5c",
-      "delivery": "unchanged",
-      "evidence": "Current native worker next-command behavior and frontend handoff assertions.",
+      "disposition": "move-component",
+      "classification": "unit",
+      "reviewedSha256": "d2e5f076b39541eccb4f01195da9a83bb771e8a9fe1b0bb48a71d499592c4a98",
+      "delivery": "T492 S8 P82",
+      "evidence": "The production NTVWM next-command object is tested against controlled RPC replies for handle ownership, rollback and completion on both architectures.",
       "evidenceBasis": "T485 S25 exact source object b599c696cb1c437249a0a79032ec581e58e0b53b; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/worker.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/ntvwm-exe/ntvwm_next_command_test.c"
     },
     {
       "order": 1044,
@@ -16412,8 +16417,8 @@
       "classification": "bounded-provider-runner",
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
-      "delivery": "T492 S8 P81",
-      "reviewedSha256": "668b052d7dd5b8e67d0ccc691c8847daa3498c570e2a172de7129e8c37c92719",
+      "delivery": "T492 S8 P82",
+      "reviewedSha256": "f41cae1c2a670b2c7d8863686dfcaebc4da7bcf5a6807013deeb4542597b2278",
       "buildEvidence": [
         "test/README.md"
       ]
@@ -16489,8 +16494,8 @@
       "disposition": "retain",
       "classification": "bounded-provider-runner",
       "evidence": "Existing profile runner owns the three WOW output component cases and reuses its fixture build, environment and evidence handling.",
-      "reviewedSha256": "6dee494d04b7ced02765af204b19901d94b2fecb2f211faf4356ac05c2202f77",
-      "delivery": "targeted-verification-passed",
+      "reviewedSha256": "6e41cefa0755c566a7129f50955eeac46a9207b925f0b5e4187e6efe9a19d7fe",
+      "delivery": "T492 S8 P82",
       "currentPath": "test/observation/verify-native-contracts.mjs",
       "buildEvidence": [
         "tools/build/fixtures/wow-output-contracts.cmake"
@@ -16551,8 +16556,8 @@
       "classification": "native-component-runner",
       "evidence": "Optional narrow native and selected guest test inputs grouped by suite.",
       "currentPath": "test/observation/verify-native-payload-checks.mjs",
-      "delivery": "unchanged",
-      "reviewedSha256": "7304f864b4d0ccfd516e9bc37df8932dfa01b087147c7cc88d0260ffdeb8ff9e"
+      "delivery": "T492 S8 P82",
+      "reviewedSha256": "980b78792455b70767caaa6d60f14bc0183b1d38f3742580bef7ff46f38eaa39"
     },
     {
       "order": 1159,

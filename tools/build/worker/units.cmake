@@ -450,7 +450,7 @@ worker_unit("obj/frontend/session_service.obj" "${NTVDM_REPO}/src/ntcon-exe/sess
 worker_unit("obj/tests/console_frontend_test.obj" "${NTVDM_REPO}/test/ntcon-exe/console_frontend_test.c" "${profile_49}")
 worker_link("v7-graphics-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/v7_graphics_test.obj" "obj/tests/console_graphics_provider.obj" "obj/tests/console_bitmap_provider.obj" "obj/tests/v7_pointer.obj")
-worker_unit("obj/tests/ntvwm_next_command.obj" "${NTVDM_REPO}/test/observation/ntvwm_next_command_test.c" "${profile_49}")
+worker_unit("obj/tests/ntvwm_next_command.obj" "${NTVDM_REPO}/test/ntvwm-exe/ntvwm_next_command_test.c" "${profile_49}")
 worker_link("ntvwm-next-command-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/ntvwm_next_command.obj" "obj/ntvwm/next_command.obj")
 worker_unit("obj/tests/frontend_window_library.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_window_library_test.c" "${profile_56}")

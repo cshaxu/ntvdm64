@@ -364,3 +364,17 @@ the original ID with a suffix.
 | D0348 | `integration/verify-native-monitor.mjs` | Observes the real NTMON screen under a native launcher | Retain visible tree and architecture labels as end-to-end checks, separately from NTMON logic. |
 | D0349 | `integration/verify-native-observation.mjs` | Joins process receipts with real broker observations across creation, exit and reporting variants | Retain correlation, runtime coverage and native exit evidence. |
 | D0350 | `integration/verify-native-vt-fidelity.mjs` | Uses native producers and a live Console to verify virtual-terminal output on two architectures | Retain native output fidelity integration. |
+| D0351 | `integration/verify-nested-broker-lifecycle.mjs` | Observes real broker, worker, launcher and shell lifetimes in nested chains | Retain outcome-specific process and Console evidence. |
+| D0352 | `integration/verify-ntvdm-export-live.mjs` | Loads a VDD in an actual DOS session and observes export calls during MEM | Retain the live export and guest completion receipts. |
+| D0353 | `integration/verify-ntvwm-carrier.mjs` | Runs carrier fixtures under an isolated native package | Retain actual console/process/game behavior as integration. The related controlled input geometry fixture now runs under the NTVWM unit owner. |
+| D0354 | `integration/verify-ntvwm-session-management.mjs` | Observes real NTVWM session identity, trace and lifecycle over management RPC | Retain the end-to-end session cases. Test controlled next-command handle ownership separately through the new NTVWM unit profile. |
+| D0355 | `integration/verify-original-dos-programs.mjs` | Exercises actual shipped DOS tools and their command, file and TSR behavior | Retain original binary execution and output checks. |
+| D0356 | `integration/verify-pic-reset-eoi.mjs` | Links production PIC, RTC and mouse devices and optionally verifies IRQ delivery in a real DOS guest | Retain the host-device composition and guest controls with link provenance. |
+| D0357 | `integration/verify-redirector-guest.mjs` | Compares native enumeration and checks DOS async, NetAPI and message routes | Retain environment-dependent provider and guest integration. |
+| D0358 | `integration/verify-root-carrier-exit.mjs` | Checks real root process exits and independent Console behavior across nested callers | Retain process, output and carrier-exit witnesses. |
+| D0359 | `integration/verify-run16-dos-control.mjs` | Sends generated Console control events to real DOS COMMAND sessions | Retain control delivery and actual post-control execution receipts. |
+| D0360 | `integration/verify-run16-service-loss.mjs` | Observes package broker loss while native or WOW targets are active | Retain real ownership, closure and survival checks. |
+| D0361 | `integration/verify-s44-vdd-shadow.mjs` | Uses actual VDD callbacks and DOS MEM output around shadow registry setup and worker lifetime | Retain startup, callback and teardown integration. |
+| D0362 | `integration/verify-s7-rpc-fixtures.mjs` | Uses real isolated broker identity, RPC requests and wait participants | Retain package authentication and lifecycle receipts in integration. |
+| D0363 | `integration/verify-sftcon.mjs` | Runs SFT/Console driver probes or delegates Windows startup to the shared runner | Retain real guest driver, file-capacity and startup evidence. |
+| D0364 | `integration/verify-shadow-readers.mjs` | Runs original readers through the shadow provider and checks traces | Retain actual guest and original reader integration. |

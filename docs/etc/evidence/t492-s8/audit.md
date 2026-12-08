@@ -1115,6 +1115,24 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P82 Register NTVWM command ownership and input geometry units
+
+D0351-D0364 bring the fixed DIR audit to 364 of 1,389 entries, leaving
+1,025. Keep the real guest, runtime-package, broker and provider checks.
+The production next-command object is now tested against controlled RPC
+replies in the NTVWM component unit profile on x86 and x64. Its tests
+exercise transferred handles, failure cleanup and the completed request ID.
+
+The input geometry fixture checks which records need a viewport query,
+and validates read and partial-write failures against controlled providers.
+Run it as an NTVWM unit on both architectures. The legacy window observation
+runner and its build group omit this bounded fixture.
+
+The audited unit checkpoint passed 211 distinct cases in 310 architecture
+runs. Wall time was 128.288 s, with 0.459 s preparation, 103.130 s cached
+builds and 24.188 s execution and evidence. The four NTVWM runs took 0.528 s
+combined. See `build/t492-s8/audited-unit-p82/checkpoint.json`.
+
 ### P81 Split NTMON logic from real Console observation
 
 D0337-D0350 bring the fixed DIR audit to 350 of 1,389 entries, leaving

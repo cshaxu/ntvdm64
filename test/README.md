@@ -257,6 +257,8 @@ failure. The Console transport and handoff cases use
 The bounded NTCON pointer, keyboard-layout reply and video dispatch cases use
 the `ntcon-dispatch` unit profile. The synthetic mouse record case uses
 `ntcon-local-input`. Both profiles can run without a private desktop.
+The corresponding NTVWM units use `ntvwm-next-command` for command ownership
+and `native-input-geometry` for dispatch with controlled Console boundaries.
 
 The System32 staging suite exercises worker input rejection. Supplying its native
 frontend and monitor selections also exercises their package input rejection.

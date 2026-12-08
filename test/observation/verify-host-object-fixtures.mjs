@@ -308,6 +308,13 @@ Object.assign(profiles, {
             args: () => ['--logic'], source: 'test/ntmon-exe/monitor_layout_test.c'
         })]
     },
+    'ntvwm-next-command': {
+        worker: true, unitComponent: 'ntvwm-exe', arches: ['x86', 'x64'],
+        target: 'ntvwm-next-command-test.exe',
+        cases: [one('ntvwm-next-command-test', ['PASS ntvwm get-next command ownership'], {
+            source: 'test/ntvwm-exe/ntvwm_next_command_test.c'
+        })]
+    },
     'wow-compat-worker-contracts': {
         worker: true, unitComponent: 'compat', cases: [
             one('wow-shared-clock-test', [/WOW_SHARED_CLOCK_PASS checks=[1-9]\d*/], {
