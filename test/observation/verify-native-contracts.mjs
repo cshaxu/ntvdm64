@@ -16,6 +16,12 @@ function controlUnit(component, binary, marker) {
 }
 
 const profiles = {
+    'edit-conversion-unit':
+        controlUnit('compat', 'wow_edit_conversion_fixture', /conversion_transport_failures=0/),
+    'edit-drawing-resource-boundary':
+        controlUnit('compat', 'wow_edit_drawing_resources_fixture', /edit-drawing-resources failures=0/),
+    'original-edit-memory-unit':
+        controlUnit('non-mvdm', 'wow_edit_memory_callbacks_fixture', /WOW_EDIT_ORIGINAL_MEMORY_MACROS failures=0/),
     'dialog-template-boundary':
         controlUnit('non-mvdm', 'wow_dialog_template_fixture', /dialog_template_failures=0/),
     'dialog-creation-entry-unit':

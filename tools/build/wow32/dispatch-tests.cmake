@@ -8,7 +8,7 @@ wow_unit(dispatch_owner "${NTVDM_REPO}/src/mvdm-host/wow32/wow32.c"
 wow_unit(dispatch_scope "${NTVDM_REPO}/src/compat/wow_user_thunk_scope.c"
   "${cflags} /Gy /Gw /GL /Dwow_user_invoke_thunk=fixture_unused_original_invoke")
 # Match the product TD layout (FE_SB changes the task-handle offset).
-wow_unit(dispatch_fixture "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_dispatch_exception_fixture.c"
+wow_unit(dispatch_fixture "${NTVDM_REPO}/test/integration/wow-class/wow_dispatch_exception_fixture.c"
   "${cflags} /DFE_SB /Gy /Gw /GL /I \"${CMAKE_BINARY_DIR}/dispatch\"")
 foreach(name IN ITEMS dispatch_owner dispatch_scope dispatch_fixture)
   set_property(TARGET ${name} PROPERTY EXCLUDE_FROM_ALL TRUE)

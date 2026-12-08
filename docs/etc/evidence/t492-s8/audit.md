@@ -1115,6 +1115,20 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P56 Edit control dispatch and component units
+
+D0067-D0074 complete the first 74 fixed DIR entries. Dispatch, edit scope,
+original drawing, lookaside composition and the native popup view remain
+integration cases and passed as five x86 runs. The independent conversion
+transport and drawing resource checks belong to Compat. The edit memory
+callback check belongs to original non-mvdm USER. All three are registered
+in the audited unit entry. See `build/t492-s8/p56-edit.log` and
+`build/t492-s8/p56-dispatch` for the composition receipts.
+The audited checkpoint passed 159 distinct cases in 233 architecture
+runs. Wall time was 69.527 s, with 0.425 s preparation, 50.831 s builds
+and 17.815 s execution and evidence. See
+`build/t492-s8/audited-unit-p56/checkpoint.json`.
+
 ### P55 Dialog navigation, lifecycle and template parsing
 
 D0058-D0066 complete the first 66 fixed DIR entries. The native keyboard,

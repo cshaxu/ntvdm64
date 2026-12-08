@@ -28,7 +28,7 @@ static BOOL WINAPI discard(HGDIOBJ value)
 #define CreateBitmap create_fixture_bitmap
 #define CreatePatternBrush brush
 #define DeleteObject discard
-#include "../../../src/compat/wow_control_brushes.c"
+#include "../../src/compat/wow_control_brushes.c"
 
 static void unpublished(void)
 {

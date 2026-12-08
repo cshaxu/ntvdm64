@@ -2152,137 +2152,145 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_dispatch_exception_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "cb2b9cbce3733ffcea3aaf467e7543af5b9589be55ae71cf8240ee7d0632f92e",
-      "delivery": "unchanged",
+      "delivery": "P56 edit control test ownership",
       "buildEvidence": [
         "tools/build/wow32/dispatch-tests.cmake"
       ],
       "assertionMarkers": [
         "puts(\"WOW_WNDPROC_ORDINARY cases=4 success=1 false=1 suppressed=1 user16=1\");",
         "puts(\"PASS selected W32Dispatch and W32Exception early/handled/resumable boundaries\");"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_dispatch_exception_fixture.c"
     },
     {
       "order": 101,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_call_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "2414edb9d3cd81064009e74f211065b9b5c0754172c6c101ff6a09eb288e0880",
-      "delivery": "unchanged",
+      "delivery": "P56 edit control test ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"edit_call_failures=%d\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_edit_call_fixture.c"
     },
     {
       "order": 102,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_conversion_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "3f21c531d63a3d567bc041f5563bd45fd902cea77fdc4d8c97ce2904b81b7571",
-      "delivery": "unchanged",
+      "delivery": "P56 edit control test ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"conversion_transport_failures=%d\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/compat/wow_edit_conversion_fixture.c"
     },
     {
       "order": 103,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_drawing_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "3406ef16032b852270fafa1f7c359531a7584aca66bb2d766ddfa3d6908a00e6",
-      "delivery": "unchanged",
+      "reviewedSha256": "a9151f4496664ac15aac93255bc741d7245c50b8dd7be2cb831731cdffc96043",
+      "delivery": "P56 edit control test ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"original_edit_drawing_failures=%u\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_edit_drawing_fixture.c"
     },
     {
       "order": 104,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_drawing_resources_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "31f556e7d46783a4187aa4dad6bbac100566334ff85e446c0f0bbd88a662eb1b",
-      "delivery": "unchanged",
+      "reviewedSha256": "16ec8e4bd2f3d88630c624a511bd176405669f8c0352c8090ab5d2c3c9d0192c",
+      "delivery": "P56 edit control test ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"edit-drawing-resources failures=%u\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/compat/wow_edit_drawing_resources_fixture.c"
     },
     {
       "order": 105,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_lookaside_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "eb3131c59f89403cc69c1eb50c63e0cce34726a741f0f39d4c95ed3e0d169978",
-      "delivery": "unchanged",
+      "delivery": "P56 edit control test ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"WOW_EDIT_LOOKASIDE errors=%u pool=4 overflow=1 reuse=1\\n\", errors);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_edit_lookaside_fixture.c"
     },
     {
       "order": 106,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_memory_callbacks_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "0b0f1cc8c61d8ac3c254a3cc8e439625b34b8ccb3f75386085645d84d2a7e09a",
-      "delivery": "unchanged",
+      "delivery": "P56 edit control test ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"WOW_EDIT_ORIGINAL_MEMORY_MACROS failures=%u calls=%u\\n\", failures, calls);"
-      ]
+      ],
+      "currentPath": "test/non-mvdm/windows/core/ntuser/client/wow_edit_memory_callbacks_fixture.c"
     },
     {
       "order": 107,
       "path": "test/adapter-mvdm-host-out/wow/wow_edit_view_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "1d41d7ad7482e786f7442122f52682260aa2507c1450e587e9cb52a329e219b2",
-      "delivery": "unchanged",
+      "reviewedSha256": "526036c83254d57bda53061f7ef3236fa4b17c6488803c1e4ae3660757ef7467",
+      "delivery": "P56 edit control test ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"original_edit_view_failures=%u\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_edit_view_fixture.c"
     },
     {
       "order": 108,
