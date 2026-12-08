@@ -3,7 +3,7 @@
 S1 through S11 are closed. [Current](../../states/CURRENT.md) records the
 owner-directed admission of S12. S8 delivered the unit phase and initial
 integration consolidation. The owner assigned the remaining integration
-restructuring and unfiltered Full timing obligation to S12.
+restructuring and unfiltered Full timing obligation to S13.
 
 ## S7 Preserve the window across temporary DOS graphics-buffer release
 
@@ -154,7 +154,7 @@ passed 30 of 30 gates in one unfiltered run, including all 561 unit
 executions, Win3.0 enhanced and Win3.1 standard startup, the Win3.1
 enhanced and Win95 desktop/audio and full-screen round trips, WOW
 and the DOS4GW/NESticle menu. The measured wall time was 1,430.967
-seconds. The outstanding 600-second target is tracked in S12.
+seconds. The outstanding 600-second target is tracked in S13.
 
 ## S11 Audit and simplify existing C tools
 
@@ -191,10 +191,20 @@ publication rules to the files actually changed.
 review, tool dispositions, targeted tests and passing Full verification
 for the unchanged formal binaries.
 
-## S12 Finish integration test restructuring and Full timing
+## S12 Complete production-component unit coverage
 
-The owner assigned the remaining S8 integration work to the tail of T492.
-S12 is active after S11 closure. Use the [S8 receipt](../evidence/t492-s8/final-verification.json)
+S12 is active. Account for every tracked production owner under `src`,
+including addon drivers and tools. Check the actual default registry,
+distinguish focused fixtures from default coverage, and add deterministic
+success and failure assertions under their implementation owner. Preserve
+the original guest and assign its public behavior to external fixtures.
+Record component, contract, fixture, default execution and measured run cost.
+See the [unit coverage ledger](../evidence/t492-s12-unit-coverage.md) for
+component order, current evidence and remaining contracts.
+
+## S13 Finish integration test restructuring and Full timing
+
+S13 is planned after S12. Use the [S8 receipt](../evidence/t492-s8/final-verification.json)
 for the initial coverage and reuse work, and the [S10 receipt](../evidence/t492-s1/s10-full-verification.json)
 for a single-run timing baseline with the unit gate included.
 
@@ -214,12 +224,7 @@ independently. Separate exhaustive deterministic permutations from the
 required integration set and record which focused or diagnostic runners
 remain outside Full and why.
 
-Account for every tracked production owner under `src`, including addon
-drivers and tools. Check the actual default unit registry, distinguish focused
-fixtures from default coverage, and add deterministic assertions under their
-implementation owner. Preserve the original guest and assign its public
-behavior to external fixtures. A packaging or desktop check cannot satisfy a
-source owner's unit obligation. See the [baseline audit](../evidence/t492-s12-integration-audit.md)
+Carry forward the [baseline audit](../evidence/t492-s12-integration-audit.md)
 and [DIR-ordered candidate index](../evidence/t492-s12-integration-index.tsv).
 
 ## Owner-directed rename delivery

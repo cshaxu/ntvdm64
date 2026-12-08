@@ -9,6 +9,7 @@ const out = freshEvidence('OutputRoot', ['--output-root', path.resolve(repo, Out
 const lanes = [
     { name: 'test-support', script: 'test/build/verify-test-support-units.mjs', report: 'result.json', args: [] },
     { name: 'ctest', script: 'test/build/verify-unit-ctest.mjs', report: 'result.json', args: [] },
+    { name: 'addon', script: 'test/addon/verify-units.mjs', report: 'result.json', args: [] },
     { name: 'native-contracts', script: 'test/observation/verify-native-contracts.mjs', report: 'timings.json',
         args: ['--suite', 'audited-units'] },
     { name: 'host-objects', script: 'test/observation/verify-host-object-fixtures.mjs', report: 'timings.json',

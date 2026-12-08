@@ -103,6 +103,21 @@ static LFN_REQUEST request(void)
     memcpy(r.path,name,(r.chars+1)*sizeof(WCHAR));
     return r;
 }
+static void request_validation(void)
+{
+    LFN_REQUEST r;
+    DWORD calls=open_calls;
+    r=request();r.version++;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
+    r=request();r.size--;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
+    r=request();r.pdb=0;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
+    r=request();r.chars=260;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
+    r=request();r.path[3]=0;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
+    r=request();r.action=0x13;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
+    r=request();r.mode=0x52;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
+    r=request();r.mode=0x43;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
+    CHECK(r.handle==0xffff && r.taken==0);
+    CHECK(open_calls==calls);
+}
 static void close_associated(void){CHECK(CloseHandle(associated));associated=NULL;}
 static LFN_REQUEST names(WORD operation,LPCWSTR first,LPCWSTR second)
 {
@@ -213,9 +228,14 @@ static void namespace_contract(void (WINAPI *dispatch)(void))
 int wmain(int argc,WCHAR **argv)
 {
     LFN_REQUEST r;
-    DWORD count, before, after, calls;
+    DWORD count, before, after;
     char data[8];
     WCHAR path[MAX_PATH];
+    if(argc==2 && !wcscmp(argv[1],L"--unit")) {
+        request_validation();
+        puts("PASS LFNCMP95 invalid request boundaries and no file access");
+        return 0;
+    }
     CHECK(argc==3);
     CHECK(wcslen(argv[1])<MAX_PATH);
     wcscpy_s(root,MAX_PATH,argv[1]);
@@ -263,16 +283,7 @@ int wmain(int argc,WCHAR **argv)
     for(count=0;count<32;count++){r=request();r.action=1;CHECK(open_request(&r)==ERROR_TOO_MANY_OPEN_FILES);}
     CHECK(GetProcessHandleCount(GetCurrentProcess(),&after) && before==after);
     exhausted=FALSE;
-    calls=open_calls;
-    r=request();r.version++;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
-    r=request();r.size--;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
-    r=request();r.pdb=0;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
-    r=request();r.chars=260;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
-    r=request();r.path[3]=0;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
-    r=request();r.action=0x13;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
-    r=request();r.mode=0x52;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
-    r=request();r.mode=0x43;CHECK(open_request(&r)==ERROR_INVALID_PARAMETER);
-    CHECK(open_calls==calls);
+    request_validation();
     CHECK(swprintf_s(path,MAX_PATH,L"%s\\" L"\x4e2d\x6587 long.tmp",root)>0);
     CHECK(GetFileAttributesW(path)!=INVALID_FILE_ATTRIBUTES);
     {

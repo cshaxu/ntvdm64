@@ -6,10 +6,11 @@ import { fixtureOptions, freshEvidence } from '../../observation/fixture-process
 import { shellLinkPrefix, withSparseExtension } from '../../support/addon-format-evidence.mjs';
 
 const [mode, ...args] = process.argv.slice(2);
-const cases = new Map([['grp', [groups, 'Source']], ['lnk', [links]], ['pif', [pifs]]]);
+const cases = new Map([['grp', groups], ['lnk', links], ['pif', pifs]]);
 assert(cases.has(mode), 'Expected grp, lnk or pif');
-const [check, ...required] = cases.get(mode);
-const options = fixtureOptions(['Tool', 'Out', ...required], [], args);
+const check = cases.get(mode);
+const options = fixtureOptions(['Tool', 'Out'], mode === 'grp' ? ['Source'] :
+    mode === 'lnk' ? ['Unit'] : [], args);
 const exe = fs.realpathSync(options.Tool);
 const out = freshEvidence('Out', ['--out', options.Out]);
 const at = name => path.join(out, name);
@@ -59,7 +60,7 @@ function tag(...words) {
 }
 
 function groups() {
-    const source = read(options.Source);
+    const source = options.Source ? read(options.Source) : groupFixture();
     const file = at('test.grp');
     fs.writeFileSync(file, source);
     const count = Number(field('count', file));
@@ -133,6 +134,25 @@ function groups() {
     checkSparse('large.grp', source, [['count'], ['get', 1, 'program'], ['set', 1, 'program', 'x']]);
 }
 
+function groupFixture() {
+    const name = Buffer.from('Editor\0');
+    const program = Buffer.from('C:\\OLD\\EDIT.EXE\0');
+    const header = Buffer.alloc(0x22 + 4 + 2 * 24);
+    const item = 0x22 + 4;
+    header.write('PMCC');
+    header.writeUInt16LE(2, 0x20);
+    header.writeUInt16LE(item, 0x22);
+    header.writeUInt16LE(item + 24, 0x24);
+    header.writeUInt16LE(header.length, item + 18);
+    header.writeUInt16LE(header.length + name.length, item + 20);
+    header.writeUInt16LE(header.length, item + 24 + 18);
+    header.writeUInt16LE(header.length + name.length, item + 24 + 20);
+    const image = Buffer.concat([header, name, program]);
+    image.writeUInt16LE(image.length, 6);
+    image.writeUInt16LE((-checksum(image)) & 65535, 4);
+    return image;
+}
+
 function links() {
     const link = at('test.lnk');
     run(['create', link, '--target', 'C:\\OLD\\APP.EXE', '--directory', 'C:\\OLD', '--description', 'before']);
@@ -145,7 +165,15 @@ function links() {
     const payload = read(link);
     assert(!shellLinkPrefix(payload).equals(shellLinkPrefix(after)));
     console.log('PASS unchanged target structure on unrelated edit; target edit rebuilds identity');
-    checkSparse('large-link.bin', payload, [['show'], ['update', '--description', 'changed']]);
+    const oversized = at('oversized.lnk');
+    fs.writeFileSync(oversized, Buffer.concat([payload, Buffer.alloc(1024 * 1024)]));
+    for (const command of [['show'], ['update', '--description', 'changed']]) {
+        const before = read(oversized);
+        assert.equal(run([command[0], oversized, ...command.slice(1)], 1).length, 0);
+        assert.deepEqual(read(oversized), before);
+    }
+    if (options.Unit !== '1')
+        checkSparse('large-link.bin', payload, [['show'], ['update', '--description', 'changed']]);
 }
 
 function pifs() {

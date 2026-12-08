@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
 
-const { Suite, BuildRoot, Pif, Hash, ReleaseRoot } = fixtureOptions(['Suite', 'BuildRoot'], ['Pif', 'Hash', 'ReleaseRoot']);
+const { Suite, BuildRoot, Pif, Hash, ReleaseRoot, Szdd } = fixtureOptions(
+    ['Suite', 'BuildRoot'], ['Pif', 'Hash', 'ReleaseRoot', 'Szdd']);
 assert(['pif-hash', 'pif-root', 'szdd', 'all'].includes(Suite), 'Unknown patch utility suite');
 const root = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 const release = fs.realpathSync(ReleaseRoot ?? path.join(repo, 'assets/release'));
@@ -121,7 +122,7 @@ if (Suite === 'pif-root' || Suite === 'all') {
     }
 }
 if (Suite === 'szdd' || Suite === 'all') {
-    const szdd = path.join(release, 'SZDD.EXE');
+    const szdd = fs.realpathSync(Szdd ?? path.join(release, 'SZDD.EXE'));
     const expand = path.join(process.env.SystemRoot, 'System32/expand.exe');
     for (const length of [0, 1, 7, 8, 9, 1025]) {
         const file = path.join(root, length + '.bin');

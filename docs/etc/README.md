@@ -3329,5 +3329,6 @@ P45 file evidence: [drawtext-rtl-review.md](evidence/t485-s26/drawtext-rtl-revie
 - [T492 S7 Win3.1 window continuity](evidence/t492-s1/s7-window-continuity.md).
 - [T492 S8 test coverage and Full environment reuse](evidence/t492-s8/audit.md).
 - [T492 S8 fixed DIR audit and file dispositions](evidence/t492-s8/dir-audit.md).
-- [T492 S12 unit and integration coverage baseline](evidence/t492-s12-integration-audit.md).
-- [T492 S12 DIR-ordered integration candidate index](evidence/t492-s12-integration-index.tsv).
+- [T492 S12 production component unit coverage](evidence/t492-s12-unit-coverage.md).
+- [T492 S13 integration coverage baseline](evidence/t492-s12-integration-audit.md).
+- [T492 S13 DIR-ordered integration candidate index](evidence/t492-s12-integration-index.tsv).

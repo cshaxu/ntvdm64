@@ -2,13 +2,13 @@
 
 ## Current Work
 
-**Active: M0 T492 S12** — audit integration coverage and optimize Full.
-The owner admitted S12 after S11 closure.
+**Active: M0 T492 S12** — complete production-component unit coverage.
+The owner moved integration coverage and Full optimization to planned S13.
 The [S9 re-audit](../etc/evidence/t492-s1/s9-addon-rename-delivery.md#read-only-closure-review)
 confirmed both released addons and all five installation copies. S8's
 [unit phase](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
 and the initial integration consolidation are delivered. The owner transferred
-the remaining integration work and 600-second Full target to planned S12.
+the remaining integration work and 600-second Full target to planned S13.
 S10 P1 removes two original x86 RTL assembler objects from the production
 worker archive in favor of the reached NTDLL exports. The [provider audit
 and P1 result](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
@@ -21,20 +21,20 @@ including 561 unit executions, in 1,430.967 seconds.
 
 | Packet field | Admitted scope |
 | --- | --- |
-| Candidate Proposal | [Test coverage and reusable Full environments](../proposals/proposal-test-coverage-and-full-reuse-001.md) and [S12 plan](../etc/operations/t492-follow-on-plan.md#s12-finish-integration-test-restructuring-and-full-timing). |
+| Candidate Proposal | [Test coverage and reusable Full environments](../proposals/proposal-test-coverage-and-full-reuse-001.md) and [S12 plan](../etc/operations/t492-follow-on-plan.md#s12-complete-production-component-unit-coverage). |
 | Identifier Mode | M0 T492 S12; Ordinary Mode. |
-| Admission And Approval | Owner admitted S12 to audit every maintained integration entry, the thirteen shipped host images, addon coverage and the path to a ten-minute Full. The owner also requires unit coverage for every production source component, including addon drivers. |
-| Objective | Produce a DIR-ordered inventory, a release coverage map, a source-component unit coverage map, dispositions for gaps and duplicate tests, and a measured Full optimization plan. Validate reorganizations on equivalent released inputs. |
+| Admission And Approval | The owner directed S12 to finish unit coverage first for every production source component, including addon drivers, and moved the integration restructuring to S13. |
+| Objective | Audit deterministic public contracts and error boundaries by source owner in DIR order, supplement the default unit registry, and measure the complete unit suite. |
 | Non-goals | Product source and original guest changes, weakening assertions, changing addon functionality, or omitting the complete unit gate in either delivery mode. |
 | Reference Baseline | Main 0d946ef27, S8 test inventory, S10 single-run Full 30/30 wall clock of 1430.967 seconds, and S11 continuation receipts on the same 13-image release. |
 | Files And ABI Surface | Integration entrypoints, native fixtures, host/addon release manifests, Full and targeted runners, environment contracts and committed receipts. |
 | Applicable Rules | Unit assertion ownership, integration prerequisites, isolated test lifetimes, exact release identity, complete coverage mapping and normal S closure. |
-| Verification | Trace direct and transitive callers, compare existing acceptance and timing receipts, verify affected cases, then run unfiltered Full for closure. |
-| Expected Markers | Inventory rows with caller, behavior, environment and disposition; 13-image and addon coverage rows; measured costs before and after runner changes. |
+| Verification | Check real unit registry and assertions, verify added and changed fixtures, then run the complete default unit suite and applicable closure gates. |
+| Expected Markers | Source-owner rows with contracts, test locations and default execution receipts; measured preparation, build, execution and wall time. |
 | Asset Needs | Existing published and isolated runtimes, native observers, Windows guest fixtures and actual host desktop and audio capabilities. |
 | Reporting Requirements | Report uncovered contracts, required Full cases, focused-only cases, merged cases, timing costs and evidence limits separately. |
 | Stop Conditions | Missing fixture or duplicated work with another session, inability to prove equivalent coverage, or a required change outside the test/tool scope. |
-| Exit Criteria | All maintained integration entries have dispositions, unit obligations for every source owner are covered in the default unit gate, every required release contract is covered, and unfiltered Full finishes within 600 seconds with the complete unit gate. |
+| Exit Criteria | Every source owner's deterministic unit obligations are mapped and covered by the default unit gate. Shared providers and preserved guest interfaces have explicit assertion ownership. Complete unit execution and closure evidence are recorded. |
 | Original Owner Request | Audit all integration tests, identify missing coverage of the thirteen products and addons, decide which behaviors belong in Full, and find a path below ten minutes. |
 | Similar-Issue Sweep | Include integration entrypoints under tools and observation, and follow wrappers and native fixtures beyond their filenames. |
 
@@ -114,7 +114,7 @@ window/input/lifetime results. The owner accepts S7 closure and admits S8.
 
 ## S8 Closure Record
 
-**Disposition: delivered scope closed; remaining integration work transferred to S12.**
+**Disposition: delivered scope closed; remaining integration work transferred to S13.**
 The [unit phase delivery](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
 passed 561 executions through both delivery entries. The standalone cached
 checkpoint took 114.500 seconds including 30.651 seconds for test execution
@@ -125,7 +125,7 @@ both attempts including preparation and the failed preflight.
 The later [S10 Full receipt](../etc/evidence/t492-s1/s10-full-verification.json)
 records 30 passing gates in 1,430.967 seconds. Of that run, the unit gate
 took 95.757 seconds, the remaining gates totaled 1,286.539 seconds, and
-48.671 seconds were outside gate timings. The [S12 plan](../etc/operations/t492-follow-on-plan.md#s12-finish-integration-test-restructuring-and-full-timing)
+48.671 seconds were outside gate timings. The [S13 plan](../etc/operations/t492-follow-on-plan.md#s13-finish-integration-test-restructuring-and-full-timing)
 owns the unfiltered 600-second acceptance criterion.
 
 The [ordered audit](../etc/evidence/t492-s8/audit.md) covers 1,398 baseline
@@ -226,5 +226,5 @@ entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
 owner-closed. T492 S6 closed after DOS re-entry delivery. S7 closes after
 window continuity delivery. S8 is closed with remaining integration
-work transferred to S12. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md).
-S10 and S11 are closed. S12 is active.
+work transferred to S13. [S9 is closed](../etc/evidence/t492-s1/s9-addon-rename-delivery.md).
+S10 and S11 are closed. S12 is active, and S13 is planned.

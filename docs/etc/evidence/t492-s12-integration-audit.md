@@ -1,10 +1,11 @@
-# T492 S12 test coverage baseline
+# T492 integration baseline carried forward to S13
 
 This audit starts from main `0d946ef27`. The [S8 DIR audit](t492-s8/dir-audit.md)
 and [S8 execution receipt](t492-s8/final-verification.json) establish the prior
 unit baseline. The [S10 Full receipt](t492-s1/s10-full-verification.json)
 provides an end-to-end timing comparison. No new runtime result is claimed
-by this baseline.
+by this baseline. Current unit progress is recorded in the
+[S12 unit coverage ledger](t492-s12-unit-coverage.md).
 
 ## Unit coverage by source owner
 
