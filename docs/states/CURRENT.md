@@ -8,6 +8,9 @@ T493 retains the number assigned to its separate launch effort.
 The [T492 closure](../history/m0-t492-closure.md) records S1–S13 and
 links the accepted Full run. The [S10 provider audit](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
 is an input to the new capability and footprint inventory.
+S1 P1 records the [XP capability matrix and production footprint](../etc/evidence/t494-s1-inventory.md)
+for 13 release images and 799 tracked paths. Continue with provider and
+caller evidence for the candidate gaps before making implementation decisions.
 
 ## Active Packet
 
