@@ -382,6 +382,16 @@ async function runControlGates(gate, runtime, binary, controlled) {
             '--terminal-observer', TerminalObserver, '--output-root', report('dos-redirector-netapi')
         ]);
     });
+    if (Suite === 'Full') await gate('mixed-batch-hooks', async () => {
+        await buildTest('x86', 'native-payload-probes');
+        await buildTest('x64', 'native-payload-probes');
+        await node(integration + 'verify-mixed-batch.mjs', [
+            ...observerArgs, '--runtime-root', sourceRuntime, '--guest-fixture', guestFixture,
+            '--probe32', path.join(build, '.ninja/fixtures-x86/mixed-batch-cui.exe'),
+            '--probe64', path.join(build, '.ninja/fixtures-x64/mixed-batch-cui.exe'),
+            '--shells', 'COMMAND', '--modes', 'Console', '--log-root', report('mixed-batch-hooks')
+        ]);
+    });
     await gate('native-gui', () => node(integration + 'verify-native-gui-routing.mjs', [
         ...boundArgs, '--report-prefix', report('gui'), '--full-deadlines', fullDeadlines, ...(monitorRpc ? ['--monitor-rpc', monitorRpc] : [])
     ], { env: controlled }));

@@ -19,6 +19,11 @@ guest_probe(win31-profile WAV.EXE win31_startup_contract.asm "${install}" -DW31_
 guest_probe(win31-profile MIDI.EXE win31_startup_contract.asm "${install}" -DW31_AUDIO=1)
 guest_probe(win31-profile BOTH.EXE win31_startup_contract.asm "${install}" -DW31_AUDIO=2)
 guest_probe(win31-profile ROUNDAUD.EXE win31_startup_contract.asm "${install}" -DW31_PROMPT_CHECK -DW31_FULLSCREEN_ROUNDTRIP -DW31_AUDIO=2)
+set(win95_driver_witness "${NTVDM_REPO}/test/integration/win95-driver-witness.inc")
+guest_probe(win31-profile ROUND95.EXE win31_startup_contract.asm "${install}" -DW31_PROMPT_CHECK -DW31_FULLSCREEN_ROUNDTRIP -DW31_AUDIO=2
+  "-DW31_EDITOR_ACTIONS=\"${win95_driver_witness}\"")
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/guest-probes/win31-profile/ROUND95.EXE" APPEND
+  DEPENDS "${win95_driver_witness}")
 guest_probe(win31-profile MIDIOK.EXE win31_startup_contract.asm "${install}" -DW31_MIDI_WARNING)
 guest_probe(win31-profile AUDIO.MID midi_tones.asm)
 guest_probe(win31-profile RUNA.COM win31_dos_pair.asm "${install}" "-DROLE='A'" "-DPEER='B'")

@@ -16,7 +16,7 @@ The 13 rows come from `assets/release/release-manifest.json`.
 | --- | --- | --- |
 | NTVDMD.DLL | Published image identity | Full gate `ntvdmd-live` now passes in a targeted run with the same release. The worker loaded the DLL, received the debug event and completed register writeback and MEM. |
 | VJOY.DLL | Published image identity | Add a real VDD registration and gameport response witness with controlled input. The gameport unit covers the provider logic. |
-| VCDEX.DLL | Published image identity | Review the optical case in `verify-win16-shell-hook-probe.mjs` for actual module registration and guest MSCDEX results. |
+| VCDEX.DLL | Published image identity | `verify-win16-shell-hook-probe.mjs` checks real MSCDEX enumeration and TOC through the original TSR. Even its empty-media case needs a Windows CD-ROM-class drive. The current test host had none and only fixed volumes were observed. Keep media cases focused pending a reproducible optical fixture and evaluate the no-drive path separately. |
 | run16.exe | DOS command, native launch, and DOS4GW real graphics | Map representative routing and completion assertions to final gates. |
 | ntsrv.exe | RPC admission/rejections, actual session management and retirement | Preserve request and lifecycle witnesses in the final suite. |
 | ntcon.exe | Console/Window command execution and nested window handoff | Preserve input, display and console return assertions. |
@@ -25,14 +25,14 @@ The 13 rows come from `assets/release/release-manifest.json`.
 | ntmon.exe | Published image identity; the session-management gate runs `monitor-rpc-test.exe` | Full gate `native-monitor` now passes in a targeted run with the same release. Actual WIN64 Console tree, ESC and exit 0 were verified. The Window input witness stays focused and the live RPC tree stays separately covered. |
 | WOW32.DLL | Real WinMine/SOL/WRITE windows and WINOLDAP native launch | Map distinct live crossings, including the focused shared Clipboard scenario. |
 | VDMREDIR.DLL | Published image identity | Full gate `dos-redirector-netapi` passed in P8. The DOS probe exercised the local user-name request through the redirector and emitted `NETAPI-OK` without recording the user name. Pipe and remote provider cases remain focused. |
-| nthook32.dll | Published image identity | Establish actual x86 hook loading and retained launch behavior with `verify-native-hook-chain.mjs`. |
-| nthook64.dll | Published image identity | Establish actual x64 hook loading and retained launch behavior with `verify-native-hook-chain.mjs`. |
+| nthook32.dll | Published image identity | P10 `mixed-batch-hooks` observed both 32-bit native children with the DLL loaded and the expected exit status. |
+| nthook64.dll | Published image identity | The same `mixed-batch-hooks` run observed 64-bit hook loading in three native invocations, nested return and continuation. |
 
 The P5 unfiltered run confirms representative behavior for six host images.
-Three further Full gates passed when selected with all units in P7 and P8,
-bringing direct release evidence to nine images. Four still need a current direct
-behavioral witness or an equivalent existing result. Individual contract
-gaps can remain on a row with a confirmed witness.
+Four further Full gates passed when selected with all units in P7, P8 and
+P10, bringing direct release evidence to eleven host images. The two
+remaining images are VCDEX and VJOY. Individual contract gaps can remain
+on a row with a confirmed witness.
 
 ## Addon release images
 
@@ -47,9 +47,9 @@ have default unit witnesses from S12.
 | INSIGNIA.386 | Guest configuration and boot profiles | Verify actual loaded driver and VM/mouse handoff using a live guest. |
 | SFTCON.SYS | Default unit evidence | P8 `dos-install-drivers` observed the real SFT behavior with the driver installed, plus the distinct missing-provider phase with KRNLEXEC still present. |
 | KRNLEXEC.SYS | Guest configuration and boot profiles | P8 `dos-install-drivers` observed three successful EXECs with the expected child status, flag consumption and failed EXEC behavior. The no-driver control emitted its failure record and returned 1. |
-| RMMCMP95.386 | Guest configuration and boot profiles | Use `verify-win95-rmm.mjs` to verify real activation. |
-| IOSCMP95.386 | Guest configuration and boot profiles | Identify a real IOS service witness tied to this driver. |
-| PDBCMP95.386 | Guest configuration and boot profiles | Identify the real guest PSP/PDB behavior provided by the adapter. |
+| RMMCMP95.386 | Guest configuration and boot profiles | P9 selected `win95-desktop-audio` observed live DDT and list query counts from the released adapter. Four-profile coverage stays focused in `verify-win95-rmm.mjs`. |
+| IOSCMP95.386 | Guest configuration and boot profiles | The same Win95 session witnessed one publication of the resident TSR table and intact canaries from the adapter's runtime diagnostic. |
+| PDBCMP95.386 | Guest configuration and boot profiles | The same session witnessed full readiness, zero faults and positive PSP service use under the DOS prompt and desktop workload. |
 | FATADD.SYS | DOS boot/device variants and Win95 mapped-drive workload | Preserve positive and missing/duplicate configuration results. |
 | FATADD.DLL | Real DOS and Win95 multi-volume file witnesses | Preserve VDD-backed file access and missing-provider control. |
 | LFNCMP95.386 | Guest LFN behavior exists in Full | Attribute a representative actual request to this VxD. The generic `verify-guest-lfn.mjs` gate has no explicit driver identity assertion. |
@@ -67,7 +67,8 @@ have default unit witnesses from S12.
 
 The P5 unfiltered run confirms seven addon Full witnesses, comprising three
 driver images and four utilities. P8 adds two driver witnesses verified in a
-selected run. Fourteen remaining images need stronger
+selected run and P9 adds three in the shared Win95 desktop session. Eleven
+remaining images need stronger
 behavioral evidence or an explicit, evidence-based decision on their
 appropriate focused integration scope. A shared scenario can validate
 several images when its output proves each named boundary.

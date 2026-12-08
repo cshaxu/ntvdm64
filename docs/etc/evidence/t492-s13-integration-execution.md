@@ -374,3 +374,32 @@ No network destination or account data was collected. The gates took
 59.646 s and 34.622 s. Local receipts are in `build/t492-s13-p8-coverage`.
 This was a selected run. An unfiltered run still needs to verify the new
 gates together with the rest of Full.
+
+## P9 shared Win95 desktop driver witnesses
+
+The authored Windows fixture queries the released RMM, IOS and PDB adapter
+diagnostics after the existing Win95 desktop workload and before exit. On
+one guest startup, the selected run observed each RMM query once, one IOS
+TSR-table publication with intact canaries and PDB readiness 63, zero
+faults and 11133 PSP calls. The same session passed fullscreen roundtrip,
+both MCI/endpoint audio witnesses and the accepted Win95 exit-one cleanup
+boundary. All 597 units passed. The combined desktop gate took 127.641 s.
+Local evidence is in `build/t492-s13-p9-coverage`. The final PSP activity
+assertion is included in the joint P9/P10 retest.
+
+## P10 shared native hook validation
+
+The existing mixed DOS batch fixture directly checks the loaded hook via
+`GetModuleHandleW` in native child processes. One focused COMMAND/Console
+run verified two 32-bit and three 64-bit invocations, including nested
+return, DOS continuation and exact expected stdout/stderr and journal
+records. The case body took 6.379 s. Local evidence is in
+`build/t492-s13-p10-hook-witness`. The same representative scenario is
+selected through the standard Full entry as `mixed-batch-hooks`. The
+larger mixed-batch matrix remains available for focused verification.
+
+The joint standard-entry run passed all 597 units, `mixed-batch-hooks`
+(44.166 s) and `win95-desktop-audio` (135.453 s) on the same released image
+set. The final Win95 fixture recorded 10545 PSP calls and passed the
+positive-use assertion. The selected run preserved the release and retired
+its test copies. Receipts are in `build/t492-s13-p9-p10-coverage`.

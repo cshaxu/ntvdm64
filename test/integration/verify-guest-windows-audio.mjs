@@ -21,6 +21,7 @@ const midi = kinds.includes('midi');
 const port = Number(MidiPort);
 assert(Number.isInteger(port) && port >= -1 && port <= 31 && (midi || port === -1), 'Invalid MIDI port for the selected case');
 const windows95 = Version === '95';
+const driverWitness = windows95 && roundtrip;
 const source = fs.realpathSync(InstallSource);
 const observer = fs.realpathSync(Observer);
 const release = path.join(repo, 'assets/release');
@@ -89,6 +90,25 @@ function readOperations({ mci, port }) {
     return operations;
 }
 
+function verifyWin95Drivers() {
+    const receipt = fs.readFileSync(path.join(destination, 'PATCH', 'W95DRV.BIN'));
+    assert.equal(receipt.length, 60, 'Incomplete Win95 driver receipt');
+    const dword = offset => receipt.readUInt32LE(offset);
+    assert.deepEqual([dword(0), dword(4), dword(8)], [0x434d4d52, 1, 1], 'RMM DDT/list queries not witnessed');
+    assert.deepEqual([dword(20), dword(24), dword(36)], [0x41525354, 1, 1], 'IOS TSR table publication not witnessed');
+    assert(dword(28) && dword(32), 'IOS caller or previous table missing');
+    assert.deepEqual([dword(40), dword(44), dword(48)], [0x50424450, 63, 0], 'PDB initialization incomplete or faulted');
+    assert(dword(52) > 0, 'PDB PSP service calls not witnessed');
+    const images = ['rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386'].map(name => {
+        const sha256 = hashFile(path.join(destination, 'PATCH', name));
+        assert.equal(sha256, hashFile(path.join(release, name)), 'Wrong staged driver: ' + name);
+        return { name, sha256 };
+    });
+    writeJson(path.join(out, 'win95-drivers.json'), { images, rmm: { ddt: dword(4), list: dword(8) },
+        ios: { publications: dword(24), canariesIntact: dword(36) === 1 },
+        pdb: { readiness: dword(44), faults: dword(48), pspCalls: dword(52) } });
+}
+
 const controller = new AbortController();
 let audio;
 let desktopStarted = false;
@@ -111,7 +131,7 @@ try {
     const cache = /^NTVDM_PROFILE_BIN=(.+)\r?$/m.exec(fs.readFileSync(profileLog, 'utf8'))?.[1].trim();
     assert(cache, 'Missing guest fixture output directory');
     if (roundtrip) await prepareDosFullscreenRoundtrip({ cache, out, task: copy.Task, destination, packageRoot: PackageRoot });
-    const image = path.join(cache, roundtrip ? 'ROUNDAUD.EXE' : Kind.toUpperCase() + '.EXE');
+    const image = path.join(cache, driverWitness ? 'ROUND95.EXE' : roundtrip ? 'ROUNDAUD.EXE' : Kind.toUpperCase() + '.EXE');
     const endpoint = path.join(repo, 'build/.ninja/fixtures-x64/audio-output-observer.exe');
     for (const testCase of cases) {
         const media = testCase.kind === 'midi' ? path.join(cache, 'AUDIO.MID') : path.join(repo, 'test/integration/win95-sound/TADA.WAV');
@@ -158,6 +178,7 @@ try {
     for (const [index, result] of results.entries()) writeJson(path.join(cases[index].evidence, 'result.json'), result);
     if (roundtrip) {
         verifyDosFullscreenRoundtrip(matrix, destination, out);
+        if (driverWitness) verifyWin95Drivers();
         writeJson(path.join(out, 'desktop-result.json'), { result: 'pass', fullscreenRoundtrip: true,
             normalExit: matrix.normalExit, knownExitOne: matrix.knownExitOne });
     }
@@ -178,6 +199,8 @@ try {
     await audio;
     try {
         if (roundtrip) captureDosFullscreenRoundtrip(destination, out, false);
+        const drivers = path.join(destination, 'PATCH', 'W95DRV.BIN');
+        if (driverWitness && fs.existsSync(drivers)) fs.copyFileSync(drivers, path.join(out, 'W95DRV.BIN'));
         for (const name of ['MIDIDEV.BIN', 'MIDIACK.BIN', ...cases.map(item => path.basename(item.mci))]) {
             const file = path.join(destination, name);
             if (fs.existsSync(file)) fs.copyFileSync(file, path.join(out, name));
