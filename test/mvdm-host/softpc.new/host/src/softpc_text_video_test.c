@@ -1,5 +1,5 @@
-/* Unit evidence for the production copied-state reader, not guest execution.
- * Use original headers/layouts and a synthetic EGA plane; no Console or UI. */
+/* Exercise the original video provider with a synthetic EGA plane and
+ * controlled presentation calls. */
 #include <insignia.h>
 #include <host_def.h>
 #include <xt.h>
@@ -51,16 +51,9 @@ int main(void)
     static const unsigned offsets[8]={0,0x4000,0x8000,0xc000,0x2000,0x6000,0xa000,0xe000};
     mvdm_softpc_text_video copy,previous;
     unsigned bank,glyph,line,height;
-    mvdm_text_video_provider different=mvdm_original_text_video_provider;
-    CHECK(!mvdm_softpc_text_video_bind(NULL) && GetLastError()==ERROR_INVALID_PARAMETER);
-    different.pause=NULL;
-    CHECK(!mvdm_softpc_text_video_bind(&different) && GetLastError()==ERROR_INVALID_PARAMETER);
-    CHECK(mvdm_softpc_text_video_bind(&mvdm_original_text_video_provider));
-    CHECK(mvdm_softpc_text_video_bind(&mvdm_original_text_video_provider));
-    different=mvdm_original_text_video_provider;
-    CHECK(!mvdm_softpc_text_video_bind(&different) && GetLastError()==ERROR_ALREADY_INITIALIZED);
-    CHECK(!mvdm_softpc_text_video_copy(NULL));
-    CHECK(!mvdm_softpc_text_video_copy(&copy));
+    const mvdm_text_video_provider *provider=&mvdm_original_text_video_provider;
+    CHECK(!provider->copy(NULL));
+    CHECK(!provider->copy(&copy));
     EGA_planes=planes;now_width=80;now_height=50;
     for (bank=0;bank<8;++bank)
         for (glyph=0;glyph<256;++glyph)
@@ -72,7 +65,7 @@ int main(void)
         PCDisplay.cur_x=79;PCDisplay.cur_y=49;PCDisplay.PC_cursor_visible=1;
         PCDisplay.cursor_start=1;PCDisplay.cursor_height=2;
         PCDisplay.cursor_start1=5;PCDisplay.cursor_height1=3;
-        CHECK(mvdm_softpc_text_video_copy(&copy));
+        CHECK(provider->copy(&copy));
         CHECK(copy.columns==80 && copy.rows==50 && copy.font_height==height);
         CHECK(copy.attribute_font_select && copy.cursor_column==79 && copy.cursor_row==49);
         CHECK(copy.cursor_visible && copy.cursor_start==1 && copy.cursor_height==2 &&
@@ -83,44 +76,44 @@ int main(void)
         }
     }
     previous=copy;
-    PCDisplay.display_disabled=1;CHECK(!mvdm_softpc_text_video_copy(&copy));
+    PCDisplay.display_disabled=1;CHECK(!provider->copy(&copy));
     PCDisplay.display_disabled=0;PCDisplay.mode_change_required=1;
-    CHECK(!mvdm_softpc_text_video_copy(&copy));PCDisplay.mode_change_required=0;
-    PCDisplay.char_height=33;CHECK(!mvdm_softpc_text_video_copy(&copy));
-    PCDisplay.char_height=0;CHECK(!mvdm_softpc_text_video_copy(&copy));
+    CHECK(!provider->copy(&copy));PCDisplay.mode_change_required=0;
+    PCDisplay.char_height=33;CHECK(!provider->copy(&copy));
+    PCDisplay.char_height=0;CHECK(!provider->copy(&copy));
     PCDisplay.char_height=8;EGA_GRAPH.prim_font_index=-1;
-    CHECK(!mvdm_softpc_text_video_copy(&copy));EGA_GRAPH.prim_font_index=0;
-    EGA_GRAPH.sec_font_index=8;CHECK(!mvdm_softpc_text_video_copy(&copy));
+    CHECK(!provider->copy(&copy));EGA_GRAPH.prim_font_index=0;
+    EGA_GRAPH.sec_font_index=8;CHECK(!provider->copy(&copy));
     CHECK(!memcmp(&copy,&previous,sizeof(copy)));
     EGA_GRAPH.sec_font_index=0;now_height=43;
     planes[FONT_BASE_ADDR+4*(32*65+7)]=0xa5;
-    CHECK(mvdm_softpc_text_video_copy(&copy));
+    CHECK(provider->copy(&copy));
     CHECK(copy.rows==43 && copy.fonts[0][65][7]==0xa5 && copy.fonts[1][65][7]==0xa5);
     sc.ModeType=TEXT;sc.ScreenState=WINDOWED;ConsoleInitialised=TRUE;
-    mvdm_softpc_text_video_refresh_palette();CHECK(palette_resolved==1);
-    PCDisplay.mode_change_required=1;mvdm_softpc_text_video_refresh_palette();
+    provider->refresh_palette();CHECK(palette_resolved==1);
+    PCDisplay.mode_change_required=1;provider->refresh_palette();
     CHECK(palette_resolved==1);PCDisplay.mode_change_required=0;
-    sc.ModeType=GRAPHICS;mvdm_softpc_text_video_refresh_palette();
+    sc.ModeType=GRAPHICS;provider->refresh_palette();
     CHECK(palette_resolved==1);sc.ModeType=TEXT;
     update_alg.calc_update=paint;requested_route=TRUE;
-    CHECK(mvdm_softpc_text_video_sync_route() && async_active);
+    CHECK(provider->sync_route() && async_active);
     CHECK(sc.ScreenState==FULLSCREEN && refreshed==1 && shaped==1);
-    CHECK(mvdm_softpc_text_video_local());
-    mvdm_softpc_text_video_flush(publish);CHECK(painted==1 && published==1);
-    ConsoleNoUpdates=TRUE;mvdm_softpc_text_video_flush(publish);
+    CHECK(provider->local());
+    provider->flush(publish);CHECK(painted==1 && published==1);
+    ConsoleNoUpdates=TRUE;provider->flush(publish);
     CHECK(painted==1 && published==1);ConsoleNoUpdates=FALSE;
-    PCDisplay.mode_change_required=1;mvdm_softpc_text_video_flush(publish);
+    PCDisplay.mode_change_required=1;provider->flush(publish);
     CHECK(painted==1);PCDisplay.mode_change_required=0;
-    mvdm_softpc_text_video_pause();CHECK(!async_active);
-    CHECK(mvdm_softpc_text_video_sync_route() && async_active);
-    async_active=FALSE;mvdm_softpc_text_video_flush(publish);
+    provider->pause();CHECK(!async_active);
+    CHECK(provider->sync_route() && async_active);
+    async_active=FALSE;provider->flush(publish);
     CHECK(async_active && painted==2 && published==2);
-    requested_route=FALSE;CHECK(mvdm_softpc_text_video_sync_route() && !async_active);
-    CHECK(sc.ScreenState==WINDOWED && !mvdm_softpc_text_video_local());
-    sc.ModeType=GRAPHICS;CHECK(mvdm_softpc_text_video_sync_route() && async_active);
-    mvdm_softpc_text_video_flush(publish);CHECK(painted==2);
+    requested_route=FALSE;CHECK(provider->sync_route() && !async_active);
+    CHECK(sc.ScreenState==WINDOWED && !provider->local());
+    sc.ModeType=GRAPHICS;CHECK(provider->sync_route() && async_active);
+    provider->flush(publish);CHECK(painted==2);
     sc.ModeType=TEXT;sc.ScreenState=STREAM_IO;requested_route=TRUE;
-    CHECK(mvdm_softpc_text_video_sync_route() && stream_disabled==1 && async_active);
+    CHECK(provider->sync_route() && stream_disabled==1 && async_active);
     puts("PASS production copy/fonts/split cursor and local flush, mode-settle, block/resume, Console/Window/graphics routes");
     return 0;
 }

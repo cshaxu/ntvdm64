@@ -22,3 +22,9 @@ target_include_directories(compat-debug-registers-test PRIVATE "${CMAKE_SOURCE_D
 target_compile_options(compat-debug-registers-test PRIVATE /W4 /WX)
 target_compile_features(compat-debug-registers-test PRIVATE c_std_11)
 add_test(NAME compat-debug-registers COMMAND compat-debug-registers-test)
+
+add_executable(softpc-text-video-binding-test softpc_text_video_binding_test.c
+  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_softpc_text_video.c")
+target_include_directories(softpc-text-video-binding-test PRIVATE "${CMAKE_SOURCE_DIR}/src")
+target_compile_options(softpc-text-video-binding-test PRIVATE /W4 /WX)
+add_test(NAME softpc-text-video-binding COMMAND softpc-text-video-binding-test)

@@ -12504,15 +12504,23 @@
       "path": "test/ntvdm-exe/softpc/softpc_text_video_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "4b172160599aebd445ee352f1ebd03bbd9024dfc250b730c57226dd9a70d241e",
-      "delivery": "unchanged",
-      "evidence": "Selected original SoftPC text video state and host dispatch",
+      "disposition": "split-and-register",
+      "classification": "unit",
+      "reviewedSha256": "c74acfc4cfe655f4cef4f2b88492390e5d130afb888f657caece97e3e326bbff",
+      "delivery": "T492 S8 P83",
+      "evidence": "Original provider font, cursor, refresh and route cases run directly under MVDM Host; Compat registration and forwarding use a controlled provider in CTest.",
       "evidenceBasis": "T485 S25 exact source object c11101a14e1992fb5388e5e90076a480281d275c; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "tools/build/worker/units.cmake",
+        "test/observation/verify-host-object-fixtures.mjs",
+        "test/compat/CMakeLists.txt"
+      ],
+      "derivedUnit": {
+        "path": "test/compat/softpc_text_video_binding_test.c",
+        "component": "compat",
+        "sha256": "15ac8d9aa434a8bab6098bd6a7861639a9914691c55128aee764a6c31ac41e7a"
+      },
+      "currentPath": "test/mvdm-host/softpc.new/host/src/softpc_text_video_test.c"
     },
     {
       "order": 874,
@@ -16417,8 +16425,8 @@
       "classification": "bounded-provider-runner",
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
-      "delivery": "T492 S8 P82",
-      "reviewedSha256": "f41cae1c2a670b2c7d8863686dfcaebc4da7bcf5a6807013deeb4542597b2278",
+      "delivery": "T492 S8 P83",
+      "reviewedSha256": "5b26d093b5106ba1c9c48430164cdd23e0dcaa7a73339ea6f43fa2d937eb1b85",
       "buildEvidence": [
         "test/README.md"
       ]

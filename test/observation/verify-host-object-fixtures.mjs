@@ -497,6 +497,12 @@ Object.assign(profiles, {
         ], after: ['src/mvdm-host/softpc.new/host/src/nt_event.c',
             'src/mvdm-host/softpc.new/base/keymouse/keyba.c', 'src/compat/mvdm_keyboard_history.c']
     },
+    'softpc-text-video': {
+        worker: true, unitComponent: 'mvdm-host', target: 'softpc-text-video-test.exe',
+        cases: [one('softpc-text-video-test', ['PASS production copy/fonts/split cursor'], {
+            source: 'test/mvdm-host/softpc.new/host/src/softpc_text_video_test.c'
+        })], after: [host + 'nt_graph.c']
+    },
     'v7-graphics': {
         worker: true, unitComponent: 'compat', target: 'v7-graphics-test.exe',
         cases: [one('v7-graphics-test', ['PASS Video7 surface readiness, restoration and batched publication'],

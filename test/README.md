@@ -259,6 +259,9 @@ the `ntcon-dispatch` unit profile. The synthetic mouse record case uses
 `ntcon-local-input`. Both profiles can run without a private desktop.
 The corresponding NTVWM units use `ntvwm-next-command` for command ownership
 and `native-input-geometry` for dispatch with controlled Console boundaries.
+The `softpc-text-video` profile checks the MVDM Host provider against
+synthetic EGA data. The Compat `softpc-text-video-binding` CTest case checks
+registration and forwarding with a controlled provider.
 
 The System32 staging suite exercises worker input rejection. Supplying its native
 frontend and monitor selections also exercises their package input rejection.

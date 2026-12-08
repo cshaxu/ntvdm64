@@ -1115,6 +1115,26 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P83 Separate text-video binding and provider units
+
+D0365-D0380 bring the fixed DIR audit to 380 of 1,389 entries, leaving
+1,009. The observed text/graphics transport, guest BIOS, Win16 windows,
+printing, services and Windows profile checks retain their runtime paths.
+
+The original text-video provider fixture moves to `mvdm-host`. It checks
+the provider table directly under the x86 original-layout build, with a
+synthetic EGA plane. This preserves font, cursor, palette, routing and
+pause/flush assertions. The derived Compat case checks provider admission,
+repeated binding, rejection of replacement, and call arguments, results and
+order. It runs on both CTest architectures with a controlled provider.
+No production source or guest binary changes are required.
+
+The audited unit checkpoint passed 213 distinct cases in 313 architecture
+runs. Wall time was 168.063 s, including 1.175 s preparation, 134.369 s
+cached builds and 32.022 s execution and evidence. CTest's two build graphs
+regenerated after the registration changed. The three new executions took
+0.893 s combined. See `build/t492-s8/audited-unit-p83/checkpoint.json`.
+
 ### P82 Register NTVWM command ownership and input geometry units
 
 D0351-D0364 bring the fixed DIR audit to 364 of 1,389 entries, leaving

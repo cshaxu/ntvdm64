@@ -378,3 +378,19 @@ the original ID with a suffix.
 | D0362 | `integration/verify-s7-rpc-fixtures.mjs` | Uses real isolated broker identity, RPC requests and wait participants | Retain package authentication and lifecycle receipts in integration. |
 | D0363 | `integration/verify-sftcon.mjs` | Runs SFT/Console driver probes or delegates Windows startup to the shared runner | Retain real guest driver, file-capacity and startup evidence. |
 | D0364 | `integration/verify-shadow-readers.mjs` | Runs original readers through the shadow provider and checks traces | Retain actual guest and original reader integration. |
+| D0365 | `integration/verify-text-geometry-handoff.mjs` | Exercises real text geometry through alternating guest and native output | Retain observed row, viewport and caller receipts in integration. |
+| D0366 | `integration/verify-twelve-target-chain.mjs` | Runs real multi-target chains and observes identity, return values and ordering | Retain the end-to-end chain and management evidence. |
+| D0367 | `integration/verify-video7-mode-flags.mjs` | Uses BIOS calls in a guest under default and all-modes configuration | Retain actual video mode admission and guest exit receipts. |
+| D0368 | `integration/verify-video-frame-delivery.mjs` | Observes real guest frame delivery, palette and later text at the receiver | Retain the transport witness. Separate the related original text provider and Compat binding assertions into component units. |
+| D0369 | `integration/verify-win101-mouse-driver-guest.mjs` | Runs guest mouse-driver probes with separate INT 33h mock and real providers | Retain guest execution and original ABI receipts. |
+| D0370 | `integration/verify-win16-boundary-probes.mjs` | Runs authored/prebuilt Win16 probes for discovery, callbacks and generic-call controls | Retain actual WOW task and guest report evidence. |
+| D0371 | `integration/verify-win16-ddeml-probe.mjs` | Loads a verified original DDEML DLL and checks init/register/callback behavior | Retain original binary and real Win16 receipts. |
+| D0372 | `integration/verify-win16-directory-probe.mjs` | Exercises Win16 directory enumeration against a temporary host drive alias | Retain the host/guest comparison, alias ownership and optional window diagnostics. |
+| D0373 | `integration/verify-win16-guest-contracts.mjs` | Runs real DC, printing and dialog witnesses, including task retirement | Retain separate cases and end-to-end output validation. |
+| D0374 | `integration/verify-win16-message-probe.mjs` | Exercises guest and native window messages with controlled cross-worker or callback variants | Retain real message exchange, payload and completion evidence. |
+| D0375 | `integration/verify-win16-multimedia-timer-probe.mjs` | Loads actual guest DLLs and observes USER/multimedia timer, MCI and OLE behavior | Retain real guest markers and variant-specific retirement. |
+| D0376 | `integration/verify-win16-native-launch.mjs` | Runs Win16 WinExec and inspects the real native launch witness | Retain input identity, guest result and launched target evidence. |
+| D0377 | `integration/verify-win16-printdlg.mjs` | Checks PrintDlg cancellation and returned printer-default handle semantics | Retain both real guest cases. D0373 instead validates dialog construction and retirement or actual output. |
+| D0378 | `integration/verify-win16-service-probes.mjs` | Runs actual Win16 Winsock and ToolHelp fixtures | Retain the end-to-end cancellation, report order and cleanup assertions. |
+| D0379 | `integration/verify-win16-shell-hook-probe.mjs` | Runs actual shell, clipboard and media variants with guest and host witnesses | Retain the environment-dependent paths and per-case results. |
+| D0380 | `integration/verify-win31-groups.mjs` | Runs the real GRP executable for installed profiles and file-format changes | Retain the installed profile and command-line artifact checks. |
