@@ -13,7 +13,7 @@ const file = name => path.join(root, name);
 const entry = 'test/observation/verify-wow-task-lifecycle.mjs';
 const inputs = [
     'src/wow32-dll', 'src/non-mvdm', 'src/compat', 'src/mvdm-host/wow32', 'src/ntvdm-exe/wow', 'src/ntvdm-exe/softpc',
-    'test/adapter-mvdm-host-out/wow', 'test/mvdm-host', entry, 'test/observation/verify-wow-native-slot-group.mjs'
+    'test/integration/wow-class', 'test/support', 'test/mvdm-host', 'tools/build/wow32', entry, 'test/observation/verify-wow-native-slot-group.mjs'
 ];
 
 const gitFiles = flags => execFileSync('git.exe', ['-C', repo, 'ls-files', '-z', ...flags, '--', ...inputs],

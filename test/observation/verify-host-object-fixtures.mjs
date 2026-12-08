@@ -263,6 +263,14 @@ Object.assign(profiles, {
         after: ['src/mvdm-host/wow32/wuclip.c', 'src/compat/wow_clipboard_epoch.c',
             'test/mvdm-host/wow32/clipboard_epoch_test.c']
     },
+    'wow-callback-frame-abi': {
+        unitComponent: 'wow32-dll',
+        cases: [one('wow_callback_frame_abi_test', [
+            'WOW_STDCALL_TO_CDECL_WORKER_LEASE_ABI_OK',
+            'WOW_TASK_PARENT_TDB_OK acquire=6 release=5'
+        ], { source: 'test/wow32-dll/source/wow_worker_lease_abi_fixture.c' })],
+        after: ['src/wow32-dll/source/wow_task_parent.c', 'src/compat/wow_callback_frame_lease.c']
+    },
     'wow-callback-frame': {
         arches: ['x86', 'x64'], unitComponent: 'compat',
         cases: [one('wow_callback_frame_test', ['WOW_PROTECTED_RESOURCE_LEASE rejected=5 retry=1 writes=0'])],

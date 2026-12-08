@@ -876,11 +876,11 @@
       "path": "test/adapter-mvdm-host-out/wow/button-lifetime/precomp.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "afd300870556651e54b64e333ee3ce981f0751721da7602854250b2529bd7738",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/wow-controls/projections.cmake",
         "tools/build/wow-controls/units.cmake",
@@ -888,49 +888,52 @@
         "tools/build/wow32/common-return.cmake",
         "tools/build/wow32/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/button-lifetime/precomp.h"
     },
     {
       "order": 28,
       "path": "test/adapter-mvdm-host-out/wow/button-lifetime/resource-leaves.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "00c6226d215f9e06b5ac2092290e3b1b382cb450678a0e7e4891be4e46fe801d",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/button-lifetime/resource-leaves.h"
     },
     {
       "order": 29,
       "path": "test/adapter-mvdm-host-out/wow/button-resources/leaves.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "d4500734079283d7eda6cc53c9694261f302b8a8bde2d6e3c170d9735e0fccf3",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/worker/lifecycle-tests.cmake",
         "tools/build/wow-controls/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/button-resources/leaves.h"
     },
     {
       "order": 30,
       "path": "test/adapter-mvdm-host-out/wow/dialog-getset/precomp.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "c8d5323610703f5d8bd256bc9e001194a3179abbfbd544a2494f7356c59dd4ce",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/wow-controls/projections.cmake",
         "tools/build/wow-controls/units.cmake",
@@ -938,18 +941,19 @@
         "tools/build/wow32/common-return.cmake",
         "tools/build/wow32/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/dialog-getset/precomp.h"
     },
     {
       "order": 31,
       "path": "test/adapter-mvdm-host-out/wow/dialog-lifetime/precomp.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "b7276dbabe4b797cb0eb7977d4423c89e57f41d9f95803553edf428bfcbaf216",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/wow-controls/projections.cmake",
         "tools/build/wow-controls/units.cmake",
@@ -957,18 +961,19 @@
         "tools/build/wow32/common-return.cmake",
         "tools/build/wow32/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/dialog-lifetime/precomp.h"
     },
     {
       "order": 32,
       "path": "test/adapter-mvdm-host-out/wow/dialog-template/precomp.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
+      "disposition": "remove",
+      "classification": "removed",
+      "evidence": "The original dialog template now builds against the production declaration header. No test, projection or build input includes this legacy stand-in.",
       "reviewedSha256": "b8176b82b33405d180e3c53ecf7c009e2019282df217ffd5b8a6bd8b027b5b31",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/wow-controls/projections.cmake",
         "tools/build/wow-controls/units.cmake",
@@ -976,7 +981,8 @@
         "tools/build/wow32/common-return.cmake",
         "tools/build/wow32/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": null
     },
     {
       "order": 33,
@@ -999,11 +1005,11 @@
       "path": "test/adapter-mvdm-host-out/wow/edit-drawing/precomp.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "fd624884a586f895b204f761fea9b59b19b700a731631c041dd73b781edb3a51",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/wow-controls/projections.cmake",
         "tools/build/wow-controls/units.cmake",
@@ -1011,18 +1017,19 @@
         "tools/build/wow32/common-return.cmake",
         "tools/build/wow32/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/edit-drawing/precomp.h"
     },
     {
       "order": 35,
       "path": "test/adapter-mvdm-host-out/wow/edit-view/precomp.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "370aba3a0fb86f33cc6e6095440124d077f7932eacdf22c30af35cb3e2e38e9e",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/wow-controls/projections.cmake",
         "tools/build/wow-controls/units.cmake",
@@ -1030,7 +1037,8 @@
         "tools/build/wow32/common-return.cmake",
         "tools/build/wow32/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/edit-view/precomp.h"
     },
     {
       "order": 36,
@@ -1053,11 +1061,11 @@
       "path": "test/adapter-mvdm-host-out/wow/mnemonic-drawing/precomp.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "a71a51c057b5e45144c40d750332e2cdc0d87f077c8cf22299c09fd893ee8e67",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/wow-controls/projections.cmake",
         "tools/build/wow-controls/units.cmake",
@@ -1065,7 +1073,8 @@
         "tools/build/wow32/common-return.cmake",
         "tools/build/wow32/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/mnemonic-drawing/precomp.h"
     },
     {
       "order": 38,
@@ -1088,11 +1097,11 @@
       "path": "test/adapter-mvdm-host-out/wow/text-measure/precomp.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "c8b7333fb99fa1e0190d643ffc9277dd7547676c63a2f233f2fc3630eed56fb0",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/wow-controls/projections.cmake",
         "tools/build/wow-controls/units.cmake",
@@ -1100,7 +1109,8 @@
         "tools/build/wow32/common-return.cmake",
         "tools/build/wow32/units.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-controls/text-measure/precomp.h"
     },
     {
       "order": 40,
@@ -1325,7 +1335,7 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "8375fb9e29d7af880aed366aabc46a0e1ea5e8f9d46a75e80d3c152c119e64ad",
+      "reviewedSha256": "45fbdf62da79d2ad399fc5b3bef38392a4ace59806bba97d0753cd4724ae61ca",
       "delivery": "P49 component boundary and fixture relocation",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
@@ -1927,7 +1937,7 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "a341bd4eba543cf398f3d015ede3d8ea91fb37600da5e46af7ae14ac0017ce5a",
+      "reviewedSha256": "26014889598c4ce44863748680acc8fe38ea171fc32d9b80a2e897e85bfd2816",
       "delivery": "P54 dialog lifecycle component and runner ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
@@ -2031,7 +2041,7 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "e8e44800d70de6834d4f72cd2112be317b1ea9e302ca6ef453ac2fb779a7287c",
+      "reviewedSha256": "fb367475ba6ab7c127d3b2b876a4b6e24fdd6d6f9e58422a4d33ffe8e2f2c876",
       "delivery": "P55 dialog boundary and component ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
@@ -2085,7 +2095,7 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "98d0b38f88e5fa2217cd99227f742beb5b518263fa890b0956dbce572c31e60e",
+      "reviewedSha256": "e44777060061dedd01abde83a428f663a70b7ab7f39a6ae92244a146dccd72f0",
       "delivery": "P55 dialog boundary and component ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
@@ -2210,7 +2220,7 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "a9151f4496664ac15aac93255bc741d7245c50b8dd7be2cb831731cdffc96043",
+      "reviewedSha256": "3406ef16032b852270fafa1f7c359531a7584aca66bb2d766ddfa3d6908a00e6",
       "delivery": "P56 edit control test ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
@@ -2282,7 +2292,7 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "526036c83254d57bda53061f7ef3236fa4b17c6488803c1e4ae3660757ef7467",
+      "reviewedSha256": "1d41d7ad7482e786f7442122f52682260aa2507c1450e587e9cb52a329e219b2",
       "delivery": "P56 edit control test ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
@@ -2617,7 +2627,7 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "611bcac000edeb15308eac07a830e620c2a56ec623342ffca6cd39a47fd181e5",
+      "reviewedSha256": "01df9e6e79ee74697604f76a64d36f880560050c13949a29cd7d9a6d0854486d",
       "delivery": "P57 font and WOW task ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
@@ -3114,7 +3124,7 @@
       "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "54e8c6aa39abead0eb3c28fa14ad5188159cd0792713dd7819a385c15736a18a",
+      "reviewedSha256": "2b7ec2b263bc84c46f8a02211a549a8cac537fdda2ca3936e56ac68fb26ba96d",
       "delivery": "T492 S8 P60",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
@@ -3343,47 +3353,50 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_worker_lease_abi_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "69d9ef610aea0673c7d16bfba0690202adb184ce71f6afba3ef14f8e6a48d628",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [],
       "assertionMarkers": [
         "fprintf(stderr, \"WOW_TASK_PARENT_TDB_FAIL line=%u error=%lu\\n\", __LINE__, GetLastError()); \\",
         "puts(\"WOW_TASK_PARENT_TDB_OK acquire=6 release=5\");",
         "puts(\"WOW_STDCALL_TO_CDECL_WORKER_LEASE_ABI_OK\");"
-      ]
+      ],
+      "currentPath": "test/wow32-dll/source/wow_worker_lease_abi_fixture.c"
     },
     {
       "order": 169,
       "path": "test/adapter-mvdm-host-out/wow/wow_worker_native_imports.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "df12b2d6fb949a1bb17cb0ea2372651667c8036f2bfc38d5b0a07effe5f292f7",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-class/wow_worker_native_imports.asm"
     },
     {
       "order": 170,
       "path": "test/adapter-mvdm-host-out/wow/wow_worker_static_imports.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "65d135111949f3ebf8990b4b4bc954bbc2e1b1a67976bbf369606dec114f0e30",
-      "delivery": "unchanged",
+      "delivery": "T492 S8 P62",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-class/wow_worker_static_imports.c"
     },
     {
       "order": 171,
@@ -16156,7 +16169,7 @@
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
       "delivery": "unchanged",
-      "reviewedSha256": "6925abf97bb4470fd062fa97f97093b6c53f792bae74c296f5db17bc6dc95924",
+      "reviewedSha256": "e46b3badc05576f908885430545e17be69853b17e5d7b5fe8267eab15c6c7b73",
       "buildEvidence": [
         "test/README.md"
       ]
@@ -16485,7 +16498,7 @@
       "disposition": "refine-selection",
       "classification": "mixed-provider-runner",
       "evidence": "Default42 cases unchanged. Research flags now select their existing individual build targets; six artifacts not run by default are no longer default dependencies.",
-      "reviewedSha256": "76151eb70421e35727cc25e5baef660bf4999261f162487ab26e5de2c6e3807e",
+      "reviewedSha256": "145dae96c9609d6db8baf5bd46eade5f019644d75d80f3958d30b9249bc5941f",
       "delivery": "targeted-verification-passed"
     },
     {
@@ -16558,7 +16571,7 @@
       "evidence": "Selectively dispatches the current native slot lifecycle fixtures.",
       "currentPath": "test/observation/verify-wow-native-slot-group.mjs",
       "delivery": "unchanged",
-      "reviewedSha256": "f8dd1a5a02b39c372a57eaffa4df4fe29d178d047b8acf2adb80f8283ed1fc62"
+      "reviewedSha256": "114f5fb220fb672859cd599e83ea9166a8676503569197b0cd15549e8d5a2d45"
     },
     {
       "order": 1180,

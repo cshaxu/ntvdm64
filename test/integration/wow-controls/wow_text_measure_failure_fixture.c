@@ -1,4 +1,4 @@
-#include "../../adapter-mvdm-host-out/wow/text-measure/precomp.h"
+#include "text-measure/precomp.h"
 #include <stdio.h>
 #include <string.h>
 

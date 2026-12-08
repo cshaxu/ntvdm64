@@ -240,6 +240,7 @@ if "%TARGET%"=="win16-print" set "SELECTED=1"
 if "%TARGET%"=="win16-print" if not "%~1"=="x86" exit /b 2
 for %%I in (win16-message win16-message-guest) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (win16-message win16-message-guest) do if "%TARGET%"=="%%I" if not "%~1"=="x86" exit /b 2
+if "%TARGET%"=="wow-callback-frame-abi" if "%~1"=="x86" set "SELECTED=1"
 for %%I in (guest-memory redirector-async guest-location wow-callback-frame xms-mapped redirector-contract xms-startup redirector-guest-copy) do if "%TARGET%"=="%%I" set "SELECTED=1"
 for %%I in (guest-probes guest-redir guest-video-int10 guest-video-direct guest-video-graphics guest-video-handshake guest-system guest-keymouse guest-bios guest-support guest-disks guest-comms guest-comms-medium guest-dem guest-command guest-vdd command-tools) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="memory-profiles" set "SELECTED=1"

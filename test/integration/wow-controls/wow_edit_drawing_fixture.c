@@ -1,4 +1,4 @@
-#include "../../adapter-mvdm-host-out/wow/edit-drawing/precomp.h"
+#include "edit-drawing/precomp.h"
 #include <stdio.h>
 
 /* Supplemental original geometry/dispatch witness, not raster/guest proof.

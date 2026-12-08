@@ -29,7 +29,7 @@ const results = [];
 const sources = ['src/wow32-dll', 'src/non-mvdm/windows/core/ntuser', 'src/compat', 'test/compat', 'test/wow32-dll/source',
     'test/non-mvdm/windows/core/ntuser',
     'test/non-mvdm/base/ntos/ex',
-    'test/adapter-mvdm-host-out/wow', 'test/integration/wow-controls', 'test/observation/wow_class_address_owner_probe.c',
+    'test/integration/wow-controls', 'test/observation/wow_class_address_owner_probe.c',
     'test/observation/wow_style_notification_probe.c',
     'test/observation/wow_cpd_class_normalization_probe.c',
     'test/support/wow_window_access_unreached.h', 'test/support/wow_button_resource_provider.h', 'test/support/wow_control_entry_fixture_provider.h', 'tools/build/wow-controls', 'tools/build-fixtures.cmd'];

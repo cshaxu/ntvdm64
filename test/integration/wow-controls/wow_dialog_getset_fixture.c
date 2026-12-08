@@ -1,4 +1,4 @@
-#include "../../adapter-mvdm-host-out/wow/dialog-getset/precomp.h"
+#include "dialog-getset/precomp.h"
 #include "wow_control_extent_bindings.h"
 #include "wow_user_borrow_scope.h"
 #include <stdio.h>

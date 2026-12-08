@@ -1,4 +1,4 @@
-#include "../../adapter-mvdm-host-out/wow/mnemonic-drawing/precomp.h"
+#include "mnemonic-drawing/precomp.h"
 #include <stdio.h>
 #include <string.h>
 #include <wchar.h>

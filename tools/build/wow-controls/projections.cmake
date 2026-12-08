@@ -31,7 +31,7 @@ endfunction()
 set(message_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clmsg.c")
 control_slice(callproc "${message_client}" "ULONG_PTR GetCPD(" "#ifdef BUILD_WOW6432" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/callproc-original.c"
-  CONTENT "#include \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/dialog-getset/precomp.h\"\n#line ${callproc_line} \"${message_client}\"\n${callproc}" @ONLY)
+  CONTENT "#include \"${NTVDM_REPO}/test/integration/wow-controls/dialog-getset/precomp.h\"\n#line ${callproc_line} \"${message_client}\"\n${callproc}" @ONLY)
 set(button "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/btnctl.c")
 control_slice(globals "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/clglobal.c"
   "CRITICAL_SECTION gcsLookaside;" "#ifdef _JANUS_" FALSE)
@@ -65,7 +65,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-memory-original.c"
 control_slice(modal "${dialog}" "INT_PTR DialogBox2(" "void\nRepositionRect(" FALSE)
 control_slice(modal_foreground "${dialog}" "#define IsInForegroundQueue(hwnd)" "/***************************************************************************\\" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-modal-original.c"
-  CONTENT "#include \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/dialog-lifetime/precomp.h\"\n#line ${modal_foreground_line} \"${dialog}\"\n${modal_foreground}\n#line ${modal_line} \"${dialog}\"\n${modal}" @ONLY)
+  CONTENT "#include \"${NTVDM_REPO}/test/integration/wow-controls/dialog-lifetime/precomp.h\"\n#line ${modal_foreground_line} \"${dialog}\"\n${modal_foreground}\n#line ${modal_line} \"${dialog}\"\n${modal}" @ONLY)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-pointer-original.c" CONTENT "${pointer}" @ONLY)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/dialog-lookup-original.c"
   CONTENT "#include \"control-client/precomp.h\"\n${lookup}" @ONLY)
@@ -80,7 +80,7 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/text-lpk-defaults.c"
 control_slice(mnemonic_client "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/drawtext.c"
   "void PSMTextOut(" "" FALSE)
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/mnemonic-client.c"
-  CONTENT "#include \"${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/mnemonic-drawing/precomp.h\"\n#line ${mnemonic_client_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/drawtext.c\"\n${mnemonic_client}" @ONLY)
+  CONTENT "#include \"${NTVDM_REPO}/test/integration/wow-controls/mnemonic-drawing/precomp.h\"\n#line ${mnemonic_client_line} \"${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/client/drawtext.c\"\n${mnemonic_client}" @ONLY)
 
 control_slice(prefix_body "${NTVDM_REPO}/src/non-mvdm/windows/core/ntuser/rtl/drawtext.c"
   "LONG GetPrefixCount(" "\n/***************************************************************************" FALSE)

@@ -4,7 +4,7 @@
 #include "compat/include/wow_native_environment.h"
 #include "wow_user_task_lifecycle.h"
 #include "wow_window_words_binding.h"
-#include "../../adapter-mvdm-host-out/wow/dialog-getset/precomp.h"
+#include "dialog-getset/precomp.h"
 
 /* Real dialog contract research for the approved S3 owner split. These are
  * test subjects, not decoder/helper windows in the product. No private USER

@@ -1115,6 +1115,26 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P62 WOW test inputs and missing lease ABI execution
+
+D0116-D0128 complete 128 of the 1,389 fixed DIR entries, leaving 1,261.
+The former WOW adapter test directory no longer supplies any tracked test
+or live build path. Lifecycle imports and control headers now sit with their
+consuming integrations. The unused dialog-template declaration stand-in
+was removed, and both companion runners record inputs from the new paths.
+
+The previously build-only x86 worker lease ABI executable is now selected
+and run as a WOW32 unit. Both the stdcall/cdecl stack witness and the
+task-parent lease witness passed. The existing cross-architecture Compat
+lease unit remains responsible for the protected resource behavior.
+
+The audited checkpoint passed 164 distinct cases across 238 architecture
+runs. Wall time was 113.424 s, with 0.823 s preparation, 90.421 s cached
+builds and 21.658 s execution and evidence. The ABI check itself took 0.178 s.
+All 40 native control diagnostic cases, task lifecycle and class procedure
+passed. Evidence is in `build/t492-s8/p62-*` and
+`build/t492-s8/audited-unit-p62/checkpoint.json`.
+
 ### P61 Window access, native class lifetime and obsolete probes
 
 D0107-D0115 complete 115 of the 1,389 fixed DIR entries, leaving 1,274.

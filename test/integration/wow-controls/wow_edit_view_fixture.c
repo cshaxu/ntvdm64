@@ -1,4 +1,4 @@
-#include "../../adapter-mvdm-host-out/wow/edit-view/precomp.h"
+#include "edit-view/precomp.h"
 #include <stdio.h>
 #include <stdlib.h>
 /* Test-owned native window setup/cleanup, outside the product call scope. */
