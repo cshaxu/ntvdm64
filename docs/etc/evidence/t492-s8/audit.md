@@ -1115,6 +1115,22 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P45 WOW bitmap ownership in DIR order
+
+D0011-D0019 add nine reviewed inputs, with six dispositions complete and
+three follow-ups. The running totals are 19 reviewed, 15 complete and four
+follow-ups, with 1,370 directory inputs yet to walk. The bitmap conversion
+chain and resource inputs move together under integration. The Compat-only
+rollback fixture independently checks initialization failure, DC acquisition
+failure, exception unwind and retry. Both paths passed the bitmap profile.
+
+The audited checkpoint passes 142 named cases in 212 architecture runs:
+94 CTest, 68 native and 50 host-object. Preparation took 0.692 s, builds
+56.204 s, execution and evidence 19.537 s, with 76.949 s wall time. The
+added x86 Compat case took 0.062 s. The catalogs list 94 cases outside the
+selection, including 67 pending review. Receipts are under
+`build/t492-s8/p45-bitmap` and `build/t492-s8/audited-unit-p45`.
+
 ### P44 Fixed DIR order and DEM ownership
 
 The [fixed directory register](dir-audit.md) preserves all 1,389 input paths

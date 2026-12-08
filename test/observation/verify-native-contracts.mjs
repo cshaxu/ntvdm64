@@ -226,7 +226,8 @@ const profiles = {
         cases: [
             { image: 'bitmap-binding', name: 'binding-run', markers: [/WOW_BITMAP_BINDING_OK/,
                 /WOW_BITMAP_THUNK_NATIVE_CHAIN_OK bytes=98304 pixels=2 rejected=1 leaks=0/] },
-            { image: 'bitmap-binding_failure', name: 'binding_failure-run', marker: /WOW_BITMAP_BINDING_FAILURE_OK/ }
+            { image: 'bitmap-binding_failure', name: 'binding_failure-run', component: 'compat',
+                testKind: 'unit', unitTarget: 'bitmap-binding_failure.exe', marker: /WOW_BITMAP_BINDING_FAILURE_OK/ }
         ],
         report: () => verifyWowRegistration(repo)
     },

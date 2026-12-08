@@ -860,15 +860,16 @@
       "path": "test/adapter-mvdm-host-out/wow/bitmap-native-fixture.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "4dca7ffcfa1fb2ecff12720b2c7b3573b7ee781b02ca18f24dfa9a7db44e8996",
-      "delivery": "unchanged",
+      "delivery": "P45 bitmap integration input; see ordered dispositions",
       "buildEvidence": [
         "tools/build/wow32/bitmap-tests.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-bitmap/bitmap-native-fixture.h"
     },
     {
       "order": 27,
@@ -1035,15 +1036,16 @@
       "path": "test/adapter-mvdm-host-out/wow/fixture-bitmap.bmp",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "9ea7226433ec28a1ccb9299b9c7f8c3d465b7ec50bf188feb3c4bfc80f3e6632",
-      "delivery": "unchanged",
+      "delivery": "P45 bitmap integration input; see ordered dispositions",
       "buildEvidence": [
         "tools/build/wow32/bitmap-tests.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-bitmap/fixture-bitmap.bmp"
     },
     {
       "order": 37,
@@ -1148,47 +1150,50 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_bitmap_binding_failure_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "be5d996479e17595090c5998867ec41b2185830e7bd965b79e0f715ad2788a0d",
-      "delivery": "unchanged",
+      "reviewedSha256": "090f46a7990072ec645161e252b215f8385d208632d31885555e668f7f6cfe0f",
+      "delivery": "P45 independent Compat rollback unit",
       "buildEvidence": [],
       "assertionMarkers": [
         "printf(\"WOW_BITMAP_BINDING_FAILURE_OK locks=%u screen=%u/%u\\n\","
-      ]
+      ],
+      "currentPath": "test/compat/wow_bitmap_bindings_test.c"
     },
     {
       "order": 44,
       "path": "test/adapter-mvdm-host-out/wow/wow_bitmap_binding_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "4e08fe2b6fb6094207143f201a495357f504a77e5def0e4684d7f2550270b5af",
-      "delivery": "unchanged",
+      "delivery": "P45 bitmap integration input; see ordered dispositions",
       "buildEvidence": [
         "tools/build/wow32/bitmap-tests.cmake"
       ],
       "assertionMarkers": [
         "printf(\"WOW_BITMAP_BINDING_OK nested=30 parallel=4x50 named=2 missing=2 gdi-before=%lu gdi-after=%lu\\n\", before, after);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-bitmap/wow_bitmap_binding_fixture.c"
     },
     {
       "order": 45,
       "path": "test/adapter-mvdm-host-out/wow/wow_bitmap_binding_fixture.rc",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "53cc9813d95404cfffa67f9ed37d7f6406a917b5706eac1e061897e60eb58796",
-      "delivery": "unchanged",
+      "delivery": "P45 bitmap integration input; see ordered dispositions",
       "buildEvidence": [
         "tools/build/wow32/bitmap-tests.cmake"
       ],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/integration/wow-bitmap/wow_bitmap_binding_fixture.rc"
     },
     {
       "order": 46,
@@ -1211,17 +1216,18 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_bitmap_thunk_integration_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
       "reviewedSha256": "1f741040e1b54efa7245214c07f1b7710c222de2cb311dd7ff15002195a0bc91",
-      "delivery": "unchanged",
+      "delivery": "P45 bitmap integration input; see ordered dispositions",
       "buildEvidence": [
         "tools/build/wow32/bitmap-tests.cmake"
       ],
       "assertionMarkers": [
         "puts(\"WOW_BITMAP_THUNK_NATIVE_CHAIN_OK bytes=98304 pixels=2 rejected=1 leaks=0\");"
-      ]
+      ],
+      "currentPath": "test/integration/wow-bitmap/wow_bitmap_thunk_integration_fixture.c"
     },
     {
       "order": 48,
