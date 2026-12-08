@@ -1,9 +1,8 @@
 # T492 follow-on execution plan
 
-S1 through S7 and S9 are closed. [Current](../../states/CURRENT.md) records
-the owner-directed admission of S10. S8 completed its unit phase. Its
+S1 through S7, S9 and S10 are closed. [Current](../../states/CURRENT.md) records
+the owner-directed admission of S11. S8 completed its unit phase. Its
 integration rework and unfiltered Full timing obligation remain deferred.
-S11 follows the C1 host API review.
 
 ## S7 Preserve the window across temporary DOS graphics-buffer release
 
