@@ -52,7 +52,6 @@ async function windows() {
 async function payloads() {
     for (const arch of ['x86', 'x64']) {
         await build(arch);
-        await exec('observation-' + arch, path.join(cache(arch), 'native-observation-probe.exe'), [], 2);
         for (const kind of ['cui', 'gui']) {
             const name = 'batch-' + arch + '-' + kind;
             const image = path.join(cache(arch), 'mixed-batch-' + kind + '.exe');

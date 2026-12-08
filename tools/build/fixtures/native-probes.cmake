@@ -1,15 +1,11 @@
 # Independently authored payloads; never part of a product release.
-fixture(native-observation-probe CL test/integration/native_observation_probe.c)
-set_property(TARGET native-observation-probe_objects PROPERTY COMPILE_OPTIONS /nologo /W4 /std:c11)
-target_compile_definitions(native-observation-probe_objects PRIVATE _WIN32_WINNT=0x0A00)
-set_property(TARGET native-observation-probe_objects PROPERTY FIXTURE_LIBRARIES "/subsystem:console;/incremental:no")
 fixture(application-search-identity CL test/observation/application_search_identity_probe.c)
 set_property(TARGET application-search-identity_objects PROPERTY FIXTURE_LIBRARIES
   "/subsystem:windows;/entry:wWinMainCRTStartup")
 fixture(native-host-root-probe CL test/observation/native_host_root_probe.c)
 set_property(TARGET native-host-root-probe_objects PROPERTY FIXTURE_LIBRARIES
   "/subsystem:console;/entry:wmainCRTStartup")
-set(probes native-observation-probe application-search-identity native-host-root-probe)
+set(probes application-search-identity native-host-root-probe)
 foreach(kind IN ITEMS cui gui)
   fixture(mixed-batch-${kind} CL test/observation/mixed_batch_probe.c)
   set_property(TARGET mixed-batch-${kind}_objects PROPERTY COMPILE_OPTIONS /nologo /W4 /we4013 /we4311 /we4302)

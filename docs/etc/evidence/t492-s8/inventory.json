@@ -5179,11 +5179,14 @@
       "path": "test/integration/krnlexec_windows_probe.asm",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "guest-probe",
-      "evidence": "Independent WIN.COM wrapper logs real installed kernel EXEC; manual probe from prior audit.",
+      "disposition": "remove-retired",
+      "classification": "historical",
+      "evidence": "Historical authored WIN.COM wrapper had no active build or runner. Git blob and T485 evidence preserve the original diagnostic.",
       "reviewedSha256": "bb07015e3ce3f54aa0f6b84ec934c12da2ff68d368bc3dce38bf370af401eec8",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P76",
+      "currentPath": null,
+      "buildEvidence": [],
+      "historicalBlob": "941839a09182b9b3d8efb213182f3f5beaaad187"
     },
     {
       "order": 313,
@@ -5412,11 +5415,14 @@
       "path": "test/integration/native_observation_probe.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "fixture-support",
-      "evidence": "Owned native descendants and journal markers for real native observation.",
+      "disposition": "remove-retired",
+      "classification": "historical",
+      "evidence": "Retired native observation payload. Its remaining consumer asserted only the fixture executable’s own missing-argument exit.",
       "reviewedSha256": "b7f040fed3e466c5a5d73db0b9d1f197ec122786761afed38229d419dcde6db0",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P76",
+      "currentPath": null,
+      "buildEvidence": [],
+      "historicalBlob": "4e41d24a5181e8f1a227e34598005cce87a155c3"
     },
     {
       "order": 334,
@@ -16524,7 +16530,7 @@
       "evidence": "Optional narrow native and selected guest test inputs grouped by suite.",
       "currentPath": "test/observation/verify-native-payload-checks.mjs",
       "delivery": "unchanged",
-      "reviewedSha256": "ee75b9e7af77c0f91b86905ce28258238c2cc5c8490795f19423c334128a30f9"
+      "reviewedSha256": "7304f864b4d0ccfd516e9bc37df8932dfa01b087147c7cc88d0260ffdeb8ff9e"
     },
     {
       "order": 1159,

@@ -1115,6 +1115,22 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P76 Retire unused observation payloads
+
+D0284-D0301 bring the fixed DIR audit to 301 of 1,389 entries, with 1,088
+remaining. Retain the actual RPC, Console, launcher and guest checks as
+integration. The frame validator, media staging helpers and guest assembly
+inputs stay with those callers. They do not add runnable unit cases.
+
+Remove the historical WIN.COM counter wrapper from the active test tree.
+The authored Git blob and earlier acceptance receipts preserve the experiment.
+Remove the obsolete native observation executable, whose remaining runner
+only asserted its own missing-argument exit. The narrowed native payload
+check passed 24 process steps across x86 and x64. See
+`build/t492-s8/p76-native-payloads/result.json`.
+The cached `guest-api` target also passed. The runnable unit selection is
+unchanged and its latest timed checkpoint remains P75.
+
 ### P75 Register command, WOW and Frontend Base units
 
 D0271-D0283 bring the fixed DIR audit to 283 of 1,389 entries, with 1,106
