@@ -57,7 +57,7 @@ and update behavior; the other layouts still require a default unit audit.
 | KRNLEXEC.SYS | Registered | Kernel NE classification and six corrupt or incompatible input variants. Keep media-backed EXEC unwind and return-target comparisons as focused checks. |
 | MLTITASK.386 | Registered | Request admission, generation matching and semaphore signal with controlled services. Audit remaining cancel and notification state independently. |
 | MOUSE.DRV | Registered | Real/protected-mode callback conversion, reentry, previous callback owner and cleanup. |
-| PEHOOK16.EXE | Registered | DOS, NE and native executable classification plus missing, incompatible and DLL refusal. Audit launch argument construction separately. |
+| PEHOOK16.EXE | Registered | DOS, NE and native executable classification, native launch parameter construction, invalid image and long-path refusal, and launch failure propagation. |
 | SFTCON.SYS | Registered | Unsupported request, duplicate refusal, register preservation and initialization of an existing CON SFT. |
 | COMPAT95.SYS | Registered | Device initialization, chains, flags and return behavior using bounded DOS services. |
 | IOSCMP95.386 | Registered | IOS call sequencing, fallback and register preservation using controlled services. |
@@ -174,3 +174,19 @@ process or real DLL load is needed to verify those local decisions.
 Complete default checkpoint: 588 passed in 122.592 s, with 0.440 s
 preparation, 76.181 s cached builds and 45.348 s execution. The receipt is
 `build/t492-s12/units-p7-final/checkpoint.json`.
+
+## P8 PEHOOK16 request assembly
+
+The existing PEHOOK16 unit now verifies the resolved target in the DOS
+command tail and the launcher parameter block. It also requires a failed
+launch to return failure and an overlength translated path to make no
+launch request. The fixture validates the request at the controlled DOS
+boundary.
+
+The existing original guest DEM source contract check also passed the
+CPU40 dispatch and VDD/SFT lifecycle checks. It remains structural
+evidence adjacent to the relevant behavioral provider tests.
+
+Complete default checkpoint: 588 passed in 129.393 s, with 0.471 s
+preparation, 83.476 s cached builds and 44.777 s execution. The receipt is
+`build/t492-s12/units-p8-final/checkpoint.json`.

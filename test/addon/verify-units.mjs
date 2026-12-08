@@ -105,7 +105,7 @@ for (const id of ['fatadd', 'sftcon']) {
         'PASS ' + name + ' DOS request, duplicate refusal and initialization');
 }
 for (const [id, mode, marker] of [
-    ['pehook', 'pehook', 'PASS PEHOOK16 DOS, NE, PE32, PE32+ and rejection classification'],
+    ['pehook', 'pehook', 'PASS PEHOOK16 image classification, launch parameters and refusal'],
     ['insignia', 'insignia', 'PASS INSIGNIA mouse query and VM registration lifetime'],
     ['mltitask', 'mltitask', 'PASS MLTITASK admission, generation validation and semaphore signal'],
     ['lfncmp', 'lfncmp', 'PASS LFNCMP95 request ABI and operation-specific field conversion'],
