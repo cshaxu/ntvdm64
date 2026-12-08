@@ -332,8 +332,13 @@ const profiles = {
         cases: [{ image: 'wow-metafile-host', name: 'result', outputs: ['roundtrip.wmf'], marker: /WOW_METAFILE_PUBLIC_HOST_OK/i }]
     },
     'wow-session-contracts': {
-        cases: [{ image: 'wow-session-binding' },
-            { image: 'wow-runtime-independent', component: 'compat', testKind: 'unit' }]
+        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
+        evidence: true, frozenInputs: ['src/compat/wow_user_session_binding.c',
+            'src/compat/wow_user_runtime.c', 'src/compat/host_context.c',
+            'test/compat/wow_user_session_binding_fixture.c', 'test/compat/wow_user_runtime_fixture.c'],
+        cases: [{ image: 'wow-session-binding',
+            marker: /WOW_USER_SESSION_BINDING errors=0 child=1 lifecycle=1 attach_rollback=1 terminal_retry=1/ },
+        { image: 'wow-runtime-independent', marker: /WOW_USER_RUNTIME errors=0 peer=1 callout_reacquire=1/ }]
     },
     'wow-file-contracts': {
         component: 'mvdm-host', testKind: 'unit',

@@ -3088,18 +3088,19 @@
     {
       "order": 159,
       "path": "test/adapter-mvdm-host-out/wow/wow_user_session_binding_fixture.c",
+      "currentPath": "test/compat/wow_user_session_binding_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "05c999075c2e73af57215747b4fefc16e222a257dbf218ba626c3e85132bbf17",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "unit",
+      "evidence": "Run real Compat thread binding and WOW lifecycle registration on both architectures. Cover attach rollback, busy detach, terminal callback rejection with retry, and disposal rejection with retry, without linking the worker session.",
+      "reviewedSha256": "08cfd066124157f139fe9fa9dc9764814ed277a511f99586e6b3675d06bdcd84",
+      "delivery": "P43 native unit ownership and two-architecture selection",
       "buildEvidence": [
         "tools/build/fixtures/wow-host-contracts.cmake"
       ],
       "assertionMarkers": [
-        "printf(\"WOW_USER_SESSION_BINDING errors=%ld child=%ld lifecycle=1\\n\","
+        "printf(\"WOW_USER_SESSION_BINDING errors=%ld child=%ld lifecycle=1 attach_rollback=1 terminal_retry=1\\n\","
       ]
     },
     {
@@ -4628,10 +4629,10 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "evidence": "Callout release/reacquire synchronization and peer handoff.",
       "reviewedSha256": "c21ed831734f2082de30edef963902e5b989e0b44a26dd8f0802b9288aeb0847",
-      "delivery": "unchanged"
+      "delivery": "P43 independent runtime unit verified on both architectures"
     },
     {
       "order": 293,

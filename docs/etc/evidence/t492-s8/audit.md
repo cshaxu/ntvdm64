@@ -1114,6 +1114,38 @@ The cached checkpoint passed 207 architecture-specific runs (94 CTest,
 x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
+
+### P43 Run WOW lifecycle registration at its Compat boundary
+
+The binding fixture now uses Compat's host context and thread hooks directly.
+It links only the binding, runtime and host-context production objects. The
+plain runtime executable still links independently and owns the callout
+release/reacquire assertions, so that sequence is removed from the binding
+fixture. New cases check installation rollback when a different binding
+already owns the thread, and terminal failure that leaves the registration
+available for retry while clearing the temporary terminal marker. The
+other-thread guard and explicit retirement and disposal retries still run.
+
+Both executables passed on x86 and x64. The cached checkpoint passed 140
+named cases in 210 architecture-specific runs (94 CTest, 67 native, 49 host
+object). Wall time was 83.236 s, including 0.559 s in preparation, 64.980 s
+in builds and 17.258 s in execution and evidence. Four Compat WOW executions
+took 0.555 s altogether. Of the 95 catalog cases outside the selected unit
+runs, 68 need review (59 CCPU monitor cases and nine other cases).
+See `build/t492-s8/audited-unit-p43/checkpoint.json`.
+
+#### Order for the remaining unit audit
+
+Use the Windows `dir /s /b /a-d /o:n test` order to walk the source
+inventory. Reconcile each file with the actual CMake and standalone runner
+entries, including system-level prerequisites and non-unit dispositions.
+Keep the existing inventory identity across moves. A merge points each
+original entry at the surviving test. A split records all replacement
+entries under the original identity. Enumerate new sources at their
+directories and keep their predecessors linked when the audit created them.
+Report named cases, architecture runs and files separately. Cases in
+standalone runner families outside the checkpoint count toward repository
+coverage once mapped and must be reconciled before enabling the unit gate.
 | non-mvdm | 1 | 0 | 0.038 s |
 
 The case durations overlap where CTest runs cases in parallel.
