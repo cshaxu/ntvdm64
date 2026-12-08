@@ -1568,34 +1568,36 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_control_string_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "split",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "8cd2af6bb65632ec1a1ab9caf1aa86f3cdf6f8065a201a48392455f99d6b3d48",
-      "delivery": "unchanged",
+      "reviewedSha256": "b4e9934a52f09e3ec43b397427c7e8421e601bca811688cfb82e86172b92f67a",
+      "delivery": "P51 extracted bounded string unit to test/non-mvdm/windows/core/ntuser/rtl/large_string_test.c",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "if (!failures) puts(\"WOW_CONTROL_STRING_OK\");"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_control_string_fixture.c"
     },
     {
       "order": 68,
       "path": "test/adapter-mvdm-host-out/wow/wow_cpd_class_normalization_probe.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "optional-native-research",
+      "disposition": "relocate",
+      "classification": "host-reference",
       "evidence": "Public USER behavior comparison has an explicit independent build target; it is not selected by the 42-case default runner. Remove from default build dependencies, retain opt-in research rather than counting it as executed regression coverage.",
       "reviewedSha256": "7988fc0114b6525ec1beb2e33f426f4f3f16c5b775f9427061241c7d986f5c88",
-      "delivery": "unchanged",
+      "delivery": "P51 negative native research, reproduces four historical encoding expectation failures",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"cpd_class_normalization_probe failures=%u\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/observation/wow_cpd_class_normalization_probe.c"
     },
     {
       "order": 69,

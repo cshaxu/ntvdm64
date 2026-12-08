@@ -8,6 +8,7 @@ if "%graph%"=="ctest" set "cache=build\.ninja\msvc-%arch%-release"
 if "%graph%"=="fixtures" set "cache=build\.ninja\fixtures-%arch%"
 if "%arch%"=="x86" if "%graph%"=="worker" set "cache=build\.ninja\msvc-x86-release\worker"
 if "%arch%"=="x86" if "%graph%"=="wow32" set "cache=build\.ninja\msvc-x86-release\wow32"
+if "%arch%"=="x86" if "%graph%"=="controls" set "cache=build\.ninja\msvc-x86-release\call-boundaries-native"
 if not defined cache exit /b 2
 shift /1
 shift /1

@@ -1115,6 +1115,22 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P51 Bounded original strings and the native reference
+
+D0036 and D0037 complete the first 37 fixed DIR entries. D0036 keeps native
+window procedure and text behavior in integration. D0036a links the
+original RTL string providers and exercises bounded copies and counted
+conversion without a window. Both passed. The controls cache now supplies
+the independent x86 case to the audited unit checkpoint.
+
+The checkpoint passed 147 distinct cases across 221 runs. Wall time was
+66.690 s, including 0.306 s preparation, 48.411 s builds and 17.551 s
+execution and evidence. The x86 string case took 0.142 s. See
+`build/t492-s8/audited-unit-p51/checkpoint.json` and `p51-string.log`.
+D0037 built and reproduced the four known encoding differences (exit 1)
+in `p51-reference.log`. They match the earlier rejected dialog decoder
+experiment in the T447 source audit.
+
 ### P50 Lifecycle and drawing composition
 
 D0031-D0035 are complete, bringing the ordered total to 35 of 1,389.

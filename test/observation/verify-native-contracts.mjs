@@ -9,6 +9,12 @@ import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
 
 const observation = 'test/observation/';
 const profiles = {
+    'original-large-string-unit': {
+        component: 'non-mvdm', testKind: 'unit',
+        cache: 'msvc-x86-release/call-boundaries-native',
+        cases: [{ image: 'bin/wow_original_large_string_test', name: 'bounded-string',
+            copyAs: 'large-string.exe', marker: /WOW_ORIGINAL_LARGE_STRING_OK/ }]
+    },
     'vjoy-gameport': {
         component: 'mvdm-host', worker: true, testKind: 'unit', cases: [
             { image: 'vjoy-gameport-test', marker: /^VJOY_GAMEPORT_PASS/m }
@@ -482,7 +488,8 @@ const snapshot = files => Object.fromEntries(files.map(file => [file, hashFile(f
 const prebuildInputs = profile => profile.evidence
     ? snapshot([fileURLToPath(import.meta.url), ...(profile.frozenInputs ?? []).map(file => path.join(repo, file))])
     : {};
-const buildGraph = profile => profile.cache === 'msvc-x86-release/wow32' ? 'wow32' : profile.worker ? 'worker' : 'fixtures';
+const buildGraph = profile => profile.cache === 'msvc-x86-release/call-boundaries-native' ? 'controls'
+    : profile.cache === 'msvc-x86-release/wow32' ? 'wow32' : profile.worker ? 'worker' : 'fixtures';
 const duration = tick => Math.round(performance.now() - tick);
 
 async function runProfile(name, profile, destination, frozen, timings) {
