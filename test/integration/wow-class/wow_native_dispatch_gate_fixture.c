@@ -1,6 +1,6 @@
 #include "wow_window_words_binding.h"
 #include "wow_window_dispatch_bindings.h"
-#include "../../adapter-mvdm-host-out/wow/wow_window_access_fixture_provider.h"
+#include "../../support/wow_window_access_fixture_provider.h"
 #include "wow_task_order_bindings.h"
 #include <stdio.h>
 typedef VOID (WINAPI *PFNW32ET)(VOID);

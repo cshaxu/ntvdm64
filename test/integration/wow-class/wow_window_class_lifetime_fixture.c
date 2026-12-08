@@ -78,9 +78,11 @@ static void verify_class_capture_ownership(void)
 
     RtlInitUnicodeString(&capture, registration_name);
     request.lpfnWndProc = DefWindowProcA;
-    request.hInstance = GetModuleHandleA(NULL);
+    /* WOW uses private instance tokens. Native USER can accept an alternate
+     * module for a class registered with the actual executable instance. */
+    request.hInstance = (HINSTANCE)(ULONG_PTR)0x23461234;
     request.lpszClassName = "S25_CLASS_CAPTURE";
-    other_module = (HINSTANCE)((ULONG_PTR)request.hInstance ^ 0x10000u);
+    other_module = (HINSTANCE)(ULONG_PTR)0x23471234;
     classes.client_module = other_module;
     CHECK(!wow_class_words_register(&classes, &request, &capture, NULL, NULL));
     CHECK(GetLastError() == ERROR_INVALID_PARAMETER && !classes.pclsPrivateList);

@@ -72,7 +72,7 @@ LONG WINAPI _SetWindowLong(HWND window, int index, LONG value, BOOL ansi)
   SetLastError(ERROR_INVALID_INDEX); return 0; }
 DWORD WINAPI xxxSetWindowLong(PWND window, int index, DWORD value, BOOL ansi)
 { (void)window; (void)index; (void)value; (void)ansi; ++failures; return 0; }
-#include "wow_window_access_unreached.h"
+#include "../support/wow_window_access_unreached.h"
 int __cdecl main(void)
 {
     unsigned i;

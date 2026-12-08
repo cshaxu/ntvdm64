@@ -32,7 +32,7 @@ const sources = ['src/wow32-dll', 'src/non-mvdm/windows/core/ntuser', 'src/compa
     'test/adapter-mvdm-host-out/wow', 'test/integration/wow-controls', 'test/observation/wow_class_address_owner_probe.c',
     'test/observation/wow_style_notification_probe.c',
     'test/observation/wow_cpd_class_normalization_probe.c',
-    'test/support/wow_button_resource_provider.h', 'test/support/wow_control_entry_fixture_provider.h', 'tools/build/wow-controls', 'tools/build-fixtures.cmd'];
+    'test/support/wow_window_access_unreached.h', 'test/support/wow_button_resource_provider.h', 'test/support/wow_control_entry_fixture_provider.h', 'tools/build/wow-controls', 'tools/build-fixtures.cmd'];
 
 function gitFiles(flags) {
     return execFileSync('git.exe', ['-C', repo, 'ls-files', '-z', ...flags, '--', ...sources], {
@@ -63,7 +63,7 @@ try {
     saveHashes(report('build-sha256.csv'), [path.join(defaultCache, 'build.ninja'), toolchain]);
 
     const cases = selected.length ? selected : [
-        'wow_dialog_getset_fixture', 'wow_window_client_message_fixture', 'wow_dialog_creator_lifetime_fixture',
+        'wow_dialog_getset_fixture', 'wow_dialog_creator_lifetime_fixture',
         'wow_dialog_lifetime_fixture', 'wow_default_messages_fixture', 'wow_default_state_fixture', 'wow_dialog_call_fixture',
         'wow_edit_call_fixture', 'wow_edit_memory_callbacks_fixture', 'wow_control_brush_fixture',
         'wow_default_window_binding_fixture', 'wow_default_native_fixture', 'wow_dialog_context_fixture',

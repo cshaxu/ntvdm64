@@ -271,7 +271,7 @@ if "%TARGET%"=="clipboard-epoch" set "SELECTED=1"
 if "%TARGET%"=="wow-control-draw-resources" set "SELECTED=1"
 set "CONTROL_UNIT_TARGETS=original-large-string-unit wow-def-window-bits-unit original-default-messages-unit wow-default-original-fixture-unit wow-default-window-binding-fixture-unit wow-dialog-call-fixture-unit wow-dialog-context-fixture-unit dialog-creation-entry-unit dialog-keyboard-boundary dialog-template-boundary"
 set "CONTROL_UNIT_TARGETS=%CONTROL_UNIT_TARGETS% edit-conversion-unit edit-drawing-resource-boundary original-edit-memory-unit"
-set "CONTROL_UNIT_TARGETS=%CONTROL_UNIT_TARGETS% original-dde-data-boundary original-read-probe-unit original-user-capture-boundary"
+set "CONTROL_UNIT_TARGETS=%CONTROL_UNIT_TARGETS% original-dde-data-boundary original-read-probe-unit original-user-capture-boundary window-access-boundary"
 for %%T in (%CONTROL_UNIT_TARGETS%) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
 for %%T in (%CONTROL_UNIT_TARGETS%) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="cpu-guest-probes" set "SELECTED=1"
@@ -301,8 +301,8 @@ if "%TARGET%"=="keyboard-contracts" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="console-contracts" set "SELECTED=1"
 for %%T in (host-thread-boundaries ccpu-monitor-boundary ccpu-debug-context) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="ccpu-callback" set "SELECTED=1"
-for %%T in (wow-controls style-notification-research dialog-native-owner-research class-address-research cpd-normalization-research destroy-event-research button-focus-research) do if "%TARGET%"=="%%T" set "SELECTED=1"
-for %%T in (wow-controls style-notification-research dialog-native-owner-research class-address-research cpd-normalization-research destroy-event-research button-focus-research) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
+for %%T in (wow-controls style-notification-research dialog-native-owner-research class-address-research cpd-normalization-research button-focus-research) do if "%TARGET%"=="%%T" set "SELECTED=1"
+for %%T in (wow-controls style-notification-research dialog-native-owner-research class-address-research cpd-normalization-research button-focus-research) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="ccpu-callback" if not "%~1"=="x86" exit /b 2
 for %%T in (host-thread-boundaries ccpu-monitor-boundary ccpu-debug-context) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="console-contracts" if not "%~1"=="x86" exit /b 2
@@ -419,7 +419,7 @@ if "%TARGET%"=="dem-directory-reset" goto worker
 if "%TARGET%"=="wow-callback-abort-ccpu" goto worker
 if "%TARGET%"=="ccpu-callback" goto worker
 for %%T in (%CONTROL_UNIT_TARGETS%) do if "%TARGET%"=="%%T" goto controls
-for %%T in (wow-controls style-notification-research dialog-native-owner-research class-address-research cpd-normalization-research destroy-event-research button-focus-research) do if "%TARGET%"=="%%T" goto controls
+for %%T in (wow-controls style-notification-research dialog-native-owner-research class-address-research cpd-normalization-research button-focus-research) do if "%TARGET%"=="%%T" goto controls
 if "%TARGET%"=="command-redirection" if not "%~3"=="" goto worker_existing
 if "%TARGET%"=="command-redirection" goto worker
 for %%I in (redirector-providers server-enum-unit) do if "%TARGET%"=="%%I" goto worker

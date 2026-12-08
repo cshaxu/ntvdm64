@@ -199,7 +199,7 @@ static void verify_preserved_listbox_guard(void)
     same_process = TRUE;
     selected = &window.wnd;
 }
-#include "../../adapter-mvdm-host-out/wow/wow_window_access_unreached.h"
+#include "../../support/wow_window_access_unreached.h"
 int main(void)
 {
     if (!wow_window_access_bind(&access_provider)) return 3;

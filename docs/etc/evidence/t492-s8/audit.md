@@ -1115,6 +1115,30 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P61 Window access, native class lifetime and obsolete probes
+
+D0107-D0115 complete 115 of the 1,389 fixed DIR entries, leaving 1,274.
+The Compat client-message fixture is part of the bounded unit set. The
+control diagnostic no longer builds or runs that case. Window-access
+provider declarations share test support, and the original thunk fixture
+uses a separate object to keep its original precompiled declarations from
+colliding with the client layout declarations.
+
+Two unused executables were removed. The active USER declarations gate
+still passes positive layout checks and rejects the overflow projection.
+The historical destroy notification probe carried no regression
+expectation and its companion DLL and build target were also removed.
+
+The class capture fixture now uses distinct WOW instance tokens to exercise
+native removal rejection. Its prior executable instance allowed native
+removal before the retained-class assertions. Class lifetime, thunk scope,
+window procedure, task lifecycle, native dispatch and init notification
+passed. All 40 cases of the resulting native control diagnostic passed.
+The audited checkpoint passed 163 distinct cases in 237 architecture runs.
+Wall time was 107.871 s, with 0.551 s preparation, 85.767 s cached builds and
+21.070 s execution and evidence. Evidence is in `build/t492-s8/p61-*` and
+`build/t492-s8/audited-unit-p61/checkpoint.json`.
+
 ### P60 Native profile and USER capture coverage
 
 D0102-D0106 complete 106 of the 1,389 fixed DIR entries, leaving 1,283.
