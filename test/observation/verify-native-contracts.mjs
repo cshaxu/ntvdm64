@@ -16,6 +16,10 @@ function controlUnit(component, binary, marker) {
 }
 
 const profiles = {
+    'dialog-creation-entry-unit':
+        controlUnit('compat', 'wow_dialog_creation_entry_fixture', /dialog-creation-entry failures=0/),
+    'dialog-keyboard-boundary':
+        controlUnit('compat', 'wow_dialog_keyboard_entry_fixture', /dialog-keyboard-entry failures=0/),
     'wow-default-original-fixture-unit':
         controlUnit('non-mvdm', 'wow_default_original_fixture', /original-default failures=0/),
     'wow-default-window-binding-fixture-unit':

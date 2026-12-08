@@ -1,4 +1,4 @@
-#include "dialog-getset/precomp.h"
+#include "../../adapter-mvdm-host-out/wow/dialog-getset/precomp.h"
 #include "wow_control_extent_bindings.h"
 #include "wow_user_borrow_scope.h"
 #include <stdio.h>
@@ -199,7 +199,7 @@ static void verify_preserved_listbox_guard(void)
     same_process = TRUE;
     selected = &window.wnd;
 }
-#include "wow_window_access_unreached.h"
+#include "../../adapter-mvdm-host-out/wow/wow_window_access_unreached.h"
 int main(void)
 {
     if (!wow_window_access_bind(&access_provider)) return 3;

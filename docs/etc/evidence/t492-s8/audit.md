@@ -1115,6 +1115,21 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P54 Dialog creation, state and retirement
+
+D0050-D0057 complete the first 57 fixed DIR entries. Controlled Compat
+creation and keyboard-entry checks join the audited units. Native or
+original cross-component creator lifetime, dialog ending, finalization,
+get/set and initialization remain under integration. Their five x86 runs
+passed, including 22 end scenarios and 14 initialization scenarios. The
+associated fault declarations now sit next to initialization. See
+`build/t492-s8/p54-dialog.log`.
+
+The audited checkpoint passed 155 distinct cases and 229 architecture
+runs. Wall time was 70.277 s, with 0.501 s preparation, 51.356 s builds
+and 17.959 s execution and evidence. See
+`build/t492-s8/audited-unit-p54/checkpoint.json`.
+
 ### P53 Default-window and dialog ownership
 
 D0044-D0049 complete the first 49 fixed DIR entries. The real native hit
