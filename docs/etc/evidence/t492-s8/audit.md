@@ -915,6 +915,38 @@ The cached checkpoint passed 185 architecture-specific runs (94 CTest,
 accounted for 47 runs and 5.136 s of aggregate case time. The new
 TIB layout witness took 0.039 s. See the full component and case timing in
 `build/t492-s8/audited-unit-p35-verified/checkpoint.json`.
+
+### P36 Isolate page translation and admit the CPU leaf executables
+
+* CCPU monitor cases 49 and 76 are consolidated into one address-translation
+  executable. The link map requires the same production `c_tlb.obj` for
+  cached CPU translation, external translation and flush. The fixture supplies
+  only control registers, two page-table pages and a fail-fast fault boundary.
+  It preserves the duplicate mapping, cached protection, write miss and
+  missing page checks. It also checks that a normal external lookup leaves
+  page-table flags alone and an update request sets the accessed and dirty
+  flags while preserving the address offset.
+* NEG64 and event notification were previously executed only through the
+  standalone CPU contract runner. Admit the runtime cases to the unit
+  checkpoint with source ownership under CCPU. The arithmetic fixture links
+  only the selected helper, keeps both pointer orders and validates guards.
+  The notification fixture runs the production projection with local Win32
+  events and covers atomic competition between producers and consumers.
+  Its concurrency assertions remain separate from the existing event
+  consumer tests that cover individual dispatch branches.
+* The declaration fixtures follow the same owning source path. The negative
+  compiler controls, deliberately wrong oracle and host instruction reference
+  remain in the standalone diagnostic runner.
+
+The checkpoint passed 188 architecture-specific runs (94 CTest, 58 native,
+36 host objects). With build graph regeneration, wall time was 84.694 s:
+0.486 s preparation, 67.749 s builds, and 16.012 s execution and evidence.
+The TLB case took 0.046 s, NEG64 0.523 s and event notification 0.672 s.
+MVDM host contributed 50 runs and 6.508 s of aggregate case time.
+See `build/t492-s8/audited-unit-p36/checkpoint.json` for timings by owner
+and case. The remaining 59 CCPU composition cases all passed separately.
+The external catalogs still contain 85 named cases pending review, in
+addition to standalone runners outside those catalogs.
 | non-mvdm | 1 | 0 | 0.038 s |
 
 The case durations overlap where CTest runs cases in parallel.

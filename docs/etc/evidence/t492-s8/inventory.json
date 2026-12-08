@@ -9825,14 +9825,15 @@
       "path": "test/mvdm-host/ccpu_leaf_declarations.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "delivery": "targeted-compiler-verification-passed",
       "reviewedSha256": "e58412243906653ee5478712bb67fb014e342d9aab97cd2f9d8c6983e6b374af",
       "evidence": "Checks current CPU leaf ABI declarations with a compile-time negative control.",
       "buildEvidence": [
         "tools/build/worker/cpu-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/ccpu386/ccpu_leaf_declarations.c"
     },
     {
       "order": 715,
@@ -9842,8 +9843,8 @@
       "disposition": "retain",
       "classification": "bounded-provider",
       "delivery": "targeted-verification-passed",
-      "reviewedSha256": "241bf45dea0908dfe1514a4ae726e6b5d207bdbd6dffe43776e09975704e7dd4",
-      "evidence": "Case 184 is now the selected-object monitor-tib-layout unit. The remaining 61 cases retain the mixed C2/F composition pending separation.",
+      "reviewedSha256": "4800ab1d90f6acc3e3c4f57d3dc3670305b685068801db6200ae499fd64b565b",
+      "evidence": "Case 184 is now the selected-object monitor-tib-layout unit. The remaining 61 cases retain the mixed C2/F composition pending separation. Cases 49 and 76 consolidated into the isolated ccpu_tlb_test.c unit, leaving 59 mixed cases.",
       "buildEvidence": [
         "tools/build/worker/units.cmake"
       ]
@@ -9853,29 +9854,31 @@
       "path": "test/mvdm-host/ccpu_neg64_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "delivery": "unchanged",
+      "delivery": "audited-unit-checkpoint-passed",
       "reviewedSha256": "77f4126ca5a23431d90d4f2cda386879a751ecaa78c85a9f889606d0bbba3dc5",
       "evidence": "Modular negation, guards and pointer-order controls under the selected CPU profile.",
       "buildEvidence": [
         "tools/build/worker/cpu-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/ccpu386/ccpu_neg64_test.c"
     },
     {
       "order": 717,
       "path": "test/mvdm-host/ccpu_notification_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
       "reviewedSha256": "73e0d0a598421d90252d427260fcadec272bd2f7c95cf935cc978e463abde134",
-      "delivery": "unchanged",
+      "delivery": "audited-unit-checkpoint-passed",
       "evidence": "Check managed tick/scheduled event notifications",
       "evidenceBasis": "T485 S25 exact source object db759df9aeed2d2c06d7dbc307d98d36bde3ee30; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/cpu-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/ccpu386/ccpu_notification_fixture.c"
     },
     {
       "order": 718,

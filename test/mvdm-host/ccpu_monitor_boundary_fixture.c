@@ -78,39 +78,6 @@ static int test_case;
 extern void do_intrupt(unsigned short, BOOL, BOOL, unsigned short);
 static volatile uint32_t test_fault, test_irq;
 static volatile uint32_t frame_fault_eip, test_fault_vector, test_fault_error;
-extern uint32_t lin2phy(uint32_t,int);
-extern int xtrn2phy(uint32_t,unsigned char,uint32_t *);
-static int duplicate_tlb_mapping(void) {
-    uint32_t *pte=(uint32_t *)c_GetPhyAdd(0x5000),first,second,actual,monitor=0;
-    int hit;
-    c_cpu_init(); ZeroMemory(c_GetPhyAdd(0x4000),0x2000);
-    *(uint32_t *)c_GetPhyAdd(0x4000)=0x5007; pte[2]=0x8007;
-    c_setCR3(0x4000);c_setPG(1);
-    first=lin2phy(0x2000,2); pte[2]=0x9007;
-    second=lin2phy(0x2000,3);actual=lin2phy(0x2000,2);
-    hit=xtrn2phy(0x2000,2,&monitor);
-    {char line[160];wsprintfA(line,"TLB_DUPLICATE first=%lx write=%lx cpu=%lx monitor=%lx hit=%d\n",first,second,actual,monitor,hit);report(line);}
-    c_setPG(0);
-    return first==0x8000 && second==0x9000 && actual==0x9000 && hit==1 && monitor==actual;
-}
-static int monitor_cache_contract(void) {
-    uint32_t *pte=(uint32_t *)c_GetPhyAdd(0x5000),phys=0;
-    int read,hit,deny,write,absent;
-    c_cpu_init();ZeroMemory(c_GetPhyAdd(0x4000),0x2000);
-    *(uint32_t *)c_GetPhyAdd(0x4000)=0x5003;pte[2]=0x8003;
-    c_setCR3(0x4000);c_setPG(1);
-    read=xtrn2phy(0x2000,0,&phys) && phys==0x8000;
-    if(lin2phy(0x2000,0)!=0x8000){c_setPG(0);return 0;}
-    pte[2]=0x9007;*(uint32_t *)c_GetPhyAdd(0x4000)=0;
-    hit=xtrn2phy(0x2000,0,&phys) && phys==0x8000;
-    deny=!xtrn2phy(0x2000,2,&phys);
-    *(uint32_t *)c_GetPhyAdd(0x4000)=0x5003;
-    write=xtrn2phy(0x2000,1,&phys) && phys==0x9000;
-    absent=!xtrn2phy(0x3000,0,&phys);
-    c_setPG(0);
-    {char line[128];wsprintfA(line,"CACHE_CONTRACT read=%d stale_hit=%d cached_deny=%d write_miss=%d absent=%d\n",read,hit,deny,write,absent);report(line);}
-    return read && hit && deny && write && absent;
-}
 
 static unsigned io_reads, wrong_string_write;
 static void probe_read(io_addr port, half_word *value) { (void)port; ++io_reads; *value=0xa5; }
@@ -1033,8 +1000,6 @@ int main(int argc, char **argv) {
     else if(test_case==102 || test_case==103) ok=monitor_v86_mode_boundary();
     else if(test_case>=113 && test_case<=115) ok=broadcast_debug_execution();
     else if((test_case>=109 && test_case<=112) || test_case==117) ok=restored_debug_execution();
-    else if(test_case==49) ok=duplicate_tlb_mapping();
-    else if(test_case==76) ok=monitor_cache_contract();
     else return 5;
     return ok ? 0 : 1;
 }

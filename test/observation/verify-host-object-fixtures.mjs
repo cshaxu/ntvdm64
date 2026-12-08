@@ -34,10 +34,33 @@ const mappedCodeMarkers = Object.fromEntries([
 Object.assign(profiles, {
     'ccpu-monitor-boundary': {
         worker: true, prebuilt: true,
-        cases: [49, 76, ...range(93, 106), ...range(109, 115), 117, ...range(148, 156),
+        cases: [...range(93, 106), ...range(109, 115), 117, ...range(148, 156),
             ...range(160, 183), ...range(185, 188)]
             .map(number => one('ccpu-monitor-boundary-test', mappedCodeMarkers[number] ?? [],
                 { name: 'case-' + number, args: () => [String(number)] }))
+    },
+    'ccpu-tlb-test': {
+        worker: true, unitComponent: 'mvdm-host', cases: [one('ccpu-tlb-test', [
+            'CCPU_TLB_DUPLICATE_MAPPING_PASS', 'CCPU_TLB_MONITOR_CACHE_PASS', 'CCPU_TLB_PAGE_FLAGS_PASS'
+        ], { map: ['lin2phy', 'xtrn2phy', 'flush_tlb'].map(symbol => mapOwner(symbol, 'c_tlb.obj')) })],
+        after: ['src/mvdm-host/softpc.new/base/ccpu386/c_tlb.c',
+            'test/mvdm-host/softpc.new/base/ccpu386/ccpu_tlb_test.c']
+    },
+    'ccpu-neg64': {
+        worker: true, unitComponent: 'mvdm-host', cases: [one('ccpu-neg64', [
+            'PASS CCPU NEG64 cases=631410 pointer_orders=2 unsigned_mod64=1 guards=1 involution=1'
+        ], { map: [mapOwner('neg64', 'c_neg64.obj')] })],
+        after: ['src/mvdm-host/softpc.new/base/ccpu386/c_neg64.c',
+            'test/mvdm-host/softpc.new/base/ccpu386/ccpu_neg64_test.c']
+    },
+    'ccpu-notification': {
+        worker: true, unitComponent: 'mvdm-host', cases: [one('ccpu-notification', [
+            'CCPU_CONSUMPTION_PASS rounds=4096 one_winner=4096 later_raise=4096',
+            'CCPU_NOTIFICATION_PASS rounds=4096 raises=8192'
+        ], { timeout: 30000 })],
+        artifacts: ['notification_body.inc'],
+        after: ['src/mvdm-host/softpc.new/base/ccpu386/c_main.c',
+            'test/mvdm-host/softpc.new/base/ccpu386/ccpu_notification_fixture.c']
     },
     'ccpu-debug-context': {
         worker: true, prebuilt: true, cases: [

@@ -25,9 +25,9 @@ foreach(pair IN ITEMS "ccpu-neg64|ccpu_neg64_test|CCPU_NEG64_WRONG_ABI"
   list(GET parts 0 name)
   list(GET parts 1 source)
   list(GET parts 2 negative)
-  worker_unit("obj/tests/${name}.obj" "${NTVDM_REPO}/test/mvdm-host/${source}.c"
+  worker_unit("obj/tests/${name}.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/${source}.c"
     "${cpu_profile} /O2 ${abi_checks}")
-  worker_unit("obj/tests/${name}-negative.obj" "${NTVDM_REPO}/test/mvdm-host/${source}.c"
+  worker_unit("obj/tests/${name}-negative.obj" "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/${source}.c"
     "${cpu_profile} /O2 ${abi_checks} /D${negative}=1")
   worker_group("${name}-negative" "obj/tests/${name}-negative.obj")
 endforeach()
@@ -71,7 +71,7 @@ foreach(name IN ITEMS clear_any_thingies c_cpu_event_snapshot c_cpu_raise_event 
 endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/notification_body.inc" CONTENT "${projection}" @ONLY)
 worker_unit("obj/tests/ccpu-notification.obj"
-  "${NTVDM_REPO}/test/mvdm-host/ccpu_notification_fixture.c"
+  "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_notification_fixture.c"
   "/nologo /W4 /MT /TC /I\"${CMAKE_BINARY_DIR}\"" "notification_body.inc")
 worker_link("ccpu-notification.exe" "/nologo /out:$out" "kernel32.lib"
   INPUTS "obj/tests/ccpu-notification.obj")
@@ -100,6 +100,12 @@ worker_unit("obj/tests/ccpu-event-consumers.obj"
 worker_link("ccpu-event-consumers.exe" "/nologo /out:$out" "kernel32.lib"
   INPUTS "obj/tests/ccpu-event-consumers.obj")
 worker_group(ccpu-event-consumers "ccpu-event-consumers.exe")
+get_target_property(tlb_profile unit_obj_ccpu_c_tlb_obj COMPILE_FLAGS)
+worker_unit("obj/tests/ccpu-tlb-test.obj"
+  "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/ccpu386/ccpu_tlb_test.c" "${tlb_profile}")
+worker_link("ccpu-tlb-test.exe" "/nologo /opt:ref /out:$out /map:$out.map" "kernel32.lib"
+  INPUTS "obj/tests/ccpu-tlb-test.obj" "obj/ccpu/c_tlb.obj")
+worker_group(ccpu-tlb-test "ccpu-tlb-test.exe")
 worker_unit("obj/tests/native-int-prefix.obj"
   "${NTVDM_REPO}/test/mvdm-host/native_int_prefix_control.c" "/nologo /W3 /MT /O2")
 worker_link("native-int-prefix.exe" "/nologo /out:$out" "kernel32.lib"
