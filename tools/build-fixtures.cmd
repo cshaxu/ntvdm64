@@ -93,6 +93,7 @@ if "%TARGET%"=="wow-reverse-construction" set "SELECTED=1"
 if "%TARGET%"=="wow-reverse-construction" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-resource-calls" set "SELECTED=1"
 if "%TARGET%"=="wow-resource-calls" if not "%~1"=="x86" exit /b 2
+if "%TARGET%"=="wow-cursor-resource-route" set "SELECTED=1"
 if "%TARGET%"=="wow-reply-payload" set "SELECTED=1"
 if "%TARGET%"=="wow-reply-payload" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="wow-return-unwind" set "SELECTED=1"

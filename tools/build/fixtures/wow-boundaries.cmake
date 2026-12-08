@@ -30,6 +30,16 @@ if(NTVDM_ARCH STREQUAL "x86")
   set_property(TARGET wow-print-provider_objects PROPERTY COMPILE_OPTIONS /nologo /O2 /W4 /WX)
   set_property(TARGET wow-print-provider_objects PROPERTY FIXTURE_LIBRARIES gdi32.lib)
 endif()
+fixture(wow-cursor-resource-route LINK test/compat/wow_cursor_resource_route_fixture.c
+  src/compat/wow_private_user_compat.c src/compat/wow_default_message_bindings.c)
+set_property(TARGET wow-cursor-resource-route_objects PROPERTY INCLUDE_DIRECTORIES
+  "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src")
+target_compile_definitions(wow-cursor-resource-route_objects PRIVATE _USER32_ UNICODE _UNICODE
+  CreateIconFromResourceEx=fixture_create_cursor_from_resource
+  LoadImageW=fixture_load_cursor_image)
+target_compile_options(wow-cursor-resource-route_objects PRIVATE /WX)
+set_property(TARGET wow-cursor-resource-route_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
+
 if(NOT NTVDM_ARCH STREQUAL "x86")
   return()
 endif()
@@ -53,12 +63,11 @@ if(NTVDM_ARCH STREQUAL "x86")
     target_include_directories(wow-${kind}-call_objects PRIVATE "${CMAKE_BINARY_DIR}")
   endforeach()
   set_property(TARGET wow-cursor-call_objects PROPERTY FIXTURE_LIBRARIES user32.lib)
-  fixture(wow-cursor-resource LINK test/adapter-mvdm-host-out/wow/wow_cursor_resource_fixture.c
+  fixture(wow-cursor-resource LINK test/integration/wow_cursor_resource_fixture.c
     src/compat/wow_private_user_compat.c src/compat/wow_default_message_bindings.c)
-  target_include_directories(wow-cursor-resource_objects PRIVATE "${NTVDM_REPO}/src/compat/include"
-    "${NTVDM_REPO}/src/non-mvdm/public/sdk/inc" "${NTVDM_REPO}/src/wow32-dll/include")
-  set_property(SOURCE "${NTVDM_REPO}/test/adapter-mvdm-host-out/wow/wow_cursor_resource_fixture.c"
-    APPEND PROPERTY COMPILE_OPTIONS /WX)
+  set_property(TARGET wow-cursor-resource_objects PROPERTY INCLUDE_DIRECTORIES
+    "${NTVDM_REPO}/src/compat/include" "${NTVDM_REPO}/src")
+  target_compile_options(wow-cursor-resource_objects PRIVATE /WX)
   set_property(TARGET wow-cursor-resource_objects PROPERTY FIXTURE_LIBRARIES user32.lib gdi32.lib)
   add_custom_target(wow-resource-calls DEPENDS wow-cursor-call wow-bitmap-call wow-cursor-resource)
 endif()

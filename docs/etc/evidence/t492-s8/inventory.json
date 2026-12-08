@@ -1638,13 +1638,20 @@
     {
       "order": 73,
       "path": "test/adapter-mvdm-host-out/wow/wow_cursor_resource_fixture.c",
+      "currentPath": "test/integration/wow_cursor_resource_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "b8f1c45102e84cceeb46bcd723cc297b35e6a483015592dca9b7656b924feaa3",
-      "delivery": "unchanged",
+      "disposition": "relocate",
+      "classification": "host-integration",
+      "evidence": "Retain the real Windows image and bitmap results for six resource layouts, stock sharing and malformed DIB failure. Remove the duplicate direct host API run.",
+      "reviewedSha256": "26e58d469f8c475c67c21a13f0e926304387663c77c344535fef5a6fde2ad3eb",
+      "delivery": "P42 separate resource routing from host rendering",
+      "splitOut": {
+        "path": "test/compat/wow_cursor_resource_route_fixture.c",
+        "classification": "unit",
+        "reviewedSha256": "024d7f920317e8ef692b67f5f8a166d56c89d18137e5b3bde7eb5c7e8939ffe6",
+        "evidence": "Real Compat routing object with controlled memory and named-image APIs. Assert exact arguments and flags, early rejection, and both providers' null returns."
+      },
       "buildEvidence": [
         "tools/build/fixtures/wow-boundaries.cmake"
       ],

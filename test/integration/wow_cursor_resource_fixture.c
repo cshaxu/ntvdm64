@@ -6,7 +6,7 @@
 /* Standalone native boundary proof with independently generated DIB data.
  * No original guest input is edited, rebuilt, or loaded by this test. */
 
-static int test_resource(BOOL icon, WORD bpp, BOOL core, BOOL public_route)
+static int test_resource(BOOL icon, WORD bpp, BOOL core)
 {
     DWORD storage[1024] = {0};
     BYTE *bits = (BYTE *)storage;
@@ -17,14 +17,13 @@ static int test_resource(BOOL icon, WORD bpp, BOOL core, BOOL public_route)
     DWORD xor_size = ((16u * bpp + 31u) / 32u) * 4u * 16u;
     DWORD palette_size = colors * (core ? sizeof(RGBTRIPLE) : sizeof(RGBQUAD));
     DWORD size = prefix + header_size + palette_size + xor_size + 64;
-    HCURSOR object, repeated;
+    HCURSOR object;
     ICONINFO info = {0};
     BITMAP bitmap = {0};
     int width = GetSystemMetrics(icon ? SM_CXICON : SM_CXCURSOR);
     int height = GetSystemMetrics(icon ? SM_CYICON : SM_CYCURSOR);
     int failed = 0;
     int monochrome_pixels = 1;
-    UINT flags = LR_DEFAULTSIZE | LR_SHARED | (icon ? 0 : LR_MONOCHROME);
 
     if (!icon) { ((WORD *)bits)[0] = 2; ((WORD *)bits)[1] = 3; }
     if (core) {
@@ -47,18 +46,9 @@ static int test_resource(BOOL icon, WORD bpp, BOOL core, BOOL public_route)
         white[0] = white[1] = white[2] = 255;
     }
     memset(bits + prefix + header_size + palette_size, 0xaa, xor_size);
-    if (public_route) {
-        object = (HCURSOR)CreateIconFromResourceEx(bits, size, icon, 0x30000, 0, 0, flags);
-        repeated = (HCURSOR)CreateIconFromResourceEx(bits, size, icon, 0x30000, 0, 0, flags);
-    } else {
-        object = wow_private_user_load_create_cursor_icon(NULL, NULL, 0x30a,
-            MAKEINTRESOURCE(1), size, bits, icon ? RT_ICON : RT_CURSOR, FALSE);
-        repeated = wow_private_user_load_create_cursor_icon(NULL, NULL, 0x30a,
-            MAKEINTRESOURCE(1), size, bits, icon ? RT_ICON : RT_CURSOR, FALSE);
-    }
-    printf("route=%s icon=%d bpp=%u core=%d created=%d repeated_same=%d\n",
-        public_route ? "public" : "binding", icon, bpp, core,
-        object != NULL, object == repeated);
+    object = wow_private_user_load_create_cursor_icon(NULL, NULL, 0x30a,
+        MAKEINTRESOURCE(1), size, bits, icon ? RT_ICON : RT_CURSOR, FALSE);
+    printf("icon=%d bpp=%u core=%d created=%d\n", icon, bpp, core, object != NULL);
     if (!object || !GetIconInfo(object, &info)) {
         failed = 1;
     } else {
@@ -100,22 +90,21 @@ static int test_resource(BOOL icon, WORD bpp, BOOL core, BOOL public_route)
         if (info.hbmColor) DeleteObject(info.hbmColor);
         if (info.hbmMask) DeleteObject(info.hbmMask);
     }
-    /* Both routes now preserve original LR_SHARED: objects are system-owned
+    /* Preserve original LR_SHARED: objects are system-owned
      * until process exit. Only the GetIconInfo bitmap copies are deleted. */
     return failed;
 }
 
-int main(int argc, char **argv)
+int main(void)
 {
-    BOOL public_route = argc == 2 && strcmp(argv[1], "public") == 0;
     HCURSOR stock, again;
     BYTE bad[64] = {0};
-    int failed = test_resource(TRUE, 1, FALSE, public_route);
-    failed += test_resource(TRUE, 24, FALSE, public_route);
-    failed += test_resource(FALSE, 1, FALSE, public_route);
-    failed += test_resource(FALSE, 24, FALSE, public_route);
-    failed += test_resource(TRUE, 1, TRUE, public_route);
-    failed += test_resource(FALSE, 1, TRUE, public_route);
+    int failed = test_resource(TRUE, 1, FALSE);
+    failed += test_resource(TRUE, 24, FALSE);
+    failed += test_resource(FALSE, 1, FALSE);
+    failed += test_resource(FALSE, 24, FALSE);
+    failed += test_resource(TRUE, 1, TRUE);
+    failed += test_resource(FALSE, 1, TRUE);
     stock = wow_private_user_load_create_cursor_icon(NULL, NULL, 0x30a,
         IDC_ARROW, 0, NULL, RT_CURSOR, FALSE);
     again = wow_private_user_load_create_cursor_icon(NULL, NULL, 0x30a,
@@ -123,11 +112,7 @@ int main(int argc, char **argv)
     printf("stock_shared=%d\n", stock != NULL && stock == again);
     if (!stock || stock != again) ++failed;
     if (wow_private_user_load_create_cursor_icon(NULL, NULL, 0x30a,
-            IDC_ARROW, sizeof(bad), bad, RT_CURSOR, FALSE) != NULL ||
-        wow_private_user_load_create_cursor_icon(NULL, NULL, 0x30a,
-            IDC_ARROW, 0, bad, RT_CURSOR, FALSE) != NULL ||
-        wow_private_user_load_create_cursor_icon(NULL, NULL, 0x30a,
-            IDC_ARROW, 0, NULL, RT_MENU, FALSE) != NULL) {
+            IDC_ARROW, sizeof(bad), bad, RT_CURSOR, FALSE) != NULL) {
         ++failed;
         puts("invalid_resource_refused=0");
     } else puts("invalid_resource_refused=1");

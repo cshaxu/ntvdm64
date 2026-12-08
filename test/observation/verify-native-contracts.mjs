@@ -190,9 +190,18 @@ const profiles = {
                 marker: /WOW_CURSOR_CALL_ORDER errors=0 cases=3 output=3 aliases=3 output_errors=0 alias_errors=0 return_errors=0/ },
             { image: 'wow-bitmap-call', name: 'bitmap-run', copyAs: 'bitmap.exe', testKind: 'unit',
                 marker: /WOW_BITMAP_CALL_ORDER errors=0 output=2/ },
-            ...['binding', 'public'].map(mode => ({ image: 'wow-cursor-resource', name: 'cursor-resource-' + mode,
-                args: mode === 'public' ? ['public'] : [], marker: /WOW_CURSOR_RESOURCE_BOUNDARY_OK/ }))
+            { image: 'wow-cursor-resource', name: 'cursor-resource-binding',
+                component: 'compat', testKind: 'host-integration',
+                markers: [/WOW_CURSOR_RESOURCE_BOUNDARY_OK/, /stock_shared=1/, /invalid_resource_refused=1/],
+                count: [/^icon=.*created=1/gm, 6] }
         ]
+    },
+    'wow-cursor-resource-route': {
+        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
+        evidence: true, frozenInputs: ['src/compat/wow_private_user_compat.c',
+            'src/compat/include/wow_private_user_compat.h', 'test/compat/wow_cursor_resource_route_fixture.c'],
+        cases: [{ image: 'wow-cursor-resource-route',
+            marker: /WOW_CURSOR_RESOURCE_ROUTE_PASS memory=2 named=2 rejected=2 provider_failure=2/ }]
     },
     'wow-shell-callback': {
         component: 'compat', testKind: 'host-integration',

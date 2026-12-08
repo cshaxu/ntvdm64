@@ -1088,6 +1088,32 @@ The cached checkpoint passed 205 architecture-specific runs (94 CTest,
 69.353 s and execution and evidence 20.602 s. The two WOW32 runs took
 0.148 s and 0.169 s. The two catalogs have 71 pending cases. See
 `build/t492-s8/audited-unit-p41/checkpoint.json` for receipts and timings.
+
+### P42 Split cursor and icon resource routing from host rendering
+
+The Compat unit links the production adapter and interposes the two Windows
+image API calls. It checks cursor and icon resources from both memory and a
+module/name pair, exact flags and argument forwarding, rejection without
+dispatch, and provider failure propagation. The unit compiles with Compat
+headers and the source root for qualified Compat includes.
+
+The real Windows rendering fixture remains a host integration test. It
+checks six DIB layouts, default size, scaled hotspots and monochrome cursor
+conversion, stock handle sharing and rejection of malformed DIB data. The
+second run that called the same host API directly repeated the rendering
+assertions and is removed. The extra memory-resource creation that only
+printed handle equality is also removed. The two C2 cursor and bitmap thunk
+tests retain their independent output and alias-order checks.
+
+The targeted host profile passed all three x86 runs, including the real
+rendering comparison at 0.184 s. Evidence: `build/t492-s8/p42-cursor-host`.
+
+The cached checkpoint passed 207 architecture-specific runs (94 CTest,
+64 native and 49 host object) in 64.866 s. Preparation took 0.435 s, builds
+47.148 s and execution and evidence 16.847 s. Compat routing took 0.161 s on
+x86 and 0.095 s on x64. Both link maps show the controlled image providers.
+There are 69 pending cases in the two checkpoint catalogs. See
+`build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 | non-mvdm | 1 | 0 | 0.038 s |
 
 The case durations overlap where CTest runs cases in parallel.
