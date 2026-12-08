@@ -29,6 +29,17 @@ softpc_contract(vdd MVDM_VDD_EXPECT_HANDLER_BYTES 4
   "${contract_headers} /DPROD /I\"${NTVDM_REPO}/src/non-mvdm/public/sdk/inc\"" ""
   obj/host/nt_vdd.obj obj/support/ios.obj obj/ccpu/in.obj obj/ccpu/out.obj)
 softpc_contract(niddb MVDM_NIDDB_EXPECT_POINTER_BYTES 8 "" "" obj/bios/virtual.obj)
+add_custom_command(OUTPUT "${CMAKE_BINARY_DIR}/niddb-intercept.obj"
+  COMMAND objcopy --redefine-sym _malloc=_niddb_test_malloc
+    --redefine-sym _calloc=_niddb_test_calloc --redefine-sym _free=_niddb_test_free
+    obj/bios/virtual.obj niddb-intercept.obj
+  DEPENDS "${CMAKE_BINARY_DIR}/obj/bios/virtual.obj" VERBATIM)
+worker_unit("obj/tests/niddb-no-retry.obj"
+  "${NTVDM_REPO}/test/mvdm-host/softpc.new/base/bios/niddb_no_retry_fixture.c"
+  "/nologo /TC /MT /Od")
+worker_link("niddb-no-retry.exe" "/nologo /out:$out /map:$out.map" "kernel32.lib"
+  INPUTS "obj/tests/niddb-no-retry.obj" "niddb-intercept.obj")
+worker_group(niddb-no-retry "niddb-no-retry.exe")
 get_property(softpc_contracts GLOBAL PROPERTY softpc_contracts)
 add_custom_target(softpc-contracts DEPENDS ${softpc_contracts})
 

@@ -1,4 +1,4 @@
-/* Controlled current DPMI buffer/state bodies; not guest acceptance. */
+/* Controlled current DPMI buffer and state bodies. */
 
 #include <windows.h>
 #include <stdio.h>

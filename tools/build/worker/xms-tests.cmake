@@ -13,7 +13,7 @@ foreach(kind IN ITEMS allocation move)
   else()
     set(source xms_move_failure_fixture.c)
   endif()
-  worker_unit("obj/tests/xms/${kind}.obj" "${NTVDM_REPO}/test/mvdm-host/xms/${source}" "${xms_flags} /Gy")
+  worker_unit("obj/tests/xms/${kind}.obj" "${NTVDM_REPO}/test/mvdm-host/xms.486/${source}" "${xms_flags} /Gy")
   worker_link("xms-${kind}-fixture.exe" "/nologo /OPT:REF /out:$out /map:$out.map ${xms_seams}"
     "kernel32.lib ntdll.lib legacy_stdio_definitions.lib"
     INPUTS "obj/tests/xms/${kind}.obj" "obj/tests/xms/provider.obj" "original-mvdm-host-suballoc.lib")

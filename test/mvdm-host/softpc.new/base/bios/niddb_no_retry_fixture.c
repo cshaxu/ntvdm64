@@ -1,4 +1,4 @@
-/* Allocation-symbol interception of a compiled NIDDB object. */
+/* Controlled allocation failures in the compiled NIDDB object. */
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>

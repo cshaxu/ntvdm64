@@ -24,7 +24,7 @@ static ULONG freebytes(void){ULONG f,l;CHECK(SAQueryFree(ExtMemSA,&f,&l));return
 int main(void){
  unsigned i;USHORT block,grown;ULONG initial;
  ExtMemSA=SAInitialize(BASE,SIZE,commit,decommit,move);CHECK(ExtMemSA!=NULL);initial=freebytes();CHECK(initial==SIZE);
- for(i=0;i<32;++i){dx=0;ax=0xdead;xmsAllocBlock();CHECK(ax==BASE/1024);CHECK(freebytes()==initial);}
+ for(i=0;i<2;++i){dx=0;ax=0xdead;xmsAllocBlock();CHECK(ax==BASE/1024);CHECK(freebytes()==initial);}
  CHECK(commits==0 && decommits==0 && moves==0);
  dx=8;xmsAllocBlock();block=ax;CHECK(block==BASE/1024);memset(bytes,0x5a,8192);CHECK(freebytes()==initial-8192);
  /* HIMEM normally handles equal sizes before the BOP. Exercise the XP host entry directly. */

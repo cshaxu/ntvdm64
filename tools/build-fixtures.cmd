@@ -396,6 +396,7 @@ if "%TARGET%"=="console-contracts" goto worker
 for %%T in (host-thread-boundaries ccpu-monitor-boundary ccpu-debug-context) do if "%TARGET%"=="%%T" goto worker
 for %%T in (redirector-remote-name redirector-server-enum) do if "%TARGET%"=="%%T" goto worker
 if "%TARGET%"=="softpc-contracts" goto worker
+if "%TARGET%"=="niddb-no-retry" goto worker
 if "%TARGET%"=="sound-midi" goto worker
 if "%TARGET%"=="sound-dma-physical" goto worker
 if "%TARGET%"=="netlib-packstr" goto worker

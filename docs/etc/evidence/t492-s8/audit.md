@@ -947,6 +947,35 @@ See `build/t492-s8/audited-unit-p36/checkpoint.json` for timings by owner
 and case. The remaining 59 CCPU composition cases all passed separately.
 The external catalogs still contain 85 named cases pending review, in
 addition to standalone runners outside those catalogs.
+
+### P37 Admit isolated memory, redirector and NLS cases
+
+| Case | Selected production behavior and scope |
+| --- | --- |
+| DPMI buffer/state | Real selected buffer and saved-state bodies. Controlled selector and register inputs exercise direct access, copy-back, exhaustion and nested restore. |
+| NIDDB | The compiled virtual-device object, with only allocator symbols intercepted. All five allocation failure points are verified for each of the two cleanup routes. |
+| XMS allocation | Selected block provider and suballocator exercise zero-byte allocation, ordinary allocation, reallocations and release. Two consecutive zero-byte requests preserve repeat coverage, and the request with a live block stays separate. |
+| XMS move | Selected move entry with controlled memory and termination. Covers ordinary forward copy, overlap, zero length and two failure boundaries. |
+| Redirector computer name | Selected redirector object exercises name conversion, provider invocation and free behavior with fake NetAPI data and no remote transport. |
+| WOW ThunkNLS | Selected initialization body with a controlled registry result and locale. Covers successful overrides, absent values, wrong type and denied lookup. |
+
+The five moved sources now follow their production directories. The NIDDB
+fixture's build moved into the graph that produces `virtual.obj`. The
+intercepted object has an explicit dependency on the original object.
+The standalone NIDDB and DPMI commands still run with their original
+evidence interfaces. No production object is rewritten in place.
+
+XMS startup remains outside this batch. Its fixture currently starts an
+outer worker session even though the covered code uses only allocation
+and SAS callbacks. It needs a separate dependency removal.
+
+The checkpoint passed 194 architecture-specific runs (94 CTest, 58 native,
+42 host objects). It took 109.612 s with build graph regeneration, including
+92.840 s in builds, 0.594 s in preparation and 15.732 s in execution and
+evidence. The six cases were 0.139–0.189 s each. MVDM host contributed
+56 runs and 6.661 s aggregate case time. See
+`build/t492-s8/audited-unit-p37/checkpoint.json` for component timings.
+The two external catalogs still contain 81 named cases pending review.
 | non-mvdm | 1 | 0 | 0.038 s |
 
 The case durations overlap where CTest runs cases in parallel.

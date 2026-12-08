@@ -10205,15 +10205,16 @@
       "path": "test/mvdm-host/dpmi_buffer_state_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "reviewedSha256": "255026e95c1397acedc31143c1eff9197522ec210bbbac8b362b51cf865e4c88",
-      "delivery": "unchanged",
+      "reviewedSha256": "0788acde5e1fbff6b85dbc3e6448fd7234c51bcd47f5d534d57a59844488c213",
+      "delivery": "audited-unit-checkpoint-passed",
       "evidence": "Check allocation and reset ownership",
       "evidenceBasis": "T485 S25 exact source object 8d15ad9042a02207abcb3aa3223eb321210fa950; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/dpmi-buffer.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/dpmi32/dpmi_buffer_state_fixture.c"
     },
     {
       "order": 741,
@@ -10504,15 +10505,16 @@
       "path": "test/mvdm-host/niddb_no_retry_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "reviewedSha256": "d22ef7f0b399ec64aab8af2f546216bd9bd80a35e7314a4738687e2329de9623",
-      "delivery": "unchanged",
-      "evidence": "No retry of designated discovery failure",
+      "reviewedSha256": "26472f901f834b9d8d259c4b4967ca78d32e3b0f9b33bb80787d93d460604f7f",
+      "delivery": "audited-unit-checkpoint-passed",
+      "evidence": "Exact current virtual.obj with intercepted allocation symbols. Its producer is an explicit dependency in the same graph.",
       "evidenceBasis": "T485 S25 exact source object 4272ce17d4a042b5f9fd873033da95a9e6def63b; current compile/include selection reconciled",
       "buildEvidence": [
-        "tools/build/fixtures/niddb.cmake"
-      ]
+        "tools/build/worker/object-contracts.cmake"
+      ],
+      "currentPath": "test/mvdm-host/softpc.new/base/bios/niddb_no_retry_fixture.c"
     },
     {
       "order": 762,
@@ -11168,7 +11170,7 @@
       "disposition": "retain",
       "classification": "bounded-provider",
       "reviewedSha256": "b2a2d3c7a0b241fcbcebfadaaa4696f40c61328109a06686c018a39864472f90",
-      "delivery": "unchanged",
+      "delivery": "audited-unit-checkpoint-passed",
       "evidence": "Remote server computer-name conversion, buffer/free and invocation contract",
       "evidenceBasis": "T485 S25 exact source object ca8238d62d10af7765c7abb2793ca81620641d43; current compile/include selection reconciled",
       "buildEvidence": [
@@ -11474,14 +11476,15 @@
       "path": "test/mvdm-host/wow_thunk_nls_fixture.c.in",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
-      "delivery": "unchanged",
-      "reviewedSha256": "9bdac1f23ecc315ccbe37692ae1f4473bbf25fca35a8da6212f8f96bd9dc401c",
+      "delivery": "audited-unit-checkpoint-passed",
+      "reviewedSha256": "8dc7eb92819368cacbc6b9eb3340989e8428379cac08543ebe15748ab67744a7",
       "evidence": "Template for selected original WOW NLS thunk controls.",
       "buildEvidence": [
         "tools/build/fixtures/wow-ui-probes.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/wow32/wow_thunk_nls_fixture.c.in"
     },
     {
       "order": 830,
@@ -11517,15 +11520,16 @@
       "path": "test/mvdm-host/xms/xms_block_boundary_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
-      "reviewedSha256": "d392dc14539b0b4414186201abf27dc903ad145be9f62cc34bb76e78f3c9c934",
-      "delivery": "unchanged",
-      "evidence": "XMS segmented block limits, overflow and outer call bounds",
+      "reviewedSha256": "68ee7e2c0c4e78bb93f010e10498975ccacb5c23ba51ea8482ff4b094a724947",
+      "delivery": "audited-unit-checkpoint-passed",
+      "evidence": "XMS segmented block limits, overflow and outer call bounds Reduce 32 identical zero-size calls to two and retain the separate check while a real block is live.",
       "evidenceBasis": "T485 S25 exact source object aa9c00a034dd1fe4b5a7d5598f0541cfe9a7eebd; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/xms-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/xms.486/xms_block_boundary_fixture.c"
     },
     {
       "order": 833,
@@ -11547,15 +11551,16 @@
       "path": "test/mvdm-host/xms/xms_move_failure_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "bounded-provider",
       "reviewedSha256": "f25f4eb7dab87964f4cc62fb44483af7fe3db85484336048d9bcb6db0463478f",
-      "delivery": "unchanged",
+      "delivery": "audited-unit-checkpoint-passed",
       "evidence": "XMS move failure status and no partial ownership transfer",
       "evidenceBasis": "T485 S25 exact source object 82bf775d2173919d3fede039e49568e58cddbd6e; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/worker/xms-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/mvdm-host/xms.486/xms_move_failure_fixture.c"
     },
     {
       "order": 835,

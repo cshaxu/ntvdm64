@@ -51,7 +51,7 @@ if(end LESS 0)
   message(FATAL_ERROR "ThunkNLS initialization end missing")
 endif()
 string(SUBSTRING "${remainder}" 0 ${length} BODY)
-configure_file("${NTVDM_REPO}/test/mvdm-host/wow_thunk_nls_fixture.c.in"
+configure_file("${NTVDM_REPO}/test/mvdm-host/wow32/wow_thunk_nls_fixture.c.in"
   "${CMAKE_BINARY_DIR}/wow-thunk-nls.c" @ONLY NEWLINE_STYLE LF)
 fixture(wow-thunk-nls CL "${CMAKE_BINARY_DIR}/wow-thunk-nls.c")
 set_property(TARGET wow-thunk-nls_objects PROPERTY COMPILE_OPTIONS /nologo /W4)

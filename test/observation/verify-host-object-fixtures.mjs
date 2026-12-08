@@ -149,6 +149,24 @@ Object.assign(profiles, {
         unitComponent: 'mvdm-host', worker: true, cases: [one('pm-entry-contract')],
         after: ['src/mvdm-host/dpmi32/modesw.c', 'test/mvdm-host/dpmi32/pm_entry_contract_fixture.c']
     },
+    'dpmi-buffer-state': {
+        unitComponent: 'mvdm-host',
+        cases: [one('dpmi-buffer-state', [/PASS [1-9]\d* controlled original buffer\/state checks/])],
+        artifacts: ['dpmi-buffer.inc', 'dpmi-state.inc'],
+        after: ['src/mvdm-host/dpmi32/buffer.c', 'src/mvdm-host/dpmi32/savestat.c',
+            'test/mvdm-host/dpmi32/dpmi_buffer_state_fixture.c']
+    },
+    'niddb-no-retry': {
+        worker: true, unitComponent: 'mvdm-host',
+        cases: [one('niddb-no-retry', [0, 1].flatMap(mode => range(0, 4).map(ordinal =>
+            'NIDDB_NO_RETRY mode=' + mode + ' ordinal=' + ordinal +
+            ' active_after_failure=1 active_after_exit=0 live=0')), {
+            map: ['NIDDB_Allocate_Instance_Data', 'virtual_device_trap']
+                .map(symbol => mapOwner(symbol, 'niddb-intercept.obj'))
+        })],
+        after: ['src/mvdm-host/softpc.new/base/bios/virtual.c', 'test/mvdm-host/softpc.new/base/bios/niddb_no_retry_fixture.c',
+            worker + '/obj/bios/virtual.obj', worker + '/niddb-intercept.obj']
+    },
     'redirector-capacity': {
         worker: true, redirector: 'capacity',
         cases: [one('redirector-oem-capacity-test', ['assertions=14 failures=0'], { copy: true, copyMap: true })]
@@ -162,7 +180,8 @@ Object.assign(profiles, {
         ] })]
     },
     'redirector-remote-name': {
-        worker: true, cases: [one('remote-computer-name-test', ['cases=4 failures=0'], { copy: true })]
+        worker: true, unitComponent: 'mvdm-host', cases: [one('remote-computer-name-test', ['cases=4 failures=0'],
+            { copy: true, map: [mapOwner('VrRemoteApi', 'vrremote.obj')] })]
     },
     'redirector-server-enum': {
         worker: true, cases: [one('server-enum-test', [], { copy: true, map: [
@@ -178,13 +197,14 @@ Object.assign(profiles, {
         cases: [one('command-redirection-fixture', [], { localTemp: true, copy: true })]
     },
     'wow-thunk-nls': {
-        artifacts: ['wow-thunk-nls.c'], after: ['src/mvdm-host/wow32/wow32.c'], timeout: 30000,
-        cases: [one('wow-thunk-nls', [], { copy: true })]
+        unitComponent: 'mvdm-host', artifacts: ['wow-thunk-nls.c'],
+        after: ['src/mvdm-host/wow32/wow32.c', 'test/mvdm-host/wow32/wow_thunk_nls_fixture.c.in'],
+        cases: [one('wow-thunk-nls', ['PASS WOW ThunkNLS: six original-source controls'])]
     },
     ...Object.fromEntries([
         ['allocation', ['xmsAllocBlock', 'xmsReallocBlock', 'xmsFreeBlock']], ['move', ['xmsMoveBlock']]
     ].map(([kind, symbols]) => ['xms-' + kind, {
-        worker: true, after: ['src/mvdm-host/xms.486/xmsblock.c'],
+        worker: true, unitComponent: 'mvdm-host', after: ['src/mvdm-host/xms.486/xmsblock.c'],
         cases: [one('xms-' + kind + '-fixture', [/assertions=\d+ failures=0/], {
             copy: true, map: symbols.map(symbol => mapOwner(symbol, 'provider.obj'))
         })]

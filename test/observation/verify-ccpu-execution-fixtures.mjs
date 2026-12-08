@@ -214,9 +214,8 @@ async function slaveBios() {
 async function niddb() {
     const { root } = freshRoot();
     await buildX86('niddb-no-retry', path.join(root, 'build.log'));
-    const fixtures = path.join(repo, 'build/.ninja/fixtures-x86');
-    const intercepted = path.join(fixtures, 'niddb-intercept.obj');
-    const executable = path.join(fixtures, 'niddb-no-retry.exe');
+    const intercepted = path.join(workerCache, 'niddb-intercept.obj');
+    const executable = path.join(workerCache, 'niddb-no-retry.exe');
     const object = new CoffObject(intercepted);
     const names = new Set([...object.symbols.values()].map(row => row.name));
     for (const name of ['_niddb_test_malloc', '_niddb_test_calloc', '_niddb_test_free'])
@@ -229,7 +228,7 @@ async function niddb() {
     const passed = status === 0 && markers.every(marker => stdout.includes(marker));
     const receipt = { result: passed ? 'pass' : 'fail', exit: status,
         scope: 'intercepted object and controlled VxD boundaries, not guest execution',
-        inputs: identities([path.join(repo, 'test/mvdm-host/niddb_no_retry_fixture.c'),
+        inputs: identities([path.join(repo, 'test/mvdm-host/softpc.new/base/bios/niddb_no_retry_fixture.c'),
             path.join(workerCache, 'obj/bios/virtual.obj'), intercepted, executable]) };
     report(path.join(root, 'result.json'), receipt);
     console.log(JSON.stringify(receipt, null, 2));
@@ -246,7 +245,7 @@ async function dpmiBuffers() {
     assert(stdout.includes('controlled original buffer/state checks; exhaustion sentinel retained'));
     report(path.join(root, 'identity.json'), identities([
         path.join(repo, 'src/mvdm-host/dpmi32/buffer.c'), path.join(repo, 'src/mvdm-host/dpmi32/savestat.c'),
-        path.join(repo, 'test/mvdm-host/dpmi_buffer_state_fixture.c'), image
+        path.join(repo, 'test/mvdm-host/dpmi32/dpmi_buffer_state_fixture.c'), image
     ]));
     process.stdout.write(stdout);
 }
