@@ -3772,9 +3772,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "evidence": "Native frontend runner selects parser rejection and handle-width checks with no desktop input.",
+      "evidence": "Parses NTCON resource and window arguments, including pointer-width and unchanged-output checks. The ntcon-local-input unit profile builds and runs both architectures.",
       "reviewedSha256": "f640017498d547e7d830da0ce39a97d155c5e1471d85efa362192f6394cdcc5d",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P78",
+      "currentPath": "test/ntcon-exe/frontend_session_arguments_test.c"
     },
     {
       "order": 203,
@@ -7161,12 +7162,13 @@
       "path": "test/integration/verify-console-close-contract.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "remove-duplicate",
       "classification": "host-integration",
-      "delivery": "unchanged",
-      "currentPath": "test/integration/verify-console-close-contract.mjs",
-      "evidence": "Observed native Console fixture close contract.",
-      "reviewedSha256": "8b4772171363781f08b725d85981ceb78ee88d786d4d15bb766c3240f7247e3f"
+      "delivery": "T492 S8 P78",
+      "currentPath": "test/integration/verify-frontend-transport-contracts.mjs",
+      "evidence": "The shared runner selects the same normal, broken-pipe and close-hang Console client cases with --only console-client-test.",
+      "reviewedSha256": "8b4772171363781f08b725d85981ceb78ee88d786d4d15bb766c3240f7247e3f",
+      "historicalBlob": "cb812e6a04df6619b9ae7ffcfd40a92ae65314cd"
     },
     {
       "order": 487,
@@ -12222,15 +12224,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
+      "classification": "unit",
       "reviewedSha256": "98c05eb02ab278111cb9725ade87b6a2e039fe57aff9820884df564c7975c64b",
-      "delivery": "unchanged",
-      "evidence": "Mouse geometry, enter/leave, absolute and relative event bridge",
+      "delivery": "T492 S8 P78",
+      "evidence": "Dispatches NTCON mouse data to a controlled sink and tests rollback, release and reentry. The ntcon-local-input unit profile builds and runs both architectures.",
       "evidenceBasis": "T485 S25 exact source object 537a13831da421d6047c47fc040422a67f57f12a; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/native-family/frontend.cmake",
         "tools/build/worker/units.cmake"
-      ]
+      ],
+      "currentPath": "test/ntcon-exe/frontend_window_mouse_test.c"
     },
     {
       "order": 856,
@@ -16390,8 +16393,8 @@
       "classification": "bounded-provider-runner",
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
-      "delivery": "unchanged",
-      "reviewedSha256": "6c6fa6e885a5c251a3698fe6d1ed8fb7b16631c32ee5de076a3f8a9ce69d174f",
+      "delivery": "T492 S8 P78",
+      "reviewedSha256": "2444df5b0f39bdfa83e1589da965d1bf9e600573e55cc873f672ad41784f19a4",
       "buildEvidence": [
         "test/README.md"
       ]

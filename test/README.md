@@ -86,9 +86,9 @@ A few examples of the distinction:
   formerly selected across this runner and the Console-close runner. Uses the
   private-desktop observer for native Console/window subcases; this is not
   real guest acceptance. Its receipt distinguishes failed and unexecuted cases.
-- `integration/verify-console-close-contract.mjs`: only the three Console
-  callback, hung-callback and pipe-error contracts. Run the service runner
-  separately for service-state coverage; it no longer repeats those scenarios.
+- `integration/verify-frontend-transport-contracts.mjs --only console-client-test`
+  selects the Console callback, hung-callback and pipe-error contracts. The
+  service runner covers service state.
 - `integration/monitor_rpc_test.c`: actual NTSRV/Run16 management RPC and task
   lifecycle, built as the unchanged `monitor-rpc-test.exe` integration fixture.
 - `integration/verify-s7-rpc-fixtures.mjs`: actual package RPC and participants.

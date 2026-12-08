@@ -269,6 +269,18 @@ Object.assign(profiles, {
         cases: ['channel', 'service', 'video'].map(name => one('frontend-base-' + name + '-test',
             ['PASS frontend-base ' + name], {name, source: 'test/frontend-base/' + name + '_test.c'}))
     },
+    'ntcon-local-input': {
+        unitComponent: 'ntcon-exe', arches: ['x86', 'x64'],
+        productGraph: {x86: 'worker', x64: 'frontend'}, target: 'ntcon-local-input-unit-fixtures',
+        cases: [
+            one('frontend-session-arguments-test', [/session arguments: [1-9]\d* checks, 0 failures/], {
+                source: 'test/ntcon-exe/frontend_session_arguments_test.c'
+            }),
+            one('frontend-window-mouse-test', ['PASS DOS mouse converter'], {
+                source: 'test/ntcon-exe/frontend_window_mouse_test.c'
+            })
+        ]
+    },
     'wow-compat-worker-contracts': {
         worker: true, unitComponent: 'compat', cases: [
             one('wow-shared-clock-test', [/WOW_SHARED_CLOCK_PASS checks=[1-9]\d*/], {

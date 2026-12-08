@@ -1115,6 +1115,28 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P78 Register NTCON units and consolidate Console close checks
+
+D0308-D0314 bring the fixed DIR audit to 314 of 1,389 entries, leaving
+1,075. Register the NTCON session argument parser and mouse converter as
+component units using the existing x86 worker and x64 frontend objects.
+Neither case needs a running guest, input capture or a private desktop.
+The mixed component runner retains the composition and pinning checks.
+
+Remove the separately staged close runner. The maintained frontend
+transport runner selects the same three invocations with `--only
+console-client-test`. Normal closure (`49` hex), pipe failure (`0`) and
+hung closure (`c000013a` hex) passed. See `build/t492-s8/p78-console-close`.
+
+The audited unit checkpoint passed 205 distinct cases in 298 architecture
+runs. Wall time was 90.076 s, including preparation 0.646 s, cached builds
+65.844 s, and execution and evidence 23.148 s. The four new NTCON runs
+used 0.151 s in aggregate. The slowest individual case was the x86 KVM
+frame-damage mouse case at 1.538 s. See
+`build/t492-s8/audited-unit-p78/checkpoint.json` for component totals and
+the existing out-of-selection catalog. The complete unit inventory and
+default delivery gate are still in progress.
+
 ### P77 Remove repeated application search launches
 
 D0302-D0307 bring the fixed DIR audit to 307 of 1,389 entries, leaving

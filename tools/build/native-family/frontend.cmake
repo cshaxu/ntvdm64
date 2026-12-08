@@ -88,6 +88,8 @@ family_image("frontend-base-video-test.exe" "/nologo /machine:x64 /subsystem:con
   "obj/tests/frontend_base_video.obj" "frontend-base.lib" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
 add_custom_target(frontend-base-unit-fixtures DEPENDS frontend-base-channel-test.exe
   frontend-base-service-test.exe frontend-base-video-test.exe)
+add_custom_target(ntcon-local-input-unit-fixtures DEPENDS frontend-session-arguments-test.exe
+  frontend-window-mouse-test.exe)
 family_unit("obj/tests/frontend_session_arguments.obj" "${NTVDM_REPO}/test/ntcon-exe/frontend_session_arguments_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("frontend-session-arguments-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/frontend_session_arguments.obj" "obj/frontend/session_arguments.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
