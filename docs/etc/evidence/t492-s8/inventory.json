@@ -1743,102 +1743,108 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_default_native_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "23a5f5c3727a2397693693f5bd10a0b4ed82a67aa69931f16025784eda255f65",
-      "delivery": "unchanged",
+      "delivery": "P53 default procedure and dialog component ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"default_native_failures=%d\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_default_native_fixture.c"
     },
     {
       "order": 78,
       "path": "test/adapter-mvdm-host-out/wow/wow_default_original_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "aeb0c106b2e32afab0de17062380fad76fffb1ea7cf8cec42d93397f8429ddc2",
-      "delivery": "unchanged",
+      "delivery": "P53 default procedure and dialog component ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"original-default failures=%u\\n\",failures);"
-      ]
+      ],
+      "currentPath": "test/non-mvdm/windows/core/ntuser/client/wow_default_original_fixture.c"
     },
     {
       "order": 79,
       "path": "test/adapter-mvdm-host-out/wow/wow_default_state_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "3d8fe4b00ef38c3ed1d01e07736925e258c43c6a8c6df34d6dc2f43266cec863",
-      "delivery": "unchanged",
+      "delivery": "P53 default procedure and dialog component ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"default_state_failures=%d\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_default_state_fixture.c"
     },
     {
       "order": 80,
       "path": "test/adapter-mvdm-host-out/wow/wow_default_window_binding_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "b52c283c071563f678ee51675a9834b9280b173519b5b06fb38fb8396e4a7eee",
-      "delivery": "unchanged",
+      "delivery": "P53 default procedure and dialog component ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"default_window_binding_failures=%d\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/compat/wow_default_window_binding_fixture.c"
     },
     {
       "order": 81,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_call_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "f478b29c9d50d03d39f2039bae8de099c28984d78b5ed3309cc08246b10fc482",
-      "delivery": "unchanged",
+      "delivery": "P53 default procedure and dialog component ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"dialog-call failures=%u\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/compat/wow_dialog_call_fixture.c"
     },
     {
       "order": 82,
       "path": "test/adapter-mvdm-host-out/wow/wow_dialog_context_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "unit",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
       "reviewedSha256": "1b8aae0a8f213ff9e8053b0a467057dcd2b7038a44ddd83adaf16fa62488c58f",
-      "delivery": "unchanged",
+      "delivery": "P53 default procedure and dialog component ownership",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"dialog_context_failures=%d\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/compat/wow_dialog_context_fixture.c"
     },
     {
       "order": 83,

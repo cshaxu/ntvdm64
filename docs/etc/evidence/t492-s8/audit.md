@@ -1115,6 +1115,19 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P53 Default-window and dialog ownership
+
+D0044-D0049 complete the first 49 fixed DIR entries. The real native hit
+test and system-state capture remain integration cases. Both passed with
+zero failures (see `build/t492-s8/p53-default.log`). The default-window
+procedure test with controlled inputs belongs to original non-mvdm USER.
+Default-window binding, dialog call scope and dialog context belong to Compat.
+These four existing targets now run through the audited unit entry on x86,
+using one shared controls build.
+The checkpoint passed 153 distinct cases in 227 architecture runs. Wall
+time was 71.573 s, with 0.396 s preparation, 53.667 s builds and 17.037 s
+execution and evidence. See `build/t492-s8/audited-unit-p53/checkpoint.json`.
+
 ### P52 Creation lifecycle and default message units
 
 D0038-D0043 complete the first 43 fixed DIR entries. The creation menu

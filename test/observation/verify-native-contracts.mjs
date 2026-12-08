@@ -8,7 +8,22 @@ import { buildUnitGroups } from '../build/unit-targets.mjs';
 import { verifyWowRegistration } from './verify-wow32-registration-surface.mjs';
 
 const observation = 'test/observation/';
+function controlUnit(component, binary, marker) {
+    return {
+        component, testKind: 'unit', cache: 'msvc-x86-release/call-boundaries-native',
+        cases: [{ image: 'bin/' + binary, name: 'body', copyAs: binary + '.exe', marker }]
+    };
+}
+
 const profiles = {
+    'wow-default-original-fixture-unit':
+        controlUnit('non-mvdm', 'wow_default_original_fixture', /original-default failures=0/),
+    'wow-default-window-binding-fixture-unit':
+        controlUnit('compat', 'wow_default_window_binding_fixture', /default_window_binding_failures=0/),
+    'wow-dialog-call-fixture-unit':
+        controlUnit('compat', 'wow_dialog_call_fixture', /dialog-call failures=0/),
+    'wow-dialog-context-fixture-unit':
+        controlUnit('compat', 'wow_dialog_context_fixture', /dialog_context_failures=0/),
     'wow-def-window-bits-unit': {
         component: 'wow32-dll', testKind: 'unit',
         cache: 'msvc-x86-release/call-boundaries-native',

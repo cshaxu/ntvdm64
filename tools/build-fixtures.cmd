@@ -269,8 +269,9 @@ if "%TARGET%"=="console-api-probes" set "SELECTED=1"
 for %%I in (observer-console observer-palette observer-guard-win101 observer-guard-win31 console-api-late-contract) do if "%TARGET%"=="%%I" set "SELECTED=1"
 if "%TARGET%"=="clipboard-epoch" set "SELECTED=1"
 if "%TARGET%"=="wow-control-draw-resources" set "SELECTED=1"
-for %%T in (original-large-string-unit wow-def-window-bits-unit original-default-messages-unit) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
-for %%T in (original-large-string-unit wow-def-window-bits-unit original-default-messages-unit) do if "%TARGET%"=="%%T" set "SELECTED=1"
+set "CONTROL_UNIT_TARGETS=original-large-string-unit wow-def-window-bits-unit original-default-messages-unit wow-default-original-fixture-unit wow-default-window-binding-fixture-unit wow-dialog-call-fixture-unit wow-dialog-context-fixture-unit"
+for %%T in (%CONTROL_UNIT_TARGETS%) do if "%TARGET%"=="%%T" if not "%~1"=="x86" exit /b 2
+for %%T in (%CONTROL_UNIT_TARGETS%) do if "%TARGET%"=="%%T" set "SELECTED=1"
 if "%TARGET%"=="cpu-guest-probes" set "SELECTED=1"
 if "%TARGET%"=="cpu-guest-probes" if not "%~1"=="x86" exit /b 2
 if "%TARGET%"=="pic-bios-contracts" set "SELECTED=1"
@@ -415,7 +416,7 @@ if "%TARGET%"=="planar-painter" goto worker
 if "%TARGET%"=="dem-directory-reset" goto worker
 if "%TARGET%"=="wow-callback-abort-ccpu" goto worker
 if "%TARGET%"=="ccpu-callback" goto worker
-for %%T in (original-large-string-unit wow-def-window-bits-unit original-default-messages-unit) do if "%TARGET%"=="%%T" goto controls
+for %%T in (%CONTROL_UNIT_TARGETS%) do if "%TARGET%"=="%%T" goto controls
 for %%T in (wow-controls style-notification-research dialog-native-owner-research class-address-research cpd-normalization-research destroy-event-research button-focus-research) do if "%TARGET%"=="%%T" goto controls
 if "%TARGET%"=="command-redirection" if not "%~3"=="" goto worker_existing
 if "%TARGET%"=="command-redirection" goto worker
