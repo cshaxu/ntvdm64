@@ -1,5 +1,5 @@
-#include "wow_control_entry_fixture_provider.h"
-#include "wow_class_client_fixture_provider.h"
+#include "../../adapter-mvdm-host-out/wow/wow_control_entry_fixture_provider.h"
+#include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_class_client_bindings.h"
 #include "wow_task_init_bindings.h"
 #include <stdio.h>

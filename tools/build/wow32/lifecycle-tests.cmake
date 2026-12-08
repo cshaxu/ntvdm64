@@ -208,7 +208,7 @@ if(EXISTS "${lifecycle_worker}/lifecycle-inputs.txt")
     original-hook-cleanup task-order thunk-scope start-notification menu-cleanup class-client class-query class-lifetime
     process-retirement init-notification native-dispatch-gate window-procedure ${page_cases})
   foreach(spec IN ITEMS "standard-class|wow_standard_class_fixture.c|wow_standard_class_fixture"
-      "class-procedure|wow_class_procedure_fixture.c|wow_class_procedure_fixture"
+      "class-procedure|../../integration/wow-class/wow_class_procedure_fixture.c|wow_class_procedure_fixture"
       "native-creation|wow_native_creation_binding_fixture.c|wow_native_creation_fixture")
     string(REPLACE "|" ";" spec "${spec}")
     list(GET spec 0 kind)
@@ -399,9 +399,9 @@ if(EXISTS "${lifecycle_worker}/lifecycle-inputs.txt")
       elseif(kind MATCHES "^class-")
         set(parent lifecycle_parent_class)
         if(kind STREQUAL "class-client")
-          set(source wow_class_client_fixture.c)
+          set(source ../../integration/wow-class/wow_class_client_fixture.c)
         elseif(kind STREQUAL "class-query")
-          set(source wow_class_query_fixture.c)
+          set(source ../../integration/wow-class/wow_class_query_fixture.c)
         else()
           set(source wow_window_class_lifetime_fixture.c)
         endif()

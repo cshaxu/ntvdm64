@@ -1115,6 +1115,22 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P49 Button resources and WOW class providers
+
+D0024-D0030 are complete. This reaches 30 of 1,389 fixed DIR entries.
+The original button resource renderer and Compat atlas remain one native
+composition case. The Windows class reference is an observation case.
+Registration, class procedure and logical/native query compose original
+providers with real host USER and live WOW bindings under integration.
+Their shared test-only provider declaration is used from test/support.
+D0030 records the earlier P46 clipboard source move without adding a case.
+
+Five affected x86 runs passed: button resources, native class reference,
+class client, class procedure and class query. See `p49-control.log` and
+the three `p49-class-*` run directories under `build/t492-s8`. The
+class procedure run covers the page-domain consumer of the moved header.
+The audited unit selection remains the 146 cases verified in P47.
+
 ### P48 Button DC and lifetime composition
 
 D0020-D0023 are complete, giving 23 reviewed and completed inputs out of

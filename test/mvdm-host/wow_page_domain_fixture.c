@@ -12,7 +12,7 @@
 #define UserRegisterWowHandlers WINAPI UserRegisterWowHandlers
 #include "compat/include/wow_shared_user_abi.h"
 #include "compat/include/wow_standard_class_provider.h"
-#include "../adapter-mvdm-host-out/wow/wow_class_client_fixture_provider.h"
+#include "../support/wow_class_client_fixture_provider.h"
 #include "compat/include/wow_button_lifetime.h"
 extern PVOID WINAPI wow_original_button_data(struct tagWND *);
 extern const wow_button_resource_provider *WINAPI wow_original_button_resources(void);

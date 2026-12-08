@@ -5,7 +5,7 @@
 #include "wow_task_order_bindings.h"
 #include "wow_user_runtime.h"
 #include "wow_class_client_bindings.h"
-#include "wow_class_client_fixture_provider.h"
+#include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_control_entry_fixture_provider.h"
 #include "wow_user_object_bindings.h"
 #include <stdio.h>

@@ -1,6 +1,6 @@
 #include "wow_control_entry_fixture_provider.h"
 #include "wow_window_words_binding.h"
-#include "wow_class_client_fixture_provider.h"
+#include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_user_borrow_scope.h"
 #include "wow_user_private_access.h"
 #include "wow32_provider_private.h"

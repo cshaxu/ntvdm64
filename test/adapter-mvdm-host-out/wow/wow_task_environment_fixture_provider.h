@@ -1,7 +1,7 @@
 #ifndef WOW_TASK_ENVIRONMENT_FIXTURE_PROVIDER_H
 #define WOW_TASK_ENVIRONMENT_FIXTURE_PROVIDER_H
 #include "wow_task_lifecycle_fixture_provider.h"
-#include "wow_class_client_fixture_provider.h"
+#include "../../support/wow_class_client_fixture_provider.h"
 #include "wow_control_entry_fixture_provider.h"
 #include "compat/include/wow_standard_class_provider.h"
 #include "compat/include/wow_task_profile_bindings.h"

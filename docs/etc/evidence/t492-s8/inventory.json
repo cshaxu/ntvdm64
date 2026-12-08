@@ -1321,17 +1321,18 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_button_resources_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "45fbdf62da79d2ad399fc5b3bef38392a4ace59806bba97d0753cd4724ae61ca",
-      "delivery": "unchanged",
+      "reviewedSha256": "8375fb9e29d7af880aed366aabc46a0e1ea5e8f9d46a75e80d3c152c119e64ad",
+      "delivery": "P49 component boundary and fixture relocation",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
       "assertionMarkers": [
         "printf(\"button_resource_failures=%u\\n\", failures);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-controls/wow_button_resources_fixture.c"
     },
     {
       "order": 54,
@@ -1354,11 +1355,11 @@
       "path": "test/adapter-mvdm-host-out/wow/wow_class_address_owner_probe.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "optional-native-research",
+      "disposition": "relocate",
+      "classification": "host-reference",
       "evidence": "Public USER behavior comparison has an explicit independent build target; it is not selected by the 42-case default runner. Remove from default build dependencies, retain opt-in research rather than counting it as executed regression coverage.",
       "reviewedSha256": "244e942a4039282a0ff948d26c48b3045d17d4ade1ea16fc307448c3cd132d0b",
-      "delivery": "unchanged",
+      "delivery": "P49 component boundary and fixture relocation",
       "buildEvidence": [
         "tools/build/wow-controls/units.cmake"
       ],
@@ -1366,18 +1367,19 @@
         "printf(\"TERMINAL_OBSERVER mode=%u before=%u body=%u after=%u failures=%u\\n\",",
         "printf(\"TRANSIENT_DESTINATION read=%u encoding=%u message_result=%lX update_lost=%u install_error=%lu restore_error=%lu failures=%u\\n\",",
         "printf(\"CLASS_ADDRESS_OWNER failures=%u\\n\",failures);"
-      ]
+      ],
+      "currentPath": "test/observation/wow_class_address_owner_probe.c"
     },
     {
       "order": 56,
       "path": "test/adapter-mvdm-host-out/wow/wow_class_client_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "1658fbb4f5acf4b7ec66ee753e81dc068664bdc792b7a35709256905a38531bd",
-      "delivery": "unchanged",
+      "reviewedSha256": "801c5557fe5378520ba3831f684ddbb3fe80d0259fec18aff719db9840035005",
+      "delivery": "P49 component boundary and fixture relocation",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
@@ -1385,48 +1387,51 @@
         "fprintf(stderr, \"WOW_CLASS_SERVER_PROJECTION cases=%u invalid_cpd=%u errors=%u\\n\",",
         "fprintf(stderr, \"WOW_CLASS_MODULE_SELECTION private=1 public=1 errors=%u\\n\", errors);",
         "fprintf(stderr,\"WOW_CLASS_CLIENT errors=%u version_calls=%u version_domains=5 server_owner=1 cpd=%u\\n\",errors,version_calls,cpd_calls);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_class_client_fixture.c"
     },
     {
       "order": 57,
       "path": "test/adapter-mvdm-host-out/wow/wow_class_client_fixture_provider.h",
       "kind": "support-or-input",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared declarations, resources, import cells, controlled boundary or fail-loud support for the paired fixture; not a separate runtime case. Keep with its selected caller to avoid duplicating setup.",
-      "reviewedSha256": "23a145113010325f9d7371079db4c2c0eac8f450f469762492349564575b3f42",
-      "delivery": "unchanged",
+      "reviewedSha256": "1bb09af7d7988c7250242599075f7462820208cda1acf24526ac57d4c83de730",
+      "delivery": "P49 component boundary and fixture relocation",
       "buildEvidence": [],
-      "assertionMarkers": []
+      "assertionMarkers": [],
+      "currentPath": "test/support/wow_class_client_fixture_provider.h"
     },
     {
       "order": 58,
       "path": "test/adapter-mvdm-host-out/wow/wow_class_procedure_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "ff63d2fb1de3ef1718fb3000d95f7291b1338c030c1d9061939ff0df930ddca1",
-      "delivery": "unchanged",
+      "reviewedSha256": "64c90c28842df0749e8dc1487c3382f6719c504d6c2df665ea48f4899a86fc00",
+      "delivery": "P49 component boundary and fixture relocation",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
       "assertionMarkers": [
         "fprintf(stderr,\"WOW_CLASS_PROCEDURE errors=%u callbacks=%u\\n\", errors, calls);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_class_procedure_fixture.c"
     },
     {
       "order": 59,
       "path": "test/adapter-mvdm-host-out/wow/wow_class_query_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
+      "disposition": "relocate",
+      "classification": "host-integration",
       "evidence": "Retain the selected provider contract and its failure/lifetime assertions; this is not original-guest execution acceptance.",
-      "reviewedSha256": "84a7c1891dedb6f7db691e1295b41346623810e0f676825041c73ded6c1d1477",
-      "delivery": "unchanged",
+      "reviewedSha256": "f74739a1a456edb5da50bb1e27edff4a4e99e50f15eda68e6774c489781dd5a5",
+      "delivery": "P49 component boundary and fixture relocation",
       "buildEvidence": [
         "tools/build/wow32/lifecycle-tests.cmake"
       ],
@@ -1434,7 +1439,8 @@
         "fprintf(stderr, \"WOW_ORIGINAL_CLASS_QUERY errors=%u real_capture=1 real_tls=1\\n\", errors);",
         "fprintf(stderr, \"WOW_CLASS_QUERY errors=%u queries=%u logical=1 native=1\\n\", errors, queries);",
         "fprintf(stderr, \"WOW_CLASS_COMMIT errors=%u publications=%u rollback=1 original_task=1\\n\", errors, wow_class_fixture_publications);"
-      ]
+      ],
+      "currentPath": "test/integration/wow-class/wow_class_query_fixture.c"
     },
     {
       "order": 60,

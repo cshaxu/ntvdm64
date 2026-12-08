@@ -27,7 +27,7 @@ const report = name => path.join(root, name);
 const toolchain = fs.realpathSync(VsDevCmd);
 const results = [];
 const sources = ['src/wow32-dll', 'src/non-mvdm/windows/core/ntuser', 'src/compat', 'test/compat', 'test/wow32-dll/source',
-    'test/adapter-mvdm-host-out/wow', 'test/integration/wow-controls',
+    'test/adapter-mvdm-host-out/wow', 'test/integration/wow-controls', 'test/observation/wow_class_address_owner_probe.c',
     'test/support/wow_button_resource_provider.h', 'tools/build/wow-controls', 'tools/build-fixtures.cmd'];
 
 function gitFiles(flags) {

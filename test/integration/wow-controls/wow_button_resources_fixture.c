@@ -1,7 +1,7 @@
 #include "../../support/wow_button_resource_provider.h"
 #include "wow_button_resources.h"
 #include "compat/include/wow_button_style_table.h"
-#include "button-resources/leaves.h"
+#include "../../adapter-mvdm-host-out/wow/button-resources/leaves.h"
 #include <stdio.h>
 #include <string.h>
 
