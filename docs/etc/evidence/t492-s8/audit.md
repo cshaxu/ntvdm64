@@ -1115,6 +1115,24 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P63 Addon tool ownership and driver staging
+
+D0129-D0137 complete 137 of the 1,389 fixed DIR entries, leaving 1,252.
+The publication integration and its lock helper have one directory.
+Standalone CLI cases now follow their production tools, and both Shell
+Link callers use the same sparse-file helper in test support. The INI
+editor's 68 assertions run independently of the DRVCFG staging checks.
+FATADD retains its matching component path, while the LFNCMP95 contract
+now follows its production driver path.
+
+The owned publication rollback, GRP/LNK/PIF, all six REG selections,
+WINPATH Win95 relocation, INI CLI, DRVCFG, FATADD and LFNCMP95 targeted
+checks passed. The first LNK oversized-file read timed out; the same
+sparse-file assertions passed on rerun with the cached target checked
+against current sources. The audited host-unit checkpoint selection
+did not change in this batch. Evidence directories are under
+`build/t492-s8/p63-*`.
+
 ### P62 WOW test inputs and missing lease ABI execution
 
 D0116-D0128 complete 128 of the 1,389 fixed DIR entries, leaving 1,261.

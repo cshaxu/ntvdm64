@@ -279,8 +279,14 @@ After the cached product build, run `node test/tools/build/verify-build-tools.mj
 
 To rebuild the Win1.01 control fixtures using the current worker cache, run `tools/build-fixtures.cmd x86 win101-control-fixtures build/.ninja/msvc-x86-release/worker`.
 
-For the current guest INI contract, run `tools/build-addon.cmd ini` and then `node test/addon/ini/verify.mjs --tool build/.ninja/addon/ini/ini.exe --out build/check-ini`.
-For standalone GRP, LNK and PIF contracts, run `node test/addon/verify-formats.mjs grp|lnk|pif --tool <exe> --out build/<new-directory>`; the `grp` case takes `--source <tagless-grp>`.
+For the current guest INI contract, run `tools/build-addon.cmd ini` and then `node test/addon/tools-exe/ini/verify.mjs --tool build/.ninja/addon/ini/ini.exe --out build/check-ini`. The driver staging integration is `node test/integration/guest-ini/verify-driver-policy.mjs --tool build/.ninja/addon/ini/ini.exe --out build/check-driver-policy`.
+For standalone GRP, LNK and PIF contracts, run `node test/addon/tools-exe/verify-formats.mjs grp|lnk|pif --tool <exe> --out build/<new-directory>`; the `grp` case takes `--source <tagless-grp>`.
+
+Use `test/addon/tools-exe/reg/verify-layout.mjs` for REG layout contracts. Its
+`batch` selector expects a Win3.1 REG.DAT file via `--win31` and a Win95 hive
+directory via `--win95`. Use `test/addon/winpath-exe/verify-win95-relocation.mjs`
+for WINPATH's standalone Win95 relocation contract. The publication integration
+is `node test/integration/addon-publication/verify-addon-publication.mjs --run-root build/<new-directory>`.
 
 Run `node test/integration/verify-win16-guest-contracts.mjs --case CASE --package-root PACKAGE --observer OBSERVER --build-root build/win16-case` for DC, raw spool, HDC printing, or dialog checks. Case names are `dc`, `raw-spool`, `print`, `dialog` and `common-dialog`. For Win95 RMM, use `node test/integration/verify-win95-rmm.mjs --package-root PACKAGE --install-source WINDOWS --output-root build/win95-rmm`. The copied installation is checked with DOSONLY 0/1 and multitask disabled/enabled.
 

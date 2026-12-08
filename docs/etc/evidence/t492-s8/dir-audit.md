@@ -141,3 +141,12 @@ the original ID with a suffix.
 | D0126 | `adapter-mvdm-host-out/wow/edit-view/precomp.h` | Client and server state inputs for edit view checks | Moved beside the control integration sources, shared by the same four builds. |
 | D0127 | `adapter-mvdm-host-out/wow/mnemonic-drawing/precomp.h` | GDI and allocator doubles for the original mnemonic drawing projection | Moved beside the control integration sources. Updated the fixture and projection. |
 | D0128 | `adapter-mvdm-host-out/wow/text-measure/precomp.h` | Caller-controlled allocation and text-measurement results | Moved beside the control integration sources and updated both original and fixture sides. |
+| D0129 | `addon/addon_publication_file_lock.c` | Holds the destination file for the addon publisher's rejection case | Moved next to the publication integration and updated the fixture target. |
+| D0130 | `addon/format-evidence.mjs` | Shared Shell Link prefix and sparse-file helpers | Moved to `support`; both the format and WINPATH runners reuse the same helper. |
+| D0131 | `addon/verify-addon-publication.mjs` | Exercises the generated publisher, receipts and locked destinations in an owned copy | Moved to `integration/addon-publication` alongside its native helper. |
+| D0132 | `addon/verify-formats.mjs` | GRP, LNK and PIF command and format contracts | Moved under `addon/tools-exe`. Kept one driver for the three existing format cases. |
+| D0133 | `addon/fatadd/fat-addon-contract.c` | FATADD data, session and native-backed file operations | Retained at the production component path. The existing x86 executable supplies the native checks. |
+| D0134 | `addon/ini/verify.mjs` | Independent INI CLI semantics and composed driver configuration | Split the INI CLI contract into `addon/tools-exe/ini` and the driver staging integration into `integration/guest-ini`. |
+| D0135 | `addon/lfncmp95/vdd-contract.c` | LFNCMP95 dispatch and real addon DLL contract | Moved to `addon/win95-drv/lfncmp95-vdd`. Retained its DLL and original DEM timestamp boundary assertions. |
+| D0136 | `addon/path95/verify-relocation.mjs` | WINPATH hive and literal-text relocation against read-only source files | Moved under `addon/winpath-exe` with a Win95-specific entry name. |
+| D0137 | `addon/reg/verify-layout.mjs` | REG layouts, allocator, malformed inputs and batch operations | Moved under `addon/tools-exe/reg`, preserving all six selectors. |

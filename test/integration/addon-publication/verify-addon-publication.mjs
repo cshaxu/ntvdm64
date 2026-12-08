@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import fs from 'node:fs';
 import path from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
-import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from '../../observation/fixture-process.mjs';
 
 const { RunRoot, BuildRoot = 'build/.ninja/addon' } = fixtureOptions(['RunRoot'], ['BuildRoot']);
 const root = freshEvidence('RunRoot', ['--run-root', path.resolve(repo, RunRoot)]);

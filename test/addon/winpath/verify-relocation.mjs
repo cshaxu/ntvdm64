@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { cmdLine, fixtureOptions, freshEvidence, hashFile, repo } from '../../observation/fixture-process.mjs';
-import { shellLinkPrefix, withSparseExtension } from '../format-evidence.mjs';
+import { shellLinkPrefix, withSparseExtension } from '../../support/addon-format-evidence.mjs';
 
 const [mode, ...arguments_] = process.argv.slice(2);
 const cases = new Map([

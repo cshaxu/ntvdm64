@@ -3403,77 +3403,84 @@
       "path": "test/addon/addon_publication_file_lock.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Native helper for the publication locked-destination negative case. Selected by fixture CMake and consumed by the publication runner.",
       "reviewedSha256": "e31d920c674d5c4435edff4d48b68b889d5508a549614e9b94d6029f7700f288",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P63",
+      "currentPath": "test/integration/addon-publication/addon_publication_file_lock.c"
     },
     {
       "order": 172,
       "path": "test/addon/format-evidence.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "fixture-support",
       "evidence": "Shared sparse oversized-file and Shell Link prefix helper imported by verify-formats and winpath relocation. It has no separate case entrypoint.",
       "reviewedSha256": "552d9790a19633161d2028c95e080caca1b9af50f1be528f921581ad579adf16",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P63",
+      "currentPath": "test/support/addon-format-evidence.mjs"
     },
     {
       "order": 173,
       "path": "test/addon/ini/verify.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "mixed-runner",
-      "evidence": "Documented INI CLI contract plus integration with actual DRVCFG.CMD. Encoding, duplicate refusal and immutable inputs complement driver install/select/remove and staging cleanup.",
-      "reviewedSha256": "846e80fe7840f67185326310c402ebaafcba5b50fcc5239c905f7549977922ee",
-      "delivery": "unchanged"
+      "disposition": "split",
+      "classification": "tool-contract",
+      "evidence": "Synthetic INI command and encoding cases remain with the tool. DRVCFG orchestration and staging cleanup moved to test/integration/guest-ini/verify-driver-policy.mjs.",
+      "reviewedSha256": "37e0d0cb0e93a0020ca4e0c860991fe0be139e6123e59691b5754e52d4f33724",
+      "delivery": "T492 S8 P63",
+      "currentPath": "test/addon/tools-exe/ini/verify.mjs"
     },
     {
       "order": 174,
       "path": "test/addon/path95/verify-relocation.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "tool-contract",
+      "disposition": "relocate",
+      "classification": "fixture-tool-contract",
       "evidence": "Direct PATH95 CLI check on supplied hives and literal text. No-op, unequal and truncated input rejection do not require booting Win95. S3 relocation receipt covers this entrypoint.",
       "reviewedSha256": "ce9193d2d733577db908982244911758f07712d43f6bed1219655f1a33aaa6ae",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P63",
+      "currentPath": "test/addon/winpath-exe/verify-win95-relocation.mjs"
     },
     {
       "order": 175,
       "path": "test/addon/reg/verify-layout.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "tool-contract",
       "evidence": "Direct REG modes hash/large/space/shared/batch/malformed cover layout, capacity, ownership and parser rejection; malformed tests also exercise selected WINPATH discovery. S5 REG receipt.",
-      "reviewedSha256": "75029961dcc088dfc5fc8d3b40b2d90cbeb1d2d541eac6d37e510466b6ba62c5",
-      "delivery": "unchanged"
+      "reviewedSha256": "196f372237871ba7f92db07ee6abc9aea53c019105f1e6bd8fe1ab8dad465101",
+      "delivery": "T492 S8 P63",
+      "currentPath": "test/addon/tools-exe/reg/verify-layout.mjs"
     },
     {
       "order": 176,
       "path": "test/addon/verify-addon-publication.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "host-integration",
       "evidence": "Actual publication workflow and locked-destination rollback in owned output directory. S3 consolidated the two prior selectors here.",
-      "reviewedSha256": "e42f6ef0a744116f62f8410e9b3a134617b2c349a6ddacc2a25d8d4f97eaaeff",
-      "delivery": "unchanged"
+      "reviewedSha256": "fe69ea17073410f02de7acf4c862e17798520d5758698eae5a0d33f217aef9d2",
+      "delivery": "T492 S8 P63",
+      "currentPath": "test/integration/addon-publication/verify-addon-publication.mjs"
     },
     {
       "order": 177,
       "path": "test/addon/verify-formats.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "relocate",
       "classification": "tool-contract",
       "evidence": "Documented GRP/LNK/PIF byte, codepage and invalid-input checks. Reuses sparse-file setup, distinct from package application and rollback.",
-      "reviewedSha256": "ada1157e053350509b1d530af39076be8e478af632637a3c6902a985d331b0fb",
-      "delivery": "unchanged"
+      "reviewedSha256": "0aea092f5d5ebe894f58e4f257298a034718e3c43e7b7bd43d380bfe8578774b",
+      "delivery": "T492 S8 P63",
+      "currentPath": "test/addon/tools-exe/verify-formats.mjs"
     },
     {
       "order": 178,
@@ -3483,7 +3490,7 @@
       "disposition": "retain",
       "classification": "mixed-runner",
       "evidence": "Documented links/INI/registry/MULTISZ tool checks and real setup CMD apply/repeat/refusal/undo. No guest boot is needed to inspect relocation transactions.",
-      "reviewedSha256": "f21de4d03eb7665b9af27fa804493be76258e24f685022ab8e26f134b31fba96",
+      "reviewedSha256": "6b663b9e5979dc34f5c2d29dddb62b1b54bccfef2aebd9f57246af97b9886afd",
       "delivery": "unchanged"
     },
     {
@@ -5001,11 +5008,11 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "relocate",
-      "classification": "bounded-provider",
+      "classification": "host-integration",
       "evidence": "Host VDD ABI, Unicode paths, opens and rollback with test-owned files and controlled VDD leaves.",
-      "reviewedSha256": "0308a142a80de8a2e61d90a0dca2d9c4fd81636b8a32aba84afa1ee16fdf908d",
-      "delivery": "targeted-verification-passed",
-      "currentPath": "test/addon/lfncmp95/vdd-contract.c"
+      "reviewedSha256": "75b96a7c6aff503758e83e869e3e36d7d0f49c33dd77890cd668995361cb3282",
+      "delivery": "T492 S8 P63",
+      "currentPath": "test/addon/win95-drv/lfncmp95-vdd/vdd-contract.c"
     },
     {
       "order": 316,
@@ -6063,9 +6070,9 @@
       "review": "reviewed",
       "disposition": "relocate",
       "classification": "bounded-provider",
-      "evidence": "Actual VDD-layout/provider test with controlled enumeration, session isolation and failure handling.",
+      "evidence": "Existing FATADD component path is correct. Targeted cached x86 build and runtime verified provider session, refresh and native file read/write cases.",
       "reviewedSha256": "41ba8ef874f78f8cb9b63e19bded43149a7dd74d3700450c1ddd52186bf12896",
-      "delivery": "targeted-verification-passed",
+      "delivery": "T492 S8 P63 retained",
       "currentPath": "test/addon/fatadd/fat-addon-contract.c"
     },
     {
@@ -19566,7 +19573,7 @@
       "classification": "documentation",
       "delivery": "unchanged",
       "evidence": "Current unit, component, environment and integration entrypoint documentation.",
-      "reviewedSha256": "38ef24723a260d91da1d7cfd18ff2ba746b11414af2031ca28a5c31b7700289b",
+      "reviewedSha256": "fa72da7fcffa794f9cbece7908abddf3812c0607a1b84bea04930c7701d86d7e",
       "currentReferenceCandidates": [
         "tools/audit/inventory-host-mirror-diffs.mjs",
         "tools/governance/Verify-DocumentationGovernance.mjs",

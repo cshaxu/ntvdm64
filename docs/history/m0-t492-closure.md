@@ -103,7 +103,7 @@ The [offline shortcut test](../../test/build/verify-lnk-tool.mjs) passed six gen
 
 The [WIN386 module inspector](../../test/observation/inspect-win386-dosmgr.mjs) matched the prior reports, object bytes and NDISASM listings for DOSMGR, VKD, VMD and WIN386 in the same Windows 3.1 installation.
 
-The [registry verification runner](../../test/addon/reg/verify-layout.mjs) now includes pagination and atomic batches over 4599 original values, 160 malformed-input checks with a deterministic Node sequence, and sparse oversized-file refusal in REG and WINPATH. The four existing layout modes also passed.
+The [registry verification runner](../../test/addon/tools-exe/reg/verify-layout.mjs) now includes pagination and atomic batches over 4599 original values, 160 malformed-input checks with a deterministic Node sequence, and sparse oversized-file refusal in REG and WINPATH. The four existing layout modes also passed.
 
 The [mirror inventory receipt](../etc/evidence/t492-s1/s5-mirror-inventories.json) records ordered Python/Node parity for 3163 mirror files and full condition reports for 1147 host C/H files. The Git-pinned reference-census mode and ten proof and matcher controls passed.
 

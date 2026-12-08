@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
-import { fixtureOptions, freshEvidence } from '../observation/fixture-process.mjs';
-import { shellLinkPrefix, withSparseExtension } from './format-evidence.mjs';
+import { fixtureOptions, freshEvidence } from '../../observation/fixture-process.mjs';
+import { shellLinkPrefix, withSparseExtension } from '../../support/addon-format-evidence.mjs';
 
 const [mode, ...args] = process.argv.slice(2);
 const cases = new Map([['grp', [groups, 'Source']], ['lnk', [links]], ['pif', [pifs]]]);
