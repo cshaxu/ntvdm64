@@ -28,3 +28,12 @@ add_executable(softpc-text-video-binding-test softpc_text_video_binding_test.c
 target_include_directories(softpc-text-video-binding-test PRIVATE "${CMAKE_SOURCE_DIR}/src")
 target_compile_options(softpc-text-video-binding-test PRIVATE /W4 /WX)
 add_test(NAME softpc-text-video-binding COMMAND softpc-text-video-binding-test)
+
+add_executable(relative-mouse-bridge-test softpc_relative_mouse_bridge_test.c
+  "${CMAKE_SOURCE_DIR}/src/compat/host_context.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_softpc_mouse_context.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_softpc_mouse_bridge.c"
+  "${CMAKE_SOURCE_DIR}/src/compat/mvdm_softpc_mouse_input.c")
+target_include_directories(relative-mouse-bridge-test PRIVATE "${CMAKE_SOURCE_DIR}/src")
+target_compile_options(relative-mouse-bridge-test PRIVATE /W4 /WX /UNDEBUG)
+add_test(NAME compat-relative-mouse-bridge COMMAND relative-mouse-bridge-test)

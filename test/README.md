@@ -262,6 +262,10 @@ and `native-input-geometry` for dispatch with controlled Console boundaries.
 The `softpc-text-video` profile checks the MVDM Host provider against
 synthetic EGA data. The Compat `softpc-text-video-binding` CTest case checks
 registration and forwarding with a controlled provider.
+The `compat-relative-mouse-bridge` CTest case covers relative-motion scaling,
+route isolation and queue pressure with a controlled IRQ boundary.
+Win95 loader runs produce the input for the offline
+`observation/verify-win95-paging-result.mjs` comparator.
 
 The System32 staging suite exercises worker input rejection. Supplying its native
 frontend and monitor selections also exercises their package input rejection.

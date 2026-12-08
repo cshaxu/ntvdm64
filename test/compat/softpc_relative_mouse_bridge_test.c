@@ -5,6 +5,10 @@
 #include <stdio.h>
 #include <string.h>
 
+#ifdef NDEBUG
+#error This fixture requires assertions.
+#endif
+
 /* Boundary test only: IRQ notification/lock are observed, not emulated CPU
  * execution. Production keeps original VirtualX/Y and DoMouseInterrupt. */
 unsigned short VirtualX=640,VirtualY=200;

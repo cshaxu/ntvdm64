@@ -1115,6 +1115,24 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P84 Register the Compat mouse bridge and move the offline paging comparator
+
+D0381-D0394 bring the fixed DIR audit to 394 of 1,389 entries, leaving
+995. Retain real mouse, desktop, loader, graphics, WOW and Clipboard checks
+with their existing runtime requirements. The Win95 paging comparator runs
+offline and moves to `test/observation`. Its relocated entrypoint passed a
+synthetic positive receipt and rejected a wrong commit result. No new guest
+paging run was performed. See `build/t492-s8/p84-paging-control`.
+
+Move the relative mouse bridge fixture to Compat and run it through CTest on
+x86 and x64. Remove the old x86-only standalone link target. The case keeps
+the production bridge, queue and context, with controlled IRQ delivery.
+
+The audited unit checkpoint passed 214 distinct cases in 315 architecture
+runs. Wall time was 155.354 s, with 0.941 s preparation, 126.682 s cached
+builds and 27.218 s execution and evidence. The two Compat mouse bridge runs
+took 0.349 s combined. See `build/t492-s8/audited-unit-p84/checkpoint.json`.
+
 ### P83 Separate text-video binding and provider units
 
 D0365-D0380 bring the fixed DIR audit to 380 of 1,389 entries, leaving

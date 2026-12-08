@@ -8179,12 +8179,12 @@
       "path": "test/integration/verify-win95-paging-result.mjs",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "move-diagnostic",
       "classification": "receipt-verifier",
-      "currentPath": "test/integration/verify-win95-paging-result.mjs",
-      "delivery": "unchanged",
-      "reviewedSha256": "35b90c2be398256dd957a7188ae5e40aff690d5d9b7c83933b39c94c46f1b498",
-      "evidence": "Compares retained paging on/off guest results without booting guest."
+      "currentPath": "test/observation/verify-win95-paging-result.mjs",
+      "delivery": "T492 S8 P84",
+      "reviewedSha256": "7fa27233c16cffdbaf2bcc492030577498796a7733ee6cbb4513a4a7cd66efe6",
+      "evidence": "Compares paging-on/off loader reports offline; synthetic positive and malformed-commit controls validate the relocated entrypoint."
     },
     {
       "order": 568,
@@ -12476,14 +12476,16 @@
       "path": "test/ntvdm-exe/softpc/softpc_relative_mouse_bridge_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "delivery": "unchanged",
-      "reviewedSha256": "76491edcb85691b6c9978ff880d405d9bc28089dd9d0515b7e8d1e25311fe219",
-      "evidence": "Relative movement, queue pressure, buttons and cancellation against fixture ICA.",
+      "disposition": "move-component",
+      "classification": "unit",
+      "delivery": "T492 S8 P84",
+      "reviewedSha256": "d9679082feb44291c344b8f26a504553789d5f1e322a8d502d2db3806257c133",
+      "evidence": "Compat uses the production bridge, context and input queue with a controlled IRQ boundary. CTest runs the motion, ordering, pressure and isolation checks on x86 and x64.",
       "buildEvidence": [
-        "tools/build/worker/units.cmake"
-      ]
+        "test/compat/CMakeLists.txt",
+        "CMakeLists.txt"
+      ],
+      "currentPath": "test/compat/softpc_relative_mouse_bridge_test.c"
     },
     {
       "order": 872,

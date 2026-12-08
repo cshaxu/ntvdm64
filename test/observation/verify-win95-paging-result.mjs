@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { buildOwnedPath, fixtureOptions } from '../observation/fixture-process.mjs';
+import { buildOwnedPath, fixtureOptions } from './fixture-process.mjs';
 
 const { Off, On, Output } = fixtureOptions(['Off', 'On', 'Output']);
 const output = buildOwnedPath(Output);

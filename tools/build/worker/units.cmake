@@ -588,9 +588,6 @@ worker_link("ntvwm-close-test.exe" "/nologo /subsystem:console /entry:wmainCRTSt
 worker_unit("obj/tests/ntvwm_close_events.obj" "${NTVDM_REPO}/test/ntvwm-exe/ntvwm_close_events_test.c" "${profile_64}")
 worker_link("ntvwm-close-events-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/ntvwm_close_events.obj" "obj/compat/native_console_diagnostics.obj" "common-console.lib" "lib-process-observation.lib")
-worker_unit("obj/tests/relative_mouse_bridge.obj" "${NTVDM_REPO}/test/ntvdm-exe/softpc/softpc_relative_mouse_bridge_test.c" "${profile_49}")
-worker_link("relative-mouse-bridge-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
-  INPUTS "obj/tests/relative_mouse_bridge.obj" "obj/compat/host_context.obj" "obj/compat/mvdm_softpc_mouse_context.obj" "obj/adapter-softpc/mvdm_softpc_mouse_bridge.obj" "obj/adapter-softpc/mvdm_softpc_mouse_input.obj")
 worker_unit("obj/tests/frontend_request_client.obj" "${NTVDM_REPO}/test/run16-exe/frontend_request_client_test.c" "${profile_49}")
 worker_link("frontend-request-client-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/frontend_request_client.obj" "frontend-client.lib" "obj/common/native_process.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib")
