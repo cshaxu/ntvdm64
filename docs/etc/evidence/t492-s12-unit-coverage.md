@@ -15,7 +15,7 @@ completeness still requires review within every row.
 | Source owner | Runs | Representative assertion or applicability |
 | --- | ---: | --- |
 | addon | 27 | All fourteen driver/module images and all nine native utilities have default witnesses. See driver ledger. |
-| common | 7 | Native hook packet, VDM/RPC protocol, front end and worker controls. |
+| common | 9 | Native hook packet, native launch codec on both architectures, VDM/RPC protocol, front end and worker controls. |
 | compat | 151 | VM ingress and wake, DOS path and command preparation, host memory and input adapters. |
 | frontend-base | 4 | Channel handling and front end service. |
 | lib-nxvm | 60 | Frame exchange, input delivery, timing, hotkeys and window backend. |
@@ -237,3 +237,20 @@ runtime checks.
 The complete default checkpoint passed 590 runs in 126.147 s, with
 0.458 s preparation, 78.206 s cached builds and 46.846 s execution. All
 23 addon witnesses passed. See `build/t492-s12/units-p11-final/checkpoint.json`.
+
+## P12 common launch packet codec
+
+The common-owned unit runs the production encoder and decoder directly on
+x86 and x64. It checks command quoting and field order, environment bytes
+and the double-NUL empty form, serialized handle values and console flags,
+plus truncated packet and invalid launch refusals. Source review confirmed
+that the existing NTVWM runtime case checks a different boundary, namely
+the worker's ownership and disposition of a received request.
+
+LFNCMP95's separate DLL-loading and filesystem contract also passed after
+the P10 open-contract consolidation, including namespace and search.
+
+The complete default checkpoint passed 592 runs in 175.227 s, with
+0.494 s preparation, 121.683 s cached builds and 52.370 s execution. The
+changed fixture graph reconfigured in this run. Both codec architectures
+and all 23 addon witnesses passed. See `build/t492-s12/units-p12-final/checkpoint.json`.

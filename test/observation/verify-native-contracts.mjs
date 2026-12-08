@@ -460,6 +460,11 @@ const profiles = {
         cases: [{ image: 'native-hook-packet' }],
         architectures: ['x86', 'x64']
     },
+    'native-launch-codec': {
+        component: 'common', testKind: 'unit',
+        cases: [{ image: 'native-launch-codec', marker: /^PASS native launch codec round-trip/m }],
+        architectures: ['x86', 'x64']
+    },
     'netlib-packstr': {
         component: 'non-mvdm', testKind: 'unit',
         cases: [{ image: 'netlib-packstr', name: 'result', recordExit: true }],
