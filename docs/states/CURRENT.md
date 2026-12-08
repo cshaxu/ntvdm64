@@ -2,158 +2,34 @@
 
 ## Current Work
 
-**No active numeric M/T/S packet.** The owner closed T492 after S13.
-The [T492 closure](../history/m0-t492-closure.md) records S1–S13 and the
-final acceptance.
-The [S13 Full receipt](../etc/evidence/t492-s13-final-verification.json)
-and [release coverage matrix](../etc/evidence/t492-s13-integration-coverage.md)
-record the final integrated coverage and runtime.
-The [S12 receipt](../etc/evidence/t492-s12-final-verification.json) records
-597 passing unit executions and Full 30/30 on the unchanged release.
-The [S9 re-audit](../etc/evidence/t492-s1/s9-addon-rename-delivery.md#read-only-closure-review)
-confirmed both released addons and all five installation copies. S8's
-[unit phase](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
-and the initial integration consolidation are delivered. The owner transferred
-the remaining integration work and 600-second Full target to planned S13.
-S10 P1 removes two original x86 RTL assembler objects from the production
-worker archive in favor of the reached NTDLL exports. The [provider audit
-and P1 result](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
-records the tested replacement, 1,536-byte worker reduction and zero
-mirror delta. The 33 remaining same-name spellings have a recorded
-disposition. The final package passed [Full 30/30](../etc/evidence/t492-s1/s10-full-verification.json),
-including 561 unit executions, in 1,430.967 seconds.
+**Active: M0 T494 S1** — XP MVDM capability and production footprint inventory.
+The owner admits the first remaining queue candidate in Ordinary Mode.
+T493 retains the number assigned to its separate launch effort.
+The [T492 closure](../history/m0-t492-closure.md) records S1–S13 and
+links the accepted Full run. The [S10 provider audit](../etc/operations/t492-follow-on-plan.md#initial-provider-audit)
+is an input to the new capability and footprint inventory.
 
-## Completed S10 Packet
+## Active Packet
 
 | Packet field | Admitted scope |
 | --- | --- |
-| Candidate Proposal | [XP capability and footprint scope reference](../proposals/proposal-xp-mvdm-capability-and-footprint-001.md) and the bounded [S10 execution plan](../etc/operations/t492-follow-on-plan.md#s10-use-host-apis-for-eligible-c1-call-sites). The separate queued T remains pending. |
-| Identifier Mode | M0 T492 S10; Ordinary Mode. |
-| Admission And Approval | Owner directs admission of S10 after a clean audit of the already-delivered S9. |
-| Objective | Establish the reached C1 providers and reuse equivalent host APIs where they preserve the guest contract. |
-| Non-goals | Guest binary/source changes, S8 integration redesign, S11 tools audit, and wider queued XP capability work. |
-| Reference Baseline | Main 911726109; existing S6 classifier binding; 561 passing S8 unit executions on both delivery entries. |
-| Files And ABI Surface | LoadImageA and DrawTextExA WOW paths, selected RTL arithmetic and fill call sites and original build/link bindings, followed by remaining reached C1 same-name exports. |
-| Applicable Rules | Original-source preservation, layer and ABI governance, mirror diff accounting and normal build/publication/verification rules. |
-| Verification | Establish actual callers and providers with current objects, link maps and imports. Test equivalent inputs, failure cases and guest-visible state. Use cached full build, dual publication and targeted tests for production batches, with Full at the required checkpoint. |
-| Expected Markers | Caller/provider/equivalence evidence, appropriate native bindings, preserved ABI, and per-batch non-excluded mirror delta. |
-| Asset Needs | Current x86/x64 product and cache, selected original source and existing WOW/SoftPC fixtures. |
-| Reporting Requirements | Report each candidate's real provider, disposition, tests and measured mirror point/line delta. |
-| Stop Conditions | Unproven equivalence, guest-visible regression, missing authority for a required mirror increment, or scope expansion. |
-| Exit Criteria | All S10 candidates dispositioned, necessary equivalent changes verified, and final S10 delivery gates passed. |
-| Original Owner Request | Audit the S9 results and admit S10 if the review finds no issue. |
-| Similar-Issue Sweep | Inspect remaining same-name C1 exports and all callers before removing any selected original object. |
-
-## Completed S7 Packet
-
-| Packet field | Admitted scope |
-| --- | --- |
-| Candidate Proposal | [Windowed DOS display continuity](../history/m0-t492-s7-window-continuity-proposal.md). |
-| Identifier Mode | M0 T492 S7; Ordinary Mode. |
-| Admission And Approval | Owner admits the repair and isolated acceptance matrix, then explicitly authorizes publishing all thirteen host images and the manifest to assets/release and O:/WINNT/SYSTEM32. |
-| Objective | Preserve the last committed frame across temporary graphics-buffer release and frontend handoff. |
-| Non-goals | No original guest rebuild, fixed delays, or changes to the user's installed Windows directories. Guest verification uses isolated copies. |
-| Reference Baseline | S6 commit 04f20a10b and package DA8E38A8-A4D8-4349-A226-785DA5875E32. |
-| Files And ABI Surface | SoftPC graphics buffer release, compat publication, NTCON presentation and input. NTSRV only if existing lifecycle notifications prove insufficient. |
-| Applicable Rules | Execution, coding, architecture and documentation rules. |
-| Verification | Private-desktop [window/frame witnesses and delivery status](../etc/evidence/t492-s1/s7-window-continuity.md), native PE and DOSONLY controls, and current host delivery gates. |
-| Expected Markers | Continuous existing window for DOS launch and exit, and observed cleanup for true Console return or failure. |
-| Asset Needs | Isolated copy of O:/W31, existing EDIT.COM, QBASIC.EXE and EDIT.EXE, and independently staged host package. |
-| Reporting Requirements | Mirror point/line delta, actual handoff evidence, retained lifecycle behavior and delivery state. |
-| Stop Conditions | Unapproved mirror expansion, original guest edits, or unresolved ownership or cleanup. |
-| Exit Criteria | Verified window continuity and true retirement, with existing keyboard and mouse lifecycle preserved and required delivery gates complete. |
-| Original Owner Request | Repair intermittent black flashes starting and exiting DOS editors inside the Win3.1 DOS window. |
-| Similar-Issue Sweep | Same and different connection handoff, resize, text transitions, cancellations, publisher failure and worker exit. |
-
-## S1 Closure Record
-
-[Script inventory and plan](../etc/evidence/t492-s1/plan.md).
-
-## S2 Closure Record
-
-[Script retirement dispositions and delivery plan](../etc/evidence/t492-s1/plan.md).
-
-## S3 Closure Record
-
-[PowerShell migration](../etc/evidence/t492-s1/s3-closure.md).
-
-## S4 Closure Record
-
-[Runtime optimization](../etc/evidence/t492-s1/s4-closure.md).
-
-## S5 Closure Record
-
-[Migration closure and Full evidence](../etc/evidence/t492-s1/s5-closure.md).
-
-## S6 Closure Record
-
-[Final delivery](../etc/evidence/t492-s1/s6-shared-classifier.md) records
-commit 04f20a10b, both publication locations, and Full 36/36. The proposed
-VxD option remained deferred after the owner selected host-side routing.
-
-## S7 Closure Record
-
-[Window continuity delivery](../etc/evidence/t492-s1/s7-window-continuity.md)
-records commit ccb4047b4, dual publication, Full 36/36 and the dedicated
-window/input/lifetime results. The owner accepts S7 closure and admits S8.
-
-## S8 Closure Record
-
-**Disposition: delivered scope closed; remaining integration work transferred to S13.**
-The [unit phase delivery](../etc/evidence/t492-s8/audit.md#p124-unit-phase-final-ownership-and-coverage-checks)
-passed 561 executions through both delivery entries. The standalone cached
-checkpoint took 114.500 seconds including 30.651 seconds for test execution
-and reporting. The S8 Full integration and control gates took 1,546.137
-seconds of passing gate time, or 1,665.849 seconds inside the runner across
-both attempts including preparation and the failed preflight.
-
-The later [S10 Full receipt](../etc/evidence/t492-s1/s10-full-verification.json)
-records 30 passing gates in 1,430.967 seconds. Of that run, the unit gate
-took 95.757 seconds, the remaining gates totaled 1,286.539 seconds, and
-48.671 seconds were outside gate timings. The [S13 plan](../etc/operations/t492-follow-on-plan.md#s13-finish-integration-test-restructuring-and-full-timing)
-owns the unfiltered 600-second acceptance criterion.
-
-The [ordered audit](../etc/evidence/t492-s8/audit.md) covers 1,398 baseline
-test files and the roles of 119 external candidates. On the same S7 host
-and addon binaries, [Full](../etc/evidence/t492-s8/final-verification.json)
-passed 31/31 across the initial run and a scoped continuation. Passing gate
-time fell from 2,107.406 to 1,546.137 seconds. The combined Win3.1 enhanced
-and Win95 gates used two guest starts in place of six. Production sources,
-original guest and host publication hashes are unchanged.
-
-## S9 Closure Record
-
-[Addon rename delivery](../etc/evidence/t492-s1/s9-addon-rename-delivery.md)
-records the owner-directed early delivery in commit 52f809f29.
-
-## S10 Closure Record
-
-[C1 binding audit and RTL footprint delivery](../etc/evidence/t492-s1/s10-c1-host-api-delivery.md).
-
-## S11 Closure Record
-
-[Tool migration and acceptance](../etc/evidence/t492-s1/s11-tool-migration.md)
-records the C/C++ tool replacements, protected source scope, publication
-transaction and Full 30/30 gate acceptance.
-
-## S12 Closure Record
-
-The [coverage ledger](../etc/evidence/t492-s12-unit-coverage.md) maps all 22
-source owners and the default witnesses for 23 addon images. The cached
-build and both release locations were verified against the existing
-13-image package. Its [unfiltered Full run](../etc/evidence/t492-s12-final-verification.json)
-passed 30/30 in 1,392.065 seconds, with 597 passing unit executions.
-
-## S13 Closure Record
-
-The [DIR audit and execution record](../etc/evidence/t492-s13-integration-execution.md)
-covers 182 entries. The [coverage matrix](../etc/evidence/t492-s13-integration-coverage.md)
-maps 13 host images and 23 addons to Full, owner-unit or focused evidence.
-Cached full build and both release locations were verified against the same
-13-image package. The [unfiltered Full receipt](../etc/evidence/t492-s13-final-verification.json)
-records 37 passing gates, including 597 unit executions, and the elapsed
-time with preparation and cleanup. The original guest and product sources
-have no S13 changes.
+| Candidate Proposal | [XP MVDM capability and footprint proposal](../proposals/proposal-xp-mvdm-capability-and-footprint-001.md) and [admitted research plan](../etc/operations/t494-xp-mvdm-capability-and-footprint.md). |
+| Identifier Mode | M0 T494 S1; Ordinary Mode. |
+| Parallel Task Reservation | M0 T493; [prior separate branch admission and actual state](../etc/operations/t494-xp-mvdm-capability-and-footprint.md#admission-and-baseline). |
+| Admission And Approval | Owner directs admission of the first remaining Queue candidate as a new T. S1 is research and inventory. |
+| Objective | Establish supported, partial and missing XP MVDM capabilities, and the reached production owners and footprint of compat and non-mvdm. |
+| Non-goals | Product implementation, new imports or adapters, original guest modification and publication. |
+| Reference Baseline | Main 1e2728a3b, XP SP1 a2f6d7c93aa4f11efc51147566d5961c59a8ef89, and [T492 S10 delivery](../etc/evidence/t492-s1/s10-c1-host-api-delivery.md). |
+| Files And ABI Surface | Inventory and evidence under docs; inspect src/compat, src/non-mvdm, reached callers, build selection, exports and guest-visible contracts. |
+| Applicable Rules | Original-first evidence, architecture and ABI ownership, mirror point and changed-line accounting, build cleanup at T closure. |
+| Verification | Compare fixed source and current build selection, establish actual consumers and providers, and record current runtime evidence and gaps. Check tracked documentation with the governance verifier. |
+| Expected Markers | Per-subsystem capability status and evidence; production, retained mirror and test-only ownership; baseline footprint and known gaps. |
+| Asset Needs | Registered local XP SP1 sources, current build graphs, existing release and test evidence. |
+| Reporting Requirements | Report inspected scope, unsupported boundaries, footprint by owner, and confirmed versus unproven candidates. |
+| Stop Conditions | Missing reference or runtime evidence, or an implementation decision requiring owner review. Record evidence gaps without assuming behavior. |
+| Exit Criteria | Inventory and footprint baseline reconcile against the registered inputs, with evidence attached for each confirmed capability and its consumers. |
+| Original Owner Request | 准入新的队列任务新 T。 |
+| Similar-Issue Sweep | Check alternate compile paths, duplicate compatibility providers, original implementations and equivalent modern host API candidates. |
 
 ## Current Technical Baseline
 
@@ -229,5 +105,5 @@ the host export and coherent LFN pair are verified together. S18's direct
 tools delivery remains: no tools ZIP, PACKAGE.CMD or installed-Windows REMOVE
 entrypoint. Host/guest archive and mirror inventories remain unchanged.
 S20 was owner-closed and the approved S21 reopening is complete. T491 is
-owner-closed. T492 is owner-closed after S1–S13. The remaining queue is
-unchanged by this closure.
+owner-closed. T492 is owner-closed after S1–S13. The first remaining
+candidate is admitted as T494 S1.

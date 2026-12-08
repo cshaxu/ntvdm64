@@ -1,5 +1,8 @@
 # Proposal — Win3.1 bidirectional application launch routing research
 
+The owner cancelled this candidate and removed it from the T queue on
+2026-12-08. This document preserves the original proposal for reference.
+
 ## Status
 
 Owner requested both research directions at the end of the T task queue on

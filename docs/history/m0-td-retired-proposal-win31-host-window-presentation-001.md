@@ -1,5 +1,8 @@
 # Proposal — host-rendered Win32 applications inside guest Windows
 
+The owner cancelled this candidate and removed it from the T queue on
+2026-12-08. This document preserves the original proposal for reference.
+
 ## Status and objective
 
 Owner requested this independent candidate at the end of the T task queue on

@@ -13,14 +13,16 @@ turn static audit closure into product/runtime completion. Every candidate
 proposal applies that rule before adding a mirror difference or adapter. The
 active-packet transition does not change any candidate's proposed scope.
 
-| Remaining stable order | Candidate implementation package | Proposal |
-| --- | --- | --- |
-| 1 | Guest Windows / host bidirectional launch routing research — investigate redirecting guest double-click launches to the host and routing MS-DOS VM host-command requests back to guest Windows, with explicit execution-location choices. | [Proposal](../proposals/proposal-win31-bidirectional-launch-routing-001.md) |
-| 2 | Host-rendered Win32 applications inside guest Windows — investigate host execution/rendering with guest Win3.1 window presentation and input forwarding, without Win32s or original guest modifications. | [Proposal](../proposals/proposal-win31-host-window-presentation-001.md) |
-| 3 | Hardware-virtualized guest CPU acceleration — investigate and implement a modern hardware-virtualization execution backend for 16/32-bit guest instructions, subject to demonstrated feasibility and compatibility. | [Proposal](../proposals/proposal-hardware-virtualized-guest-cpu-001.md) |
-| 4 | XP MVDM capability expansion and compatibility footprint reduction — identify missing XP capabilities worth integrating and reduce the compat and non-mvdm closure by reusing original MVDM or suitable host APIs. | [Proposal](../proposals/proposal-xp-mvdm-capability-and-footprint-001.md) |
+No unadmitted candidates remain.
 
 ## Historical dispositions
+
+The owner admitted XP MVDM capability expansion and footprint reduction in [Current](CURRENT.md).
+Its first phase is the capability and production footprint inventory.
+
+On 2026-12-08 the owner cancelled three candidates: [Guest Windows / host bidirectional launch routing](../history/m0-td-retired-proposal-win31-bidirectional-launch-routing-001.md),
+[Host-rendered Win32 applications inside guest Windows](../history/m0-td-retired-proposal-win31-host-window-presentation-001.md),
+[Hardware-virtualized guest CPU acceleration](../history/m0-td-retired-proposal-hardware-virtualized-guest-cpu-001.md).
 
 The following dated admissions and queue removals are historical. They do not
 describe the current active task or add candidates to the table above. See the
@@ -86,7 +88,8 @@ The guest multitask I/O completion candidate was handled by [closed multitask ta
 
 The restart-to-MS-DOS investigation is [closed with evidence](CURRENT.md#recent-m0-closures).
 Owner update 2026-11-29 moves its unresolved implementation out of the XP
-baseline upgrade to the final candidate above; no successful repair is claimed.
+baseline upgrade to the admitted XP capability scope.
+No successful repair is claimed.
 The implementation-minimization review is closed with [its closure](CURRENT.md#recent-m0-closures).
 
 The unified CMD-only build/release candidate is admitted through [Current](CURRENT.md).

@@ -1,5 +1,8 @@
 # Proposal — hardware-virtualized guest CPU acceleration
 
+The owner cancelled this candidate and removed it from the T queue on
+2026-12-08. This document preserves the original proposal for reference.
+
 ## Status and objective
 
 On 2026-10-29 the owner requested a new candidate to accelerate 16/32-bit

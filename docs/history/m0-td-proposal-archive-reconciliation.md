@@ -22,11 +22,8 @@ queue. This archive does not claim full runtime coverage of those families.
 
 ## Retained proposals
 
-- Queued: [proposal-hardware-virtualized-guest-cpu-001.md](../proposals/proposal-hardware-virtualized-guest-cpu-001.md).
 - Closed T492: [project script migration scope](m0-t492-script-cleanup-scope.md).
 - Formerly active, now closed: [retained runtime scope](../history/m0-t489-retained-runtime-proposal.md).
-- Queued: [proposal-win31-bidirectional-launch-routing-001.md](../proposals/proposal-win31-bidirectional-launch-routing-001.md).
-- Queued: [proposal-win31-host-window-presentation-001.md](../proposals/proposal-win31-host-window-presentation-001.md).
 - Owner-closed T491: [original performance scope](../history/m0-t491-performance-scope.md).
 - Queued: [proposal-win95-restart-msdos-investigation-001.md](../history/m0-t490-s20-dos-restart-scope.md).
 - Queued: [proposal-win95-setup-installation-001.md](../proposals/proposal-win95-setup-installation-001.md).
@@ -38,6 +35,9 @@ content is retained apart from link relocation and the explicit archive notice.
 
 | Original proposal / archived record | Disposition | Basis |
 | --- | --- | --- |
+| [proposal-hardware-virtualized-guest-cpu-001.md](m0-td-retired-proposal-hardware-virtualized-guest-cpu-001.md) | Owner cancelled; removed from Queue on 2026-12-08 | [Evidence](../states/QUEUE.md) |
+| [proposal-win31-host-window-presentation-001.md](m0-td-retired-proposal-win31-host-window-presentation-001.md) | Owner cancelled; removed from Queue on 2026-12-08 | [Evidence](../states/QUEUE.md) |
+| [proposal-win31-bidirectional-launch-routing-001.md](m0-td-retired-proposal-win31-bidirectional-launch-routing-001.md) | Owner cancelled; removed from Queue on 2026-12-08 | [Evidence](../states/QUEUE.md) |
 | [proposal-adapter-ownership-migration-001.md](m0-td-retired-proposal-adapter-ownership-migration-001.md) | Historical planning; not currently queued or active | [Evidence](../states/QUEUE.md) |
 | [proposal-bdm-terminal-task-manager-001.md](m0-td-retired-proposal-bdm-terminal-task-manager-001.md) | Historical planning; not currently queued or active | [Evidence](../states/QUEUE.md) |
 | [proposal-bochs-component-identity-overlay-convergence-001.md](m0-td-retired-proposal-bochs-component-identity-overlay-convergence-001.md) | Historical planning; not currently queued or active | [Evidence](../states/QUEUE.md) |

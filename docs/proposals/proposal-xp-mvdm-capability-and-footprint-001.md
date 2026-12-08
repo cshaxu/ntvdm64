@@ -5,7 +5,7 @@
 The owner requests research into which additional XP MVDM capabilities can
 run under NTVDM64 and where the project can reduce the footprint of
 `src/compat` and `src/non-mvdm`. [Queue](../states/QUEUE.md) owns the ordering.
-This is a queued research candidate. Implementation requires a later admission.
+The owner admitted this candidate as T494. The [admitted research plan](../etc/operations/t494-xp-mvdm-capability-and-footprint.md) and [Current](../states/CURRENT.md) record the active scope.
 
 ## Research scope
 
