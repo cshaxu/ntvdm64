@@ -3,8 +3,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { buildFixture, cmdLine, fixtureOptions, freshEvidence, hashFile, repo, runOwned, writeJson } from './fixture-process.mjs';
 
-const names = ['native-window-sizing', 'ntvwm-carrier-guard', 'ntvwm-carrier-order',
-    'ntvwm-close-priority', 'ntvwm-console-state', 'ntvwm-palette-geometry', 'native-console-capture'];
+const names = ['native-window-sizing', 'ntvwm-carrier-guard',
+    'ntvwm-close-priority', 'ntvwm-console-state', 'ntvwm-palette-geometry'];
 const options = fixtureOptions(['Suite', 'EvidenceRoot'], ['Architecture', 'Only']);
 const { Suite: suite, Architecture: arch = 'x64', Only } = options;
 assert(['native-payload-probes', 'window-contracts'].includes(suite), 'Unknown suite');

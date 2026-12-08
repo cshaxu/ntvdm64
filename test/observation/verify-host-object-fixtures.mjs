@@ -33,6 +33,31 @@ const mappedCodeMarkers = Object.fromEntries([
     [[106], 'handled=0 eip=00000fff']
 ].flatMap(([cases, marker]) => cases.map(number => [number, ['DPMI_REMAPPED_CODE ' + marker]])));
 Object.assign(profiles, {
+    'thread-join-units': {
+        arches: ['x86', 'x64'],
+        after: ['test/support/thread_join_fixture.h', 'src/ntvwm-exe/main.c',
+            'src/ntvwm-exe/console_state.c', 'src/ntvwm-exe/execution.c',
+            'src/worker-base/input_watch.c', 'src/compat/publication.c'],
+        cases: [
+            one('native-join', ['NATIVE-JOIN-PASS signal-failure wait-failure readiness thread-exit drain ownership membership'],
+                { unitComponent: 'ntvwm-exe', source: 'test/ntvwm-exe/native_join_test.c' }),
+            one('input-watch-join', ['PASS input-watch join ownership'],
+                { unitComponent: 'worker-base', source: 'test/worker-base/input_watch_join_test.c' }),
+            one('publication-join', ['PASS publication join ownership'],
+                { unitComponent: 'compat', source: 'test/compat/publication_join_test.c' })
+        ]
+    },
+    'ntvwm-carrier-order': {
+        arches: ['x86', 'x64'], unitComponent: 'ntvwm-exe', after: ['src/ntvwm-exe/main.c'],
+        cases: [one('ntvwm-carrier-order', ['PASS 8 final-I/O/hide/release/error cases'],
+            { source: 'test/ntvwm-exe/ntvwm_carrier_order_test.c' })]
+    },
+    'ntvwm-close-events': {
+        worker: true, target: 'ntvwm-close-events-test.exe', unitComponent: 'ntvwm-exe',
+        after: ['src/ntvwm-exe/console_state.c'],
+        cases: [one('ntvwm-close-events-test', ['NTVWM-CLOSE-EVENTS PASS cases=11'],
+            { source: 'test/ntvwm-exe/ntvwm_close_events_test.c' })]
+    },
     'worker-lifecycle': {
         worker: true, target: 'worker-lifecycle-test.exe', unitComponent: 'ntvdm-exe',
         after: ['src/ntvdm-exe/win32/worker_lifecycle.c', 'test/support/worker_lifecycle_fixture.h'],

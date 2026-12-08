@@ -1,12 +1,17 @@
 /* Test the actual main.c call ordering with finite typed boundary substitutes. */
 #define _WIN32_WINNT 0x0A00
 #include <windows.h>
-/* Keep the unused worker entry local so this fixture links only the reached
- * production completion/close functions, not a second worker executable. */
-static int unused_worker_entry(int,WCHAR **);
-#define wmain unused_worker_entry
-#include "../../src/ntvwm-exe/main.c"
-#undef wmain
+#include <stdio.h>
+#include <string.h>
+#include "common/protocol/frontend_protocol.h"
+#include "ntvwm-exe/console_state.h"
+#include "ntvwm-exe/presentation.h"
+#include "worker-base/connection.h"
+#include "worker-base/input_watch.h"
+#include "native-membership-owner.inc"
+#include "native-release-io.inc"
+#include "native-end-io.inc"
+#include "native-release-carrier.inc"
 
 static char calls[64];static unsigned used;
 static DWORD checkpoint_error,paint_error,hide_error,bind_error,route;

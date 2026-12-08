@@ -3887,11 +3887,12 @@
       "path": "test/app/native_console_capture_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "move",
       "classification": "host-integration",
-      "evidence": "Real Console storage and independently attached child, selected by frontend transport and used by palette-geometry. Distinct capture and palette assertions.",
+      "evidence": "Real Console and attachment child. Worker graph preserved.",
       "reviewedSha256": "13a97d858f38db2ee25e0a99104e5dcc0db8e0c7f7872ec5c92d31ca5aae9e0a",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P111",
+      "currentPath": "test/integration/native-console/native_console_capture_test.c"
     },
     {
       "order": 209,
@@ -3924,9 +3925,10 @@
       "review": "reviewed",
       "disposition": "retain",
       "classification": "unit",
-      "evidence": "Actual main call order with finite native substitutes. Eight final-I/O, hide, release and error checks. Native payload runner.",
-      "reviewedSha256": "08408051bbeb9c275af1227ca511cbab3fec42612fa0a0c206d6b4a1878b6309",
-      "delivery": "unchanged"
+      "evidence": "x86/x64 NTVWM final I/O and carrier release order.",
+      "reviewedSha256": "437c5eb13c29d37829d2541cb2a1a8613866b34109dfe5a1c5e49089a4f95886",
+      "delivery": "T492 S8 P111",
+      "currentPath": "test/ntvwm-exe/ntvwm_carrier_order_test.c"
     },
     {
       "order": 212,
@@ -3934,32 +3936,35 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Worker fixture injects window/event-hook leaves and validates cleanup, unrelated event handling, WM_QUIT preservation and TLS restore.",
-      "reviewedSha256": "a76ed876e75e0a34d4bde68342a149dec02ae04e0643dbd851f827b2147f546a",
-      "delivery": "unchanged"
+      "classification": "unit",
+      "evidence": "Eleven distinct NTVWM event and error cases, x86.",
+      "reviewedSha256": "ec58a56825c80cac72ecc5ae6c8ac4fb8fdc817338d8d940c8b4a83dd6dde38a",
+      "delivery": "T492 S8 P111",
+      "currentPath": "test/ntvwm-exe/ntvwm_close_events_test.c"
     },
     {
       "order": 213,
       "path": "test/app/ntvwm_close_priority_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "bounded-provider",
-      "evidence": "Real worker shutdown/ack and termination with fixture-owned Console close. Eight priority paths differ from event classification. Native payload runner.",
-      "reviewedSha256": "46538581cc814dcc8008cb3227df491a1f21cb018aa0b3d6b17a5eab97599bae",
-      "delivery": "unchanged"
+      "disposition": "move",
+      "classification": "host-integration",
+      "evidence": "Real child exit and acknowledgement.",
+      "reviewedSha256": "4aa1178fbea0866c67cb0f8831a311931b4f041a98f9e17f5f406f599621e5c0",
+      "delivery": "T492 S8 P111",
+      "currentPath": "test/integration/native-console/ntvwm_close_priority_test.c"
     },
     {
       "order": 214,
       "path": "test/app/ntvwm_palette_geometry_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "move",
       "classification": "host-integration",
-      "evidence": "Actual Console geometry and palette measured before restoration. Shares capture fixture setup with a different assertion. Native payload runner.",
+      "evidence": "Instrumented native Console palette and shared capture.",
       "reviewedSha256": "8d1294ad308096c41cd23d04b62206c7c83585607f083e19f08a671c78103e8f",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P111",
+      "currentPath": "test/integration/native-console/ntvwm_palette_geometry_test.c"
     },
     {
       "order": 215,
@@ -12916,11 +12921,11 @@
       "path": "test/ntvwm-exe/native_input_geometry_test.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "consolidate-runner",
+      "disposition": "retain",
       "classification": "unit",
       "reviewedSha256": "b7a281c30abb002172f56fc062c08b8039f53ec33cebe1a23a700e1a6d06adfa",
-      "delivery": "T492 S8 P82",
-      "evidence": "NTVWM input routing uses controlled exchange, geometry and write boundaries. Runs on x86 and x64 without a real Console.",
+      "delivery": "T492 S8 P111",
+      "evidence": "Existing NTVWM viewport contract in native-contracts.",
       "evidenceBasis": "T485 S25 exact source object d80f86dcbc68ebc096834c57842eff2543ba7721; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/window-tests.cmake",
@@ -12934,14 +12939,15 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "retain",
-      "classification": "bounded-provider",
-      "reviewedSha256": "5b94d2f5eedfa5df63d9be848f25266f0e2b58b4c371e90d0c14580ce7af35f8",
-      "delivery": "unchanged",
-      "evidence": "Signal/wait, readiness, thread-exit drain and input/publisher membership",
+      "classification": "unit",
+      "reviewedSha256": "16aa455f62356e0c80c26dabde5eeec8496486c870d1c937c8b907566f9ff260",
+      "delivery": "T492 S8 P111",
+      "evidence": "NTVWM guard, execution and membership joins.",
       "evidenceBasis": "T485 S25 exact source object f96bd82b65bf9051c4df18d7f27b31fa5e8f6f3b; current compile/include selection reconciled",
       "buildEvidence": [
         "tools/build/fixtures/window-tests.cmake"
-      ]
+      ],
+      "currentPath": "test/ntvwm-exe/native_join_test.c"
     },
     {
       "order": 882,
@@ -20411,6 +20417,42 @@
       "delivery": "T492 S8 P110",
       "evidence": "One copy of test broker and local owner substitutes shared by the two targets.",
       "reviewedSha256": "02d93d513048aa6e5157f820fe27a3646c9c6136669b38478918175bc5667b49"
+    },
+    {
+      "order": 1408,
+      "path": "test/worker-base/input_watch_join_test.c",
+      "kind": "source",
+      "review": "reviewed",
+      "disposition": "retain",
+      "currentPath": "test/worker-base/input_watch_join_test.c",
+      "classification": "unit",
+      "evidence": "x86/x64 worker-base join failures and release.",
+      "delivery": "T492 S8 P111",
+      "reviewedSha256": "02dac5bc495c7ee595a3329f4f1051850018aadc6c54da45a04a869623d2ec9a"
+    },
+    {
+      "order": 1409,
+      "path": "test/compat/publication_join_test.c",
+      "kind": "source",
+      "review": "reviewed",
+      "disposition": "retain",
+      "currentPath": "test/compat/publication_join_test.c",
+      "classification": "unit",
+      "evidence": "x86/x64 compat publication join and frame ownership.",
+      "delivery": "T492 S8 P111",
+      "reviewedSha256": "c49ecaf65c2c6c55ff1ba601c162285ba125c75246837872a6201de642617adc"
+    },
+    {
+      "order": 1410,
+      "path": "test/support/thread_join_fixture.h",
+      "kind": "header",
+      "review": "reviewed",
+      "disposition": "retain",
+      "currentPath": "test/support/thread_join_fixture.h",
+      "classification": "test-support",
+      "evidence": "Shared deterministic Win32 join seam.",
+      "delivery": "T492 S8 P111",
+      "reviewedSha256": "2c88fcf418ef0f55675108a338660d644b606f2f7bf46756e7622dfac4c88599"
     }
   ],
   "scripts": [

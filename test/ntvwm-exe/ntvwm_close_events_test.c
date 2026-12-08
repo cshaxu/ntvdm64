@@ -86,8 +86,8 @@ int main(void)
 {
     static const DWORD expected[]={0,ERROR_ACCESS_DENIED,ERROR_GEN_FAILURE,ERROR_BUSY,0,
         ERROR_ACCESS_DENIED,0,ERROR_INVALID_HANDLE,ERROR_OPERATION_ABORTED,ERROR_INVALID_HANDLE,0};
-    ntvwm_console_guard sentinel={0};DWORD round,result;MSG message;
-    for(round=0;round<16;++round)for(mode=0;mode<ARRAYSIZE(expected);++mode) {
+    ntvwm_console_guard sentinel={0};DWORD result;MSG message;
+    for(mode=0;mode<ARRAYSIZE(expected);++mode) {
         detaches=posts=waits=unhooks=violations=0;live=TRUE;quit=FALSE;
         event_guard=&sentinel;
         result=ntvwm_console_close();
@@ -102,6 +102,6 @@ int main(void)
         if(mode==8 && (!PeekMessageW(&message,NULL,WM_QUIT,WM_QUIT,PM_REMOVE) || message.wParam!=17))return 2;
     }
     event_guard=NULL;
-    puts("NTVWM-CLOSE-EVENTS PASS cases=176 failure-cleanup unrelated-event quit-preserved tls-restored");
+    puts("NTVWM-CLOSE-EVENTS PASS cases=11 failure-cleanup unrelated-event quit-preserved tls-restored");
     return 0;
 }

@@ -563,7 +563,7 @@ worker_unit("obj/tests/broker_frontend_bootstrap.obj" "${NTVDM_REPO}/test/integr
 worker_link("broker-frontend-bootstrap-test.exe" "/nologo /subsystem:console /entry:wmainCRTStartup /opt:ref /out:$out /map:$out.map" "rpcrt4.lib ntdll.lib kernel32.lib shell32.lib user32.lib gdi32.lib advapi32.lib legacy_stdio_definitions.lib"
   INPUTS "obj/tests/broker_frontend_bootstrap.obj" "ntvdm-vm-frontend.lib" "frontend-base.lib" "lib-pipe.lib" "frontend-client.lib" "obj/run16/support.obj" "base-rpc-client-core.lib" "base-rpc-client-launch.lib" "obj/run16/stub.obj" "opennt-base-client.lib" "opennt-base-bindings.lib" "common-base-srv-bindings.lib" "broker-transport.lib" "common-base-srv-transport.lib" "original-opennt-rtl-x86.lib" "common-root.lib" "common-rpc.lib" "lib-rpc.lib" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib" "lib-process-launch.lib" "lib-handle.lib"
   DEPENDS "ntcon.exe" "ntsrv.exe")
-worker_unit("obj/tests/native_console_capture.obj" "${NTVDM_REPO}/test/ntvwm-exe/native_console_capture_test.c" "${profile_49}")
+worker_unit("obj/tests/native_console_capture.obj" "${NTVDM_REPO}/test/integration/native-console/native_console_capture_test.c" "${profile_49}")
 worker_link("native-console-capture-test.exe" "/nologo /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib gdi32.lib"
   INPUTS "obj/tests/native_console_capture.obj" "obj/ntvwm/console_state.obj" "obj/compat/native_console_diagnostics.obj" "lib-pipe.lib" "lib-process-observation.lib" "lib-file.lib" "common-codec.lib" "common-console.lib")
 worker_unit("obj/tests/ntvwm_capture_race.obj" "${NTVDM_REPO}/test/observation/ntvwm_capture_race_test.c" "${profile_49}")

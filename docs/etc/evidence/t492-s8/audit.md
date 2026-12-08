@@ -1115,6 +1115,33 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P111 NTVWM native Console and join ownership
+
+D0884-D0890 bring the fixed DIR audit to 890 of 1,389 entries, leaving 499.
+Split the synthetic join fixture into NTVWM membership, guard and execution
+assertions, worker-base input-watch assertions and compat frame publication
+assertions. All three share one controlled join seam and run on x86 and x64.
+Select NTVWM carrier order on both architectures using the current bodies
+without compiling the unrelated entry or generating an unused font.
+Select the x86 close-event fixture with eleven different cases. Remove
+its sixteen repetitions of the same inputs. The existing NTVWM geometry
+unit retains its native-contract registration.
+
+Move real Console capture, palette and child close-priority scenarios to
+native Console integration. Keep the worker-backed observer build. The
+standalone window batch runs the instrumented palette variant once, which
+also executes the shared capture assertions and eliminates the duplicate
+plain capture invocation. The nine focused unit executions, both x64
+window checks and the x86 capture observer passed. Evidence:
+`build/t492-s8/p111-focused-final/timings.json`,
+`build/t492-s8/p111-native-window/result.json` and
+`build/t492-s8/p111-capture/results.json`.
+
+The audited checkpoint passed 352 distinct unit cases across 499
+architecture runs in 97.230 s: 0.336 s preparation, 64.009 s cached builds
+and 32.465 s execution and reporting. It records 97 cases outside the
+selection in `build/t492-s8/audited-unit-p111/checkpoint.json`.
+
 ### P110 NTVDM lifecycle and compat Console publication ownership
 
 D0879-D0883 bring the fixed DIR audit to 883 of 1,389 entries, leaving 506.
