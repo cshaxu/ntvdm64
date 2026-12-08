@@ -494,7 +494,7 @@ the original ID with a suffix.
 | D0478 | `integration/private-drives/build-device-map-query.cmd` | Builds native device-map comparison and missing-map controls | Keep its current entry for D0498, which queries the actual host device table. |
 | D0479 | `integration/private-drives/build-fat-addon.cmd` | Builds FAT test VDD plus four real guest payloads | Keep the Full integration builder. |
 | D0480 | `integration/private-drives/build-guest.cmd` | Builds DOS drive operations, Win31 map witness and a native exit control | Keep the DOS runner's build entry and its shared guest inputs. |
-| D0481 | `integration/private-drives/build-guest-concurrency.cmd` | Builds two-context concurrent path/file check and a negative control | Preserve the documented manual entry for D0506. Its source uses real create/rename/read/delete and independent worker threads. |
+| D0481 | `integration/private-drives/build-guest-concurrency.cmd` | Builds two-context concurrent path/file check and a negative control | Replaced by the shared Compat unit build. D0506 keeps the negative control as an explicit option on the same executable. |
 | D0482 | `integration/private-drives/build-guest-paths.cmd` | Builds cross-seam guest path, OEM, NT path and backing-file checks | Preserve for the source review at D0507. |
 | D0483 | `integration/private-drives/build-native-launch.cmd` | Host runner binary and three DOS native-launch profiles | Keep the native launch integration builder. |
 | D0484 | `integration/private-drives/build-native-pair.cmd` | x86 host executable for a two-session guest witness | Keep with the VM pair runner. |
@@ -511,3 +511,12 @@ the original ID with a suffix.
 | D0495 | `integration/private-drives/build-snapshot.cmd` | Builds the read-only worker snapshot observer | Keep its documented diagnostic path, keyed to a matching worker link map. |
 | D0496 | `integration/private-drives/copy-win31-package.cmd` | Copies a test runtime into an absent destination | Keep the shared copy primitive used by the Win95 runner. |
 | D0497 | `integration/private-drives/create-win31-profile.cmd` | Changes paging and writes a PIF in the test installation | Keep as guest setup, whose outputs are used by private-drive Win31 profiles. |
+| D0498 | `integration/private-drives/device-map-query.c` | Compares the real Windows process device table and free drive letters to the Compat mapping | Keep the native boundary fixture. Its host-table baseline and unused-letter assumptions are part of that evidence. |
+| D0499 | `integration/private-drives/disable-setup-vxds.mjs` | Normalizes a copied Win95 setup input for selected profiles | Keep the setup helper and the independent harness test at `test/build/verify-disabled-vxd.mjs`. |
+| D0500 | `integration/private-drives/dos-version.asm` | Asks real guest DOS for version and writes a receipt | Keep the authored DOSVER fixture in the addon test build. |
+| D0501 | `integration/private-drives/dos-version-exec.asm` | Runs a child through guest DOS EXEC for version propagation | Keep the DOSEXEC fixture. It adds a parent/child boundary distinct from D0500. |
+| D0502 | `integration/private-drives/drive_paths.asm` | Drives real DOS file, mount, LFN and SUBST scenarios | Keep the common assembly input shared by the DRVTEST profiles. |
+| D0503 | `integration/private-drives/drive_win31.asm` | Win16 file operations across the mapped private drive | Keep the W31MAP payload used in the real guest. |
+| D0504 | `integration/private-drives/enable-instance.cmd` | Configures the VM-only driver profile on an owned Win3.1 copy | Keep the guest setup call used by the private-drive Win3.1 runner. |
+| D0505 | `integration/private-drives/fat-addon.md` | Records prerequisites and run commands for FAT guest coverage | Keep beside its referenced D0479 build. |
+| D0506 | `integration/private-drives/guest-path-concurrency.c` | Tests atomic paired resolution and independent current directories under concurrent changes | Move to Compat. All file mutations occur inside the owned root. Synchronize the first directory switch and run the positive case on x86 and x64. Preserve the intentionally split resolution as a manual sensitivity control. |

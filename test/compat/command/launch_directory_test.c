@@ -90,6 +90,7 @@ int main(int argc,char **argv)
         return error==ERROR_NO_UNICODE_TRANSLATION && !output.Buffer ? 0 : 1;
     }
     view.command="echo unchanged";view.directory="C:\\WORK";
+    if(argc==4 && !strcmp(argv[3],"missing"))view.directory="C:\\absent";
     view.environment="A=1\0";view.environment_bytes=5;
     view.service=MVDM_COMMAND_SERVICE_EXECUTE;
     if(argc==4 && (!strcmp(argv[3],"direct") || !strcmp(argv[3],"direct-path") || !strcmp(argv[3],"direct-missing"))){
@@ -129,6 +130,9 @@ int main(int argc,char **argv)
     }
     if(argc==4 && strcmp(argv[3],"direct") && strcmp(argv[3],"direct-path")){
         if(!strcmp(argv[3],"direct-missing") && error!=ERROR_FILE_NOT_FOUND)return 1;
+        if(!strcmp(argv[3],"missing") && error!=ERROR_FILE_NOT_FOUND &&
+            error!=ERROR_PATH_NOT_FOUND)return 1;
+        if(!strcmp(argv[3],"reject") && error!=ERROR_ACCESS_DENIED)return 1;
         return error && !prepares && !request ? 0 : 1;
     }
     return error || prepares!=1 || (strcmp(observed,argv[2]) && !same_directory(observed,argv[2])) ? 1 : 0;

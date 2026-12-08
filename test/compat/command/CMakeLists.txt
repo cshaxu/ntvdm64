@@ -9,7 +9,7 @@ target_link_libraries(command-path-test-inputs PUBLIC compat-guest-file-test-inp
 
 add_executable(mvdm-command-guest-launch-test command_guest_launch.c)
 add_executable(guest-application-test application.c)
-add_executable(guest-launch-directory-test "${CMAKE_SOURCE_DIR}/test/integration/private-drives/launch-directory.c")
+add_executable(guest-launch-directory-test launch_directory_test.c)
 foreach(target IN ITEMS mvdm-command-guest-launch-test guest-application-test guest-launch-directory-test)
   target_compile_options(${target} PRIVATE /W4 /WX)
   target_link_libraries(${target} PRIVATE command-path-test-inputs)
@@ -28,3 +28,10 @@ file(CONFIGURE OUTPUT "${application_fixture}/unsupported.ini"
   CONTENT "@unsupported_bom@[Drives]\nC=@application_drive@\n" @ONLY)
 add_test(NAME compat-guest-application-lookup COMMAND guest-application-test "${application_fixture}/mapped.ini")
 add_test(NAME compat-guest-application-bom COMMAND guest-application-test "${application_fixture}/unsupported.ini" reject)
+file(TO_NATIVE_PATH "${application_fixture}/drive/WORK" application_work)
+add_test(NAME compat-guest-launch-directory COMMAND guest-launch-directory-test
+  "${application_fixture}/mapped.ini" "${application_work}")
+foreach(profile IN ITEMS reject missing direct direct-path direct-missing)
+  add_test(NAME "compat-guest-launch-${profile}" COMMAND guest-launch-directory-test
+    "${application_fixture}/mapped.ini" "${application_work}" "${profile}")
+endforeach()

@@ -1115,6 +1115,34 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P90 Register Compat command preparation and concurrent guest paths
+
+D0498-D0506 bring the fixed DIR audit to 506 of 1,389 entries, leaving
+883. The native device-table comparison, authored guest witnesses, and
+setup controls keep their independent integration or harness roles.
+
+Move the concurrent paired-path case to Compat and retire D0481's manual
+compiler recipe. The two file users wait for their own context's first
+directory switch and the test still joins all threads before closing the
+contexts. The optional split-pair sensitivity control remains available.
+The concurrency and search cases now share the owned-file test runner.
+
+Move D0509's command directory and image preparation fixture to
+`test/compat/command` while addressing the same unit build. Register six
+bounded cases and check the exact provider rejection, missing directory
+and missing image statuses. The ordered audit cursor stops at D0506.
+The optional x64 child and COMSPEC controls both returned the expected
+directory and exited successfully. Four additional x64 concurrent-path
+runs passed. Production code and release assets stay at the existing
+revision.
+
+The audited checkpoint passed 225 distinct cases in 337 architecture runs.
+Wall time was 147.953 s: preparation 1.167 s, cached builds 116.623 s,
+and execution and reporting 29.705 s. Concurrent paths took 1.757 s on
+x86 and 1.876 s on x64, the slowest case in this run. The twelve command
+preparation executions took 0.023-0.161 s each.
+Evidence: `build/t492-s8/audited-unit-p90/checkpoint.json`.
+
 ### P89 Register Compat search tests and retire their manual builders
 
 D0478-D0497 bring the fixed DIR audit to 497 of 1,389 entries, leaving

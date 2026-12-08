@@ -6026,11 +6026,12 @@
       "path": "test/integration/private-drives/build-guest-concurrency.cmd",
       "kind": "runner-or-helper",
       "review": "reviewed",
-      "disposition": "retain",
+      "disposition": "consolidate-runner",
       "classification": "build-support",
-      "evidence": "Documented standalone compiler recipe for multi-view guest-path concurrency control.",
+      "evidence": "Retired standalone compile recipe. The Compat CTest build prepares the same executable and runs its positive concurrent contract.",
       "reviewedSha256": "c0f194f6b7fca0519b48045de136559b454833e4838bd1184a095abf9d13d923",
-      "delivery": "unchanged"
+      "delivery": "T492 S8 P90",
+      "currentPath": "test/compat/CMakeLists.txt"
     },
     {
       "order": 386,
@@ -6338,11 +6339,12 @@
       "path": "test/integration/private-drives/guest-path-concurrency.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-integration-fixture",
-      "evidence": "Owned path instances, real threads and retirement controls; no guest Windows. Real threads, filesystem and independent mapped instances; retains a distinct host environment contract.",
-      "reviewedSha256": "02eb519cd7c71d56d7c3c147fe85b1411d39ddc70762407867a163099db89252",
-      "delivery": "unchanged"
+      "disposition": "relocate-and-register",
+      "classification": "unit",
+      "evidence": "Two controlled contexts and four owned threads check atomic paired resolution, file ownership, and thread retirement. Split-pair sensitivity is opt-in.",
+      "reviewedSha256": "617fd0aa63eebc3eb5a04b095abb18ec8e19685b82e037db41c0d4a80a4fc4bd",
+      "delivery": "T492 S8 P90",
+      "currentPath": "test/compat/guest_path_concurrency_test.c"
     },
     {
       "order": 414,
@@ -6371,12 +6373,12 @@
       "path": "test/integration/private-drives/launch-directory.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "retain",
-      "classification": "host-integration",
-      "evidence": "Actual child-process and COMSPEC receive mapped cwd. Prelaunch failure cases assert no owned child admission.",
-      "reviewedSha256": "69c7b999db1a735c950a2e8e6f531957151f34b8fa56eb2806547a00f7d8a8b8",
-      "delivery": "targeted-verification-passed",
-      "currentPath": "test/integration/private-drives/launch-directory.c"
+      "disposition": "relocate-and-register",
+      "classification": "unit-and-opt-in-host-control",
+      "evidence": "Six bounded Compat directory/image preparation cases enter CTest. The controlled native child and COMSPEC modes remain available explicitly.",
+      "reviewedSha256": "c87c6d1b0e52c89fc7afde95949cbba42c3b3131ece072688d518e0ad7a844fd",
+      "delivery": "T492 S8 P90",
+      "currentPath": "test/compat/command/launch_directory_test.c"
     },
     {
       "order": 417,

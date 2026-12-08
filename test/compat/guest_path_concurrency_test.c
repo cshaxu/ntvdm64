@@ -7,7 +7,7 @@
 #define ITERATIONS 256u
 typedef struct instance {
     compat_guest_drives *drives;
-    HANDLE start,stop;
+    HANDLE start,stop,switched;
     WCHAR directories[2][32];
     PWSTR root;
     DWORD identity,switches,pairs,files;
@@ -25,6 +25,7 @@ static DWORD WINAPI switch_directory(void *argument)
             InterlockedExchange(&state->failure,1);return 2;
         }
         ++state->switches;
+        if(state->switches==1 && !SetEvent(state->switched))return 4;
     }
     return 0;
 }
@@ -33,7 +34,8 @@ static DWORD WINAPI use_paths(void *argument)
 {
     instance *state=argument;
     DWORD index;
-    if(WaitForSingleObject(state->start,10000)!=WAIT_OBJECT_0)return 1;
+    if(WaitForSingleObject(state->switched,10000)!=WAIT_OBJECT_0 ||
+        WaitForSingleObject(state->stop,0)!=WAIT_TIMEOUT)return 1;
     for(index=0;index<ITERATIONS;++index){
         PWSTR first=NULL,second=NULL,guest=NULL;
         WCHAR *first_name,*second_name;
@@ -91,6 +93,8 @@ int wmain(int argc,WCHAR **argv)
         instance *state=&states[index];
         unsigned side;
         state->identity=index+1;state->start=start;state->stop=stop;
+        state->switched=CreateEventW(NULL,TRUE,FALSE,NULL);
+        if(!state->switched)goto finish;
         state->split_pair=argc==3;
         swprintf_s(target,2048,L"%ls\\instance%lu",argv[1],index);
         swprintf_s(ini,2048,L"%ls\\instance%lu.ini",argv[1],index);
@@ -130,12 +134,14 @@ int wmain(int argc,WCHAR **argv)
 finish:
     if(stop)SetEvent(stop);
     if(start)SetEvent(start);
+    for(index=0;index<2;++index)if(states[index].switched)SetEvent(states[index].switched);
     if(created && !joined && WaitForMultipleObjects(created,threads,TRUE,5000)!=WAIT_OBJECT_0){
         /* Never free live threads' instance state. The owned process exits. */
         puts("FAIL owned thread retirement deadline");ExitProcess(124);
     }
     for(index=0;index<created;++index)CloseHandle(threads[index]);
     for(index=0;index<2;++index){
+        if(states[index].switched)CloseHandle(states[index].switched);
         compat_guest_drives_free(states[index].root);
         compat_guest_drives_close(states[index].drives);
     }

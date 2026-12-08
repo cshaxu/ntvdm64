@@ -76,9 +76,9 @@ records later package-specific DOS, Windows and isolation evidence. Runtime33
 passes mapped native launch, no-map and DOS LFN file controls; these targeted
 results do not establish a Full pass or completed delivery.
 
-`build-guest-concurrency.cmd` builds `guest-path-concurrency.exe`. Pass a new
-build-owned directory for the normal two-instance/four-thread test (exit0).
-Use another new directory with `--split-pair` for the sensitivity control:
+`compat-guest-path-concurrency` runs the two-instance, four-thread case in the
+Compat CTest suite. For the optional sensitivity control, run
+`compat-guest-path-concurrency.exe <fresh-build-directory> --split-pair`:
 require exit1 and a `pair-directory-mismatch` marker. That option deliberately
 uses separate resolver calls; it must not be confused with a production failure.
 The fixture checks instance/iteration payloads in real files and joins threads before close.
@@ -246,7 +246,8 @@ environment, then build `command-path-contracts` with the same build preset.
 The three executables are in the preset's `compat-command-tests` directory.
 `guest-application-test.exe` takes a mapped-drive INI with `C:\APP.EXE` and
 `C:\WORK`. `guest-launch-directory-test.exe` takes an INI and expected native
-directory. Use `reject` or `missing` for pre-launch failure, `spawn` for an
+directory. The Compat unit suite runs its directory, provider rejection,
+missing directory, and three direct-image profiles. Use `spawn` for an
 owned child that checks its current directory, and `cmd` for the same check
 through host COMSPEC. `mvdm-command-guest-launch-test.exe` checks bounded
 command composition and exit without an installed guest.

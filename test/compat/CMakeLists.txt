@@ -58,6 +58,14 @@ foreach(profile IN ITEMS core binding)
   target_link_libraries(${target} PRIVATE compat-guest-file-test-inputs)
   add_dependencies(compat-guest-search-tests ${target})
   add_test(NAME ${target} COMMAND "${CMAKE_COMMAND}" "-DTEST_IMAGE=$<TARGET_FILE:${target}>"
-    -P "${CMAKE_CURRENT_SOURCE_DIR}/guest-search-inputs.cmake")
-  set_tests_properties(${target} PROPERTIES TIMEOUT 30)
+    "-DTEST_HOST_WITNESS=ON" -P "${CMAKE_CURRENT_SOURCE_DIR}/run-owned-file-test.cmake")
+  set_tests_properties(${target} PROPERTIES TIMEOUT 45)
 endforeach()
+
+add_executable(compat-guest-path-concurrency guest_path_concurrency_test.c)
+target_compile_options(compat-guest-path-concurrency PRIVATE /W4 /WX)
+target_link_libraries(compat-guest-path-concurrency PRIVATE compat-guest-file-test-inputs)
+add_test(NAME compat-guest-path-concurrency COMMAND "${CMAKE_COMMAND}"
+  "-DTEST_IMAGE=$<TARGET_FILE:compat-guest-path-concurrency>"
+  -P "${CMAKE_CURRENT_SOURCE_DIR}/run-owned-file-test.cmake")
+set_tests_properties(compat-guest-path-concurrency PROPERTIES TIMEOUT 45)
