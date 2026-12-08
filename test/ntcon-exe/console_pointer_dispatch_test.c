@@ -44,7 +44,8 @@ int main(void)
 {
     frontend_console owner={0};
     console_io_request request={0};
-    console_io_reply reply;
+    BYTE reply_data[CONSOLE_IO_TILE_BYTES];
+    console_io_reply reply={.data=reply_data};
     DWORD operation;
     owner.generation=17;owner.window_clip_owned=test_window_clip_owned;
     request.version=CONSOLE_IO_VERSION;request.generation=17;

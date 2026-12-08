@@ -3608,9 +3608,15 @@
       "review": "reviewed",
       "disposition": "consolidate-runner",
       "classification": "unit",
-      "evidence": "Retained under observed-private transport with explicit mock-host evidence.",
-      "reviewedSha256": "d7be4bfdf3cf0ba1cb7d46e45acb30f5060c23cb92c740f51cc107eeaef43324",
-      "delivery": "targeted-verification-passed"
+      "evidence": "Mock host pointer, signed coordinates, release, error propagation and layout replies. The NTCON dispatch unit profile executes this case on x86 and x64 without a private desktop.",
+      "reviewedSha256": "fb16462526ccc7ac9c8fd164827aa8ef037c0c333539da94ea6850220e280563",
+      "delivery": "T492 S8 P80",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/frontend.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/ntcon-exe/console_pointer_dispatch_test.c"
     },
     {
       "order": 189,
@@ -3654,10 +3660,16 @@
       "kind": "source",
       "review": "reviewed",
       "disposition": "consolidate-runner",
-      "classification": "bounded-provider",
-      "evidence": "Retained under observed-private transport with copied-frame witness.",
+      "classification": "unit",
+      "evidence": "Production dispatcher with bounded video messages, frame assembly, rejection and retirement. The NTCON dispatch unit profile executes this case on x86 and x64 without a private desktop.",
       "reviewedSha256": "892bf045b9ddff13fab9cc4e1b7a40fdb7a7761a1ebacf7af52986ab600711a9",
-      "delivery": "targeted-verification-passed"
+      "delivery": "T492 S8 P80",
+      "buildEvidence": [
+        "tools/build/worker/units.cmake",
+        "tools/build/native-family/frontend.cmake",
+        "test/observation/verify-host-object-fixtures.mjs"
+      ],
+      "currentPath": "test/ntcon-exe/console_video_test.c"
     },
     {
       "order": 193,
@@ -7170,10 +7182,10 @@
       "review": "reviewed",
       "disposition": "remove-duplicate",
       "classification": "host-integration",
-      "delivery": "T492 S8 P78",
+      "delivery": "T492 S8 P80",
       "currentPath": "test/integration/verify-frontend-transport-contracts.mjs",
-      "evidence": "The shared runner selects the same normal, broken-pipe and close-hang Console client cases with --only console-client-test.",
-      "reviewedSha256": "8b4772171363781f08b725d85981ceb78ee88d786d4d15bb766c3240f7247e3f",
+      "evidence": "Real Console streams, timeout and close clients, and transport handoff; the bounded NTCON dispatch and synthetic mouse cases use separate unit profiles.",
+      "reviewedSha256": "9995d18c093f92d38ec7bf04b7aad601b0f3c72fc875affce09b05dd65e28c1a",
       "historicalBlob": "cb812e6a04df6619b9ae7ffcfd40a92ae65314cd"
     },
     {
@@ -16399,8 +16411,8 @@
       "classification": "bounded-provider-runner",
       "evidence": "Runs selected host objects and marker rules for declared architectures.",
       "currentPath": "test/observation/verify-host-object-fixtures.mjs",
-      "delivery": "T492 S8 P79",
-      "reviewedSha256": "a4f1673de200b8bbe8cd9724a4464208a21393133f1e2363fe1a21a028c88381",
+      "delivery": "T492 S8 P80",
+      "reviewedSha256": "e81b187cdefc4c9378f71d2be066edac01034f221a00e904edf0b518485b582a",
       "buildEvidence": [
         "test/README.md"
       ]

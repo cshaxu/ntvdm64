@@ -249,6 +249,9 @@ The native frontend smoke command covers the local window controls and frame
 failure. The Console transport and handoff cases use
 `test/integration/verify-frontend-transport-contracts.mjs`; add
 `--expanded-backend` for the text handoff.
+The bounded NTCON pointer, keyboard-layout reply and video dispatch cases use
+the `ntcon-dispatch` unit profile. The synthetic mouse record case uses
+`ntcon-local-input`. Both profiles can run without a private desktop.
 
 The System32 staging suite exercises worker input rejection. Supplying its native
 frontend and monitor selections also exercises their package input rejection.

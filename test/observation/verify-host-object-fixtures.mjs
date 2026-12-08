@@ -289,6 +289,18 @@ Object.assign(profiles, {
             })
         ]
     },
+    'ntcon-dispatch': {
+        unitComponent: 'ntcon-exe', arches: ['x86', 'x64'],
+        productGraph: {x86: 'worker', x64: 'frontend'}, target: 'ntcon-dispatch-unit-fixtures',
+        cases: [
+            one('console-video-test', ['PASS production dispatcher: copied frame chunks'], {
+                source: 'test/ntcon-exe/console_video_test.c'
+            }),
+            one('console-pointer-contract-test', ['PASS: production pointer/layout dispatch'], {
+                source: 'test/ntcon-exe/console_pointer_dispatch_test.c'
+            })
+        ]
+    },
     'wow-compat-worker-contracts': {
         worker: true, unitComponent: 'compat', cases: [
             one('wow-shared-clock-test', [/WOW_SHARED_CLOCK_PASS checks=[1-9]\d*/], {

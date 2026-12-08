@@ -11,8 +11,6 @@ const worker = 'msvc-x86-release/worker';
 // Native component contracts. Nonzero expected exits identify close branches.
 const cases = [
     { name: 'console-frontend-test', family: frontend, witness: 'real Console stream' },
-    { name: 'console-video-test', family: frontend, witness: 'copied frame chunks' },
-    { name: 'console-pointer-contract-test', family: frontend, witness: 'mock host only' },
     { name: 'frontend-request-client-test', family: worker,
         witness: 'PASS client-only RPC submission, authority stripping, real exit 37, I/O barrier and errors; no parent-resume entry' },
     { name: 'native-console-capture-test', family: worker, witness: 'native Console presentation' },
@@ -32,7 +30,6 @@ const expanded = [
 ];
 
 const neutralInput = [
-    { name: 'frontend-window-mouse-test', family: frontend },
     { name: 'frontend-window-keyboard-test', family: frontend, arg: '--cooked' },
     { name: 'frontend-window-controller-test', family: frontend },
     cases[0],

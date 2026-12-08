@@ -627,6 +627,7 @@ worker_link("console-frame-failure-test.exe" "/nologo /out:$out" "libcmt.lib lib
 worker_unit("obj/tests/console_pointer_dispatch_test.obj" "${NTVDM_REPO}/test/ntcon-exe/console_pointer_dispatch_test.c" "${profile_49}")
 worker_link("console-pointer-contract-test.exe" "/nologo /manifest:embed /manifestuac:\"level='asInvoker' uiAccess='false'\" /out:$out" "libcmt.lib libvcruntime.lib libucrt.lib kernel32.lib user32.lib"
   INPUTS "obj/tests/console_pointer_dispatch_test.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj")
+worker_group("ntcon-dispatch-unit-fixtures" "console-video-test.exe" "console-pointer-contract-test.exe")
 worker_unit("obj/tests/console_client_test.obj" "${NTVDM_REPO}/test/ntvdm-exe/win32/console_client_test.c" "${profile_49}")
 worker_unit("obj/tests/console_client.obj" "${NTVDM_REPO}/src/ntvdm-exe/win32/console_client.c" "${profile_49}")
 worker_unit("obj/tests/worker_lifecycle.obj" "${NTVDM_REPO}/src/ntvdm-exe/win32/worker_lifecycle.c" "${profile_49}")

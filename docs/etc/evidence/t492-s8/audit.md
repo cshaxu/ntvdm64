@@ -1115,6 +1115,27 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P80 Run bounded Console dispatch checks as NTCON units
+
+D0325-D0336 bring the fixed DIR audit to 336 of 1,389 entries, leaving
+1,053. The private-desktop transport runner no longer launches the two
+bounded pointer/layout and video dispatch fixtures. The new NTCON dispatch
+profile builds and runs both against the existing x86 and x64 production
+build graphs. The earlier synthetic mouse case now runs only in its unit
+profile within these two runners. Actual Console and Window routes stay in
+integration.
+
+The first unit checkpoint exposed an uninitialized reply payload pointer
+in the test fixture. Give the fixture reply its own caller-owned storage
+before invoking the production dispatcher. All three surviving Console
+close contracts passed through the narrower transport runner. See
+`build/t492-s8/p80-console-close/results.json`.
+
+The corrected checkpoint passed 208 distinct cases in 304 architecture
+runs. Wall time was 103.242 s, with 0.357 s preparation, 79.268 s cached
+builds and 23.214 s execution and evidence. The four NTCON dispatch runs
+took 0.452 s combined. See `build/t492-s8/audited-unit-p80-final/checkpoint.json`.
+
 ### P79 Register the Worker Base publication unit
 
 D0315-D0324 bring the fixed DIR audit to 324 of 1,389 entries, leaving

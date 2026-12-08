@@ -130,6 +130,8 @@ family_image("console-frame-failure-test.exe" "/nologo /machine:x64 /subsystem:c
 family_unit("obj/tests/console_pointer_dispatch_test.obj" "${NTVDM_REPO}/test/ntcon-exe/console_pointer_dispatch_test.c" "${native_flags} /we4013 /O2" "obj/basesrv/service.h")
 family_image("console-pointer-contract-test.exe" "/nologo /machine:x64 /subsystem:console /opt:ref"
   "obj/tests/console_pointer_dispatch_test.obj" "frontend-base.lib" "obj/opennt-abi-host-compat/console_grid.obj" "rpcrt4.lib" "ntdll.lib" "kernel32.lib" "shell32.lib" "user32.lib" "gdi32.lib" "advapi32.lib" "legacy_stdio_definitions.lib")
+add_custom_target(ntcon-dispatch-unit-fixtures DEPENDS console-video-test.exe
+  console-pointer-contract-test.exe)
 add_custom_target(product ALL DEPENDS "${CMAKE_BINARY_DIR}/ntcon.exe")
 
 # VT fidelity uses the same current frontend objects as the product.
