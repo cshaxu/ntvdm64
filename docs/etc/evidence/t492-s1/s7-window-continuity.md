@@ -108,3 +108,32 @@ is covered by the native final fixture and the earlier traced candidate.
 No change to NTSRV, original guest, addons or the user's O:/W31 installation
 was needed. The remaining mirror cost is one point / two diff lines, recorded
 as X08367. No claim is made that a window-event trace is a recording of pixels.
+
+## First painted frame follow-up
+
+The original acceptance checked window lifetime. A later Win3.1 enhanced-mode
+run captured a brief black screen inside the same Window during EDIT.COM
+return. The unchanged worker also produced a black source frame during launch.
+The compatibility publisher could capture a newly allocated DIB as soon as its
+palette was installed, while its first paint had yet to occur.
+
+The graphics adapter now waits for valid painted damage and the end of any
+existing paint batch before it permits capture. Selection, palette install and
+a paint split into multiple valid regions are covered by the existing graphics
+publication fixture. It confirms that an actually painted black frame still
+publishes. The original guest and the mirror baseline did not change
+(0 non-excluded points, 0 lines).
+
+Main-worktree cached full build passed. Package
+888A5D82-727B-438F-AC61-394B932B04F3 was published to both release destinations
+with all 26 host-image hashes verified. The graphics fixture and 253 audited
+unit runs passed. In the released Win3.1 DOSONLY=0 enhanced-mode test with
+MLTITASK enabled, the editor menu and save witnesses passed. Pixel capture
+recorded 79 launch samples and 47 return samples. Both intervals held the
+same KVM window and contained no sampled all-black source or displayed frame.
+The unchanged-package return trace captured an intermittent black screen,
+but did not capture its corresponding source frame.
+
+Raw receipts are under build/t492-edit-return/main-delivery. This focused
+delivery has one changed production file. It does not close S8 or claim a new
+Full integration checkpoint.

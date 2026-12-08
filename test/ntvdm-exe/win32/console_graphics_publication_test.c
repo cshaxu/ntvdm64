@@ -110,14 +110,14 @@ int main(void)
     CHECK(retirements==2);
     worker_base_publication_destroy(publisher);ntvdm_console_graphics_destroy(graphics);current=NULL;
     CloseHandle(delivered);CloseHandle(shutdown);
-    /* PAL-colour graphics become active before the palette arrives. The
-     * first capture is deliberately deferred, and the palette installation
-     * must re-signal the same publisher instead of poisoning it with
-     * ERROR_NOT_READY. */
+    /* Selection and palette installation precede drawing. A first paint
+     * in two regions still publishes once, including an intentionally black
+     * image. */
     {
         LOGPALETTE *logical;
         struct { BITMAPINFOHEADER header;WORD colours[256]; } pal_bitmap={0};
         PALETTEENTRY entries[256]={0};
+        SMALL_RECT top={0,0,7,0},bottom={0,1,7,1};
         HANDLE pal_surface,pal_mutex;
         HPALETTE palette;
         shutdown=CreateEventW(NULL,TRUE,FALSE,NULL);delivered=CreateEventW(NULL,TRUE,FALSE,NULL);
@@ -143,11 +143,20 @@ int main(void)
         memcpy(logical->palPalEntry,entries,sizeof(entries));
         palette=CreatePalette(logical);HeapFree(GetProcessHeap(),0,logical);CHECK(palette);
         CHECK(ntvdm_console_graphics_palette(pal_surface,palette,SYSPAL_STATIC)==1);
-        CHECK(WaitForSingleObject(delivered,5000)==WAIT_OBJECT_0);
+        CHECK(WaitForSingleObject(delivered,100)==WAIT_TIMEOUT && sends==4);
+        ntvdm_console_graphics_begin_update();
+        CHECK(WaitForSingleObject(pal_mutex,5000)==WAIT_OBJECT_0);
+        memset(info.lpBitMap,0,16);
+        CHECK(ReleaseMutex(pal_mutex));
+        CHECK(ntvdm_console_graphics_invalidate(pal_surface,&top)==1);
+        CHECK(WaitForSingleObject(delivered,80)==WAIT_TIMEOUT && sends==4);
+        CHECK(ntvdm_console_graphics_invalidate(pal_surface,&bottom)==1);
+        ntvdm_console_graphics_end_update();
+        CHECK(WaitForSingleObject(delivered,5000)==WAIT_OBJECT_0 && sends==5 && final_pixel==0);
         CHECK(MvdmCloseConsoleHandle(pal_surface));CloseHandle(pal_mutex);
         worker_base_publication_destroy(publisher);ntvdm_console_graphics_destroy(graphics);current=NULL;
         CloseHandle(delivered);CloseHandle(shutdown);
     }
-    puts("PASS graphics source: host flush publishes a valid unselected software-VGA DIB; 200 invalidations coalesce before one deferred full-frame capture/send; palette-late DIB defers without poisoning publication");
+    puts("PASS graphics source: host flush publishes a valid unselected software-VGA DIB; 200 invalidations coalesce before one deferred full-frame capture/send; first painted DIB publishes after selection and palette setup");
     return 0;
 }

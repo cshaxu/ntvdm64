@@ -14,7 +14,7 @@ struct ntvdm_console_graphics {
     HANDLE identity;
     HPALETTE palette;
     DWORD bytes,width,height;
-    BOOL active,dirty,body_ready;
+    BOOL active,dirty,painted,body_ready;
     unsigned update_depth;
     mvdm_v7_pointer v7_pointer;
     int cursor_count;
@@ -37,7 +37,7 @@ static void close_bitmap(ntvdm_console_graphics *state)
     ntvdm_console_bitmap_destroy(state->bitmap);state->bitmap=NULL;
     if (state->identity) CloseHandle(state->identity);
     state->identity=NULL;state->bytes=0;state->active=FALSE;state->dirty=FALSE;
-    state->body_ready=FALSE;ZeroMemory(&state->v7_pointer,sizeof(state->v7_pointer));
+    state->painted=state->body_ready=FALSE;ZeroMemory(&state->v7_pointer,sizeof(state->v7_pointer));
     state->cursor_count=0;
 }
 
@@ -77,7 +77,9 @@ static DWORD capture(ntvdm_console_graphics *state,void **payload,SIZE_T *payloa
     /* See flush(): physical Console selection is irrelevant to a copied
      * software-VGA frame.  A live graphics identity is the source lifetime
      * guard; route admission remains exclusively in worker-base. */
-    if (!state->identity || !state->dirty || state->update_depth) {ReleaseSRWLockExclusive(&state->lock);return ERROR_SUCCESS;}
+    /* Selection and palette installation can dirty a new DIB before its
+     * first paint. Keep the previous frame until real damage is ready. */
+    if (!state->identity || !state->dirty || !state->painted || state->update_depth) {ReleaseSRWLockExclusive(&state->lock);return ERROR_SUCCESS;}
     if((SIZE_T)state->bytes>SIZE_MAX-sizeof(*copied)) {
         ReleaseSRWLockExclusive(&state->lock);return ERROR_ARITHMETIC_OVERFLOW;
     }
@@ -274,6 +276,7 @@ int ntvdm_console_graphics_invalidate(HANDLE output,const SMALL_RECT *rect)
             (DWORD)rect->Right>=state->width || (DWORD)rect->Bottom>=state->height) {
             SetLastError(ERROR_INVALID_PARAMETER);result=-1;
         } else {
+            state->painted=TRUE;
             if (!rect->Left && !rect->Top && (DWORD)rect->Right==state->width-1 &&
                 (DWORD)rect->Bottom==state->height-1) state->body_ready=TRUE;
             state->dirty=TRUE;result=signal_dirty(state) ? 1 : -1;
