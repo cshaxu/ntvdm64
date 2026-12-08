@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import { fixtureOptions, freshEvidence, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
+import { unitComponentCoverage } from './unit-component-coverage.mjs';
 
 const start = performance.now();
 const { OutputRoot } = fixtureOptions(['OutputRoot']);
@@ -21,7 +23,10 @@ const cases = [];
 const outsideSelection = [];
 const addonManifest = JSON.parse(fs.readFileSync(path.join(repo, 'assets/release/addon-manifest.json'), 'utf8'));
 const addonImages = [...addonManifest.drivers, ...addonManifest.utilities].map(image => image.file);
-const driverPreparationMs = Math.round(performance.now() - start);
+const trackedPaths = execFileSync('git', ['ls-files', '-z', '--cached', '--', 'src/'],
+    {cwd: repo, encoding: 'utf8'}).split('\0');
+assert(trackedPaths.some(file => file.startsWith('src/')), 'No tracked production sources discovered');
+const preparationMs = Math.round(performance.now() - start);
 
 function save() {
     const components = new Map();
@@ -38,18 +43,22 @@ function save() {
             .map(item => item.case ?? item.name)
     }));
     const uncoveredAddons = addonCoverage.filter(row => !row.units.length).map(row => row.image);
-    writeJson(path.join(out, 'checkpoint.json'), {
+    const componentCoverage = unitComponentCoverage(trackedPaths, cases);
+    const checkpoint = {
         scope: 'audited-unit-checkpoint',
-        passed: stage.every(lane => lane.status === 'passed') && !uncoveredAddons.length,
+        passed: stage.every(lane => lane.status === 'passed') && !uncoveredAddons.length &&
+            !componentCoverage.uncovered.length && !componentCoverage.unknown.length,
         addonCoverage, uncoveredAddons,
+        componentCoverage,
         suites: stage, cases, outsideSelection, components: [...components.values()],
         slowestCases: [...cases].sort((a, b) => b.elapsedMs - a.elapsedMs).slice(0, 10),
-        preparationMs: driverPreparationMs + sum(stage, lane => lane.preparationMs ?? 0),
+        preparationMs: preparationMs + sum(stage, lane => lane.preparationMs ?? 0),
         buildMs: sum(stage, lane => lane.buildMs ?? 0),
         executionMs: sum(stage, lane => lane.executionMs ?? 0),
         elapsedMs: Math.round(performance.now() - start)
-    });
-    return uncoveredAddons;
+    };
+    writeJson(path.join(out, 'checkpoint.json'), checkpoint);
+    return checkpoint;
 }
 
 for (const [index, lane] of lanes.entries()) {
@@ -95,7 +104,9 @@ for (const [index, lane] of lanes.entries()) {
         save();
     }
 }
-const uncoveredAddons = save();
+const {uncoveredAddons, componentCoverage} = save();
 assert(!uncoveredAddons.length, 'Released addon images without a default unit witness: ' + uncoveredAddons.join(', '));
+assert(!componentCoverage.unknown.length, 'Unit executions named unknown component owners: ' + componentCoverage.unknown.join(', '));
+assert(!componentCoverage.uncovered.length, 'Production components without a default unit witness: ' + componentCoverage.uncovered.join(', '));
 console.log('PASS audited unit checkpoint: ' + cases.length + ' runs; ' +
     outsideSelection.length + ' cases outside this selection are recorded in checkpoint.json');

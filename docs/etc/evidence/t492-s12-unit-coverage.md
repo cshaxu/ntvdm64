@@ -38,9 +38,10 @@ completeness still requires review within every row.
 | wow32-dll | 7 | Window control and task completion decisions, entry ABI and callback frame. |
 
 The untracked `src/tools` directory is outside the tracked-source census.
-There are 22 tracked owners, 19 with direct registered execution rows and
-three with runtime/provider applicability to verify. The separate test support
-registry runs 34 executions.
+There are 22 tracked owners. The default gate requires passing direct cases
+for 19 and the specific x86 implementation witnesses for the two DLL package
+owners. Original `mvdm-guest` is recorded as external. The separate test
+support registry does not count toward production component coverage.
 
 ## Addon drivers and modules
 
@@ -286,3 +287,23 @@ The complete default checkpoint passed 594 runs in 182.075 s, with
 service cases passed on x86 (0.287 s) and x64 (0.225 s). All 23 released
 addon images retained passing default witnesses. See
 `build/t492-s12/units-p14-final/checkpoint.json`.
+
+## P15 component coverage gate
+
+The default checkpoint enumerates tracked `src` owners from the Git index
+and reports each as direct, provider-owned, or original guest. It requires
+passing native executions for direct owners and the debugger segment and
+VJOY gameport witnesses for their respective DLL packages. It rejects cases
+with unrecognized owners. Test-support runs and unrelated provider cases
+cannot satisfy production coverage. The existing per-image addon checks
+still apply. Both targeted and Full verification use this checkpoint.
+
+This gate detects missing owners or provider witnesses. The individual
+assertions and the contract ledger establish what behavior they cover.
+
+The default suite passed 596 runs in 133.562 s, with 80.448 s cached
+builds, 51.930 s test execution and 0.469 s preparation. The two new runs
+exercise the gate and do not change the production case count. The report
+has 19 direct owners, two provider owners, one external guest, 23 covered
+addon images and no missing or unrecognized owners. See
+`build/t492-s12/units-p15-final/checkpoint.json`.
