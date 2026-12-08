@@ -408,3 +408,24 @@ the original ID with a suffix.
 | D0392 | `integration/verify-wow-external-native.mjs` | Exercises actual guest/native message groups with coherent staged images | Retain provider, process and message exchange evidence. |
 | D0393 | `integration/verify-wow-guest-api.mjs` | Executes Win16 API probes and decodes guest control and embedding receipts | Retain real guest transitions and separate diagnostic timeout control. |
 | D0394 | `integration/verify-wow-host-attach-failure.mjs` | Runs isolated app startup with controlled WOW32 provider failures | Retain actual loader error, diagnostic marker and process exit. |
+| D0395 | `integration/verify-wow-idle-shared.mjs` | Runs actual WOW worker combinations and guest shutdown | Retain separate startup, shared-worker lifetime and CBT/dialogue witnesses. |
+| D0396 | `integration/verify-wow-logon-gameplay.mjs` | Observes WinMine with a real logon environment and owned process lifetime | Retain the explicit runtime and console/session boundary checks. |
+| D0397 | `integration/verify-wow-mine-gameplay.mjs` | Drives real WinMine and its modal or sibling task variants | Retain the user interaction and task retirement witnesses in integration. |
+| D0398 | `integration/verify-wow-mine-latency.mjs` | Drives real WinMine and reads posted-input intervals | Keep as an optional measurement workload, outside the unit count. |
+| D0399 | `integration/verify-wow-observer-cost.mjs` | Pairs a real measured run with observer instrumentation and controls | Keep as a performance comparison, outside the unit count. |
+| D0400 | `integration/verify-wow-output-contracts.mjs` | Executes a real GDI guest and checks its output receipt and exit | Retain guest output integration separately from bounded WOW provider tests. |
+| D0401 | `integration/verify-wow-paired-callback-cost.mjs` | Compares frozen baseline and instrumented callback runs under fixed sampling | Retain paired benchmark and image-identity receipts outside the unit count. |
+| D0402 | `integration/verify-wow-paired-latency.mjs` | Compares staged runtime variants using EMS and actual guest latency observations | Retain the paired benchmark independently of default units. |
+| D0403 | `integration/verify-wow-sol-options.mjs` | Exercises real Solitaire options and observed dialogue lifetime | Retain the host-dependent guest options gate. |
+| D0404 | `integration/verify-wow-write-lifecycle.mjs` | Runs original WRITE and verifies restart lifecycle in a staged package | Retain the actual application and resource retirement path. |
+| D0405 | `integration/verify-xms-block-guest.mjs` | Runs genuine XMS probes and checks guest/worker outcomes | Retain full-path XMS evidence. Existing MVDM Host units independently cover startup, move and allocation. |
+| D0406 | `integration/win31_empty_profile_probe.asm` | Guest PROFILE.EXE checks the installed empty-profile case | Retain the authored integration input in the Win31 matrix graph. |
+| D0407 | `integration/win31_patinvert_probe.asm` | Guest PATINV.EXE emits the video-driver pixel witness | Retain the authored input to the Win31 graphics integration. |
+| D0408 | `integration/win31_progman_dde_probe.asm` | Guest DDE.EXE exercises the running Program Manager's DDE path | Retain the authored input to the Win31 DDE integration. |
+| D0409 | `integration/worker_identity_version_test.c` | Launches the real service and exercises authenticated identity and version negotiation | Retain broker integration including the previous client rejection. |
+| D0410 | `integration/wow_cursor_resource_fixture.c` | Uses real USER cursor and resource lifetime | Retain the host integration; the bounded route behavior is covered separately in Compat. |
+| D0411 | `integration/wow_embedding_guest.asm` | EMBTEST.EXE observes real guest embedding activity | Retain the input for the WOW guest API runner. |
+| D0412 | `integration/wow_kerning_guest.asm` | KERNTEST.EXE observes real guest kerning responses | Retain the input for the WOW guest API runner. |
+| D0413 | `integration/wow_palette_guest.asm` | PALTEST.EXE observes real guest palette operations | Retain the input for the WOW guest API runner. |
+| D0414 | `integration/fixtures/wow_native_controls.c` | Exercises actual GDI surfaces and UI operations with native host providers | Retain the host-dependent control fixture. |
+| D0415 | `integration/fixtures/wow_start_glass_fixture.c` | Mixed bounded StartGlass dispatch and real desktop calls | Move the dispatch fixture to Compat and register it on both architectures. Keep the actual desktop test in `integration/fixtures/wow_start_glass_desktop.c`. |

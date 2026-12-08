@@ -266,6 +266,8 @@ The `compat-relative-mouse-bridge` CTest case covers relative-motion scaling,
 route isolation and queue pressure with a controlled IRQ boundary.
 Win95 loader runs produce the input for the offline
 `observation/verify-win95-paging-result.mjs` comparator.
+The `wow-start-glass-forwarding` unit profile covers the Compat forwarding
+contract. The `wow-start-glass` x86 fixture covers the actual private desktop.
 
 The System32 staging suite exercises worker input rejection. Supplying its native
 frontend and monitor selections also exercises their package input rejection.

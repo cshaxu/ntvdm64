@@ -1115,6 +1115,25 @@ x86 and 0.095 s on x64. Both link maps show the controlled image providers.
 There are 69 pending cases in the two checkpoint catalogs. See
 `build/t492-s8/audited-unit-p42-final/checkpoint.json`.
 
+### P85 Separate StartGlass forwarding from the private desktop case
+
+D0395-D0415 bring the fixed DIR audit to 415 of 1,389 entries, leaving
+974. The actual guest, graphics output, session and broker cases retain their
+integration scope. The WOW performance runners are kept as measurements and
+stay outside the unit count.
+
+The Compat `wow-start-glass-forwarding` fixture uses the same production
+body with controlled USER module and export lookup. It checks three
+timeout values, error propagation and both missing-provider failures. The
+original x86 `wow-start-glass` target now only runs the real private desktop
+case. It passed native invocation, restoration and desktop cleanup. See
+`build/t492-s8/p85-start-glass-desktop/observer.txt`.
+
+The audited unit checkpoint passed 215 distinct cases in 317 architecture
+runs. Wall time was 115.201 s, with 0.525 s preparation, 84.125 s cached
+builds and 30.073 s execution and evidence. The two StartGlass unit runs
+took 0.296 s combined. See `build/t492-s8/audited-unit-p85-final/checkpoint.json`.
+
 ### P84 Register the Compat mouse bridge and move the offline paging comparator
 
 D0381-D0394 bring the fixed DIR audit to 394 of 1,389 entries, leaving

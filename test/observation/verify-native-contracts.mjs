@@ -407,6 +407,11 @@ const profiles = {
         testKind: 'host-integration',
         cases: [{ image: 'wow-metafile-host', name: 'result', outputs: ['roundtrip.wmf'], marker: /WOW_METAFILE_PUBLIC_HOST_OK/i }]
     },
+    'wow-start-glass-forwarding': {
+        component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
+        cases: [{ image: 'wow-start-glass-forwarding', marker: /WOW_START_GLASS errors=0 forwards=3 missing=2/ }],
+        frozenInputs: ['src/compat/wow_start_glass.c', 'test/compat/wow_start_glass_fixture.c']
+    },
     'wow-session-contracts': {
         component: 'compat', testKind: 'unit', architectures: ['x86', 'x64'],
         evidence: true, frozenInputs: ['src/compat/wow_user_session_binding.c',

@@ -42,9 +42,6 @@ int main(void)
 {
     static const DWORD timeouts[] = {0, 10000, MAXDWORD};
     unsigned i;
-    HDESK original, desktop;
-    BOOL bound;
-    WCHAR name[64];
     for (i = 0; i < ARRAYSIZE(timeouts); ++i) {
         SetLastError(0x123456);
         observed_start_glass(timeouts[i]);
@@ -59,17 +56,6 @@ int main(void)
         }
         CHECK(rejected && calls == ARRAYSIZE(timeouts));
     }
-    original = GetThreadDesktop(GetCurrentThreadId());
-    swprintf_s(name, ARRAYSIZE(name), L"ntvdm-start-glass-%lu", GetCurrentProcessId());
-    desktop = CreateDesktopW(name, NULL, NULL, 0, GENERIC_ALL, NULL);
-    bound = desktop && SetThreadDesktop(desktop);
-    CHECK(bound);
-    if (bound) {
-        ShowStartGlass(1);
-        ShowStartGlass(0);
-        CHECK(SetThreadDesktop(original));
-    }
-    if (desktop) CHECK(CloseDesktop(desktop));
-    printf("WOW_START_GLASS errors=%u forwards=%u missing=2 native-private-desktop=1\n", errors, calls);
+    printf("WOW_START_GLASS errors=%u forwards=%u missing=2\n", errors, calls);
     return errors ? 1 : 0;
 }

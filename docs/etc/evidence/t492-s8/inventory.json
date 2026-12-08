@@ -4938,12 +4938,21 @@
       "path": "test/compat/wow_start_glass_fixture.c",
       "kind": "source",
       "review": "reviewed",
-      "disposition": "relocate",
-      "classification": "host-integration-fixture",
-      "evidence": "Actual private desktop and controlled optional symbol resolution, fallback behavior.",
-      "reviewedSha256": "eb4e08cfd1c3eee9ab06848fa926eb229d72eaf1fe7e28a933f829d231728ebf",
-      "delivery": "targeted-verification-passed",
-      "currentPath": "test/integration/fixtures/wow_start_glass_fixture.c"
+      "disposition": "split-and-register",
+      "classification": "unit",
+      "evidence": "Controlled USER module and export lookup, timeout forwarding, LastError and missing export failure. Actual desktop/restore remains an independent integration fixture.",
+      "reviewedSha256": "5fdb4df72cb26099202397798990241915f2f12861dce9da7d1d1c992c0d1875",
+      "delivery": "T492 S8 P85",
+      "currentPath": "test/compat/wow_start_glass_fixture.c",
+      "derivedFixture": {
+        "path": "test/integration/fixtures/wow_start_glass_desktop.c",
+        "classification": "host-integration",
+        "sha256": "9fa1727c6a896555224b2f8744e325d2937625d59513b0ec3febfd9910bfad92"
+      },
+      "buildEvidence": [
+        "tools/build/fixtures/wow-host-contracts.cmake",
+        "test/observation/verify-native-contracts.mjs"
+      ]
     },
     {
       "order": 292,
@@ -16504,8 +16513,8 @@
       "disposition": "retain",
       "classification": "bounded-provider-runner",
       "evidence": "Existing profile runner owns the three WOW output component cases and reuses its fixture build, environment and evidence handling.",
-      "reviewedSha256": "6e41cefa0755c566a7129f50955eeac46a9207b925f0b5e4187e6efe9a19d7fe",
-      "delivery": "T492 S8 P82",
+      "reviewedSha256": "fb3792e77f2edf08cec121061003c256aa60ca1b1bad2e1f8b8156301b505a97",
+      "delivery": "T492 S8 P85",
       "currentPath": "test/observation/verify-native-contracts.mjs",
       "buildEvidence": [
         "tools/build/fixtures/wow-output-contracts.cmake"
