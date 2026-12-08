@@ -30,7 +30,7 @@ assert.equal(preflight.exit, 0, 'Windows desktop environment unavailable: ' + pa
 let copy;
 try {
     copy = await prepareGuestProbeCopy({ Version: '95', InstallSource: source, InstallRoot: destination, OutputRoot: copyRoot,
-        DriverImage: path.join(release, 'ntvdm64.386'), InstanceDriver: path.join(release, 'insignia.386') });
+        DriverImage: path.join(release, 'mltitask.386'), InstanceDriver: path.join(release, 'insignia.386') });
     const stageScript = path.join(repo, 'test/integration/private-drives/copy-win31-package.cmd');
     const staged = await runOwned(process.env.ComSpec || 'cmd.exe',
         ['/d', '/v:off', '/s', '/c', cmdLine(stageScript, [packageRoot, stage])],

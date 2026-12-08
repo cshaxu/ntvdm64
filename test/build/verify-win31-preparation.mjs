@@ -32,7 +32,7 @@ async function withPreparedCopy(name, use) {
     const target = path.join('O:\\tmp', 'e' + randomBytes(1).toString('hex'));
     assert(!fs.existsSync(target), 'Guest fixture path already exists');
     try {
-        const copy = await prepareGuestProbeCopy({ Version: '31', DriverImage: release('ntvdm64.386'),
+        const copy = await prepareGuestProbeCopy({ Version: '31', DriverImage: release('mltitask.386'),
             InstanceDriver: release('insignia.386'), InstallSource, InstallRoot: target, OutputRoot: task });
         await use(copy);
         for (const original of copy.Original) {

@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { buildOwnedPath, cmdLine, fixtureOptions, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 
 const winpath = path.join(repo, 'assets/release/WINPATH.EXE');
-const targets = ['PATCH/NTVDM64.386', 'PATCH/INSIGNIA.386', 'PATCH/INTS.386', 'PATCH/RETIRE.386', 'SYSTEM/MOUSE.DRV'];
+const targets = ['PATCH/MLTITASK.386', 'PATCH/INSIGNIA.386', 'PATCH/INTS.386', 'PATCH/RETIRE.386', 'SYSTEM/MOUSE.DRV'];
 
 function discoverRoot(version, root, evidence) {
     const result = spawnSync(winpath, ['discover', version, root], {

@@ -7,7 +7,7 @@ the media-root `MOUSE.DRV` to `MOUSE.DRV.BAK` and installs
 `PATCH`.
 
 The media `PATCH` contains `SETUP.CMD`, `WIN.CMD`, `PIF.EXE`, `HASH.EXE`,
-`SETVER.EXE`, `INI.EXE`, `pehkw101.exe`, and the shared `PEHKW101.CMD` profile helper.
+`SETVER.EXE`, `INI.EXE`, `pehook16.exe`, and the shared `PEHOOK16.CMD` profile helper.
 `APPLY.CMD` takes the binaries and `MOUSE.DRV`
 directly from the repository's `assets\release` originals; it does not carry
 duplicate utility binaries or a mouse-driver copy in this tool directory. `SETUP.CMD` creates only transient launch configuration files,
@@ -30,7 +30,7 @@ keyboard interface. This lets the original COMMAND read a line in a DOS
 task opened by Windows 1.01. DOSONLY still controls host command routing.
 
 After Setup, the real-mode Windows startup list loads one Win16 addon,
-`pehkw101.exe`. It forwards recognized PE launches to the host when DOSONLY
+`pehook16.exe`. It forwards recognized PE launches to the host when DOSONLY
 is 0. Setup leaves EXE associations alone and preserves other startup entries.
 The helper generates PEHOST.PIF with CloseOnExit, pointing to the original
 COMMAND.COM next to the selected run16.exe. The installed WIN.CMD refreshes

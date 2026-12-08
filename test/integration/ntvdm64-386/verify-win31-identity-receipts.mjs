@@ -55,7 +55,7 @@ export function verifyWin31Identity({
     const api = guestFile('VMLOAD.BIN');
     assert(api.length >= 12, 'Truncated guest API result');
     const result = { api: api.readUInt32LE(0), signature: api.readUInt32LE(4), vm: api.readUInt32LE(8),
-        driver: hashFile(patch('NTVDM64.386')) };
+        driver: hashFile(patch('MLTITASK.386')) };
     writeJson(runtime('vxd-result.json'), result);
     if (InitializationFailure) {
         const rollback = fs.readFileSync(path.join(task, 'initialization-rollback.bin'));

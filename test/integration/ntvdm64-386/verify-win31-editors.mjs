@@ -5,7 +5,7 @@ import { fixtureOptions, hashFile, repo, writeJson } from '../../observation/fix
 import { freshGuestProbePath, prepareGuestProbeCopy, removeGuestProbeCopy } from '../prepare-guest-probe-copy.mjs';
 import { runGuestCommand, runPreparedWindowsDesktop } from '../run-prepared-windows-desktop.mjs';
 
-const { DriverImage = path.join(repo, 'assets/release/ntvdm64.386'), PackageRoot, InterruptObserver, Observer, InstallSource,
+const { DriverImage = path.join(repo, 'assets/release/mltitask.386'), PackageRoot, InterruptObserver, Observer, InstallSource,
     InstallRoot, OutputRoot, FirstExit = 'Native', SaveWitness = '0', DosOnly = '0', MouseMenu = '0',
     FirstDosBeforeSecond = '0', ExplicitVmd = '0', MouseCalloutBridge, RegistrySnapshotMonitor,
     InstanceDriver = path.join(repo, 'assets/release/insignia.386') } =

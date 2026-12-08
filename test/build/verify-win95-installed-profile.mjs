@@ -82,7 +82,7 @@ const results = await withShortSetupStage(async stage => {
             const config = fs.readFileSync(path.join(patch, 'CONFIG.NT'), 'utf8');
             assert(config.includes('device=' + path.join(patch, 'compat95.sys') + ' /ROOT=' + target), 'Missing COMPAT95');
             assert.equal(/^dosonly\s*$/im.test(config), dos === 1, 'Wrong DOSONLY profile');
-            assert.equal(/^device=.*\\NTVDM64\.386\s*$/im.test(text()), true, 'NTVDM64.386 should always load');
+            assert.equal(/^device=.*\\MLTITASK\.386\s*$/im.test(text()), true, 'MLTITASK.386 should always load');
         }
         const profile = path.join(patch, 'WIN.PIF');
         const before = hashFile(profile);

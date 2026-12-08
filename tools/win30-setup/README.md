@@ -8,7 +8,7 @@ Existing PATCH directories are preserved; unapply this package before reapplying
 Run the media copy's PATCH\SETUP.CMD with run16 available on PATH. It uses a
 dedicated short-path DOS profile and a minimal child environment to run Setup. Complete Setup, then
 enter the actual installation directory. Finalization copies one WIN.CMD,
-PIF.EXE, INI.EXE, KRNLEXEC.SYS, SFTCON.SYS, INSIGNIA.386 and NTVDM64.386 into
+PIF.EXE, INI.EXE, KRNLEXEC.SYS, SFTCON.SYS, INSIGNIA.386 and MLTITASK.386 into
 the installed PATCH and configures SYSTEM.INI with the existing INI utility.
 Graphical Setup runs in real mode and uses the shared MOUSE.DRV driver:
 APPLY replaces the compressed media MOUSE.DRV and preserves its original
@@ -21,7 +21,7 @@ Installed PATCH\WIN.CMD asks, in order:
 1. DOSONLY: 0 = host commands, 1 = guest DOS.
 2. Mode: 0 = 386 Enhanced, 1 = Standard, 2 = Real.
 
-Every default is 0. Enhanced mode automatically loads INSIGNIA.386 and NTVDM64.386. Standard and
+Every default is 0. Enhanced mode automatically loads INSIGNIA.386 and MLTITASK.386. Standard and
 Real modes comment both enhanced-driver entries. Each launch regenerates one
 WIN.PIF, CONFIG.NT and AUTOEXEC.NT. All modes use the same MOUSE.DRV. Do not reconfigure a running installation.
 

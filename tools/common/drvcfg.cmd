@@ -58,7 +58,11 @@ for /f "usebackq tokens=1,2,3,4,* delims=	" %%A in ("%WORK%\listing") do (
   if /i "!SECTION!"=="386Enh" if /i "!KEY!"=="device" (
     set "OLD_VALUE=!OLD_VALUE:"=!"
     set "OLD_VALUE=!OLD_VALUE:/=\!"
-    for %%N in ("!OLD_VALUE!") do if /i "%%~nxN"=="!LEAF!" >>"%WORK%\matches" echo %%A
+    for %%N in ("!OLD_VALUE!") do (
+      if /i "%%~nxN"=="!LEAF!" >>"!WORK!\matches" echo %%A
+      if /i "!LEAF!"=="MLTITASK.386" if /i "%%~nxN"=="NTVDM64.386" >>"!WORK!\matches" echo %%A
+      if /i "!LEAF!"=="MLTITASK.386" if /i "%%~nxN"=="MULTITSK.386" >>"!WORK!\matches" echo %%A
+    )
   )
   endlocal
 )

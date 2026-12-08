@@ -26,7 +26,7 @@ call "%~dp0..\build-addon.cmd" ini
 if errorlevel 1 exit /b 1
 call "%ROOT%\tools\common\drvcfg.cmd" "%DEST%\SYSTEM.INI" "%TASK%\identity-no-insignia.ini" "%INI%" remove "%DEST%" "on=INSIGNIA.386"
 if errorlevel 1 exit /b 1
-call "%ROOT%\tools\common\drvcfg.cmd" "%TASK%\identity-no-insignia.ini" "%TASK%\identity-no-bridge.ini" "%INI%" remove "%DEST%" "on=NTVDM64.386"
+call "%ROOT%\tools\common\drvcfg.cmd" "%TASK%\identity-no-insignia.ini" "%TASK%\identity-no-bridge.ini" "%INI%" remove "%DEST%" "on=MLTITASK.386"
 if errorlevel 1 exit /b 1
 call "%~dp0build-dos-identity.cmd" "%TASK%\fixtures" "%DEST%"
 if errorlevel 1 exit /b 1

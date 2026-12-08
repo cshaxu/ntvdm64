@@ -30,7 +30,7 @@ for (const multitask of [1, 0]) {
     let copy;
     try {
         copy = await prepareGuestProbeCopy({ Version: '31', InstallSource: source, InstallRoot: install, OutputRoot: task,
-            DriverImage: release('ntvdm64.386'), InstanceDriver: release('insignia.386'), MouseDriver });
+            DriverImage: release('mltitask.386'), InstanceDriver: release('insignia.386'), MouseDriver });
         await verifyInstall(install, task, multitask);
     } catch (error) {
         errors.push(error);
@@ -95,7 +95,7 @@ async function verifyInstall(install, task, multitask) {
             for (const file of outputs) assert(!fs.existsSync(patched(file)), 'Stale fixture: ' + file);
             await runGuestCommand('select-guest-launch', [install, task, '31', name.slice(-1),
                 String(row.multitask), 'select', enhanced ? '2' : '1', label], task, 'select-' + label + '.log');
-            for (const file of ['INSIGNIA.386', 'NTVDM64.386']) {
+            for (const file of ['INSIGNIA.386', 'MLTITASK.386']) {
                 assert.equal(hashFile(patched(file)), hashFile(release(file)), 'Unexpected driver ' + file);
             }
             const observed = await runPreparedWindowsDesktop({ PackageRoot, InstallRoot: install, Observer: observer, Case: name,

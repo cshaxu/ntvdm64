@@ -78,7 +78,7 @@ async function verifyDde() {
 let copy;
 try {
     copy = await prepareGuestProbeCopy({ Version: '31', InstallSource, InstallRoot: install, OutputRoot: out,
-        DriverImage: path.join(release, 'ntvdm64.386'), InstanceDriver: path.join(release, 'insignia.386') });
+        DriverImage: path.join(release, 'mltitask.386'), InstanceDriver: path.join(release, 'insignia.386') });
     await runGuestCommand('prepare-guest-witness', [install, out, Witness, 'empty-profile'], out, 'profile-preparation.log');
     await runGuestCommand('select-guest-launch', [install, out, '31', Case.at(-1), '0', 'install',
         Case.startsWith('std-') ? '1' : '2'], out, 'select.log');

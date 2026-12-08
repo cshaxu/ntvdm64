@@ -1888,8 +1888,8 @@ notification_close:
     ret
 
 segment _LDATA public align=16 class=DATA use32
-global ntvdm64_ddb
-ntvdm64_ddb:
+global mltitask_ddb
+mltitask_ddb:
     dd 0
     dw 0x300, 0x7f80                ; isolated S4 API ID, not a system device
     db 0, 1

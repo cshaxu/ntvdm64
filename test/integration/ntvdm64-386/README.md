@@ -269,7 +269,7 @@ not alter machine locale, original guest binaries or production code, and is
 not DBCS or guest-runtime codepage-switch acceptance.
 
 `node test/integration/ntvdm64-386/verify-win95-editors.mjs` runs the same two-prompt editor interactions in a
-disposable Win95 installation copy. Supply the authored NTVDM64.386, INSIGNIA driver,
+disposable Win95 installation copy. Supply the authored MLTITASK.386, INSIGNIA driver,
 test interrupt observer, diagnostic real-command package and console observer.
 The copy path must be an unused short `O:\tmp` path of the same length as the
 source, so `tools/test/relocate-guest-hives.cmd` and released `WINPATH.EXE replace-equal` can update copied registry values
@@ -298,7 +298,7 @@ both saved files and mouse-driven menu exit. Use `--dos-only 1 --registry-snapsh
 to check that the DOS edit path creates no host payload. Optional Boolean fixture flags take 0 or 1.
 
 `node test/integration/ntvdm64-386/verify-win95-identity.mjs --reuse` uses the same disposable Win95 copy and
-loads the same NTVDM64.386 as Win3.1 and checks two concurrent VM identities, 320 callbacks, actual handle reuse, and
+loads the same MLTITASK.386 as Win3.1 and checks two concurrent VM identities, 320 callbacks, actual handle reuse, and
 old-generation wake rejection. `--initialization-failure` instead requires the
 test-only `host-init-failure.c` link and verifies that a failed driver arm
 rolls back the actual host IRQ and EOI hook; no DOS identity witnesses run.
@@ -307,7 +307,7 @@ copy preparation uses `prepare-guest-probe-copy.mjs`; PIF setup uses
 `PIF.EXE create <file> ... --min-memory 128 --max-memory 640`.
 
 `node test/integration/ntvdm64-386/verify-win95-identity.mjs --instance-driver <insignia.386>` stages the
-instance driver alongside NTVDM64.386 in its disposable copy. With
+instance driver alongside MLTITASK.386 in its disposable copy. With
 `--install-via-launch`, the launcher instead installs the released driver pair.
 
 `node test/integration/ntvdm64-386/verify-win95-identity.mjs --native-command` runs two native CMD exit-code

@@ -87,7 +87,7 @@ export async function verifyGuestDesktopStartup(options) {
     assert(!fs.existsSync(destination) && !fs.existsSync(out), 'Use a fresh owned installation and log root');
     try {
         const copy = await prepareGuestProbeCopy({ Version: copyVersion, InstallSource: source, InstallRoot: destination, OutputRoot: out,
-            DriverImage: path.join(release, 'ntvdm64.386'), InstanceDriver: path.join(release, 'insignia.386') });
+            DriverImage: path.join(release, 'mltitask.386'), InstanceDriver: path.join(release, 'insignia.386') });
         if (NoExitSound === '1') quietExitSound();
         const needWave = version === '95' || /^\s*(Wave|MIDI\d*)\s*=\s*[^;\s]/im.test(fs.readFileSync(path.join(source, 'SYSTEM.INI'), 'latin1'));
         const environment = await runOwned(observer, ['--environment-check', needWave ? '9' : '1', path.join(out, 'environment.txt')],

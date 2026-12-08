@@ -25,7 +25,7 @@ let copy;
 const results = [];
 try {
     copy = await prepareGuestProbeCopy({ Version: '95', InstallSource, InstallRoot: install, OutputRoot: out,
-        DriverImage: path.join(release, 'ntvdm64.386'), InstanceDriver: path.join(release, 'insignia.386') });
+        DriverImage: path.join(release, 'mltitask.386'), InstanceDriver: path.join(release, 'insignia.386') });
     assert.equal((await runOwned(observer, ['--environment-check', '9', log('environment.txt')], { stdout: log('environment.log') })).exit,
         0, 'Win95 private desktop and audio environment unavailable');
     assert.equal(hashFile(original), originalHash, 'Unexpected original RMM.PDR');

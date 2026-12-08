@@ -103,7 +103,7 @@ await withShortSetupStage(async stage => {
         for (const name of ['PDBCMP95.386', 'KRNLEXEC.SYS', 'ioscmp95.386', 'MOUSE.DRV']) {
             assert.equal(hashFile(path.join(patch, name)), hashFile(path.join(release, name)), 'Released payload differs: ' + name);
         }
-        for (const driver of ['INSIGNIA.386', 'NTVDM64.386', 'rmmcmp95.386']) {
+        for (const driver of ['INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386']) {
             const installed = path.join(patch, driver);
             assert.equal(hashFile(installed), hashFile(path.join(release, driver)), 'Released driver differs: ' + driver);
             assert(line(system(), 'device=' + installed), 'Wrong selected driver state: ' + driver);

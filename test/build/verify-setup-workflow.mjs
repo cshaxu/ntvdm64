@@ -18,7 +18,7 @@ const results = await withShortSetupStage(async stage => {
     fs.mkdirSync(bin);
     fs.cpSync(path.join(installed, 'WINDOWS'), target, { recursive: true });
     for (const name of ['HASH.EXE', 'PIF.EXE', 'INI.EXE', 'FATADD.SYS', 'FATADD.DLL', 'compat95.sys', 'KRNLEXEC.SYS',
-        'MOUSE.DRV', 'INSIGNIA.386', 'NTVDM64.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL']) {
+        'MOUSE.DRV', 'INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL']) {
         fs.copyFileSync(path.join(repo, 'assets/release', name), path.join(patch, name));
     }
     for (const [source, name] of [['win95-setup/SETUP.CMD', 'SETUP.CMD'], ['win95-setup/WIN.CMD', 'WIN.CMD'],

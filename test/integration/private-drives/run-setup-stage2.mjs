@@ -105,7 +105,7 @@ export async function runSetupStage2(input, { signal } = {}) {
             await copyGuest(source, drive, 'input-metadata');
             signal?.throwIfAborted();
             fs.mkdirSync(path.join(patch, 'TEMP'), { recursive: true });
-            let names = ['KRNLEXEC.SYS', 'SETVER.EXE', 'compat95.sys', 'INSIGNIA.386', 'NTVDM64.386',
+            let names = ['KRNLEXEC.SYS', 'SETVER.EXE', 'compat95.sys', 'INSIGNIA.386', 'MLTITASK.386',
                 'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'MOUSE.DRV'];
             if (PackageProfile && !SourcePackage) names.push('lfncmp95.386', 'LFNCMP95.DLL');
             if (SourcePackage) {
@@ -139,7 +139,7 @@ export async function runSetupStage2(input, { signal } = {}) {
             if (!SourcePackage) {
                 await cmd('configure-drivers', path.join(tools, 'common/DRVCFG.CMD'),
                     [systemIni, out('system.ini'), path.join(assets, 'INI.EXE'), 'install', 'C:\\WINDOWS',
-                        'on=INSIGNIA.386;on=NTVDM64.386;on=rmmcmp95.386;on=ioscmp95.386;on=pdbcmp95.386']);
+                        'on=INSIGNIA.386;on=MLTITASK.386;on=rmmcmp95.386;on=ioscmp95.386;on=pdbcmp95.386']);
                 fs.copyFileSync(out('system.ini'), systemIni);
             }
             const rootDos = SourcePackage ? fs.readFileSync(path.join(patch, 'ROOT.DOS'), 'ascii').trim().toUpperCase() : 'C:\\WINDOWS';

@@ -26,10 +26,13 @@ set "OP=set"
 "%INI%" get "%PROFILE%" windows run >"%WORK%\run.txt" || goto done
 >>"%WORK%\run.txt" echo(
 set /p "RUN="<"%WORK%\run.txt"
-"%SystemRoot%\System32\findstr.exe" /i /r /c:"^PEHKW101[.]EXE$" /c:"^PEHKW101[.]EXE " /c:" PEHKW101[.]EXE " /c:" PEHKW101[.]EXE$" "%WORK%\run.txt" >nul && goto pif
 :add_run
 setlocal EnableDelayedExpansion
-if defined RUN (set "RUN=!RUN! PEHKW101.EXE") else set "RUN=PEHKW101.EXE"
+set "STARTUP="
+for %%I in (!RUN!) do if /i not "%%~nxI"=="PEHKW101.EXE" if /i not "%%~nxI"=="PEHOOK16.EXE" (
+  if defined STARTUP (set "STARTUP=!STARTUP! %%I") else set "STARTUP=%%I"
+)
+if defined STARTUP (set "RUN=!STARTUP! PEHOOK16.EXE") else set "RUN=PEHOOK16.EXE"
 "%INI%" "%PROFILE%" "%WORK%\win.ini" %OP% windows run "!RUN!"
 endlocal & if errorlevel 1 goto done
 :pif
@@ -37,10 +40,10 @@ endlocal & if errorlevel 1 goto done
 move /y "%WORK%\PEHOST.PIF" "%ROOT%\PEHOST.PIF" >nul || goto done
 if exist "%ROOT%\PIF\" copy /b /y "%ROOT%\PEHOST.PIF" "%ROOT%\PIF\PEHOST.PIF" >nul || goto done
 if /i "%~3"=="refresh" goto success
-copy /b /y "%MEDIA%pehkw101.exe" "%ROOT%\pehkw101.exe" >nul || goto done
-copy /b /y "%~f0" "%PATCH%\PEHKW101.CMD" >nul || goto done
+copy /b /y "%MEDIA%pehook16.exe" "%ROOT%\pehook16.exe" >nul || goto done
+copy /b /y "%~f0" "%PATCH%\PEHOOK16.CMD" >nul || goto done
 if exist "%WORK%\win.ini" move /y "%WORK%\win.ini" "%PROFILE%" >nul || goto done
-for %%F in (PEHKCMD.COM PEHKCMD.PIF PIF\PEHKCMD.PIF) do if exist "%ROOT%\%%F" del /q "%ROOT%\%%F" || goto done
+for %%F in (PEHKCMD.COM PEHKCMD.PIF PIF\PEHKCMD.PIF PATCH\PEHKW101.CMD) do if exist "%ROOT%\%%F" del /q "%ROOT%\%%F" || goto done
 :success
 set "RESULT=0"
 :done

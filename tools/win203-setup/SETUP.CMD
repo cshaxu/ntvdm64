@@ -8,7 +8,7 @@ set "TEMP=%PATCH%\TEMP"
 set "TMP=%TEMP%"
 if not exist "%TEMP%\" mkdir "%TEMP%" || goto work_failure
 
-for %%F in (WIN.CMD PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehkw101.exe PEHKW101.CMD) do if not exist "%PATCH%\%%F" goto missing_tool
+for %%F in (WIN.CMD PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehook16.exe PEHOOK16.CMD) do if not exist "%PATCH%\%%F" goto missing_tool
 if not defined RUN16 (
   where /q run16
   if errorlevel 1 (
@@ -98,12 +98,12 @@ copy /y "%ROOT%\PATCH\WIN203.PIF" "%ROOT%\WIN.PIF" >nul || exit /b 1
 if exist "%ROOT%\SETUP.EXE" "%PATCH%\PIF.EXE" create "%ROOT%\SETUP.PIF" --title "Windows 2.03 Setup" --program "%ROOT%\SETUP.EXE" --directory "%ROOT%" --arguments "" --config "%ROOT%\PATCH\CONFIG.NT" --autoexec "%ROOT%\PATCH\AUTOEXEC.NT" --close-on-exit || exit /b 1
 copy /y "%PATCH%\WIN.CMD" "%ROOT%\PATCH\WIN.CMD" >nul || exit /b 1
 copy /y "%PATCH%\PIF.EXE" "%ROOT%\PATCH\PIF.EXE" >nul || exit /b 1
-call "%PATCH%\PEHKW101.CMD" "%ROOT%" "%RUN16%" || exit /b 1
+call "%PATCH%\PEHOOK16.CMD" "%ROOT%" "%RUN16%" || exit /b 1
 echo Installed PATCH profile is ready: %ROOT%\PATCH\WIN.CMD
 exit /b 0
 
 :missing_tool
-echo PATCH is incomplete: WIN.CMD, PIF.EXE, HASH.EXE, SETVER.EXE, INI.EXE, pehkw101.exe and PEHKW101.CMD are required.
+echo PATCH is incomplete: WIN.CMD, PIF.EXE, HASH.EXE, SETVER.EXE, INI.EXE, pehook16.exe and PEHOOK16.CMD are required.
 set "RESULT=2"
 goto cleanup
 

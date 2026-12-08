@@ -13,7 +13,7 @@ assert(OriginalMedia || path.join(output, '31/M/PATCH/TEMP/AUTOEXEC.NT').length 
     'Use a short build root such as build/W3 for the PIF paths');
 const root = freshEvidence('BuildRoot', ['--build-root', output]);
 const release = fs.realpathSync(path.resolve(repo, AddonRoot ?? 'assets/release'));
-const components = ['PIF.EXE', 'INI.EXE', 'INSIGNIA.386', 'NTVDM64.386', 'KRNLEXEC.SYS', 'SFTCON.SYS'];
+const components = ['PIF.EXE', 'INI.EXE', 'INSIGNIA.386', 'MLTITASK.386', 'KRNLEXEC.SYS', 'SFTCON.SYS'];
 const legacy = ['WINSTD.CMD', 'WIN386.CMD', 'WINSTD.PIF', 'WIN386.PIF'];
 async function verifyMediaRoundtrip(original, version) {
     const media = fs.realpathSync(original);
@@ -122,7 +122,7 @@ for (const version of Version ? [Version] : ['30', '31']) {
         fs.writeFileSync(file, 'fixture ' + name);
         return [file, hashFile(file)];
     });
-    fs.writeFileSync(systemIni, profileIni);
+    fs.writeFileSync(systemIni, profileIni.replace('[386Enh]', '[386Enh]\r\ndevice=OLD\\PATCH\\NTVDM64.386'));
     for (const name of legacy) fs.writeFileSync(path.join(dest, name), 'obsolete generated launcher');
     shim(0);
     await run('setup-complete', setup, [], install + '\r\n');
@@ -155,11 +155,11 @@ for (const version of Version ? [Version] : ['30', '31']) {
         const krnl = config.indexOf('device=' + dest + '\\KRNLEXEC.SYS');
         assert(krnl >= 0 && krnl < config.indexOf('device=' + dest + '\\SFTCON.SYS'), 'Wrong DOS driver order');
         const actual = normalizeIni(fs.readFileSync(systemIni, 'utf8'));
-        for (const [name, enabled] of [['INSIGNIA.386', mode === 0], ['NTVDM64.386', mode === 0]]) {
+        for (const [name, enabled] of [['INSIGNIA.386', mode === 0], ['MLTITASK.386', mode === 0]]) {
             const matches = actual.split('\n').filter(line => line.includes(name));
             assert.deepEqual(matches, [(enabled ? '' : ';') + 'device=' + dest + '\\' + name]);
         }
-        assert.equal(actual.replace(/^;?device=.*(?:INSIGNIA|NTVDM64)\.386\n/gim, ''), normalizeIni(profileIni));
+        assert.equal(actual.replace(/^;?device=.*(?:INSIGNIA|MLTITASK)\.386\n/gim, ''), normalizeIni(profileIni));
         assertAbsent(dest, ['WINCFG']);
     }
     shim(37);

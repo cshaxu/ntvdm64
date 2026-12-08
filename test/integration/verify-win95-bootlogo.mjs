@@ -53,7 +53,7 @@ const sampler = bootLogoSampler(path.join(repo, 'build/.ninja/fixtures-x64/win95
 let copy;
 try {
     copy = await prepareGuestProbeCopy({ Version: '95', InstallSource: source, InstallRoot: destination, OutputRoot: task,
-        DriverImage: path.join(release, 'NTVDM64.386'), InstanceDriver: path.join(release, 'INSIGNIA.386') });
+        DriverImage: path.join(release, 'MLTITASK.386'), InstanceDriver: path.join(release, 'INSIGNIA.386') });
     for (const file of [logoPath, logPath]) fs.rmSync(file, { force: true });
     if (LogoCase === 'Enabled') fs.copyFileSync(at('LOGO.SYS'), logoPath, fs.constants.COPYFILE_EXCL);
     if (LogoCase === 'Invalid' || LogoCase === 'Missing') fs.writeFileSync(logoPath, Buffer.from([1, 2, 3]), { flag: 'wx' });

@@ -37,7 +37,7 @@ for %%I in (@publish_files@) do (
   if errorlevel 1 goto fail
 )
 rem Retire superseded addon names after the current images are copied.
-for %%I in (MOUSE101.DRV MOUSE30.DRV MOUSE31.DRV MOUSE203.DRV RMMCOMP.386 PATH31.EXE PATH95.EXE IOSCMP95.SYS) do if exist "%output%\%%I" (
+for %%I in (MOUSE101.DRV MOUSE30.DRV MOUSE31.DRV MOUSE203.DRV RMMCOMP.386 PATH31.EXE PATH95.EXE IOSCMP95.SYS NTVDM64.386 MULTITSK.386 PEHKW101.EXE) do if exist "%output%\%%I" (
   del /q "%output%\%%I"
   if exist "%output%\%%I" goto fail
 )

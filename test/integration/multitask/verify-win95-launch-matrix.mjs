@@ -37,7 +37,7 @@ for (const dosonly of schedule ? [0] : [0, 1]) {
         rows.push(row);
         try {
             await prepareGuestProbeCopy({ Version: '95', InstallSource: source, InstallRoot: install, OutputRoot: task,
-                DriverImage: release('ntvdm64.386'), InstanceDriver: release('insignia.386'), MouseDriver: patchMouse ? undefined : release('MOUSE.DRV') });
+                DriverImage: release('mltitask.386'), InstanceDriver: release('insignia.386'), MouseDriver: patchMouse ? undefined : release('MOUSE.DRV') });
             if (patchMouse) {
                 const selected = /^mouse\.drv=(.+)\r?$/im.exec(fs.readFileSync(path.join(install, 'SYSTEM.INI'), 'latin1'))?.[1];
                 assert.equal(selected?.trim().toLowerCase(), path.join(install, 'PATCH/MOUSE.DRV').toLowerCase(), 'Mouse setting escaped the staged installation');
@@ -51,7 +51,7 @@ for (const dosonly of schedule ? [0] : [0, 1]) {
             }
             const enabled = fs.readFileSync(path.join(install, 'SYSTEM.INI'), 'latin1').split(/\r?\n/)
                 .map(line => line.trim().toLowerCase());
-            for (const [name, active] of [['INSIGNIA.386', true], ['NTVDM64.386', Boolean(multitask)]]) {
+            for (const [name, active] of [['INSIGNIA.386', true], ['MLTITASK.386', Boolean(multitask)]]) {
                 assert.equal(enabled.includes(('device=' + path.join(install, 'PATCH', name)).toLowerCase()), active, 'Unexpected enabled driver: ' + name);
             }
             const runtime = schedule ? await prepareWindowsScheduling({

@@ -48,7 +48,7 @@ No original guest is rebuilt or patched. Build with `tools\build-addon.cmd insig
 background runner and the stable repository build cache, using the installed
 NASM/Open Watcom tools. Compilation does not establish runtime correctness.
 Real Win3.1 identity0->1->0, USER callbacks, child retirement, restart and
-normal exit pass, including CLS/VER/DIR with NTVDM64.386. VMM allocation
+normal exit pass, including CLS/VER/DIR with MLTITASK.386. VMM allocation
 failure injection and full Win95 VM lifecycle remain unverified. See the
 T479 S6 integration evidence; successful compilation is not acceptance.
 ## S3 VMD callback candidate

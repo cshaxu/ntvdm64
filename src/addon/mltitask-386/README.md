@@ -1,12 +1,12 @@
-# NTVDM64 guest VM bridge
+# MLTITASK guest VM bridge
 
 This component owns the independently authored enhanced-mode guest bridge for
 T479. It is not an imported Windows component or a hardware V86 monitor.
 
 | Guest | Release artifact |
 | --- | --- |
-| Windows 3.1 enhanced mode | `assets/release/ntvdm64.386` |
-| Windows 95 | `assets/release/ntvdm64.386` |
+| Windows 3.1 enhanced mode | `assets/release/mltitask.386` |
+| Windows 95 | `assets/release/mltitask.386` |
 
 Both systems use the same statically loaded image and filename.
 Build products and diagnostic probes belong under the active task's `build/`
@@ -65,7 +65,7 @@ alone. IRQ reservation/ownership and rollback have the separate proofs below.
 
 ## Build and provenance
 
-Run `tools\build-addon.cmd ntvdm64`
+Run `tools\build-addon.cmd mltitask`
 through the repository's owned background runner. Its stable cache receipts record source, tool and
 output hashes. It neither downloads tools nor edits or installs guest files.
 
@@ -114,7 +114,7 @@ that result alone does not establish every visible-mode transition.
 ## Win3.1 mouse integration candidate (T481 S3)
 
 The paired authored drivers have distinct owners: INSIGNIA.386 supplies original
-NIDDB VM lifetime and the VMD BOP BF callback contract; NTVDM64.386 temporarily
+NIDDB VM lifetime and the VMD BOP BF callback contract; MLTITASK.386 temporarily
 exchanges the VM's INT33 callback while its host command token is live. It
 restores the previous callback on admission failure and command completion.
 The host validates VM plus token before queuing copied text-cell mouse records.
@@ -125,7 +125,7 @@ The isolated verified profile loads all three entries under `[386Enh]`:
 ```ini
 device=*vmd
 device=<addon-directory>\INSIGNIA.386
-device=<addon-directory>\NTVDM64.386
+device=<addon-directory>\MLTITASK.386
 ```
 
 Use a single entry for each driver. `mouse=*vmd` alone did not load VMD in the

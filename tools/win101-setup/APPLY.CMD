@@ -22,7 +22,7 @@ for %%F in (SETUP.CMD WIN.CMD) do if not exist "%~dp0%%F" (
   set "RESULT=3"
   goto done
 )
-for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehkw101.exe MOUSE.DRV) do if not exist "%RELEASE%\%%F" (
+for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehook16.exe MOUSE.DRV) do if not exist "%RELEASE%\%%F" (
   echo Missing released add-on: %RELEASE%\%%F
   set "RESULT=3"
   goto done
@@ -75,7 +75,7 @@ if exist "%TARGET%\MOUSE.DRV.BAK" (
     goto done
   )
 )
-copy /b /y "%~dp0..\pehkw101-profile.cmd" "%PATCH%\PEHKW101.CMD" >nul || (
+copy /b /y "%~dp0..\pehook16-profile.cmd" "%PATCH%\PEHOOK16.CMD" >nul || (
   set "RESULT=5"
   goto done
 )
@@ -85,8 +85,8 @@ for %%F in (SETUP.CMD WIN.CMD) do copy /y "%~dp0%%F" "%PATCH%\%%F" >nul || (
   set "RESULT=5"
   goto done
 )
-for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehkw101.exe) do call :announce_profile "%PATCH%\%%F"
-for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehkw101.exe) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || (
+for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehook16.exe) do call :announce_profile "%PATCH%\%%F"
+for %%F in (PIF.EXE HASH.EXE SETVER.EXE INI.EXE pehook16.exe) do copy /y "%RELEASE%\%%F" "%PATCH%\%%F" >nul || (
   echo Could not copy released %%F.
   set "RESULT=5"
   goto done

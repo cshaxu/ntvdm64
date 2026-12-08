@@ -126,16 +126,16 @@ call "%ROOT%\tools\build-addon.cmd" ini
 if errorlevel 1 exit /b 1
 set "INI=%ROOT%\build\.ninja\addon\ini\ini.exe"
 set "PATCH=%DEST%\PATCH"
-for %%D in (INSIGNIA.386 NTVDM64.386) do (
+for %%D in (INSIGNIA.386 MLTITASK.386) do (
  fc /b "%PATCH%\%%D" "%ROOT%\assets\release\%%D" >nul
  if errorlevel 1 exit /b 1
 )
 call "%ROOT%\tools\common\drvcfg.cmd" "%DEST%\SYSTEM.INI" "%TASK%\setup-no-insignia.ini" "%INI%" remove "%DEST%" "on=INSIGNIA.386"
 if errorlevel 1 exit /b 1
-call "%ROOT%\tools\common\drvcfg.cmd" "%TASK%\setup-no-insignia.ini" "%TASK%\setup-system.ini" "%INI%" remove "%DEST%" "on=NTVDM64.386"
+call "%ROOT%\tools\common\drvcfg.cmd" "%TASK%\setup-no-insignia.ini" "%TASK%\setup-system.ini" "%INI%" remove "%DEST%" "on=MLTITASK.386"
 if errorlevel 1 exit /b 1
-for %%F in (INSIGNIA.386 NTVDM64.386 CONFIG.NT AUTOEXEC.NT WINSTD.PIF WIN386.PIF WINSTD.CMD WIN386.CMD) do if exist "%PATCH%\%%F\" exit /b 2
-for %%F in (INSIGNIA.386 NTVDM64.386 CONFIG.NT AUTOEXEC.NT WINSTD.PIF WIN386.PIF WINSTD.CMD WIN386.CMD) do if exist "%PATCH%\%%F" (
+for %%F in (INSIGNIA.386 MLTITASK.386 CONFIG.NT AUTOEXEC.NT WINSTD.PIF WIN386.PIF WINSTD.CMD WIN386.CMD) do if exist "%PATCH%\%%F\" exit /b 2
+for %%F in (INSIGNIA.386 MLTITASK.386 CONFIG.NT AUTOEXEC.NT WINSTD.PIF WIN386.PIF WINSTD.CMD WIN386.CMD) do if exist "%PATCH%\%%F" (
  del /q "%PATCH%\%%F"
  if errorlevel 1 exit /b 1
 )
@@ -146,7 +146,7 @@ if exist "%DEST%\SMEDIA" exit /b 2
 mkdir "%MEDIA%" || exit /b 1
 for %%F in (SETUP.CMD WIN.CMD) do copy /b /y "%ROOT%\tools\win31-setup\%%F" "%MEDIA%\%%F" >nul || exit /b 1
 copy /b /y "%ROOT%\tools\common\drvcfg.cmd" "%MEDIA%\DRVCFG.CMD" >nul || exit /b 1
-for %%F in (PIF.EXE INI.EXE INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS SFTCON.SYS) do copy /b /y "%ROOT%\assets\release\%%F" "%MEDIA%\%%F" >nul || exit /b 1
+for %%F in (PIF.EXE INI.EXE INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS) do copy /b /y "%ROOT%\assets\release\%%F" "%MEDIA%\%%F" >nul || exit /b 1
 mkdir "%TASK%\setup-shim" || exit /b 1
 (
  echo @echo off

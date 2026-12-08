@@ -4,7 +4,7 @@ for %%I in ("%~dp0..") do set "ROOT=%%~fI"
 set "PATCH=%~dp0"
 set "INI=%ROOT%\SYSTEM.INI"
 for %%F in (WIN.COM SYSTEM.INI SYSTEM\MOUSE.DRV) do if not exist "%ROOT%\%%F" (echo Missing %%F.& exit /b 2)
-for %%F in (PIF.EXE INI.EXE DRVCFG.CMD INSIGNIA.386 NTVDM64.386 KRNLEXEC.SYS SFTCON.SYS) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
+for %%F in (PIF.EXE INI.EXE DRVCFG.CMD INSIGNIA.386 MLTITASK.386 KRNLEXEC.SYS SFTCON.SYS) do if not exist "%PATCH%%%F" (echo Missing %%F.& exit /b 2)
 set "MODE=0"
 set "DOSMODE=0"
 if /i "%~1"=="--install" goto configure
@@ -23,7 +23,7 @@ set "INI_ACTION=select"
 set "ENHANCED_DRIVERS=on"
 if /i "%~1"=="--install" set "INI_ACTION=install"
 if not "%MODE%"=="0" set "ENHANCED_DRIVERS=off"
-call "%PATCH%DRVCFG.CMD" "%INI%" "%WORK%\SYSTEM.INI" "%PATCH%INI.EXE" %INI_ACTION% "%ROOT%" "%ENHANCED_DRIVERS%=INSIGNIA.386;%ENHANCED_DRIVERS%=NTVDM64.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
+call "%PATCH%DRVCFG.CMD" "%INI%" "%WORK%\SYSTEM.INI" "%PATCH%INI.EXE" %INI_ACTION% "%ROOT%" "%ENHANCED_DRIVERS%=INSIGNIA.386;%ENHANCED_DRIVERS%=MLTITASK.386" || (echo Cannot configure drivers in SYSTEM.INI.& goto cleanup)
 if /i "%~1"=="--install" goto install_ini
 set "ARG=/S"
 set "TITLE=Windows 3.0 Standard"

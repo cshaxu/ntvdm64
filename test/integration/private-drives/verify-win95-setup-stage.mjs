@@ -44,7 +44,7 @@ function verifyStageOne() {
         const expected = (fs.existsSync(host) ? text(host).trim() : 'C:') + '\\WINDOWS';
         assert.equal(text(artifact('WINDOWS/PATCH/ROOT.DOS')).trim(), expected, 'Target guest root mismatch');
         for (const name of ['WIN.CMD', 'DRVCFG.CMD', 'PIF.EXE', 'INI.EXE', 'MOUSE.DRV', 'KRNLEXEC.SYS',
-            'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'INSIGNIA.386', 'NTVDM64.386', 'rmmcmp95.386',
+            'compat95.sys', 'lfncmp95.386', 'LFNCMP95.DLL', 'INSIGNIA.386', 'MLTITASK.386', 'rmmcmp95.386',
             'ioscmp95.386', 'pdbcmp95.386', 'FATADD.SYS', 'FATADD.DLL']) {
             assert.equal(hashFile(artifact('WINDOWS/PATCH/' + name)), hashFile(artifact('SETUPIN/PATCH/' + name)),
                 'Automatic deployment differs: ' + name);

@@ -4,7 +4,7 @@ import path from 'node:path';
 import { cmdLine, hashFile, repo, runOwned, writeJson } from '../observation/fixture-process.mjs';
 
 const drivers = ['rmmcmp95.386', 'compat95.sys', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL'];
-const enhanced = ['INSIGNIA.386', 'NTVDM64.386'];
+const enhanced = ['INSIGNIA.386', 'MLTITASK.386'];
 const helper = path.join(repo, 'build/.ninja/build-tools/prepare-test-inputs.cmd');
 assert(fs.statSync(helper).isFile(), 'Existing prepare-test-inputs helper is required');
 const evidence = fs.mkdtempSync(path.join(repo, 'build/select95-'));

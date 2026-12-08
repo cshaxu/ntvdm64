@@ -36,13 +36,13 @@ function verifyDosStub(image) {
 let copy;
 try {
     copy = await prepareGuestProbeCopy({ Version: '95', InstallSource, InstallRoot: install, OutputRoot: out,
-        DriverImage: path.join(gitRelease, 'ntvdm64.386'), InstanceDriver: path.join(gitRelease, 'insignia.386') });
+        DriverImage: path.join(gitRelease, 'mltitask.386'), InstanceDriver: path.join(gitRelease, 'insignia.386') });
     requirePrivateDesktop(observer, log('environment.txt'));
     await runGuestCommand('select-guest-launch', [install, out, '95', '1', Multitask, 'install'], out, 'select-launch.log');
     assert.match(fs.readFileSync(patch('CONFIG.NT'), 'latin1'), /^\s*dosonly[ \t\r]*$/im);
     const ini = fs.readFileSync(path.join(install, 'SYSTEM.INI'), 'latin1');
     assert.match(ini, /^device=.*INSIGNIA\.386[ \t\r]*$/im);
-    assert.equal(/^device=.*NTVDM64\.386[ \t\r]*$/im.test(ini), Multitask === '1');
+    assert.equal(/^device=.*MLTITASK\.386[ \t\r]*$/im.test(ini), Multitask === '1');
 
     if (RejectNativeImage) {
         const image = fs.realpathSync(RejectNativeImage);

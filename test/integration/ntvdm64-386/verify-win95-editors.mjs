@@ -58,7 +58,7 @@ async function prepare() {
     await runGuestCommand('select-guest-launch',[dest,task,windows31?'31':'95',DosOnly,Multitask,'install'],task,'select.log');
     assert.equal(/^dosonly\s*$/im.test(read(patch('CONFIG.NT'))),guestOnly,'Selected DOSONLY mismatch');
     const system=path.join(dest,'SYSTEM.INI'), lines=read(system).split(/\r?\n/).map(line=>line.trimEnd().toLowerCase());
-    for(const driver of ['INSIGNIA.386','NTVDM64.386']){
+    for(const driver of ['INSIGNIA.386','MLTITASK.386']){
         assert.equal(lines.includes('device='+patch(driver).toLowerCase()),driver==='INSIGNIA.386'||multitask,'Selected driver mismatch: '+driver);
     }
     preserve(system,out('selected-system.ini'));

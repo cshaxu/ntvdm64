@@ -101,7 +101,7 @@ Use `SETUP.CMD --install` and enter an already installed Windows 95 directory.
 Automation may supply `--install host-directory payload-directory drvcfg-path`.
 This calls the same integrated configuration routine used after installation.
 UNAPPLY.CMD restores installation
-media instead. WIN.CMD asks for DOSONLY and automatically loads INSIGNIA.386 and NTVDM64.386. ROOT.DOS records the direct installation path for WIN.CMD.
+media instead. WIN.CMD asks for DOSONLY and automatically loads INSIGNIA.386 and MLTITASK.386. ROOT.DOS records the direct installation path for WIN.CMD.
 No separate win95-launch package is required.
 
 ## Long filenames

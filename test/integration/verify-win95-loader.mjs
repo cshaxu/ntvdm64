@@ -37,7 +37,7 @@ assert.equal(preflight.exit, 0, 'Win95 desktop/audio environment unavailable: ' 
 let copy;
 try {
     copy = await prepareGuestProbeCopy({ Version: '95', InstallSource: source, InstallRoot: destination, OutputRoot: task,
-        DriverImage: path.join(release, 'NTVDM64.386'), InstanceDriver: path.join(release, 'INSIGNIA.386') });
+        DriverImage: path.join(release, 'MLTITASK.386'), InstanceDriver: path.join(release, 'INSIGNIA.386') });
     for (const file of [...logs, 'INSPECT.TAG', 'APPS.TAG']) fs.rmSync(path.join(patch, file), { force: true });
     await runGuestCommand('prepare-test-inputs', ['-GuestPatch', destination, task,
         path.join(release, 'compat95.sys'), 'compat95.sys', probe, 'MENU95.EXE'], out, 'stage-inputs.txt');

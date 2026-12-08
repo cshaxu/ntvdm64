@@ -99,7 +99,7 @@ try {
     const build = await buildFixture(['x64', 'audio-output-observer'], { stdout: path.join(out, 'audio-build.txt') });
     assert.equal(build.exit, 0, 'Audio endpoint observer build failed');
     const copy = await prepareGuestProbeCopy({ Version, InstallSource: source, InstallRoot: destination, OutputRoot: copyRoot,
-        DriverImage: path.join(release, 'ntvdm64.386'), InstanceDriver: path.join(release, 'insignia.386') });
+        DriverImage: path.join(release, 'mltitask.386'), InstanceDriver: path.join(release, 'insignia.386') });
     if (port >= 0) fs.writeFileSync(path.join(destination, 'MIDIPORT.CMD'), 'set probe port ' + port, 'ascii');
     writeJson(path.join(out, 'routing.json'), { midiPort: port, defaultMapper: port === -1 });
     const selection = [destination, copy.Task, Version, '0', '0', 'install'];

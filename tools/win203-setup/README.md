@@ -24,7 +24,7 @@ O:\w203\PATCH\WIN.CMD
 ```
 
 After Setup, the real-mode Windows startup list loads one Win16 addon,
-`pehkw101.exe`. It forwards recognized PE launches to the host when DOSONLY
+`pehook16.exe`. It forwards recognized PE launches to the host when DOSONLY
 is 0. Setup leaves EXE associations alone and preserves other startup entries.
 The helper generates PEHOST.PIF with CloseOnExit, pointing to the original
 COMMAND.COM next to the selected run16.exe. The installed WIN.CMD refreshes
@@ -35,7 +35,7 @@ The installed PATCH contains WIN.CMD, PIF.EXE, WIN203.PIF, CONFIG.NT, AUTOEXEC.N
 SETVER.EXE. Root WIN.PIF and NT profiles match the Win1.01 package convention.
 The TEMP directory is created when needed. No diagnostic TSR is installed.
 
-APPLY takes PIF.EXE, HASH.EXE, SETVER.EXE, INI.EXE, pehkw101.exe and MOUSE.DRV
+APPLY takes PIF.EXE, HASH.EXE, SETVER.EXE, INI.EXE, pehook16.exe and MOUSE.DRV
 from this
 checkout's `assets/release` and copies the shared profile helper. It preserves media MOUSE.DRV as MOUSE.DRV.BAK and
 replaces the media driver before original Setup assembles WIN200.BIN/OVL.
@@ -60,7 +60,7 @@ mouse contract, tested behavior and remaining manual acceptance scope.
 The installed WIN.CMD is copied from the package template, as in Win31/Win95.
 It prompts for DOSONLY (0=host commands, 1=guest DOS), default 0, then regenerates
 CONFIG.NT, AUTOEXEC.NT and WIN.PIF using the shared staging/cleanup structure.
-Windows 2.03 does not support enhanced-mode VxDs; there is no NTVDM64.386 switch.
+Windows 2.03 does not support enhanced-mode VxDs; there is no MLTITASK.386 switch.
 The mouse driver remains part of the original Setup-assembled installation.
 Both DOSONLY choices have private-desktop startup and normal exit0 evidence.
 DOSONLY=1 also passed mouse system-menu interaction; physical/RDP capture

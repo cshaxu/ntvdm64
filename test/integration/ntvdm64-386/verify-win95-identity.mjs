@@ -54,7 +54,7 @@ function createPif(file,title,target) {
 async function prepare(){
     if(installViaLaunch){
         await runGuestCommand('reapply-win95-test-launch',[dest,task,pkg,'0','1'],task,'select-launch.log');
-        for(const driver of ['INSIGNIA.386','NTVDM64.386'])
+        for(const driver of ['INSIGNIA.386','MLTITASK.386'])
             assert.equal(hashFile(patch(driver)),hashFile(path.join(repo,'assets/release',driver)),'Installed driver mismatch: '+driver);
     }
     await producer('x64','win31-probe-paths','controller-paths-build');
@@ -143,7 +143,7 @@ function verifyReuse(pair){
 function verify(){
     const b=guestFile('VMLOAD.BIN');
     assert(b.length>=12,'Truncated guest API result');
-    const result={api:b.readUInt32LE(0),signature:b.readUInt32LE(4),vm:b.readUInt32LE(8),driver:hashFile(patch('NTVDM64.386'))};
+    const result={api:b.readUInt32LE(0),signature:b.readUInt32LE(4),vm:b.readUInt32LE(8),driver:hashFile(patch('MLTITASK.386'))};
     writeJson(runtime('vxd-result.json'),result);
     const observation=read(runtime('observer.txt')).toString('utf8');
     const exited=/^result=exited\r?$/m.test(observation);

@@ -17,7 +17,7 @@ for (const name of ['direct', 'profile', 'multiple', 'missing-setting', 'duplica
     fs.copyFileSync(path.join(repo, 'tools/common/drvcfg.cmd'), path.join(patch, 'DRVCFG.CMD'));
     fs.copyFileSync(path.join(repo, 'assets/release/INI.EXE'), path.join(patch, 'INI.EXE'));
     fs.writeFileSync(path.join(patch, 'ROOT.DOS'), 'C:\\WINDOWS');
-    for (const input of ['PIF.EXE', 'KRNLEXEC.SYS', 'compat95.sys', 'INSIGNIA.386', 'NTVDM64.386',
+    for (const input of ['PIF.EXE', 'KRNLEXEC.SYS', 'compat95.sys', 'INSIGNIA.386', 'MLTITASK.386',
         'rmmcmp95.386', 'ioscmp95.386', 'pdbcmp95.386', 'lfncmp95.386', 'LFNCMP95.DLL']) {
         fs.writeFileSync(path.join(patch, input), 'presence-only fixture');
     }

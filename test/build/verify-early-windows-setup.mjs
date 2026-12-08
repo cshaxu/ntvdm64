@@ -11,7 +11,7 @@ const out = freshEvidence('BuildRoot', ['--build-root', BuildRoot]);
 assert(path.join(out, 'm/PATCH/TEMP/CONFIG.NT').length <= 63, 'Use a short physical BuildRoot for the PIF field');
 const display = Version === '101' ? '1.01' : '2.03';
 const kernel = Version === '101' ? 'WIN100' : 'WIN200';
-const helpers = ['HASH.EXE', 'INI.EXE', 'PEHKW101.CMD', 'PEHKW101.EXE', 'PIF.EXE', 'SETUP.CMD', 'SETVER.EXE', 'WIN.CMD'];
+const helpers = ['HASH.EXE', 'INI.EXE', 'PEHOOK16.CMD', 'PEHOOK16.EXE', 'PIF.EXE', 'SETUP.CMD', 'SETVER.EXE', 'WIN.CMD'];
 const hash = file => hashFile(file);
 const read = file => fs.readFileSync(file, 'utf8');
 const exists = file => fs.existsSync(file);
@@ -113,8 +113,8 @@ assert.equal(hash(mouse + '.BAK'), prior);
 for (const name of ['configure-launch.ps1', 'run-setup.ps1', 'win.cmd.template', 'WIN31-TEMPLATE.PIF', 'addon-files.json',
     'TEMP', 'MOUSE.DRV', 'README.TXT']) assert(!exists(path.join(patch, name)), 'Unexpected media file: ' + name);
 await setup('setup', source, install, 0);
-requireFiles(install, ['setver-command.txt', 'WIN.PIF', 'CONFIG.NT', 'AUTOEXEC.NT', 'PEHOST.PIF', 'PEHKW101.EXE']);
-assert.match(read(path.join(install, 'WIN.INI')), /^run\s*=\s*PEHKW101\.EXE\s*$/im);
+requireFiles(install, ['setver-command.txt', 'WIN.PIF', 'CONFIG.NT', 'AUTOEXEC.NT', 'PEHOST.PIF', 'PEHOOK16.EXE']);
+assert.match(read(path.join(install, 'WIN.INI')), /^run\s*=\s*PEHOOK16\.EXE\s*$/im);
 assert(!exists(path.join(patch, 'TEMP')));
 checkHelpers(patch);
 const guestPatch = path.join(install, 'PATCH');
@@ -131,6 +131,13 @@ fs.mkdirSync(launchBin);
 fs.copyFileSync(path.join(release, 'HASH.EXE'), path.join(launchBin, 'run16.exe'));
 fs.writeFileSync(path.join(launchBin, 'COMMAND.COM'), 'Presence-only COMMAND fixture');
 const launchEnv = { ...process.env, PATH: launchBin + ';' + path.join(process.env.SystemRoot, 'System32') };
+const winIni = path.join(install, 'WIN.INI');
+fs.writeFileSync(winIni, '[windows]\nrun=KEEP.EXE PEHKW101.EXE PEHOOK16.EXE\n');
+const upgrade = path.join(out, 'upgrade.cmd');
+fs.writeFileSync(upgrade, '@call ' + quote(path.join(patch, 'PEHOOK16.CMD')) + ' ' +
+    quote(install) + ' ' + quote(path.join(launchBin, 'run16.exe')) + '\n');
+await batch('upgrade-startup', upgrade, '', 0, launchEnv);
+assert.match(read(winIni), /^run=KEEP\.EXE PEHOOK16\.EXE\s*$/im);
 const chosenPif = path.join(guestPatch, 'WIN.PIF');
 for (const [index, option] of ['', '0', '1', '0'].entries()) {
     await batch('launch-' + index, launcher, option + '\r\n', 0, launchEnv);
@@ -149,7 +156,7 @@ assert((await patchMedia('unapply', 'UNAPPLY', source)).includes('Windows ' + di
 assert.equal(hash(mouse), prior);
 assert(!exists(mouse + '.BAK'));
 for (const name of ['HASH.EXE', 'PIF.EXE', 'SETUP.CMD', 'SETVER.EXE', 'WIN.CMD']) assert(!exists(path.join(patch, name)));
-const unapplyResidue = ['INI.EXE', 'PEHKW101.CMD', 'PEHKW101.EXE'].filter(name => exists(path.join(patch, name)));
+const unapplyResidue = ['INI.EXE', 'PEHOOK16.CMD', 'PEHOOK16.EXE'].filter(name => exists(path.join(patch, name)));
 assert.equal(read(path.join(patch, 'KEEP.TXT')), 'owner content');
 assert.equal(read(path.join(patch, 'TEMP/KEEP.TXT')), 'nested owner');
 await patchMedia('repeat-unapply', 'UNAPPLY', source, 2);

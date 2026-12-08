@@ -60,6 +60,6 @@ rem Exercise driver-disabled scheduling only in this owned copy, after the launc
 set "GUEST_ROOT=%DEST%"
 if "%~3"=="95" if exist "%DEST%\PATCH\ROOT.DOS" set /p "GUEST_ROOT="<"%DEST%\PATCH\ROOT.DOS"
 set "DRIVER_OUTPUT=%SELECTOR%\SYSTEM.INI"
-call "%DEST%\PATCH\DRVCFG.CMD" "%DEST%\SYSTEM.INI" "%DRIVER_OUTPUT%" "%DEST%\PATCH\INI.EXE" select "%GUEST_ROOT%" "off=NTVDM64.386" || exit /b 1
+call "%DEST%\PATCH\DRVCFG.CMD" "%DEST%\SYSTEM.INI" "%DRIVER_OUTPUT%" "%DEST%\PATCH\INI.EXE" select "%GUEST_ROOT%" "off=MLTITASK.386" || exit /b 1
 move /y "%DRIVER_OUTPUT%" "%DEST%\SYSTEM.INI" >nul
 exit /b %errorlevel%

@@ -116,8 +116,8 @@ try {
     if (NativePair) {
         const release = name => path.join(repo, 'assets/release', name);
         await runGuestCommand('prepare-guest-ini', [install, 'Drivers', output, '31',
-            release('ntvdm64.386'), release('INSIGNIA.386'), '-', '-', '-'], output, 'native-driver-preparation.log');
-        verifyDriver('NTVDM64.386', 'native-driver.json');
+            release('mltitask.386'), release('INSIGNIA.386'), '-', '-', '-'], output, 'native-driver-preparation.log');
+        verifyDriver('MLTITASK.386', 'native-driver.json');
     }
     save(patch('WIN.PIF'), 'WIN.PIF');
     save(guest('SYSTEM.INI'), 'SYSTEM.INI');

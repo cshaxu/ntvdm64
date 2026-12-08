@@ -18,7 +18,7 @@ const output = name => path.join(task, name), destination = freshShortGuestPath(
 const patch = name => path.join(destination, 'PATCH', name);
 const packageRoot = output('package'), cache = path.join(repo, 'build/.ninja/msvc-x86-release/worker');
 const log = patch('DOSID.LOG');
-const copy = await prepareGuestProbeCopy({ Version:'31', DriverImage:path.join(repo,'assets/release/ntvdm64.386'),
+const copy = await prepareGuestProbeCopy({ Version:'31', DriverImage:path.join(repo,'assets/release/mltitask.386'),
     InstallSource, InstallRoot:destination, OutputRoot:task });
 
 function save(name, from) {
